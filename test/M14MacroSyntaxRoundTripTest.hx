@@ -181,8 +181,9 @@ class M14MacroSyntaxRoundTripTest {
 			expr: ESwitch({expr: EConst(CIdent("x")), pos: created}, [], null),
 			pos: created
 		}));
+		// Expression metadata with arguments is not imported yet; without arguments it is (expressionMetadata).
 		requireFailure("metadata", "macro syntax import:", "@:keep", () -> importer.result({
-			expr: EMeta({name: ":keep", params: [], pos: created}, {expr: EConst(CIdent("x")), pos: created}),
+			expr: EMeta({name: ":keep", params: [{expr: EConst(CInt("1")), pos: created}], pos: created}, {expr: EConst(CIdent("x")), pos: created}),
 			pos: created
 		}));
 		final ident = (name:String) -> ({expr: EConst(CIdent(name)), pos: created} : Expr);
@@ -492,6 +493,30 @@ class M14MacroSyntaxRoundTripTest {
 	}
 
 	/**
+		Expression metadata keeps its written name in ordinary parsing, colon included
+		(haxe_ocaml-1d2zn), as upstream's `EMeta` does, so it round-trips with the exact parser
+		fingerprint. Metadata with arguments is not imported yet.
+	**/
+	static function expressionMetadata():Void {
+		final file = ".tmp/m14_expression_metadata.hx";
+		sys.FileSystem.createDirectory(".tmp");
+		for (text in ["(@myMeta x)", "(@:keep x)", "(@:keep @probe x)", "(@:privateAccess x)"]) {
+			sys.io.File.saveContent(file, text);
+			roundTrip(file, HxParser.parseExprText(text));
+		}
+		final colon = HxParser.parseExprText("@:keep x");
+		final plain = HxParser.parseExprText("@keep x");
+		require(Std.string(colon) != Std.string(plain), "ordinary parsing must keep the colon of `@:keep`: " + Std.string(colon));
+		final p:Position = {file: file, min: 0, max: 0};
+		requireFailure("metadata arguments", "", "with arguments on an expression is not imported yet", () -> {
+			new MacroSyntaxImport(new MacroSyntaxPositions(file)).result({
+				expr: EMeta({name: ":nullSafety", params: [{expr: EConst(CIdent("Off")), pos: p}], pos: p}, {expr: EConst(CIdent("x")), pos: p}),
+				pos: p
+			});
+		});
+	}
+
+	/**
 		Inline markup literals in the shapes of upstream's `tests/unit/src/unitstd/InlineXml.unit.hx`
 		(haxe_ocaml-i16a0). The parser keeps a literal as `@:markup` on its source text (Haxe 4.3.7
 		`parser.ml` `handle_xml_literal`); the import must give back that exact parser form.
@@ -523,15 +548,16 @@ class M14MacroSyntaxRoundTripTest {
 		requireFailure("markup on a non-string", "", "`@:markup` on an expression that is not a string", () -> {
 			markup([], {expr: EConst(CIdent("x")), pos: p});
 		});
-		requireFailure("other expression metadata", "", "metadata `@:other` on an expression is not imported yet", () -> {
+		requireFailure("other expression metadata with arguments", "", "metadata `@:other` with arguments on an expression is not imported yet", () -> {
 			new MacroSyntaxImport(new MacroSyntaxPositions(file)).result({
-				expr: EMeta({name: ":other", params: [], pos: p}, {expr: EConst(CString("x", DoubleQuotes)), pos: p}),
+				expr: EMeta({name: ":other", params: [{expr: EConst(CInt("1")), pos: p}], pos: p}, {expr: EConst(CString("x", DoubleQuotes)), pos: p}),
 				pos: p
 			});
 		});
 	}
 
 	static function main():Void {
+		expressionMetadata();
 		markupLiterals();
 		anonymousMethodFields();
 		integerConstantImport();

@@ -34,7 +34,10 @@ class Probe {
 		"macro function(x:Int = 1) return x",
 		"macro function(?x:Int) return x",
 		"macro function<T>(x:T) return x",
-		"macro function<T:String>(x:T) return x"
+		"macro function<T:String>(x:T) return x",
+		"macro @myMeta 1",
+		"macro @:meta null",
+		"macro @myMeta(1, \"a\") x"
 	];
 
 	static function main() {
