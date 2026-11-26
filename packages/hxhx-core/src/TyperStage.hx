@@ -2747,7 +2747,7 @@ class TyperStage {
 
 	static function resolveMethodCall(c:TyNominalInfo, field:String, isStatic:Bool, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos,
 			?admittedCandidates:Array<TyFunSig>, ?receiver:TyCallInferenceContext, ?retainedArgumentTypes:Array<TyType>, probe:Bool = false,
-			retainedUpdateOperands:Bool = false):TyMethodCallResolution {
+			retainedUpdateOperands:Bool = false, ?expectedEnum:TyType):TyMethodCallResolution {
 		if (probe && !scope.isSpeculative())
 			throw "method candidate probe requires an isolated inference scope";
 		if (!isStatic && admittedCandidates == null && field != "new") {
@@ -2781,7 +2781,7 @@ class TyperStage {
 					return {type: TyType.unknown(), declaration: null};
 				throw new TyperError(ctx.getFilePath(), pos, "selected member conflicts with generic constructor constraints");
 			}
-			var applied = callable(signature, receiver == null ? null : inference.expressionType(receiver.expression, receiver.type, scope));
+			var applied = callable(signature, receiver == null ? expectedEnum : inference.expressionType(receiver.expression, receiver.type, scope));
 			final declaration = c.declarationForSignature(signature);
 			final trial = inputTrial(declaration, applied, ranked);
 			if (trial != null) {
@@ -2826,8 +2826,8 @@ class TyperStage {
 					scope) != null ? TyReceiverCallContext.select(signature, applied, TyNominalApplication.parameterIds(c), solved, order) : null};
 		}
 		final candidates = admittedCandidates == null ? (isStatic ? c.staticMethodCandidates(field) : c.instanceMethodCandidates(field)) : admittedCandidates;
-		final argumentContexts = TyCallArgumentContext.shared(candidates.map(signature -> callable(signature, receiver == null ? null : receiver.type)),
-			args.length, candidates.map(signature -> {
+		final argumentContexts = TyCallArgumentContext.shared(candidates.map(signature -> callable(signature,
+			receiver == null ? expectedEnum : receiver.type)), args.length, candidates.map(signature -> {
 				final declaration = c.declarationForSignature(signature);
 				return declaration == null ? [] : declaration.getTypeParameterIds();
 			}), ctx.getIndex());
@@ -2851,8 +2851,8 @@ class TyperStage {
 			throw "call selection requires one retained type per source argument";
 		// One declared candidate: apply the upstream per-target rule for null at a basic parameter.
 		if (candidates.length == 1)
-			TyBasicNullArgument.admit(callable(candidates[0], receiver == null ? null : receiver.type), c.declarationForSignature(candidates[0]), argTypes,
-				ctx, pos);
+			TyBasicNullArgument.admit(callable(candidates[0], receiver == null ? expectedEnum : receiver.type), c.declarationForSignature(candidates[0]),
+				argTypes, ctx, pos);
 		// Candidate trials must not commit context to the caller's inference state.
 		function literalType(source:HxExpr, expected:TyType):Null<TyType> {
 			if (retainedUpdateOperands)
@@ -2878,7 +2878,7 @@ class TyperStage {
 		for (candidate in candidates) {
 			final declaration = c.declarationForSignature(candidate);
 			final candidateInference = receiver == null ? scope.getInference() : scope.getInference().fork();
-			var initial = callable(candidate, receiver == null ? null : candidateInference.expressionType(receiver.expression, receiver.type, scope));
+			var initial = callable(candidate, receiver == null ? expectedEnum : candidateInference.expressionType(receiver.expression, receiver.type, scope));
 			final initialTrial = inputTrial(declaration, initial, argTypes);
 			if (initialTrial != null)
 				initial = initialTrial.getSignature();
@@ -2895,7 +2895,7 @@ class TyperStage {
 				rejectedReceiverConstraint = true;
 				continue;
 			}
-			var applied = callable(candidate, receiver == null ? null : candidateInference.expressionType(receiver.expression, receiver.type, scope));
+			var applied = callable(candidate, receiver == null ? expectedEnum : candidateInference.expressionType(receiver.expression, receiver.type, scope));
 			final rankedTrial = inputTrial(declaration, applied, ranked);
 			if (rankedTrial != null)
 				applied = rankedTrial.getSignature();
@@ -3060,8 +3060,8 @@ class TyperStage {
 		instead of replacing the call with an unbound-expression fallback.
 	**/
 	static function resolveCallSelectionCandidate(owner:TyNominalInfo, field:String, isStatic:Bool, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext,
-			pos:HxPos, ?admittedCandidates:Array<TyFunSig>, ?receiver:TyCallInferenceContext):Null<TyMethodCallResolution> {
-		final resolved = resolveMethodCall(owner, field, isStatic, args, scope, ctx, pos, admittedCandidates, receiver);
+			pos:HxPos, ?admittedCandidates:Array<TyFunSig>, ?receiver:TyCallInferenceContext, ?expectedEnum:TyType):Null<TyMethodCallResolution> {
+		final resolved = resolveMethodCall(owner, field, isStatic, args, scope, ctx, pos, admittedCandidates, receiver, null, false, false, expectedEnum);
 		if (resolved.declaration != null)
 			return resolved;
 		final candidates = admittedCandidates == null ? (isStatic ? owner.staticMethodCandidates(field) : owner.instanceMethodCandidates(field)) : admittedCandidates;
@@ -3078,6 +3078,31 @@ class TyperStage {
 	}
 
 	/** Keep the winning argument order with its declaration for typed-body publication. */
+	/**
+		The expected enum type that an enum constructor call takes its type arguments from before its
+		arguments are typed. Haxe 4.3.7 unifies the constructor's result with the expected enum type
+		first (typer.ml:71-124, maybe_type_against_enum), so `Some(new Square(2))` passed for
+		`Option<Shape>` is an `Option<Shape>`, and its argument is then checked against `Shape`
+		(haxe_ocaml-o7bp5). Only a complete application of the constructor's own enum applies, with
+		no type parameter: a generic callee's argument context names that callee's binders, which
+		mean nothing at the call site (upstream has fresh monomorphs there).
+	**/
+	static function expectedEnumApplication(constructor:Null<TyImportedStaticMethod>, expected:Null<TyType>):Null<TyType>
+		return constructor == null ? null : expectedEnumOf(constructor.getProvider().getIdentity().getCanonicalName(), expected);
+
+	static function expectedEnumOf(enumName:String, expected:Null<TyType>):Null<TyType> {
+		if (expected == null)
+			return null;
+		final revealed = TyAliasExpansion.revealNonNullable(expected);
+		final identity = revealed.getNominalIdentity();
+		return identity != null
+			&& identity.getCanonicalName() == enumName
+			&& revealed.getTypeArguments().length > 0
+			&& !revealed.hasUnknownComponent()
+			&& !revealed.hasTypeParameter()
+			&& !revealed.hasOpenMethodParameter() ? revealed : null;
+	}
+
 	static function resolveCallSelection(callee:HxExpr, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos,
 			?expectedResult:TyType):Null<TyMethodCallResolution> {
 		switch (callee) {
@@ -3096,7 +3121,7 @@ class TyperStage {
 				final moduleEnumConstructor = expectedConstructor == null ? ctx.moduleEnumConstructorMethod(name) : expectedConstructor;
 				if (moduleEnumConstructor != null)
 					return resolveCallSelectionCandidate(moduleEnumConstructor.getProvider(), moduleEnumConstructor.getMemberName(), true, args, scope, ctx,
-						pos, moduleEnumConstructor.getCandidates());
+						pos, moduleEnumConstructor.getCandidates(), null, expectedEnumApplication(expectedConstructor, expectedResult));
 				final importedMethod = ctx.importedStaticMethod(name);
 				return importedMethod == null ? null : resolveCallSelectionCandidate(importedMethod.getProvider(), importedMethod.getMemberName(), true, args,
 					scope, ctx, pos, importedMethod.getCandidates());
@@ -3839,13 +3864,25 @@ class TyperStage {
 				if (selectedGenericResult) {
 					if (selection.order == null)
 						throw new TyperError(ctx.getFilePath(), pos, "generic call requires a complete selected argument mapping");
-					final signature = appliedCallSignature(declaration, callee, scope, ctx, pos);
+					// An enum constructor selected through its expected enum type already has its
+					// binders applied (expectedEnumApplication). Inference records that exact
+					// callable, so a replay without the context reads the same result. A sealed
+					// replay that has the context when inference had none keeps the ordinary path.
+					final contextualEnum = declaration.getIsEnumConstructor() ? expectedEnumOf(declaration.getOwner().getCanonicalName(),
+						expectedResult) : null;
+					final expectedEnum = contextualEnum != null
+						&& (!scope.getInference().isSealed()
+							|| scope.getInference().directCallType(expr, declaration) != null) ? contextualEnum : null;
+					final signature = expectedEnum != null
+						&& selection.signature != null ? selection.signature : appliedCallSignature(declaration, callee, scope, ctx, pos);
 					final actual = selection.actual;
 					if (actual == null || actual.length != arguments.length)
 						throw "selected generic call lost its typed source operands";
 					final ranked = selection.order.rankedTypes(actual);
 					final contexts = TyMethodGenericBinding.specializeParameters(declaration, signature, ranked, ctx.getIndex());
-					if (result.hasUnknownComponent() || contexts.filter(type -> type.hasUnknownComponent()).length > 0) {
+					if (expectedEnum != null
+						|| result.hasUnknownComponent()
+						|| contexts.filter(type -> type.hasUnknownComponent()).length > 0) {
 						result = scope.getInference().inferDirectCall({
 							expression: expr,
 							declaration: declaration,
@@ -4465,7 +4502,8 @@ class TyperStage {
 							final moduleEnumConstructor = expectedConstructor != null ? expectedConstructor : scope.resolveSymbol(name) == null ? ctx.moduleEnumConstructorMethod(name) : null;
 							if (moduleEnumConstructor != null) {
 								selectedCallType(resolveMethodCall(moduleEnumConstructor.getProvider(), moduleEnumConstructor.getMemberName(), true, args,
-									scope, ctx, pos, moduleEnumConstructor.getCandidates()),
+									scope, ctx, pos, moduleEnumConstructor.getCandidates(), null, null, false, false,
+									expectedEnumApplication(expectedConstructor, expectedResult)),
 									capture);
 							} else {
 								final importedMethod = scope.resolveSymbol(name) == null ? ctx.importedStaticMethod(name) : null;
