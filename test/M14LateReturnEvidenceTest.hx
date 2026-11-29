@@ -38,10 +38,27 @@ class M14LateReturnEvidenceTest {
 			throw 'conflicting late constraints were accepted';
 	}
 
-	/** A concrete branch does not prove an unrelated unresolved return or an unresolved record field. */
+	/**
+		A concrete peer return completes an omitted parameter or record-field return
+		(matching upstream Haxe 4.3.7), while returns with only unresolved or Dynamic
+		peers stay incomplete.
+	**/
 	static function checkIncomplete():Void {
 		for (body in ['if(flag)return value; return 1;', 'if(flag)return value.field; return 1;']) {
 			final source = 'class Main {static function choose(value,flag:Bool){' + body + '} static function main():Void {}}';
+			final module = new ResolvedModule('Main', 'Main.hx', ParserStage.parse(source, 'Main.hx'));
+			final index = TyperIndex.build([module]);
+			TyperStage.typeResolvedModule(module, index);
+			final owner = index.getByFullName('Main');
+			final result = index.getMethodBodyResults().result(owner.declarationForSignature(owner.staticMethod('choose')));
+			if (result.getSemanticKey() != 'primitive:Int')
+				throw 'concrete peer return did not publish Int for ' + body + ': ' + result.getSemanticKey();
+		}
+		for (source in [
+			'class Main {static function choose(value,flag:Bool){if(flag)return value; return value;} static function main():Void {}}',
+			'class Main {static function choose(value,flag:Bool){if(flag)return value.field; return value.field;} static function main():Void {}}',
+			'class Main {static function choose(value,other:Dynamic,flag:Bool){if(flag)return value; return other;} static function main():Void {}}'
+		]) {
 			final module = new ResolvedModule('Main', 'Main.hx', ParserStage.parse(source, 'Main.hx'));
 			final index = TyperIndex.build([module]);
 			TyperStage.typeResolvedModule(module, index);
