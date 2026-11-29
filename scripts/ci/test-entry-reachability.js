@@ -13,7 +13,8 @@
  * - each npm script, script file, or `.hxml` file named in a
  *   `.github/workflows/*.yml` file.
  *
- * Entry points are top-level `test/*.hxml` files, `test:*` npm scripts,
+ * Entry points are top-level `test/*.hxml` files, flat drop-in
+ * `test/m14-typed-inference-suite/*.hxml` files, `test:*` npm scripts,
  * `scripts/ci/*-test.js` files, and portable fixture directories under
  * `test/portable/fixtures`. Portable fixtures are discovered by directory, so
  * a fixture directory is reachable when `test:portable` is reachable and the
@@ -330,6 +331,24 @@ function evaluate(repoRoot = process.cwd()) {
     )
   )
   const errors = []
+  const m14DropInRoot = path.join(repoRoot, M14_DROP_IN_ROOT)
+  if (fs.existsSync(m14DropInRoot)) {
+    for (const entry of fs.readdirSync(m14DropInRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const relative = `${M14_DROP_IN_ROOT}/${entry.name}`
+      let isDir = entry.isDirectory()
+      if (!isDir) {
+        try {
+          isDir = fs.statSync(path.join(repoRoot, relative)).isDirectory()
+        } catch (error) {
+          errors.push(`${relative} cannot be read: ${error.message}`)
+          continue
+        }
+      }
+      if (isDir) {
+        errors.push(`subdirectories are not supported under ${M14_DROP_IN_ROOT}: ${relative}; place .hxml files directly in ${M14_DROP_IN_ROOT}/`)
+      }
+    }
+  }
   for (const key of unreachable) {
     if (!accounted.has(key)) errors.push(`no CI path reaches ${key}; wire it into npm test, a shard, or a workflow, or list it in ${EXCEPTIONS_PATH} with a reason and bead`)
   }

@@ -31,7 +31,9 @@ const path = require('path')
 
 const LEGACY_SCRIPT_RELATIVE = 'scripts/test-m14-typed-inference-and-capture.sh'
 const DROP_IN_DIR_RELATIVE = 'test/m14-typed-inference-suite'
+const DEFAULT_REPO_ROOT = path.resolve(__dirname, '..')
 const DEFAULT_SHARD_COUNT = 3
+const LEGACY_PREAMBLE_PATTERNS = [/^set\s+/, /^cd\s+/]
 
 function fail(message) {
   throw new Error(message)
@@ -53,7 +55,9 @@ function isFile(repoRoot, relativePath) {
 
 /**
  * Parses `haxe <path>.hxml` entries from the legacy bash script.
- * Fails closed if a `haxe` invocation line has an unexpected shape.
+ * Only allows the shell preamble (`set ...` and `cd ...`); fails closed on any
+ * other non-comment, non-blank line so typos or prefixed commands cannot be
+ * silently skipped.
  */
 function parseLegacyScriptEntries(scriptText, sourceLabel = LEGACY_SCRIPT_RELATIVE) {
   const entries = []
@@ -61,7 +65,7 @@ function parseLegacyScriptEntries(scriptText, sourceLabel = LEGACY_SCRIPT_RELATI
   for (let index = 0; index < lines.length; index++) {
     const trimmed = lines[index].trim()
     if (!trimmed || trimmed.startsWith('#')) continue
-    if (!trimmed.startsWith('haxe ') && trimmed !== 'haxe') continue
+    if (LEGACY_PREAMBLE_PATTERNS.some(pattern => pattern.test(trimmed))) continue
     const match = trimmed.match(/^haxe\s+([A-Za-z0-9_./-]+\.hxml)$/)
     if (!match) {
       fail(`${sourceLabel}:${index + 1}: expected "haxe <path>.hxml", got ${JSON.stringify(trimmed)}`)
@@ -73,10 +77,11 @@ function parseLegacyScriptEntries(scriptText, sourceLabel = LEGACY_SCRIPT_RELATI
 
 /**
  * Discovers all M14 typed-inference suite `.hxml` files from both the legacy
- * shell script and the drop-in directory, validates uniqueness and existence,
- * and returns a deterministically sorted array of repo-relative paths.
+ * shell script and the flat drop-in directory, validates uniqueness, file type,
+ * and existence, and returns a deterministically sorted array of repo-relative
+ * paths.
  */
-function discoverTests(repoRoot = process.cwd()) {
+function discoverTests(repoRoot = DEFAULT_REPO_ROOT) {
   const discovered = []
   const seen = new Set()
 
@@ -107,9 +112,20 @@ function discoverTests(repoRoot = process.cwd()) {
     const dirEntries = fs.readdirSync(dropInAbsolute, { withFileTypes: true })
     dirEntries.sort((a, b) => asciiCompare(a.name, b.name))
     for (const entry of dirEntries) {
-      if (!entry.name.endsWith('.hxml')) continue
       const relative = `${DROP_IN_DIR_RELATIVE}/${entry.name}`
-      if (!isFile(repoRoot, relative)) {
+      let stat
+      try {
+        stat = fs.statSync(path.join(repoRoot, relative))
+      } catch (error) {
+        fail(`${DROP_IN_DIR_RELATIVE}: unreadable entry ${relative}: ${error.message}`)
+      }
+      if (stat.isDirectory()) {
+        fail(
+          `${DROP_IN_DIR_RELATIVE}: subdirectories are not supported (${relative}); place .hxml files directly in ${DROP_IN_DIR_RELATIVE}/`
+        )
+      }
+      if (!entry.name.endsWith('.hxml')) continue
+      if (!stat.isFile()) {
         fail(`${DROP_IN_DIR_RELATIVE}: expected regular file for ${relative}`)
       }
       addEntry(relative, DROP_IN_DIR_RELATIVE)
@@ -134,10 +150,27 @@ function parseShardSpec(spec) {
   return { index, count }
 }
 
-/** Returns the deterministic round-robin slice for a parsed shard spec (or all tests when null). */
+/** Validates a parsed `{ index, count }` shard object or parses a string spec. */
+function normalizeShardSpec(shardSpec) {
+  if (typeof shardSpec === 'string') return parseShardSpec(shardSpec)
+  if (
+    !shardSpec ||
+    typeof shardSpec !== 'object' ||
+    !Number.isInteger(shardSpec.index) ||
+    !Number.isInteger(shardSpec.count) ||
+    shardSpec.index < 1 ||
+    shardSpec.count < 1 ||
+    shardSpec.index > shardSpec.count
+  ) {
+    fail(`invalid --shard object ${JSON.stringify(shardSpec)}; expected positive integers with index <= count`)
+  }
+  return { index: shardSpec.index, count: shardSpec.count }
+}
+
+/** Returns the deterministic round-robin slice for a shard spec (or all tests when null). */
 function selectShard(tests, shardSpec) {
   if (!shardSpec) return [...tests]
-  const { index, count } = typeof shardSpec === 'string' ? parseShardSpec(shardSpec) : shardSpec
+  const { index, count } = normalizeShardSpec(shardSpec)
   return tests.filter((_, position) => (position % count) === (index - 1))
 }
 
@@ -149,6 +182,7 @@ function parseArgs(argv) {
     if (arg === '--list') {
       listOnly = true
     } else if (arg === '--shard') {
+      if (shard !== null) fail('duplicate --shard argument')
       const value = argv[++index]
       if (!value) fail('--shard requires a "<index>/<count>" value')
       shard = parseShardSpec(value)
@@ -170,6 +204,7 @@ function runTests(repoRoot, selected, shard, spawnSyncImpl = childProcess.spawnS
     const result = spawnSyncImpl('haxe', [hxmlPath], {
       cwd: repoRoot,
       env: process.env,
+      shell: process.platform === 'win32',
       stdio: 'inherit'
     })
     const elapsedSeconds = ((Date.now() - startedAt) / 1000).toFixed(2)
@@ -188,7 +223,7 @@ function runTests(repoRoot, selected, shard, spawnSyncImpl = childProcess.spawnS
   console.log(`[m14-typed-inference] PASS shard=${label} tests=${selected.length} elapsed=${totalSeconds}s`)
 }
 
-function main(argv = process.argv.slice(2), repoRoot = process.cwd()) {
+function main(argv = process.argv.slice(2), repoRoot = DEFAULT_REPO_ROOT) {
   const { listOnly, shard } = parseArgs(argv)
   const tests = discoverTests(repoRoot)
   const selected = selectShard(tests, shard)
@@ -212,10 +247,13 @@ if (require.main === module) {
 }
 
 module.exports = {
+  DEFAULT_REPO_ROOT,
   DEFAULT_SHARD_COUNT,
   DROP_IN_DIR_RELATIVE,
   LEGACY_SCRIPT_RELATIVE,
   discoverTests,
+  main,
+  normalizeShardSpec,
   parseArgs,
   parseLegacyScriptEntries,
   parseShardSpec,

@@ -127,8 +127,9 @@ unmeasured until a complete hosted run finishes; every focused job keeps its
 
 A test that CI never runs breaks without anyone noticing. `npm run
 guard:test-entry-reachability` lists every test entry point: each top-level
-`test/*.hxml` file, each `test:*` npm script, each `scripts/ci/*-test.js` file,
-and each portable fixture directory. It then follows references from the CI
+`test/*.hxml` file, each drop-in `test/m14-typed-inference-suite/*.hxml` file,
+each `test:*` npm script, each `scripts/ci/*-test.js` file, and each portable
+fixture directory. It then follows references from the CI
 starting points: the `npm test` commands, and the scripts and files that the
 `.github/workflows/*.yml` jobs name. A reference is an `npm run <name>` call, a
 quoted script name, or a repository path such as `test/foo.hxml`. A wrapper
