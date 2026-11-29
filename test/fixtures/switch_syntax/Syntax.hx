@@ -10,10 +10,11 @@ class Syntax {
 		final printed = StringTools.replace(StringTools.replace(new haxe.macro.Printer().printExpr(e), "\n", " "), "\t", "");
 		final shape = switch e.expr {
 			case EParenthesis({expr: ESwitch(_, cases, edef)}) | ESwitch(_, cases, edef):
-				[
-					for (c in cases)
-						c.values.length + (c.guard == null ? "" : "+guard") + (c.expr == null ? ":none" : ":body")
-				].join(",") + (edef == null ? " default:none" : " default:body");
+				final defaultShape = edef == null ? " default:none" : (edef.expr == null ? " default:empty" : " default:body");
+					[
+						for (c in cases)
+							c.values.length + (c.guard == null ? "" : "+guard") + (c.expr == null ? ":none" : ":body")
+					].join(",") + defaultShape;
 			case _:
 				"not a switch";
 		}

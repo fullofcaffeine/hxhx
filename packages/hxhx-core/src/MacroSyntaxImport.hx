@@ -177,7 +177,7 @@ class MacroSyntaxImport {
 		A switch in the parser's form: one arm per case, a comma list as `POr(alternatives, true)`, a
 		guard as `PGuard`, and every arm body as a source group. A null body is an empty arm; it takes
 		the position of its patterns, where the export placed it. The default becomes the last arm, a
-		wildcard marked as the written `default:`.
+		wildcard marked as the written `default:` (including an empty `{expr: null, pos: null}` default).
 	**/
 	function switchSyntax(subject:Expr, cases:Array<Case>, otherwise:Null<Expr>):HxExpr {
 		if (cases == null)
@@ -185,6 +185,8 @@ class MacroSyntaxImport {
 		final patterns = new Array<HxSwitchPattern>();
 		final bodies = new Array<HxExpr>();
 		for (entry in cases) {
+			if (entry == null)
+				throw failure("a switch case entry is missing");
 			if (entry.values == null || entry.values.length == 0)
 				throw failure("a switch case has no pattern");
 			var pattern = entry.values.length == 1 ? patternOf(entry.values[0]) : POr([for (value in entry.values) patternOf(value)], true);
@@ -197,12 +199,14 @@ class MacroSyntaxImport {
 		if (otherwise != null) {
 			defaultArm = patterns.length;
 			patterns.push(PWildcard);
-			bodies.push(armBody(otherwise));
+			bodies.push(otherwise.expr == null ? ESourceGroup([], position(otherwise)) : armBody(otherwise));
 		}
 		return ESwitch(convert(subject, false), patterns, bodies, defaultArm);
 	}
 
 	function armBody(body:Expr):HxExpr {
+		if (body == null || body.expr == null)
+			return ESourceGroup([], body == null ? HxPos.unknown() : position(body));
 		final shape:ExprDef = body.expr;
 		return switch shape {
 			case EBlock(entries): ESourceGroup(statements(entries), position(body));
@@ -226,19 +230,17 @@ class MacroSyntaxImport {
 			case EConst(CIdent("_")): PWildcard;
 			case EConst(CIdent(name)): isConstructorName(name) ? PEnumValue(identifier(name)) : PBind(identifier(name));
 			case EConst(CString(value, _)): PString(value);
-			case EConst(CInt(text, null)): PInt(patternInt(text));
-			case EConst(CFloat(text,
-				null)): StringTools.startsWith(text,
-					"-") ? PFloat(HxFloatPatternText.of(text.substr(1), Std.parseFloat(text.substr(1)),
-						true)) : PFloat(HxFloatPatternText.of(text, Std.parseFloat(text), false));
-			case EUnop(OpNeg, false, {expr: EConst(CInt(text, null))}): PInt(-patternInt(text));
-			case EUnop(OpNeg, false, {expr: EConst(CFloat(text, null))}): PFloat(HxFloatPatternText.of(text, Std.parseFloat(text), true));
-			case EField({expr: EConst(CString(text, _))}, "code", _):
-				if (text == null || text.length == 0)
-					throw failure("a char-code pattern needs one character");
-				PInt(text.charCodeAt(0));
-			case EField(_, _, _): PEnumValue(patternPath(pattern));
+			case EConst(CInt(text, null)): integerPattern(text, false);
+			case EConst(CFloat(text, null)): floatPattern(text, false);
+			case EUnop(OpNeg, false, inner): negatedPattern(inner);
+			case EField(owner, field, kind):
+				if (kind == Safe)
+					throw failure("safe navigation cannot be used in a case pattern");
+				final charCode = tryCharCodePattern(owner, field);
+				if (charCode != null) charCode else PEnumValue(patternPath(pattern));
 			case ECall(callee, arguments):
+				if (arguments == null)
+					throw failure("a call pattern has no argument list");
 				final name = patternPath(callee);
 				if (name.indexOf(".") < 0 && !isConstructorName(name))
 					throw failure("a call pattern needs a constructor name; `" + name + "` is not one");
@@ -246,21 +248,81 @@ class MacroSyntaxImport {
 				final bareWildcardSuffix = last != null && last.expr != null && last.expr.match(EConst(CIdent("_")));
 				PEnumExtract(name, [for (argument in arguments) patternOf(argument)], bareWildcardSuffix);
 			case EBinop(OpOr, left, right): POr(alternatives(left).concat(alternatives(right)));
-			case EBinop(OpAssign, {expr: EConst(CIdent(name))}, inner) if (!isConstructorName(name)): PCapture(identifier(name), patternOf(inner));
-			case EVars([variable]) if (variable.expr == null && variable.type == null): PCapture(identifier(variable.name), PWildcard);
+			case EBinop(OpAssign, left, inner): assignCapturePattern(left, inner);
+			case EVars(variables):
+				if (variables == null || variables.length != 1)
+					throw failure("a `var` case pattern must declare one variable");
+				final variable = variables[0];
+				if (variable == null || variable.expr != null || variable.type != null)
+					throw failure("a `var` case pattern cannot carry a type or initializer");
+				PCapture(identifier(variable.name), PWildcard);
 			case EParenthesis(inner): patternOf(inner);
-			case EArrayDecl(items): PArray([for (item in items) patternOf(item)]);
-			case EObjectDecl(fields): PObject([for (field in fields) field.field], [for (field in fields) patternOf(field.expr)]);
+			case EArrayDecl(items):
+				if (items == null)
+					throw failure("an array pattern has no element list");
+				PArray([for (item in items) patternOf(item)]);
+			case EObjectDecl(fields):
+				if (fields == null)
+					throw failure("an object pattern has no field list");
+				final names = new Array<String>();
+				final patterns = new Array<HxSwitchPattern>();
+				for (field in fields) {
+					if (field == null)
+						throw failure("an object pattern field entry is missing");
+					names.push(field.field);
+					patterns.push(patternOf(field.expr));
+				}
+				PObject(names, patterns);
 			// `case {}:` is an empty block upstream; the parser reads it as an empty object pattern.
-			case EBlock([]): PObject([], []);
+			case EBlock(entries):
+				if (entries != null && entries.length == 0) PObject([], []) else throw failure("a non-empty block is not a case pattern");
 			case ECast(inner, null): PEnumValue(patternPath(inner));
 			case _: throw failure("this case pattern has no parser form yet");
 		};
 	}
 
+	static function negatedPattern(inner:Null<Expr>):HxSwitchPattern {
+		if (inner == null || inner.expr == null)
+			throw failure("a negated case pattern is missing its operand");
+		final shape:ExprDef = inner.expr;
+		return switch shape {
+			case EConst(CInt(text, null)): integerPattern(text, true);
+			case EConst(CFloat(text, null)): floatPattern(text, true);
+			case _: throw failure("only numeric literals can be negated in a case pattern");
+		};
+	}
+
+	static function tryCharCodePattern(owner:Null<Expr>, field:String):Null<HxSwitchPattern> {
+		if (field != "code" || owner == null || owner.expr == null)
+			return null;
+		final shape:ExprDef = owner.expr;
+		return switch shape {
+			case EConst(CString(text, _)):
+				if (text == null || text.length != 1)
+					throw failure("a char-code pattern needs exactly one character");
+				PInt(text.charCodeAt(0));
+			case _:
+				null;
+		};
+	}
+
+	static function assignCapturePattern(left:Null<Expr>, inner:Null<Expr>):HxSwitchPattern {
+		if (left == null || left.expr == null)
+			throw failure("an assignment capture pattern has no target");
+		final shape:ExprDef = left.expr;
+		return switch shape {
+			case EConst(CIdent(name)) if (!isConstructorName(name)):
+				PCapture(identifier(name), patternOf(inner));
+			case _:
+				throw failure("an assignment capture pattern requires a lower-case binding name");
+		};
+	}
+
 	/** The parser flattens `a | b | c` into one or-pattern; a parenthesized one stays nested. */
-	static function alternatives(pattern:Expr):Array<HxSwitchPattern> {
-		final shape:ExprDef = pattern == null ? null : pattern.expr;
+	static function alternatives(pattern:Null<Expr>):Array<HxSwitchPattern> {
+		if (pattern == null || pattern.expr == null)
+			throw failure("a case pattern is missing");
+		final shape:ExprDef = pattern.expr;
 		return switch shape {
 			case EBinop(OpOr, left, right): alternatives(left).concat(alternatives(right));
 			case _: [patternOf(pattern)];
@@ -272,21 +334,90 @@ class MacroSyntaxImport {
 		return first >= "A".code && first <= "Z".code;
 	}
 
-	static function patternPath(expression:Expr):String {
-		final shape:ExprDef = expression == null ? null : expression.expr;
+	static function patternPath(expression:Null<Expr>):String {
+		if (expression == null || expression.expr == null)
+			throw failure("a case pattern name must be a dotted path");
+		final shape:ExprDef = expression.expr;
 		return switch shape {
 			case EConst(CIdent(name)): identifier(name);
-			case EField(owner, field, _): patternPath(owner) + "." + identifier(field);
+			case EField(owner, field, kind):
+				if (kind == Safe)
+					throw failure("safe navigation cannot be used in a case pattern path");
+				patternPath(owner) + "." + identifier(field);
 			case _: throw failure("a case pattern name must be a dotted path");
 		};
 	}
 
-	static function patternInt(text:String):Int {
-		final value = Std.parseInt(text);
-		if (value == null)
-			throw failure("the integer case pattern `" + text + "` is not an Int");
-		return value;
+	static function integerPattern(written:String, negated:Bool):HxSwitchPattern {
+		if (written == null || written.length == 0)
+			throw failure("an integer case pattern is empty");
+		if (negated && StringTools.startsWith(written, "-"))
+			throw failure("integer case pattern `" + written + "` cannot be negated twice");
+		final text = negated ? "-" + written : written;
+		return switch integerConstant(text) {
+			case EInt(value): PInt(value);
+			case EFloat(value):
+				final cleaned = StringTools.replace(written, "_", "");
+				final negative = negated || StringTools.startsWith(cleaned, "-");
+				final magnitude = StringTools.startsWith(cleaned, "-") ? cleaned.substr(1) : cleaned;
+				PFloat(HxFloatPatternText.of(magnitude, Math.abs(value), negative));
+			case _:
+				throw failure("the integer case pattern `" + written + "` is not a number");
+		};
 	}
+
+	static function floatPattern(written:String, negated:Bool):HxSwitchPattern {
+		if (written == null || written.length == 0)
+			throw failure("a float case pattern is empty");
+		final cleaned = StringTools.replace(written, "_", "");
+		final startsNegative = StringTools.startsWith(cleaned, "-");
+		if (negated && startsNegative)
+			throw failure("float case pattern `" + written + "` cannot be negated twice");
+		final negative = negated || startsNegative;
+		final magnitude = startsNegative ? cleaned.substr(1) : cleaned;
+		if (!isValidUnsignedFloatText(magnitude))
+			throw failure("float case pattern `" + written + "` is not a valid Float");
+		final parsed = Std.parseFloat(magnitude);
+		if (Math.isNaN(parsed))
+			throw failure("float case pattern `" + written + "` is not a valid Float");
+		return PFloat(HxFloatPatternText.of(magnitude, parsed, negative));
+	}
+
+	static function isValidUnsignedFloatText(text:String):Bool {
+		if (text == null || text.length == 0)
+			return false;
+		var index = 0;
+		var sawDigit = false;
+		while (index < text.length && isAsciiDigit(text.charCodeAt(index))) {
+			sawDigit = true;
+			index++;
+		}
+		if (index < text.length && text.charCodeAt(index) == ".".code) {
+			index++;
+			while (index < text.length && isAsciiDigit(text.charCodeAt(index))) {
+				sawDigit = true;
+				index++;
+			}
+		}
+		if (!sawDigit)
+			return false;
+		if (index < text.length && (text.charCodeAt(index) == "e".code || text.charCodeAt(index) == "E".code)) {
+			index++;
+			if (index < text.length && (text.charCodeAt(index) == "+".code || text.charCodeAt(index) == "-".code))
+				index++;
+			var sawExpDigit = false;
+			while (index < text.length && isAsciiDigit(text.charCodeAt(index))) {
+				sawExpDigit = true;
+				index++;
+			}
+			if (!sawExpDigit)
+				return false;
+		}
+		return index == text.length;
+	}
+
+	static inline function isAsciiDigit(code:Int):Bool
+		return code >= "0".code && code <= "9".code;
 
 	/**
 		An inline markup literal: `@:markup` on the string of its source text, as Haxe 4.3.7's parser

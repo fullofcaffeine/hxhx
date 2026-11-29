@@ -217,6 +217,22 @@ class MacroSyntaxWireWriter {
 			expr(value);
 	}
 
+	/**
+		Encode `ESwitch`'s default expression, preserving Haxe 4.3.7's three distinct states:
+		absent (`null` -> `_`), empty `default:` (`{expr: null, pos: ...}` -> `E` + optional pos),
+		and non-empty default body (`expr(value)`).
+	**/
+	public function optionalSwitchDefault(value:Null<Expr>):Void {
+		if (value == null) {
+			absent();
+		} else if (value.expr == null) {
+			out.add("E");
+			optionalPosition(value.pos);
+		} else {
+			expr(value);
+		}
+	}
+
 	public function exprs(values:Array<Expr>):Void {
 		if (values == null)
 			throw "macro syntax wire: a required expression list is missing";
@@ -303,7 +319,7 @@ class MacroSyntaxWireWriter {
 				tag("ESwitch");
 				expr(e);
 				switchCases(cases);
-				optionalExpr(edef);
+				optionalSwitchDefault(edef);
 			case ETry(e, catches):
 				tag("ETry");
 				expr(e);
@@ -1021,6 +1037,16 @@ class MacroSyntaxWireReader {
 	function optionalExpr():Null<Expr>
 		return absent() ? null : expr();
 
+	function optionalSwitchDefault():Null<Expr> {
+		if (absent())
+			return null;
+		if (peek() == "E") {
+			cursor++;
+			return {expr: null, pos: optionalPosition()};
+		}
+		return expr();
+	}
+
 	function exprs():Array<Expr> {
 		final total = count();
 		final out = new Array<Expr>();
@@ -1089,7 +1115,7 @@ class MacroSyntaxWireReader {
 			case "ESwitch":
 				final e = expr();
 				final cases = switchCases();
-				final edef = optionalExpr();
+				final edef = optionalSwitchDefault();
 				ESwitch(e, cases, edef);
 			case "ETry":
 				final e = expr();

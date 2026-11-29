@@ -11,9 +11,11 @@ class Main {
 				case "s": 2;
 				case null: 3;
 				case true: 4;
-				case -1: 5;
-				case 1.5: 6;
-				case _: 7;
+				case false: 5;
+				case -1: 6;
+				case 1.5: 7;
+				case -2.5: 8;
+				case _: 9;
 			})),
 			Syntax.show((switch x {
 				case A: 1;
@@ -21,6 +23,7 @@ class Main {
 				case B(_): 2;
 				case C(v, _): v;
 				case haxe.ds.Option.Some(o): o;
+				case Foo.code: 3;
 			})),
 			Syntax.show((switch x {
 				case A | B: 1;
@@ -30,6 +33,7 @@ class Main {
 			Syntax.show((switch x {
 				case 2, 3: 1;
 				case A, B(_): 2;
+				case 4, 5 if (ok): 3;
 			})),
 			Syntax.show((switch x {
 				case v if (v > 1): v;
@@ -53,14 +57,17 @@ class Main {
 				default: "b";
 			})),
 			Syntax.show((switch x {
-				case 1:
-				case 2 if (y):
-				case 3: 4;
+				case 1: "a";
+				default:
 			})),
-			Syntax.show((switch 1 {
-				case 2, 3:
-				case 4 if (5):
-				case 6:
+			Syntax.show((switch x {
+				case 10, 11:
+				case 12 if (flag):
+				case 13:
+			})),
+			Syntax.show((switch x {})),
+			Syntax.show((switch x {
+				default:
 			}))
 		];
 		for (line in lines)

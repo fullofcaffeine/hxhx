@@ -226,9 +226,10 @@ class MacroSyntaxExport {
 	/**
 		`switch e { case p1, p2 if (g): body; default: d }` as upstream parses it: one case per arm with
 		its pattern expressions (a comma list gives several), its guard, and its body as a block, or
-		null when the arm is empty; the arm written `default:` is the separate default. Every pattern
-		node receives the position of its arm's body, which lets an empty arm come back with its
-		position when the syntax is imported.
+		null when the arm is empty; the arm written `default:` is the separate default, represented as
+		`{expr: null, pos: null}` when its body is empty (distinguishing empty `default:` from no
+		default at all, which is `null`). Every pattern node receives the position of its arm's body,
+		which lets an empty case arm come back with its position when the syntax is imported.
 	**/
 	function switchDefinition(subject:HxExpr, patterns:Array<HxSwitchPattern>, bodies:Array<HxExpr>, defaultArm:Null<Int>, position:Position):ExprDef {
 		if (patterns.length != bodies.length)
@@ -243,8 +244,9 @@ class MacroSyntaxExport {
 			};
 			final empty = body.match(ESourceGroup([], _));
 			if (defaultArm != null && index == defaultArm) {
-				// Upstream's macro view of an empty `default:` is a null default, as for no default.
-				otherwise = empty ? null : child(body, armPosition);
+				// Upstream Haxe 4.3.7 distinguishes an empty `default:` from an absent default by
+				// storing `{expr: null, pos: null}` instead of `null` (`grammar.mly`).
+				otherwise = empty ? {expr: null, pos: null} : child(body, armPosition);
 				continue;
 			}
 			var pattern = patterns[index];
@@ -298,7 +300,18 @@ class MacroSyntaxExport {
 						{field: names[index], expr: patternExpr(fields[index], position), quotes: Unquoted}
 				]);
 			// `case var x:` and `case x = _:` read the same; upstream's spelling is `var x`.
-			case PCapture(name, PWildcard): EVars([{name: name, type: null, expr: null}]);
+			case PCapture(name, PWildcard):
+				EVars([
+					{
+						name: name,
+						namePos: position,
+						type: null,
+						expr: null,
+						isFinal: false,
+						isStatic: false,
+						meta: []
+					}
+				]);
 			case PCapture(name, inner): EBinop(OpAssign, make(EConst(CIdent(name))), patternExpr(inner, position));
 			case PArray(items): EArrayDecl([for (item in items) patternExpr(item, position)]);
 			case PBind(name): EConst(CIdent(name));
