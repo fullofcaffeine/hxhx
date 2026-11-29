@@ -10,28 +10,31 @@
 	`fits(expected, actual)` is the caller's function-type acceptance for the constructor type
 	against F.
 **/
-function accepts(index:TyperIndex, target:TyType, actual:TyType, fits:(TyType, TyType) -> Bool):Null<Bool> {
-	final identity = target.getNominalIdentity();
-	if (identity == null || identity.getCanonicalName() != "haxe.Constraints.Constructible" || target.getTypeArguments().length != 1)
-		return null;
-	final expected = target.getTypeArguments()[0];
-	if (actual.getTypeParameterIdentity() != null || actual.getNominalIdentity() == null)
+final class TyConstructibleBound {
+	public static function accepts(index:TyperIndex, target:TyType, actual:TyType, fits:(TyType, TyType) -> Bool):Null<Bool> {
+		final identity = target.getNominalIdentity();
+		if (identity == null || identity.getCanonicalName() != "haxe.Constraints.Constructible" || target.getTypeArguments().length != 1)
+			return null;
+		final expected = target.getTypeArguments()[0];
+		if (actual.getTypeParameterIdentity() != null || actual.getNominalIdentity() == null)
+			return false;
+		final path = TypedConstructorPath.select(index, actual);
+		if (path == null || !Std.isOfType(path.getOwner(), TyClassInfo))
+			return false;
+		final owner = path.getOwner();
+		final ownerType = path.getOwnerType();
+		final bindings = TyTypeSubstitution.bind(TyNominalApplication.parameterIds(owner), ownerType.getTypeArguments(),
+			owner.getIdentity().getCanonicalName());
+		for (signature in owner.instanceMethodCandidates("new")) {
+			final declaration = owner.declarationForSignature(signature);
+			if (declaration == null || !declaration.getIsPublic())
+				continue;
+			final callable = TyTypeSubstitution.apply(TyCallableSignature.fromDeclaration(declaration, signature).getFunctionType(), bindings);
+			// Upstream's constructor field type returns Void, not the allocated instance.
+			final constructor = callable.withFunctionTypes(callable.getFunctionArguments(), TyType.fromHintText("Void"));
+			if (fits(expected, constructor))
+				return true;
+		}
 		return false;
-	final path = TypedConstructorPath.select(index, actual);
-	if (path == null || !Std.isOfType(path.getOwner(), TyClassInfo))
-		return false;
-	final owner = path.getOwner();
-	final ownerType = path.getOwnerType();
-	final bindings = TyTypeSubstitution.bind(TyNominalApplication.parameterIds(owner), ownerType.getTypeArguments(), owner.getIdentity().getCanonicalName());
-	for (signature in owner.instanceMethodCandidates("new")) {
-		final declaration = owner.declarationForSignature(signature);
-		if (declaration == null || !declaration.getIsPublic())
-			continue;
-		final callable = TyTypeSubstitution.apply(TyCallableSignature.fromDeclaration(declaration, signature).getFunctionType(), bindings);
-		// Upstream's constructor field type returns Void, not the allocated instance.
-		final constructor = callable.withFunctionTypes(callable.getFunctionArguments(), TyType.fromHintText("Void"));
-		if (fits(expected, constructor))
-			return true;
 	}
-	return false;
 }
