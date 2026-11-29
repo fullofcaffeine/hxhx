@@ -23,6 +23,46 @@ class M14MacroQuotationExportTest {
 	static function masked(text:String):String
 		return quotedPositionNumbers.replace(positionNumbers.replace(text, "min : _, max : _"), "field : \"$1\", expr : { expr : EConst(CInt(\"_\"");
 
+	static function checkAuthoredParsePos():Void {
+		final source = "class P { static function a(p:haxe.macro.Expr.Position) return macro @:pos(p) 1; static function b(p:haxe.macro.Expr.Position, x:Int) return macro @:pos(p) $v{x}; }";
+		final decl = ParserStage.parseAuthored(source, "Probe.hx").getDecl();
+		final functions = HxClassDecl.getFunctions(HxModuleDecl.getMainClass(decl));
+		if (functions.length != 2)
+			throw "expected 2 authored functions, got " + functions.length;
+		final position:Position = {file: "Probe.hx", min: 0, max: 0};
+		function exportReturn(fn:HxFunctionDecl):String {
+			final body = HxFunctionDecl.getBody(fn);
+			final returned = switch body[0] {
+				case SReturn(expr, _): expr;
+				case _: throw "expected SReturn in authored probe";
+			};
+			final exported = new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx")).quotation(returned, position);
+			return new haxe.macro.Printer().printExpr(exported);
+		}
+		final first = exportReturn(functions[0]);
+		if (first != '({ expr : EConst(CInt("1", null)), pos : p } : haxe.macro.Expr)')
+			throw "authored `macro @:pos(p) 1` mismatch: " + first;
+		final second = exportReturn(functions[1]);
+		if (second != "(haxe.macro.Context.makeExpr(x, p) : haxe.macro.Expr)")
+			throw "authored `macro @:pos(p) $v{x}` mismatch: " + second;
+	}
+
+	static function expectExportFailure(label:String, code:String, expectedSubstring:String):Void {
+		final position:Position = {file: "Probe.txt", min: 0, max: 0};
+		var caught:Null<String> = null;
+		try {
+			new MacroSyntaxExport(new MacroSyntaxPositions("Probe.txt")).quotation(HxParser.parseExprText(code), position);
+		} catch (error:String) {
+			caught = error;
+		}
+		if (caught == null)
+			throw "expected export failure for " + label;
+		if (!StringTools.startsWith(caught, "macro syntax export:"))
+			throw label + " must fail with `macro syntax export:` prefix, got: " + caught;
+		if (caught.indexOf(expectedSubstring) < 0)
+			throw label + " error missing `" + expectedSubstring + "`, got: " + caught;
+	}
+
 	static function main():Void {
 		final lines = File.getContent(FIXTURE + "/expected.txt").split("\n").filter(line -> line.length > 0);
 		if (lines.length == 0 || lines.length % 2 != 0)
@@ -41,6 +81,9 @@ class M14MacroQuotationExportTest {
 		}
 		if (failures.length > 0)
 			throw failures.length + " quotation(s) differ from upstream:\n" + failures.join("\n");
+		checkAuthoredParsePos();
+		expectExportFailure("macro class", "macro class Foo {}", "macro class");
+		expectExportFailure("package splice", "macro $p{parts}", "$p{}");
 		Sys.println("M14_MACRO_QUOTATION_EXPORT:PASS");
 	}
 }

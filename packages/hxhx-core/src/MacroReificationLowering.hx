@@ -153,9 +153,15 @@ class MacroReificationLowering {
 	**/
 	public static function exportQuotation(quoted:HxExpr, wrappers:Null<Array<String>>, positions:MacroSyntaxPositions, root:Position):HxExpr {
 		if (wrappers != null && wrappers.indexOf("class") >= 0)
-			throw failure("`macro class` quotations are not exported yet (haxe_ocaml-9sj5p.5.4)");
+			throw "macro syntax export: `macro class` quotations are not exported yet (haxe_ocaml-9sj5p.5.4)";
 		final lowering = new MacroReificationLowering(positions, root, _ -> TyType.unknown(), false, true);
-		return ECheckType(lowering.construction(quoted, wrappers), "haxe.macro.Expr");
+		try {
+			return ECheckType(lowering.construction(quoted, wrappers), "haxe.macro.Expr");
+		} catch (error:String) {
+			if (StringTools.startsWith(error, "macro reification: "))
+				throw "macro syntax export: " + error.substr("macro reification: ".length);
+			throw error;
+		}
 	}
 
 	/** The construction syntax of `quoted`, inside its `untyped` wrappers. */
@@ -215,18 +221,20 @@ class MacroReificationLowering {
 					case "__hxhx_macro_block_splice": hole(BlockHole(payload(marker, arguments)));
 					case "__hxhx_macro_a_splice": hole(ArrayHole(payload(marker, arguments)));
 					case "__hxhx_macro_v_splice": hole(ValueHole(payload(marker, arguments)));
-					case "__hxhx_macro_p_splice": throw failure("`$p{}` is not lowered yet");
+					case "__hxhx_macro_p_splice": throw error(exporting ? "`$p{}` is not exported yet" : "`$p{}` is not lowered yet");
 					case "__hxhx_macro_if":
 						if (arguments.length != 3)
-							throw failure("a quoted `if` requires a condition and a branch");
+							throw error("a quoted `if` requires a condition and a branch");
 						final whenFalse = arguments[2].match(EIdent("__hxhx_macro_missing_else")) ? null : child(arguments[2]);
 						EIf(child(arguments[0]), child(arguments[1]), whenFalse);
-					case _: throw failure("unsupported splice `" + marker + "`");
+					case _: throw error("unsupported splice `" + marker + "`");
 				}
 			case ECall(EIdent("__hxhx_expr_meta"), [EString(name), EString(argumentText), inner]):
 				metadata(name, argumentText, inner, child);
+			case ECall(EIdent(marker), [EString(":pos"), EString(argumentText), inner]) if (marker == HxAuthoredSyntax.META):
+				metadata("pos", argumentText, inner, child);
 			case EIdent("__hxhx_macro_missing_else"):
-				throw failure("a quoted `if` branch is missing");
+				throw error("a quoted `if` branch is missing");
 			case ENew(typePath, arguments) if (StringTools.startsWith(typePath, TYPE_PATH_SPLICE_PREFIX)):
 				final name = holeName(TypePathHole(EIdent(typePath.substr(TYPE_PATH_SPLICE_PREFIX.length))));
 				ENew({
@@ -272,13 +280,14 @@ class MacroReificationLowering {
 	/**
 		The constant for a `$v{payload}` whose static type is `type`; `at` is the position syntax.
 		Syntax a macro receives keeps upstream's run-time conversion instead (`exportQuotation`).
+		When `@:pos(p)` overrides the position, `at` is already a `Position` expression, so upstream
+		passes it directly to `Context.makeExpr(payload, p)` without `Context.makePosition(...)`.
 	**/
-	function value(payload:HxExpr, at:HxExpr):HxExpr {
-		if (exporting)
-			return ECall(HxRootedPath.expression("haxe.macro.Context.makeExpr", false), [
-				payload,
-				ECall(HxRootedPath.expression("haxe.macro.Context.makePosition", false), [at])
-			]);
+	function value(payload:HxExpr, at:HxExpr, positionOverridden:Bool):HxExpr {
+		if (exporting) {
+			final positionArgument = positionOverridden ? at : ECall(HxRootedPath.expression("haxe.macro.Context.makePosition", false), [at]);
+			return ECall(HxRootedPath.expression("haxe.macro.Context.makeExpr", false), [payload, positionArgument]);
+		}
 		return valueOfType(payload, valueType(payload), at);
 	}
 
@@ -343,6 +352,9 @@ class MacroReificationLowering {
 		final arguments = type.getTypeArguments();
 		return arguments.length == 1 ? arguments[0] : null;
 	}
+
+	function error(message:String):String
+		return (exporting ? "macro syntax export: " : "macro reification: ") + message;
 
 	static function failure(message:String):String
 		return "macro reification: " + message;

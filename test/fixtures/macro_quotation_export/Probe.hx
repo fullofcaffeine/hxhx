@@ -17,7 +17,24 @@ class Probe {
 		"macro macro 1",
 		"macro { var a = 1; a; }",
 		"macro [1, 2]",
-		"macro new String(\"s\")"
+		"macro new String(\"s\")",
+		"macro [$a{xs}]",
+		"macro f($a{xs})",
+		"macro $a{xs}",
+		"macro $b{es}",
+		"macro new pack.Mod.Sub()",
+		"macro untyped 1",
+		"macro if (c) a",
+		"macro if (c) a else b",
+		"macro o.$field",
+		"macro new $tp()",
+		"macro @:pos(p) 1",
+		"macro @:pos(p) $v{x}",
+		"macro function(x:Int) return x",
+		"macro function(x:Int = 1) return x",
+		"macro function(?x:Int) return x",
+		"macro function<T>(x:T) return x",
+		"macro function<T:String>(x:T) return x"
 	];
 
 	static function main() {

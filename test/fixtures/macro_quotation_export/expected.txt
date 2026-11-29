@@ -20,3 +20,37 @@ macro [1, 2]
   => ({ expr : EArrayDecl([{ expr : EConst(CInt("1", null)), pos : { file : "Probe.txt", min : 7, max : 8 } }, { expr : EConst(CInt("2", null)), pos : { file : "Probe.txt", min : 10, max : 11 } }]), pos : { file : "Probe.txt", min : 6, max : 12 } } : haxe.macro.Expr)
 macro new String("s")
   => ({ expr : ENew({ pack : [], name : "String", params : [] }, [{ expr : EConst(CString("s", DoubleQuotes)), pos : { file : "Probe.txt", min : 17, max : 20 } }]), pos : { file : "Probe.txt", min : 6, max : 21 } } : haxe.macro.Expr)
+macro [$a{xs}]
+  => ({ expr : EArrayDecl(xs), pos : { file : "Probe.txt", min : 6, max : 14 } } : haxe.macro.Expr)
+macro f($a{xs})
+  => ({ expr : ECall({ expr : EConst(CIdent("f")), pos : { file : "Probe.txt", min : 6, max : 7 } }, xs), pos : { file : "Probe.txt", min : 6, max : 15 } } : haxe.macro.Expr)
+macro $a{xs}
+  => ({ expr : EArrayDecl(xs), pos : { file : "Probe.txt", min : 8, max : 12 } } : haxe.macro.Expr)
+macro $b{es}
+  => ({ expr : EBlock(es), pos : { file : "Probe.txt", min : 8, max : 12 } } : haxe.macro.Expr)
+macro new pack.Mod.Sub()
+  => ({ expr : ENew({ pack : ["pack"], name : "Mod", params : [], sub : "Sub" }, []), pos : { file : "Probe.txt", min : 6, max : 24 } } : haxe.macro.Expr)
+macro untyped 1
+  => ({ expr : EUntyped({ expr : EConst(CInt("1", null)), pos : { file : "Probe.txt", min : 14, max : 15 } }), pos : { file : "Probe.txt", min : 6, max : 15 } } : haxe.macro.Expr)
+macro if (c) a
+  => ({ expr : EIf({ expr : EConst(CIdent("c")), pos : { file : "Probe.txt", min : 10, max : 11 } }, { expr : EConst(CIdent("a")), pos : { file : "Probe.txt", min : 13, max : 14 } }, null), pos : { file : "Probe.txt", min : 6, max : 14 } } : haxe.macro.Expr)
+macro if (c) a else b
+  => ({ expr : EIf({ expr : EConst(CIdent("c")), pos : { file : "Probe.txt", min : 10, max : 11 } }, { expr : EConst(CIdent("a")), pos : { file : "Probe.txt", min : 13, max : 14 } }, { expr : EConst(CIdent("b")), pos : { file : "Probe.txt", min : 20, max : 21 } }), pos : { file : "Probe.txt", min : 6, max : 21 } } : haxe.macro.Expr)
+macro o.$field
+  => ({ expr : EField({ expr : EConst(CIdent("o")), pos : { file : "Probe.txt", min : 6, max : 7 } }, field, Normal), pos : { file : "Probe.txt", min : 6, max : 14 } } : haxe.macro.Expr)
+macro new $tp()
+  => ({ expr : ENew(tp, []), pos : { file : "Probe.txt", min : 6, max : 15 } } : haxe.macro.Expr)
+macro @:pos(p) 1
+  => ({ expr : EConst(CInt("1", null)), pos : p } : haxe.macro.Expr)
+macro @:pos(p) $v{x}
+  => (haxe.macro.Context.makeExpr(x, p) : haxe.macro.Expr)
+macro function(x:Int) return x
+  => ({ expr : EFunction(FAnonymous, { args : [{ name : "x", opt : false, type : TPath({ pack : [], name : "Int", params : [] }) }], ret : null, expr : { expr : EReturn({ expr : EConst(CIdent("x")), pos : { file : "Probe.txt", min : 29, max : 30 } }), pos : { file : "Probe.txt", min : 22, max : 30 } }, params : [] }), pos : { file : "Probe.txt", min : 6, max : 30 } } : haxe.macro.Expr)
+macro function(x:Int = 1) return x
+  => ({ expr : EFunction(FAnonymous, { args : [{ name : "x", opt : false, type : TPath({ pack : [], name : "Int", params : [] }), value : { expr : EConst(CInt("1", null)), pos : { file : "Probe.txt", min : 23, max : 24 } } }], ret : null, expr : { expr : EReturn({ expr : EConst(CIdent("x")), pos : { file : "Probe.txt", min : 33, max : 34 } }), pos : { file : "Probe.txt", min : 26, max : 34 } }, params : [] }), pos : { file : "Probe.txt", min : 6, max : 34 } } : haxe.macro.Expr)
+macro function(?x:Int) return x
+  => ({ expr : EFunction(FAnonymous, { args : [{ name : "x", opt : true, type : TPath({ pack : [], name : "Int", params : [] }) }], ret : null, expr : { expr : EReturn({ expr : EConst(CIdent("x")), pos : { file : "Probe.txt", min : 30, max : 31 } }), pos : { file : "Probe.txt", min : 23, max : 31 } }, params : [] }), pos : { file : "Probe.txt", min : 6, max : 31 } } : haxe.macro.Expr)
+macro function<T>(x:T) return x
+  => ({ expr : EFunction(FAnonymous, { args : [{ name : "x", opt : false, type : TPath({ pack : [], name : "T", params : [] }) }], ret : null, expr : { expr : EReturn({ expr : EConst(CIdent("x")), pos : { file : "Probe.txt", min : 30, max : 31 } }), pos : { file : "Probe.txt", min : 23, max : 31 } }, params : [{ name : "T", constraints : null, params : [] }] }), pos : { file : "Probe.txt", min : 6, max : 31 } } : haxe.macro.Expr)
+macro function<T:String>(x:T) return x
+  => ({ expr : EFunction(FAnonymous, { args : [{ name : "x", opt : false, type : TPath({ pack : [], name : "T", params : [] }) }], ret : null, expr : { expr : EReturn({ expr : EConst(CIdent("x")), pos : { file : "Probe.txt", min : 37, max : 38 } }), pos : { file : "Probe.txt", min : 30, max : 38 } }, params : [{ name : "T", constraints : [TPath({ pack : [], name : "String", params : [] })], params : [] }] }), pos : { file : "Probe.txt", min : 6, max : 38 } } : haxe.macro.Expr)
