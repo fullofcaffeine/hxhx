@@ -176,9 +176,11 @@ class MacroSyntaxImport {
 		The right side of `x is T` in the parser's form. A type path without arguments is the path
 		written as an expression, read with the expression parser exactly as the parser reads it
 		after `is`; a type with arguments is `__hxhx_is_type_arguments` with its compact text.
-		Upstream accepts only type paths there.
+		Non-`TPath` complex types are not imported yet and fail closed.
 	**/
-	static function isOperand(type:ComplexType):HxExpr {
+	static function isOperand(type:Null<ComplexType>):HxExpr {
+		if (type == null)
+			throw failure("the `is` operator is missing its type");
 		return switch type {
 			case TPath(path) if (path.params == null || path.params.length == 0):
 				final text = typePathText(path);
@@ -380,14 +382,11 @@ class MacroSyntaxImport {
 	}
 
 	/**
-		The parser's two loop bindings: `name in iterable`, and `key => value in iterable`, which
-		the public tree nests as `key => (value in iterable)`. Each level is matched separately;
-		the bootstrap OCaml backend does not lower a structure pattern nested in an enum pattern.
-	**/
-	/**
-		A loop whose head is `name in iterable` or `key => value in iterable`, with plain names, is
-		the parser's `ESourceFor`. Upstream parses any other head expression (`for (1) "foo"`), and the
-		parser keeps it as `__hxhx_for_expression(iterator, body)`.
+		A loop whose head is `name in iterable` or `key => value in iterable`, with plain names
+		(not reserved literal/receiver keywords), is the parser's `ESourceFor`. Upstream parses any
+		other head expression (`for (0) "body"`), and the parser keeps it as
+		`__hxhx_for_expression(iterator, body)`. Each level is matched separately because the
+		bootstrap OCaml backend does not lower a structure pattern nested in an enum pattern.
 	**/
 	function sourceFor(iterator:Expr, body:Expr, expression:Expr):HxExpr {
 		if (iterator == null)
@@ -409,10 +408,21 @@ class MacroSyntaxImport {
 	}
 
 	static function isLoopName(binding:Null<Expr>):Bool {
-		if (binding == null)
+		if (binding == null || binding.expr == null)
 			return false;
 		final shape:ExprDef = binding.expr;
-		return shape.match(EConst(CIdent(_)));
+		return switch shape {
+			case EConst(CIdent(name)):
+				name != null
+				&& name.length > 0
+				&& name != "true"
+				&& name != "false"
+				&& name != "null"
+				&& name != "this"
+				&& name != "super";
+			case _:
+				false;
+		};
 	}
 
 	static function loopName(binding:Expr):String {

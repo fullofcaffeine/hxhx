@@ -72,13 +72,17 @@ class M14ForExpressionSyntaxTest {
 		}
 		Sys.println("FOR_EXPRESSION_ROUND_TRIP:PASS");
 
-		// The unit suite's spec line: the quotation parses and lowers.
-		final statements = HxParser.parseFunctionBodyText('var efor = macro for (1) "foo";');
+		// Arbitrary expression head inside a `macro` quotation parses and lowers to an `EFor` construction.
+		final statements = HxParser.parseFunctionBodyText('var loopExpr = macro for (0) "body";');
 		final quoted = switch statements {
-			case [SVar("efor", _, EMacroExpr(quoted, wrappers), _, _)]: {expression: quoted, wrappers: wrappers};
-			case _: throw "the spec line did not parse as a quotation: " + statements;
+			case [SVar("loopExpr", _, EMacroExpr(quoted, wrappers), _, _)]: {expression: quoted, wrappers: wrappers};
+			case _: throw "the quotation did not parse as EMacroExpr: " + statements;
 		};
-		MacroReificationLowering.lowerExpression(quoted.expression, quoted.wrappers, "spec.hx", new HxPos(0, 1, 1), _ -> TyType.unknown(), false, false);
+		final lowered = MacroReificationLowering.lowerExpression(quoted.expression, quoted.wrappers, "probe.hx", new HxPos(0, 1, 1), _ -> TyType.unknown(),
+			false, false);
+		final loweredFingerprint = TypedBodyFingerprint.exactExpression(lowered);
+		require(loweredFingerprint.indexOf("EFor") >= 0 && loweredFingerprint.indexOf("CInt") >= 0,
+			"lowered quotation did not build an EFor(CInt, ...) expression: " + loweredFingerprint);
 		Sys.println("FOR_EXPRESSION_QUOTATION:PASS");
 	}
 }

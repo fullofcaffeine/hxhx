@@ -42,6 +42,25 @@ class M14ByteOrderMarkTest {
 		// Only the start of a file is a header: a mark later in the text is still read as before.
 		final later = HxLexer.tokenize("a" + mark);
 		require(later.length == 3 && later[1].kind.match(TOther(0xFEFF)), "a mark after the first token must stay a token: " + later.map(t -> t.kind));
+
+		// Byte-oriented 3-byte UTF-8 BOM sequence (0xEF 0xBB 0xBF), empty, BOM-only, and truncated prefixes.
+		final utf8Bytes = String.fromCharCode(0xEF) + String.fromCharCode(0xBB) + String.fromCharCode(0xBF);
+		for (authored in [false, true]) {
+			require(packageOf(utf8Bytes + body, authored) == "unit", "3-byte UTF-8 BOM must keep package");
+			require(packageOf(utf8Bytes + utf8Bytes + body, authored) == "unit", "repeated 3-byte UTF-8 BOM must keep package");
+		}
+		final utf8Tokens = HxLexer.tokenize(utf8Bytes + body);
+		require(utf8Tokens[0].kind.match(TKeyword(KPackage)) && utf8Tokens[0].pos.index == 3,
+			"token after 3-byte UTF-8 BOM must start at index 3, got " + utf8Tokens[0].pos.index);
+		final emptyTokens = HxLexer.tokenize("");
+		require(emptyTokens.length == 1 && emptyTokens[0].kind.match(TEof), "empty input must produce TEof");
+		final bomOnlyTokens = HxLexer.tokenize(mark);
+		require(bomOnlyTokens.length == 1 && bomOnlyTokens[0].kind.match(TEof), "BOM-only input must produce TEof");
+		final trunc1 = HxLexer.tokenize(String.fromCharCode(0xEF));
+		require(trunc1.length == 2 && trunc1[0].kind.match(TOther(0xEF)), "single 0xEF must not be skipped as BOM");
+		final trunc2 = HxLexer.tokenize(String.fromCharCode(0xEF) + String.fromCharCode(0xBB));
+		require(trunc2.length == 3 && trunc2[0].kind.match(TOther(0xEF)) && trunc2[1].kind.match(TOther(0xBB)),
+			"truncated 0xEF 0xBB must not be skipped as BOM");
 		Sys.println("BYTE_ORDER_MARK_LEXER:PASS");
 	}
 }

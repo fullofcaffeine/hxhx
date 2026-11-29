@@ -1750,7 +1750,7 @@ class HxParser {
 						case "<":
 							angleDepth++;
 						case ">":
-							if (angleDepth > 0) angleDepth--;
+							if (angleDepth > 0 && (parts.length < 2 || parts[parts.length - 2] != "-")) angleDepth--;
 						case "[":
 							bracketDepth++;
 						case "]":
@@ -2773,13 +2773,16 @@ class HxParser {
 			case "??": 2;
 			case "||": 2;
 			case "&&": 3;
-			case "==" | "!=" | "is": 4;
+			case "==" | "!=": 4;
 			case "|" | "&" | "^": 5;
 			case "<<" | ">>" | ">>>": 5;
 			case "<" | "<=" | ">" | ">=": 5;
 			case "+" | "-": 6;
 			case "*" | "/": 7;
 			case "%": 8;
+			// Upstream parses `is` in `expr_next`, tighter than all binary operators
+			// while prefix unary operators bind inside its left operand (`!x is T` is `(!x) is T`).
+			case "is": 9;
 			case _:
 				0;
 		}
@@ -3312,12 +3315,10 @@ class HxParser {
 			}
 
 			consumeBinop(peekedOp.len);
-			if (op == "is" && isTypePathWithArguments()) {
-				// Upstream reads a type after `is` (grammar.mly `expr_next`), and an expression cannot
-				// hold type arguments, so `x is T<Int>` keeps its type as text in a parser marker.
-				final typeText = readTypeHintText(() -> stop()
-					|| !(cur.kind.match(TIdent(_)) || cur.kind.match(TDot) || isOtherChar("<")));
-				left = binaryExpression(op, left, ECall(EIdent("__hxhx_is_type_arguments"), [EString(typeText)]));
+			if (op == "is") {
+				// Upstream reads a type path after `is` (grammar.mly `expr_next`), then continues
+				// postfix parsing on the `EIs` result (`x is T<Int>.toString()`, `x is T()`, `x is T[0]`).
+				left = parsePostfixSuffix(binaryExpression(op, left, parseIsTypeOperand()), stop);
 				continue;
 			}
 			final nextMin = isRightAssoc(op) ? prec : (prec + 1);
@@ -3329,31 +3330,68 @@ class HxParser {
 	}
 
 	/**
-		Whether a dotted type path with type arguments starts here (`T<Int>`, `haxe.ds.Map<K, V>`).
-		The type after `is` is otherwise read as an expression, which keeps its existing parser form.
-		Nothing is consumed.
+		Reads the dotted type path and optional single balanced `<...>` type-argument list on the
+		right side of `is`, stopping immediately after the closing `>` and never misclassifying
+		adjacent `<=` or `<<` operators as type arguments.
 	**/
-	function isTypePathWithArguments():Bool {
-		final pending = [cur];
-		for (token in [peeked1, peeked2, peeked3])
-			if (token != null)
-				pending.push(token);
-		final lookahead = lex.fork();
-		var index = 0;
-		final nextToken = () -> index < pending.length ? pending[index++] : lookahead.next();
-		if (!nextToken().kind.match(TIdent(_)))
-			return false;
-		while (true) {
-			switch nextToken().kind {
-				case TDot:
-					if (!nextToken().kind.match(TIdent(_)))
-						return false;
-				case TOther(c) if (c == "<".code):
-					return true;
+	function parseIsTypeOperand():HxExpr {
+		final first = readIdent("type name after is");
+		final segments = [first];
+		var sawTypeName = isUppercaseStart(first);
+		var sawSubType = false;
+		while (cur.kind.match(TDot)) {
+			switch peekKind() {
+				case TIdent(next):
+					if (!sawTypeName) {
+						bump();
+						bump();
+						segments.push(next);
+						sawTypeName = isUppercaseStart(next);
+					} else if (!sawSubType && isUppercaseStart(next)) {
+						bump();
+						bump();
+						segments.push(next);
+						sawSubType = true;
+					} else {
+						break;
+					}
 				case _:
-					return false;
+					break;
 			}
 		}
+		if (cur.kind.match(TOther("<".code)) && !nextIsAdjacentOther("=".code) && !nextIsAdjacentOther("<".code)) {
+			var startedAngles = false;
+			final angleText = readTypeHintText(() -> {
+				if (!startedAngles) {
+					startedAngles = true;
+					return false;
+				}
+				return true;
+			});
+			return ECall(EIdent("__hxhx_is_type_arguments"), [EString(segments.join(".") + angleText)]);
+		}
+		if (segments.length == 1 && isUppercaseStart(first) && hasLowercaseAscii(first) && first.indexOf("_") == -1)
+			return EEnumValue(first);
+		var pathExpr:HxExpr = EIdent(first);
+		for (index in 1...segments.length)
+			pathExpr = EField(pathExpr, segments[index]);
+		return pathExpr;
+	}
+
+	static inline function isUppercaseStart(name:String):Bool {
+		if (name == null || name.length == 0)
+			return false;
+		final code = name.charCodeAt(0);
+		return code >= "A".code && code <= "Z".code;
+	}
+
+	static function hasLowercaseAscii(name:String):Bool {
+		for (index in 0...name.length) {
+			final code = name.charCodeAt(index);
+			if (code >= "a".code && code <= "z".code)
+				return true;
+		}
+		return false;
 	}
 
 	function parseExpr(stop:() -> Bool):HxExpr {
@@ -3749,7 +3787,23 @@ class HxParser {
 			return false;
 		if (peekKind().match(TKeyword(KIn)))
 			return true;
-		return peekKind().match(TOther("=".code)) && peekKind2().match(TOther(">".code)) && peekKind3().match(TIdent(_));
+		final pending = [cur];
+		for (token in [peeked1, peeked2, peeked3])
+			if (token != null)
+				pending.push(token);
+		final lookahead = lex.fork();
+		var index = 0;
+		final nextToken = () -> index < pending.length ? pending[index++] : lookahead.next();
+		nextToken(); // first ident (already checked)
+		final eq = nextToken();
+		if (!eq.kind.match(TOther("=".code)))
+			return false;
+		final gt = nextToken();
+		if (!gt.kind.match(TOther(">".code)) || gt.pos.index != eq.pos.index + 1)
+			return false;
+		if (!nextToken().kind.match(TIdent(_)))
+			return false;
+		return nextToken().kind.match(TKeyword(KIn));
 	}
 
 	function consumeBalancedParensForExpr():Void {
