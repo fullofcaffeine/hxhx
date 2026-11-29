@@ -67,10 +67,15 @@ class TyAbstractMethodConversion {
 
 	/** Select an already concrete conversion without borrowing any caller inference variables. */
 	public static function select(index:TyperIndex, expected:TyType, actual:TyType):Null<TyAbstractMethodConversion> {
-		// A nullable destination admits the converted value or literal null.
-		// Null already satisfies that destination and must not invoke a Dynamic-input method.
+		// A nullable or null-accepting destination admits literal null directly and
+		// must not invoke `@:from` conversion methods (e.g. `Map.fromIntMap(null)`).
+		if (expected != null
+			&& actual != null
+			&& actual.isNullLiteral()
+			&& (expected.isNullable() || TyNullArgument.acceptsLiteral(expected, index)))
+			return null;
 		if (expected != null && expected.isNullable())
-			return actual == null || actual.isNullLiteral() ? null : select(index, expected.unwrapNull(), actual);
+			return actual == null ? null : select(index, expected.unwrapNull(), actual);
 		if (!complete(expected) || !complete(actual) || expected.getSemanticKey() == actual.getSemanticKey())
 			return null;
 		// Dynamic erasure has no computation and must not suppress an authored
@@ -160,6 +165,8 @@ class TyAbstractMethodConversion {
 				final assigns = complete(inputType)
 					&& complete(sourceType)
 					&& !inputType.isDynamic()
+					&& !sourceType.isDynamic()
+					&& !sourceType.isNullLiteral()
 					&& TyAssignmentCompatibility.classify(inputType, sourceType, Unchecked) == Compatible;
 				if (!assigns && (!inputType.isDynamic() || !complete(sourceType)))
 					continue;
