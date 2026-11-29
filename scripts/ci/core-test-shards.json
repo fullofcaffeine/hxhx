@@ -99,6 +99,12 @@
       "baselineSeconds": null
     },
     {
+      "id": "compiler-focused-m14-inference",
+      "label": "Typed inference and capture regressions",
+      "minimumTier": "Q2",
+      "baselineSeconds": null
+    },
+    {
       "id": "macro-host-integration",
       "label": "Macro-host integration",
       "minimumTier": "Q2",
@@ -515,7 +521,9 @@
     "test:m14:stage3-native-value-regressions": "compiler-focused-audit",
     "test:m14:cpp-callable-contracts": "compiler-focused-audit",
     "test:m14:js-runtime-regressions": "compiler-focused-audit",
-    "test:m14:typed-inference-and-capture": "compiler-focused-audit",
+    "test:m14:typed-inference-and-capture:1": "compiler-focused-m14-inference",
+    "test:m14:typed-inference-and-capture:2": "compiler-focused-m14-inference",
+    "test:m14:typed-inference-and-capture:3": "compiler-focused-m14-inference",
     "test:m14:neko-untyped-assignment": "compiler-focused-audit",
     "test:m14:neko-static-reflection": "compiler-focused-audit",
     "test:reflaxe-ocaml:control-plan": "compiler-focused-audit",

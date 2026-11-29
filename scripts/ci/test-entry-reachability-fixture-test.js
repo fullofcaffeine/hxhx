@@ -142,6 +142,35 @@ matrixRepo['.github/workflows/ci.yml'] = [
 result = evaluate(writeRepo(matrixRepo))
 assert.deepStrictEqual(result.unreachable, [], 'a matrix list item must be reachable through its script')
 
+// Drop-in M14 suite files are reachable only when the runner and all three shards are reachable.
+const m14DropInFiles = {
+  'scripts/test-m14-typed-inference-and-capture.js': '// runner\n',
+  'test/m14-typed-inference-suite/m14_dropin_test.hxml': '--interp\n',
+  'test/m14-typed-inference-suite/README.md': '# docs\n'
+}
+result = evaluate(writeRepo({
+  ...baseFiles({
+    ...scripts,
+    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2 && npm run test:m14:typed-inference-and-capture:3',
+    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/3',
+    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/3',
+    'test:m14:typed-inference-and-capture:3': 'node scripts/test-m14-typed-inference-and-capture.js --shard 3/3'
+  }, filtered),
+  ...m14DropInFiles
+}))
+assert.ok(!result.unreachable.includes('file:test/m14-typed-inference-suite/m14_dropin_test.hxml'))
+
+result = evaluate(writeRepo({
+  ...baseFiles({
+    ...scripts,
+    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2',
+    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/3',
+    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/3'
+  }, filtered),
+  ...m14DropInFiles
+}))
+assert.ok(result.unreachable.includes('file:test/m14-typed-inference-suite/m14_dropin_test.hxml'))
+
 // An exception needs a reason and a bead id.
 assert.throws(
   () => evaluate(writeRepo(baseFiles(scripts, { 'file:test/filtered_test.hxml': { reason: 'x' } }))),
