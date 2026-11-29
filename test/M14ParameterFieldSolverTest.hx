@@ -48,14 +48,33 @@ class M14ParameterFieldSolverTest {
 		check(solver.published(partiallyKnown).getAnonymousFieldTypes()[0].isUnknown(), 'unconstrained field became a fabricated type');
 		rejects(() -> solver.requireSolved(unused), 'remains unsolved');
 		rejects(() -> solver.field(input, 'late'), 'absent from sealed');
+		final dynamicType = TyType.fromHintText('Dynamic');
 		for (reverse in [false, true]) {
+			final bare = new TyInferenceSolver('required-bare-alias');
+			final bareConcrete = bare.fresh();
+			final bareOmitted = bare.freshOmittedParameter();
+			check(reverse ? bare.constrain(bareOmitted, bareConcrete) : bare.constrain(bareConcrete, bareOmitted), 'bare alias failed');
+			rejects(() -> bare.seal(), 'remains unsolved');
+			check(bare.constrain(bareOmitted, Known(intType)), 'failed seal changed mutable state');
+			bare.seal();
+			check(bare.requireSolved(bareConcrete).getSemanticKey() == intType.getSemanticKey(), 'bare alias publication differs');
+
+			final requiredDynamic = new TyInferenceSolver('required-parameter-field-dynamic');
+			final concreteDyn = requiredDynamic.fresh();
+			final omittedDyn = requiredDynamic.freshOmittedParameter();
+			requiredDynamic.field(omittedDyn, 'value');
+			check(reverse ? requiredDynamic.constrain(omittedDyn, concreteDyn) : requiredDynamic.constrain(concreteDyn, omittedDyn),
+				'required dynamic alias failed');
+			requiredDynamic.seal();
+			check(requiredDynamic.requireSolved(concreteDyn).getSemanticKey() == TyType.anonymous(['value'], [dynamicType]).getSemanticKey(),
+				'unconstrained required field must seal symmetrically to Dynamic');
+
 			final required = new TyInferenceSolver('required-parameter-field');
 			final concrete = required.fresh();
 			final omitted = required.freshOmittedParameter();
 			final pending = required.field(omitted, 'value');
 			check(reverse ? required.constrain(omitted, concrete) : required.constrain(concrete, omitted), 'required alias failed');
-			rejects(() -> required.seal(), 'remains unsolved');
-			check(required.constrain(pending, Known(intType)), 'failed seal changed mutable state');
+			check(required.constrain(pending, Known(intType)), 'required field constraint failed');
 			required.seal();
 			check(required.requireSolved(concrete).getSemanticKey() == TyType.anonymous(['value'], [intType]).getSemanticKey(),
 				'required record publication differs');

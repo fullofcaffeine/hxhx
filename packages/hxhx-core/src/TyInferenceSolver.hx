@@ -270,11 +270,6 @@ class TyInferenceSolver {
 					throw "field requirement is absent from sealed inference";
 				final child = allocate(null, identity.kind);
 				fields.push({name: name, term: child});
-				// A field read only names the field; when nothing else gives its value a type, the
-				// field is Dynamic at seal, where upstream keeps a monomorph (haxe_ocaml-0pwiv).
-				// An omitted method input may stay unknown, so its fields keep that rule.
-				if (identity.kind.match(Required))
-					visitDynamicUse(child, false);
 				child;
 			case Structure(fields, signature):
 				final ordinal = signature.getAnonymousFieldNames().indexOf(name);
@@ -380,6 +375,7 @@ class TyInferenceSolver {
 		final candidate = fork();
 		candidate.applyBoundDefaults();
 		candidate.applyDynamicUses();
+		candidate.applyRequiredFieldDefaults();
 		return candidate.preview(term);
 	}
 
@@ -402,6 +398,46 @@ class TyInferenceSolver {
 		for (index in 0...dynamicUses.length)
 			if (dynamicUses[index])
 				visitDynamicUse(Variable(variables[index]), true);
+	}
+
+	/**
+		Seal unconstrained field reads on variables reachable from required concrete slots to
+		`Dynamic` (where upstream keeps a monomorph, `haxe_ocaml-0pwiv`), symmetrically across
+		unification direction. Omitted method inputs not unified with a required slot keep
+		`Unknown` fields, and bare unsolved required variables still fail to seal.
+	**/
+	function applyRequiredFieldDefaults():Void {
+		final visited = new haxe.ds.IntMap<Bool>();
+		function visitRequired(term:TyInferenceTerm):Void {
+			switch follow(term) {
+				case Variable(identity):
+					if (visited.exists(identity.ordinal))
+						return;
+					visited.set(identity.ordinal, true);
+					if (fieldRequirements[identity.ordinal].length > 0) {
+						for (entry in fieldRequirements[identity.ordinal]) {
+							visitRequired(entry.term);
+							visitDynamicUse(entry.term, true);
+						}
+					}
+				case Nominal(_, arguments):
+					for (argument in arguments)
+						visitRequired(argument);
+				case Nullable(inner):
+					visitRequired(inner);
+				case Function(arguments, result, _):
+					for (argument in arguments)
+						visitRequired(argument);
+					visitRequired(result);
+				case Structure(fields, _):
+					for (field in fields)
+						visitRequired(field);
+				case Known(_):
+			}
+		}
+		for (variable in variables)
+			if (!variable.allowsUnknown)
+				visitRequired(Variable(variable));
 	}
 
 	/** Follow final alias solutions and preserve nominal, callable, and required-field structure. */
@@ -689,6 +725,7 @@ class TyInferenceSolver {
 		final candidate = fork();
 		candidate.applyBoundDefaults();
 		candidate.applyDynamicUses();
+		candidate.applyRequiredFieldDefaults();
 		candidate.publishOpenMethods();
 		for (variable in candidate.variables)
 			try {
