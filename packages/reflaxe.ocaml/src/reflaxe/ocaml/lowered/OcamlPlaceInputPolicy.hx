@@ -72,13 +72,24 @@ class OcamlPlaceInputPolicy {
 		if (!isExactInt(expression.t) && !isExactBool(expression.t) && !isExactString(expression.t))
 			return false;
 		return switch (expression.expr) {
-			case TField(receiver, FInstance(classRef, _, fieldRef)): final classType = classRef.get(); final field = fieldRef.get(); final ordinaryField = switch (field.kind) {
+			case TField(receiver, FInstance(classRef, _, fieldRef)):
+				final classType = classRef.get();
+				final field = fieldRef.get();
+				final ordinaryField = switch (field.kind) {
 					case FVar(_, _): true;
 					case _: false;
-				} final receiverIsRecordClass = switch (receiver.t) {
+				}
+				final receiverIsRecordClass = switch (receiver.t) {
 					case TInst(receiverClassRef, _): final receiverClass = receiverClassRef.get(); !receiverClass.isExtern && !receiverClass.isInterface;
 					case _: false;
-				} final isArrayLength = classType.pack.length == 0 && classType.name == "Array" && field.name == "length"; ordinaryField && receiverIsRecordClass && !classType.isExtern && !classType.isInterface && !isArrayLength;
+				}
+				final isArrayLength = classType.pack.length == 0 && classType.name == "Array" && field.name == "length";
+				ordinaryField
+				&& receiverIsRecordClass
+				&& !classType.isExtern
+				&& !classType.isInterface
+				&& !isArrayLength
+				&& isSameDirectCarrier(expression.t, field.type);
 			case _:
 				false;
 		}

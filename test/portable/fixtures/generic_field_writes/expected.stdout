@@ -1,0 +1,12 @@
+int=10,13,11,11,13,13,11,11
+float=2.5,7.5
+bool=false,false
+bool_dyn=false,true
+string=world,world!,6
+array=10,20,30
+fn=42
+box=9
+enum=true
+null_bool=true,true
+null_enum=true,true
+order=recv>rhs:99
