@@ -881,6 +881,7 @@ class TyperStage {
 			final functionEnvironments = new Array<TyFunctionEnv>();
 			final typeResolver:TypedExprTypeResolver = {
 				tracesDisabled: context.hasDefine("no-traces"),
+				enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
 				// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
 				abstractFieldReader: (object, field, position,
 					environment) -> abstractFieldReader(inferExprType(object, environment.copyForInference(), context, position), field, context),
@@ -946,7 +947,17 @@ class TyperStage {
 					// null must retain its value and skip conversion effects.
 					final storageType = expected.isNullable() && !value.getType().isNullLiteral() ? expected.unwrapNull() : expected;
 					final storage = TyImplicitConversionPlan.select(context.getIndex(), storageType, value.getType());
-					return storage != null && storage.isRepresentationPreservingAbstractConversion() ? storage.apply(value) : value;
+					if (storage != null && storage.isRepresentationPreservingAbstractConversion())
+						return storage.apply(value);
+					// A structure destination reads an abstract value through the declared `to` type
+					// that supplies it (`Wrapped<Array<Int>>` as an `Iterable<Int>`); the view keeps the
+					// storage and shows backends the members they retain (haxe_ocaml-uyvpx).
+					if (storageType.isAnonymous() && !value.getType().isAnonymous())
+						for (view in TyAbstractConversionViews.declaredOutputs(context.getIndex(), value.getType()))
+							if (TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"),
+								TyInferenceSolver.fromType(view), storageType))
+								return TypedExpr.castValue(value, view.getDisplay(), view, value.getPosition(), true);
+					return value;
 				},
 				indexedUpdate: function(expression, position, environment) {
 					final outcome = environment.getInference().indexedUpdateOutcome(expression, environment);
@@ -1501,7 +1512,17 @@ class TyperStage {
 		for (argumentIndex in 0...functionArgs.length) {
 			final arg = functionArgs[argumentIndex];
 			final name = HxFunctionArg.getName(arg);
-			final ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg), ctx);
+			var ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg), ctx);
+			// In macro context, an omitted required macro parameter defaults to `haxe.macro.Expr`
+			// (`TyperIndex`). If `haxe.macro.Expr` was not indexed before the macro module (for
+			// example when the module omitted `import haxe.macro.Expr`), load and resolve it lazily.
+			final rawHint = HxFunctionArg.getTypeHint(arg);
+			if (ty.isUnresolved()
+				&& ctx.hasLoader()
+				&& semanticDeclaration != null
+				&& TyMacroCallSignature.isMacro(semanticDeclaration)
+				&& (rawHint == null || StringTools.trim(rawHint).length == 0))
+				ty = resolveTypeInContext(ty, ctx, [], HxFunctionDecl.getPos(fn));
 			validateClassArguments(ty, ctx, HxFunctionDecl.getPos(fn));
 			params.push(new TySymbol(name, TyFunctionParameter.declarationBodyType(ty, arg),
 				TyLocalId.forSourceDeclaration(functionIdentity, argumentIndex, Parameter, name), Parameter));
@@ -1866,6 +1887,21 @@ class TyperStage {
 				return bound;
 			}
 		}
+		// Every return unifies with one result monomorph in Haxe 4.3.7 (typer.ml type_return), so
+		// a returned value of unknown type takes the type of its first typed peer.
+		final openReturns = [
+			for (returned in finished)
+				if (scope.getInference().termType(returned.term).isUnknown()) returned.term
+		];
+		final peers = [
+			for (returned in finished)
+				if (!scope.getInference().termType(returned.term).isUnknown()) returned
+		];
+		if (openReturns.length > 0 && peers.length > 0) {
+			final peerType = scope.getInference().termType(peers[0].term);
+			if (!peerType.isDynamic() && !peerType.isVoid())
+				scope.getInference().bindReturnedInputs(openReturns, peers[0].term);
+		}
 		for (returned in finished) {
 			final type = scope.getInference().termType(returned.term);
 			if (type.isUnknown())
@@ -2067,7 +2103,8 @@ class TyperStage {
 		compared structurally so `Array<T>` can accept `Array<String>` without
 		turning the backend carrier into the binding key.
 	**/
-	static function overloadArgScore(expected:TyType, actual:TyType, methodTypeParameters:Array<TyTypeParameterId>, semanticIndex:TyperIndex):Int {
+	static function overloadArgScore(expected:TyType, actual:TyType, methodTypeParameters:Array<TyTypeParameterId>, semanticIndex:TyperIndex,
+			viewDepth:Int = 0):Int {
 		if (expected == null || actual == null)
 			return -1;
 		final classScheme = actual.getClassValueScheme();
@@ -2106,6 +2143,17 @@ class TyperStage {
 		// Selection owns a private solver; ranking must not mutate caller inference.
 		if (TyAbstractMethodConversion.select(semanticIndex, expected, actual) != null)
 			return 1;
+		// A parameter that names this method's own type parameters accepts a value that converts
+		// to it through an abstract cast, as upstream unifies with those parameters still open
+		// (haxe_ocaml-uyvpx). Selection specializes the parameter; the ordinary conversion then emits it.
+		if (viewDepth < 2 && namesMethodParameter(expected, methodTypeParameters)) {
+			for (view in TyAbstractConversionViews.outputs(semanticIndex, actual))
+				if (overloadArgScore(expected, view, methodTypeParameters, semanticIndex, viewDepth + 1) >= 0)
+					return 1;
+			for (view in TyAbstractConversionViews.inputs(semanticIndex, expected))
+				if (overloadArgScore(view, actual, methodTypeParameters, semanticIndex, viewDepth + 1) >= 0)
+					return 1;
+		}
 		final structural = TyStructuralArgument.compatibility(semanticIndex, expected, actual, methodTypeParameters);
 		if (structural != null)
 			return structural == Compatible ? 3 : -1;
@@ -2196,6 +2244,15 @@ class TyperStage {
 			score += argScore;
 		}
 		return TyMethodGenericBinding.argumentsAreConsistent(sig, argTypes, suppliedArity, methodTypeParameters, semanticIndex) ? score : -1;
+	}
+
+	static function namesMethodParameter(type:TyType, methodTypeParameters:Array<TyTypeParameterId>):Bool {
+		if (methodTypeParameters.length == 0)
+			return false;
+		for (parameter in TyTypeSubstitution.parameterIdentities(type))
+			if (methodTypeParameters.filter(owned -> owned.equals(parameter)).length > 0)
+				return true;
+		return false;
 	}
 
 	/** Align a candidate with the same structural and conversion rules used for its overload score. */
@@ -3897,7 +3954,14 @@ class TyperStage {
 			&& result.unwrapNull().getNominalIdentity() != null
 			&& !result.hasUnknownComponent()) {
 			final validation = new TyInferenceSolver("structural-assignment");
+			// A declared `to` type keeps the storage, so it may supply the structure:
+			// `Foo<Array<Int>>` declared `to T` is an `Iterable<Int>` (haxe_ocaml-uyvpx).
+			final throughDeclaredCast = TyAbstractConversionViews.declaredOutputs(ctx.getIndex(), result.unwrapNull())
+				.filter(view -> TyStructuralConstraint.constrain(ctx.getIndex(), new TyInferenceSolver("structural-assignment"),
+					TyInferenceSolver.fromType(view), expectedResult.unwrapNull()))
+				.length > 0;
 			if (!TyStructuralConstraint.constrain(ctx.getIndex(), validation, TyInferenceSolver.fromType(result.unwrapNull()), expectedResult.unwrapNull())
+				&& !throughDeclaredCast
 				&& TyAbstractMethodConversion.select(ctx.getIndex(), expectedResult, result) == null)
 				throw new TyperError(ctx.getFilePath(), pos, "class value does not satisfy its structural type");
 		}
@@ -4080,6 +4144,24 @@ class TyperStage {
 		if (reader == null || reader.getSignature().getName() == field)
 			return null;
 		return declaredMemberReadType(owner, field, false, ctx, receiverType) == null ? reader.getSignature().getName() : null;
+	}
+
+	/**
+		The switch that `subject.match(pattern)` stands for when `subject` is an enum value
+		(`TyEnumMatch`), or null for an ordinary call. The subject is typed in a copied environment,
+		so inference sees it once, as the switch's scrutinee.
+	**/
+	static function enumMatchSwitch(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Null<HxExpr> {
+		// The field name and argument count are compared in the body, not matched as literals
+		// (haxe_ocaml-yuymr: the OCaml backend generator loses such payload bindings in the self-compile).
+		switch expr {
+			case ECall(EField(subject, field), arguments):
+				if (field != "match" || arguments.length != 1 || HxMatchPattern.fromExpr(arguments[0]) == null)
+					return null;
+				return TyEnumMatch.switchFor(subject, arguments[0], inferExprType(subject, scope.copyForInference(), ctx, pos), ctx, pos);
+			case _:
+				return null;
+		}
 	}
 
 	static function inferExprValueType(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos, expectedResult:Null<TyType>,
@@ -4339,6 +4421,9 @@ class TyperStage {
 				final fieldType = inferExprType(EField(obj, field), scope, ctx, pos);
 				fieldType.isNullable() ? fieldType : TyType.nullable(fieldType);
 			case ECall(sourceCallee, args):
+				final matchSwitch = enumMatchSwitch(expr, scope, ctx, pos);
+				if (matchSwitch != null)
+					return inferExprType(matchSwitch, scope, ctx, pos, TyType.fromHintText("Bool"));
 				if (TyTraceCall.isDisabled(expr, ctx.hasDefine("no-traces")))
 					return TyType.fromHintText("Void");
 				if (TyTraceCall.isLanguageCall(expr)) {
@@ -5001,7 +5086,8 @@ class TyperStage {
 									// that same term.
 									if ((sym.getType().isUnknown() || sym.getType().isNullLiteral())
 										&& scope.getInference().sourceTerm(a, scope) == null) {
-										final assignedTerm = scope.getInference().sourceTerm(b, scope);
+										final retainedTerm = scope.getInference().sourceTerm(b, scope);
+										final assignedTerm = retainedTerm != null ? retainedTerm : scope.getInference().literalTerm(b, rhs, scope);
 										if (assignedTerm != null)
 											scope.getInference().recordLocal(sym, assignedTerm);
 									}

@@ -71,6 +71,7 @@ class M14AbstractMethodConversionTest {
 			TyType.fromHintText("String")) != null)
 			throw "an executable method displaced an applicable header conversion";
 		headerInferencePriority();
+		nullAndDynamicDoNotInvokeConcreteFrom();
 		dynamicOutputSelection();
 		runtime();
 		M14AbstractDynamicConversionTest.verify();
@@ -152,6 +153,18 @@ class M14AbstractMethodConversionTest {
 			TyType.nominal(new TyNominalTypeId("Main.Token"), []));
 		if (plan != null || !solver.preview(variable).isUnknown())
 			throw "method inference displaced unresolved header evidence";
+	}
+
+	/** Literal null and Dynamic must not spuriously match non-Dynamic `@:from` methods via unchecked assignability. */
+	static function nullAndDynamicDoNotInvokeConcreteFrom():Void {
+		final source = 'interface IBox<K,V>{}class IntBox<V> implements IBox<Int,V>{public function new(){}}'
+			+ 'abstract BoxMap<K,V>(IBox<K,V>){@:from static function fromIntBox<V>(box:IntBox<V>):BoxMap<Int,V>{return cast box;}}';
+		final types = index(source);
+		final expected = TyType.nominal(new TyNominalTypeId("Main.BoxMap"), [TyType.fromHintText("Int"), TyType.fromHintText("String")]);
+		if (TyAbstractMethodConversion.select(types, expected, TyType.fromHintText("Null")) != null)
+			throw "literal null spuriously selected concrete @:from method";
+		if (TyAbstractMethodConversion.select(types, expected, TyType.fromHintText("Dynamic")) != null)
+			throw "Dynamic source spuriously selected concrete @:from method";
 	}
 
 	/** The selected conversion and its source operand each execute once in the generated program. */
