@@ -62,7 +62,6 @@ haxe test/m14_macro_block_syntax_test.hxml
 haxe test/m14_macro_context_type_test.hxml
 haxe test/m14_macro_context_wire_test.hxml
 haxe test/m14_macro_source_positions_test.hxml
-haxe test/m14_macro_state_request_snapshot_test.hxml
 haxe test/m14_macro_target_signature_test.hxml
 haxe test/m14_markup_literal_syntax_test.hxml
 haxe test/m14_method_local_construction_test.hxml

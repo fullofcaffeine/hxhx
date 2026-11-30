@@ -98,6 +98,15 @@ class ProjectMacroPluginWorkerProtocol {
 	public static function encodeQuit():String
 		return encode(TAG_QUIT, []);
 
+	static function isKnownTag(tag:String):Bool {
+		return switch tag {
+			case TAG_READY | TAG_RUN | TAG_HOST_REQ | TAG_HOST_RES | TAG_RESULT | TAG_ERROR | TAG_QUIT:
+				true;
+			case _:
+				false;
+		};
+	}
+
 	/**
 		Decode one stdout/stdin line. Returns `null` for non-protocol lines (such as user `trace`
 		or `Sys.println` output from a macro), which the client forwards without breaking framing.
@@ -111,7 +120,7 @@ class ProjectMacroPluginWorkerProtocol {
 		final rest = clean.substr(PREFIX.length);
 		final space = rest.indexOf(" ");
 		final tag = space < 0 ? rest : rest.substr(0, space);
-		if (tag.length == 0)
+		if (!isKnownTag(tag))
 			return null;
 		final tail = space < 0 ? "" : rest.substr(space + 1);
 		return {tag: tag, fields: MacroProtocol.kvParse(tail)};

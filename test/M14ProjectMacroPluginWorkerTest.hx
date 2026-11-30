@@ -66,6 +66,8 @@ class M14ProjectMacroPluginWorkerTest {
 		require(quitMsg != null && quitMsg.tag == ProjectMacroPluginWorkerProtocol.TAG_QUIT, "QUIT round-trip failed");
 
 		require(ProjectMacroPluginWorkerProtocol.decodeLine("plain macro trace line") == null, "plain output must not decode as protocol");
+		require(ProjectMacroPluginWorkerProtocol.decodeLine(ProjectMacroPluginWorkerProtocol.PREFIX + "UNKNOWN k=1:x") == null,
+			"unknown protocol tag must not decode as a protocol frame");
 
 		final plainSplit = ProjectMacroPluginWorkerClient.splitStdoutLine("trace: hello");
 		require(plainSplit.message == null && plainSplit.prefix == "trace: hello", "plain split mismatch");

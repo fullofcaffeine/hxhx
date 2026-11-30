@@ -112,14 +112,19 @@ class ProjectMacroPluginWorkerClient {
 	public function runDeclaration(declarationKey:String, payload:String, hostService:String->String):String {
 		if (closed)
 			throw "project macro plugin worker is already closed";
-		writeStdinLine(ProjectMacroPluginWorkerProtocol.encodeRun(declarationKey, payload));
+		try {
+			writeStdinLine(ProjectMacroPluginWorkerProtocol.encodeRun(declarationKey, payload));
+		} catch (_:haxe.io.Error) {
+			throw crashMessage("failed while sending RUN for `" + declarationKey + "`");
+		} catch (_:String) {
+			throw crashMessage("failed while sending RUN for `" + declarationKey + "`");
+		} catch (_:haxe.Exception) {
+			throw crashMessage("failed while sending RUN for `" + declarationKey + "`");
+		}
 		while (true) {
 			final line = readStdoutLine();
-			if (line == null) {
-				final message = crashMessage("exited unexpectedly while running `" + declarationKey + "`");
-				close();
-				throw message;
-			}
+			if (line == null)
+				throw crashMessage("exited unexpectedly while running `" + declarationKey + "`");
 			final split = splitStdoutLine(line);
 			if (split.message == null) {
 				// Forward ordinary macro stdout (`trace` / `Sys.println`) without breaking RPC framing.
@@ -139,12 +144,21 @@ class ProjectMacroPluginWorkerClient {
 					} catch (_:haxe.Exception) {
 						"";
 					};
-					writeStdinLine(ProjectMacroPluginWorkerProtocol.encodeHostResponse(answer));
+					try {
+						writeStdinLine(ProjectMacroPluginWorkerProtocol.encodeHostResponse(answer));
+					} catch (_:haxe.io.Error) {
+						throw crashMessage("failed while sending HOST_RES during `" + declarationKey + "`");
+					} catch (_:String) {
+						throw crashMessage("failed while sending HOST_RES during `" + declarationKey + "`");
+					} catch (_:haxe.Exception) {
+						throw crashMessage("failed while sending HOST_RES during `" + declarationKey + "`");
+					}
 				case ProjectMacroPluginWorkerProtocol.TAG_RESULT:
 					return ProjectMacroPluginWorkerProtocol.decodeResult(message.fields);
 				case ProjectMacroPluginWorkerProtocol.TAG_ERROR:
 					throw ProjectMacroPluginWorkerProtocol.decodeError(message.fields);
 				case other:
+					close();
 					throw "project macro plugin worker: unexpected message `" + other + "` while running `" + declarationKey + "`";
 			}
 		}
@@ -156,10 +170,10 @@ class ProjectMacroPluginWorkerClient {
 		closed = true;
 		try {
 			writeStdinLine(ProjectMacroPluginWorkerProtocol.encodeQuit());
-		} catch (_:haxe.io.Error) {} catch (_:String) {}
+		} catch (_:haxe.io.Error) {} catch (_:String) {} catch (_:haxe.Exception) {}
 		try {
 			proc.close();
-		} catch (_:haxe.io.Error) {} catch (_:String) {}
+		} catch (_:haxe.io.Error) {} catch (_:String) {} catch (_:haxe.Exception) {}
 	}
 
 	function writeStdinLine(line:String):Void {
@@ -174,6 +188,8 @@ class ProjectMacroPluginWorkerClient {
 			null;
 		} catch (_:haxe.io.Error) {
 			null;
+		} catch (_:haxe.Exception) {
+			null;
 		};
 	}
 
@@ -184,12 +200,20 @@ class ProjectMacroPluginWorkerClient {
 			"";
 		} catch (_:String) {
 			"";
+		} catch (_:haxe.Exception) {
+			"";
 		};
+		// `proc.exitCode()` closes and releases the OCaml `HxProcess` handle (`Process.hx`), so
+		// mark `closed = true` before invoking it to prevent a follow-up `close()` from writing to
+		// an invalidated handle and masking the real crash diagnostic.
+		closed = true;
 		final exitCode = try {
-			Std.string(proc.exitCode(false));
+			Std.string(proc.exitCode());
 		} catch (_:haxe.io.Error) {
 			"unknown";
 		} catch (_:String) {
+			"unknown";
+		} catch (_:haxe.Exception) {
 			"unknown";
 		};
 		final suffix = stderr.length > 0 ? " (exit=" + exitCode + "): " + stderr : " (exit=" + exitCode + ")";

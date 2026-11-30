@@ -1,13 +1,12 @@
 import hxhx.macro.InProcMacroSession;
 
 /**
-	One in-process compilation session has one active project-macro plugin, and a later load replaces
-	it (haxe_ocaml-xc4n6).
+	One in-process compilation session has one active project-macro plugin worker, and a later load
+	replaces it cleanly (`haxe_ocaml-xc4n6`).
 
-	Loading a plugin clears the native registration table before Dynlink runs
-	(`HxHxMacroModuleDynlink.load_and_capture`), and the session forgets the declarations of the
-	earlier plugin first, so only the new plugin's declarations are callable. A project-macro pass
-	that needs declarations the loaded plugin lacks reruns with one plugin for all of them.
+	Loading a replacement plugin closes the previous self-spawned worker process, forgets its
+	declarations, and starts a clean worker for the union plugin so only the new plugin's
+	declarations are callable and no OCaml runtime table state leaks across rounds.
 **/
 class M14InProcMacroPluginSessionTest {
 	static function failureOf(action:Void->Void):String {

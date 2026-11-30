@@ -21,6 +21,12 @@ typedef Stage3ProjectMacroPluginInputs = {
 	final standardRoot:String;
 }
 
+/** Optional external per-request checkpoint captured after the recording pass and restored on rerun. */
+typedef Stage3ProjectMacroRerunCheckpoint = {
+	final capture:() -> Void;
+	final restore:() -> Void;
+}
+
 /**
 	Runs the pre-typing expression macro pass so that selected project macros execute.
 
@@ -60,7 +66,7 @@ class Stage3ProjectMacroPlugins {
 
 	public static function expand(resolved:Array<ResolvedModule>, setup:Stage3ExprMacroPassSetup, session:Null<MacroRuntimeSession>, allowlist:Array<String>,
 			openLoader:TyperIndex->ModuleLoader, unavailableReason:Null<String>, inputs:Stage3ProjectMacroPluginInputs, output:CompilationRequestOutput,
-			?onRerun:Void->Void):Stage3ExprMacroPassResult {
+			?rerunCheckpoint:Stage3ProjectMacroRerunCheckpoint):Stage3ExprMacroPassResult {
 		if (session == null)
 			return Stage3ExprMacroPass.expand(resolved, setup, session, allowlist, openLoader);
 		var index = setup.index;
@@ -74,9 +80,11 @@ class Stage3ProjectMacroPlugins {
 			return first;
 
 		// Every round starts from the request state captured right after the recording pass
-		// (including missing-type hook attempts, before Round 1 can mutate `first.loader`).
+		// (including missing-type hook attempts and build-macro preparer cache, before Round 1 runs).
 		final start = MacroState.captureRequest();
 		final initialTypeNotFoundAttempts = first.loader == null ? [] : first.loader.snapshotTypeNotFoundAttempts();
+		if (rerunCheckpoint != null)
+			rerunCheckpoint.capture();
 		var declarations = dispatch.recorded.copy();
 		var round = 1;
 		while (true) {
@@ -101,8 +109,8 @@ class Stage3ProjectMacroPlugins {
 				throw "project macros: after " + round + " plugin rounds, the plugin still does not provide " + dispatch.missing.join(", ")
 					+ ", which code defined by the earlier rounds calls";
 			MacroState.restoreRequest(start);
-			if (onRerun != null)
-				onRerun();
+			if (rerunCheckpoint != null)
+				rerunCheckpoint.restore();
 			for (key in dispatch.missing)
 				if (declarations.indexOf(key) < 0)
 					declarations.push(key);

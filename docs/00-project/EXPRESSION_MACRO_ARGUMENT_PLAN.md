@@ -259,9 +259,10 @@ a macro that the plugin does not provide: upstream's `UnitBuilder.generateSpec` 
 modules that call `unit.HelperMacros`.
 
 Why a self-spawned worker process (A2-Union):
-- OCaml `Dynlink` refuses to load two plugins that export the same compilation unit (such as
-  `HxBootArray`, `MacroSyntaxWire`, or `Builder`) into one process. Loading Round 1 and Round 2
-  in-process fails at `Dynlink` regardless of clearing the registration map.
+- Loading a second project-macro plugin into the same OCaml process collides on process-global
+  runtime registration tables (`HxMethodDispatch: duplicate class method table: StringBuf`, plus
+  `HxType`, `HxDynamic`, `HxDynamicMethods`, and `HxReflect`), and OCaml `Dynlink` cannot unload
+  an earlier `.cmxs` artifact. Clearing the declaration map alone cannot isolate rounds.
 - Instead of Dynlinking into the parent `hxhx` process, `InProcMacroSession.loadNativeModule`
   spawns a clean child worker (`Sys.programPath() --hxhx-macro-plugin-worker <artifactPath>
   <pluginId>`, implemented by `ProjectMacroPluginWorker` and `ProjectMacroPluginWorkerClient` over
