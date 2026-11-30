@@ -2,10 +2,10 @@
   "schema": "reflaxe-ocaml-private-runtime-reference-inventory.v1",
   "model": "source-level-legacy-reference-migration-inventory",
   "authority": "migration-inventory-only",
-  "reviewBead": "haxe_ocaml-9cqxj.2",
+  "reviewBead": "haxe_ocaml-uo4xg",
   "sourceRoot": "packages/reflaxe.ocaml/src/reflaxe/ocaml",
   "generator": "scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js",
-  "regenerationCommand": "node scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js --write --review-bead haxe_ocaml-9cqxj.2",
+  "regenerationCommand": "node scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js --write --review-bead haxe_ocaml-uo4xg",
   "completionRule": "This inventory must be empty before runtime-reference authority can be complete.",
   "megaFileRisks": [
     {
@@ -30,7 +30,7 @@
       "builder-type": 20
     }
   },
-  "inventoryRevision": "64879c17bcc0f57627634149cb859cc55d7de9e8d002294bb492091023f5c2fc",
+  "inventoryRevision": "c42e52bfa1fdd5b33d68ed757f809b180c78450da92c0f389d7cfe4e642b59e7",
   "entries": [
     {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxRuntime.hx_null::1",
@@ -181,6 +181,16 @@
       "rootModule": "HxRuntime",
       "ordinal": 9,
       "migrationFamily": "builder-nullable-carriers"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxArray.toString::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxArray.toString",
+      "rootModule": "HxArray",
+      "ordinal": 1,
+      "migrationFamily": "builder-array"
     },
     {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxRuntime.unbox_bool_or_obj::2",
@@ -628,16 +638,6 @@
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxArray.join",
-      "rootModule": "HxArray",
-      "ordinal": 1,
-      "migrationFamily": "builder-array"
-    },
-    {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxArray.toString::1",
-      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
-      "domain": "expression",
-      "construction": "EField(EIdent)",
-      "symbol": "HxArray.toString",
       "rootModule": "HxArray",
       "ordinal": 1,
       "migrationFamily": "builder-array"

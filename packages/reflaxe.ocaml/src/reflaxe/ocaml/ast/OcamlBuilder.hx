@@ -4067,9 +4067,13 @@ class OcamlBuilder {
 		does not read that normalized value, an explicit `ignore` documents the
 		discard and prevents warning 26 from becoming a native build error.
 	**/
+	inline function hxNullValue():OcamlExpr {
+		return OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
+	}
+
 	function wrapFunctionArgDefaults(body:OcamlExpr, args:Array<{name:String, t:Type, value:Null<TypedExpr>}>):OcamlExpr {
 		var out = body;
-		final hxNull = OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
+		final hxNull = hxNullValue();
 		for (i in 0...args.length) {
 			final a = args[args.length - 1 - i];
 			if (a.value == null)
@@ -4257,22 +4261,52 @@ class OcamlBuilder {
 	}
 
 	function buildArrayJoinStringifier(arrayExpr:TypedExpr, pos:Position):OcamlExpr {
-		var elemType:Null<Type> = null;
-		switch (arrayExpr.t) {
+		return buildArrayJoinStringifierForType(arrayExpr.t, pos);
+	}
+
+	/**
+		Builds the element-to-string callback passed to `HxArray.join` and `HxArray.toString`.
+
+		Nullable primitives (`Null<Int>`, `Null<Float>`, `Null<Bool>`) use OCaml `Obj.t` rather than
+		native `int`/`float`/`bool`, so they must not bypass boxing into `string_of_int`/`string_of_bool`.
+		Enums and `Null<Bool>` enter `Std.string` through their tagged/boxed Dynamic carriers so constant
+		constructors and nullable Booleans do not print as integers. Nested arrays recurse through the
+		same typed array printer so inner elements keep their static type information.
+	**/
+	function buildArrayJoinStringifierForType(arrayType:Type, pos:Position):OcamlExpr {
+		var rawElemType:Null<Type> = null;
+		switch (followNoAbstracts(unwrapNullType(arrayType))) {
 			case TInst(_, params) if (params != null && params.length > 0):
-				elemType = unwrapNullType(params[0]);
+				rawElemType = followNoAbstracts(params[0]);
 			case _:
 		}
 
-		if (elemType != null) {
-			if (isStringType(elemType)) {
+		if (rawElemType != null) {
+			if (isStringType(rawElemType)) {
 				final v = renameVar("x");
 				return OcamlExpr.EFun([OcamlPat.PVar(v)], OcamlExpr.EIdent(v));
 			}
-			if (isIntType(elemType))
-				return OcamlExpr.EIdent("string_of_int");
-			if (isBoolType(elemType))
-				return OcamlExpr.EIdent("string_of_bool");
+			final nullablePrim = nullablePrimitiveKind(rawElemType);
+			if (nullablePrim == null) {
+				if (isIntType(rawElemType))
+					return OcamlExpr.EIdent("string_of_int");
+				if (isBoolType(rawElemType))
+					return OcamlExpr.EIdent("string_of_bool");
+			}
+			if (isStdArrayType(unwrapNullType(rawElemType))) {
+				final v = renameVar("x");
+				return OcamlExpr.EFun([OcamlPat.PVar(v)], buildStdArrayStringForType(rawElemType, OcamlExpr.EIdent(v), pos));
+			}
+			if (fullNameOfTypeEnum(rawElemType) != null || isNullableEnumType(rawElemType) != null) {
+				final v = renameVar("x");
+				return OcamlExpr.EFun([OcamlPat.PVar(v)],
+					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [coerceToObjCarrier(rawElemType, OcamlExpr.EIdent(v))]));
+			}
+			if (nullablePrim == "bool") {
+				final v = renameVar("x");
+				return OcamlExpr.EFun([OcamlPat.PVar(v)],
+					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [applyValueConversion(TagNullableBool, OcamlExpr.EIdent(v))]));
+			}
 		}
 
 		// Fallback: use `Std.string` on the boxed value.
@@ -4285,6 +4319,26 @@ class OcamlBuilder {
 		return OcamlExpr.EFun([OcamlPat.PVar(v)], OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [
 			OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(v)])
 		]));
+	}
+
+	function buildArrayToStringCall(arrayValue:OcamlExpr, arrayType:Type, pos:Position):OcamlExpr {
+		return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "toString"), [arrayValue, buildArrayJoinStringifierForType(arrayType, pos)]);
+	}
+
+	/**
+		Formats a typed `Array<T>` or `Null<Array<T>>` value for `Std.string` and string concatenation.
+
+		Evaluates `arrayValue` once: a null array sentinel prints `"null"`, and a non-null array
+		delegates to `HxArray.toString` with a typed element stringifier rather than emitting a
+		non-existent `Array.toString` OCaml reference (haxe_ocaml-uo4xg).
+	**/
+	function buildStdArrayStringForType(arrayType:Type, arrayValue:OcamlExpr, pos:Position):OcamlExpr {
+		final tmp = freshTmp("arr_str");
+		return OcamlExpr.ELet(tmp, arrayValue,
+			OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(tmp)]),
+				hxNullValue()),
+				OcamlExpr.EConst(OcamlConst.CString("null")), buildArrayToStringCall(OcamlExpr.EIdent(tmp), arrayType, pos)),
+			false);
 	}
 
 	/**
@@ -5712,8 +5766,7 @@ class OcamlBuilder {
 																buildArrayJoinStringifier(objExpr, e.pos)
 															]);
 														case "toString" if (args.length == 0):
-															OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "toString"),
-																[buildExpr(objExpr), buildArrayJoinStringifier(objExpr, e.pos)]);
+															buildArrayToStringCall(buildExpr(objExpr), objExpr.t, e.pos);
 														case _:
 															#if macro
 															guardrailError("reflaxe.ocaml (M6): unsupported Array method '" + cf.name
@@ -6595,7 +6648,8 @@ class OcamlBuilder {
 		if (isIntType(inner.t))
 			return OcamlExpr.EApp(OcamlExpr.EIdent("string_of_int"), [buildExpr(inner)]);
 
-		return switch (e.t) {
+		final targetType = followNoAbstracts(e.t);
+		return switch (targetType) {
 			case TAbstract(aRef, params):
 				final a = aRef.get();
 				switch (a.name) {
@@ -6610,6 +6664,8 @@ class OcamlBuilder {
 								buildStaticStringConversion(inner, buildExpr(inner), sourceKind);
 							} else if (isIntType(innerType) || isFloatType(innerType) || isBoolType(innerType)) {
 								staticStringInvariant("nullable primitive string conversion bypassed its sealed source decision", inner.pos);
+							} else if (isStdArrayType(innerType)) {
+								buildStdArrayStringForType(innerType, buildExpr(inner), inner.pos);
 							} else {
 								OcamlExpr.EConst(OcamlConst.CString("<unsupported>"));
 							}
@@ -6617,12 +6673,14 @@ class OcamlBuilder {
 							OcamlExpr.EConst(OcamlConst.CString("<unsupported>"));
 						}
 					default:
-						buildValueAbstractString(inner, e.t);
+						buildValueAbstractString(inner, targetType);
 				}
 			case TInst(cRef, _):
 				final c = cRef.get();
 				if (isStdStringClass(c)) {
 					buildStaticStringConversion(inner, buildExpr(inner), sourceKind);
+				} else if (isStdArrayClass(c)) {
+					buildStdArrayStringForType(targetType, buildExpr(inner), inner.pos);
 				} else {
 					var hasToString = false;
 					try {
@@ -6759,6 +6817,15 @@ class OcamlBuilder {
 	function buildRawStorageAliasLocal(v:TVar):OcamlExpr {
 		final value = OcamlExpr.EIdent(renameVar(v.name));
 		return isRefLocalId(v.id) ? OcamlExpr.EUnop(OcamlUnop.Deref, value) : value;
+	}
+
+	inline function isStdArrayType(t:Type):Bool {
+		return switch (followNoAbstracts(t)) {
+			case TInst(cRef, _):
+				isStdArrayClass(cRef.get());
+			case _:
+				false;
+		}
 	}
 
 	inline function isNullableStdArrayType(t:Type):Bool {
