@@ -43,6 +43,7 @@ haxe test/m14_class_argument_bounds_test.hxml
 haxe test/m14_class_value_alias_static_test.hxml
 haxe test/m14_compiler_json_value_integration_test.hxml
 haxe test/m14_conditional_mid_line_block_test.hxml
+haxe test/m14_conditional_operands_test.hxml
 haxe test/m14_discarded_control_test.hxml
 haxe test/m14_dynamic_generic_evidence_test.hxml
 haxe test/m14_dynamic_join_transparent_test.hxml
@@ -97,4 +98,5 @@ haxe test/m14_typed_capture_plan_test.hxml
 haxe test/m14_typed_capture_static_method_test.hxml
 haxe test/m14_typing_exception_message_test.hxml
 haxe test/m14_untyped_function_body_syntax_test.hxml
+haxe test/m14_untyped_macro_argument_test.hxml
 haxe test/m14_var_declaration_group_test.hxml
