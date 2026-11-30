@@ -61,8 +61,9 @@ class MacroContextParseError {
 	- `defineModule` and `defineType` build parser declarations (`MacroDefinitionImport`) and queue
 	  the module for the request (`MacroState.defineModule`); the expression macro pass types it.
 	  `defineType` defines module `pack.name`, as upstream does.
-	- `typeof`, `follow`, and `Ref.get` are `MacroTypeServices`, over the handles of
-	  `MacroTypeHandles`.
+	- `typeof`, `typeExpr`, `follow`, `TypeTools.toString`, and `Ref.get` are `MacroTypeServices`,
+	  over the handles of `MacroTypeHandles`. `getTypedExpr` and `storeTypedExpr` are
+	  `unsupported`: hxhx sends no typed bodies yet (`haxe_ocaml-2k0b2`).
 
 	A failure never escapes as an exception: invalid code is an `error` at the given position, a
 	service this version does not provide is `unsupported`, and a malformed request or a stale type
@@ -122,8 +123,14 @@ class MacroContextHostServices {
 					final expression = reader.expr();
 					reader.finish();
 					return services.types == null ? noTyping(opened.name) : services.types.typeof(expression);
+				case MacroContextWire.TYPE_EXPR:
+					final expression = reader.expr();
+					reader.finish();
+					return services.types == null ? noTyping(opened.name) : services.types.typeExpr(expression);
 				case MacroContextWire.FOLLOW:
 					return services.types == null ? noTyping(opened.name) : services.types.follow(reader);
+				case MacroContextWire.TYPE_TO_STRING:
+					return services.types == null ? noTyping(opened.name) : services.types.typeString(reader);
 				case MacroContextWire.REF_GET:
 					final handle = reader.int();
 					reader.finish();

@@ -236,6 +236,33 @@ wire gains `TypeDefinition`, `TypeDefKind`, `AbstractFlag`, and `ImportExpr` cod
   - outside module typing, hxhx's typer accepts code upstream rejects: an unknown lower-case name
     is a monomorph, a missing static field is `Dynamic`, and a call with too many arguments has an
     unknown result. Upstream raises a typing error for each.
+- **Typed expressions: a placeholder body** (decided 2026-11-26, `haxe_ocaml-0r5ua`).
+  `Context.typeExpr(e)` is a host request (`context.typeExpr`) that types `e` as `typeof` does.
+  - The `t` and `pos` of the answer are real. Its `expr` is the placeholder
+    `TIdent("<hxhx:typed-expr-body-unsupported>")` (`MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER`),
+    because hxhx does not send typed bodies yet (`haxe_ocaml-3r8a9`, which waits on decision D3).
+    It is not `TConst(TNull)`, which a macro could take for a real value.
+  - The compiler counts each typed answer and prints `macro_typed_expr_body_placeholder=<n>` after
+    `expr_macros_expanded`, apart from `macro_context_unsupported`. A typing failure is an
+    `Expr.Error`, as with `typeof`, and is not counted. Nobody calls a result parity while this
+    count is not zero. The gate prints both counts.
+  - `Context.getTypedExpr` and `storeTypedExpr` need typed bodies. They are `unsupported` answers,
+    which are counted (`haxe_ocaml-2k0b2`).
+  - `haxe.macro.TypeTools` in `packages/hxhx-core/macro_plugin_std/haxe/macro/TypeTools.hx` is a
+    clean-room, reduced plugin library matching `Context.hx` and `MacroStringTools.hx`: it provides
+    `toString` (a host request `type.toString` backed by `MacroTypeText`, since upstream's version
+    returns null outside neko/eval or calls `Context.load` under `-D eval`), `follow`, `getClass`,
+    and `getEnum`. Helpers that require `Lambda`, `Context.toComplexType`, or recursive
+    `Null<ClassField>` emission (`findField`) are omitted; macros calling unimplemented `TypeTools`
+    helpers fail at plugin compile time rather than falling through to the interpreter-only
+    stdlib implementation.
+  - Omitted parameter annotations on macro functions (such as `typeString(e)` without `:Expr`) in
+    macro plugin builds are tracked separately in `haxe_ocaml-v9f07`.
+  - Known gaps in that text (`test/fixtures/project-macro-type-string/hxhx.stdout`): a typedef
+    that the typer has already followed prints its target (`Map<String, Int>` as
+    `haxe.ds.Map<String, Int>`, `Real` as `Float`); and an optional argument of a written function
+    type prints as `?a : Null<String>`, where upstream prints `?a : String`. hxhx's types store
+    that argument as they store a method's optional argument, which upstream prints as `Null<T>`.
 - An emitting compile whose macro class imports `haxe.macro.Context` (`haxe_ocaml-q3mio`,
   `test/fixtures/target_macro_body`) no longer stops on `TLazy`. It stops next on
   `haxe.macro.Context.Message.Info(msg, pos:Position)`: hxhx parses `haxe/macro/` modules with
