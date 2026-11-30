@@ -55,6 +55,9 @@ enum OcamlValueCarrier {
 	/** A function value. */
 	FunctionValue;
 
+	/** `Null<A -> B>`: an `Obj.t` that holds the OCaml function value or `HxRuntime.hx_null`. */
+	NullableFunction;
+
 	/** A type that this model does not classify yet. */
 	UnclassifiedCarrier;
 }
@@ -138,9 +141,12 @@ class OcamlValueConversion {
 				final primitive = primitiveOf(inner);
 				if (primitive != null)
 					return NullablePrimitive(primitive);
-				final enumId = enumIdOf(TypeTools.follow(inner));
+				final followedInner = TypeTools.follow(inner);
+				final enumId = enumIdOf(followedInner);
 				if (enumId != null)
 					return NullableEnum(enumId);
+				if (followedInner.match(TFun(_, _)))
+					return NullableFunction;
 			case _:
 				final primitive = primitiveOf(type);
 				if (primitive != null)
@@ -200,7 +206,14 @@ class OcamlValueConversion {
 				SameCarrier;
 			case [NullableEnum(source), NullableEnum(target)] if (source == target):
 				SameCarrier;
-			case [DynamicObj, DynamicObj] | [ObjectReference, ObjectReference] | [TypeParameterValue, TypeParameterValue]:
+			case [DynamicObj, DynamicObj] | [ObjectReference, ObjectReference] | [TypeParameterValue, TypeParameterValue] | [FunctionValue, FunctionValue] |
+				[NullableFunction, NullableFunction]:
+				SameCarrier;
+			case [FunctionValue, NullableFunction]:
+				BoxNullable;
+			case [NullableFunction, FunctionValue] | [DynamicObj, FunctionValue]:
+				UnboxObj;
+			case [DynamicObj, NullableFunction] | [NullableFunction, DynamicObj]:
 				SameCarrier;
 			case [NativePrimitive(source), NullablePrimitive(target)] if (source == target):
 				BoxNullable;
@@ -253,8 +266,8 @@ class OcamlValueConversion {
 	public static function boxIntoDynamic(source:OcamlValueCarrier):Null<OcamlValueConversionKind> {
 		return switch (source) {
 			case NativePrimitive(BoolCarrier): BoxBoolIntoDynamic;
-			case NativePrimitive(_) | ObjectReference: BoxIntoDynamic;
-			case DynamicObj: SameCarrier;
+			case NativePrimitive(_) | ObjectReference | FunctionValue: BoxIntoDynamic;
+			case DynamicObj | NullableFunction: SameCarrier;
 			case _: null;
 		}
 	}

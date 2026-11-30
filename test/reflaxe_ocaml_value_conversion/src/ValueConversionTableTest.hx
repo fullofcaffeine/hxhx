@@ -33,6 +33,7 @@ class ConversionHolder<T> {
 }
 
 typedef ConversionMaybeColor = Null<ConversionColor>;
+typedef ConversionMaybeFn = Null<Int->Int>;
 
 /**
 	Checks the value conversion table of `reflaxe.ocaml` (bead `haxe_ocaml-9cqxj`).
@@ -68,6 +69,8 @@ class ValueConversionTableTest {
 			{type: macro :String, expected: "ObjectReference"},
 			{type: macro :ConversionList, expected: "ObjectReference"},
 			{type: macro :Int->Int, expected: "FunctionValue"},
+			{type: macro :Null<Int->Int>, expected: "NullableFunction"},
+			{type: macro :ConversionMaybeFn, expected: "NullableFunction"},
 			{type: macro :Void, expected: "UnclassifiedCarrier"},
 		];
 		for (entry in carriers) {
@@ -95,6 +98,8 @@ class ValueConversionTableTest {
 			{from: macro :Null<ConversionColor>, to: macro :ConversionMaybeColor, expected: "SameCarrier"},
 			{from: macro :Dynamic, to: macro :Any, expected: "SameCarrier"},
 			{from: macro :ConversionBox, to: macro :Null<ConversionBox>, expected: "SameCarrier"},
+			{from: macro :Int->Int, to: macro :Int->Int, expected: "SameCarrier"},
+			{from: macro :Null<Int->Int>, to: macro :ConversionMaybeFn, expected: "SameCarrier"},
 			// A native value enters a nullable carrier.
 			{from: macro :Int, to: macro :Null<Int>, expected: "BoxNullable"},
 			{from: macro :Float, to: macro :Null<Float>, expected: "BoxNullable"},
@@ -103,18 +108,25 @@ class ValueConversionTableTest {
 			{from: macro :Null<Int>, to: macro :Float, expected: "UnboxNullableIntAsFloat"},
 			{from: macro :ConversionColor, to: macro :Null<ConversionColor>, expected: "BoxNullable"},
 			{from: macro :ConversionColor, to: macro :ConversionMaybeColor, expected: "BoxNullable"},
+			{from: macro :Int->Int, to: macro :Null<Int->Int>, expected: "BoxNullable"},
+			{from: macro :Int->Int, to: macro :ConversionMaybeFn, expected: "BoxNullable"},
 			// A nullable carrier gives its native value.
 			{from: macro :Null<Int>, to: macro :Int, expected: "UnboxNullablePrimitive(int)"},
 			{from: macro :Null<Float>, to: macro :Float, expected: "UnboxNullablePrimitive(float)"},
 			{from: macro :Null<Bool>, to: macro :Bool, expected: "UnboxNullablePrimitive(bool)"},
 			{from: macro :Null<ConversionColor>, to: macro :ConversionColor, expected: "UnboxObj"},
 			{from: macro :ConversionMaybeColor, to: macro :ConversionColor, expected: "UnboxObj"},
-			// A Dynamic value gives a typed reference or enum.
+			{from: macro :Null<Int->Int>, to: macro :Int->Int, expected: "UnboxObj"},
+			{from: macro :ConversionMaybeFn, to: macro :Int->Int, expected: "UnboxObj"},
+			// A Dynamic value gives a typed reference, function, or enum.
 			{from: macro :Dynamic, to: macro :ConversionColor, expected: "UnboxDynamicEnum(ConversionColor)"},
 			{from: macro :Dynamic, to: macro :Null<ConversionColor>, expected: "UnboxDynamicEnum(ConversionColor)"},
 			{from: macro :Dynamic, to: macro :ConversionBox, expected: "UnboxObj"},
 			{from: macro :Any, to: macro :String, expected: "UnboxObj"},
 			{from: macro :Dynamic, to: macro :ConversionList, expected: "UnboxObj"},
+			{from: macro :Dynamic, to: macro :Int->Int, expected: "UnboxObj"},
+			{from: macro :Dynamic, to: macro :Null<Int->Int>, expected: "SameCarrier"},
+			{from: macro :Null<Int->Int>, to: macro :Dynamic, expected: "SameCarrier"},
 			// A Dynamic value read as a basic type; null gives the default value.
 			{from: macro :Dynamic, to: macro :Int, expected: "UnboxNullablePrimitive(int)"},
 			{from: macro :Dynamic, to: macro :Float, expected: "UnboxNullablePrimitive(float)"},
@@ -175,6 +187,8 @@ class ValueConversionTableTest {
 			{type: macro :Float, expected: "BoxIntoDynamic"},
 			{type: macro :Bool, expected: "BoxBoolIntoDynamic"},
 			{type: macro :String, expected: "BoxIntoDynamic"},
+			{type: macro :Int->Int, expected: "BoxIntoDynamic"},
+			{type: macro :Null<Int->Int>, expected: "SameCarrier"},
 			{type: macro :Dynamic, expected: "SameCarrier"},
 			{type: macro :Null<Int>, expected: "null"},
 		];

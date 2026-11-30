@@ -4674,6 +4674,23 @@ class OcamlBuilder {
 							}
 						}
 
+						// Function values crossing nullable or Dynamic branch joins follow the same
+						// table as assignments and returns (haxe_ocaml-9cqxj.2 step 6).
+						switch [
+							OcamlValueConversion.carrierOf(branch.t),
+							OcamlValueConversion.carrierOf(expected)
+						] {
+							case [NullableFunction, FunctionValue] | [DynamicObj, FunctionValue]:
+								final conversion = OcamlValueConversion.between(OcamlValueConversion.carrierOf(branch.t), FunctionValue);
+								if (conversion != null)
+									return OcamlExpr.EAnnot(buildValueConversion(conversion, branch), typeExprFromHaxeType(expected));
+							case [FunctionValue, NullableFunction]:
+								final conversion = OcamlValueConversion.between(FunctionValue, NullableFunction);
+								if (conversion != null)
+									return buildValueConversion(conversion, branch);
+							case _:
+						}
+
 						return buildExpr(branch);
 					}
 
@@ -5994,7 +6011,13 @@ class OcamlBuilder {
 				// that conversion for casts and for assignments (haxe_ocaml-9cqxj). A pair
 				// that the table does not list keeps the value unchanged, as before.
 				final conversion = OcamlValueConversion.decide(e1.t, e.t);
-				conversion == null ? buildExpr(e1) : buildValueConversion(conversion, e1);
+				if (conversion == null) {
+					buildExpr(e1);
+				} else if (conversion == UnboxObj && OcamlValueConversion.carrierOf(e.t) == FunctionValue) {
+					OcamlExpr.EAnnot(buildValueConversion(conversion, e1), typeExprFromHaxeType(e.t));
+				} else {
+					buildValueConversion(conversion, e1);
+				}
 			case TEnumParameter(enumValueExpr, ef, index):
 				final key = ef.name + ":" + index;
 				final scrutId = enumParamScrutineeLocalId(enumValueExpr);
@@ -7856,6 +7879,8 @@ class OcamlBuilder {
 		if (nullableFunction != null) {
 			// Present functions enter the same Obj.t storage used by absent callbacks.
 			// Delegate to the non-null signature first so Void adaptation remains intact.
+			if (OcamlValueConversion.carrierOf(rhs.t) == DynamicObj)
+				return buildExpr(rhs);
 			return nullableCallableType(rhs.t) != null ? buildExpr(rhs) : OcamlExpr.EApp(OcamlExpr.EIdent("Obj.repr"),
 				[coerceForAssignment(nullableFunction, rhs)]);
 		}
@@ -7906,6 +7931,10 @@ class OcamlBuilder {
 				final conversion = OcamlValueConversion.between(source, target);
 				if (conversion != null)
 					return buildValueConversion(conversion, rhs);
+			case [target = FunctionValue, source = NullableFunction] | [target = FunctionValue, source = DynamicObj]:
+				final conversion = OcamlValueConversion.between(source, target);
+				if (conversion != null)
+					return OcamlExpr.EAnnot(buildValueConversion(conversion, rhs), typeExprFromHaxeType(lhsType));
 			case _:
 		}
 		final rhsDynamicCarrier = switch (followNoAbstracts(unwrapNullType(rhs.t))) {
@@ -9480,13 +9509,28 @@ class OcamlBuilder {
 			return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(value)]);
 		// A nullable primitive returned as a non-null primitive follows the table: null gives
 		// the default value (decision of 2026-11-17, haxe_ocaml-9cqxj), never Null Access.
+		final fromCarrier = OcamlValueConversion.carrierOf(value.t);
+		final toCarrier = OcamlValueConversion.carrierOf(returnType);
 		if (nullablePrimitiveKind(value.t) != null && nullablePrimitiveKind(returnType) == null) {
-			final conversion = OcamlValueConversion.between(OcamlValueConversion.carrierOf(value.t), OcamlValueConversion.carrierOf(returnType));
+			final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
 			switch (conversion) {
 				case UnboxNullablePrimitive(_) | UnboxNullableIntAsFloat:
 					return buildValueConversion(conversion, value);
 				case _:
 			}
+		}
+		// Function values crossing nullable or Dynamic return boundaries follow the same table
+		// (`Obj.obj` with an OCaml type annotation for non-null returns, `Obj.repr` for `Null<A -> B>`).
+		switch [fromCarrier, toCarrier] {
+			case [NullableFunction, FunctionValue] | [DynamicObj, FunctionValue]:
+				final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
+				if (conversion != null)
+					return OcamlExpr.EAnnot(buildValueConversion(conversion, value), typeExprFromHaxeType(returnType));
+			case [FunctionValue, NullableFunction]:
+				final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
+				if (conversion != null)
+					return buildValueConversion(conversion, value);
+			case _:
 		}
 		return buildExpr(value);
 	}
