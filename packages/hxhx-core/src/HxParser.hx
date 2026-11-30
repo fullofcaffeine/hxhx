@@ -3799,7 +3799,7 @@ class HxParser {
 		if (!eq.kind.match(TOther("=".code)))
 			return false;
 		final gt = nextToken();
-		if (!gt.kind.match(TOther(">".code)) || gt.pos.index != eq.pos.index + 1)
+		if (!gt.kind.match(TOther(">".code)) || gt.pos.getIndex() != eq.pos.getIndex() + 1)
 			return false;
 		if (!nextToken().kind.match(TIdent(_)))
 			return false;

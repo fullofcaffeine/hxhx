@@ -181,7 +181,8 @@ class MacroSyntaxImport {
 	static function isOperand(type:Null<ComplexType>):HxExpr {
 		if (type == null)
 			throw failure("the `is` operator is missing its type");
-		return switch type {
+		final written:ComplexType = type;
+		return switch written {
 			case TPath(path) if (path.params == null || path.params.length == 0):
 				final text = typePathText(path);
 				try {
