@@ -8665,8 +8665,12 @@ class OcamlBuilder {
 				methodArguments.push(buildStringMethodOptionalIndex(decision, receiverValue, argumentNames, requiredRuntimeIdentifier, expression.pos));
 		}
 		final methodCall = OcamlExpr.EApp(requiredRuntimeIdentifier(methodSymbol), methodArguments);
-		final completedCall = decision.operation == OcamlStringMethodOperation.CharCodeAt
-			&& decision.resultSemanticTypeId == "Int" ? OcamlExpr.EApp(requiredRuntimeIdentifier("HxRuntime.nullable_int_unwrap"), [methodCall]) : methodCall;
+		final completedCall = switch (OcamlStringMethodPlan.charCodeResultConversion(decision.operation, decision.resultSemanticTypeId)) {
+			case UnboxNullablePrimitive(IntCarrier):
+				safeUnboxNullableIntWithSentinel(methodCall, requiredRuntimeIdentifier("HxRuntime.hx_null"));
+			case _:
+				methodCall;
+		};
 		try {
 			// Operand subtrees have their own runtime-use owners. Replace them with
 			// neutral names while this authority checks only the String-call helpers.

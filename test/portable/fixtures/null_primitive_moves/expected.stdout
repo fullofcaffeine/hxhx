@@ -4,3 +4,4 @@ int operand 1
 float operand 0
 bool operand no true
 branch 0
+charCodeAt 65 0 1
