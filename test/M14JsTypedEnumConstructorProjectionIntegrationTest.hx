@@ -77,11 +77,27 @@ class M14JsTypedEnumConstructorProjectionIntegrationTest {
 		].join("\n");
 	}
 
+	static function jsSyntaxExternSource():String {
+		return [
+			"package js;",
+			"",
+			"extern class Syntax {",
+			"  public static function code(code:String, ...args:Dynamic):Dynamic;",
+			"}"
+		].join("\n");
+	}
+
+	static function stdExternSource():String {
+		return ["extern class Std {", "  public static function string(s:Dynamic):String;", "}"].join("\n");
+	}
+
 	static function program(source:String):MacroExpandedProgram {
 		final filePath = "demo/Main.hx";
 		final parsed = ParserStage.parse(source, filePath);
 		final resolved = new ResolvedModule("demo.Main", filePath, parsed);
-		final index = TyperIndex.build([resolved]);
+		final syntaxResolved = new ResolvedModule("js.Syntax", "js/Syntax.hx", ParserStage.parse(jsSyntaxExternSource(), "js/Syntax.hx"));
+		final stdResolved = new ResolvedModule("Std", "Std.hx", ParserStage.parse(stdExternSource(), "Std.hx"));
+		final index = TyperIndex.build([resolved, syntaxResolved, stdResolved]);
 		return MacroStage.expandProgram([TyperStage.typeResolvedModule(resolved, index)], []);
 	}
 
