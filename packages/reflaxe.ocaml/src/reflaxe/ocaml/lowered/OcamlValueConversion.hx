@@ -8,6 +8,7 @@ package reflaxe.ocaml.lowered;
 import haxe.macro.Type;
 import haxe.macro.TypeTools;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
+import reflaxe.ocaml.lowered.OcamlStaticStringPlan.OcamlStaticStringPlanner;
 #end
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationBoxingPolicy;
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationSelection;
@@ -138,20 +139,21 @@ class OcamlValueConversion {
 	#if macro
 	/** Returns the carrier of a value of `type`. */
 	public static function carrierOf(type:Type):OcamlValueCarrier {
-		final followed = OcamlDynamicCarrierModel.followNoAbstracts(type);
+		final followed = OcamlStaticStringPlanner.followValueAbstracts(type);
 		switch (followed) {
 			case TAbstract(abstractRef, [inner]) if (isCoreNull(abstractRef.get())):
-				final primitive = primitiveOf(inner);
+				final innerValue = OcamlStaticStringPlanner.followValueAbstracts(inner);
+				final primitive = primitiveOf(innerValue);
 				if (primitive != null)
 					return NullablePrimitive(primitive);
-				final followedInner = TypeTools.follow(inner);
+				final followedInner = TypeTools.follow(innerValue);
 				final enumId = enumIdOf(followedInner);
 				if (enumId != null)
 					return NullableEnum(enumId);
 				if (followedInner.match(TFun(_, _)))
 					return NullableFunction;
 			case _:
-				final primitive = primitiveOf(type);
+				final primitive = primitiveOf(followed);
 				if (primitive != null)
 					return NativePrimitive(primitive);
 				final enumId = enumIdOf(followed);
@@ -161,7 +163,8 @@ class OcamlValueConversion {
 		// An unresolved type variable has no known runtime carrier: `cast(__ocaml__(...))` returns
 		// whatever native value the injection produces. Leave it unconverted. The equality plan
 		// still treats such an operand as Dynamic for runtime comparison.
-		switch (OcamlDynamicCarrierModel.followNoAbstracts(OcamlDynamicCarrierModel.unwrapNullType(followed))) {
+		final unwrapped = OcamlStaticStringPlanner.followValueAbstracts(OcamlDynamicCarrierModel.unwrapNullType(followed));
+		switch (unwrapped) {
 			case TMono(_):
 				return UnclassifiedCarrier;
 			case _:
@@ -169,7 +172,7 @@ class OcamlValueConversion {
 		// Classify the followed type, so a typedef of `Null<Dynamic>` is Dynamic too.
 		if (OcamlDynamicCarrierModel.usesDynamicCarrier(followed))
 			return DynamicObj;
-		return switch (OcamlDynamicCarrierModel.followNoAbstracts(OcamlDynamicCarrierModel.unwrapNullType(followed))) {
+		return switch (unwrapped) {
 			case TInst(classRef, _) if (classRef.get().kind.match(KTypeParameter(_))):
 				TypeParameterValue;
 			case TInst(_, _):

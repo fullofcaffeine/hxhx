@@ -66,6 +66,7 @@
     "generic_identity_carrier": 52,
     "generic_module_array_snapshot": 35,
     "generic_module_callback_result": 50,
+    "generic_type_param_reads": 48,
     "generic_type_parameter_equality": 47,
     "grouped_enum_switch": 34,
     "haxe_atomic_basic": 49,

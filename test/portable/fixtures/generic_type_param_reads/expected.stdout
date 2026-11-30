@@ -1,0 +1,9 @@
+map=10,20
+abstract_int=42,42
+abstract_str=hi!
+abstract_null=null,7
+prop=10,5,6,true,ok,13,20
+peek=11,3,true,ok
+num_float=2.5,6,-5,true,false
+num_int=2,5,-4,true,false
+int_box=12

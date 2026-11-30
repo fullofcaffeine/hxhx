@@ -25,6 +25,7 @@ class ConversionBox {
 }
 
 abstract ConversionList(Array<Int>) {}
+abstract ConversionInt(Int) from Int to Int {}
 
 class ConversionHolder<T> {
 	public var value:T;
@@ -69,6 +70,9 @@ class ValueConversionTableTest {
 			{type: macro :Null<ConversionBox>, expected: "ObjectReference"},
 			{type: macro :String, expected: "ObjectReference"},
 			{type: macro :ConversionList, expected: "ObjectReference"},
+			{type: macro :ConversionInt, expected: "NativePrimitive(int)"},
+			{type: macro :Null<ConversionInt>, expected: "NullablePrimitive(int)"},
+			{type: macro :Map<String, Int>, expected: "ObjectReference"},
 			{type: macro :Int->Int, expected: "FunctionValue"},
 			{type: macro :Null<Int->Int>, expected: "NullableFunction"},
 			{type: macro :ConversionMaybeFn, expected: "NullableFunction"},
@@ -165,6 +169,8 @@ class ValueConversionTableTest {
 			{actual: macro :String, expected: "UnboxObj"},
 			{actual: macro :Array<Int>, expected: "UnboxObj"},
 			{actual: macro :ConversionBox, expected: "UnboxObj"},
+			{actual: macro :ConversionInt, expected: "UnboxNullablePrimitive(int)"},
+			{actual: macro :Map<String, Int>, expected: "UnboxObj"},
 			{actual: macro :Int->Int, expected: "UnboxObj"},
 			{actual: macro :Null<Int->Int>, expected: "SameCarrier"},
 			{actual: macro :ConversionMaybeFn, expected: "SameCarrier"},
