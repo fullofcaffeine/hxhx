@@ -13,7 +13,8 @@
  * - each npm script, script file, or `.hxml` file named in a
  *   `.github/workflows/*.yml` file.
  *
- * Entry points are top-level `test/*.hxml` files, `test:*` npm scripts,
+ * Entry points are top-level `test/*.hxml` files, flat drop-in
+ * `test/m14-typed-inference-suite/*.hxml` files, `test:*` npm scripts,
  * `scripts/ci/*-test.js` files, and portable fixture directories under
  * `test/portable/fixtures`. Portable fixtures are discovered by directory, so
  * a fixture directory is reachable when `test:portable` is reachable and the
@@ -46,6 +47,13 @@ const SCHEMA = 'hxhx.test-entry-reachability.v1'
 const EXCEPTIONS_PATH = 'scripts/ci/test-entry-reachability.json'
 const PORTABLE_ROOT = 'test/portable/fixtures'
 const PORTABLE_COMMAND = 'test:portable'
+const M14_DROP_IN_ROOT = 'test/m14-typed-inference-suite'
+const M14_RUNNER_FILE = 'scripts/test-m14-typed-inference-and-capture.js'
+const M14_SHARD_COMMANDS = [
+  'test:m14:typed-inference-and-capture:1',
+  'test:m14:typed-inference-and-capture:2',
+  'test:m14:typed-inference-and-capture:3'
+]
 const TEXT_EXTENSIONS = new Set(['.js', '.cjs', '.mjs', '.sh', '.hxml', '.hx', '.json', '.py', '.yml', '.yaml'])
 const BEAD_PATTERN = /^haxe_ocaml-[a-z0-9]+(\.[0-9]+)*$/
 
@@ -92,6 +100,14 @@ function listEntries(repoRoot, scripts) {
   if (fs.existsSync(portableRoot)) {
     for (const entry of fs.readdirSync(portableRoot, { withFileTypes: true })) {
       if (entry.isDirectory()) entries.push(`fixture:${PORTABLE_ROOT}/${entry.name}`)
+    }
+  }
+  const m14DropInRoot = path.join(repoRoot, M14_DROP_IN_ROOT)
+  if (fs.existsSync(m14DropInRoot)) {
+    for (const name of fs.readdirSync(m14DropInRoot).sort()) {
+      if (name.endsWith('.hxml') && isFile(repoRoot, `${M14_DROP_IN_ROOT}/${name}`)) {
+        entries.push(`file:${M14_DROP_IN_ROOT}/${name}`)
+      }
     }
   }
   return entries.sort()
@@ -291,9 +307,15 @@ function evaluate(repoRoot = process.cwd()) {
   const entries = listEntries(repoRoot, scripts)
   const reachable = reachableKeys(repoRoot, scripts)
   const portableReachable = reachable.has(`script:${PORTABLE_COMMAND}`)
+  const m14DropInReachable =
+    reachable.has(`file:${M14_RUNNER_FILE}`) &&
+    M14_SHARD_COMMANDS.every(command => reachable.has(`script:${command}`))
   const isReachable = key => {
     if (key.startsWith('fixture:')) {
       return portableReachable && isFile(repoRoot, `${key.slice('fixture:'.length)}/build.hxml`)
+    }
+    if (key.startsWith(`file:${M14_DROP_IN_ROOT}/`)) {
+      return m14DropInReachable
     }
     return reachable.has(key)
   }
@@ -309,6 +331,24 @@ function evaluate(repoRoot = process.cwd()) {
     )
   )
   const errors = []
+  const m14DropInRoot = path.join(repoRoot, M14_DROP_IN_ROOT)
+  if (fs.existsSync(m14DropInRoot)) {
+    for (const entry of fs.readdirSync(m14DropInRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const relative = `${M14_DROP_IN_ROOT}/${entry.name}`
+      let isDir = entry.isDirectory()
+      if (!isDir) {
+        try {
+          isDir = fs.statSync(path.join(repoRoot, relative)).isDirectory()
+        } catch (error) {
+          errors.push(`${relative} cannot be read: ${error.message}`)
+          continue
+        }
+      }
+      if (isDir) {
+        errors.push(`subdirectories are not supported under ${M14_DROP_IN_ROOT}: ${relative}; place .hxml files directly in ${M14_DROP_IN_ROOT}/`)
+      }
+    }
+  }
   for (const key of unreachable) {
     if (!accounted.has(key)) errors.push(`no CI path reaches ${key}; wire it into npm test, a shard, or a workflow, or list it in ${EXCEPTIONS_PATH} with a reason and bead`)
   }

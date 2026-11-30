@@ -36,18 +36,30 @@ class MacroReificationSyntax {
 	static inline final MODULE = "haxe.macro.Expr";
 
 	final holes:Array<MacroReificationHole>;
-	final valueSplice:(payload:HxExpr, position:HxExpr) -> HxExpr;
+	final valueSplice:(payload:HxExpr, position:HxExpr, positionOverridden:Bool) -> HxExpr;
 	final rooted:Bool;
+
+	/**
+		Upstream's own spelling, for syntax a macro receives (`MacroReificationLowering.exportQuotation`):
+		enum constructors by their bare names and positions as plain `{file, min, max}` records, as
+		upstream's parser writes a quotation (`src/syntax/reification.ml`, `to_pos`).
+	**/
+	final upstreamSpelling:Bool;
+
 	var positionOverride:Null<HxExpr>;
 
 	/**
-		`valueSplice` builds the `$v{}` constant for a typed payload; the lowering owns that policy.
+		`valueSplice` builds the `$v{}` constant for a typed payload; the lowering owns that policy
+		(with `positionOverridden` true when `@:pos(p)` supplied a `Position` expression directly).
 		`rooted` selects rooted paths (`HxRootedPath`); see `MacroReificationLowering.lowerExpression`.
+		`upstreamSpelling` writes upstream's bare names and plain position records instead.
 	**/
-	public function new(holes:Array<MacroReificationHole>, valueSplice:(payload:HxExpr, position:HxExpr) -> HxExpr, rooted:Bool) {
+	public function new(holes:Array<MacroReificationHole>, valueSplice:(payload:HxExpr, position:HxExpr, positionOverridden:Bool) -> HxExpr, rooted:Bool,
+			upstreamSpelling:Bool = false) {
 		this.holes = holes;
 		this.valueSplice = valueSplice;
 		this.rooted = rooted;
+		this.upstreamSpelling = upstreamSpelling;
 		positionOverride = null;
 	}
 
@@ -59,9 +71,13 @@ class MacroReificationSyntax {
 
 	// --- syntax helpers -------------------------------------------------------------------------
 
-	/** The fully qualified constructor `haxe.macro.Expr.<owner>.<name>`, rooted so no user name captures `haxe`. */
+	/**
+		The constructor path for `haxe.macro.Expr.<owner>.<name>`: rooted (`_root_.haxe...`) when
+		lowering for typing so no user name captures `haxe`, or bare `<name>` under `upstreamSpelling`
+		to match Haxe 4.3.7's parser reification.
+	**/
 	public function enumPath(owner:String, name:String):HxExpr
-		return HxRootedPath.expression(MODULE + "." + owner + "." + name, rooted);
+		return upstreamSpelling ? EIdent(name) : HxRootedPath.expression(MODULE + "." + owner + "." + name, rooted);
 
 	/** `haxe.macro.Expr.<owner>.<name>(args)`, or the bare constructor value when it has no payload. */
 	function ctor(owner:String, name:String, args:Array<HxExpr>):HxExpr {
@@ -121,6 +137,8 @@ class MacroReificationSyntax {
 			return positionOverride;
 		final facts:hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition = cast value;
 		final fields = record(["file", "min", "max"], [str(facts.file), EInt(facts.min), EInt(facts.max)]);
+		if (upstreamSpelling)
+			return fields;
 		// A hinted cast names the destination without an inference variable; the backends emit the record itself.
 		// The hint stays unrooted: a type hint is resolved only as a type, so no local, parameter, or
 		// field can capture it, and Haxe has no lowercase type or alias that could stand for `haxe`.
@@ -141,7 +159,7 @@ class MacroReificationSyntax {
 				case IdentifierHole(payload): exprRecord(ctor("ExprDef", "EConst", [ctor("Constant", "CIdent", [payload])]), at);
 				case BlockHole(payload): exprRecord(ctor("ExprDef", "EBlock", [payload]), at);
 				case ArrayHole(payload): exprRecord(ctor("ExprDef", "EArrayDecl", [payload]), at);
-				case ValueHole(payload): valueSplice(payload, at);
+				case ValueHole(payload): valueSplice(payload, at, positionOverride != null);
 				case TypePathHole(_) | PositionHole(_) | ComplexTypeHole(_):
 					throw "macro reification: a type, type path or position splice was written in expression position";
 			};
@@ -311,11 +329,22 @@ class MacroReificationSyntax {
 			list([for (arg in value.args) functionArg(arg)]),
 			optionalType(value.ret),
 			optionalExpr(value.expr),
-			value.params == null ? ENull : list([for (p in value.params) typeParamDecl(p)])
+			value.params == null ? (upstreamSpelling ? list([]) : ENull) : list([for (p in value.params) typeParamDecl(p)])
 		]);
 	}
 
 	function functionArg(value:FunctionArg):HxExpr {
+		if (upstreamSpelling) {
+			// Upstream Haxe 4.3.7 `reification.ml` (`to_arg`) writes `name`, `opt`, `type`, and
+			// includes `value` only when present; it omits `meta`.
+			final names = ["name", "opt", "type"];
+			final values:Array<HxExpr> = [str(value.name), optionalBool(value.opt), optionalType(value.type)];
+			if (value.value != null) {
+				names.push("value");
+				values.push(expr(value.value));
+			}
+			return record(names, values);
+		}
 		return record(["name", "opt", "type", "value", "meta"], [
 			str(value.name),
 			optionalBool(value.opt),
@@ -337,6 +366,15 @@ class MacroReificationSyntax {
 		return value == null ? ENull : list([for (entry in value) metadataEntry(entry)]);
 
 	function typeParamDecl(value:TypeParamDecl):HxExpr {
+		if (upstreamSpelling) {
+			// Upstream Haxe 4.3.7 `reification.ml` (`to_tparam_decl`) writes `name`, `constraints`
+			// (null when empty), and `params` (`[]` when empty), omitting `defaultType` and `meta`.
+			return record(["name", "constraints", "params"], [
+				str(value.name),
+				value.constraints == null || value.constraints.length == 0 ? ENull : list([for (c in value.constraints) type(c)]),
+				value.params == null ? list([]) : list([for (p in value.params) typeParamDecl(p)])
+			]);
+		}
 		return record(["name", "constraints", "defaultType", "params", "meta"], [
 			str(value.name),
 			value.constraints == null ? ENull : list([for (c in value.constraints) type(c)]),
@@ -393,12 +431,18 @@ class MacroReificationSyntax {
 			case _:
 				throw "macro reification: only a `TypePath` value can be spliced into `new`";
 		}
-		return record(["pack", "name", "params", "sub"], [
+		final names = ["pack", "name", "params"];
+		final values:Array<HxExpr> = [
 			list([for (p in value.pack) str(p)]),
 			str(value.name),
-			value.params == null ? ENull : list([for (p in value.params) typeParam(p)]),
-			optionalString(value.sub)
-		]);
+			value.params == null ? ENull : list([for (p in value.params) typeParam(p)])
+		];
+		// Upstream writes `sub` only when the path names one (`src/syntax/reification.ml`, `to_tpath`).
+		if (!upstreamSpelling || value.sub != null) {
+			names.push("sub");
+			values.push(optionalString(value.sub));
+		}
+		return record(names, values);
 	}
 
 	function typeParam(value:TypeParam):HxExpr {
