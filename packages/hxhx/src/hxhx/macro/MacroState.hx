@@ -328,7 +328,8 @@ class MacroState {
 			"var:nextSyntheticLocalTVarId",
 			"final:definedModules",
 			"final:definedModulePaths",
-			"var:contextUnsupported"
+			"var:contextUnsupported",
+			"var:typedExprBodyPlaceholders"
 		];
 	}
 
@@ -371,7 +372,8 @@ class MacroState {
 			nextSyntheticLocalTVarId: nextSyntheticLocalTVarId,
 			definedModules: definedModules.copy(),
 			definedModulePaths: [for (path in definedModulePaths.keys()) path],
-			contextUnsupported: contextUnsupported
+			contextUnsupported: contextUnsupported,
+			typedExprBodyPlaceholders: typedExprBodyPlaceholders
 		});
 	}
 
@@ -412,6 +414,7 @@ class MacroState {
 		for (path in snapshot.definedModulePaths)
 			definedModulePaths.set(path, true);
 		contextUnsupported = snapshot.contextUnsupported;
+		typedExprBodyPlaceholders = snapshot.typedExprBodyPlaceholders;
 		MacroTypeHandles.reset();
 	}
 

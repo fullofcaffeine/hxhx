@@ -57,6 +57,7 @@ class MacroStateSnapshot {
 	public final definedModules:Array<ResolvedModule>;
 	public final definedModulePaths:Array<String>;
 	public final contextUnsupported:Int;
+	public final typedExprBodyPlaceholders:Int;
 
 	public function new(fields:{
 		defines:haxe.ds.StringMap<String>,
@@ -91,7 +92,8 @@ class MacroStateSnapshot {
 		nextSyntheticLocalTVarId:Int,
 		definedModules:Array<ResolvedModule>,
 		definedModulePaths:Array<String>,
-		contextUnsupported:Int
+		contextUnsupported:Int,
+		typedExprBodyPlaceholders:Int
 	}) {
 		defines = fields.defines;
 		compilationDefines = fields.compilationDefines;
@@ -126,5 +128,6 @@ class MacroStateSnapshot {
 		definedModules = fields.definedModules;
 		definedModulePaths = fields.definedModulePaths;
 		contextUnsupported = fields.contextUnsupported;
+		typedExprBodyPlaceholders = fields.typedExprBodyPlaceholders;
 	}
 }
