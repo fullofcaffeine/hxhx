@@ -978,10 +978,11 @@ class TyperIndex {
 					parameterBounds.set(key, bounds.copy());
 				// A target compile sees a macro function through its target view (`TyMacroTargetView`):
 				// that is the signature it types and selects; calls keep the written one.
+				final isMacroMethod = HxFunctionDecl.getMetadata(functionDeclaration).indexOf("macro") >= 0;
 				final targetView = macroContext != null
 					&& !macroContext.typesMacroBodies(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module))
 					&& TyMacroTargetView.applies(functionDeclaration, shortName, ResolvedModule.getFilePath(module));
-				function signatureOf(fn:HxFunctionDecl, rejectsPosInfos:Bool):TyFunSig {
+				function signatureOf(fn:HxFunctionDecl, rejectsPosInfos:Bool, defaultOmittedToExpr:Bool):TyFunSig {
 					final args = new Array<TyType>();
 					final argNames = new Array<String>();
 					final argOptional = new Array<Bool>();
@@ -997,16 +998,23 @@ class TyperIndex {
 						// An instance macro's first argument receives `this` and is not part of its target view.
 						if (rejectsPosInfos && (isStatic || argumentIndex > 0) && TyMacroTargetView.rejectsTypeHint(hint))
 							throw new TyperError(signatureFilePath, position, TyMacroTargetView.POS_INFOS_ERROR);
-						args.push(semanticType(hint, packagePath, moduleName, directives, functionParams, position));
-						if (position.getIndex() >= 0)
-							argumentAnchor = new HxPos(position.getIndex() + 1, position.getLine(), position.getColumn() + 1);
 						// Omission is allowed by a default as well as by ?. The declared value type stays unchanged.
 						final hasDefault = switch (HxFunctionArg.getDefaultValue(argument)) {
 							case Default(_): true;
 							case NoDefault: false;
 						};
-						argOptional.push(HxFunctionArg.getIsOptional(argument) || hasDefault);
-						argRest.push(HxFunctionArg.getIsRest(argument));
+						final isOptional = HxFunctionArg.getIsOptional(argument) || hasDefault;
+						final isRest = HxFunctionArg.getIsRest(argument);
+						final trimmedHint = hint == null ? "" : StringTools.trim(hint);
+						// Upstream Haxe 4.3.7 types an omitted required macro parameter annotation as
+						// `haxe.macro.Expr` in macro context (`typeloadFields.ml`, lines 1319-1320;
+						// haxe_ocaml-v9f07).
+						final effectiveHint = defaultOmittedToExpr && trimmedHint.length == 0 && !isOptional && !isRest ? "haxe.macro.Expr" : hint;
+						args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
+						if (position.getIndex() >= 0)
+							argumentAnchor = new HxPos(position.getIndex() + 1, position.getLine(), position.getColumn() + 1);
+						argOptional.push(isOptional);
+						argRest.push(isRest);
 					}
 					final returnHint = HxFunctionDecl.getReturnTypeHint(fn);
 					if (rejectsPosInfos && TyMacroTargetView.rejectsTypeHint(returnHint))
@@ -1016,8 +1024,8 @@ class TyperIndex {
 							functionParams, returnHintAnchor(fn));
 					return new TyFunSig(functionName, isStatic, argNames, args, argOptional, argRest, returnType, HxFunctionDecl.getPos(fn));
 				}
-				final writtenSignature = signatureOf(functionDeclaration, targetView);
-				final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false) : writtenSignature;
+				final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && !targetView);
+				final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false, false) : writtenSignature;
 				if (isStatic)
 					addMethod(statics, staticLists, signature)
 				else

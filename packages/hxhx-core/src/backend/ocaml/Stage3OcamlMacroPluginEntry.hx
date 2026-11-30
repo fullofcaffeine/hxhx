@@ -197,9 +197,10 @@ class Stage3OcamlMacroPluginEntry {
 		A plugin adapter has the shape `Array<haxe.macro.Expr> -> haxe.macro.Expr`, so the declaration
 		must be a static `macro` method whose result is `Expr`, declared or left to inference as
 		upstream allows (an inferred result that is not `Expr` fails the plugin build). Each parameter
-		must be required and declared `Expr`, `String`, `Int`, `Float`, or `Bool`. The compiler asks
-		this before it builds a plugin, so an unsupported declaration is reported at its call instead
-		of failing a plugin build.
+		must be required and either omit its type annotation (upstream defaults required macro
+		parameters to `haxe.macro.Expr`, `haxe_ocaml-v9f07`) or be declared `Expr`, `String`, `Int`,
+		`Float`, or `Bool`. The compiler asks this before it builds a plugin, so an unsupported
+		declaration is reported at its call instead of failing a plugin build.
 	**/
 	public static function unsupportedDeclarationShape(key:String, candidate:HxFunctionDecl):Null<String> {
 		try {
@@ -228,8 +229,9 @@ class Stage3OcamlMacroPluginEntry {
 			if (HxFunctionArg.getIsOptional(argument) || !HxFunctionArg.getDefaultValue(argument).match(NoDefault))
 				throw label + " is optional; optional and default-value parameters are not supported yet";
 			final typeHint = HxFunctionArg.getTypeHint(argument);
-			final constant = constantType(typeHint);
-			if (isExprType(typeHint))
+			final trimmed = typeHint == null ? "" : StringTools.trim(typeHint);
+			final constant = constantType(trimmed);
+			if (trimmed.length == 0 || isExprType(trimmed))
 				out.push(SyntaxParameter);
 			else if (constant != null)
 				out.push(ConstantParameter(constant));
