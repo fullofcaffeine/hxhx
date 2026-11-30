@@ -1,0 +1,8 @@
+arr_push=true,true,false,false,true,false,null
+arr_set=false,true,true,true
+arr_lit=true,true,false,false,true,null
+anon_dyn=true,true,false,false,true,false,null,false
+anon_typed=true,true,true,true,true,true,true
+anon_mut=false,true,false,true,true,true
+reflect=true,true,false,false,true,null
+typedef_anon=true,true,false,true,true
