@@ -979,8 +979,10 @@ class TyperIndex {
 				// A target compile sees a macro function through its target view (`TyMacroTargetView`):
 				// that is the signature it types and selects; calls keep the written one.
 				final isMacroMethod = HxFunctionDecl.getMetadata(functionDeclaration).indexOf("macro") >= 0;
+				final typesMacroBody = macroContext != null
+					&& macroContext.typesMacroBodies(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module));
 				final targetView = macroContext != null
-					&& !macroContext.typesMacroBodies(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module))
+					&& !typesMacroBody
 					&& TyMacroTargetView.applies(functionDeclaration, shortName, ResolvedModule.getFilePath(module));
 				function signatureOf(fn:HxFunctionDecl, rejectsPosInfos:Bool, defaultOmittedToExpr:Bool):TyFunSig {
 					final args = new Array<TyType>();
@@ -1024,7 +1026,7 @@ class TyperIndex {
 							functionParams, returnHintAnchor(fn));
 					return new TyFunSig(functionName, isStatic, argNames, args, argOptional, argRest, returnType, HxFunctionDecl.getPos(fn));
 				}
-				final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && !targetView);
+				final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && typesMacroBody);
 				final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false, false) : writtenSignature;
 				if (isStatic)
 					addMethod(statics, staticLists, signature)

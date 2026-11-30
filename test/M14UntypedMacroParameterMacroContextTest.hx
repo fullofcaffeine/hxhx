@@ -50,7 +50,6 @@ class M14UntypedMacroParameterMacroContextTest {
 		final index = TyperIndex.buildHeaders([module]);
 		final loader = new ModuleLoader([macroRoot, std + "/eval/_std", std], defines, index, macroContext);
 		loader.markResolvedAlready([module]);
-		index.publishResolvedModule(module, macroContext);
 		TyperStage.typeResolvedModule(module, index, loader, true);
 		return index;
 	}
@@ -62,6 +61,9 @@ class M14UntypedMacroParameterMacroContextTest {
 			"class ProbeMacros {",
 			"\tstatic function takeExpr(arg:haxe.macro.Expr):haxe.macro.Expr {",
 			"\t\treturn arg;",
+			"\t}",
+			"\tstatic function plain(x) {",
+			"\t\treturn x + 1;",
 			"\t}",
 			"\tpublic static macro function readExpr(e) {",
 			"\t\treturn switch e.expr {",
@@ -78,6 +80,10 @@ class M14UntypedMacroParameterMacroContextTest {
 			"\tpublic static macro function forward(e) {",
 			"\t\treturn takeExpr(e);",
 			"\t}",
+			"\tpublic static macro function withDefault(label = \"hi\") {",
+			"\t\tfinal copy:String = label;",
+			"\t\treturn macro $v{copy};",
+			"\t}",
 			"}"
 		].join("\n");
 		final index = typeMacroModule(validSource, filePath, macroRoot);
@@ -90,13 +96,18 @@ class M14UntypedMacroParameterMacroContextTest {
 			final args = sig.getArgs();
 			require(args.length == 1, methodName + " must have 1 parameter");
 			require(!args[0].isUnknown(), methodName + " parameter must not remain unknown");
+			require(!args[0].isUnresolved(), methodName + " parameter must not remain unresolved");
 			require(args[0].getSemanticKey() == expectedExpr.getSemanticKey(),
 				methodName + " parameter must match haxe.macro.Expr, got " + args[0].getDisplay());
 		}
+		final plainArg = info.staticMethod("plain").getArgs()[0];
+		require(plainArg.isUnknown(), "ordinary non-macro parameter must not default to Expr, got " + plainArg.getDisplay());
+		final defaultArg = info.staticMethod("withDefault").getArgs()[0];
+		require(defaultArg.isUnknown(), "defaulted untyped macro parameter must not default to Expr, got " + defaultArg.getDisplay());
 
 		// A macro module with no `import haxe.macro.Expr` and no other `Expr` mention still
-		// lazily resolves an omitted required macro parameter to `haxe.macro.Expr` (not unknown
-		// or Dynamic), so passing `e` where `Int` is required fails typing.
+		// loads `haxe.macro.Expr` during signature preparation so the indexed signature itself
+		// (not only local body typing) resolves `e` to `haxe.macro.Expr`.
 		final noImportSource = [
 			"class ProbeMacros {",
 			"\tpublic static macro function readWithoutImport(e) {",
@@ -105,7 +116,38 @@ class M14UntypedMacroParameterMacroContextTest {
 			"\t}",
 			"}"
 		].join("\n");
-		typeMacroModule(noImportSource, filePath, macroRoot);
+		final noImportIndex = typeMacroModule(noImportSource, filePath, macroRoot);
+		final noImportInfo = noImportIndex.getByFullName("ProbeMacros");
+		require(noImportInfo != null, "no-import ProbeMacros must be indexed");
+		final noImportArg = noImportInfo.staticMethod("readWithoutImport").getArgs()[0];
+		require(!noImportArg.isUnknown() && !noImportArg.isUnresolved(),
+			"no-import macro parameter must resolve in TyperIndex, got " + noImportArg.getDisplay());
+		require(noImportArg.getSemanticKey() == expectedExpr.getSemanticKey(),
+			"no-import macro parameter must match haxe.macro.Expr, got " + noImportArg.getDisplay());
+
+		// In a target compile (not typing macro bodies), a bodyless/extern macro method must NOT
+		// receive an unresolved `haxe.macro.Expr` parameter in `TyperIndex`, so target call sites
+		// continue to type through `TyMacroCallSignature`.
+		final std = stdRoot();
+		final targetDefines = new StringMap<String>();
+		for (name in ["sys", "haxe4"])
+			targetDefines.set(name, "1");
+		final targetContext = MacroCompilationContext.standardMacroModulesOnly();
+		final targetRoot = Path.normalize(FileSystem.absolutePath(".tmp/v9f07-target-root"));
+		final extPath = Path.join([targetRoot, "Ext.hx"]);
+		final mainPath = Path.join([targetRoot, "Main.hx"]);
+		final extModule = new ResolvedModule("Ext", extPath, ParserStage.parse("extern class Ext {\n\tpublic static macro function f(e):Dynamic;\n}", extPath));
+		final mainModule = new ResolvedModule("Main", mainPath,
+			ParserStage.parse("class Main {\n\tstatic function main():Void {\n\t\tExt.f(1 + 2);\n\t}\n}", mainPath));
+		final targetIndex = TyperIndex.buildHeaders([extModule, mainModule]);
+		final targetLoader = new ModuleLoader([targetRoot, std], targetDefines, targetIndex, targetContext);
+		targetLoader.markResolvedAlready([extModule, mainModule]);
+		final extInfo = targetIndex.getByFullName("Ext");
+		require(extInfo != null, "target extern class Ext must be indexed");
+		final extArg = extInfo.staticMethod("f").getArgs()[0];
+		require(extArg.isUnknown() && !extArg.isUnresolved(),
+			"target-compile extern macro parameter must stay unknown (not unresolved Expr), got " + extArg.getDisplay());
+		TyperStage.typeResolvedModule(mainModule, targetIndex, targetLoader, true);
 
 		final badSource = [
 			"class ProbeMacros {",

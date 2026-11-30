@@ -19,7 +19,7 @@ private class SignatureDependencyPaths {
 }
 
 /** Collect declaration dependencies before any method signature is published. */
-function declared(module:HxModuleDecl, filePath:String = ""):Array<String> {
+function declared(module:HxModuleDecl, filePath:String = "", typesMacroBodies:Bool = false):Array<String> {
 	final paths = new SignatureDependencyPaths();
 	function add(path:String, bound:Array<String>):Void {
 		if (path.length > 0 && bound.indexOf(path) < 0)
@@ -63,8 +63,23 @@ function declared(module:HxModuleDecl, filePath:String = ""):Array<String> {
 			for (constraint in HxFunctionTypeParamMetadata.constraints(metadata))
 				for (part in HxFunctionTypeParamMetadata.constraintHints(constraint))
 					hint(part, bound);
-			for (argument in HxFunctionDecl.getArgs(method))
-				hint(HxFunctionArg.getTypeHint(argument), bound);
+			final isMacroMethod = typesMacroBodies && metadata.indexOf("macro") >= 0;
+			for (argument in HxFunctionDecl.getArgs(method)) {
+				final argHint = HxFunctionArg.getTypeHint(argument);
+				final hasDefault = switch (HxFunctionArg.getDefaultValue(argument)) {
+					case Default(_): true;
+					case NoDefault: false;
+				};
+				final trimmed = argHint == null ? "" : StringTools.trim(argHint);
+				if (isMacroMethod
+					&& trimmed.length == 0
+					&& !HxFunctionArg.getIsOptional(argument)
+					&& !hasDefault
+					&& !HxFunctionArg.getIsRest(argument))
+					hint("haxe.macro.Expr", bound);
+				else
+					hint(argHint, bound);
+			}
 			hint(HxFunctionDecl.getReturnTypeHint(method), bound);
 		}
 	}

@@ -198,7 +198,8 @@ class ModuleLoader extends LazyTypeLoader {
 					position: HxPos.unknown(),
 					parameters: []
 				};
-				for (path in TySignatureDependencies.declared(declaration, current.filePath)) {
+				final typesMacroBody = macroContext != null && macroContext.typesMacroBodies(current.modulePath, current.filePath);
+				for (path in TySignatureDependencies.declared(declaration, current.filePath, typesMacroBody)) {
 					final dependency = declarationHeadersAvailable(path, context);
 					if (dependency == null || queued.exists(dependency.getModulePath()))
 						continue;
