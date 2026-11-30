@@ -1,9 +1,9 @@
 package hxhx.macro;
 
 import hxhx.macro.ExprMacroDispatch;
-import hxhxmacrohost.NativeMacroModuleDynlink;
-import hxhxmacrohost.NativeMacroModuleHost;
-import hxhxmacrohost.NativeMacroModuleHostAbi;
+import hxhx.macro.ProjectMacroPluginWorkerClient;
+import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginClientStarter;
+import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginSessionClient;
 import hxhxmacrohost.MacroSyntaxWire;
 
 /**
@@ -37,14 +37,16 @@ class InProcMacroSession {
 	final afterGenerateHooks:Array<Void->Void>;
 	final effectSink:InProcMacroEffectSink;
 	final nativeDeclarations:haxe.ds.StringMap<Bool>;
-	var nativeModuleTouched:Bool;
+	final pluginStarter:ProjectMacroPluginClientStarter;
+	var pluginClient:Null<ProjectMacroPluginSessionClient>;
 
-	public function new() {
+	public function new(?pluginStarter:ProjectMacroPluginClientStarter) {
 		afterTypingHooks = [];
 		onGenerateHooks = [];
 		afterGenerateHooks = [];
 		nativeDeclarations = new haxe.ds.StringMap();
-		nativeModuleTouched = false;
+		this.pluginStarter = pluginStarter != null ? pluginStarter : ProjectMacroPluginWorkerClient.start;
+		pluginClient = null;
 		effectSink = {
 			setDefine: setDefine,
 			definedValue: definedValue,
@@ -202,7 +204,7 @@ class InProcMacroSession {
 	public function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult {
 		final declaration = request.getDeclaration();
 		final key = declaration.getOwner().getCanonicalName() + "." + declaration.getSignature().getName();
-		if (!nativeDeclarations.exists(key))
+		if (pluginClient == null || !nativeDeclarations.exists(key))
 			return Unavailable("no loaded project macro plugin provides declaration " + key);
 		final callSite = request.getFilePath() + ": expression macro " + key + ": ";
 		try {
@@ -224,16 +226,10 @@ class InProcMacroSession {
 					}
 			];
 			final payload = MacroSyntaxWire.encodeArguments(arguments);
-			// The plugin's `haxe.macro.Context` asks this call's services through the native host.
+			// The plugin worker forwards `haxe.macro.Context.*` host requests synchronously back to
+			// this call's `MacroContextHostServices`.
 			final services = MacroContextHostServices.forCall(request.getFilePath(), positions.getAnchor(), request.getTyper());
-			NativeMacroModuleHost.setHostService(contextRequest -> MacroContextHostServices.handle(services, contextRequest));
-			final response = try {
-				NativeMacroModuleHost.runDeclaration(key, payload);
-			} catch (error:String) {
-				NativeMacroModuleHost.setHostService(noContextService);
-				throw error;
-			}
-			NativeMacroModuleHost.setHostService(noContextService);
+			final response = pluginClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
 				if (failure.position != null)
@@ -252,10 +248,6 @@ class InProcMacroSession {
 		}
 	}
 
-	/** The answer outside a macro call: empty, which the plugin reports as a missing service. */
-	static function noContextService(_:String):String
-		return "";
-
 	/**
 		A macro error at a position (`Context.error`), printed as upstream Haxe 4.3.7 prints it:
 		`<file>:<line>: characters <a>-<b> : <message>` (`src/syntax/lexer.ml`, `get_error_pos`).
@@ -268,22 +260,31 @@ class InProcMacroSession {
 	}
 
 	/**
-		Load one validated project-macro plugin into this in-process compilation session.
+		Load one validated project-macro plugin into a fresh self-spawned `hxhx` worker process,
+		closing any earlier worker first (`haxe_ocaml-xc4n6`).
 
-		A session accepts one plugin, as the plan allows one plugin per project. The native loader
-		clears its registration table before each load, so a second load would leave this session
-		believing earlier declarations are still callable. The second call is rejected before
-		anything is loaded. Declaration keys are validated by `NativeMacroModuleHostAbi`.
+		A session keeps at most one active plugin worker. When a multi-round macro pass discovers
+		declarations called by generated modules, `Stage3ProjectMacroPlugins` builds one union plugin
+		for all discovered declarations and replaces the Round-1 worker here. Because Dynlink runs
+		exclusively inside the worker child process, the parent compiler's global runtime tables are
+		never mutated, and every macro call within a round shares one clean macro-VM static state.
 	**/
 	public function loadNativeModule(modulePath:String, pluginId:String):Array<String> {
-		if (nativeModuleTouched)
-			throw "native macro module: only one project macro plugin per compilation session is supported (refusing to load `" + modulePath + "`)";
-		nativeModuleTouched = true;
-		final snapshot = NativeMacroModuleDynlink.loadAndCapture(modulePath, pluginId);
-		final declarations = NativeMacroModuleHostAbi.declarationsForPlugin(snapshot, pluginId, modulePath);
-		for (declaration in declarations)
+		closePluginClient();
+		nativeDeclarations.clear();
+		final started = pluginStarter(modulePath, pluginId);
+		pluginClient = started;
+		for (declaration in started.declarations)
 			nativeDeclarations.set(declaration, true);
-		return declarations;
+		return started.declarations.copy();
+	}
+
+	function closePluginClient():Void {
+		if (pluginClient != null) {
+			final active = pluginClient;
+			pluginClient = null;
+			active.close();
+		}
 	}
 
 	public function setDefine(name:String, value:String):Void {
@@ -325,10 +326,8 @@ class InProcMacroSession {
 	}
 
 	public function close():Void {
-		if (nativeModuleTouched) {
-			NativeMacroModuleHost.clear();
-			nativeModuleTouched = false;
-		}
+		closePluginClient();
+		nativeDeclarations.clear();
 	}
 
 	static function parseIncludeStringLiteralArg(s:String):Null<String> {

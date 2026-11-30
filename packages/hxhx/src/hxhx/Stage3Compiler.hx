@@ -583,9 +583,10 @@ class Stage3Compiler {
 		};
 		final projectMacroPluginsUnavailable = Stage3ProjectMacroPlugins.unavailableReason(macroRuntimeMode, requestContext.isServerRequest,
 			g.macroClassPaths.length > 0);
+		final preparedBeforeMacroPass = buildMacroPreparer.snapshotPreparedModules();
 		final macroPass = try {
 			Stage3ProjectMacroPlugins.expand(resolvedForTyping, macroSetup, expressionMacroSession, exprMacros, openModuleLoader,
-				projectMacroPluginsUnavailable, projectMacroInputs, requestOutput);
+				projectMacroPluginsUnavailable, projectMacroInputs, requestOutput, () -> buildMacroPreparer.restorePreparedModules(preparedBeforeMacroPass));
 		} catch (e:TyperError) {
 			closeMacroSession();
 			final rawDiagnostic = rawTyperDiagnostic(e);

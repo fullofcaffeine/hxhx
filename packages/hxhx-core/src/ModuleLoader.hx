@@ -334,6 +334,23 @@ class ModuleLoader extends LazyTypeLoader {
 			typeNotFoundTried.set(candidate, true);
 	}
 
+	/** Snapshot missing-type hook attempts before a potentially discarded macro round runs. */
+	public function snapshotTypeNotFoundAttempts():Array<String> {
+		final out = new Array<String>();
+		for (candidate in typeNotFoundTried.keys())
+			out.push(candidate);
+		return out;
+	}
+
+	/** Restore a previously captured snapshot of missing-type hook attempts. */
+	public function restoreTypeNotFoundAttempts(attempts:Array<String>):Void {
+		typeNotFoundTried.clear();
+		if (attempts == null)
+			return;
+		for (candidate in attempts)
+			typeNotFoundTried.set(candidate, true);
+	}
+
 	/**
 		Ensure that a type path can be resolved against the shared `TyperIndex`, loading a module
 		on-demand if needed.

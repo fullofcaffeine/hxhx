@@ -250,6 +250,48 @@ wire gains `TypeDefinition`, `TypeDefKind`, `AbstractFlag`, and `ImportExpr` cod
 - The file is hxhx's absolute path, not upstream's spelling (decision D4 of
   `MACRO_SOURCE_POSITIONS_PLAN.md`).
 
+## Macros that defined modules call: plugin rounds & worker isolation (decided 2026-11-29, `haxe_ocaml-xc4n6`)
+
+Upstream runs each macro when typing reaches its call (`type_macro`,
+`src/typing/macroContext.ml` line 664). hxhx builds one native plugin for the macros a recording
+pass finds, before any macro runs. A module that a macro defines (`Context.defineModule`) can call
+a macro that the plugin does not provide: upstream's `UnitBuilder.generateSpec` defines spec
+modules that call `unit.HelperMacros`.
+
+Why a self-spawned worker process (A2-Union):
+- OCaml `Dynlink` refuses to load two plugins that export the same compilation unit (such as
+  `HxBootArray`, `MacroSyntaxWire`, or `Builder`) into one process. Loading Round 1 and Round 2
+  in-process fails at `Dynlink` regardless of clearing the registration map.
+- Instead of Dynlinking into the parent `hxhx` process, `InProcMacroSession.loadNativeModule`
+  spawns a clean child worker (`Sys.programPath() --hxhx-macro-plugin-worker <artifactPath>
+  <pluginId>`, implemented by `ProjectMacroPluginWorker` and `ProjectMacroPluginWorkerClient` over
+  length-prefixed `HXHX_MACRO_PLUGIN_WORKER_V1` frames).
+- Each worker loads exactly one plugin, serves all macro calls for that round while keeping Haxe's
+  single-macro-VM static state shared across every macro in the union plugin, and bridges
+  `haxe.macro.Context.*` callbacks synchronously back to the parent compiler via `HOST_REQ` /
+  `HOST_RES` frames.
+
+What hxhx does (`Stage3ProjectMacroPlugins.expand`):
+- When a pass leaves calls whose declaration the active worker's plugin does not provide, hxhx
+  builds or reuses one union plugin for all discovered declarations, restores request state to the
+  post-recording checkpoint (`MacroState.captureRequest`/`restoreRequest` covering every
+  `request_reset` field plus type handles, `ModuleLoader` missing-type attempt snapshot, and
+  `Stage3BuildMacroPreparer` prepared-module snapshot), closes the previous worker process cleanly,
+  spawns a fresh worker with the union plugin, and reruns the pass.
+- At most three rounds (`MAX_ROUNDS = 3`). After the third, the compile fails and names the
+  declarations that are still not provided.
+- One plugin worker is active at a time; the native plugin ABI (`ABI_VERSION = 3`) does not change.
+  Each round's declaration set has its own cache key, so a warm compile reuses every round's plugin.
+- The compile prints `macro_plugin_round[<n>]=declarations=<count> plugin=<built|reused>` for
+  each round (`rerun=true` from the second round on) and `macro_plugin_rounds=<n>`.
+
+**Known difference from upstream: macros run again.** A rerun runs the earlier rounds' macros a
+second time in a clean Round-2 worker. Request state and plugin static state start fresh in Round 2
+(nothing from the discarded Round-1 worker leaks into Round 2), but external side effects outside
+the process (such as writing a file via `sys.io.File` or printing to stdout) happen once per round.
+A warm compile still reruns (both plugins are reused, but the macros run twice); `haxe_ocaml-7shav`
+tracks remembering the discovered union so a warm compile needs one round.
+
 ## Approved plan (2026-10-29)
 
 The owner approved this executor model after an independent design review (recorded on

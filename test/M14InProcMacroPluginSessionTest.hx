@@ -1,13 +1,13 @@
 import hxhx.macro.InProcMacroSession;
 
 /**
-	One in-process compilation session loads at most one project-macro plugin.
+	One in-process compilation session has one active project-macro plugin, and a later load replaces
+	it (haxe_ocaml-xc4n6).
 
 	Loading a plugin clears the native registration table before Dynlink runs
-	(`HxHxMacroModuleDynlink.load_and_capture`), while the session keeps the
-	declarations it already accepted. A second load would leave the session
-	believing earlier declarations are still callable. The plan allows one
-	plugin per project, so a second load is rejected before anything is loaded.
+	(`HxHxMacroModuleDynlink.load_and_capture`), and the session forgets the declarations of the
+	earlier plugin first, so only the new plugin's declarations are callable. A project-macro pass
+	that needs declarations the loaded plugin lacks reruns with one plugin for all of them.
 **/
 class M14InProcMacroPluginSessionTest {
 	static function failureOf(action:Void->Void):String {
@@ -21,13 +21,14 @@ class M14InProcMacroPluginSessionTest {
 
 	static function main():Void {
 		final session = new InProcMacroSession();
-		// Outside an OCaml-native compiler the load itself fails, but it still uses the session's one plugin slot.
+		// Outside an OCaml-native compiler each load fails at the native loader; a second load replaces
+		// the first instead of being refused.
 		final first = failureOf(() -> session.loadNativeModule("first.cma", "fixture.first"));
 		if (first.indexOf("OCaml-native") < 0)
 			throw "first load did not reach the native loader: " + first;
 		final second = failureOf(() -> session.loadNativeModule("second.cma", "fixture.second"));
-		if (second.indexOf("one project macro plugin per compilation") < 0)
-			throw "a second plugin load was not rejected: " + second;
+		if (second.indexOf("OCaml-native") < 0)
+			throw "a second plugin load did not reach the native loader: " + second;
 		Sys.println("M14_INPROC_MACRO_PLUGIN_SESSION:PASS");
 	}
 }

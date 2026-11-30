@@ -324,6 +324,29 @@ require_line meta_params '^expr_macros_expanded=1$'
 diff -u "$META_PARAMS_DIR/expected.stdout" "$ARTIFACT_DIR/meta_params.stdout"
 echo "PROJECT_MACRO_MODULE_META_PARAMS:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
 
+# A macro defines a module whose code calls a macro of another class, as upstream's UnitBuilder
+# defines spec modules that call unit.HelperMacros. The first plugin cannot provide that macro, so
+# hxhx reruns the pass with one plugin for both: cold, two plugins are built; warm, both are reused.
+# The macros of the first round run again in the second (a known difference from upstream).
+ROUNDS_DIR="$ROOT/test/fixtures/project-macro-rounds"
+ROUNDS_CACHE="$WORK_DIR/rounds-cache"
+(
+  cd "$ROUNDS_DIR"
+  haxe oracle.hxml
+) >"$ARTIFACT_DIR/rounds.oracle.stdout" 2>"$ARTIFACT_DIR/rounds.oracle.stderr"
+diff -u "$ROUNDS_DIR/expected.stdout" "$ARTIFACT_DIR/rounds.oracle.stdout"
+compile_app rounds_cold "$ROUNDS_DIR/src" Main --hxhx-macro-cache "$ROUNDS_CACHE"
+require_line rounds_cold '^macro_plugin_round\[1\]=declarations=1 plugin=built$'
+require_line rounds_cold '^macro_plugin_round\[2\]=declarations=2 plugin=built rerun=true$'
+require_line rounds_cold '^macro_plugin_rounds=2$'
+"$WORK_DIR/app-rounds_cold/out.exe" >"$ARTIFACT_DIR/rounds.stdout" 2>"$ARTIFACT_DIR/rounds.stderr"
+diff -u "$ROUNDS_DIR/expected.stdout" "$ARTIFACT_DIR/rounds.stdout"
+compile_app rounds_warm "$ROUNDS_DIR/src" Main --hxhx-macro-cache "$ROUNDS_CACHE"
+require_line rounds_warm '^macro_plugin_round\[1\]=declarations=1 plugin=reused$'
+require_line rounds_warm '^macro_plugin_round\[2\]=declarations=2 plugin=reused rerun=true$'
+require_line rounds_warm '^macro_plugin_rounds=2$'
+echo "PROJECT_MACRO_MODULE_ROUNDS:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
+
 # The plain command a user types: the default cache directory and no plugin settings.
 (
   cd "$FIXTURE_DIR"
