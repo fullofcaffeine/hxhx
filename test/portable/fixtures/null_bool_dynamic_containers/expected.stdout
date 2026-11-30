@@ -6,3 +6,4 @@ anon_typed=true,true,true,true,true,true,true
 anon_mut=false,true,false,true,true,true
 reflect=true,true,false,false,true,null
 typedef_anon=true,true,false,true,true
+anon_not=false,true,true,false,true,true

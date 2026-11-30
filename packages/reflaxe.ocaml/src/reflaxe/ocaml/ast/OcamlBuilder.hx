@@ -8804,7 +8804,8 @@ class OcamlBuilder {
 		return switch (op) {
 			case OpNot:
 				final plannedTruthiness = buildPlannedNullableBoolTruthiness(e);
-				OcamlExpr.EUnop(OcamlUnop.Not, plannedTruthiness == null ? buildExpr(e) : plannedTruthiness);
+				final operand = plannedTruthiness != null ? plannedTruthiness : (nullablePrimitiveKind(e.t) == "bool" ? safeUnboxNullableBool(buildExpr(e)) : buildExpr(e));
+				OcamlExpr.EUnop(OcamlUnop.Not, operand);
 			case OpNegBits:
 				if (isIntType(e.t) || nullablePrimitiveKind(e.t) == "int") {
 					buildPlannedIntUnary(expression, e, OcamlIntUnaryOperation.BitwiseNot);

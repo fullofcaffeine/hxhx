@@ -61,5 +61,20 @@ class Main {
 		final md:Dynamic = mo;
 		Sys.println("typedef_anon=" + Std.string(md.v) + "," + Std.isOfType(md.v, Bool) + "," + Std.isOfType(md.v, Int) + "," + (mo.v == m) + ","
 			+ (mo.v == true));
+
+		// Unary logical negation on Null<Bool> locals and anonymous-object fields (such as `!fn.args[1].opt`).
+		final args:Array<{opt:Null<Bool>}> = [{opt: nbTrue}, {opt: nbFalse}, {opt: nbNull}];
+		Sys.println("anon_not="
+			+ (!nbTrue)
+			+ ","
+			+ (!nbFalse)
+			+ ","
+			+ (!nbNull)
+			+ ","
+			+ (!args[0].opt)
+			+ ","
+			+ (!args[1].opt)
+			+ ","
+			+ (!args[2].opt));
 	}
 }
