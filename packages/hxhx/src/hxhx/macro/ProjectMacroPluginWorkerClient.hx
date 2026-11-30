@@ -194,15 +194,12 @@ class ProjectMacroPluginWorkerClient {
 	}
 
 	function crashMessage(context:String):String {
-		final stderr = try {
-			StringTools.trim(proc.stderr.readAll().toString());
-		} catch (_:haxe.io.Error) {
-			"";
-		} catch (_:String) {
-			"";
-		} catch (_:haxe.Exception) {
-			"";
-		};
+		final stderrLines = new Array<String>();
+		try {
+			while (true)
+				stderrLines.push(proc.stderr.readLine());
+		} catch (_:Eof) {} catch (_:haxe.io.Error) {} catch (_:String) {} catch (_:haxe.Exception) {}
+		final stderr = StringTools.trim(stderrLines.join("\n"));
 		// `proc.exitCode()` closes and releases the OCaml `HxProcess` handle (`Process.hx`), so
 		// mark `closed = true` before invoking it to prevent a follow-up `close()` from writing to
 		// an invalidated handle and masking the real crash diagnostic.

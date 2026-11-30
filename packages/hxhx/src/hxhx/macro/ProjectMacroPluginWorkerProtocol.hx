@@ -44,8 +44,10 @@ class ProjectMacroPluginWorkerProtocol {
 	}
 
 	public static function decodeReady(fields:Map<String, String>):Array<String> {
-		final countText = fields.exists("c") ? fields.get("c") : null;
-		final count = countText == null ? null : Std.parseInt(countText);
+		if (!fields.exists("c"))
+			throw "project macro plugin worker: invalid READY declaration count `null`";
+		final countText = fields.get("c");
+		final count = Std.parseInt(countText);
 		if (count == null || count < 0)
 			throw "project macro plugin worker: invalid READY declaration count `" + Std.string(countText) + "`";
 		final declarations = new Array<String>();
