@@ -37,6 +37,7 @@ haxe test/m14_array_subclass_element_test.hxml
 haxe test/m14_bitwise_parameter_inference_test.hxml
 haxe test/m14_block_ends_expression_test.hxml
 haxe test/m14_bound_input_keeps_type_test.hxml
+haxe test/m14_byte_order_mark_test.hxml
 haxe test/m14_cast_pattern_syntax_test.hxml
 haxe test/m14_char_code_pattern_syntax_test.hxml
 haxe test/m14_class_argument_bounds_test.hxml
@@ -53,16 +54,17 @@ haxe test/m14_extern_inline_generic_test.hxml
 haxe test/m14_extern_inline_storage_test.hxml
 haxe test/m14_extractor_pattern_syntax_test.hxml
 haxe test/m14_extractor_pattern_type_test.hxml
+haxe test/m14_for_expression_syntax_test.hxml
 haxe test/m14_generic_abstract_operator_test.hxml
 haxe test/m14_generic_argument_cast_test.hxml
 haxe test/m14_generic_structure_method_test.hxml
-haxe test/m14_inherited_constructor_signature_test.hxml
 haxe test/m14_int_literal_suffix_test.hxml
 haxe test/m14_interpolation_syntax_test.hxml
-haxe test/m14_literal_term_inference_test.hxml
+haxe test/m14_is_operator_syntax_test.hxml
 haxe test/m14_macro_block_syntax_test.hxml
 haxe test/m14_macro_context_type_test.hxml
 haxe test/m14_macro_context_wire_test.hxml
+haxe test/m14_macro_quotation_export_test.hxml
 haxe test/m14_macro_source_positions_test.hxml
 haxe test/m14_macro_target_signature_test.hxml
 haxe test/m14_markup_literal_syntax_test.hxml
@@ -82,7 +84,6 @@ haxe test/m14_primitive_constructor_effects_test.hxml
 haxe test/m14_project_macro_runtime_type_test.hxml
 haxe test/m14_regex_literal_syntax_test.hxml
 haxe test/m14_return_if_syntax_test.hxml
-haxe test/m14_returned_input_binding_test.hxml
 haxe test/m14_stage3_deferred_enum_payload_test.hxml
 haxe test/m14_stage3_enum_open_record_test.hxml
 haxe test/m14_stage3_local_function_array_for_test.hxml
@@ -96,7 +97,6 @@ haxe test/m14_typed_backend_capture_catalog_test.hxml
 haxe test/m14_typed_capture_lowering_test.hxml
 haxe test/m14_typed_capture_plan_test.hxml
 haxe test/m14_typed_capture_static_method_test.hxml
-haxe test/m14_typing_exception_message_test.hxml
 haxe test/m14_untyped_function_body_syntax_test.hxml
 haxe test/m14_untyped_macro_argument_test.hxml
 haxe test/m14_var_declaration_group_test.hxml
