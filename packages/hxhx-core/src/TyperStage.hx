@@ -1512,7 +1512,17 @@ class TyperStage {
 		for (argumentIndex in 0...functionArgs.length) {
 			final arg = functionArgs[argumentIndex];
 			final name = HxFunctionArg.getName(arg);
-			final ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg), ctx);
+			var ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg), ctx);
+			// In macro context, an omitted required macro parameter defaults to `haxe.macro.Expr`
+			// (`TyperIndex`). If `haxe.macro.Expr` was not indexed before the macro module (for
+			// example when the module omitted `import haxe.macro.Expr`), load and resolve it lazily.
+			final rawHint = HxFunctionArg.getTypeHint(arg);
+			if (ty.isUnresolved()
+				&& ctx.hasLoader()
+				&& semanticDeclaration != null
+				&& TyMacroCallSignature.isMacro(semanticDeclaration)
+				&& (rawHint == null || StringTools.trim(rawHint).length == 0))
+				ty = resolveTypeInContext(ty, ctx, [], HxFunctionDecl.getPos(fn));
 			validateClassArguments(ty, ctx, HxFunctionDecl.getPos(fn));
 			params.push(new TySymbol(name, TyFunctionParameter.declarationBodyType(ty, arg),
 				TyLocalId.forSourceDeclaration(functionIdentity, argumentIndex, Parameter, name), Parameter));
