@@ -15,7 +15,7 @@ import hxhxmacrohost.MacroTypeWire;
 	  `std/haxe/macro/Context.hx` line 848 in Haxe 4.3.7), which a native plugin does not have.
 	  The plugin build puts this class's classpath (`packages/hxhx-core/macro_plugin_std`) before
 	  the standard library, so project macros compile against it instead.
-	- Types (`typeof`, `follow`) are the compiler's: the plugin holds `haxe.macro.Type` values whose
+	- Types (`typeof`, `typeExpr`, `follow`) are the compiler's: the plugin holds `haxe.macro.Type` values whose
 	  `Ref`s are compiler handles (`hxhxmacrohost.MacroTypeWire`). The Stage3 emitter cannot build
 	  `TLazy`, and no plugin needs to: the compiler never sends one.
 
@@ -24,8 +24,15 @@ import hxhxmacrohost.MacroTypeWire;
 	  plugins use as a position; `error` stops the macro with `MacroContextAbort`.
 	- Compiler services (`MacroContextWire` requests through `HxHxMacroModuleHost.call_host`):
 	  `currentPos`, `defined`, `definedValue`, `parse`, `parseInlineString`, `defineModule`,
-	  `defineType`, `typeof`, and `follow`. `typeof` reports a typing error as
-	  `haxe.macro.Expr.Error`, which the macro may catch.
+	  `defineType`, `typeof`, `typeExpr`, and `follow`. `typeof` and `typeExpr` report a typing
+	  error as `haxe.macro.Expr.Error`, which the macro may catch.
+	- `typeExpr` gives a real type and position, but its typed body is a placeholder
+	  (`MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER`); the compiler counts each one
+	  (`macro_typed_expr_body_placeholder`). `TypeTools.toString` asks the compiler too
+	  (`macro_plugin_std/haxe/macro/TypeTools.hx`), through the same decoder.
+	- `getTypedExpr` and `storeTypedExpr` need typed bodies, which hxhx does not send yet
+	  (`haxe_ocaml-2k0b2`). They ask the compiler without the typed expression; the compiler
+	  answers `unsupported` and counts it, and the macro gets that failure as a thrown String.
 	- The signatures are upstream's, so project macros compile unchanged. A macro that calls a
 	  service this class does not declare fails its plugin build with a missing-field error.
 **/
@@ -79,11 +86,24 @@ class Context {
 	public static function typeof(e:Expr):Type
 		return types.typeof(e);
 
+	/** `e` typed at the macro call: its type and position, with a placeholder typed body. */
+	public static function typeExpr(e:Expr):TypedExpr
+		return types.typeExpr(e);
+
+	/** Not provided yet: an `unsupported` failure that the compiler counts (`haxe_ocaml-2k0b2`). */
+	public static function getTypedExpr(t:TypedExpr):Expr
+		return MacroContextWire.readExpr(ContextHost.call(MacroContextWire.request(MacroContextWire.GET_TYPED_EXPR).toString()));
+
+	/** Not provided yet: an `unsupported` failure that the compiler counts (`haxe_ocaml-2k0b2`). */
+	public static function storeTypedExpr(t:TypedExpr):Expr
+		return MacroContextWire.readExpr(ContextHost.call(MacroContextWire.request(MacroContextWire.STORE_TYPED_EXPR).toString()));
+
 	/** `t` without monomorphs, typedefs, and `Null`; with `once`, one step. */
 	public static function follow(t:Type, ?once:Bool):Type
 		return types.follow(t, once == true);
 
-	/** One decoder for the plugin, so `follow` can send back the refs `typeof` received. */
+	/** One decoder for the plugin, so `follow` and `TypeTools.toString` can send back the refs `typeof` received. */
+	@:allow(haxe.macro.TypeTools)
 	static final types = new MacroTypeWire(request -> ContextHost.call(request));
 }
 

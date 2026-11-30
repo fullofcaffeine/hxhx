@@ -1,0 +1,25 @@
+Int
+String
+Bool
+Array<Float>
+Null<Int>
+Array<Null<String>>
+(Int, Int) -> Int
+(a : Int, Int) -> Int
+(a : Int) -> (Int -> Int)
+() -> Void
+Int -> Void
+(Int -> Void) -> Int
+(value : Float, ?times : Null<Int>) -> Float
+(a : Float, b : Float) -> Float
+{ y : String, x : Int }
+{ }
+Color
+haxe.ds.StringMap<Int>
+haxe.Exception
+Dynamic
+_Main.Hidden
+pack.Thing
+Array<Unknown<0>>
+Map<String, Int>
+(?a : String) -> Void
