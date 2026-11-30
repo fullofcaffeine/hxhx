@@ -57,10 +57,12 @@ npm test
 `npm test` is the complete serialized regression inventory, not the command to
 rerun after every small edit. Core CI routes that inventory by change risk and
 then reports one `Tests` result that fails when any required check fails or is
-incomplete. The inventory has 294 named commands. Q2 target/compiler changes
+incomplete. The inventory has 360 named commands. Q2 target/compiler changes
 run compiler foundations, packaging, five focused groups, two dedicated Neko groups,
 a group of fast tests that CI did not run before the reachability audit
-(`compiler-focused-audit`), macro-host integration, portable fixtures, and
+(`compiler-focused-audit`), a dedicated M14 typed-inference shard
+(`compiler-focused-m14-inference`, running three round-robin partitions so no
+single command exceeds 900 seconds), macro-host integration, portable fixtures, and
 snapshots/examples, plus native/plugin smoke checks.
 Core CI also runs once each night on `main` (02:00 UTC). A push to `main` cancels
 the previous push run, so this scheduled run is the one that checks the merged
@@ -81,6 +83,7 @@ npm run test:ci:shard -- --shard compiler-focused-macro-plugins
 npm run test:ci:shard -- --shard compiler-focused-6
 npm run test:ci:shard -- --shard compiler-focused-7
 npm run test:ci:shard -- --shard compiler-focused-8
+npm run test:ci:shard -- --shard compiler-focused-m14-inference
 npm run test:ci:shard -- --shard compiler-focused-neko-runtime
 npm run test:ci:shard -- --shard compiler-focused-neko-locals
 npm run test:ci:shard -- --shard macro-host-integration
@@ -124,8 +127,9 @@ unmeasured until a complete hosted run finishes; every focused job keeps its
 
 A test that CI never runs breaks without anyone noticing. `npm run
 guard:test-entry-reachability` lists every test entry point: each top-level
-`test/*.hxml` file, each `test:*` npm script, each `scripts/ci/*-test.js` file,
-and each portable fixture directory. It then follows references from the CI
+`test/*.hxml` file, each drop-in `test/m14-typed-inference-suite/*.hxml` file,
+each `test:*` npm script, each `scripts/ci/*-test.js` file, and each portable
+fixture directory. It then follows references from the CI
 starting points: the `npm test` commands, and the scripts and files that the
 `.github/workflows/*.yml` jobs name. A reference is an `npm run <name>` call, a
 quoted script name, or a repository path such as `test/foo.hxml`. A wrapper
@@ -134,6 +138,10 @@ adds an environment variable, define, or argument is a variant CI never runs.
 
 When you add a test, do one of these:
 
+- for M14 typed-inference, parser, or macro-syntax tests, add a single `.hxml`
+  file under `test/m14-typed-inference-suite/` (auto-discovered and sharded
+  across `test:m14:typed-inference-and-capture:1..3` without touching a shared
+  test list);
 - add its `npm run <script>` to the `npm test` aggregate and assign it to a
   shard in `scripts/ci/core-test-shards.json`;
 - run it from another reachable script, runner, or `.hxml` file; or
