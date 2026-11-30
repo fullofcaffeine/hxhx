@@ -881,6 +881,7 @@ class TyperStage {
 			final functionEnvironments = new Array<TyFunctionEnv>();
 			final typeResolver:TypedExprTypeResolver = {
 				tracesDisabled: context.hasDefine("no-traces"),
+				enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
 				// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
 				abstractFieldReader: (object, field, position,
 					environment) -> abstractFieldReader(inferExprType(object, environment.copyForInference(), context, position), field, context),
@@ -1865,6 +1866,21 @@ class TyperStage {
 					onBound();
 				return bound;
 			}
+		}
+		// Every return unifies with one result monomorph in Haxe 4.3.7 (typer.ml type_return), so
+		// a returned value of unknown type takes the type of its first typed peer.
+		final openReturns = [
+			for (returned in finished)
+				if (scope.getInference().termType(returned.term).isUnknown()) returned.term
+		];
+		final peers = [
+			for (returned in finished)
+				if (!scope.getInference().termType(returned.term).isUnknown()) returned
+		];
+		if (openReturns.length > 0 && peers.length > 0) {
+			final peerType = scope.getInference().termType(peers[0].term);
+			if (!peerType.isDynamic() && !peerType.isVoid())
+				scope.getInference().bindReturnedInputs(openReturns, peers[0].term);
 		}
 		for (returned in finished) {
 			final type = scope.getInference().termType(returned.term);
@@ -4082,6 +4098,24 @@ class TyperStage {
 		return declaredMemberReadType(owner, field, false, ctx, receiverType) == null ? reader.getSignature().getName() : null;
 	}
 
+	/**
+		The switch that `subject.match(pattern)` stands for when `subject` is an enum value
+		(`TyEnumMatch`), or null for an ordinary call. The subject is typed in a copied environment,
+		so inference sees it once, as the switch's scrutinee.
+	**/
+	static function enumMatchSwitch(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Null<HxExpr> {
+		// The field name and argument count are compared in the body, not matched as literals
+		// (haxe_ocaml-yuymr: the OCaml backend generator loses such payload bindings in the self-compile).
+		switch expr {
+			case ECall(EField(subject, field), arguments):
+				if (field != "match" || arguments.length != 1 || HxMatchPattern.fromExpr(arguments[0]) == null)
+					return null;
+				return TyEnumMatch.switchFor(subject, arguments[0], inferExprType(subject, scope.copyForInference(), ctx, pos), ctx, pos);
+			case _:
+				return null;
+		}
+	}
+
 	static function inferExprValueType(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos, expectedResult:Null<TyType>,
 			?capture:TyMethodCallCapture):TyType {
 		switch HxLiteralCharacterCode.resolve(expr) {
@@ -4339,6 +4373,9 @@ class TyperStage {
 				final fieldType = inferExprType(EField(obj, field), scope, ctx, pos);
 				fieldType.isNullable() ? fieldType : TyType.nullable(fieldType);
 			case ECall(sourceCallee, args):
+				final matchSwitch = enumMatchSwitch(expr, scope, ctx, pos);
+				if (matchSwitch != null)
+					return inferExprType(matchSwitch, scope, ctx, pos, TyType.fromHintText("Bool"));
 				if (TyTraceCall.isDisabled(expr, ctx.hasDefine("no-traces")))
 					return TyType.fromHintText("Void");
 				if (TyTraceCall.isLanguageCall(expr)) {
@@ -5001,7 +5038,8 @@ class TyperStage {
 									// that same term.
 									if ((sym.getType().isUnknown() || sym.getType().isNullLiteral())
 										&& scope.getInference().sourceTerm(a, scope) == null) {
-										final assignedTerm = scope.getInference().sourceTerm(b, scope);
+										final retainedTerm = scope.getInference().sourceTerm(b, scope);
+										final assignedTerm = retainedTerm != null ? retainedTerm : scope.getInference().literalTerm(b, rhs, scope);
 										if (assignedTerm != null)
 											scope.getInference().recordLocal(sym, assignedTerm);
 									}

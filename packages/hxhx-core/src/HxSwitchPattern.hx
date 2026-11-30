@@ -54,7 +54,10 @@ enum HxSwitchPattern {
 	PBind(name:String);
 
 	/**
-		OR-pattern list: `case a | b | c:`
+		OR-pattern list (`case a | b | c:`) or comma-separated case list (`case A, B:`).
+
+		`caseList` is true for a comma-separated case list (`case A, B:`), which upstream keeps as
+		several case values, and null for `A | B`. Both match the same values.
 
 		Bring-up constraint
 		- This is parsed and lowered as a boolean OR of each sub-pattern’s
@@ -64,5 +67,5 @@ enum HxSwitchPattern {
 		  support harness-style code like:
 		  `case 'Linux' | 'Windows': ...`
 	**/
-	POr(patterns:Array<HxSwitchPattern>);
+	POr(patterns:Array<HxSwitchPattern>, ?caseList:Bool);
 }

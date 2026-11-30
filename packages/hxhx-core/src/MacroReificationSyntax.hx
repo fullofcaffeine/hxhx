@@ -215,7 +215,11 @@ class MacroReificationSyntax {
 			case EFor(it, e): def("EFor", [expr(it), expr(e)]);
 			case EIf(econd, eif, eelse): def("EIf", [expr(econd), expr(eif), optionalExpr(eelse)]);
 			case EWhile(econd, e, normalWhile): def("EWhile", [expr(econd), expr(e), bool(normalWhile)]);
-			case ESwitch(e, cases, edef): def("ESwitch", [expr(e), list([for (c in cases) switchCase(c)]), optionalExpr(edef)]);
+			case ESwitch(e, cases, edef): def("ESwitch", [
+					expr(e),
+					list([for (c in cases) switchCase(c)]),
+					edef == null || edef.expr == null ? ENull : expr(edef)
+				]);
 			case ETry(e, catches): def("ETry", [expr(e), list([for (c in catches) catchClause(c)])]);
 			case EReturn(e): def("EReturn", [optionalExpr(e)]);
 			case EBreak: def("EBreak", []);
