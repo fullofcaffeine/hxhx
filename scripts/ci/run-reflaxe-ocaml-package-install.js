@@ -21,8 +21,7 @@ const fixtureRoot = path.join(repoRoot, 'test/packaging/reflaxe_ocaml_external_a
 const artifactsRoot = path.resolve(process.env.RO_PACKAGE_INSTALL_ARTIFACTS || path.join(repoRoot, '.artifacts/reflaxe-ocaml/package-install'))
 const packageMetadata = JSON.parse(fs.readFileSync(path.join(repoRoot, 'packages/reflaxe.ocaml/haxelib.json'), 'utf8'))
 const expectedHaxeVersion = '4.3.7'
-const expectedReflaxeCommit = 'b4bb918bcb0381161ba94189d118244edd591d49'
-const expectedReflaxeContentSha256 = 'affc2b7eea5e0f4aae6f45ad098f03fb73f95f3fecc8a1603e89f6484f07f0fe'
+const committedReflaxeHxmlPath = path.join(repoRoot, 'haxe_libraries/reflaxe.hxml')
 const summary = {
 	schemaVersion: 1,
 	marker: 'RO_PACKAGE_INSTALL_SMOKE:FAIL',
@@ -320,25 +319,65 @@ function commandVersion(name, command, args, options = {}) {
 	return requireSuccess(name, runStep(name, command, args, options)).stdout.trim().split('\n')[0]
 }
 
-/** Resolves the immutable framework classpath declared by this checkout. */
-function resolvePinnedLixReflaxeRoot() {
-	const hxmlPath = path.join(repoRoot, 'haxe_libraries/reflaxe.hxml')
+/**
+ * Parses the single committed Reflaxe commit, content digest, and classpath
+ * template from `haxe_libraries/reflaxe.hxml` so package-install checks and
+ * builds consume one authority and fail closed on any internal disagreement.
+ */
+function parseCommittedReflaxeIdentity(hxmlText) {
+	const lines = String(hxmlText || '').split(/\r?\n/).map(line => line.trim())
+
+	const digestLines = lines.filter(line => /^#\s*@reflaxe-content-sha256:/i.test(line))
+	if (digestLines.length !== 1) {
+		fail(`committed Reflaxe mapping must declare exactly one @reflaxe-content-sha256 header (found ${digestLines.length})`)
+	}
+	const digestMatch = digestLines[0].match(/^#\s*@reflaxe-content-sha256:\s*([0-9a-f]{64})$/)
+	if (!digestMatch) {
+		fail(`committed Reflaxe mapping has malformed @reflaxe-content-sha256 header: ${digestLines[0]}`)
+	}
+	const contentSha256 = digestMatch[1]
+
+	const installLines = lines.filter(line => /^#\s*@install:/i.test(line))
+	if (installLines.length !== 1) {
+		fail(`committed Reflaxe mapping must declare exactly one @install header (found ${installLines.length})`)
+	}
+	const installMatch = installLines[0].match(/#([0-9a-f]{40})"\s+into\s+reflaxe\/[^/\s]+\/github\/([0-9a-f]{40})\b/)
+	if (!installMatch) {
+		fail(`committed Reflaxe mapping @install header does not pin a 40-char Git commit: ${installLines[0]}`)
+	}
+	if (installMatch[1] !== installMatch[2]) {
+		fail(`committed Reflaxe mapping @install commit mismatch: download #${installMatch[1]} vs target ${installMatch[2]}`)
+	}
+	const commit = installMatch[1]
+
+	const classpathLines = lines.filter(line => line.startsWith('-cp '))
+	if (classpathLines.length !== 1) {
+		fail(`committed Reflaxe mapping must declare exactly one -cp line (found ${classpathLines.length})`)
+	}
+	const classpathTemplate = classpathLines[0].slice(4).trim()
+	const classpathCommitMatch = classpathTemplate.match(/\/github\/([0-9a-f]{40})\/src\/?$/)
+	if (!classpathCommitMatch) {
+		fail(`committed Reflaxe mapping classpath does not pin a 40-char Git commit: ${classpathTemplate}`)
+	}
+	if (classpathCommitMatch[1] !== commit) {
+		fail(`committed Reflaxe mapping commit mismatch: @install ${commit} vs -cp ${classpathCommitMatch[1]}`)
+	}
+
+	return { commit, contentSha256, classpathTemplate }
+}
+
+/** Loads and validates the committed Reflaxe identity from `haxe_libraries/reflaxe.hxml`. */
+function loadCommittedReflaxeIdentity(hxmlPath = committedReflaxeHxmlPath) {
 	if (!fs.existsSync(hxmlPath)) {
 		fail('committed haxe_libraries/reflaxe.hxml is missing')
 	}
-	const hxml = fs.readFileSync(hxmlPath, 'utf8')
-	if (!hxml.includes(expectedReflaxeCommit)) {
-		fail(`committed Reflaxe mapping does not name expected commit ${expectedReflaxeCommit}`)
-	}
-	if (!hxml.includes(expectedReflaxeContentSha256)) {
-		fail(`committed Reflaxe mapping does not name expected content digest ${expectedReflaxeContentSha256}`)
-	}
-	const classpathLine = hxml.split(/\r?\n/).find(line => line.trim().startsWith('-cp '))
-	if (!classpathLine) {
-		fail('committed Reflaxe mapping has no classpath')
-	}
+	return parseCommittedReflaxeIdentity(fs.readFileSync(hxmlPath, 'utf8'))
+}
+
+/** Resolves the immutable framework classpath declared by this checkout. */
+function resolvePinnedLixReflaxeRoot(identity = loadCommittedReflaxeIdentity()) {
 	const cacheRoot = process.env.HAXE_LIBCACHE || path.join(os.homedir(), 'haxe', 'haxe_libraries')
-	const classpath = classpathLine.trim().slice(4).trim().replaceAll('${HAXE_LIBCACHE}', cacheRoot)
+	const classpath = identity.classpathTemplate.replaceAll('${HAXE_LIBCACHE}', cacheRoot)
 	let root = path.resolve(classpath)
 	if (path.basename(root) === 'src') {
 		root = path.dirname(root)
@@ -378,27 +417,29 @@ function sha256Directory(root) {
 }
 
 /** Rejects version-label matches whose actual Reflaxe source bytes differ. */
-function validateReflaxeFramework(root) {
+function validateReflaxeFramework(root, identity = loadCommittedReflaxeIdentity()) {
 	const contentSha256 = sha256Directory(root)
 	const hasRemovePureExpressions = fs.existsSync(path.join(root, 'src/reflaxe/preprocessors/implementations/RemovePureExpressionsImpl.hx'))
-	summary.toolchain.reflaxe = {
-		commit: expectedReflaxeCommit,
+	const record = {
+		commit: identity.commit,
 		contentSha256,
 		hasRemovePureExpressions
 	}
-	if (contentSha256 !== expectedReflaxeContentSha256) {
-		fail(`Reflaxe framework content mismatch: expected ${expectedReflaxeContentSha256}, got ${contentSha256}`)
+	summary.toolchain.reflaxe = record
+	if (contentSha256 !== identity.contentSha256) {
+		fail(`Reflaxe framework content mismatch: expected ${identity.contentSha256}, got ${contentSha256}`)
 	}
 	if (!hasRemovePureExpressions) {
 		fail('pinned Reflaxe framework lacks RemovePureExpressionsImpl')
 	}
+	return record
 }
 
-function resolveReflaxeRoot() {
+function resolveReflaxeRoot(identity) {
 	if (process.env.RO_REFLAXE_ROOT) {
 		return path.resolve(process.env.RO_REFLAXE_ROOT)
 	}
-	return resolvePinnedLixReflaxeRoot()
+	return resolvePinnedLixReflaxeRoot(identity)
 }
 
 function validatePackageArtifact(zipPath, manifestPath, buildMode) {
@@ -752,8 +793,9 @@ function main() {
 	try {
 		summary.implementationCommit = requireSuccess('implementation-commit', runStep('implementation-commit', 'git', ['rev-parse', 'HEAD'])).stdout.trim()
 		summary.workingTreeDirty = requireSuccess('working-tree-status', runStep('working-tree-status', 'git', ['status', '--porcelain'])).stdout.trim().length > 0
-		const reflaxeRoot = resolveReflaxeRoot()
-		validateReflaxeFramework(reflaxeRoot)
+		const reflaxeIdentity = loadCommittedReflaxeIdentity()
+		const reflaxeRoot = resolveReflaxeRoot(reflaxeIdentity)
+		validateReflaxeFramework(reflaxeRoot, reflaxeIdentity)
 		const zipPath = preparePackageArtifact()
 		const installedEnvironment = proveExternalInstall(zipPath, reflaxeRoot)
 		writePerformanceEnvironment(installedEnvironment)
@@ -784,4 +826,12 @@ if (require.main === module) {
 	main()
 }
 
-module.exports = { findNekoLibraryDirectories, performanceEnvironment, sha256Directory, validateInstalledDoctor }
+module.exports = {
+	findNekoLibraryDirectories,
+	loadCommittedReflaxeIdentity,
+	parseCommittedReflaxeIdentity,
+	performanceEnvironment,
+	sha256Directory,
+	validateInstalledDoctor,
+	validateReflaxeFramework
+}
