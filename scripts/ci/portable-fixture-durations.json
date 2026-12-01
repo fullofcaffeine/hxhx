@@ -139,6 +139,7 @@
     "nested_place_array_simple_assign": 52,
     "nominal_throw_control": 264,
     "null_bool_dynamic": 47,
+    "null_bool_dynamic_containers": 57,
     "null_bool_dynamic_roundtrip": 47,
     "null_bool_local_truthiness": 43,
     "null_coalescing": 47,
