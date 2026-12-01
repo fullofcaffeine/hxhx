@@ -34,6 +34,13 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	Plain functions instead of an enum: plugin code is compiled by the Stage3 emitter, which has
 	no enum payload representation for the opaque macro `Position` (haxe_ocaml-fmiag).
 **/
+/** One compiler diagnostic message (`warning` or `info`) carried across `hxhx-macro-context.v1`. */
+typedef MacroWireMessage = {
+	final kind:String;
+	final msg:String;
+	final pos:Position;
+}
+
 class MacroContextWire {
 	public static inline final VERSION:String = "hxhx-macro-context.v1";
 
@@ -42,6 +49,9 @@ class MacroContextWire {
 	public static inline final DEFINED_VALUE:String = "context.definedValue";
 	public static inline final WARNING:String = "context.warning";
 	public static inline final INFO:String = "context.info";
+	public static inline final GET_MESSAGES:String = "context.getMessages";
+	public static inline final REPLACE_MESSAGES:String = "context.replaceMessages";
+	public static inline final REGISTER_HOOK:String = "context.registerHook";
 	public static inline final REGISTER_MODULE_DEPENDENCY:String = "context.registerModuleDependency";
 	public static inline final PARSE:String = "context.parse";
 	public static inline final PARSE_INLINE_STRING:String = "context.parseInlineString";
@@ -52,6 +62,11 @@ class MacroContextWire {
 	public static inline final FOLLOW:String = "type.follow";
 	public static inline final TYPE_TO_STRING:String = "type.toString";
 	public static inline final TO_COMPLEX_TYPE:String = "type.toComplexType";
+	public static inline final COMPILER_DEFINE:String = "compiler.define";
+	public static inline final COMPILER_ADD_CLASS_PATH:String = "compiler.addClassPath";
+	public static inline final COMPILER_INCLUDE_MODULE:String = "compiler.includeModule";
+	public static inline final COMPILER_ADD_GLOBAL_METADATA:String = "compiler.addGlobalMetadata";
+	public static inline final COMPILER_EMIT_OCAML_MODULE:String = "compiler.emitOcamlModule";
 
 	/** Typed bodies are not sent yet (`haxe_ocaml-2k0b2`): the compiler answers these `unsupported`. */
 	public static inline final GET_TYPED_EXPR:String = "context.getTypedExpr";
@@ -98,6 +113,57 @@ class MacroContextWire {
 		final writer = request(REGISTER_MODULE_DEPENDENCY);
 		writer.string(modulePath == null ? "" : modulePath);
 		writer.string(externFile == null ? "" : externFile);
+		return writer.toString();
+	}
+
+	public static function requestRegisterHook(kind:String):String {
+		final writer = request(REGISTER_HOOK);
+		writer.string(kind == null ? "" : kind);
+		return writer.toString();
+	}
+
+	public static function requestGetMessages():String
+		return request(GET_MESSAGES).toString();
+
+	public static function requestReplaceMessages(messages:Array<MacroWireMessage>):String {
+		final writer = request(REPLACE_MESSAGES);
+		writeMessages(writer, messages);
+		return writer.toString();
+	}
+
+	public static function requestCompilerDefine(flag:String, value:Null<String>):String {
+		final writer = request(COMPILER_DEFINE);
+		writer.string(flag == null ? "" : flag);
+		writer.optionalString(value);
+		return writer.toString();
+	}
+
+	public static function requestCompilerAddClassPath(path:String):String {
+		final writer = request(COMPILER_ADD_CLASS_PATH);
+		writer.string(path == null ? "" : path);
+		return writer.toString();
+	}
+
+	public static function requestCompilerIncludeModule(modulePath:String):String {
+		final writer = request(COMPILER_INCLUDE_MODULE);
+		writer.string(modulePath == null ? "" : modulePath);
+		return writer.toString();
+	}
+
+	public static function requestCompilerAddGlobalMetadata(pathFilter:String, metadata:String, recursive:Bool, toTypes:Bool, toFields:Bool):String {
+		final writer = request(COMPILER_ADD_GLOBAL_METADATA);
+		writer.string(pathFilter == null ? "" : pathFilter);
+		writer.string(metadata == null ? "" : metadata);
+		writer.bool(recursive);
+		writer.bool(toTypes);
+		writer.bool(toFields);
+		return writer.toString();
+	}
+
+	public static function requestCompilerEmitOcamlModule(name:String, source:String):String {
+		final writer = request(COMPILER_EMIT_OCAML_MODULE);
+		writer.string(name == null ? "" : name);
+		writer.string(source == null ? "" : source);
 		return writer.toString();
 	}
 
@@ -160,6 +226,40 @@ class MacroContextWire {
 		return writer.toString();
 	}
 
+	public static function respondInt(value:Int):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "R");
+		writer.int(value);
+		return writer.toString();
+	}
+
+	public static function respondMessages(messages:Array<MacroWireMessage>):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "R");
+		writeMessages(writer, messages);
+		return writer.toString();
+	}
+
+	public static function writeMessages(writer:MacroSyntaxWireWriter, messages:Array<MacroWireMessage>):Void {
+		final list = messages == null ? [] : messages;
+		writer.count(list.length);
+		for (entry in list) {
+			writer.string(entry.kind == null ? "" : entry.kind);
+			writer.string(entry.msg == null ? "" : entry.msg);
+			writer.position(entry.pos);
+		}
+	}
+
+	public static function readMessagesFrom(reader:MacroSyntaxWireReader):Array<MacroWireMessage> {
+		final total = reader.count();
+		final out = new Array<MacroWireMessage>();
+		for (_ in 0...total) {
+			final kind = reader.string();
+			final msg = reader.string();
+			final pos = reader.position();
+			out.push({kind: kind, msg: msg, pos: pos});
+		}
+		return out;
+	}
+
 	public static function respondOptionalString(value:Null<String>):String {
 		final writer = new MacroSyntaxWireWriter(VERSION, "R");
 		writer.optionalString(value);
@@ -202,6 +302,20 @@ class MacroContextWire {
 	public static function readBool(payload:String):Bool {
 		final reader = value(payload);
 		final result = reader.bool();
+		reader.finish();
+		return result;
+	}
+
+	public static function readInt(payload:String):Int {
+		final reader = value(payload);
+		final result = reader.int();
+		reader.finish();
+		return result;
+	}
+
+	public static function readMessages(payload:String):Array<MacroWireMessage> {
+		final reader = value(payload);
+		final result = readMessagesFrom(reader);
 		reader.finish();
 		return result;
 	}

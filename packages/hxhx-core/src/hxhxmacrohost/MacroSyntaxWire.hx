@@ -93,6 +93,38 @@ class MacroSyntaxWire {
 		reader.finish();
 		return result;
 	}
+
+	/** Encode the text result of a `--macro` init call or compiler hook (`"ok"` or returned String). */
+	public static function encodeInitResult(value:String):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "I");
+		writer.string(value == null ? "" : value);
+		return writer.toString();
+	}
+
+	/** Decode the text result of a `--macro` init call or compiler hook inside the compiler. */
+	public static function decodeInitResult(payload:String):String {
+		final reader = new MacroSyntaxWireReader(VERSION, payload, "I");
+		final value = reader.string();
+		reader.finish();
+		return value;
+	}
+
+	/** Encode one compiler hook dispatch `(kind, id)` sent from compiler to plugin. */
+	public static function encodeHookCall(kind:String, id:Int):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "H");
+		writer.string(kind == null ? "" : kind);
+		writer.int(id);
+		return writer.toString();
+	}
+
+	/** Decode one compiler hook dispatch `(kind, id)` inside the plugin. */
+	public static function decodeHookCall(payload:String):{kind:String, id:Int} {
+		final reader = new MacroSyntaxWireReader(VERSION, payload, "H");
+		final kind = reader.string();
+		final id = reader.int();
+		reader.finish();
+		return {kind: kind, id: id};
+	}
 }
 
 /**

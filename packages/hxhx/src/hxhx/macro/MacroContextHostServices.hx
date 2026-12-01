@@ -3,6 +3,7 @@ package hxhx.macro;
 import haxe.macro.Expr;
 import hxhx.macro.MacroDefinitionImport.MacroDefinitionError;
 import hxhxmacrohost.MacroContextWire;
+import hxhxmacrohost.MacroContextWire.MacroWireMessage;
 
 /**
 	The compiler's answers to the Context requests of one macro call.
@@ -27,8 +28,32 @@ typedef MacroContextServices = {
 	/** Record a compiler info message at `position`. */
 	final info:(message:String, position:Position) -> Void;
 
+	/** Return recorded compiler warning/info messages. */
+	final getMessages:() -> Array<MacroWireMessage>;
+
+	/** Replace recorded compiler warning/info messages (used by `Context.filterMessages`). */
+	final replaceMessages:(messages:Array<MacroWireMessage>) -> Void;
+
+	/** Allocate and register a hook ID for `kind` (`afterTyping`, `onGenerate`, `afterGenerate`). */
+	final registerHook:(kind:String) -> Int;
+
 	/** Record an external file dependency for `modulePath`. */
 	final registerModuleDependency:(modulePath:String, externFile:String) -> Void;
+
+	/** Set a compiler define (`Compiler.define`). */
+	final compilerDefine:(flag:String, value:Null<String>) -> Void;
+
+	/** Add a compiler classpath (`Compiler.addClassPath`). */
+	final compilerAddClassPath:(path:String) -> Void;
+
+	/** Include a module/package (`Compiler.include`). */
+	final compilerIncludeModule:(modulePath:String) -> Void;
+
+	/** Register a global metadata rule (`Compiler.addGlobalMetadata`). */
+	final compilerAddGlobalMetadata:(pathFilter:String, metadata:String, recursive:Bool, toTypes:Bool, toFields:Bool) -> Void;
+
+	/** Queue a generated OCaml module (`Compiler.emitOcamlModule`). */
+	final compilerEmitOcamlModule:(name:String, source:String) -> Void;
 
 	/** One expression parsed from `code`; throws `MacroContextParseError` for invalid code. */
 	final parse:(code:String, position:Position) -> Expr;
@@ -117,11 +142,54 @@ class MacroContextHostServices {
 					reader.finish();
 					services.info(message, position);
 					return MacroContextWire.respondUnit();
+				case MacroContextWire.GET_MESSAGES:
+					reader.finish();
+					return MacroContextWire.respondMessages(services.getMessages());
+				case MacroContextWire.REPLACE_MESSAGES:
+					final messages = MacroContextWire.readMessagesFrom(reader);
+					reader.finish();
+					services.replaceMessages(messages);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.REGISTER_HOOK:
+					final kind = reader.string();
+					reader.finish();
+					return MacroContextWire.respondInt(services.registerHook(kind));
 				case MacroContextWire.REGISTER_MODULE_DEPENDENCY:
 					final modulePath = reader.string();
 					final externFile = reader.string();
 					reader.finish();
 					services.registerModuleDependency(modulePath, externFile);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_DEFINE:
+					final flag = reader.string();
+					final value = reader.optionalString();
+					reader.finish();
+					services.compilerDefine(flag, value);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_ADD_CLASS_PATH:
+					final path = reader.string();
+					reader.finish();
+					services.compilerAddClassPath(path);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_INCLUDE_MODULE:
+					final modulePath = reader.string();
+					reader.finish();
+					services.compilerIncludeModule(modulePath);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_ADD_GLOBAL_METADATA:
+					final pathFilter = reader.string();
+					final metadata = reader.string();
+					final recursive = reader.bool();
+					final toTypes = reader.bool();
+					final toFields = reader.bool();
+					reader.finish();
+					services.compilerAddGlobalMetadata(pathFilter, metadata, recursive, toTypes, toFields);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_EMIT_OCAML_MODULE:
+					final name = reader.string();
+					final source = reader.string();
+					reader.finish();
+					services.compilerEmitOcamlModule(name, source);
 					return MacroContextWire.respondUnit();
 				case MacroContextWire.PARSE | MacroContextWire.PARSE_INLINE_STRING:
 					final code = reader.string();
@@ -203,7 +271,16 @@ class MacroContextHostServices {
 			definedValue: name -> MacroState.contextDefinedValue(defineName(name)),
 			warning: (message, position) -> recordMessage("warning", message, position, filePath),
 			info: (message, position) -> recordMessage("info", message, position, filePath),
+			getMessages: () -> readRecordedMessages(),
+			replaceMessages: messages -> writeRecordedMessages(messages, filePath),
+			registerHook: kind -> allocateHook(kind),
 			registerModuleDependency: (modulePath, externFile) -> MacroState.registerModuleDependency(modulePath, externFile),
+			compilerDefine: (flag, value) -> MacroState.setDefine(defineName(flag), value == null ? "1" : value),
+			compilerAddClassPath: path -> MacroState.addClassPath(path),
+			compilerIncludeModule: modulePath -> MacroState.includeModule(modulePath),
+			compilerAddGlobalMetadata: (pathFilter, metadata, recursive, toTypes,
+				toFields) -> MacroState.registerGlobalMetadata(pathFilter, metadata, recursive, toTypes, toFields),
+			compilerEmitOcamlModule: (name, source) -> MacroState.emitOcamlModule(name, source),
 			parse: (code, position) -> {
 				// Upstream's lexer evaluates `#if` in the text with the same defines (haxe_ocaml-w1zmu).
 				// The filter keeps every offset, so positions inside the text stay where they were.
@@ -248,5 +325,46 @@ class MacroContextHostServices {
 		final min = position == null || position.min < 0 ? 0 : position.min;
 		final max = position == null || position.max < min ? min : position.max;
 		MacroState.addMessage(kind, message, {file: file, min: min, max: max});
+	}
+
+	static function readRecordedMessages():Array<MacroWireMessage> {
+		final out = new Array<MacroWireMessage>();
+		for (entry in MacroState.listMessages()) {
+			final pos:Position = {file: entry.pos.file, min: entry.pos.min, max: entry.pos.max};
+			out.push({kind: entry.kind, msg: entry.msg, pos: pos});
+		}
+		return out;
+	}
+
+	static function writeRecordedMessages(messages:Array<MacroWireMessage>, fallbackFile:String):Void {
+		final next = new Array<MacroState.MacroMessageSnapshot>();
+		for (entry in messages) {
+			final file = entry.pos == null || entry.pos.file == null || entry.pos.file.length == 0 ? fallbackFile : entry.pos.file;
+			final min = entry.pos == null || entry.pos.min < 0 ? 0 : entry.pos.min;
+			final max = entry.pos == null || entry.pos.max < min ? min : entry.pos.max;
+			next.push({kind: entry.kind, msg: entry.msg, pos: {file: file, min: min, max: max}});
+		}
+		MacroState.replaceMessages(next);
+	}
+
+	/**
+		Allocate the next unused integer ID for hook `kind` and register it in `MacroState`.
+		Computing `max(existing) + 1` avoids adding extra static counter state while staying
+		disjoint from any builtin hook already registered in the same request.
+	**/
+	static function allocateHook(kind:String):Int {
+		final existing = switch kind {
+			case "afterTyping": MacroState.listAfterTypingHookIds();
+			case "onGenerate": MacroState.listOnGenerateHookIds();
+			case "afterGenerate": MacroState.listAfterGenerateHookIds();
+			case _:
+				throw "unsupported macro hook kind `" + kind + "`";
+		};
+		var nextId = 0;
+		for (id in existing)
+			if (id >= nextId)
+				nextId = id + 1;
+		MacroState.registerHook(kind, nextId);
+		return nextId;
 	}
 }

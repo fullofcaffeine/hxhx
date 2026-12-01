@@ -1,9 +1,13 @@
+import backend.ocaml.Stage3OcamlEnumPlan;
+import backend.ocaml.Stage3OcamlEnums;
+import backend.ocaml.Stage3OcamlMacroPluginEntry;
 import haxe.macro.Expr;
 import hxhx.macro.InProcMacroSession;
 import hxhx.macro.MacroContextHostServices;
 import hxhx.macro.MacroState;
 import hxhxmacrohost.MacroContextAbort;
 import hxhxmacrohost.MacroContextWire;
+import hxhxmacrohost.MacroDeclarationPlugin;
 import hxhxmacrohost.MacroSyntaxWire;
 
 /**
@@ -81,6 +85,112 @@ class M14MacroContextWireTest {
 		require(deps.length == 1
 			&& deps[0].modulePath == "spec.Mod"
 			&& deps[0].externFile == "assets/schema.json", "registerModuleDependency recorded");
+
+		// getMessages, replaceMessages, registerHook, and Compiler.* services (9sj5p.7 PR 5a).
+		final wireMessages = MacroContextWire.readMessages(answer(MacroContextWire.requestGetMessages()));
+		require(wireMessages.length == 2
+			&& wireMessages[0].kind == "warning"
+			&& wireMessages[0].msg == "deprecated macro form"
+			&& samePosition(wireMessages[0].pos, msgPos)
+			&& wireMessages[1].kind == "info",
+			"getMessages roundtrip");
+		MacroContextWire.readUnit(answer(MacroContextWire.requestReplaceMessages([wireMessages[1]])));
+		final filteredMessages = MacroContextWire.readMessages(answer(MacroContextWire.requestGetMessages()));
+		require(filteredMessages.length == 1 && filteredMessages[0].msg == "macro progress note", "replaceMessages filtered list");
+		final onGen0 = MacroContextWire.readInt(answer(MacroContextWire.requestRegisterHook("onGenerate")));
+		final onGen1 = MacroContextWire.readInt(answer(MacroContextWire.requestRegisterHook("onGenerate")));
+		final afterTyp0 = MacroContextWire.readInt(answer(MacroContextWire.requestRegisterHook("afterTyping")));
+		final afterGen0 = MacroContextWire.readInt(answer(MacroContextWire.requestRegisterHook("afterGenerate")));
+		require(onGen0 == 0 && onGen1 == 1 && afterTyp0 == 0 && afterGen0 == 0, "hook ID allocation");
+		require(MacroState.listOnGenerateHookIds().join(",") == "0,1"
+			&& MacroState.listAfterTypingHookIds().join(",") == "0"
+			&& MacroState.listAfterGenerateHookIds().join(",") == "0",
+			"hook IDs registered in MacroState");
+		final badHook = failureOf(() -> MacroContextWire.readInt(answer(MacroContextWire.requestRegisterHook("unknownPhase"))));
+		require(badHook != null && badHook.indexOf("unsupported macro hook kind") >= 0, "unknown hook kind rejected: " + badHook);
+
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerDefine("HXHX-INIT-FLAG", null)));
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerDefine("HXHX_INIT_VAL", "hello")));
+		require(MacroContextWire.readBool(answer(MacroContextWire.requestDefined("HXHX_INIT_FLAG")))
+			&& MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("HXHX_INIT_VAL"))) == "hello",
+			"Compiler.define visible immediately to Context.defined/definedValue");
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerAddClassPath("extra/src")));
+		require(MacroState.listClassPaths().indexOf("extra/src") >= 0, "Compiler.addClassPath");
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerIncludeModule("hxhxmacros")));
+		require(MacroState.listIncludedModules().indexOf("hxhxmacros") >= 0, "Compiler.includeModule");
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerAddGlobalMetadata("spec", "@:keep", true, true, false)));
+		require(MacroState.listGlobalMetadataRules().length == 1, "Compiler.addGlobalMetadata");
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerEmitOcamlModule("HxHxInitGen", "let v = 1")));
+		require(MacroState.getOcamlModuleSource("HxHxInitGen") == "let v = 1", "Compiler.emitOcamlModule");
+
+		// Init/hook envelopes and MacroDeclarationPlugin adapters.
+		final initVoidPayload = MacroDeclarationPlugin.invokeInit(MacroSyntaxWire.encodeArguments([macro "arg"]), 1, args -> {
+			require(MacroDeclarationPlugin.stringArgument(args[0]) == "arg", "init string arg");
+		});
+		require(MacroSyntaxWire.decodeInitResult(initVoidPayload) == "ok", "invokeInit result");
+		final initStrPayload = MacroDeclarationPlugin.invokeInitString(MacroSyntaxWire.encodeArguments([]), 0, _ -> "external=ok");
+		require(MacroSyntaxWire.decodeInitResult(initStrPayload) == "external=ok", "invokeInitString result");
+		var dispatched = "";
+		final hookPayload = MacroDeclarationPlugin.dispatchHook(MacroSyntaxWire.encodeHookCall("onGenerate", 1), (k, id) -> {
+			dispatched = k + ":" + id;
+		});
+		require(MacroSyntaxWire.decodeInitResult(hookPayload) == "ok" && dispatched == "onGenerate:1", "dispatchHook roundtrip");
+		final hookAbort = MacroDeclarationPlugin.dispatchHook(MacroSyntaxWire.encodeHookCall("onGenerate", 2), (_, _) -> {
+			throw new MacroContextAbort("hook stopped", msgPos);
+		});
+		require(MacroSyntaxWire.isFailure(hookAbort)
+			&& MacroSyntaxWire.decodeFailureDetails(hookAbort).message == "hook stopped"
+			&& samePosition(MacroSyntaxWire.decodeFailureDetails(hookAbort).position, msgPos),
+			"dispatchHook abort carries position");
+
+		// Stage3OcamlMacroPluginEntry init declarations + hook runner rendering.
+		final initModuleSource = "package demo;\nclass Init {\n"
+			+ "\tpublic static function setup() {}\n"
+			+ "\tpublic static function greet(name:String):String return name;\n"
+			+ "\tpublic function instanceMethod() {}\n"
+			+ "\tpublic static function badReturn():Int return 1;\n"
+			+ "}\n";
+		final initParsed = ParserStage.parse(initModuleSource, "demo/Init.hx");
+		final initResolved = new ResolvedModule("demo.Init", "demo/Init.hx", initParsed);
+		final initIndex = TyperIndex.buildHeaders([initResolved]);
+		final initTyped = TyperStage.typeModule(initParsed);
+		final initClass = HxModuleDecl.getMainClass(initParsed.getDecl());
+		final initFns = new haxe.ds.StringMap<HxFunctionDecl>();
+		for (fn in HxClassDecl.getFunctions(initClass))
+			initFns.set(HxFunctionDecl.getName(fn), fn);
+		require(Stage3OcamlMacroPluginEntry.unsupportedInitDeclarationShape("demo.Init.setup", initFns.get("setup")) == null, "Void init shape admitted");
+		require(Stage3OcamlMacroPluginEntry.unsupportedInitDeclarationShape("demo.Init.greet", initFns.get("greet")) == null, "String init shape admitted");
+		require(Stage3OcamlMacroPluginEntry.unsupportedInitDeclarationShape("demo.Init.instanceMethod", initFns.get("instanceMethod")) != null,
+			"instance init rejected");
+		require(Stage3OcamlMacroPluginEntry.unsupportedInitDeclarationShape("demo.Init.badReturn", initFns.get("badReturn")) != null,
+			"Int return init rejected");
+		final ownerPaths = Stage3OcamlMacroPluginEntry.ownerTypePathsFor(null, "demo.Init.setup,demo.Init.greet", true);
+		require(ownerPaths.join(",") == "demo.Init,haxe.macro.Context", "ownerTypePathsFor includes init owners and Context: " + ownerPaths.join(","));
+		final rendered = Stage3OcamlMacroPluginEntry.render("demo.plugin", [], [initTyped], p -> StringTools.replace(p, ".", "_"), n -> n, s -> s,
+			["demo.Init.setup", "demo.Init.greet"], true)
+			.join("\n");
+		require(rendered.indexOf("invokeInit payload 0") >= 0
+			&& rendered.indexOf("invokeInitString payload 1") >= 0
+			&& rendered.indexOf(MacroDeclarationPlugin.HOOK_DISPATCH_KEY) >= 0
+			&& rendered.indexOf("dispatchHook payload haxe_macro_Context.__runHook") >= 0,
+			"rendered init + hook plugin entry: "
+			+ rendered);
+
+		// Stage3OcamlEnumPlan + Stage3OcamlEnums admit haxe.macro.Expr.Position payload (enum Context.Message).
+		final msgEnumSource = "package haxe.macro;\nimport haxe.macro.Expr.Position;\nenum Message {\n\tInfo(msg:String, pos:Position);\n\tWarning(msg:String, pos:Position);\n}\n";
+		final posStubSource = "package haxe.macro;\n@:coreType abstract Position {}\n";
+		final msgParsed = ParserStage.parse(msgEnumSource, "haxe/macro/Message.hx");
+		final posParsed = ParserStage.parse(posStubSource, "haxe/macro/Expr.hx");
+		final msgResolved = new ResolvedModule("haxe.macro.Message", "haxe/macro/Message.hx", msgParsed);
+		final posResolved = new ResolvedModule("haxe.macro.Expr", "haxe/macro/Expr.hx", posParsed);
+		final msgIndex = TyperIndex.build([posResolved, msgResolved]);
+		final msgTyped = TyperStage.typeResolvedModule(msgResolved, msgIndex);
+		final msgProjection = msgTyped.getBackendProjection().getClasses()[0];
+		final msgPlan = Stage3OcamlEnumPlan.fromProjection(msgProjection, "Haxe_macro_Message", "haxe.macro", n -> n);
+		require(msgPlan != null && msgPlan.constructors.length == 2, "Message enum planned with Position payloads");
+		final msgEnums = new Stage3OcamlEnums(n -> n, s -> s);
+		msgEnums.add(msgProjection, "Haxe_macro_Message", "haxe.macro");
+		msgEnums.validate();
 
 		// parse and parseInlineString: one expression, every position the one the macro passed.
 		final at = position("src/Main.hx", 10, 20);

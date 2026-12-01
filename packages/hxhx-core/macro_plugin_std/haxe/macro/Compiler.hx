@@ -1,0 +1,46 @@
+package haxe.macro;
+
+import hxhxmacrohost.MacroContextWire;
+
+/**
+	hxhx's `haxe.macro.Compiler` for project-macro plugins (`haxe_ocaml-9sj5p.7`).
+
+	Why
+	- Upstream's `haxe.macro.Compiler` delegates to the macro interpreter (`Context.load(...)`,
+	  `std/haxe/macro/Compiler.hx`), which does not exist in native project-macro plugins.
+	- Putting this clean-room class in `packages/hxhx-core/macro_plugin_std` ahead of the standard
+	  library routes supported compiler mutations (`define`, `addClassPath`, `include`,
+	  `addGlobalMetadata`, `emitOcamlModule`) through `hxhx-macro-context.v1` to the compiler's
+	  `MacroState`, while unimplemented methods fail at plugin compile time instead of silently
+	  falling back to no-ops.
+**/
+class Compiler {
+	/** Set compiler define `flag` to `value` (or `"1"` when omitted). */
+	public static function define(flag:String, ?value:String):Void {
+		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerDefine(flag, value)));
+	}
+
+	/** Add `path` to the compilation's classpath list. */
+	public static function addClassPath(path:String):Void {
+		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerAddClassPath(path)));
+	}
+
+	/** Mark package/module `pack` as included for compilation. */
+	public static function include(pack:String, rec:Bool = true, ?ignore:Array<String>, ?classPaths:Array<String>, strict:Bool = false):Void {
+		if (rec) {}
+		if (ignore != null) {}
+		if (classPaths != null) {}
+		if (strict) {}
+		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerIncludeModule(pack)));
+	}
+
+	/** Register a global metadata rule matching `pathFilter`. */
+	public static function addGlobalMetadata(pathFilter:String, meta:String, recursive:Bool = true, toTypes:Bool = true, toFields:Bool = false):Void {
+		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerAddGlobalMetadata(pathFilter, meta, recursive, toTypes, toFields)));
+	}
+
+	/** Queue raw OCaml module `name` with contents `source` (hxhx extension used by OCaml fixtures). */
+	public static function emitOcamlModule(name:String, source:String):Void {
+		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerEmitOcamlModule(name, source)));
+	}
+}
