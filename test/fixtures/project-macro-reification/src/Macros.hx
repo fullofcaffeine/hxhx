@@ -6,7 +6,7 @@ import haxe.macro.Expr;
 	`tally(["alpha", "beta"])` expands to a block that prints one line per label, keeps the
 	labels in a local array, reports whether there are many, and evaluates to the label count.
 	The block is written with `macro { ... }` and the splices `$b{}`, `$v{}` (String, Int,
-	`Null<Int>`, Bool, `Array<String>`), `$i{}`, `$e{}`, `$a{}`, `$p`-free field splices
+	`Null<Int>`, Bool, `Array<String>`), `$i{}`, `$e{}`, `$a{}`, `$p{}`, field splices
 	(`seen.$field`) and `@:pos`. It calls no `haxe.macro.Context` API.
 **/
 class Macros {
@@ -28,11 +28,12 @@ class Macros {
 		final count = names.length;
 		final field = "length";
 		final sink = "println";
+		final printer = ["Sys", "println"];
 		final tail = [macro "tail", macro $v{count}];
 		return macro {
 			$b{lines};
 			final seen = $v{names};
-			Sys.println("seen=" + seen.$field);
+			$p{printer}("seen=" + seen.$field);
 			if ($v{count > 1})
 				Sys.$sink("many")
 			else

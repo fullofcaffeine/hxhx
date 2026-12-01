@@ -89,11 +89,13 @@ class M14ProjectMacroReificationTest {
 		});
 		Sys.println("M14_PROJECT_MACRO_REIFICATION_ORACLE:PASS");
 
-		// 2. The reified result, computed natively.
+		// 2. The reified result, computed natively with the same macro context and support
+		// classpaths (`macro_plugin_std` and `packages/hxhx-core/src`) a plugin build uses.
 		final mainSource = "class Main {\n\tstatic function main():Void {\n\t\tProbe.main();\n\t}\n}\n";
 		final mainPath = src + "/Main.hx";
 		File.saveContent(mainPath, mainSource);
-		final program = M14Stage3RuntimeFixture.prepareProgram({source: mainSource, path: mainPath, root: src});
+		final program = M14Stage3RuntimeFixture.prepareProgram({source: mainSource, path: mainPath, root: src},
+			[repo + "/packages/hxhx-core/macro_plugin_std", repo + "/packages/hxhx-core/src"]);
 		final executable = EmitterStage.emitToDir(new MacroExpandedProgram(program, false), root + "/out");
 		M14Stage3RuntimeFixture.observe({command: executable, arguments: [], expected: probeExpected});
 		Sys.println("M14_PROJECT_MACRO_REIFICATION_NATIVE:PASS");

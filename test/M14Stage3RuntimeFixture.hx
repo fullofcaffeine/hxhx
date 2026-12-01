@@ -70,8 +70,8 @@ class M14Stage3RuntimeFixture {
 		the `haxe.Rest` abstract API: those members stay calls into the provider's emitted
 		module, so the native build needs that module next to `Main`.
 	 */
-	public static function prepareProgram(input:{source:String, path:String, root:String}):Array<TypedModule> {
-		final context = loadContext(input);
+	public static function prepareProgram(input:{source:String, path:String, root:String}, ?extraClassPaths:Array<String>):Array<TypedModule> {
+		final context = loadContext(input, extraClassPaths);
 		final pending = [context.main];
 		final typed = new Array<TypedModule>();
 		var cursor = 0;
@@ -88,24 +88,28 @@ class M14Stage3RuntimeFixture {
 	}
 
 	/** Focused typing and native preparation share the same provider identity and classpath rules. */
-	static function loadContext(input:{source:String, path:String, root:String}):{
+	static function loadContext(input:{source:String, path:String, root:String}, ?extraClassPaths:Array<String>):{
 		main:ResolvedModule,
 		index:TyperIndex,
 		loader:ModuleLoader
 	} {
 		final module = new ResolvedModule("Main", input.path, ParserStage.parse(input.source, input.path));
-		return loadResolvedContext({module: module, root: input.root});
+		return loadResolvedContext({module: module, root: input.root}, extraClassPaths);
 	}
 
-	static function loadResolvedContext(input:{module:ResolvedModule, root:String}):{
+	static function loadResolvedContext(input:{module:ResolvedModule, root:String}, ?extraClassPaths:Array<String>):{
 		main:ResolvedModule,
 		index:TyperIndex,
 		loader:ModuleLoader
 	} {
 		final module = input.module;
 		final arguments = Stage1Args.parse(["-cp", input.root, "-main", ResolvedModule.getModulePath(module)], true);
+		final explicitPaths = [input.root];
+		if (extraClassPaths != null)
+			for (path in extraClassPaths)
+				explicitPaths.push(path);
 		final paths = Stage3SetupSupport.projectClassPaths({
-			explicitPaths: [input.root],
+			explicitPaths: explicitPaths,
 			libraries: [],
 			cwd: Sys.getCwd(),
 			standardRoot: Stage1Args.getStandardLibraryRoot(arguments),

@@ -13,6 +13,8 @@ class Probe {
 		Sys.println(shape(Macros.build(macro ["alpha", "beta"])));
 		for (quoted in Shadowing.cases())
 			Sys.println(shape(quoted));
+		final parts = ["pkg", "Mod", "member"];
+		Sys.println(shape(macro $p{parts}(1)));
 	}
 
 	static function shape(e:Expr):String {

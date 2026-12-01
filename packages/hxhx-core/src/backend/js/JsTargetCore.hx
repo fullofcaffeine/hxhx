@@ -3558,6 +3558,11 @@ class JsTargetCore implements ITargetCore {
 	}
 
 	static function isCompileTimeMacroApi(fullName:String):Bool {
+		// `haxe.macro.MacroStringTools` exposes pure-Haxe runtime helpers (`toFieldExpr`,
+		// `toDotPath`, `toComplex`) outside `#if macro`; macro quotations such as `$p{parts}`
+		// lower to `MacroStringTools.toFieldExpr` and require its real JS body at runtime.
+		if (fullName == "haxe.macro.MacroStringTools")
+			return false;
 		return fullName != null && StringTools.startsWith(fullName, "haxe.macro.");
 	}
 

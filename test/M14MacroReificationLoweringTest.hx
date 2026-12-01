@@ -377,8 +377,13 @@ class M14MacroReificationLoweringTest {
 		if (classFailure.indexOf("`macro class` quotations are not lowered yet") < 0)
 			throw "macro class in a macro module: expected a named failure, got `" + classFailure + "`";
 
+		// Path splice (`$p{parts}`) lowers to rooted `haxe.macro.MacroStringTools.toFieldExpr(parts, pos)`.
+		expect("path splice", "macro $p{parts}", "haxe.macro.MacroStringTools.toFieldExpr(parts, @P)");
+		expect("path splice field", "macro $p{parts}.foo",
+			'{expr: ExprDef.EField(haxe.macro.MacroStringTools.toFieldExpr(parts, @P), "foo", EFieldKind.Normal), pos: @P}');
+		expect("path splice positioned", "macro @:pos(p) $p{parts}", "haxe.macro.MacroStringTools.toFieldExpr(parts, p)");
+
 		// Explicit failures.
-		expectFailure("path splice", "macro $p{parts}", "`$p{}` is not lowered yet");
 		// Expression metadata keeps its written name, colon or not (haxe_ocaml-1d2zn).
 		expect("expression metadata", "macro @:keep 1",
 			'{expr: ExprDef.EMeta({name: ":keep", params: [], pos: @P}, ' + constant('CInt("1", null)') + "), pos: @P}");

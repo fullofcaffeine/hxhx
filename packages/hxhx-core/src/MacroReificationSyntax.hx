@@ -161,6 +161,9 @@ class MacroReificationSyntax {
 				case BlockHole(payload): exprRecord(ctor("ExprDef", "EBlock", [payload]), at);
 				case ArrayHole(payload): exprRecord(ctor("ExprDef", "EArrayDecl", [payload]), at);
 				case ValueHole(payload): valueSplice(payload, at, positionOverride != null);
+				case PathHole(payload):
+					if (upstreamSpelling) ECall(HxRootedPath.expression("haxe.macro.MacroStringTools.toFieldExpr", false),
+						[payload]); else ECall(HxRootedPath.expression("haxe.macro.MacroStringTools.toFieldExpr", rooted), [payload, at]);
 				case TypePathHole(_) | PositionHole(_) | ComplexTypeHole(_):
 					throw "macro reification: a type, type path or position splice was written in expression position";
 			};

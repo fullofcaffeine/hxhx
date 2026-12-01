@@ -144,6 +144,18 @@ class QuotationCases {
 			case _:
 				throw "type path splice with type argument";
 		}
+		final parts = ["pack", "Mod", "member"];
+		switch (macro $p{parts}).expr {
+			case EField({expr: EField({expr: EConst(CIdent("pack"))}, "Mod", _)}, "member", _):
+			case _:
+				throw "path splice chain";
+		}
+		switch (macro $p{["solo"]}(1)).expr {
+			case ECall({expr: EConst(CIdent("solo"))}, [arg]):
+				require(isInt(arg, "1"), "single path splice call argument");
+			case _:
+				throw "single path splice call";
+		}
 	}
 
 	/** Every node carries a position in this file; `@:pos(p)` replaces the positions it covers. */
