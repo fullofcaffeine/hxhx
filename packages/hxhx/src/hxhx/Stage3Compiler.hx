@@ -587,8 +587,12 @@ class Stage3Compiler {
 		final macroPass = try {
 			Stage3ProjectMacroPlugins.expand(resolvedForTyping, macroSetup, expressionMacroSession, exprMacros, openModuleLoader,
 				projectMacroPluginsUnavailable, projectMacroInputs, requestOutput, {
-					capture: () -> preparedAfterRecording = buildMacroPreparer.snapshotPreparedModules(),
-					restore: () -> buildMacroPreparer.restorePreparedModules(preparedAfterRecording)
+					capture: function():Void {
+						preparedAfterRecording = buildMacroPreparer.snapshotPreparedModules();
+					},
+					restore: function():Void {
+						buildMacroPreparer.restorePreparedModules(preparedAfterRecording);
+					}
 				});
 		} catch (e:TyperError) {
 			closeMacroSession();
