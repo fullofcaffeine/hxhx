@@ -3152,7 +3152,7 @@ class HxParser {
 			return HxExpr.EMacroType(readTypeHintText(stop));
 		}
 
-		if (cur.kind.match(TKeyword(KClass)))
+		if (cur.kind.match(TKeyword(KClass)) || cur.kind.match(TIdent("interface")))
 			return parseMacroClassQuoteExpr();
 
 		final quoted = parseMacroQuotePayload(stop);
@@ -3160,21 +3160,17 @@ class HxParser {
 	}
 
 	function parseMacroClassQuoteExpr():HxExpr {
-		// `macro class Name ... { ... }` produces a `haxe.macro.TypeDefinition`, not
-		// a normal expression quote. Stage3 only needs to consume the balanced class
-		// quote and expose the object fields used by generator code (`name`, `fields`).
-		// The placeholder is wrapped as a quotation with the `class` marker so the typer
-		// can reject it where a real definition is required (`MacroReificationLowering`).
-		if (!acceptKeyword(KClass))
-			fail("Expected 'class'");
-
-		var className = "__hxhx_macro_class";
-		switch (cur.kind) {
-			case TIdent(name):
-				className = name;
-				bump();
-			case _:
-				// Anonymous macro class quotes are valid; keep a stable placeholder name.
+		// `macro class Name ... { ... }` and `macro interface Name ... { ... }` produce a
+		// `haxe.macro.Expr.TypeDefinition`, not an `Expr`. Retain the exact balanced declaration
+		// slice under the `class` marker so `MacroClassQuotation` can parse the header, heritage,
+		// fields, metadata, and splices during reification lowering and macro parse export.
+		final startIndex = currentIndex();
+		if (acceptKeyword(KClass)) {
+			// consumed `class`
+		} else if (cur.kind.match(TIdent("interface"))) {
+			bump();
+		} else {
+			fail("Expected 'class' or 'interface'");
 		}
 
 		while (!cur.kind.match(TLBrace) && !cur.kind.match(TEof)) {
@@ -3188,25 +3184,32 @@ class HxParser {
 					bump();
 			}
 		}
-		if (cur.kind.match(TLBrace)) {
-			bump();
-			skipBalancedBraces();
+		if (!cur.kind.match(TLBrace))
+			fail("Expected '{' in macro class quotation");
+		bump();
+		var depth = 1;
+		var closeEnd = currentIndex();
+		while (depth > 0) {
+			switch (cur.kind) {
+				case TEof:
+					fail("Unterminated brace block in macro class quotation");
+				case TLBrace:
+					depth++;
+					bump();
+				case TRBrace:
+					depth--;
+					if (depth == 0)
+						closeEnd = cur.getPos().getIndex() + 1;
+					bump();
+				case TLParen:
+					bump();
+					skipBalancedParens();
+				case _:
+					bump();
+			}
 		}
 
-		return EMacroExpr(EAnon(["pack", "name", "pos", "meta", "params", "isExtern", "kind", "fields"], [
-			EArrayDecl([]),
-			EString(className),
-			ENull,
-			EArrayDecl([]),
-			EArrayDecl([]),
-			EBool(false),
-			EAnon(["__hx_ctor", "__hx_index", "__hx_params"], [
-				EString("TDClass"),
-				EInt(0),
-				EArrayDecl([ENull, EArrayDecl([]), EBool(false), EBool(false), EBool(false)])
-			]),
-			EArrayDecl([])
-		]), ["class"]);
+		return EMacroExpr(EString(sliceSource(startIndex, closeEnd)), ["class"]);
 	}
 
 	function parseMacroQuotePayload(stop:() -> Bool):HxExpr {

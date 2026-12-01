@@ -122,7 +122,6 @@ class M14MacroQuotationExportTest {
 			throw failures.length + " quotation(s) differ from upstream:\n" + failures.join("\n");
 		checkAuthoredParsePos();
 		checkExtractorPositionsAndNonQuoted();
-		expectExportFailure("macro class", "macro class Foo {}", "macro class");
 		Sys.println("M14_MACRO_QUOTATION_EXPORT:PASS");
 	}
 }

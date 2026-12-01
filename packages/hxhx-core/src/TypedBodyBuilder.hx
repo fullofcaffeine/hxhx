@@ -195,7 +195,7 @@ class TypedBodyBuilder {
 			case EUnop(LogicalNot, _, _): TyType.fromHintText("Bool");
 			case EBinop("==" | "!=" | "<" | "<=" | ">" | ">=" | "&&" | "||", _, _): TyType.fromHintText("Bool");
 			case EArrayDecl(_): TyType.fromHintText("Array<Dynamic>");
-			case EMacroExpr(_, _): TyType.fromHintText("haxe.macro.Expr");
+			case EMacroExpr(_, wrappers): wrappers != null && wrappers.indexOf("class") >= 0 ? TyType.fromHintText("haxe.macro.Expr.TypeDefinition") : TyType.fromHintText("haxe.macro.Expr");
 			case EMacroType(_): TyType.fromHintText("haxe.macro.ComplexType");
 			case EReturn(_): TyType.fromHintText("Void");
 			case EVars(_): TyType.fromHintText("Void");

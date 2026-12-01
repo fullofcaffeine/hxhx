@@ -71,9 +71,9 @@ enum MacroReificationHole {
 	Expression metadata keeps its written name (`@:meta` against `@meta`) and becomes
 	`EMeta({name, params, pos}, e)`; `@:pos(p)` sets the positions instead.
 
-	Not lowered yet (explicit errors): the syntax `MacroSyntaxExport` cannot export
-	(switch), and `macro class` in a macro module;
-	outside one, `macro class` keeps the parser's placeholder object for bring-up code.
+	`macro class` and `macro interface` quotations lower to real `haxe.macro.Expr.TypeDefinition`
+	construction syntax through `MacroClassQuotation`.
+	Not lowered yet (explicit errors): unparsed raw syntax (`MacroSyntaxExport` rejects it).
 **/
 class MacroReificationLowering {
 	/** Prefix of the identifier the exporter writes where a splice was; the index follows. */
@@ -138,13 +138,8 @@ class MacroReificationLowering {
 	public static function lowerExpression(quoted:HxExpr, wrappers:Null<Array<String>>, file:String, anchor:HxPos, valueType:HxExpr->TyType,
 			inMacroContext:Bool, rooted:Bool = true):HxExpr {
 		final lowering = inFile(file, anchor, valueType, rooted);
-		if (wrappers != null && wrappers.indexOf("class") >= 0) {
-			// The parser keeps a placeholder definition for Stage3 bring-up code; a macro
-			// module (plugin build) would hand a macro an empty class, so it is refused.
-			if (inMacroContext)
-				throw failure("`macro class` quotations are not lowered yet (haxe_ocaml-9sj5p.5.4); a macro module cannot use one");
-			return quoted;
-		}
+		if (wrappers != null && wrappers.indexOf("class") >= 0)
+			return lowering.classConstruction(quoted);
 		return lowering.construction(quoted, wrappers);
 	}
 
@@ -153,7 +148,7 @@ class MacroReificationLowering {
 		its arguments, as upstream's parser writes it. Upstream reifies a quotation while it parses
 		(`parse_macro_expr` ends in `reify_expr`, `src/syntax/grammar.mly` lines 1275-1294 in Haxe
 		4.3.7), so `macro 1` is `({expr: EConst(CInt("1", null)), pos: {file: .., min: .., max: ..}} :
-		haxe.macro.Expr)`:
+		haxe.macro.Expr)` and `macro class Foo {}` is `({...} : haxe.macro.Expr.TypeDefinition)`:
 		- the same construction as `lowerExpression`, with upstream's bare constructor names and plain
 		  position records (`MacroReificationSyntax.upstreamSpelling`);
 		- `$v{x}` is `haxe.macro.Context.makeExpr(x, haxe.macro.Context.makePosition(<position>))`,
@@ -163,16 +158,27 @@ class MacroReificationLowering {
 	**/
 	public static function exportQuotation(quoted:HxExpr, wrappers:Null<Array<String>>, positions:MacroSyntaxPositions, root:Position,
 			ignoreOwnPositions:Bool = false):HxExpr {
-		if (wrappers != null && wrappers.indexOf("class") >= 0)
-			throw "macro syntax export: `macro class` quotations are not exported yet (haxe_ocaml-9sj5p.5.4)";
 		final lowering = new MacroReificationLowering(positions, root, _ -> TyType.unknown(), false, true, ignoreOwnPositions);
 		try {
+			if (wrappers != null && wrappers.indexOf("class") >= 0)
+				return ECheckType(lowering.classConstruction(quoted), "haxe.macro.Expr.TypeDefinition");
 			return ECheckType(lowering.construction(quoted, wrappers), "haxe.macro.Expr");
 		} catch (error:String) {
 			if (StringTools.startsWith(error, "macro reification: "))
 				throw "macro syntax export: " + error.substr("macro reification: ".length);
 			throw error;
 		}
+	}
+
+	/** The construction syntax of a quoted `class` or `interface` (`TypeDefinition`). */
+	function classConstruction(quoted:HxExpr):HxExpr {
+		final rawSource = switch quoted {
+			case EString(text, _): text;
+			case _: throw error("quoted class definition is missing its source slice");
+		};
+		final definition = MacroClassQuotation.parse(rawSource, positions, root, splice, name -> holeName(TypePathHole(EIdent(name))),
+			name -> TYPE_HOLE_PREFIX + holeName(ComplexTypeHole(EIdent(name))).substr(HOLE_PREFIX.length), exporting);
+		return syntax().typeDefinition(definition);
 	}
 
 	/** The construction syntax of `quoted`, inside its `untyped` wrappers. */

@@ -25,7 +25,11 @@ class M14MacroReificationLoweringTest {
 		"EFieldKind",
 		"FunctionKind",
 		"QuoteStatus",
-		"TypeParam"
+		"TypeParam",
+		"TypeDefKind",
+		"AbstractFlag",
+		"FieldType",
+		"Access"
 	];
 
 	static var types:Map<String, String> = new Map();
@@ -409,20 +413,47 @@ class M14MacroReificationLoweringTest {
 		expect("type splice argument", "macro :Null<$complexType>",
 			' ComplexType.TPath({pack: [], name: "Null", params: [ TypeParam.TPType(complexType)], sub: null})');
 
-		// `macro class` is refused in a macro module and keeps the parser's placeholder elsewhere.
-		switch lower("macro class Foo {}") {
-			case EAnon(names, _) if (names.length == 8 && names[1] == "name"):
-			case other:
-				throw "macro class placeholder: unexpected shape " + Std.string(other);
-		}
-		final classFailure = try {
-			lower("macro class Foo {}", true);
-			"";
-		} catch (error:String) {
-			error;
-		}
-		if (classFailure.indexOf("`macro class` quotations are not lowered yet") < 0)
-			throw "macro class in a macro module: expected a named failure, got `" + classFailure + "`";
+		// `macro class` and `macro interface` lower to real `TypeDefinition` syntax in both ordinary and macro modules.
+		expect("empty macro class", "macro class Foo {}",
+			'{pack: [], name: "Foo", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(null, [], false, false, false), fields: []}');
+		expect("anonymous macro class", "macro class {}",
+			'{pack: [], name: "", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(null, [], false, false, false), fields: []}');
+		final macroContextClass = TypedBodyFingerprint.exactExpression(lower("macro class Foo { public static var x:Int = 1; }", true));
+		final normalContextClass = TypedBodyFingerprint.exactExpression(lower("macro class Foo { public static var x:Int = 1; }", false));
+		if (macroContextClass != normalContextClass)
+			throw "macro class lowering must match across macro and ordinary contexts";
+		expect("macro class fields and access",
+			'macro class X extends Base implements I1 { public static var x:Int = 1; final y:String; private var p(get, never):Bool = true; function decl():Void; }',
+			'{pack: [], name: "X", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass({pack: [], name: "Base", params: [], sub: null}, [{pack: [], name: "I1", params: [], sub: null}], false, false, false), fields: ['
+			+ '{name: "x", doc: null, access: [ Access.APublic, Access.AStatic], kind: FieldType.FVar('
+			+ path("Int")
+			+ ", "
+			+ constant('CInt("1", null)')
+			+ "), pos: @P, meta: []},"
+			+ '{name: "y", doc: null, access: [ Access.AFinal], kind: FieldType.FVar('
+			+ path("String")
+			+ ", null), pos: @P, meta: []},"
+			+ '{name: "p", doc: null, access: [ Access.APrivate], kind: FieldType.FProp("get", "never", '
+			+ path("Bool")
+			+ ", "
+			+ constant('CIdent("true")')
+			+ "), pos: @P, meta: []},"
+			+ '{name: "decl", doc: null, access: [], kind: FieldType.FFun({args: [], ret: '
+			+ path("Void")
+			+ ", expr: null, params: []}), pos: @P, meta: []}]}");
+		expect("macro interface heritage", "macro interface I extends A extends B { function f():Void; }",
+			'{pack: [], name: "I", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass({pack: [], name: "A", params: [], sub: null}, [{pack: [], name: "B", params: [], sub: null}], true, false, false), fields: ['
+			+ '{name: "f", doc: null, access: [], kind: FieldType.FFun({args: [], ret: '
+			+ path("Void")
+			+ ", expr: null, params: []}), pos: @P, meta: []}]}");
+		expect("macro class splices", "macro class $cls extends $superTp { public var $fieldName:$t = $v{n}; static function $fn(v:$t):$r { $b{es}; } }",
+			'{pack: [], name: cls, doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(superTp, [], false, false, false), fields: ['
+			+ '{name: fieldName, doc: null, access: [ Access.APublic], kind: FieldType.FVar(t, '
+			+ constant("CInt(Std.string(n), null)")
+			+ "), pos: @P, meta: []},"
+			+
+			'{name: fn, doc: null, access: [ Access.AStatic], kind: FieldType.FFun({args: [{name: "v", opt: false, type: t, value: null, meta: null}], ret: r, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EBlock(es), pos: @P}]), pos: @P}, params: []}), pos: @P, meta: []}]}');
+		expectFailure("macro class duplicate extends", "macro class A extends B extends C {}", "cannot extend more than one superclass");
 
 		// Path splice (`$p{parts}`) lowers to a self-contained target-neutral loop matching
 		// `haxe.macro.MacroStringTools.toFieldExpr(parts, pos)` without pulling macro-only stdlib

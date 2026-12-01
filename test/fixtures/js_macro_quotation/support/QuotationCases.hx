@@ -82,6 +82,7 @@ class QuotationCases {
 		splices();
 		positions();
 		forms();
+		classQuotations();
 		QuotationShadowCases.run();
 	}
 
@@ -321,6 +322,162 @@ class QuotationCases {
 			case _:
 				throw "switch extractor splice form";
 			}
+	}
+
+	/** `macro class` and `macro interface` produce real `TypeDefinition` values with fields, access, heritage, and splices. */
+	static function classQuotations():Void {
+		final td:TypeDefinition = macro class Generated<@:tag T:String = Int> extends pack.Base<Int> implements I1 implements pack.I2 {
+			public static var count:Int = 1;
+
+			final tag:String;
+			private var secret:Bool = false;
+
+			public var prop(get, never):Int = 7;
+
+			@:keep public override inline function compute<U>(a:Int, ?b:String = "ok"):Int
+				return a;
+
+			function empty() {}
+
+			function declOnly():Void;
+		};
+		require(td.name == "Generated", "class quote name");
+		require(td.pack.length == 0, "class quote pack");
+		require(td.isExtern == false, "class quote isExtern");
+		require(td.params != null && td.params.length == 1 && td.params[0].name == "T", "class quote type param name");
+		require(td.params[0].meta != null && td.params[0].meta.length == 1 && td.params[0].meta[0].name == ":tag", "class quote type param meta");
+		switch td.params[0].defaultType {
+			case TPath({name: "Int"}):
+			case _:
+				throw "class quote type param defaultType";
+		}
+		switch td.kind {
+			case TDClass(superClass, interfaces, isInterface, isFinal, isAbstract):
+				require(superClass != null && superClass.pack.length == 1 && superClass.pack[0] == "pack" && superClass.name == "Base",
+					"class quote superclass");
+				require(interfaces != null && interfaces.length == 2 && interfaces[0].name == "I1" && interfaces[1].name == "I2", "class quote interfaces");
+				require(!isInterface && !isFinal && !isAbstract, "class quote TDClass flags");
+			case _:
+				throw "class quote kind";
+		}
+		require(td.fields.length == 7, "class quote field count");
+		// 0: public static var count:Int = 1;
+		final f0 = td.fields[0];
+		require(f0.name == "count" && f0.access != null && f0.access.length == 2 && f0.access[0] == APublic && f0.access[1] == AStatic,
+			"class quote f0 access");
+		switch f0.kind {
+			case FVar(TPath({name: "Int"}), init):
+				require(init != null && isInt(init, "1"), "class quote f0 init");
+			case _:
+				throw "class quote f0 kind";
+		}
+		// 1: final tag:String; (must not invent APrivate)
+		final f1 = td.fields[1];
+		require(f1.name == "tag" && f1.access != null && f1.access.length == 1 && f1.access[0] == AFinal, "class quote f1 access");
+		switch f1.kind {
+			case FVar(TPath({name: "String"}), null):
+			case _:
+				throw "class quote f1 kind";
+		}
+		// 2: private var secret:Bool = false;
+		final f2 = td.fields[2];
+		require(f2.name == "secret" && f2.access != null && f2.access.length == 1 && f2.access[0] == APrivate, "class quote f2 access");
+		// 3: public var prop(get, never):Int = 7;
+		final f3 = td.fields[3];
+		require(f3.name == "prop" && f3.access != null && f3.access.length == 1 && f3.access[0] == APublic, "class quote f3 access");
+		switch f3.kind {
+			case FProp("get", "never", TPath({name: "Int"}), init):
+				require(init != null && isInt(init, "7"), "class quote f3 init");
+			case _:
+				throw "class quote f3 kind";
+		}
+		// 4: @:keep public override inline function compute<U>(a:Int, ?b:String = "ok"):Int return a;
+		final f4 = td.fields[4];
+		require(f4.name == "compute", "class quote f4 name");
+		require(f4.meta != null && f4.meta.length == 1 && f4.meta[0].name == ":keep", "class quote f4 meta");
+		require(f4.access != null && f4.access.length == 3 && f4.access[0] == APublic && f4.access[1] == AOverride && f4.access[2] == AInline,
+			"class quote f4 access");
+		switch f4.kind {
+			case FFun(fn):
+				require(fn.args.length == 2 && fn.args[0].name == "a" && !fn.args[0].opt && fn.args[1].name == "b" && fn.args[1].opt, "class quote f4 args");
+				require(fn.params != null && fn.params.length == 1 && fn.params[0].name == "U", "class quote f4 params");
+				switch fn.expr.expr {
+					case EReturn({expr: EConst(CIdent("a"))}):
+					case _:
+						throw "class quote f4 unbraced body";
+				}
+			case _:
+				throw "class quote f4 kind";
+		}
+		// 5: function empty() {}
+		final f5 = td.fields[5];
+		require(f5.name == "empty" && (f5.access == null || f5.access.length == 0), "class quote f5 access");
+		switch f5.kind {
+			case FFun({expr: {expr: EBlock([])}}):
+			case _:
+				throw "class quote f5 empty block body";
+		}
+		// 6: function declOnly():Void;
+		final f6 = td.fields[6];
+		require(f6.name == "declOnly" && (f6.access == null || f6.access.length == 0), "class quote f6 access");
+		switch f6.kind {
+			case FFun({expr: null, ret: TPath({name: "Void"})}):
+			case _:
+				throw "class quote f6 bodyless method";
+		}
+
+		// Anonymous class and interface heritage.
+		final anon:TypeDefinition = macro class {
+			var plain:Int;
+		};
+		require(anon.name == "" && anon.fields.length == 1 && anon.fields[0].name == "plain", "anonymous class quote");
+		require(anon.fields[0].access == null || anon.fields[0].access.length == 0, "anonymous class quote omitted visibility");
+
+		final iface:TypeDefinition = macro interface Proto
+		extends BaseI
+		extends ExtraI
+		{
+			function ping():Void;
+		};
+		require(iface.name == "Proto" && iface.fields.length == 1, "interface quote");
+		switch iface.kind {
+			case TDClass(superClass, interfaces, true, false, false):
+				require(superClass != null && superClass.name == "BaseI", "interface quote first extends");
+				require(interfaces != null && interfaces.length == 1 && interfaces[0].name == "ExtraI", "interface quote extra extends");
+			case _:
+				throw "interface quote kind";
+		}
+
+		// Splices in class name, heritage, field names, types, and bodies.
+		final clsName = "DynClass";
+		final superPath:TypePath = {pack: ["p"], name: "Super", params: []};
+		final ifacePath:TypePath = {pack: [], name: "Marker", params: []};
+		final varName = "slot";
+		final fnName = "computeSlot";
+		final varType = macro :Int;
+		final retType = macro :String;
+		final initExpr = macro 9;
+		final bodyExprs = [macro return "done"];
+		final spliced:TypeDefinition = macro class $clsName extends $superPath implements $ifacePath {
+			public var $varName:$varType = $initExpr;
+
+			static function $fnName(v : $varType):$retType {
+				$b{bodyExprs};
+			}
+		};
+		require(spliced.name == "DynClass" && spliced.fields.length == 2, "spliced class quote");
+		switch spliced.kind {
+			case TDClass({pack: ["p"], name: "Super"}, [{name: "Marker"}], false, false, false):
+			case _:
+				throw "spliced class heritage";
+		}
+		require(spliced.fields[0].name == "slot" && spliced.fields[1].name == "computeSlot", "spliced class field names");
+		switch spliced.fields[0].kind {
+			case FVar(TPath({name: "Int"}), init):
+				require(init != null && isInt(init, "9"), "spliced field init");
+			case _:
+				throw "spliced field kind";
+		}
 	}
 }
 

@@ -83,7 +83,8 @@ private function agreed(arguments:Array<Array<TyType>>, arity:Int, declarationIn
 				continue;
 		} else if (TypedCollectionExpectation.context(expected) == null
 			&& (expected.hasUnknownComponent()
-				|| (TyperContext.expectedEnumOwner(declarationIndex, expected) == null
+				|| (!TyAliasExpansion.revealNonNullable(expected).isAnonymous()
+					&& TyperContext.expectedEnumOwner(declarationIndex, expected) == null
 					&& TyperContext.expectedEnumAbstract(declarationIndex, expected) == null))) {
 			continue;
 		}

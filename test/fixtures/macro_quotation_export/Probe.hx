@@ -71,7 +71,22 @@ class Probe {
 		"macro switch (x) { case -(a + b) => 0: 1; }",
 		"macro switch (x) { case ~/a\\/b/i.match(_) => true: 1; }",
 		"macro switch (x) { case x = f(_) => 2: 0; }",
-		"macro switch (x) { case (a => b) => c: 0; }"
+		"macro switch (x) { case (a => b) => c: 0; }",
+		"macro class Foo {}",
+		"macro class {}",
+		"macro class $name { public var a:Int; }",
+		"macro class DefaultTPClass_y<T=String> {}",
+		"macro class Foo<@:foo T> {}",
+		"macro class A<T:{a:Int}> { public static function func<T:{a:Int}>(v:T) return v; }",
+		"macro class Q extends pack.Base<Int> implements pack.I1<String> implements I2 {}",
+		"macro class Foo extends $superTp implements $iface {}",
+		"macro interface I extends A extends B { function f():Void; }",
+		"macro class X { final x:Int = 0; var y:Int = 0; private final z:Int = 0; private var w:Int = 0; }",
+		"macro class P { public var a(get, never):Int; public var b(default, null):Int = 3; }",
+		"macro class C { static function $name(v : $typeFrom):$typeTo return cast v; public var $fieldName:$typeParam; }",
+		"macro class M { @:keep @:meta(1, \"a\") public static inline function g(x:Int = 1, ?y:String):Void { var z = 2; } }",
+		"macro class S { static public var result = $v{s}; public function test() { $b{tests}; } }",
+		"macro class Nested { macro public static function test() { return macro 1; } }"
 	];
 
 	static function main() {

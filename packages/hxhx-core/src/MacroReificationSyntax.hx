@@ -72,6 +72,33 @@ class MacroReificationSyntax {
 	public function complexType(value:ComplexType):HxExpr
 		return type(value);
 
+	/** Constructing syntax for a `haxe.macro.Expr.TypeDefinition` value (`macro class` / `macro interface`). */
+	public function typeDefinition(value:TypeDefinition):HxExpr {
+		if (upstreamSpelling) {
+			return record(["pack", "name", "pos", "meta", "params", "isExtern", "kind", "fields"], [
+				list([for (p in value.pack) str(p)]),
+				fieldName(value.name),
+				position(value.pos),
+				value.meta == null ? list([]) : list([for (m in value.meta) metadataEntry(m)]),
+				value.params == null ? list([]) : list([for (p in value.params) classTypeParamDecl(p)]),
+				optionalBool(value.isExtern),
+				typeDefKind(value.kind),
+				list([for (f in value.fields) field(f)])
+			]);
+		}
+		return record(["pack", "name", "doc", "pos", "meta", "params", "isExtern", "kind", "fields"], [
+			list([for (p in value.pack) str(p)]),
+			fieldName(value.name),
+			optionalString(value.doc),
+			position(value.pos),
+			value.meta == null ? ENull : list([for (m in value.meta) metadataEntry(m)]),
+			value.params == null ? ENull : list([for (p in value.params) typeParamDecl(p)]),
+			optionalBool(value.isExtern),
+			typeDefKind(value.kind),
+			list([for (f in value.fields) field(f)])
+		]);
+	}
+
 	// --- syntax helpers -------------------------------------------------------------------------
 
 	/**
@@ -521,9 +548,79 @@ class MacroReificationSyntax {
 		};
 	}
 
-	function field(value:Field):HxExpr {
-		return record(["name", "doc", "access", "kind", "pos", "meta"], [
+	function classTypeParamDecl(value:TypeParamDecl):HxExpr {
+		// Upstream Haxe 4.3.7 writes class `TypeDefinition.params` with all five fields in
+		// `(name, params, meta, constraints, defaultType)` order and empty arrays instead of null.
+		return record(["name", "params", "meta", "constraints", "defaultType"], [
 			str(value.name),
+			value.params == null ? list([]) : list([for (p in value.params) classTypeParamDecl(p)]),
+			value.meta == null ? list([]) : list([for (m in value.meta) metadataEntry(m)]),
+			value.constraints == null ? list([]) : list([for (c in value.constraints) type(c)]),
+			optionalType(value.defaultType)
+		]);
+	}
+
+	function typeDefKind(value:TypeDefKind):HxExpr {
+		return switch value {
+			case TDEnum: ctor("TypeDefKind", "TDEnum", []);
+			case TDStructure: ctor("TypeDefKind", "TDStructure", []);
+			case TDClass(superClass, interfaces, isInterface, isFinal, isAbstract):
+				ctor("TypeDefKind", "TDClass", [
+					superClass == null ? ENull : typePath(superClass),
+					interfaces == null ? list([]) : list([for (iface in interfaces) typePath(iface)]),
+					optionalBool(isInterface),
+					optionalBool(isFinal),
+					optionalBool(isAbstract)
+				]);
+			case TDAlias(t): ctor("TypeDefKind", "TDAlias", [type(t)]);
+			case TDAbstract(tthis, flags, from, to):
+				ctor("TypeDefKind", "TDAbstract", [
+					optionalType(tthis),
+					flags == null ? ENull : list([for (flag in flags) abstractFlag(flag)]),
+					from == null ? ENull : list([for (t in from) type(t)]),
+					to == null ? ENull : list([for (t in to) type(t)])
+				]);
+			case TDField(kind, access):
+				ctor("TypeDefKind", "TDField", [
+					fieldType(kind),
+					access == null ? ENull : list([for (a in access) this.access(a)])
+				]);
+		};
+	}
+
+	function abstractFlag(value:AbstractFlag):HxExpr {
+		return switch value {
+			case AbEnum: ctor("AbstractFlag", "AbEnum", []);
+			case AbFrom(ct): ctor("AbstractFlag", "AbFrom", [type(ct)]);
+			case AbTo(ct): ctor("AbstractFlag", "AbTo", [type(ct)]);
+		};
+	}
+
+	function field(value:Field):HxExpr {
+		if (upstreamSpelling) {
+			// Upstream omits `doc`, `access`, and `meta` when absent or empty on quoted fields.
+			final names = ["name"];
+			final values:Array<HxExpr> = [fieldName(value.name)];
+			if (value.doc != null) {
+				names.push("doc");
+				values.push(str(value.doc));
+			}
+			if (value.access != null && value.access.length > 0) {
+				names.push("access");
+				values.push(list([for (a in value.access) access(a)]));
+			}
+			names.push("kind");
+			values.push(fieldType(value.kind));
+			names.push("pos");
+			values.push(position(value.pos));
+			if (value.meta != null && value.meta.length > 0) {
+				names.push("meta");
+				values.push(list([for (m in value.meta) metadataEntry(m)]));
+			}
+			return record(names, values);
+		}
+		return record(["name", "doc", "access", "kind", "pos", "meta"], [
+			fieldName(value.name),
 			optionalString(value.doc),
 			value.access == null ? ENull : list([for (a in value.access) access(a)]),
 			fieldType(value.kind),

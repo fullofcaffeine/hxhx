@@ -13,8 +13,73 @@ class Probe {
 		Sys.println(shape(Macros.build(macro ["alpha", "beta"])));
 		for (quoted in Shadowing.cases())
 			Sys.println(shape(quoted));
+		Sys.println(classQuoteSummary());
 		final parts = ["pkg", "Mod", "member"];
 		Sys.println(shape(macro $p{parts}(1)));
+	}
+
+	static function classQuoteSummary():String {
+		final label = "native-value";
+		final fnName = "run";
+		final argType = macro :Int;
+		final retType = macro :String;
+		final bodyStmts = [macro return "ok"];
+		final td:TypeDefinition = macro class Generated<@:tag T:String = Int> extends pack.Base<Int> implements I1 {
+			public static var result = $v{label};
+
+			final tag:String;
+			private var prop(get, never):Int = 7;
+
+			public function $fnName(v : $argType):$retType {
+				$b{bodyStmts};
+			}
+
+			function decl():Void;
+		};
+		final iface:TypeDefinition = macro interface Proto
+		extends BaseI
+		extends ExtraI
+		{
+			function ping():Void;
+		};
+		return formatTypeDef(td) + " || " + formatTypeDef(iface);
+	}
+
+	static function formatTypeDef(td:TypeDefinition):String {
+		final kindText = switch td.kind {
+			case TDClass(superClass, interfaces, isInterface, isFinal, isAbstract):
+				final sup = superClass == null ? "-" : (superClass.pack.length > 0 ? superClass.pack.join(".") + "." : "") + superClass.name;
+				final ifaces = interfaces == null ? "" : [for (i in interfaces) i.name].join(",");
+					(isInterface ? "interface" : "class") + "(" + sup + "|" + ifaces + "|" + isFinal + "|" + isAbstract + ")";
+			case _: "<other-kind>";
+		};
+		final paramsText = td.params == null ? "" : [
+			for (p in td.params)
+				p.name + (p.defaultType == null ? "" : "=" + typeName(p.defaultType))
+		].join(",");
+		final fieldTexts = [for (f in td.fields) formatField(f)];
+		return td.name + "<" + paramsText + ">:" + kindText + "[" + fieldTexts.join("; ") + "]";
+	}
+
+	static function formatField(f:Field):String {
+		final accessText = f.access == null ? "" : [for (a in f.access) Std.string(a)].join(",");
+		final kindText = switch f.kind {
+			case FVar(t, e): "FVar(" + typeName(t) + "," + (e == null ? "-" : shape(e)) + ")";
+			case FProp(g, s, t, e): "FProp(" + g + "," + s + "," + typeName(t) + "," + (e == null ? "-" : shape(e)) + ")";
+			case FFun(fn):
+				final argText = [for (a in fn.args) a.name + ":" + typeName(a.type)].join(",");
+				"FFun((" + argText + "):" + typeName(fn.ret) + "=" + (fn.expr == null ? "-" : shape(fn.expr)) + ")";
+		};
+		return f.name + "{" + accessText + "}:" + kindText;
+	}
+
+	static function typeName(t:Null<ComplexType>):String {
+		if (t == null)
+			return "-";
+		return switch t {
+			case TPath(p): (p.pack.length > 0 ? p.pack.join(".") + "." : "") + p.name;
+			case _: "<ct>";
+		};
 	}
 
 	static function shape(e:Expr):String {

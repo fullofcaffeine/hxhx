@@ -7,4 +7,5 @@ g(named, 3, [4, 5])
 7
 (marker + 2)
 2.5
+Generated<T=Int>:class(pack.Base|I1|false|false)[result{APublic,AStatic}:FVar(-,"native-value"); tag{AFinal}:FVar(String,-); prop{APrivate}:FProp(get,never,Int,7); run{APublic}:FFun((v:Int):String={{<other>}}); decl{}:FFun(():Void=-)] || Proto<>:interface(BaseI|ExtraI|false|false)[ping{}:FFun(():Void=-)]
 pkg.Mod.member(1)
