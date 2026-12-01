@@ -7736,7 +7736,21 @@ class OcamlBuilder {
 			false);
 	}
 
+	// Converts a value to the general `Obj.t` (`Dynamic`) carrier used by `HxAnon`,
+	// `Reflect.setField`, and erased interface boundaries (haxe_ocaml-9cqxj.4).
+	//
+	// Carriers with an explicit `DynamicObj` conversion in `OcamlValueConversion`
+	// (notably `Null<Bool>` -> `TagNullableBool` and `Dynamic` -> `SameCarrier`)
+	// and `boxIntoDynamic` (`Bool` -> `BoxBoolIntoDynamic`, other primitives and
+	// references -> `BoxIntoDynamic`) go through `applyValueConversion` so nullable
+	// Booleans retain their runtime tag instead of colliding with `Int` in Dynamic
+	// containers and anonymous objects.
 	inline function coerceToObjCarrier(valueType:Type, value:OcamlExpr):OcamlExpr {
+		final carrier = OcamlValueConversion.carrierOf(valueType);
+		final tableConversion = OcamlValueConversion.between(carrier, OcamlValueCarrier.DynamicObj);
+		if (tableConversion != null) {
+			return applyValueConversion(tableConversion, value);
+		}
 		if (isDynamicLike(valueType) || nullablePrimitiveKind(valueType) != null || isTypeParameterType(valueType)) {
 			return value;
 		}
@@ -7748,8 +7762,10 @@ class OcamlBuilder {
 				[OcamlExpr.EConst(OcamlConst.CString(nullableEnumName)), value]);
 		}
 
-		var obj:OcamlExpr = isBoolType(valueType) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"),
-			[value]) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value]);
+		final dynamicBox = OcamlValueConversion.boxIntoDynamic(carrier);
+		var obj:OcamlExpr = dynamicBox != null ? applyValueConversion(dynamicBox,
+			value) : (isBoolType(valueType) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"),
+				[value]) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value]));
 
 		final enumName = fullNameOfTypeEnum(valueType);
 		if (enumName != null) {
@@ -7885,7 +7901,8 @@ class OcamlBuilder {
 		// constructor matches cannot consume. A Null<Bool> that enters Dynamic or
 		// Any gets the Boolean tag that Dynamic readers need. Casts use the same table.
 		switch [OcamlValueConversion.carrierOf(lhsType), OcamlValueConversion.carrierOf(rhs.t)] {
-			case [target = NullablePrimitive(BoolCarrier), source = NativePrimitive(BoolCarrier)] | [target = NullableEnum(_), source = NativeEnum(_)] |
+			case [target = NullablePrimitive(BoolCarrier), source = NativePrimitive(BoolCarrier)] |
+				[target = NullablePrimitive(_), source = NullablePrimitive(_)] | [target = NullableEnum(_), source = NativeEnum(_)] |
 				[target = NullableEnum(_), source = NullableEnum(_)] | [target = DynamicObj, source = NullablePrimitive(BoolCarrier)] |
 				[target = NullablePrimitive(BoolCarrier), source = DynamicObj]:
 				final conversion = OcamlValueConversion.between(source, target);
@@ -8787,7 +8804,8 @@ class OcamlBuilder {
 		return switch (op) {
 			case OpNot:
 				final plannedTruthiness = buildPlannedNullableBoolTruthiness(e);
-				OcamlExpr.EUnop(OcamlUnop.Not, plannedTruthiness == null ? buildExpr(e) : plannedTruthiness);
+				final operand = plannedTruthiness != null ? plannedTruthiness : (nullablePrimitiveKind(e.t) == "bool" ? safeUnboxNullableBool(buildExpr(e)) : buildExpr(e));
+				OcamlExpr.EUnop(OcamlUnop.Not, operand);
 			case OpNegBits:
 				if (isIntType(e.t) || nullablePrimitiveKind(e.t) == "int") {
 					buildPlannedIntUnary(expression, e, OcamlIntUnaryOperation.BitwiseNot);
@@ -11123,7 +11141,12 @@ class OcamlBuilder {
 						} else {
 							final fieldObj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxAnon"), "get"),
 								[buildExpr(obj), OcamlExpr.EConst(OcamlConst.CString(cf.name))]);
-							if (isBoolType(cf.type)) {
+							final fromDynamic = OcamlValueConversion.between(OcamlValueCarrier.DynamicObj, OcamlValueConversion.carrierOf(cf.type));
+							if (fromDynamic == OcamlValueConversionKind.UntagNullableBool) {
+								// `HxAnon` stores `Null<Bool>` in tagged Dynamic form (`coerceToObjCarrier`),
+								// so reading a typed `Null<Bool>` field restores the plain nullable carrier.
+								applyValueConversion(fromDynamic, fieldObj);
+							} else if (isBoolType(cf.type)) {
 								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "unbox_bool_or_obj"), [fieldObj]);
 							} else {
 								final nullableEnumName = isNullableEnumType(cf.type);
