@@ -19,13 +19,14 @@ import hxhxmacrohost.MacroTypeWire;
 	  `Ref`s are compiler handles (`hxhxmacrohost.MacroTypeWire`). The Stage3 emitter cannot build
 	  `TLazy`, and no plugin needs to: the compiler never sends one.
 
-	What (Context PRs 1 to 3)
+	What (Context PRs 1 to 4)
 	- Local: `makePosition` and `getPosInfos` build and read the `{file, min, max}` record that
 	  plugins use as a position; `error` stops the macro with `MacroContextAbort`.
 	- Compiler services (`MacroContextWire` requests through `HxHxMacroModuleHost.call_host`):
-	  `currentPos`, `defined`, `definedValue`, `parse`, `parseInlineString`, `defineModule`,
-	  `defineType`, `typeof`, `typeExpr`, and `follow`. `typeof` and `typeExpr` report a typing
-	  error as `haxe.macro.Expr.Error`, which the macro may catch.
+	  `currentPos`, `defined`, `definedValue`, `warning`, `info`, `registerModuleDependency`,
+	  `parse`, `parseInlineString`, `defineModule`, `defineType`, `typeof`, `typeExpr`, `follow`,
+	  and `toComplexType`. `typeof` and `typeExpr` report a typing error as
+	  `haxe.macro.Expr.Error`, which the macro may catch.
 	- `typeExpr` gives a real type and position, but its typed body is a placeholder
 	  (`MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER`); the compiler counts each one
 	  (`macro_typed_expr_body_placeholder`). `TypeTools.toString` asks the compiler too
@@ -40,6 +41,21 @@ class Context {
 	/** Report `msg` at `pos` and stop the macro, as upstream does. */
 	public static function error(msg:String, pos:Position, ?depth:Int = 0):Dynamic {
 		throw new MacroContextAbort(msg, pos);
+	}
+
+	/** Record compiler warning `msg` at `pos` (`context.warning`). */
+	public static function warning(msg:String, pos:Position, ?depth:Int = 0):Void {
+		MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestWarning(msg, pos)));
+	}
+
+	/** Record compiler info message `msg` at `pos` (`context.info`). */
+	public static function info(msg:String, pos:Position, ?depth:Int = 0):Void {
+		MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestInfo(msg, pos)));
+	}
+
+	/** Register external file dependency `externFile` for `modulePath`. */
+	public static function registerModuleDependency(modulePath:String, externFile:String):Void {
+		MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestRegisterModuleDependency(modulePath, externFile)));
 	}
 
 	/** The position of the macro call. */
@@ -101,6 +117,10 @@ class Context {
 	/** `t` without monomorphs, typedefs, and `Null`; with `once`, one step. */
 	public static function follow(t:Type, ?once:Bool):Type
 		return types.follow(t, once == true);
+
+	/** Convert `t` into a `ComplexType`, or `null` for `null` or an unbound monomorph. */
+	public static function toComplexType(t:Null<Type>):Null<ComplexType>
+		return types.toComplexType(t);
 
 	/** One decoder for the plugin, so `follow` and `TypeTools.toString` can send back the refs `typeof` received. */
 	@:allow(haxe.macro.TypeTools)
