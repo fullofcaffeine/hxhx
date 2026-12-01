@@ -53,7 +53,14 @@ class Probe {
 		"macro var $a = 1, $b:Int = 2",
 		"macro var $vname:Int",
 		"macro { var $vname = $e; }",
-		"macro @:pos(p) var $vname = $e"
+		"macro @:pos(p) var $vname = $e",
+		"macro [for (x in xs) x * 2]",
+		"macro [for (x in xs) if (x > 0) x * 2]",
+		"macro [for (i in 0...3) for (j in 0...2) i + j]",
+		"macro [for (k => v in m) k => v]",
+		"macro [while (c) next()]",
+		"macro switch (x) { case A(v): v; case _ if (ok): 0; default: 1; }",
+		"macro switch (x) { case _.length => 0: 1; case f(_) => A(v): v; }"
 	];
 
 	static function main() {

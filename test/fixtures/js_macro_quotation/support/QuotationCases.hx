@@ -262,6 +262,41 @@ class QuotationCases {
 			case _:
 				throw "anonymous type form";
 		}
+		switch (macro [for (x in xs) if (x > 0) x * 2]).expr {
+			case EArrayDecl([
+				{
+					expr: EFor({expr: EBinop(OpIn, {expr: EConst(CIdent("x"))}, {expr: EConst(CIdent("xs"))})},
+						{expr: EIf({expr: EBinop(OpGt, _, _)}, {expr: EBinop(OpMult, _, _)}, null)})
+				}
+			]):
+			case _:
+				throw "guarded comprehension form";
+		}
+		switch (macro [while (c) next()]).expr {
+			case EArrayDecl([
+				{expr: EWhile({expr: EConst(CIdent("c"))}, {expr: ECall({expr: EConst(CIdent("next"))}, [])}, true)}
+			]):
+			case _:
+				throw "while comprehension form";
+		}
+		switch (macro switch (x) {
+				case _.length => 0: 1;
+				default: 2;
+			}).expr {
+			case ESwitch({expr: EParenthesis({expr: EConst(CIdent("x"))})}, [
+				{
+					values: [
+						{
+							expr: EBinop(OpArrow, {expr: EField({expr: EConst(CIdent("_"))}, "length", _)}, {expr: EConst(CInt("0", _))})
+						}
+					],
+					guard: null,
+					expr: {expr: EBlock([{expr: EConst(CInt("1", _))}])}
+				}
+			], {expr: EBlock([{expr: EConst(CInt("2", _))}])}):
+			case _:
+				throw "switch extractor form";
+			}
 	}
 }
 

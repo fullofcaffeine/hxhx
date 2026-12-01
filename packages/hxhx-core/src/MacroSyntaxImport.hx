@@ -273,6 +273,7 @@ class MacroSyntaxImport {
 				PEnumExtract(name, [for (argument in arguments) patternOf(argument)], bareWildcardSuffix);
 			case EBinop(OpOr, left, right): POr(alternatives(left).concat(alternatives(right)));
 			case EBinop(OpAssign, left, inner): assignCapturePattern(left, inner);
+			case EBinop(OpArrow, extractor, result): PExtractor(extractorText(extractor), patternOf(result));
 			case EVars(variables):
 				if (variables == null || variables.length != 1)
 					throw failure("a `var` case pattern must declare one variable");
@@ -313,6 +314,127 @@ class MacroSyntaxImport {
 			case EConst(CInt(text, null)): integerPattern(text, true);
 			case EConst(CFloat(text, null)): floatPattern(text, true);
 			case _: throw failure("only numeric literals can be negated in a case pattern");
+		};
+	}
+
+	/**
+		Render the left-hand expression of a switch extractor pattern (`e => p`) back to source text
+		for `HxSwitchPattern.PExtractor`. Fails closed on forms that have no compact source spelling
+		here so an unrecognized extractor never turns into invalid text.
+	**/
+	static function extractorText(expression:Null<Expr>):String {
+		if (expression == null || expression.expr == null)
+			throw failure("an extractor pattern is missing its extractor expression");
+		final shape:ExprDef = expression.expr;
+		return switch shape {
+			case EConst(CIdent(name)):
+				if (StringTools.startsWith(name, HxRootedPath.PREFIX))
+					throw failure("rooted identifier `" + name + "` cannot appear in an extractor pattern");
+				name;
+			case EConst(CInt(value, suffix)):
+				suffix == null ? value : value + suffix;
+			case EConst(CFloat(value, suffix)):
+				suffix == null ? value : value + suffix;
+			case EConst(CString(value, kind)):
+				quoteStringText(value, kind == SingleQuotes ? "'" : "\"");
+			case EConst(CRegexp(pattern, options)):
+				"~/" + pattern + "/" + options;
+			case EField(owner, field, kind):
+				extractorText(owner) + (kind == Safe ? "?." : ".") + field;
+			case ECall(callee, arguments):
+				if (arguments == null)
+					throw failure("an extractor call is missing its argument list");
+				extractorText(callee) + "(" + [for (argument in arguments) extractorText(argument)].join(", ") + ")";
+			case EParenthesis(inner):
+				"(" + extractorText(inner) + ")";
+			case EArray(array, index):
+				extractorText(array) + "[" + extractorText(index) + "]";
+			case EArrayDecl(items):
+				if (items == null)
+					throw failure("an extractor array literal is missing its element list");
+				"[" + [for (item in items) extractorText(item)].join(", ") + "]";
+			case EObjectDecl(fields):
+				if (fields == null)
+					throw failure("an extractor object literal is missing its field list");
+				final rendered = new Array<String>();
+				for (field in fields) {
+					if (field == null)
+						throw failure("an extractor object field is missing");
+					final key = field.quotes == Quoted ? quoteStringText(field.field, "\"") : field.field;
+					rendered.push(key + ": " + extractorText(field.expr));
+				}
+				"{" + rendered.join(", ") + "}";
+			case EBinop(op, left, right):
+				final token = binopToken(op);
+				op == OpInterval ? extractorText(left) + token + extractorText(right) : extractorText(left)
+				+ " "
+				+ token
+				+ " "
+				+ extractorText(right);
+			case EUnop(op, postFix, inner):
+				final token = unopText(op);
+				postFix ? extractorText(inner) + token : token + extractorText(inner);
+			case ETernary(condition, whenTrue, whenFalse):
+				extractorText(condition)
+				+ " ? "
+				+ extractorText(whenTrue)
+				+ " : "
+				+ extractorText(whenFalse);
+			case ECast(inner, hint):
+				hint == null ? "cast " + extractorText(inner) : "cast("
+				+ extractorText(inner)
+				+ ", "
+				+ typeText(hint)
+				+ ")";
+			case ECheckType(inner, hint):
+				"(" + extractorText(inner) + " : " + typeText(hint) + ")";
+			case EIs(inner, hint):
+				extractorText(inner) + " is " + typeText(hint);
+			case ENew(path, arguments):
+				if (arguments == null)
+					throw failure("an extractor constructor call is missing its argument list");
+				"new "
+				+ typePathText(path)
+				+ "("
+				+ [for (argument in arguments) extractorText(argument)].join(", ") + ")";
+			case _:
+				throw failure("extractor pattern expression `" + Std.string(shape) + "` has no parser form yet");
+		};
+	}
+
+	static function quoteStringText(value:String, quote:String):String {
+		final out = new StringBuf();
+		out.add(quote);
+		for (index in 0...value.length) {
+			final ch = value.charAt(index);
+			switch ch {
+				case "\\":
+					out.add("\\\\");
+				case "\n":
+					out.add("\\n");
+				case "\r":
+					out.add("\\r");
+				case "\t":
+					out.add("\\t");
+				case _:
+					if (ch == quote)
+						out.add("\\" + quote)
+					else
+						out.add(ch);
+			}
+		}
+		out.add(quote);
+		return out.toString();
+	}
+
+	static function unopText(op:Unop):String {
+		return switch op {
+			case OpIncrement: "++";
+			case OpDecrement: "--";
+			case OpNot: "!";
+			case OpNeg: "-";
+			case OpNegBits: "~";
+			case OpSpread: "...";
 		};
 	}
 

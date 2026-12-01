@@ -565,8 +565,74 @@ class M14MacroSyntaxRoundTripTest {
 		});
 	}
 
+	/**
+		Quoted comprehensions (`[for (...)]`, `[while (...)]`, legacy `EArrayComprehension`) and
+		switch extractor patterns (`case _.length => 0:`) export to upstream's public macro tree
+		and round-trip cleanly through `MacroSyntaxImport` (`haxe_ocaml-9sj5p.5.5`).
+	**/
+	static function comprehensionsAndExtractors():Void {
+		final file = ".tmp/m14_comprehensions_extractors.hx";
+		final cases = [
+			"[for (x in xs) x * 2]",
+			"[for (x in xs) if (x > 0) x * 2]",
+			"[for (i in 0...3) for (j in 0...2) i + j]",
+			"[for (k => v in m) k => v]",
+			"[for (x in xs) (k => v)]",
+			"[for (x in xs) ((k => v))]",
+			"[while (c) next()]",
+			"switch (x) { case _.length => 0: 1; case f(_) => A(v): v; default: 2; }"
+		];
+		sys.FileSystem.createDirectory(".tmp");
+		for (text in cases) {
+			sys.io.File.saveContent(file, text);
+			final parsed = HxParser.parseExprText(text);
+			final wrapped = HxExpr.ESourceGroup([parsed], new HxPos(0, 1, 1));
+			roundTrip(file, wrapped);
+		}
+		// Direct legacy `EArrayComprehension` export (guarded and unguarded).
+		final pos:Position = {file: file, min: 0, max: 0};
+		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(file));
+		final unguarded = exporter.quotation(EArrayComprehension("x", EIdent("xs"), null, EBinop("*", EIdent("x"), EInt(2))), pos);
+		switch unguarded.expr {
+			case EArrayDecl([
+				{expr: EFor({expr: EBinop(OpIn, {expr: EConst(CIdent("x"))}, {expr: EConst(CIdent("xs"))})}, {expr: EBinop(OpMult, _, _)})}
+			]):
+			case _:
+				throw "unguarded EArrayComprehension export mismatch: " + Std.string(unguarded.expr);
+		}
+		final guarded = exporter.quotation(EArrayComprehension("x", EIdent("xs"), EBinop(">", EIdent("x"), EInt(0)), EIdent("x")), pos);
+		switch guarded.expr {
+			case EArrayDecl([
+				{
+					expr: EFor({expr: EBinop(OpIn, {expr: EConst(CIdent("x"))}, {expr: EConst(CIdent("xs"))})},
+						{expr: EIf({expr: EBinop(OpGt, _, _)}, {expr: EConst(CIdent("x"))}, null)})
+				}
+			]):
+			case _:
+				throw "guarded EArrayComprehension export mismatch: " + Std.string(guarded.expr);
+		}
+		// Unprintable extractor expression fails closed on import.
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(file));
+		requireFailure("unprintable extractor expression", "macro syntax import:", "extractor pattern expression", () -> importer.result({
+			expr: ESwitch({expr: EConst(CIdent("x")), pos: pos}, [
+				{
+					values: [
+						{
+							expr: EBinop(OpArrow, {expr: EBlock([]), pos: pos}, {expr: EConst(CInt("0", null)), pos: pos}),
+							pos: pos
+						}
+					],
+					guard: null,
+					expr: {expr: EConst(CInt("1", null)), pos: pos}
+				}
+			], null),
+			pos: pos
+		}));
+	}
+
 	static function main():Void {
 		expressionMetadata();
+		comprehensionsAndExtractors();
 		markupLiterals();
 		anonymousMethodFields();
 		integerConstantImport();

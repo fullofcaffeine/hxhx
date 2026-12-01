@@ -219,8 +219,16 @@ class MacroSyntaxExport {
 				switchDefinition(subject, patterns, bodies, defaultArm, position);
 			case ESwitchRaw(_):
 				throw failure("an unparsed switch has no public macro form");
-			case EArrayComprehension(_, _, _, _):
-				throw failure("array comprehensions are not exported yet (haxe_ocaml-20jan)");
+			case EArrayComprehension(name, iterable, guardExpr, yieldExpr):
+				final iterator:Expr = {
+					expr: EBinop(OpIn, {expr: EConst(CIdent(name)), pos: position}, child(iterable, position)),
+					pos: position
+				};
+				final body:Expr = guardExpr == null ? child(yieldExpr, position) : {
+					expr: EIf(child(guardExpr, position), child(yieldExpr, position), null),
+					pos: position
+				};
+				EArrayDecl([{expr: EFor(iterator, body), pos: position}]);
 			case ETryCatchRaw(_) | EUnsupported(_):
 				throw failure("unparsed raw syntax cannot be given to a macro");
 			case EMacroType(typeText):
@@ -338,7 +346,16 @@ class MacroSyntaxExport {
 					combined = make(EBinop(OpOr, combined, alternative(alternatives[index])));
 				combined.expr;
 			case PGuard(_, _): throw failure("a guard nested inside a pattern");
-			case PExtractor(_, _): throw failure("extractor patterns are not exported to macros yet");
+			case PExtractor(extractorText, resultPattern):
+				final trimmed = StringTools.trim(extractorText);
+				if (trimmed.length == 0)
+					throw failure("an extractor pattern has no extractor expression");
+				final extractor = try {
+					HxParser.parseCompleteExprText(trimmed);
+				} catch (error:HxParseError) {
+					throw failure("extractor pattern expression `" + trimmed + "` could not be parsed: " + error.message);
+				};
+				EBinop(OpArrow, child(extractor, position), patternExpr(resultPattern, position));
 			case PUnsupportedPattern(_): throw failure("the parser did not understand this pattern");
 		};
 		return make(definition);
