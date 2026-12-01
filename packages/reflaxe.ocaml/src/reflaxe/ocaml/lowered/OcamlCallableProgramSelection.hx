@@ -234,6 +234,15 @@ function select(classes:Array<ClassType>, ?progress:String->Void):Array<OcamlCal
 							locals.set(local.id, shape);
 						}
 					case TReturn(returned) if (returned != null && isFunction(resultType)):
+						// `OcamlCallableReturnPlanner` seals returned parameters, local views,
+						// static call results, and raw producers, but not calls through higher-order
+						// function values (`return f(x)`). Reject the component so the method keeps
+						// ordinary OCaml function representation instead of failing during return planning.
+						switch (unwrap(returned).expr) {
+							case TCall(callee, _) if (method(callee) == null):
+								candidate.rejected = true;
+							case _:
+						}
 						value(returned, callableShape(resultType));
 					case TCall(callee, arguments): call(current, callee, arguments);
 					case TBinop(OpEq | OpNotEq, left, right) if (isFunction(left.t) || isFunction(right.t)):

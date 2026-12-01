@@ -4508,8 +4508,28 @@ class OcamlBuilder {
 				buildGenericEnumCallbackCall(genericEnumCallbackCall);
 			case TCall(_, _) if (genericCallSelect(e, representationRegistry) != null):
 				callPlanInvariant("a generic instance call reached syntax without its sealed storage conversion plan", e.pos);
-			case TCall(_, _) if (OcamlCallPlanner.isDirectStaticGenericIdentityCall(e)):
-				callPlanInvariant("a direct generic identity call reached syntax without its sealed concrete carrier plan", e.pos);
+			case TCall({expr: TField(_, FStatic(classRef, fieldRef))}, arguments) if (OcamlCallPlanner.isDirectStaticGenericIdentityCall(e)):
+				final argSemantic = arguments.length == 1 ? OcamlCallPlanner.directGenericIdentitySemanticType(arguments[0].t) : null;
+				final resSemantic = OcamlCallPlanner.directGenericIdentitySemanticType(e.t);
+				if (argSemantic != null && argSemantic == resSemantic) {
+					callPlanInvariant("a direct generic identity call reached syntax without its sealed concrete carrier plan", e.pos);
+				} else if (arguments.length == 1) {
+					// The target static identity function emits as an OCaml polymorphic function (`fun x -> x`),
+					// so converting the single argument from its source type to the call's concrete result type
+					// via `OcamlValueConversion` preserves every concrete carrier without `Obj.repr`/`Obj.obj`.
+					final owner = classRef.get();
+					final methodField = fieldRef.get();
+					final moduleName = moduleIdToOcamlModuleName(owner.module);
+					final selfModule = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
+					final targetName = ctx.scopedValueName(owner.module, owner.name, methodField.name);
+					final target = selfModule != null
+						&& selfModule == moduleName ? OcamlExpr.EIdent(targetName) : OcamlExpr.EField(OcamlExpr.EIdent(moduleName), targetName);
+					final conversion = OcamlValueConversion.decide(arguments[0].t, e.t);
+					final converted = conversion == null ? buildExpr(arguments[0]) : buildValueConversion(conversion, arguments[0]);
+					OcamlExpr.EApp(target, [converted]);
+				} else {
+					callPlanInvariant("a direct generic identity call reached syntax without one call argument", e.pos);
+				}
 			case TCall({expr: TField(_, FStatic(classRef, fieldRef))}, _)
 				if (functionPlanRegistry.hasOptionalCallableDeclaration(OcamlCallPlanner.calleeId(classRef.get(), fieldRef.get()))
 					|| functionPlanRegistry.hasEffectOnlyCallableDeclaration(OcamlCallPlanner.calleeId(classRef.get(), fieldRef.get()))):

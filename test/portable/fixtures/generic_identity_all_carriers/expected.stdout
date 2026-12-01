@@ -1,0 +1,14 @@
+int=7
+bool=true
+string=hi
+float=1.5
+null_int=9|null
+null_float=2.5|null
+null_bool=true|null
+enum=Green|Circle(3)|Red|null
+class=42
+anon=11
+array=1,2,3
+fn=15
+dyn=ok|99
+ho_cb=5
