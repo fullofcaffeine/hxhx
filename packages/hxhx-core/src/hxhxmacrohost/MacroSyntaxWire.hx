@@ -422,12 +422,9 @@ class MacroSyntaxWireWriter {
 	}
 
 	function stringKind(value:Null<StringLiteralKind>):Void {
-		if (value == null) {
-			absent();
-			return;
-		}
-		final written:StringLiteralKind = value;
-		switch written {
+		switch value {
+			case null:
+				absent();
 			case DoubleQuotes:
 				tag("DoubleQuotes");
 			case SingleQuotes:
@@ -436,12 +433,9 @@ class MacroSyntaxWireWriter {
 	}
 
 	function fieldKind(value:Null<EFieldKind>):Void {
-		if (value == null) {
-			absent();
-			return;
-		}
-		final written:EFieldKind = value;
-		switch written {
+		switch value {
+			case null:
+				absent();
 			case Normal:
 				tag("Normal");
 			case Safe:
@@ -450,12 +444,9 @@ class MacroSyntaxWireWriter {
 	}
 
 	function quoteStatus(value:Null<QuoteStatus>):Void {
-		if (value == null) {
-			absent();
-			return;
-		}
-		final written:QuoteStatus = value;
-		switch written {
+		switch value {
+			case null:
+				absent();
 			case Unquoted:
 				tag("Unquoted");
 			case Quoted:
@@ -553,12 +544,9 @@ class MacroSyntaxWireWriter {
 	}
 
 	function functionKind(value:Null<FunctionKind>):Void {
-		if (value == null) {
-			absent();
-			return;
-		}
-		final written:FunctionKind = value;
-		switch written {
+		switch value {
+			case null:
+				absent();
 			case FAnonymous:
 				tag("FAnonymous");
 			case FNamed(name, inlined):
