@@ -190,8 +190,7 @@ class MacroReificationLowering {
 			throw failure("`macro :` requires a type");
 		// `$name` stands for a `ComplexType` value, as upstream reads it. A placeholder type
 		// name keeps the text parseable; the syntax builder puts the value in its place.
-		final text = ~/\$([A-Za-z_][A-Za-z0-9_]*)/g.map(authored,
-			splice -> TYPE_HOLE_PREFIX + lowering.holeName(ComplexTypeHole(EIdent(splice.matched(1)))).substr(HOLE_PREFIX.length));
+		final text = lowering.replaceTypeSplices(authored);
 		final parsed = try {
 			HxTypedefParser.parseTypeHint(text);
 		} catch (error:HxParseError) {
@@ -199,6 +198,11 @@ class MacroReificationLowering {
 		}
 		final converted = HxMacroTypeSyntax.convert(parsed, lowering.root, _ -> throw failure("metadata inside a quoted type is not lowered yet"));
 		return lowering.syntax().complexType(converted);
+	}
+
+	function replaceTypeSplices(authored:String):String {
+		return ~/\$([A-Za-z_][A-Za-z0-9_]*)/g.map(authored,
+			splice -> TYPE_HOLE_PREFIX + holeName(ComplexTypeHole(EIdent(splice.matched(1)))).substr(HOLE_PREFIX.length));
 	}
 
 	function syntax():MacroReificationSyntax
@@ -239,11 +243,30 @@ class MacroReificationLowering {
 			case EIdent("__hxhx_macro_missing_else"):
 				throw error("a quoted `if` branch is missing");
 			case ENew(typePath, arguments) if (StringTools.startsWith(typePath, TYPE_PATH_SPLICE_PREFIX)):
-				final name = holeName(TypePathHole(EIdent(typePath.substr(TYPE_PATH_SPLICE_PREFIX.length))));
+				final raw = typePath.substr(TYPE_PATH_SPLICE_PREFIX.length);
+				final angle = raw.indexOf("<");
+				final spliceName = angle < 0 ? raw : raw.substr(0, angle);
+				final typeParams:Array<TypeParam> = if (angle < 0) {
+					[];
+				} else {
+					final rawArgs = raw.substr(angle);
+					final placeholderType = "T" + replaceTypeSplices(rawArgs);
+					final parsed = try {
+						HxTypedefParser.parseTypeHint(placeholderType);
+					} catch (parseError:HxParseError) {
+						throw error("type arguments on `new $" + spliceName + rawArgs + "` could not be read: " + parseError.message);
+					};
+					switch HxMacroTypeSyntax.convert(parsed, root,
+						_ -> throw error("metadata inside `new $" + spliceName + "` type arguments is not lowered yet")) {
+						case TPath(path): path.params == null ? [] : path.params;
+						case _: throw error("type arguments on `new $" + spliceName + "` are not a valid parameter list");
+					};
+				};
+				final name = holeName(TypePathHole(EIdent(spliceName)));
 				ENew({
 					pack: [],
 					name: name,
-					params: [],
+					params: typeParams,
 					sub: null
 				}, [for (argument in arguments) child(argument)]);
 			case _:

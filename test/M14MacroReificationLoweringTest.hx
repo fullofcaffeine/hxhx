@@ -275,6 +275,12 @@ class M14MacroReificationLoweringTest {
 		expect("float suffix", "macro 1.5f64", constant('CFloat("1.5", "f64")'));
 		expect("field splice", "macro o.$name", "{expr: ExprDef.EField(" + constant('CIdent("o")') + ", name, EFieldKind.Normal), pos: @P}");
 		expect("type path splice", "macro new $tp(1)", "{expr: ExprDef.ENew(tp, [" + constant('CInt("1", null)') + "]), pos: @P}");
+		expect("type path splice with type arguments", "macro new $tp<Int>(1)",
+			'{expr: ExprDef.ENew({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType( ComplexType.TPath({pack: [], name: "Int", params: [], sub: null}))]}, [' +
+			constant('CInt("1", null)') + "]), pos: @P}");
+		expect("type path splice with spliced type argument", "macro new $tp<$t>()",
+			"{expr: ExprDef.ENew({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType(t)]}, []), pos: @P}");
+		expectFailure("type path splice expression type argument", "macro new $tp<1>()", "type arguments on `new $tp<1>` could not be read");
 
 		// Variable-name splices (`macro var $vname = ...`, `macro final $vname = ...`, and block `var`).
 		final varDecl = (nameExpr:String, posIndex:Int, typeExpr:String, initExpr:String, isFinal:Bool) -> "{name: "

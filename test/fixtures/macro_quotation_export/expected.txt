@@ -40,6 +40,10 @@ macro o.$field
   => ({ expr : EField({ expr : EConst(CIdent("o")), pos : { file : "Probe.txt", min : 6, max : 7 } }, field, Normal), pos : { file : "Probe.txt", min : 6, max : 14 } } : haxe.macro.Expr)
 macro new $tp()
   => ({ expr : ENew(tp, []), pos : { file : "Probe.txt", min : 6, max : 15 } } : haxe.macro.Expr)
+macro new $tp<Int>()
+  => ({ expr : ENew({ pack : tp.pack, name : tp.name, sub : tp.sub, params : [TPType(TPath({ pack : [], name : "Int", params : [] }))] }, []), pos : { file : "Probe.txt", min : 6, max : 20 } } : haxe.macro.Expr)
+macro new $tp<Int, String>(1)
+  => ({ expr : ENew({ pack : tp.pack, name : tp.name, sub : tp.sub, params : [TPType(TPath({ pack : [], name : "Int", params : [] })), TPType(TPath({ pack : [], name : "String", params : [] }))] }, [{ expr : EConst(CInt("1", null)), pos : { file : "Probe.txt", min : 27, max : 28 } }]), pos : { file : "Probe.txt", min : 6, max : 29 } } : haxe.macro.Expr)
 macro @:pos(p) 1
   => ({ expr : EConst(CInt("1", null)), pos : p } : haxe.macro.Expr)
 macro @:pos(p) $v{x}

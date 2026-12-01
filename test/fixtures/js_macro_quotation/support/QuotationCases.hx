@@ -138,6 +138,12 @@ class QuotationCases {
 			case _:
 				throw "type path splice";
 		}
+		switch (macro new $path<Int>(1)).expr {
+			case ENew({pack: ["p"], name: "T", params: [TPType(TPath({name: "Int"}))]}, [a]):
+				require(isInt(a, "1"), "constructor splice type argument");
+			case _:
+				throw "type path splice with type argument";
+		}
 	}
 
 	/** Every node carries a position in this file; `@:pos(p)` replaces the positions it covers. */
