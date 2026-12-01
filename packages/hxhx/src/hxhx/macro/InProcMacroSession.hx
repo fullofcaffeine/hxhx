@@ -36,7 +36,6 @@ class InProcMacroSession {
 	final afterTypingHooks:Array<Void->Void>;
 	final onGenerateHooks:Array<Void->Void>;
 	final afterGenerateHooks:Array<Void->Void>;
-	final effectSink:InProcMacroEffectSink;
 	final nativeDeclarations:haxe.ds.StringMap<Bool>;
 	final initPluginClients:Array<ProjectMacroPluginSessionClient>;
 	final initDeclarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
@@ -56,16 +55,6 @@ class InProcMacroSession {
 		this.pluginStarter = pluginStarter != null ? pluginStarter : ProjectMacroPluginWorkerClient.start;
 		this.baseClassPaths = baseClassPaths == null ? null : baseClassPaths.copy();
 		pluginClient = null;
-		effectSink = {
-			setDefine: setDefine,
-			definedValue: definedValue,
-			addClassPath: addClassPath,
-			emitOcamlModule: emitOcamlModule,
-			emitBuildFields: emitBuildFields,
-			registerAfterTypingHook: registerAfterTypingHook,
-			registerOnGenerateHook: registerOnGenerateHook,
-			registerAfterGenerateHook: registerAfterGenerateHook
-		};
 	}
 
 	public function run(expr:String):String {
@@ -81,10 +70,6 @@ class InProcMacroSession {
 				return "include=ok";
 			}
 		}
-
-		final generated = InProcGeneratedEntrypoints.run(e, effectSink);
-		if (generated != null)
-			return generated;
 
 		if (!isBuiltinExpr(e))
 			return "ran:" + e;
@@ -142,6 +127,27 @@ class InProcMacroSession {
 				});
 				MacroState.registerHook("onGenerate", onGenerateId);
 				"hooks=ok";
+			case "emitBuildFixture()":
+				final modulePath = MacroState.definedValue("HXHX_BUILD_MODULE");
+				if (modulePath.length == 0) {
+					MacroState.setDefine("HXHX_BUILD_ERROR", "missing_module_path");
+				} else {
+					MacroState.setDefine("HXHX_BUILD_RAN", "1");
+					final variant = MacroState.definedValue("HXHX_BUILD_VARIANT");
+					final generated = switch (variant) {
+						case "int": "public static function generated_answer():Int return 42;";
+						case "int-body": "public static function generated_answer():Int return 43;";
+						case "string": 'public static function generated_answer():String return "private-generated-value";';
+						case _:
+							[
+								"public static function generated():Void {",
+								'  trace("from_hxhx_build_macro");',
+								"}"
+							].join("\n");
+					};
+					MacroState.emitBuildFields(modulePath, generated);
+				}
+				"ok";
 			case "fail()":
 				throw "intentional macro host failure (for position payload tests)";
 			case _:
@@ -200,9 +206,6 @@ class InProcMacroSession {
 		final e = StringTools.trim(expr == null ? "" : expr);
 		if (e.length == 0)
 			throw "macro.expandExpr: empty expr";
-		final generated = InProcGeneratedEntrypoints.expandExpr(e);
-		if (generated != null)
-			return generated;
 		return switch (e) {
 			case "unit.HelperMacros.getCompilationDate()", "HelperMacros.getCompilationDate()":
 				"\"<compilation-date>\"";
@@ -397,44 +400,6 @@ class InProcMacroSession {
 		}
 		initPluginClients.resize(0);
 		initDeclarationWorkers.clear();
-	}
-
-	public function setDefine(name:String, value:String):Void {
-		MacroState.setDefine(name, value);
-	}
-
-	public function definedValue(name:String):String {
-		return MacroState.definedValue(name);
-	}
-
-	public function addClassPath(path:String):Void {
-		MacroState.addClassPath(path);
-	}
-
-	public function emitOcamlModule(name:String, source:String):Void {
-		MacroState.emitOcamlModule(name, source);
-	}
-
-	public function emitBuildFields(modulePath:String, membersSource:String):Void {
-		MacroState.emitBuildFields(modulePath, membersSource);
-	}
-
-	public function registerAfterTypingHook(cb:Void->Void):Void {
-		final id = afterTypingHooks.length;
-		afterTypingHooks.push(cb);
-		MacroState.registerHook("afterTyping", id);
-	}
-
-	public function registerOnGenerateHook(cb:Void->Void):Void {
-		final id = onGenerateHooks.length;
-		onGenerateHooks.push(cb);
-		MacroState.registerHook("onGenerate", id);
-	}
-
-	public function registerAfterGenerateHook(cb:Void->Void):Void {
-		final id = afterGenerateHooks.length;
-		afterGenerateHooks.push(cb);
-		MacroState.registerHook("afterGenerate", id);
 	}
 
 	public function close():Void {

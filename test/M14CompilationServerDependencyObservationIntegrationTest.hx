@@ -373,7 +373,7 @@ class M14CompilationServerDependencyObservationIntegrationTest {
 		ensureDirectory(generatedRoot);
 		final hxmlPath = haxe.io.Path.join([generatedRoot, "build.hxml"]);
 		File.saveContent(haxe.io.Path.join([generatedRoot, "Api.hx"]), [
-			"@:build(hxhxmacros.BuildFieldMacros.addGeneratedField())",
+			"@:build(BuiltinMacros.emitBuildFixture())",
 			"class Api { public static function main():Void {} }"
 		].join("\n"));
 		final args = [
@@ -558,7 +558,7 @@ class M14CompilationServerDependencyObservationIntegrationTest {
 		final generatedRoot = haxe.io.Path.join([root, "lazy-generated-declarations"]);
 		ensureDirectory(generatedRoot);
 		File.saveContent(haxe.io.Path.join([generatedRoot, "Api.hx"]), [
-			"@:build(hxhxmacros.BuildFieldMacros.addGeneratedField())",
+			"@:build(BuiltinMacros.emitBuildFixture())",
 			"class Api { public static function main():Void {} }"
 		].join("\n"));
 		File.saveContent(haxe.io.Path.join([generatedRoot, "Main.hx"]), [
@@ -585,7 +585,7 @@ class M14CompilationServerDependencyObservationIntegrationTest {
 		final reply = compile(new CompilationServerSourceCache(), new CompilationServerDependencyCatalog(), commonArgs.concat(["-main", "Main"]));
 		final result = wire(reply);
 		assertTrue(!reply.isError, "a caller should see a member generated on a lazily loaded module: " + result);
-		final apiMacroLine = "build_macro[Api][0]=hxhxmacros.BuildFieldMacros.addGeneratedField()";
+		final apiMacroLine = "build_macro[Api][0]=BuiltinMacros.emitBuildFixture()";
 		assertTrue(countOccurrences(result, apiMacroLine) == 1, "repeated lookups should still run the lazy module's declared build macro exactly once");
 		assertTrue(result.indexOf("build_fields[Api]=1") >= 0, "the lazy module should expose one generated member before typing");
 
@@ -599,7 +599,7 @@ class M14CompilationServerDependencyObservationIntegrationTest {
 		ensureDirectory(packageRoot);
 		File.saveContent(haxe.io.Path.join([packageRoot, "QualifiedApi.hx"]), [
 			"package pack;",
-			"@:build(hxhxmacros.BuildFieldMacros.addGeneratedField())",
+			"@:build(BuiltinMacros.emitBuildFixture())",
 			"class QualifiedApi {}"
 		].join("\n"));
 		File.saveContent(haxe.io.Path.join([generatedRoot, "QualifiedMain.hx"]), [
@@ -613,11 +613,10 @@ class M14CompilationServerDependencyObservationIntegrationTest {
 			commonArgs.concat(["-main", "QualifiedMain"]));
 		final qualifiedResult = wire(qualifiedReply);
 		assertTrue(!qualifiedReply.isError, "a fully qualified reference should prepare its lazily loaded module: " + qualifiedResult);
-		assertTrue(countOccurrences(qualifiedResult, "build_macro[pack.QualifiedApi][0]=hxhxmacros.BuildFieldMacros.addGeneratedField()") == 1,
+		assertTrue(countOccurrences(qualifiedResult, "build_macro[pack.QualifiedApi][0]=BuiltinMacros.emitBuildFixture()") == 1,
 			"the fully qualified module should run its build macro exactly once");
 
-		File.saveContent(haxe.io.Path.join([generatedRoot, "Base.hx"]),
-			["@:build(hxhxmacros.BuildFieldMacros.addGeneratedField())", "class Base {}"].join("\n"));
+		File.saveContent(haxe.io.Path.join([generatedRoot, "Base.hx"]), ["@:build(BuiltinMacros.emitBuildFixture())", "class Base {}"].join("\n"));
 		File.saveContent(haxe.io.Path.join([generatedRoot, "InheritanceMain.hx"]), [
 			"class InheritanceMain extends Base {",
 			"  public static function main():Void {}",
@@ -627,7 +626,7 @@ class M14CompilationServerDependencyObservationIntegrationTest {
 			commonArgs.concat(["-main", "InheritanceMain"]));
 		final inheritanceResult = wire(inheritanceReply);
 		assertTrue(!inheritanceReply.isError, "a base class mentioned only by extends should be loaded and prepared: " + inheritanceResult);
-		assertTrue(countOccurrences(inheritanceResult, "build_macro[Base][0]=hxhxmacros.BuildFieldMacros.addGeneratedField()") == 1,
+		assertTrue(countOccurrences(inheritanceResult, "build_macro[Base][0]=BuiltinMacros.emitBuildFixture()") == 1,
 			"the lazily discovered base class should run its declared build macro exactly once");
 		assertTrue(inheritanceResult.indexOf("build_fields[Base]=1") >= 0,
 			"the base class should expose its generated member before the derived class finishes typing");

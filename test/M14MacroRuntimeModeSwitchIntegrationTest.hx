@@ -1,9 +1,16 @@
 import haxe.io.Path;
+import haxe.macro.Expr.ExprDef;
 import hxhx.ExprMacroExpander;
 import hxhx.Stage3MacroHostSupport;
 import hxhx.Stage3DiagnosticsSupport;
+import hxhx.macro.InProcMacroSession;
 import hxhx.macro.MacroRuntimeMode;
+import hxhx.macro.MacroRuntimeSession;
 import hxhx.macro.MacroState;
+import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginSessionClient;
+import hxhxmacrohost.MacroContextWire;
+import hxhxmacrohost.MacroDeclarationPlugin;
+import hxhxmacrohost.MacroSyntaxWire;
 import sys.io.File;
 
 /** Exercise runtime modes and preserve ordered source children through macro expansion and diagnostics. */
@@ -127,7 +134,17 @@ class M14MacroRuntimeModeSwitchIntegrationTest {
 		MacroState.seedFromCliDefines(["HXHX_FLAG=ok"]);
 		MacroState.setGeneratedHxDir(".tmp/m14_macro_runtime_generated_entrypoints");
 
-		final generated = MacroRuntimeMode.openSession(MacroRuntimeMode.INPROC);
+		final generated:MacroRuntimeSession = {
+			run: _ -> throw "unexpected run in expression-expansion traversal test",
+			runHook: (_, _) -> throw "unexpected hook in expression-expansion traversal test",
+			runTypeNotFoundHook: (_, _) -> false,
+			expandExpr: expr -> expr == "hxhxmacros.ExprMacroShim.hello()" ? "\"HELLO\"" : throw "unexpected expandExpr: " + expr,
+			expandSelected: _ -> Unavailable("test mock"),
+			loadProjectMacroPlugin: (_, _) -> throw "unexpected project macro plugin load",
+			loadInitMacroPlugin: (_, _) -> throw "unexpected init macro plugin load",
+			runInitDeclaration: (_, _) -> throw "unexpected init macro run",
+			close: () -> {}
+		};
 		final unsupportedSequence = HxExpr.ESourceGroup([
 			EUnsupported("first"),
 			ESourceGroup([EInt(0), EUnsupported("last")], HxPos.unknown())
@@ -272,70 +289,103 @@ class M14MacroRuntimeModeSwitchIntegrationTest {
 			case body:
 				fail("macro expansion changed the annotated local declaration: " + Std.string(body));
 		}
-		assertEq("args entrypoint", generated.run('hxhxmacros.ArgsMacros.setArg("ok")'), "ok");
+		// InProcGeneratedEntrypoints is deleted (`haxe_ocaml-9sj5p.7`): calling `session.run("Macro.init()")`
+		// directly must NOT silently register a fake onGenerate hook or fake project defines.
+		final plainInProc = MacroRuntimeMode.openSession(MacroRuntimeMode.INPROC);
+		final onGenerateBefore = MacroState.listOnGenerateHookIds().length;
+		assertEq("unloaded project macro falls through run without fake effects", plainInProc.run("Macro.init()"), "ran:Macro.init()");
+		assertIntEq("no fake onGenerate hook registered", MacroState.listOnGenerateHookIds().length, onGenerateBefore);
+		plainInProc.close();
+
+		// Project init macros and hooks now run through the plugin worker boundary (`loadInitNativeModule` + `runInitDeclaration`).
+		MacroState.reset();
+		MacroState.seedFromCliDefines(["HXHX_FLAG=ok"]);
+		final pluginSession = new InProcMacroSession((_, pluginId) -> {
+			final client:ProjectMacroPluginSessionClient = {
+				declarations: [
+					"hxhxmacros.ArgsMacros.setArg",
+					"hxhxmacros.ExternalMacros.external",
+					"hxhxmacros.PluginFixtureMacros.init",
+					MacroDeclarationPlugin.HOOK_DISPATCH_KEY
+				],
+				runDeclaration: (declaration, payload, hostService) -> {
+					if (declaration == "hxhxmacros.ArgsMacros.setArg") {
+						final args = MacroSyntaxWire.decodeArguments(payload);
+						final argVal = switch (args[0].expr) {
+							case EConst(CString(s, _)): s;
+							case _: "";
+						};
+						MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerDefine("HXHX_ARG", argVal)));
+						return MacroSyntaxWire.encodeInitResult("ok");
+					}
+					if (declaration == "hxhxmacros.ExternalMacros.external") {
+						final flag = MacroContextWire.readOptionalString(hostService(MacroContextWire.requestDefinedValue("HXHX_FLAG")));
+						MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerDefine("HXHX_EXTERNAL", "1")));
+						MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerEmitOcamlModule("HxHxExternal",
+							'let external_flag : string = "' + (flag == null ? "" : flag) + '"')));
+						return MacroSyntaxWire.encodeInitResult("external=ok");
+					}
+					if (declaration == "hxhxmacros.PluginFixtureMacros.init") {
+						MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerDefine("HXHX_PLUGIN_FIXTURE", "1")));
+						MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerAddClassPath(".tmp/m14_macro_runtime_plugin_cp")));
+						MacroContextWire.readInt(hostService(MacroContextWire.requestRegisterHook("afterTyping")));
+						MacroContextWire.readInt(hostService(MacroContextWire.requestRegisterHook("onGenerate")));
+						MacroContextWire.readInt(hostService(MacroContextWire.requestRegisterHook("afterGenerate")));
+						return MacroSyntaxWire.encodeInitResult("ok");
+					}
+					if (declaration == MacroDeclarationPlugin.HOOK_DISPATCH_KEY) {
+						final hook = MacroSyntaxWire.decodeHookCall(payload);
+						switch (hook.kind) {
+							case "afterTyping":
+								MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerDefine("HXHX_PLUGIN_FIXTURE_AFTER_TYPING", "1")));
+							case "onGenerate":
+								MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerDefine("HXHX_PLUGIN_FIXTURE_ON_GENERATE", "1")));
+								MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerEmitOcamlModule("HxHxPluginFixtureGen",
+									'let plugin_fixture_generated : string = "ok"')));
+							case "afterGenerate":
+								MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerDefine("HXHX_PLUGIN_FIXTURE_AFTER_GENERATE", "1")));
+							case _:
+								throw "unexpected hook kind: " + hook.kind;
+						}
+						return MacroSyntaxWire.encodeInitResult("ok");
+					}
+					throw "unexpected declaration: " + declaration;
+				},
+				close: () -> {}
+			};
+			return client;
+		});
+		pluginSession.loadInitNativeModule("/fake/init.cmxs", "mode.switch.init");
+		assertEq("args entrypoint via plugin", pluginSession.runInitDeclaration("hxhxmacros.ArgsMacros.setArg", [EConst(CString("ok", DoubleQuotes))]), "ok");
 		assertEq("arg define", MacroState.definedValue("HXHX_ARG"), "ok");
-		assertEq("external entrypoint", generated.run("hxhxmacros.ExternalMacros.external()"), "external=ok");
+		assertEq("external entrypoint via plugin", pluginSession.runInitDeclaration("hxhxmacros.ExternalMacros.external", []), "external=ok");
 		assertEq("external define", MacroState.definedValue("HXHX_EXTERNAL"), "1");
 		assertContains("external module", MacroState.listOcamlModuleNames().join(","), "HxHxExternal");
-
-		final onGenerateBefore = MacroState.listOnGenerateHookIds().length;
-		assertEq("macro init", generated.run("Macro.init()"), "ok");
-		assertIntEq("macro init onGenerate hook count", MacroState.listOnGenerateHookIds().length, onGenerateBefore + 1);
-
-		assertEq("haxelib init", generated.run("hxhxmacros.HaxelibInitMacros.init()"), "ok");
-		assertEq("haxelib define", MacroState.definedValue("HXHX_HAXELIB_INIT"), "1");
-
-		Sys.putEnv("HXHX_PLUGIN_FIXTURE_CP", ".tmp/m14_macro_runtime_plugin_cp");
-		assertEq("plugin init", generated.run("hxhxmacros.PluginFixtureMacros.init()"), "ok");
+		assertEq("plugin init via plugin", pluginSession.runInitDeclaration("hxhxmacros.PluginFixtureMacros.init", []), "ok");
 		assertEq("plugin define", MacroState.definedValue("HXHX_PLUGIN_FIXTURE"), "1");
 		assertContains("plugin cp", MacroState.listClassPaths().join(","), ".tmp/m14_macro_runtime_plugin_cp");
-		Sys.putEnv("HXHX_PLUGIN_FIXTURE_CP", null);
 
 		for (id in MacroState.listAfterTypingHookIds())
-			generated.runHook("afterTyping", id);
+			pluginSession.runHook("afterTyping", id);
 		for (id in MacroState.listOnGenerateHookIds())
-			generated.runHook("onGenerate", id);
+			pluginSession.runHook("onGenerate", id);
 		for (id in MacroState.listAfterGenerateHookIds())
-			generated.runHook("afterGenerate", id);
+			pluginSession.runHook("afterGenerate", id);
 
-		assertEq("haxelib afterTyping define", MacroState.definedValue("HXHX_HAXELIB_INIT_AFTER_TYPING"), "1");
-		assertEq("haxelib onGenerate define", MacroState.definedValue("HXHX_HAXELIB_INIT_ON_GENERATE"), "1");
-		assertEq("haxelib afterGenerate define", MacroState.definedValue("HXHX_HAXELIB_INIT_AFTER_GENERATE"), "1");
 		assertEq("plugin afterTyping define", MacroState.definedValue("HXHX_PLUGIN_FIXTURE_AFTER_TYPING"), "1");
 		assertEq("plugin onGenerate define", MacroState.definedValue("HXHX_PLUGIN_FIXTURE_ON_GENERATE"), "1");
-		final generatedModules = MacroState.listOcamlModuleNames().join(",");
-		assertContains("haxelib generated module", generatedModules, "HxHxHaxelibInitGen");
-		assertContains("plugin generated module", generatedModules, "HxHxPluginFixtureGen");
+		assertEq("plugin afterGenerate define", MacroState.definedValue("HXHX_PLUGIN_FIXTURE_AFTER_GENERATE"), "1");
+		assertContains("plugin generated module", MacroState.listOcamlModuleNames().join(","), "HxHxPluginFixtureGen");
 
+		// Builtin build-fixture probe used by compilation-server dependency tests still works in-process.
 		MacroState.setDefine("HXHX_BUILD_MODULE", "Main");
 		MacroState.clearBuildFields("Main");
-		assertEq("build field macro", generated.run("hxhxmacros.BuildFieldMacros.addGeneratedField()"), "ok");
+		assertEq("builtin build fixture", pluginSession.run("BuiltinMacros.emitBuildFixture()"), "ok");
 		final buildFields = MacroState.listBuildFields("Main");
 		assertIntEq("build field count", buildFields.length, 1);
 		assertContains("build field snippet", buildFields[0], "from_hxhx_build_macro");
 
-		MacroState.clearBuildFields("Main");
-		assertEq("return build field macro", generated.run("hxhxmacros.ReturnFieldMacros.addGeneratedFieldReturn()"), "ok");
-		final returnFields = MacroState.listBuildFields("Main");
-		assertIntEq("return build field count", returnFields.length, 1);
-		assertContains("return build field snippet", returnFields[0], "generated_return");
-		assertContains("return build field trace", returnFields[0], "from_hxhx_build_macro_return");
-
-		MacroState.clearBuildFields("Main");
-		assertEq("replace build field macro", generated.run("hxhxmacros.ReturnFieldMacros.replaceGeneratedFieldReturn()"), "ok");
-		final replaceFields = MacroState.listBuildFields("Main");
-		assertIntEq("replace build field count", replaceFields.length, 1);
-		assertContains("replace build field snippet", replaceFields[0], "generated_replace");
-		assertContains("replace build field trace", replaceFields[0], "from_hxhx_build_macro_replaced");
-
-		MacroState.clearBuildFields("Main");
-		assertEq("field printer macro", generated.run("hxhxmacros.FieldPrinterMacros.addArgFunctionAndVar()"), "ok");
-		final printedFields = MacroState.listBuildFields("Main");
-		assertIntEq("field printer count", printedFields.length, 1);
-		assertContains("field printer function", printedFields[0], "generated_with_args");
-		assertContains("field printer var", printedFields[0], "generated_var = 123");
-		assertContains("field printer trace", printedFields[0], "from_hxhx_field_printer");
-
+		pluginSession.close();
 		generated.close();
 		Sys.putEnv("HXHX_MACRO_RUNTIME_MODE", null);
 		Sys.println("OK m14 macro runtime mode switch");

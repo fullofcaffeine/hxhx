@@ -2,7 +2,6 @@ package hxhx;
 
 import hxhx.Stage3MacroHostSupport.Stage3CliMacroRunResult;
 import hxhx.Stage3ProjectMacroPlugins.Stage3ProjectMacroPluginInputs;
-import hxhx.macro.InProcGeneratedEntrypoints;
 import hxhx.macro.InitMacroCallParser;
 import hxhx.macro.MacroRuntimeMode;
 import hxhx.macro.MacroRuntimeSession;
@@ -82,16 +81,7 @@ class Stage3InitMacroPlugins {
 				case ProjectCall(key, args):
 					final effectiveInputs = refreshInputs(inputs);
 					if (!loadedInitDecls.exists(key)) {
-						if (!canRunViaPlugin(key, effectiveInputs.macroClassPaths)) {
-							if (InProcGeneratedEntrypoints.handles(entry.rawExpr)) {
-								final runError = runOneInSession(session, entry.rawExpr, null, null, entry.labelPrefix, entry.index, output);
-								if (runError != null) {
-									session.close();
-									return {session: null, error: runError};
-								}
-								idx++;
-								continue;
-							}
+						if (!InitMacroCallParser.ownerExistsOnClassPaths(key, effectiveInputs.macroClassPaths)) {
 							session.close();
 							return {session: null,
 								error: "macro failed: init macro `"
@@ -115,16 +105,8 @@ class Stage3InitMacroPlugins {
 						return {session: null, error: runError};
 					}
 				case Unsupported(reason):
-					if (InProcGeneratedEntrypoints.handles(entry.rawExpr)) {
-						final runError = runOneInSession(session, entry.rawExpr, null, null, entry.labelPrefix, entry.index, output);
-						if (runError != null) {
-							session.close();
-							return {session: null, error: runError};
-						}
-					} else {
-						session.close();
-						return {session: null, error: "macro failed: " + reason};
-					}
+					session.close();
+					return {session: null, error: "macro failed: " + reason};
 			}
 			idx++;
 		}
@@ -143,11 +125,9 @@ class Stage3InitMacroPlugins {
 			switch (InitMacroCallParser.parse(rawExpr)) {
 				case Builtin(_):
 				case ProjectCall(key, _):
-					if (!InProcGeneratedEntrypoints.handles(rawExpr))
-						return "macro failed: init macro `" + key + "` cannot run: " + unavailable;
+					return "macro failed: init macro `" + key + "` cannot run: " + unavailable;
 				case Unsupported(reason):
-					if (!InProcGeneratedEntrypoints.handles(rawExpr))
-						return "macro failed: " + reason;
+					return "macro failed: " + reason;
 			}
 		}
 		return null;
@@ -223,7 +203,7 @@ class Stage3InitMacroPlugins {
 				case ProjectCall(key, _):
 					if (loadedInitDecls.exists(key))
 						continue;
-					if (!canRunViaPlugin(key, macroClassPaths))
+					if (!InitMacroCallParser.ownerExistsOnClassPaths(key, macroClassPaths))
 						break;
 					if (batch.indexOf(key) < 0)
 						batch.push(key);
@@ -232,18 +212,6 @@ class Stage3InitMacroPlugins {
 			}
 		}
 		return batch;
-	}
-
-	/**
-		Whether `key` has a compilable Haxe source file on `macroClassPaths`.
-
-		`hxhxmacros.ExternalMacros` still imports `hxhxmacrohost.api.{Compiler,Context}` until PR 5c
-		migrates it to `haxe.macro.{Compiler,Context}` and deletes `InProcGeneratedEntrypoints`.
-	**/
-	static function canRunViaPlugin(key:String, macroClassPaths:Array<String>):Bool {
-		if (key == "hxhxmacros.ExternalMacros.external")
-			return false;
-		return InitMacroCallParser.ownerExistsOnClassPaths(key, macroClassPaths);
 	}
 
 	static function provideInitPlugin(declarations:Array<String>, session:MacroRuntimeSession, inputs:Stage3ProjectMacroPluginInputs,

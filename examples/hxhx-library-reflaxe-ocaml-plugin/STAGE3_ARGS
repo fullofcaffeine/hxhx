@@ -2,6 +2,8 @@
 # This keeps example coverage stable while Stage3 HXML parsing for this macro/plugin shape is still being hardened.
 -cp
 src
+-cp
+../../test/fixtures/hxhx-macros/src
 --library
 reflaxe.ocaml
 -main
