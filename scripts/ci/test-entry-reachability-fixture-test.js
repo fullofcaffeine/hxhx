@@ -142,7 +142,7 @@ matrixRepo['.github/workflows/ci.yml'] = [
 result = evaluate(writeRepo(matrixRepo))
 assert.deepStrictEqual(result.unreachable, [], 'a matrix list item must be reachable through its script')
 
-// Drop-in M14 suite files are reachable only when the runner and all three shards are reachable.
+// Drop-in M14 suite files are reachable only when the runner and all six shards are reachable.
 const m14DropInFiles = {
   'scripts/test-m14-typed-inference-and-capture.js': '// runner\n',
   'test/m14-typed-inference-suite/m14_dropin_test.hxml': '--interp\n',
@@ -151,10 +151,13 @@ const m14DropInFiles = {
 result = evaluate(writeRepo({
   ...baseFiles({
     ...scripts,
-    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2 && npm run test:m14:typed-inference-and-capture:3',
-    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/3',
-    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/3',
-    'test:m14:typed-inference-and-capture:3': 'node scripts/test-m14-typed-inference-and-capture.js --shard 3/3'
+    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2 && npm run test:m14:typed-inference-and-capture:3 && npm run test:m14:typed-inference-and-capture:4 && npm run test:m14:typed-inference-and-capture:5 && npm run test:m14:typed-inference-and-capture:6',
+    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/6',
+    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/6',
+    'test:m14:typed-inference-and-capture:3': 'node scripts/test-m14-typed-inference-and-capture.js --shard 3/6',
+    'test:m14:typed-inference-and-capture:4': 'node scripts/test-m14-typed-inference-and-capture.js --shard 4/6',
+    'test:m14:typed-inference-and-capture:5': 'node scripts/test-m14-typed-inference-and-capture.js --shard 5/6',
+    'test:m14:typed-inference-and-capture:6': 'node scripts/test-m14-typed-inference-and-capture.js --shard 6/6'
   }, filtered),
   ...m14DropInFiles
 }))
@@ -163,9 +166,12 @@ assert.ok(!result.unreachable.includes('file:test/m14-typed-inference-suite/m14_
 result = evaluate(writeRepo({
   ...baseFiles({
     ...scripts,
-    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2',
-    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/3',
-    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/3'
+    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2 && npm run test:m14:typed-inference-and-capture:3 && npm run test:m14:typed-inference-and-capture:4 && npm run test:m14:typed-inference-and-capture:5',
+    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/6',
+    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/6',
+    'test:m14:typed-inference-and-capture:3': 'node scripts/test-m14-typed-inference-and-capture.js --shard 3/6',
+    'test:m14:typed-inference-and-capture:4': 'node scripts/test-m14-typed-inference-and-capture.js --shard 4/6',
+    'test:m14:typed-inference-and-capture:5': 'node scripts/test-m14-typed-inference-and-capture.js --shard 5/6'
   }, filtered),
   ...m14DropInFiles
 }))
@@ -174,10 +180,13 @@ assert.ok(result.unreachable.includes('file:test/m14-typed-inference-suite/m14_d
 result = evaluate(writeRepo({
   ...baseFiles({
     ...scripts,
-    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2 && npm run test:m14:typed-inference-and-capture:3',
-    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/3',
-    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/3',
-    'test:m14:typed-inference-and-capture:3': 'node scripts/test-m14-typed-inference-and-capture.js --shard 3/3'
+    test: 'npm run test:aggregate && npm run test:m14:typed-inference-and-capture:1 && npm run test:m14:typed-inference-and-capture:2 && npm run test:m14:typed-inference-and-capture:3 && npm run test:m14:typed-inference-and-capture:4 && npm run test:m14:typed-inference-and-capture:5 && npm run test:m14:typed-inference-and-capture:6',
+    'test:m14:typed-inference-and-capture:1': 'node scripts/test-m14-typed-inference-and-capture.js --shard 1/6',
+    'test:m14:typed-inference-and-capture:2': 'node scripts/test-m14-typed-inference-and-capture.js --shard 2/6',
+    'test:m14:typed-inference-and-capture:3': 'node scripts/test-m14-typed-inference-and-capture.js --shard 3/6',
+    'test:m14:typed-inference-and-capture:4': 'node scripts/test-m14-typed-inference-and-capture.js --shard 4/6',
+    'test:m14:typed-inference-and-capture:5': 'node scripts/test-m14-typed-inference-and-capture.js --shard 5/6',
+    'test:m14:typed-inference-and-capture:6': 'node scripts/test-m14-typed-inference-and-capture.js --shard 6/6'
   }, filtered),
   ...m14DropInFiles,
   'test/m14-typed-inference-suite/nested/m14_hidden_test.hxml': '--interp\n'

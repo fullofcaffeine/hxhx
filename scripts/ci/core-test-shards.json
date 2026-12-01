@@ -99,8 +99,14 @@
       "baselineSeconds": null
     },
     {
-      "id": "compiler-focused-m14-inference",
-      "label": "Typed inference and capture regressions",
+      "id": "compiler-focused-m14-inference-1",
+      "label": "Typed inference and capture regressions (1/2)",
+      "minimumTier": "Q2",
+      "baselineSeconds": null
+    },
+    {
+      "id": "compiler-focused-m14-inference-2",
+      "label": "Typed inference and capture regressions (2/2)",
       "minimumTier": "Q2",
       "baselineSeconds": null
     },
@@ -521,9 +527,12 @@
     "test:m14:stage3-native-value-regressions": "compiler-focused-audit",
     "test:m14:cpp-callable-contracts": "compiler-focused-audit",
     "test:m14:js-runtime-regressions": "compiler-focused-audit",
-    "test:m14:typed-inference-and-capture:1": "compiler-focused-m14-inference",
-    "test:m14:typed-inference-and-capture:2": "compiler-focused-m14-inference",
-    "test:m14:typed-inference-and-capture:3": "compiler-focused-m14-inference",
+    "test:m14:typed-inference-and-capture:1": "compiler-focused-m14-inference-1",
+    "test:m14:typed-inference-and-capture:2": "compiler-focused-m14-inference-1",
+    "test:m14:typed-inference-and-capture:3": "compiler-focused-m14-inference-1",
+    "test:m14:typed-inference-and-capture:4": "compiler-focused-m14-inference-2",
+    "test:m14:typed-inference-and-capture:5": "compiler-focused-m14-inference-2",
+    "test:m14:typed-inference-and-capture:6": "compiler-focused-m14-inference-2",
     "test:m14:neko-untyped-assignment": "compiler-focused-audit",
     "test:m14:neko-static-reflection": "compiler-focused-audit",
     "test:reflaxe-ocaml:control-plan": "compiler-focused-audit",

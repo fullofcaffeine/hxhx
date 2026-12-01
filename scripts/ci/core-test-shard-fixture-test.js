@@ -168,7 +168,7 @@ function checkRuntimeTypeCoverage(packageJson, plan, expected) {
 function main() {
   checkCommandFailureReporting()
   const plan = loadPlan(repoRoot)
-  assert(plan.aggregateCommands.length === 360, `expected 360 npm test commands, found ${plan.aggregateCommands.length}`)
+  assert(plan.aggregateCommands.length === 363, `expected 363 npm test commands, found ${plan.aggregateCommands.length}`)
 
   const expectedAggregateJobs = [
     'guards',
@@ -204,7 +204,8 @@ function main() {
     'compiler-focused-7': 4,
     'compiler-focused-8': 14,
     'compiler-focused-audit': 76,
-    'compiler-focused-m14-inference': 3,
+    'compiler-focused-m14-inference-1': 3,
+    'compiler-focused-m14-inference-2': 3,
     'compiler-focused-audit-slow': 10,
     'compiler-focused-audit-slow-neko': 4,
     'compiler-focused-audit-slow-memory': 3,
@@ -230,7 +231,8 @@ function main() {
     'compiler-focused-7': 'Q2',
     'compiler-focused-8': 'Q2',
     'compiler-focused-audit': 'Q2',
-    'compiler-focused-m14-inference': 'Q2',
+    'compiler-focused-m14-inference-1': 'Q2',
+    'compiler-focused-m14-inference-2': 'Q2',
     'compiler-focused-audit-slow': 'Q3',
     'compiler-focused-audit-slow-neko': 'Q3',
     'compiler-focused-audit-slow-memory': 'Q3',
@@ -631,7 +633,8 @@ function main() {
     ['compiler-focused-7', 'Stage3 file system, reflection and structural methods'],
     ['compiler-focused-8', 'Consolidated Stage3 text, typing and runtime regressions'],
     ['compiler-focused-audit', 'Regressions found outside CI', 55],
-    ['compiler-focused-m14-inference', 'Typed inference and capture regressions'],
+    ['compiler-focused-m14-inference-1', 'Typed inference and capture regressions (1/2)'],
+    ['compiler-focused-m14-inference-2', 'Typed inference and capture regressions (2/2)'],
     ['macro-host-integration', 'Macro-host integration'],
     ['target-packages', 'Snapshots and examples']
   ]
