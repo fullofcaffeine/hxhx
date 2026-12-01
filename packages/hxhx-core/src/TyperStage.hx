@@ -3088,7 +3088,10 @@ class TyperStage {
 		mean nothing at the call site (upstream has fresh monomorphs there).
 	**/
 	static function expectedEnumApplication(constructor:Null<TyImportedStaticMethod>, expected:Null<TyType>):Null<TyType>
-		return constructor == null ? null : expectedEnumOf(constructor.getProvider().getIdentity().getCanonicalName(), expected);
+		return constructor == null ? null : expectedEnumOfOwner(constructor.getProvider(), expected);
+
+	static function expectedEnumOfOwner(owner:Null<TyNominalInfo>, expected:Null<TyType>):Null<TyType>
+		return owner != null && owner.getIsEnum() ? expectedEnumOf(owner.getIdentity().getCanonicalName(), expected) : null;
 
 	static function expectedEnumOf(enumName:String, expected:Null<TyType>):Null<TyType> {
 		if (expected == null)
@@ -3124,7 +3127,7 @@ class TyperStage {
 						pos, moduleEnumConstructor.getCandidates(), null, expectedEnumApplication(expectedConstructor, expectedResult));
 				final importedMethod = ctx.importedStaticMethod(name);
 				return importedMethod == null ? null : resolveCallSelectionCandidate(importedMethod.getProvider(), importedMethod.getMemberName(), true, args,
-					scope, ctx, pos, importedMethod.getCandidates());
+					scope, ctx, pos, importedMethod.getCandidates(), null, expectedEnumApplication(importedMethod, expectedResult));
 			case EField(object, field) | ENullSafeField(object, field):
 				switch (object) {
 					case EIdent(typeOrValue):
@@ -3132,7 +3135,8 @@ class TyperStage {
 						final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope);
 						final staticOwner = alias != null ? alias : scope.resolveSymbol(typeOrValue) == null
 							&& isUpperStartName(typeOrValue) ? ctx.resolveType(typeOrValue) : null;
-						if (staticOwner != null) return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos);
+						if (staticOwner != null) return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos, null, null,
+							expectedEnumOfOwner(staticOwner, expectedResult));
 					case _:
 						final dotted = dottedFieldPath(object);
 						if (dotted.length > 0) {
@@ -3141,7 +3145,8 @@ class TyperStage {
 							if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
 								final staticOwner = ctx.resolveType(dotted);
 								if (staticOwner != null)
-									return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos);
+									return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos, null, null,
+										expectedEnumOfOwner(staticOwner, expectedResult));
 							}
 						}
 				}
@@ -4509,7 +4514,7 @@ class TyperStage {
 								final importedMethod = scope.resolveSymbol(name) == null ? ctx.importedStaticMethod(name) : null;
 								if (importedMethod != null) {
 									selectedCallType(resolveMethodCall(importedMethod.getProvider(), importedMethod.getMemberName(), true, args, scope, ctx,
-										pos, importedMethod.getCandidates()),
+										pos, importedMethod.getCandidates(), null, null, false, false, expectedEnumApplication(importedMethod, expectedResult)),
 										capture);
 								} else {
 									inferFunctionValueCall(callee, args, scope, ctx, pos);
@@ -4536,7 +4541,9 @@ class TyperStage {
 								final c = alias != null ? alias : scope.resolveSymbol(typeName) == null
 									&& isUpperStartName(typeName) ? ctx.resolveType(typeName) : null;
 								if (c != null) {
-									selectedCallType(resolveMethodCall(c, field, true, args, scope, ctx, pos), capture);
+									selectedCallType(resolveMethodCall(c, field, true, args, scope, ctx, pos, null, null, false, false,
+										expectedEnumOfOwner(c, expectedResult)),
+										capture);
 								} else {
 									// `obj` is a value identifier (local/param), not a type name.
 									final objTy = inferExprType(obj, scope, ctx, pos);
@@ -4592,7 +4599,9 @@ class TyperStage {
 									if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
 										final c = ctx.resolveType(dotted);
 										if (c != null) {
-											return selectedCallType(resolveMethodCall(c, field, true, args, scope, ctx, pos), capture);
+											return selectedCallType(resolveMethodCall(c, field, true, args, scope, ctx, pos, null, null, false, false,
+												expectedEnumOfOwner(c, expectedResult)),
+												capture);
 										}
 									}
 								}
