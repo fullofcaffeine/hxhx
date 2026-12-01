@@ -498,12 +498,12 @@ class LocalStoragePlannerFixture {
 		assertTrue(nullIntConversions.filter(conversion -> conversion.conversion == OcamlLocalCarrierConversion.BoxExactIntToNullableInt).length > 0,
 			"exact Int writes should seal one Obj.repr carrier conversion");
 		assertTrue(nullIntConversions.filter(conversion -> conversion.role == OcamlLocalConversionRole.Read
-			&& conversion.conversion == OcamlLocalCarrierConversion.CheckedUnboxNullableInt)
+			&& conversion.conversion == OcamlLocalCarrierConversion.UnboxNullableInt)
 			.length > 0,
-			"a numeric read should seal one checked nullable-to-Int conversion");
+			"a numeric read should seal one default-unbox nullable-to-Int conversion");
 		final nullIntUnsafe = nullIntPlan.unsafeOperations();
 		assertTrue(nullIntUnsafe.filter(operation -> operation.operation == OcamlUnsafeOperationKind.ObjReprExactInt).length > 0
-			&& nullIntUnsafe.filter(operation -> operation.operation == OcamlUnsafeOperationKind.CheckedNullableIntUnwrap).length > 0,
+			&& nullIntUnsafe.filter(operation -> operation.operation == OcamlUnsafeOperationKind.UnboxNullableInt).length > 0,
 			"the focused plan should own proof records for both admitted unsafe carrier operations");
 		final nullIntPlanAgain = OcamlLocalRepresentationPlanner.planExpression(nullIntInput, nullIntIdentities, nullIntStorage, representations,
 			nullIntBinding);

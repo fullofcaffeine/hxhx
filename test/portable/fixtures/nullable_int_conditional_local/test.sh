@@ -15,7 +15,7 @@ const sourceConversions = report.localConversions.filter(conversion =>
 if (sourceConversions.length === 0
 	|| sourceConversions.some(conversion =>
 		conversion.functionId.includes('|nested-function|')
-		|| conversion.pipelineRevision !== 'ocaml-function-plans-v119')) {
+		|| conversion.pipelineRevision !== 'ocaml-function-plans-v120')) {
 	throw new Error('nested local conversions did not retain their whole-tree root plan owner')
 }
 
@@ -33,13 +33,13 @@ const boxed = assignments.find(conversion => conversion.conversion === 'box-exac
 if (boxed.unsafeOperation?.operation !== 'obj-repr-exact-int')
 	throw new Error('the exact Int branch has no checked carrier-crossing proof')
 
-const checkedRead = sourceConversions.find(conversion =>
+const unboxedRead = sourceConversions.find(conversion =>
 	conversion.role === 'read'
 	&& conversion.inputSemanticTypeId === 'Null<Int>'
 	&& conversion.outputSemanticTypeId === 'Int'
-	&& conversion.conversion === 'checked-unbox-nullable-int')
-if (!checkedRead || checkedRead.unsafeOperation?.operation !== 'checked-nullable-int-unwrap')
-	throw new Error('count + 1 did not seal its checked nullable-Int read')
+	&& conversion.conversion === 'unbox-nullable-int')
+if (!unboxedRead || unboxedRead.unsafeOperation?.operation !== 'unbox-nullable-int')
+	throw new Error('count + 1 did not seal its default-unbox nullable-Int read')
 NODE
 
 echo "NULLABLE_INT_CONDITIONAL_LOCAL_PLAN:PASS"
