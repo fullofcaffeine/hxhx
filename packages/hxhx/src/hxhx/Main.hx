@@ -593,6 +593,20 @@ class Main {
 			#end
 		}
 
+		// Internal self-spawned worker for project-macro plugins (haxe_ocaml-xc4n6).
+		// Runs in a clean child `hxhx` process so OCaml Dynlink never mutates the parent
+		// compiler's global runtime tables across multi-round builds or server requests.
+		if (args.length >= 1 && args[0] == "--hxhx-macro-plugin-worker") {
+			#if hxhx_stage0_no_stage3
+			fatal("hxhx: --hxhx-macro-plugin-worker unavailable in stage0 no-stage3 profiling lane");
+			#else
+			if (args.length != 3)
+				fatal("Usage: hxhx --hxhx-macro-plugin-worker <artifactPath> <pluginId>");
+			final code = hxhx.macro.ProjectMacroPluginWorker.run(args[1], args[2]);
+			Sys.exit(code);
+			#end
+		}
+
 		// Shim-only run mode: emulate `--interp` by compiling to OCaml native and running the produced binary.
 		//
 		// Why

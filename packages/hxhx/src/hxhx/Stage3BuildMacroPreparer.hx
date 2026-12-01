@@ -54,6 +54,31 @@ class Stage3BuildMacroPreparer {
 		return session;
 	}
 
+	/** Snapshot prepared module paths so a multi-round project-macro rerun can discard lazy entries. */
+	public function snapshotPreparedModules():Array<String> {
+		final out = new Array<String>();
+		for (modulePath in prepared.keys())
+			out.push(modulePath);
+		return out;
+	}
+
+	/**
+		Remove lazily-prepared modules added after `keep` was captured so a macro rerun does not
+		reuse build-macro results from a discarded round (`haxe_ocaml-xc4n6`).
+	**/
+	public function restorePreparedModules(keep:Array<String>):Void {
+		final retained = new StringMap<Bool>();
+		if (keep != null)
+			for (modulePath in keep)
+				retained.set(modulePath, true);
+		final stale = new Array<String>();
+		for (modulePath in prepared.keys())
+			if (!retained.exists(modulePath))
+				stale.push(modulePath);
+		for (modulePath in stale)
+			prepared.remove(modulePath);
+	}
+
 	/** Prepare a known root set while preserving its deterministic resolver order. **/
 	public function prepareAll(modules:Array<ResolvedModule>):Array<ResolvedModule> {
 		if (modules == null || modules.length == 0)

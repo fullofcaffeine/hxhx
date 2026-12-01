@@ -289,6 +289,161 @@ class MacroState {
 		clearContextRequests();
 	}
 
+	/**
+		The request fields `captureRequest` copies, in the audit's notation
+		(`docs/00-project/NATIVE_SERVER_REQUEST_STATE_AUDIT.json`, `request_reset_fields`). A test
+		requires this list to equal the audit's, so a new request field cannot be left out of a rerun.
+	**/
+	public static function capturedRequestFields():Array<String> {
+		return [
+			"final:defines",
+			"var:compilationDefines",
+			"final:ocamlModules",
+			"final:classPaths",
+			"final:includedModules",
+			"final:resources",
+			"final:moduleDependencies",
+			"final:globalMetadataRules",
+			"final:customMetadataEntries",
+			"final:compilerArgs",
+			"final:stdPaths",
+			"var:generatedHxDir",
+			"final:generatedHxModules",
+			"final:buildFieldsByModule",
+			"var:buildFieldsPayload",
+			"final:afterTypingHookIds",
+			"final:onGenerateHookIds",
+			"final:afterGenerateHookIds",
+			"final:onTypeNotFoundHookIds",
+			"final:messages",
+			"var:compilerVersion",
+			"var:debugEnabled",
+			"var:verboseEnabled",
+			"var:optimizeEnabled",
+			"var:compilerTargetName",
+			"var:supportsUnicode",
+			"var:explicitCurrentPos",
+			"var:explicitLocalContext",
+			"var:explicitMainExprText",
+			"var:nextSyntheticLocalTVarId",
+			"final:definedModules",
+			"final:definedModulePaths",
+			"var:contextUnsupported",
+			"var:typedExprBodyPlaceholders"
+		];
+	}
+
+	/**
+		A copy of every request field macros can change, so a project-macro pass can be rerun from the
+		same state (`Stage3ProjectMacroPlugins`, haxe_ocaml-xc4n6). Type handles are not copied: they
+		belong to one macro call, and `restoreRequest` clears them.
+	**/
+	public static function captureRequest():MacroStateSnapshot {
+		return new MacroStateSnapshot({
+			defines: copyMap(defines),
+			compilationDefines: copyMap(compilationDefines),
+			ocamlModules: copyMap(ocamlModules),
+			classPaths: classPaths.copy(),
+			includedModules: includedModules.copy(),
+			resources: copyMap(resources),
+			moduleDependencies: moduleDependencies.copy(),
+			globalMetadataRules: globalMetadataRules.copy(),
+			customMetadataEntries: customMetadataEntries.copy(),
+			compilerArgs: compilerArgs.copy(),
+			stdPaths: stdPaths.copy(),
+			generatedHxDir: generatedHxDir,
+			generatedHxModules: copyMap(generatedHxModules),
+			buildFieldsByModule: copyListMap(buildFieldsByModule),
+			buildFieldsPayload: buildFieldsPayload,
+			afterTypingHookIds: afterTypingHookIds.copy(),
+			onGenerateHookIds: onGenerateHookIds.copy(),
+			afterGenerateHookIds: afterGenerateHookIds.copy(),
+			onTypeNotFoundHookIds: onTypeNotFoundHookIds.copy(),
+			messages: messages.copy(),
+			compilerVersion: compilerVersion,
+			debugEnabled: debugEnabled,
+			verboseEnabled: verboseEnabled,
+			optimizeEnabled: optimizeEnabled,
+			compilerTargetName: compilerTargetName,
+			supportsUnicode: supportsUnicode,
+			explicitCurrentPos: explicitCurrentPos,
+			explicitLocalContext: explicitLocalContext,
+			explicitMainExprText: explicitMainExprText,
+			nextSyntheticLocalTVarId: nextSyntheticLocalTVarId,
+			definedModules: definedModules.copy(),
+			definedModulePaths: [for (path in definedModulePaths.keys()) path],
+			contextUnsupported: contextUnsupported,
+			typedExprBodyPlaceholders: typedExprBodyPlaceholders
+		});
+	}
+
+	/** Put every request field back as `snapshot` copied it, and clear the type handles. */
+	public static function restoreRequest(snapshot:MacroStateSnapshot):Void {
+		refill(defines, snapshot.defines);
+		compilationDefines = copyMap(snapshot.compilationDefines);
+		refill(ocamlModules, snapshot.ocamlModules);
+		replace(classPaths, snapshot.classPaths);
+		replace(includedModules, snapshot.includedModules);
+		refill(resources, snapshot.resources);
+		replace(moduleDependencies, snapshot.moduleDependencies);
+		replace(globalMetadataRules, snapshot.globalMetadataRules);
+		replace(customMetadataEntries, snapshot.customMetadataEntries);
+		replace(compilerArgs, snapshot.compilerArgs);
+		replace(stdPaths, snapshot.stdPaths);
+		generatedHxDir = snapshot.generatedHxDir;
+		refill(generatedHxModules, snapshot.generatedHxModules);
+		refill(buildFieldsByModule, copyListMap(snapshot.buildFieldsByModule));
+		buildFieldsPayload = snapshot.buildFieldsPayload;
+		replace(afterTypingHookIds, snapshot.afterTypingHookIds);
+		replace(onGenerateHookIds, snapshot.onGenerateHookIds);
+		replace(afterGenerateHookIds, snapshot.afterGenerateHookIds);
+		replace(onTypeNotFoundHookIds, snapshot.onTypeNotFoundHookIds);
+		replace(messages, snapshot.messages);
+		compilerVersion = snapshot.compilerVersion;
+		debugEnabled = snapshot.debugEnabled;
+		verboseEnabled = snapshot.verboseEnabled;
+		optimizeEnabled = snapshot.optimizeEnabled;
+		compilerTargetName = snapshot.compilerTargetName;
+		supportsUnicode = snapshot.supportsUnicode;
+		explicitCurrentPos = snapshot.explicitCurrentPos;
+		explicitLocalContext = snapshot.explicitLocalContext;
+		explicitMainExprText = snapshot.explicitMainExprText;
+		nextSyntheticLocalTVarId = snapshot.nextSyntheticLocalTVarId;
+		replace(definedModules, snapshot.definedModules);
+		definedModulePaths.clear();
+		for (path in snapshot.definedModulePaths)
+			definedModulePaths.set(path, true);
+		contextUnsupported = snapshot.contextUnsupported;
+		typedExprBodyPlaceholders = snapshot.typedExprBodyPlaceholders;
+		MacroTypeHandles.reset();
+	}
+
+	static function copyMap<T>(source:haxe.ds.StringMap<T>):haxe.ds.StringMap<T> {
+		final out = new haxe.ds.StringMap<T>();
+		for (key => value in source)
+			out.set(key, value);
+		return out;
+	}
+
+	static function copyListMap(source:haxe.ds.StringMap<Array<String>>):haxe.ds.StringMap<Array<String>> {
+		final out = new haxe.ds.StringMap<Array<String>>();
+		for (key => value in source)
+			out.set(key, value.copy());
+		return out;
+	}
+
+	static function refill<T>(target:haxe.ds.StringMap<T>, source:haxe.ds.StringMap<T>):Void {
+		target.clear();
+		for (key => value in source)
+			target.set(key, value);
+	}
+
+	static function replace<T>(target:Array<T>, source:Array<T>):Void {
+		target.resize(0);
+		for (value in source)
+			target.push(value);
+	}
+
 	public static function setDefine(name:String, value:String):Void {
 		if (name == null || name.length == 0)
 			return;
