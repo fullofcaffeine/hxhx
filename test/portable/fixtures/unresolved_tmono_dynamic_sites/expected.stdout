@@ -1,0 +1,5 @@
+str=hello
+is_str=true
+typeof=String
+map_eq=true,false,true,true
+map_str=true,hello

@@ -91,6 +91,11 @@ class OcamlDynamicStringModel {
 			// An abstract over its own type parameter stores the generic Obj.t carrier.
 			case TAbstract(abstractRef, _) if (isTypeParameterAbstract(abstractRef.get())):
 				OcamlDynamicStringStrategy.DirectCarrier;
+			// Null<Unknown<n>> (for example `Map<String, Dynamic>.get(...)`) carries a value whose
+			// static type remained an unresolved monomorph; box with `Obj.repr` (identity on Obj.t)
+			// so `HxDynamic.toStdString` prints it instead of falling through to `<unsupported>`.
+			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isUnresolvedMonoType(inner)):
+				OcamlDynamicStringStrategy.BoxWithObjRepr;
 			case TAbstract(_, _):
 				null;
 			case TInst(classRef, _):
@@ -103,8 +108,13 @@ class OcamlDynamicStringModel {
 						case _: OcamlDynamicStringStrategy.BoxWithObjRepr;
 					}
 				}
-			case TDynamic(_) | TAnonymous(_) | TMono(_):
+			case TDynamic(_) | TAnonymous(_):
 				OcamlDynamicStringStrategy.DirectCarrier;
+			// An unresolved type variable (`TMono`), such as `cast(__ocaml__(...))`, may hold
+			// a native OCaml value (e.g. `string`) rather than `Obj.t`. `Obj.repr` boxes native
+			// values and is an identity on values that are already `Obj.t` (haxe_ocaml-pqeom).
+			case TMono(_):
+				OcamlDynamicStringStrategy.BoxWithObjRepr;
 			case _:
 				OcamlDynamicStringStrategy.BoxWithObjRepr;
 		};
@@ -124,6 +134,13 @@ class OcamlDynamicStringModel {
 			return false;
 		return switch (followNoAbstracts(abstractType.type)) {
 			case TInst(classRef, _): classRef.get().kind.match(KTypeParameter(_));
+			case _: false;
+		};
+	}
+
+	static function isUnresolvedMonoType(type:Type):Bool {
+		return switch (followNoAbstracts(type)) {
+			case TMono(_): true;
 			case _: false;
 		};
 	}

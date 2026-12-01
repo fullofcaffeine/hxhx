@@ -383,8 +383,7 @@ class OcamlStringEqualityPlanner {
 	public static function selectsStringHelper(left:TypedExpr, right:TypedExpr):Bool {
 		return !isNull(left)
 			&& !isNull(right)
-			&& !OcamlDynamicCarrierModel.usesDynamicCarrier(left.t)
-			&& !OcamlDynamicCarrierModel.usesDynamicCarrier(right.t)
+			&& !OcamlDynamicCarrierModel.usesRuntimeEquality(left.t, right.t)
 			&& (isStringType(left.t) || isStringType(right.t));
 	}
 
