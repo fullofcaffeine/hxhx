@@ -12,7 +12,7 @@
      populated lazily by generated code (`HxTypeRegistry.init()`).
 
    Non-goals (yet)
-   - Full reflection (fields, RTTI, `typeof`, `enumEq`, etc.). *)
+   - Full reflection (fields, RTTI, `typeof`, etc.). *)
 
 (* A "null String" is represented as `Obj.magic HxRuntime.hx_null`. *)
 let hx_null_string : string = Obj.magic HxRuntime.hx_null
@@ -43,11 +43,29 @@ let class_instance_fields : (string, string list) Hashtbl.t = Hashtbl.create 251
 let class_static_fields : (string, string list) Hashtbl.t = Hashtbl.create 251
 let class_ctors : (string, Obj.t HxArray.t -> Obj.t) Hashtbl.t = Hashtbl.create 251
 let class_empty_ctors : (string, unit -> Obj.t) Hashtbl.t = Hashtbl.create 251
-let enum_ctors : (string, string list) Hashtbl.t = Hashtbl.create 251
 let enum_ctor_fns : (string, Obj.t HxArray.t -> Obj.t) Hashtbl.t = Hashtbl.create 251
 
 let enum_ctor_key (enum_name : string) (ctor_name : string) : string =
   enum_name ^ "." ^ ctor_name
+
+(* Haxe and native OCaml number enum constructors differently.
+
+   Haxe uses declaration order for every constructor. OCaml uses one immediate
+   sequence for constructors without payloads and a separate block-tag sequence
+   for constructors with payloads. Generated HxTypeRegistry code records the
+   correspondence while the typed Haxe declaration is still available. *)
+type enum_constructor_representation =
+  | EnumImmediate of int
+  | EnumBlock of int
+
+type enum_constructor_layout = {
+  name : string;
+  haxe_index : int;
+  representation : enum_constructor_representation;
+}
+
+let enum_layouts : (string, enum_constructor_layout list) Hashtbl.t =
+  Hashtbl.create 251
 
 (* Generated programs install their `HxTypeRegistry.init` function before
    calling `main`. Most programs never use reflection or typed runtime tag
@@ -77,6 +95,11 @@ let class_ (name : string) : Obj.t =
       let v = mk_type_value class_marker name in
       Hashtbl.add classes name v;
       v
+
+(* One generated allocation owns this fresh header. Class values remain interned;
+   registration and reflection recover that descriptor without sharing stamps. *)
+let instance_marker (name : string) : Obj.t =
+  HxRuntime.identity_header (class_ name)
 
 let enum_ (name : string) : Obj.t =
   match Hashtbl.find_opt enums name with
@@ -260,10 +283,40 @@ let getClassFields (c : Obj.t) : string HxArray.t =
       | Some fields -> fields_to_hx_array fields
       | None -> fields_to_hx_array []
 
-(* `Type.getEnumConstructs` support. *)
+(* Generated code registers one row per constructor. Replacing the same Haxe
+   index makes accidental duplicate initialization deterministic, while the
+   lookup APIs sort by Haxe index before exposing declaration order. *)
+let register_enum_ctor_layout (enum_name : string) (ctor_name : string)
+    (haxe_index : int) (representation : enum_constructor_representation) : unit =
+  let previous =
+    match Hashtbl.find_opt enum_layouts enum_name with
+    | Some layouts -> layouts
+    | None -> []
+  in
+  let without_same_index =
+    Stdlib.List.filter (fun layout -> layout.haxe_index <> haxe_index) previous
+  in
+  Hashtbl.replace enum_layouts enum_name
+    ({ name = ctor_name; haxe_index; representation } :: without_same_index)
 
-let register_enum_ctors (name : string) (ctors : string list) : unit =
-  Hashtbl.replace enum_ctors name ctors
+let enum_layout_in_haxe_order (enum_name : string) : enum_constructor_layout list =
+  match Hashtbl.find_opt enum_layouts enum_name with
+  | None -> []
+  | Some layouts ->
+      Stdlib.List.sort
+        (fun left right -> Stdlib.compare left.haxe_index right.haxe_index)
+        layouts
+
+let enum_layout_for_value (enum_name : string) (value : Obj.t) :
+    enum_constructor_layout option =
+  let matches layout =
+    match layout.representation with
+    | EnumImmediate tag ->
+        Obj.is_int value && (Obj.obj value : int) = tag
+    | EnumBlock tag ->
+        (not (Obj.is_int value)) && Obj.tag value = tag
+  in
+  Stdlib.List.find_opt matches (enum_layout_in_haxe_order enum_name)
 
 (* `Type.createEnum` / `Type.createEnumIndex` support.
 
@@ -300,16 +353,34 @@ let createEnumIndex (e : Obj.t) (idx : int) (params : Obj.t HxArray.t) : Obj.t =
     HxRuntime.hx_null
   else if is_type_value enum_marker e then
     let enum_name = type_value_name enum_marker e in
-    match Hashtbl.find_opt enum_ctors enum_name with
+    match
+      Stdlib.List.find_opt
+        (fun layout -> layout.haxe_index = idx)
+        (enum_layout_in_haxe_order enum_name)
+    with
     | None -> HxRuntime.hx_null
-    | Some ctors ->
-        if idx < 0 || idx >= Stdlib.List.length ctors then
-          HxRuntime.hx_null
-        else
-          let ctor_name = Stdlib.List.nth ctors idx in
-          createEnum e ctor_name params
+    | Some layout -> createEnum e layout.name params
   else
     HxRuntime.hx_null
+
+(* Return the constant constructors described by the compiler's layout rows.
+   Native immediate tags are not Haxe declaration indexes. Use the registered
+   tags only to recover native values, and retain Haxe order in the new array.
+   Boxing through HxEnum preserves the same interned singleton identities used
+   by generated constructors. Payload constructors require arguments and are
+   excluded; this boundary never calls or guesses constructor factories. *)
+let allEnums (e : Obj.t) : Obj.t HxArray.t =
+  ensure_registry_initialized ();
+  let values = HxArray.create () in
+  if is_type_value enum_marker e then (
+    let name = type_value_name enum_marker e in
+    enum_layout_in_haxe_order name
+    |> Stdlib.List.iter (fun layout ->
+           match layout.representation with
+           | EnumImmediate tag ->
+               ignore (HxArray.push values (HxEnum.box_if_needed name (Obj.repr tag)))
+           | EnumBlock _ -> ()));
+  values
 
 let getEnumConstructs (e : Obj.t) : string HxArray.t =
   ensure_registry_initialized ();
@@ -320,9 +391,11 @@ let getEnumConstructs (e : Obj.t) : string HxArray.t =
     if HxRuntime.is_null (Obj.repr name) then
       fields_to_hx_array []
     else
-      match Hashtbl.find_opt enum_ctors name with
-      | Some ctors -> fields_to_hx_array ctors
-      | None -> fields_to_hx_array []
+      let names =
+        enum_layout_in_haxe_order name
+        |> Stdlib.List.map (fun layout -> layout.name)
+      in
+      fields_to_hx_array names
 
 (* `Type.getEnum` / enum introspection support (minimal, dynamic-friendly).
 
@@ -347,19 +420,26 @@ let getEnum (o : Obj.t) : Obj.t =
     | Some name -> enum_ name
     | None -> HxRuntime.hx_null
 
+(* Native compiler enum values retain their declared type in HxEnum boxes. *)
+let enumEq (a : Obj.t) (b : Obj.t) : bool = HxEnum.boxed_enum_eq a b
+
 let enumIndex (o : Obj.t) : int =
   if HxRuntime.is_null o then
     -1
   else
-    let v =
-      match HxEnum.name_opt o with
-      | Some _ -> Obj.field o 2
-      | None -> o
-    in
-    if Obj.is_int v then
-      (Obj.obj v : int)
-    else
-      Obj.tag v
+    match HxEnum.name_opt o with
+    | Some name ->
+        ensure_registry_initialized ();
+        let value = Obj.field o 2 in
+        (match enum_layout_for_value name value with
+        | Some layout -> layout.haxe_index
+        | None -> -1)
+    | None ->
+        (* Exact typed enums are compiled to a generated pattern match before
+           reaching this runtime function. An unboxed Dynamic value has lost
+           the enum name needed to distinguish Haxe order, so the legacy
+           best-effort result remains limited to its raw OCaml representation. *)
+        if Obj.is_int o then (Obj.obj o : int) else Obj.tag o
 
 let enumParameters (o : Obj.t) : Obj.t HxArray.t =
   let out = HxArray.create () in
@@ -389,16 +469,9 @@ let enumConstructor (o : Obj.t) : string =
     | None -> hx_null_string
     | Some name ->
         let v = Obj.field o 2 in
-        let idx =
-          if Obj.is_int v then
-            (Obj.obj v : int)
-          else
-            Obj.tag v
-        in
-        match Hashtbl.find_opt enum_ctors name with
+        match enum_layout_for_value name v with
+        | Some layout -> layout.name
         | None -> hx_null_string
-        | Some ctors -> (
-            try Stdlib.List.nth ctors idx with _ -> hx_null_string)
 
 let merge_tags (a : string list) (b : string list) : string list =
   let seen : (string, unit) Hashtbl.t =
@@ -416,20 +489,27 @@ let merge_tags (a : string list) (b : string list) : string list =
 
 (* Runtime class identity for `Type.getClass`.
 
-   Our compiled class instances use OCaml records, and we use `Obj.magic` for
-   inheritance/interface upcasts. This means the only reliable way to identify
-   the most-derived class at runtime is to store a class value directly on the
-   instance.
+   Compiled class instances use either native records or the HxAnon field
+   carrier. Both retain a descriptor selected by Haxe at allocation, so an
+   upcast cannot replace the most-derived identity.
 
    Invariants enforced by codegen:
-   - All class instance records have a first field named `__hx_type : Obj.t`.
-   - That field stores the interned class value created by `class_ "<pack.Type>"`.
+   - Native class records have a first field named `__hx_type : Obj.t`.
+   - HxAnon instances retain the descriptor outside their public field map.
+   - Native records retain that descriptor inside a fresh identity header.
+   - HxAnon retains the interned descriptor separately from its public fields.
+   - This primitive validates the descriptor; Haxe owns class/tag selection.
 *)
 let getClass (o : Obj.t) : Obj.t =
   if HxRuntime.is_null o then
     HxRuntime.hx_null
   else if Obj.is_int o then
     HxRuntime.hx_null
+  else if HxArray.is_value o then
+    class_ "Array"
+  else if HxAnon.is_anon o then
+    let c = HxAnon.class_value o in
+    if is_type_value class_marker c then c else HxRuntime.hx_null
   else if Obj.tag o <> 0 then
     (* Avoid treating arbitrary OCaml blocks (strings, floats, closures, etc.) as
        our "class instance record" representation. *)
@@ -438,7 +518,7 @@ let getClass (o : Obj.t) : Obj.t =
     HxRuntime.hx_null
   else
     try
-      let c = Obj.field o 0 in
+      let c = HxRuntime.identity_payload (Obj.field o 0) in
       if is_type_value class_marker c then c else HxRuntime.hx_null
     with _ ->
       HxRuntime.hx_null

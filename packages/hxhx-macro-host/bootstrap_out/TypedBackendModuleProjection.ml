@@ -1,0 +1,2 @@
+# 1 "TypedBackendModuleProjection.ml"
+include CompilerDiagnosticProbe.TypedBackendModuleProjection

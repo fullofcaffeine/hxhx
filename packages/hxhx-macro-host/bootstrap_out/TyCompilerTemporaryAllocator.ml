@@ -1,0 +1,2 @@
+# 1 "TyCompilerTemporaryAllocator.ml"
+include CompilerDiagnosticProbe.TyCompilerTemporaryAllocator

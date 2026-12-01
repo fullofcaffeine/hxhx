@@ -1,0 +1,2 @@
+# 1 "CompilerTypedTreeRevision.ml"
+include CompilerDiagnosticProbe.CompilerTypedTreeRevision

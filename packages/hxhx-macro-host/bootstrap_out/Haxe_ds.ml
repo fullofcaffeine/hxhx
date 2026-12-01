@@ -4,5 +4,4 @@ module BalancedTree = Haxe_ds_BalancedTree
 module EnumValueMap = Haxe_ds_EnumValueMap
 module List = Haxe_ds_List
 module Map = Haxe_ds_Map
-module ReadOnlyArray = Haxe_ds_ReadOnlyArray
 module Vector = Haxe_ds_Vector

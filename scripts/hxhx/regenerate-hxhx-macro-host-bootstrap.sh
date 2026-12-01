@@ -14,8 +14,12 @@ set -euo pipefail
 #     packages/hxhx-macro-host/bootstrap_out/
 #
 # How
-# - The entrypoint allowlist is pinned to the union used by `scripts/test-hxhx-targets.sh`
-#   and Gate1 runners.
+# - Builds only the core macro host (`hxhxmacrohost.Main`, built-in `BuiltinMacros.*`, and
+#   dynamic native-module loading) with no baked-in `EntryPointsGen` fixture registry and no
+#   fake `Macro.init()`.
+# - Project `--macro` initializers run in default `inproc` mode as native plugins; legacy
+#   `external-host` test suites that need generated entrypoints pass `HXHX_MACRO_HOST_ENTRYPOINTS`
+#   and `HXHX_MACRO_HOST_EXTRA_CP` explicitly at test time.
 #
 # Notes
 # - This script is expected to be run by repo maintainers as part of a controlled update.
@@ -43,14 +47,12 @@ if [ ! -d "$TOOL_DIR" ]; then
   exit 1
 fi
 
-ENTRYPOINTS="hxhxmacros.ExternalMacros.external();hxhxmacros.BuildFieldMacros.addGeneratedField();hxhxmacros.ReturnFieldMacros.addGeneratedFieldReturn();hxhxmacros.ReturnFieldMacros.replaceGeneratedFieldReturn();hxhxmacros.FieldPrinterMacros.addArgFunctionAndVar();hxhxmacros.ExprMacroShim.hello();hxhxmacros.ArgsMacros.setArg(\"ok\");hxhxmacros.HaxelibInitMacros.init();hxhxmacros.PluginFixtureMacros.init();Macro.init()"
-
 echo "== Regenerating macro host via stage0 (this requires Haxe + reflaxe.ocaml)"
 (
   cd "$ROOT"
   HXHX_MACRO_HOST_FORCE_STAGE0=1 \
-  HXHX_MACRO_HOST_EXTRA_CP="$ROOT/test/fixtures/hxhx-macros/src" \
-  HXHX_MACRO_HOST_ENTRYPOINTS="$ENTRYPOINTS" \
+  HXHX_MACRO_HOST_EXTRA_CP="" \
+  HXHX_MACRO_HOST_ENTRYPOINTS="" \
   HXHX_MACRO_HOST_OUT_DIR="$OUT_DIR" \
   bash "$ROOT/scripts/hxhx/build-hxhx-macro-host.sh" >/dev/null
 )

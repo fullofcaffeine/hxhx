@@ -1,0 +1,2 @@
+# 1 "TypedBackendLocalCatalog.ml"
+include CompilerDiagnosticProbe.TypedBackendLocalCatalog
