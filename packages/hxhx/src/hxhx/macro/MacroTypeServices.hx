@@ -7,11 +7,16 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireReader;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 
 /**
-	`Context.typeof`, `Context.follow`, and `Ref.get` for one macro call, bound to the real typer.
+	`Context.typeof`, `Context.typeExpr`, `Context.follow`, `TypeTools.toString`, and `Ref.get` for
+	one macro call, bound to the real typer.
 
 	- `typeof` imports the expression as parser syntax and types it at the call's module and class
 	  (`TyperStage.typeStandaloneExpression`). A typing failure is an `error` at the expression's
 	  position, which the plugin throws as `haxe.macro.Expr.Error`.
+	- `typeExpr` answers as `typeof` does. The plugin gives the macro that type with a placeholder
+	  typed body, so each typed answer is counted (`MacroState.noteTypedExprBodyPlaceholder`).
+	- `typeString` rebuilds a type as `follow` does and answers upstream's text for it
+	  (`MacroTypeText`, upstream's `s_type`).
 	- `follow` rebuilds the compiler's type from the plugin's (every ref is a handle) and follows it
 	  as upstream's `follow` does (Haxe 4.3.7 `src/core/tFunctions.ml`, lines 493-519): monomorphs,
 	  typedefs, and `Null<T>`; with `once`, one typedef step and no `Null`.
@@ -52,6 +57,26 @@ class MacroTypeServices {
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, expression.pos);
 		}
 		return respond(type);
+	}
+
+	public function typeExpr(expression:Expr):String {
+		final answer = typeof(expression);
+		if (!MacroContextWire.failureOf(answer).failed)
+			MacroState.noteTypedExprBodyPlaceholder();
+		return answer;
+	}
+
+	public function typeString(reader:MacroSyntaxWireReader):String {
+		final type = importType(reader);
+		reader.finish();
+		final text = try {
+			MacroTypeText.print(type, index);
+		} catch (error:MacroTypeUnsupported) {
+			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+		}
+		final writer = MacroContextWire.response();
+		writer.string(text);
+		return writer.toString();
 	}
 
 	public function follow(reader:MacroSyntaxWireReader):String {

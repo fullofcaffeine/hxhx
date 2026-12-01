@@ -1,0 +1,45 @@
+import haxe.macro.Context;
+
+/**
+	Upstream's parsed form of macro quotations (haxe_ocaml-09i7i): text with `macro e` given to
+	Context.parseInlineString comes back as the syntax that builds the quoted `Expr`, printed here.
+	M14MacroQuotationExportTest compares hxhx's export with expected.txt, position numbers aside.
+**/
+class Probe {
+	public static final CASES = [
+		"macro 1",
+		"macro \"text\"",
+		"macro foo(1, \"a\")",
+		"macro a.b",
+		"macro $v{x}",
+		"macro $i{name}",
+		"macro $e{e}",
+		"macro macro 1",
+		"macro { var a = 1; a; }",
+		"macro [1, 2]",
+		"macro new String(\"s\")",
+		"macro [$a{xs}]",
+		"macro f($a{xs})",
+		"macro $a{xs}",
+		"macro $b{es}",
+		"macro new pack.Mod.Sub()",
+		"macro untyped 1",
+		"macro if (c) a",
+		"macro if (c) a else b",
+		"macro o.$field",
+		"macro new $tp()",
+		"macro @:pos(p) 1",
+		"macro @:pos(p) $v{x}",
+		"macro function(x:Int) return x",
+		"macro function(x:Int = 1) return x",
+		"macro function(?x:Int) return x",
+		"macro function<T>(x:T) return x",
+		"macro function<T:String>(x:T) return x"
+	];
+
+	static function main() {
+		final pos = Context.makePosition({min: 0, max: 0, file: "Probe.txt"});
+		for (code in CASES)
+			Sys.println(code + "\n  => " + new haxe.macro.Printer().printExpr(Context.parseInlineString(code, pos)));
+	}
+}

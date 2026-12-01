@@ -57,12 +57,13 @@ npm test
 `npm test` is the complete serialized regression inventory, not the command to
 rerun after every small edit. Core CI routes that inventory by change risk and
 then reports one `Tests` result that fails when any required check fails or is
-incomplete. The inventory has 360 named commands. Q2 target/compiler changes
+incomplete. The inventory has 363 named commands. Q2 target/compiler changes
 run compiler foundations, packaging, five focused groups, two dedicated Neko groups,
 a group of fast tests that CI did not run before the reachability audit
-(`compiler-focused-audit`), a dedicated M14 typed-inference shard
-(`compiler-focused-m14-inference`, running three round-robin partitions so no
-single command exceeds 900 seconds), macro-host integration, portable fixtures, and
+(`compiler-focused-audit`), two parallel M14 typed-inference jobs
+(`compiler-focused-m14-inference-1` and `compiler-focused-m14-inference-2`,
+running six round-robin partitions so no single command exceeds 900 seconds),
+macro-host integration, portable fixtures, and
 snapshots/examples, plus native/plugin smoke checks.
 Core CI also runs once each night on `main` (02:00 UTC). A push to `main` cancels
 the previous push run, so this scheduled run is the one that checks the merged
@@ -83,7 +84,8 @@ npm run test:ci:shard -- --shard compiler-focused-macro-plugins
 npm run test:ci:shard -- --shard compiler-focused-6
 npm run test:ci:shard -- --shard compiler-focused-7
 npm run test:ci:shard -- --shard compiler-focused-8
-npm run test:ci:shard -- --shard compiler-focused-m14-inference
+npm run test:ci:shard -- --shard compiler-focused-m14-inference-1
+npm run test:ci:shard -- --shard compiler-focused-m14-inference-2
 npm run test:ci:shard -- --shard compiler-focused-neko-runtime
 npm run test:ci:shard -- --shard compiler-focused-neko-locals
 npm run test:ci:shard -- --shard macro-host-integration
@@ -140,7 +142,7 @@ When you add a test, do one of these:
 
 - for M14 typed-inference, parser, or macro-syntax tests, add a single `.hxml`
   file under `test/m14-typed-inference-suite/` (auto-discovered and sharded
-  across `test:m14:typed-inference-and-capture:1..3` without touching a shared
+  across `test:m14:typed-inference-and-capture:1..6` without touching a shared
   test list);
 - add its `npm run <script>` to the `npm test` aggregate and assign it to a
   shard in `scripts/ci/core-test-shards.json`;

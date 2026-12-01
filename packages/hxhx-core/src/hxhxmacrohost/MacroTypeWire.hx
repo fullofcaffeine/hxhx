@@ -9,8 +9,9 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	`haxe.macro.Type` values in a project-macro plugin, built from the compiler's answers.
 
 	Why
-	- `Context.typeof`, `Context.follow`, and `Ref.get` need the compiler's types. A plugin cannot
-	  type code itself, so each is a `hxhx-macro-context.v1` request (`MacroContextWire`).
+	- `Context.typeof`, `Context.typeExpr`, `Context.follow`, `TypeTools.toString`, and `Ref.get`
+	  need the compiler's types. A plugin cannot type code itself, so each is a
+	  `hxhx-macro-context.v1` request (`MacroContextWire`).
 	- Upstream encodes types the same way (Haxe 4.3.7 `src/macro/macroApi.ml`, lines 1181-1245):
 	  the shape of a type travels by value, and every `Ref` is a handle that the compiler reads
 	  when the macro calls `get()`.
@@ -21,6 +22,8 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  (name, optional, type) and the result; `TAnonymous` ref; `TDynamic` an optional type.
 	  `TLazy` never travels: the compiler forces lazy types first, as upstream does (line 1219).
 	- A ref is the handle (`int`) and the text `toString()` returns.
+	- `context.typeExpr` answers a type, as `context.typeof` does; `type.toString` sends a type as
+	  `type.follow` does and answers upstream's text for it (`s_type`).
 	- `type.refGet` answers one record: `class`, `enum`, `typedef`, `abstract`, `anonymous`,
 	  `mono` (an optional type), or `fields` (class fields). A record of a kind starts with the
 	  base type facts: pack, name, module, position, private, extern, parameters, metadata, doc.
@@ -28,7 +31,7 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  received them. A stale or unknown handle is an `invalid` error.
 
 	How
-	- `typeof`, `follow`, and each `Ref.get` send one request through `call` (in a plugin,
+	- `typeof`, `typeExpr`, `follow`, `toString`, and each `Ref.get` send one request through `call` (in a plugin,
 	  `HxHxMacroModuleHost.call_host`). A compile error comes back as `haxe.macro.Expr.Error`,
 	  which macro code may catch, as with upstream's typing errors.
 	- Each `Ref` this decoder builds is remembered with its handle (`MacroTypeRefHandles`, one
@@ -41,8 +44,15 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  `docs/00-project/EXPRESSION_MACRO_ARGUMENT_PLAN.md`, "Types in project macros"). Calls that
 	  would change the compiler's state (`exclude`, `MetaAccess.add` and `remove`) and typed
 	  expressions (`ClassField.expr`) fail as `unsupported`.
+	- `typeExpr` gives only the type and position of a typed expression. Its `expr` is
+	  `TIdent(TYPED_EXPR_BODY_PLACEHOLDER)`, a marker that no real typed expression has, and the
+	  compiler counts each such answer (`macro_typed_expr_body_placeholder`). The typed body itself
+	  is `haxe_ocaml-3r8a9`.
 **/
 class MacroTypeWire {
+	/** The identifier in the `expr` of every `typeExpr` answer: hxhx does not send typed bodies yet. */
+	public static inline final TYPED_EXPR_BODY_PLACEHOLDER:String = "<hxhx:typed-expr-body-unsupported>";
+
 	final call:String->String;
 
 	// The handles of the refs built here, one store for each kind of `Ref` a type can hold.
@@ -62,6 +72,29 @@ class MacroTypeWire {
 		final writer = MacroContextWire.request(MacroContextWire.TYPEOF);
 		writer.expr(e);
 		return answer(writer.toString());
+	}
+
+	/**
+		`e` typed at the macro call (`Context.typeExpr`): its type and position. The typed body is
+		the placeholder `TIdent(TYPED_EXPR_BODY_PLACEHOLDER)`, not a value that could pass for a
+		real one, such as `TConst(TNull)`.
+	**/
+	public function typeExpr(e:Expr):TypedExpr {
+		final writer = MacroContextWire.request(MacroContextWire.TYPE_EXPR);
+		writer.expr(e);
+		final t = answer(writer.toString());
+		final typed:TypedExpr = {expr: TIdent(TYPED_EXPR_BODY_PLACEHOLDER), pos: e.pos, t: t};
+		return typed;
+	}
+
+	/** Upstream's text for `t` (`TypeTools.toString`, which is `s_type` in the compiler). */
+	public function toString(t:Type):String {
+		final writer = MacroContextWire.request(MacroContextWire.TYPE_TO_STRING);
+		type(writer, t);
+		final reader = response(writer.toString());
+		final text = reader.string();
+		reader.finish();
+		return text;
 	}
 
 	/** `t` without its typedefs, monomorphs, and `Null` (`Context.follow`); one step when `once`. */

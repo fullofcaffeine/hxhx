@@ -1,4 +1,5 @@
 import haxe.macro.Expr;
+import HxSwitchPattern;
 import HxSourceFunction.HxSourceFunctionKind;
 import HxSourceFunction.HxSourceFunctionPlacement;
 import HxLambdaSignature.HxLambdaParameter;
@@ -14,10 +15,10 @@ import HxLambdaSignature.HxLambdaParameter;
 	with the parser's exact body fingerprint.
 
 	Totality: every `ExprDef` constructor is handled. Constructors with no faithful parser form
-	yet (`ESwitch`, `EDisplay`, `EIs`, metadata other than `@:privateAccess` and `@:markup` on a
-	string, local functions with type parameters, typed constants with suffixes) are rejected with
-	a message that starts with `macro syntax import:`. The caller turns it into a compile error at
-	the macro call.
+	yet (`EDisplay`, `EIs` with a type that is not a path, switch patterns without a parser form,
+	metadata other than `@:privateAccess` and `@:markup` on a string, local functions with type
+	parameters, typed constants with suffixes) are rejected with a message that starts with
+	`macro syntax import:`. The caller turns it into a compile error at the macro call.
 
 	Positions: a returned position that this call exported restores the original `HxPos`. Any
 	other position falls back to the call's first argument start, or to `HxPos.unknown()` when the
@@ -129,8 +130,8 @@ class MacroSyntaxImport {
 					case _: [convert(body, false)];
 				};
 				HxExpr.EWhile(convert(condition, false), entries, isBlock, position(expression), normalWhile ? Normal : DoWhile);
-			case ESwitch(_, _, _):
-				throw failure("switch expressions are not imported yet; their patterns need the parser's pattern model");
+			case ESwitch(subject, cases, otherwise):
+				switchSyntax(subject, cases, otherwise);
 			case ETry(body, catches):
 				if (catches == null || catches.length == 0)
 					throw failure("a try expression has no catch");
@@ -167,10 +168,281 @@ class MacroSyntaxImport {
 						+ entry.name
 						+ "` on an expression is not imported yet; only `@:privateAccess` and `@:markup` are kept by the parser");
 				EPrivateAccess(convert(inner, false), position(expression));
-			case EIs(_, _):
-				throw failure("the `is` operator is not imported yet");
+			case EIs(value, type):
+				HxExpr.EBinop("is", convert(value, false), isOperand(type));
 		};
 	}
+
+	/**
+		The right side of `x is T` in the parser's form. A type path without arguments is the path
+		written as an expression, read with the expression parser exactly as the parser reads it
+		after `is`; a type with arguments is `__hxhx_is_type_arguments` with its compact text.
+		Non-`TPath` complex types are not imported yet and fail closed.
+	**/
+	static function isOperand(type:Null<ComplexType>):HxExpr {
+		if (type == null)
+			throw failure("the `is` operator is missing its type");
+		final written:ComplexType = type;
+		return switch written {
+			case TPath(path) if (path.params == null || path.params.length == 0):
+				final text = typePathText(path);
+				try {
+					HxParser.parseCompleteExprText(text);
+				} catch (error:HxParseError) {
+					throw failure("the `is` type `" + text + "` could not be read: " + error.message);
+				}
+			case TPath(_):
+				ECall(EIdent("__hxhx_is_type_arguments"), [EString(typeText(type))]);
+			case _:
+				throw failure("the type of an `is` operator must be a type path");
+		};
+	}
+
+	/**
+		A switch in the parser's form: one arm per case, a comma list as `POr(alternatives, true)`, a
+		guard as `PGuard`, and every arm body as a source group. A null body is an empty arm; it takes
+		the position of its patterns, where the export placed it. The default becomes the last arm, a
+		wildcard marked as the written `default:` (including an empty `{expr: null, pos: null}` default).
+	**/
+	function switchSyntax(subject:Expr, cases:Array<Case>, otherwise:Null<Expr>):HxExpr {
+		if (cases == null)
+			throw failure("a switch has no case list");
+		final patterns = new Array<HxSwitchPattern>();
+		final bodies = new Array<HxExpr>();
+		for (entry in cases) {
+			if (entry == null)
+				throw failure("a switch case entry is missing");
+			if (entry.values == null || entry.values.length == 0)
+				throw failure("a switch case has no pattern");
+			var pattern = entry.values.length == 1 ? patternOf(entry.values[0]) : POr([for (value in entry.values) patternOf(value)], true);
+			if (entry.guard != null)
+				pattern = PGuard(pattern, convert(entry.guard, false));
+			patterns.push(pattern);
+			bodies.push(entry.expr == null ? ESourceGroup([], position(entry.values[0])) : armBody(entry.expr));
+		}
+		var defaultArm:Null<Int> = null;
+		if (otherwise != null) {
+			defaultArm = patterns.length;
+			patterns.push(PWildcard);
+			bodies.push(otherwise.expr == null ? ESourceGroup([], position(otherwise)) : armBody(otherwise));
+		}
+		return ESwitch(convert(subject, false), patterns, bodies, defaultArm);
+	}
+
+	function armBody(body:Expr):HxExpr {
+		if (body == null || body.expr == null)
+			return ESourceGroup([], body == null ? HxPos.unknown() : position(body));
+		final shape:ExprDef = body.expr;
+		return switch shape {
+			case EBlock(entries): ESourceGroup(statements(entries), position(body));
+			case _: ESourceGroup([convert(body, true)], position(body));
+		};
+	}
+
+	/**
+		A case pattern in the parser's form (`HxParser.parseSwitchPatternAtom`): a qualified name or
+		a name that starts with an upper-case letter is a constructor, any other name a capture, and
+		parentheses only group.
+	**/
+	static function patternOf(pattern:Expr):HxSwitchPattern {
+		if (pattern == null || pattern.expr == null)
+			throw failure("a case pattern is missing");
+		final shape:ExprDef = pattern.expr;
+		return switch shape {
+			case EConst(CIdent("null")): PNull;
+			case EConst(CIdent("true")): PBool(true);
+			case EConst(CIdent("false")): PBool(false);
+			case EConst(CIdent("_")): PWildcard;
+			case EConst(CIdent(name)): isConstructorName(name) ? PEnumValue(identifier(name)) : PBind(identifier(name));
+			case EConst(CString(value, _)): PString(value);
+			case EConst(CInt(text, null)): integerPattern(text, false);
+			case EConst(CFloat(text, null)): floatPattern(text, false);
+			case EUnop(OpNeg, false, inner): negatedPattern(inner);
+			case EField(owner, field, kind):
+				if (kind == Safe)
+					throw failure("safe navigation cannot be used in a case pattern");
+				final charCode = tryCharCodePattern(owner, field);
+				if (charCode != null) charCode else PEnumValue(patternPath(pattern));
+			case ECall(callee, arguments):
+				if (arguments == null)
+					throw failure("a call pattern has no argument list");
+				final name = patternPath(callee);
+				if (name.indexOf(".") < 0 && !isConstructorName(name))
+					throw failure("a call pattern needs a constructor name; `" + name + "` is not one");
+				final last = arguments.length == 0 ? null : arguments[arguments.length - 1];
+				final bareWildcardSuffix = last != null && last.expr != null && last.expr.match(EConst(CIdent("_")));
+				PEnumExtract(name, [for (argument in arguments) patternOf(argument)], bareWildcardSuffix);
+			case EBinop(OpOr, left, right): POr(alternatives(left).concat(alternatives(right)));
+			case EBinop(OpAssign, left, inner): assignCapturePattern(left, inner);
+			case EVars(variables):
+				if (variables == null || variables.length != 1)
+					throw failure("a `var` case pattern must declare one variable");
+				final variable = variables[0];
+				if (variable == null || variable.expr != null || variable.type != null)
+					throw failure("a `var` case pattern cannot carry a type or initializer");
+				PCapture(identifier(variable.name), PWildcard);
+			case EParenthesis(inner): patternOf(inner);
+			case EArrayDecl(items):
+				if (items == null)
+					throw failure("an array pattern has no element list");
+				PArray([for (item in items) patternOf(item)]);
+			case EObjectDecl(fields):
+				if (fields == null)
+					throw failure("an object pattern has no field list");
+				final names = new Array<String>();
+				final patterns = new Array<HxSwitchPattern>();
+				for (field in fields) {
+					if (field == null)
+						throw failure("an object pattern field entry is missing");
+					names.push(field.field);
+					patterns.push(patternOf(field.expr));
+				}
+				PObject(names, patterns);
+			// `case {}:` is an empty block upstream; the parser reads it as an empty object pattern.
+			case EBlock(entries):
+				if (entries != null && entries.length == 0) PObject([], []) else throw failure("a non-empty block is not a case pattern");
+			case ECast(inner, null): PEnumValue(patternPath(inner));
+			case _: throw failure("this case pattern has no parser form yet");
+		};
+	}
+
+	static function negatedPattern(inner:Null<Expr>):HxSwitchPattern {
+		if (inner == null || inner.expr == null)
+			throw failure("a negated case pattern is missing its operand");
+		final shape:ExprDef = inner.expr;
+		return switch shape {
+			case EConst(CInt(text, null)): integerPattern(text, true);
+			case EConst(CFloat(text, null)): floatPattern(text, true);
+			case _: throw failure("only numeric literals can be negated in a case pattern");
+		};
+	}
+
+	static function tryCharCodePattern(owner:Null<Expr>, field:String):Null<HxSwitchPattern> {
+		if (field != "code" || owner == null || owner.expr == null)
+			return null;
+		final shape:ExprDef = owner.expr;
+		return switch shape {
+			case EConst(CString(text, _)):
+				if (text == null || text.length != 1)
+					throw failure("a char-code pattern needs exactly one character");
+				PInt(text.charCodeAt(0));
+			case _:
+				null;
+		};
+	}
+
+	static function assignCapturePattern(left:Null<Expr>, inner:Null<Expr>):HxSwitchPattern {
+		if (left == null || left.expr == null)
+			throw failure("an assignment capture pattern has no target");
+		final shape:ExprDef = left.expr;
+		return switch shape {
+			case EConst(CIdent(name)) if (!isConstructorName(name)):
+				PCapture(identifier(name), patternOf(inner));
+			case _:
+				throw failure("an assignment capture pattern requires a lower-case binding name");
+		};
+	}
+
+	/** The parser flattens `a | b | c` into one or-pattern; a parenthesized one stays nested. */
+	static function alternatives(pattern:Null<Expr>):Array<HxSwitchPattern> {
+		if (pattern == null || pattern.expr == null)
+			throw failure("a case pattern is missing");
+		final shape:ExprDef = pattern.expr;
+		return switch shape {
+			case EBinop(OpOr, left, right): alternatives(left).concat(alternatives(right));
+			case _: [patternOf(pattern)];
+		};
+	}
+
+	static function isConstructorName(name:String):Bool {
+		final first = name == null || name.length == 0 ? 0 : name.charCodeAt(0);
+		return first >= "A".code && first <= "Z".code;
+	}
+
+	static function patternPath(expression:Null<Expr>):String {
+		if (expression == null || expression.expr == null)
+			throw failure("a case pattern name must be a dotted path");
+		final shape:ExprDef = expression.expr;
+		return switch shape {
+			case EConst(CIdent(name)): identifier(name);
+			case EField(owner, field, kind):
+				if (kind == Safe)
+					throw failure("safe navigation cannot be used in a case pattern path");
+				patternPath(owner) + "." + identifier(field);
+			case _: throw failure("a case pattern name must be a dotted path");
+		};
+	}
+
+	static function integerPattern(written:String, negated:Bool):HxSwitchPattern {
+		if (written == null || written.length == 0)
+			throw failure("an integer case pattern is empty");
+		if (negated && StringTools.startsWith(written, "-"))
+			throw failure("integer case pattern `" + written + "` cannot be negated twice");
+		final text = negated ? "-" + written : written;
+		return switch integerConstant(text) {
+			case EInt(value): PInt(value);
+			case EFloat(value):
+				final cleaned = StringTools.replace(written, "_", "");
+				final negative = negated || StringTools.startsWith(cleaned, "-");
+				final magnitude = StringTools.startsWith(cleaned, "-") ? cleaned.substr(1) : cleaned;
+				PFloat(HxFloatPatternText.of(magnitude, Math.abs(value), negative));
+			case _:
+				throw failure("the integer case pattern `" + written + "` is not a number");
+		};
+	}
+
+	static function floatPattern(written:String, negated:Bool):HxSwitchPattern {
+		if (written == null || written.length == 0)
+			throw failure("a float case pattern is empty");
+		final cleaned = StringTools.replace(written, "_", "");
+		final startsNegative = StringTools.startsWith(cleaned, "-");
+		if (negated && startsNegative)
+			throw failure("float case pattern `" + written + "` cannot be negated twice");
+		final negative = negated || startsNegative;
+		final magnitude = startsNegative ? cleaned.substr(1) : cleaned;
+		if (!isValidUnsignedFloatText(magnitude))
+			throw failure("float case pattern `" + written + "` is not a valid Float");
+		final parsed = Std.parseFloat(magnitude);
+		if (Math.isNaN(parsed))
+			throw failure("float case pattern `" + written + "` is not a valid Float");
+		return PFloat(HxFloatPatternText.of(magnitude, parsed, negative));
+	}
+
+	static function isValidUnsignedFloatText(text:String):Bool {
+		if (text == null || text.length == 0)
+			return false;
+		var index = 0;
+		var sawDigit = false;
+		while (index < text.length && isAsciiDigit(text.charCodeAt(index))) {
+			sawDigit = true;
+			index++;
+		}
+		if (index < text.length && text.charCodeAt(index) == ".".code) {
+			index++;
+			while (index < text.length && isAsciiDigit(text.charCodeAt(index))) {
+				sawDigit = true;
+				index++;
+			}
+		}
+		if (!sawDigit)
+			return false;
+		if (index < text.length && (text.charCodeAt(index) == "e".code || text.charCodeAt(index) == "E".code)) {
+			index++;
+			if (index < text.length && (text.charCodeAt(index) == "+".code || text.charCodeAt(index) == "-".code))
+				index++;
+			var sawExpDigit = false;
+			while (index < text.length && isAsciiDigit(text.charCodeAt(index))) {
+				sawExpDigit = true;
+				index++;
+			}
+			if (!sawExpDigit)
+				return false;
+		}
+		return index == text.length;
+	}
+
+	static inline function isAsciiDigit(code:Int):Bool
+		return code >= "0".code && code <= "9".code;
 
 	/**
 		An inline markup literal: `@:markup` on the string of its source text, as Haxe 4.3.7's parser
@@ -358,29 +630,47 @@ class MacroSyntaxImport {
 	}
 
 	/**
-		The parser's two loop bindings: `name in iterable`, and `key => value in iterable`, which
-		the public tree nests as `key => (value in iterable)`. Each level is matched separately;
-		the bootstrap OCaml backend does not lower a structure pattern nested in an enum pattern.
+		A loop whose head is `name in iterable` or `key => value in iterable`, with plain names
+		(not reserved literal/receiver keywords), is the parser's `ESourceFor`. Upstream parses any
+		other head expression (`for (0) "body"`), and the parser keeps it as
+		`__hxhx_for_expression(iterator, body)`. Each level is matched separately because the
+		bootstrap OCaml backend does not lower a structure pattern nested in an enum pattern.
 	**/
 	function sourceFor(iterator:Expr, body:Expr, expression:Expr):HxExpr {
 		if (iterator == null)
 			throw failure("a for loop has no iterator");
 		final shape:ExprDef = iterator.expr;
 		switch shape {
-			case EBinop(OpIn, binding, iterable):
+			case EBinop(OpIn, binding, iterable) if (isLoopName(binding)):
 				return ESourceFor(Value(loopName(binding)), convert(iterable, false), convert(body, false), position(expression));
-			case EBinop(OpArrow, key, valueIterator):
-				if (valueIterator == null)
-					throw failure("a key/value for loop has no value binding");
+			case EBinop(OpArrow, key, valueIterator) if (isLoopName(key) && valueIterator != null):
 				final inner:ExprDef = valueIterator.expr;
 				switch inner {
-					case EBinop(OpIn, value, iterable):
+					case EBinop(OpIn, value, iterable) if (isLoopName(value)):
 						return ESourceFor(KeyValue(loopName(key), loopName(value)), convert(iterable, false), convert(body, false), position(expression));
 					case _:
 				}
 			case _:
 		}
-		throw failure("a for loop iterator must be `name in iterable` or `key => value in iterable`");
+		return ECall(EIdent("__hxhx_for_expression"), [convert(iterator, false), convert(body, false)]);
+	}
+
+	static function isLoopName(binding:Null<Expr>):Bool {
+		if (binding == null || binding.expr == null)
+			return false;
+		final shape:ExprDef = binding.expr;
+		return switch shape {
+			case EConst(CIdent(name)):
+				name != null
+				&& name.length > 0
+				&& name != "true"
+				&& name != "false"
+				&& name != "null"
+				&& name != "this"
+				&& name != "super";
+			case _:
+				false;
+		};
 	}
 
 	static function loopName(binding:Expr):String {

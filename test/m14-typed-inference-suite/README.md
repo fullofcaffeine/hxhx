@@ -4,8 +4,8 @@ Place new M14 regression `.hxml` entry points directly in this directory (one fi
 
 ## How it works
 
-- `scripts/test-m14-typed-inference-and-capture.js` automatically discovers every direct `*.hxml` file in this directory along with the legacy entries in `scripts/test-m14-typed-inference-and-capture.sh`, rejects subdirectories so tests cannot be silently skipped, sorts the combined list deterministically, and splits it round-robin across three CI commands (`test:m14:typed-inference-and-capture:1`, `:2`, and `:3`).
-- `npm run guard:test-entry-reachability` tracks every `*.hxml` file here and verifies that all three shard commands remain wired into CI.
+- `scripts/test-m14-typed-inference-and-capture.js` automatically discovers every direct `*.hxml` file in this directory along with the legacy entries in `scripts/test-m14-typed-inference-and-capture.sh`, rejects subdirectories so tests cannot be silently skipped, sorts the combined list deterministically, and splits it round-robin across six CI commands (`test:m14:typed-inference-and-capture:1` through `:6`, split across two parallel CI jobs).
+- `npm run guard:test-entry-reachability` tracks every `*.hxml` file here and verifies that all six shard commands remain wired into CI.
 - Changes limited to tests in this directory route at Q2 (`target-or-compiler-contract`), matching `test/fixtures/`.
 
 ## Adding a new test

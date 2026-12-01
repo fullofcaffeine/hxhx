@@ -3832,6 +3832,15 @@ class EmitterStage {
 					hints.set(entry.getProjectedName(), entry.getBinding().getType());
 					allowed.set(entry.getProjectedName(), true);
 				}
+				final onArrayAppend:Null<HxExpr->Void> = if (currentTypedInitializer != null) {
+					final init = currentTypedInitializer;
+					value -> backend.ocaml.Stage3OcamlCollectionControl.validate(value, init.requireCollectionControl);
+				} else if (currentTypedFunction != null) {
+					final fn = currentTypedFunction;
+					value -> backend.ocaml.Stage3OcamlCollectionControl.validate(value, fn.requireCollectionControl);
+				} else {
+					null;
+				};
 				return backend.ocaml.Stage3OcamlFunctionBody.render({
 					facts: facts,
 					body: body,
@@ -3840,6 +3849,7 @@ class EmitterStage {
 					isEnumBox: type -> currentEnums != null && currentEnums.runtimeName(type) != null,
 					referenceCarrier: type -> backend.ocaml.Stage3OcamlReferenceCarrier.select(type, currentClassStorage, ocamlTypeFromTy),
 					iterableType: stage3ExactExprType,
+					onArrayAppend: onArrayAppend,
 					renderStatements: (statements,
 						renderReturn) -> stmtListToOcaml(statements, allowed, "HxBlockReturn", arityByIdent, hints, staticImportByIdent, currentPackagePath,
 							moduleNameByPkgAndClass, callSigByCallee, hints, new Map(), null, arguments, renderReturn)

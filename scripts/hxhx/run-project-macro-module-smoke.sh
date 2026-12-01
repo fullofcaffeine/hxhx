@@ -478,6 +478,54 @@ fi
 diff -u "$TYPEOF_DIR/expected.stdout" "$ARTIFACT_DIR/typeof.stdout"
 echo "PROJECT_MACRO_MODULE_TYPEOF:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
 
+# Context.typeExpr and TypeTools.toString (haxe_ocaml-0r5ua) through upstream's typeString helper:
+# the program prints what haxe 4.3.7 prints except on the known gaps (hxhx.stdout, checked by
+# M14MacroTypeStringTest). Each typeExpr answer has a placeholder typed body, which the compile counts.
+TYPE_STRING_DIR="$ROOT/test/fixtures/project-macro-type-string"
+(
+  cd "$TYPE_STRING_DIR"
+  haxe oracle.hxml
+) >"$ARTIFACT_DIR/type_string.oracle.stdout" 2>"$ARTIFACT_DIR/type_string.oracle.stderr"
+diff -u "$TYPE_STRING_DIR/expected.stdout" "$ARTIFACT_DIR/type_string.oracle.stdout"
+compile_app type_string "$TYPE_STRING_DIR/src" Main --hxhx-macro-cache "$CACHE_DIR"
+require_line type_string '^expr_macros_expanded=25$'
+require_line type_string '^macro_typed_expr_body_placeholder=25$'
+if grep -q '^macro_context_unsupported=' "$ARTIFACT_DIR/type_string.compile.stdout"; then
+  echo "Project macro type string step: a Context answer was unsupported" >&2
+  exit 1
+fi
+"$WORK_DIR/app-type_string/out.exe" >"$ARTIFACT_DIR/type_string.stdout" 2>"$ARTIFACT_DIR/type_string.stderr"
+diff -u "$TYPE_STRING_DIR/hxhx.stdout" "$ARTIFACT_DIR/type_string.stdout"
+(
+  cd "$TYPE_STRING_DIR"
+  haxe oracle-tools.hxml
+) >"$ARTIFACT_DIR/type_tools.oracle.stdout" 2>"$ARTIFACT_DIR/type_tools.oracle.stderr"
+diff -u "$TYPE_STRING_DIR/expected-tools.stdout" "$ARTIFACT_DIR/type_tools.oracle.stdout"
+compile_app type_tools "$TYPE_STRING_DIR/src" ToolsMain --hxhx-macro-cache "$CACHE_DIR"
+require_line type_tools '^expr_macros_expanded=1$'
+"$WORK_DIR/app-type_tools/out.exe" >"$ARTIFACT_DIR/type_tools.stdout" 2>"$ARTIFACT_DIR/type_tools.stderr"
+diff -u "$TYPE_STRING_DIR/expected-tools.stdout" "$ARTIFACT_DIR/type_tools.stdout"
+expect_failure type_tools_unsupported "$TYPE_STRING_DIR/src" UnsupportedToolMain \
+  "the project macro plugin compile failed" --hxhx-macro-cache "$CACHE_DIR"
+grep -Fq "haxe.macro.TypeTools" "$ARTIFACT_DIR/type_tools_unsupported.compile.stdout" "$ARTIFACT_DIR/type_tools_unsupported.compile.stderr"
+echo "PROJECT_MACRO_MODULE_TYPE_STRING:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
+
+# A macro that reads the typed body of Context.typeExpr sees the placeholder, not a typed
+# expression (upstream.stdout shows what haxe 4.3.7 prints instead), and the compile counts it.
+# storeTypedExpr is an unsupported Context service, which the compile counts too.
+TYPED_BODY_DIR="$ROOT/test/fixtures/project-macro-typed-expr-body"
+(
+  cd "$TYPED_BODY_DIR"
+  haxe oracle.hxml
+) >"$ARTIFACT_DIR/typed_body.oracle.stdout" 2>"$ARTIFACT_DIR/typed_body.oracle.stderr"
+diff -u "$TYPED_BODY_DIR/upstream.stdout" "$ARTIFACT_DIR/typed_body.oracle.stdout"
+compile_app typed_body "$TYPED_BODY_DIR/src" Main --hxhx-macro-cache "$CACHE_DIR"
+require_line typed_body '^macro_typed_expr_body_placeholder=3$'
+require_line typed_body '^macro_context_unsupported=1$'
+"$WORK_DIR/app-typed_body/out.exe" >"$ARTIFACT_DIR/typed_body.stdout" 2>"$ARTIFACT_DIR/typed_body.stderr"
+diff -u "$TYPED_BODY_DIR/expected.stdout" "$ARTIFACT_DIR/typed_body.stdout"
+echo "PROJECT_MACRO_MODULE_TYPED_EXPR_BODY:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
+
 # A macro that builds TLazy itself runs upstream (expected.stdout), but hxhx has no native form for
 # its function payload: the plugin build fails at that constructor with the emitter's message.
 LAZY_DIR="$ROOT/test/fixtures/project-macro-lazy"

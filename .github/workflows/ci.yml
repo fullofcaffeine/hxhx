@@ -739,10 +739,15 @@ jobs:
             timeout_minutes: 55
             # Report a starved command by name before the job limit.
             command_timeout_seconds: "900"
-          # Split out of compiler-focused-audit after the 89-test m14 suite crossed
-          # the 900s per-command limit on nightly main and PR runs (haxe_ocaml-buhae).
-          - shard: compiler-focused-m14-inference
-            label: Typed inference and capture regressions
+          # Split into six round-robin partitions across two parallel CI jobs after
+          # growing drop-in Stage3 JS tests pushed shard 2/3 past the 900s per-command
+          # limit (haxe_ocaml-buhae, haxe_ocaml-97jia).
+          - shard: compiler-focused-m14-inference-1
+            label: Typed inference and capture regressions (1/2)
+            timeout_minutes: 40
+            command_timeout_seconds: "900"
+          - shard: compiler-focused-m14-inference-2
+            label: Typed inference and capture regressions (2/2)
             timeout_minutes: 40
             command_timeout_seconds: "900"
           - shard: macro-host-integration

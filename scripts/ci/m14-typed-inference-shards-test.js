@@ -4,11 +4,12 @@
  *
  * Verifies:
  * 1. Real repository discovery finds all legacy entries, sorts them
- *    deterministically, and partitions them across shards 1/3..3/3 with no
+ *    deterministically, and partitions them across shards 1/6..6/6 with no
  *    drops, duplicates, or imbalance > 1.
  * 2. Repository wiring in `package.json`, `scripts/ci/core-test-shards.json`,
- *    and `.github/workflows/ci.yml` keeps `--shard 1/3..3/3`, shard command
- *    ownership, and `command_timeout_seconds: "900"` locked together.
+ *    and `.github/workflows/ci.yml` keeps `--shard 1/6..6/6`, the two parallel
+ *    CI jobs (`compiler-focused-m14-inference-1` and `-2`), and
+ *    `command_timeout_seconds: "900"` locked together.
  * 3. Drop-in `.hxml` files under `test/m14-typed-inference-suite/` merge cleanly
  *    with legacy `.sh` entries, ignore non-`.hxml` docs, and fail closed on
  *    subdirectories, missing files, path traversal, duplicates, or unexpected
@@ -98,29 +99,33 @@ function checkRepositoryWiring() {
   )
 
   const shardPlan = JSON.parse(fs.readFileSync(path.join(repoRoot, 'scripts/ci/core-test-shards.json'), 'utf8'))
-  const m14Shard = shardPlan.shards.find(shard => shard.id === 'compiler-focused-m14-inference')
-  assert.ok(m14Shard, 'core-test-shards.json must define compiler-focused-m14-inference')
-  const expectedScriptNames = expectedCommands.map(command => command.replace(/^npm run /, ''))
-  const assignedScripts = Object.entries(shardPlan.assignments)
-    .filter(([, shardId]) => shardId === 'compiler-focused-m14-inference')
-    .map(([scriptName]) => scriptName)
-  assert.deepStrictEqual(
-    assignedScripts,
-    expectedScriptNames,
-    'compiler-focused-m14-inference must own exact ordered m14 shard scripts'
-  )
-
+  const expectedJobs = [
+    { id: 'compiler-focused-m14-inference-1', scripts: expectedCommands.slice(0, 3).map(c => c.replace(/^npm run /, '')) },
+    { id: 'compiler-focused-m14-inference-2', scripts: expectedCommands.slice(3, 6).map(c => c.replace(/^npm run /, '')) }
+  ]
   const ciWorkflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8')
-  const shardBlock = ciWorkflow.match(
-    /- shard:\s*compiler-focused-m14-inference\b[\s\S]*?(?=\n\s*- shard:|\n\s*exclude:|\n\s*steps:)/
-  )
-  assert.ok(shardBlock, 'ci.yml must include matrix entry for compiler-focused-m14-inference')
-  assert.match(shardBlock[0], /timeout_minutes:\s*40\b/, 'compiler-focused-m14-inference must keep timeout_minutes: 40')
-  assert.match(
-    shardBlock[0],
-    /command_timeout_seconds:\s*"900"/,
-    'compiler-focused-m14-inference must keep command_timeout_seconds: "900"'
-  )
+  for (const job of expectedJobs) {
+    const m14Shard = shardPlan.shards.find(shard => shard.id === job.id)
+    assert.ok(m14Shard, `core-test-shards.json must define ${job.id}`)
+    const assignedScripts = Object.entries(shardPlan.assignments)
+      .filter(([, shardId]) => shardId === job.id)
+      .map(([scriptName]) => scriptName)
+    assert.deepStrictEqual(
+      assignedScripts,
+      job.scripts,
+      `${job.id} must own exact ordered m14 shard scripts`
+    )
+    const shardBlock = ciWorkflow.match(
+      new RegExp(`- shard:\\s*${job.id}\\b[\\s\\S]*?(?=\\n\\s*- shard:|\\n\\s*exclude:|\\n\\s*steps:)`)
+    )
+    assert.ok(shardBlock, `ci.yml must include matrix entry for ${job.id}`)
+    assert.match(shardBlock[0], /timeout_minutes:\s*40\b/, `${job.id} must keep timeout_minutes: 40`)
+    assert.match(
+      shardBlock[0],
+      /command_timeout_seconds:\s*"900"/,
+      `${job.id} must keep command_timeout_seconds: "900"`
+    )
+  }
 }
 
 function checkDropInAndValidation() {

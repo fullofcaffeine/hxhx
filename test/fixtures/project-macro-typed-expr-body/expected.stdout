@@ -1,0 +1,3 @@
+TIdent(<hxhx:typed-expr-body-unsupported>) : Int
+TIdent(<hxhx:typed-expr-body-unsupported>) : String
+not stored: macro context: unsupported: Context service `context.storeTypedExpr` is not available in hxhx yet
