@@ -1925,14 +1925,27 @@ class OcamlBuilder {
 		}
 	}
 
-	/** Uses the shared nullable invocation sequence without changing other call forms. */
+	/** Returns whether a callee directly names a static Haxe method (never null). */
+	static function isDirectStaticMethodCallee(callee:TypedExpr):Bool {
+		return switch (unwrap(callee).expr) {
+			case TField(_, FStatic(_, cfRef)):
+				cfRef.get().kind.match(FMethod(_));
+			case _:
+				false;
+		};
+	}
+
+	/** Uses the shared nullable/null-checked invocation sequence without changing other call forms. */
 	function buildFunctionValueCall(callee:TypedExpr, arguments:Array<OcamlExpr>):OcamlExpr {
 		final functionType = nullableCallableType(callee.t);
 		final value = buildExpr(callee);
 		if (isCallableViewLocal(callee))
 			return OcamlExpr.EApp(reflaxe.ocaml.ast.OcamlCallableViewSyntax.invocation(value), arguments);
-		return functionType == null ? OcamlExpr.EApp(value,
-			arguments) : reflaxe.ocaml.ast.OcamlNullableFunctionSyntax.call(value, arguments, typeExprFromHaxeType(functionType), freshTmp);
+		if (functionType != null)
+			return reflaxe.ocaml.ast.OcamlNullableFunctionSyntax.call(value, arguments, typeExprFromHaxeType(functionType), freshTmp);
+		if (isDirectStaticMethodCallee(callee) || unwrap(callee).expr.match(TFunction(_)))
+			return OcamlExpr.EApp(value, arguments);
+		return reflaxe.ocaml.ast.OcamlNullableFunctionSyntax.callTyped(value, arguments, freshTmp);
 	}
 
 	/**
@@ -2011,9 +2024,15 @@ class OcamlBuilder {
 					final name = freshTmp("call_callee");
 					materialized.push({name: name, value: buildExpr(callee)});
 					final functionType = nullableCallableType(callee.t);
-					target = call.callbackInvocation != null
-						|| isCallableViewLocal(callee) ? reflaxe.ocaml.ast.OcamlCallableViewSyntax.invocation(OcamlExpr.EIdent(name)) : functionType == null ? OcamlExpr.EIdent(name) : reflaxe.ocaml.ast.OcamlNullableFunctionSyntax.recover(OcamlExpr.EIdent(name),
-							typeExprFromHaxeType(functionType), freshTmp);
+					target = if (call.callbackInvocation != null || isCallableViewLocal(callee)) {
+						reflaxe.ocaml.ast.OcamlCallableViewSyntax.invocation(OcamlExpr.EIdent(name));
+					} else if (functionType != null) {
+						reflaxe.ocaml.ast.OcamlNullableFunctionSyntax.recover(OcamlExpr.EIdent(name), typeExprFromHaxeType(functionType), freshTmp);
+					} else if (isDirectStaticMethodCallee(callee) || unwrap(callee).expr.match(TFunction(_))) {
+						OcamlExpr.EIdent(name);
+					} else {
+						reflaxe.ocaml.ast.OcamlNullableFunctionSyntax.guardCallable(OcamlExpr.EIdent(name), freshTmp);
+					};
 				case OcamlCallEvaluationStepKind.MaterializeReceiver:
 					if (callee == null)
 						return callPlanInvariant('call "${call.id}" has no typed instance receiver occurrence', position);
