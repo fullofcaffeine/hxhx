@@ -31,11 +31,18 @@ typedef FunctionRenderInput = {
 		Array loop has a native adapter here (`HxBootArray.iter`); see `validate`.
 	**/
 	final ?iterableType:HxExpr->Null<TyType>;
+
+	/**
+		Validates each lowered `ArrayAppend` inside this block function (for example from an
+		inlined `Array.map` or array comprehension, `haxe_ocaml-hoxig`). Absent means any
+		`ArrayAppend` fails closed in `TypedControlStatements`.
+	**/
+	final ?onArrayAppend:HxExpr->Void;
 }
 
 /** Each closure owns a return exception; the nearest invocation catches its own exit. */
 function render(input:FunctionRenderInput):String {
-	final selected = plan(input.facts, input.body, input.isEnumBox, input.referenceCarrier, input.iterableType);
+	final selected = plan(input.facts, input.body, input.isEnumBox, input.referenceCarrier, input.iterableType, input.onArrayAppend);
 	if (input.names == null)
 		throw "OCaml block function requires its local naming owner";
 	final arguments = switch input.facts.expression {
@@ -96,7 +103,7 @@ function render(input:FunctionRenderInput):String {
 	A reference result uses the carrier `referenceCarrier` selects for it.
  */
 function plan(facts:TypedBackendLambdaOccurrence, body:HxExpr, ?isEnumBox:TyType->Bool, ?referenceCarrier:TyType->Null<String>,
-		?iterableType:HxExpr->Null<TyType>):FunctionStatements {
+		?iterableType:HxExpr->Null<TyType>, ?onArrayAppend:HxExpr->Void):FunctionStatements {
 	if (facts == null)
 		throw "OCaml block function requires its exact lambda facts";
 	switch facts.expression {
@@ -121,7 +128,7 @@ function plan(facts:TypedBackendLambdaOccurrence, body:HxExpr, ?isEnumBox:TyType
 	for (type in facts.getReturnTypes())
 		Stage3OcamlCallableConversion.validateReturn(type, result);
 	final mapped:Array<{statement:HxStmt, fact:TypedBackendReturnOccurrence}> = [];
-	final statements = TypedControlStatements.functionBody(body, null, null, (expression, statement) -> {
+	final statements = TypedControlStatements.functionBody(body, null, onArrayAppend, (expression, statement) -> {
 		mapped.push({statement: statement, fact: facts.requireReturn(expression)});
 	});
 	var returns = 0;

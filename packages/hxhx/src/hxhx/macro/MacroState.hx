@@ -234,9 +234,23 @@ class MacroState {
 	public static function getContextUnsupported():Int
 		return contextUnsupported;
 
+	/**
+		`Context.typeExpr` answers in this request (`MacroTypeServices.typeExpr`). Each one has a real
+		type but a placeholder typed body (`MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER`), so the
+		compiler prints the count apart from `contextUnsupported`.
+	**/
+	static var typedExprBodyPlaceholders = 0;
+
+	public static function noteTypedExprBodyPlaceholder():Void
+		typedExprBodyPlaceholders++;
+
+	public static function getTypedExprBodyPlaceholders():Int
+		return typedExprBodyPlaceholders;
+
 	/** A new request starts with no Context answers and no type handles. */
 	public static function clearContextRequests():Void {
 		contextUnsupported = 0;
+		typedExprBodyPlaceholders = 0;
 		MacroTypeHandles.reset();
 	}
 

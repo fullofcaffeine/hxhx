@@ -238,6 +238,9 @@ class TyperStage {
 				return true;
 			if (target.isAnonymous() && target.getAnonymousFieldNames().length == 0)
 				return TyEmptyObjectConstraint.accepts(actual, index);
+			final constructible = TyConstructibleBound.accepts(index, target, actual, (expected, constructor) -> constructorFits(expected, constructor, index));
+			if (constructible != null)
+				return constructible;
 			final owner = target.getNominalIdentity();
 			if (owner != null && actual.getNominalIdentity() != null) {
 				final ancestor = TyNominalAncestor.view(index, actual, owner);
@@ -245,6 +248,26 @@ class TyperStage {
 			}
 			return overloadArgScore(target, actual, [], index) >= 0;
 		});
+	}
+
+	/**
+		Whether a constructor of type `constructor` can stand where a function of type `expected` is
+		required: each of `expected`'s parameter types must be accepted by the constructor's
+		parameter (contravariant), and a Void result accepts any constructor (tUnification.ml:824-838
+		unifies the constructor field type with Constructible's argument).
+	**/
+	static function constructorFits(expected:TyType, constructor:TyType, index:TyperIndex):Bool {
+		if (!expected.isFunction() || !constructor.isFunction())
+			return expected.isDynamic();
+		final want = expected.getFunctionArguments();
+		final have = constructor.getFunctionArguments();
+		if (want.length != have.length)
+			return false;
+		for (slot in 0...want.length)
+			if (!constraintAccepts(have[slot], want[slot], index))
+				return false;
+		final result = expected.getFunctionReturn();
+		return result == null || result.isVoid() || constraintAccepts(result, constructor.getFunctionReturn(), index);
 	}
 
 	/** The top-level `Any` abstract from the standard library, not a user type spelled `pkg.Any`. */
@@ -947,7 +970,17 @@ class TyperStage {
 					// null must retain its value and skip conversion effects.
 					final storageType = expected.isNullable() && !value.getType().isNullLiteral() ? expected.unwrapNull() : expected;
 					final storage = TyImplicitConversionPlan.select(context.getIndex(), storageType, value.getType());
-					return storage != null && storage.isRepresentationPreservingAbstractConversion() ? storage.apply(value) : value;
+					if (storage != null && storage.isRepresentationPreservingAbstractConversion())
+						return storage.apply(value);
+					// A structure destination reads an abstract value through the declared `to` type
+					// that supplies it (`Wrapped<Array<Int>>` as an `Iterable<Int>`); the view keeps the
+					// storage and shows backends the members they retain (haxe_ocaml-uyvpx).
+					if (storageType.isAnonymous() && !value.getType().isAnonymous())
+						for (view in TyAbstractConversionViews.declaredOutputs(context.getIndex(), value.getType()))
+							if (TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"),
+								TyInferenceSolver.fromType(view), storageType))
+								return TypedExpr.castValue(value, view.getDisplay(), view, value.getPosition(), true);
+					return value;
 				},
 				indexedUpdate: function(expression, position, environment) {
 					final outcome = environment.getInference().indexedUpdateOutcome(expression, environment);
@@ -1502,7 +1535,17 @@ class TyperStage {
 		for (argumentIndex in 0...functionArgs.length) {
 			final arg = functionArgs[argumentIndex];
 			final name = HxFunctionArg.getName(arg);
-			final ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg), ctx);
+			var ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg), ctx);
+			// In macro context, an omitted required macro parameter defaults to `haxe.macro.Expr`
+			// (`TyperIndex`). If `haxe.macro.Expr` was not indexed before the macro module (for
+			// example when the module omitted `import haxe.macro.Expr`), load and resolve it lazily.
+			final rawHint = HxFunctionArg.getTypeHint(arg);
+			if (ty.isUnresolved()
+				&& ctx.hasLoader()
+				&& semanticDeclaration != null
+				&& TyMacroCallSignature.isMacro(semanticDeclaration)
+				&& (rawHint == null || StringTools.trim(rawHint).length == 0))
+				ty = resolveTypeInContext(ty, ctx, [], HxFunctionDecl.getPos(fn));
 			validateClassArguments(ty, ctx, HxFunctionDecl.getPos(fn));
 			params.push(new TySymbol(name, TyFunctionParameter.declarationBodyType(ty, arg),
 				TyLocalId.forSourceDeclaration(functionIdentity, argumentIndex, Parameter, name), Parameter));
@@ -2083,7 +2126,8 @@ class TyperStage {
 		compared structurally so `Array<T>` can accept `Array<String>` without
 		turning the backend carrier into the binding key.
 	**/
-	static function overloadArgScore(expected:TyType, actual:TyType, methodTypeParameters:Array<TyTypeParameterId>, semanticIndex:TyperIndex):Int {
+	static function overloadArgScore(expected:TyType, actual:TyType, methodTypeParameters:Array<TyTypeParameterId>, semanticIndex:TyperIndex,
+			viewDepth:Int = 0):Int {
 		if (expected == null || actual == null)
 			return -1;
 		final classScheme = actual.getClassValueScheme();
@@ -2122,6 +2166,17 @@ class TyperStage {
 		// Selection owns a private solver; ranking must not mutate caller inference.
 		if (TyAbstractMethodConversion.select(semanticIndex, expected, actual) != null)
 			return 1;
+		// A parameter that names this method's own type parameters accepts a value that converts
+		// to it through an abstract cast, as upstream unifies with those parameters still open
+		// (haxe_ocaml-uyvpx). Selection specializes the parameter; the ordinary conversion then emits it.
+		if (viewDepth < 2 && namesMethodParameter(expected, methodTypeParameters)) {
+			for (view in TyAbstractConversionViews.outputs(semanticIndex, actual))
+				if (overloadArgScore(expected, view, methodTypeParameters, semanticIndex, viewDepth + 1) >= 0)
+					return 1;
+			for (view in TyAbstractConversionViews.inputs(semanticIndex, expected))
+				if (overloadArgScore(view, actual, methodTypeParameters, semanticIndex, viewDepth + 1) >= 0)
+					return 1;
+		}
 		final structural = TyStructuralArgument.compatibility(semanticIndex, expected, actual, methodTypeParameters);
 		if (structural != null)
 			return structural == Compatible ? 3 : -1;
@@ -2212,6 +2267,15 @@ class TyperStage {
 			score += argScore;
 		}
 		return TyMethodGenericBinding.argumentsAreConsistent(sig, argTypes, suppliedArity, methodTypeParameters, semanticIndex) ? score : -1;
+	}
+
+	static function namesMethodParameter(type:TyType, methodTypeParameters:Array<TyTypeParameterId>):Bool {
+		if (methodTypeParameters.length == 0)
+			return false;
+		for (parameter in TyTypeSubstitution.parameterIdentities(type))
+			if (methodTypeParameters.filter(owned -> owned.equals(parameter)).length > 0)
+				return true;
+		return false;
 	}
 
 	/** Align a candidate with the same structural and conversion rules used for its overload score. */
@@ -3047,9 +3111,26 @@ class TyperStage {
 		if (TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(receiverType, field, ctx), field) != null)
 			return null;
 		final extensionArguments = [receiver].concat(args == null ? [] : args);
+		// Haxe 4.3.7 skips a `using` candidate whose receiver fails to unify, including a failed
+		// type-parameter constraint, and tries the next one (haxe_ocaml-5l9ut). When every candidate
+		// was skipped that way, the receiver has no such field.
+		var rejected = false;
 		for (extension in ctx.extensionMethods(field, receiverType)) {
-			final resolution = resolveMethodCall(extension.getDeclaringProvider(), extension.getMemberName(), true, extensionArguments,
-				inferenceScope.copyForInference(), ctx, pos, extension.getCandidates());
+			final resolution = try {
+				resolveMethodCall(extension.getDeclaringProvider(), extension.getMemberName(), true, extensionArguments, inferenceScope.copyForInference(),
+					ctx, pos, extension.getCandidates());
+			} catch (error:TyperError) {
+				// Upstream also skips a candidate whose first parameter does not accept the receiver;
+				// a candidate that accepts it is selected, and its argument errors are reported
+				// (haxe_ocaml-cd3jc).
+				final skipped = StringTools.startsWith(error.getMessage(), "Constraint check failure for ")
+					|| (StringTools.startsWith(error.getMessage(), "No compatible method signature for ")
+						&& !extensionAcceptsReceiver(extension, receiverType, ctx));
+				if (!skipped)
+					throw error;
+				rejected = true;
+				continue;
+			}
 			if (resolution.declaration != null) {
 				if (applyContext && resolution.order != null && resolution.actual != null) {
 					final expected = resolution.order.sourceContexts(TyMethodGenericBinding.specializeParameters(resolution.declaration,
@@ -3065,7 +3146,22 @@ class TyperStage {
 				};
 			}
 		}
+		if (rejected)
+			throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(receiverType).getDisplay() + " has no field " + field);
 		return null;
+	}
+
+	/** Whether some candidate of `extension` takes `receiver` as its first argument. **/
+	static function extensionAcceptsReceiver(extension:TyExtensionMethod, receiver:TyType, ctx:TyperContext):Bool {
+		for (candidate in extension.getCandidates()) {
+			final declaration = extension.getDeclaringProvider().declarationForSignature(candidate);
+			final arguments = candidate.getArgs();
+			if (arguments.length == 0)
+				continue;
+			if (overloadArgScore(arguments[0], receiver, TyMethodGenericBinding.inferableTypeParameters(declaration), ctx.getIndex()) >= 0)
+				return true;
+		}
+		return false;
 	}
 
 	/**
@@ -3913,7 +4009,14 @@ class TyperStage {
 			&& result.unwrapNull().getNominalIdentity() != null
 			&& !result.hasUnknownComponent()) {
 			final validation = new TyInferenceSolver("structural-assignment");
+			// A declared `to` type keeps the storage, so it may supply the structure:
+			// `Foo<Array<Int>>` declared `to T` is an `Iterable<Int>` (haxe_ocaml-uyvpx).
+			final throughDeclaredCast = TyAbstractConversionViews.declaredOutputs(ctx.getIndex(), result.unwrapNull())
+				.filter(view -> TyStructuralConstraint.constrain(ctx.getIndex(), new TyInferenceSolver("structural-assignment"),
+					TyInferenceSolver.fromType(view), expectedResult.unwrapNull()))
+				.length > 0;
 			if (!TyStructuralConstraint.constrain(ctx.getIndex(), validation, TyInferenceSolver.fromType(result.unwrapNull()), expectedResult.unwrapNull())
+				&& !throughDeclaredCast
 				&& TyAbstractMethodConversion.select(ctx.getIndex(), expectedResult, result) == null)
 				throw new TyperError(ctx.getFilePath(), pos, "class value does not satisfy its structural type");
 		}

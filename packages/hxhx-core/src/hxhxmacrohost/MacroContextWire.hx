@@ -45,7 +45,14 @@ class MacroContextWire {
 	public static inline final DEFINE_MODULE:String = "context.defineModule";
 	public static inline final DEFINE_TYPE:String = "context.defineType";
 	public static inline final TYPEOF:String = "context.typeof";
+	public static inline final TYPE_EXPR:String = "context.typeExpr";
 	public static inline final FOLLOW:String = "type.follow";
+	public static inline final TYPE_TO_STRING:String = "type.toString";
+
+	/** Typed bodies are not sent yet (`haxe_ocaml-2k0b2`): the compiler answers these `unsupported`. */
+	public static inline final GET_TYPED_EXPR:String = "context.getTypedExpr";
+
+	public static inline final STORE_TYPED_EXPR:String = "context.storeTypedExpr";
 	public static inline final REF_GET:String = "type.refGet";
 
 	public static inline final ERROR:String = "error";

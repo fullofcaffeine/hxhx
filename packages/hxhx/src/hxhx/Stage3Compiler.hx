@@ -609,6 +609,8 @@ class Stage3Compiler {
 			requestOutput.stdoutLine("expr_macros_expanded=" + macroPass.expandedCount);
 			if (hxhx.macro.MacroState.getContextUnsupported() > 0)
 				requestOutput.stdoutLine("macro_context_unsupported=" + hxhx.macro.MacroState.getContextUnsupported());
+			if (hxhx.macro.MacroState.getTypedExprBodyPlaceholders() > 0)
+				requestOutput.stdoutLine("macro_typed_expr_body_placeholder=" + hxhx.macro.MacroState.getTypedExprBodyPlaceholders());
 			if (macroPass.unexecuted.length > 0) {
 				requestOutput.stdoutLine("expr_macros_unexecuted=" + macroPass.unexecuted.length);
 				for (position in 0...macroPass.unexecuted.length) {

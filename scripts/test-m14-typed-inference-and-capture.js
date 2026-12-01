@@ -32,7 +32,7 @@ const path = require('path')
 const LEGACY_SCRIPT_RELATIVE = 'scripts/test-m14-typed-inference-and-capture.sh'
 const DROP_IN_DIR_RELATIVE = 'test/m14-typed-inference-suite'
 const DEFAULT_REPO_ROOT = path.resolve(__dirname, '..')
-const DEFAULT_SHARD_COUNT = 3
+const DEFAULT_SHARD_COUNT = 6
 const LEGACY_PREAMBLE_PATTERNS = [/^set\s+/, /^cd\s+/]
 
 function fail(message) {

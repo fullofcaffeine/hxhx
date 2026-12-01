@@ -111,7 +111,7 @@ class M14MacroContextTypeTest {
 	}
 
 	/** The typer of the fixture's `Main` class, as the expression macro pass builds it for a call. */
-	static function typerAt(file:String):hxhx.macro.MacroCallTyper {
+	public static function typerAt(file:String):hxhx.macro.MacroCallTyper {
 		final source = File.getContent(file);
 		final parsed = ParserStage.parse(source, file);
 		final resolved = new ResolvedModule("Main", file, parsed);
