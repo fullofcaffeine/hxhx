@@ -24,6 +24,8 @@ class InProcMacroRuntime {
 			expandExpr: impl.expandExpr,
 			expandSelected: impl.expandSelected,
 			loadProjectMacroPlugin: impl.loadNativeModule,
+			loadInitMacroPlugin: impl.loadInitNativeModule,
+			runInitDeclaration: impl.runInitDeclaration,
 			close: impl.close
 		};
 	}

@@ -34,11 +34,23 @@ typedef MacroRuntimeSession = {
 	function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult;
 
 	/**
-		Load one validated project-macro plugin into this session and return the declarations it
-		registered, in order. A session accepts at most one plugin; only the in-process runtime can
-		load one (the external host has no structured dispatch method yet).
+		Load one validated project-macro plugin for expression macros into this session and return
+		the declarations it registered, in order. Reloading replaces only the expression-macro
+		worker without disturbing any loaded init-macro worker or its hooks.
 	**/
 	function loadProjectMacroPlugin(artifactPath:String, pluginId:String):Array<String>;
+
+	/**
+		Load one validated project-macro plugin for CLI `--macro` initialization calls into this
+		session and return the declarations it registered, in order.
+	**/
+	function loadInitMacroPlugin(artifactPath:String, pluginId:String):Array<String>;
+
+	/**
+		Invoke one `--macro` initialization declaration registered by the loaded init-macro plugin
+		with constant arguments encoded as `haxe.macro.Expr.ExprDef`.
+	**/
+	function runInitDeclaration(declarationKey:String, arguments:Array<haxe.macro.Expr.ExprDef>):String;
 
 	function close():Void;
 }

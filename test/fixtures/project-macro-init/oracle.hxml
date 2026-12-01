@@ -1,0 +1,4 @@
+-cp src
+--macro InitMacros.init("alpha", 7)
+-main Main
+--interp

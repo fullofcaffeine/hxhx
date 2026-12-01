@@ -42,6 +42,8 @@ class MacroRuntimeMode {
 					expandExpr: impl.expandExpr,
 					expandSelected: impl.expandSelected,
 					loadProjectMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
+					loadInitMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
+					runInitDeclaration: externalHostCannotRunInitDeclaration,
 					close: impl.close
 				};
 				#end
@@ -57,6 +59,14 @@ class MacroRuntimeMode {
 			+ "` ("
 			+ pluginId
 			+ ")";
+	}
+
+	static function externalHostCannotRunInitDeclaration(declarationKey:String, arguments:Array<haxe.macro.Expr.ExprDef>):String {
+		throw "the external macro host cannot run project init macro declaration `"
+			+ declarationKey
+			+ "` ("
+			+ (arguments == null ? 0 : arguments.length)
+			+ " args)";
 	}
 
 	public static function emitMarker(mode:String, ?output:CompilationRequestOutput):Void {

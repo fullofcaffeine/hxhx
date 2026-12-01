@@ -286,6 +286,19 @@ class Stage3ProjectMacroPlugins {
 	}
 
 	static function request(declarations:Array<String>, inputs:Stage3ProjectMacroPluginInputs, output:CompilationRequestOutput):ProjectMacroPluginRequest {
+		return buildPluginRequest(declarations, [], false, inputs, output);
+	}
+
+	/**
+		Build a `ProjectMacroPluginRequest` shared by expression-macro and `--macro` init plugins.
+
+		Callers pass expression-macro keys in `declarations`, `--macro` init keys in
+		`initDeclarations`, and `hookRunner = true` when the plugin must register
+		`MacroDeclarationPlugin.HOOK_DISPATCH_KEY` to execute `Context.onAfterTyping` /
+		`onGenerate` / `onAfterGenerate` callbacks.
+	**/
+	public static function buildPluginRequest(declarations:Array<String>, initDeclarations:Array<String>, hookRunner:Bool,
+			inputs:Stage3ProjectMacroPluginInputs, ?output:CompilationRequestOutput):ProjectMacroPluginRequest {
 		final repoRoot = Stage3PathSupport.inferRepoRootForScripts();
 		if (repoRoot.length == 0)
 			throw "cannot locate the hxhx sources that project macro plugins are built with (set HXHX_REPO_ROOT)";
@@ -294,6 +307,8 @@ class Stage3ProjectMacroPlugins {
 			throw "no cache directory for project macro plugins (set HOME or pass --hxhx-macro-cache <dir>)";
 		return {
 			declarations: declarations,
+			initDeclarations: initDeclarations,
+			hookRunner: hookRunner,
 			macroClassPaths: inputs.macroClassPaths,
 			classPaths: inputs.classPaths,
 			defines: inputs.defines,
@@ -313,7 +328,7 @@ class Stage3ProjectMacroPlugins {
 			artifactKind: hxhx.macro.InProcMacroRuntime.pluginArtifactKind(),
 			lockTimeoutSeconds: 1900.0,
 			buildTimeoutSeconds: buildTimeoutSeconds(),
-			progress: line -> output.stdoutLine(line)
+			progress: line -> CompilationRequestOutput.writeStdoutLine(output, line)
 		};
 	}
 }
@@ -362,6 +377,8 @@ private class ProjectMacroCallDispatch {
 			expandExpr: target.expandExpr,
 			expandSelected: expandSelected,
 			loadProjectMacroPlugin: target.loadProjectMacroPlugin,
+			loadInitMacroPlugin: target.loadInitMacroPlugin,
+			runInitDeclaration: target.runInitDeclaration,
 			close: target.close
 		};
 	}
