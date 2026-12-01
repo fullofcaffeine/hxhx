@@ -5395,10 +5395,16 @@ class OcamlBuilder {
 														}
 
 														inline function runtimeCreateEnum():OcamlExpr {
-															return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [
-																OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxType"), "createEnum"),
-																	[buildExpr(args[0]), buildExpr(args[1]), paramsExpr])
-															]);
+															final raw = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxType"), "createEnum"),
+																[buildExpr(args[0]), buildExpr(args[1]), paramsExpr]);
+															final conversion = OcamlValueConversion.between(OcamlValueCarrier.DynamicObj,
+																OcamlValueConversion.carrierOf(e.t));
+															return switch (conversion) {
+																case null:
+																	OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [raw]);
+																case _:
+																	applyValueConversion(conversion, raw);
+															};
 														}
 
 														switch (enumExpr.expr) {
@@ -5509,10 +5515,16 @@ class OcamlBuilder {
 														}
 
 														inline function runtimeCreateEnumIndex():OcamlExpr {
-															return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [
-																OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxType"), "createEnumIndex"),
-																	[buildExpr(args[0]), buildExpr(idxExpr), paramsExpr])
-															]);
+															final raw = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxType"), "createEnumIndex"),
+																[buildExpr(args[0]), buildExpr(idxExpr), paramsExpr]);
+															final conversion = OcamlValueConversion.between(OcamlValueCarrier.DynamicObj,
+																OcamlValueConversion.carrierOf(e.t));
+															return switch (conversion) {
+																case null:
+																	OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [raw]);
+																case _:
+																	applyValueConversion(conversion, raw);
+															};
 														}
 
 														switch (enumExpr.expr) {

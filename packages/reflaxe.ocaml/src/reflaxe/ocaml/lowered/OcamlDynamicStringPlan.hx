@@ -98,6 +98,12 @@ class OcamlDynamicStringModel {
 			// so `HxDynamic.toStdString` prints it instead of falling through to `<unsupported>`.
 			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isUnresolvedMonoType(inner)):
 				OcamlDynamicStringStrategy.BoxWithObjRepr;
+			// `EnumValue` (`@:coreType abstract EnumValue`) carries a boxed `HxEnum` / `Obj.t`
+			// value at runtime; print it through `HxDynamic.toStdString` rather than `<unsupported>`.
+			case TAbstract(abstractRef, _) if (isCoreEnumValue(abstractRef.get())):
+				OcamlDynamicStringStrategy.DirectCarrier;
+			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isCoreEnumValueType(inner)):
+				OcamlDynamicStringStrategy.DirectCarrier;
 			case TAbstract(_, _):
 				null;
 			case TInst(classRef, _):
@@ -160,6 +166,17 @@ class OcamlDynamicStringModel {
 	static function isUnresolvedMonoType(type:Type):Bool {
 		return switch (followNoAbstracts(type)) {
 			case TMono(_): true;
+			case _: false;
+		};
+	}
+
+	static function isCoreEnumValue(abstractType:AbstractType):Bool {
+		return abstractType.pack.length == 0 && abstractType.name == "EnumValue";
+	}
+
+	static function isCoreEnumValueType(type:Type):Bool {
+		return switch (followNoAbstracts(type)) {
+			case TAbstract(abstractRef, _): isCoreEnumValue(abstractRef.get());
 			case _: false;
 		};
 	}
