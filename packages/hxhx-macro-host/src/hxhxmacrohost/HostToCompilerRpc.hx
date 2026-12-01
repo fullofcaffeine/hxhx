@@ -25,9 +25,17 @@ package hxhxmacrohost;
 	- This is intentionally minimal: it assumes “one outstanding reverse call at a time” and does
 	  not yet attempt to process compiler-initiated inbound requests while waiting.
 **/
+private class LocalRpcHandlerBox {
+	public final call:(method:String, tail:String) -> String;
+
+	public function new(call:(method:String, tail:String) -> String) {
+		this.call = call;
+	}
+}
+
 class HostToCompilerRpc {
 	static var nextId:Int = -1;
-	static var localHandler:Null<(method:String, tail:String) -> String> = null;
+	static var localHandler:Null<LocalRpcHandlerBox> = null;
 
 	static inline function isTrueEnv(name:String):Bool {
 		final v = Sys.getEnv(name);
@@ -87,7 +95,7 @@ class HostToCompilerRpc {
 		  RPC still goes over stdio.
 	**/
 	public static function setLocalHandler(handler:(method:String, tail:String) -> String):Void {
-		localHandler = handler;
+		localHandler = handler == null ? null : new LocalRpcHandlerBox(handler);
 	}
 
 	public static function clearLocalHandler():Void {
@@ -95,11 +103,9 @@ class HostToCompilerRpc {
 	}
 
 	public static function call(method:String, tail:String):String {
-		if (localHandler != null) {
-			// Keep the optional test-local handler on the same dynamic-call boundary used elsewhere.
-			// Native OCaml lowering currently stores nullable function values as raw `Obj.t`, so
-			// direct `localHandler(method, tail)` can degrade into applying an untyped value.
-			return cast Reflect.callMethod(null, cast localHandler, [method, tail]);
+		final handler = localHandler;
+		if (handler != null) {
+			return handler.call(method, tail);
 		}
 		final id = nextId--;
 		if (traceEnabled())
