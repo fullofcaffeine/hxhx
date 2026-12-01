@@ -52,7 +52,10 @@ const M14_RUNNER_FILE = 'scripts/test-m14-typed-inference-and-capture.js'
 const M14_SHARD_COMMANDS = [
   'test:m14:typed-inference-and-capture:1',
   'test:m14:typed-inference-and-capture:2',
-  'test:m14:typed-inference-and-capture:3'
+  'test:m14:typed-inference-and-capture:3',
+  'test:m14:typed-inference-and-capture:4',
+  'test:m14:typed-inference-and-capture:5',
+  'test:m14:typed-inference-and-capture:6'
 ]
 const TEXT_EXTENSIONS = new Set(['.js', '.cjs', '.mjs', '.sh', '.hxml', '.hx', '.json', '.py', '.yml', '.yaml'])
 const BEAD_PATTERN = /^haxe_ocaml-[a-z0-9]+(\.[0-9]+)*$/
