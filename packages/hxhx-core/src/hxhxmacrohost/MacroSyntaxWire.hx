@@ -673,7 +673,7 @@ class MacroSyntaxWireWriter {
 		}
 	}
 
-	function optionalComplexType(value:Null<ComplexType>):Void {
+	public function optionalComplexType(value:Null<ComplexType>):Void {
 		if (value == null)
 			absent()
 		else
@@ -1435,7 +1435,7 @@ class MacroSyntaxWireReader {
 		};
 	}
 
-	function optionalComplexType():Null<ComplexType>
+	public function optionalComplexType():Null<ComplexType>
 		return absent() ? null : complexType();
 
 	function complexTypes():Array<ComplexType> {

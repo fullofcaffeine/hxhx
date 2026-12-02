@@ -1034,14 +1034,8 @@ class OcamlBuilder {
 			});
 		}
 		return switch (value.conversion) {
-			case Identity, PreserveNullableIntCarrier, PreserveNullableBoolCarrier, PreserveDynamicCarrier:
-				buildExpr(expression);
-			case BoxExactIntToNullableInt, BoxExactBoolToNullableBool:
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(expression)]);
 			case BoxExactEnumToNullableEnum:
 				callPlanInvariant("nullable-enum boxing is owned only by a sealed function-result boundary", expression.pos);
-			case BoxConcreteToDynamic:
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(expression)]);
 			case BoxExactBoolToDynamic:
 				final callPlan = currentCallPlan;
 				if (callPlan == null)
@@ -1079,6 +1073,11 @@ class OcamlBuilder {
 					callPlanInvariant('call argument ${value.index} claims an explicit null Dynamic conversion for a non-null source expression',
 						expression.pos);
 				OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
+			case conversion:
+				final valueConversion = OcamlCallPlan.valueConversionOf(conversion);
+				if (valueConversion == null)
+					callPlanInvariant('call argument ${value.index} has no shared value conversion for "${conversion}"', expression.pos);
+				applyValueConversion(valueConversion, buildExpr(expression));
 		}
 	}
 
@@ -1099,10 +1098,6 @@ class OcamlBuilder {
 	function buildPlannedFunctionResult(value:OcamlCallValuePlan, body:OcamlExpr, position:Position):OcamlExpr {
 		requireCallValue(value, -1, "callable definition result", position);
 		return switch (value.conversion) {
-			case Identity, PreserveNullableIntCarrier, PreserveNullableBoolCarrier, PreserveDynamicCarrier:
-				body;
-			case BoxExactIntToNullableInt, BoxExactBoolToNullableBool:
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [body]);
 			case BoxExactEnumToNullableEnum:
 				final reference = value.nullableEnumCarrier;
 				if (reference == null)
@@ -1112,12 +1107,20 @@ class OcamlBuilder {
 				} catch (error:Dynamic) {
 					return callPlanInvariant(Std.string(error), position);
 				}
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [body]);
+				final valueConversion = OcamlCallPlan.valueConversionOf(value.conversion);
+				if (valueConversion == null)
+					return callPlanInvariant("nullable-enum result conversion is missing its shared value conversion", position);
+				applyValueConversion(valueConversion, body);
 			case CheckedUnboxNullableInt:
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "nullable_int_unwrap"), [body]);
 			case BoxConcreteToDynamic, BoxExactBoolToDynamic, MaterializeOmittedNullableInt, MaterializeOmittedNullableBool, MaterializeOmittedString,
 				MaterializeOmittedDynamic, MaterializeExplicitNullString, MaterializeExplicitNullDynamic:
 				callPlanInvariant("a callable result cannot use a call-argument-only conversion", position);
+			case conversion:
+				final valueConversion = OcamlCallPlan.valueConversionOf(conversion);
+				if (valueConversion == null)
+					callPlanInvariant('callable definition result has no shared value conversion for "${conversion}"', position);
+				applyValueConversion(valueConversion, body);
 		}
 	}
 
