@@ -1,0 +1,13 @@
+opt=2
+fallback_present=6
+fallback_omitted=50
+nullable_roundtrip=11
+dyn=3,4,5
+return_dyn_any=21,31
+ternary_dyn=7,18,7,18,7,18
+cast_any=10,13
+maybe_no_double_box=16,17,18,19
+generic_calls=11,11,11,11
+dyn_null=true
+array_dyn=2,8
+casts=8,9
