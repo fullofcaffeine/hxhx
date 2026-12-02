@@ -498,11 +498,12 @@ class M14MacroContextWireTest {
 			require(MacroState.listIncludedModules().join(",") == "my.pkg.sub.Beta",
 				"ignore filter Compiler.include: " + MacroState.listIncludedModules().join(","));
 
-			// 4. Explicit classPaths searches only the specified classpaths.
+			// 4. Explicit classPaths searches only the specified classpaths (resolving relative paths against --cwd).
 			MacroState.reset();
-			runInclude(MacroContextWire.requestCompilerInclude("altpkg", true, null, [altCp], true), [primaryCp]);
+			MacroState.seedCompilerConfiguration(["--cwd", baseDir], [], "ocaml");
+			runInclude(MacroContextWire.requestCompilerInclude("altpkg", true, null, ["alt"], true), [primaryCp]);
 			require(MacroState.listIncludedModules().join(",") == "altpkg.OnlyAlt",
-				"explicit classPaths Compiler.include: " + MacroState.listIncludedModules().join(","));
+				"explicit relative classPaths Compiler.include: " + MacroState.listIncludedModules().join(","));
 
 			// 5. Single .hx module path include works directly.
 			MacroState.reset();

@@ -423,7 +423,8 @@ class MacroContextHostServices {
 			return false;
 		}
 
-		final searchPaths = explicitClassPaths != null ? normalizeClassPathList(explicitClassPaths) : defaultIncludeClassPaths(baseClassPaths);
+		final configuredCwd = readConfiguredCwd(MacroState.getCompilerConfigurationSnapshot().args);
+		final searchPaths = explicitClassPaths != null ? normalizeClassPathList(explicitClassPaths, configuredCwd) : defaultIncludeClassPaths(baseClassPaths);
 		final matched = new Array<String>();
 		final seen = new Map<String, Bool>();
 		var found = false;
@@ -491,12 +492,33 @@ class MacroContextHostServices {
 		return cp.length == 0 ? "." : cp;
 	}
 
-	static function normalizeClassPathList(paths:Array<String>):Array<String> {
+	static function readConfiguredCwd(args:Array<String>):Null<String> {
+		var cwd:Null<String> = null;
+		var i = 0;
+		while (i < args.length) {
+			final arg = args[i];
+			if ((arg == "--cwd" || arg == "-C") && i + 1 < args.length) {
+				cwd = args[i + 1];
+				i += 2;
+				continue;
+			}
+			i++;
+		}
+		return cwd;
+	}
+
+	static function resolveWithCwd(raw:String, cwd:Null<String>):String {
+		if (cwd != null && cwd.length > 0 && !Path.isAbsolute(raw))
+			return Path.join([cwd, raw]);
+		return raw;
+	}
+
+	static function normalizeClassPathList(paths:Array<String>, cwd:Null<String>):Array<String> {
 		final out = new Array<String>();
 		for (raw in paths) {
 			if (raw == null)
 				continue;
-			final normalized = normalizeClassPath(raw);
+			final normalized = normalizeClassPath(resolveWithCwd(raw, cwd));
 			if (out.indexOf(normalized) < 0)
 				out.push(normalized);
 		}
@@ -513,33 +535,18 @@ class MacroContextHostServices {
 				out.push(normalized);
 		}
 		final cfg = MacroState.getCompilerConfigurationSnapshot();
-		var cwd:Null<String> = null;
+		final cwd = readConfiguredCwd(cfg.args);
+		for (cp in MacroState.listClassPaths())
+			pushNormalized(resolveWithCwd(cp, cwd));
+		if (baseClassPaths != null) {
+			for (cp in baseClassPaths)
+				pushNormalized(resolveWithCwd(cp, cwd));
+		}
 		var i = 0;
 		while (i < cfg.args.length) {
 			final arg = cfg.args[i];
-			if ((arg == "--cwd" || arg == "-C") && i + 1 < cfg.args.length) {
-				cwd = cfg.args[i + 1];
-				i += 2;
-				continue;
-			}
-			i++;
-		}
-		function resolveWithCwd(raw:String):String {
-			if (cwd != null && cwd.length > 0 && !Path.isAbsolute(raw))
-				return Path.join([cwd, raw]);
-			return raw;
-		}
-		if (baseClassPaths != null) {
-			for (cp in baseClassPaths)
-				pushNormalized(cp);
-		}
-		for (cp in MacroState.listClassPaths())
-			pushNormalized(resolveWithCwd(cp));
-		i = 0;
-		while (i < cfg.args.length) {
-			final arg = cfg.args[i];
 			if ((arg == "-cp" || arg == "-p" || arg == "--class-path") && i + 1 < cfg.args.length) {
-				pushNormalized(resolveWithCwd(cfg.args[i + 1]));
+				pushNormalized(resolveWithCwd(cfg.args[i + 1], cwd));
 				i += 2;
 				continue;
 			}
