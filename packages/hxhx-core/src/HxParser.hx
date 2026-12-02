@@ -2622,6 +2622,14 @@ class HxParser {
 		The outer call still owns its closing parenthesis. A comma followed by another
 		identifier belongs to the same Haxe `EVars` expression; malformed input fails
 		here instead of being reinterpreted as an unrelated runtime argument.
+
+		Inside a `macro` quotation (`inMacroQuote`), a declarator name may be a `$ident`
+		variable-name splice such as `macro var $vname = $e` or `macro final $vname = 1`.
+		That spliced name is tagged with the `"__hxhx_macro_field_splice:"` prefix
+		(matching `readPostfixFieldName` and `MacroReificationLowering.FIELD_SPLICE_PREFIX`
+		without introducing a parser-to-lowering module cycle) so `MacroReificationSyntax`
+		lowers it to `EIdent(ident)`. Outside a `macro` quotation, `$` is rejected as an
+		invalid variable name.
 	**/
 	function parseExpressionVariableDeclarations():HxExpr {
 		var isStatic = false;
@@ -2636,7 +2644,11 @@ class HxParser {
 		final declarations = new Array<HxExpr>();
 		while (true) {
 			final position = cur.getPos();
-			final name = readIdent("variable name");
+			final name = if (inMacroQuote && acceptOtherChar("$")) {
+				"__hxhx_macro_field_splice:" + readIdent("variable name");
+			} else {
+				readIdent("variable name");
+			};
 			var typeHint = "";
 			if (cur.kind.match(TColon)) {
 				bump();

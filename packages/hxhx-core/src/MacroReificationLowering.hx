@@ -79,7 +79,7 @@ class MacroReificationLowering {
 	/** A type hole is written as a type name, so its placeholder must be a plain identifier. */
 	public static inline final TYPE_HOLE_PREFIX = "__hxhx_macro_type_hole_";
 
-	/** The parser's marker for `o.$name`; the name follows. */
+	/** The parser's marker for `o.$name` and `var $vname` name splices; the identifier follows. */
 	public static inline final FIELD_SPLICE_PREFIX = "__hxhx_macro_field_splice:";
 
 	static inline final TYPE_PATH_SPLICE_PREFIX = "__hxhx_macro_type_path_splice:";

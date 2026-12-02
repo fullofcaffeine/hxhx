@@ -1861,6 +1861,37 @@ class M14HihExprTextParserIntegrationTest {
 				fail("expected macro field splice quote expression");
 		}
 
+		final macroVarSpliceStmts = HxParser.parseFunctionBodyText('var vdecl = macro var $$vname = $$ethis;');
+		assertTrue(macroVarSpliceStmts.length == 1, "expected macro var name splice quote to parse");
+		switch (macroVarSpliceStmts[0]) {
+			case SVar("vdecl", _, EMacroExpr(EVars([
+				EVariableDeclaration("__hxhx_macro_field_splice:vname", "", ECall(EIdent("__hxhx_macro_expr_splice"), [EIdent("ethis")]), _, false, false)
+			]), _), _):
+			case SExpr(EUnsupported(raw), _):
+				fail("macro var name splice quote parsed as unsupported: " + raw);
+			case _:
+				fail("expected macro var name splice quote expression");
+		}
+
+		final macroVarSwitchPatternStmts = HxParser.parseFunctionBodyText('switch (e) { case macro var $$vname = $$val: 1; default: 0; }');
+		assertTrue(macroVarSwitchPatternStmts.length == 1, "expected switch with macro var splice pattern to parse");
+		switch (macroVarSwitchPatternStmts[0]) {
+			case SSwitch(_, patterns, _, _) if (patterns.length == 2):
+			case SExpr(EUnsupported(raw), _):
+				fail("switch with macro var splice pattern parsed as unsupported: " + raw);
+			case _:
+				fail("expected switch statement for macro var splice pattern");
+		}
+
+		final runtimeDollarVarStmts = HxParser.parseFunctionBodyText('var $$x = 1;');
+		assertTrue(runtimeDollarVarStmts.length == 1, "expected runtime dollar var statement recovery entry");
+		switch (runtimeDollarVarStmts[0]) {
+			case SExpr(EUnsupported(raw), _) if (StringTools.startsWith(raw, "body_parse_error ")
+				&& raw.indexOf("Expected variable name") >= 0):
+			case other:
+				fail("expected runtime `var $x = 1;` outside macro quote to fail parsing, got: " + Std.string(other));
+		}
+
 		final macroConstructorSpliceStmts = HxParser.parseFunctionBodyText('el.push(macro classes.push(new $$tp()));');
 		assertTrue(macroConstructorSpliceStmts.length == 1, "expected macro constructor type-path splice to parse");
 		switch (macroConstructorSpliceStmts[0]) {

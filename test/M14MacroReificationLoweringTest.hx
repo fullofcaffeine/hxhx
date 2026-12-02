@@ -144,6 +144,26 @@ class M14MacroReificationLoweringTest {
 			throw "a missing `$v{}` support module: expected a named error, got `" + missing + "`";
 	}
 
+	static function expectParseFailure(label:String, source:String, fragment:String):Void {
+		final message = try {
+			HxParser.parseExprText(source);
+			"";
+		} catch (error:HxParseError) {
+			error.message;
+		}
+		if (message.length == 0)
+			throw label + ": expected parse failure for `" + source + "`";
+		if (message.indexOf(fragment) < 0)
+			throw label + ": expected `" + fragment + "` in `" + message + "`";
+	}
+
+	static function typedVarNameSplices():Void {
+		typeQuotes("vname:String, ethis:Expr", "return macro var $vname = $ethis;");
+		typeQuotes("vname:String", "return macro final $vname = 1;");
+		typeQuotes("a:String, b:String", "return macro var $a = 1, $b:Int = 2;");
+		typeQuotes("vname:String, ethis:Expr", "return macro { var $vname = $ethis; return $i{vname}; };");
+	}
+
 	static function main():Void {
 		types = [
 			"n" => "Int",
@@ -256,6 +276,57 @@ class M14MacroReificationLoweringTest {
 		expect("field splice", "macro o.$name", "{expr: ExprDef.EField(" + constant('CIdent("o")') + ", name, EFieldKind.Normal), pos: @P}");
 		expect("type path splice", "macro new $tp(1)", "{expr: ExprDef.ENew(tp, [" + constant('CInt("1", null)') + "]), pos: @P}");
 
+		// Variable-name splices (`macro var $vname = ...`, `macro final $vname = ...`, and block `var`).
+		final varDecl = (nameExpr:String, posIndex:Int, typeExpr:String, initExpr:String, isFinal:Bool) -> "{name: "
+			+ nameExpr
+			+ ", namePos: "
+			+ position(posIndex)
+			+ ", type: "
+			+ typeExpr
+			+ ", expr: "
+			+ initExpr
+			+ ", isFinal: "
+			+ (isFinal ? "true" : "false")
+			+ ", isStatic: false, meta: []}";
+		expect("var name splice", "macro var $vname = $e", "{expr: ExprDef.EVars([" + varDecl("vname", 10, "null", "e", false) + "]), pos: @P}");
+		expect("final name splice", "macro final $vname = 1",
+			"{expr: ExprDef.EVars([" + varDecl("vname", 12, "null", '{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: ' + position(12) + "}",
+				true) + "]), pos: @P}");
+		expect("multi var name splice", "macro var $a = 1, $b:Int = 2",
+			"{expr: ExprDef.EVars(["
+			+ varDecl("a", 10, "null", '{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: ' + position(10) + "}", false)
+			+ ", "
+			+ varDecl("b", 18, ' ComplexType.TPath({pack: [], name: "Int", params: [], sub: null})',
+				'{expr: ExprDef.EConst( Constant.CInt("2", null)), pos: ' + position(18) + "}", false)
+			+ "]), pos: @P}");
+		expect("mixed var name splice", "macro var $a = 1, b = 2",
+			"{expr: ExprDef.EVars(["
+			+ varDecl("a", 10, "null", '{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: ' + position(10) + "}", false)
+			+ ", "
+			+ varDecl('"b"', 18, "null", '{expr: ExprDef.EConst( Constant.CInt("2", null)), pos: ' + position(18) + "}", false)
+			+ "]), pos: @P}");
+		expect("var name splice without initializer", "macro var $vname",
+			"{expr: ExprDef.EVars([" + varDecl("vname", 10, "null", "null", false) + "]), pos: @P}");
+		expect("typed var name splice without initializer", "macro var $vname:Int",
+			"{expr: ExprDef.EVars([" + varDecl("vname", 10, ' ComplexType.TPath({pack: [], name: "Int", params: [], sub: null})', "null",
+				false) + "]), pos: @P}");
+		expect("block var name splice", "macro { var $vname = $e; }",
+			"{expr: ExprDef.EBlock([{expr: ExprDef.EVars(["
+			+ varDecl("vname", 12, "null", "e", false)
+			+ "]), pos: "
+			+ position(6)
+			+ "}]), pos: "
+			+ position(6)
+			+ "}");
+		expect("pos on var name splice", "macro @:pos(p) var $vname = $e",
+			"{expr: ExprDef.EVars([{name: vname, namePos: p, type: null, expr: e, isFinal: false, isStatic: false, meta: []}]), pos: p}");
+
+		// Variable-name splices are gated on `inMacroQuote`: runtime `var $x = 1` must fail parsing.
+		expectParseFailure("runtime var dollar name", "var $x = 1", "Expected variable name");
+		expectParseFailure("runtime block var dollar name", "{ var $x = 1; }", "Expected variable name");
+		expectParseFailure("var dollar name inside expression splice", "macro ${ var $x = 1; }", "Expected variable name");
+		expectParseFailure("braced splice in macro var name", "macro var ${name} = 1", "Expected variable name");
+
 		// `@:pos(p)` binds to the unary expression and replaces every position inside it.
 		expect("pos on a call", "macro @:pos(p) f(1)",
 			'{expr: ExprDef.ECall({expr: ExprDef.EConst( Constant.CIdent("f")), pos: p}, [{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: p}]), pos: p}');
@@ -314,6 +385,7 @@ class M14MacroReificationLoweringTest {
 		expectFailure("switch extractor", "macro switch x { case _.length => 0: 1; }", "extractor patterns are not exported to macros yet");
 
 		typedRoots();
+		typedVarNameSplices();
 		Sys.println("M14_MACRO_REIFICATION_LOWERING:PASS");
 	}
 }
