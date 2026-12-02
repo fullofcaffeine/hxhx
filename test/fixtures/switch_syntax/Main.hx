@@ -68,6 +68,15 @@ class Main {
 			Syntax.show((switch x {})),
 			Syntax.show((switch x {
 				default:
+			})),
+			Syntax.show((switch (x) {
+				case(a(_) => 1) | (b(_) => 2): 0;
+				case x = f(_) => 2: x;
+				case(_ + 1) * 2 => 0: 1;
+				case f(-(a + b)) => 0: 2;
+				case ~/a\/b/i.match(_) => true: 3;
+				case(_ : Int) => 0: 4;
+				case(a => b) => c: c;
 			}))
 		];
 		for (line in lines)

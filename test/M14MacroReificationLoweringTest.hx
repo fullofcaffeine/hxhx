@@ -527,6 +527,101 @@ class M14MacroReificationLoweringTest {
 			+ '}]), pos: '
 			+ p37
 			+ '}}], null), pos: @P}');
+		// Splices inside switch extractors lower cleanly, and parenthesized extractors inherit the arm position (not slice offset 0).
+		final p35 = position(35);
+		final p38 = position(38);
+		expect("switch extractor $v splice", "macro switch x { case f($v{n}) => 0: 1; }",
+			'{expr: ExprDef.ESwitch('
+			+ constant('CIdent("x")')
+			+ ', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.ECall({expr: ExprDef.EConst( Constant.CIdent("f")), pos: '
+			+ p37
+			+ '}, [{expr: ExprDef.EConst( Constant.CInt(Std.string(n), null)), pos: '
+			+ p37
+			+ '}]), pos: '
+			+ p37
+			+ '}, {expr: ExprDef.EConst( Constant.CInt("0", null)), pos: '
+			+ p37
+			+ '}), pos: '
+			+ p37
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
+			+ p37
+			+ '}]), pos: '
+			+ p37
+			+ '}}], null), pos: @P}');
+		expect("switch extractor $e splice", "macro switch x { case $e{fn}(_) => 0: 1; }",
+			'{expr: ExprDef.ESwitch('
+			+ constant('CIdent("x")')
+			+ ', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.ECall(fn, [{expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
+			+ p38
+			+ '}]), pos: '
+			+ p38
+			+ '}, {expr: ExprDef.EConst( Constant.CInt("0", null)), pos: '
+			+ p38
+			+ '}), pos: '
+			+ p38
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
+			+ p38
+			+ '}]), pos: '
+			+ p38
+			+ '}}], null), pos: @P}');
+		expect("switch extractor bare $ splice", "macro switch x { case $fn(_) => 0: 1; }",
+			'{expr: ExprDef.ESwitch('
+			+ constant('CIdent("x")')
+			+ ', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.ECall(fn, [{expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
+			+ p35
+			+ '}]), pos: '
+			+ p35
+			+ '}, {expr: ExprDef.EConst( Constant.CInt("0", null)), pos: '
+			+ p35
+			+ '}), pos: '
+			+ p35
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
+			+ p35
+			+ '}]), pos: '
+			+ p35
+			+ '}}], null), pos: @P}');
+		expect("switch extractor parenthesized normalized pos", "macro switch x { case (f(_)) => 0: 1; }",
+			'{expr: ExprDef.ESwitch('
+			+ constant('CIdent("x")')
+			+
+			', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.EParenthesis({expr: ExprDef.ECall({expr: ExprDef.EConst( Constant.CIdent("f")), pos: '
+			+ p35
+			+ '}, [{expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
+			+ p35
+			+ '}]), pos: '
+			+ p35
+			+ '}), pos: '
+			+ p35
+			+ '}, {expr: ExprDef.EConst( Constant.CInt("0", null)), pos: '
+			+ p35
+			+ '}), pos: '
+			+ p35
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
+			+ p35
+			+ '}]), pos: '
+			+ p35
+			+ '}}], null), pos: @P}');
+		expect("switch extractor check-type normalized pos", "macro switch x { case (_ : Int) => 0: 1; }",
+			'{expr: ExprDef.ESwitch('
+			+ constant('CIdent("x")')
+			+
+			', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.EParenthesis({expr: ExprDef.ECheckType({expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
+			+ p38
+			+ '}, '
+			+ path("Int")
+			+ '), pos: '
+			+ p38
+			+ '}), pos: '
+			+ p38
+			+ '}, {expr: ExprDef.EConst( Constant.CInt("0", null)), pos: '
+			+ p38
+			+ '}), pos: '
+			+ p38
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
+			+ p38
+			+ '}]), pos: '
+			+ p38
+			+ '}}], null), pos: @P}');
 
 		typedRoots();
 		typedVarNameSplices();

@@ -297,6 +297,30 @@ class QuotationCases {
 			case _:
 				throw "switch extractor form";
 			}
+		final fnExpr = macro helper;
+		switch (macro switch (x) {
+				case $e{fnExpr}(_) => 0: 1;
+				case $fnExpr(_) => 2: 3;
+			}).expr {
+			case ESwitch(_, [
+				{
+					values: [
+						{
+							expr: EBinop(OpArrow, {expr: ECall({expr: EConst(CIdent("helper"))}, [{expr: EConst(CIdent("_"))}])}, {expr: EConst(CInt("0", _))})
+						}
+					]
+				},
+				{
+					values: [
+						{
+							expr: EBinop(OpArrow, {expr: ECall({expr: EConst(CIdent("helper"))}, [{expr: EConst(CIdent("_"))}])}, {expr: EConst(CInt("2", _))})
+						}
+					]
+				}
+			], null):
+			case _:
+				throw "switch extractor splice form";
+			}
 	}
 }
 

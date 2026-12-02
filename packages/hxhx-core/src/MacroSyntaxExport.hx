@@ -23,18 +23,27 @@ import haxe.macro.Expr;
 class MacroSyntaxExport {
 	final positions:MacroSyntaxPositions;
 	final splice:Null<MacroSyntaxSpliceHook>;
+	final inMacroQuote:Bool;
+	final ignoreOwnPositions:Bool;
 
 	/**
 		`splice` is consulted before every node. A macro quotation (`macro ...`) passes one that
 		recognizes the parser's splice markers (`$i{}`, `$e{}`, ...) and returns the public form
 		of a hole; it returns null for ordinary syntax. Macro arguments pass none: a marker there
 		is a parse error upstream and is exported as the identifier the parser produced.
+
+		`inMacroQuote` tells deferred sub-parses (such as switch extractor expressions stored as
+		source text) whether macro reification splices are active. `ignoreOwnPositions` forces
+		every exported node to inherit the caller's position instead of exporting node-local
+		`HxPos` offsets, which is required when re-parsing a 0-based source slice.
 	**/
-	public function new(positions:MacroSyntaxPositions, ?splice:MacroSyntaxSpliceHook) {
+	public function new(positions:MacroSyntaxPositions, ?splice:MacroSyntaxSpliceHook, inMacroQuote:Bool = false, ignoreOwnPositions:Bool = false) {
 		if (positions == null)
 			throw "macro syntax export requires call positions";
 		this.positions = positions;
 		this.splice = splice;
+		this.inMacroQuote = inMacroQuote;
+		this.ignoreOwnPositions = ignoreOwnPositions;
 	}
 
 	/**
@@ -63,7 +72,7 @@ class MacroSyntaxExport {
 	function convert(expression:HxExpr, inherited:Position):Expr {
 		if (expression == null)
 			throw failure("missing expression");
-		final own = ownPosition(expression);
+		final own = ignoreOwnPositions ? null : ownPosition(expression);
 		final position = own == null ? inherited : positions.export(own);
 		return {expr: definition(expression, position), pos: position};
 	}
@@ -237,7 +246,7 @@ class MacroSyntaxExport {
 			case EMacroExpr(quoted, wrappers):
 				// Upstream reifies a quotation while it parses (`reify_expr`, `src/syntax/grammar.mly`
 				// lines 1275-1294), so a macro receives the syntax that builds the quoted `Expr`.
-				child(MacroReificationLowering.exportQuotation(quoted, wrappers, positions, position), position).expr;
+				child(MacroReificationLowering.exportQuotation(quoted, wrappers, positions, position, ignoreOwnPositions), position).expr;
 		};
 	}
 
@@ -256,7 +265,7 @@ class MacroSyntaxExport {
 		var otherwise:Null<Expr> = null;
 		for (index in 0...patterns.length) {
 			final body = bodies[index];
-			final armPosition = switch body {
+			final armPosition = ignoreOwnPositions ? position : switch body {
 				case ESourceGroup(_, own) if (MacroSyntaxPositions.isKnown(own)): positions.export(own);
 				case _: position;
 			};
@@ -338,8 +347,14 @@ class MacroSyntaxExport {
 					throw failure("an empty or-pattern");
 				function alternative(item:HxSwitchPattern):Expr {
 					final exported = patternExpr(item, position);
-					// The parser drops written parentheses but keeps their grouping as a nested or-pattern.
-					return item.match(POr(_, _)) ? make(EParenthesis(exported)) : exported;
+					// The parser drops written parentheses, but `|` binds tighter than `=>` and `=`,
+					// and nested `POr` keeps explicit grouping; wrap those children in `EParenthesis`.
+					final needsParens = switch item {
+						case POr(_, _) | PExtractor(_, _): true;
+						case PCapture(_, inner) if (!inner.match(PWildcard)): true;
+						case _: false;
+					};
+					return needsParens ? make(EParenthesis(exported)) : exported;
 				}
 				var combined = alternative(alternatives[0]);
 				for (index in 1...alternatives.length)
@@ -351,11 +366,15 @@ class MacroSyntaxExport {
 				if (trimmed.length == 0)
 					throw failure("an extractor pattern has no extractor expression");
 				final extractor = try {
-					HxParser.parseCompleteExprText(trimmed);
+					HxParser.parseCompleteExprText(trimmed, true, inMacroQuote);
 				} catch (error:HxParseError) {
 					throw failure("extractor pattern expression `" + trimmed + "` could not be parsed: " + error.message);
 				};
-				EBinop(OpArrow, child(extractor, position), patternExpr(resultPattern, position));
+				// Offsets inside the reparsed extractor slice are 0-based relative to the slice,
+				// not offsets in the source file; export with `ignoreOwnPositions = true` and a fresh
+				// position table so every exported node receives `position` and `positions` is untouched.
+				final extractorExporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, inMacroQuote, true);
+				EBinop(OpArrow, extractorExporter.quotation(extractor, position), patternExpr(resultPattern, position));
 			case PUnsupportedPattern(_): throw failure("the parser did not understand this pattern");
 		};
 		return make(definition);
@@ -364,7 +383,8 @@ class MacroSyntaxExport {
 	function variable(declaration:HxExpr, inherited:Position):Var {
 		return switch declaration {
 			case EVariableDeclaration(name, typeHint, initializer, declared, isFinal, isStatic):
-				final namePosition = MacroSyntaxPositions.isKnown(declared) ? positions.export(declared) : inherited;
+				final namePosition = !ignoreOwnPositions
+					&& MacroSyntaxPositions.isKnown(declared) ? positions.export(declared) : inherited;
 				{
 					name: name,
 					namePos: namePosition,

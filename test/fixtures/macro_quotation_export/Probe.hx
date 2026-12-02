@@ -60,7 +60,18 @@ class Probe {
 		"macro [for (k => v in m) k => v]",
 		"macro [while (c) next()]",
 		"macro switch (x) { case A(v): v; case _ if (ok): 0; default: 1; }",
-		"macro switch (x) { case _.length => 0: 1; case f(_) => A(v): v; }"
+		"macro switch (x) { case _.length => 0: 1; case f(_) => A(v): v; }",
+		"macro switch (x) { case f($v{k}) => 0: 1; }",
+		"macro switch (x) { case $e{fn}(_) => 0: 1; }",
+		"macro switch (x) { case $fn(_) => 0: 1; }",
+		"macro switch (x) { case (_ : Int) => 0: 1; }",
+		"macro switch (x) { case (f(_)) => 0: 1; }",
+		"macro switch (x) { case (a(_) => 1) | (b(_) => 2): 0; }",
+		"macro switch (x) { case (_ + 1) * 2 => 0: 1; }",
+		"macro switch (x) { case -(a + b) => 0: 1; }",
+		"macro switch (x) { case ~/a\\/b/i.match(_) => true: 1; }",
+		"macro switch (x) { case x = f(_) => 2: 0; }",
+		"macro switch (x) { case (a => b) => c: 0; }"
 	];
 
 	static function main() {

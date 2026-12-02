@@ -98,12 +98,16 @@ class MacroReificationLowering {
 	/** True for syntax a macro receives (`exportQuotation`), written as upstream's parser writes it. */
 	final exporting:Bool;
 
-	function new(positions:MacroSyntaxPositions, root:Position, valueType:HxExpr->TyType, rooted:Bool, exporting:Bool) {
+	/** True when re-exporting an expression parsed from a source slice whose `HxPos` offsets are slice-relative. */
+	final ignoreOwnPositions:Bool;
+
+	function new(positions:MacroSyntaxPositions, root:Position, valueType:HxExpr->TyType, rooted:Bool, exporting:Bool, ignoreOwnPositions:Bool = false) {
 		this.positions = positions;
 		this.root = root;
 		this.valueType = valueType;
 		this.rooted = rooted;
 		this.exporting = exporting;
+		this.ignoreOwnPositions = ignoreOwnPositions;
 		holes = [];
 	}
 
@@ -157,10 +161,11 @@ class MacroReificationLowering {
 		- `positions` and `root` are the exporter's. Quoted nodes keep the positions hxhx records today;
 		  exact ranges wait on `haxe_ocaml-9sj5p.2`.
 	**/
-	public static function exportQuotation(quoted:HxExpr, wrappers:Null<Array<String>>, positions:MacroSyntaxPositions, root:Position):HxExpr {
+	public static function exportQuotation(quoted:HxExpr, wrappers:Null<Array<String>>, positions:MacroSyntaxPositions, root:Position,
+			ignoreOwnPositions:Bool = false):HxExpr {
 		if (wrappers != null && wrappers.indexOf("class") >= 0)
 			throw "macro syntax export: `macro class` quotations are not exported yet (haxe_ocaml-9sj5p.5.4)";
-		final lowering = new MacroReificationLowering(positions, root, _ -> TyType.unknown(), false, true);
+		final lowering = new MacroReificationLowering(positions, root, _ -> TyType.unknown(), false, true, ignoreOwnPositions);
 		try {
 			return ECheckType(lowering.construction(quoted, wrappers), "haxe.macro.Expr");
 		} catch (error:String) {
@@ -181,7 +186,7 @@ class MacroReificationLowering {
 					expression = EUntyped(expression);
 			}
 		}
-		final exported = new MacroSyntaxExport(positions, splice).quotation(expression, root);
+		final exported = new MacroSyntaxExport(positions, splice, true, ignoreOwnPositions).quotation(expression, root);
 		return syntax().expression(exported);
 	}
 

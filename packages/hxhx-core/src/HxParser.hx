@@ -283,10 +283,11 @@ class HxParser {
 		Semantic metadata loaders use this stricter entry point so malformed text
 		cannot be accepted merely because a valid expression prefix was parsed.
 		`authoredSyntax` keeps upstream syntax as written, as `parseAuthored` does for modules.
+		`inMacroQuote` enables macro reification splices (`$v{}`, `$e{}`, `$x`, ...) while parsing.
 	**/
-	public static function parseCompleteExprText(source:String, authoredSyntax:Bool = false):HxExpr {
+	public static function parseCompleteExprText(source:String, authoredSyntax:Bool = false, inMacroQuote:Bool = false):HxExpr {
 		final parser = new HxParser(source, authoredSyntax);
-		final expression = parser.parseExpr(() -> parser.cur.kind.match(TEof));
+		final expression = parser.withMacroQuoteContext(inMacroQuote, () -> parser.parseExpr(() -> parser.cur.kind.match(TEof)));
 		if (!parser.cur.kind.match(TEof))
 			parser.fail("Unexpected trailing input after expression");
 		return expression;
@@ -1101,8 +1102,12 @@ class HxParser {
 					if (cur.kind.match(TRParen))
 						bump();
 					PEnumExtract(patternName, args, bareWildcardSuffix);
-				} else if (!HxSwitchPatternName.isConstructor(name, qualified) && acceptOtherChar("=")) {
-					PCapture(name, parseSwitchPatternAtom());
+				} else if (!HxSwitchPatternName.isConstructor(name, qualified)
+					&& isOtherChar("=")
+					&& !peekKind().match(TOther("=".code))
+					&& !peekKind().match(TOther(">".code))) {
+					bump();
+					PCapture(name, parseSwitchPatternOr());
 				} else {
 					HxSwitchPatternName.isConstructor(name, qualified) ? PEnumValue(patternName) : PBind(name);
 				}
@@ -1229,7 +1234,12 @@ class HxParser {
 			// `macro <expr>` owns any `=>` inside the quotation (`EBinop(OpArrow, ...)`), never an extractor.
 			case TIdent("macro"): false;
 			case TIdent("_"): peekKind().match(TDot) || hasTopLevelExtractorArrow();
-			case TIdent(name): final nextKind = peekKind(); // Qualified static extractors such as `Std.parseInt(_) => code`
+			case TIdent(name): final nextKind = peekKind(); // `x = <pattern>` is a capture assignment whose RHS can itself be an extractor (`x = f(_) => 2`),
+				// while `x == 1 => true` and `x => 1` still probe as extractors.
+				if (!isUpperStart(name)
+					&& nextKind.match(TOther("=".code))
+					&& !peekKind2().match(TOther("=".code))
+					&& !peekKind2().match(TOther(">".code))) return false; // Qualified static extractors such as `Std.parseInt(_) => code`
 				// appear inside upstream sys switch patterns.
 				nextKind.match(TDot) || (!isUpperStart(name) && nextKind.match(TLParen)) || hasTopLevelExtractorArrow();
 			case _:
