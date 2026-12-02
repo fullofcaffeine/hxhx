@@ -149,7 +149,7 @@ class TyMethodBodyResults {
 		dependent cached during a mutual cycle assumed `Unknown` for this method and is discarded
 		on exit (matching `checkedResult`) before caching this method's own settled result.
 	**/
-	public function trackDirect<T>(declaration:TyDeclarationInfo, run:(TyMethodBodyResult->Void)->T, ?onSettledRecursive:Void->Void):T {
+	public function trackDirect(declaration:TyDeclarationInfo, run:(TyMethodBodyResult->Void)->TyFunctionEnv, ?onSettledRecursive:Void->Void):TyFunctionEnv {
 		final key = declaration.getIdentity().getCanonicalKey();
 		final beforeRevision = currentRevision();
 		final prior = [for (name in checked.keys()) name];
