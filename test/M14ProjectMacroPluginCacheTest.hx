@@ -68,13 +68,15 @@ class M14ProjectMacroPluginCacheTest {
 		final cacheRoot = root + "/cache";
 		final progress = new Array<String>();
 		final version = ocamlVersion();
-		function request(?dune:String, ?ocaml:String, ?lockTimeout:Float, ?declarations:Array<String>, ?sources:String):ProjectMacroPluginRequest {
+		function request(?dune:String, ?ocaml:String, ?lockTimeout:Float, ?declarations:Array<String>, ?sources:String, ?defines:Array<String>,
+				?initDeclarations:Array<String>):ProjectMacroPluginRequest {
 			final sourceDirectory = sources == null ? src : sources;
 			return {
 				declarations: declarations == null ? ["Identity.preserve"] : declarations,
+				initDeclarations: initDeclarations,
 				macroClassPaths: [sourceDirectory],
 				classPaths: [sourceDirectory],
-				defines: [],
+				defines: defines == null ? [] : defines,
 				cwd: repo,
 				supportClassPath: repo + "/packages/hxhx-core/src",
 				contextClassPath: repo + "/packages/hxhx-core/macro_plugin_std",
@@ -213,10 +215,30 @@ class M14ProjectMacroPluginCacheTest {
 		require(FileSystem.exists(edited.activation.artifactPath), "the previous build was removed");
 		require(!FileSystem.exists(keyDirectory + "/build-interrupted"), "a partial build directory of an interrupted build was kept");
 
-		// 7. Macros whose parameters are constants (`String`, `Int`, `Float`, `Bool`), and one whose result
-		// is left to inference, build into a plugin whose adapters decode each constant argument.
-		final constants = ProjectMacroPluginCache.ensure(request(null, null, null, ["Values.describe", "Values.shout"],
-			repo + "/test/fixtures/project-macro-constant-args/src"));
+		// 7. Macros whose parameters are constants (`String`, `Int`, `Float`, `Bool`), one whose
+		// result is left to inference, and an init macro that uses `haxe.io.Bytes` and
+		// `Context.defined("js")` build cleanly even when target-platform defines (`-D js`,
+		// `-D js-es=6`) are present on the request. Target defines are stripped from the child
+		// OCaml plugin build (so `haxe.io.BytesData` never picks `js.lib.ArrayBuffer`) and from
+		// the cache key, so a follow-up request with only user defines reuses the same plugin.
+		final constantsSrc = root + "/constants-js-src";
+		FileSystem.createDirectory(constantsSrc);
+		File.copy(repo + "/test/fixtures/project-macro-constant-args/src/Values.hx", constantsSrc + "/Values.hx");
+		File.saveContent(constantsSrc + "/JsInitProbe.hx", [
+			'import haxe.io.Bytes;',
+			'import haxe.macro.Context;',
+			'class JsInitProbe {',
+			'	public static function init():Void {',
+			'		final bytes = Bytes.ofString("ok");',
+			'		if (bytes.get(0) > 0 && Context.defined("js")) {',
+			'			haxe.macro.Compiler.define("from_js_init", "1");',
+			'		}',
+			'	}',
+			'}'
+		].join("\n") + "\n");
+		final constants = ProjectMacroPluginCache.ensure(request(null, null, null, ["Values.describe", "Values.shout"], constantsSrc,
+			["js", "js-es=6", "user_flag=yes"], ["JsInitProbe.init"]));
+		require(constants.outcome.match(Built(_)), "expected cold build for constant-parameter + --js isolated plugin");
 		require(FileSystem.exists(constants.activation.artifactPath), "the constant-parameter plugin is missing: " + constants.activation.artifactPath);
 		final entry = File.getContent(haxe.io.Path.join([
 			haxe.io.Path.directory(constants.activation.artifactPath),
@@ -230,6 +252,10 @@ class M14ProjectMacroPluginCacheTest {
 				+ decoder
 				+ ":\n"
 				+ entry);
+		final constantsReused = ProjectMacroPluginCache.ensure(request(null, null, null, ["Values.describe", "Values.shout"], constantsSrc, ["user_flag=yes"],
+			["JsInitProbe.init"]));
+		require(constantsReused.outcome.match(Reused) && constantsReused.cacheKey == constants.cacheKey,
+			"plugin build without target defines did not reuse the target-isolated cache entry");
 
 		Sys.println("project_macro_plugin_cold_seconds=" + Math.round(coldSeconds * 10) / 10);
 		Sys.println("project_macro_plugin_warm_seconds=" + Math.round(warmSeconds * 1000) / 1000);

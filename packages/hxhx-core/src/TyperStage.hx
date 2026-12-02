@@ -1214,7 +1214,9 @@ class TyperStage {
 							|| context.expectedEnumConstructorField(name, expected) == field);
 					case _: false;
 				};
-				return TypedMemberResolution.field(field, importedBareField);
+				final fieldOwner = context.getIndex() == null ? null : context.getIndex().getByFullName(field.getOwner().getCanonicalName());
+				final isEnumConstructorField = fieldOwner != null && fieldOwner.getIsEnum();
+				return TypedMemberResolution.field(field, importedBareField, isEnumConstructorField);
 			};
 			for (field in HxClassDecl.getFields(classDeclaration)) {
 				final initializer = HxFieldDecl.getInit(field);

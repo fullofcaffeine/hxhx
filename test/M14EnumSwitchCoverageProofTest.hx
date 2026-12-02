@@ -144,6 +144,90 @@ class M14EnumSwitchCoverageProofTest {
 				type: 'Choice',
 				arms: 'case Other.North:1;case Other.Middle:2;case Other.South:3;',
 				accepted: false
+			},
+			{
+				name: 'enum_bool_payload_pair',
+				decl: 'enum Op{Unary(n:Int,postFix:Bool,k:Int);Loop(c:Int,b:Int,normalWhile:Bool);}',
+				type: 'Op',
+				arms: 'case Unary(n,true,k):n+k;case Unary(n,false,k):n-k;case Loop(c,b,true):c;case Loop(c,b,false):b;',
+				accepted: true
+			},
+			{
+				name: 'enum_bool_payload_or',
+				decl: 'enum Op{Unary(n:Int,postFix:Bool);}',
+				type: 'Op',
+				arms: 'case Unary(n,true | false):n;',
+				accepted: true
+			},
+			{
+				name: 'enum_bool_payload_capture',
+				decl: 'enum Op{Unary(n:Int,postFix:Bool);}',
+				type: 'Op',
+				arms: 'case Unary(n,flag=true):n;case Unary(n,false):0;',
+				accepted: true
+			},
+			{
+				name: 'enum_two_bools_complete',
+				decl: 'enum Pair{P(a:Bool,b:Bool);}',
+				type: 'Pair',
+				arms: 'case P(true,_):1;case P(false,true):2;case P(false,false):3;',
+				accepted: true
+			},
+			{
+				name: 'enum_bool_typedef',
+				decl: 'typedef Flag = Bool;enum Box{B(f:Flag);}',
+				type: 'Box',
+				arms: 'case B(true):1;case B(false):0;',
+				accepted: true
+			},
+			{
+				name: 'enum_bool_missing_false',
+				decl: 'enum Op{Unary(n:Int,postFix:Bool);}',
+				type: 'Op',
+				arms: 'case Unary(n,true):n;',
+				accepted: false
+			},
+			{
+				name: 'enum_bool_missing_true',
+				decl: 'enum Op{Unary(n:Int,postFix:Bool);}',
+				type: 'Op',
+				arms: 'case Unary(n,false):n;',
+				accepted: false
+			},
+			{
+				name: 'enum_bool_guarded',
+				decl: 'enum Op{Unary(n:Int,postFix:Bool);}',
+				type: 'Op',
+				arms: 'case Unary(n,true) if(n>0):n;case Unary(n,false):0;',
+				accepted: false
+			},
+			{
+				name: 'enum_bool_refutable_sibling',
+				decl: 'enum Op{Unary(n:Int,postFix:Bool);}',
+				type: 'Op',
+				arms: 'case Unary(1,true):1;case Unary(n,false):n;',
+				accepted: false
+			},
+			{
+				name: 'enum_null_bool_pair',
+				decl: 'enum Box{B(f:Null<Bool>);}',
+				type: 'Box',
+				arms: 'case B(true):1;case B(false):0;',
+				accepted: false
+			},
+			{
+				name: 'enum_opt_bool_pair',
+				decl: 'enum Box{B(?f:Bool);}',
+				type: 'Box',
+				arms: 'case B(true):1;case B(false):0;',
+				accepted: false
+			},
+			{
+				name: 'enum_two_bools_missing',
+				decl: 'enum Pair{P(a:Bool,b:Bool);}',
+				type: 'Pair',
+				arms: 'case P(true,true):1;case P(true,false):2;case P(false,true):3;',
+				accepted: false
 			}
 		];
 		for (entry in cases) {

@@ -35,7 +35,12 @@ typedef ProjectMacroPluginRequest = {
 	/** The requesting compile's complete classpath list, in lookup order (part of the identity). */
 	final classPaths:Array<String>;
 
-	/** The request's `-D` values (`name` or `name=value`), forwarded to the plugin compilation. */
+	/**
+		The request's `-D` values (`name` or `name=value`). Target-platform defines (such as `js`
+		or `target.name=js`) are stripped by `pluginDefines` before key hashing and plugin
+		compilation so the OCaml plugin always compiles against OCaml's standard library while
+		macros still observe the calling compilation's defines through `haxe.macro.Context`.
+	**/
 	final defines:Array<String>;
 
 	final cwd:String;
@@ -195,6 +200,72 @@ class ProjectMacroPluginCache {
 		return out;
 	}
 
+	/**
+		Filter request `-D` entries down to the defines safe to pass to the OCaml macro-plugin
+		compilation.
+
+		Why
+		- Upstream Haxe 4.3.7 compiles macro code in a separate macro context that strips the
+		  calling compilation's target-platform defines (`js`, `cpp`, `neko`, `flash*`, `no-traces`,
+		  and `target.*`) so standard-library `#if <target>` branches select the macro runtime's own
+		  platform instead of the user's output target.
+		- Without this filter, a `--js` build forwards `-D js` into the child OCaml plugin compile,
+		  which makes `haxe.io.BytesData` pick `js.lib.ArrayBuffer` while OCaml's `haxe.io.Bytes`
+		  indexes it as an array.
+		- User defines (such as `-D foo=bar`), `sys`, and `ocaml` stay intact, and macros still see
+		  the calling compilation's target defines through `haxe.macro.Context.defined(...)` over
+		  host RPC (`MacroState.contextDefined`).
+	**/
+	public static function pluginDefines(defines:Array<String>):Array<String> {
+		final out = new Array<String>();
+		if (defines == null)
+			return out;
+		for (raw in defines) {
+			if (raw == null)
+				continue;
+			final trimmed = StringTools.trim(raw);
+			if (trimmed.length == 0)
+				continue;
+			final eq = trimmed.indexOf("=");
+			final name = eq < 0 ? trimmed : StringTools.trim(trimmed.substr(0, eq));
+			if (name.length == 0 || isTargetPlatformDefine(name))
+				continue;
+			out.push(trimmed);
+		}
+		return out;
+	}
+
+	/** Whether raw define name `name` belongs to an output target platform rather than user or OCaml-host state. */
+	static function isTargetPlatformDefine(name:String):Bool {
+		final normalized = StringTools.replace(name, "-", "_");
+		if (StringTools.startsWith(normalized, "target."))
+			return true;
+		if (isFlashVersionDefine(normalized))
+			return true;
+		return switch normalized {
+			case "js" | "js_es" | "js_classic" | "js_unflatten" | "js_enums_as_arrays" | "cpp" | "cppia" | "java" | "jvm" | "cs" | "python" | "php" | "php7" |
+				"lua" | "hl" | "neko" | "flash" | "swf" | "swf_version" | "as3" | "eval" | "interp" | "cross" | "no_traces":
+				true;
+			case _:
+				false;
+		};
+	}
+
+	/** Matches upstream Haxe's versioned Flash defines (`flash8`, `flash10_1`, `flash11_2`, ...). */
+	static function isFlashVersionDefine(normalized:String):Bool {
+		if (!StringTools.startsWith(normalized, "flash") || normalized.length <= 5)
+			return false;
+		final first = normalized.charCodeAt(5);
+		if (first < "0".code || first > "9".code)
+			return false;
+		for (index in 6...normalized.length) {
+			final code = normalized.charCodeAt(index);
+			if (!((code >= "0".code && code <= "9".code) || code == "_".code))
+				return false;
+		}
+		return true;
+	}
+
 	/** The cache key for `request`, given the digest of its runtime sources. */
 	public static function cacheKey(request:ProjectMacroPluginRequest, runtimeSourceDigest:String):String {
 		function list(values:Array<String>):String
@@ -209,7 +280,7 @@ class ProjectMacroPluginCache {
 			list(request.declarations),
 			list(request.macroClassPaths),
 			list(request.classPaths),
-			list(sortedCopy(request.defines)),
+			list(sortedCopy(pluginDefines(request.defines))),
 			request.cwd,
 			request.supportClassPath,
 			request.contextClassPath,
@@ -315,7 +386,7 @@ class ProjectMacroPluginCache {
 		args.push(request.contextClassPath);
 		args.push("-cp");
 		args.push(request.supportClassPath);
-		for (define in request.defines) {
+		for (define in pluginDefines(request.defines)) {
 			args.push("-D");
 			args.push(define);
 		}

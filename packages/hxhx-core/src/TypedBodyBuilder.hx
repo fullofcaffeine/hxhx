@@ -1201,13 +1201,18 @@ class TypedBodyBuilder {
 			case ESwitch(scrutinee, patterns, expressions):
 				final typedScrutinee = buildExpr(scrutinee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				// A pattern capture shadows an existing lexical local, including a
-				// payload captured by an outer switch. Without that local, resolve
-				// members first: a static constant restricts the matched values.
+				// payload captured by an outer switch. Without that local, only a
+				// switch-eligible constant member (an enum constructor, inline static
+				// constant, enum-abstract value, or read-only static field) restricts
+				// the matched values; instance fields, methods, and mutable static
+				// vars leave the bare name as a capture variable.
 				function isCapture(name:String):Bool {
-					return environment != null
-						&& memberResolver != null
-						&& (environment.resolveSymbol(name) != null
-							|| memberResolver(EIdent(name), diagnosticPosition, environment, null) == null);
+					if (environment == null || memberResolver == null)
+						return false;
+					if (environment.resolveSymbol(name) != null)
+						return true;
+					final member = memberResolver(EIdent(name), diagnosticPosition, environment, null);
+					return member == null || !member.isSwitchConstantPattern();
 				}
 				final typedBranches = new Array<TypedExpr>();
 				final patternBindings = new Array<TyLocalBinding>();

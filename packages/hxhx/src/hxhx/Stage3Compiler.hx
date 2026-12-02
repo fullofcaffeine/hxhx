@@ -612,7 +612,7 @@ class Stage3Compiler {
 		final projectMacroInputs:Stage3ProjectMacroPlugins.Stage3ProjectMacroPluginInputs = {
 			macroClassPaths: projectMacroClassPathLists.macroClassPaths,
 			classPaths: projectMacroClassPathLists.keyClassPaths,
-			defines: allDefines,
+			defines: hxhx.macro.ProjectMacroPluginCache.pluginDefines(allDefines),
 			cwd: cwd,
 			cacheRoot: g.macroCacheRoot.length == 0 ? "" : absFromCwd(cwd, g.macroCacheRoot),
 			standardRoot: macroStandardRoot

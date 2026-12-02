@@ -1,6 +1,6 @@
 /** Exact alternatives for data fields and unambiguous method selections. */
 private enum MemberValue {
-	DataField(field:TyFieldInfo, qualifyOwner:Bool);
+	DataField(field:TyFieldInfo, qualifyOwner:Bool, isEnumConstructor:Bool);
 	StaticMethod(declaration:TyDeclarationInfo, qualifyOwner:Bool, nonRuntimeQualifier:Bool);
 	InstanceMethod(declaration:TyDeclarationInfo, implicitReceiver:Null<TyType>);
 	UnresolvedAbstractField;
@@ -26,10 +26,31 @@ class TypedMemberResolution {
 	public function isUnresolvedAbstractField():Bool
 		return value.match(UnresolvedAbstractField);
 
-	public static function field(field:TyFieldInfo, qualifyOwner:Bool):TypedMemberResolution {
+	public static function field(field:TyFieldInfo, qualifyOwner:Bool, isEnumConstructor:Bool = false):TypedMemberResolution {
 		if (field == null || (qualifyOwner && !field.getIsStatic()))
 			throw "member field resolution requires an exact field and a valid qualifier";
-		return new TypedMemberResolution(DataField(field, qualifyOwner));
+		return new TypedMemberResolution(DataField(field, qualifyOwner, isEnumConstructor));
+	}
+
+	/**
+		Whether a bare switch pattern identifier that resolved to this member is a
+		constant pattern rather than a capture variable.
+
+		Upstream Haxe 4.3.7 matches a bare identifier as a constant pattern only when it
+		resolves to an enum constructor, an `inline` static constant (including an
+		enum-abstract value), or a read-only static field (`final` or `(..., never)`).
+		Instance fields, instance methods, static methods, and mutable static vars are
+		never constant patterns, so a pattern binder sharing their name (such as `opt`
+		in `haxe.macro.Printer.printConstant` beside instance method `Printer.opt`)
+		remains a capture variable.
+	**/
+	public function isSwitchConstantPattern():Bool {
+		return switch (value) {
+			case DataField(field, _, isEnumConstructor): isEnumConstructor || (field.getIsStatic()
+					&& (field.getIsInline() || field.getIsFinal() || field.getPropertySet() == "never" || field.getConstant().isEnumValue()));
+			case StaticMethod(_, _, _) | InstanceMethod(_, _) | UnresolvedAbstractField:
+				false;
+		};
 	}
 
 	/** The typer alone can prove that an explicit abstract qualifier names a declaration rather than a value. */
@@ -63,7 +84,7 @@ class TypedMemberResolution {
 	public function nameRead(name:String, type:TyType, position:Null<HxPos>):TypedExpr {
 		return switch (value) {
 			case UnresolvedAbstractField: throw "unresolved abstract member requires an explicit receiver";
-			case DataField(field, qualify): TypedExpr.nameRead(name, type, position, field, qualify);
+			case DataField(field, qualify, _): TypedExpr.nameRead(name, type, position, field, qualify);
 			case StaticMethod(declaration, qualify, _): TypedExpr.staticMethodRead(name, declaration, type, position, qualify);
 			case InstanceMethod(declaration, receiver):
 				if (receiver == null || receiver.isUnknown())
@@ -76,7 +97,7 @@ class TypedMemberResolution {
 	public function fieldRead(object:TypedExpr, name:String, type:TyType, position:Null<HxPos>):TypedExpr {
 		return switch (value) {
 			case UnresolvedAbstractField: TypedExpr.unresolvedAbstractFieldRead(object, name, type, position);
-			case DataField(field, _): TypedExpr.fieldRead(object, name, type, position, field);
+			case DataField(field, _, _): TypedExpr.fieldRead(object, name, type, position, field);
 			case StaticMethod(declaration, _, _): TypedExpr.staticMethodRead(name, declaration, type, position, false, object);
 			case InstanceMethod(declaration, _): TypedExpr.instanceMethodRead(object, name, declaration, type, position);
 		};
