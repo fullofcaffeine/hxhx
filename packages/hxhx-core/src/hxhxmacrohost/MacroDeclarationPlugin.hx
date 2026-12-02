@@ -28,6 +28,9 @@ import haxe.macro.Expr;
 	reports the message there.
 **/
 class MacroDeclarationPlugin {
+	/** Reserved declaration key registered by `-D ocaml_plugin_hook_runner=1` to run registered compiler hooks. */
+	public static inline final HOOK_DISPATCH_KEY:String = "hxhxmacrohost.MacroDeclarationPlugin.dispatchHook";
+
 	/** The plugin's load-time entry; registration happens in the generated entry module. */
 	public static function main():Void {}
 
@@ -46,6 +49,61 @@ class MacroDeclarationPlugin {
 			return MacroSyntaxWire.encodeFailure(abort.message, abort.position);
 		} catch (error:haxe.macro.Expr.Error) {
 			// A typing error the macro did not catch (`Context.typeof`): upstream reports it at its position.
+			return MacroSyntaxWire.encodeFailure(error.message, error.pos);
+		} catch (error:String) {
+			return MacroSyntaxWire.encodeFailure(error);
+		} catch (error:haxe.Exception) {
+			return MacroSyntaxWire.encodeFailure(error.message);
+		}
+	}
+
+	/** Run one generated `--macro` init adapter whose result is `Void` (encodes `"ok"` on success). */
+	public static function invokeInit(payload:String, arity:Int, adapter:Array<Expr>->Void):String {
+		try {
+			final arguments:Array<Expr> = MacroSyntaxWire.decodeArguments(payload);
+			if (arguments.length != arity)
+				return MacroSyntaxWire.encodeFailure("expected " + arity + " init macro arguments, received " + arguments.length);
+			adapter(arguments);
+			return MacroSyntaxWire.encodeInitResult("ok");
+		} catch (abort:MacroContextAbort) {
+			return MacroSyntaxWire.encodeFailure(abort.message, abort.position);
+		} catch (error:haxe.macro.Expr.Error) {
+			return MacroSyntaxWire.encodeFailure(error.message, error.pos);
+		} catch (error:String) {
+			return MacroSyntaxWire.encodeFailure(error);
+		} catch (error:haxe.Exception) {
+			return MacroSyntaxWire.encodeFailure(error.message);
+		}
+	}
+
+	/** Run one generated `--macro` init adapter whose result is `String`. */
+	public static function invokeInitString(payload:String, arity:Int, adapter:Array<Expr>->String):String {
+		try {
+			final arguments:Array<Expr> = MacroSyntaxWire.decodeArguments(payload);
+			if (arguments.length != arity)
+				return MacroSyntaxWire.encodeFailure("expected " + arity + " init macro arguments, received " + arguments.length);
+			final result = adapter(arguments);
+			return MacroSyntaxWire.encodeInitResult(result == null ? "" : result);
+		} catch (abort:MacroContextAbort) {
+			return MacroSyntaxWire.encodeFailure(abort.message, abort.position);
+		} catch (error:haxe.macro.Expr.Error) {
+			return MacroSyntaxWire.encodeFailure(error.message, error.pos);
+		} catch (error:String) {
+			return MacroSyntaxWire.encodeFailure(error);
+		} catch (error:haxe.Exception) {
+			return MacroSyntaxWire.encodeFailure(error.message);
+		}
+	}
+
+	/** Run one registered compiler hook (`kind`, `id`) via the plugin's `haxe.macro.Context.__runHook`. */
+	public static function dispatchHook(payload:String, runner:(kind:String, id:Int) -> Void):String {
+		try {
+			final call = MacroSyntaxWire.decodeHookCall(payload);
+			runner(call.kind, call.id);
+			return MacroSyntaxWire.encodeInitResult("ok");
+		} catch (abort:MacroContextAbort) {
+			return MacroSyntaxWire.encodeFailure(abort.message, abort.position);
+		} catch (error:haxe.macro.Expr.Error) {
 			return MacroSyntaxWire.encodeFailure(error.message, error.pos);
 		} catch (error:String) {
 			return MacroSyntaxWire.encodeFailure(error);

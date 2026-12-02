@@ -20,8 +20,14 @@ typedef ProjectMacroPluginCommand = {
 
 /** Everything that decides one project-macro plugin, in the form the cache key and the build need. */
 typedef ProjectMacroPluginRequest = {
-	/** `pack.Type.method` keys in registration order; the plugin registers exactly these. */
+	/** `pack.Type.method` keys for expression macros in registration order. */
 	final declarations:Array<String>;
+
+	/** Optional `pack.Type.method` keys for `--macro` init macros in registration order. */
+	final ?initDeclarations:Array<String>;
+
+	/** When true, register `MacroDeclarationPlugin.HOOK_DISPATCH_KEY` to execute compiler hooks. */
+	final ?hookRunner:Bool;
 
 	/** Absolute project classpaths; the plugin compilation compiles their modules as macro code. */
 	final macroClassPaths:Array<String>;
@@ -178,11 +184,23 @@ class ProjectMacroPluginCache {
 		return Sha256.encode(CompilerCacheIdentity.encode(parts));
 	}
 
+	/** Every declaration key the plugin registers (expression macros, init macros, and hook runner). */
+	public static function registeredDeclarations(request:ProjectMacroPluginRequest):Array<String> {
+		final out = request.declarations == null ? [] : request.declarations.copy();
+		if (request.initDeclarations != null)
+			for (key in request.initDeclarations)
+				out.push(key);
+		if (request.hookRunner == true)
+			out.push(hxhxmacrohost.MacroDeclarationPlugin.HOOK_DISPATCH_KEY);
+		return out;
+	}
+
 	/** The cache key for `request`, given the digest of its runtime sources. */
 	public static function cacheKey(request:ProjectMacroPluginRequest, runtimeSourceDigest:String):String {
 		function list(values:Array<String>):String
 			return CompilerCacheIdentity.encode([for (value in values) value]);
-		return Sha256.encode(CompilerCacheIdentity.encode([
+		final initList = request.initDeclarations == null ? [] : request.initDeclarations;
+		final parts:Array<Null<String>> = [
 			KEY_SCHEMA,
 			request.compilerIdentity,
 			request.ocamlVersion,
@@ -197,12 +215,18 @@ class ProjectMacroPluginCache {
 			request.contextClassPath,
 			Sys.getEnv("OCAMLPARAM"),
 			runtimeSourceDigest
-		]));
+		];
+		if (initList.length > 0 || request.hookRunner == true) {
+			parts.push(list(initList));
+			parts.push(request.hookRunner == true ? "hook-runner:1" : "hook-runner:0");
+		}
+		return Sha256.encode(CompilerCacheIdentity.encode(parts));
 	}
 
 	/** Reuse or build the request's plugin; throws a user-facing String when no plugin can be provided. */
 	public static function ensure(request:ProjectMacroPluginRequest):ProjectMacroPluginResult {
-		if (request.declarations.length == 0)
+		final registered = registeredDeclarations(request);
+		if (registered.length == 0)
 			throw "project macro plugin: no declarations to build";
 		final digest = runtimeDigest(request.runtimeSourceDirectories);
 		final key = cacheKey(request, digest);
@@ -213,7 +237,7 @@ class ProjectMacroPluginCache {
 			compilerIdentity: request.compilerIdentity,
 			ocamlVersion: request.ocamlVersion,
 			runtimeDigest: digest,
-			declarations: request.declarations
+			declarations: registered
 		};
 		var reason = "no cached plugin for these inputs";
 		if (FileSystem.exists(receiptPath)) {
@@ -225,7 +249,7 @@ class ProjectMacroPluginCache {
 		}
 
 		FileSystem.createDirectory(keyDirectory);
-		request.progress("hxhx: building project macro plugin for " + request.declarations.join(", ") + " (" + firstLine(reason) + ")...");
+		request.progress("hxhx: building project macro plugin for " + registered.join(", ") + " (" + firstLine(reason) + ")...");
 		final lock = acquireLock(keyDirectory, request.lockTimeoutSeconds, request.progress);
 		try {
 			// Another process may have finished the same build while this one waited for the lock.
@@ -301,11 +325,21 @@ class ProjectMacroPluginCache {
 			"-D",
 			"ocaml_dune_layout=plugin",
 			"-D",
-			"ocaml_plugin_register_macro=" + pluginId,
-			"-D",
-			backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE + "=" + request.declarations.join(",")
+			"ocaml_plugin_register_macro=" + pluginId
 		])
 			args.push(arg);
+		if (request.declarations != null && request.declarations.length > 0) {
+			args.push("-D");
+			args.push(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE + "=" + request.declarations.join(","));
+		}
+		if (request.initDeclarations != null && request.initDeclarations.length > 0) {
+			args.push("-D");
+			args.push(backend.ocaml.Stage3OcamlMacroPluginEntry.INIT_DECLARATIONS_DEFINE + "=" + request.initDeclarations.join(","));
+		}
+		if (request.hookRunner == true) {
+			args.push("-D");
+			args.push(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE + "=1");
+		}
 		final compile = ProjectMacroPluginProcess.run(request.compiler.program, args, request.buildTimeoutSeconds);
 		if (compile.timedOut)
 			throw "the project macro plugin compile did not finish within "
@@ -372,7 +406,7 @@ class ProjectMacroPluginCache {
 			cacheKey: key,
 			compilerIdentity: request.compilerIdentity,
 			pluginId: pluginId,
-			declarations: request.declarations,
+			declarations: registeredDeclarations(request),
 			toolchain: toolchain,
 			runtimeDigest: runtimeSourceDigest,
 			sources: recordedSources,
