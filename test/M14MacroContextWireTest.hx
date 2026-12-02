@@ -116,8 +116,7 @@ class M14MacroContextWireTest {
 			"Compiler.define visible immediately to Context.defined/definedValue");
 		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerAddClassPath("extra/src")));
 		require(MacroState.listClassPaths().indexOf("extra/src") >= 0, "Compiler.addClassPath");
-		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerIncludeModule("hxhxmacros")));
-		require(MacroState.listIncludedModules().indexOf("hxhxmacros") >= 0, "Compiler.includeModule");
+		verifyCompilerInclude(call);
 		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerAddGlobalMetadata("spec", "@:keep", true, true, false)));
 		require(MacroState.listGlobalMetadataRules().length == 1, "Compiler.addGlobalMetadata");
 		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerEmitOcamlModule("HxHxInitGen", "let v = 1")));
@@ -441,5 +440,100 @@ class M14MacroContextWireTest {
 		MacroState.clearDefinedModules();
 
 		Sys.println("M14_MACRO_CONTEXT_WIRE:PASS");
+	}
+
+	static function removeDirRecursive(dir:String):Void {
+		if (!sys.FileSystem.exists(dir))
+			return;
+		for (entry in sys.FileSystem.readDirectory(dir)) {
+			final full = haxe.io.Path.join([dir, entry]);
+			if (sys.FileSystem.isDirectory(full))
+				removeDirRecursive(full)
+			else
+				sys.FileSystem.deleteFile(full);
+		}
+		sys.FileSystem.deleteDirectory(dir);
+	}
+
+	static function verifyCompilerInclude(callPos:Position):Void {
+		final baseDir = haxe.io.Path.join([Sys.getEnv("TMPDIR") != null && Sys.getEnv("TMPDIR").length > 0 ? Sys.getEnv("TMPDIR") : "/tmp",
+			"hxhx_compiler_include_test_"
+			+ Std.string(Std.int(Date.now().getTime()))
+			+ "_"
+			+ Std.random(100000)]);
+		final primaryCp = haxe.io.Path.join([baseDir, "primary"]);
+		final altCp = haxe.io.Path.join([baseDir, "alt"]);
+		try {
+			sys.FileSystem.createDirectory(haxe.io.Path.join([primaryCp, "my", "pkg", "sub"]));
+			sys.FileSystem.createDirectory(haxe.io.Path.join([primaryCp, "my", "pkg", "skip"]));
+			sys.FileSystem.createDirectory(haxe.io.Path.join([altCp, "altpkg"]));
+			sys.io.File.saveContent(haxe.io.Path.join([primaryCp, "my", "pkg", "Alpha.hx"]), "package my.pkg; class Alpha {}");
+			sys.io.File.saveContent(haxe.io.Path.join([primaryCp, "my", "pkg", "import.hx"]), "import haxe.ds.StringMap;");
+			sys.io.File.saveContent(haxe.io.Path.join([primaryCp, "my", "pkg", "Noise.unit.hx"]), "package my.pkg; class Noise {}");
+			sys.io.File.saveContent(haxe.io.Path.join([primaryCp, "my", "pkg", "sub", "Beta.hx"]), "package my.pkg.sub; class Beta {}");
+			sys.io.File.saveContent(haxe.io.Path.join([primaryCp, "my", "pkg", "skip", "Ignored.hx"]), "package my.pkg.skip; class Ignored {}");
+			sys.io.File.saveContent(haxe.io.Path.join([altCp, "altpkg", "OnlyAlt.hx"]), "package altpkg; class OnlyAlt {}");
+
+			function runInclude(request:String, ?baseClassPaths:Array<String>):Void {
+				final svc = MacroContextHostServices.forCall(callPos.file, new HxPos(callPos.min, 3, 15), null, baseClassPaths);
+				MacroContextWire.readUnit(MacroContextHostServices.handle(svc, request));
+			}
+
+			// 1. Recursive package include enumerates .hx modules, skips import.hx & dotted files, and never adds raw package name.
+			MacroState.reset();
+			runInclude(MacroContextWire.requestCompilerInclude("my.pkg", true, null, null, false), [primaryCp]);
+			final recModules = MacroState.listIncludedModules();
+			require(recModules.join(",") == "my.pkg.Alpha,my.pkg.skip.Ignored,my.pkg.sub.Beta",
+				"recursive Compiler.include enumerated unexpected modules: " + recModules.join(","));
+
+			// 2. Non-recursive package include skips subpackages.
+			MacroState.reset();
+			runInclude(MacroContextWire.requestCompilerInclude("my.pkg", false, null, null, false), [primaryCp]);
+			require(MacroState.listIncludedModules().join(",") == "my.pkg.Alpha",
+				"non-recursive Compiler.include: " + MacroState.listIncludedModules().join(","));
+
+			// 3. Exact and wildcard ignore filters skip matching modules and subpackages.
+			MacroState.reset();
+			runInclude(MacroContextWire.requestCompilerInclude("my.pkg", true, ["my.pkg.Alpha", "my.pkg.skip*"], null, false), [primaryCp]);
+			require(MacroState.listIncludedModules().join(",") == "my.pkg.sub.Beta",
+				"ignore filter Compiler.include: " + MacroState.listIncludedModules().join(","));
+
+			// 4. Explicit classPaths searches only the specified classpaths.
+			MacroState.reset();
+			runInclude(MacroContextWire.requestCompilerInclude("altpkg", true, null, [altCp], true), [primaryCp]);
+			require(MacroState.listIncludedModules().join(",") == "altpkg.OnlyAlt",
+				"explicit classPaths Compiler.include: " + MacroState.listIncludedModules().join(","));
+
+			// 5. Single .hx module path include works directly.
+			MacroState.reset();
+			runInclude(MacroContextWire.requestCompilerInclude("my.pkg.Alpha", true, null, null, true), [primaryCp]);
+			require(MacroState.listIncludedModules().join(",") == "my.pkg.Alpha",
+				"single-module Compiler.include: " + MacroState.listIncludedModules().join(","));
+
+			// 6. Missing package with strict=false succeeds without adding invalid root; strict=true aborts at call position.
+			MacroState.reset();
+			runInclude(MacroContextWire.requestCompilerInclude("missing.pkg", true, null, null, false), [primaryCp]);
+			require(MacroState.listIncludedModules().length == 0, "missing non-strict Compiler.include should not register invalid roots");
+			var strictAbort:Null<MacroContextAbort> = null;
+			try {
+				runInclude(MacroContextWire.requestCompilerInclude("missing.pkg", true, null, null, true), [primaryCp]);
+			} catch (abort:MacroContextAbort) {
+				strictAbort = abort;
+			}
+			require(strictAbort != null
+				&& strictAbort.message.indexOf('Package "missing.pkg" was not found') >= 0
+				&& samePosition(strictAbort.position, callPos),
+				"strict Compiler.include must abort at currentPos");
+		} catch (error:haxe.Exception) {
+			removeDirRecursive(baseDir);
+			throw error;
+		} catch (error:String) {
+			removeDirRecursive(baseDir);
+			throw error;
+		}
+		removeDirRecursive(baseDir);
+		// Re-seed expected test defines for subsequent assertions in main().
+		MacroState.reset();
+		MacroState.seedFromCliDefines(["probe_flag", "probe_dashed", "probe_value=forty-two"]);
 	}
 }

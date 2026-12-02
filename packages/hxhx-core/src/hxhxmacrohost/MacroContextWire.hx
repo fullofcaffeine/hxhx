@@ -64,7 +64,7 @@ class MacroContextWire {
 	public static inline final TO_COMPLEX_TYPE:String = "type.toComplexType";
 	public static inline final COMPILER_DEFINE:String = "compiler.define";
 	public static inline final COMPILER_ADD_CLASS_PATH:String = "compiler.addClassPath";
-	public static inline final COMPILER_INCLUDE_MODULE:String = "compiler.includeModule";
+	public static inline final COMPILER_INCLUDE:String = "compiler.include";
 	public static inline final COMPILER_ADD_GLOBAL_METADATA:String = "compiler.addGlobalMetadata";
 	public static inline final COMPILER_EMIT_OCAML_MODULE:String = "compiler.emitOcamlModule";
 
@@ -144,10 +144,35 @@ class MacroContextWire {
 		return writer.toString();
 	}
 
-	public static function requestCompilerIncludeModule(modulePath:String):String {
-		final writer = request(COMPILER_INCLUDE_MODULE);
-		writer.string(modulePath == null ? "" : modulePath);
+	public static function requestCompilerInclude(pack:String, rec:Bool = true, ?ignore:Array<String>, ?classPaths:Array<String>, strict:Bool = false):String {
+		final writer = request(COMPILER_INCLUDE);
+		writer.string(pack == null ? "" : pack);
+		writer.bool(rec);
+		writeOptionalStrings(writer, ignore);
+		writeOptionalStrings(writer, classPaths);
+		writer.bool(strict);
 		return writer.toString();
+	}
+
+	public static function writeOptionalStrings(writer:MacroSyntaxWireWriter, values:Null<Array<String>>):Void {
+		if (values == null) {
+			writer.bool(false);
+			return;
+		}
+		writer.bool(true);
+		writer.count(values.length);
+		for (entry in values)
+			writer.string(entry == null ? "" : entry);
+	}
+
+	public static function readOptionalStringsFrom(reader:MacroSyntaxWireReader):Null<Array<String>> {
+		if (!reader.bool())
+			return null;
+		final total = reader.count();
+		final out = new Array<String>();
+		for (_ in 0...total)
+			out.push(reader.string());
+		return out;
 	}
 
 	public static function requestCompilerAddGlobalMetadata(pathFilter:String, metadata:String, recursive:Bool, toTypes:Bool, toFields:Bool):String {

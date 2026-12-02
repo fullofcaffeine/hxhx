@@ -25,13 +25,15 @@ class Compiler {
 		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerAddClassPath(path)));
 	}
 
-	/** Mark package/module `pack` as included for compilation. */
-	public static function include(pack:String, rec:Bool = true, ?ignore:Array<String>, ?classPaths:Array<String>, strict:Bool = false):Void {
-		if (rec) {}
-		if (ignore != null) {}
-		if (classPaths != null) {}
-		if (strict) {}
-		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerIncludeModule(pack)));
+	/**
+		Include all `.hx` modules in package `pack` (or a single module path `pack`) in the compilation.
+
+		Forwards `pack`, `rec`, `ignore`, `classPaths`, and `strict` across `hxhx-macro-context.v1`
+		so the compiler enumerates matching modules on the active classpaths (or only `classPaths`
+		when supplied) and raises a compile error when `strict` is true and nothing matches.
+	**/
+	public static function include(pack:String, ?rec:Bool = true, ?ignore:Array<String>, ?classPaths:Array<String>, strict:Bool = false):Void {
+		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerInclude(pack, rec != false, ignore, classPaths, strict == true)));
 	}
 
 	/** Register a global metadata rule matching `pathFilter`. */
