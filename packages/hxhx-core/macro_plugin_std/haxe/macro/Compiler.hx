@@ -32,8 +32,8 @@ class Compiler {
 		so the compiler enumerates matching modules on the active classpaths (or only `classPaths`
 		when supplied) and raises a compile error when `strict` is true and nothing matches.
 	**/
-	public static function include(pack:String, ?rec:Bool = true, ?ignore:Array<String>, ?classPaths:Array<String>, strict:Bool = false):Void {
-		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerInclude(pack, rec != false, ignore, classPaths, strict == true)));
+	public static function include(pack:String, ?rec:Bool = true, ?ignored:Array<String>, ?classPaths:Array<String>, strict:Bool = false):Void {
+		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerInclude(pack, rec != false, ignored, classPaths, strict == true)));
 	}
 
 	/** Register a global metadata rule matching `pathFilter`. */

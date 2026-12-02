@@ -48,7 +48,7 @@ typedef MacroContextServices = {
 	final compilerAddClassPath:(path:String) -> Void;
 
 	/** Include a module or package (`Compiler.include`); throws `MacroContextIncludeError` when `strict` finds nothing. */
-	final compilerInclude:(pack:String, rec:Bool, ignore:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool) -> Void;
+	final compilerInclude:(pack:String, rec:Bool, ignored:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool) -> Void;
 
 	/** Register a global metadata rule (`Compiler.addGlobalMetadata`). */
 	final compilerAddGlobalMetadata:(pathFilter:String, metadata:String, recursive:Bool, toTypes:Bool, toFields:Bool) -> Void;
@@ -184,12 +184,12 @@ class MacroContextHostServices {
 				case MacroContextWire.COMPILER_INCLUDE:
 					final pack = reader.string();
 					final rec = reader.bool();
-					final ignore = MacroContextWire.readOptionalStringsFrom(reader);
+					final ignored = MacroContextWire.readOptionalStringsFrom(reader);
 					final classPaths = MacroContextWire.readOptionalStringsFrom(reader);
 					final strict = reader.bool();
 					reader.finish();
 					try {
-						services.compilerInclude(pack, rec, ignore, classPaths, strict);
+						services.compilerInclude(pack, rec, ignored, classPaths, strict);
 						return MacroContextWire.respondUnit();
 					} catch (error:MacroContextIncludeError) {
 						return MacroContextWire.respondError(MacroContextWire.ERROR, error.message, services.currentPos());
@@ -295,7 +295,7 @@ class MacroContextHostServices {
 			registerModuleDependency: (modulePath, externFile) -> MacroState.registerModuleDependency(modulePath, externFile),
 			compilerDefine: (flag, value) -> MacroState.setDefine(defineName(flag), value == null ? "1" : value),
 			compilerAddClassPath: path -> MacroState.addClassPath(path),
-			compilerInclude: (pack, rec, ignore, classPaths, strict) -> includePackageOrModule(pack, rec, ignore, classPaths, strict, baseClassPaths),
+			compilerInclude: (pack, rec, ignored, classPaths, strict) -> includePackageOrModule(pack, rec, ignored, classPaths, strict, baseClassPaths),
 			compilerAddGlobalMetadata: (pathFilter, metadata, recursive, toTypes,
 				toFields) -> MacroState.registerGlobalMetadata(pathFilter, metadata, recursive, toTypes, toFields),
 			compilerEmitOcamlModule: (name, source) -> MacroState.emitOcamlModule(name, source),
@@ -398,13 +398,13 @@ class MacroContextHostServices {
 		  filters, explicit `classPaths` overrides, single-module includes, and `strict` failure
 		  reporting matching upstream Haxe 4.3.7 (`std/haxe/macro/Compiler.hx`).
 	**/
-	static function includePackageOrModule(pack:String, rec:Bool, ignore:Null<Array<String>>, explicitClassPaths:Null<Array<String>>, strict:Bool,
+	static function includePackageOrModule(pack:String, rec:Bool, ignored:Null<Array<String>>, explicitClassPaths:Null<Array<String>>, strict:Bool,
 			baseClassPaths:Null<Array<String>>):Void {
 		final normalizedPack = normalizeModulePath(pack);
 		final ignoreExact = new Array<String>();
 		final ignoreWildcard = new Array<String>();
-		if (ignore != null) {
-			for (rawRule in ignore) {
+		if (ignored != null) {
+			for (rawRule in ignored) {
 				final rule = normalizeModulePath(rawRule);
 				if (rule.length == 0)
 					continue;

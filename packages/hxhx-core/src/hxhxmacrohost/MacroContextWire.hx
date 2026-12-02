@@ -144,11 +144,11 @@ class MacroContextWire {
 		return writer.toString();
 	}
 
-	public static function requestCompilerInclude(pack:String, rec:Bool = true, ?ignore:Array<String>, ?classPaths:Array<String>, strict:Bool = false):String {
+	public static function requestCompilerInclude(pack:String, rec:Bool = true, ?ignored:Array<String>, ?classPaths:Array<String>, strict:Bool = false):String {
 		final writer = request(COMPILER_INCLUDE);
 		writer.string(pack == null ? "" : pack);
 		writer.bool(rec);
-		writeOptionalStrings(writer, ignore);
+		writeOptionalStrings(writer, ignored);
 		writeOptionalStrings(writer, classPaths);
 		writer.bool(strict);
 		return writer.toString();
