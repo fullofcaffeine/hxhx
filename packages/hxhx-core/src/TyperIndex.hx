@@ -64,9 +64,13 @@ class TyperIndex {
 	public function getFieldInitializerTypes():TyFieldInitializerTypes
 		return fieldInitializerTypes;
 
-	/** Track the input evidence used by this exact immutable module snapshot. */
+	/** Combined monotonic revision across caller method-input and null-initialized field refinements. */
+	public function getInferenceRevision():Int
+		return methodInputs.getRevision() + fieldInitializerTypes.getRevision();
+
+	/** Track the inference evidence used by this exact immutable module snapshot. */
 	public function recordTypedInputRevision(module:TypedModule, source:ResolvedModule, deferProgramLowering:Bool):Void {
-		typedInputRevisions.set(module, {source: source, revision: methodInputs.getRevision(), deferProgramLowering: deferProgramLowering});
+		typedInputRevisions.set(module, {source: source, revision: getInferenceRevision(), deferProgramLowering: deferProgramLowering});
 	}
 
 	/** A foreign snapshot cannot be silently refreshed under this request's declaration identities. */
@@ -90,7 +94,7 @@ class TyperIndex {
 		return methodBodyResults;
 
 	public function new() {
-		methodBodyResults = new TyMethodBodyResults(methodInputs);
+		methodBodyResults = new TyMethodBodyResults(methodInputs, fieldInitializerTypes);
 		byFullName = new StringMap();
 		byShortName = new StringMap();
 		identityByFullName = new StringMap();

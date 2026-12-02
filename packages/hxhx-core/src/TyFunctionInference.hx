@@ -60,6 +60,12 @@ class TyFunctionInference {
 
 	var selfResultBoundFirst:Null<Bool> = null;
 
+	/** Return type bound on an enclosing active method frame by a mutually recursive callee before our first return. */
+	var activeBoundBeforeReturn:Null<TyType> = null;
+
+	/** Shared open result variables allocated for calls to enclosing active methods in mutual recursion. */
+	var activeMethodResults:Array<{final declaration:TyDeclarationInfo; final term:TyInferenceTerm;}> = [];
+
 	/** Inside a lowered `return if`, whose branch returns count as one return after the `if`. */
 	var valueReturnDepth = 0;
 
@@ -110,7 +116,8 @@ class TyFunctionInference {
 			unchangedArray(() -> indexedAccesses),
 			unchangedArray(() -> indexedUpdates),
 			unchangedArray(() -> indexedUpdateOutcomes),
-			unchangedArray(() -> diagnosticProbes)
+			unchangedArray(() -> diagnosticProbes),
+			unchangedArray(() -> activeMethodResults)
 		];
 		final savedLocals = new StringMap<TyInferenceTerm>();
 		for (key => value in locals)
@@ -235,6 +242,8 @@ class TyFunctionInference {
 		diagnosticProbes = trial.candidate.diagnosticProbes.copy();
 		selfResult = trial.candidate.selfResult;
 		selfResultBoundFirst = trial.candidate.selfResultBoundFirst;
+		activeBoundBeforeReturn = trial.candidate.activeBoundBeforeReturn;
+		activeMethodResults = trial.candidate.activeMethodResults.copy();
 		valueReturnDepth = trial.candidate.valueReturnDepth;
 		locals = new StringMap();
 		for (key => value in trial.candidate.locals)
@@ -522,7 +531,7 @@ class TyFunctionInference {
 				term == null ? TyInferenceSolver.fromType(parameter.getType()) : term;
 			}
 		];
-		locals.set(key, Function(arguments, solver.fresh(), type));
+		locals.set(key, Function(arguments, solver.freshOpenFunctionResult(), type));
 	}
 
 	/** Bind a named local function's result variable to the result its body selected. */
@@ -640,8 +649,15 @@ class TyFunctionInference {
 		// An untyped or hint-free cast callable shares its result variable with later uses.
 		// Freezing its current Unknown preview here would discard those constraints.
 		final original = sourceTerm(callee, environment);
-		final callable = original != null
-			&& solver.isInferredCallableResult(original) ? original : TyInferenceSolver.fromType(signature.getFunctionType());
+		final callable = if (original != null && solver.isInferredCallableResult(original)) {
+			original;
+		} else {
+			final fnType = signature.getFunctionType();
+			fnType.isFunction()
+			&& fnType.getFunctionReturn()
+				.isUnknown() ? Function(fnType.getFunctionArguments().map(TyInferenceSolver.fromType), solver.freshOpenFunctionResult(),
+					fnType) : TyInferenceSolver.fromType(fnType);
+		};
 		capturedCalls = capturedCalls.filter(call -> call.callee != callee);
 		capturedCalls.push({
 			callee: callee,
@@ -713,6 +729,8 @@ class TyFunctionInference {
 		candidate.diagnosticProbes = diagnosticProbes.copy();
 		candidate.selfResult = selfResult;
 		candidate.selfResultBoundFirst = selfResultBoundFirst;
+		candidate.activeBoundBeforeReturn = activeBoundBeforeReturn;
+		candidate.activeMethodResults = activeMethodResults.copy();
 		candidate.valueReturnDepth = valueReturnDepth;
 		for (key => value in locals)
 			candidate.locals.set(key, value);
@@ -749,27 +767,86 @@ class TyFunctionInference {
 		return solver.isSealed() ? solver.published(term) : solver.preview(term);
 	}
 
-	/** Record, at the first return in typing order, whether a use already bound the shared self-call result. */
-	public function noteReturn():Void {
+	/**
+		Allocate an open result variable for a local function whose returns are all `Dynamic`.
+		Unlike an unresolved missing fact, this variable may stay open (`?`) at seal unless a
+		concrete destination constrains it or an explicit `Dynamic` boundary marks a dynamic use.
+	**/
+	public function openFunctionResult():TyInferenceTerm
+		return solver.freshOpenFunctionResult();
+
+	/** Whether every unsolved leaf in `term` is a settled open function result (`OpenFunctionResult`). */
+	public function hasOnlyOpenFunctionResultUnknowns(term:TyInferenceTerm):Bool
+		return solver.hasOnlyOpenFunctionResultUnknowns(term);
+
+	/**
+		A call to an enclosing mutually recursive method whose return type is still open shares one
+		result variable across every call to that method in this body. If uses here constrain it to
+		a concrete type, the enclosing method observes that bound type before its own first return.
+	**/
+	public function activeMethodCallResult(expression:HxExpr, declaration:TyDeclarationInfo):TyType {
+		var term = occurrence(expression);
+		if (term == null) {
+			if (solver.isSealed())
+				throw "active method call result is absent from sealed inference";
+			for (entry in activeMethodResults)
+				if (entry.declaration == declaration) {
+					term = entry.term;
+					break;
+				}
+			if (term == null) {
+				term = solver.freshSelfCallResult();
+				activeMethodResults.push({declaration: declaration, term: term});
+			}
+			occurrences.push({expression: expression, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
+		}
+		return solver.isSealed() ? solver.published(term) : solver.preview(term);
+	}
+
+	/**
+		Concrete return types inferred for enclosing active methods before sealing. Reading previews
+		prior to `seal()` avoids mistaking a deferred `Dynamic` fallback (e.g. from an unconstrained
+		empty container) for a genuine concrete constraint.
+	**/
+	public function solvedActiveMethodResults():Array<{final declaration:TyDeclarationInfo; final type:TyType;}> {
+		final solved = new Array<{final declaration:TyDeclarationInfo; final type:TyType;}>();
+		for (entry in activeMethodResults) {
+			final preview = solver.preview(entry.term);
+			if (!preview.isUnknown() && !preview.hasUnknownComponent())
+				solved.push({declaration: entry.declaration, type: preview});
+		}
+		return solved;
+	}
+
+	/** Record, at the first return in typing order, whether a direct or mutually recursive use already bound the result. */
+	public function noteReturn(?activeBound:Null<TyType>):Void {
 		if (solver.isSealed() || selfResultBoundFirst != null || valueReturnDepth > 0)
 			return;
-		selfResultBoundFirst = selfResult != null && !solver.preview(selfResult).hasUnknownComponent();
+		final selfReady = selfResult != null && !solver.preview(selfResult).hasUnknownComponent();
+		final activeReady = activeBound != null && !activeBound.hasUnknownComponent();
+		selfResultBoundFirst = selfReady || activeReady;
+		if (!selfReady && activeReady)
+			activeBoundBeforeReturn = activeBound;
 	}
 
 	public function beginValueReturn():Void {
 		valueReturnDepth++;
 	}
 
-	public function endValueReturn():Void {
+	public function endValueReturn(?activeBound:Null<TyType>):Void {
 		if (valueReturnDepth == 0)
 			throw "value return ended without a beginning";
 		valueReturnDepth--;
-		noteReturn();
+		noteReturn(activeBound);
 	}
 
-	/** The self-call result a use bound before the first return; null when a return came first. */
+	/** The self- or mutually-recursive result a use bound before the first return; null when a return came first. */
 	public function selfBoundResult():Null<TyType> {
-		return selfResultBoundFirst == true ? solver.preview(selfResult) : null;
+		if (selfResultBoundFirst != true)
+			return null;
+		if (selfResult != null && !solver.preview(selfResult).hasUnknownComponent())
+			return solver.preview(selfResult);
+		return activeBoundBeforeReturn;
 	}
 
 	/** Retain one untyped result across contextual typing, aliases, and sealed body replay. */

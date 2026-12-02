@@ -59,12 +59,12 @@ class TyInferenceSolver {
 	public function isSealed():Bool
 		return sealed;
 
-	/** Only a sealed, solver-owned omitted input can justify a Dynamic value conversion while its annotation stays unresolved. */
+	/** Only a sealed, solver-owned omitted input or open function result can justify a Dynamic value conversion while staying unresolved. */
 	public function isUnresolvedInput(term:TyInferenceTerm):Bool {
 		assertOwned(term);
 		if (!sealed)
 			return false;
-		return hasOmittedInputOrigin(term);
+		return hasOmittedInputOrigin(term) || hasOpenFunctionResultOrigin(term);
 	}
 
 	/** Candidate selection may plan a Dynamic conversion from this origin without solving or finalizing the input. */
@@ -72,6 +72,15 @@ class TyInferenceSolver {
 		assertOwned(term);
 		return switch follow(term) {
 			case Variable(identity): identity.kind == OmittedInput && preview(term).isUnknown();
+			case _: false;
+		};
+	}
+
+	/** An open function-return monomorph (`()->?`) may cross into a Dynamic consumer without locking the callable's return type. */
+	public function hasOpenFunctionResultOrigin(term:TyInferenceTerm):Bool {
+		assertOwned(term);
+		return switch follow(term) {
+			case Variable(identity): identity.kind == OpenFunctionResult && preview(term).isUnknown();
 			case _: false;
 		};
 	}
@@ -136,6 +145,50 @@ class TyInferenceSolver {
 	/** A method's calls to itself share this result while its body chooses it; unused, it stays open. */
 	public function freshSelfCallResult():TyInferenceTerm {
 		return allocate(null, SelfCallResult);
+	}
+
+	/**
+		A local function's unannotated result monomorph when its returns are all `Dynamic` or recursive.
+		Haxe 4.3.7 unifies `Dynamic` with a function's return monomorph without binding it, so the
+		callable stays `(...)->?` until a concrete destination binds it; an explicit `Dynamic` boundary
+		still supplies a runtime carrier via `observeDynamicUse`.
+	**/
+	public function freshOpenFunctionResult():TyInferenceTerm {
+		return allocate(null, OpenFunctionResult);
+	}
+
+	/**
+		Whether every remaining unsolved variable inside `term` is an open function result
+		(`OpenFunctionResult`), with no unresolved `Known` parts or other open variables.
+		This lets method-body result caching distinguish a settled `()->?` return from an
+		incomplete expression or unresolved cycle.
+	**/
+	public function hasOnlyOpenFunctionResultUnknowns(term:TyInferenceTerm):Bool {
+		assertOwned(term);
+		function check(current:TyInferenceTerm):Bool {
+			return switch follow(current) {
+				case Variable(identity):
+					if (fieldRequirements[identity.ordinal].length > 0) false; else identity.kind == OpenFunctionResult;
+				case Known(type): !type.hasUnknownComponent();
+				case Nominal(_, arguments):
+					for (argument in arguments)
+						if (!check(argument))
+							return false;
+					true;
+				case Nullable(inner): check(inner);
+				case Function(arguments, result, _):
+					for (argument in arguments)
+						if (!check(argument))
+							return false;
+					check(result);
+				case Structure(fields, _):
+					for (field in fields)
+						if (!check(field))
+							return false;
+					true;
+			};
+		}
+		return check(term);
 	}
 
 	/**
