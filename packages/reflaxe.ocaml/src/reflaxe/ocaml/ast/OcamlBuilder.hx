@@ -1915,21 +1915,28 @@ class OcamlBuilder {
 		return result;
 	}
 
-	/** Recognizes core Null<function> through aliases without following unrelated abstracts. */
+	/** Recognizes core Null<function> (including nested Null aliases) without following unrelated abstracts. */
 	static function nullableCallableType(type:Type):Null<Type> {
-		final declared = followNoAbstracts(type);
-		final inner = unwrapNullType(declared);
-		return switch (followNoAbstracts(inner)) {
-			case type = TFun(_, _) if (inner != declared): type;
+		var current = followNoAbstracts(type);
+		var sawNull = false;
+		while (true) {
+			final inner = unwrapNullType(current);
+			if (inner == current)
+				break;
+			sawNull = true;
+			current = followNoAbstracts(inner);
+		}
+		return switch (current) {
+			case type = TFun(_, _) if (sawNull): type;
 			case _: null;
 		}
 	}
 
-	/** Returns whether a callee directly names a static Haxe method (never null). */
+	/** Returns whether a callee directly names a non-dynamic static Haxe method (never null). */
 	static function isDirectStaticMethodCallee(callee:TypedExpr):Bool {
 		return switch (unwrap(callee).expr) {
 			case TField(_, FStatic(_, cfRef)):
-				cfRef.get().kind.match(FMethod(_));
+				cfRef.get().kind.match(FMethod(MethNormal | MethInline));
 			case _:
 				false;
 		};

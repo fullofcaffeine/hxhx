@@ -7,6 +7,10 @@ class Holder {
 class Main {
 	static var staticCb:Void->Int;
 
+	static dynamic function dynHook(x:Int):Int {
+		return x + 1;
+	}
+
 	static function callNullable(fn:Null<Int->Int>, x:Int):Int {
 		return fn(x);
 	}
@@ -45,6 +49,9 @@ class Main {
 		Sys.println("direct_typed=" + catchDyn(() -> typedNull(3)));
 		Sys.println("inst_field=" + catchDyn(() -> holder.cb(5)));
 		Sys.println("static_field=" + catchDyn(() -> staticCb()));
+		final dynBefore = dynHook(3);
+		dynHook = null;
+		Sys.println("static_dyn=" + dynBefore + ":" + catchDyn(() -> dynHook(3)));
 
 		var effects = 0;
 		final caughtOrder = catchDyn(() -> typedNull(++effects));
