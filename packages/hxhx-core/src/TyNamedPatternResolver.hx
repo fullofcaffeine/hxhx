@@ -86,7 +86,6 @@ function resolve(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperCon
 			case PEnumExtract(name, children, provenance):
 				final suffix = TyEnumPatternArguments.hasWildcardSuffix(children, provenance);
 				final selection = select(type, name, children.length, true, suffix);
-				selections.push(selection);
 				var payloadType = type;
 				var payloadName = name;
 				if (effective(type).isDynamic() && selection != null) {
@@ -102,6 +101,7 @@ function resolve(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperCon
 					}
 				}
 				final arguments = TyEnumPatternArguments.resolve(payloadType, payloadName, children.length, context, position, suffix);
+				selections.push(selection != null && arguments != null ? selection.withArgumentTypes(arguments) : selection);
 				for (index in 0...children.length)
 					visit(children[index], arguments == null ? TyType.unknown() : arguments[index]);
 			case PObject(names, children):

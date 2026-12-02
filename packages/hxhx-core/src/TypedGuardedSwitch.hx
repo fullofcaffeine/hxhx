@@ -18,6 +18,7 @@ typedef GuardedSwitchInput = {
 	final extractors:Array<TypedExpr>;
 	final lowerExpression:TypedExpr->LoweredSwitchGuard;
 	final freshTemporary:(String, TyType) -> TyLocalBinding;
+	final freshPatternTemporary:(String, TyType) -> TyLocalBinding;
 	final declareTemporary:(TyLocalBinding, Null<TypedExpr>, Null<HxPos>) -> TypedExpr;
 	final completionType:TyType;
 	final exhaustive:Bool;
@@ -123,7 +124,7 @@ function lower(request:GuardedSwitchInput):Array<TypedExpr> {
 	final peeledCases = [
 		for (index in 0...derivedPatterns.length) {
 			final slice = consumeSlice(derivedPatterns[index], bindingCursor, selectionCursor, extractorCursor);
-			peelPattern(derivedPatterns[index], "root", request.input.getType(), slice, request.freshTemporary);
+			peelPattern(derivedPatterns[index], "root", request.input.getType(), slice, request.freshPatternTemporary);
 		}
 	];
 	if (bindingCursor.index != bindings.length
@@ -149,7 +150,7 @@ function lower(request:GuardedSwitchInput):Array<TypedExpr> {
 		final done = request.freshTemporary("__ext_done", boolType);
 		final slot = request.freshTemporary("__ext_val", valueType);
 		prefix.push(request.declareTemporary(done, TypedExpr.boolLiteral(false, boolType, position), position));
-		prefix.push(request.declareTemporary(slot, null, position));
+		prefix.push(request.declareTemporary(slot, defaultSlotInitializer(valueType, position), position));
 		caches.set(key, {done: done, value: slot});
 	}
 
@@ -227,6 +228,24 @@ private function isTrivialTrueGuard(guard:LoweredSwitchGuard):Bool {
 
 private function effectiveType(type:Null<TyType>):TyType
 	return type == null || type.isUnknown() ? TyType.fromHintText("Dynamic") : type;
+
+/**
+	Provide an explicit zero/null initializer for flag-guarded compiler slots (`result` in
+	extractor value switches, `__ext_val`, `__ext_or_cap`) so static targets with
+	definite-assignment checking (Java, C#) accept reads protected by `selected` /
+	`__ext_done` / `__ext_or_ok`.
+**/
+function defaultSlotInitializer(type:Null<TyType>, position:Null<HxPos>):TypedExpr {
+	final slotType = effectiveType(type);
+	if (slotType.isNullable())
+		return TypedExpr.nullValue(slotType, position);
+	return switch (TyAliasExpansion.revealNonNullable(slotType).getSemanticKey()) {
+		case "primitive:Int": TypedExpr.intLiteral(0, slotType, position);
+		case "primitive:Float": TypedExpr.floatLiteral(0.0, slotType, position);
+		case "primitive:Bool": TypedExpr.boolLiteral(false, slotType, position);
+		case _: TypedExpr.nullValue(slotType, position);
+	};
+}
 
 private function arrayItemType(type:Null<TyType>):TyType {
 	if (type == null || type.isUnknown())
@@ -308,7 +327,7 @@ private function distinctBindings(bindings:Array<TyLocalBinding>):Array<TyLocalB
 }
 
 private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:Null<TyType>, slice:PatternSlice,
-		freshTemporary:(String, TyType) -> TyLocalBinding):PeeledPattern {
+		freshPatternTemporary:(String, TyType) -> TyLocalBinding):PeeledPattern {
 	final bCursor:Cursor<TyLocalBinding> = {items: slice.bindings, index: 0};
 	final sCursor:Null<Cursor<Null<TypedNamedPattern>>> = slice.selections.length == 0 ? null : {items: slice.selections, index: 0};
 	final eCursor:Cursor<TypedExpr> = {items: slice.extractors, index: 0};
@@ -323,7 +342,7 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 					throw "switch extractor peeling lost its typed extractor operand";
 				final unpacked = TypedSwitchExtractors.unpack(eCursor.items[eCursor.index++]);
 				final innerSlice = consumeSlice(inner, bCursor, sCursor, eCursor);
-				final slot = freshTemporary("__ext_in", effectiveType(unpacked.input.getType()));
+				final slot = freshPatternTemporary("__ext_in", effectiveType(unpacked.input.getType()));
 				outerBindings.push(slot);
 				targetStages.push(ExtractorStage({
 					slot: slot,
@@ -353,7 +372,7 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 						extractors: altSlice.extractors
 					});
 				}
-				final slot = freshTemporary("__ext_or", effectiveType(detectedType));
+				final slot = freshPatternTemporary("__ext_or", effectiveType(detectedType));
 				outerBindings.push(slot);
 				final patternBindings = alternatives.length == 0 ? [] : distinctBindings(alternatives[0].bindings);
 				targetStages.push(OrExtractorStage({
@@ -385,9 +404,12 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 				if (sCursor != null)
 					outerSelections.push(selected);
 				final ctorKey = selected != null ? selected.getSemanticKey() : name;
+				final argTypes = selected == null ? null : selected.getArgumentTypes();
 				final rewritten = [
 					for (i in 0...args.length)
-						visit(args[i], pathKey + "/ctor(" + ctorKey + ")[" + i + "]", null, targetStages)
+						visit(args[i], pathKey + "/ctor(" + ctorKey + ")[" + i + "]", argTypes != null
+							&& i < argTypes.length ? argTypes[i] : null,
+							targetStages)
 				];
 				PEnumExtract(name, rewritten, provenance);
 			case PEnumValue(_):
@@ -552,7 +574,7 @@ private function buildStages(stages:Array<PeeledStage>, index:Int, continuation:
 					bindings: stage.innerBindings,
 					selections: stage.innerSelections,
 					extractors: stage.innerExtractors
-				}, request.freshTemporary);
+				}, request.freshPatternTemporary);
 				final innerBodySteps = peeledInner.stages.length == 0 ? nextSteps : buildStages(peeledInner.stages, 0, nextSteps, selected, trivialGuard,
 					caches, request, position);
 				var innerSwitch = TypedExpr.controlPatternAttempts(extResultRead, TypedExpr.unary(LogicalNot, Prefix, selected, boolType, position),
@@ -579,15 +601,16 @@ private function buildStages(stages:Array<PeeledStage>, index:Int, continuation:
 			final capturedTemps = new Array<TyLocalBinding>();
 			final capturedByKey = new StringMap<TyLocalBinding>();
 			for (binding in stage.patternBindings) {
-				final temp = request.freshTemporary("__ext_or_cap", effectiveType(binding.getType()));
-				steps.push(request.declareTemporary(temp, null, position));
+				final capType = effectiveType(binding.getType());
+				final temp = request.freshTemporary("__ext_or_cap", capType);
+				steps.push(request.declareTemporary(temp, defaultSlotInitializer(capType, position), position));
 				capturedTemps.push(temp);
 				capturedByKey.set(binding.getIdentity().getCanonicalKey(), temp);
 			}
 
 			for (altIndex in 0...stage.alternatives.length) {
 				final alt = stage.alternatives[altIndex];
-				final altRewrite = rewriteOrAlternativeBindings(alt.pattern, alt.bindings, capturedByKey, request.freshTemporary);
+				final altRewrite = rewriteOrAlternativeBindings(alt.pattern, alt.bindings, capturedByKey, request.freshPatternTemporary);
 				final altAssignSteps = new Array<TypedExpr>();
 				for (pair in altRewrite.transfers) {
 					final destRead = TypedExpr.localRead(pair.dest.getSourceName(), pair.dest.getType(), position, pair.dest);
@@ -603,7 +626,7 @@ private function buildStages(stages:Array<PeeledStage>, index:Int, continuation:
 					bindings: altRewrite.bindings,
 					selections: alt.selections,
 					extractors: alt.extractors
-				}, request.freshTemporary);
+				}, request.freshPatternTemporary);
 				final altBodySteps = peeledAlt.stages.length == 0 ? altDone : buildStages(peeledAlt.stages, 0, altDone, orMatchedRead, true, caches, request,
 					position);
 				var altSwitch = TypedExpr.controlPatternAttempts(slotRead, TypedExpr.unary(LogicalNot, Prefix, orMatchedRead, boolType, position),
@@ -646,7 +669,7 @@ private function buildStages(stages:Array<PeeledStage>, index:Int, continuation:
 }
 
 private function rewriteOrAlternativeBindings(pattern:HxSwitchPattern, bindings:Array<TyLocalBinding>, capturedByKey:StringMap<TyLocalBinding>,
-		freshTemporary:(String, TyType) -> TyLocalBinding):{
+		freshPatternTemporary:(String, TyType) -> TyLocalBinding):{
 	final pattern:HxSwitchPattern;
 	final bindings:Array<TyLocalBinding>;
 	final transfers:Array<{final src:TyLocalBinding; final dest:TyLocalBinding;}>;
@@ -661,7 +684,7 @@ private function rewriteOrAlternativeBindings(pattern:HxSwitchPattern, bindings:
 		final key = original.getIdentity().getCanonicalKey();
 		var replacement = localMap.get(key);
 		if (replacement == null) {
-			replacement = freshTemporary("__ext_or_alt", effectiveType(original.getType()));
+			replacement = freshPatternTemporary("__ext_or_alt", effectiveType(original.getType()));
 			localMap.set(key, replacement);
 			final dest = capturedByKey.get(key);
 			if (dest == null)

@@ -284,7 +284,8 @@ private class CaptureAnalysis {
 		if (origin != null) {
 			final source = sourceBindings.get(key);
 			if (source == null) {
-				if (binding.getKind() != CompilerTemporary)
+				if (binding.getKind() != CompilerTemporary
+					&& !(binding.getKind() == PatternVariable && binding.getIdentity().isCompilerTemporary()))
 					throw "lowered capture declaration has no authored binding";
 			} else if (source.binding.getCanonicalIdentity() != binding.getCanonicalIdentity()
 				|| source.functionIdentity != scope.identity
@@ -545,7 +546,7 @@ private class CaptureAnalysis {
 				// capture an argument or local temporary. Declaration checks above
 				// preserve its exact binding; the dependency check below preserves
 				// which closures may capture it. Only new temporaries lack that proof.
-				if (origin != null && binding.binding.getKind() == CompilerTemporary && !sourceBindings.exists(key))
+				if (origin != null && binding.binding.getIdentity().isCompilerTemporary() && !sourceBindings.exists(key))
 					throw "control lowering introduced a captured temporary without an authored dependency";
 				scope.direct.set(key, true);
 				var cursor:Null<CaptureFunctionState> = scope;

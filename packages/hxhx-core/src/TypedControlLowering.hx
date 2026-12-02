@@ -333,6 +333,17 @@ class TypedControlLowering {
 		return new TyLocalBinding(TyLocalId.forCompilerTemporary(owner, passIdentity, ordinal, name), name, type, CompilerTemporary);
 	}
 
+	/**
+		Allocate a uniquely-named lowered pattern slot (`PatternVariable`) so backends
+		with strict pattern-capture checks (C++ managed, C# pattern extraction) treat
+		peeled extractor slots identically to authored pattern bindings.
+	**/
+	function namedPatternTemporary(prefix:String, type:TyType):TyLocalBinding {
+		final ordinal = nextTemporary++;
+		final name = prefix + "_" + ordinal;
+		return new TyLocalBinding(TyLocalId.forLoweredDeclaration(owner, passIdentity, ordinal, name, PatternVariable), name, type, PatternVariable);
+	}
+
 	function declaration(binding:TyLocalBinding, initial:Null<TypedExpr>, position:Null<HxPos>):TypedExpr {
 		return TypedExpr.variableDeclarations([
 			TypedExpr.variableDeclaration(binding.getSourceName(), binding.getType().getCanonicalDisplay(), initial, false, false, binding.getType(),
@@ -453,6 +464,8 @@ class TypedControlLowering {
 		var completes = !coversInput;
 		for (branch in branches)
 			completes = completes || branch.completes;
+		final rawGuards = expression.getSwitchGuards();
+		final rawExtractors = expression.getSwitchExtractors();
 		var result:Null<TypedExpr> = null;
 		if (needsValue && completes && !expression.getType().isVoid()) {
 			if (!coversInput)
@@ -460,7 +473,8 @@ class TypedControlLowering {
 					+ owner
 					+ (expression.getPosition() == null ? "" : " at " + expression.getPosition().toString());
 			final binding = temporary(expression.getType());
-			scrutinee.steps.push(declaration(binding, null, expression.getPosition()));
+			final initialResult = rawExtractors.length == 0 ? null : TypedGuardedSwitch.defaultSlotInitializer(expression.getType(), expression.getPosition());
+			scrutinee.steps.push(declaration(binding, initialResult, expression.getPosition()));
 			result = TypedExpr.localRead(binding.getSourceName(), binding.getType(), expression.getPosition(), binding);
 			for (branch in branches)
 				if (branch.completes) {
@@ -479,8 +493,6 @@ class TypedControlLowering {
 				TypedExpr.controlRegion(branches[index].steps, branches[index].completes ? TyType.fromHintText("Void") : TyType.noNormalCompletion(),
 					bodies[index].getPosition())
 		];
-		final rawGuards = expression.getSwitchGuards();
-		final rawExtractors = expression.getSwitchExtractors();
 		if (rawGuards.length != 0 || rawExtractors.length != 0) {
 			if (activeLoop != null && patternLoopTargets.indexOf(activeLoop) < 0)
 				patternLoopTargets.push(activeLoop);
@@ -506,6 +518,7 @@ class TypedControlLowering {
 				extractors: rawExtractors,
 				lowerExpression: expr -> value(expr, target),
 				freshTemporary: (prefix, type) -> namedTemporary(prefix, type),
+				freshPatternTemporary: (prefix, type) -> namedPatternTemporary(prefix, type),
 				declareTemporary: (binding, initial, pos) -> declaration(binding, initial, pos),
 				completionType: completionType,
 				exhaustive: coversInput

@@ -102,7 +102,10 @@ class TypedSwitchPatterns {
 	@:allow(TypedExpr)
 	function substituteTypes(bindings:haxe.ds.StringMap<TyType>, patterns:Array<HxSwitchPattern>):TypedSwitchPatterns {
 		assertInput(input, patterns);
-		return new TypedSwitchPatterns(TyTypeSubstitution.apply(input, bindings), patterns, selections);
+		return new TypedSwitchPatterns(TyTypeSubstitution.apply(input, bindings), patterns, [
+			for (selection in selections)
+				selection == null ? null : selection.substituteTypes(bindings)
+		]);
 	}
 
 	public function getSemanticKey():String

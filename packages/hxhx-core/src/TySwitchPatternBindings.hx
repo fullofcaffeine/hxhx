@@ -270,8 +270,11 @@ class TySwitchPatternBindings {
 	public static function declare(environment:Null<TyFunctionEnv>, pattern:HxSwitchPattern, baseType:TyType,
 			?enumArguments:(TyType, String, Int, Bool) -> Null<Array<TyType>>, ?elements:Array<TyType>,
 			?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>):Array<TyLocalBinding> {
-		if (environment == null)
+		if (environment == null) {
+			if (extractorType != null && TypedSwitchExtractors.hasInPattern(pattern))
+				analyze(pattern, baseType, enumArguments, elements, extractorType);
 			return [];
+		}
 		final analysis = analyze(pattern, baseType, enumArguments, elements, extractorType);
 		final symbols = new StringMap<TySymbol>();
 		for (fact in analysis.declarations)
