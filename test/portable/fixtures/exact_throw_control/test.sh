@@ -136,7 +136,7 @@ for (const control of throws) {
 		|| control.source.max < control.source.min
 		|| !rawSha256.test(control.programRevision)
 		|| !bodyRevision.test(control.bodyRevision)
-		|| control.pipelineRevision !== 'ocaml-function-plans-v119'
+		|| control.pipelineRevision !== 'ocaml-function-plans-v120'
 		|| !carrier
 		|| payload.inputCarrierTypeId !== carrier
 		|| payload.inputRepresentationId !== (expectedRepresentation.get(payload.inputSemanticTypeId)
@@ -183,8 +183,8 @@ for (const { chain, clause } of wrapperClauses) {
 		|| clause.nominalRepresentation !== null
 		|| clause.proofId !== 'represented-value-catch-control-v7'
 		|| chain.proofId !== 'represented-value-catch-control-v7'
-		|| clause.pipelineRevision !== 'ocaml-function-plans-v119'
-		|| chain.pipelineRevision !== 'ocaml-function-plans-v119') {
+		|| clause.pipelineRevision !== 'ocaml-function-plans-v120'
+		|| chain.pipelineRevision !== 'ocaml-function-plans-v120') {
 		fail(`wrapper catch clause ${clause.id} has an incomplete sealed policy`)
 	}
 }

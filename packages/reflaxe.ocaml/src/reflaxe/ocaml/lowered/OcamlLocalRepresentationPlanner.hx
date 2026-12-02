@@ -399,8 +399,8 @@ class OcamlLocalRepresentationPlanner {
 			});
 		}
 
-		function addNullIntRead(localId:Int, current:TypedExpr, checked:Bool):Void {
-			if (checked) {
+		function addNullIntRead(localId:Int, current:TypedExpr, unbox:Bool):Void {
+			if (unbox) {
 				pendingNullableConversions.push({
 					localId: localId,
 					sourceLocalId: localId,
@@ -410,7 +410,7 @@ class OcamlLocalRepresentationPlanner {
 					inputCarrierTypeId: "Obj.t",
 					outputSemanticTypeId: "Int",
 					outputCarrierTypeId: "int",
-					conversion: OcamlLocalCarrierConversion.CheckedUnboxNullableInt
+					conversion: OcamlLocalCarrierConversion.UnboxNullableInt
 				});
 			} else if (OcamlRepresentationRegistry.isExactNullInt(current.t)) {
 				pendingNullableConversions.push({
@@ -434,7 +434,7 @@ class OcamlLocalRepresentationPlanner {
 					inputCarrierTypeId: "Obj.t",
 					outputSemanticTypeId: "Int",
 					outputCarrierTypeId: "int",
-					conversion: OcamlLocalCarrierConversion.CheckedUnboxNullableInt
+					conversion: OcamlLocalCarrierConversion.UnboxNullableInt
 				});
 			} else {
 				unsupportedNullableLocalIds.set(localId, true);
@@ -1299,9 +1299,9 @@ class OcamlLocalRepresentationPlanner {
 					id: "nullable-int-box-exact-int-v1",
 					claim: "The typed input is an exact non-null Haxe Int represented by OCaml int. Obj.repr stores that value in the selected nullable Obj.t carrier without changing its integer value."
 				};
-			case CheckedUnboxNullableInt: {
-					id: "nullable-int-checked-read-v1",
-					claim: "Haxe flow typing requires an exact Int at this read. HxRuntime.nullable_int_unwrap rejects the null sentinel before returning the boxed OCaml int."
+			case UnboxNullableInt: {
+					id: "nullable-int-unbox-read-v1",
+					claim: "The typed read consumes a Null<Int> local as exact Int. The default-value unbox maps the Haxe null sentinel to 0 and any boxed OCaml int to its exact integer value."
 				};
 			case PreserveNullableBoolCarrier: {
 					id: "nullable-bool-carrier-preserve-v1",
@@ -1337,7 +1337,7 @@ class OcamlLocalRepresentationPlanner {
 		final reason = switch (pending.conversion) {
 			case PreserveNullableIntCarrier: "The source occurrence already produces the selected exact Null<Int> Obj.t carrier.";
 			case BoxExactIntToNullableInt: "The source occurrence produces exact Int and must cross into the selected exact Null<Int> carrier once.";
-			case CheckedUnboxNullableInt: "The typed read consumes a Null<Int> local as exact Int and must reject the null sentinel before use.";
+			case UnboxNullableInt: "The typed read consumes a Null<Int> local as exact Int and unboxes null to default 0.";
 			case PreserveNullableBoolCarrier: "The source occurrence already produces the selected exact Null<Bool> Obj.t carrier.";
 			case BoxExactBoolToNullableBool: "The source occurrence produces exact Bool and must cross into the selected exact Null<Bool> carrier once.";
 			case NullableBoolTruthiness: "The typed parent consumes an exact Null<Bool> local as condition truthiness without changing its stored nullable value.";
@@ -1352,8 +1352,8 @@ class OcamlLocalRepresentationPlanner {
 				null;
 			case BoxExactIntToNullableInt:
 				unsafeRecord(id, OcamlUnsafeOperationKind.ObjReprExactInt, source, pending, reason, proof.id, proof.claim, binding);
-			case CheckedUnboxNullableInt:
-				unsafeRecord(id, OcamlUnsafeOperationKind.CheckedNullableIntUnwrap, source, pending, reason, proof.id, proof.claim, binding);
+			case UnboxNullableInt:
+				unsafeRecord(id, OcamlUnsafeOperationKind.UnboxNullableInt, source, pending, reason, proof.id, proof.claim, binding);
 			case PreserveNullableBoolCarrier:
 				null;
 			case BoxExactBoolToNullableBool:

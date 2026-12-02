@@ -1059,8 +1059,6 @@ class OcamlBuilder {
 				} catch (error:Dynamic) {
 					callPlanInvariant(Std.string(error), expression.pos);
 				}
-			case CheckedUnboxNullableInt:
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "nullable_int_unwrap"), [buildExpr(expression)]);
 			case MaterializeOmittedNullableInt, MaterializeOmittedNullableBool, MaterializeOmittedString, MaterializeOmittedDynamic:
 				callPlanInvariant('call argument ${value.index} claims an omitted conversion but received a source expression', expression.pos);
 			case MaterializeExplicitNullString:
@@ -1111,8 +1109,6 @@ class OcamlBuilder {
 				if (valueConversion == null)
 					return callPlanInvariant("nullable-enum result conversion is missing its shared value conversion", position);
 				applyValueConversion(valueConversion, body);
-			case CheckedUnboxNullableInt:
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "nullable_int_unwrap"), [body]);
 			case BoxConcreteToDynamic, BoxExactBoolToDynamic, MaterializeOmittedNullableInt, MaterializeOmittedNullableBool, MaterializeOmittedString,
 				MaterializeOmittedDynamic, MaterializeExplicitNullString, MaterializeExplicitNullDynamic:
 				callPlanInvariant("a callable result cannot use a call-argument-only conversion", position);
@@ -3101,7 +3097,7 @@ class OcamlBuilder {
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(input.payload)]);
 			case BoxExactEnumToDynamic:
 				localStorageInvariant('local $localId occurrence "${conversion.id}" reached generic Dynamic syntax with an enum-specific seal', rhs.pos);
-			case LegacyCoercion, Identity, PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt, PreserveNullableBoolCarrier,
+			case LegacyCoercion, Identity, PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt, PreserveNullableBoolCarrier,
 				BoxExactBoolToNullableBool, NullableBoolTruthiness:
 				localStorageInvariant('local $localId occurrence "${conversion.id}" selected invalid Dynamic conversion ${conversion.conversion}', rhs.pos);
 		}
@@ -3122,7 +3118,7 @@ class OcamlBuilder {
 					case _: buildExpr(rhs);
 				}
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value]);
-			case LegacyCoercion, Identity, CheckedUnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool, NullableBoolTruthiness,
+			case LegacyCoercion, Identity, UnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool, NullableBoolTruthiness,
 				PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
 				localStorageInvariant('local $localId occurrence "${conversion.id}" selected invalid write conversion ${conversion.conversion}', rhs.pos);
 		}
@@ -3143,7 +3139,7 @@ class OcamlBuilder {
 					case _: buildExpr(rhs);
 				}
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value]);
-			case LegacyCoercion, Identity, NullableBoolTruthiness, PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt,
+			case LegacyCoercion, Identity, NullableBoolTruthiness, PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt,
 				PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
 				localStorageInvariant('local $localId occurrence "${conversion.id}" selected invalid write conversion ${conversion.conversion}', rhs.pos);
 		}
@@ -3165,8 +3161,8 @@ class OcamlBuilder {
 		return switch (conversion.conversion) {
 			case PreserveNullableIntCarrier:
 				base;
-			case CheckedUnboxNullableInt:
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "nullable_int_unwrap"), [base]);
+			case UnboxNullableInt:
+				applyValueConversion(UnboxNullablePrimitive(IntCarrier), base);
 			case LegacyCoercion, Identity, BoxExactIntToNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool, NullableBoolTruthiness,
 				PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
 				localStorageInvariant('local ${local.id} occurrence "${conversion.id}" selected invalid read conversion ${conversion.conversion}',
@@ -3185,7 +3181,7 @@ class OcamlBuilder {
 			case PreserveNullableBoolCarrier:
 				base;
 			case LegacyCoercion, Identity, NullableBoolTruthiness, BoxExactBoolToNullableBool, PreserveNullableIntCarrier, BoxExactIntToNullableInt,
-				CheckedUnboxNullableInt, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
+				UnboxNullableInt, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
 				localStorageInvariant('local ${local.id} occurrence "${conversion.id}" selected invalid nullable-Bool read conversion ${conversion.conversion}',
 					expression.pos);
 		}
@@ -3211,7 +3207,7 @@ class OcamlBuilder {
 						case NullableBoolTruthiness:
 							safeUnboxNullableBool(buildLocal(local, expression.pos));
 						case LegacyCoercion, Identity, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool, PreserveNullableIntCarrier,
-							BoxExactIntToNullableInt, CheckedUnboxNullableInt, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic,
+							BoxExactIntToNullableInt, UnboxNullableInt, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic,
 							BoxExactEnumToDynamic:
 							localStorageInvariant('local ${local.id} occurrence "${conversion.id}" selected invalid truthiness conversion ${conversion.conversion}',
 								expression.pos);
@@ -3223,12 +3219,12 @@ class OcamlBuilder {
 	}
 
 	/**
-		Consumes a checked-read conversion when an exact `Null<Int>` local is used
-		as a numeric `Int` operand.
+		Consumes a sealed nullable-Int read conversion when an exact `Null<Int>`
+		local is used as a numeric `Int` operand.
 
-		The generic nullable fallback maps null to zero. Admitted locals bypass
-		that fallback: the sealed occurrence requires `nullable_int_unwrap`, which
-		rejects the null sentinel and records the unsafe carrier boundary.
+		The sealed occurrence applies the shared default-value unbox conversion
+		(`null -> 0`) while keeping the local read under the planned conversion
+		proof rather than an ad hoc fallback.
 	**/
 	function buildCheckedNullableIntOperand(expression:TypedExpr):Null<OcamlExpr> {
 		final unwrapped = unwrap(expression);
@@ -3240,8 +3236,8 @@ class OcamlBuilder {
 				} else {
 					final conversion = requireLocalConversion(local.id, OcamlLocalConversionRole.Read, expression, "Null<Int>", "Obj.t", "Int", "int");
 					switch (conversion.conversion) {
-						case CheckedUnboxNullableInt:
-							OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "nullable_int_unwrap"), [buildLocal(local, expression.pos)]);
+						case UnboxNullableInt:
+							applyValueConversion(UnboxNullablePrimitive(IntCarrier), buildLocal(local, expression.pos));
 						case LegacyCoercion, Identity, PreserveNullableIntCarrier, BoxExactIntToNullableInt, PreserveNullableBoolCarrier,
 							BoxExactBoolToNullableBool, NullableBoolTruthiness, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic,
 							BoxExactEnumToDynamic:
@@ -3303,7 +3299,7 @@ class OcamlBuilder {
 				}
 			case OcamlLocalCarrierConversion.LegacyCoercion, null:
 				coerceForAssignment(lhsType, rhs);
-			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool,
+			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool,
 				NullableBoolTruthiness, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
 				localStorageInvariant('local $localId leaked an occurrence-only carrier conversion into its initializer summary', rhs.pos);
 		}
@@ -3494,7 +3490,7 @@ class OcamlBuilder {
 				}
 			case OcamlLocalCarrierConversion.LegacyCoercion, null:
 				coerceForAssignment(lhsType, rhs);
-			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool,
+			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool,
 				NullableBoolTruthiness, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
 				localStorageInvariant('local $localId leaked an occurrence-only carrier conversion into its assignment summary', rhs.pos);
 		}
@@ -6644,9 +6640,8 @@ class OcamlBuilder {
 							rawExpr;
 						case OcamlLocalCarrierConversion.LegacyCoercion, null:
 							legacyArrayReceiverCoercion(rawExpr);
-						case PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt, PreserveNullableBoolCarrier,
-							BoxExactBoolToNullableBool, NullableBoolTruthiness, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic,
-							BoxExactEnumToDynamic:
+						case PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool,
+							NullableBoolTruthiness, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic:
 							localStorageInvariant('array receiver local ${local.id} leaked an occurrence-only carrier conversion into its read summary',
 								receiver.pos);
 					}

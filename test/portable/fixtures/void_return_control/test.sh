@@ -74,7 +74,7 @@ for (const control of controls) {
 		|| control.profileEligibility.join(',') !== 'metal,portable'
 		|| control.pipelineRevision !== (control.functionId.includes('|nested-function|')
 			? 'ocaml-nested-function-plans-v37'
-			: 'ocaml-function-plans-v119')
+			: 'ocaml-function-plans-v120')
 		|| !rawSha256.test(control.programRevision)
 		|| !bodyRevision.test(control.bodyRevision)
 		|| !control.reason

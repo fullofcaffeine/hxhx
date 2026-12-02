@@ -193,8 +193,12 @@ if ! grep -Eq 'let __call_arg_0_[0-9]+ = "source:" in let __call_arg_1_[0-9]+ = 
 	exit 1
 fi
 checked_result_source="$(sed -n '/^let checkedResult =/,/^let checkedArgument =/p' "$main_source")"
-if [ "$(printf '%s\n' "$checked_result_source" | grep -c 'HxRuntime.nullable_int_unwrap')" -ne 1 ]; then
-	echo "The checked Null<Int> result must unwrap exactly once on normal fall-through" >&2
+if [ "$(printf '%s\n' "$checked_result_source" | grep -Ec 'if __nullable_int_[0-9]+ == HxRuntime\.hx_null then 0 else Obj\.obj __nullable_int_[0-9]+')" -ne 1 ]; then
+	echo "The Null<Int> result must default-unbox exactly once on normal fall-through" >&2
+	exit 1
+fi
+if printf '%s\n' "$checked_result_source" | grep -Fq 'HxRuntime.nullable_int_unwrap'; then
+	echo "The Null<Int> result must use default-value unbox rather than HxRuntime.nullable_int_unwrap" >&2
 	exit 1
 fi
 if ! printf '%s\n' "$checked_result_source" | grep -Fq 'Stdlib.raise (HxRuntime.Hx_return (Obj.repr fallback))'; then
@@ -202,20 +206,20 @@ if ! printf '%s\n' "$checked_result_source" | grep -Fq 'Stdlib.raise (HxRuntime.
 	exit 1
 fi
 if printf '%s\n' "$checked_result_source" | grep -Fq 'Obj.magic'; then
-	echo "The checked Null<Int> result must not use Obj.magic recovery" >&2
+	echo "The Null<Int> result must not use Obj.magic recovery" >&2
 	exit 1
 fi
-if ! grep -Eq 'let __call_arg_0_[0-9]+ = HxRuntime\.nullable_int_unwrap checkedArgumentValue in checkedArgument __call_arg_0_[0-9]+' "$main_source"; then
-	echo "A checked Null<Int> argument must unwrap exactly once before the required Int call boundary" >&2
+if ! grep -Eq 'let __call_arg_0_[0-9]+ = let __nullable_int_[0-9]+ = checkedArgumentValue in if __nullable_int_[0-9]+ == HxRuntime\.hx_null then 0 else Obj\.obj __nullable_int_[0-9]+ in checkedArgument __call_arg_0_[0-9]+' "$main_source"; then
+	echo "A Null<Int> argument must default-unbox exactly once before the required Int call boundary" >&2
 	exit 1
 fi
-if grep -Eq 'checkedArgument \(HxRuntime\.nullable_int_unwrap|HxRuntime\.nullable_int_unwrap \(HxRuntime\.nullable_int_unwrap checkedArgumentValue\)' "$main_source"; then
-	echo "The checked Null<Int> argument must use the sealed bind-then-invoke schedule without a duplicate unwrap" >&2
+if grep -Fq 'HxRuntime.nullable_int_unwrap' "$main_source"; then
+	echo "Planned Null<Int> call boundaries must not emit HxRuntime.nullable_int_unwrap" >&2
 	exit 1
 fi
 dynamic_result_source="$(sed -n '/^let requiredDynamicInt =/,/^let allPathNullable =/p' "$main_source")"
-if [ "$(printf '%s\n' "$dynamic_result_source" | grep -c 'HxRuntime.nullable_int_unwrap')" -ne 1 ]; then
-	echo "A typed Int result outside the complete call matrix must check its refined Null<Int> carrier exactly once" >&2
+if [ "$(printf '%s\n' "$dynamic_result_source" | grep -Ec 'if __nullable_int_[0-9]+ == HxRuntime\.hx_null then 0 else Obj\.obj __nullable_int_[0-9]+')" -ne 1 ]; then
+	echo "A typed Int result outside the complete call matrix must default-unbox its refined Null<Int> carrier exactly once" >&2
 	exit 1
 fi
 if printf '%s\n' "$dynamic_result_source" | grep -Fq 'Obj.magic'; then
@@ -416,11 +420,11 @@ if (!checkedResultBoundary
 	|| checkedResult.outputSemanticTypeId !== 'Int'
 	|| checkedResult.outputCarrierTypeId !== 'int'
 	|| checkedResult.outputRepresentationId !== 'representation:Int:internal-value'
-	|| checkedResult.conversion !== 'checked-unbox-nullable-int'
-	|| checkedResult.proofId !== 'nullable-int-call-checked-unbox-v1'
+	|| checkedResult.conversion !== 'unbox-nullable-int'
+	|| checkedResult.proofId !== 'nullable-primitive-call-unbox-v1'
 	|| typeof checkedResultBoundary.bodyRevision !== 'string'
 	|| typeof checkedResultBoundary.programRevision !== 'string'
-	|| checkedResultBoundary.pipelineRevision !== 'ocaml-function-plans-v119') {
+	|| checkedResultBoundary.pipelineRevision !== 'ocaml-function-plans-v120') {
 	throw new Error('the callable boundary did not seal the checked Null<Int>-to-Int result crossing')
 }
 if (checkedResultCalls.length !== 2 || checkedResultCalls.some(call =>
@@ -460,8 +464,8 @@ if (!checkedArgumentBoundary
 	|| checkedArgument.outputSemanticTypeId !== 'Int'
 	|| checkedArgument.outputCarrierTypeId !== 'int'
 	|| checkedArgument.outputRepresentationId !== 'representation:Int:internal-value'
-	|| checkedArgument.conversion !== 'checked-unbox-nullable-int'
-	|| checkedArgument.proofId !== 'nullable-int-call-checked-unbox-v1'
+	|| checkedArgument.conversion !== 'unbox-nullable-int'
+	|| checkedArgument.proofId !== 'nullable-primitive-call-unbox-v1'
 	|| !isIdentity(checkedArgumentCalls[0].result, 'Int', 'int')
 	|| checkedArgumentCalls[0].source?.file !== 'src/Main.hx'
 	|| checkedArgumentCalls[0].evaluationSchedule?.[0]?.kind !== 'materialize-argument'
@@ -482,7 +486,7 @@ if (!allPathBoundary
 	|| !isIdentity(allPathBoundary.arguments[0], 'String', 'string')
 	|| !isIdentity(allPathBoundary.result, 'Null<Int>', 'Obj.t')
 	|| !allPathBoundary.reason?.includes('Every path in its final typed body exits through sealed return control')
-	|| allPathBoundary.pipelineRevision !== 'ocaml-function-plans-v119'
+	|| allPathBoundary.pipelineRevision !== 'ocaml-function-plans-v120'
 	|| typeof allPathBoundary.bodyRevision !== 'string'
 	|| typeof allPathBoundary.programRevision !== 'string') {
 	throw new Error('the all-path nullable function did not retain one declared callable result boundary')

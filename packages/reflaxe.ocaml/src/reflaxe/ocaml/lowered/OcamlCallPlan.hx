@@ -76,9 +76,10 @@ enum abstract OcamlCallCarrierConversion(String) from String to String {
 	final Identity = "identity";
 	final PreserveNullableIntCarrier = "preserve-nullable-int-carrier";
 	final BoxExactIntToNullableInt = "box-exact-int-to-nullable-int";
-	final CheckedUnboxNullableInt = "checked-unbox-nullable-int";
+	final UnboxNullableInt = "unbox-nullable-int";
 	final PreserveNullableBoolCarrier = "preserve-nullable-bool-carrier";
 	final BoxExactBoolToNullableBool = "box-exact-bool-to-nullable-bool";
+	final UnboxNullableBool = "unbox-nullable-bool";
 	final BoxExactEnumToNullableEnum = "box-exact-enum-to-nullable-enum";
 	final PreserveDynamicCarrier = "preserve-dynamic-carrier";
 	final BoxConcreteToDynamic = "box-concrete-to-dynamic";
@@ -444,10 +445,9 @@ class OcamlCallPlan {
 		Maps a planned call boundary crossing onto the shared value-conversion kind.
 
 		`Materialize*` entries are call-plan facts for omitted or explicit-null optional
-		arguments, not carrier conversions, so they return `null`. `CheckedUnboxNullableInt`
-		still uses the checked throwing unwrap (`HxRuntime.nullable_int_unwrap`) until
-		planned boundaries adopt the default-value unbox rule, so it also returns `null`
-		rather than `UnboxNullablePrimitive(IntCarrier)`.
+		arguments, not carrier conversions, so they return `null`. `UnboxNullableInt`
+		and `UnboxNullableBool` apply the default-value unbox rule (`null -> 0`/`false`)
+		through `OcamlValueConversionKind.UnboxNullablePrimitive`.
 	**/
 	public static function valueConversionOf(conversion:OcamlCallCarrierConversion):Null<OcamlValueConversionKind> {
 		return switch (conversion) {
@@ -455,11 +455,15 @@ class OcamlCallPlan {
 				SameCarrier;
 			case BoxExactIntToNullableInt, BoxExactBoolToNullableBool, BoxExactEnumToNullableEnum:
 				BoxNullable;
+			case UnboxNullableInt:
+				UnboxNullablePrimitive(IntCarrier);
+			case UnboxNullableBool:
+				UnboxNullablePrimitive(BoolCarrier);
 			case BoxConcreteToDynamic:
 				BoxIntoDynamic;
 			case BoxExactBoolToDynamic:
 				BoxBoolIntoDynamic;
-			case CheckedUnboxNullableInt, MaterializeOmittedNullableInt, MaterializeOmittedNullableBool, MaterializeOmittedString, MaterializeOmittedDynamic,
+			case MaterializeOmittedNullableInt, MaterializeOmittedNullableBool, MaterializeOmittedString, MaterializeOmittedDynamic,
 				MaterializeExplicitNullString, MaterializeExplicitNullDynamic:
 				null;
 		}
@@ -936,13 +940,21 @@ class OcamlCallPlan {
 					|| value.proofId != "nullable-int-call-box-v1") {
 					throw 'reflaxe.ocaml [ocaml-call:invalid-plan]: $owner must box exact Int -> int once into exact Null<Int> -> Obj.t';
 				}
-			case CheckedUnboxNullableInt:
+			case UnboxNullableInt:
 				if (expectedIndex < -1
 					|| value.parameterOptional
 					|| !isExactNullIntSide(value.inputSemanticTypeId, value.inputCarrierTypeId, value.inputRepresentationId)
 					|| !isExactIntSide(value.outputSemanticTypeId, value.outputCarrierTypeId, value.outputRepresentationId)
-					|| value.proofId != "nullable-int-call-checked-unbox-v1") {
-					throw 'reflaxe.ocaml [ocaml-call:invalid-plan]: $owner must check exact Null<Int> -> Obj.t once into exact Int -> int at a required argument or callable result';
+					|| value.proofId != "nullable-primitive-call-unbox-v1") {
+					throw 'reflaxe.ocaml [ocaml-call:invalid-plan]: $owner must unbox exact Null<Int> -> Obj.t once into exact Int -> int at a required argument or callable result';
+				}
+			case UnboxNullableBool:
+				if (expectedIndex < -1
+					|| value.parameterOptional
+					|| !isExactNullBoolSide(value.inputSemanticTypeId, value.inputCarrierTypeId, value.inputRepresentationId)
+					|| !isExactBoolSide(value.outputSemanticTypeId, value.outputCarrierTypeId, value.outputRepresentationId)
+					|| value.proofId != "nullable-primitive-call-unbox-v1") {
+					throw 'reflaxe.ocaml [ocaml-call:invalid-plan]: $owner must unbox exact Null<Bool> -> Obj.t once into exact Bool -> bool at a required argument or callable result';
 				}
 			case PreserveNullableBoolCarrier:
 				if (!sameRepresentationSides(value)
@@ -2251,7 +2263,12 @@ class OcamlCallPlanner {
 	/** Selects the closed body-value to callable-carrier crossing, or rejects the pair. */
 	static function definitionResultValue(expression:TypedExpr, boundaryValue:OcamlCallValuePlan,
 			representations:OcamlRepresentationRegistry):Null<OcamlCallValuePlan> {
-		final input = representationFor(expression.t, representations);
+		final input = if (boundaryValue.outputSemanticTypeId == "Dynamic"
+			&& OcamlRepresentationRegistry.isExactNullDynamic(expression.t)) {
+			representations.selectExactDynamic(OcamlRepresentationDomain.InternalValue);
+		} else {
+			representationFor(expression.t, representations);
+		}
 		final output = representationForSemanticType(boundaryValue.outputSemanticTypeId, representations);
 		if (input == null || output == null)
 			return null;
@@ -2265,9 +2282,11 @@ class OcamlCallPlanner {
 			case BoxNullable if (input.semanticTypeId == "Int" && output.semanticTypeId == "Null<Int>"):
 				crossingValue(-1, input, output, OcamlCallCarrierConversion.BoxExactIntToNullableInt);
 			case UnboxNullablePrimitive(IntCarrier) if (input.semanticTypeId == "Null<Int>" && output.semanticTypeId == "Int"):
-				crossingValue(-1, input, output, OcamlCallCarrierConversion.CheckedUnboxNullableInt);
+				crossingValue(-1, input, output, OcamlCallCarrierConversion.UnboxNullableInt);
 			case BoxNullable if (input.semanticTypeId == "Bool" && output.semanticTypeId == "Null<Bool>"):
 				crossingValue(-1, input, output, OcamlCallCarrierConversion.BoxExactBoolToNullableBool);
+			case UnboxNullablePrimitive(BoolCarrier) if (input.semanticTypeId == "Null<Bool>" && output.semanticTypeId == "Bool"):
+				crossingValue(-1, input, output, OcamlCallCarrierConversion.UnboxNullableBool);
 			case _:
 				null;
 		}
@@ -2278,12 +2297,13 @@ class OcamlCallPlanner {
 		non-direct crossing.
 
 		Nullable output retains the existing box-or-preserve family. Exact `Int`
-		output admits only one checked nullable direct result while every earlier
-		return already produces exact `Int`. A `Null<Int>` body with no direct
-		result is also admitted when the conservative control-flow facts prove that
-		every path returns and every return uses the existing identity-or-box
-		matrix. The control plan must still seal every occurrence; this check only
-		keeps the callable boundary available for that independent owner.
+		or `Bool` output admits one nullable direct result unboxed to its Haxe
+		default value while every earlier return already produces the exact
+		primitive. A `Null<Int>` body with no direct result is also admitted when
+		the conservative control-flow facts prove that every path returns and
+		every return uses the existing identity-or-box matrix. The control plan
+		must still seal every occurrence; this check only keeps the callable
+		boundary available for that independent owner.
 	**/
 	static function supportsDirectionalResultControl(body:TypedExpr, directResult:Null<TypedExpr>, returnExpressions:Array<TypedExpr>,
 			boundaryValue:OcamlCallValuePlan, representations:OcamlRepresentationRegistry):Bool {
@@ -2309,12 +2329,17 @@ class OcamlCallPlanner {
 			return false;
 		final nullableOutput = boundaryValue.outputCarrierTypeId == "Obj.t"
 			&& (boundaryValue.outputSemanticTypeId == "Null<Int>" || boundaryValue.outputSemanticTypeId == "Null<Bool>");
-		final checkedIntOutput = boundaryValue.outputSemanticTypeId == "Int"
+		final unboxedIntOutput = boundaryValue.outputSemanticTypeId == "Int"
 			&& boundaryValue.outputCarrierTypeId == "int"
-			&& directCrossing.conversion == OcamlCallCarrierConversion.CheckedUnboxNullableInt;
-		if (!nullableOutput && !checkedIntOutput)
+			&& directCrossing.conversion == OcamlCallCarrierConversion.UnboxNullableInt;
+		final unboxedBoolOutput = boundaryValue.outputSemanticTypeId == "Bool"
+			&& boundaryValue.outputCarrierTypeId == "bool"
+			&& directCrossing.conversion == OcamlCallCarrierConversion.UnboxNullableBool;
+		final unboxedPrimitiveOutput = unboxedIntOutput || unboxedBoolOutput;
+		if (!nullableOutput && !unboxedPrimitiveOutput)
 			return false;
 		final nullableConversion = boundaryValue.outputSemanticTypeId == "Null<Int>" ? OcamlCallCarrierConversion.BoxExactIntToNullableInt : OcamlCallCarrierConversion.BoxExactBoolToNullableBool;
+		final expectedDirectUnbox = unboxedIntOutput ? OcamlCallCarrierConversion.UnboxNullableInt : OcamlCallCarrierConversion.UnboxNullableBool;
 		if (nullableOutput
 			&& directCrossing.conversion != OcamlCallCarrierConversion.Identity
 			&& directCrossing.conversion != nullableConversion) {
@@ -2327,9 +2352,9 @@ class OcamlCallPlanner {
 				return false;
 			if (returnExpression == directResult) {
 				foundDirect = true;
-				if (checkedIntOutput && crossing.conversion != OcamlCallCarrierConversion.CheckedUnboxNullableInt)
+				if (unboxedPrimitiveOutput && crossing.conversion != expectedDirectUnbox)
 					return false;
-			} else if (checkedIntOutput && crossing.conversion != OcamlCallCarrierConversion.Identity) {
+			} else if (unboxedPrimitiveOutput && crossing.conversion != OcamlCallCarrierConversion.Identity) {
 				return false;
 			}
 			if (nullableOutput
@@ -3334,9 +3359,12 @@ class OcamlCallPlanner {
 						planned.push(crossingValue(index, input, output, OcamlCallCarrierConversion.BoxExactIntToNullableInt, boundary.parameterOptional));
 					case UnboxNullablePrimitive(IntCarrier)
 						if (input.semanticTypeId == "Null<Int>" && output.semanticTypeId == "Int" && !boundary.parameterOptional):
-						planned.push(crossingValue(index, input, output, OcamlCallCarrierConversion.CheckedUnboxNullableInt));
+						planned.push(crossingValue(index, input, output, OcamlCallCarrierConversion.UnboxNullableInt));
 					case BoxNullable if (input.semanticTypeId == "Bool" && output.semanticTypeId == "Null<Bool>"):
 						planned.push(crossingValue(index, input, output, OcamlCallCarrierConversion.BoxExactBoolToNullableBool, boundary.parameterOptional));
+					case UnboxNullablePrimitive(BoolCarrier)
+						if (input.semanticTypeId == "Null<Bool>" && output.semanticTypeId == "Bool" && !boundary.parameterOptional):
+						planned.push(crossingValue(index, input, output, OcamlCallCarrierConversion.UnboxNullableBool));
 					case BoxBoolIntoDynamic if (input.semanticTypeId == "Bool" && output.semanticTypeId == "Dynamic"):
 						planned.push(crossingValue(index, input, output, OcamlCallCarrierConversion.BoxExactBoolToDynamic, boundary.parameterOptional));
 					case BoxIntoDynamic
@@ -3839,9 +3867,13 @@ class OcamlCallPlanner {
 					id: "nullable-int-call-box-v1",
 					claim: "The source value produces exact Int in OCaml int; one Obj.repr operation stores that value in the selected exact Null<Int> Obj.t boundary carrier."
 				};
-			case CheckedUnboxNullableInt: {
-					id: "nullable-int-call-checked-unbox-v1",
-					claim: "The typed value produces exact Null<Int> in its Obj.t carrier after Haxe control flow excluded null; one checked runtime unwrap rejects a missing value and produces the required exact Int boundary value."
+			case UnboxNullableInt: {
+					id: "nullable-primitive-call-unbox-v1",
+					claim: "The typed value produces exact Null<Int> in its Obj.t carrier; unboxing maps the Haxe null sentinel to default 0 and any boxed int to its exact OCaml int value."
+				};
+			case UnboxNullableBool: {
+					id: "nullable-primitive-call-unbox-v1",
+					claim: "The typed value produces exact Null<Bool> in its Obj.t carrier; unboxing maps the Haxe null sentinel to default false and any boxed bool to its exact OCaml bool value."
 				};
 			case PreserveNullableBoolCarrier: {
 					id: "nullable-bool-call-carrier-preserve-v1",

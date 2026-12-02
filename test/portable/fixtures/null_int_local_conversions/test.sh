@@ -20,16 +20,16 @@ if grep -Eq 'Obj\.magic \(!?(captured|hx_mutable)\)' "$source_file"; then
 	echo "An admitted Null<Int> ref-cell read still uses the legacy Obj.magic fallback" >&2
 	exit 1
 fi
-if ! grep -Fq 'HxRuntime.nullable_int_unwrap refined' "$source_file"; then
-	echo "The flow-refined Null<Int> read did not use its sealed checked conversion" >&2
+if grep -Fq 'HxRuntime.nullable_int_unwrap' "$source_file"; then
+	echo "An admitted Null<Int> read still uses the checked throwing unwrap instead of default-value unbox" >&2
 	exit 1
 fi
-if grep -Eq '__nullable_int_[0-9]+ = refined.*then 0 else Obj\.obj' "$source_file"; then
-	echo "The flow-refined Null<Int> read still maps null to zero through the legacy fallback" >&2
+if ! grep -Eq '__nullable_int_[0-9]+ = refined.*HxRuntime\.hx_null then 0 else Obj\.obj' "$source_file"; then
+	echo "The flow-refined Null<Int> read did not use its sealed default-value unbox conversion" >&2
 	exit 1
 fi
-if ! grep -Fq 'HxRuntime.nullable_int_unwrap compoundValue' "$source_file"; then
-	echo "The compound-assignment operand did not use its sealed checked Null<Int> conversion" >&2
+if ! grep -Eq '__nullable_int_[0-9]+ = compoundValue.*HxRuntime\.hx_null then 0 else Obj\.obj' "$source_file"; then
+	echo "The compound-assignment operand did not use its sealed default-value Null<Int> unbox conversion" >&2
 	exit 1
 fi
 if grep -Eq 'Obj\.magic .*compoundValue' "$source_file"; then
@@ -62,7 +62,7 @@ for (const domain of ['internal-value', 'mutable-local-storage', 'captured-local
 		fail(`missing exact Null<Int> representation for ${domain}`)
 }
 const conversions = report.localConversions.filter(entry => entry.source.file === 'src/Main.hx')
-for (const conversion of ['preserve-nullable-int-carrier', 'box-exact-int-to-nullable-int', 'checked-unbox-nullable-int']) {
+for (const conversion of ['preserve-nullable-int-carrier', 'box-exact-int-to-nullable-int', 'unbox-nullable-int']) {
 	if (!conversions.some(entry => entry.conversion === conversion))
 		fail(`missing source conversion ${conversion}`)
 }
@@ -86,9 +86,9 @@ if (!report.unsafeOperations.some(entry => entry.source.file === 'src/Main.hx'
 	fail('missing proof-backed Obj.repr operation')
 }
 if (!report.unsafeOperations.some(entry => entry.source.file === 'src/Main.hx'
-	&& entry.operation === 'checked-nullable-int-unwrap'
-	&& entry.proofId === 'nullable-int-checked-read-v1')) {
-	fail('missing proof-backed checked nullable read')
+	&& entry.operation === 'unbox-nullable-int'
+	&& entry.proofId === 'nullable-int-unbox-read-v1')) {
+	fail('missing proof-backed default-unbox nullable read')
 }
 const compoundStatement = 'compoundTotal += compoundValue'
 const compoundStatementOffset = haxeSource.indexOf(compoundStatement)
@@ -99,9 +99,9 @@ const compoundOffset = compoundStatementOffset + compoundStatement.indexOf('comp
 const compoundConversions = conversions.filter(entry => entry.source.min === compoundOffset
 	&& entry.inputSemanticTypeId === 'Null<Int>'
 	&& entry.outputSemanticTypeId === 'Int'
-	&& entry.conversion === 'checked-unbox-nullable-int')
+	&& entry.conversion === 'unbox-nullable-int')
 if (compoundConversions.length !== 1) {
-	fail(`expected one checked nullable-Int conversion for the compound operand, found ${compoundConversions.length}`)
+	fail(`expected one default-unbox nullable-Int conversion for the compound operand, found ${compoundConversions.length}`)
 }
 NODE
 
