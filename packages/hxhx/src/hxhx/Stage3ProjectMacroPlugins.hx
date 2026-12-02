@@ -4,6 +4,7 @@ import hxhx.Stage3ExprMacroPass.Stage3ExprMacroPassResult;
 import hxhx.Stage3ExprMacroPass.Stage3ExprMacroPassSetup;
 import hxhx.macro.ExprMacroDispatch;
 import hxhx.macro.MacroRuntimeSession;
+import hxhx.macro.MacroState;
 import hxhx.macro.ProjectMacroPluginCache;
 
 /** What one request contributes to its project-macro plugin; the declarations come from the call sites. */
@@ -20,6 +21,12 @@ typedef Stage3ProjectMacroPluginInputs = {
 	final standardRoot:String;
 }
 
+/** Optional external per-request checkpoint captured after the recording pass and restored on rerun. */
+typedef Stage3ProjectMacroRerunCheckpoint = {
+	final capture:() -> Void;
+	final restore:() -> Void;
+}
+
 /**
 	Runs the pre-typing expression macro pass so that selected project macros execute.
 
@@ -30,25 +37,27 @@ typedef Stage3ProjectMacroPluginInputs = {
 	  found the calls.
 
 	What
-	- In the in-process macro mode of a one-shot compile, the pass runs twice when project macros
-	  are called:
-	  1. A recording pass sends every call through ordinary expansion except selected project
-		 macros, whose supported declarations it records and leaves in place.
-	  2. `ProjectMacroPluginCache.ensure` reuses or builds the plugin for the recorded
-		 declarations, the session loads it, and a second pass over the first pass's output runs
-		 the macros.
+	- In the in-process macro mode of a one-shot compile, the pass records selected project macro
+	  declarations first, builds or reuses a native plugin via `ProjectMacroPluginCache.ensure`,
+	  loads it into a fresh self-spawned worker process (`InProcMacroSession`), and executes the
+	  macros.
+	- If a macro defines modules (`Context.defineModule`) that call project macros not yet in that
+	  plugin, the driver restores request state (including `MacroState`, `ModuleLoader` missing-type
+	  attempts, and `Stage3BuildMacroPreparer` snapshots), closes the previous worker, builds or
+	  reuses one union plugin covering all discovered declarations, spawns a fresh worker, and
+	  reruns the pass (up to `MAX_ROUNDS = 3` rounds, `haxe_ocaml-xc4n6`).
 	  With no project macro call, only the first pass runs, at the old cost.
 	- Every reason a selected call cannot run becomes that call's `Unavailable` reason, and the
 	  driver reports it with the existing `expr_macro_unexecuted[...]` line: an unsupported
 	  declaration shape, a plugin that cannot be built (including a missing `dune` or `ocamlopt`),
 	  the external macro host, a compilation-server request, or a macro compilation itself.
 	- Prints `project_macro_plugin=reused` or `project_macro_plugin=built` (with
-	  `project_macro_plugin_reason=` for the rebuild cause) and `project_macro_plugin_receipt=`.
+	  `project_macro_plugin_reason=` for the rebuild cause), `project_macro_plugin_receipt=`,
+	  `macro_plugin_round[<n>]=...`, and `macro_plugin_rounds=<n>`.
 
 	Gotchas
-	- The compilation server does not load plugins in-process: OCaml cannot load the same plugin
-	  file twice into one process. The approved plan gives the server one external macro host per
-	  plugin digest; until then server requests report the calls as unexecuted.
+	- The compilation server does not yet dispatch project-macro plugins here; server requests
+	  continue to report calls as unexecuted until server plugin lifecycle is wired.
 	- Macro calls inside macro classes (in a plugin compilation) are not executed.
 **/
 class Stage3ProjectMacroPlugins {
@@ -56,8 +65,8 @@ class Stage3ProjectMacroPlugins {
 	public static inline final RECORDED_REASON:String = "recorded for the project macro plugin";
 
 	public static function expand(resolved:Array<ResolvedModule>, setup:Stage3ExprMacroPassSetup, session:Null<MacroRuntimeSession>, allowlist:Array<String>,
-			openLoader:TyperIndex->ModuleLoader, unavailableReason:Null<String>, inputs:Stage3ProjectMacroPluginInputs,
-			output:CompilationRequestOutput):Stage3ExprMacroPassResult {
+			openLoader:TyperIndex->ModuleLoader, unavailableReason:Null<String>, inputs:Stage3ProjectMacroPluginInputs, output:CompilationRequestOutput,
+			?rerunCheckpoint:Stage3ProjectMacroRerunCheckpoint):Stage3ExprMacroPassResult {
 		if (session == null)
 			return Stage3ExprMacroPass.expand(resolved, setup, session, allowlist, openLoader);
 		var index = setup.index;
@@ -70,17 +79,60 @@ class Stage3ProjectMacroPlugins {
 		if (dispatch.recorded.length == 0)
 			return first;
 
-		dispatch.finishRecording(provide(dispatch.recorded, session, inputs, output));
-		final second = Stage3ExprMacroPass.expand(first.modules, {index: first.index, loader: first.loader}, dispatch.session(), allowlist, openLoader);
-		return {
-			modules: second.modules,
-			discovered: first.discovered.concat(second.discovered),
-			index: second.index,
-			loader: second.loader,
-			expandedCount: first.expandedCount + second.expandedCount,
-			unexecuted: second.unexecuted,
-			lexicalGaps: second.lexicalGaps
-		};
+		// Every round starts from the request state captured right after the recording pass
+		// (including missing-type hook attempts and build-macro preparer cache, before Round 1 runs).
+		final start = MacroState.captureRequest();
+		final initialTypeNotFoundAttempts = first.loader == null ? [] : first.loader.snapshotTypeNotFoundAttempts();
+		if (rerunCheckpoint != null)
+			rerunCheckpoint.capture();
+		var declarations = dispatch.recorded.copy();
+		var round = 1;
+		while (true) {
+			final failure = provide(declarations, session, inputs, output, round);
+			dispatch.finishRecording(failure, failure == null ? declarations : []);
+			final roundSetup:Stage3ExprMacroPassSetup = round == 1 ? {index: first.index, loader: first.loader} : freshSetup(first, openLoader,
+				initialTypeNotFoundAttempts);
+			final second = Stage3ExprMacroPass.expand(first.modules, roundSetup, dispatch.session(), allowlist, openLoader);
+			if (failure != null || dispatch.missing.length == 0) {
+				output.stdoutLine("macro_plugin_rounds=" + round);
+				return {
+					modules: second.modules,
+					discovered: first.discovered.concat(second.discovered),
+					index: second.index,
+					loader: second.loader,
+					expandedCount: first.expandedCount + second.expandedCount,
+					unexecuted: second.unexecuted,
+					lexicalGaps: second.lexicalGaps
+				};
+			}
+			if (round == MAX_ROUNDS)
+				throw "project macros: after " + round + " plugin rounds, the plugin still does not provide " + dispatch.missing.join(", ")
+					+ ", which code defined by the earlier rounds calls";
+			MacroState.restoreRequest(start);
+			if (rerunCheckpoint != null)
+				rerunCheckpoint.restore();
+			for (key in dispatch.missing)
+				if (declarations.indexOf(key) < 0)
+					declarations.push(key);
+			round++;
+		}
+	}
+
+	/** Rounds before a rerun: at most this many plugin rounds per compile (haxe_ocaml-xc4n6). */
+	public static inline final MAX_ROUNDS:Int = 3;
+
+	/**
+		The index and loader a rerun starts from: the recording pass's modules and its pre-round
+		missing-type attempt snapshot, so nothing a discarded round loaded, attempted, or defined
+		leaks into the rerun.
+	**/
+	static function freshSetup(first:Stage3ExprMacroPassResult, openLoader:TyperIndex->ModuleLoader,
+			initialTypeNotFoundAttempts:Array<String>):Stage3ExprMacroPassSetup {
+		final index = TyperIndex.buildHeaders(first.modules);
+		final loader = openLoader(index);
+		loader.restoreTypeNotFoundAttempts(initialTypeNotFoundAttempts);
+		loader.markResolvedAlready(first.modules);
+		return {index: index, loader: loader};
 	}
 
 	/**
@@ -198,8 +250,8 @@ class Stage3ProjectMacroPlugins {
 	}
 
 	/** Reuse or build the plugin and load it; returns `null` on success or the reason it failed. */
-	static function provide(declarations:Array<String>, session:MacroRuntimeSession, inputs:Stage3ProjectMacroPluginInputs,
-			output:CompilationRequestOutput):Null<String> {
+	static function provide(declarations:Array<String>, session:MacroRuntimeSession, inputs:Stage3ProjectMacroPluginInputs, output:CompilationRequestOutput,
+			round:Int):Null<String> {
 		final sorted = declarations.copy();
 		sorted.sort((left, right) -> left < right ? -1 : (left > right ? 1 : 0));
 		try {
@@ -211,6 +263,9 @@ class Stage3ProjectMacroPlugins {
 					output.stdoutLine("project_macro_plugin=built");
 					output.stdoutLine("project_macro_plugin_reason=" + StringTools.replace(reason, "\n", " "));
 			}
+			// Round 2 and later rerun the macros of the earlier rounds (see `expand`).
+			output.stdoutLine("macro_plugin_round[" + round + "]=declarations=" + sorted.length + " plugin="
+				+ (result.outcome.match(Reused) ? "reused" : "built") + (round > 1 ? " rerun=true" : ""));
 			output.stdoutLine("project_macro_plugin_receipt=" + result.receiptPath);
 			final loaded = session.loadProjectMacroPlugin(result.activation.artifactPath, result.activation.pluginId);
 			if (loaded.join(",") != sorted.join(","))
@@ -275,6 +330,11 @@ class Stage3ProjectMacroPlugins {
 private class ProjectMacroCallDispatch {
 	public final recorded = new Array<String>();
 
+	/** Declarations a call needed in the last round that the loaded plugin does not provide. */
+	public final missing = new Array<String>();
+
+	var provided = new Array<String>();
+
 	final target:MacroRuntimeSession;
 	final unavailableReason:Null<String>;
 	final isStandardLibraryDeclaration:TyDeclarationInfo->Bool;
@@ -287,7 +347,9 @@ private class ProjectMacroCallDispatch {
 		this.isStandardLibraryDeclaration = isStandardLibraryDeclaration;
 	}
 
-	public function finishRecording(failure:Null<String>):Void {
+	public function finishRecording(failure:Null<String>, provided:Array<String>):Void {
+		this.provided = provided.copy();
+		missing.resize(0);
 		recording = false;
 		this.failure = failure;
 	}
@@ -327,6 +389,12 @@ private class ProjectMacroCallDispatch {
 		}
 		if (failure != null && recorded.indexOf(key) >= 0)
 			return Unavailable("the project macro plugin is unavailable: " + failure);
+		if (failure == null && provided.indexOf(key) < 0) {
+			// A call in code defined by a macro of this round; the next round provides it.
+			if (missing.indexOf(key) < 0)
+				missing.push(key);
+			return Unavailable("no loaded project macro plugin provides declaration " + key);
+		}
 		return target.expandSelected(request);
 	}
 }
