@@ -48,6 +48,14 @@ enum OcamlValueCarrier {
 	ObjectReference;
 
 	/**
+		`Null<A>` for a non-core value abstract `A` backed by a reference type
+		(such as `Null<MyStr>`, `Null<Map<K,V>>`, or `Null<ConversionList>`): an
+		`Obj.t` carrying `Obj.repr <ref>` or `HxRuntime.hx_null`, matching
+		`OcamlCompiler.ocamlTypeExprFromHaxeType`.
+	**/
+	NullableObjectReference;
+
+	/**
 		A value of a type parameter: an `Obj.t` that holds the boxed value. Generic
 		code writes `Bool` with `HxRuntime.box_bool` and other values with `Obj.repr`.
 	**/
@@ -142,7 +150,8 @@ class OcamlValueConversion {
 		final followed = OcamlStaticStringPlanner.followValueAbstracts(type);
 		switch (followed) {
 			case TAbstract(abstractRef, [inner]) if (isCoreNull(abstractRef.get())):
-				final innerValue = OcamlStaticStringPlanner.followValueAbstracts(inner);
+				final strippedInner = OcamlDynamicCarrierModel.unwrapNullType(inner);
+				final innerValue = OcamlStaticStringPlanner.followValueAbstracts(strippedInner);
 				final primitive = primitiveOf(innerValue);
 				if (primitive != null)
 					return NullablePrimitive(primitive);
@@ -152,6 +161,27 @@ class OcamlValueConversion {
 					return NullableEnum(enumId);
 				if (followedInner.match(TFun(_, _)))
 					return NullableFunction;
+				// `OcamlCompiler.ocamlTypeExprFromHaxeType` represents `Null<A>` for non-core
+				// abstracts (such as `Null<MyStr>` or `Null<Map<K,V>>`) as `Obj.t`, rather than
+				// the underlying reference type. Only `Null<haxe.CallStack>` keeps its array carrier.
+				switch (OcamlDynamicCarrierModel.followNoAbstracts(strippedInner)) {
+					case TAbstract(innerAbstractRef, _):
+						final innerAbstract = innerAbstractRef.get();
+						if ((innerAbstract.pack ?? []).join(".") == "haxe" && innerAbstract.name == "CallStack")
+							return ObjectReference;
+						if (OcamlDynamicCarrierModel.usesDynamicCarrier(followed)
+							|| OcamlDynamicCarrierModel.usesDynamicCarrier(innerValue))
+							return DynamicObj;
+						return switch (innerValue) {
+							case TInst(classRef, _) if (!classRef.get().kind.match(KTypeParameter(_))):
+								NullableObjectReference;
+							case abstractType = TAbstract(_, _) if (OcamlArrayCastCarrier.isArrayBackedAbstract(abstractType)):
+								NullableObjectReference;
+							case _:
+								UnclassifiedCarrier;
+						};
+					case _:
+				}
 			case _:
 				final primitive = primitiveOf(followed);
 				if (primitive != null)
@@ -163,7 +193,7 @@ class OcamlValueConversion {
 		// An unresolved type variable has no known runtime carrier: `cast(__ocaml__(...))` returns
 		// whatever native value the injection produces. Leave it unconverted. The equality plan
 		// still treats such an operand as Dynamic for runtime comparison.
-		final unwrapped = OcamlStaticStringPlanner.followValueAbstracts(OcamlDynamicCarrierModel.unwrapNullType(followed));
+		final unwrapped = OcamlDynamicCarrierModel.followNoAbstracts(OcamlDynamicCarrierModel.unwrapNullType(followed));
 		switch (unwrapped) {
 			case TMono(_):
 				return UnclassifiedCarrier;
@@ -212,8 +242,8 @@ class OcamlValueConversion {
 				SameCarrier;
 			case [NullableEnum(source), NullableEnum(target)] if (source == target):
 				SameCarrier;
-			case [DynamicObj, DynamicObj] | [ObjectReference, ObjectReference] | [TypeParameterValue, TypeParameterValue] | [FunctionValue, FunctionValue] |
-				[NullableFunction, NullableFunction]:
+			case [DynamicObj, DynamicObj] | [ObjectReference, ObjectReference] | [NullableObjectReference, NullableObjectReference] |
+				[TypeParameterValue, TypeParameterValue] | [FunctionValue, FunctionValue] | [NullableFunction, NullableFunction]:
 				SameCarrier;
 			case [FunctionValue, NullableFunction]:
 				BoxNullable;
@@ -221,6 +251,10 @@ class OcamlValueConversion {
 				UnboxObj;
 			case [DynamicObj, NullableFunction] | [NullableFunction, DynamicObj]:
 				SameCarrier;
+			case [ObjectReference, NullableObjectReference]:
+				BoxNullable;
+			case [NullableObjectReference, ObjectReference]:
+				UnboxObj;
 			case [NativePrimitive(source), NullablePrimitive(target)] if (source == target):
 				BoxNullable;
 			case [NativePrimitive(IntCarrier), NullablePrimitive(FloatCarrier)]:
@@ -258,6 +292,10 @@ class OcamlValueConversion {
 			case [TypeParameterValue, NullablePrimitive(BoolCarrier)]:
 				// Generic code may store the Boolean tagged; Null<Bool> holds it plain.
 				UntagNullableBool;
+			case [TypeParameterValue, NativeEnum(target)] | [TypeParameterValue, NullableEnum(target)] if (usesHaxeEnumRuntime(target)):
+				UnboxDynamicEnum(target);
+			case [TypeParameterValue, NativeEnum(_)] | [TypeParameterValue, NullableEnum(_)]:
+				UnboxObj;
 			case [TypeParameterValue, ObjectReference] | [TypeParameterValue, FunctionValue]:
 				UnboxObj;
 			case [TypeParameterValue, NullableFunction]:

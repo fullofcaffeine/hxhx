@@ -26,6 +26,7 @@ class ConversionBox {
 
 abstract ConversionList(Array<Int>) {}
 abstract ConversionInt(Int) from Int to Int {}
+abstract ConversionStr(String) from String to String {}
 
 class ConversionHolder<T> {
 	public var value:T;
@@ -70,9 +71,14 @@ class ValueConversionTableTest {
 			{type: macro :Null<ConversionBox>, expected: "ObjectReference"},
 			{type: macro :String, expected: "ObjectReference"},
 			{type: macro :ConversionList, expected: "ObjectReference"},
+			{type: macro :Null<ConversionList>, expected: "NullableObjectReference"},
 			{type: macro :ConversionInt, expected: "NativePrimitive(int)"},
 			{type: macro :Null<ConversionInt>, expected: "NullablePrimitive(int)"},
+			{type: macro :ConversionStr, expected: "ObjectReference"},
+			{type: macro :Null<ConversionStr>, expected: "NullableObjectReference"},
 			{type: macro :Map<String, Int>, expected: "ObjectReference"},
+			{type: macro :Null<Map<String, Int>>, expected: "NullableObjectReference"},
+			{type: macro :Null<haxe.CallStack>, expected: "ObjectReference"},
 			{type: macro :Int->Int, expected: "FunctionValue"},
 			{type: macro :Null<Int->Int>, expected: "NullableFunction"},
 			{type: macro :ConversionMaybeFn, expected: "NullableFunction"},
@@ -143,6 +149,11 @@ class ValueConversionTableTest {
 			// A Boolean read out of Dynamic accepts the tag.
 			{from: macro :Dynamic, to: macro :Null<Bool>, expected: "UntagNullableBool"},
 			{from: macro :Dynamic, to: macro :Bool, expected: "UnboxNullablePrimitive(bool)"},
+			// Nullable abstract reference carrier matches OcamlCompiler's Obj.t representation.
+			{from: macro :ConversionStr, to: macro :Null<ConversionStr>, expected: "BoxNullable"},
+			{from: macro :Null<ConversionStr>, to: macro :ConversionStr, expected: "UnboxObj"},
+			{from: macro :Null<ConversionStr>, to: macro :String, expected: "UnboxObj"},
+			{from: macro :Null<ConversionStr>, to: macro :Null<ConversionStr>, expected: "SameCarrier"},
 			// Pairs that the table does not list yet.
 			{from: macro :ConversionColor, to: macro :Null<ConversionShape>, expected: "null"},
 			{from: macro :ConversionShape, to: macro :ConversionColor, expected: "null"},
@@ -170,6 +181,8 @@ class ValueConversionTableTest {
 			{actual: macro :Array<Int>, expected: "UnboxObj"},
 			{actual: macro :ConversionBox, expected: "UnboxObj"},
 			{actual: macro :ConversionInt, expected: "UnboxNullablePrimitive(int)"},
+			{actual: macro :ConversionStr, expected: "UnboxObj"},
+			{actual: macro :Null<ConversionStr>, expected: "null"},
 			{actual: macro :Map<String, Int>, expected: "UnboxObj"},
 			{actual: macro :Int->Int, expected: "UnboxObj"},
 			{actual: macro :Null<Int->Int>, expected: "SameCarrier"},
@@ -177,7 +190,8 @@ class ValueConversionTableTest {
 			{actual: macro :Null<Int>, expected: "null"},
 			{actual: macro :Null<Bool>, expected: "UntagNullableBool"},
 			{actual: macro :Dynamic, expected: "null"},
-			{actual: macro :ConversionColor, expected: "null"},
+			{actual: macro :ConversionColor, expected: "UnboxDynamicEnum(ConversionColor)"},
+			{actual: macro :Null<ConversionColor>, expected: "UnboxDynamicEnum(ConversionColor)"},
 		];
 		for (read in genericReads) {
 			final actual = Std.string(OcamlValueConversion.decideGenericRead(holderValue, ComplexTypeTools.toType(read.actual)));
