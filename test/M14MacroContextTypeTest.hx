@@ -106,8 +106,34 @@ class M14MacroContextTypeTest {
 			"a macro-built ref must be rejected");
 
 		// Every unsupported answer is counted; this test asks for none.
+		checkToComplexType(laterWire);
 		require(MacroState.getContextUnsupported() == 0, "no Context answer here is unsupported");
 		Sys.println("M14_MACRO_CONTEXT_TYPE:PASS");
+	}
+
+	/** `Context.toComplexType` / `TypeTools.toComplexType` (`type.toComplexType` host request). */
+	static function checkToComplexType(wire:MacroTypeWire):Void {
+		final printer = new haxe.macro.Printer();
+		function printed(expr:Expr):Null<String> {
+			final ct = wire.toComplexType(wire.typeof(expr));
+			return ct == null ? null : printer.printComplexType(ct);
+		}
+		require(wire.toComplexType(null) == null, "toComplexType(null) must be null");
+		require(printed(macro "text") == "String", "toComplexType(String): " + printed(macro "text"));
+		require(printed(macro 1.5) == "StdTypes.Float", "toComplexType(Float): " + printed(macro 1.5));
+		require(printed(macro 1) == "StdTypes.Int", "toComplexType(Int): " + printed(macro 1));
+		require(printed(macro Main.count) == "StdTypes.Null<StdTypes.Int>", "toComplexType(Null<Int>): " + printed(macro Main.count));
+		require(printed(macro Main.maybeRatio) == "StdTypes.Null<StdTypes.Float>", "toComplexType(Null<Float>): " + printed(macro Main.maybeRatio));
+		require(printed(macro Main.names) == "Array<String>", "toComplexType(Array<String>): " + printed(macro Main.names));
+		require(printed(macro Main.anything) == "Dynamic", "toComplexType(Dynamic): " + printed(macro Main.anything));
+		require(printed(macro Main.color) == "Main.Color", "toComplexType(enum): " + printed(macro Main.color));
+		require(printed(macro Main.point) == "{ public var y(default, default) : StdTypes.Int; public var x(default, default) : StdTypes.Int; }",
+			"toComplexType(anon): " + printed(macro Main.point));
+		require(printed(macro Main.scale) == "(value:StdTypes.Float, ?times:StdTypes.Null<StdTypes.Int>) -> StdTypes.Float",
+			"toComplexType(fn): " + printed(macro Main.scale));
+		// Unbound monomorph (`null`, `[]`) converts to null, matching upstream Haxe 4.3.7.
+		require(printed(macro null) == null, "toComplexType(null literal mono) must be null");
+		require(printed(macro []) == null, "toComplexType(empty array mono) must be null");
 	}
 
 	/** The typer of the fixture's `Main` class, as the expression macro pass builds it for a call. */

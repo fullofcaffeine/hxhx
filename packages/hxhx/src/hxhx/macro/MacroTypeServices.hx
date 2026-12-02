@@ -79,6 +79,19 @@ class MacroTypeServices {
 		return writer.toString();
 	}
 
+	public function toComplexType(reader:MacroSyntaxWireReader):String {
+		final type = importType(reader);
+		reader.finish();
+		final complex = try {
+			MacroTypeComplexType.build(type, index, callFile);
+		} catch (error:MacroTypeUnsupported) {
+			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+		}
+		final writer = MacroContextWire.response();
+		writer.optionalComplexType(complex);
+		return writer.toString();
+	}
+
 	public function follow(reader:MacroSyntaxWireReader):String {
 		final type = importType(reader);
 		final once = reader.bool();
@@ -598,7 +611,7 @@ class MacroTypeServices {
 					final type = importType(reader);
 					parameters.push({
 						name: name,
-						type: optional ? type.unwrapNull() : type,
+						type: type,
 						isOptional: optional,
 						isRest: false,
 						metadata: []

@@ -21,6 +21,15 @@ typedef MacroContextServices = {
 	/** The value of define `name`, or `null` when it is not defined. */
 	final definedValue:(name:String) -> Null<String>;
 
+	/** Record a compiler warning at `position`. */
+	final warning:(message:String, position:Position) -> Void;
+
+	/** Record a compiler info message at `position`. */
+	final info:(message:String, position:Position) -> Void;
+
+	/** Record an external file dependency for `modulePath`. */
+	final registerModuleDependency:(modulePath:String, externFile:String) -> Void;
+
 	/** One expression parsed from `code`; throws `MacroContextParseError` for invalid code. */
 	final parse:(code:String, position:Position) -> Expr;
 
@@ -96,6 +105,24 @@ class MacroContextHostServices {
 					final name = reader.string();
 					reader.finish();
 					return MacroContextWire.respondOptionalString(services.definedValue(name));
+				case MacroContextWire.WARNING:
+					final message = reader.string();
+					final position = reader.position();
+					reader.finish();
+					services.warning(message, position);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.INFO:
+					final message = reader.string();
+					final position = reader.position();
+					reader.finish();
+					services.info(message, position);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.REGISTER_MODULE_DEPENDENCY:
+					final modulePath = reader.string();
+					final externFile = reader.string();
+					reader.finish();
+					services.registerModuleDependency(modulePath, externFile);
+					return MacroContextWire.respondUnit();
 				case MacroContextWire.PARSE | MacroContextWire.PARSE_INLINE_STRING:
 					final code = reader.string();
 					final position = reader.position();
@@ -131,6 +158,8 @@ class MacroContextHostServices {
 					return services.types == null ? noTyping(opened.name) : services.types.follow(reader);
 				case MacroContextWire.TYPE_TO_STRING:
 					return services.types == null ? noTyping(opened.name) : services.types.typeString(reader);
+				case MacroContextWire.TO_COMPLEX_TYPE:
+					return services.types == null ? noTyping(opened.name) : services.types.toComplexType(reader);
 				case MacroContextWire.REF_GET:
 					final handle = reader.int();
 					reader.finish();
@@ -172,6 +201,9 @@ class MacroContextHostServices {
 			},
 			defined: name -> MacroState.contextDefined(defineName(name)),
 			definedValue: name -> MacroState.contextDefinedValue(defineName(name)),
+			warning: (message, position) -> recordMessage("warning", message, position, filePath),
+			info: (message, position) -> recordMessage("info", message, position, filePath),
+			registerModuleDependency: (modulePath, externFile) -> MacroState.registerModuleDependency(modulePath, externFile),
 			parse: (code, position) -> {
 				// Upstream's lexer evaluates `#if` in the text with the same defines (haxe_ocaml-w1zmu).
 				// The filter keeps every offset, so positions inside the text stay where they were.
@@ -210,4 +242,11 @@ class MacroContextHostServices {
 	/** Upstream's define name conversion: `-` becomes `_`. */
 	static function defineName(name:String):String
 		return name == null ? "" : StringTools.replace(name, "-", "_");
+
+	static function recordMessage(kind:String, message:String, position:Null<Position>, fallbackFile:String):Void {
+		final file = position == null || position.file == null || position.file.length == 0 ? fallbackFile : position.file;
+		final min = position == null || position.min < 0 ? 0 : position.min;
+		final max = position == null || position.max < min ? min : position.max;
+		MacroState.addMessage(kind, message, {file: file, min: min, max: max});
+	}
 }
