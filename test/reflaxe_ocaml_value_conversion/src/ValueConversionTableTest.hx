@@ -4,6 +4,7 @@ import haxe.macro.Context;
 import haxe.macro.Expr;
 import reflaxe.ocaml.lowered.OcamlCallPlan;
 import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallCarrierConversion;
+import reflaxe.ocaml.lowered.OcamlGenericCallConversion.OcamlGenericValueShape;
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationDomain;
 import reflaxe.ocaml.lowered.OcamlNativeEnumRepresentation.OcamlNativeEnumDescriptor;
 import reflaxe.ocaml.lowered.OcamlRepresentationRegistry;
@@ -164,6 +165,8 @@ class ValueConversionTableTest {
 			{actual: macro :Array<Int>, expected: "UnboxObj"},
 			{actual: macro :ConversionBox, expected: "UnboxObj"},
 			{actual: macro :Int->Int, expected: "UnboxObj"},
+			{actual: macro :Null<Int->Int>, expected: "SameCarrier"},
+			{actual: macro :ConversionMaybeFn, expected: "SameCarrier"},
 			{actual: macro :Null<Int>, expected: "null"},
 			{actual: macro :Null<Bool>, expected: "UntagNullableBool"},
 			{actual: macro :Dynamic, expected: "null"},
@@ -228,6 +231,10 @@ class ValueConversionTableTest {
 			{type: macro :{name:String}, select: () -> registry.selectAnonymousStructure("anonymous{name:String}")},
 			{type: macro :ConversionColor, select: () -> registry.selectNativeEnum(colorDescriptor)},
 			{type: macro :Null<ConversionColor>, select: () -> registry.selectNullableNativeEnum(colorDescriptor)},
+			{
+				type: macro :Int->Int,
+				select: () -> registry.selectCallableView(OcamlGenericValueShape.FunctionValue([Integer], Integer), OcamlRepresentationDomain.InternalValue)
+			},
 		];
 		for (entry in decisions) {
 			final expected = Std.string(OcamlValueConversion.carrierOf(ComplexTypeTools.toType(entry.type)));

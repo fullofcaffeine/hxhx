@@ -252,6 +252,8 @@ class OcamlValueConversion {
 				UntagNullableBool;
 			case [TypeParameterValue, ObjectReference] | [TypeParameterValue, FunctionValue]:
 				UnboxObj;
+			case [TypeParameterValue, NullableFunction]:
+				SameCarrier;
 			case _:
 				null;
 		}
@@ -303,10 +305,16 @@ class OcamlValueConversion {
 			case NullableStringCarrier | NullableNominalRecordCarrier | NullableNominalCallCarrier | DirectNominalValueCarrier:
 				ObjectReference;
 			case DirectRuntimeContainer:
-				if (StringTools.startsWith(semanticTypeId,
-					"anonymous{")) DynamicObj; else if (selection.carrierTypeId == "Obj.t"
+				if (StringTools.startsWith(semanticTypeId, "anonymous{")) {
+					DynamicObj;
+				} else if (selection.carrierTypeId == "Obj.t"
 					&& StringTools.startsWith(semanticTypeId, "Null<")
-					&& StringTools.endsWith(semanticTypeId, ">")) NullableEnum(semanticTypeId.substring(5, semanticTypeId.length - 1)); else ObjectReference;
+					&& StringTools.endsWith(semanticTypeId, ">")) {
+					final inner = semanticTypeId.substring(5, semanticTypeId.length - 1);
+					inner.indexOf("->") >= 0 ? NullableFunction : NullableEnum(inner);
+				} else {
+					ObjectReference;
+				}
 			case _:
 				UnclassifiedCarrier;
 		}

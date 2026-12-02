@@ -4676,16 +4676,18 @@ class OcamlBuilder {
 
 						// Function values crossing nullable or Dynamic branch joins follow the same
 						// table as assignments and returns (haxe_ocaml-9cqxj.2 step 6).
-						switch [
-							OcamlValueConversion.carrierOf(branch.t),
-							OcamlValueConversion.carrierOf(expected)
-						] {
+						final branchCarrier = OcamlValueConversion.carrierOf(branch.t);
+						switch [branchCarrier, OcamlValueConversion.carrierOf(expected)] {
 							case [NullableFunction, FunctionValue] | [DynamicObj, FunctionValue]:
-								final conversion = OcamlValueConversion.between(OcamlValueConversion.carrierOf(branch.t), FunctionValue);
+								final conversion = OcamlValueConversion.between(branchCarrier, FunctionValue);
 								if (conversion != null)
 									return OcamlExpr.EAnnot(buildValueConversion(conversion, branch), typeExprFromHaxeType(expected));
 							case [FunctionValue, NullableFunction]:
 								final conversion = OcamlValueConversion.between(FunctionValue, NullableFunction);
+								if (conversion != null)
+									return buildValueConversion(conversion, branch);
+							case [FunctionValue, DynamicObj]:
+								final conversion = OcamlValueConversion.boxIntoDynamic(FunctionValue);
 								if (conversion != null)
 									return buildValueConversion(conversion, branch);
 							case _:
@@ -5990,10 +5992,12 @@ class OcamlBuilder {
 			case TMeta(metadata, e1):
 				OcamlLoweredOrigin.readPlaceId(metadata) != null ? buildPreservedPlaceOperation(metadata, e1) : buildExpr(e1);
 			case TCast(e1, _):
-				// Inline expansion can wrap a concrete value in a Dynamic-typed cast.
-				// Convert the inner value before callers rely on that outer carrier.
+				// Inline expansion can wrap a concrete value in a Dynamic- or Any-typed cast.
+				// Convert the inner value before callers rely on that outer Obj.t carrier.
 				switch (followNoAbstracts(e.t)) {
 					case TDynamic(_):
+						return coerceForAssignment(e.t, e1);
+					case TAbstract(_, _) if (isStdAnyAbstract(e.t)):
 						return coerceForAssignment(e.t, e1);
 					case TAnonymous(_) if (shouldAnonUseHxAnon(e.t)):
 						// Contextual object fields can insert a class-to-structure cast.
@@ -8070,6 +8074,10 @@ class OcamlBuilder {
 				if (isBoolType(rhs.t)) {
 					return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(rhs)]);
 				}
+				// `Null<A -> B>` already uses `Obj.t` (`NullableFunction -> DynamicObj` is `SameCarrier`).
+				if (OcamlValueConversion.carrierOf(rhs.t) == NullableFunction) {
+					return buildExpr(rhs);
+				}
 				switch (followNoAbstracts(unwrapNullType(rhs.t))) {
 					case TDynamic(_):
 						return buildExpr(rhs);
@@ -8104,6 +8112,10 @@ class OcamlBuilder {
 				}
 				if (isBoolType(rhs.t)) {
 					return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(rhs)]);
+				}
+				// `Null<A -> B>` already uses `Obj.t`; avoid double-boxing into a type-parameter slot.
+				if (OcamlValueConversion.carrierOf(rhs.t) == NullableFunction) {
+					return buildExpr(rhs);
 				}
 				switch (followNoAbstracts(unwrapNullType(rhs.t))) {
 					case TDynamic(_):
@@ -8157,6 +8169,10 @@ class OcamlBuilder {
 				if (isBoolType(rhs.t)) {
 					return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(rhs)]);
 				}
+				// `Null<A -> B>` already uses `Obj.t` (`NullableFunction -> DynamicObj` is `SameCarrier`).
+				if (OcamlValueConversion.carrierOf(rhs.t) == NullableFunction) {
+					return buildExpr(rhs);
+				}
 				switch (followNoAbstracts(unwrapNullType(rhs.t))) {
 					case TDynamic(_):
 						return buildExpr(rhs);
@@ -8206,7 +8222,9 @@ class OcamlBuilder {
 								}
 
 								inline function boxExprForObj(t:Type, expr:OcamlExpr):OcamlExpr {
-									if (nullablePrimitiveKind(t) != null || isDynamicLike(t))
+									if (nullablePrimitiveKind(t) != null
+										|| isDynamicLike(t)
+										|| OcamlValueConversion.carrierOf(t) == NullableFunction)
 										return expr;
 									if (isBoolType(t)) {
 										return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [expr]);
@@ -8286,6 +8304,9 @@ class OcamlBuilder {
 				}
 				if (isBoolType(rhs.t)) {
 					return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(rhs)]);
+				}
+				if (OcamlValueConversion.carrierOf(rhs.t) == NullableFunction) {
+					return buildExpr(rhs);
 				}
 				switch (followNoAbstracts(unwrapNullType(rhs.t))) {
 					case TDynamic(_):
@@ -9520,7 +9541,8 @@ class OcamlBuilder {
 			}
 		}
 		// Function values crossing nullable or Dynamic return boundaries follow the same table
-		// (`Obj.obj` with an OCaml type annotation for non-null returns, `Obj.repr` for `Null<A -> B>`).
+		// (`Obj.obj` with an OCaml type annotation for non-null returns, `Obj.repr` for `Null<A -> B>`,
+		// and `boxIntoDynamic` for `Dynamic`/`Any`).
 		switch [fromCarrier, toCarrier] {
 			case [NullableFunction, FunctionValue] | [DynamicObj, FunctionValue]:
 				final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
@@ -9528,6 +9550,10 @@ class OcamlBuilder {
 					return OcamlExpr.EAnnot(buildValueConversion(conversion, value), typeExprFromHaxeType(returnType));
 			case [FunctionValue, NullableFunction]:
 				final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
+				if (conversion != null)
+					return buildValueConversion(conversion, value);
+			case [FunctionValue, DynamicObj]:
+				final conversion = OcamlValueConversion.boxIntoDynamic(fromCarrier);
 				if (conversion != null)
 					return buildValueConversion(conversion, value);
 			case _:
