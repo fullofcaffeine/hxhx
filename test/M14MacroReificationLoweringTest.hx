@@ -280,6 +280,10 @@ class M14MacroReificationLoweringTest {
 			constant('CInt("1", null)') + "]), pos: @P}");
 		expect("type path splice with spliced type argument", "macro new $tp<$t>()",
 			"{expr: ExprDef.ENew({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType(t)]}, []), pos: @P}");
+		expect("type path splice with nested parameterized splice", "macro new $tp<$inner<Int>>()",
+			'{expr: ExprDef.ENew({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType( ComplexType.TPath({pack: inner.pack, name: inner.name, sub: inner.sub, params: [ TypeParam.TPType( ComplexType.TPath({pack: [], name: "Int", params: [], sub: null}))]}))]}, []), pos: @P}');
+		expect("quoted type with parameterized splice", "macro : $inner<Int>",
+			' ComplexType.TPath({pack: inner.pack, name: inner.name, sub: inner.sub, params: [ TypeParam.TPType( ComplexType.TPath({pack: [], name: "Int", params: [], sub: null}))]})');
 		expectFailure("type path splice expression type argument", "macro new $tp<1>()", "type arguments on `new $tp<1>` could not be read");
 
 		// Variable-name splices (`macro var $vname = ...`, `macro final $vname = ...`, and block `var`).

@@ -436,8 +436,15 @@ class MacroReificationSyntax {
 		preserves `tp.pack`, `tp.name`, and `tp.sub` and supplies the written `params`.
 	**/
 	function typePath(value:TypePath):HxExpr {
-		switch holeOf(value.name) {
-			case TypePathHole(payload):
+		final directHole = holeOf(value.name);
+		final parameterizedTypeHole = directHole == null
+			&& value.pack.length == 0
+			&& value.sub == null
+			&& value.params != null
+			&& value.params.length > 0 ? holeOf(typeHoleName(value.name)) : null;
+		final hole = directHole != null ? directHole : parameterizedTypeHole;
+		switch hole {
+			case TypePathHole(payload) | ComplexTypeHole(payload):
 				if (value.params == null || value.params.length == 0)
 					return payload;
 				return record(["pack", "name", "sub", "params"], [
