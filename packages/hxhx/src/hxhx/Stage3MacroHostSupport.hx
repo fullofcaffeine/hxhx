@@ -182,7 +182,7 @@ class Stage3MacroHostSupport {
 		}
 
 		final session = try {
-			final macroSession = MacroRuntimeMode.openSession(macroRuntimeMode);
+			final macroSession = MacroRuntimeMode.openSession(macroRuntimeMode, macroHostClassPaths);
 			if (runHaxelibMacros) {
 				for (i in 0...libMacros.length)
 					CompilationRequestOutput.writeStdoutLine(output, "lib_macro_run[" + i + "]=" + macroSession.run(libMacros[i]));

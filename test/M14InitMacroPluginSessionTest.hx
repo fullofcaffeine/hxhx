@@ -51,6 +51,8 @@ class M14InitMacroPluginSessionTest {
 					];
 				case "init.plugin.2":
 					["ChainedMacros.second", MacroDeclarationPlugin.HOOK_DISPATCH_KEY];
+				case "include.plugin":
+					["IncludeMacros.includeAll", MacroDeclarationPlugin.HOOK_DISPATCH_KEY];
 				case "expr.plugin.r1":
 					["ExprMacros.r1"];
 				case "expr.plugin.r2":
@@ -93,6 +95,10 @@ class M14InitMacroPluginSessionTest {
 						];
 						MacroContextWire.readUnit(hostService(MacroContextWire.requestReplaceMessages(kept)));
 						MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerDefine("HOOK_RAN", "1")));
+						return MacroSyntaxWire.encodeInitResult("ok");
+					}
+					if (declaration == "IncludeMacros.includeAll") {
+						MacroContextWire.readUnit(hostService(MacroContextWire.requestCompilerInclude("incpkg", true, null, null, true)));
 						return MacroSyntaxWire.encodeInitResult("ok");
 					}
 					throw "unexpected declaration: " + declaration;
@@ -205,6 +211,27 @@ class M14InitMacroPluginSessionTest {
 		assertTrue(serverRejected.error != null && serverRejected.error.indexOf("compilation server") >= 0,
 			"server request fails closed for project init macro");
 		assertTrue(serverRejected.session == null, "rejected server request returns null session");
+
+		// InProcMacroSession passes its resolved baseClassPaths (representing .hxml/-lib/cwd
+		// classpaths) to MacroContextHostServices so `Compiler.include("incpkg")` with default
+		// `classPaths == null` enumerates modules even when raw CLI args had no `-cp`.
+		final incRoot = ".tmp/m14-include-session-" + Std.string(Std.int(haxe.Timer.stamp() * 1000.0));
+		final incSrc = haxe.io.Path.join([incRoot, "hxml_cp"]);
+		sys.FileSystem.createDirectory(haxe.io.Path.join([incSrc, "incpkg"]));
+		try {
+			sys.io.File.saveContent(haxe.io.Path.join([incSrc, "incpkg", "Included.hx"]), "package incpkg;\nclass Included {}\n");
+			MacroState.reset();
+			MacroState.seedCompilerConfiguration(["build.hxml"], [], "ocaml");
+			final incSession = new InProcMacroSession(starter, [incSrc]);
+			incSession.loadInitNativeModule("/fake/include.cmxs", "include.plugin");
+			assertEqual(incSession.runInitDeclaration("IncludeMacros.includeAll", []), "ok", "include init return");
+			assertEqual(MacroState.listIncludedModules().join(","), "incpkg.Included", "Compiler.include discovers modules via session baseClassPaths");
+			incSession.close();
+		} catch (e) {
+			deleteDirRec(incRoot);
+			throw e;
+		}
+		deleteDirRec(incRoot);
 
 		Sys.println("M14_INIT_MACRO_PLUGIN_SESSION:PASS");
 	}

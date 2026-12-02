@@ -15,8 +15,8 @@ package hxhx.macro;
 	  that remains tracked by the macro API closure work.
 **/
 class InProcMacroRuntime {
-	public static function openSession():MacroRuntimeSession {
-		final impl = new InProcMacroSession();
+	public static function openSession(?baseClassPaths:Array<String>):MacroRuntimeSession {
+		final impl = new InProcMacroSession(null, baseClassPaths);
 		return {
 			run: impl.run,
 			runHook: impl.runHook,

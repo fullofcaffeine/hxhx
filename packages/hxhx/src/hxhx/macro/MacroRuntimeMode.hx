@@ -26,10 +26,10 @@ class MacroRuntimeMode {
 		return fromEnv == null ? DEFAULT : fromEnv;
 	}
 
-	public static function openSession(mode:String):MacroRuntimeSession {
+	public static function openSession(mode:String, ?baseClassPaths:Array<String>):MacroRuntimeSession {
 		switch (mode) {
 			case INPROC:
-				return InProcMacroRuntime.openSession();
+				return InProcMacroRuntime.openSession(baseClassPaths);
 			case EXTERNAL_HOST:
 				#if hxhx_stage0_no_external_macro_host
 				throw "invalid macro runtime mode `" + mode + "` (external-host disabled in stage0 profiling lane; expected inproc)";

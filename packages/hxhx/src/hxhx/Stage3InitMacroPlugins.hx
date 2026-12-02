@@ -63,7 +63,7 @@ class Stage3InitMacroPlugins {
 			orderedCalls.push({labelPrefix: "macro_run", index: i, rawExpr: parsedMacros[i]});
 
 		final session = try {
-			MacroRuntimeMode.openSession(macroRuntimeMode);
+			MacroRuntimeMode.openSession(macroRuntimeMode, inputs.classPaths);
 		} catch (e:String) {
 			return {session: null, error: "macro failed: " + e};
 		};
@@ -159,7 +159,22 @@ class Stage3InitMacroPlugins {
 		`--macro` calls discover newly added macro owners.
 	**/
 	static function refreshInputs(base:Stage3ProjectMacroPluginInputs):Stage3ProjectMacroPluginInputs {
-		final mergedClassPaths = base.classPaths.copy();
+		final mergedClassPaths = new Array<String>();
+		final seenNormalized = new Map<String, Bool>();
+		function addPath(raw:String):Void {
+			if (raw == null)
+				return;
+			final trimmed = StringTools.trim(raw);
+			if (trimmed.length == 0)
+				return;
+			final normalized = haxe.io.Path.normalize(trimmed);
+			if (seenNormalized.exists(normalized))
+				return;
+			seenNormalized.set(normalized, true);
+			mergedClassPaths.push(trimmed);
+		}
+		// Prepend classpaths added dynamically via `Compiler.addClassPath(...)` ahead of implicit
+		// `cwd` and standard roots so newly added macro sources take precedence.
 		for (rawCp in MacroState.listClassPaths()) {
 			if (rawCp == null)
 				continue;
@@ -169,9 +184,10 @@ class Stage3InitMacroPlugins {
 			final resolved = haxe.io.Path.isAbsolute(trimmed)
 				|| base.cwd == null
 				|| base.cwd.length == 0 ? trimmed : haxe.io.Path.join([base.cwd, trimmed]);
-			if (mergedClassPaths.indexOf(resolved) < 0)
-				mergedClassPaths.push(resolved);
+			addPath(resolved);
 		}
+		for (cp in base.classPaths)
+			addPath(cp);
 		final lists = Stage3ProjectMacroPlugins.classPathsFor(mergedClassPaths, MacroState.getGeneratedHxDir(), base.standardRoot);
 		final mergedDefines = base.defines.copy();
 		for (pair in MacroState.listDefinesPairsSorted()) {

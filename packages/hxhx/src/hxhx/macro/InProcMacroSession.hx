@@ -42,9 +42,10 @@ class InProcMacroSession {
 	final initDeclarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final hookWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final pluginStarter:ProjectMacroPluginClientStarter;
+	final baseClassPaths:Null<Array<String>>;
 	var pluginClient:Null<ProjectMacroPluginSessionClient>;
 
-	public function new(?pluginStarter:ProjectMacroPluginClientStarter) {
+	public function new(?pluginStarter:ProjectMacroPluginClientStarter, ?baseClassPaths:Array<String>) {
 		afterTypingHooks = [];
 		onGenerateHooks = [];
 		afterGenerateHooks = [];
@@ -53,6 +54,7 @@ class InProcMacroSession {
 		initDeclarationWorkers = new haxe.ds.StringMap();
 		hookWorkers = new haxe.ds.StringMap();
 		this.pluginStarter = pluginStarter != null ? pluginStarter : ProjectMacroPluginWorkerClient.start;
+		this.baseClassPaths = baseClassPaths == null ? null : baseClassPaths.copy();
 		pluginClient = null;
 		effectSink = {
 			setDefine: setDefine,
@@ -156,7 +158,7 @@ class InProcMacroSession {
 				throw "macro.runHook: plugin worker closed for " + normalizedKind + " hook id: " + id;
 			final payload = MacroSyntaxWire.encodeHookCall(normalizedKind, id);
 			final hookFile = "<hook:" + normalizedKind + ">";
-			final services = MacroContextHostServices.forCall(hookFile, null, null, (nestedKind, nestedId) -> {
+			final services = MacroContextHostServices.forCall(hookFile, null, null, baseClassPaths, (nestedKind, nestedId) -> {
 				hookWorkers.set(nestedKind + ":" + nestedId, worker);
 			});
 			final response = worker.runDeclaration(MacroDeclarationPlugin.HOOK_DISPATCH_KEY, payload,
@@ -261,7 +263,8 @@ class InProcMacroSession {
 			final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
 				hookWorkers.set(kind + ":" + id, activeClient);
 			};
-			final services = MacroContextHostServices.forCall(request.getFilePath(), positions.getAnchor(), request.getTyper(), onHookRegistered);
+			final services = MacroContextHostServices.forCall(request.getFilePath(), positions.getAnchor(), request.getTyper(), baseClassPaths,
+				onHookRegistered);
 			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
@@ -332,7 +335,7 @@ class InProcMacroSession {
 					{expr: arg, pos: constantPosition}
 			];
 			final payload = MacroSyntaxWire.encodeArguments(wireArguments);
-			final services = MacroContextHostServices.forCall("<--macro>", null, null, onHookRegistered);
+			final services = MacroContextHostServices.forCall("<--macro>", null, null, baseClassPaths, onHookRegistered);
 			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
