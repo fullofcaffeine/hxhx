@@ -4537,7 +4537,9 @@ class OcamlBuilder {
 						&& (nullableCallableType(arguments[0].t) != null) == (nullableCallableType(e.t) != null)
 							&& Std.string(typeExprFromHaxeType(arguments[0].t)) == Std.string(typeExprFromHaxeType(e.t));
 					final converted = if (conversion != null && conversion != SameCarrier) {
-						buildValueConversion(conversion, arguments[0]);
+						final built = buildValueConversion(conversion, arguments[0]);
+						conversion == UnboxObj
+						&& targetCarrier.match(FunctionValue) ? OcamlExpr.EAnnot(built, typeExprFromHaxeType(e.t)) : built;
 					} else if (conversion == SameCarrier
 						&& ((!sourceCarrier.match(ObjectReference) && !sourceCarrier.match(FunctionValue))
 							|| sameObjectType
