@@ -11,6 +11,10 @@ import haxe.macro.TypeTools;
 import haxe.macro.TypedExprTools;
 #end
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
+import reflaxe.ocaml.lowered.OcamlValueConversion;
+import reflaxe.ocaml.lowered.OcamlValueConversion.OcamlPrimitiveCarrier;
+import reflaxe.ocaml.lowered.OcamlValueConversion.OcamlValueCarrier;
+import reflaxe.ocaml.lowered.OcamlValueConversion.OcamlValueConversionKind;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeUseDomain;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeUseOccurrence;
 
@@ -78,7 +82,7 @@ typedef OcamlStringMethodDecision = {
 	only the private identifiers authorized by that exact source call.
 **/
 class OcamlStringMethodPlan {
-	public static inline final MODEL_REVISION = "typed-ocaml-string-method-v1";
+	public static inline final MODEL_REVISION = "typed-ocaml-string-method-v2";
 	public static inline final PROOF_ID = "string-method-runtime-use-v1";
 	public static inline final PROOF_CLAIM = "The final typed expression is a direct call on the standard Haxe String type. Its method, argument carriers, result type, and receiver-first schedule select every private runtime identifier before target syntax.";
 	public static inline final RUNTIME_CAPABILITY = "haxe-string-method";
@@ -183,12 +187,29 @@ class OcamlStringMethodPlan {
 		}
 	}
 
+	/**
+		Returns the value conversion needed for a direct String method result.
+
+		`HxString.charCodeAt` always returns `Null<Int>` (`Obj.t`). When the typed
+		call expects non-null `Int`, the conversion table (`OcamlValueConversion`)
+		selects the null-to-default primitive unbox (`0` on `hx_null`).
+	**/
+	public static function charCodeResultConversion(operation:OcamlStringMethodOperation, resultSemanticTypeId:String):OcamlValueConversionKind {
+		if (operation == OcamlStringMethodOperation.CharCodeAt && resultSemanticTypeId == "Int") {
+			final conversion = OcamlValueConversion.between(OcamlValueCarrier.NullablePrimitive(OcamlPrimitiveCarrier.IntCarrier),
+				OcamlValueCarrier.NativePrimitive(OcamlPrimitiveCarrier.IntCarrier));
+			if (conversion != null)
+				return conversion;
+		}
+		return OcamlValueConversionKind.SameCarrier;
+	}
+
 	/** Returns private identifiers in their completed target-tree order. */
 	public static function exactSymbolsFor(operation:OcamlStringMethodOperation, optionalCarrier:OcamlStringMethodOptionalCarrier,
 			optionalDefault:OcamlStringMethodOptionalDefault, resultSemanticTypeId:String):Array<String> {
 		final method = "HxString." + (operation : String);
-		if (operation == OcamlStringMethodOperation.CharCodeAt && resultSemanticTypeId == "Int")
-			return ["HxRuntime.nullable_int_unwrap", method];
+		if (charCodeResultConversion(operation, resultSemanticTypeId).match(OcamlValueConversionKind.UnboxNullablePrimitive(OcamlPrimitiveCarrier.IntCarrier)))
+			return [method, "HxRuntime.hx_null"];
 		final symbols = [method];
 		if (optionalCarrier == OcamlStringMethodOptionalCarrier.NullableInt)
 			symbols.push("HxRuntime.hx_null");
@@ -204,8 +225,8 @@ class OcamlStringMethodPlan {
 	public static function rolesFor(operation:OcamlStringMethodOperation, optionalCarrier:OcamlStringMethodOptionalCarrier,
 			optionalDefault:OcamlStringMethodOptionalDefault, resultSemanticTypeId:String):Array<String> {
 		final methodRole = "invoke-" + (operation : String);
-		if (operation == OcamlStringMethodOperation.CharCodeAt && resultSemanticTypeId == "Int")
-			return ["unwrap-char-code-result", methodRole];
+		if (charCodeResultConversion(operation, resultSemanticTypeId).match(OcamlValueConversionKind.UnboxNullablePrimitive(OcamlPrimitiveCarrier.IntCarrier)))
+			return [methodRole, "unwrap-char-code-result"];
 		final roles = [methodRole];
 		if (optionalCarrier == OcamlStringMethodOptionalCarrier.NullableInt)
 			roles.push("optional-null-sentinel");

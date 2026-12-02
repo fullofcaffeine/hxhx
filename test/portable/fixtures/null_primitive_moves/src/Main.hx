@@ -22,5 +22,10 @@ class Main {
 		Sys.println("bool operand " + (b ? "yes" : "no") + " " + !b);
 		final joined:Int = n != null ? 3 : maybeInt(false);
 		Sys.println("branch " + joined);
+		final validCode:Int = "A".charCodeAt(0);
+		final empty = "";
+		final missingCode:Int = empty.charCodeAt(0);
+		final missingCodeAdded:Int = empty.charCodeAt(0) + 1;
+		Sys.println("charCodeAt " + validCode + " " + missingCode + " " + missingCodeAdded);
 	}
 }

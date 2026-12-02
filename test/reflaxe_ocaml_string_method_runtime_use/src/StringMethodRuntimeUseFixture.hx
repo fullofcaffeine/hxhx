@@ -8,6 +8,8 @@ import reflaxe.ocaml.lowered.OcamlStringMethodPlan.OcamlStringMethodDecision;
 import reflaxe.ocaml.lowered.OcamlStringMethodPlan.OcamlStringMethodOperation;
 import reflaxe.ocaml.lowered.OcamlStringMethodPlan.OcamlStringMethodOptionalCarrier;
 import reflaxe.ocaml.lowered.OcamlStringMethodPlan.OcamlStringMethodPlanner;
+import reflaxe.ocaml.lowered.OcamlValueConversion.OcamlPrimitiveCarrier;
+import reflaxe.ocaml.lowered.OcamlValueConversion.OcamlValueConversionKind;
 import reflaxe.ocaml.runtimegen.OcamlFinalRuntimeUseAuthority;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementLedger;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseAuthority;
@@ -77,6 +79,7 @@ class StringMethodRuntimeUseFixture {
 
 		for (decision in decisions)
 			proveRuntimeUse(decision);
+		proveExactIntCharCodeAt(typed);
 		proveRepeatedOutput(decisions);
 		expectFailure("stale binding", "belongs to another function or target pipeline", () -> plan.requirePlanBinding({
 			functionId: binding.functionId,
@@ -87,6 +90,63 @@ class StringMethodRuntimeUseFixture {
 
 		Sys.println("REFLAXE_OCAML_STRING_METHOD_RUNTIME_USE:PASS");
 		return macro null;
+	}
+
+	/**
+		Proves that a direct `String.charCodeAt` call typed as exact `Int` selects
+		the `OcamlValueConversion` null-to-default unbox (`HxRuntime.hx_null`) in
+		receiver-call-then-sentinel order rather than `HxRuntime.nullable_int_unwrap`.
+	**/
+	static function proveExactIntCharCodeAt(typed:haxe.macro.Type.TypedExpr):Void {
+		if (!OcamlStringMethodPlan.charCodeResultConversion(OcamlStringMethodOperation.CharCodeAt, "Int")
+			.match(OcamlValueConversionKind.UnboxNullablePrimitive(OcamlPrimitiveCarrier.IntCarrier)))
+			throw "Exact-Int CharCodeAt must use UnboxNullablePrimitive(IntCarrier).";
+		if (!OcamlStringMethodPlan.charCodeResultConversion(OcamlStringMethodOperation.CharCodeAt, "Null<Int>").match(OcamlValueConversionKind.SameCarrier))
+			throw "Null<Int> CharCodeAt must preserve its nullable carrier.";
+		var charCodeCall:Null<haxe.macro.Type.TypedExpr> = null;
+		function findCharCodeCall(expr:haxe.macro.Type.TypedExpr):Void {
+			if (charCodeCall != null)
+				return;
+			switch (expr.expr) {
+				case TCall({expr: TField(_, FInstance(_, _, fieldRef))}, _) if (fieldRef.get().name == "charCodeAt"):
+					charCodeCall = expr;
+				case _:
+					haxe.macro.TypedExprTools.iter(expr, findCharCodeCall);
+			}
+		}
+		findCharCodeCall(typed);
+		if (charCodeCall == null)
+			throw "Expected a charCodeAt call in fixture block.";
+		final exactIntCall:haxe.macro.Type.TypedExpr = {
+			expr: charCodeCall.expr,
+			pos: charCodeCall.pos,
+			t: Context.getType("Int")
+		};
+		final exactPlan = new OcamlStringMethodPlanner(binding).plan(exactIntCall);
+		final exactDecisions = exactPlan.decisions();
+		if (exactDecisions.length != 1)
+			throw 'Expected 1 exact-Int CharCodeAt decision, received ${exactDecisions.length}.';
+		final exactDecision = exactDecisions[0];
+		final symbols = exactDecision.runtimeUseOccurrences.map(use -> use.exactSymbol).join(",");
+		if (symbols != "HxString.charCodeAt,HxRuntime.hx_null")
+			throw 'Exact-Int CharCodeAt symbols expected "HxString.charCodeAt,HxRuntime.hx_null", received "$symbols".';
+		final roles = exactDecision.runtimeUseOccurrences.map(use -> use.role).join(",");
+		if (roles != "invoke-charCodeAt,unwrap-char-code-result")
+			throw 'Exact-Int CharCodeAt roles expected "invoke-charCodeAt,unwrap-char-code-result", received "$roles".';
+		proveRuntimeUse(exactDecision);
+		final requirements = OcamlRuntimeRequirementLedger.requirementsForStringMethod(exactDecision);
+		final authority = new OcamlRuntimeUseAuthority(exactDecision.revision, "portable", requirements, exactDecision.runtimeUseOccurrences);
+		final callIdent = OcamlExpr.ERuntimeIdent(authority.expressionIdentifier(exactDecision.runtimeUseOccurrences[0].id,
+			exactDecision.runtimeUseOccurrences[0].planRevision, "HxString.charCodeAt"));
+		final nullIdent = OcamlExpr.ERuntimeIdent(authority.expressionIdentifier(exactDecision.runtimeUseOccurrences[1].id,
+			exactDecision.runtimeUseOccurrences[1].planRevision, "HxRuntime.hx_null"));
+		final callExpr = OcamlExpr.EApp(callIdent, [OcamlExpr.EIdent("receiver"), OcamlExpr.EIdent("index")]);
+		final unboxed = OcamlExpr.ELet("__nullable_int_0", callExpr,
+			OcamlExpr.EIf(OcamlExpr.EBinop(reflaxe.ocaml.ast.OcamlBinop.PhysEq, OcamlExpr.EIdent("__nullable_int_0"), nullIdent),
+				OcamlExpr.EConst(reflaxe.ocaml.ast.OcamlConst.CInt(0)),
+				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent("__nullable_int_0")])),
+			false);
+		authority.reconcileExpression(unboxed);
 	}
 
 	/**
