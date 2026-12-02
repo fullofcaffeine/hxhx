@@ -12,7 +12,7 @@
 	contribute no proof. The declaration index owns constructor identity; spellings alone
 	cannot prove coverage for another enum with similarly named constructors.
  */
-function proves(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperContext, position:HxPos, isCapture:String->Bool,
+function proves(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperContext, position:HxPos, isCapture:(String, Null<TyType>) -> Bool,
 		?extractorType:HxSwitchPattern->Null<TyType>):Bool {
 	if (input == null || context == null || context.getIndex() == null || patterns == null)
 		return false;

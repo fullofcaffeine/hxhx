@@ -7,10 +7,10 @@
 	analysis. Name resolution must prove that a bare name introduces a capture,
 	not a constant pattern. This analysis does not combine several individually refutable rows into a complete matrix.
  */
-function proves(pattern:HxSwitchPattern, type:TyType, isCapture:String->Bool, ?extractorType:HxSwitchPattern->Null<TyType>):Bool {
+function proves(pattern:HxSwitchPattern, type:TyType, isCapture:(String, Null<TyType>) -> Bool, ?extractorType:HxSwitchPattern->Null<TyType>):Bool {
 	return switch pattern {
 		case PWildcard: true;
-		case PBind(name): isCapture(name);
+		case PBind(name): isCapture(name, type);
 		case PCapture(_, inner): proves(inner, type, isCapture, extractorType);
 		case POr(alternatives): alternatives != null && alternatives.filter(item -> proves(item, type, isCapture, extractorType)).length > 0;
 		case PObject(names, patterns):

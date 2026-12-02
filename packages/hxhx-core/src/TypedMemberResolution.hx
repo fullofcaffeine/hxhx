@@ -33,21 +33,38 @@ class TypedMemberResolution {
 	}
 
 	/**
+		Whether `field` can match as a Haxe switch constant pattern rather than a
+		capture variable.
+
+		Upstream Haxe 4.3.7 (`src/typing/matcher.ml`) matches a bare identifier as a
+		constant pattern only when it resolves to an enum constructor, an `inline`
+		static constant (including an enum-abstract value), a `static final` field, or
+		a direct-read read-only static property (`(default, never)` or `(null, never)`).
+		Static getter properties (`(get, never)`, `(dynamic, never)`) compile as
+		accessor calls (`AccCall`), so Haxe 4.3.7 treats bare identifiers sharing their
+		name as capture variables, just like instance fields, methods, and mutable
+		static vars.
+	**/
+	public static function isSwitchConstantField(field:TyFieldInfo, isEnumConstructor:Bool = false):Bool {
+		if (field == null)
+			return false;
+		if (isEnumConstructor)
+			return true;
+		if (!field.getIsStatic())
+			return false;
+		final getMode = field.getPropertyGet();
+		final directReadNeverWrite = field.getPropertySet() == "never" && (getMode == "" || getMode == "default" || getMode == "null");
+		return field.getIsInline() || field.getIsFinal() || directReadNeverWrite || field.getConstant().isEnumValue();
+	}
+
+	/**
 		Whether a bare switch pattern identifier that resolved to this member is a
 		constant pattern rather than a capture variable.
-
-		Upstream Haxe 4.3.7 matches a bare identifier as a constant pattern only when it
-		resolves to an enum constructor, an `inline` static constant (including an
-		enum-abstract value), or a read-only static field (`final` or `(..., never)`).
-		Instance fields, instance methods, static methods, and mutable static vars are
-		never constant patterns, so a pattern binder sharing their name (such as `opt`
-		in `haxe.macro.Printer.printConstant` beside instance method `Printer.opt`)
-		remains a capture variable.
 	**/
 	public function isSwitchConstantPattern():Bool {
 		return switch (value) {
-			case DataField(field, _, isEnumConstructor): isEnumConstructor || (field.getIsStatic()
-					&& (field.getIsInline() || field.getIsFinal() || field.getPropertySet() == "never" || field.getConstant().isEnumValue()));
+			case DataField(field, _, isEnumConstructor):
+				isSwitchConstantField(field, isEnumConstructor);
 			case StaticMethod(_, _, _) | InstanceMethod(_, _) | UnresolvedAbstractField:
 				false;
 		};

@@ -31,6 +31,16 @@ class M14PatternCaptureCoverageTest {
 				name: "static_method_and_mutable_var_shadow",
 				source: 'class Main {static var count:Int=10; static function helper():Int return 20; static function readVar(v:Int):Int return switch(v){case count:count;}; static function readFn(v:Int):Int return switch(v){case helper:helper;}; static function main(){Sys.println(readVar(5)); Sys.println(readFn(6)); Sys.println(count+helper());}}',
 				expected: "5\n6\n30\n"
+			},
+			{
+				name: "static_getter_never_shadow",
+				source: 'class Main {static var value(get, never):Int; static function get_value():Int return 99; static function main(){var result=switch(4){case value:value;}; Sys.println(result); Sys.println(value);}}',
+				expected: "4\n99\n"
+			},
+			{
+				name: "static_dynamic_never_shadow",
+				source: 'class Main {static var value(dynamic, never):Int; static function read(v:Int):Int return switch(v){case value:value;}; static function main(){Sys.println(read(4));}}',
+				expected: "4\n"
 			}
 		];
 		for (entry in cases) {
@@ -73,6 +83,18 @@ class M14PatternCaptureCoverageTest {
 			{
 				name: "constant_readonly",
 				source: 'class Main {static var value(default, never)=99; static function main(){var result=switch(4){case value:1;}; Sys.println(result);}}'
+			},
+			{
+				name: "constant_null_readonly",
+				source: 'class Main {static var value(null, never)=99; static function main(){var result=switch(4){case value:1;}; Sys.println(result);}}'
+			},
+			{
+				name: "constant_inline_str_on_int",
+				source: 'class Main {static inline var ok:String="ok"; static function main(){var n:Int=4; var result=switch(n){case ok:1;}; Sys.println(result);}}'
+			},
+			{
+				name: "constant_same_mod_ea_str_on_int",
+				source: 'enum abstract Mode(String) {var ok="ok";} class Main {static function main(){var n:Int=4; var result=switch(n){case ok:1;}; Sys.println(result);}}'
 			}
 		];
 		for (entry in constantCases) {
