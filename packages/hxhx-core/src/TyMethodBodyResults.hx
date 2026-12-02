@@ -6,6 +6,9 @@ typedef TyMethodBodyResult = {
 
 	/** The result came from the method's own recursive call, bound by a use before any return. */
 	@:optional final selfBound:Bool;
+
+	/** Every unsolved leaf in `type` is a settled open function return (`()->?`), not a missing fact. */
+	@:optional final openFunctionResult:Bool;
 }
 
 private typedef CheckedMethodResult = {
@@ -15,6 +18,7 @@ private typedef CheckedMethodResult = {
 	final parameters:Array<TyType>;
 	final assumptions:Array<String>;
 	final selfBound:Bool;
+	final openFunctionResult:Bool;
 }
 
 /** Recursive reads can use a candidate only while its owning body is being rechecked. */
@@ -71,6 +75,35 @@ class TyMethodBodyResults {
 		return checked.exists(declaration.getIdentity().getCanonicalKey());
 	}
 
+	/** Whether `declaration` settled with an open function-return monomorph (`()->?`) rather than a missing fact. */
+	public function isSettledOpenFunction(declaration:TyDeclarationInfo):Bool {
+		if (declaration == null)
+			return false;
+		if (inputRevision != currentRevision()) {
+			checked.clear();
+			inputRevision = currentRevision();
+		}
+		final existing = checked.get(declaration.getIdentity().getCanonicalKey());
+		return existing != null && existing.openFunctionResult;
+	}
+
+	/** Snapshot every active frame's `boundResult` so unconverged or aborted nested passes cannot latch outer frames. */
+	function snapshotActiveBounds():haxe.ds.StringMap<Null<TyType>> {
+		final snapshot = new haxe.ds.StringMap<Null<TyType>>();
+		for (name => frame in active)
+			snapshot.set(name, frame.boundResult);
+		return snapshot;
+	}
+
+	/** Restore outer active frames' `boundResult` values captured before an unconverged or aborted pass. */
+	function restoreActiveBounds(snapshot:haxe.ds.StringMap<Null<TyType>>):Void {
+		for (name => bound in snapshot) {
+			final frame = active.get(name);
+			if (frame != null)
+				frame.boundResult = bound;
+		}
+	}
+
 	/** Whether `declaration` is currently being typed on the call stack. */
 	public function isActive(declaration:TyDeclarationInfo):Bool
 		return declaration != null && active.exists(declaration.getIdentity().getCanonicalKey());
@@ -112,27 +145,19 @@ class TyMethodBodyResults {
 	/**
 		Track a direct top-level `typeFunction` call on the active stack so a mutually recursive
 		callee can observe and constrain this method's open return just as when typed on demand.
-		When a mutual cycle occurred and this pass produced a settled result, record it in `checked`
-		so subsequent methods see it; only discard dependent cache entries when a callee bound this
-		method's result or the result stayed incomplete, avoiding redundant re-typing of large
-		mutually-recursive SCCs whose return types already converged.
+		Because `trackDirect` runs only for open-return declarations (`frame.type == Unknown`), any
+		dependent cached during a mutual cycle assumed `Unknown` for this method and is discarded
+		on exit (matching `checkedResult`) before caching this method's own settled result.
 	**/
-	public function trackDirect<T>(declaration:TyDeclarationInfo, run:(TyMethodBodyResult->Void)->T):T {
+	public function trackDirect<T>(declaration:TyDeclarationInfo, run:(TyMethodBodyResult->Void)->T, ?onSettledRecursive:Void->Void):T {
 		final key = declaration.getIdentity().getCanonicalKey();
 		final beforeRevision = currentRevision();
 		final prior = [for (name in checked.keys()) name];
-		function discardDependents(incompleteOnly:Bool):Void {
-			for (name in [for (entry in checked.keys()) entry]) {
-				if (prior.indexOf(name) >= 0)
-					continue;
-				final entry = checked.get(name);
-				if (entry.assumptions.indexOf(key) < 0)
-					continue;
-				if (!incompleteOnly
-					|| entry.type.hasUnknownComponent()
-					|| entry.parameters.filter(param -> param.hasUnknownComponent()).length > 0)
+		final savedBounds = snapshotActiveBounds();
+		function discardDependents():Void {
+			for (name in [for (entry in checked.keys()) entry])
+				if (prior.indexOf(name) < 0 && checked.get(name).assumptions.indexOf(key) >= 0)
 					checked.remove(name);
-			}
 		}
 		final frame:MethodResultFrame = {
 			type: declaration.getSignature().getReturnType(),
@@ -148,18 +173,22 @@ class TyMethodBodyResults {
 			run(result -> captured = result);
 		} catch (error:haxe.Exception) {
 			active.remove(key);
-			discardDependents(false);
+			restoreActiveBounds(savedBounds);
+			discardDependents();
 			throw error;
 		}
 		active.remove(key);
 		if (beforeRevision != currentRevision()) {
-			discardDependents(false);
+			// A nested call or field write advanced the inference revision; clear any tentative
+			// entries populated under the new revision before the enclosing module restarts.
+			checked.clear();
+			inputRevision = currentRevision();
 			return value;
 		}
 		if (frame.recursive) {
 			final source = declaration.getSourceDeclaration();
 			final settled = captured != null && !captured.type.isUnknown() && captured.complete;
-			discardDependents(settled && frame.boundResult == null);
+			discardDependents();
 			if (settled && source != null && HxFunctionDecl.getHasBody(source)) {
 				final fingerprint = sourceFingerprint(source);
 				checked.set(key, {
@@ -168,8 +197,11 @@ class TyMethodBodyResults {
 					type: captured.type,
 					parameters: parameters(declaration, captured.parameters),
 					assumptions: [for (name in frame.assumptions.keys()) if (active.exists(name)) name],
-					selfBound: captured.selfBound == true
+					selfBound: captured.selfBound == true,
+					openFunctionResult: captured.openFunctionResult == true
 				});
+				if (onSettledRecursive != null)
+					onSettledRecursive();
 			}
 		}
 		return value;
@@ -247,6 +279,7 @@ class TyMethodBodyResults {
 		}
 		final seen = new haxe.ds.StringMap<Bool>();
 		while (true) {
+			final savedBounds = snapshotActiveBounds();
 			final frame:MethodResultFrame = {
 				type: candidate,
 				parameters: candidateParameters,
@@ -261,11 +294,13 @@ class TyMethodBodyResults {
 				infer(declaration);
 			} catch (error:haxe.Exception) {
 				active.remove(key);
+				restoreActiveBounds(savedBounds);
 				discardCandidateDependents();
 				throw error;
 			}
 			active.remove(key);
 			if (beforeInputs != currentRevision()) {
+				restoreActiveBounds(savedBounds);
 				discardCandidateDependents();
 				candidateParameters = methodInputs.signature(declaration, declaration.getSignature()).getArgs();
 				continue;
@@ -282,11 +317,14 @@ class TyMethodBodyResults {
 					parameters: selectedParameters,
 					// This candidate converged and has left active. Retain only unfinished outer assumptions.
 					assumptions: [for (name in frame.assumptions.keys()) if (active.exists(name)) name],
-					selfBound: selected.selfBound == true
+					selfBound: selected.selfBound == true,
+					openFunctionResult: selected.openFunctionResult == true
 				});
 				return selectedType;
 			}
-			// Reject facts that consumed this candidate; unrelated completed helpers remain valid.
+			// Reject facts and tentative outer-frame bindings that consumed this unconverged candidate;
+			// unrelated completed helpers remain valid.
+			restoreActiveBounds(savedBounds);
 			discardCandidateDependents();
 			if ((!settled && selectedType.hasUnknownComponent())
 				|| (!selected.complete && selectedType.isDynamic())

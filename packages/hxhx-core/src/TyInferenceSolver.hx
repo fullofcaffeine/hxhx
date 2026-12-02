@@ -700,12 +700,27 @@ class TyInferenceSolver {
 		return materialize(term, true, true);
 	}
 
-	function materialize(term:TyInferenceTerm, complete:Bool, permitOmitted:Bool = false):TyType {
+	/**
+		Materialize a sealed term for executable backend projection, replacing only proven ununified
+		`OpenFunctionResult` monomorphs (`()->?`) with their runtime erased `Dynamic` representation.
+		Every other unsolved variable keeps `Unknown` so backends continue to fail closed on missing facts.
+	**/
+	public function publishedForBackend(term:TyInferenceTerm):TyType {
+		if (!sealed)
+			throw "inference publication requires a sealed owner";
+		assertOwned(term);
+		return materialize(term, true, true, true);
+	}
+
+	function materialize(term:TyInferenceTerm, complete:Bool, permitOmitted:Bool = false, eraseOpenFunctionResult:Bool = false):TyType {
 		return switch follow(term) {
 			case Variable(identity):
 				final fields = fieldRequirements[identity.ordinal];
 				if (fields.length > 0)
-					return TyType.anonymous(fields.map(entry -> entry.name), fields.map(entry -> materialize(entry.term, complete, permitOmitted)));
+					return TyType.anonymous(fields.map(entry -> entry.name),
+						fields.map(entry -> materialize(entry.term, complete, permitOmitted, eraseOpenFunctionResult)));
+				if (eraseOpenFunctionResult && identity.kind == OpenFunctionResult)
+					return TyType.fromHintText("Dynamic");
 				if (complete && !(permitOmitted && identity.allowsUnknown))
 					throw "inference variable remains unsolved: " + identity.owner + "#" + identity.ordinal;
 				TyType.unknown();
@@ -713,12 +728,14 @@ class TyInferenceSolver {
 				if (complete && !isComplete(type))
 					throw "inference cannot publish an incomplete concrete type in " + owner + ": " + type.getSemanticKey();
 				type;
-			case Nominal(identity, arguments): TyType.nominal(identity, arguments.map(argument -> materialize(argument, complete, permitOmitted)));
-			case Nullable(inner): TyType.nullable(materialize(inner, complete, permitOmitted));
+			case Nominal(identity,
+				arguments): TyType.nominal(identity, arguments.map(argument -> materialize(argument, complete, permitOmitted, eraseOpenFunctionResult)));
+			case Nullable(inner): TyType.nullable(materialize(inner, complete, permitOmitted, eraseOpenFunctionResult));
 			case Function(arguments, result,
-				signature): signature.withFunctionTypes(arguments.map(argument -> materialize(argument, complete, permitOmitted)),
-					materialize(result, complete, permitOmitted));
-			case Structure(fields, signature): signature.withAnonymousTypes(fields.map(field -> materialize(field, complete, permitOmitted)));
+				signature): signature.withFunctionTypes(arguments.map(argument -> materialize(argument, complete, permitOmitted, eraseOpenFunctionResult)),
+					materialize(result, complete, permitOmitted, eraseOpenFunctionResult));
+			case Structure(fields,
+				signature): signature.withAnonymousTypes(fields.map(field -> materialize(field, complete, permitOmitted, eraseOpenFunctionResult)));
 		};
 	}
 

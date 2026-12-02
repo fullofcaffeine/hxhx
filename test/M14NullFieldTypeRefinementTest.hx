@@ -27,11 +27,14 @@ class M14NullFieldTypeRefinementTest {
 		"probe.NullFields.NullFields.assignBeforeRead" => "()->Void",
 		"probe.NullFields.NullFields.readAfterAssign" => "()->Null<probe.NullFields.Item>",
 		"probe.NullFields.NullFields.writeDynamicThenConcrete" => "(d:Dynamic)->Null<probe.NullFields.Item>",
+		"probe.NullFields.NullFields.writeNullDynamicThenConcrete" => "(nd:Null<Dynamic>)->Null<probe.NullFields.Item>",
 		"probe.NullFields.NullFields.writeNullThenInt" => "()->Null<Int>",
 		"probe.NullFields.NullFields.writeNullable" => "(items:haxe.ds.List<probe.NullFields.Item>)->Null<probe.NullFields.Item>",
 		"probe.NullFields.NullFields.readTypedContext" => "()->Null<probe.NullFields.Item>",
+		"probe.NullFields.NullFields.readQualifiedStaticContext" => "()->Null<probe.NullFields.Item>",
 		"probe.NullFields.NullFields.buildInstance" => "()->Null<probe.NullFields.Item>",
 		"probe.NullFields.NullFields.readCtorField" => "()->Null<probe.NullFields.Item>",
+		"probe.NullFields.NullFields.readThisFieldContext" => "()->Null<Int>",
 		"probe.NullFields.NullFields.describe" => "(item:Null<probe.NullFields.Item>)->String",
 		"probe.NullFields.NullFields.main" => "()->Void"
 	];

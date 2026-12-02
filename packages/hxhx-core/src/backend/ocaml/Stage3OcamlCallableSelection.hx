@@ -193,10 +193,10 @@ private class CallableUseScan {
 		}
 		final environment = fn.getEnvironment();
 		final parameters = environment == null ? [] : [
-			for (parameter in environment.getParams())
+			for (parameter in environment.getBackendParams())
 				new TyLocalBinding(parameter.getIdentity(), parameter.getName(), parameter.getType(), parameter.getKind())
 		];
-		final result = environment == null ? TyType.unknown() : environment.getReturnType();
+		final result = environment == null ? TyType.unknown() : environment.getBackendReturnType();
 		if (fn.getDefaults().length > 0 && needsBoundary(candidate.signature))
 			candidate.rejected = true;
 		for (value in fn.getDefaults())

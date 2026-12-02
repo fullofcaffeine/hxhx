@@ -25,7 +25,7 @@ class CompilerTypedTreeRevision {
 		facts.push("typed-function-body-v27");
 		facts.push(typedFunction.getStableIdentity());
 		final environment = typedFunction.getEnvironment();
-		final parameters = environment == null ? [] : environment.getParams();
+		final parameters = environment == null ? [] : environment.getBackendParams();
 		facts.push(Std.string(parameters.length));
 		for (parameter in parameters)
 			facts.push(parameter == null ? null : parameter.toBinding().getCanonicalIdentity());

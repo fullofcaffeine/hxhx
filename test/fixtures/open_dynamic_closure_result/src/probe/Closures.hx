@@ -85,6 +85,18 @@ class Closures {
 		return takeDynFn(wrapTryDynamic(e));
 	}
 
+	// Mixing `Dynamic` with an unannotated parameter return must keep the parameter unified
+	// with the closure's return type (`(x:?)->?`), not allocate a disconnected `OpenFunctionResult`.
+	public static function mixedDynamicAndOmitted(flag:Bool, d:Dynamic):Int {
+		var f = function(x) {
+			if (flag)
+				return d;
+			return x;
+		};
+		var g:Int->Int = f;
+		return g(5);
+	}
+
 	public static function main():Void {
 		final num:Void->Dynamic = () -> 7;
 		final str:Void->Dynamic = () -> "hi";
@@ -97,5 +109,6 @@ class Closures {
 		Sys.println(mixedDynamicAndString(false, "x")());
 		Sys.println(Std.string(writtenDynamic(9)()));
 		Sys.println(writtenString("s")());
+		Sys.println(Std.string(mixedDynamicAndOmitted(false, 99)));
 	}
 }

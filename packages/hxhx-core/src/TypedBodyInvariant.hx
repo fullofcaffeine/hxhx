@@ -434,7 +434,7 @@ class TypedBodyInvariant {
 		}
 		final environment = typedFunction.getEnvironment();
 		if (environment != null)
-			for (parameter in environment.getParams())
+			for (parameter in environment.getBackendParams())
 				register(parameter.toBinding());
 		function collectExpression(expression:TypedExpr):Void {
 			if (expression.getTag() != LocalRead)

@@ -28,6 +28,7 @@ class M14OpenDynamicClosureResultTest {
 		"probe.Closures.Closures.writtenDynamic" => "(d:Dynamic)->()->Dynamic",
 		"probe.Closures.Closures.writtenString" => "(d:Dynamic)->()->String",
 		"probe.Closures.Closures.passAcrossMethod" => "(e:()->Dynamic)->Dynamic",
+		"probe.Closures.Closures.mixedDynamicAndOmitted" => "(flag:Bool,d:Dynamic)->Int",
 		"probe.Closures.Closures.main" => "()->Void"
 	];
 
@@ -72,23 +73,128 @@ class M14OpenDynamicClosureResultTest {
 					TypedOracleHxhx.signature(fn));
 		expectRecords("hxhx", hxhx);
 
+		// Regression: mixing `Dynamic` with an omitted parameter return must keep the parameter
+		// unified with the return type, so assigning `f` to `Int->String` must be rejected.
+		verifyMixedOmittedMismatchRejected(haxeBin, defines, std);
+
 		final expectedStdout = run(haxeBin, ["-cp", FIXTURE, "-main", "probe.Closures", "--interp"]);
-		final out = ".tmp/open_dynamic_closure_result/js";
+		final jsOut = ".tmp/open_dynamic_closure_result/js";
 		compile([
 			"--hxhx-backend",
 			"js-native",
 			"--hxhx-no-run",
 			"--hxhx-out",
-			out,
+			jsOut,
 			"-cp",
 			FIXTURE,
 			"-main",
 			"probe.Closures",
 			"--js",
-			out + "/out.js"
+			jsOut + "/out.js"
 		]);
-		require(run("node", [out + "/out.js"]) == expectedStdout, "js-native output differs from upstream");
+		require(run("node", [jsOut + "/out.js"]) == expectedStdout, "js-native output differs from upstream");
+
+		final ocamlOut = ".tmp/open_dynamic_closure_result/ocaml";
+		compile([
+			"--hxhx-no-run",
+			"--hxhx-out",
+			ocamlOut,
+			"-cp",
+			FIXTURE,
+			"-main",
+			"probe.Closures"
+		]);
+		require(run(ocamlOut + "/out.exe", []) == expectedStdout, "ocaml output differs from upstream");
+
+		// Verify C++ managed closure ABI lowers ununified `()->?` closures and calls to Dynamic.
+		final cppSrc = ".tmp/open_dynamic_closure_result/cpp-src";
+		sys.FileSystem.createDirectory(cppSrc);
+		File.saveContent(cppSrc + "/Main.hx", [
+			"class Main {",
+			"	static function takeDynFn(f:()->Dynamic):Dynamic return f();",
+			"	static function wrapTryDynamic(e:()->Dynamic) {",
+			"		return function() {",
+			"			try {",
+			"				return e();",
+			"			} catch (exc:Dynamic) {",
+			"				throw exc;",
+			"			}",
+			"		};",
+			"	}",
+			"	static function wrapArrowDynamic(e:()->Dynamic) return () -> e();",
+			"	static function passToDynFn(e:()->Dynamic) {",
+			"		var f = function() { return e(); };",
+			"		takeDynFn(f);",
+			"		return f;",
+			"	}",
+			"	static function callUnconstrained(e:()->Dynamic) {",
+			"		var f = () -> e();",
+			"		var value = f();",
+			"		return f;",
+			"	}",
+			"	static function main() {",
+			"		final num:()->Dynamic = () -> 7;",
+			"		Sys.println(Std.string(takeDynFn(wrapTryDynamic(num))));",
+			"		Sys.println(Std.string(wrapArrowDynamic(num)()));",
+			"		Sys.println(Std.string(passToDynFn(num)()));",
+			"		Sys.println(Std.string(callUnconstrained(num)()));",
+			"	}",
+			"}"
+		].join("\n"));
+		final cppOut = ".tmp/open_dynamic_closure_result/cpp";
+		compile([
+			"--hxhx-backend",
+			"cpp-native",
+			"--hxhx-no-run",
+			"--hxhx-out",
+			cppOut,
+			"-cp",
+			cppSrc,
+			"-main",
+			"Main",
+			"--cpp",
+			cppOut + "/out"
+		]);
+		require(run(cppOut + "/out/Main", []) == "7\n7\n7\n7\n", "cpp-native output differs from expected");
 		Sys.println("M14_OPEN_DYNAMIC_CLOSURE_RESULT:PASS");
+	}
+
+	static function verifyMixedOmittedMismatchRejected(haxeBin:String, defines:haxe.ds.StringMap<String>, std:String):Void {
+		final dir = ".tmp/open_dynamic_closure_result/bad";
+		sys.FileSystem.createDirectory(dir);
+		final source = [
+			"class BadMixedOmitted {",
+			"	static function main() {",
+			"		var dyn:Dynamic = 1;",
+			"		var c = true;",
+			"		var f = function(x) {",
+			"			if (c) return dyn;",
+			"			return x;",
+			"		};",
+			"		var g:Int->String = f;",
+			"	}",
+			"}"
+		].join("\n");
+		final path = dir + "/BadMixedOmitted.hx";
+		File.saveContent(path, source);
+
+		final process = new sys.io.Process(haxeBin, ["-cp", dir, "-main", "BadMixedOmitted", "--no-output"]);
+		final stderr = process.stderr.readAll().toString();
+		final code = process.exitCode();
+		process.close();
+		require(code != 0, "upstream unexpectedly accepted mismatched Int->String assignment on mixed Dynamic/omitted closure:\n" + stderr);
+
+		final module = new ResolvedModule("BadMixedOmitted", path, ParserStage.parse(HxConditionalCompilation.filterSource(source, defines), path));
+		final index = TyperIndex.buildHeaders([module]);
+		final loader = new ModuleLoader([dir, std + "/eval/_std", std], defines, index);
+		loader.markResolvedAlready([module]);
+		var rejected = false;
+		try {
+			TyperStage.typeResolvedModule(module, index, loader, true);
+		} catch (_:TyperError) {
+			rejected = true;
+		}
+		require(rejected, "hxhx accepted mismatched Int->String assignment on mixed Dynamic/omitted closure");
 	}
 
 	static function expectRecords(side:String, actual:Map<String, String>):Void {

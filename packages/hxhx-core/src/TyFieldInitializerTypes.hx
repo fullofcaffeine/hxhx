@@ -64,8 +64,8 @@ class TyFieldInitializerTypes {
 		final initializer = source == null ? null : HxFieldDecl.getInit(source);
 		if (source != entry.source || initializer == null || TypedBodyFingerprint.exactExpression(initializer) != entry.fingerprint)
 			throw 'field initializer type belongs to changed source';
-		if (valueType.isUnknown() || valueType.hasUnknownComponent() || valueType.isDynamic() || valueType.isNullLiteral() || valueType.isVoid()
-			|| valueType.isNoNormalCompletion() || valueType.hasOpenMethodParameter())
+		if (valueType.isUnknown() || valueType.hasUnknownComponent() || valueType.unwrapNull().isDynamic() || valueType.isNullLiteral()
+			|| valueType.isVoid() || valueType.isNoNormalCompletion() || valueType.hasOpenMethodParameter())
 			return null;
 		if (valueType.hasTypeParameter() && !ownParametersOnly(valueType, ownParameters))
 			return null;

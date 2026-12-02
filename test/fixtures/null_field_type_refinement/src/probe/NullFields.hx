@@ -34,12 +34,15 @@ class NullFields {
 	static var ASSIGNED_LATER = null;
 	static var ASSIGNED_EARLIER = null;
 	static var DYNAMIC_THEN_CONCRETE = null;
+	static var NULL_DYNAMIC_THEN_CONCRETE = null;
 	static var NULL_THEN_INT = null;
 	static var FROM_NULLABLE = null;
 	static var READ_CONTEXT = null;
+	static var QUALIFIED_READ_CONTEXT = null;
 
 	var instField = null;
 	var ctorField = null;
+	var thisReadField = null;
 
 	public function new() {
 		ctorField = Leaf("ctor");
@@ -74,6 +77,12 @@ class NullFields {
 		return DYNAMIC_THEN_CONCRETE;
 	}
 
+	public static function writeNullDynamicThenConcrete(nd:Null<Dynamic>) {
+		NULL_DYNAMIC_THEN_CONCRETE = nd;
+		NULL_DYNAMIC_THEN_CONCRETE = Leaf("after-null-dyn");
+		return NULL_DYNAMIC_THEN_CONCRETE;
+	}
+
 	public static function writeNullThenInt() {
 		NULL_THEN_INT = null;
 		NULL_THEN_INT = 42;
@@ -91,6 +100,11 @@ class NullFields {
 		return READ_CONTEXT;
 	}
 
+	public static function readQualifiedStaticContext() {
+		var typed:Item = NullFields.QUALIFIED_READ_CONTEXT;
+		return NullFields.QUALIFIED_READ_CONTEXT;
+	}
+
 	public function buildInstance() {
 		if (instField != null)
 			return instField;
@@ -100,6 +114,11 @@ class NullFields {
 
 	public function readCtorField() {
 		return ctorField;
+	}
+
+	public function readThisFieldContext() {
+		var typed:Null<Int> = this.thisReadField;
+		return this.thisReadField;
 	}
 
 	static function describe(item:Null<Item>):String {
@@ -119,12 +138,14 @@ class NullFields {
 		assignBeforeRead();
 		Sys.println(describe(readAfterAssign()));
 		Sys.println(describe(writeDynamicThenConcrete(null)));
+		Sys.println(describe(writeNullDynamicThenConcrete(null)));
 		Sys.println(Std.string(writeNullThenInt()));
 		final list = new List<Item>();
 		list.add(Leaf("head"));
 		Sys.println(describe(writeNullable(list)));
 		Sys.println(describe(n.buildInstance()));
 		Sys.println(describe(n.readCtorField()));
+		Sys.println(Std.string(n.readThisFieldContext()));
 		final holder = new GenericHolder<String>();
 		holder.set("held");
 		Sys.println(holder.get());

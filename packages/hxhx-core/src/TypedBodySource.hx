@@ -94,7 +94,7 @@ class TypedBodySource {
 		final uses = new Array<TypedCatchUse>();
 		final environment = typedFunction.getEnvironment();
 		if (environment != null)
-			for (parameter in environment.getParams())
+			for (parameter in environment.getBackendParams())
 				addBinding(bindings, parameter.toBinding());
 		for (value in typedFunction.getDefaults())
 			collectExpressionBindings(value.getExpression(), bindings, uses);
@@ -909,7 +909,7 @@ class TypedBodySource {
 		var returnTypeHint = HxFunctionDecl.getReturnTypeHint(source);
 		final declaration = typedFunction.getDeclaration();
 		final environment = typedFunction.getEnvironment();
-		final parameterBindings = environment == null ? [] : [for (parameter in environment.getParams()) parameter.toBinding()];
+		final parameterBindings = environment == null ? [] : [for (parameter in environment.getBackendParams()) parameter.toBinding()];
 		if (catalog != null && environment != null && parameterBindings.length != arguments.length)
 			throw "typed backend function projection parameter count mismatch for " + typedFunction.getStableIdentity();
 		final semanticArguments = declaration == null ? [] : declaration.getSignature().getArgs();
@@ -959,7 +959,7 @@ class TypedBodySource {
 				parameter.getIdentity().getCanonicalKey()
 		];
 		final returnType = if (environment != null) {
-			environment.getReturnType();
+			environment.getBackendReturnType();
 		} else {
 			final declaration = typedFunction.getDeclaration();
 			declaration == null ? TyType.fromHintText(HxFunctionDecl.getReturnTypeHint(typedFunction.getSourceDeclaration())) : declaration.getSignature()

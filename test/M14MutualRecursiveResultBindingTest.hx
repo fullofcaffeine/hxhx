@@ -29,6 +29,14 @@ class M14MutualRecursiveResultBindingTest {
 		"probe.Mutual.Mutual.earlyReturnA" => "(stop:Bool)->Null<probe.Mutual.Node>",
 		"probe.Mutual.Mutual.earlyReturnB" => "(stop:Bool)->probe.Mutual.Node",
 		"probe.Mutual.Mutual.nonRecursive" => "(l:haxe.ds.List<probe.Mutual.Node>)->Null<probe.Mutual.Node>",
+		"probe.Mutual.Mutual.floatAfterReturn" => "(flag:Bool)->Float",
+		"probe.Mutual.Mutual.readFloatJoin" => "(flag:Bool)->Float",
+		"probe.Mutual.Mutual.floatJoin" => "(flag:Bool)->Float",
+		"probe.Mutual.Mutual.boundWithParamAndDyn" => "(step:Int,fallback:probe.Mutual.Node,dyn:Dynamic)->probe.Mutual.Node",
+		"probe.Mutual.Mutual.bindParamCycle" => "(step:Int)->probe.Mutual.Node",
+		"probe.Mutual.Mutual.multiA" => "(depth:Int)->probe.Mutual.Node",
+		"probe.Mutual.Mutual.multiB" => "(depth:Int)->probe.Mutual.Node",
+		"probe.Mutual.Mutual.multiC" => "(depth:Int)->probe.Mutual.Node",
 		"probe.Mutual.Mutual.describe" => "(n:Null<probe.Mutual.Node>)->String",
 		"probe.Mutual.Mutual.main" => "()->Void"
 	];
