@@ -62,6 +62,26 @@ class M14MacroContextWireTest {
 		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("probe_flag"))) == "1", "definedValue of a flag");
 		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("probe_missing"))) == null, "an undefined value is null");
 
+		// warning, info, and registerModuleDependency record into MacroState cleanly.
+		final msgPos = position("src/Warn.hx", 12, 18);
+		MacroContextWire.readUnit(answer(MacroContextWire.requestWarning("deprecated macro form", msgPos)));
+		MacroContextWire.readUnit(answer(MacroContextWire.requestInfo("macro progress note", msgPos)));
+		final messages = MacroState.listMessages();
+		require(messages.length == 2
+			&& messages[0].kind == "warning"
+			&& messages[0].msg == "deprecated macro form"
+			&& messages[0].pos.file == "src/Warn.hx"
+			&& messages[0].pos.min == 12
+			&& messages[0].pos.max == 18
+			&& messages[1].kind == "info"
+			&& messages[1].msg == "macro progress note",
+			"warning/info messages recorded");
+		MacroContextWire.readUnit(answer(MacroContextWire.requestRegisterModuleDependency("spec.Mod", "assets/schema.json")));
+		final deps = MacroState.listModuleDependencies();
+		require(deps.length == 1
+			&& deps[0].modulePath == "spec.Mod"
+			&& deps[0].externFile == "assets/schema.json", "registerModuleDependency recorded");
+
 		// parse and parseInlineString: one expression, every position the one the macro passed.
 		final at = position("src/Main.hx", 10, 20);
 		for (inlined in [false, true]) {

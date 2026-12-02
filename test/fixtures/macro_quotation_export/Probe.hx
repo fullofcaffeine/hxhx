@@ -34,7 +34,14 @@ class Probe {
 		"macro function(x:Int = 1) return x",
 		"macro function(?x:Int) return x",
 		"macro function<T>(x:T) return x",
-		"macro function<T:String>(x:T) return x"
+		"macro function<T:String>(x:T) return x",
+		"macro @myMeta 1",
+		"macro @:meta null",
+		"macro @myMeta(1, \"a\") x",
+		"macro $v{(s:String)}",
+		"macro $v{(i:Int)}",
+		"macro $v{(f:Float)}",
+		"macro $v{123i64}"
 	];
 
 	static function main() {

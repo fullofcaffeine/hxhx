@@ -97,6 +97,18 @@ class MacroTypeWire {
 		return text;
 	}
 
+	/** Convert `t` to a `ComplexType` (`Context.toComplexType` / `TypeTools.toComplexType`). */
+	public function toComplexType(t:Null<Type>):Null<ComplexType> {
+		if (t == null)
+			return null;
+		final writer = MacroContextWire.request(MacroContextWire.TO_COMPLEX_TYPE);
+		type(writer, t);
+		final reader = response(writer.toString());
+		final complex = reader.optionalComplexType();
+		reader.finish();
+		return complex;
+	}
+
 	/** `t` without its typedefs, monomorphs, and `Null` (`Context.follow`); one step when `once`. */
 	public function follow(t:Type, once:Bool):Type {
 		final writer = MacroContextWire.request(MacroContextWire.FOLLOW);

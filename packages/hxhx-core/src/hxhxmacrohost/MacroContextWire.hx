@@ -40,6 +40,9 @@ class MacroContextWire {
 	public static inline final CURRENT_POS:String = "context.currentPos";
 	public static inline final DEFINED:String = "context.defined";
 	public static inline final DEFINED_VALUE:String = "context.definedValue";
+	public static inline final WARNING:String = "context.warning";
+	public static inline final INFO:String = "context.info";
+	public static inline final REGISTER_MODULE_DEPENDENCY:String = "context.registerModuleDependency";
 	public static inline final PARSE:String = "context.parse";
 	public static inline final PARSE_INLINE_STRING:String = "context.parseInlineString";
 	public static inline final DEFINE_MODULE:String = "context.defineModule";
@@ -48,6 +51,7 @@ class MacroContextWire {
 	public static inline final TYPE_EXPR:String = "context.typeExpr";
 	public static inline final FOLLOW:String = "type.follow";
 	public static inline final TYPE_TO_STRING:String = "type.toString";
+	public static inline final TO_COMPLEX_TYPE:String = "type.toComplexType";
 
 	/** Typed bodies are not sent yet (`haxe_ocaml-2k0b2`): the compiler answers these `unsupported`. */
 	public static inline final GET_TYPED_EXPR:String = "context.getTypedExpr";
@@ -73,6 +77,27 @@ class MacroContextWire {
 	public static function requestDefinedValue(name:String):String {
 		final writer = request(DEFINED_VALUE);
 		writer.string(name == null ? "" : name);
+		return writer.toString();
+	}
+
+	public static function requestWarning(message:String, position:Position):String {
+		final writer = request(WARNING);
+		writer.string(message == null ? "" : message);
+		writer.position(position);
+		return writer.toString();
+	}
+
+	public static function requestInfo(message:String, position:Position):String {
+		final writer = request(INFO);
+		writer.string(message == null ? "" : message);
+		writer.position(position);
+		return writer.toString();
+	}
+
+	public static function requestRegisterModuleDependency(modulePath:String, externFile:String):String {
+		final writer = request(REGISTER_MODULE_DEPENDENCY);
+		writer.string(modulePath == null ? "" : modulePath);
+		writer.string(externFile == null ? "" : externFile);
 		return writer.toString();
 	}
 

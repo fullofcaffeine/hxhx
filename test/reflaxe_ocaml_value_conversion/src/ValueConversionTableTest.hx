@@ -2,6 +2,8 @@
 import haxe.macro.ComplexTypeTools;
 import haxe.macro.Context;
 import haxe.macro.Expr;
+import reflaxe.ocaml.lowered.OcamlCallPlan;
+import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallCarrierConversion;
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationDomain;
 import reflaxe.ocaml.lowered.OcamlNativeEnumRepresentation.OcamlNativeEnumDescriptor;
 import reflaxe.ocaml.lowered.OcamlRepresentationRegistry;
@@ -220,9 +222,34 @@ class ValueConversionTableTest {
 				failures.push('registry decision for ${ComplexTypeTools.toString(entry.type)}: carrierOf gives $expected, carrierOfRepresentation gives $actual');
 		}
 
+		// Every call-plan carrier conversion maps explicitly to the shared table kind or null.
+		final callConversions:Array<{conversion:OcamlCallCarrierConversion, expected:String}> = [
+			{conversion: Identity, expected: "SameCarrier"},
+			{conversion: PreserveNullableIntCarrier, expected: "SameCarrier"},
+			{conversion: PreserveNullableBoolCarrier, expected: "SameCarrier"},
+			{conversion: PreserveDynamicCarrier, expected: "SameCarrier"},
+			{conversion: BoxExactIntToNullableInt, expected: "BoxNullable"},
+			{conversion: BoxExactBoolToNullableBool, expected: "BoxNullable"},
+			{conversion: BoxExactEnumToNullableEnum, expected: "BoxNullable"},
+			{conversion: BoxConcreteToDynamic, expected: "BoxIntoDynamic"},
+			{conversion: BoxExactBoolToDynamic, expected: "BoxBoolIntoDynamic"},
+			{conversion: CheckedUnboxNullableInt, expected: "null"},
+			{conversion: MaterializeOmittedNullableInt, expected: "null"},
+			{conversion: MaterializeOmittedNullableBool, expected: "null"},
+			{conversion: MaterializeOmittedString, expected: "null"},
+			{conversion: MaterializeOmittedDynamic, expected: "null"},
+			{conversion: MaterializeExplicitNullString, expected: "null"},
+			{conversion: MaterializeExplicitNullDynamic, expected: "null"},
+		];
+		for (entry in callConversions) {
+			final actual = Std.string(OcamlCallPlan.valueConversionOf(entry.conversion));
+			if (actual != entry.expected)
+				failures.push('call conversion ${entry.conversion}: expected ${entry.expected}, got $actual');
+		}
+
 		if (failures.length > 0)
 			Context.error("VALUE_CONVERSION_TABLE:FAIL\n" + failures.join("\n"), Context.currentPos());
-		final summary = 'VALUE_CONVERSION_TABLE:PASS carriers=${carriers.length + 1} pairs=${pairs.length} generic_reads=${genericReads.length + 1} boxes=${boxes.length} registry_decisions=${decisions.length}';
+		final summary = 'VALUE_CONVERSION_TABLE:PASS carriers=${carriers.length + 1} pairs=${pairs.length} generic_reads=${genericReads.length + 1} boxes=${boxes.length} registry_decisions=${decisions.length} call_conversions=${callConversions.length}';
 		return macro $v{summary};
 	}
 }
