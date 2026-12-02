@@ -271,26 +271,34 @@ private function consumeSlice(pattern:HxSwitchPattern, bindings:Cursor<TyLocalBi
 				if (name != null && name.length > 0 && name != "_") {
 					if (bindings.index >= bindings.items.length)
 						throw "switch extractor slice ran out of typed local bindings";
-					outBindings.push(bindings.items[bindings.index++]);
+					final idx = bindings.index;
+					bindings.index = idx + 1;
+					outBindings.push(bindings.items[idx]);
 				}
 			case PCapture(name, inner):
 				if (name != null && name.length > 0 && name != "_") {
 					if (bindings.index >= bindings.items.length)
 						throw "switch extractor slice ran out of typed local bindings";
-					outBindings.push(bindings.items[bindings.index++]);
+					final idx = bindings.index;
+					bindings.index = idx + 1;
+					outBindings.push(bindings.items[idx]);
 				}
 				visit(inner);
 			case PEnumValue(_):
 				if (selections != null) {
 					if (selections.index >= selections.items.length)
 						throw "switch extractor slice ran out of named pattern selections";
-					outSelections.push(selections.items[selections.index++]);
+					final idx = selections.index;
+					selections.index = idx + 1;
+					outSelections.push(selections.items[idx]);
 				}
 			case PEnumExtract(_, args):
 				if (selections != null) {
 					if (selections.index >= selections.items.length)
 						throw "switch extractor slice ran out of named pattern selections";
-					outSelections.push(selections.items[selections.index++]);
+					final idx = selections.index;
+					selections.index = idx + 1;
+					outSelections.push(selections.items[idx]);
 				}
 				if (args != null)
 					for (arg in args)
@@ -302,7 +310,9 @@ private function consumeSlice(pattern:HxSwitchPattern, bindings:Cursor<TyLocalBi
 			case PExtractor(_, inner):
 				if (extractors.index >= extractors.items.length)
 					throw "switch extractor slice ran out of typed extractor operands";
-				outExtractors.push(extractors.items[extractors.index++]);
+				final idx = extractors.index;
+				extractors.index = idx + 1;
+				outExtractors.push(extractors.items[idx]);
 				visit(inner);
 			case PGuard(inner, _) | PUnsupportedPattern(inner):
 				visit(inner);
@@ -340,7 +350,9 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 			case PExtractor(text, inner):
 				if (eCursor.index >= eCursor.items.length)
 					throw "switch extractor peeling lost its typed extractor operand";
-				final unpacked = TypedSwitchExtractors.unpack(eCursor.items[eCursor.index++]);
+				final eIdx = eCursor.index;
+				eCursor.index = eIdx + 1;
+				final unpacked = TypedSwitchExtractors.unpack(eCursor.items[eIdx]);
 				final innerSlice = consumeSlice(inner, bCursor, sCursor, eCursor);
 				final slot = freshPatternTemporary("__ext_in", effectiveType(unpacked.input.getType()));
 				outerBindings.push(slot);
@@ -400,7 +412,11 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 						targetStages.push(stage);
 				PObject(names.copy(), rewritten);
 			case PEnumExtract(name, args, provenance):
-				final selected = sCursor == null ? null : sCursor.items[sCursor.index++];
+				final selected = if (sCursor == null) null else {
+					final sIdx = sCursor.index;
+					sCursor.index = sIdx + 1;
+					sCursor.items[sIdx];
+				};
 				if (sCursor != null)
 					outerSelections.push(selected);
 				final ctorKey = selected != null ? selected.getSemanticKey() : name;
@@ -413,8 +429,11 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 				];
 				PEnumExtract(name, rewritten, provenance);
 			case PEnumValue(_):
-				if (sCursor != null)
-					outerSelections.push(sCursor.items[sCursor.index++]);
+				if (sCursor != null) {
+					final sIdx = sCursor.index;
+					sCursor.index = sIdx + 1;
+					outerSelections.push(sCursor.items[sIdx]);
+				}
 				node;
 			case PArray(items):
 				final itemType = arrayItemType(columnType);
@@ -428,12 +447,18 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 						visit(child, pathKey, columnType, targetStages)
 				]);
 			case PCapture(name, inner):
-				if (name != null && name.length > 0 && name != "_")
-					outerBindings.push(bCursor.items[bCursor.index++]);
+				if (name != null && name.length > 0 && name != "_") {
+					final bIdx = bCursor.index;
+					bCursor.index = bIdx + 1;
+					outerBindings.push(bCursor.items[bIdx]);
+				}
 				PCapture(name, visit(inner, pathKey, columnType, targetStages));
 			case PBind(name):
-				if (name != null && name.length > 0 && name != "_")
-					outerBindings.push(bCursor.items[bCursor.index++]);
+				if (name != null && name.length > 0 && name != "_") {
+					final bIdx = bCursor.index;
+					bCursor.index = bIdx + 1;
+					outerBindings.push(bCursor.items[bIdx]);
+				}
 				node;
 			case PGuard(inner, _):
 				visit(inner, pathKey, columnType, targetStages);
@@ -491,7 +516,9 @@ private function countCacheKeysInPattern(pattern:HxSwitchPattern, pathKey:String
 	function visit(node:HxSwitchPattern, currentPath:String):Void {
 		switch node {
 			case PExtractor(text, inner):
-				final unpacked = TypedSwitchExtractors.unpack(eCursor.items[eCursor.index++]);
+				final eIdx = eCursor.index;
+				eCursor.index = eIdx + 1;
+				final unpacked = TypedSwitchExtractors.unpack(eCursor.items[eIdx]);
 				final resType = effectiveType(unpacked.expression.getType());
 				final key = extractorCacheKey(currentPath, text, resType);
 				counts.set(key, (counts.exists(key) ? counts.get(key) : 0) + 1);
@@ -502,13 +529,17 @@ private function countCacheKeysInPattern(pattern:HxSwitchPattern, pathKey:String
 				for (i in 0...names.length)
 					visit(children[i], currentPath + "/field(" + names[i] + ")");
 			case PEnumExtract(name, args):
-				final selected = sCursor == null ? null : sCursor.items[sCursor.index++];
+				final selected = if (sCursor == null) null else {
+					final sIdx = sCursor.index;
+					sCursor.index = sIdx + 1;
+					sCursor.items[sIdx];
+				};
 				final ctorKey = selected != null ? selected.getSemanticKey() : name;
 				for (i in 0...args.length)
 					visit(args[i], currentPath + "/ctor(" + ctorKey + ")[" + i + "]");
 			case PEnumValue(_):
 				if (sCursor != null)
-					sCursor.index++;
+					sCursor.index = sCursor.index + 1;
 			case PArray(items):
 				for (i in 0...items.length)
 					visit(items[i], currentPath + "/arr(" + items.length + ")[" + i + "]");
@@ -697,10 +728,21 @@ private function rewriteOrAlternativeBindings(pattern:HxSwitchPattern, bindings:
 	function visit(node:HxSwitchPattern):HxSwitchPattern {
 		return switch node {
 			case PBind(name):
-				if (name != null && name.length > 0 && name != "_") PBind(rewriteBinding(cursor.items[cursor.index++]).getSourceName()) else node;
+				if (name != null && name.length > 0 && name != "_") {
+					final idx = cursor.index;
+					cursor.index = idx + 1;
+					PBind(rewriteBinding(cursor.items[idx]).getSourceName());
+				} else {
+					node;
+				}
 			case PCapture(name, inner):
-				if (name != null && name.length > 0 && name != "_") PCapture(rewriteBinding(cursor.items[cursor.index++]).getSourceName(),
-					visit(inner)) else PCapture(name, visit(inner));
+				if (name != null && name.length > 0 && name != "_") {
+					final idx = cursor.index;
+					cursor.index = idx + 1;
+					PCapture(rewriteBinding(cursor.items[idx]).getSourceName(), visit(inner));
+				} else {
+					PCapture(name, visit(inner));
+				}
 			case PEnumExtract(name, args, provenance):
 				PEnumExtract(name, [for (arg in args) visit(arg)], provenance);
 			case PObject(names, children):
