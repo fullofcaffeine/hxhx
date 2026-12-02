@@ -107,6 +107,7 @@ class M14MacroContextTypeTest {
 
 		// Every unsupported answer is counted; this test asks for none.
 		checkToComplexType(laterWire);
+		checkPrivateToComplexType();
 		require(MacroState.getContextUnsupported() == 0, "no Context answer here is unsupported");
 		Sys.println("M14_MACRO_CONTEXT_TYPE:PASS");
 	}
@@ -134,6 +135,95 @@ class M14MacroContextTypeTest {
 		// Unbound monomorph (`null`, `[]`) converts to null, matching upstream Haxe 4.3.7.
 		require(printed(macro null) == null, "toComplexType(null literal mono) must be null");
 		require(printed(macro []) == null, "toComplexType(empty array mono) must be null");
+	}
+
+	/**
+		Private types omit package and module qualifiers in `toComplexType`
+		(`TPath({pack: [], name: shortName, sub: null, params: ...})`), matching live upstream
+		Haxe 4.3.7 `to_complex_type`. Public sub-types keep `pack`, module `name`, and `sub`.
+	**/
+	static function checkPrivateToComplexType():Void {
+		final source = [
+			"package p;",
+			"private class PrivClass {}",
+			"private class PrivGeneric<T> {}",
+			"private enum PrivEnum { A; B(x:Int); }",
+			"private abstract PrivAbs<T>(T) { public inline function new(v:T) this = v; }",
+			"private typedef PrivAlias<T> = Array<T>;",
+			"class PubSub {}",
+			"class Mod {",
+			"\tstatic final privClass:PrivClass = null;",
+			"\tstatic final privGeneric:PrivGeneric<Int> = null;",
+			"\tstatic final privEnum:PrivEnum = A;",
+			"\tstatic final privAbs:PrivAbs<String> = new PrivAbs(\"ok\");",
+			"\tstatic final pubSub:PubSub = null;",
+			"\tstatic final modSelf:Mod = null;",
+			"}"
+		].join("\n");
+		final file = "p/Mod.hx";
+		final parsed = ParserStage.parse(source, file);
+		final resolved = new ResolvedModule("p.Mod", file, parsed);
+		final index = TyperIndex.buildHeaders([resolved]);
+		final std = sys.FileSystem.absolutePath(M14Stage0StdPath.locate());
+		final loader = new ModuleLoader([std], new haxe.ds.StringMap<String>(), index, _ -> false);
+		loader.markResolvedAlready([resolved]);
+		final declaration = parsed.getDecl();
+		final directives = HxModuleDecl.getDirectives(declaration);
+		final resolvedDirectives = TyperStage.resolveModuleDirectives(directives, "p", "Mod", index, loader);
+		final typer:hxhx.macro.MacroCallTyper = {
+			context: new TyperContext(index, file, "p.Mod", "p", directives, "Mod", loader, resolvedDirectives),
+			loader: loader
+		};
+		final services = MacroContextHostServices.forCall(file, null, typer);
+		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
+		final printer = new haxe.macro.Printer();
+
+		function checkPath(label:String, expr:Expr, expectedPack:String, expectedName:String, expectedSub:Null<String>, expectedParams:Int,
+				expectedPrinted:String):Void {
+			final ct = wire.toComplexType(wire.typeof(expr));
+			require(ct != null, label + ": toComplexType returned null");
+			switch ct {
+				case TPath(tp):
+					require(tp.pack.join(".") == expectedPack, label + ": pack=" + tp.pack.join(".") + " expected=" + expectedPack);
+					require(tp.name == expectedName, label + ": name=" + tp.name + " expected=" + expectedName);
+					require(tp.sub == expectedSub, label + ": sub=" + tp.sub + " expected=" + expectedSub);
+					require((tp.params == null ? 0 : tp.params.length) == expectedParams,
+						label
+						+ ": params="
+						+ (tp.params == null ? 0 : tp.params.length)
+						+ " expected="
+						+ expectedParams);
+				case other:
+					throw label + ": expected TPath, got " + other;
+			}
+			final actualPrinted = printer.printComplexType(ct);
+			require(actualPrinted == expectedPrinted, label + ": printed=" + actualPrinted + " expected=" + expectedPrinted);
+		}
+
+		// Verified against live upstream Haxe 4.3.7.
+		checkPath("private class", macro Mod.privClass, "", "PrivClass", null, 0, "PrivClass");
+		checkPath("private generic class", macro Mod.privGeneric, "", "PrivGeneric", null, 1, "PrivGeneric<StdTypes.Int>");
+		checkPath("private enum", macro Mod.privEnum, "", "PrivEnum", null, 0, "PrivEnum");
+		checkPath("private abstract", macro Mod.privAbs, "", "PrivAbs", null, 1, "PrivAbs<String>");
+		checkPath("public sub-type", macro Mod.pubSub, "p", "Mod", "PubSub", 0, "p.Mod.PubSub");
+		checkPath("module main class", macro Mod.modSelf, "p", "Mod", null, 0, "p.Mod");
+
+		// Private typedef alias path (`MacroTypeComplexType` alias branch, verified against live Haxe 4.3.7).
+		final privAliasDecl = typer.context.resolveTypeDeclaration("PrivAlias");
+		require(privAliasDecl != null, "PrivAlias declaration must exist in TyperIndex");
+		final privAliasDef = new TyAliasDefinition(privAliasDecl);
+		privAliasDef.bind(TyType.typeParameter(privAliasDef.getParameterIds()[0]));
+		TyAliasDefinition.seal([privAliasDef]);
+		final privAliasCt = hxhx.macro.MacroTypeComplexType.build(TyType.aliasApplication(privAliasDef, [TyType.fromHintText("Int")]), index, file);
+		require(privAliasCt != null, "private typedef alias must convert to ComplexType");
+		switch privAliasCt {
+			case TPath(tp):
+				require(tp.pack.length == 0 && tp.name == "PrivAlias" && tp.sub == null && tp.params.length == 1,
+					"private typedef alias TPath: " + Std.string(tp));
+			case other:
+				throw "private typedef alias expected TPath, got " + other;
+		}
+		require(printer.printComplexType(privAliasCt) == "PrivAlias<StdTypes.Int>", "private typedef alias printed: " + printer.printComplexType(privAliasCt));
 	}
 
 	/** The typer of the fixture's `Main` class, as the expression macro pass builds it for a call. */

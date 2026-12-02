@@ -189,8 +189,11 @@ class MacroTypeServices {
 		}
 		if (type.isTypeParameter()) {
 			final parameter = type.getTypeParameterIdentity();
+			final name = parameter == null ? type.getDisplay() : parameter.getName();
+			final pack = typeParameterPack(parameter);
+			final label = pack.length == 0 ? name : pack.join(".") + "." + name;
 			writer.string("TInst");
-			writeRef(writer, MacroTypeHandles.issue(null, TypeParameter(type)), parameter == null ? type.getDisplay() : parameter.getName());
+			writeRef(writer, MacroTypeHandles.issue(parameter == null ? null : "type-param:" + parameter.getCanonicalKey(), TypeParameter(type)), label);
 			writer.count(0);
 			return;
 		}
@@ -230,6 +233,36 @@ class MacroTypeServices {
 		final segments = modulePath.split(".");
 		segments.pop();
 		return segments;
+	}
+
+	/**
+		Owner package segments for a `KTypeParameter`'s `ClassType.pack`, keeping same-name type
+		parameters declared on distinct owners separate (matching upstream Haxe 4.3.7, for example
+		`["p", "First"]` for `p.Mod.First<T>`, `["p", "_Mod", "Priv"]` for a private type, or
+		`["Null"]` for `Null<T>`).
+	**/
+	function typeParameterPack(parameter:Null<TyTypeParameterId>):Array<String> {
+		if (parameter == null)
+			return [];
+		final scope = parameter.getScopeIdentity();
+		if (StringTools.startsWith(scope, "nominal:")) {
+			final canonical = scope.substr("nominal:".length);
+			final info = index.getByFullName(canonical);
+			if (info != null) {
+				final segments = info.getModulePath().split(".");
+				final moduleName = segments.pop();
+				if (info.getVisibility() == HxVisibility.Private)
+					segments.push("_" + moduleName);
+				segments.push(info.getShortName());
+				return segments;
+			}
+			return canonical.split(".");
+		}
+		if (StringTools.startsWith(scope, "typedef:"))
+			return scope.substr("typedef:".length).split(".");
+		if (StringTools.startsWith(scope, "abstract:"))
+			return scope.substr("abstract:".length).split(".");
+		return [scope];
 	}
 
 	// Records (`type.refGet`).
@@ -274,8 +307,8 @@ class MacroTypeServices {
 			case TypeParameter(type):
 				final parameter = type.getTypeParameterIdentity();
 				writer.string("class");
-				writeBase(writer, [], parameter == null ? type.getDisplay() : parameter.getName(), context.getModulePath(), unknownPosition(), false, false,
-					[], []);
+				writeBase(writer, typeParameterPack(parameter), parameter == null ? type.getDisplay() : parameter.getName(), context.getModulePath(),
+					unknownPosition(), false, false, [], []);
 				writer.string("KTypeParameter");
 				writer.count(0);
 				writer.bool(false);
