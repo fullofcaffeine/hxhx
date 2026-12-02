@@ -116,9 +116,9 @@ class TypedStmt {
 		return new TypedStmt(DoWhile, position, null, [condition], [body]);
 
 	public static function switchStmt(scrutinee:TypedExpr, patterns:Array<HxSwitchPattern>, bodies:Array<TypedStmt>, position:Null<HxPos>,
-			?bindings:Array<TyLocalBinding>, exhaustive:Bool = false, ?guards:Array<TypedExpr>):TypedStmt
-		return new TypedStmt(Switch, position, null, [scrutinee].concat(guards == null ? [] : guards), bodies, patterns, null, null, null, bindings, null,
-			null, exhaustive);
+			?bindings:Array<TyLocalBinding>, exhaustive:Bool = false, ?guards:Array<TypedExpr>, ?extractors:Array<TypedExpr>):TypedStmt
+		return new TypedStmt(Switch, position, null, [scrutinee].concat(guards == null ? [] : guards).concat(extractors == null ? [] : extractors), bodies,
+			patterns, null, null, null, bindings, null, null, exhaustive);
 
 	public static function tryStmt(body:TypedStmt, catchNames:Array<String>, catchTypeHints:Array<String>, catchBodies:Array<TypedStmt>, position:Null<HxPos>,
 			?bindings:Array<TyLocalBinding>):TypedStmt
@@ -170,6 +170,13 @@ class TypedStmt {
 		if (tag != Switch)
 			throw "guard operands require a typed switch statement";
 		return TypedSwitchGuards.children(patterns, expressions, 1);
+	}
+
+	/** Recursive passes visit packed extractor operands in pattern pre-order. */
+	public function getSwitchExtractors():Array<TypedExpr> {
+		if (tag != Switch)
+			throw "extractor operands require a typed switch statement";
+		return TypedSwitchExtractors.children(patterns, expressions, 1);
 	}
 
 	public function getSwitchPatterns():Null<TypedSwitchPatterns> {

@@ -151,8 +151,11 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 				final expected = TypedCallExpectedArguments.resolve(node);
 				for (index in 0...expected.length)
 					structural.boundary(expected[index], children[index + 1].getType());
-			case Ternary | SwitchExpr:
+			case Ternary:
 				for (child in children.slice(1))
+					structural.boundary(node.getType(), child.getType());
+			case SwitchExpr:
+				for (child in node.getSwitchBranches())
 					structural.boundary(node.getType(), child.getType());
 			case Block | SourceGroup:
 				if (children.length > 0)

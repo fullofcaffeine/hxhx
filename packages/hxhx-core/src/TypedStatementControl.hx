@@ -62,8 +62,8 @@ class TypedStatementControl {
 				TypedExpr.returnExpr(values.length == 0 ? null : values[0], TyType.noNormalCompletion(), position).withControlTarget(root);
 			case Throw: TypedExpr.throwExpr(values[0], position);
 			case Switch:
-				if (statement.getSwitchGuards().length != 0)
-					throw "statement control requires switch guards to be lowered first";
+				if (statement.getSwitchGuards().length != 0 || statement.getSwitchExtractors().length != 0)
+					throw "statement control requires switch guards and extractors to be lowered first";
 				final branches = [for (child in children) body(child)];
 				var abrupt = statement.getSwitchHasExhaustiveCoverage();
 				for (pattern in statement.getPatterns())

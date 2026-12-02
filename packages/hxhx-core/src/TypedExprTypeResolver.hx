@@ -43,10 +43,12 @@ typedef TypedExprTypeResolver = {
 	final enumPatternArguments:(input:TyType, name:String, arity:Int, position:HxPos, bareWildcardSuffix:Bool) -> Null<Array<TyType>>;
 
 	/** Preserve named-pattern declarations for targets without rewriting source syntax. */
-	final switchPatterns:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos) -> Null<TypedSwitchPatterns>;
+	final switchPatterns:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos,
+		?extractorType:HxSwitchPattern->Null<TyType>) -> Null<TypedSwitchPatterns>;
 
 	/** Prove constructor coverage against the exact input enum before pattern locals enter scope. */
-	final enumSwitchCoverage:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos, isCapture:String->Bool) -> Bool;
+	final enumSwitchCoverage:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos, isCapture:String->Bool,
+		?extractorType:HxSwitchPattern->Null<TyType>) -> Bool;
 
 	/** Select an applied constructor using typed arguments without replaying their effects or lexical declarations. */
 	final constructorApplication:(constructed:TyType, arguments:Array<TyType>, sources:Array<HxExpr>) -> Null<TypedConstructorApplication>;

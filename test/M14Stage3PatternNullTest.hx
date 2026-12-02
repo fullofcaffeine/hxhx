@@ -34,33 +34,47 @@ class M14Stage3PatternNullTest {
 	}
 
 	/**
-		Patterns that Stage3 cannot execute yet must stop emission with a named
-		error instead of being treated as an unconditional match. Extractors have
-		no native lowering; a guard attached to one must not hide that either.
-		A plain extractor reaches OCaml pattern selection. A guarded extractor is
-		rejected earlier, by the shared guard planner, which cannot split it into
-		a structural test.
+		Both plain and guarded extractors now lower through shared target-neutral
+		control lowering (`TypedControlLowering` / `TypedGuardedSwitch`) and execute
+		natively with exact upstream fallthrough behavior.
 	 */
-	static function checkUnsupportedPatternDiagnostic():Void {
+	static function checkExtractorExecution():Void {
 		final cases = [
-			{pattern: "_.length => 2", diagnostic: "requires executable guard or extractor lowering"},
-			{pattern: "_.length => n if (n > 0)", diagnostic: "guarded pattern requires a structural decision"}
+			{
+				label: "plain-fallthrough",
+				subject: "[1]",
+				pattern: "_.length => 2",
+				hit: '"bad"',
+				expected: "ok\n"
+			},
+			{
+				label: "plain-match",
+				subject: "[1, 2]",
+				pattern: "_.length => 2",
+				hit: '"hit"',
+				expected: "hit\n"
+			},
+			{
+				label: "guarded-match",
+				subject: "[1]",
+				pattern: "_.length => n if (n > 0)",
+				hit: '"n=" + n',
+				expected: "n=1\n"
+			},
+			{
+				label: "guarded-fallthrough",
+				subject: "[1]",
+				pattern: "_.length => n if (n > 5)",
+				hit: '"bad:" + n',
+				expected: "ok\n"
+			}
 		];
 		for (entry in cases) {
-			final module = typed('class Main { static function main():Void { switch [1] { case '
-				+ entry.pattern
-				+ ': Sys.println("bad"); case _: Sys.println("ok"); } } }',
+			final module = typed('class Main { static function main():Void { switch ' + entry.subject + ' { case ' + entry.pattern + ': Sys.println('
+				+ entry.hit + '); case _: Sys.println("ok"); } } }',
 				"Main.hx");
-			var rejected = false;
-			try {
-				EmitterStage.emitToDir(new MacroExpandedProgram([module], false), ".tmp/stage3-pattern-null-extractor");
-			} catch (error:String) {
-				if (error.indexOf(entry.diagnostic) < 0)
-					throw error;
-				rejected = true;
-			}
-			if (!rejected)
-				throw "Unsupported extractor pattern was silently discarded: " + entry.pattern;
+			final executable = EmitterStage.emitToDir(new MacroExpandedProgram([module], false), ".tmp/stage3-pattern-null-extractor-" + entry.label);
+			M14Stage3RuntimeFixture.observe({command: executable, arguments: [], expected: entry.expected});
 		}
 	}
 
@@ -70,7 +84,7 @@ class M14Stage3PatternNullTest {
 		final executable = EmitterStage.emitToDir(new MacroExpandedProgram([typed(File.getContent(path), path)], false), ".tmp/stage3-pattern-null");
 		observe(executable, []);
 		checkGuardFallthrough();
-		checkUnsupportedPatternDiagnostic();
+		checkExtractorExecution();
 		Sys.println("M14_STAGE3_PATTERN_NULL:PASS");
 	}
 }

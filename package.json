@@ -443,7 +443,7 @@
     "test:m14:js-unsupported-diagnostics": "haxe test/m14_js_native_unsupported_diagnostics_integration_test.hxml",
     "test:m14:js-expr-range": "haxe test/m14_js_expr_emitter_range_expr_integration_test.hxml",
     "test:m14:js-expr-array-comprehension": "haxe test/m14_js_expr_emitter_array_comprehension_integration_test.hxml",
-    "test:m14:js-expr-switch": "haxe test/m14_js_expr_emitter_switch_expr_integration_test.hxml",
+    "test:m14:js-expr-switch": "haxe test/m14_js_expr_emitter_switch_expr_integration_test.hxml && haxe test/m14_js_general_extractor_runtime_test.hxml",
     "test:m14:hxhx-display-exproft-completion": "haxe test/m14_hxhx_display_exproft_completion_integration_test.hxml",
     "test:m14:compilation-server-request-dispatcher": "haxe test/m14_compilation_server_request_dispatcher_integration_test.hxml",
     "test:m14:compilation-server-source-cache": "haxe test/m14_bundled_source_provider_test.hxml && haxe test/m14_compilation_server_source_cache_integration_test.hxml",

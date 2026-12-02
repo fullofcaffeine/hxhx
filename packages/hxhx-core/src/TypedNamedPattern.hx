@@ -13,13 +13,28 @@ enum TypedNamedPatternKind {
  */
 class TypedNamedPattern {
 	final kind:TypedNamedPatternKind;
+	final argumentTypes:Null<Array<TyType>>;
 
-	public function new(kind:TypedNamedPatternKind) {
+	public function new(kind:TypedNamedPatternKind, ?argumentTypes:Array<TyType>) {
 		this.kind = kind;
+		this.argumentTypes = argumentTypes == null ? null : argumentTypes.copy();
 	}
 
 	public function getKind():TypedNamedPatternKind
 		return kind;
+
+	/** Substituted enum-constructor payload types when resolved from a `PEnumExtract` occurrence. */
+	public function getArgumentTypes():Null<Array<TyType>>
+		return argumentTypes == null ? null : argumentTypes.copy();
+
+	public function withArgumentTypes(types:Null<Array<TyType>>):TypedNamedPattern
+		return new TypedNamedPattern(kind, types);
+
+	public function substituteTypes(bindings:haxe.ds.StringMap<TyType>):TypedNamedPattern {
+		if (argumentTypes == null)
+			return this;
+		return new TypedNamedPattern(kind, [for (type in argumentTypes) TyTypeSubstitution.apply(type, bindings)]);
+	}
 
 	public function getSemanticKey():String {
 		return CompilerCacheIdentity.encode(switch kind {

@@ -76,7 +76,7 @@ class TySwitchPatternBindings {
 	}
 
 	static function analyzeOr(patterns:Array<HxSwitchPattern>, baseType:TyType, enumArguments:Null<(TyType, String, Int, Bool) -> Null<Array<TyType>>>,
-			?elements:Array<TyType>, ?extractorType:(String, TyType) -> Null<TyType>):TySwitchPatternBindingAnalysis {
+			?elements:Array<TyType>, ?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>):TySwitchPatternBindingAnalysis {
 		if (patterns == null || patterns.length == 0)
 			return emptyAnalysis();
 		final alternatives = [
@@ -132,7 +132,7 @@ class TySwitchPatternBindings {
 		binds each element with its own type, not with the array's joined element type.
 	**/
 	static function analyze(pattern:HxSwitchPattern, baseType:TyType, enumArguments:Null<(TyType, String, Int, Bool) -> Null<Array<TyType>>>,
-			?elements:Array<TyType>, ?extractorType:(String, TyType) -> Null<TyType>):TySwitchPatternBindingAnalysis {
+			?elements:Array<TyType>, ?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>):TySwitchPatternBindingAnalysis {
 		if (pattern == null)
 			return emptyAnalysis();
 		return switch (pattern) {
@@ -176,7 +176,7 @@ class TySwitchPatternBindings {
 			case PExtractor(extractorText, resultPattern):
 				// `_.get() => items` binds `items` with the extractor's result, where `_` is the
 				// matched value. Without a typing callback the result stays Dynamic.
-				final extracted = extractorType == null ? null : extractorType(extractorText, baseType);
+				final extracted = extractorType == null ? null : extractorType(pattern, extractorText, effectiveType(baseType));
 				analyze(resultPattern, extracted == null ? TyType.fromHintText("Dynamic") : extracted, enumArguments, null, extractorType);
 			case PGuard(inner, _), PUnsupportedPattern(inner):
 				analyze(inner, baseType, enumArguments, elements, extractorType);
@@ -188,11 +188,42 @@ class TySwitchPatternBindings {
 	}
 
 	/**
-		Type an extractor (`_.get()`) with `_` bound to the matched type. The binding lives in a
-		copied environment, so it never enters the typed-body replay catalog. The function's
-		inference records the result, and the typed-body replay reads it back: parsing the text
-		again would give new syntax with no recorded facts (`_.get()` on a structural `Ref` needs
-		its callback alignment). Null when the text does not parse or its type stays unknown.
+		Type one extractor occurrence (`_.get()`) in the real function environment with `_`
+		bound to the matched value type.
+
+		The parsed `HxExpr` is cached on `environment.getInference()` by exact `PExtractor`
+		occurrence so typed-body replay builds that same syntax node and replays the exact
+		`_` local declaration in the same lexical order.
+	**/
+	public static function typeExtractor(pattern:HxSwitchPattern, text:String, matched:TyType, environment:TyFunctionEnv,
+			typeOf:(HxExpr, TyFunctionEnv) -> Null<TyType>):Null<TyType> {
+		if (text == null || environment == null)
+			return null;
+		final inference = environment.getInference();
+		final expression = inference.extractorExpression(pattern, text);
+		if (expression == null)
+			return null;
+		final inputType = effectiveType(matched);
+		environment.enterLexicalScope();
+		var result:Null<TyType> = null;
+		try {
+			environment.declareLocal("_", inputType, Variable);
+			result = typeOf(expression, environment);
+		} catch (error:Dynamic) {
+			environment.exitLexicalScope();
+			throw error;
+		}
+		environment.exitLexicalScope();
+		if (result == null || result.isUnknown())
+			return null;
+		if (matched != null && !matched.isUnknown())
+			inference.recordExtractorResult(text + "\n" + matched.getSemanticKey(), result);
+		return result;
+	}
+
+	/**
+		Type an extractor (`_.get()`) with `_` bound to the matched type in an isolated
+		trial environment when no full typed-body replay is needed.
 	**/
 	public static function extractorResult(text:String, matched:TyType, environment:TyFunctionEnv,
 			typeOf:(HxExpr, TyFunctionEnv) -> Null<TyType>):Null<TyType> {
@@ -238,9 +269,12 @@ class TySwitchPatternBindings {
 	**/
 	public static function declare(environment:Null<TyFunctionEnv>, pattern:HxSwitchPattern, baseType:TyType,
 			?enumArguments:(TyType, String, Int, Bool) -> Null<Array<TyType>>, ?elements:Array<TyType>,
-			?extractorType:(String, TyType) -> Null<TyType>):Array<TyLocalBinding> {
-		if (environment == null)
+			?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>):Array<TyLocalBinding> {
+		if (environment == null) {
+			if (extractorType != null && TypedSwitchExtractors.hasInPattern(pattern))
+				analyze(pattern, baseType, enumArguments, elements, extractorType);
 			return [];
+		}
 		final analysis = analyze(pattern, baseType, enumArguments, elements, extractorType);
 		final symbols = new StringMap<TySymbol>();
 		for (fact in analysis.declarations)
