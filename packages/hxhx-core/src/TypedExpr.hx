@@ -544,9 +544,10 @@ class TypedExpr {
 
 	/** Coverage comes from exact name/type resolution before pattern locals enter scope. */
 	public static function switchExpr(scrutinee:TypedExpr, patterns:Array<HxSwitchPattern>, branches:Array<TypedExpr>, type:TyType, position:Null<HxPos>,
-			?bindings:Array<TyLocalBinding>, exhaustive:Bool = false, ?guards:Array<TypedExpr>):TypedExpr
-		return new TypedExpr(SwitchExpr, type, position, null, [scrutinee].concat(branches == null ? [] : branches).concat(guards == null ? [] : guards),
-			patterns, exhaustive, 0, 0.0, null, null, null, null, null, bindings);
+			?bindings:Array<TyLocalBinding>, exhaustive:Bool = false, ?guards:Array<TypedExpr>, ?extractors:Array<TypedExpr>):TypedExpr
+		return new TypedExpr(SwitchExpr, type, position, null,
+			[scrutinee].concat(branches == null ? [] : branches).concat(guards == null ? [] : guards).concat(extractors == null ? [] : extractors), patterns,
+			exhaustive, 0, 0.0, null, null, null, null, null, bindings);
 
 	/** Retain the original selected constructor beside the applied nominal result; null denotes unresolved or implicit construction. */
 	public static function newValue(typePath:String, arguments:Array<TypedExpr>, type:TyType, position:Null<HxPos>,
@@ -673,6 +674,13 @@ class TypedExpr {
 		if (tag != SwitchExpr && tag != ControlSwitch)
 			throw "guard operands require a typed switch";
 		return TypedSwitchGuards.children(patterns, expressions, patterns.length + 1);
+	}
+
+	/** Extractor operands follow branches and optional guards in pattern pre-order. */
+	public function getSwitchExtractors():Array<TypedExpr> {
+		if (tag != SwitchExpr && tag != ControlSwitch)
+			throw "extractor operands require a typed switch";
+		return TypedSwitchExtractors.children(patterns, expressions, patterns.length + 1);
 	}
 
 	public function getSwitchBranches():Array<TypedExpr> {

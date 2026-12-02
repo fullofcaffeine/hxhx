@@ -72,10 +72,17 @@ class TyFunctionInference {
 	var iteratorProtocols:Array<TyIteratorProtocolSource> = [];
 
 	/**
-		Extractor results (`_.get()` in a pattern) by extractor text and matched type. Typing runs
-		before sealing, in a copied environment; the typed-body replay reuses the result instead of
-		typing freshly parsed syntax that has no recorded facts. A result depends only on its key,
-		so forks share this map rather than copying it.
+		Parsed extractor expressions (`_.get()` in a pattern) keyed by exact `PExtractor`
+		occurrence so typing and typed-body replay share the same syntax object identity.
+	 */
+	var extractorExpressions:Array<{
+		final pattern:HxSwitchPattern;
+		final expression:HxExpr;
+	}> = [];
+
+	/**
+		Extractor results (`_.get()` in a pattern) by extractor text and matched type.
+		A result depends only on its key, so forks share this map rather than copying it.
 	 */
 	var extractorResults = new StringMap<TyType>();
 
@@ -107,6 +114,7 @@ class TyFunctionInference {
 			unchangedArray(() -> callbackArguments),
 			unchangedArray(() -> sourceFunctions),
 			unchangedArray(() -> iteratorProtocols),
+			unchangedArray(() -> extractorExpressions),
 			unchangedArray(() -> indexedAccesses),
 			unchangedArray(() -> indexedUpdates),
 			unchangedArray(() -> indexedUpdateOutcomes),
@@ -228,6 +236,7 @@ class TyFunctionInference {
 		callbackArguments = trial.candidate.callbackArguments.copy();
 		sourceFunctions = trial.candidate.sourceFunctions.copy();
 		iteratorProtocols = trial.candidate.iteratorProtocols.copy();
+		extractorExpressions = trial.candidate.extractorExpressions.copy();
 		indexedAccesses = trial.candidate.indexedAccesses.copy();
 		indexedUpdates = trial.candidate.indexedUpdates.copy();
 		indexedUpdates.push(selection);
@@ -294,6 +303,20 @@ class TyFunctionInference {
 				return entry.outcome;
 			}
 		throw "diagnostic probe is absent from function inference: " + owner;
+	}
+
+	/** Parse each extractor occurrence once before sealing so inference facts replay on the exact syntax node. */
+	public function extractorExpression(pattern:HxSwitchPattern, text:String):Null<HxExpr> {
+		for (entry in extractorExpressions)
+			if (entry.pattern == pattern)
+				return entry.expression;
+		if (solver.isSealed())
+			return null;
+		final parsed = try HxParser.parseCompleteExprText(text) catch (_:Dynamic) null;
+		if (parsed == null)
+			return null;
+		extractorExpressions.push({pattern: pattern, expression: parsed});
+		return parsed;
 	}
 
 	public function knownExtractorResult(key:String):Null<TyType>
@@ -706,6 +729,7 @@ class TyFunctionInference {
 		candidate.callbackArguments = callbackArguments.copy();
 		candidate.sourceFunctions = sourceFunctions.copy();
 		candidate.iteratorProtocols = iteratorProtocols.copy();
+		candidate.extractorExpressions = extractorExpressions.copy();
 		candidate.extractorResults = extractorResults;
 		candidate.indexedAccesses = indexedAccesses.copy();
 		candidate.indexedUpdates = indexedUpdates.copy();

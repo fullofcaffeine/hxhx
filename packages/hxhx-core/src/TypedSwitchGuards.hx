@@ -19,12 +19,13 @@ function has(patterns:Array<HxSwitchPattern>):Bool {
 	return false;
 }
 
-/** Guard operands are ordinary typed children, after the input and case bodies. */
+/** Guard operands are ordinary typed children, after the input and case bodies and before any extractors. */
 function children(patterns:Array<HxSwitchPattern>, values:Array<TypedExpr>, offset:Int):Array<TypedExpr> {
 	final count = has(patterns) ? patterns.length : 0;
-	if (values.length != offset + count)
+	final extractorCount = TypedSwitchExtractors.count(patterns);
+	if (values.length != offset + count + extractorCount)
 		throw "typed switch lost its aligned guard operands";
-	return values.slice(offset);
+	return values.slice(offset, offset + count);
 }
 
 /** Replace source conditions only with the corresponding typed child reconstruction. */

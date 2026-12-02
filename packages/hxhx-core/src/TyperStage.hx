@@ -834,9 +834,9 @@ class TyperStage {
 			?elements:Array<TyType>):Void {
 		TySwitchPatternBindings.declare(scope, pattern, baseTy,
 			(input, name, arity, suffix) -> TyEnumPatternArguments.resolve(input, name, arity, ctx, pos, suffix), elements,
-			(text,
-					matched) -> TySwitchPatternBindings.extractorResult(text, matched, scope, (expression, trial) ->
-					inferExprType(expression, trial, ctx, pos)));
+			(extractorPattern, text,
+					matched) -> TySwitchPatternBindings.typeExtractor(extractorPattern, text, matched, scope,
+					(expression, env) -> inferExprType(expression, env, ctx, pos)));
 	}
 
 	/** Guards share ordinary expression inference, but must supply a Boolean condition. */
@@ -937,11 +937,11 @@ class TyperStage {
 				enumPatternArguments: function(input, name, arity, position, suffix) {
 					return TyEnumPatternArguments.resolve(input, name, arity, context, position, suffix);
 				},
-				switchPatterns: function(input, patterns, position) {
-					return TyNamedPatternResolver.resolve(input, patterns, context, position);
+				switchPatterns: function(input, patterns, position, ?extractorType) {
+					return TyNamedPatternResolver.resolve(input, patterns, context, position, extractorType);
 				},
-				enumSwitchCoverage: function(input, patterns, position, isCapture) {
-					return TyEnumSwitchCoverage.proves(input, patterns, context, position, isCapture)
+				enumSwitchCoverage: function(input, patterns, position, isCapture, ?extractorType) {
+					return TyEnumSwitchCoverage.proves(input, patterns, context, position, isCapture, extractorType)
 						|| TySwitchTyping.provesValueCoverage(input, patterns, context);
 				},
 				isDynamicMemberWrite: function(expression, position, environment) {

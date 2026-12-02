@@ -1,13 +1,15 @@
 /**
 	Select named cases from the switch input's declaration or an exact visible name.
 
-	Nested enum payloads use substituted argument types. Structural fields and
-	array items pass their declared types to child patterns. Unsupported extractor
-	result types remain unresolved; a backend must not invent a constructor owner.
-	Dynamic inputs have no enum owner, so their patterns use ordinary module and
-	import lookup. Generic payloads at that boundary retain Dynamic arguments.
+	Nested enum payloads use substituted argument types. Structural fields,
+	array items, and typed extractors pass their resolved types to child patterns.
+	Unresolved extractor results fall back to unknown so a backend never invents a
+	constructor owner. Dynamic inputs have no enum owner, so their patterns use
+	ordinary module and import lookup. Generic payloads at that boundary retain
+	Dynamic arguments.
  */
-function resolve(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperContext, position:HxPos):Null<TypedSwitchPatterns> {
+function resolve(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperContext, position:HxPos,
+		?extractorType:HxSwitchPattern->Null<TyType>):Null<TypedSwitchPatterns> {
 	if (patterns == null || TypedSwitchPatterns.named(patterns).length == 0)
 		return null;
 	final selections = new Array<Null<TypedNamedPattern>>();
@@ -119,7 +121,8 @@ function resolve(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperCon
 			case PGuard(child, _) | PCapture(_, child) | PUnsupportedPattern(child):
 				visit(child, type);
 			case PExtractor(_, child):
-				visit(child, TyType.unknown());
+				final extracted = extractorType == null ? null : extractorType(pattern);
+				visit(child, extracted == null ? TyType.unknown() : extracted);
 			case PNull | PWildcard | PBool(_) | PString(_) | PInt(_) | PFloat(_) | PBind(_):
 		}
 	}

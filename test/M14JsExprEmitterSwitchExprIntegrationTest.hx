@@ -18,7 +18,7 @@ class M14JsExprEmitterSwitchExprIntegrationTest {
 
 	static function main():Void {
 		M14JsSwitchExpressionRuntimeTest.run();
-		M14JsGeneralExtractorRuntimeTest.assertCurrentBoundary();
+		M14JsGeneralExtractorRuntimeTest.run();
 		assertRawControlRejected();
 	}
 }

@@ -58,5 +58,34 @@ class M14Stage3SwitchGuardTest {
 		if (!seenGuard)
 			throw "source traversal omitted the guard expression";
 		Sys.println("SWITCH_GUARD_SOURCE_REVISION:PASS");
+		checkSwitchExtractors();
+	}
+
+	/** Compare general extractors and nested `PObject` patterns across upstream, Stage3 OCaml, and JS-native. */
+	static function checkSwitchExtractors():Void {
+		final root = "test/fixtures/stage3_switch_extractors";
+		final expected = File.getContent(root + "/expected.stdout");
+		M14Stage3RuntimeFixture.observe({command: "node_modules/.bin/haxe", arguments: ["-cp", root, "--run", "Main"], expected: expected});
+		Sys.println("SWITCH_EXTRACTOR_UPSTREAM:PASS");
+		final path = root + "/Main.hx";
+		final typed = M14Stage3RuntimeFixture.typeMain({source: File.getContent(path), path: path, root: root});
+		final functions = [for (owner in typed.getTypedClasses()) for (fn in owner.getFunctions()) fn];
+		final revisions = [for (fn in functions) CompilerTypedTreeRevision.functionBody(fn)];
+		for (fn in functions) {
+			final lowered = TypedControlLowering.functionBody(fn);
+			if (CompilerTypedTreeRevision.functionBody(lowered) != CompilerTypedTreeRevision.functionBody(TypedControlLowering.functionBody(lowered)))
+				throw "repeated extractor lowering changed case execution";
+		}
+		final executable = EmitterStage.emitToDir(new MacroExpandedProgram([typed], false), ".tmp/stage3-switch-extractors");
+		M14Stage3RuntimeFixture.observe({command: executable, arguments: [], expected: expected});
+		Sys.println("SWITCH_EXTRACTOR_NATIVE:PASS");
+		final result = BackendRegistry.requireForTarget("js-native")
+			.emit(MacroStage.expandProgram([typed], []),
+				new BackendContext(".tmp/switch-extractors-js-native", null, "Main", false, new haxe.ds.StringMap<String>()));
+		M14Stage3RuntimeFixture.observe({command: "node", arguments: ["--use-strict", result.entryPath], expected: expected});
+		Sys.println("SWITCH_EXTRACTOR_JS:PASS");
+		for (index in 0...functions.length)
+			if (CompilerTypedTreeRevision.functionBody(functions[index]) != revisions[index])
+				throw "extractor lowering changed the authored typed source";
 	}
 }

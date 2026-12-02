@@ -7,7 +7,8 @@
 	The declaration index owns constructor identity; spellings alone cannot prove
 	coverage for another enum with similarly named constructors.
  */
-function proves(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperContext, position:HxPos, isCapture:String->Bool):Bool {
+function proves(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperContext, position:HxPos, isCapture:String->Bool,
+		?extractorType:HxSwitchPattern->Null<TyType>):Bool {
 	if (input == null || context == null || context.getIndex() == null || patterns == null)
 		return false;
 	var type = input;
@@ -37,7 +38,7 @@ function proves(input:TyType, patterns:Array<HxSwitchPattern>, context:TyperCont
 		if (arguments == null)
 			return;
 		for (index in 0...children.length)
-			if (!TySwitchIrrefutable.proves(children[index], arguments[index], isCapture))
+			if (!TySwitchIrrefutable.proves(children[index], arguments[index], isCapture, extractorType))
 				return;
 		// Names are keys only within this validated declaration's complete inventory.
 		covered.set(member, true);

@@ -103,8 +103,10 @@ class TypedBodyInvariant {
 			throw "typed body contains a null expression in " + owner;
 		expression.assertArgumentBinding();
 		final tag = expression.getTag();
-		if (tag == SwitchExpr || tag == ControlSwitch)
+		if (tag == SwitchExpr || tag == ControlSwitch) {
 			expression.getSwitchGuards();
+			expression.getSwitchExtractors();
+		}
 		if (tag == TraceCall
 			&& (!expression.getType().isVoid()
 				|| expression.getExpressions().length == 0
@@ -374,6 +376,7 @@ class TypedBodyInvariant {
 			throw "typed body contains a null statement in " + owner;
 		if (statement.getTag() == Switch) {
 			statement.getSwitchGuards();
+			statement.getSwitchExtractors();
 			if (statement.getStatements().length != statement.getPatterns().length)
 				throw "typed switch lost its aligned case bodies in " + owner;
 		}

@@ -115,13 +115,13 @@ class TypedControlLowering {
 
 	/** Lift group evaluation into its enclosing statement list, preserving local visibility. */
 	function statement(input:TypedStmt):Array<TypedStmt> {
-		if (input.getTag() == Switch && input.getSwitchGuards().length != 0) {
+		if (input.getTag() == Switch && (input.getSwitchGuards().length != 0 || input.getSwitchExtractors().length != 0)) {
 			final branches = [
 				for (body in input.getStatements())
 					TypedStatementControl.region(statement(body), rootTarget, body.getPosition())
 			];
 			final expression = TypedExpr.switchExpr(input.getExpressions()[0], input.getPatterns(), branches, TyType.fromHintText("Void"),
-				input.getPosition(), input.getLocalBindings(), input.getSwitchHasExhaustiveCoverage(), input.getSwitchGuards())
+				input.getPosition(), input.getLocalBindings(), input.getSwitchHasExhaustiveCoverage(), input.getSwitchGuards(), input.getSwitchExtractors())
 				.withSwitchPatterns(input.getSwitchPatterns());
 			final result = new Array<TypedStmt>();
 			for (step in switchValue(expression, rootTarget, false).steps)
@@ -326,6 +326,13 @@ class TypedControlLowering {
 		return new TyLocalBinding(TyLocalId.forCompilerTemporary(owner, passIdentity, ordinal, name), name, type, CompilerTemporary);
 	}
 
+	/** Allocate a uniquely-named compiler temporary when several slots can appear in one pattern. */
+	function namedTemporary(prefix:String, type:TyType):TyLocalBinding {
+		final ordinal = nextTemporary++;
+		final name = prefix + "_" + ordinal;
+		return new TyLocalBinding(TyLocalId.forCompilerTemporary(owner, passIdentity, ordinal, name), name, type, CompilerTemporary);
+	}
+
 	function declaration(binding:TyLocalBinding, initial:Null<TypedExpr>, position:Null<HxPos>):TypedExpr {
 		return TypedExpr.variableDeclarations([
 			TypedExpr.variableDeclaration(binding.getSourceName(), binding.getType().getCanonicalDisplay(), initial, false, false, binding.getType(),
@@ -472,12 +479,21 @@ class TypedControlLowering {
 				TypedExpr.controlRegion(branches[index].steps, branches[index].completes ? TyType.fromHintText("Void") : TyType.noNormalCompletion(),
 					bodies[index].getPosition())
 		];
-		if (expression.getSwitchGuards().length != 0) {
+		final rawGuards = expression.getSwitchGuards();
+		final rawExtractors = expression.getSwitchExtractors();
+		if (rawGuards.length != 0 || rawExtractors.length != 0) {
 			if (activeLoop != null && patternLoopTargets.indexOf(activeLoop) < 0)
 				patternLoopTargets.push(activeLoop);
-			final guards = [for (guard in expression.getSwitchGuards()) value(guard, target)];
+			final boolType = TyType.fromHintText("Bool");
+			final guards:Array<TypedGuardedSwitch.LoweredSwitchGuard> = rawGuards.length != 0 ? [
+				for (guard in rawGuards)
+					value(guard, target)
+			] : [
+				for (_ in patterns)
+					plain(TypedExpr.boolLiteral(true, boolType, expression.getPosition()))
+				];
 			final inputBinding = temporary(scrutinee.value.getType());
-			final selectedBinding = temporary(TyType.fromHintText("Bool"));
+			final selectedBinding = temporary(boolType);
 			scrutinee.steps.push(declaration(inputBinding, scrutinee.value, expression.getPosition()));
 			scrutinee.steps.push(declaration(selectedBinding, TypedExpr.boolLiteral(false, selectedBinding.getType(), expression.getPosition()),
 				expression.getPosition()));
@@ -487,6 +503,10 @@ class TypedControlLowering {
 				selected: selectedBinding,
 				bodies: regions,
 				guards: guards,
+				extractors: rawExtractors,
+				lowerExpression: expr -> value(expr, target),
+				freshTemporary: (prefix, type) -> namedTemporary(prefix, type),
+				declareTemporary: (binding, initial, pos) -> declaration(binding, initial, pos),
 				completionType: completionType,
 				exhaustive: coversInput
 			}))

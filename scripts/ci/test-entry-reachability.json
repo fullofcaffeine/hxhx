@@ -66,10 +66,6 @@
       "reason": "Fails on origin/main: native generic method requires a supported ordinary signature: Main#static:take(required:anonymous:{read:method<0>:function:()->type-parameter:4:26:type-parameter-identity-v125:method:Main#static#take#",
       "bead": "haxe_ocaml-hg8m2"
     },
-    "file:test/m14_js_general_extractor_runtime_test.hxml": {
-      "reason": "Fails on origin/main: JavaScript named pattern requires its exact selected declaration in Main.extract (static function body)",
-      "bead": "haxe_ocaml-kgt5c"
-    },
     "file:test/m14_local_generic_function_integration_test.hxml": {
       "reason": "Fails on origin/main: .tmp/local-generic-integration/identity/Main.hx:1:44: Generic local functions require independently instantiated local binders",
       "bead": "haxe_ocaml-cwnu4"

@@ -31,7 +31,8 @@ class TypedBackendLocalCatalog {
 				if (binding == null)
 					throw "typed backend local catalog cannot contain a null binding";
 				final identity = binding.getIdentity().getCanonicalKey();
-				final sourceName = binding.getSourceName().length == 0 ? "local" : binding.getSourceName();
+				final rawSourceName = binding.getSourceName();
+				final sourceName = rawSourceName.length == 0 ? "local" : rawSourceName == "_" ? "extractor" : rawSourceName;
 				sourceNames.set(sourceName, true);
 				final existing = exactBindings.get(identity);
 				if (existing == null) {
@@ -51,7 +52,8 @@ class TypedBackendLocalCatalog {
 			final binding = exactBindings.get(identities[index]);
 			if (binding == null)
 				throw "typed backend local catalog lost a normalized binding";
-			final sourceName = binding.getSourceName().length == 0 ? "local" : binding.getSourceName();
+			final rawSourceName = binding.getSourceName();
+			final sourceName = rawSourceName.length == 0 ? "local" : rawSourceName == "_" ? "extractor" : rawSourceName;
 			var projectedName = sourceName;
 			var suffix = 0;
 			while (byProjectedName.exists(projectedName)

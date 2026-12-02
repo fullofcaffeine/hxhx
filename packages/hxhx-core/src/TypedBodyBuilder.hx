@@ -671,15 +671,50 @@ class TypedBodyBuilder {
 	}
 
 	static function declarePatternBindings(environment:Null<TyFunctionEnv>, pattern:HxSwitchPattern, subject:TypedExpr, resolver:Null<TypedExprTypeResolver>,
-			position:HxPos):Array<TyLocalBinding> {
+			callResolver:Null<TypedCallDeclarationResolver>, memberResolver:Null<TypedMemberDeclarationResolver>, position:Null<HxPos>,
+			diagnosticPosition:HxPos, extractors:Array<TypedExpr>, extractorTypes:Array<{
+			final pattern:HxSwitchPattern;
+			final type:TyType;
+		}>):Array<TyLocalBinding> {
 		// An array-literal subject (`switch [a, b]`) binds each element with its own type.
 		final elements = subject.getTag() == ArrayDecl ? [for (element in subject.getExpressions()) element.getType()] : null;
 		return TySwitchPatternBindings.declare(environment, pattern, subject.getType(),
 			resolver == null ? null : (input, name, arity, suffix) ->
-				resolver.enumPatternArguments(input, name, arity, position, suffix), elements != null && elements.length > 0 ? elements : null,
-			resolver == null ? null : (text,
-				matched) -> TySwitchPatternBindings.extractorResult(text, matched, environment,
-					(expression, trial) -> resolver.expressionType(expression, position, trial, null)));
+				resolver.enumPatternArguments(input, name, arity, diagnosticPosition, suffix), elements != null
+			&& elements.length > 0 ? elements : null, (extractorPattern, text, matched) -> {
+				final expression = environment != null ? environment.getInference()
+					.extractorExpression(extractorPattern, text) : try HxParser.parseCompleteExprText(text) catch (_:Dynamic) null;
+				if (expression == null)
+					throw "switch extractor expression could not be parsed: " + text;
+				final inputType = matched == null || matched.isUnknown() ? TyType.fromHintText("Dynamic") : matched;
+				var inputBinding:Null<TyLocalBinding> = null;
+				var typedExtractor:TypedExpr = null;
+				if (environment != null) {
+					environment.enterLexicalScope();
+					try {
+						inputBinding = environment.declareLocal("_", inputType, Variable).toBinding();
+						typedExtractor = buildExpr(expression, null, diagnosticPosition, environment, resolver, callResolver, memberResolver);
+					} catch (error:Dynamic) {
+						environment.exitLexicalScope();
+						throw error;
+					}
+					environment.exitLexicalScope();
+				} else {
+					typedExtractor = buildExpr(expression, null, diagnosticPosition, null, resolver, callResolver, memberResolver);
+				}
+				extractors.push(TypedSwitchExtractors.pack(inputBinding, typedExtractor, position));
+				extractorTypes.push({pattern: extractorPattern, type: typedExtractor.getType()});
+				return typedExtractor.getType();
+			});
+		}
+
+	static function lookupExtractorType(entries:Array<{final pattern:HxSwitchPattern; final type:TyType;}>):HxSwitchPattern->Null<TyType> {
+		return function(pattern:HxSwitchPattern):Null<TyType> {
+			for (entry in entries)
+				if (entry.pattern == pattern)
+					return entry.type;
+			return null;
+		};
 	}
 
 	/** Seal lambda bindings with their selected parameter types before typing captured reads. */
@@ -1174,22 +1209,19 @@ class TypedBodyBuilder {
 						&& (environment.resolveSymbol(name) != null
 							|| memberResolver(EIdent(name), diagnosticPosition, environment, null) == null);
 				}
-				final irrefutable = patterns != null
-					&& patterns.filter(pattern -> TySwitchIrrefutable.proves(pattern, typedScrutinee.getType(), isCapture)).length > 0;
-				final exhaustive = irrefutable
-					|| (typeResolver != null
-						&& (TyBooleanSwitchCoverage.proves(typedScrutinee.getType(), patterns)
-							|| typeResolver.enumSwitchCoverage(typedScrutinee.getType(), patterns, diagnosticPosition, isCapture)));
 				final typedBranches = new Array<TypedExpr>();
 				final patternBindings = new Array<TyLocalBinding>();
 				final guards = new Array<TypedExpr>();
+				final extractors = new Array<TypedExpr>();
+				final extractorTypes = new Array<{final pattern:HxSwitchPattern; final type:TyType;}>();
 				final guarded = TypedSwitchGuards.has(patterns);
 				final count = patterns == null
 					|| expressions == null ? 0 : (patterns.length < expressions.length ? patterns.length : expressions.length);
 				for (index in 0...count) {
 					if (environment != null)
 						environment.enterLexicalScope();
-					for (binding in declarePatternBindings(environment, patterns[index], typedScrutinee, typeResolver, diagnosticPosition))
+					for (binding in declarePatternBindings(environment, patterns[index], typedScrutinee, typeResolver, callResolver, memberResolver, position,
+						diagnosticPosition, extractors, extractorTypes))
 						patternBindings.push(binding);
 					if (guarded) {
 						final sourceGuard = TypedSwitchGuards.condition(patterns[index]);
@@ -1204,9 +1236,17 @@ class TypedBodyBuilder {
 					if (environment != null)
 						environment.exitLexicalScope();
 				}
+				final extractorTypeLookup = lookupExtractorType(extractorTypes);
+				final irrefutable = patterns != null
+					&& patterns.filter(pattern -> TySwitchIrrefutable.proves(pattern, typedScrutinee.getType(), isCapture, extractorTypeLookup)).length > 0;
+				final exhaustive = irrefutable
+					|| (typeResolver != null
+						&& (TyBooleanSwitchCoverage.proves(typedScrutinee.getType(), patterns)
+							|| typeResolver.enumSwitchCoverage(typedScrutinee.getType(), patterns, diagnosticPosition, isCapture, extractorTypeLookup)));
 				TypedExpr.switchExpr(typedScrutinee, patterns == null ? [] : patterns.copy(), typedBranches, nodeType, position, patternBindings, exhaustive,
-					guards)
-					.withSwitchPatterns(typeResolver == null ? null : typeResolver.switchPatterns(typedScrutinee.getType(), patterns, diagnosticPosition));
+					guards, extractors)
+					.withSwitchPatterns(typeResolver == null ? null : typeResolver.switchPatterns(typedScrutinee.getType(), patterns, diagnosticPosition,
+						extractorTypeLookup));
 			case ENew(typePath, arguments):
 				final contexts = typeResolver == null
 					|| environment == null ? null : typeResolver.constructorArgumentContexts(typePath, arguments, environment);
@@ -1531,12 +1571,15 @@ class TypedBodyBuilder {
 				final typedBodies = new Array<TypedStmt>();
 				final bindings = new Array<TyLocalBinding>();
 				final guards = new Array<TypedExpr>();
+				final extractors = new Array<TypedExpr>();
+				final extractorTypes = new Array<{final pattern:HxSwitchPattern; final type:TyType;}>();
 				final guarded = TypedSwitchGuards.has(patterns);
 				final count = patterns == null || bodies == null ? 0 : (patterns.length < bodies.length ? patterns.length : bodies.length);
 				for (index in 0...count) {
 					if (environment != null)
 						environment.enterLexicalScope();
-					for (binding in declarePatternBindings(environment, patterns[index], typedScrutinee, typeResolver, diagnosticPosition))
+					for (binding in declarePatternBindings(environment, patterns[index], typedScrutinee, typeResolver, callResolver, memberResolver,
+						storedPosition, diagnosticPosition, extractors, extractorTypes))
 						bindings.push(binding);
 					if (guarded) {
 						final sourceGuard = TypedSwitchGuards.condition(patterns[index]);
@@ -1550,8 +1593,9 @@ class TypedBodyBuilder {
 					if (environment != null)
 						environment.exitLexicalScope();
 				}
-				TypedStmt.switchStmt(typedScrutinee, patterns == null ? [] : patterns.copy(), typedBodies, storedPosition, bindings, false, guards)
-					.withSwitchPatterns(typeResolver == null ? null : typeResolver.switchPatterns(typedScrutinee.getType(), patterns, diagnosticPosition));
+				TypedStmt.switchStmt(typedScrutinee, patterns == null ? [] : patterns.copy(), typedBodies, storedPosition, bindings, false, guards, extractors)
+					.withSwitchPatterns(typeResolver == null ? null : typeResolver.switchPatterns(typedScrutinee.getType(), patterns, diagnosticPosition,
+						lookupExtractorType(extractorTypes)));
 			case STry(body, catches, _):
 				final catchNames = new Array<String>();
 				final catchTypeHints = new Array<String>();
