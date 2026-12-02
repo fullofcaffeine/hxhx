@@ -1142,12 +1142,14 @@ class HxParser {
 	}
 
 	function parseMacroExprSwitchPattern():HxSwitchPattern {
-		// `case macro <expr>:` is a reified pattern: upstream reifies the quote like any other
-		// (`reify_expr`, `src/syntax/grammar.mly` lines 1275-1294) and its matcher reads the
-		// construction as a pattern, so splices bind typed values (`MacroPatternLowering`,
-		// haxe_ocaml-ikf1n). The tokens are consumed exactly as before, so `@:markup` and splice
-		// forms like `$v{...}` do not make the case separator look missing; the consumed text is
-		// then read as a quotation on its own.
+		// `case macro <expr>:` is a reified pattern: upstream parses `<expr>` as one macro
+		// quotation (`reify_expr`, `src/syntax/grammar.mly` lines 1275-1294, 1642, 1654) and its
+		// matcher reads the construction as a pattern (`MacroPatternLowering`, haxe_ocaml-ikf1n).
+		// Parse the quote directly in authored mode (`authoredSyntax = true`) so `=>`, `|`,
+		// leading `if`, regex literals (`~/re/g`), and single-quoted strings keep upstream syntax
+		// while a trailing `if (guard)` remains the switch case guard. Quotes the expression
+		// parser or exporter cannot represent yet (such as `var $name:$ct`) fall back to the
+		// opaque token scan below.
 		switch (cur.kind) {
 			case TIdent("macro"):
 				bump();
@@ -1156,6 +1158,30 @@ class HxParser {
 		}
 
 		final start = currentIndex();
+		final sub = new HxParser(source.substr(start), true);
+		final atPatternBoundary = () -> sub.cur.kind.match(TColon | TComma | TRParen | TRBrace | TKeyword(KIf) | TEof)
+			|| sub.isOtherChar("]");
+		// The quote is matched on the call's own result: the native backend does not match
+		// constructors of a nullable value that a `try` expression produced.
+		try {
+			switch sub.parseMacroQuoteExpr(atPatternBoundary) {
+				case EMacroExpr(inner, wrappers) if (atPatternBoundary() && sub.currentIndex() > 0):
+					final lowered = MacroPatternLowering.pattern(inner, wrappers);
+					final end = start + sub.currentIndex();
+					while (!cur.kind.match(TEof) && currentIndex() < end)
+						bump();
+					return lowered;
+				case _:
+			}
+		} catch (_:HxParseError) {
+			// A quote this parser cannot read on its own (such as `var $name:$ct`) keeps the opaque pattern.
+		} catch (error:String) {
+			// Upstream rejects such a pattern too ("Unrecognized pattern"). Syntax the export
+			// cannot write yet keeps the opaque pattern it had before.
+			if (StringTools.startsWith(error, "Unrecognized pattern"))
+				fail(error);
+		}
+
 		var parenDepth = 0;
 		var bracketDepth = 0;
 		var braceDepth = 0;
@@ -1164,7 +1190,7 @@ class HxParser {
 			final atTop = parenDepth == 0 && bracketDepth == 0 && braceDepth == 0;
 			if (atTop && cur.kind.match(TColon) && !previousTokenWasAt && !peekKind().match(TOther("$".code)))
 				break;
-			if (atTop && (cur.kind.match(TComma) || cur.kind.match(TKeyword(KIf)) || cur.kind.match(TRBrace) || isOtherChar("|")))
+			if (atTop && (cur.kind.match(TComma | TKeyword(KIf) | TRBrace | TRParen) || isOtherChar("]")))
 				break;
 
 			final currentWasAt = cur.kind.match(TOther("@".code));
@@ -1189,28 +1215,13 @@ class HxParser {
 			bump();
 			previousTokenWasAt = currentWasAt;
 		}
-		// The quote is matched on the call's own result: the native backend does not match
-		// constructors of a nullable value that a `try` expression produced.
-		final text = sliceSource(start, currentIndex());
-		try {
-			switch HxParser.parseCompleteExprText("macro " + text) {
-				case EMacroExpr(inner, wrappers):
-					return MacroPatternLowering.pattern(inner, wrappers);
-				case _:
-			}
-		} catch (_:HxParseError) {
-			// A quote this parser cannot read on its own (`$a => $b`) keeps the opaque pattern.
-		} catch (error:String) {
-			// Upstream rejects such a pattern too ("Unrecognized pattern"). Syntax the export
-			// cannot write yet keeps the opaque pattern it had before.
-			if (StringTools.startsWith(error, "Unrecognized pattern"))
-				fail(error);
-		}
 		return PUnsupportedPattern(PWildcard);
 	}
 
 	function isLikelyExtractorPatternStart():Bool {
 		return switch (cur.kind) {
+			// `macro <expr>` owns any `=>` inside the quotation (`EBinop(OpArrow, ...)`), never an extractor.
+			case TIdent("macro"): false;
 			case TIdent("_"): peekKind().match(TDot) || hasTopLevelExtractorArrow();
 			case TIdent(name): final nextKind = peekKind(); // Qualified static extractors such as `Std.parseInt(_) => code`
 				// appear inside upstream sys switch patterns.
@@ -1225,8 +1236,9 @@ class HxParser {
 		followed by `=>` as an extractor, such as `_ + "," + _ => "abc,abc"` or
 		`(_ : Array<Dynamic>) => []`.
 
-		The scan stops at the end of the pattern: `:`, `,`, `|`, or `if` at the top level, or a
-		closing bracket of an enclosing pattern. Nothing is consumed.
+		The scan stops at the end of the pattern: `:`, `,`, `|`, or `if` at the top level, a
+		top-level `macro` quotation (which owns any following `=>`), or a closing bracket of an
+		enclosing pattern. Nothing is consumed.
 	**/
 	function hasTopLevelExtractorArrow():Bool {
 		final pending = [cur];
@@ -1252,6 +1264,8 @@ class HxParser {
 						return false;
 					depth--;
 				case TColon | TComma | TKeyword(KIf) | TOther("|".code) if (depth == 0):
+					return false;
+				case TIdent("macro") if (depth == 0):
 					return false;
 				case TOther(">".code) if (depth == 0 && equalsBefore):
 					return true;
@@ -3490,7 +3504,7 @@ class HxParser {
 		expect(TLParen, "'(' after if");
 		final condition = parseExpr(() -> cur.kind.match(TRParen) || cur.kind.match(TEof));
 		expect(TRParen, "')' after if condition");
-		if (stop()
+		if ((!cur.kind.match(TKeyword(KIf)) && stop())
 			|| cur.kind.match(TKeyword(KElse))
 			|| cur.kind.match(TSemicolon)
 			|| cur.kind.match(TRBrace)
@@ -3502,7 +3516,10 @@ class HxParser {
 			bump();
 		var whenFalse:Null<HxExpr> = null;
 		if (acceptKeyword(KElse)) {
-			if (stop() || cur.kind.match(TSemicolon) || cur.kind.match(TRBrace) || cur.kind.match(TEof))
+			if ((!cur.kind.match(TKeyword(KIf)) && stop())
+				|| cur.kind.match(TSemicolon)
+				|| cur.kind.match(TRBrace)
+				|| cur.kind.match(TEof))
 				fail("Expected expression after else");
 			whenFalse = parseExpr(stop);
 		}

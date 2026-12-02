@@ -53,6 +53,12 @@ class MacroPatternLowering {
 				PString(value);
 			case EInt(value):
 				PInt(value);
+			case EFloat(value):
+				PFloat(HxFloatPatternText.of(null, value, false));
+			case EUnop(Negate, Prefix, EInt(value)):
+				PInt(-value);
+			case EUnop(Negate, Prefix, EFloat(value)):
+				PFloat(HxFloatPatternText.of(null, value, true));
 			case EBool(value):
 				PBool(value);
 			case ENull:
