@@ -111,12 +111,17 @@ class TypeTools {
 	  that did not already match by physical `Ref` identity.
 	- Saves and restores `didChange` around every compound node so unchanged subtrees (in particular
 	  unchanged `TAnonymous` records) retain their original compiler-issued `Ref` handles.
+	- Tracks active `TMono` and `TAnonymous` refs to terminate cleanly on cyclic type graphs, tying
+	  back substituted `TAnonymous` cycles through `AnonTieSlot`.
 	- Uses statement `switch` with per-variant helpers to keep Stage3 OCaml emission small and fast.
 **/
 private class TypeParameterSubstitution {
 	final paramRefs:Array<Ref<ClassType>>;
 	final paramConcretes:Array<Type>;
 	final paramClasses:Array<ClassType>;
+	final activeMonoRefs:Array<Ref<Null<Type>>>;
+	final activeAnonRefs:Array<Ref<AnonType>>;
+	final activeAnonPlaceholders:Array<Type>;
 	var classesLoaded:Bool = false;
 	var didChange:Bool = false;
 
@@ -124,13 +129,16 @@ private class TypeParameterSubstitution {
 		paramRefs = [];
 		paramConcretes = [];
 		paramClasses = [];
+		activeMonoRefs = [];
+		activeAnonRefs = [];
+		activeAnonPlaceholders = [];
 		for (index in 0...typeParameters.length) {
 			final parameter = typeParameters[index];
 			if (parameter == null || parameter.t == null)
 				continue;
 			switch parameter.t {
-				case TInst(ref, _):
-					paramRefs.push(ref);
+				case TInst(paramRef, _):
+					paramRefs.push(paramRef);
 					paramConcretes.push(concreteTypes[index]);
 				case _:
 			}
@@ -163,13 +171,18 @@ private class TypeParameterSubstitution {
 	}
 
 	function applyMono(original:Type, tm:Ref<Null<Type>>):Type {
-		if (tm == null)
+		if (tm == null || hasMonoRef(tm))
 			return original;
+		activeMonoRefs.push(tm);
 		final bound:Null<Type> = tm.get();
-		if (bound == null)
+		if (bound == null) {
+			activeMonoRefs.pop();
 			return original;
+		}
 		didChange = true;
-		return apply(bound);
+		final mapped = apply(bound);
+		activeMonoRefs.pop();
+		return mapped;
 	}
 
 	function applyEnum(original:Type, en:Ref<EnumType>, params:Array<Type>):Type {
@@ -232,35 +245,97 @@ private class TypeParameterSubstitution {
 	}
 
 	function applyAnonymous(original:Type, an:Ref<AnonType>):Type {
+		final activeIndex = findAnonRef(an);
+		if (activeIndex >= 0)
+			return activeAnonPlaceholders[activeIndex];
 		final outerChanged = didChange;
 		didChange = false;
 		final source = an.get();
+		final slot = new AnonTieSlot(source);
+		final placeholder = TAnonymous(slotAnonRef(slot, an.toString()));
+		activeAnonRefs.push(an);
+		activeAnonPlaceholders.push(placeholder);
 		final mappedFields:Array<ClassField> = [];
-		for (field in source.fields) {
-			final mappedFieldType = apply(field.type);
-			final mappedField:ClassField = {
-				name: field.name,
-				type: mappedFieldType,
-				isPublic: field.isPublic,
-				isExtern: field.isExtern,
-				isFinal: field.isFinal,
-				isAbstract: field.isAbstract,
-				params: field.params,
-				meta: field.meta,
-				kind: field.kind,
-				expr: field.expr,
-				pos: field.pos,
-				doc: field.doc,
-				overloads: field.overloads
-			};
-			mappedFields.push(mappedField);
-		}
+		for (field in source.fields)
+			mappedFields.push(applyClassField(field));
+		final mappedStatus = applyAnonStatus(source.status);
+		activeAnonRefs.pop();
+		activeAnonPlaceholders.pop();
 		final nodeChanged = didChange;
 		didChange = outerChanged || nodeChanged;
 		if (!nodeChanged)
 			return original;
-		final updated:AnonType = {fields: mappedFields, status: source.status};
-		return TAnonymous(localAnonRef(updated, an.toString()));
+		final updated:AnonType = {fields: mappedFields, status: mappedStatus};
+		slot.set(updated);
+		return placeholder;
+	}
+
+	function applyClassField(field:ClassField):ClassField {
+		final mappedFieldType = apply(field.type);
+		final mappedParams = applyTypeParamList(field.params);
+		final mappedOverloads = applyOverloads(field.overloads);
+		final mappedField:ClassField = {
+			name: field.name,
+			type: mappedFieldType,
+			isPublic: field.isPublic,
+			isExtern: field.isExtern,
+			isFinal: field.isFinal,
+			isAbstract: field.isAbstract,
+			params: mappedParams,
+			meta: field.meta,
+			kind: field.kind,
+			expr: field.expr,
+			pos: field.pos,
+			doc: field.doc,
+			overloads: mappedOverloads
+		};
+		return mappedField;
+	}
+
+	function applyTypeParamList(params:Array<TypeParameter>):Array<TypeParameter> {
+		if (params == null || params.length == 0)
+			return params;
+		final outerChanged = didChange;
+		didChange = false;
+		final mapped:Array<TypeParameter> = [];
+		for (param in params) {
+			final mappedDefault:Null<Type> = param.defaultType == null ? null : apply(param.defaultType);
+			final entry:TypeParameter = {name: param.name, t: param.t, defaultType: mappedDefault};
+			mapped.push(entry);
+		}
+		final paramsChanged = didChange;
+		didChange = outerChanged || paramsChanged;
+		return paramsChanged ? mapped : params;
+	}
+
+	function applyOverloads(overloadsRef:Ref<Array<ClassField>>):Ref<Array<ClassField>> {
+		if (overloadsRef == null)
+			return null;
+		final overloads = overloadsRef.get();
+		if (overloads == null || overloads.length == 0)
+			return overloadsRef;
+		final outerChanged = didChange;
+		didChange = false;
+		final mapped:Array<ClassField> = [];
+		for (entry in overloads)
+			mapped.push(applyClassField(entry));
+		final overloadsChanged = didChange;
+		didChange = outerChanged || overloadsChanged;
+		return overloadsChanged ? localFieldsRef(mapped, overloadsRef.toString()) : overloadsRef;
+	}
+
+	function applyAnonStatus(status:AnonStatus):AnonStatus {
+		switch status {
+			case AExtend(tlRef):
+				final outerChanged = didChange;
+				didChange = false;
+				final mapped = applyList(tlRef.get());
+				final statusChanged = didChange;
+				didChange = outerChanged || statusChanged;
+				return statusChanged ? AExtend(localTypesRef(mapped, tlRef.toString())) : status;
+			case _:
+				return status;
+		}
 	}
 
 	function applyDynamic(original:Type, inner:Null<Type>):Type {
@@ -302,6 +377,20 @@ private class TypeParameterSubstitution {
 		return original;
 	}
 
+	function hasMonoRef(candidate:Ref<Null<Type>>):Bool {
+		for (seen in activeMonoRefs)
+			if (seen == candidate)
+				return true;
+		return false;
+	}
+
+	function findAnonRef(candidate:Ref<AnonType>):Int {
+		for (index in 0...activeAnonRefs.length)
+			if (activeAnonRefs[index] == candidate)
+				return index;
+		return -1;
+	}
+
 	static function isTypeParameterKind(kind:ClassKind):Bool {
 		switch kind {
 			case KTypeParameter(_):
@@ -315,8 +404,8 @@ private class TypeParameterSubstitution {
 		if (classesLoaded)
 			return;
 		classesLoaded = true;
-		for (ref in paramRefs)
-			paramClasses.push(ref.get());
+		for (paramRef in paramRefs)
+			paramClasses.push(paramRef.get());
 	}
 
 	static function sameTypeParameter(left:ClassType, right:ClassType):Bool {
@@ -330,8 +419,34 @@ private class TypeParameterSubstitution {
 		return true;
 	}
 
-	static function localAnonRef(value:AnonType, label:String):Ref<AnonType> {
-		final ref:Ref<AnonType> = {get: () -> value, toString: () -> label};
-		return ref;
+	static function slotAnonRef(slot:AnonTieSlot, label:String):Ref<AnonType> {
+		final anonRef:Ref<AnonType> = {get: slot.get, toString: () -> label};
+		return anonRef;
 	}
+
+	static function localTypesRef(values:Array<Type>, label:String):Ref<Array<Type>> {
+		final typesRef:Ref<Array<Type>> = {get: () -> values, toString: () -> label};
+		return typesRef;
+	}
+
+	static function localFieldsRef(values:Array<ClassField>, label:String):Ref<Array<ClassField>> {
+		final fieldsRef:Ref<Array<ClassField>> = {get: () -> values, toString: () -> label};
+		return fieldsRef;
+	}
+}
+
+/** Mutable cell used to tie back cyclic substituted `AnonType` graphs without block-bodied closures. */
+private class AnonTieSlot {
+	var target:AnonType;
+
+	public function new(initial:AnonType) {
+		target = initial;
+	}
+
+	public function set(next:AnonType):Void {
+		target = next;
+	}
+
+	public function get():AnonType
+		return target;
 }

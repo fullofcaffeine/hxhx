@@ -2,6 +2,8 @@ import haxe.macro.Type;
 import hxhx.CompilationRequestContext;
 import hxhx.Stage3Compiler;
 import hxhx.macro.MacroContextHostServices;
+import hxhx.macro.MacroTypeHandles;
+import hxhxmacrohost.MacroContextWire;
 import hxhxmacrohost.MacroTypeWire;
 import sys.FileSystem;
 import sys.io.File;
@@ -36,10 +38,9 @@ class M14MacroTypeToolsApplyTest {
 
 			final stage3Dir = writeStage3ApplyProbe(root);
 			final stage3InterpOut = runStage3ProbeInterp(root, stage3Dir);
+			runWireEndToEndTest(root);
 			final stage3NativeOut = runStage3ProbeNative(root, stage3Dir);
 			compareOutput("Stage3ApplyProbe OCaml native", stage3NativeOut, stage3InterpOut);
-
-			verifyWireTypeParameterIdentity();
 		} catch (error:Dynamic) {
 			deleteRecursive(root);
 			throw error;
@@ -699,6 +700,57 @@ class M14MacroTypeToolsApplyTest {
 			"\t\tSys.println(\"inst=\" + show(TypeTools.applyTypeParameters(TInst(arrRef, [tpT]), ps, [tStr])));",
 			"\t\tSys.println(\"anon=\" + checkAnon(ps, freshTp, tInt, tStr));",
 			"\t}",
+			"\tstatic function checkCyclicMono(ps:Array<TypeParameter>, tStr:Type):String {",
+			"\t\tfinal cell = new Stage3MonoCell();",
+			"\t\tfinal mRef:Ref<Null<Type>> = {get: cell.get, toString: () -> \"<mcyc>\"};",
+			"\t\tcell.set(TMono(mRef));",
+			"\t\treturn show(TypeTools.applyTypeParameters(TMono(mRef), ps, [tStr]));",
+			"\t}",
+			"\tstatic function checkCyclicAnonChanged(ps:Array<TypeParameter>, tpT:Type, tStr:Type):String {",
+			"\t\tfinal cell = new Stage3AnonCell();",
+			"\t\tfinal cycRef:Ref<AnonType> = {get: cell.get, toString: () -> \"<acyc>\"};",
+			"\t\tfinal cycT = TAnonymous(cycRef);",
+			"\t\tfinal body:AnonType = {fields: [mkField(\"v\", tpT), mkField(\"next\", cycT)], status: AClosed};",
+			"\t\tcell.set(body);",
+			"\t\tswitch TypeTools.applyTypeParameters(cycT, ps, [tStr]) {",
+			"\t\t\tcase TAnonymous(a):",
+			"\t\t\t\tfinal fs = a.get().fields;",
+			"\t\t\t\treturn show(fs[0].type) + \"->\" + showAnonHead(fs[1].type);",
+			"\t\t\tcase _: return \"BAD\";",
+			"\t\t}",
+			"\t}",
+			"\tstatic function showAnonHead(t:Type):String {",
+			"\t\tswitch t {",
+			"\t\t\tcase TAnonymous(a): return show(a.get().fields[0].type);",
+			"\t\t\tcase _: return \"BAD\";",
+			"\t\t}",
+			"\t}",
+			"\tstatic function checkCyclicAnonPlain(ps:Array<TypeParameter>, tInt:Type, tStr:Type):Bool {",
+			"\t\tfinal cell = new Stage3AnonCell();",
+			"\t\tfinal plainRef:Ref<AnonType> = {get: cell.get, toString: () -> \"<aplain>\"};",
+			"\t\tfinal plainT = TAnonymous(plainRef);",
+			"\t\tfinal body:AnonType = {fields: [mkField(\"n\", tInt), mkField(\"next\", plainT)], status: AClosed};",
+			"\t\tcell.set(body);",
+			"\t\tswitch TypeTools.applyTypeParameters(plainT, ps, [tStr]) {",
+			"\t\t\tcase TAnonymous(r): return r == plainRef;",
+			"\t\t\tcase _: return false;",
+			"\t\t}",
+			"\t}",
+			"\tstatic function checkExtend(ps:Array<TypeParameter>, tpT:Type, tStr:Type):String {",
+			"\t\tfinal arrRef = mkClass([], \"Array\", \"Array\", KNormal);",
+			"\t\tfinal tl:Array<Type> = [TInst(arrRef, [tpT])];",
+			"\t\tfinal tlRef:Ref<Array<Type>> = {get: () -> tl, toString: () -> \"<tl>\"};",
+			"\t\tfinal anon:AnonType = {fields: [], status: AExtend(tlRef)};",
+			"\t\tfinal extRef:Ref<AnonType> = {get: () -> anon, toString: () -> \"<ext>\"};",
+			"\t\tswitch TypeTools.applyTypeParameters(TAnonymous(extRef), ps, [tStr]) {",
+			"\t\t\tcase TAnonymous(a):",
+			"\t\t\t\tswitch a.get().status {",
+			"\t\t\t\t\tcase AExtend(mappedTl): return show(mappedTl.get()[0]);",
+			"\t\t\t\t\tcase _: return \"NO_EXT\";",
+			"\t\t\t\t}",
+			"\t\t\tcase _: return \"NO_ANON\";",
+			"\t\t}",
+			"\t}",
 			"\tstatic function checkCompounds(ps:Array<TypeParameter>, tpT:Type, tInt:Type, tStr:Type):Void {",
 			"\t\tSys.println(\"def=\" + show(TypeTools.applyTypeParameters(mkDefType(\"p.Pair\", [tpT, tStr]), ps, [tInt])));",
 			"\t\tSys.println(\"abs=\" + show(TypeTools.applyTypeParameters(mkAbsType(\"p.Wrap\", [tpT]), ps, [tInt])));",
@@ -706,11 +758,16 @@ class M14MacroTypeToolsApplyTest {
 			"\t\tSys.println(\"fun=\" + checkFun(ps, tpT, tStr));",
 			"\t\tSys.println(\"dyn=\" + show(TypeTools.applyTypeParameters(TDynamic(null), ps, [tInt])) + \",\" + show(TypeTools.applyTypeParameters(TDynamic(tpT), ps, [tInt])));",
 			"\t\tSys.println(\"mono=\" + checkMono(ps, tpT, tInt, tStr));",
+			"\t\tSys.println(\"cycles=\" + checkCyclicMono(ps, tStr) + \",\" + checkCyclicAnonChanged(ps, tpT, tStr) + \",plain=\" + checkCyclicAnonPlain(ps, tInt, tStr));",
+			"\t\tSys.println(\"extend=\" + checkExtend(ps, tpT, tStr));",
 			"\t}",
 			"\tstatic function showMono(tm:Ref<Null<Type>>):String {",
 			"\t\tfinal b:Null<Type> = tm.get();",
 			"\t\tif (b == null) return \"M(null)\";",
-			"\t\treturn \"M(\" + show(b) + \")\";",
+			"\t\tswitch b {",
+			"\t\t\tcase TMono(inner) if (inner == tm): return \"M(self)\";",
+			"\t\t\tcase _: return \"M(\" + show(b) + \")\";",
+			"\t\t}",
 			"\t}",
 			"\tstatic function showNamed(prefix:String, name:String, ps:Array<Type>):String {",
 			"\t\tif (ps.length == 0) return prefix + name;",
@@ -759,6 +816,21 @@ class M14MacroTypeToolsApplyTest {
 			"\tfinal value:Null<Type>;",
 			"\tpublic function new(value:Null<Type>) this.value = value;",
 			"\tpublic function get():Null<Type> return value;",
+			"}",
+			"private class Stage3MonoCell {",
+			"\tvar value:Null<Type> = null;",
+			"\tpublic function new() {}",
+			"\tpublic function set(next:Null<Type>):Void value = next;",
+			"\tpublic function get():Null<Type> return value;",
+			"}",
+			"private class Stage3AnonCell {",
+			"\tvar value:AnonType;",
+			"\tpublic function new() {",
+			"\t\tfinal empty:Array<ClassField> = [];",
+			"\t\tvalue = {fields: empty, status: AClosed};",
+			"\t}",
+			"\tpublic function set(next:AnonType):Void value = next;",
+			"\tpublic function get():AnonType return value;",
 			"}"
 		].join("\n"));
 		return dir;
@@ -804,61 +876,316 @@ class M14MacroTypeToolsApplyTest {
 		return run(outDir + "/out.exe", []);
 	}
 
-	/** Verify `MacroTypeServices` + `MacroTypeWire` preserve distinct `KTypeParameter` owner packs. */
-	static function verifyWireTypeParameterIdentity():Void {
-		final source = [
+	/**
+		End-to-end wire test against the real unmodified
+		`packages/hxhx-core/macro_plugin_std/haxe/macro/TypeTools.hx`, `hxhxmacrohost.MacroTypeWire`,
+		and `hxhx.macro.MacroContextHostServices`:
+		- Host (`M14MacroTypeToolsApplyTest`) runs `MacroContextHostServices` for `p.First`, `p.Mod`,
+		  and `p.CallSite`; child (`WirePluginClient`) runs with `macro_plugin_std` + `MacroTypeWire`
+		  and sends real `hxhx-macro-context.v1` requests over stdin/stdout.
+		- Verifies cross-module `p.First<T>` vs `p.Mod.First<T>` typed from a separate call-site module
+		  `p.CallSite` (declaring `module` is NOT overwritten by the call-site module, cached physical
+		  `Ref` identity holds across RPCs, and `TypeTools.applyTypeParameters` does not collide across
+		  modules in either physical or fallback owner matching).
+		- Verifies typedef (`p.Mod.Pair<T>`, `private typedef PrivAlias<T>`), private class
+		  (`PrivGen<T>`), `Null<T>`, and method `KTypeParameter` owner `(pack, module)` match upstream
+		  Haxe 4.3.7.
+		- Verifies full wire round-trip of substituted `TAnonymous` (`Pair<T>` -> `applyTypeParameters`
+		  -> `TypeTools.toString`, `TypeTools.toComplexType`, `TypeTools.follow`) succeeds without
+		  throwing `"this Ref was not given by the compiler"`.
+		- Verifies a cyclic plugin-local `TAnonymous` sent back on the wire is rejected cleanly.
+	**/
+	static function runWireEndToEndTest(root:String):Void {
+		final dir = root + "/wire_e2e";
+		FileSystem.createDirectory(dir + "/haxe/macro");
+		File.saveContent(dir + "/haxe/macro/Context.hx", [
+			"package haxe.macro;",
+			"import haxe.macro.Expr;",
+			"import haxe.macro.Type;",
+			"import hxhxmacrohost.MacroTypeWire;",
+			"class Context {",
+			"\t@:allow(haxe.macro.TypeTools)",
+			"\t@:allow(WirePluginClient)",
+			"\tstatic var types:MacroTypeWire = null;",
+			"\tpublic static function follow(t:Type, ?once:Bool):Type return types.follow(t, once == true);",
+			"\tpublic static function toComplexType(t:Null<Type>):Null<ComplexType> return types.toComplexType(t);",
+			"}"
+		].join("\n"));
+		File.saveContent(dir + "/WirePluginClient.hx", [
+			"import haxe.macro.Context;",
+			"import haxe.macro.Expr;",
+			"import haxe.macro.Printer;",
+			"import haxe.macro.Type;",
+			"import haxe.macro.TypeTools;",
+			"import hxhxmacrohost.MacroContextWire;",
+			"import hxhxmacrohost.MacroTypeWire;",
+			"class WirePluginClient {",
+			"\tstatic function require(cond:Bool, msg:String):Void {",
+			"\t\tif (!cond) throw msg;",
+			"\t}",
+			"\tstatic function pos():Position return {file: \"wire.hx\", min: 0, max: 0};",
+			"\tstatic function fieldExpr(cls:String, field:String):Expr {",
+			"\t\treturn {pos: pos(), expr: EField({pos: pos(), expr: EConst(CIdent(cls))}, field)};",
+			"\t}",
+			"\tstatic function newExpr(cls:String):Expr {",
+			"\t\treturn {pos: pos(), expr: ENew({pack: [], name: cls, sub: null, params: []}, [])};",
+			"\t}",
+			"\tstatic function rpc(payload:String):String {",
+			"\t\tSys.stdout().writeString(\"REQ:\" + StringTools.urlEncode(payload) + \"\\n\");",
+			"\t\tSys.stdout().flush();",
+			"\t\treturn StringTools.urlDecode(Sys.stdin().readLine());",
+			"\t}",
+			"\tstatic function fetchAlias(wire:MacroTypeWire, canonical:String):DefType {",
+			"\t\tSys.stdout().writeString(\"ALIAS:\" + canonical + \"\\n\");",
+			"\t\tSys.stdout().flush();",
+			"\t\tfinal payload = StringTools.urlDecode(Sys.stdin().readLine());",
+			"\t\tfinal reader = MacroContextWire.value(payload);",
+			"\t\tfinal aliasType = wire.readType(reader);",
+			"\t\treader.finish();",
+			"\t\treturn switch aliasType { case TType(r, _): r.get(); case other: throw canonical + \": \" + Std.string(other); };",
+			"\t}",
+			"\tstatic function switchSession(name:String):Void {",
+			"\t\tSys.stdout().writeString(\"SESSION:\" + name + \"\\n\");",
+			"\t\tSys.stdout().flush();",
+			"\t\tfinal ack = Sys.stdin().readLine();",
+			"\t\trequire(ack == \"OK\", \"session switch failed: \" + ack);",
+			"\t}",
+			"\tstatic function tpInfo(t:Type):{pack:String, name:String, module:String, entryRef:Ref<ClassType>} {",
+			"\t\treturn switch t {",
+			"\t\t\tcase TInst(r, _):",
+			"\t\t\t\tfinal cls = r.get();",
+			"\t\t\t\trequire(cls.kind.match(KTypeParameter(_)), \"expected KTypeParameter, got \" + Std.string(cls.kind));",
+			"\t\t\t\t{pack: cls.pack.join(\".\"), name: cls.name, module: cls.module, entryRef: r};",
+			"\t\t\tcase other: throw \"expected TInst KTypeParameter, got \" + Std.string(other);",
+			"\t\t};",
+			"\t}",
+			"\tstatic function main():Void {",
+			"\t\tfinal wire = new MacroTypeWire(rpc);",
+			"\t\tContext.types = wire;",
+			"\t\tfinal tStr = wire.typeof(fieldExpr(\"CallSite\", \"str\"));",
+			"",
+			"\t\t// 1. Cross-module KTypeParameter identity from a third call-site module (p.CallSite).",
+			"\t\tfinal directCls = switch wire.typeof(fieldExpr(\"CallSite\", \"directFirst\")) { case TInst(r, _): r.get(); case other: throw \"directFirst: \" + other; };",
+			"\t\tfinal modFirstCls = switch wire.typeof(fieldExpr(\"CallSite\", \"modFirst\")) { case TInst(r, _): r.get(); case other: throw \"modFirst: \" + other; };",
+			"\t\tfinal directTp = tpInfo(directCls.params[0].t);",
+			"\t\tfinal modFirstTp = tpInfo(modFirstCls.params[0].t);",
+			"\t\trequire(directTp.pack == \"p.First\" && directTp.name == \"T\" && directTp.module == \"p.First\",",
+			"\t\t\t\"p.First<T> owner mismatch: \" + Std.string(directTp));",
+			"\t\trequire(modFirstTp.pack == \"p.First\" && modFirstTp.name == \"T\" && modFirstTp.module == \"p.Mod\",",
+			"\t\t\t\"p.Mod.First<T> owner mismatch: \" + Std.string(modFirstTp));",
+			"\t\t// Cached physical Ref<ClassType> identity across separate wire RPCs (params vs fields.get()).",
+			"\t\tfinal fieldTp = tpInfo(directCls.fields.get()[0].type);",
+			"\t\trequire(fieldTp.entryRef == directTp.entryRef, \"wire must return identical cached Ref<ClassType> for same type-param handle\");",
+			"\t\trequire(directTp.entryRef != modFirstTp.entryRef, \"distinct cross-module type parameters must have distinct Refs\");",
+			"\t\t// Applying p.First<T> -> String must substitute p.First.T and NOT p.Mod.First.T.",
+			"\t\trequire(TypeTools.toString(TypeTools.applyTypeParameters(directCls.fields.get()[0].type, directCls.params, [tStr])) == \"String\",",
+			"\t\t\t\"p.First.value must substitute to String\");",
+			"\t\tfinal untouched = TypeTools.applyTypeParameters(modFirstCls.fields.get()[0].type, directCls.params, [tStr]);",
+			"\t\trequire(TypeTools.toString(untouched) == \"T\", \"p.Mod.First.value must not collide with p.First<T>: \" + TypeTools.toString(untouched));",
+			"\t\t// Fallback owner check (fresh Ref wrapper with same pack/name but different module) must also not collide.",
+			"\t\tfinal modClsCopy = modFirstTp.entryRef.get();",
+			"\t\tfinal freshModRef:Ref<ClassType> = {get: () -> modClsCopy, toString: () -> \"p.First.T\"};",
+			"\t\tfinal fallbackUntouched = TypeTools.applyTypeParameters(TInst(freshModRef, []), directCls.params, [tStr]);",
+			"\t\tswitch fallbackUntouched {",
+			"\t\t\tcase TInst(r, _) if (r == freshModRef):",
+			"\t\t\tcase other: throw \"fresh Ref for p.Mod.First<T> collided with p.First<T>: \" + Std.string(other);",
+			"\t\t}",
+			"",
+			"\t\t// 2. Typedef (public sub-type) and Null<T> KTypeParameter owners.",
+			"\t\tfinal pairDef = fetchAlias(wire, \"p.Mod.Pair\");",
+			"\t\tfinal pairTp = tpInfo(pairDef.params[0].t);",
+			"\t\trequire(pairTp.pack == \"p.Pair\" && pairTp.name == \"T\" && pairTp.module == \"p.Mod\",",
+			"\t\t\t\"p.Mod.Pair<T> typedef owner mismatch: \" + Std.string(pairTp));",
+			"\t\tfinal nullAbs = switch wire.typeof(fieldExpr(\"CallSite\", \"nullableInt\")) { case TAbstract(r, _): r.get(); case other: throw \"null: \" + other; };",
+			"\t\tfinal nullTp = tpInfo(nullAbs.params[0].t);",
+			"\t\trequire(nullTp.pack == \"Null\" && nullTp.name == \"T\" && nullTp.module == \"StdTypes\",",
+			"\t\t\t\"Null<T> owner mismatch: \" + Std.string(nullTp));",
+			"",
+			"\t\t// 3. Full wire round-trip on substituted TAnonymous (Pair<T> -> String).",
+			"\t\tfinal substitutedPair = TypeTools.applyTypeParameters(pairDef.type, pairDef.params, [tStr]);",
+			"\t\tfinal printed = TypeTools.toString(substitutedPair);",
+			"\t\tfinal expectedPrinted = \"{ m : (x : String) -> String, c : String, ?b : Null<String>, a : String }\";",
+			"\t\trequire(printed == expectedPrinted, \"substituted TAnonymous toString mismatch: \" + printed + \" vs \" + expectedPrinted);",
+			"\t\tfinal ct = TypeTools.toComplexType(substitutedPair);",
+			"\t\trequire(ct != null, \"substituted TAnonymous toComplexType returned null\");",
+			"\t\tswitch ct {",
+			"\t\t\tcase TAnonymous(fields):",
+			"\t\t\t\trequire(fields.length == 4, \"substituted TAnonymous toComplexType field count: \" + fields.length);",
+			"\t\t\t\tfinal printedCt = new Printer().printComplexType(ct);",
+			"\t\t\t\trequire(printedCt.indexOf(\"function m(x:String):String\") >= 0",
+			"\t\t\t\t\t&& printedCt.indexOf(\"final var c(default, never) : String\") >= 0",
+			"\t\t\t\t\t&& printedCt.indexOf(\"@:optional\") >= 0",
+			"\t\t\t\t\t&& printedCt.indexOf(\"b(default, default) : StdTypes.Null<String>\") >= 0",
+			"\t\t\t\t\t&& printedCt.indexOf(\"a(default, default) : String\") >= 0,",
+			"\t\t\t\t\t\"substituted TAnonymous toComplexType mismatch: \" + printedCt);",
+			"\t\t\tcase other: throw \"expected TAnonymous ComplexType, got \" + Std.string(other);",
+			"\t\t}",
+			"\t\tfinal followed = TypeTools.follow(substitutedPair, false);",
+			"\t\tswitch followed {",
+			"\t\t\tcase TAnonymous(a):",
+			"\t\t\t\tfinal fs = a.get().fields;",
+			"\t\t\t\trequire(fs.length == 4, \"followed substituted TAnonymous field count: \" + fs.length);",
+			"\t\t\t\trequire(TypeTools.toString(followed) == expectedPrinted, \"followed TAnonymous toString: \" + TypeTools.toString(followed));",
+			"\t\t\tcase other: throw \"expected TAnonymous from follow, got \" + Std.string(other);",
+			"\t\t}",
+			"",
+			"\t\t// 4. Cyclic plugin-local TAnonymous sent back on wire fails cleanly instead of looping.",
+			"\t\tvar cycAnon:AnonType = {fields: [], status: AClosed};",
+			"\t\tfinal cycRef:Ref<AnonType> = {get: () -> cycAnon, toString: () -> \"<cyc>\"};",
+			"\t\tfinal sampleField = switch substitutedPair { case TAnonymous(a): a.get().fields[0]; case _: throw 0; };",
+			"\t\tcycAnon = {fields: [{",
+			"\t\t\tname: \"self\", type: TAnonymous(cycRef), isPublic: true, isExtern: false, isFinal: false, isAbstract: false,",
+			"\t\t\tparams: [], meta: sampleField.meta, kind: FVar(AccNormal, AccNormal), expr: sampleField.expr, pos: sampleField.pos,",
+			"\t\t\tdoc: null, overloads: sampleField.overloads",
+			"\t\t}], status: AClosed};",
+			"\t\tvar cycErr = \"NONE\";",
+			"\t\ttry { TypeTools.toString(TAnonymous(cycRef)); } catch (e:String) { cycErr = e; }",
+			"\t\trequire(cycErr == \"macro context: invalid: cyclic plugin-local TAnonymous cannot be sent to the compiler\",",
+			"\t\t\t\"expected cyclic TAnonymous wire error, got: \" + cycErr);",
+			"",
+			"\t\t// 5. Private class, private typedef, and method KTypeParameter owners in p.Mod.",
+			"\t\tswitchSession(\"mod\");",
+			"\t\tfinal modWire = new MacroTypeWire(rpc);",
+			"\t\tfinal privGenCls = switch modWire.typeof(fieldExpr(\"Mod\", \"pg\")) { case TInst(r, _): r.get(); case other: throw \"pg: \" + other; };",
+			"\t\tfinal privGenTp = tpInfo(privGenCls.params[0].t);",
+			"\t\trequire(privGenTp.pack == \"p._Mod.PrivGen\" && privGenTp.module == \"p.Mod\", \"PrivGen<T> mismatch: \" + Std.string(privGenTp));",
+			"\t\tfinal privAliasDef = fetchAlias(modWire, \"p.Mod.PrivAlias\");",
+			"\t\tfinal privAliasTp = tpInfo(privAliasDef.params[0].t);",
+			"\t\trequire(privAliasTp.pack == \"p._Mod.PrivAlias\" && privAliasTp.module == \"p.Mod\", \"PrivAlias<T> mismatch: \" + Std.string(privAliasTp));",
+			"\t\tfinal modClassCls = switch modWire.typeof(newExpr(\"Mod\")) { case TInst(r, _): r.get(); case other: throw \"Mod: \" + other; };",
+			"\t\tvar shadowTpChecked = false;",
+			"\t\tfor (field in modClassCls.fields.get()) {",
+			"\t\t\tif (field.name == \"shadow\") {",
+			"\t\t\t\tswitch field.type {",
+			"\t\t\t\t\tcase TFun([arg], _):",
+			"\t\t\t\t\t\tfinal stp = tpInfo(arg.t);",
+			"\t\t\t\t\t\trequire(stp.pack == \"shadow\" && stp.name == \"T\" && stp.module == \"p.Mod\",",
+			"\t\t\t\t\t\t\t\"method shadow<T> mismatch: \" + Std.string(stp));",
+			"\t\t\t\t\t\tshadowTpChecked = true;",
+			"\t\t\t\t\tcase other: throw \"shadow field type: \" + Std.string(other);",
+			"\t\t\t\t}",
+			"\t\t\t}",
+			"\t\t}",
+			"\t\trequire(shadowTpChecked, \"Mod.shadow method KTypeParameter was not checked\");",
+			"\t\tSys.stdout().writeString(\"WIRE_E2E:PASS\\n\");",
+			"\t\tSys.stdout().flush();",
+			"\t}",
+			"}"
+		].join("\n"));
+
+		// Compiler host side: build multi-module TyperIndex + MacroContextHostServices.
+		function parseMod(path:String, file:String, src:String):ResolvedModule {
+			return new ResolvedModule(path, file, ParserStage.parse(src, file));
+		}
+		final firstMod = parseMod("p.First", "p/First.hx", ["package p;", "class First<T> { public var value:T; }"].join("\n"));
+		final modMod = parseMod("p.Mod", "p/Mod.hx", [
 			"package p;",
 			"class First<T> { public var value:T; }",
-			"class Second<T> { public var value:T; }",
 			"private class PrivGen<T> { public var value:T; }",
+			"typedef Pair<T> = { var a:T; @:optional var b:T; final c:T; function m(x:T):T; };",
+			"private typedef PrivAlias<T> = { var v:T; };",
 			"class Mod {",
-			"\tstatic final f:First<Int> = null;",
-			"\tstatic final s:Second<Int> = null;",
-			"\tstatic final g:PrivGen<Int> = null;",
+			"\tpublic static final pg:PrivGen<Int> = null;",
+			"\tpublic static final pa:PrivAlias<Int> = null;",
+			"\tpublic function new() {}",
+			"\tpublic function shadow<T>(x:T):T return x;",
 			"}"
-		].join("\n");
-		final file = "p/Mod.hx";
-		final parsed = ParserStage.parse(source, file);
-		final resolved = new ResolvedModule("p.Mod", file, parsed);
-		final index = TyperIndex.buildHeaders([resolved]);
+		].join("\n"));
+		final callSiteMod = parseMod("p.CallSite", "p/CallSite.hx", [
+			"package p;",
+			"import p.Mod;",
+			"import p.First;",
+			"class CallSite {",
+			"\tstatic final directFirst:p.First<Int> = null;",
+			"\tstatic final modFirst:p.Mod.First<Int> = null;",
+			"\tstatic final pair:p.Mod.Pair<Int> = null;",
+			"\tstatic final nullableInt:Null<Int> = null;",
+			"\tstatic final str:String = \"\";",
+			"}"
+		].join("\n"));
+		final modules = [firstMod, modMod, callSiteMod];
+		final index = TyperIndex.buildHeaders(modules);
 		final std = sys.FileSystem.absolutePath(M14Stage0StdPath.locate());
 		final loader = new ModuleLoader([std], new haxe.ds.StringMap<String>(), index, _ -> false);
-		loader.markResolvedAlready([resolved]);
-		final declaration = parsed.getDecl();
-		final directives = HxModuleDecl.getDirectives(declaration);
-		final resolvedDirectives = TyperStage.resolveModuleDirectives(directives, "p", "Mod", index, loader);
-		final typer:hxhx.macro.MacroCallTyper = {
-			context: new TyperContext(index, file, "p.Mod", "p", directives, "Mod", loader, resolvedDirectives),
-			loader: loader
-		};
-		final services = MacroContextHostServices.forCall(file, null, typer);
-		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
+		loader.markResolvedAlready(modules);
 
-		function paramPack(expr:haxe.macro.Expr):String {
-			return switch wire.typeof(expr) {
-				case TInst(ref, _):
-					final ps = ref.get().params;
-					require(ps.length == 1, "expected 1 type parameter");
-					switch ps[0].t {
-						case TInst(tpRef, _):
-							final tpCls = tpRef.get();
-							require(tpCls.kind.match(KTypeParameter(_)), "expected KTypeParameter");
-							tpCls.pack.join(".") + ":" + tpCls.name;
-						case other:
-							throw "expected TInst KTypeParameter, got " + other;
-					}
-				case other:
-					throw "expected TInst, got " + other;
+		function hostServicesFor(mod:ResolvedModule, pkg:String, name:String):hxhx.macro.MacroContextServices {
+			final decl = ResolvedModule.getParsed(mod).getDecl();
+			final dirs = HxModuleDecl.getDirectives(decl);
+			final rdirs = TyperStage.resolveModuleDirectives(dirs, pkg, name, index, loader);
+			final file = ResolvedModule.getFilePath(mod);
+			final typer:hxhx.macro.MacroCallTyper = {
+				context: new TyperContext(index, file, ResolvedModule.getModulePath(mod), pkg, dirs, name, loader, rdirs),
+				loader: loader
 			};
+			return MacroContextHostServices.forCall(file, null, typer);
 		}
 
-		final firstPack = paramPack(macro Mod.f);
-		final secondPack = paramPack(macro Mod.s);
-		final privPack = paramPack(macro Mod.g);
-		require(firstPack == "p.First:T", "First<T> owner pack mismatch: " + firstPack);
-		require(secondPack == "p.Second:T", "Second<T> owner pack mismatch: " + secondPack);
-		require(privPack == "p._Mod.PrivGen:T", "PrivGen<T> owner pack mismatch: " + privPack);
-		require(firstPack != secondPack, "First<T> and Second<T> must have distinct owner packs");
+		var activeServices = hostServicesFor(callSiteMod, "p", "CallSite");
+		final process = new sys.io.Process("haxe", [
+			"-cp",
+			"packages/hxhx-core/macro_plugin_std",
+			"-cp",
+			dir,
+			"-cp",
+			"packages/hxhx-core/src",
+			"-main",
+			"WirePluginClient",
+			"--interp"
+		]);
+		var passed = false;
+		try {
+			while (true) {
+				final line = process.stdout.readLine();
+				if (line == "WIRE_E2E:PASS") {
+					passed = true;
+					break;
+				} else if (StringTools.startsWith(line, "SESSION:")) {
+					final target = line.substr("SESSION:".length);
+					require(target == "mod", "unknown wire test session: " + target);
+					activeServices = hostServicesFor(modMod, "p", "Mod");
+					process.stdin.writeString("OK\n");
+					process.stdin.flush();
+				} else if (StringTools.startsWith(line, "ALIAS:")) {
+					final canonical = line.substr("ALIAS:".length);
+					final decl = index.getTypeDeclaration(canonical);
+					require(decl != null, "missing typedef declaration: " + canonical);
+					final declCtx = decl.getContext();
+					final paramIds = decl.getParameterIds();
+					final bodyCtx:TyTypeDeclaration.TyTypeResolutionContext = {
+						packagePath: declCtx.packagePath,
+						modulePath: declCtx.modulePath,
+						directives: declCtx.directives,
+						filePath: declCtx.filePath,
+						position: declCtx.position,
+						parameters: paramIds
+					};
+					final resolvedBody = index.resolveTypeUse(TyType.unresolved(decl.getShortName(), [for (id in paramIds) TyType.typeParameter(id)]), bodyCtx)
+						.getType();
+					final aliasDef = new TyAliasDefinition(decl);
+					aliasDef.bind(resolvedBody);
+					TyAliasDefinition.seal([aliasDef]);
+					final writer = MacroContextWire.response();
+					writer.string("TType");
+					writer.int(MacroTypeHandles.issue("typedef:" + aliasDef.getCanonicalName(), Alias(aliasDef)));
+					writer.string(declCtx.packagePath + "." + decl.getShortName());
+					writer.count(0);
+					process.stdin.writeString(StringTools.urlEncode(writer.toString()) + "\n");
+					process.stdin.flush();
+				} else if (StringTools.startsWith(line, "REQ:")) {
+					final request = StringTools.urlDecode(line.substr("REQ:".length));
+					final response = MacroContextHostServices.handle(activeServices, request);
+					process.stdin.writeString(StringTools.urlEncode(response) + "\n");
+					process.stdin.flush();
+				} else {
+					throw "unexpected line from WirePluginClient: " + line;
+				}
+			}
+		} catch (eof:haxe.io.Eof) {}
+		final errors = process.stderr.readAll().toString();
+		final code = process.exitCode();
+		process.close();
+		require(code == 0 && passed, "WirePluginClient failed (exit=" + code + "):\n" + errors);
 	}
 
 	static function compareOutput(label:String, actual:String, expected:String):Void {
