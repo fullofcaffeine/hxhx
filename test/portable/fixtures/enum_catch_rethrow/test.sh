@@ -41,7 +41,7 @@ for (const control of controls) {
 	const origin = payload?.enumCatchOrigin
 	const chain = report.controlCatches.find(item => item.id === origin?.chainId)
 	const clause = chain?.clauses.find(item => item.id === origin?.clauseId)
-	if (control.pipelineRevision !== 'ocaml-function-plans-v119'
+	if (control.pipelineRevision !== 'ocaml-function-plans-v120'
 		|| payload?.conversion !== 'preserve-enum-catch-throw-carrier'
 		|| payload.proofId !== control.proofId
 		|| payload.inputRepresentationId !== `control-representation:enum-catch-v1:${payload.inputSemanticTypeId}`

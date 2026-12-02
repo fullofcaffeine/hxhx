@@ -27,8 +27,8 @@ enum abstract OcamlLocalCarrierConversion(String) from String to String {
 	/** An exact non-null Haxe Int must enter `Obj.t` through `Obj.repr`. */
 	final BoxExactIntToNullableInt = "box-exact-int-to-nullable-int";
 
-	/** A flow-refined `Null<Int>` read must reject null before returning `int`. */
-	final CheckedUnboxNullableInt = "checked-unbox-nullable-int";
+	/** A `Null<Int>` read unboxes `null` to default `0` and boxed ints to `int`. */
+	final UnboxNullableInt = "unbox-nullable-int";
 
 	/** A null sentinel or existing exact `Null<Bool>` already uses `Obj.t`. */
 	final PreserveNullableBoolCarrier = "preserve-nullable-bool-carrier";
@@ -70,7 +70,7 @@ enum abstract OcamlLocalCarrierConversion(String) from String to String {
 /** Unsafe target mechanism justified by one admitted local conversion. */
 enum abstract OcamlUnsafeOperationKind(String) from String to String {
 	final ObjReprExactInt = "obj-repr-exact-int";
-	final CheckedNullableIntUnwrap = "checked-nullable-int-unwrap";
+	final UnboxNullableInt = "unbox-nullable-int";
 	final ObjReprExactBool = "obj-repr-exact-bool";
 	final NullableBoolTruthiness = "nullable-bool-truthiness";
 	final ObjReprConcreteToDynamic = "obj-repr-concrete-to-dynamic";
@@ -463,9 +463,9 @@ class OcamlLocalRepresentationPlan {
 			case BoxExactIntToNullableInt:
 				requireConversionShape(decision, "Int", "int", "Null<Int>", "Obj.t");
 				requireUnsafeOperation(decision, OcamlUnsafeOperationKind.ObjReprExactInt);
-			case CheckedUnboxNullableInt:
+			case UnboxNullableInt:
 				requireConversionShape(decision, "Null<Int>", "Obj.t", "Int", "int");
-				requireUnsafeOperation(decision, OcamlUnsafeOperationKind.CheckedNullableIntUnwrap);
+				requireUnsafeOperation(decision, OcamlUnsafeOperationKind.UnboxNullableInt);
 			case PreserveNullableBoolCarrier:
 				requireConversionShape(decision, "Null<Bool>", "Obj.t", "Null<Bool>", "Obj.t");
 				if (decision.unsafeOperation != null)
@@ -482,7 +482,7 @@ class OcamlLocalRepresentationPlan {
 				throw 'reflaxe.ocaml [ocaml-representation:invalid-nullable-primitive-conversion]: occurrence "${decision.id}" uses ${decision.conversion} instead of an exact $semanticTypeId conversion';
 		}
 		final conversionFamily = switch (decision.conversion) {
-			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt: "Null<Int>";
+			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt: "Null<Int>";
 			case PreserveNullableBoolCarrier, BoxExactBoolToNullableBool, NullableBoolTruthiness: "Null<Bool>";
 			case PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToDynamic: "Dynamic";
 			case LegacyCoercion, Identity: semanticTypeId;
@@ -520,7 +520,7 @@ class OcamlLocalRepresentationPlan {
 					throw 'reflaxe.ocaml [ocaml-representation:wrong-conversion-carrier]: enum Dynamic occurrence "${decision.id}" must produce Dynamic/${OcamlEnumDynamicCarrier.DYNAMIC_CARRIER}';
 				}
 				requireUnsafeOperation(decision, OcamlUnsafeOperationKind.BoxExactEnumToDynamic);
-			case LegacyCoercion, Identity, PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt, PreserveNullableBoolCarrier,
+			case LegacyCoercion, Identity, PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt, PreserveNullableBoolCarrier,
 				BoxExactBoolToNullableBool, NullableBoolTruthiness:
 				throw 'reflaxe.ocaml [ocaml-representation:invalid-dynamic-conversion]: occurrence "${decision.id}" uses ${decision.conversion} instead of an exact Dynamic conversion';
 		}

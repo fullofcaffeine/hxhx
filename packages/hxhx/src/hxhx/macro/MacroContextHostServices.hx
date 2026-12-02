@@ -1,8 +1,10 @@
 package hxhx.macro;
 
+import haxe.io.Path;
 import haxe.macro.Expr;
 import hxhx.macro.MacroDefinitionImport.MacroDefinitionError;
 import hxhxmacrohost.MacroContextWire;
+import hxhxmacrohost.MacroContextWire.MacroWireMessage;
 
 /**
 	The compiler's answers to the Context requests of one macro call.
@@ -27,8 +29,32 @@ typedef MacroContextServices = {
 	/** Record a compiler info message at `position`. */
 	final info:(message:String, position:Position) -> Void;
 
+	/** Return recorded compiler warning/info messages. */
+	final getMessages:() -> Array<MacroWireMessage>;
+
+	/** Replace recorded compiler warning/info messages (used by `Context.filterMessages`). */
+	final replaceMessages:(messages:Array<MacroWireMessage>) -> Void;
+
+	/** Allocate and register a hook ID for `kind` (`afterTyping`, `onGenerate`, `afterGenerate`). */
+	final registerHook:(kind:String) -> Int;
+
 	/** Record an external file dependency for `modulePath`. */
 	final registerModuleDependency:(modulePath:String, externFile:String) -> Void;
+
+	/** Set a compiler define (`Compiler.define`). */
+	final compilerDefine:(flag:String, value:Null<String>) -> Void;
+
+	/** Add a compiler classpath (`Compiler.addClassPath`). */
+	final compilerAddClassPath:(path:String) -> Void;
+
+	/** Include a module or package (`Compiler.include`); throws `MacroContextIncludeError` when `strict` finds nothing. */
+	final compilerInclude:(pack:String, rec:Bool, ignored:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool) -> Void;
+
+	/** Register a global metadata rule (`Compiler.addGlobalMetadata`). */
+	final compilerAddGlobalMetadata:(pathFilter:String, metadata:String, recursive:Bool, toTypes:Bool, toFields:Bool) -> Void;
+
+	/** Queue a generated OCaml module (`Compiler.emitOcamlModule`). */
+	final compilerEmitOcamlModule:(name:String, source:String) -> Void;
 
 	/** One expression parsed from `code`; throws `MacroContextParseError` for invalid code. */
 	final parse:(code:String, position:Position) -> Expr;
@@ -45,6 +71,15 @@ typedef MacroContextServices = {
 
 /** Invalid code given to `Context.parse` or `Context.parseInlineString`. */
 class MacroContextParseError {
+	public final message:String;
+
+	public function new(message:String) {
+		this.message = message;
+	}
+}
+
+/** Package/module not found during strict `Compiler.include`. */
+class MacroContextIncludeError {
 	public final message:String;
 
 	public function new(message:String) {
@@ -117,11 +152,62 @@ class MacroContextHostServices {
 					reader.finish();
 					services.info(message, position);
 					return MacroContextWire.respondUnit();
+				case MacroContextWire.GET_MESSAGES:
+					reader.finish();
+					return MacroContextWire.respondMessages(services.getMessages());
+				case MacroContextWire.REPLACE_MESSAGES:
+					final messages = MacroContextWire.readMessagesFrom(reader);
+					reader.finish();
+					services.replaceMessages(messages);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.REGISTER_HOOK:
+					final kind = reader.string();
+					reader.finish();
+					return MacroContextWire.respondInt(services.registerHook(kind));
 				case MacroContextWire.REGISTER_MODULE_DEPENDENCY:
 					final modulePath = reader.string();
 					final externFile = reader.string();
 					reader.finish();
 					services.registerModuleDependency(modulePath, externFile);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_DEFINE:
+					final flag = reader.string();
+					final value = reader.optionalString();
+					reader.finish();
+					services.compilerDefine(flag, value);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_ADD_CLASS_PATH:
+					final path = reader.string();
+					reader.finish();
+					services.compilerAddClassPath(path);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_INCLUDE:
+					final pack = reader.string();
+					final rec = reader.bool();
+					final ignored = MacroContextWire.readOptionalStringsFrom(reader);
+					final classPaths = MacroContextWire.readOptionalStringsFrom(reader);
+					final strict = reader.bool();
+					reader.finish();
+					try {
+						services.compilerInclude(pack, rec, ignored, classPaths, strict);
+						return MacroContextWire.respondUnit();
+					} catch (error:MacroContextIncludeError) {
+						return MacroContextWire.respondError(MacroContextWire.ERROR, error.message, services.currentPos());
+					}
+				case MacroContextWire.COMPILER_ADD_GLOBAL_METADATA:
+					final pathFilter = reader.string();
+					final metadata = reader.string();
+					final recursive = reader.bool();
+					final toTypes = reader.bool();
+					final toFields = reader.bool();
+					reader.finish();
+					services.compilerAddGlobalMetadata(pathFilter, metadata, recursive, toTypes, toFields);
+					return MacroContextWire.respondUnit();
+				case MacroContextWire.COMPILER_EMIT_OCAML_MODULE:
+					final name = reader.string();
+					final source = reader.string();
+					reader.finish();
+					services.compilerEmitOcamlModule(name, source);
 					return MacroContextWire.respondUnit();
 				case MacroContextWire.PARSE | MacroContextWire.PARSE_INLINE_STRING:
 					final code = reader.string();
@@ -191,7 +277,7 @@ class MacroContextHostServices {
 		the compilation's defines in `MacroState`, the modules it defines (`MacroState.defineModule`),
 		and, with `typer`, the types at the call site. Type handles of earlier calls become stale.
 	**/
-	public static function forCall(filePath:String, anchor:Null<HxPos>, ?typer:MacroCallTyper):MacroContextServices {
+	public static function forCall(filePath:String, anchor:Null<HxPos>, ?typer:MacroCallTyper, ?baseClassPaths:Array<String>):MacroContextServices {
 		MacroTypeHandles.beginCall();
 		return {
 			currentPos: () -> {
@@ -203,7 +289,16 @@ class MacroContextHostServices {
 			definedValue: name -> MacroState.contextDefinedValue(defineName(name)),
 			warning: (message, position) -> recordMessage("warning", message, position, filePath),
 			info: (message, position) -> recordMessage("info", message, position, filePath),
+			getMessages: () -> readRecordedMessages(),
+			replaceMessages: messages -> writeRecordedMessages(messages, filePath),
+			registerHook: kind -> allocateHook(kind),
 			registerModuleDependency: (modulePath, externFile) -> MacroState.registerModuleDependency(modulePath, externFile),
+			compilerDefine: (flag, value) -> MacroState.setDefine(defineName(flag), value == null ? "1" : value),
+			compilerAddClassPath: path -> MacroState.addClassPath(path),
+			compilerInclude: (pack, rec, ignored, classPaths, strict) -> includePackageOrModule(pack, rec, ignored, classPaths, strict, baseClassPaths),
+			compilerAddGlobalMetadata: (pathFilter, metadata, recursive, toTypes,
+				toFields) -> MacroState.registerGlobalMetadata(pathFilter, metadata, recursive, toTypes, toFields),
+			compilerEmitOcamlModule: (name, source) -> MacroState.emitOcamlModule(name, source),
 			parse: (code, position) -> {
 				// Upstream's lexer evaluates `#if` in the text with the same defines (haxe_ocaml-w1zmu).
 				// The filter keeps every offset, so positions inside the text stay where they were.
@@ -248,5 +343,217 @@ class MacroContextHostServices {
 		final min = position == null || position.min < 0 ? 0 : position.min;
 		final max = position == null || position.max < min ? min : position.max;
 		MacroState.addMessage(kind, message, {file: file, min: min, max: max});
+	}
+
+	static function readRecordedMessages():Array<MacroWireMessage> {
+		final out = new Array<MacroWireMessage>();
+		for (entry in MacroState.listMessages()) {
+			final pos:Position = {file: entry.pos.file, min: entry.pos.min, max: entry.pos.max};
+			out.push({kind: entry.kind, msg: entry.msg, pos: pos});
+		}
+		return out;
+	}
+
+	static function writeRecordedMessages(messages:Array<MacroWireMessage>, fallbackFile:String):Void {
+		final next = new Array<MacroState.MacroMessageSnapshot>();
+		for (entry in messages) {
+			final file = entry.pos == null || entry.pos.file == null || entry.pos.file.length == 0 ? fallbackFile : entry.pos.file;
+			final min = entry.pos == null || entry.pos.min < 0 ? 0 : entry.pos.min;
+			final max = entry.pos == null || entry.pos.max < min ? min : entry.pos.max;
+			next.push({kind: entry.kind, msg: entry.msg, pos: {file: file, min: min, max: max}});
+		}
+		MacroState.replaceMessages(next);
+	}
+
+	/**
+		Allocate the next unused integer ID for hook `kind` and register it in `MacroState`.
+		Computing `max(existing) + 1` avoids adding extra static counter state while staying
+		disjoint from any builtin hook already registered in the same request.
+	**/
+	static function allocateHook(kind:String):Int {
+		final existing = switch kind {
+			case "afterTyping": MacroState.listAfterTypingHookIds();
+			case "onGenerate": MacroState.listOnGenerateHookIds();
+			case "afterGenerate": MacroState.listAfterGenerateHookIds();
+			case _:
+				throw "unsupported macro hook kind `" + kind + "`";
+		};
+		var nextId = 0;
+		for (id in existing)
+			if (id >= nextId)
+				nextId = id + 1;
+		MacroState.registerHook(kind, nextId);
+		return nextId;
+	}
+
+	/**
+		Enumerate `.hx` modules matching `Compiler.include(pack, rec, ignore, classPaths, strict)`
+		and register each discovered module path with `MacroState.includeModule`.
+
+		Why
+		- `ResolverStage.parseProjectRoots` resolves `.hx` module paths, not raw package directories.
+		  Passing a package name like `"my.pkg"` directly to `MacroState.includeModule` would fail
+		  resolution with `import_missing my.pkg`.
+		- Enumerating modules on the compiler side respects `rec`, exact and trailing-`*` `ignore`
+		  filters, explicit `classPaths` overrides, single-module includes, and `strict` failure
+		  reporting matching upstream Haxe 4.3.7 (`std/haxe/macro/Compiler.hx`).
+	**/
+	static function includePackageOrModule(pack:String, rec:Bool, ignored:Null<Array<String>>, explicitClassPaths:Null<Array<String>>, strict:Bool,
+			baseClassPaths:Null<Array<String>>):Void {
+		final normalizedPack = normalizeModulePath(pack);
+		final ignoreExact = new Array<String>();
+		final ignoreWildcard = new Array<String>();
+		if (ignored != null) {
+			for (rawRule in ignored) {
+				final rule = normalizeModulePath(rawRule);
+				if (rule.length == 0)
+					continue;
+				if (StringTools.endsWith(rule, "*"))
+					ignoreWildcard.push(rule.substr(0, rule.length - 1))
+				else
+					ignoreExact.push(rule);
+			}
+		}
+		function shouldIgnore(candidate:String):Bool {
+			if (ignoreExact.indexOf(candidate) >= 0)
+				return true;
+			for (prefix in ignoreWildcard)
+				if (StringTools.startsWith(candidate, prefix))
+					return true;
+			return false;
+		}
+
+		final configuredCwd = readConfiguredCwd(MacroState.getCompilerConfigurationSnapshot().args);
+		final searchPaths = explicitClassPaths != null ? normalizeClassPathList(explicitClassPaths, configuredCwd) : defaultIncludeClassPaths(baseClassPaths);
+		final matched = new Array<String>();
+		final seen = new Map<String, Bool>();
+		var found = false;
+
+		function recordModule(modulePath:String):Void {
+			if (modulePath.length == 0 || shouldIgnore(modulePath) || seen.exists(modulePath))
+				return;
+			seen.set(modulePath, true);
+			matched.push(modulePath);
+		}
+
+		function walkPackageDirectory(dirPath:String, prefix:String):Void {
+			final entries = sys.FileSystem.readDirectory(dirPath);
+			entries.sort((left, right) -> left < right ? -1 : (left > right ? 1 : 0));
+			for (entry in entries) {
+				if (entry == null || entry.length == 0 || entry == "import.hx")
+					continue;
+				final full = Path.join([dirPath, entry]);
+				if (StringTools.endsWith(entry, ".hx")) {
+					final stem = entry.substr(0, entry.length - 3);
+					if (stem.length > 0 && stem.indexOf(".") < 0 && !sys.FileSystem.isDirectory(full))
+						recordModule(prefix + stem);
+				} else if (rec && sys.FileSystem.exists(full) && sys.FileSystem.isDirectory(full)) {
+					final subPack = prefix + entry;
+					if (!shouldIgnore(subPack))
+						walkPackageDirectory(full, subPack + ".");
+				}
+			}
+		}
+
+		final relParts = normalizedPack.length == 0 ? [] : normalizedPack.split(".");
+		for (cp in searchPaths) {
+			if (normalizedPack.length > 0) {
+				final moduleFile = Path.join([cp].concat(relParts)) + ".hx";
+				if (sys.FileSystem.exists(moduleFile) && !sys.FileSystem.isDirectory(moduleFile)) {
+					found = true;
+					recordModule(normalizedPack);
+				}
+			}
+			final dirPath = normalizedPack.length == 0 ? cp : Path.join([cp].concat(relParts));
+			if (sys.FileSystem.exists(dirPath) && sys.FileSystem.isDirectory(dirPath)) {
+				found = true;
+				walkPackageDirectory(dirPath, normalizedPack.length == 0 ? "" : normalizedPack + ".");
+			}
+		}
+
+		if (strict && !found)
+			throw new MacroContextIncludeError('Package "' + normalizedPack + '" was not found in any of class paths');
+		for (modulePath in matched)
+			MacroState.includeModule(modulePath);
+	}
+
+	static function normalizeModulePath(raw:Null<String>):String {
+		if (raw == null)
+			return "";
+		return StringTools.trim(StringTools.replace(StringTools.replace(raw, "\\", "."), "/", "."));
+	}
+
+	static function normalizeClassPath(raw:Null<String>):String {
+		if (raw == null)
+			return "";
+		var cp = StringTools.trim(StringTools.replace(raw, "\\", "/"));
+		while (cp.length > 1 && StringTools.endsWith(cp, "/"))
+			cp = cp.substr(0, cp.length - 1);
+		return cp.length == 0 ? "." : cp;
+	}
+
+	static function readConfiguredCwd(args:Array<String>):Null<String> {
+		var cwd:Null<String> = null;
+		var i = 0;
+		while (i < args.length) {
+			final arg = args[i];
+			if ((arg == "--cwd" || arg == "-C") && i + 1 < args.length) {
+				cwd = args[i + 1];
+				i += 2;
+				continue;
+			}
+			i++;
+		}
+		return cwd;
+	}
+
+	static function resolveWithCwd(raw:String, cwd:Null<String>):String {
+		if (cwd != null && cwd.length > 0 && !Path.isAbsolute(raw))
+			return Path.join([cwd, raw]);
+		return raw;
+	}
+
+	static function normalizeClassPathList(paths:Array<String>, cwd:Null<String>):Array<String> {
+		final out = new Array<String>();
+		for (raw in paths) {
+			if (raw == null)
+				continue;
+			final normalized = normalizeClassPath(resolveWithCwd(raw, cwd));
+			if (out.indexOf(normalized) < 0)
+				out.push(normalized);
+		}
+		return out;
+	}
+
+	static function defaultIncludeClassPaths(baseClassPaths:Null<Array<String>>):Array<String> {
+		final out = new Array<String>();
+		function pushNormalized(raw:Null<String>):Void {
+			if (raw == null)
+				return;
+			final normalized = normalizeClassPath(raw);
+			if (out.indexOf(normalized) < 0)
+				out.push(normalized);
+		}
+		final cfg = MacroState.getCompilerConfigurationSnapshot();
+		final cwd = readConfiguredCwd(cfg.args);
+		for (cp in MacroState.listClassPaths())
+			pushNormalized(resolveWithCwd(cp, cwd));
+		if (baseClassPaths != null) {
+			for (cp in baseClassPaths)
+				pushNormalized(resolveWithCwd(cp, cwd));
+		}
+		var i = 0;
+		while (i < cfg.args.length) {
+			final arg = cfg.args[i];
+			if ((arg == "-cp" || arg == "-p" || arg == "--class-path") && i + 1 < cfg.args.length) {
+				pushNormalized(resolveWithCwd(cfg.args[i + 1], cwd));
+				i += 2;
+				continue;
+			}
+			i++;
+		}
+		for (cp in cfg.stdPath)
+			pushNormalized(cp);
+		return out;
 	}
 }

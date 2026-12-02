@@ -114,7 +114,7 @@ class ReflaxeOcamlInspection {
 	static inline final INT_UNARY_MODEL = "typed-ocaml-int-unary-v1";
 	static inline final INT_UNARY_PROOF_ID = "int-unary-runtime-use-v1";
 	static inline final DYNAMIC_BOOL_LITERAL_CAPABILITY = "haxe-dynamic-bool-literal";
-	static inline final FUNCTION_PLAN_PIPELINE_REVISION = "ocaml-function-plans-v119";
+	static inline final FUNCTION_PLAN_PIPELINE_REVISION = "ocaml-function-plans-v120";
 	static inline final NESTED_FUNCTION_PIPELINE_REVISION = "ocaml-nested-function-plans-v37";
 	static inline final STANDALONE_EXPRESSION_PIPELINE_REVISION = "ocaml-standalone-expression-plans-v21";
 
@@ -3303,15 +3303,24 @@ class ReflaxeOcamlInspection {
 					|| value.outputCarrierTypeId != "Obj.t"
 					|| value.proofId != "nullable-int-call-box-v1")
 					throw '$owner has an invalid exact Int-to-Null<Int> boxing crossing.';
-			case "checked-unbox-nullable-int":
+			case "unbox-nullable-int":
 				if (value.index < -1
 					|| value.parameterOptional
 					|| value.inputSemanticTypeId != "Null<Int>"
 					|| value.inputCarrierTypeId != "Obj.t"
 					|| value.outputSemanticTypeId != "Int"
 					|| value.outputCarrierTypeId != "int"
-					|| value.proofId != "nullable-int-call-checked-unbox-v1")
-					throw '$owner has an invalid checked Null<Int>-to-Int result crossing.';
+					|| value.proofId != "nullable-primitive-call-unbox-v1")
+					throw '$owner has an invalid Null<Int>-to-Int unbox crossing.';
+			case "unbox-nullable-bool":
+				if (value.index < -1
+					|| value.parameterOptional
+					|| value.inputSemanticTypeId != "Null<Bool>"
+					|| value.inputCarrierTypeId != "Obj.t"
+					|| value.outputSemanticTypeId != "Bool"
+					|| value.outputCarrierTypeId != "bool"
+					|| value.proofId != "nullable-primitive-call-unbox-v1")
+					throw '$owner has an invalid Null<Bool>-to-Bool unbox crossing.';
 			case "preserve-nullable-bool-carrier":
 				if (!sameSides
 					|| value.inputSemanticTypeId != "Null<Bool>"

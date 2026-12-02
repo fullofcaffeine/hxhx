@@ -157,6 +157,10 @@ class Stage3OcamlEnumPlan {
 			&& type.getTypeArguments().length == 1
 			&& !type.hasUnknownComponent())
 			return RuntimeTypeValue;
+		// `haxe.macro.Expr.Position` is an opaque `@:coreType` abstract whose plugin runtime
+		// value is an `HxAnon` `{file, min, max}` record (`Obj.t`).
+		if (nominal != null && nominal.getCanonicalName() == "haxe.macro.Expr.Position" && type.getTypeArguments().length == 0)
+			return DynamicValue;
 		// Enum values use HxEnum's existing boxed boundary.
 		// The request catalog must prove this exact nominal owner is an enum.
 		if (nominal != null && type.getTypeArguments().length == 0)

@@ -369,7 +369,7 @@ class CallPlanFixture {
 				};
 			case Identity:
 				throw "fixture nullable occurrence must select preserve or box";
-			case CheckedUnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool, MaterializeOmittedNullableInt,
+			case UnboxNullableInt, PreserveNullableBoolCarrier, BoxExactBoolToNullableBool, UnboxNullableBool, MaterializeOmittedNullableInt,
 				MaterializeOmittedNullableBool, MaterializeOmittedString, MaterializeOmittedDynamic, MaterializeExplicitNullString,
 				MaterializeExplicitNullDynamic, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToNullableEnum:
 				throw "fixture nullable Int occurrence received a nullable Bool conversion";
@@ -424,14 +424,14 @@ class CallPlanFixture {
 				};
 			case Identity:
 				throw "fixture nullable Bool occurrence must select preserve or box";
-			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, CheckedUnboxNullableInt, MaterializeOmittedNullableInt, MaterializeOmittedNullableBool,
-				MaterializeOmittedString, MaterializeOmittedDynamic, MaterializeExplicitNullString, MaterializeExplicitNullDynamic, PreserveDynamicCarrier,
-				BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToNullableEnum:
+			case PreserveNullableIntCarrier, BoxExactIntToNullableInt, UnboxNullableInt, UnboxNullableBool, MaterializeOmittedNullableInt,
+				MaterializeOmittedNullableBool, MaterializeOmittedString, MaterializeOmittedDynamic, MaterializeExplicitNullString,
+				MaterializeExplicitNullDynamic, PreserveDynamicCarrier, BoxConcreteToDynamic, BoxExactBoolToDynamic, BoxExactEnumToNullableEnum:
 				throw "fixture nullable Bool occurrence received a nullable Int conversion";
 		};
 	}
 
-	static function checkedNullableIntValue(index:Int):OcamlCallValuePlan {
+	static function unboxedNullableIntValue(index:Int):OcamlCallValuePlan {
 		return {
 			index: index,
 			parameterOptional: false,
@@ -441,9 +441,25 @@ class CallPlanFixture {
 			outputSemanticTypeId: "Int",
 			outputCarrierTypeId: "int",
 			outputRepresentationId: "representation:Int:internal-value",
-			conversion: OcamlCallCarrierConversion.CheckedUnboxNullableInt,
-			proofId: "nullable-int-call-checked-unbox-v1",
-			proofClaim: "fixture checked nullable Int result"
+			conversion: OcamlCallCarrierConversion.UnboxNullableInt,
+			proofId: "nullable-primitive-call-unbox-v1",
+			proofClaim: "fixture unboxed nullable Int result"
+		};
+	}
+
+	static function unboxedNullableBoolValue(index:Int):OcamlCallValuePlan {
+		return {
+			index: index,
+			parameterOptional: false,
+			inputSemanticTypeId: "Null<Bool>",
+			inputCarrierTypeId: "Obj.t",
+			inputRepresentationId: "representation:Null<Bool>:internal-value",
+			outputSemanticTypeId: "Bool",
+			outputCarrierTypeId: "bool",
+			outputRepresentationId: "representation:Bool:internal-value",
+			conversion: OcamlCallCarrierConversion.UnboxNullableBool,
+			proofId: "nullable-primitive-call-unbox-v1",
+			proofClaim: "fixture unboxed nullable Bool result"
 		};
 	}
 
@@ -1782,29 +1798,42 @@ class CallPlanFixture {
 		Reflect.setField(dynamicBoolWrongProof, "proofId", "dynamic-call-box-concrete-v1");
 		expectThrows("distinguishable runtime Bool carrier",
 			() -> OcamlCallPlan.requireCallValue(dynamicBoolWrongProof, 0, "wrong Dynamic Bool proof fixture"));
-		final checkedResult = checkedNullableIntValue(-1);
-		OcamlCallPlan.requireCallValue(checkedResult, -1, "checked nullable Int result fixture");
-		final checkedArgument = checkedNullableIntValue(0);
-		OcamlCallPlan.requireCallValue(checkedArgument, 0, "checked nullable Int argument fixture");
-		final checkedResultWrongInputCarrier = OcamlCallPlan.copyValue(checkedResult);
-		Reflect.setField(checkedResultWrongInputCarrier, "inputCarrierTypeId", "int");
-		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(checkedResultWrongInputCarrier, -1, "wrong checked result input carrier fixture"));
-		final checkedResultWrongOutputSemantic = OcamlCallPlan.copyValue(checkedResult);
-		Reflect.setField(checkedResultWrongOutputSemantic, "outputSemanticTypeId", "Null<Int>");
-		expectThrows("invalid-plan",
-			() -> OcamlCallPlan.requireCallValue(checkedResultWrongOutputSemantic, -1, "wrong checked result output semantic fixture"));
-		final checkedResultWrongOutputCarrier = OcamlCallPlan.copyValue(checkedResult);
-		Reflect.setField(checkedResultWrongOutputCarrier, "outputCarrierTypeId", "Obj.t");
-		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(checkedResultWrongOutputCarrier, -1, "wrong checked result output carrier fixture"));
-		final checkedResultWrongProof = OcamlCallPlan.copyValue(checkedResult);
-		Reflect.setField(checkedResultWrongProof, "proofId", "nullable-int-call-box-v1");
-		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(checkedResultWrongProof, -1, "wrong checked result proof fixture"));
-		final checkedResultAsReceiver = OcamlCallPlan.copyValue(checkedResult);
-		Reflect.setField(checkedResultAsReceiver, "index", -2);
-		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(checkedResultAsReceiver, -2, "checked result used as receiver fixture"));
-		final checkedResultAsOptional = OcamlCallPlan.copyValue(checkedResult);
-		Reflect.setField(checkedResultAsOptional, "parameterOptional", true);
-		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(checkedResultAsOptional, -1, "checked optional result fixture"));
+		final unboxedIntResult = unboxedNullableIntValue(-1);
+		OcamlCallPlan.requireCallValue(unboxedIntResult, -1, "unboxed nullable Int result fixture");
+		final unboxedIntArgument = unboxedNullableIntValue(0);
+		OcamlCallPlan.requireCallValue(unboxedIntArgument, 0, "unboxed nullable Int argument fixture");
+		final unboxedIntWrongInputCarrier = OcamlCallPlan.copyValue(unboxedIntResult);
+		Reflect.setField(unboxedIntWrongInputCarrier, "inputCarrierTypeId", "int");
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedIntWrongInputCarrier, -1, "wrong unboxed Int input carrier fixture"));
+		final unboxedIntWrongOutputSemantic = OcamlCallPlan.copyValue(unboxedIntResult);
+		Reflect.setField(unboxedIntWrongOutputSemantic, "outputSemanticTypeId", "Null<Int>");
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedIntWrongOutputSemantic, -1, "wrong unboxed Int output semantic fixture"));
+		final unboxedIntWrongOutputCarrier = OcamlCallPlan.copyValue(unboxedIntResult);
+		Reflect.setField(unboxedIntWrongOutputCarrier, "outputCarrierTypeId", "Obj.t");
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedIntWrongOutputCarrier, -1, "wrong unboxed Int output carrier fixture"));
+		final unboxedIntWrongProof = OcamlCallPlan.copyValue(unboxedIntResult);
+		Reflect.setField(unboxedIntWrongProof, "proofId", "nullable-int-call-box-v1");
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedIntWrongProof, -1, "wrong unboxed Int proof fixture"));
+		final unboxedIntAsReceiver = OcamlCallPlan.copyValue(unboxedIntResult);
+		Reflect.setField(unboxedIntAsReceiver, "index", -2);
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedIntAsReceiver, -2, "unboxed Int used as receiver fixture"));
+		final unboxedIntAsOptional = OcamlCallPlan.copyValue(unboxedIntResult);
+		Reflect.setField(unboxedIntAsOptional, "parameterOptional", true);
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedIntAsOptional, -1, "unboxed optional Int result fixture"));
+
+		final unboxedBoolResult = unboxedNullableBoolValue(-1);
+		OcamlCallPlan.requireCallValue(unboxedBoolResult, -1, "unboxed nullable Bool result fixture");
+		final unboxedBoolArgument = unboxedNullableBoolValue(0);
+		OcamlCallPlan.requireCallValue(unboxedBoolArgument, 0, "unboxed nullable Bool argument fixture");
+		final unboxedBoolWrongOutput = OcamlCallPlan.copyValue(unboxedBoolResult);
+		Reflect.setField(unboxedBoolWrongOutput, "outputSemanticTypeId", "Int");
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedBoolWrongOutput, -1, "wrong unboxed Bool output semantic fixture"));
+		final unboxedBoolWrongProof = OcamlCallPlan.copyValue(unboxedBoolResult);
+		Reflect.setField(unboxedBoolWrongProof, "proofId", "nullable-bool-call-box-v1");
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedBoolWrongProof, -1, "wrong unboxed Bool proof fixture"));
+		final unboxedBoolAsOptional = OcamlCallPlan.copyValue(unboxedBoolResult);
+		Reflect.setField(unboxedBoolAsOptional, "parameterOptional", true);
+		expectThrows("invalid-plan", () -> OcamlCallPlan.requireCallValue(unboxedBoolAsOptional, -1, "unboxed optional Bool result fixture"));
 
 		final caller = binding("Main|Main::main", "body:caller");
 		final callee = binding("Arithmetic|Arithmetic::increment", "body:callee");

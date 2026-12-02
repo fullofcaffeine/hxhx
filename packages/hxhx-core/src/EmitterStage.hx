@@ -8357,6 +8357,8 @@ class EmitterStage {
 		final rawProviderRegistration = stage3BootstrapDefineValue("ocaml_plugin_register_provider");
 		final rawMacroPluginId = stage3BootstrapDefineValue("ocaml_plugin_register_macro");
 		final rawMacroDeclarations = stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE);
+		final rawInitDeclarations = stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.INIT_DECLARATIONS_DEFINE);
+		final hookRunner = backend.ocaml.Stage3OcamlMacroPluginEntry.hookRunnerEnabled(stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE));
 		for (removed in ["ocaml_plugin_macro_expr", "ocaml_plugin_macro_handler"])
 			if (stage3BootstrapDefineValue(removed) != null)
 				throw "-D "
@@ -8368,7 +8370,10 @@ class EmitterStage {
 		final hasAnyMacroRegistration = rawMacroPluginId != null
 			&& StringTools.trim(rawMacroPluginId).length > 0
 			|| rawMacroDeclarations != null
-			&& StringTools.trim(rawMacroDeclarations).length > 0;
+			&& StringTools.trim(rawMacroDeclarations).length > 0
+			|| rawInitDeclarations != null
+			&& StringTools.trim(rawInitDeclarations).length > 0
+			|| hookRunner;
 
 		if (hasProviderRegistration && hasAnyMacroRegistration)
 			throw "ocaml plugin entry cannot register both a backend provider and a project macro";
@@ -8399,7 +8404,8 @@ class EmitterStage {
 		if (pluginId.length == 0)
 			throw "invalid project macro plugin entry; expected -D ocaml_plugin_register_macro=<pluginId>";
 		for (line in backend.ocaml.Stage3OcamlMacroPluginEntry.render(pluginId, backend.ocaml.Stage3OcamlMacroPluginEntry.declarations(rawMacroDeclarations),
-			typedModules, ocamlModuleNameFromTypePath, ocamlValueIdent, escapeOcamlStringLiteralForStage3))
+			typedModules, ocamlModuleNameFromTypePath, ocamlValueIdent, escapeOcamlStringLiteralForStage3,
+			backend.ocaml.Stage3OcamlMacroPluginEntry.initDeclarations(rawInitDeclarations), hookRunner))
 			lines.push(line);
 		lines.push("");
 		return lines.join("\n");

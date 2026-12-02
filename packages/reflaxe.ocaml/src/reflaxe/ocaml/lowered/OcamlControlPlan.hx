@@ -4078,14 +4078,21 @@ class OcamlControlPlanner {
 			&& result.conversion == OcamlCallCarrierConversion.Identity;
 		if (nominalIdentity)
 			return OcamlCallPlan.copyValue(result);
-		final checkedNullableIntResult = result.inputSemanticTypeId == "Null<Int>"
+		final unboxedNullablePrimitiveResult = (result.inputSemanticTypeId == "Null<Int>"
 			&& result.inputCarrierTypeId == "Obj.t"
 			&& result.inputRepresentationId == "representation:Null<Int>:internal-value"
 			&& result.outputSemanticTypeId == "Int"
 			&& result.outputCarrierTypeId == "int"
 			&& result.outputRepresentationId == "representation:Int:internal-value"
-			&& result.conversion == OcamlCallCarrierConversion.CheckedUnboxNullableInt;
-		if (checkedNullableIntResult) {
+			&& result.conversion == OcamlCallCarrierConversion.UnboxNullableInt)
+			|| (result.inputSemanticTypeId == "Null<Bool>"
+				&& result.inputCarrierTypeId == "Obj.t"
+				&& result.inputRepresentationId == "representation:Null<Bool>:internal-value"
+				&& result.outputSemanticTypeId == "Bool"
+				&& result.outputCarrierTypeId == "bool"
+				&& result.outputRepresentationId == "representation:Bool:internal-value"
+				&& result.conversion == OcamlCallCarrierConversion.UnboxNullableBool);
+		if (unboxedNullablePrimitiveResult) {
 			return {
 				index: -1,
 				parameterOptional: false,

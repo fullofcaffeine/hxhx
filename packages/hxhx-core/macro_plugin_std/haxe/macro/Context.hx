@@ -4,8 +4,15 @@ import haxe.macro.Expr;
 import haxe.macro.Type;
 import hxhxmacrohost.MacroContextAbort;
 import hxhxmacrohost.MacroContextWire;
+import hxhxmacrohost.MacroContextWire.MacroWireMessage;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition;
 import hxhxmacrohost.MacroTypeWire;
+
+/** A compiler info or warning message, matching upstream `haxe.macro.Context.Message`. */
+enum Message {
+	Info(msg:String, pos:Position);
+	Warning(msg:String, pos:Position);
+}
 
 /**
 	hxhx's `haxe.macro.Context` for project-macro plugins.
@@ -51,6 +58,63 @@ class Context {
 	/** Record compiler info message `msg` at `pos` (`context.info`). */
 	public static function info(msg:String, pos:Position, ?depth:Int = 0):Void {
 		MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestInfo(msg, pos)));
+	}
+
+	/** Return compiler warning and info messages recorded so far (`context.getMessages`). */
+	public static function getMessages():Array<Message> {
+		final wireMessages = MacroContextWire.readMessages(ContextHost.call(MacroContextWire.requestGetMessages()));
+		final out = new Array<Message>();
+		for (entry in wireMessages) {
+			if (entry.kind == "warning")
+				out.push(Warning(entry.msg, entry.pos));
+			else if (entry.kind == "info")
+				out.push(Info(entry.msg, entry.pos));
+		}
+		return out;
+	}
+
+	/** Keep only messages for which `predicate` returns true (`context.getMessages` + `context.replaceMessages`). */
+	public static function filterMessages(predicate:Message->Bool):Void {
+		if (predicate == null)
+			return;
+		final current = getMessages();
+		final kept = new Array<MacroWireMessage>();
+		for (message in current) {
+			if (!predicate(message))
+				continue;
+			switch message {
+				case Warning(msg, pos):
+					kept.push({kind: "warning", msg: msg, pos: pos});
+				case Info(msg, pos):
+					kept.push({kind: "info", msg: msg, pos: pos});
+			}
+		}
+		MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestReplaceMessages(kept)));
+	}
+
+	/** Register a callback to run before target generation (`context.registerHook`). */
+	public static function onGenerate(callback:Array<Type>->Void, persistent:Bool = true):Void {
+		if (persistent) {}
+		if (callback == null)
+			return;
+		final id = MacroContextWire.readInt(ContextHost.call(MacroContextWire.requestRegisterHook("onGenerate")));
+		onGenerateHooks.push(new OnGenerateHook(id, callback));
+	}
+
+	/** Register a callback to run after typing (`context.registerHook`). */
+	public static function onAfterTyping(callback:Array<ModuleType>->Void):Void {
+		if (callback == null)
+			return;
+		final id = MacroContextWire.readInt(ContextHost.call(MacroContextWire.requestRegisterHook("afterTyping")));
+		onAfterTypingHooks.push(new OnAfterTypingHook(id, callback));
+	}
+
+	/** Register a callback to run after target generation (`context.registerHook`). */
+	public static function onAfterGenerate(callback:Void->Void):Void {
+		if (callback == null)
+			return;
+		final id = MacroContextWire.readInt(ContextHost.call(MacroContextWire.requestRegisterHook("afterGenerate")));
+		onAfterGenerateHooks.push(new OnAfterGenerateHook(id, callback));
 	}
 
 	/** Register external file dependency `externFile` for `modulePath`. */
@@ -125,6 +189,72 @@ class Context {
 	/** One decoder for the plugin, so `follow` and `TypeTools.toString` can send back the refs `typeof` received. */
 	@:allow(haxe.macro.TypeTools)
 	static final types = new MacroTypeWire(request -> ContextHost.call(request));
+
+	@:allow(haxe.macro.Compiler)
+	static function callHost(request:String):String
+		return ContextHost.call(request);
+
+	static final onGenerateHooks:Array<OnGenerateHook> = [];
+	static final onAfterTypingHooks:Array<OnAfterTypingHook> = [];
+	static final onAfterGenerateHooks:Array<OnAfterGenerateHook> = [];
+
+	/**
+		Invoke one compiler-registered hook by `(kind, id)`.
+		Called by the generated plugin entry via `MacroDeclarationPlugin.dispatchHook`.
+	**/
+	@:allow(hxhxmacrohost.MacroDeclarationPlugin)
+	public static function __runHook(kind:String, id:Int):Void {
+		if (kind == "onGenerate") {
+			for (entry in onGenerateHooks)
+				if (entry.id == id) {
+					entry.callback([]);
+					return;
+				}
+		} else if (kind == "afterTyping") {
+			for (entry in onAfterTypingHooks)
+				if (entry.id == id) {
+					entry.callback([]);
+					return;
+				}
+		} else if (kind == "afterGenerate") {
+			for (entry in onAfterGenerateHooks)
+				if (entry.id == id) {
+					entry.callback();
+					return;
+				}
+		}
+		throw "macro hook `" + kind + "` id " + id + " is not registered in this plugin";
+	}
+}
+
+private class OnGenerateHook {
+	public final id:Int;
+	public final callback:Array<Type>->Void;
+
+	public function new(id:Int, callback:Array<Type>->Void) {
+		this.id = id;
+		this.callback = callback;
+	}
+}
+
+private class OnAfterTypingHook {
+	public final id:Int;
+	public final callback:Array<ModuleType>->Void;
+
+	public function new(id:Int, callback:Array<ModuleType>->Void) {
+		this.id = id;
+		this.callback = callback;
+	}
+}
+
+private class OnAfterGenerateHook {
+	public final id:Int;
+	public final callback:Void->Void;
+
+	public function new(id:Int, callback:Void->Void) {
+		this.id = id;
+		this.callback = callback;
+	}
 }
 
 /** The native host call; `HxHxMacroModuleHost.call_host` passes the strings through unread. */
