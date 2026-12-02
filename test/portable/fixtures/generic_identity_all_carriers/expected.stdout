@@ -12,3 +12,7 @@ array=1,2,3
 fn=15
 dyn=ok|99
 ho_cb=5
+mixed_dyn=true|true|7|Red|Red|55|16
+widen=7.5|9|null
+upcast_struct=3|77
+cb_extra=12|11

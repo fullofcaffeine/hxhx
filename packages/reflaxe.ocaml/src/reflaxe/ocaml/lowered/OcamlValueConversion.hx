@@ -73,6 +73,9 @@ enum OcamlValueConversionKind {
 	/** Convert an `Int` to `Float`, then put it into a `Null<Float>` carrier. */
 	BoxIntAsNullableFloat;
 
+	/** Widen a `Null<Int>` carrier to `Null<Float>`, preserving `hx_null`. */
+	WidenNullableIntToNullableFloat;
+
 	/** Read the native value of a nullable primitive. `hx_null` gives the type's default value, as on static targets. */
 	UnboxNullablePrimitive(kind:OcamlPrimitiveCarrier);
 
@@ -219,6 +222,8 @@ class OcamlValueConversion {
 				BoxNullable;
 			case [NativePrimitive(IntCarrier), NullablePrimitive(FloatCarrier)]:
 				BoxIntAsNullableFloat;
+			case [NullablePrimitive(IntCarrier), NullablePrimitive(FloatCarrier)]:
+				WidenNullableIntToNullableFloat;
 			case [NullablePrimitive(source), NativePrimitive(target)] if (source == target):
 				UnboxNullablePrimitive(target);
 			case [NullablePrimitive(IntCarrier), NativePrimitive(FloatCarrier)]:
