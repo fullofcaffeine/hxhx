@@ -73,11 +73,45 @@ class M14MacroReificationLoweringTest {
 		};
 	}
 
-	static function expect(label:String, source:String, expected:String):Void {
+	static function expectExpr(label:String, source:String, wantedExpr:HxExpr):Void {
 		final lowered = TypedBodyFingerprint.exactExpression(lower(source));
-		final wanted = TypedBodyFingerprint.exactExpression(rootPaths(HxParser.parseExprText(expand(expected))));
+		final wanted = TypedBodyFingerprint.exactExpression(wantedExpr);
 		if (lowered != wanted)
 			throw label + ": lowered syntax differs from the expectation\n  lowered:  " + lowered + "\n  expected: " + wanted;
+	}
+
+	static function expectedPathSplice(partsSource:String, posSource:String, suffix:String = ""):HxExpr {
+		final p = HxPos.unknown();
+		final partsName = "__hxhx_p_parts" + suffix;
+		final posName = "__hxhx_p_pos" + suffix;
+		final exprName = "__hxhx_p_expr" + suffix;
+		final idxName = "__hxhx_p_i" + suffix;
+		final partName = "__hxhx_p_part" + suffix;
+		final payload = rootPaths(HxParser.parseExprText(expand(partsSource)));
+		final at = rootPaths(HxParser.parseExprText(expand(posSource)));
+		final first = rootPaths(HxParser.parseExprText(expand('{expr: ExprDef.EConst( Constant.CIdent(' + partName + ')), pos: ' + posName + '}')));
+		final next = rootPaths(HxParser.parseExprText(expand('{expr: ExprDef.EField(' + exprName + ', ' + partName + ', EFieldKind.Normal), pos: ' + posName
+			+ '}')));
+		return HxExpr.ESourceGroup([
+			HxExpr.EVars([HxExpr.EVariableDeclaration(partsName, "", payload, p, true, false)]),
+			HxExpr.EVars([HxExpr.EVariableDeclaration(posName, "", at, p, true, false)]),
+			HxExpr.EVars([
+				HxExpr.EVariableDeclaration(exprName, "Null<haxe.macro.Expr>", HxExpr.ENull, p, false, false)
+			]),
+			HxExpr.EVars([HxExpr.EVariableDeclaration(idxName, "", HxExpr.EInt(0), p, false, false)]),
+			HxExpr.EWhile(HxExpr.EBinop("<", HxExpr.EIdent(idxName), HxExpr.EField(HxExpr.EIdent(partsName), "length")), [
+				HxExpr.EVars([
+					HxExpr.EVariableDeclaration(partName, "", HxExpr.EArrayAccess(HxExpr.EIdent(partsName), HxExpr.EIdent(idxName)), p, true, false)
+				]),
+				HxExpr.EBinop("=", HxExpr.EIdent(exprName), HxExpr.ETernary(HxExpr.EBinop("==", HxExpr.EIdent(exprName), HxExpr.ENull), first, next)),
+				HxExpr.EBinop("=", HxExpr.EIdent(idxName), HxExpr.EBinop("+", HxExpr.EIdent(idxName), HxExpr.EInt(1)))
+			], true, p, Normal),
+			HxExpr.EIdent(exprName)
+		], p);
+	}
+
+	static function expect(label:String, source:String, expected:String):Void {
+		expectExpr(label, source, rootPaths(HxParser.parseExprText(expand(expected))));
 	}
 
 	static function expectFailure(label:String, source:String, fragment:String):Void {
@@ -142,6 +176,19 @@ class M14MacroReificationLoweringTest {
 		}
 		if (missing.indexOf("the support module hxhxmacrohost.MacroReificationValues is not on the classpath") < 0)
 			throw "a missing `$v{}` support module: expected a named error, got `" + missing + "`";
+
+		// Path splices (`$p{parts}`) must type against the standard library alone without pulling
+		// macro-only `haxe.macro.MacroStringTools` into target builds.
+		final pathTyped = typeQuotes("parts:Array<String>", "return macro $p{parts};");
+		final loweredPathFn = TypedControlLowering.functionBody(pathTyped.getTypedClasses()[0].getFunctions()[0]);
+		for (statement in TypedBodySource.statements(loweredPathFn.getBody()))
+			TypedBackendSourceWalk.statement(statement, node -> {
+				switch node {
+					case EIdent(name) if (HxRootedPath.isRooted(name)):
+						throw "typed path splice projection kept the rooted name `" + name + "`";
+					case _:
+				}
+			}, _ -> {});
 	}
 
 	static function expectParseFailure(label:String, source:String, fragment:String):Void {
@@ -377,11 +424,25 @@ class M14MacroReificationLoweringTest {
 		if (classFailure.indexOf("`macro class` quotations are not lowered yet") < 0)
 			throw "macro class in a macro module: expected a named failure, got `" + classFailure + "`";
 
-		// Path splice (`$p{parts}`) lowers to rooted `haxe.macro.MacroStringTools.toFieldExpr(parts, pos)`.
-		expect("path splice", "macro $p{parts}", "haxe.macro.MacroStringTools.toFieldExpr(parts, @P)");
-		expect("path splice field", "macro $p{parts}.foo",
-			'{expr: ExprDef.EField(haxe.macro.MacroStringTools.toFieldExpr(parts, @P), "foo", EFieldKind.Normal), pos: @P}');
-		expect("path splice positioned", "macro @:pos(p) $p{parts}", "haxe.macro.MacroStringTools.toFieldExpr(parts, p)");
+		// Path splice (`$p{parts}`) lowers to a self-contained target-neutral loop matching
+		// `haxe.macro.MacroStringTools.toFieldExpr(parts, pos)` without pulling macro-only stdlib
+		// helpers into non-macro builds; multiple splices in one quote get distinct temp suffixes.
+		expectExpr("path splice", "macro $p{parts}", expectedPathSplice("parts", "@P"));
+		expectExpr("path splice field", "macro $p{parts}.foo", HxExpr.EAnon(["expr", "pos"], [
+			HxExpr.ECall(rootPaths(HxParser.parseExprText(expand(" ExprDef.EField"))), [
+				expectedPathSplice("parts", "@P"),
+				HxExpr.EString("foo"),
+				rootPaths(HxParser.parseExprText(expand(" EFieldKind.Normal")))
+			]),
+			rootPaths(HxParser.parseExprText(expand("@P")))
+		]));
+		expectExpr("path splice positioned", "macro @:pos(p) $p{parts}", expectedPathSplice("parts", "p"));
+		expectExpr("path splice multiple", "macro [$p{parts}, $p{other}]", HxExpr.EAnon(["expr", "pos"], [
+			HxExpr.ECall(rootPaths(HxParser.parseExprText(expand(" ExprDef.EArrayDecl"))), [
+				HxExpr.EArrayDecl([expectedPathSplice("parts", "@P"), expectedPathSplice("other", "@P", "_1")])
+			]),
+			rootPaths(HxParser.parseExprText(expand("@P")))
+		]));
 
 		// Explicit failures.
 		// Expression metadata keeps its written name, colon or not (haxe_ocaml-1d2zn).

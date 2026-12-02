@@ -48,6 +48,7 @@ class MacroReificationSyntax {
 	final upstreamSpelling:Bool;
 
 	var positionOverride:Null<HxExpr>;
+	var nextPathSpliceId:Int;
 
 	/**
 		`valueSplice` builds the `$v{}` constant for a typed payload; the lowering owns that policy
@@ -62,6 +63,7 @@ class MacroReificationSyntax {
 		this.rooted = rooted;
 		this.upstreamSpelling = upstreamSpelling;
 		positionOverride = null;
+		nextPathSpliceId = 0;
 	}
 
 	public function expression(value:Expr):HxExpr
@@ -163,7 +165,7 @@ class MacroReificationSyntax {
 				case ValueHole(payload): valueSplice(payload, at, positionOverride != null);
 				case PathHole(payload):
 					if (upstreamSpelling) ECall(HxRootedPath.expression("haxe.macro.MacroStringTools.toFieldExpr", false),
-						[payload]); else ECall(HxRootedPath.expression("haxe.macro.MacroStringTools.toFieldExpr", rooted), [payload, at]);
+						[payload]); else pathSplice(payload, at);
 				case TypePathHole(_) | PositionHole(_) | ComplexTypeHole(_):
 					throw "macro reification: a type, type path or position splice was written in expression position";
 			};
@@ -188,6 +190,44 @@ class MacroReificationSyntax {
 
 	static function exprRecord(definition:HxExpr, position:HxExpr):HxExpr
 		return record(["expr", "pos"], [definition, position]);
+
+	/**
+		Lower `$p{parts}` to a self-contained target-neutral loop matching
+		`haxe.macro.MacroStringTools.toFieldExpr(parts, pos)`: empty arrays evaluate to `null`,
+		single elements build `EConst(CIdent(part))`, and longer chains fold left into
+		`EField(..., Normal)` while evaluating both `parts` and `pos` once without pulling
+		macro-only stdlib helpers (`MacroStringTools` / `Lambda.fold`) into target builds.
+	**/
+	function pathSplice(payload:HxExpr, at:HxExpr):HxExpr {
+		final p = HxPos.unknown();
+		final spliceId = nextPathSpliceId++;
+		final suffix = spliceId == 0 ? "" : "_" + spliceId;
+		final partsName = "__hxhx_p_parts" + suffix;
+		final posName = "__hxhx_p_pos" + suffix;
+		final exprName = "__hxhx_p_expr" + suffix;
+		final idxName = "__hxhx_p_i" + suffix;
+		final partName = "__hxhx_p_part" + suffix;
+		final partsIdent = HxExpr.EIdent(partsName);
+		final posIdent = HxExpr.EIdent(posName);
+		final exprIdent = HxExpr.EIdent(exprName);
+		final idxIdent = HxExpr.EIdent(idxName);
+		final partIdent = HxExpr.EIdent(partName);
+		final declParts = HxExpr.EVars([HxExpr.EVariableDeclaration(partsName, "", payload, p, true, false)]);
+		final declPos = HxExpr.EVars([HxExpr.EVariableDeclaration(posName, "", at, p, true, false)]);
+		final declExpr = HxExpr.EVars([
+			HxExpr.EVariableDeclaration(exprName, "Null<haxe.macro.Expr>", HxExpr.ENull, p, false, false)
+		]);
+		final declIdx = HxExpr.EVars([HxExpr.EVariableDeclaration(idxName, "", HxExpr.EInt(0), p, false, false)]);
+		final declPart = HxExpr.EVars([
+			HxExpr.EVariableDeclaration(partName, "", HxExpr.EArrayAccess(partsIdent, idxIdent), p, true, false)
+		]);
+		final firstExpr = exprRecord(ctor("ExprDef", "EConst", [ctor("Constant", "CIdent", [partIdent])]), posIdent);
+		final nextExpr = exprRecord(ctor("ExprDef", "EField", [exprIdent, partIdent, ctor("EFieldKind", "Normal", [])]), posIdent);
+		final updateExpr = HxExpr.EBinop("=", exprIdent, HxExpr.ETernary(HxExpr.EBinop("==", exprIdent, HxExpr.ENull), firstExpr, nextExpr));
+		final stepIdx = HxExpr.EBinop("=", idxIdent, HxExpr.EBinop("+", idxIdent, HxExpr.EInt(1)));
+		final loop = HxExpr.EWhile(HxExpr.EBinop("<", idxIdent, HxExpr.EField(partsIdent, "length")), [declPart, updateExpr, stepIdx], true, p, Normal);
+		return HxExpr.ESourceGroup([declParts, declPos, declExpr, declIdx, loop, exprIdent], p);
+	}
 
 	function optionalExpr(value:Null<Expr>):HxExpr
 		return value == null ? ENull : expr(value);
