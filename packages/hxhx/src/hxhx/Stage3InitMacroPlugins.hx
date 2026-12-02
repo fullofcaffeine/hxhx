@@ -6,6 +6,7 @@ import hxhx.macro.InProcGeneratedEntrypoints;
 import hxhx.macro.InitMacroCallParser;
 import hxhx.macro.MacroRuntimeMode;
 import hxhx.macro.MacroRuntimeSession;
+import hxhx.macro.MacroState;
 import hxhx.macro.ProjectMacroPluginCache;
 import hxhxmacrohost.MacroDeclarationPlugin;
 
@@ -44,28 +45,22 @@ class Stage3InitMacroPlugins {
 		if (typeOnly || !(parsedMacros.length > 0 || exprMacros.length > 0 || activeLibMacros.length > 0))
 			return {session: null, error: null};
 
-		// External-host, server requests, and plugin self-compilations keep the existing runner.
-		if (Stage3ProjectMacroPlugins.unavailableReason(macroRuntimeMode, isServerRequest, isMacroCompilation) != null) {
+		final unavailable = Stage3ProjectMacroPlugins.unavailableReason(macroRuntimeMode, isServerRequest, isMacroCompilation);
+		if (unavailable != null) {
+			if (macroRuntimeMode == MacroRuntimeMode.INPROC) {
+				final rejected = validateUnavailableInprocCalls(activeLibMacros.concat(parsedMacros), unavailable);
+				if (rejected != null)
+					return {session: null, error: rejected};
+			}
 			return Stage3MacroHostSupport.runCliMacrosIfNeeded(macroRuntimeMode, typeOnly, hasConfiguredExternalMacroHostExe, parsedMacros, exprMacros,
 				runHaxelibMacros, libMacros, macroHostClassPaths, output);
 		}
 
-		final libCalls = new Array<ClassifiedInitMacro>();
-		final cliCalls = new Array<ClassifiedInitMacro>();
-		final initDeclarations = new Array<String>();
-
-		for (expr in activeLibMacros) {
-			final classified = classify(expr, inputs.macroClassPaths, initDeclarations);
-			if (classified.error != null)
-				return {session: null, error: classified.error};
-			libCalls.push(classified);
-		}
-		for (expr in parsedMacros) {
-			final classified = classify(expr, inputs.macroClassPaths, initDeclarations);
-			if (classified.error != null)
-				return {session: null, error: classified.error};
-			cliCalls.push(classified);
-		}
+		final orderedCalls = new Array<OrderedInitCall>();
+		for (i in 0...activeLibMacros.length)
+			orderedCalls.push({labelPrefix: "lib_macro_run", index: i, rawExpr: activeLibMacros[i]});
+		for (i in 0...parsedMacros.length)
+			orderedCalls.push({labelPrefix: "macro_run", index: i, rawExpr: parsedMacros[i]});
 
 		final session = try {
 			MacroRuntimeMode.openSession(macroRuntimeMode);
@@ -73,84 +68,154 @@ class Stage3InitMacroPlugins {
 			return {session: null, error: "macro failed: " + e};
 		};
 
-		if (initDeclarations.length > 0) {
-			final loadError = provideInitPlugin(initDeclarations, session, inputs, output);
-			if (loadError != null) {
-				session.close();
-				return {session: null, error: "project init macro plugin failed: " + loadError};
+		final loadedInitDecls = new haxe.ds.StringMap<Bool>();
+		var idx = 0;
+		while (idx < orderedCalls.length) {
+			final entry = orderedCalls[idx];
+			switch (InitMacroCallParser.parse(entry.rawExpr)) {
+				case Builtin(expr):
+					final runError = runOneInSession(session, expr, null, null, entry.labelPrefix, entry.index, output);
+					if (runError != null) {
+						session.close();
+						return {session: null, error: runError};
+					}
+				case ProjectCall(key, args):
+					final effectiveInputs = refreshInputs(inputs);
+					if (!loadedInitDecls.exists(key)) {
+						if (!canRunViaPlugin(key, effectiveInputs.macroClassPaths)) {
+							if (InProcGeneratedEntrypoints.handles(entry.rawExpr)) {
+								final runError = runOneInSession(session, entry.rawExpr, null, null, entry.labelPrefix, entry.index, output);
+								if (runError != null) {
+									session.close();
+									return {session: null, error: runError};
+								}
+								idx++;
+								continue;
+							}
+							session.close();
+							return {session: null,
+								error: "macro failed: init macro `"
+								+ key
+								+ "` owner `"
+								+ InitMacroCallParser.ownerTypePath(key)
+								+ "` was not found on macro classpaths"};
+						}
+						final batchDecls = collectReadyBatch(orderedCalls, idx, effectiveInputs.macroClassPaths, loadedInitDecls);
+						final loadError = provideInitPlugin(batchDecls, session, effectiveInputs, output);
+						if (loadError != null) {
+							session.close();
+							return {session: null, error: "project init macro plugin failed: " + loadError};
+						}
+						for (decl in batchDecls)
+							loadedInitDecls.set(decl, true);
+					}
+					final runError = runOneInSession(session, entry.rawExpr, key, args, entry.labelPrefix, entry.index, output);
+					if (runError != null) {
+						session.close();
+						return {session: null, error: runError};
+					}
+				case Unsupported(reason):
+					if (InProcGeneratedEntrypoints.handles(entry.rawExpr)) {
+						final runError = runOneInSession(session, entry.rawExpr, null, null, entry.labelPrefix, entry.index, output);
+						if (runError != null) {
+							session.close();
+							return {session: null, error: runError};
+						}
+					} else {
+						session.close();
+						return {session: null, error: "macro failed: " + reason};
+					}
 			}
-		}
-
-		final execError = executeClassified(session, libCalls, "lib_macro_run", output);
-		if (execError != null) {
-			session.close();
-			return {session: null, error: execError};
-		}
-		final cliError = executeClassified(session, cliCalls, "macro_run", output);
-		if (cliError != null) {
-			session.close();
-			return {session: null, error: cliError};
+			idx++;
 		}
 
 		Stage3DiagnosticsSupport.printHxMacroDefines("macro_define", output);
 		return {session: session, error: null};
 	}
 
-	static function classify(rawExpr:String, macroClassPaths:Array<String>, initDeclarations:Array<String>):ClassifiedInitMacro {
-		return switch (InitMacroCallParser.parse(rawExpr)) {
-			case Builtin(expr):
-				{
-					rawExpr: expr,
-					pluginKey: null,
-					pluginArgs: null,
-					error: null
-				};
-			case ProjectCall(key, args):
-				if (canRunViaPlugin(key, macroClassPaths)) {
-					if (initDeclarations.indexOf(key) < 0)
-						initDeclarations.push(key);
-					{
-						rawExpr: rawExpr,
-						pluginKey: key,
-						pluginArgs: args,
-						error: null
-					};
-				} else if (InProcGeneratedEntrypoints.handles(rawExpr)) {
-					// Temporary PR 5b bridge for legacy fixture invocations that omit `-cp` or still
-					// import `hxhxmacrohost.api.*` (`ExternalMacros.hx`); deleted in PR 5c.
-					{
-						rawExpr: rawExpr,
-						pluginKey: null,
-						pluginArgs: null,
-						error: null
-					};
-				} else {
-					{rawExpr: rawExpr,
-						pluginKey: null,
-						pluginArgs: null,
-						error: "macro failed: init macro `"
-						+ key
-						+ "` owner `"
-						+ InitMacroCallParser.ownerTypePath(key)
-						+ "` was not found on macro classpaths"};
-				}
-			case Unsupported(reason):
-				if (InProcGeneratedEntrypoints.handles(rawExpr)) {
-					{
-						rawExpr: rawExpr,
-						pluginKey: null,
-						pluginArgs: null,
-						error: null
-					};
-				} else {
-					{
-						rawExpr: rawExpr,
-						pluginKey: null,
-						pluginArgs: null,
-						error: "macro failed: " + reason
-					};
-				}
+	/**
+		Reject non-builtin `--macro` calls in `inproc` mode when project-macro plugins cannot load
+		(compilation-server requests and macro plugin self-compilations), instead of falling back to
+		placeholder `"ran:" + expr` output.
+	**/
+	static function validateUnavailableInprocCalls(exprs:Array<String>, unavailable:String):Null<String> {
+		for (rawExpr in exprs) {
+			switch (InitMacroCallParser.parse(rawExpr)) {
+				case Builtin(_):
+				case ProjectCall(key, _):
+					if (!InProcGeneratedEntrypoints.handles(rawExpr))
+						return "macro failed: init macro `" + key + "` cannot run: " + unavailable;
+				case Unsupported(reason):
+					if (!InProcGeneratedEntrypoints.handles(rawExpr))
+						return "macro failed: " + reason;
+			}
+		}
+		return null;
+	}
+
+	/**
+		Merge classpaths and defines added by earlier `--macro` calls (`Compiler.addClassPath`,
+		`BuiltinMacros.addCpFromEnv()`, `Compiler.define`) into `inputs` so subsequent chained
+		`--macro` calls discover newly added macro owners.
+	**/
+	static function refreshInputs(base:Stage3ProjectMacroPluginInputs):Stage3ProjectMacroPluginInputs {
+		final mergedClassPaths = base.classPaths.copy();
+		for (rawCp in MacroState.listClassPaths()) {
+			if (rawCp == null)
+				continue;
+			final trimmed = StringTools.trim(rawCp);
+			if (trimmed.length == 0)
+				continue;
+			final resolved = haxe.io.Path.isAbsolute(trimmed)
+				|| base.cwd == null
+				|| base.cwd.length == 0 ? trimmed : haxe.io.Path.join([base.cwd, trimmed]);
+			if (mergedClassPaths.indexOf(resolved) < 0)
+				mergedClassPaths.push(resolved);
+		}
+		final lists = Stage3ProjectMacroPlugins.classPathsFor(mergedClassPaths, MacroState.getGeneratedHxDir(), base.standardRoot);
+		final mergedDefines = base.defines.copy();
+		for (pair in MacroState.listDefinesPairsSorted()) {
+			if (pair.length < 2)
+				continue;
+			final entry = pair[1] == "1" ? pair[0] : pair[0] + "=" + pair[1];
+			if (mergedDefines.indexOf(entry) < 0)
+				mergedDefines.push(entry);
+		}
+		return {
+			macroClassPaths: lists.macroClassPaths,
+			classPaths: lists.keyClassPaths,
+			defines: mergedDefines,
+			cwd: base.cwd,
+			cacheRoot: base.cacheRoot,
+			standardRoot: base.standardRoot
 		};
+	}
+
+	/**
+		Look ahead across consecutive `ProjectCall` entries starting at `startIndex` whose owners are
+		already present on `macroClassPaths`, batching them into one init plugin build.
+
+		Stops at the first non-`ProjectCall` or first `ProjectCall` whose owner does not yet exist on
+		`macroClassPaths` so an earlier init macro can call `Compiler.addClassPath(...)` before the
+		following call is classified and built.
+	**/
+	static function collectReadyBatch(orderedCalls:Array<OrderedInitCall>, startIndex:Int, macroClassPaths:Array<String>,
+			loadedInitDecls:haxe.ds.StringMap<Bool>):Array<String> {
+		final batch = new Array<String>();
+		for (j in startIndex...orderedCalls.length) {
+			switch (InitMacroCallParser.parse(orderedCalls[j].rawExpr)) {
+				case ProjectCall(key, _):
+					if (loadedInitDecls.exists(key))
+						continue;
+					if (!canRunViaPlugin(key, macroClassPaths))
+						break;
+					if (batch.indexOf(key) < 0)
+						batch.push(key);
+				case Builtin(_) | Unsupported(_):
+					break;
+			}
+		}
+		return batch;
 	}
 
 	/**
@@ -191,21 +256,18 @@ class Stage3InitMacroPlugins {
 		}
 	}
 
-	static function executeClassified(session:MacroRuntimeSession, calls:Array<ClassifiedInitMacro>, labelPrefix:String,
-			output:Null<CompilationRequestOutput>):Null<String> {
-		for (i in 0...calls.length) {
-			final call = calls[i];
-			final value = try {
-				call.pluginKey != null ? session.runInitDeclaration(call.pluginKey, call.pluginArgs) : session.run(call.rawExpr);
-			} catch (e:TyperError) {
-				return formatMacroTyperError(e);
-			} catch (e:String) {
-				return "macro failed: " + e;
-			} catch (e:haxe.Exception) {
-				return "macro failed: " + e.message;
-			};
-			CompilationRequestOutput.writeStdoutLine(output, labelPrefix + "[" + i + "]=" + value);
-		}
+	static function runOneInSession(session:MacroRuntimeSession, rawExpr:String, pluginKey:Null<String>, pluginArgs:Null<Array<haxe.macro.Expr.ExprDef>>,
+			labelPrefix:String, index:Int, output:Null<CompilationRequestOutput>):Null<String> {
+		final value = try {
+			pluginKey != null ? session.runInitDeclaration(pluginKey, pluginArgs) : session.run(rawExpr);
+		} catch (e:TyperError) {
+			return formatMacroTyperError(e);
+		} catch (e:String) {
+			return "macro failed: " + e;
+		} catch (e:haxe.Exception) {
+			return "macro failed: " + e.message;
+		};
+		CompilationRequestOutput.writeStdoutLine(output, labelPrefix + "[" + index + "]=" + value);
 		return null;
 	}
 
@@ -217,9 +279,8 @@ class Stage3InitMacroPlugins {
 	}
 }
 
-private typedef ClassifiedInitMacro = {
+private typedef OrderedInitCall = {
+	final labelPrefix:String;
+	final index:Int;
 	final rawExpr:String;
-	final pluginKey:Null<String>;
-	final pluginArgs:Null<Array<haxe.macro.Expr.ExprDef>>;
-	final error:Null<String>;
 }

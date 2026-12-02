@@ -56,7 +56,7 @@ class M14InitMacroCallParserTest {
 				throw "expected ProjectCall for qualified call, got " + Std.string(other);
 		}
 
-		// Unsupported forms fail closed with clear reasons.
+		// Unsupported forms fail closed with clear reasons, including malformed include(...) forms.
 		for (bad in [
 			"",
 			"Macro.init(",
@@ -64,7 +64,11 @@ class M14InitMacroCallParserTest {
 			"haxe.macro.Compiler.define(\"X\")",
 			"Macro.init(notAConstant)",
 			"Macro.init(null)",
-			"Macro.init([1, 2])"
+			"Macro.init([1, 2])",
+			"include(\"A\") + foo()",
+			"include(123)",
+			"include(\"\")",
+			"include()"
 		]) {
 			switch (InitMacroCallParser.parse(bad)) {
 				case Unsupported(reason):

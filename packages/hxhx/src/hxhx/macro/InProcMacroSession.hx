@@ -38,22 +38,22 @@ class InProcMacroSession {
 	final afterGenerateHooks:Array<Void->Void>;
 	final effectSink:InProcMacroEffectSink;
 	final nativeDeclarations:haxe.ds.StringMap<Bool>;
-	final initNativeDeclarations:haxe.ds.StringMap<Bool>;
+	final initPluginClients:Array<ProjectMacroPluginSessionClient>;
+	final initDeclarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final hookWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final pluginStarter:ProjectMacroPluginClientStarter;
 	var pluginClient:Null<ProjectMacroPluginSessionClient>;
-	var initPluginClient:Null<ProjectMacroPluginSessionClient>;
 
 	public function new(?pluginStarter:ProjectMacroPluginClientStarter) {
 		afterTypingHooks = [];
 		onGenerateHooks = [];
 		afterGenerateHooks = [];
 		nativeDeclarations = new haxe.ds.StringMap();
-		initNativeDeclarations = new haxe.ds.StringMap();
+		initPluginClients = [];
+		initDeclarationWorkers = new haxe.ds.StringMap();
 		hookWorkers = new haxe.ds.StringMap();
 		this.pluginStarter = pluginStarter != null ? pluginStarter : ProjectMacroPluginWorkerClient.start;
 		pluginClient = null;
-		initPluginClient = null;
 		effectSink = {
 			setDefine: setDefine,
 			definedValue: definedValue,
@@ -296,31 +296,31 @@ class InProcMacroSession {
 		Load one validated project-macro plugin for CLI `--macro` initialization into its own
 		worker process, independent of the expression-macro worker.
 
-		Keeping `initPluginClient` separate from `pluginClient` ensures that loading or reloading an
-		expression-macro plugin during multi-round expansion never kills the init worker or discards
-		hooks (such as `Context.onGenerate`) registered by `--macro Macro.init()`.
+		Keeping init workers separate from `pluginClient` ensures that loading or reloading an
+		expression-macro plugin during multi-round expansion never kills an init worker or discards
+		hooks (such as `Context.onGenerate`) registered by `--macro Macro.init()`. Earlier init
+		workers also stay alive when a chained `--macro` loads a second plugin after
+		`Compiler.addClassPath`, and all init workers close together on `session.close()`.
 	**/
 	public function loadInitNativeModule(modulePath:String, pluginId:String):Array<String> {
-		closeInitPluginClient();
-		initNativeDeclarations.clear();
 		final started = pluginStarter(modulePath, pluginId);
-		initPluginClient = started;
+		initPluginClients.push(started);
 		for (declaration in started.declarations)
-			initNativeDeclarations.set(declaration, true);
+			initDeclarationWorkers.set(declaration, started);
 		return started.declarations.copy();
 	}
 
 	/**
-		Invoke one `--macro` initialization declaration registered by the loaded init plugin.
+		Invoke one `--macro` initialization declaration registered by a loaded init plugin.
 
 		Constant arguments travel as `haxe.macro.Expr` payloads (matching `Stage3OcamlMacroPluginEntry`'s
 		generated init adapter), and any `haxe.macro.Context.*` / `Compiler.*` calls made during
 		execution route synchronously back through `MacroContextHostServices`.
 	**/
 	public function runInitDeclaration(key:String, arguments:Array<haxe.macro.Expr.ExprDef>):String {
-		if (initPluginClient == null || !initNativeDeclarations.exists(key))
+		final activeClient = initDeclarationWorkers.get(key);
+		if (activeClient == null)
 			throw "no loaded project init macro plugin provides declaration `" + key + "`";
-		final activeClient = initPluginClient;
 		final callSite = "<--macro>: init macro " + key + ": ";
 		final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
 			hookWorkers.set(kind + ":" + id, activeClient);
@@ -387,13 +387,13 @@ class InProcMacroSession {
 		}
 	}
 
-	function closeInitPluginClient():Void {
-		if (initPluginClient != null) {
-			final active = initPluginClient;
-			initPluginClient = null;
+	function closeInitPluginClients():Void {
+		for (active in initPluginClients) {
 			removeHooksOwnedBy(active);
 			active.close();
 		}
+		initPluginClients.resize(0);
+		initDeclarationWorkers.clear();
 	}
 
 	public function setDefine(name:String, value:String):Void {
@@ -436,9 +436,8 @@ class InProcMacroSession {
 
 	public function close():Void {
 		closePluginClient();
-		closeInitPluginClient();
+		closeInitPluginClients();
 		nativeDeclarations.clear();
-		initNativeDeclarations.clear();
 		hookWorkers.clear();
 	}
 

@@ -1,5 +1,9 @@
 import haxe.macro.Expr.ExprDef;
+import hxhx.Stage3InitMacroPlugins;
+import hxhx.Stage3ProjectMacroPlugins;
+import hxhx.Stage3ProjectMacroPlugins.Stage3ProjectMacroPluginInputs;
 import hxhx.macro.InProcMacroSession;
+import hxhx.macro.MacroRuntimeMode;
 import hxhx.macro.MacroState;
 import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginSessionClient;
 import hxhxmacrohost.MacroContextWire;
@@ -45,6 +49,8 @@ class M14InitMacroPluginSessionTest {
 						"InitMacros.describe",
 						MacroDeclarationPlugin.HOOK_DISPATCH_KEY
 					];
+				case "init.plugin.2":
+					["ChainedMacros.second", MacroDeclarationPlugin.HOOK_DISPATCH_KEY];
 				case "expr.plugin.r1":
 					["ExprMacros.r1"];
 				case "expr.plugin.r2":
@@ -71,6 +77,9 @@ class M14InitMacroPluginSessionTest {
 					}
 					if (declaration == "InitMacros.describe") {
 						return MacroSyntaxWire.encodeInitResult("described=ok");
+					}
+					if (declaration == "ChainedMacros.second") {
+						return MacroSyntaxWire.encodeInitResult("chained=ok");
 					}
 					if (declaration == MacroDeclarationPlugin.HOOK_DISPATCH_KEY) {
 						final hook = MacroSyntaxWire.decodeHookCall(payload);
@@ -107,12 +116,19 @@ class M14InitMacroPluginSessionTest {
 		final stringOut = session.runInitDeclaration("InitMacros.describe", []);
 		assertEqual(stringOut, "described=ok", "string init return");
 
-		// Load Round-1 and Round-2 expression-macro workers: init worker must stay alive.
+		// Load a second chained init plugin (e.g. after Compiler.addClassPath): first init worker
+		// and its registered hook must stay alive until session.close().
+		final secondLoaded = session.loadInitNativeModule("/fake/init2.cmxs", "init.plugin.2");
+		assertEqual(secondLoaded.join(","), "ChainedMacros.second," + MacroDeclarationPlugin.HOOK_DISPATCH_KEY, "second init loaded");
+		assertEqual(session.runInitDeclaration("ChainedMacros.second", []), "chained=ok", "chained init return");
+		assertEqual(closedWorkers.length, 0, "loading chained init plugin does not close earlier init worker");
+
+		// Load Round-1 and Round-2 expression-macro workers: both init workers must stay alive.
 		session.loadNativeModule("/fake/expr1.cmxs", "expr.plugin.r1");
 		session.loadNativeModule("/fake/expr2.cmxs", "expr.plugin.r2");
 		assertEqual(closedWorkers.join(","), "expr.plugin.r1", "only round-1 expr worker closed");
 
-		// Dispatch init-registered onGenerate hook AFTER expr worker reload.
+		// Dispatch init-registered onGenerate hook AFTER chained init + expr worker reload.
 		final hookIds = MacroState.listOnGenerateHookIds();
 		assertEqual(hookIds.length, 1, "one onGenerate hook registered");
 		session.runHook("onGenerate", hookIds[0]);
@@ -122,11 +138,86 @@ class M14InitMacroPluginSessionTest {
 		assertEqual(remaining.length, 1, "filterMessages removed drop-me");
 		assertEqual(remaining[0].msg, "keep-me", "filterMessages kept keep-me");
 
-		// Closing the session closes both remaining workers (expr r2 + init).
+		// Closing the session closes all remaining workers (expr r2 + init 1 + init 2).
 		session.close();
-		assertEqual(closedWorkers.join(","), "expr.plugin.r1,expr.plugin.r2,init.plugin", "both workers closed on session.close");
+		assertEqual(closedWorkers.join(","), "expr.plugin.r1,expr.plugin.r2,init.plugin,init.plugin.2", "all workers closed on session.close");
 		assertTrue(events.indexOf("hook:init.plugin:onGenerate:0") >= 0, "init worker handled hook");
 
+		// Predefined modules from init macros (`Context.defineModule`) must satisfy explicit
+		// `import pack.Generated;` and `import pack.Generated.SubType;` during ResolverStage, and
+		// pull in imports declared by the generated module itself.
+		final tmpRoot = ".tmp/m14-predefined-resolver-" + Std.string(Std.int(haxe.Timer.stamp() * 1000.0));
+		final srcDir = haxe.io.Path.join([tmpRoot, "src"]);
+		sys.FileSystem.createDirectory(haxe.io.Path.join([srcDir, "pack"]));
+		try {
+			sys.io.File.saveContent(haxe.io.Path.join([srcDir, "pack", "Helper.hx"]), "package pack;\nclass Helper {}\n");
+			sys.io.File.saveContent(haxe.io.Path.join([srcDir, "Main.hx"]),
+				"import pack.Generated;\nimport pack.Generated.SubType;\nclass Main { static function main() {} }\n");
+			final predefParsed = ParserStage.parse("package pack;\nimport pack.Helper;\nclass Generated {}\nclass SubType {}\n",
+				"<defineModule:pack.Generated>");
+			final predef = new ResolvedModule("pack.Generated", "<defineModule:pack.Generated>", predefParsed);
+			final resolved = ResolverStage.parseProjectRoots([srcDir], ["Main"], null, null, null, [predef]);
+			final paths = [for (m in resolved) ResolvedModule.getModulePath(m)];
+			assertTrue(paths.indexOf("Main") >= 0, "Main resolved");
+			assertTrue(paths.indexOf("pack.Generated") >= 0, "predefined pack.Generated included");
+			assertTrue(paths.indexOf("pack.Helper") >= 0, "predefined module's import pack.Helper resolved");
+			// Duplicate predefined module colliding with an existing file on disk must fail closed.
+			final dupParsed = ParserStage.parse("package pack;\nclass Helper {}\n", "<defineModule:pack.Helper>");
+			final dup = new ResolvedModule("pack.Helper", "<defineModule:pack.Helper>", dupParsed);
+			var dupRejected = false;
+			try {
+				ResolverStage.parseProjectRoots([srcDir], ["Main"], null, null, null, [dup]);
+			} catch (err:String) {
+				dupRejected = err.indexOf("already exists") >= 0;
+			}
+			assertTrue(dupRejected, "duplicate predefined module colliding with disk file fails closed");
+		} catch (e) {
+			deleteDirRec(tmpRoot);
+			throw e;
+		}
+		deleteDirRec(tmpRoot);
+
+		// Target `_std` overlays (such as `--library reflaxe.ocaml`'s `std/ocaml/_std`) must never
+		// leak into `macroClassPaths` where they would shadow macro/eval stdlib modules like Bytes.
+		final filtered = Stage3ProjectMacroPlugins.classPathsFor([
+			"src",
+			"packages/reflaxe.ocaml/src",
+			"packages/reflaxe.ocaml/std/ocaml/_std",
+			"vendor/other/js/_std/",
+			"_std",
+			"out/_gen_hx"
+		], "out/_gen_hx", "");
+		assertEqual(filtered.macroClassPaths.join(","), "src,packages/reflaxe.ocaml/src", "target _std overlays excluded from macroClassPaths");
+		assertEqual(filtered.keyClassPaths.indexOf("out/_gen_hx"), -1, "_gen_hx excluded from keyClassPaths");
+
+		// Compilation-server requests in `inproc` mode must fail closed for non-builtin `--macro`
+		// calls instead of silently succeeding with placeholder `"ran:..."` output.
+		final serverInputs:Stage3ProjectMacroPluginInputs = {
+			macroClassPaths: ["src"],
+			classPaths: ["src"],
+			defines: [],
+			cwd: ".",
+			cacheRoot: "",
+			standardRoot: ""
+		};
+		final serverRejected = Stage3InitMacroPlugins.runCliMacrosIfNeeded(MacroRuntimeMode.INPROC, false, false, true, false, ["SomeProject.init()"], [],
+			false, [], [], serverInputs);
+		assertTrue(serverRejected.error != null && serverRejected.error.indexOf("compilation server") >= 0,
+			"server request fails closed for project init macro");
+		assertTrue(serverRejected.session == null, "rejected server request returns null session");
+
 		Sys.println("M14_INIT_MACRO_PLUGIN_SESSION:PASS");
+	}
+
+	static function deleteDirRec(path:String):Void {
+		if (!sys.FileSystem.exists(path))
+			return;
+		if (sys.FileSystem.isDirectory(path)) {
+			for (entry in sys.FileSystem.readDirectory(path))
+				deleteDirRec(haxe.io.Path.join([path, entry]));
+			sys.FileSystem.deleteDirectory(path);
+		} else {
+			sys.FileSystem.deleteFile(path);
+		}
 	}
 }

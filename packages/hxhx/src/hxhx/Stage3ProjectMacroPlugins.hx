@@ -158,7 +158,10 @@ class Stage3ProjectMacroPlugins {
 		for (path in keyClassPaths) {
 			if (CompilerBundledSources.owns(path))
 				continue;
-			if (standard != null && StringTools.startsWith(haxe.io.Path.addTrailingSlash(haxe.io.Path.normalize(path)), standard))
+			final normalized = haxe.io.Path.normalize(path);
+			if (normalized == "_std" || StringTools.endsWith(normalized, "/_std"))
+				continue;
+			if (standard != null && StringTools.startsWith(haxe.io.Path.addTrailingSlash(normalized), standard))
 				continue;
 			macroClassPaths.push(path);
 		}

@@ -85,6 +85,18 @@ class InitMacroCallParser {
 
 		return switch (expr) {
 			case ECall(callee, args):
+				switch (unwrapParens(callee)) {
+					case EIdent("include"):
+						if (args.length == 1) {
+							switch (unwrapParens(args[0])) {
+								case EString(value) if (StringTools.trim(value).length > 0):
+									return Builtin(trimmed);
+								case _:
+							}
+						}
+						return Unsupported("unsupported --macro include(...) call `" + trimmed + "`; expected `include(\"pack.Mod\")`");
+					case _:
+				}
 				final key = flattenCalleePath(unwrapParens(callee));
 				if (key == null) {
 					Unsupported("unsupported --macro callee in `" + trimmed + "`; expected `<pack.>Type.method(...)`");
@@ -138,9 +150,7 @@ class InitMacroCallParser {
 	}
 
 	static function isBuiltinCliForm(trimmed:String):Bool {
-		if (Stage3MacroHostSupport.isBuiltinMacroExpr(trimmed))
-			return true;
-		return StringTools.startsWith(trimmed, "include(") && StringTools.endsWith(trimmed, ")");
+		return Stage3MacroHostSupport.isBuiltinMacroExpr(trimmed);
 	}
 
 	static function unwrapParens(expr:HxExpr):HxExpr {

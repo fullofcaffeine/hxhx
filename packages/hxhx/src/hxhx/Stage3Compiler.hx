@@ -523,11 +523,15 @@ class Stage3Compiler {
 				backend.ocaml.Stage3OcamlMacroPluginEntry.hookRunnerEnabled(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE))));
 		if (!requestContext.checkpoint("resolution"))
 			return CompilationRequestContext.CANCELLED_EXIT_CODE;
+		// Drain modules defined by `--macro` initialization (`Context.defineModule` / `defineType`)
+		// before resolution so explicit `import pack.Generated;` statements resolve cleanly and
+		// generated modules' own imports are included in the module graph.
+		final initDefinedModules = hxhx.macro.MacroState.drainDefinedModules();
 		final resolved = try {
 			if (noEmit && !typeOnly)
-				ResolverStage.parseProjectRootsShallow(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext)
+				ResolverStage.parseProjectRootsShallow(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext, initDefinedModules)
 			else
-				ResolverStage.parseProjectRoots(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext);
+				ResolverStage.parseProjectRoots(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext, initDefinedModules);
 		} catch (e:TyperError) {
 			closeMacroSession();
 			return error("resolve failed: " + formatException(e));
@@ -537,22 +541,6 @@ class Stage3Compiler {
 		}
 		if (resolved.length == 0)
 			return error("resolver returned an empty module graph");
-		// Drain modules defined by `--macro` initialization (`Context.defineModule` / `defineType`)
-		// before `Stage3ExprMacroPass.expand` clears per-pass defined modules.
-		for (initDefined in hxhx.macro.MacroState.drainDefinedModules()) {
-			final initPath = ResolvedModule.getModulePath(initDefined);
-			var duplicate = false;
-			for (existing in resolved)
-				if (ResolvedModule.getModulePath(existing) == initPath) {
-					duplicate = true;
-					break;
-				}
-			if (duplicate) {
-				closeMacroSession();
-				return error("init macro defined module `" + initPath + "`, which already exists; adding types to an existing module is not supported yet");
-			}
-			resolved.push(initDefined);
-		}
 		if (!requestContext.checkpoint("typing"))
 			return CompilationRequestContext.CANCELLED_EXIT_CODE;
 		requestOutput.stdoutLine("resolved_modules=" + resolved.length);
