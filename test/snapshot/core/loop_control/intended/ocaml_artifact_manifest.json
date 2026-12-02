@@ -6,7 +6,7 @@
       "model": "checked-runtime-source-selection-v1",
       "status": "complete",
       "message": "Every packaged runtime source is manifest-checked, and the selected runtime closure is revisioned for source replay.",
-      "revision": "sha256:f15d2e4325d4c8556d7a6a4b803d6dbff29444b71c3bbd417322280b2a8f38fa"
+      "revision": "sha256:20491d5a916be80d5222d902b56142c6ade387aed1037b58101614c598aae07c"
     },
     "nativeDependencies": {
       "model": "normalized-native-source-declarations-v2",
@@ -28,11 +28,11 @@
   "summary": {
     "entryCount": 72,
     "volatileEvidenceEntryCount": 0,
-    "sourceBundleRevision": "sha256:00354a2a44d42844e2e094f436a0d3e7636128cf7f0d1c021f3806eb1bd5cde6",
+    "sourceBundleRevision": "sha256:bcc0bdaebcb4081caffa546b5f266c570c7c16379bfec92859ba7147f36d3c08",
     "completeForSourceBundle": true,
     "sourceBundleEntryCount": 68,
     "blockers": [],
-    "artifactSetRevision": "sha256:0304358369ce660c8bff595e95b9d1ab38c17c2720974dcf4c63951eb0e74cd1"
+    "artifactSetRevision": "sha256:dacbf255bbc8a878d3d77faed83441152922574578fa93ae7a2793e018c3961f"
   },
   "entries": [
     {
@@ -146,13 +146,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "StringTools.ml",
-      "sha256": "sha256:30a59543b8154672d613c14627e4af2f8ac129efa95aba6c5c6ddfcb8935b6a6",
+      "sha256": "sha256:56104d38509e47cf3c808ea45724506f342d2abddaf7f2b1d412e759e8c398a9",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 24683,
+      "bytes": 24773,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -630,7 +630,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_requirement_report.json",
-      "sha256": "sha256:4b097dff85d80ac134b233a9ad1ae4c176a9de5f28056e7b8ab566bfc0225061",
+      "sha256": "sha256:075b8bbb4a1ac380d88bcd1c50d10ea7f9704fc8b0bec959a6fb4c8547363cf3",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -646,7 +646,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_selection_shadow_report.json",
-      "sha256": "sha256:a882763f97d7e647677e04ff66b56c72d4615987fd4b95d9a8e3800102c04a00",
+      "sha256": "sha256:f5cb7a81145c90dbe4ec08c7080d6f8e1251de22e8fc1de80a7b7a9d6057e30a",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
