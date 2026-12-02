@@ -478,6 +478,84 @@ class QuotationCases {
 			case _:
 				throw "spliced field kind";
 		}
+
+		// Parameterized type-path splices in heritage & field types, empty `default:` switch arm,
+		// brace-terminated unbraced method, and non-slice-relative nested ComplexType positions.
+		final genericSuper:TypePath = {
+			pack: ["p"],
+			name: "Box",
+			params: [],
+			sub: "Inner"
+		};
+		final genericIface:TypePath = {pack: [], name: "Tag", params: []};
+		final advanced:TypeDefinition = macro class Advanced extends $genericSuper<Int> implements $genericIface<String> {
+			public var slot:$genericSuper<String>;
+
+			function checkDefault(x:Int) {
+				switch (x) {
+					case 1:
+						2;
+					default:
+				}
+			}
+
+			function blockRet()
+				return {
+					var local:{value:Int} = null;
+					(local : {value:Int});
+				}
+
+			var tail:Int = 4;
+		};
+		switch advanced.kind {
+			case TDClass({
+				pack: ["p"],
+				name: "Box",
+				sub: "Inner",
+				params: [TPType(TPath({name: "Int"}))]
+			},
+				[{pack: [], name: "Tag", params: [TPType(TPath({name: "String"}))]}], false, false, false):
+			case _:
+				throw "parameterized type-path splice heritage";
+		}
+		switch advanced.fields[0].kind {
+			case FVar(TPath({
+				pack: ["p"],
+				name: "Box",
+				sub: "Inner",
+				params: [TPType(TPath({name: "String"}))]
+			}), null):
+			case _:
+				throw "parameterized type-path splice field type";
+		}
+		switch advanced.fields[1].kind {
+			case FFun({expr: {expr: EBlock([{expr: ESwitch(_, [_], edef)}])}}):
+				require(edef == null || edef.expr == null, "empty default switch arm in macro class");
+			case _:
+				throw "empty default switch arm kind";
+		}
+		final advancedAt:{file:String, min:Int, max:Int} = cast advanced.pos;
+		switch advanced.fields[2].kind {
+			case FFun({
+				expr: {
+					expr: EReturn({
+						expr: EBlock([
+							{expr: EVars([{type: TAnonymous([localField])}])},
+							{expr: EParenthesis({expr: ECheckType(_, TAnonymous([checkField]))})}
+						])
+					})
+				}
+			}):
+				final localFieldAt:{file:String, min:Int, max:Int} = cast localField.pos;
+				final checkFieldAt:{file:String, min:Int, max:Int} = cast checkField.pos;
+				require(localFieldAt.file == advancedAt.file && localFieldAt.min >= advancedAt.min,
+					"local TAnonymous field position must not be slice-relative");
+				require(checkFieldAt.file == advancedAt.file && checkFieldAt.min >= advancedAt.min,
+					"checkType TAnonymous field position must not be slice-relative");
+			case _:
+				throw "brace-terminated unbraced method with nested anonymous types";
+		}
+		require(advanced.fields.length == 4 && advanced.fields[3].name == "tail", "field following brace-terminated unbraced method");
 	}
 }
 

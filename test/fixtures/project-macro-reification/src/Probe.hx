@@ -42,14 +42,55 @@ class Probe {
 		{
 			function ping():Void;
 		};
-		return formatTypeDef(td) + " || " + formatTypeDef(iface);
+		final boxTp:TypePath = {
+			pack: ["p"],
+			name: "Box",
+			params: [],
+			sub: "Sub"
+		};
+		final ifaceTp:TypePath = {pack: [], name: "Tag", params: []};
+		final parameterized:TypeDefinition = macro class Param extends $boxTp<Int> implements $ifaceTp<String> {
+			public var slot:$boxTp<String>;
+
+			function sw(x:Int) {
+				switch (x) {
+					case 1:
+						2;
+					default:
+				}
+			}
+
+			function blockRet()
+				return {
+					1;
+				}
+
+			var tail:Int = 5;
+		};
+		return formatTypeDef(td) + " || " + formatTypeDef(iface) + " || " + formatTypeDef(parameterized);
+	}
+
+	static function formatTypePath(tp:TypePath):String {
+		final base = (tp.pack.length > 0 ? tp.pack.join(".") + "." : "") + tp.name + (tp.sub == null ? "" : "." + tp.sub);
+		if (tp.params == null || tp.params.length == 0)
+			return base;
+		final args = [
+			for (param in tp.params)
+				switch param {
+					case TPType(ct):
+						typeName(ct);
+					case TPExpr(_):
+						"<expr>";
+				}
+		];
+		return base + "<" + args.join(",") + ">";
 	}
 
 	static function formatTypeDef(td:TypeDefinition):String {
 		final kindText = switch td.kind {
 			case TDClass(superClass, interfaces, isInterface, isFinal, isAbstract):
-				final sup = superClass == null ? "-" : (superClass.pack.length > 0 ? superClass.pack.join(".") + "." : "") + superClass.name;
-				final ifaces = interfaces == null ? "" : [for (i in interfaces) i.name].join(",");
+				final sup = superClass == null ? "-" : formatTypePath(superClass);
+				final ifaces = interfaces == null ? "" : [for (i in interfaces) formatTypePath(i)].join(",");
 					(isInterface ? "interface" : "class") + "(" + sup + "|" + ifaces + "|" + isFinal + "|" + isAbstract + ")";
 			case _: "<other-kind>";
 		};
@@ -77,7 +118,7 @@ class Probe {
 		if (t == null)
 			return "-";
 		return switch t {
-			case TPath(p): (p.pack.length > 0 ? p.pack.join(".") + "." : "") + p.name;
+			case TPath(p): formatTypePath(p);
 			case _: "<ct>";
 		};
 	}

@@ -501,31 +501,26 @@ class MacroReificationSyntax {
 	}
 
 	/**
-		`new $tp()` names its placeholder in `TypePath.name`; the authored `tp` expression replaces
-		the record. When explicit type arguments follow (`new $tp<Int>()`), upstream Haxe 4.3.7
-		preserves `tp.pack`, `tp.name`, and `tp.sub` and supplies the written `params`.
+		Render a `TypePath`, expanding a `$tp` splice either directly (when written without generic
+		arguments, as in `new $tp()` or `extends $tp`) or as a record copying `pack`, `name`, and
+		`sub` with the authored `params` (when written with generic arguments, as in `extends
+		$tp<Int>` or `new $tp<$inner<T>>()` or `var x:$tp<Int>`), matching upstream Haxe 4.3.7.
 	**/
 	function typePath(value:TypePath):HxExpr {
 		final directHole = holeOf(value.name);
 		final parameterizedTypeHole = directHole == null
 			&& value.pack.length == 0
-			&& value.sub == null
-			&& value.params != null
-			&& value.params.length > 0 ? holeOf(typeHoleName(value.name)) : null;
+			&& value.sub == null ? holeOf(typeHoleName(value.name)) : null;
 		final hole = directHole != null ? directHole : parameterizedTypeHole;
-		switch hole {
-			case TypePathHole(payload) | ComplexTypeHole(payload):
-				if (value.params == null || value.params.length == 0)
-					return payload;
-				return record(["pack", "name", "sub", "params"], [
-					EField(payload, "pack"),
-					EField(payload, "name"),
-					EField(payload, "sub"),
-					list([for (p in value.params) typeParam(p)])
-				]);
-			case null:
-			case _:
-				throw "macro reification: only a `TypePath` value can be spliced into `new`";
+		if (hole != null) {
+			final payload = switch hole {
+				case TypePathHole(expr) | ComplexTypeHole(expr): expr;
+				case _: throw "macro reification: only a `TypePath` value can be spliced into a type path";
+			};
+			if (value.params == null || value.params.length == 0)
+				return payload;
+			final params = list([for (p in value.params) typeParam(p)]);
+			return record(["pack", "name", "sub", "params"], [EField(payload, "pack"), EField(payload, "name"), EField(payload, "sub"), params]);
 		}
 		final names = ["pack", "name", "params"];
 		final values:Array<HxExpr> = [

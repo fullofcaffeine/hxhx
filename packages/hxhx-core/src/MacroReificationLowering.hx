@@ -139,7 +139,7 @@ class MacroReificationLowering {
 			inMacroContext:Bool, rooted:Bool = true):HxExpr {
 		final lowering = inFile(file, anchor, valueType, rooted);
 		if (wrappers != null && wrappers.indexOf("class") >= 0)
-			return lowering.classConstruction(quoted);
+			return lowering.classConstruction(quoted, wrappers.indexOf("authored") >= 0);
 		return lowering.construction(quoted, wrappers);
 	}
 
@@ -161,7 +161,7 @@ class MacroReificationLowering {
 		final lowering = new MacroReificationLowering(positions, root, _ -> TyType.unknown(), false, true, ignoreOwnPositions);
 		try {
 			if (wrappers != null && wrappers.indexOf("class") >= 0)
-				return ECheckType(lowering.classConstruction(quoted), "haxe.macro.Expr.TypeDefinition");
+				return ECheckType(lowering.classConstruction(quoted, wrappers.indexOf("authored") >= 0), "haxe.macro.Expr.TypeDefinition");
 			return ECheckType(lowering.construction(quoted, wrappers), "haxe.macro.Expr");
 		} catch (error:String) {
 			if (StringTools.startsWith(error, "macro reification: "))
@@ -171,13 +171,13 @@ class MacroReificationLowering {
 	}
 
 	/** The construction syntax of a quoted `class` or `interface` (`TypeDefinition`). */
-	function classConstruction(quoted:HxExpr):HxExpr {
+	function classConstruction(quoted:HxExpr, authoredSyntax:Bool = false):HxExpr {
 		final rawSource = switch quoted {
 			case EString(text, _): text;
 			case _: throw error("quoted class definition is missing its source slice");
 		};
 		final definition = MacroClassQuotation.parse(rawSource, positions, root, splice, name -> holeName(TypePathHole(EIdent(name))),
-			name -> TYPE_HOLE_PREFIX + holeName(ComplexTypeHole(EIdent(name))).substr(HOLE_PREFIX.length), exporting);
+			name -> TYPE_HOLE_PREFIX + holeName(ComplexTypeHole(EIdent(name))).substr(HOLE_PREFIX.length), exporting, authoredSyntax);
 		return syntax().typeDefinition(definition);
 	}
 

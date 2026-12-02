@@ -3209,7 +3209,7 @@ class HxParser {
 			}
 		}
 
-		return EMacroExpr(EString(sliceSource(startIndex, closeEnd)), ["class"]);
+		return EMacroExpr(EString(sliceSource(startIndex, closeEnd)), authoredSyntax ? ["class", "authored"] : ["class"]);
 	}
 
 	function parseMacroQuotePayload(stop:() -> Bool):HxExpr {
