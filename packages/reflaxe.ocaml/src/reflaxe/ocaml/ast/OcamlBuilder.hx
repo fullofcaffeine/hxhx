@@ -4508,8 +4508,50 @@ class OcamlBuilder {
 				buildGenericEnumCallbackCall(genericEnumCallbackCall);
 			case TCall(_, _) if (genericCallSelect(e, representationRegistry) != null):
 				callPlanInvariant("a generic instance call reached syntax without its sealed storage conversion plan", e.pos);
-			case TCall(_, _) if (OcamlCallPlanner.isDirectStaticGenericIdentityCall(e)):
-				callPlanInvariant("a direct generic identity call reached syntax without its sealed concrete carrier plan", e.pos);
+			case TCall({expr: TField(_, FStatic(classRef, fieldRef))}, arguments) if (OcamlCallPlanner.isDirectStaticGenericIdentityCall(e)):
+				final argSemantic = arguments.length == 1 ? OcamlCallPlanner.directGenericIdentitySemanticType(arguments[0].t) : null;
+				final resSemantic = OcamlCallPlanner.directGenericIdentitySemanticType(e.t);
+				if (argSemantic != null && argSemantic == resSemantic) {
+					callPlanInvariant("a direct generic identity call reached syntax without its sealed concrete carrier plan", e.pos);
+				} else if (arguments.length == 1) {
+					// The target static identity function emits as an OCaml polymorphic function (`fun x -> x`),
+					// so converting the single argument from its source type to the call's concrete result type
+					// via `OcamlValueConversion` preserves every concrete carrier without `Obj.repr`/`Obj.obj`.
+					final owner = classRef.get();
+					final methodField = fieldRef.get();
+					final moduleName = moduleIdToOcamlModuleName(owner.module);
+					final selfModule = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
+					final targetName = ctx.scopedValueName(owner.module, owner.name, methodField.name);
+					final target = selfModule != null
+						&& selfModule == moduleName ? OcamlExpr.EIdent(targetName) : OcamlExpr.EField(OcamlExpr.EIdent(moduleName), targetName);
+					final sourceCarrier = OcamlValueConversion.carrierOf(arguments[0].t);
+					final targetCarrier = OcamlValueConversion.carrierOf(e.t);
+					final conversion = OcamlValueConversion.between(sourceCarrier, targetCarrier);
+					final sameObjectType = sourceCarrier.match(ObjectReference)
+						&& targetCarrier.match(ObjectReference)
+						&& !isExactIMapType(e.t)
+						&& !isExactIMapType(arguments[0].t)
+						&& Std.string(typeExprFromHaxeType(arguments[0].t)) == Std.string(typeExprFromHaxeType(e.t));
+					final sameFunctionNullability = sourceCarrier.match(FunctionValue)
+						&& targetCarrier.match(FunctionValue)
+						&& (nullableCallableType(arguments[0].t) != null) == (nullableCallableType(e.t) != null)
+							&& Std.string(typeExprFromHaxeType(arguments[0].t)) == Std.string(typeExprFromHaxeType(e.t));
+					final converted = if (conversion != null && conversion != SameCarrier) {
+						final built = buildValueConversion(conversion, arguments[0]);
+						conversion == UnboxObj
+						&& targetCarrier.match(FunctionValue) ? OcamlExpr.EAnnot(built, typeExprFromHaxeType(e.t)) : built;
+					} else if (conversion == SameCarrier
+						&& ((!sourceCarrier.match(ObjectReference) && !sourceCarrier.match(FunctionValue))
+							|| sameObjectType
+							|| sameFunctionNullability)) {
+						buildExpr(arguments[0]);
+					} else {
+						coerceForAssignment(e.t, arguments[0]);
+					};
+					OcamlExpr.EApp(target, [converted]);
+				} else {
+					callPlanInvariant("a direct generic identity call reached syntax without one call argument", e.pos);
+				}
 			case TCall({expr: TField(_, FStatic(classRef, fieldRef))}, _)
 				if (functionPlanRegistry.hasOptionalCallableDeclaration(OcamlCallPlanner.calleeId(classRef.get(), fieldRef.get()))
 					|| functionPlanRegistry.hasEffectOnlyCallableDeclaration(OcamlCallPlanner.calleeId(classRef.get(), fieldRef.get()))):
@@ -7847,14 +7889,24 @@ class OcamlBuilder {
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [value]);
 			case UnboxObj:
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [value]);
-			case TagNullableBool | UntagNullableBool:
-				// Both keep hx_null and rebuild the Boolean in the other form:
-				// tagged for Dynamic, plain behind Obj.t for Null<Bool>.
-				final tmp = freshTmp("nullable_bool");
+			case WidenNullableIntToNullableFloat | TagNullableBool | UntagNullableBool:
+				// Preserve `hx_null` and rebuild the non-null payload in the target nullable form.
+				final tmp = freshTmp(conversion == WidenNullableIntToNullableFloat ? "nullable_int" : "nullable_bool");
 				final runtime = OcamlExpr.EIdent("HxRuntime");
-				final plain = OcamlExpr.EApp(OcamlExpr.EField(runtime, "unbox_bool_or_obj"), [OcamlExpr.EIdent(tmp)]);
-				final rebuilt = conversion == TagNullableBool ? OcamlExpr.EApp(OcamlExpr.EField(runtime, "box_bool"),
-					[plain]) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [plain]);
+				final rebuilt = switch (conversion) {
+					case WidenNullableIntToNullableFloat:
+						OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [
+							OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [
+								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)])
+							])
+						]);
+					case TagNullableBool:
+						final plain = OcamlExpr.EApp(OcamlExpr.EField(runtime, "unbox_bool_or_obj"), [OcamlExpr.EIdent(tmp)]);
+						OcamlExpr.EApp(OcamlExpr.EField(runtime, "box_bool"), [plain]);
+					case _:
+						final plain = OcamlExpr.EApp(OcamlExpr.EField(runtime, "unbox_bool_or_obj"), [OcamlExpr.EIdent(tmp)]);
+						OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [plain]);
+				};
 				OcamlExpr.ELet(tmp, value,
 					OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), OcamlExpr.EField(runtime, "hx_null")), OcamlExpr.EIdent(tmp),
 						rebuilt),
@@ -7888,6 +7940,12 @@ class OcamlBuilder {
 			return nullableCallableType(rhs.t) != null ? buildExpr(rhs) : OcamlExpr.EApp(OcamlExpr.EIdent("Obj.repr"),
 				[coerceForAssignment(nullableFunction, rhs)]);
 		}
+		if (nullableCallableType(rhs.t) != null && switch (followNoAbstracts(lhsType)) {
+				case TFun(_, _): true;
+				case _: false;
+			}) {
+			return OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [buildExpr(rhs)]), typeExprFromHaxeType(lhsType));
+			}
 		// A standard `Map` inline expansion can pass its hidden `IMap` local to a
 		// target-owned raw-map operation. The sealed alias proves this exact argument
 		// occurrence, so the ordinary class/interface cast must not re-box it.

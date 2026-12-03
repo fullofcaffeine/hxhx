@@ -2676,7 +2676,11 @@ class OcamlCallPlanner {
 			|| argumentRepresentation.semanticTypeId != resultRepresentation.semanticTypeId
 			|| argumentRepresentation.carrierTypeId != resultRepresentation.carrierTypeId
 			|| argumentRepresentation.id != resultRepresentation.id) {
-			throw 'reflaxe.ocaml [ocaml-call:generic-identity-substitution]: ${calleeId(classType, field)} does not preserve one supported concrete carrier from argument to result';
+			// Only exact Int/Bool/String identity calls enter the sealed DirectStaticGenericIdentity
+			// plan; all other concrete carriers (Float, Null<T>, enums, classes, arrays, functions,
+			// Dynamic, and mixed conversions) lower in OcamlBuilder through OcamlValueConversion
+			// while keeping the OCaml definition polymorphic (`'a -> 'a`).
+			return null;
 		}
 		final source = OcamlLoweredOrigin.sourceSpan(expression.pos);
 		final selectedCalleeId = calleeId(classType, field);
@@ -2804,7 +2808,7 @@ class OcamlCallPlanner {
 		};
 	}
 
-	static function directGenericIdentitySemanticType(type:Type):Null<String> {
+	public static function directGenericIdentitySemanticType(type:Type):Null<String> {
 		if (OcamlRepresentationRegistry.isExactInt(type))
 			return "Int";
 		if (OcamlRepresentationRegistry.isExactBool(type))

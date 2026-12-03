@@ -106,6 +106,7 @@ class ValueConversionTableTest {
 			{from: macro :Float, to: macro :Null<Float>, expected: "BoxNullable"},
 			{from: macro :Bool, to: macro :Null<Bool>, expected: "BoxNullable"},
 			{from: macro :Int, to: macro :Null<Float>, expected: "BoxIntAsNullableFloat"},
+			{from: macro :Null<Int>, to: macro :Null<Float>, expected: "WidenNullableIntToNullableFloat"},
 			{from: macro :Null<Int>, to: macro :Float, expected: "UnboxNullableIntAsFloat"},
 			{from: macro :ConversionColor, to: macro :Null<ConversionColor>, expected: "BoxNullable"},
 			{from: macro :ConversionColor, to: macro :ConversionMaybeColor, expected: "BoxNullable"},

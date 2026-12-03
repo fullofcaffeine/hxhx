@@ -62,6 +62,7 @@
     "generic_class_enum_callback": 55,
     "generic_field_reads": 33,
     "generic_float_values": 47,
+    "generic_identity_all_carriers": 35,
     "generic_identity_carrier": 52,
     "generic_module_array_snapshot": 35,
     "generic_module_callback_result": 50,

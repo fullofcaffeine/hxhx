@@ -73,7 +73,15 @@ function plan(data:ClassFuncData, declaration:OcamlCallableDeclarationPlan, bind
 						case _: throw "reflaxe.ocaml [callback-return:unsealed-local]: returned local lost its lexical storage evidence";
 					}
 				}
-			case TCall({expr: TField(_, FStatic(owner, field))}, _):
+			case TCall(callee, _):
+				final staticCallee = switch (unwrap(callee).expr) {
+					case TField(_, FStatic(owner, field)): {owner: owner, field: field};
+					case _: null;
+				};
+				if (staticCallee == null)
+					throw "reflaxe.ocaml [callback-return:unsealed-producer]: returned callback call has no static producer";
+				final owner = staticCallee.owner;
+				final field = staticCallee.field;
 				final calleeId = OcamlCallPlanner.calleeId(owner.get(), field.get());
 				final selected = call(returned);
 				final target = catalog == null ? null : catalog(calleeId);
