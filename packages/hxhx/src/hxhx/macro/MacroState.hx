@@ -208,6 +208,10 @@ class MacroState {
 		definedModules.push(module);
 	}
 
+	/** The modules defined since the last drain, without draining them (used for same-call `Context.getType`/`resolveType`). */
+	public static function listDefinedModules():Array<ResolvedModule>
+		return definedModules.copy();
+
 	/** The modules defined since the last drain, in definition order. */
 	public static function drainDefinedModules():Array<ResolvedModule> {
 		final out = definedModules.copy();

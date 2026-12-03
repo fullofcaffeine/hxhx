@@ -109,6 +109,17 @@ class TyperIndex {
 	public function resolveTypeUse(type:TyType, context:TyTypeResolutionContext):TyResolvedTypeUse
 		return typeUseResolver.resolve(type, context);
 
+	/**
+		Resolve parsed macro type syntax while keeping typedef applications (`TType`) unexpanded
+		and enforcing required nominal type-parameter arity (`Context.resolveType`).
+	**/
+	public function resolveParsedMacroType(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse
+		return typeUseResolver.resolveParsedPreservingAliases(syntax, context, scopeIdentity);
+
+	/** Build a sealed `TType` alias application for a typedef declaration using its own type parameters (`Context.getType`). */
+	public function resolveAliasDeclaration(declaration:TyTypeDeclaration):TyType
+		return typeUseResolver.resolveAliasDeclaration(declaration);
+
 	/** Optional header discovery follows the catalog's scope order without promising ready signatures. */
 	public function resolveTypeDeclaration(path:String, context:TyTypeResolutionContext, ?loadHeaders:String->Void):Null<TyTypeDeclaration>
 		return typeDeclarations.resolve(path, context, loadHeaders);

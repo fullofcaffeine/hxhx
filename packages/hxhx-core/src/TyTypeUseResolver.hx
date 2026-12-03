@@ -23,6 +23,22 @@ class TyTypeUseResolver {
 		return new TyTypeUseResolution(catalog).resolveParsed(syntax, context, scopeIdentity);
 	}
 
+	/**
+		Resolve parsed macro type syntax while keeping typedef applications (`TType`) unexpanded
+		and enforcing required nominal type-parameter arity (used by `Context.resolveType`).
+	**/
+	public function resolveParsedPreservingAliases(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse {
+		return new TyTypeUseResolution(catalog, true, true).resolveParsed(syntax, context, scopeIdentity);
+	}
+
+	/**
+		Build a sealed `TType` alias application for a typedef declaration using its own type
+		parameters (used by `Context.getType`).
+	**/
+	public function resolveAliasDeclaration(declaration:TyTypeDeclaration):TyType {
+		return new TyTypeUseResolution(catalog, true, false).resolveAliasDeclaration(declaration);
+	}
+
 	/** Validate unused alias bodies and default names before publishing declarations. */
 	public function validateDeclaration(declaration:TyTypeDeclaration):Void {
 		new TyTypeUseResolution(catalog).validateDeclaration(declaration);

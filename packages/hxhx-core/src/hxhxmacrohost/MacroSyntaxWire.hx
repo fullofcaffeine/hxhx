@@ -1443,7 +1443,7 @@ class MacroSyntaxWireReader {
 		return out;
 	}
 
-	function complexType():ComplexType {
+	public function complexType():ComplexType {
 		final name = string();
 		return switch name {
 			case "TPath": TPath(typePath());

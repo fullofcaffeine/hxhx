@@ -752,6 +752,8 @@ class MacroSyntaxImport {
 				"(" + typeText(inner) + ")";
 			case TOptional(inner):
 				"?" + typeText(inner);
+			case TNamed(name, TOptional(inner)):
+				"?" + name + ":" + typeText(inner);
 			case TNamed(name, inner):
 				name + ":" + typeText(inner);
 			case TIntersection(members):
@@ -760,8 +762,16 @@ class MacroSyntaxImport {
 				// Haxe has two structure forms, and one structure cannot mix them (`HxTypedefParser`).
 				declarationForm(fields) ? "{" + [for (field in fields) declarationField(field)].join("") + "}" : "{" +
 				[for (field in fields) anonymousField(field)].join(",") + "}";
-			case TExtend(_, _):
-				throw failure("structure extension types are not imported yet");
+			case TExtend(paths, fields):
+				final bases = paths == null ? [] : [for (path in paths) ">" + typePathText(path)];
+				final extra = fields == null ? [] : fields;
+				if (bases.length == 0) typeText(TAnonymous(extra)) else if (extra.length == 0) "{" + bases.join(",") + "}" else if (declarationForm(extra)) "{"
+					+ bases.join(",")
+					+ ","
+					+ [for (field in extra) declarationField(field)].join("") + "}" else "{"
+					+ bases.join(",")
+					+ ","
+					+ [for (field in extra) anonymousField(field)].join(",") + "}";
 		};
 	}
 

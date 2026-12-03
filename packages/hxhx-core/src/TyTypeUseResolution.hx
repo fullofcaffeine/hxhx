@@ -17,14 +17,18 @@ private typedef DeferredAliasFieldComparison = {
  */
 class TyTypeUseResolution {
 	final catalog:TyTypeDeclarationCatalog;
+	final preserveAliases:Bool;
+	final requireNominalArgs:Bool;
 	final declarations = new Array<TyTypeDeclaration>();
 	final definitions = new haxe.ds.StringMap<TyAliasDefinition>();
 	final pending = new Array<TyAliasDefinition>();
 	final constructing = new Array<TyAliasDefinition>();
 	final comparisons = new Array<DeferredAliasFieldComparison>();
 
-	public function new(catalog:TyTypeDeclarationCatalog) {
+	public function new(catalog:TyTypeDeclarationCatalog, preserveAliases:Bool = false, requireNominalArgs:Bool = false) {
 		this.catalog = catalog;
+		this.preserveAliases = preserveAliases;
+		this.requireNominalArgs = requireNominalArgs;
 	}
 
 	public function resolve(type:TyType, context:TyTypeResolutionContext):TyResolvedTypeUse {
@@ -35,6 +39,22 @@ class TyTypeUseResolution {
 	/** Resolve an already parsed bound without reconstructing type-hint text. */
 	public function resolveParsed(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse {
 		return new TyResolvedTypeUse(finish(resolveSyntax(syntax, context, scopeIdentity)), declarations, syntax.getPos());
+	}
+
+	/**
+		Build and seal one typedef declaration applied to its own type parameters without unfolding
+		the top-level `TType` alias (used by macro `Context.getType` so typedef identity survives).
+	**/
+	public function resolveAliasDeclaration(declaration:TyTypeDeclaration):TyType {
+		return switch (declaration.getKind()) {
+			case Nominal(_):
+				throw "alias resolution requires an alias declaration: " + declaration.getCanonicalName();
+			case Alias(_):
+				remember(declaration);
+				final parameters = declaration.getParameterIds();
+				final applied = TyType.aliasApplication(definitionFor(declaration), [for (parameter in parameters) TyType.typeParameter(parameter)]);
+				finish(applied);
+		};
 	}
 
 	/**
@@ -113,7 +133,7 @@ class TyTypeUseResolution {
 			if (TyAnonymousField.semanticKey(previous) != TyAnonymousField.semanticKey(current))
 				throw new TyperError(comparison.filePath, current.position, "Cannot redefine field " + current.name + " with different type");
 		}
-		return materialize(type, []);
+		return preserveAliases ? type : materialize(type, []);
 	}
 
 	/** Expand ordinary aliases transparently, retaining exact references only at recursive edges. */
@@ -202,7 +222,12 @@ class TyTypeUseResolution {
 				if (parameter.getName() == path)
 					return TyType.typeParameter(parameter);
 			}
-		final declaration = catalog.resolve(path, context);
+		var declaration = catalog.resolve(path, context);
+		if (declaration == null && path.indexOf(".") >= 0) {
+			final segments = path.split(".");
+			if (segments.length >= 2 && segments[segments.length - 1] == segments[segments.length - 2])
+				declaration = catalog.resolve(segments.slice(0, segments.length - 1).join("."), context);
+		}
 		if (declaration == null) {
 			if (required)
 				throw new TyperError(context.filePath, context.position, "Type not found : " + path);
@@ -221,7 +246,7 @@ class TyTypeUseResolution {
 						+ declaration.getShortName();
 					throw new TyperError(context.filePath, context.position, message);
 				}
-				if (arity != null && args.length > 0 && args.length < arity.required)
+				if (arity != null && (requireNominalArgs || args.length > 0) && args.length < arity.required)
 					throw new TyperError(context.filePath, context.position, "Not enough type parameters for " + declaration.getShortName());
 				TyType.nominal(identity, args, display);
 			case Alias(source):
@@ -266,11 +291,14 @@ class TyTypeUseResolution {
 					for (index in 0...arguments.length)
 						resolveSyntax(arguments[index], positioned, scope + "/type-arg:" + index)
 				];
-				if (path == "Null" && args.length == 1) {
+				if ((path == "Null" || path == "StdTypes.Null") && args.length == 1) {
 					TyType.nullable(args[0]);
 				} else if (args.length == 0
 					&& (path == "Int" || path == "Float" || path == "Bool" || path == "String" || path == "Void" || path == "Dynamic")) {
 					TyType.fromHintText(path);
+				} else if (args.length == 0
+					&& (path == "StdTypes.Int" || path == "StdTypes.Float" || path == "StdTypes.Bool" || path == "StdTypes.Void" || path == "StdTypes.Dynamic")) {
+					TyType.fromHintText(segments[1]);
 				} else {
 					resolvePath(path, args, positioned, true);
 				}
