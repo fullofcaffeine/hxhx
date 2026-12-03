@@ -42,7 +42,7 @@ if (start < 0
 	|| !body.includes('HxRuntime.Hx_return (HxRuntime.hx_null)')
 	|| !body.includes('HxRuntime.Hx_return (Obj.repr value)')
 	|| !body.includes('| HxRuntime.Hx_return __ret_')
-	|| !/: Obj\.t\) in let (__enum_arg_\d+) = let (__call_callee_\d+) = choose in \2 \(\) in Wrapped \(Stdlib\.Sys\.opaque_identity \1\)/.test(body)
+	|| !/: Obj\.t\) in let (__enum_arg_\d+) = let (__call_callee_\d+) = choose in \(let (__callable_raw_\d+) = Obj\.repr \2 in if Obj\.is_block \3 && \(Obj\.tag \3 = Obj\.closure_tag \|\| Obj\.tag \3 = Obj\.infix_tag\) then \2 else invalid_arg "Cannot call null"\) \(\) in Wrapped \(Stdlib\.Sys\.opaque_identity \1\)/.test(body)
 	|| body.includes('Obj.magic (HxRuntime.hx_null)')) {
 	throw new Error('generated choose did not convert each nullable-enum result exactly once')
 }

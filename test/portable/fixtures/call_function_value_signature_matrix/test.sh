@@ -107,12 +107,16 @@ const expectedSignatures = new Map([
 	['optionalBoolOmittedCase', '(?Null<Bool>)->Bool'], ['optionalBoolFactorySuppliedCase', '(?Null<Bool>)->Bool'],
 	['effectLocalCase', '(String)->Void'], ['effectFactoryCase', '(String)->Void']
 ])
+const guardedRawPattern = callee =>
+	new RegExp(` in \\(let (__callable_raw_[0-9]+) = Obj\\.repr ${callee} in if Obj\\.is_block \\1 && \\(Obj\\.tag \\1 = Obj\\.closure_tag \\|\\| Obj\\.tag \\1 = Obj\\.infix_tag\\) then ${callee} else invalid_arg "Cannot call null"\\) `)
 for (const name of [...viewCases, ...rawCases]) {
 	const body = source.match(new RegExp(`\\nlet ${name} = ([\\s\\S]*?)(?=\\nlet |$)`))?.[1]
 	const callee = body?.match(/let (__call_callee_[0-9]+) =/)?.[1]
 	const view = viewCases.includes(name)
-	const invocation = view ? `Stdlib.fst ${callee}` : callee
-	if (callee == null || !body.includes(` in ${invocation} `))
+	const invoked = view
+		? (callee != null && body.includes(` in Stdlib.fst ${callee} `))
+		: (callee != null && !body.includes(`Stdlib.fst ${callee}`) && guardedRawPattern(callee).test(body))
+	if (!invoked)
 		fail(`${name} did not bind then invoke its ${view ? 'view' : 'raw'} computed callee`)
 	const entries = report.callableViews.entries.filter(entry => entry.decision.binding.functionId.includes(`|function|${name}|`))
 	if (entries.length !== (view ? 1 : 0))
