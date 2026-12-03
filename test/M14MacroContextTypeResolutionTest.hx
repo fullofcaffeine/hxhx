@@ -125,6 +125,7 @@ class Main {
 		checkUnify(wire, pos);
 		require(MacroState.getContextUnsupported() == 0, "no Context answer in typed mode should be unsupported");
 
+		checkColdStdTypesPreload(pos);
 		checkNoTypingContext(file, pos);
 		MacroState.reset();
 		Sys.println("M14_MACRO_CONTEXT_TYPE_RESOLUTION:PASS");
@@ -190,9 +191,12 @@ class Main {
 
 		// Error cases must throw catchable `haxe.macro.Expr.Error` carrying `pos`.
 		checkResolveError(wire, macro :NoSuchType, pos, "Type not found : NoSuchType");
+		checkResolveError(wire, macro :StdTypes.String, pos, "Type not found : StdTypes.String");
 		checkResolveError(wire, TOptional(macro :Int), pos, "Optional type not allowed here");
 		checkResolveError(wire, macro :Array, pos, "Not enough type parameters for Array");
 		checkResolveError(wire, macro :Array<Int, String>, pos, "Too many type parameters for Array");
+		checkResolveError(wire, macro :Int<String>, pos, "Too many type parameters for Int");
+		checkResolveError(wire, macro :Null<Int, String>, pos, "Too many type parameters for Null");
 		checkResolveError(wire, macro :Dynamic<Int, String>, pos, "Too many parameters for Dynamic");
 	}
 
@@ -225,7 +229,10 @@ class Main {
 		require(shape(wire.getType("Any")) == "TAbstract(Any,[])", "getType Any");
 
 		// Issue8261: `toComplexType(getType("Int"))` produces `StdTypes.Int`.
-		switch wire.toComplexType(wire.getType("Int")) {
+		final intComplex = wire.toComplexType(wire.getType("Int"));
+		require(intComplex != null, "Issue8261 toComplexType(getType(Int)) must be non-null");
+		final writtenInt:ComplexType = intComplex;
+		switch writtenInt {
 			case TPath(path):
 				require(path.name == "StdTypes" && path.sub == "Int", "Issue8261 toComplexType(getType(Int))");
 			case other:
@@ -347,6 +354,7 @@ class Main {
 
 		// Missing / malformed type paths throw plain `String` `"Type not found : ..."` (`Issue6499`).
 		require(thrownString(() -> wire.getType("NoSuchType")) == "Type not found : NoSuchType", "getType missing throws String");
+		require(thrownString(() -> wire.getType("StdTypes.String")) == "Type not found : StdTypes.String", "getType StdTypes.String must fail");
 		require(thrownString(() -> wire.getType("any.string.which.ends.with.dot.")) == "Type not found : any.string.which.ends.with.dot.",
 			"Issue6499 trailing-dot getType throws String");
 		require(thrownString(() -> wire.getType("")) == "Type not found : ", "getType empty throws String");
@@ -1166,12 +1174,71 @@ class Main {
 				a: wire.resolveType(macro :{a:{x:Int}}, pos),
 				b: wire.resolveType(macro :{a:{x:Int, y:String}}, pos),
 				expected: false
+			},
+			// Optional anonymous fields (verified against Haxe 4.3.7 `--interp` and static `--hl`)
+			{
+				label: "{x:Int, ?y:String} -> {x:Int, y:String}",
+				a: tAnonXOptY,
+				b: tAnonXY,
+				expected: true
+			},
+			{
+				label: "{?y:String} -> {y:Null<String>}",
+				a: wire.resolveType(macro :{?y:String}, pos),
+				b: wire.resolveType(macro :{y:Null<String>}, pos),
+				expected: true
+			},
+			{
+				label: "Array<{?y:String}> -> Array<{y:String}>",
+				a: wire.resolveType(macro :Array<{?y:String}>, pos),
+				b: wire.resolveType(macro :Array<{y:String}>, pos),
+				expected: true
+			},
+			{
+				label: "{x:Int, y:Null<String>} -> {x:Int, ?y:String}",
+				a: wire.resolveType(macro :{x:Int, y:Null<String>}, pos),
+				b: tAnonXOptY,
+				expected: true
+			},
+			{
+				label: "{x:Int, y:String} -> {x:Int, ?y:String}",
+				a: tAnonXY,
+				b: tAnonXOptY,
+				expected: true
+			},
+			{
+				label: "typeof({x:1}) -> {x:Int, y:Null<String>}",
+				a: wire.typeof(macro {
+					x: 1
+				}),
+				b: wire.resolveType(macro :{x:Int, y:Null<String>}, pos),
+				expected: false
 			}
 		];
 		for (entry in matrix) {
 			final got = wire.unify(entry.a, entry.b);
 			require(got == entry.expected, "unify(" + entry.label + "): got " + got + ", expected " + entry.expected);
 		}
+	}
+
+	/**
+		Verify cold-index `StdTypes` preloading before any earlier call loads `StdTypes`:
+		- `resolveType(macro :Int<String>, pos)` reports `"Too many type parameters for Int"`
+		  instead of `"Type not found : Int"`.
+		- Importing a parameterized `TDynamic(Int)` in `type.unify` lazily loads `StdTypes.Dynamic`.
+	**/
+	static function checkColdStdTypesPreload(pos:Position):Void {
+		final coldTyper = buildTyper("Main.hx", "class Main { public static function main():Void {} }");
+		final coldServices = MacroContextHostServices.forCall("Main.hx", null, coldTyper);
+		final coldWire = new MacroTypeWire(request -> MacroContextHostServices.handle(coldServices, request));
+		checkResolveError(coldWire, macro :Int<String>, pos, "Too many type parameters for Int");
+
+		final coldDynTyper = buildTyper("Main.hx", "class Main { public static function main():Void {} }");
+		final coldDynServices = MacroContextHostServices.forCall("Main.hx", null, coldDynTyper);
+		final coldDynWire = new MacroTypeWire(request -> MacroContextHostServices.handle(coldDynServices, request));
+		final intType = coldDynWire.resolveType(macro :Int, pos);
+		final anonType = coldDynWire.resolveType(macro :{x:Int}, pos);
+		require(coldDynWire.unify(anonType, TDynamic(intType)), "cold TDynamic(Int) import must preload StdTypes.Dynamic");
 	}
 
 	static function checkNoTypingContext(file:String, pos:Position):Void {

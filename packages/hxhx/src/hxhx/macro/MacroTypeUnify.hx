@@ -351,6 +351,16 @@ class MacroTypeUnify {
 		return true;
 	}
 
+	/**
+		Compare one supplied anonymous field against a required/optional target field.
+
+		Haxe 4.3.7 treats `@:optional` on a structure field as permission to omit that field on an
+		`AConst` object literal (with nullable field type); once declared on a structure, an optional
+		field still unifies with a non-optional field of the same type outside `@:nullSafety`
+		(`{x:Int, ?y:String} -> {x:Int, y:String}`, `{?y:String} -> {y:Null<String>}`, and
+		`Array<{?y:String}> -> Array<{y:String}>` all unify in Haxe 4.3.7, matching
+		`TyAssignmentCompatibility.invariantEqual` and `TyStructuralConstraint.memberRules`).
+	**/
 	function structureFieldCompatible(supplied:TyAnonymousField, wanted:TyAnonymousField, structuralVisited:Array<String>, boundVisited:Array<String>):Bool {
 		if (supplied.visibility != HxVisibility.Public)
 			return false;

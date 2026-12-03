@@ -275,10 +275,14 @@ class MacroTypeServices {
 				for (argument in arguments)
 					preloadTypeSyntax(argument, resolutionContext);
 				final path = segments.join(".");
-				if (path != "Int" && path != "Float" && path != "Bool" && path != "Void" && path != "Null")
+				if (arguments.length > 0 || (path != "Int" && path != "Float" && path != "Bool" && path != "Void" && path != "Null"))
 					ensureDeclarationLoaded(path, resolutionContext);
-				if (path == "StdTypes.Null" || path == "Null" || path == "Dynamic" || path == "StdTypes.Dynamic")
-					loader.ensureDeclarationAvailable("StdTypes", resolutionContext);
+				if (path == "StdTypes.Null"
+					|| path == "Null"
+					|| path == "Dynamic"
+					|| path == "StdTypes.Dynamic"
+					|| (arguments.length > 0 && (path == "Int" || path == "Float" || path == "Bool" || path == "Void")))
+					loader.ensureDeclarationAvailable("Dynamic", resolutionContext);
 			case FunctionType(arguments, result):
 				for (argument in arguments)
 					preloadTypeSyntax(argument.type, resolutionContext);
@@ -346,31 +350,31 @@ class MacroTypeServices {
 		return switch raw {
 			case "Int" | "StdTypes.Int":
 				if (loader != null)
-					loader.ensureDeclarationAvailable("StdTypes", resolutionContext);
+					loader.ensureDeclarationAvailable("Int", resolutionContext);
 				TyType.fromHintText("Int");
 			case "Float" | "StdTypes.Float":
 				if (loader != null)
-					loader.ensureDeclarationAvailable("StdTypes", resolutionContext);
+					loader.ensureDeclarationAvailable("Float", resolutionContext);
 				TyType.fromHintText("Float");
 			case "Bool" | "StdTypes.Bool":
 				if (loader != null)
-					loader.ensureDeclarationAvailable("StdTypes", resolutionContext);
+					loader.ensureDeclarationAvailable("Bool", resolutionContext);
 				TyType.fromHintText("Bool");
 			case "Void" | "StdTypes.Void":
 				if (loader != null)
-					loader.ensureDeclarationAvailable("StdTypes", resolutionContext);
+					loader.ensureDeclarationAvailable("Void", resolutionContext);
 				TyType.fromHintText("Void");
 			case "Dynamic" | "StdTypes.Dynamic":
 				if (loader != null)
-					loader.ensureDeclarationAvailable("StdTypes", resolutionContext);
+					loader.ensureDeclarationAvailable("Dynamic", resolutionContext);
 				TyType.fromHintText("Dynamic");
-			case "String" | "StdTypes.String":
+			case "String":
 				if (loader != null)
 					loader.ensureDeclarationAvailable("String", resolutionContext);
 				TyType.fromHintText("String");
 			case "Null" | "StdTypes.Null":
 				if (loader != null)
-					loader.ensureDeclarationAvailable("StdTypes", resolutionContext);
+					loader.ensureDeclarationAvailable("Null", resolutionContext);
 				final nullInfo = index.getAbstractByFullName("StdTypes.Null");
 				final parameter = nullInfo != null
 					&& nullInfo.getTypeParameterIds().length == 1 ? nullInfo.getTypeParameterIds()[0] : new TyTypeParameterId("abstract:Null", 0, "T");
@@ -1106,7 +1110,18 @@ class MacroTypeServices {
 					TyType.fromHintText("Dynamic");
 				} else {
 					final inner = importType(reader);
-					final dynInfo = index.getByFullName("StdTypes.Dynamic");
+					var dynInfo = index.getByFullName("StdTypes.Dynamic");
+					if (dynInfo == null && loader != null) {
+						loader.ensureDeclarationAvailable("Dynamic", {
+							packagePath: context.getPackagePath(),
+							modulePath: context.getModulePath(),
+							directives: context.getDirectives(),
+							filePath: callFile,
+							position: HxPos.unknown(),
+							parameters: []
+						});
+						dynInfo = index.getByFullName("StdTypes.Dynamic");
+					}
 					if (dynInfo == null)
 						throw "a TDynamic with a type parameter requires StdTypes.Dynamic to be loaded";
 					TyType.nominal(dynInfo.getIdentity(), [inner]);
