@@ -685,6 +685,12 @@ jobs:
           - shard: compiler-focused-1
             label: Focused compiler regressions (1/5)
             timeout_minutes: 40
+          # compiler-focused-1 ran 45 commands past its 40-minute budget (PRs #344 and #346,
+          # jobs 144303959401, 144343089845, and 144454581111). Its nine JS expression and
+          # statement commands (~15 minutes) run here instead.
+          - shard: compiler-focused-js
+            label: JS expression and statement regressions
+            timeout_minutes: 40
           # This suite passed in 17 minutes, but its old shard hit the 40-minute
           # limit before all remaining commands ran (job 117947579860).
           - shard: compiler-focused-call-arguments
