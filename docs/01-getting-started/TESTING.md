@@ -79,6 +79,8 @@ that runs longer is stopped and reported by name, before the job limit. To repro
 
 ```bash
 npm run test:ci:shard -- --shard compiler-foundation
+npm run test:ci:shard -- --shard compiler-focused-1
+npm run test:ci:shard -- --shard compiler-focused-js
 npm run test:ci:shard -- --shard compiler-focused-5
 npm run test:ci:shard -- --shard compiler-focused-macro-plugins
 npm run test:ci:shard -- --shard compiler-focused-6
@@ -102,6 +104,9 @@ The five project-macro and syntax-wire commands run in their own
 `compiler-focused-macro-plugins` group. They used to share
 `compiler-focused-5` with the C++ runtime-type checks, and that job needed
 28-39 minutes of its 40-minute limit.
+Similarly, the nine JS expression and statement commands that used to share
+`compiler-focused-1` now run in `compiler-focused-js`, because `compiler-focused-1`
+exceeded its 40-minute limit across 45 commands on PRs #344 and #346.
 
 The November 2026 consolidation (PR #193) added eleven Stage3 numeric, text
 and EReg commands to `compiler-focused-2` and three structural-method commands
