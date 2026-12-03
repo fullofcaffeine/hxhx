@@ -27,9 +27,17 @@ function classify(expected:TyType, actual:TyType, nullPolicy:TyAssignmentNullPol
 	if (TyFunctionConstraint.accepts(expected, actual))
 		return Compatible;
 	// A function whose result stayed an open monomorph (`()->?`, e.g. returning only
-	// `Dynamic` as in `haxe.Template.parseExpr`) satisfies any callable destination
-	// whose parameters prove compatible (unifying `?` with the expected return type).
-	if (expected != null && actual != null && expected.isFunction() && actual.isFunction() && !incomplete(expected) && actual.getFunctionReturn().isUnknown())
+	// `Dynamic` as in `haxe.Template.parseExpr`) satisfies an explicit `...->Dynamic`
+	// callable destination whose parameters prove compatible, without claiming compatibility
+	// for non-Dynamic destinations (which keep `Unknown` until inference binds `?`).
+	if (expected != null
+		&& actual != null
+		&& expected.isFunction()
+		&& actual.isFunction()
+		&& !incomplete(expected)
+		&& expected.getFunctionReturn().isDynamic()
+		&& actual.getFunctionReturn().isUnknown()
+		&& !incomplete(actual, true))
 		return functions(expected, actual, nullPolicy);
 	if (incomplete(expected) || incomplete(actual))
 		return Unknown;
@@ -182,7 +190,7 @@ private function functions(expected:TyType, actual:TyType, nullPolicy:TyAssignme
 	final wantedResult = expected.getFunctionReturn();
 	final suppliedResult = actual.getFunctionReturn();
 	final returned:TyCallArgumentCompatibility = wantedResult.isVoid()
-		|| (!wantedResult.hasUnknownComponent() && suppliedResult.isUnknown()) ? Compatible : classify(wantedResult, suppliedResult, nullPolicy);
+		|| (wantedResult.isDynamic() && suppliedResult.isUnknown()) ? Compatible : classify(wantedResult, suppliedResult, nullPolicy);
 	if (returned == Incompatible)
 		return Incompatible;
 	return returned == Unknown ? Unknown : result;
