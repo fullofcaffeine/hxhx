@@ -1,7 +1,7 @@
 package hxhxmacros;
 
-import hxhxmacrohost.api.Compiler;
-import hxhxmacrohost.api.Context;
+import haxe.macro.Compiler;
+import haxe.macro.Context;
 
 /**
 	Example “non-builtin” macro module used by Stage 4 bring-up tests.
@@ -25,7 +25,8 @@ import hxhxmacrohost.api.Context;
 **/
 class ExternalMacros {
 	public static function external():String {
-		final flag = Context.definedValue("HXHX_FLAG");
+		final rawFlag = Context.definedValue("HXHX_FLAG");
+		final flag = rawFlag == null ? "" : rawFlag;
 		Compiler.define("HXHX_EXTERNAL", "1");
 		Compiler.emitOcamlModule("HxHxExternal", "let external_flag : string = \"" + flag + "\"");
 		return "external=ok";

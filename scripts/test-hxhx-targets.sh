@@ -2386,7 +2386,7 @@ test -f "$stage3_out2/HxHxHook.ml"
 
 echo "== Stage3 bring-up: runs a non-builtin macro module compiled into the macro host"
 stage3_out3="$tmpdir/out_stage3_external"
-out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$ROOT/workloads/hih-compiler/fixtures/src" -main demo.A -D HXHX_FLAG=ok --macro 'hxhxmacros.ExternalMacros.external()' --hxhx-out "$stage3_out3")"
+out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$ROOT/workloads/hih-compiler/fixtures/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main demo.A -D HXHX_FLAG=ok --macro 'hxhxmacros.ExternalMacros.external()' --hxhx-out "$stage3_out3")"
 echo "$out" | grep -q "^macro_run\\[0\\]=external=ok$"
 echo "$out" | grep -q "^macro_define\\[HXHX_EXTERNAL\\]=1$"
 echo "$out" | grep -q "^stage3=ok$"
@@ -2569,6 +2569,7 @@ out="$(
   HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" \
   "$HXHX_BIN" --hxhx-stage3 --hxhx-no-emit \
     -cp "$mini_src" \
+    -cp "$ROOT/test/fixtures/hxhx-macros/src" \
     --library hxhx_mini_lib \
     -main Main \
     --hxhx-out "$mini_out"
@@ -2595,7 +2596,7 @@ class Main {
   }
 }
 HX
-out="$(HXHX_EXPR_MACROS='hxhxmacros.ExprMacroShim.hello()' HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$tmpexpr/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpexpr/out")"
+out="$(HXHX_EXPR_MACROS='hxhxmacros.ExprMacroShim.hello()' HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 --hxhx-macro-runtime external-host -cp "$tmpexpr/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpexpr/out")"
 echo "$out" | grep -q "^expr_macros_expanded=1$"
 echo "$out" | grep -Eq "^(.*/)?Main\.hx:[0-9]+: HELLO$"
 echo "$out" | grep -q "^run=ok$"
@@ -2710,7 +2711,7 @@ class Main {
   }
 }
 HX
-out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$tmpbuild/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild/out")"
+out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 --hxhx-macro-runtime external-host -cp "$tmpbuild/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild/out")"
 echo "$out" | grep -q "^build_macro\\[Main\\]\\[0\\]=hxhxmacros.BuildFieldMacros.addGeneratedField()$"
 echo "$out" | grep -q "^build_macro_run\\[Main\\]\\[0\\]=ok$"
 echo "$out" | grep -q "^build_fields\\[Main\\]=1$"
@@ -2734,7 +2735,7 @@ class Main {
   }
 }
 HX
-out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$tmpbuild_lazy/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_lazy/out")"
+out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 --hxhx-macro-runtime external-host -cp "$tmpbuild_lazy/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_lazy/out")"
 test "$(printf '%s\n' "$out" | grep -c '^build_macro\[Api\]\[0\]=hxhxmacros.BuildFieldMacros.addGeneratedField()$')" -eq 1
 echo "$out" | grep -q "^build_macro_run\[Api\]\[0\]=ok$"
 echo "$out" | grep -q "^build_fields\[Api\]=1$"
@@ -2757,7 +2758,7 @@ class Main extends Base {
   }
 }
 HX
-out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$tmpbuild_inheritance/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_inheritance/out")"
+out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 --hxhx-macro-runtime external-host -cp "$tmpbuild_inheritance/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_inheritance/out")"
 test "$(printf '%s\n' "$out" | grep -c '^build_macro\[Base\]\[0\]=hxhxmacros.BuildFieldMacros.addGeneratedField()$')" -eq 1
 echo "$out" | grep -q "^build_fields\[Base\]=1$"
 test -f "$tmpbuild_inheritance/out/Base.ml"
@@ -2777,7 +2778,7 @@ class Main {
   }
 }
 HX
-out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$tmpbuild_ret/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_ret/out")"
+out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 --hxhx-macro-runtime external-host -cp "$tmpbuild_ret/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_ret/out")"
 echo "$out" | grep -q "^build_macro\\[Main\\]\\[0\\]=hxhxmacros.ReturnFieldMacros.addGeneratedFieldReturn()$"
 echo "$out" | grep -q "^build_macro_run\\[Main\\]\\[0\\]=ok$"
 echo "$out" | grep -q "^build_fields\\[Main\\]=1$"
@@ -2801,7 +2802,7 @@ class Main {
   }
 }
 HX
-out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$tmpbuild_rep/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_rep/out")"
+out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 --hxhx-macro-runtime external-host -cp "$tmpbuild_rep/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_rep/out")"
 echo "$out" | grep -q "^build_macro\\[Main\\]\\[0\\]=hxhxmacros.ReturnFieldMacros.replaceGeneratedFieldReturn()$"
 echo "$out" | grep -q "^build_macro_run\\[Main\\]\\[0\\]=ok$"
 echo "$out" | grep -q "^build_fields\\[Main\\]=1$"
@@ -2824,7 +2825,7 @@ class Main {
   }
 }
 HX
-out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 -cp "$tmpbuild_print/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_print/out")"
+out="$(HXHX_MACRO_HOST_EXE="$HXHX_MACRO_HOST_EXE_STABLE" "$HXHX_BIN" --hxhx-stage3 --hxhx-macro-runtime external-host -cp "$tmpbuild_print/src" -cp "$ROOT/test/fixtures/hxhx-macros/src" -main Main --hxhx-out "$tmpbuild_print/out")"
 echo "$out" | grep -q "^build_macro\\[Main\\]\\[0\\]=hxhxmacros.FieldPrinterMacros.addArgFunctionAndVar()$"
 echo "$out" | grep -q "^build_macro_run\\[Main\\]\\[0\\]=ok$"
 echo "$out" | grep -q "^build_fields\\[Main\\]=1$"
