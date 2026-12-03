@@ -15,13 +15,14 @@ enum TyInferenceTerm {
 	Structure(fields:Array<TyInferenceTerm>, signature:TyType);
 }
 
-/** Keep omitted inputs, untyped syntax, and unchecked cast result constraints distinct. */
+/** Keep omitted inputs, untyped syntax, unchecked cast results, and open function results distinct. */
 enum TyInferenceVariableKind {
 	Required;
 	OmittedInput;
 	UntypedResult;
 	UncheckedCastResult;
 	SelfCallResult;
+	OpenFunctionResult;
 }
 
 /** Identity is object-owned, so unrelated solvers cannot forge equal variables by name. */

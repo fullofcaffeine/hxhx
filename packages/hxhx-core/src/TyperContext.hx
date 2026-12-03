@@ -24,6 +24,7 @@ class TyperContext {
 	final resolvedDirectives:Array<TyModuleDirective>;
 	final classFullName:String;
 	final inferredReturnTypes:haxe.ds.StringMap<TyType>;
+	final settledOpenFunctionReturns:haxe.ds.StringMap<Bool>;
 	final loweredQuotations:Array<{quote:HxExpr, lowered:HxExpr}>;
 
 	public function new(index:TyperIndex, filePath:String, modulePath:String, packagePath:String, directives:Array<HxModuleDirective>, classFullName:String,
@@ -37,6 +38,7 @@ class TyperContext {
 		this.resolvedDirectives = resolvedDirectives == null ? [] : resolvedDirectives.copy();
 		this.classFullName = classFullName == null ? "" : classFullName;
 		this.inferredReturnTypes = new haxe.ds.StringMap<TyType>();
+		this.settledOpenFunctionReturns = new haxe.ds.StringMap<Bool>();
 		this.loweredQuotations = [];
 	}
 
@@ -341,10 +343,14 @@ class TyperContext {
 		in the same class can use this refinement without mutating the shared index
 		or replacing the declaration identity selected by overload resolution.
 	**/
-	public function recordInferredReturnType(declaration:TyDeclarationInfo, type:TyType):Bool {
+	public function recordInferredReturnType(declaration:TyDeclarationInfo, type:TyType, settledOpenFunction:Bool = false):Bool {
 		if (declaration == null || type == null || type.isUnknown() || type.isDynamic())
 			return false;
 		final key = declaration.getIdentity().getCanonicalKey();
+		if (settledOpenFunction && type.hasUnknownComponent())
+			settledOpenFunctionReturns.set(key, true);
+		else if (!type.hasUnknownComponent())
+			settledOpenFunctionReturns.remove(key);
 		final existing = inferredReturnTypes.get(key);
 		if (existing == null) {
 			inferredReturnTypes.set(key, type);
@@ -356,6 +362,10 @@ class TyperContext {
 		inferredReturnTypes.set(key, unified);
 		return true;
 	}
+
+	/** Whether this class recorded a settled open-function return (`()->?`) for `declaration`. */
+	public function isSettledOpenFunctionReturn(declaration:TyDeclarationInfo):Bool
+		return declaration != null && settledOpenFunctionReturns.exists(declaration.getIdentity().getCanonicalKey());
 
 	/** Preserve an applied result; otherwise use local inference or the declaring owner's checked body. **/
 	public function refinedMethodReturnType(declaration:TyDeclarationInfo, indexedType:TyType):TyType {

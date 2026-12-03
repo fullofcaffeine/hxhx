@@ -297,6 +297,15 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 					|| value(index, solver, result, expected.getFunctionReturn(), direction, proof);
 			case _:
 		}
+	// Unifying an open function-return monomorph (or a published `?` return from another method,
+	// such as `()->?`) with a `Dynamic` output succeeds without binding that monomorph to `Dynamic`,
+	// matching Haxe 4.3.7. A concrete output such as `Int` still falls through and binds it.
+	if (expected.isDynamic() && direction == Output && switch solver.follow(actual) {
+			case Variable(identity): identity.kind == OpenFunctionResult;
+			case Known(type): type.isUnknown();
+			case _: false;
+		})
+		return true;
 	final concrete = solver.preview(actual);
 	if (!concrete.hasUnknownComponent()) {
 		if (direction == Exact)

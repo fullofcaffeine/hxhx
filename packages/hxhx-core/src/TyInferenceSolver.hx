@@ -59,12 +59,12 @@ class TyInferenceSolver {
 	public function isSealed():Bool
 		return sealed;
 
-	/** Only a sealed, solver-owned omitted input can justify a Dynamic value conversion while its annotation stays unresolved. */
+	/** Only a sealed, solver-owned omitted input or open function result can justify a Dynamic value conversion while staying unresolved. */
 	public function isUnresolvedInput(term:TyInferenceTerm):Bool {
 		assertOwned(term);
 		if (!sealed)
 			return false;
-		return hasOmittedInputOrigin(term);
+		return hasOmittedInputOrigin(term) || hasOpenFunctionResultOrigin(term);
 	}
 
 	/** Candidate selection may plan a Dynamic conversion from this origin without solving or finalizing the input. */
@@ -72,6 +72,15 @@ class TyInferenceSolver {
 		assertOwned(term);
 		return switch follow(term) {
 			case Variable(identity): identity.kind == OmittedInput && preview(term).isUnknown();
+			case _: false;
+		};
+	}
+
+	/** An open function-return monomorph (`()->?`) may cross into a Dynamic consumer without locking the callable's return type. */
+	public function hasOpenFunctionResultOrigin(term:TyInferenceTerm):Bool {
+		assertOwned(term);
+		return switch follow(term) {
+			case Variable(identity): identity.kind == OpenFunctionResult && preview(term).isUnknown();
 			case _: false;
 		};
 	}
@@ -136,6 +145,50 @@ class TyInferenceSolver {
 	/** A method's calls to itself share this result while its body chooses it; unused, it stays open. */
 	public function freshSelfCallResult():TyInferenceTerm {
 		return allocate(null, SelfCallResult);
+	}
+
+	/**
+		A local function's unannotated result monomorph when its returns are all `Dynamic` or recursive.
+		Haxe 4.3.7 unifies `Dynamic` with a function's return monomorph without binding it, so the
+		callable stays `(...)->?` until a concrete destination binds it; an explicit `Dynamic` boundary
+		still supplies a runtime carrier via `observeDynamicUse`.
+	**/
+	public function freshOpenFunctionResult():TyInferenceTerm {
+		return allocate(null, OpenFunctionResult);
+	}
+
+	/**
+		Whether every remaining unsolved variable inside `term` is an open function result
+		(`OpenFunctionResult`), with no unresolved `Known` parts or other open variables.
+		This lets method-body result caching distinguish a settled `()->?` return from an
+		incomplete expression or unresolved cycle.
+	**/
+	public function hasOnlyOpenFunctionResultUnknowns(term:TyInferenceTerm):Bool {
+		assertOwned(term);
+		function check(current:TyInferenceTerm):Bool {
+			return switch follow(current) {
+				case Variable(identity):
+					if (fieldRequirements[identity.ordinal].length > 0) false; else identity.kind == OpenFunctionResult;
+				case Known(type): !type.hasUnknownComponent();
+				case Nominal(_, arguments):
+					for (argument in arguments)
+						if (!check(argument))
+							return false;
+					true;
+				case Nullable(inner): check(inner);
+				case Function(arguments, result, _):
+					for (argument in arguments)
+						if (!check(argument))
+							return false;
+					check(result);
+				case Structure(fields, _):
+					for (field in fields)
+						if (!check(field))
+							return false;
+					true;
+			};
+		}
+		return check(term);
 	}
 
 	/**
@@ -647,12 +700,27 @@ class TyInferenceSolver {
 		return materialize(term, true, true);
 	}
 
-	function materialize(term:TyInferenceTerm, complete:Bool, permitOmitted:Bool = false):TyType {
+	/**
+		Materialize a sealed term for executable backend projection, replacing only proven ununified
+		`OpenFunctionResult` monomorphs (`()->?`) with their runtime erased `Dynamic` representation.
+		Every other unsolved variable keeps `Unknown` so backends continue to fail closed on missing facts.
+	**/
+	public function publishedForBackend(term:TyInferenceTerm):TyType {
+		if (!sealed)
+			throw "inference publication requires a sealed owner";
+		assertOwned(term);
+		return materialize(term, true, true, true);
+	}
+
+	function materialize(term:TyInferenceTerm, complete:Bool, permitOmitted:Bool = false, eraseOpenFunctionResult:Bool = false):TyType {
 		return switch follow(term) {
 			case Variable(identity):
 				final fields = fieldRequirements[identity.ordinal];
 				if (fields.length > 0)
-					return TyType.anonymous(fields.map(entry -> entry.name), fields.map(entry -> materialize(entry.term, complete, permitOmitted)));
+					return TyType.anonymous(fields.map(entry -> entry.name),
+						fields.map(entry -> materialize(entry.term, complete, permitOmitted, eraseOpenFunctionResult)));
+				if (eraseOpenFunctionResult && identity.kind == OpenFunctionResult)
+					return TyType.fromHintText("Dynamic");
 				if (complete && !(permitOmitted && identity.allowsUnknown))
 					throw "inference variable remains unsolved: " + identity.owner + "#" + identity.ordinal;
 				TyType.unknown();
@@ -660,12 +728,14 @@ class TyInferenceSolver {
 				if (complete && !isComplete(type))
 					throw "inference cannot publish an incomplete concrete type in " + owner + ": " + type.getSemanticKey();
 				type;
-			case Nominal(identity, arguments): TyType.nominal(identity, arguments.map(argument -> materialize(argument, complete, permitOmitted)));
-			case Nullable(inner): TyType.nullable(materialize(inner, complete, permitOmitted));
+			case Nominal(identity,
+				arguments): TyType.nominal(identity, arguments.map(argument -> materialize(argument, complete, permitOmitted, eraseOpenFunctionResult)));
+			case Nullable(inner): TyType.nullable(materialize(inner, complete, permitOmitted, eraseOpenFunctionResult));
 			case Function(arguments, result,
-				signature): signature.withFunctionTypes(arguments.map(argument -> materialize(argument, complete, permitOmitted)),
-					materialize(result, complete, permitOmitted));
-			case Structure(fields, signature): signature.withAnonymousTypes(fields.map(field -> materialize(field, complete, permitOmitted)));
+				signature): signature.withFunctionTypes(arguments.map(argument -> materialize(argument, complete, permitOmitted, eraseOpenFunctionResult)),
+					materialize(result, complete, permitOmitted, eraseOpenFunctionResult));
+			case Structure(fields,
+				signature): signature.withAnonymousTypes(fields.map(field -> materialize(field, complete, permitOmitted, eraseOpenFunctionResult)));
 		};
 	}
 

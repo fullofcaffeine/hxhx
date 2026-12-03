@@ -60,6 +60,12 @@ class TyFunctionInference {
 
 	var selfResultBoundFirst:Null<Bool> = null;
 
+	/** Return type bound on an enclosing active method frame by a mutually recursive callee before our first return. */
+	var activeBoundBeforeReturn:Null<TyType> = null;
+
+	/** Shared open result variables allocated for calls to enclosing active methods in mutual recursion. */
+	var activeMethodResults:Array<{final declaration:TyDeclarationInfo; final term:TyInferenceTerm;}> = [];
+
 	/** Inside a lowered `return if`, whose branch returns count as one return after the `if`. */
 	var valueReturnDepth = 0;
 
@@ -69,7 +75,25 @@ class TyFunctionInference {
 	var capturedCalls:Array<InferredCapturedCall> = [];
 	var locals:StringMap<TyInferenceTerm> = new StringMap();
 	var speculativeReplay:Bool = false;
+	var backendRuntimeTypes:Bool = false;
 	var iteratorProtocols:Array<TyIteratorProtocolSource> = [];
+
+	inline function publishTerm(term:TyInferenceTerm):TyType
+		return backendRuntimeTypes ? solver.publishedForBackend(term) : solver.published(term);
+
+	/**
+		Create a sealed replay view that materializes proven `OpenFunctionResult` monomorphs (`()->?`)
+		as their erased runtime `Dynamic` carrier for backend projection, without mutating this owner.
+	**/
+	public function forBackendReplay():TyFunctionInference {
+		if (!solver.isSealed())
+			throw "backend inference replay requires a sealed owner";
+		final view = fork();
+		view.speculativeReplay = false;
+		view.backendRuntimeTypes = true;
+		view.callbackArguments = view.publishCapturedCallbacks();
+		return view;
+	}
 
 	/**
 		Parsed extractor expressions (`_.get()` in a pattern) keyed by exact `PExtractor`
@@ -118,7 +142,8 @@ class TyFunctionInference {
 			unchangedArray(() -> indexedAccesses),
 			unchangedArray(() -> indexedUpdates),
 			unchangedArray(() -> indexedUpdateOutcomes),
-			unchangedArray(() -> diagnosticProbes)
+			unchangedArray(() -> diagnosticProbes),
+			unchangedArray(() -> activeMethodResults)
 		];
 		final savedLocals = new StringMap<TyInferenceTerm>();
 		for (key => value in locals)
@@ -244,6 +269,8 @@ class TyFunctionInference {
 		diagnosticProbes = trial.candidate.diagnosticProbes.copy();
 		selfResult = trial.candidate.selfResult;
 		selfResultBoundFirst = trial.candidate.selfResultBoundFirst;
+		activeBoundBeforeReturn = trial.candidate.activeBoundBeforeReturn;
+		activeMethodResults = trial.candidate.activeMethodResults.copy();
 		valueReturnDepth = trial.candidate.valueReturnDepth;
 		locals = new StringMap();
 		for (key => value in trial.candidate.locals)
@@ -480,8 +507,8 @@ class TyFunctionInference {
 				// operands. Reuse the source-signature owner to preserve that distinction.
 				return switch source {
 					case ESourceFunction(facts, _, _, _):
-						TyCallableSignature.sourceFunctionType(facts.getArguments(), facts.getSignature(), entry.arguments.map(solver.published),
-							solver.published(entry.result));
+						TyCallableSignature.sourceFunctionType(facts.getArguments(), facts.getSignature(), entry.arguments.map(term -> publishTerm(term)),
+							publishTerm(entry.result));
 					case _: throw "source function signature requires its authored function occurrence";
 				};
 			}
@@ -545,7 +572,7 @@ class TyFunctionInference {
 				term == null ? TyInferenceSolver.fromType(parameter.getType()) : term;
 			}
 		];
-		locals.set(key, Function(arguments, solver.fresh(), type));
+		locals.set(key, Function(arguments, solver.freshOpenFunctionResult(), type));
 	}
 
 	/** Bind a named local function's result variable to the result its body selected. */
@@ -663,8 +690,15 @@ class TyFunctionInference {
 		// An untyped or hint-free cast callable shares its result variable with later uses.
 		// Freezing its current Unknown preview here would discard those constraints.
 		final original = sourceTerm(callee, environment);
-		final callable = original != null
-			&& solver.isInferredCallableResult(original) ? original : TyInferenceSolver.fromType(signature.getFunctionType());
+		final callable = if (original != null && solver.isInferredCallableResult(original)) {
+			original;
+		} else {
+			final fnType = signature.getFunctionType();
+			fnType.isFunction()
+			&& fnType.getFunctionReturn()
+				.isUnknown() ? Function(fnType.getFunctionArguments().map(TyInferenceSolver.fromType), solver.freshOpenFunctionResult(),
+					fnType) : TyInferenceSolver.fromType(fnType);
+		};
 		capturedCalls = capturedCalls.filter(call -> call.callee != callee);
 		capturedCalls.push({
 			callee: callee,
@@ -721,6 +755,7 @@ class TyFunctionInference {
 		final candidate = new TyFunctionInference(owner);
 		candidate.solver = solver.isSealed() ? solver : solver.fork();
 		candidate.speculativeReplay = solver.isSealed();
+		candidate.backendRuntimeTypes = backendRuntimeTypes;
 		candidate.occurrences = occurrences.copy();
 		candidate.classValueUses = classValueUses.copy();
 		candidate.directCalls = directCalls.copy();
@@ -737,6 +772,8 @@ class TyFunctionInference {
 		candidate.diagnosticProbes = diagnosticProbes.copy();
 		candidate.selfResult = selfResult;
 		candidate.selfResultBoundFirst = selfResultBoundFirst;
+		candidate.activeBoundBeforeReturn = activeBoundBeforeReturn;
+		candidate.activeMethodResults = activeMethodResults.copy();
 		candidate.valueReturnDepth = valueReturnDepth;
 		for (key => value in locals)
 			candidate.locals.set(key, value);
@@ -770,30 +807,124 @@ class TyFunctionInference {
 			term = selfResult;
 			occurrences.push({expression: expression, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
 		}
-		return solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
 	}
 
-	/** Record, at the first return in typing order, whether a use already bound the shared self-call result. */
-	public function noteReturn():Void {
+	/**
+		Allocate an open result variable for a local function whose returns are all `Dynamic`.
+		Unlike an unresolved missing fact, this variable may stay open (`?`) at seal unless a
+		concrete destination constrains it or an explicit `Dynamic` boundary marks a dynamic use.
+	**/
+	public function openFunctionResult():TyInferenceTerm
+		return solver.freshOpenFunctionResult();
+
+	/** Whether every unsolved leaf in `term` is a settled open function result (`OpenFunctionResult`). */
+	public function hasOnlyOpenFunctionResultUnknowns(term:TyInferenceTerm):Bool
+		return solver.hasOnlyOpenFunctionResultUnknowns(term);
+
+	/**
+		Retain a settled open-function value returned by another method (`()->?`) as an
+		`OpenFunctionResult` term so aliases and calls preserve `()->?` during typing while
+		allowing backend replay to materialize its runtime `Dynamic` carrier.
+	**/
+	public function openFunctionValue(expression:HxExpr, type:TyType):TyType {
+		var term = occurrence(expression);
+		if (term == null) {
+			if (solver.isSealed())
+				return type;
+			term = liftOpenFunctionTerm(type);
+			occurrences.push({expression: expression, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
+		}
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
+	}
+
+	function liftOpenFunctionTerm(type:TyType):TyInferenceTerm {
+		if (type == null || !type.hasUnknownComponent())
+			return TyInferenceSolver.fromType(type);
+		if (type.isUnknown())
+			return solver.freshOpenFunctionResult();
+		if (type.isNullable()) {
+			final inner = type.getNullableInner();
+			return inner == null ? TyInferenceSolver.fromType(type) : Nullable(liftOpenFunctionTerm(inner));
+		}
+		if (type.isFunction())
+			return Function(type.getFunctionArguments().map(liftOpenFunctionTerm), liftOpenFunctionTerm(type.getFunctionReturn()), type);
+		if (type.isAnonymous())
+			return Structure(type.getAnonymousFieldTypes().map(liftOpenFunctionTerm), type);
+		final nominal = type.getNominalIdentity();
+		if (nominal != null && type.getAliasDefinition() == null && type.getTypeArguments().length > 0)
+			return Nominal(nominal, type.getTypeArguments().map(liftOpenFunctionTerm));
+		return TyInferenceSolver.fromType(type);
+	}
+
+	/**
+		A call to an enclosing mutually recursive method whose return type is still open shares one
+		result variable across every call to that method in this body. If uses here constrain it to
+		a concrete type, the enclosing method observes that bound type before its own first return.
+	**/
+	public function activeMethodCallResult(expression:HxExpr, declaration:TyDeclarationInfo):TyType {
+		var term = occurrence(expression);
+		if (term == null) {
+			if (solver.isSealed())
+				throw "active method call result is absent from sealed inference";
+			for (entry in activeMethodResults)
+				if (entry.declaration == declaration) {
+					term = entry.term;
+					break;
+				}
+			if (term == null) {
+				term = solver.freshSelfCallResult();
+				activeMethodResults.push({declaration: declaration, term: term});
+			}
+			occurrences.push({expression: expression, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
+		}
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
+	}
+
+	/**
+		Concrete return types inferred for enclosing active methods before sealing. Reading previews
+		prior to `seal()` avoids mistaking a deferred `Dynamic` fallback (e.g. from an unconstrained
+		empty container) for a genuine concrete constraint.
+	**/
+	public function solvedActiveMethodResults():Array<{final declaration:TyDeclarationInfo; final type:TyType;}> {
+		final solved = new Array<{final declaration:TyDeclarationInfo; final type:TyType;}>();
+		for (entry in activeMethodResults) {
+			final preview = solver.preview(entry.term);
+			if (!preview.isUnknown() && !preview.hasUnknownComponent())
+				solved.push({declaration: entry.declaration, type: preview});
+		}
+		return solved;
+	}
+
+	/** Record, at the first return in typing order, whether a direct or mutually recursive use already bound the result. */
+	public function noteReturn(?activeBound:Null<TyType>):Void {
 		if (solver.isSealed() || selfResultBoundFirst != null || valueReturnDepth > 0)
 			return;
-		selfResultBoundFirst = selfResult != null && !solver.preview(selfResult).hasUnknownComponent();
+		final selfReady = selfResult != null && !solver.preview(selfResult).hasUnknownComponent();
+		final activeReady = activeBound != null && !activeBound.hasUnknownComponent();
+		selfResultBoundFirst = selfReady || activeReady;
+		if (!selfReady && activeReady)
+			activeBoundBeforeReturn = activeBound;
 	}
 
 	public function beginValueReturn():Void {
 		valueReturnDepth++;
 	}
 
-	public function endValueReturn():Void {
+	public function endValueReturn(?activeBound:Null<TyType>):Void {
 		if (valueReturnDepth == 0)
 			throw "value return ended without a beginning";
 		valueReturnDepth--;
-		noteReturn();
+		noteReturn(activeBound);
 	}
 
-	/** The self-call result a use bound before the first return; null when a return came first. */
+	/** The self- or mutually-recursive result a use bound before the first return; null when a return came first. */
 	public function selfBoundResult():Null<TyType> {
-		return selfResultBoundFirst == true ? solver.preview(selfResult) : null;
+		if (selfResultBoundFirst != true)
+			return null;
+		if (selfResult != null && !solver.preview(selfResult).hasUnknownComponent())
+			return solver.preview(selfResult);
+		return activeBoundBeforeReturn;
 	}
 
 	/** Retain one untyped result across contextual typing, aliases, and sealed body replay. */
@@ -805,7 +936,7 @@ class TyFunctionInference {
 			term = solver.freshUntypedResult();
 			occurrences.push({expression: expression, term: term});
 		}
-		return solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
 	}
 
 	/** Retain a cast's result through aliases and field requirements without constraining its operand. */
@@ -819,7 +950,7 @@ class TyFunctionInference {
 			term = solver.freshUncheckedCastResult();
 			occurrences.push({expression: expression, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
 		}
-		return solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
 	}
 
 	/** Resolve only a cast-owned field; ordinary missing fields gain no call permission. */
@@ -1023,7 +1154,7 @@ class TyFunctionInference {
 			term = TyInferenceSolver.fromType(type);
 			occurrences.push({expression: expression, term: term});
 		}
-		return solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
 	}
 
 	/** Empty and null-only arrays retain an element variable shared by later aliases and uses. */
@@ -1036,7 +1167,7 @@ class TyFunctionInference {
 			term = Nominal(identity, [nullableElement ? Nullable(element) : element]);
 			occurrences.push({expression: expression, term: term});
 		}
-		return solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
 	}
 
 	/**
@@ -1048,7 +1179,7 @@ class TyFunctionInference {
 			rightTerm:Null<TyInferenceTerm>, index:TyperIndex):Null<TyType> {
 		final retained = occurrence(expression);
 		if (retained != null)
-			return solver.isSealed() ? solver.published(retained) : solver.preview(retained);
+			return solver.isSealed() ? publishTerm(retained) : solver.preview(retained);
 		if (solver.isSealed() || index == null || leftType.isNullable() || rightType.isNullable())
 			return null;
 		final left = TyAliasExpansion.reveal(leftType);
@@ -1368,7 +1499,7 @@ class TyFunctionInference {
 						index: index
 					});
 				}
-				solver.isSealed() ? solver.published(result) : solver.preview(result);
+				solver.isSealed() ? publishTerm(result) : solver.preview(result);
 			case _: null;
 		};
 	}
@@ -1745,19 +1876,19 @@ class TyFunctionInference {
 			// environment. Only that fork may add aliases to already sealed terms.
 			final recorded = locals.get(symbol.getIdentity().getCanonicalKey());
 			if (recorded == null && speculativeReplay) {
-				solver.published(term);
+				publishTerm(term);
 				locals.set(symbol.getIdentity().getCanonicalKey(), term);
 				return;
 			}
-			if (recorded == null || solver.published(recorded).getSemanticKey() != solver.published(term).getSemanticKey())
+			if (recorded == null || publishTerm(recorded).getSemanticKey() != publishTerm(term).getSemanticKey())
 				throw "local initializer differs from sealed function inference in "
 					+ owner
 					+ " at "
 					+ symbol.getIdentity().getCanonicalKey()
 					+ "; recorded="
-					+ (recorded == null ? "absent" : solver.published(recorded).getSemanticKey())
+					+ (recorded == null ? "absent" : publishTerm(recorded).getSemanticKey())
 					+ "; replay="
-					+ solver.published(term).getSemanticKey();
+					+ publishTerm(term).getSemanticKey();
 			return;
 		}
 		if (term != null)
@@ -1767,7 +1898,7 @@ class TyFunctionInference {
 	/** Re-read solved argument facts without evaluating its inference traversal again. */
 	public function expressionType(expression:HxExpr, fallback:TyType, environment:TyFunctionEnv):TyType {
 		final term = sourceTerm(expression, environment);
-		return term == null ? fallback : solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return term == null ? fallback : solver.isSealed() ? publishTerm(term) : solver.preview(term);
 	}
 
 	/** Candidate checking may observe deferred defaults, but source typing continues to use the unsolved term. */
@@ -1784,29 +1915,35 @@ class TyFunctionInference {
 
 	/** Resolve a retained lexical term against this traversal's constraints, including in speculative forks. */
 	public function termType(term:TyInferenceTerm):TyType {
-		return solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
 	}
 
 	public function localType(symbol:TySymbol):TyType {
 		final term = locals.get(symbol.getIdentity().getCanonicalKey());
-		return term == null ? symbol.getType() : solver.isSealed() ? solver.published(term) : solver.preview(term);
+		return term == null ? symbol.getType() : solver.isSealed() ? publishTerm(term) : solver.preview(term);
+	}
+
+	function publishCapturedCallbacks():Array<{final callee:HxExpr; final binding:TyCallArgumentBinding;}> {
+		final published = new Array<{final callee:HxExpr; final binding:TyCallArgumentBinding;}>();
+		for (call in capturedCalls) {
+			final types = [
+				for (operand in 0...call.types.length)
+					call.terms[operand] == null ? call.types[operand] : publishTerm(call.terms[operand])
+			];
+			final signature = TyCallableSignature.fromFunctionValue(publishTerm(call.callable));
+			final converted = call.selectedSlots == null ? types : TyCallbackArgumentContext.dynamicInputTypes(signature, call.selectedSlots, types,
+				operand -> call.terms[operand] != null && solver.isUnresolvedInput(call.terms[operand]));
+			final binding = call.selectedSlots == null ? TyCallbackArgumentContext.publish(signature, call.arguments, types,
+				call.index) : TyCallbackArgumentContext.publishSlots(signature, call.arguments, converted, call.index, call.selectedSlots);
+			published.push({callee: call.callee, binding: binding});
+		}
+		return published;
 	}
 
 	/** No incomplete inferred type may enter local bindings or typed-body revision keys. */
 	public function seal(symbols:Array<TySymbol>):Void {
 		solver.seal();
-		for (call in capturedCalls) {
-			final types = [
-				for (operand in 0...call.types.length)
-					call.terms[operand] == null ? call.types[operand] : solver.published(call.terms[operand])
-			];
-			final signature = TyCallableSignature.fromFunctionValue(solver.published(call.callable));
-			final converted = call.selectedSlots == null ? types : TyCallbackArgumentContext.dynamicInputTypes(signature, call.selectedSlots, types,
-				operand -> call.terms[operand] != null && solver.isUnresolvedInput(call.terms[operand]));
-			final binding = call.selectedSlots == null ? TyCallbackArgumentContext.publish(signature, call.arguments, types,
-				call.index) : TyCallbackArgumentContext.publishSlots(signature, call.arguments, converted, call.index, call.selectedSlots);
-			callbackArguments.push({callee: call.callee, binding: binding});
-		}
+		callbackArguments = publishCapturedCallbacks();
 		for (symbol in symbols)
 			symbol.setType(localType(symbol));
 	}

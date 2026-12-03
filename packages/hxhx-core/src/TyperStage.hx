@@ -861,7 +861,7 @@ class TyperStage {
 
 	static function buildTypedClasses(parsed:ParsedModule, index:TyperIndex, loader:ModuleLoader, modulePath:String,
 			deferProgramLowering:Bool = false):TypedClassBuildResult {
-		final inputRevision = index == null ? 0 : index.getMethodInputs().getRevision();
+		final inputRevision = index == null ? 0 : index.getInferenceRevision();
 		if (index != null) {
 			index.getMethodBodyResults().configure(declaration -> inferDeclaredMethodResult(declaration, index, loader));
 			index.getFieldInitializerTypes().configure((field, source) -> inferDeclaredFieldType(field, source, index, loader));
@@ -1232,7 +1232,7 @@ class TyperStage {
 				// The initializer owns this traversal; only nested source functions accept returns.
 				inferExprType(initializer, fieldEnvironment, context, HxFieldDecl.getPos(field), initializerType);
 				fieldEnvironment.sealInference();
-				if (index != null && inputRevision != index.getMethodInputs().getRevision())
+				if (index != null && inputRevision != index.getInferenceRevision())
 					return {classes: [], mainFunctions: [], resolvedDirectives: resolvedDirectives};
 				final fieldReplay = fieldEnvironment.createBodyReplay();
 				final typedInitializer = TypedBodyBuilder.buildExpression(initializer, HxFieldDecl.getPos(field), fieldReplay, typeResolver, callResolver,
@@ -1254,7 +1254,25 @@ class TyperStage {
 				final omitted = omitsMacroBody(authoredFunction, semanticDeclaration, className, context);
 				final sourceFunction = omitted ? TyMacroTargetView.declaration(authoredFunction) : authoredFunction;
 				final functionIdentity = TypedFunction.stableIdentityFor(className, functionIndex, sourceFunction, semanticDeclaration);
-				final functionEnvironment = typeFunction(sourceFunction, context, functionIdentity, semanticDeclaration);
+				var settledRecursive = false;
+				var functionEnvironment = if (!omitted
+					&& semanticDeclaration != null
+					&& index != null
+					&& semanticDeclaration.getSignature().getReturnType().isUnknown()
+					&& !index.getMethodBodyResults().hasChecked(semanticDeclaration)
+					&& !index.getMethodBodyResults().isActive(semanticDeclaration)) {
+					index.getMethodBodyResults()
+						.trackDirect(semanticDeclaration, onResult -> typeFunction(sourceFunction, context, functionIdentity, semanticDeclaration, onResult),
+							() -> settledRecursive = true);
+				} else {
+					typeFunction(sourceFunction, context, functionIdentity, semanticDeclaration);
+				};
+				// When `trackDirect` discovered recursion while this method was still open and then
+				// settled it into `checked`, re-type the body once against the settled signature so
+				// retained call/callback constraints (e.g. `params.map(printComplexType)`) match
+				// `TypedBodyBuilder` replay under the settled checked result.
+				if (settledRecursive && index != null && inputRevision == index.getInferenceRevision())
+					functionEnvironment = typeFunction(sourceFunction, context, functionIdentity, semanticDeclaration);
 				sourceFunctions.push(sourceFunction);
 				omittedBodies.push(omitted);
 				semanticDeclarations.push(semanticDeclaration);
@@ -1264,7 +1282,13 @@ class TyperStage {
 				// Void result; expression-only evidence would leave callers unresolved.
 				// An omitted macro body proves no result.
 				if (!omitted && semanticDeclaration != null && semanticDeclaration.getSignature().getReturnType().isUnknown())
-					context.recordInferredReturnType(semanticDeclaration, functionEnvironment.getReturnType());
+					context.recordInferredReturnType(semanticDeclaration, functionEnvironment.getReturnType(),
+						functionEnvironment.isSettledOpenFunctionReturn());
+				// Stop a doomed module pass as soon as caller input or null-field refinement
+				// advances the inference revision so later methods (such as `main`) do not populate
+				// checked method results out of declaration order before the module restarts.
+				if (index != null && inputRevision != index.getInferenceRevision())
+					return {classes: [], mainFunctions: [], resolvedDirectives: resolvedDirectives};
 			}
 
 			// The declaration index is built before bodies are typed, so an unannotated
@@ -1286,7 +1310,8 @@ class TyperStage {
 					final functionEnvironment = typeFunction(sourceFunctions[functionIndex], context, functionIdentities[functionIndex],
 						semanticDeclarations[functionIndex]);
 					functionEnvironments[functionIndex] = functionEnvironment;
-					if (context.recordInferredReturnType(semanticDeclarations[functionIndex], functionEnvironment.getReturnType())) {
+					if (context.recordInferredReturnType(semanticDeclarations[functionIndex], functionEnvironment.getReturnType(),
+						functionEnvironment.isSettledOpenFunctionReturn())) {
 						progress = true;
 					} else if (functionEnvironment.getReturnExprType().isUnknown()
 						|| functionEnvironment.getReturnExprType().isDynamic()) {
@@ -1298,9 +1323,9 @@ class TyperStage {
 				pendingReturnInference = stillPending;
 			}
 
-			// A later call may have solved an earlier callback input. Restart before
-			// immutable replay validates operands retained under the earlier context.
-			if (index != null && inputRevision != index.getMethodInputs().getRevision())
+			// A later call or field assignment may have solved an earlier input or field.
+			// Restart before immutable replay validates operands retained under the earlier context.
+			if (index != null && inputRevision != index.getInferenceRevision())
 				return {classes: [], mainFunctions: [], resolvedDirectives: resolvedDirectives};
 			for (functionIndex in 0...sourceFunctions.length) {
 				final built = TypedBodyBuilder.buildFunction(className, functionIndex, sourceFunctions[functionIndex], semanticDeclarations[functionIndex],
@@ -1418,9 +1443,9 @@ class TyperStage {
 		var built:TypedClassBuildResult;
 		var beforeInputs:Int;
 		do {
-			beforeInputs = index.getMethodInputs().getRevision();
+			beforeInputs = index.getInferenceRevision();
 			built = buildTypedClasses(pm, index, loader, ResolvedModule.getModulePath(m), deferProgramLowering);
-		} while (beforeInputs != index.getMethodInputs().getRevision());
+		} while (beforeInputs != index.getInferenceRevision());
 		final classEnv = new TyClassEnv(HxClassDecl.getName(cls), built.mainFunctions);
 		final env = new TyModuleEnv(pkg, directives, classEnv, built.resolvedDirectives);
 		final typed = new TypedModule(pm, env, built.classes, 1, ResolvedModule.getSourceOrigin(m), ResolvedModule.getConditionalCompilation(m),
@@ -1598,12 +1623,13 @@ class TyperStage {
 		}
 
 		var completeReturnEvidence = true;
+		var settledOpenFunctionReturn = false;
 		var selfBound = false;
 		final returnExprTy = inferReturnType(semanticBody, scope, ctx, complete ->
 			completeReturnEvidence = complete, retHintText != null && retHintText.length > 0 ? null : () -> {
 			final candidate = semanticDeclaration == null ? null : ctx.getIndex().getMethodBodyResults().selfBoundCandidate(semanticDeclaration);
 			candidate != null ? candidate : scope.getInference().selfBoundResult();
-		}, () -> selfBound = true);
+		}, () -> selfBound = true, () -> settledOpenFunctionReturn = true);
 		final retTy = if (constructorBody && Std.isOfType(ctx.currentClass(), TyAbstractInfo)) {
 			// An abstract constructor initializes its backing value and completes with
 			// Void. Haxe permits a written result annotation, but that annotation does
@@ -1645,15 +1671,25 @@ class TyperStage {
 			}
 		}
 
+		if (ctx.getIndex() != null && !scope.isSpeculative())
+			for (entry in scope.getInference().solvedActiveMethodResults())
+				ctx.getIndex().getMethodBodyResults().observeActiveResult(entry.declaration, entry.type);
 		scope.sealInference();
+		final settledOpen = settledOpenFunctionReturn && retTy.hasUnknownComponent();
 		if (onResult != null)
 			onResult({
 				type: retTy,
-				complete: completeReturnEvidence && !retTy.hasUnknownComponent(),
+				complete: completeReturnEvidence && (!retTy.hasUnknownComponent() || settledOpen),
 				parameters: scope.getParams().map(parameter -> parameter.getType()),
-				selfBound: selfBound
+				selfBound: selfBound,
+				openFunctionResult: settledOpen
 			});
-		return scope.withReturnTypes(retTy, returnExprTy);
+		return scope.withReturnTypes(retTy, returnExprTy, settledOpen);
+	}
+
+	static function activeBoundFor(scope:TyFunctionEnv, ctx:TyperContext):Null<TyType> {
+		final declaration = scope.getDeclaration();
+		return declaration == null || ctx.getIndex() == null ? null : ctx.getIndex().getMethodBodyResults().activeBoundResult(declaration);
 	}
 
 	/**
@@ -1663,18 +1699,23 @@ class TyperStage {
 		exit. Missing evidence still prevents publication of a checked method result.
 	 */
 	static function inferReturnType(statements:Array<HxStmt>, scope:TyFunctionEnv, ctx:TyperContext, ?onEvidence:Bool->Void, ?boundResult:Void->Null<TyType>,
-			?onBound:Void->Void):TyType {
+			?onBound:Void->Void, ?onSettledOpenFunction:Void->Void):TyType {
 		var out:Null<TyType> = null;
 		var sawUnresolvedValueReturn = false;
 		var sawIncompleteReturnType = false;
+		var sawSettledOpenFunction = false;
 		// Expression-position returns belong to this same method, including inside value blocks.
 		final controls = scope.requireControlScope();
 		final rootTarget = controls.getRoot();
 		controls.beginReturns(rootTarget, null);
 
-		function unifyInto(t:TyType, pos:HxPos):Void {
-			if (t.hasUnknownComponent())
-				sawIncompleteReturnType = true;
+		function unifyInto(t:TyType, pos:HxPos, settledOpen:Bool):Void {
+			if (t.hasUnknownComponent()) {
+				if (settledOpen)
+					sawSettledOpenFunction = true;
+				else
+					sawIncompleteReturnType = true;
+			}
 			if (out == null) {
 				out = t;
 				return;
@@ -1754,7 +1795,7 @@ class TyperStage {
 						scope.exitLexicalScope();
 					}
 					if (valueReturn == true)
-						scope.getInference().endValueReturn();
+						scope.getInference().endValueReturn(activeBoundFor(scope, ctx));
 				case SWhile(cond, body, pos):
 					inferExprType(cond, scope, ctx, pos);
 					final controls = scope.requireControlScope();
@@ -1869,7 +1910,7 @@ class TyperStage {
 								&& hinted.getSemanticKey() != initializerType.getSemanticKey())))
 						scope.getInference().recordLocal(sym, initializerTerm, hasWrittenType ? hinted : null);
 				case SReturnVoid(pos):
-					scope.getInference().noteReturn();
+					scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 					controls.currentReturns().record(Known(TyType.fromHintText("Void")), pos);
 				case SReturn(e, pos):
 					final expected = scope.getReturnType();
@@ -1879,7 +1920,7 @@ class TyperStage {
 						TyAuthoredAssignmentCheck.check(expected, t, scope.isUntypedContext() || TyFieldAssignment.explicitlyUntyped(e), ctx.getFilePath(),
 							pos, null, () -> writtenReturnDisplay(expected, scope, ctx));
 					final term = scope.getInference().sourceTerm(e, scope);
-					scope.getInference().noteReturn();
+					scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 					controls.currentReturns().record(term == null ? Known(t) : term, pos);
 				case SExpr(e, pos):
 					inferExprType(e, scope, ctx, pos);
@@ -1896,13 +1937,22 @@ class TyperStage {
 		final bound = boundResult == null ? null : boundResult();
 		if (bound != null && !bound.hasUnknownComponent() && !bound.isNullable() && finished.length > 0) {
 			var accepted = true;
+			final boundOpenReturns = new Array<TyInferenceTerm>();
 			for (returned in finished) {
 				final type = scope.getInference().termType(returned.term);
-				final unified = type.isUnknown() ? bound : TyType.unify(bound, type);
+				if (type.isUnknown()) {
+					boundOpenReturns.push(returned.term);
+					continue;
+				}
+				if (type.isDynamic())
+					continue;
+				final unified = TyType.unify(bound, type);
 				if (unified == null || unified.unwrapNull().getSemanticKey() != bound.getSemanticKey())
 					accepted = false;
 			}
 			if (accepted) {
+				if (boundOpenReturns.length > 0 && !bound.isDynamic() && !bound.isVoid())
+					scope.getInference().bindReturnedInputs(boundOpenReturns, TyInferenceSolver.fromType(bound));
 				if (onEvidence != null)
 					onEvidence(true);
 				if (onBound != null)
@@ -1929,9 +1979,13 @@ class TyperStage {
 			final type = scope.getInference().termType(returned.term);
 			if (type.isUnknown())
 				sawUnresolvedValueReturn = true;
-			else
-				unifyInto(type, returned.position);
+			else {
+				final settledOpen = type.hasUnknownComponent() && scope.getInference().hasOnlyOpenFunctionResultUnknowns(returned.term);
+				unifyInto(type, returned.position, settledOpen);
+			}
 		}
+		if (sawSettledOpenFunction && !sawUnresolvedValueReturn && !sawIncompleteReturnType && onSettledOpenFunction != null)
+			onSettledOpenFunction();
 		if (onEvidence != null)
 			onEvidence(!sawUnresolvedValueReturn && !sawIncompleteReturnType);
 		// If we saw no explicit returns, the true return type depends on surrounding typing rules.
@@ -3499,13 +3553,31 @@ class TyperStage {
 			returnTerms.push(bodyTerm == null ? TyInferenceSolver.fromType(bodyType) : bodyTerm);
 		}
 		var inferred = TyType.fromHintText("Void");
+		var allDynamicReturns = false;
+		final nonDynamicReturnTerms = new Array<TyInferenceTerm>();
 		if (returned.length > 0) {
-			inferred = returned[0];
-			for (index in 1...returned.length) {
-				final unified = TyType.unify(inferred, returned[index]);
-				if (unified == null && isStrict())
-					throw new TyperError(ctx.getFilePath(), pos, "function returns have incompatible types");
-				inferred = unified == null ? TyType.fromHintText("Dynamic") : unified;
+			final nonDynamicReturns = new Array<TyType>();
+			for (index in 0...returned.length) {
+				if (!returned[index].isDynamic()) {
+					nonDynamicReturns.push(returned[index]);
+					nonDynamicReturnTerms.push(returnTerms[index]);
+				}
+			}
+			if (nonDynamicReturns.length == 0) {
+				// Haxe 4.3.7 unifies a Dynamic return with an open function's return monomorph without
+				// binding it, so a local function whose returns are all Dynamic keeps an open result
+				// (`()->?`, as in `haxe.Template.parseExpr`) until a concrete destination binds it.
+				allDynamicReturns = expected == null;
+				inferred = allDynamicReturns ? TyType.unknown() : TyType.fromHintText("Dynamic");
+			} else {
+				inferred = nonDynamicReturns[0];
+				for (index in 1...nonDynamicReturns.length) {
+					final next = nonDynamicReturns[index];
+					final unified = TyType.unify(inferred, next);
+					if (unified == null && isStrict())
+						throw new TyperError(ctx.getFilePath(), pos, "function returns have incompatible types");
+					inferred = unified == null ? TyType.fromHintText("Dynamic") : unified;
+				}
 			}
 		}
 		final selected = expected == null ? inferred : expected;
@@ -3518,10 +3590,16 @@ class TyperStage {
 		final callableType = TyCallableSignature.sourceFunctionType(names, signature, argumentTypes, selected);
 		if (declared != null)
 			declared.setType(callableType);
-		// Retain unresolved return terms from every path. A later callback
-		// annotation must constrain their original lexical inputs together.
-		final resultTerm = expected == null
-			&& selected.hasUnknownComponent() ? scope.getInference().sourceFunctionResult(returnTerms) : null;
+		// Retain unresolved non-Dynamic return terms from every path. Dynamic returns never
+		// constrain the return monomorph in Haxe 4.3.7, so keeping only non-Dynamic terms preserves
+		// unification between omitted inputs and the closure's result (e.g. `if (c) return dyn; return x;`).
+		final resultTerm = if (allDynamicReturns) {
+			scope.getInference().openFunctionResult();
+		} else if (expected == null && selected.hasUnknownComponent()) {
+			scope.getInference().sourceFunctionResult(nonDynamicReturnTerms);
+		} else {
+			null;
+		};
 		if (namedResult && !scope.getInference().settleNamedFunction(declared, selected, resultTerm))
 			throw new TyperError(ctx.getFilePath(), pos, "recursive call result conflicts with the function result");
 		scope.getInference().recordSourceFunction(source, callableType, parameterSymbols, resultTerm);
@@ -3844,6 +3922,38 @@ class TyperStage {
 		return TyNominalApplication.fieldType(ctx.getIndex(), field, receiver);
 	}
 
+	/**
+		Refine an unannotated `= null` field from its first concrete write or typed read,
+		matching Haxe 4.3.7 (`var x = null` starts as `Null<?>`).
+
+		Instance fields on generic classes only accept evidence from the declaring class's own
+		`this` / bare-name accesses so an instantiated receiver (such as `Box<Int>.item = 1`)
+		cannot prematurely collapse a generic class field's type parameter.
+	**/
+	static function observeNullInitializedField(target:HxExpr, field:Null<TyFieldInfo>, valueType:Null<TyType>, scope:TyFunctionEnv, ctx:TyperContext,
+			isReadContext:Bool):Null<TyType> {
+		if (field == null || valueType == null || ctx.getIndex() == null || scope.isSpeculative() || scope.isUntypedContext() || !field.getType().isUnknown())
+			return null;
+		if (isReadContext && (isCoreAny(valueType.unwrapNull(), ctx.getIndex()) || TyFunctionConstraint.isFunctionConstraint(valueType)))
+			return null;
+		var ownParameters:Array<TyTypeParameterId> = [];
+		if (!field.getIsStatic()) {
+			final owner = ctx.getIndex().getByFullName(field.getOwner().getCanonicalName());
+			final ownerParameters = owner == null ? [] : TyNominalApplication.parameterIds(owner);
+			if (ownerParameters.length > 0) {
+				final sameOwnerReceiver = ctx.currentClass() == owner && switch target {
+					case EIdent(_) | EEnumValue(_): true;
+					case EField(EThis, _): true;
+					case _: false;
+				};
+				if (!sameOwnerReceiver)
+					return null;
+				ownParameters = ownerParameters;
+			}
+		}
+		return ctx.getIndex().getFieldInitializerTypes().observeNullInitialized(field, valueType, ownParameters);
+	}
+
 	/** Name an undeclared extern member for write diagnostics without inventing field storage. */
 	static function dynamicMemberWriteName(expression:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Null<String> {
 		return switch expression {
@@ -3949,11 +4059,17 @@ class TyperStage {
 			&& scope.getInference().sourceTerm(expr, scope) == null)
 			result = scope.getInference().untypedResult(expr);
 		final selfCall = capture == null || capture.selection == null ? null : capture.selection.declaration;
-		if (result.isUnknown()
+		if (result.isUnknown() && selfCall != null && selfCall.getSignature().getReturnType().isUnknown()) {
+			if (selfCall == scope.getDeclaration())
+				result = scope.getInference().selfCallResult(expr);
+			else if (ctx.getIndex() != null && ctx.getIndex().getMethodBodyResults().isActiveOpen(selfCall))
+				result = scope.getInference().activeMethodCallResult(expr, selfCall);
+		}
+		if (result.hasUnknownComponent()
 			&& selfCall != null
-			&& selfCall == scope.getDeclaration()
-			&& selfCall.getSignature().getReturnType().isUnknown())
-			result = scope.getInference().selfCallResult(expr);
+			&& (ctx.isSettledOpenFunctionReturn(selfCall)
+				|| (ctx.getIndex() != null && ctx.getIndex().getMethodBodyResults().isSettledOpenFunction(selfCall))))
+			result = scope.getInference().openFunctionValue(expr, result);
 		// Field requirements belong to the receiver's inference variable, including
 		// reads through aliases. Resolve that shared fact before applying context.
 		result = scope.getInference().expressionType(expr, result, scope);
@@ -4387,7 +4503,12 @@ class TyperStage {
 					scope.getInference().localType(sym);
 				} else {
 					final field = resolveFieldDeclaration(expr, scope, ctx, pos, expectedResult);
-					final fieldType = field == null ? null : selectedFieldType(field, currentThisType(ctx), expectedResult, ctx);
+					var fieldType = field == null ? null : selectedFieldType(field, currentThisType(ctx), expectedResult, ctx);
+					if (fieldType != null && fieldType.isUnknown() && expectedResult != null) {
+						final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
+						if (refined != null)
+							fieldType = refined;
+					}
 					final instanceMethod = fieldType == null ? currentInstanceMethodReferenceType(name, scope, ctx) : null;
 					final currentMethod = instanceMethod != null ? instanceMethod : fieldType == null ? currentStaticMethodReferenceType(name, ctx) : null;
 					final methodRef = currentMethod == null
@@ -4459,7 +4580,14 @@ class TyperStage {
 				final staticsAlias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
 				if (staticsAlias != null) {
 					inferExprType(obj, scope, ctx, pos);
-					final memberType = declaredMemberReadType(staticsAlias, _field, true, ctx);
+					var memberType = declaredMemberReadType(staticsAlias, _field, true, ctx);
+					if (memberType != null && memberType.isUnknown() && expectedResult != null) {
+						final field = staticsAlias.fieldInfo(_field);
+						final refined = field != null
+							&& field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
+						if (refined != null)
+							memberType = refined;
+					}
 					if (memberType != null)
 						return memberType;
 				}
@@ -4473,7 +4601,12 @@ class TyperStage {
 							final field = c.fieldInfo(_field);
 							if (field != null && field.getIsStatic() && ctx.expectedEnumConstructorField(_field, expectedResult) == field)
 								return selectedFieldType(field, null, expectedResult, ctx);
-							final memberType = declaredMemberReadType(c, _field, true, ctx);
+							var memberType = declaredMemberReadType(c, _field, true, ctx);
+							if (memberType != null && memberType.isUnknown() && expectedResult != null && field != null && field.getIsStatic()) {
+								final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
+								if (refined != null)
+									memberType = refined;
+							}
 							if (memberType != null)
 								return memberType;
 							// Bring-up default: static fields without hints are treated as dynamic.
@@ -4501,7 +4634,15 @@ class TyperStage {
 						if (reader != null)
 							return inferExprType(ECall(EField(obj, reader), [EString(_field)]), scope, ctx, pos, expectedResult);
 						if (c != null) {
-							final memberType = declaredMemberReadType(c, _field, false, ctx, objTy);
+							var memberType = declaredMemberReadType(c, _field, false, ctx, objTy);
+							if (memberType != null && memberType.isUnknown() && expectedResult != null) {
+								final inheritedField = ctx.instanceField(_field, c);
+								final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
+								final refined = field != null
+									&& !field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
+								if (refined != null)
+									memberType = refined;
+							}
 							if (memberType != null) {
 								memberType;
 							} else {
@@ -4799,7 +4940,8 @@ class TyperStage {
 					TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
 					if (!valueType.isNoNormalCompletion()) {
 						final term = value == null ? null : scope.getInference().sourceTerm(value, scope);
-						scope.getInference().noteReturn();
+						if (returns.target == scope.getRootControlTarget())
+							scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 						returns.record(term == null ? Known(valueType) : term, pos);
 					}
 					TyType.noNormalCompletion();
@@ -5166,10 +5308,16 @@ class TyperStage {
 						if (a.match(EField(_, _)) && destination.hasUnknownComponent() && !scope.isUntypedContext())
 							scope.getInference().constrainAssignedField(a, b, rhs, scope, ctx.getIndex());
 						final assignedField = resolveFieldDeclaration(a, scope, ctx, pos);
+						var effectiveDestination = destination;
+						if (assignedField != null && effectiveDestination.isUnknown() && !TyFieldAssignment.explicitlyUntyped(b)) {
+							final refined = observeNullInitializedField(a, assignedField, rhs, scope, ctx, false);
+							if (refined != null)
+								effectiveDestination = refined;
+						}
 						final fieldName = assignedField == null ? dynamicMemberWriteName(a, scope, ctx, pos) : assignedField.getCanonicalKey();
 						TyFieldAssignment.check({
 							fieldName: fieldName,
-							expected: destination,
+							expected: effectiveDestination,
 							actual: rhs,
 							expression: b,
 							index: ctx.getIndex(),
@@ -5178,7 +5326,7 @@ class TyperStage {
 							unchecked: scope.isUntypedContext()
 						});
 						if (fieldName != null)
-							return destination;
+							return effectiveDestination;
 						switch (a) {
 							case EIdent(name):
 								final sym = scope.resolveSymbol(name);

@@ -32,6 +32,7 @@ class TyFunctionEnv {
 	final scopes:Array<Array<TySymbol>>;
 	final returnType:TyType;
 	final returnExprType:TyType;
+	final settledOpenFunctionReturn:Bool;
 	final staticContext:Bool;
 	final typeParameters:Array<TyTypeParameterId>;
 	final enclosingSymbols:Array<TySymbol> = [];
@@ -160,13 +161,14 @@ class TyFunctionEnv {
 
 	public function new(name:String, params:Array<TySymbol>, locals:Array<TySymbol>, returnType:TyType, returnExprType:TyType, ?ownerIdentity:String,
 			?activeScopes:Array<Array<TySymbol>>, replayMode:Bool = false, replayCursor:Int = 0, staticContext:Bool = false, ?controlScope:TyControlScope,
-			?inference:TyFunctionInference, ?typeParameters:Array<TyTypeParameterId>) {
+			?inference:TyFunctionInference, ?typeParameters:Array<TyTypeParameterId>, settledOpenFunctionReturn:Bool = false) {
 		this.name = name == null ? "" : name;
 		this.ownerIdentity = ownerIdentity == null || ownerIdentity.length == 0 ? this.name : ownerIdentity;
 		this.params = params == null ? [] : params.copy();
 		this.locals = locals == null ? [] : locals.copy();
 		this.returnType = returnType == null ? TyType.unknown() : returnType;
 		this.returnExprType = returnExprType == null ? TyType.unknown() : returnExprType;
+		this.settledOpenFunctionReturn = settledOpenFunctionReturn;
 		this.staticContext = staticContext;
 		this.typeParameters = typeParameters == null ? [] : typeParameters.copy();
 		this.replayMode = replayMode;
@@ -208,12 +210,84 @@ class TyFunctionEnv {
 	public function getParams():Array<TySymbol>
 		return params.copy();
 
+	/**
+		Parameters materialized for executable backend projection. Replaces only proven ununified
+		`OpenFunctionResult` monomorphs (`()->?`) with `Dynamic`, leaving `getParams()` untouched
+		for typing and the typed signature oracle.
+	**/
+	public function getBackendParams():Array<TySymbol> {
+		if (!inference.isSealed())
+			return params.copy();
+		final backend = inference.forBackendReplay();
+		return [
+			for (parameter in params) {
+				final copied = new TySymbol(parameter.getName(), backend.localType(parameter), parameter.getIdentity(), parameter.getKind());
+				final staticsOwner = parameter.getStaticsOwner();
+				if (staticsOwner != null) copied.markStaticsOwner(staticsOwner);
+				copied;
+			}
+		];
+	}
+
 	/** Every non-parameter declaration, including nested lambda and pattern bindings. **/
 	public function getLocals():Array<TySymbol>
 		return locals.copy();
 
+	/**
+		Locals materialized for executable backend projection, matching `createBodyReplay()`.
+		Replaces only proven ununified `OpenFunctionResult` monomorphs (`()->?`) with `Dynamic`.
+	**/
+	public function getBackendLocals():Array<TySymbol> {
+		if (!inference.isSealed())
+			return locals.copy();
+		final backend = inference.forBackendReplay();
+		return [
+			for (local in locals) {
+				final copied = new TySymbol(local.getName(), backend.localType(local), local.getIdentity(), local.getKind());
+				final staticsOwner = local.getStaticsOwner();
+				if (staticsOwner != null) copied.markStaticsOwner(staticsOwner);
+				copied;
+			}
+		];
+	}
+
 	public function getReturnType():TyType
 		return returnType;
+
+	/** Whether every unsolved leaf in `returnType` is a settled open function return (`()->?`). */
+	public function isSettledOpenFunctionReturn():Bool
+		return settledOpenFunctionReturn;
+
+	/**
+		Return type for executable backend projection. When `settledOpenFunctionReturn` proves that
+		every remaining unknown leaf in `returnType` is an ununified `OpenFunctionResult` (`()->?`),
+		erase those leaves to `Dynamic` so static targets select their erased runtime carrier while
+		`getReturnType()` preserves `()->?` for typing and the oracle.
+	**/
+	public function getBackendReturnType():TyType
+		return settledOpenFunctionReturn && returnType.hasUnknownComponent() ? eraseOpenFunctionReturn(returnType) : returnType;
+
+	static function eraseOpenFunctionReturn(type:TyType):TyType {
+		if (type == null || !type.hasUnknownComponent())
+			return type;
+		if (type.isUnknown())
+			return TyType.fromHintText("Dynamic");
+		if (type.isNullable()) {
+			final inner = type.getNullableInner();
+			return inner == null ? type : TyType.nullable(eraseOpenFunctionReturn(inner));
+		}
+		if (type.isFunction())
+			return type.withFunctionTypes(type.getFunctionArguments().map(eraseOpenFunctionReturn), eraseOpenFunctionReturn(type.getFunctionReturn()));
+		if (type.isAnonymous())
+			return type.withAnonymousTypes(type.getAnonymousFieldTypes().map(eraseOpenFunctionReturn));
+		final alias = type.getAliasDefinition();
+		if (alias != null)
+			return TyType.aliasApplication(alias, type.getTypeArguments().map(eraseOpenFunctionReturn));
+		final nominal = type.getNominalIdentity();
+		if (nominal != null && type.getTypeArguments().length > 0)
+			return TyType.nominal(nominal, type.getTypeArguments().map(eraseOpenFunctionReturn));
+		return type;
+	}
 
 	public function getReturnExprType():TyType
 		return returnExprType;
@@ -273,9 +347,9 @@ class TyFunctionEnv {
 	}
 
 	/** Preserve the exact symbol catalog and active scopes while sealing return facts. **/
-	public function withReturnTypes(finalReturnType:TyType, finalReturnExprType:TyType):TyFunctionEnv
+	public function withReturnTypes(finalReturnType:TyType, finalReturnExprType:TyType, settledOpenFunction:Bool = false):TyFunctionEnv
 		return new TyFunctionEnv(name, params, locals, finalReturnType, finalReturnExprType, ownerIdentity, scopes, replayMode, replayCursor, staticContext,
-			controlScope == null ? null : controlScope.copy(), inference, typeParameters).withEnclosingSymbolsFrom(this);
+			controlScope == null ? null : controlScope.copy(), inference, typeParameters, settledOpenFunction).withEnclosingSymbolsFrom(this);
 
 	/** Source control requires a catalog tied to the current owning function revision. */
 	public function requireControlScope():TyControlScope {
@@ -379,9 +453,22 @@ class TyFunctionEnv {
 		Parameters begin visible; ordinary locals become visible only when their
 		source declaration is encountered during the second traversal.
 	**/
-	public function createBodyReplay():TyFunctionEnv
-		return new TyFunctionEnv(name, params, locals, returnType, returnExprType, ownerIdentity, [[]], true, 0, staticContext,
-			controlScope == null ? null : controlScope.createReplay(), inference, typeParameters).withEnclosingSymbolsFrom(this);
+	public function createBodyReplay():TyFunctionEnv {
+		final backendInference = inference.isSealed() ? inference.forBackendReplay() : inference;
+		function backendSymbol(symbol:TySymbol):TySymbol {
+			final type = inference.isSealed() ? backendInference.localType(symbol) : symbol.getType();
+			final copied = new TySymbol(symbol.getName(), type, symbol.getIdentity(), symbol.getKind());
+			final staticsOwner = symbol.getStaticsOwner();
+			if (staticsOwner != null)
+				copied.markStaticsOwner(staticsOwner);
+			return copied;
+		}
+		final replayParams = [for (parameter in params) backendSymbol(parameter)];
+		final replayLocals = [for (local in locals) backendSymbol(local)];
+		return new TyFunctionEnv(name, replayParams, replayLocals, getBackendReturnType(), returnExprType, ownerIdentity, [[]], true, 0, staticContext,
+			controlScope == null ? null : controlScope.createReplay(), backendInference, typeParameters,
+			settledOpenFunctionReturn).withEnclosingSymbolsFrom(this);
+	}
 
 	/** Reject a builder traversal that silently skipped typed declarations. **/
 	public function assertReplayComplete():Void {
@@ -486,7 +573,7 @@ class TyFunctionEnv {
 		// not declarations in the sealed source traversal. They must allocate only
 		// inside this copy instead of consuming the typed-body replay catalog.
 		final copied = new TyFunctionEnv(name, copiedParams, copiedLocals, returnType, returnExprType, ownerIdentity, copiedScopes, false, 0, staticContext,
-			controlScope == null ? null : controlScope.copyForInference(), selectedInference, typeParameters);
+			controlScope == null ? null : controlScope.copyForInference(), selectedInference, typeParameters, settledOpenFunctionReturn);
 		copied.untypedContext = untypedContext;
 		copied.speculative = true;
 		copied.protocolSource = protocolSource;

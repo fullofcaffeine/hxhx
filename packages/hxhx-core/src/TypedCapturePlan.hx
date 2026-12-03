@@ -115,8 +115,8 @@ class TypedCapturePlan {
 			owner: fn.getStableIdentity(),
 			revision: CompilerTypedTreeRevision.functionBody(fn),
 			receiver: declaration == null || declaration.getIsStatic() ? null : declaration.getOwner(),
-			parameters: [for (parameter in environment.getParams()) parameter.toBinding()],
-			locals: [for (local in environment.getLocals()) local.toBinding()],
+			parameters: [for (parameter in environment.getBackendParams()) parameter.toBinding()],
+			locals: [for (local in environment.getBackendLocals()) local.toBinding()],
 			statements: fn.getBody().getStatements(),
 			expressions: [for (value in fn.getDefaults()) value.getExpression()]
 		};

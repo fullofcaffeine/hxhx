@@ -258,5 +258,8 @@ class M14AssignmentCompatibilityTest {
 		check(TyType.functionType([], left), TyType.functionType([], right), Unchecked, Unknown);
 		check(TyType.functionType([left], voidType), TyType.functionType([right], integer), Unchecked, Unknown);
 		check(TyType.functionType([], voidType), TyType.functionType([], TyType.unknown()), Unchecked, Unknown);
+		check(TyType.functionType([], integer), TyType.functionType([], TyType.unknown()), Unchecked, Unknown);
+		check(TyType.functionType([], TyType.fromHintText("Dynamic")), TyType.functionType([], TyType.unknown()), Unchecked, Compatible);
+		check(TyType.functionType([integer], TyType.fromHintText("Dynamic")), TyType.functionType([TyType.unknown()], TyType.unknown()), Unchecked, Unknown);
 	}
 }

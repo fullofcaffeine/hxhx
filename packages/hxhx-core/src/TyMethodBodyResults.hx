@@ -6,6 +6,9 @@ typedef TyMethodBodyResult = {
 
 	/** The result came from the method's own recursive call, bound by a use before any return. */
 	@:optional final selfBound:Bool;
+
+	/** Every unsolved leaf in `type` is a settled open function return (`()->?`), not a missing fact. */
+	@:optional final openFunctionResult:Bool;
 }
 
 private typedef CheckedMethodResult = {
@@ -15,6 +18,7 @@ private typedef CheckedMethodResult = {
 	final parameters:Array<TyType>;
 	final assumptions:Array<String>;
 	final selfBound:Bool;
+	final openFunctionResult:Bool;
 }
 
 /** Recursive reads can use a candidate only while its owning body is being rechecked. */
@@ -24,6 +28,7 @@ private typedef MethodResultFrame = {
 	final assumptions:haxe.ds.StringMap<Bool>;
 	var recursive:Bool;
 	final selfBound:Bool;
+	var boundResult:Null<TyType>;
 }
 
 /**
@@ -39,11 +44,16 @@ class TyMethodBodyResults {
 	var infer:Null<TyDeclarationInfo->TyMethodBodyResult>;
 
 	final methodInputs:TyMethodInputState;
+	final fieldInitializerTypes:Null<TyFieldInitializerTypes>;
 	var inputRevision:Int = -1;
 
-	public function new(?methodInputs:TyMethodInputState) {
+	public function new(?methodInputs:TyMethodInputState, ?fieldInitializerTypes:TyFieldInitializerTypes) {
 		this.methodInputs = methodInputs == null ? new TyMethodInputState() : methodInputs;
+		this.fieldInitializerTypes = fieldInitializerTypes;
 	}
+
+	function currentRevision():Int
+		return methodInputs.getRevision() + (fieldInitializerTypes == null ? 0 : fieldInitializerTypes.getRevision());
 
 	/** The typing request supplies its current loader; inference itself stays in the shared typer. */
 	public function configure(infer:TyDeclarationInfo->TyMethodBodyResult):Void {
@@ -52,6 +62,149 @@ class TyMethodBodyResults {
 
 	public function result(declaration:TyDeclarationInfo):TyType {
 		return checkedResult(declaration, false);
+	}
+
+	/** Whether `declaration` already has a settled checked result in this revision. */
+	public function hasChecked(declaration:TyDeclarationInfo):Bool {
+		if (declaration == null)
+			return false;
+		if (inputRevision != currentRevision()) {
+			checked.clear();
+			inputRevision = currentRevision();
+		}
+		return checked.exists(declaration.getIdentity().getCanonicalKey());
+	}
+
+	/** Whether `declaration` settled with an open function-return monomorph (`()->?`) rather than a missing fact. */
+	public function isSettledOpenFunction(declaration:TyDeclarationInfo):Bool {
+		if (declaration == null)
+			return false;
+		if (inputRevision != currentRevision()) {
+			checked.clear();
+			inputRevision = currentRevision();
+		}
+		final existing = checked.get(declaration.getIdentity().getCanonicalKey());
+		return existing != null && existing.openFunctionResult;
+	}
+
+	/** Snapshot every active frame's `boundResult` so unconverged or aborted nested passes cannot latch outer frames. */
+	function snapshotActiveBounds():haxe.ds.StringMap<Null<TyType>> {
+		final snapshot = new haxe.ds.StringMap<Null<TyType>>();
+		for (name => frame in active)
+			snapshot.set(name, frame.boundResult);
+		return snapshot;
+	}
+
+	/** Restore outer active frames' `boundResult` values captured before an unconverged or aborted pass. */
+	function restoreActiveBounds(snapshot:haxe.ds.StringMap<Null<TyType>>):Void {
+		for (name => bound in snapshot) {
+			final frame = active.get(name);
+			if (frame != null)
+				frame.boundResult = bound;
+		}
+	}
+
+	/** Whether `declaration` is currently being typed on the call stack. */
+	public function isActive(declaration:TyDeclarationInfo):Bool
+		return declaration != null && active.exists(declaration.getIdentity().getCanonicalKey());
+
+	/** Whether `declaration` is currently active on the call stack with an open (not yet fixed) return type. */
+	public function isActiveOpen(declaration:TyDeclarationInfo):Bool {
+		if (declaration == null || !declaration.getSignature().getReturnType().isUnknown())
+			return false;
+		final frame = active.get(declaration.getIdentity().getCanonicalKey());
+		return frame != null && frame.type.isUnknown();
+	}
+
+	/**
+		Record the first concrete return type that a mutually recursive callee inferred for an
+		enclosing active method whose own return is still open. In Haxe 4.3.7, `A` calling `B`
+		which passes `A()` to a typed destination binds `A`'s return monomorph before `A`'s own
+		`return` statements run (e.g. `haxe.Template.parseBlock` -> `parse` -> `parseBlock`).
+	**/
+	public function observeActiveResult(declaration:TyDeclarationInfo, type:TyType):Void {
+		if (declaration == null || type == null)
+			return;
+		final frame = active.get(declaration.getIdentity().getCanonicalKey());
+		if (frame == null || !frame.type.isUnknown() || frame.boundResult != null)
+			return;
+		if (type.isUnknown() || type.hasUnknownComponent() || type.isDynamic() || type.isNullLiteral() || type.isVoid() || type.isNoNormalCompletion()
+			|| type.hasTypeParameter() || type.hasOpenMethodParameter())
+			return;
+		frame.boundResult = type;
+	}
+
+	/** The return type a mutually recursive callee already bound onto `declaration`'s active frame, if any. */
+	public function activeBoundResult(declaration:TyDeclarationInfo):Null<TyType> {
+		if (declaration == null)
+			return null;
+		final frame = active.get(declaration.getIdentity().getCanonicalKey());
+		return frame == null ? null : frame.boundResult;
+	}
+
+	/**
+		Track a direct top-level `typeFunction` call on the active stack so a mutually recursive
+		callee can observe and constrain this method's open return just as when typed on demand.
+		Because `trackDirect` runs only for open-return declarations (`frame.type == Unknown`), any
+		dependent cached during a mutual cycle assumed `Unknown` for this method and is discarded
+		on exit (matching `checkedResult`) before caching this method's own settled result.
+	**/
+	public function trackDirect(declaration:TyDeclarationInfo, run:(TyMethodBodyResult->Void)->TyFunctionEnv, ?onSettledRecursive:Void->Void):TyFunctionEnv {
+		final key = declaration.getIdentity().getCanonicalKey();
+		final beforeRevision = currentRevision();
+		final prior = [for (name in checked.keys()) name];
+		final savedBounds = snapshotActiveBounds();
+		function discardDependents():Void {
+			for (name in [for (entry in checked.keys()) entry])
+				if (prior.indexOf(name) < 0 && checked.get(name).assumptions.indexOf(key) >= 0)
+					checked.remove(name);
+		}
+		final frame:MethodResultFrame = {
+			type: declaration.getSignature().getReturnType(),
+			parameters: methodInputs.signature(declaration, declaration.getSignature()).getArgs(),
+			assumptions: new haxe.ds.StringMap(),
+			recursive: false,
+			selfBound: false,
+			boundResult: null
+		};
+		var captured:Null<TyMethodBodyResult> = null;
+		active.set(key, frame);
+		final value = try {
+			run(result -> captured = result);
+		} catch (error:haxe.Exception) {
+			active.remove(key);
+			restoreActiveBounds(savedBounds);
+			discardDependents();
+			throw error;
+		}
+		active.remove(key);
+		if (beforeRevision != currentRevision()) {
+			// A nested call or field write advanced the inference revision; clear any tentative
+			// entries populated under the new revision before the enclosing module restarts.
+			checked.clear();
+			inputRevision = currentRevision();
+			return value;
+		}
+		if (frame.recursive) {
+			final source = declaration.getSourceDeclaration();
+			final settled = captured != null && !captured.type.isUnknown() && captured.complete;
+			discardDependents();
+			if (settled && source != null && HxFunctionDecl.getHasBody(source)) {
+				final fingerprint = sourceFingerprint(source);
+				checked.set(key, {
+					declaration: declaration,
+					fingerprint: fingerprint,
+					type: captured.type,
+					parameters: parameters(declaration, captured.parameters),
+					assumptions: [for (name in frame.assumptions.keys()) if (active.exists(name)) name],
+					selfBound: captured.selfBound == true,
+					openFunctionResult: captured.openFunctionResult == true
+				});
+				if (onSettledRecursive != null)
+					onSettledRecursive();
+			}
+		}
+		return value;
 	}
 
 	/**
@@ -83,11 +236,11 @@ class TyMethodBodyResults {
 	}
 
 	function checkedResult(declaration:TyDeclarationInfo, includeInputs:Bool):TyType {
-		// New caller evidence can change a callee result and its transitive users.
+		// New caller or field-assignment evidence can change a callee result and its transitive users.
 		// Discard cached computations, never mutate a previously returned type.
-		if (inputRevision != methodInputs.getRevision()) {
+		if (inputRevision != currentRevision()) {
 			checked.clear();
-			inputRevision = methodInputs.getRevision();
+			inputRevision = currentRevision();
 		}
 		final written = declaration.getSignature().getReturnType();
 		if (!written.isUnknown() && !includeInputs)
@@ -126,24 +279,28 @@ class TyMethodBodyResults {
 		}
 		final seen = new haxe.ds.StringMap<Bool>();
 		while (true) {
+			final savedBounds = snapshotActiveBounds();
 			final frame:MethodResultFrame = {
 				type: candidate,
 				parameters: candidateParameters,
 				assumptions: new haxe.ds.StringMap(),
 				recursive: false,
-				selfBound: candidateSelfBound
+				selfBound: candidateSelfBound,
+				boundResult: candidateSelfBound ? candidate : null
 			};
 			active.set(key, frame);
-			final beforeInputs = methodInputs.getRevision();
+			final beforeInputs = currentRevision();
 			final selected = try {
 				infer(declaration);
 			} catch (error:haxe.Exception) {
 				active.remove(key);
+				restoreActiveBounds(savedBounds);
 				discardCandidateDependents();
 				throw error;
 			}
 			active.remove(key);
-			if (beforeInputs != methodInputs.getRevision()) {
+			if (beforeInputs != currentRevision()) {
+				restoreActiveBounds(savedBounds);
 				discardCandidateDependents();
 				candidateParameters = methodInputs.signature(declaration, declaration.getSignature()).getArgs();
 				continue;
@@ -151,9 +308,8 @@ class TyMethodBodyResults {
 			final selectedType = written.isUnknown() ? selected.type : written;
 			final selectedParameters = parameters(declaration, selected.parameters);
 			final selectedIdentity = identity(selectedType, selectedParameters);
-			if ((!written.isUnknown() || selected.complete)
-				&& !selectedType.hasUnknownComponent()
-				&& (!frame.recursive || selectedIdentity == identity(candidate, candidateParameters))) {
+			final settled = !selectedType.isUnknown() && (written.isUnknown() ? selected.complete : !selectedType.hasUnknownComponent());
+			if (settled && (!frame.recursive || selectedIdentity == identity(candidate, candidateParameters))) {
 				checked.set(key, {
 					declaration: declaration,
 					fingerprint: fingerprint,
@@ -161,13 +317,18 @@ class TyMethodBodyResults {
 					parameters: selectedParameters,
 					// This candidate converged and has left active. Retain only unfinished outer assumptions.
 					assumptions: [for (name in frame.assumptions.keys()) if (active.exists(name)) name],
-					selfBound: selected.selfBound == true
+					selfBound: selected.selfBound == true,
+					openFunctionResult: selected.openFunctionResult == true
 				});
 				return selectedType;
 			}
-			// Reject facts that consumed this candidate; unrelated completed helpers remain valid.
+			// Reject facts and tentative outer-frame bindings that consumed this unconverged candidate;
+			// unrelated completed helpers remain valid.
+			restoreActiveBounds(savedBounds);
 			discardCandidateDependents();
-			if (selectedType.hasUnknownComponent() || (!selected.complete && selectedType.isDynamic()) || seen.exists(selectedIdentity))
+			if ((!settled && selectedType.hasUnknownComponent())
+				|| (!selected.complete && selectedType.isDynamic())
+				|| seen.exists(selectedIdentity))
 				return TyType.unknown();
 			seen.set(selectedIdentity, true);
 			candidate = selectedType;

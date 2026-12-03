@@ -21,7 +21,7 @@ function finish(input:{
 		changed = false;
 		for (position in 0...result.length) {
 			final prior = input.index.getTypedInputRevision(result[position]);
-			if (prior.revision == input.index.getMethodInputs().getRevision())
+			if (prior.revision == input.index.getInferenceRevision())
 				continue;
 			if (input.beforeModule != null)
 				input.beforeModule();
