@@ -31,18 +31,26 @@ function recover(value:OcamlExpr, signature:OcamlTypeExpr, fresh:String->String)
 	exact OCaml function type without `Obj.obj`.
 **/
 function guardCallable(value:OcamlExpr, fresh:String->String):OcamlExpr {
-	final fnName = fresh("callable_fn");
 	final rawName = fresh("callable_raw");
-	final fn = OcamlExpr.EIdent(fnName);
 	final raw = OcamlExpr.EIdent(rawName);
 	final tag = OcamlExpr.EApp(OcamlExpr.EIdent("Obj.tag"), [raw]);
 	final callable = OcamlExpr.EBinop(OcamlBinop.And, OcamlExpr.EApp(OcamlExpr.EIdent("Obj.is_block"), [raw]),
 		OcamlExpr.EBinop(OcamlBinop.Or, OcamlExpr.EBinop(OcamlBinop.Eq, tag, OcamlExpr.EIdent("Obj.closure_tag")),
 			OcamlExpr.EBinop(OcamlBinop.Eq, tag, OcamlExpr.EIdent("Obj.infix_tag"))));
-	return OcamlExpr.ELet(fnName, value,
-		OcamlExpr.ELet(rawName, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [fn]),
-			OcamlExpr.EIf(callable, fn, OcamlExpr.EApp(OcamlExpr.EIdent("invalid_arg"), [OcamlExpr.EConst(OcamlConst.CString("Cannot call null"))])), false),
-		false);
+	return switch (value) {
+		case OcamlExpr.EIdent(_):
+			OcamlExpr.ELet(rawName, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value]),
+				OcamlExpr.EIf(callable, value, OcamlExpr.EApp(OcamlExpr.EIdent("invalid_arg"), [OcamlExpr.EConst(OcamlConst.CString("Cannot call null"))])),
+				false);
+		case _:
+			final fnName = fresh("callable_fn");
+			final fn = OcamlExpr.EIdent(fnName);
+			OcamlExpr.ELet(fnName, value,
+				OcamlExpr.ELet(rawName, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [fn]),
+					OcamlExpr.EIf(callable, fn, OcamlExpr.EApp(OcamlExpr.EIdent("invalid_arg"), [OcamlExpr.EConst(OcamlConst.CString("Cannot call null"))])),
+					false),
+				false);
+	};
 }
 
 /**

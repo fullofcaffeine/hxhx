@@ -99,9 +99,11 @@ const callLines = source.split('\n').filter(line => line.includes('let __call_ca
 if (callLines.length !== 17) {
 	fail(`expected seventeen syntax-level callee bindings, got ${callLines.length}`)
 }
+const guardedRawPattern = callee =>
+	new RegExp(` in \\(let (__callable_raw_[0-9]+) = Obj\\.repr ${callee} in if Obj\\.is_block \\1 && \\(Obj\\.tag \\1 = Obj\\.closure_tag \\|\\| Obj\\.tag \\1 = Obj\\.infix_tag\\) then ${callee} else invalid_arg "Cannot call null"\\) `)
 for (const line of callLines) {
 	const callee = line.match(/let (__call_callee_[0-9]+) =/)?.[1]
-	if (callee == null || !line.includes(` in let __call_arg_`) || !line.includes(` in ${callee} `)) {
+	if (callee == null || !line.includes(` in let __call_arg_`) || !guardedRawPattern(callee).test(line)) {
 		fail(`planned call did not bind then invoke its computed callee: ${line}`)
 	}
 	if (line.includes('Obj.magic') || line.includes('HxRuntime.hx_null') || line.includes('""')) {

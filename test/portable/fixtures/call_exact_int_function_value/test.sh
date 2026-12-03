@@ -23,8 +23,10 @@ const source = fs.readFileSync(process.argv[3], 'utf8')
 // form and the same callee-before-argument order, rather than accepting either.
 for (const [name, view] of [['closureCase', true], ['methodValueCase', true], ['selectedCalleeCase', false], ['failedCalleeCase', false]]) {
 	const body = source.match(new RegExp(`\\nlet ${name} = ([\\s\\S]*?)(?=\\nlet |$)`))?.[1]
-	const invocation = view ? 'Stdlib\\.fst ' : ''
-	const ordered = new RegExp(`let (__call_callee_[0-9]+) = [^\\n]*? in let (__call_arg_0_[0-9]+) = [^\\n]*? in ${invocation}\\1 \\2`)
+	const invocation = view
+		? 'Stdlib\\.fst \\1'
+		: '\\(let (__callable_raw_[0-9]+) = Obj\\.repr \\1 in if Obj\\.is_block \\3 && \\(Obj\\.tag \\3 = Obj\\.closure_tag \\|\\| Obj\\.tag \\3 = Obj\\.infix_tag\\) then \\1 else invalid_arg "Cannot call null"\\)'
+	const ordered = new RegExp(`let (__call_callee_[0-9]+) = [^\\n]*? in let (__call_arg_0_[0-9]+) = [^\\n]*? in ${invocation} \\2`)
 	if (body == null || !ordered.test(body))
 		throw new Error(`${name} must bind its callee before its argument and invoke its ${view ? 'view' : 'raw'} function`)
 	const entries = report.callableViews.entries.filter(entry => entry.decision.binding.functionId.includes(`|function|${name}|`))
