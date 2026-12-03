@@ -1,5 +1,9 @@
 package hxhx.macro;
 
+import HxTypeSyntax.HxTypeSyntaxArgument;
+import HxTypeSyntax.HxTypeSyntaxField;
+import HxTypeSyntax.HxTypeSyntaxFieldKind;
+import HxTypeSyntax.HxTypeSyntaxParameter;
 import haxe.macro.Expr;
 import hxhxmacrohost.MacroContextWire;
 
@@ -22,59 +26,89 @@ class MacroDefinitionError {
 	module, built directly as parser declarations (no source text is rendered or parsed).
 
 	Why
-	- Upstream Haxe 4.3.7 types the definitions into a new module that depends on the calling
-	  module (`src/typing/macroContext.ml`, `define_module` and `define_type`, lines 307-357).
-	  hxhx gives the module to the request's macro pass (`MacroState.defineModule`), which adds it
-	  to the modules the request types, so later code such as `new spec.TestAlpha()` finds it.
+	- Upstream Haxe 4.3.7 types macro-defined types into a new module registered with the calling
+	  compilation. hxhx queues the imported `ResolvedModule` in `MacroState.defineModule`, so the
+	  typer indexes and checks it using the same `HxModuleDecl` / `HxClassDecl` declarations that
+	  `HxParser` builds for authored `.hx` files.
 
-	What
-	- `TDClass` becomes an `HxClassDecl`: the superclass, interfaces (or extended interfaces for an
-	  interface), `isExtern`, and metadata, with parameters written as source.
-	- `FFun` becomes an `HxFunctionDecl`. Its body is the imported expression as one statement, as
-	  the parser stores `function f() <expr>`. `FVar` and `FProp` become an `HxFieldDecl`.
-	- Access: `APublic` and `APrivate` set the visibility (private by default, as upstream);
-	  `AStatic` and `AFinal` set their flags. `AInline`, `ADynamic`, `AMacro`, `AExtern`,
-	  `AAbstract`, and `AOverload` become metadata, as the parser records them. `AOverride` is
-	  dropped, as the parser drops it.
+	What callers can define
+	- `TDClass`: nominal classes and interfaces, including `extends`, `implements`, `isExtern`,
+	  type parameters (with constraints and defaults), metadata, and members (`FVar`, `FProp`,
+	  `FFun` including generic methods).
+	- `TDAbstract`: ordinary abstracts, `enum abstract`s (`AbEnum` flag or legacy `@:enum`
+	  metadata), `@:coreType` abstracts without an underlying type, implicit header conversions from
+	  both `AbstractFlag` (`AbFrom`, `AbTo`) and the `from`/`to` arrays, type parameters (with
+	  constraints and defaults), `isExtern`, metadata, constructors, cast methods (`@:from`/`@:to`),
+	  properties, static fields, and enum-abstract value fields.
+	- `TDField`: module-level functions, variables, finals, and properties (`FFun`, `FVar`,
+	  `FProp`). Module fields are always static and default to `Public` unless `APrivate` is
+	  present. Module functions carry `isModuleLevel = true` so plain `import pkg.Mod;` exposes them
+	  without exposing ordinary class statics. `TypeDefinition.fields` and `TypeDefinition.params`
+	  are ignored on `TDField`, matching Haxe 4.3.7 (generic module functions put their type
+	  parameters on `FFun(f).params`).
 	- Imports and usings become module directives (`INormal`, `IAsName`, `IAll`, `using`).
-	- Not yet, each as `unsupported`: other kinds (`TDEnum`, `TDStructure`, `TDAlias`,
-	  `TDAbstract`, `TDField`), type parameters, abstract classes, and metadata parameters that are not
-	  a constant, path, call, array, or object literal.
-	  Types whose package differs from the module path are `invalid`.
+
+	Invariants and current limits
+	- Every type definition's `pack` must match the package portion of `modulePath` (`invalid`
+	  otherwise). Non-`@:coreType` abstracts without an underlying `tthis` are rejected as `invalid`.
+	- Not yet implemented (reported as `unsupported`): `TDEnum`, `TDStructure`, `TDAlias`,
+	  abstract classes (`TDClass(..., isAbstract = true)`), nested type-parameter type-parameters,
+	  default types on function type parameters, and metadata parameters outside constants, paths,
+	  calls, arrays, object literals, unary `-`/`!`, and parentheses.
 	- Positions: syntax the macro built keeps no source position yet (`haxe_ocaml-9sj5p.2`).
 **/
 class MacroDefinitionImport {
 	/**
-		The parsed module `modulePath` with these types. `callFile` is the file of the macro call;
-		the module gets its own synthetic file name so that it never shares a file with another
-		module.
+		Build one `ResolvedModule` for `modulePath` from macro-supplied `types`, `imports`, and
+		`usings`.
+
+		When a module defines `TDField` entries alongside a nominal type named `moduleName`, those
+		module fields attach to that primary `HxClassDecl` (matching `HxParser.parseModule`). When a
+		module defines `TDField` entries with no nominal type named `moduleName` (including modules
+		consisting solely of `TDField`s or `defineType` on a `TDField`), a dedicated holder
+		`HxClassDecl` named `moduleName` owns them so `pkg.Mod.field` and `import pkg.Mod;` resolve
+		without leaking module fields onto unrelated helper types in the same module.
 	**/
 	public static function module(modulePath:String, types:Array<TypeDefinition>, imports:Null<Array<ImportExpr>>, usings:Null<Array<TypePath>>,
 			callFile:String):ResolvedModule {
 		final segments = modulePath == null ? [] : modulePath.split(".");
 		if (segments.length == 0 || segments.filter(segment -> segment.length == 0).length > 0)
-			throw new MacroDefinitionError(MacroContextWire.INVALID, "`" + modulePath + "` is not a module path");
+			throw invalid("`" + modulePath + "` is not a module path");
 		if (types == null || types.length == 0)
-			throw new MacroDefinitionError(MacroContextWire.INVALID, "module `" + modulePath + "` defines no types");
+			throw invalid("module `" + modulePath + "` defines no types");
 		final packagePath = segments.slice(0, segments.length - 1).join(".");
 		final moduleName = segments[segments.length - 1];
 		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(callFile));
 		final classes = new Array<HxClassDecl>();
+		final moduleFunctions = new Array<HxFunctionDecl>();
+		final moduleFields = new Array<HxFieldDecl>();
+		var hasToplevelMain = false;
+
 		for (definition in types) {
+			if (definition == null)
+				throw invalid("module `" + modulePath + "` contains a missing type definition");
+			if (definition.name == null || StringTools.trim(definition.name).length == 0)
+				throw invalid("a type definition in module `" + modulePath + "` has no name");
+			if (definition.kind == null)
+				throw invalid("defined type `" + definition.name + "` has no kind");
 			final pack = definition.pack == null ? "" : definition.pack.join(".");
 			if (pack != packagePath)
-				throw new MacroDefinitionError(MacroContextWire.INVALID,
-					"type `"
-					+ definition.name
-					+ "` has package `"
-					+ pack
-					+ "`, but module `"
-					+ modulePath
-					+ "` is in package `"
-					+ packagePath
-					+ "`");
-			classes.push(classOf(definition, importer));
+				throw invalid("type `" + definition.name + "` has package `" + pack + "`, but module `" + modulePath + "` is in package `" + packagePath + "`");
+			switch definition.kind {
+				case TDField(kind, access):
+					if (moduleFieldOf(definition, kind, access, importer, moduleFunctions, moduleFields))
+						hasToplevelMain = true;
+				case TDClass(_, _, _, _, _) | TDAbstract(_, _, _, _):
+					classes.push(typeOf(definition, importer));
+				case TDEnum | TDStructure | TDAlias(_):
+					throw unsupported("defined type `"
+						+ definition.name
+						+ "` of kind "
+						+ kindName(definition.kind)
+						+ "; only classes (`TDClass`), abstracts (`TDAbstract`), and module fields (`TDField`) are defined yet");
+			}
 		}
+
 		final directives = new Array<HxModuleDirective>();
 		if (imports != null)
 			for (entry in imports)
@@ -82,20 +116,56 @@ class MacroDefinitionImport {
 		if (usings != null)
 			for (path in usings)
 				directives.push(HxModuleDirective.usingDirective(MacroSyntaxImport.typePathText(path)));
-		var main = classes[0];
-		for (candidate in classes)
-			if (HxClassDecl.getName(candidate) == moduleName)
-				main = candidate;
-		final declaration = new HxModuleDecl(packagePath, directives, main, classes, false, false);
+
+		var primaryIndex = -1;
+		for (index in 0...classes.length) {
+			if (HxClassDecl.getName(classes[index]) == moduleName) {
+				primaryIndex = index;
+				break;
+			}
+		}
+
+		var main:HxClassDecl;
+		if (moduleFunctions.length > 0 || moduleFields.length > 0) {
+			if (primaryIndex >= 0) {
+				final base = classes[primaryIndex];
+				final merged = new HxClassDecl(HxClassDecl.getName(base), HxClassDecl.getHasStaticMain(base) || hasToplevelMain,
+					moduleFunctions.concat(HxClassDecl.getFunctions(base)), moduleFields.concat(HxClassDecl.getFields(base)),
+					HxClassDecl.getExtendsPath(base), HxClassDecl.getMetadata(base), HxClassDecl.getIsInterface(base), HxClassDecl.getImplementsPaths(base),
+					HxClassDecl.getVisibility(base), HxClassDecl.getInterfaceExtendsPaths(base), HxClassDecl.getIsExtern(base),
+					HxClassDecl.getEnumDeclaration(base), HxClassDecl.getTypeParameters(base), HxClassDecl.getSourceRange(base));
+				classes[primaryIndex] = merged;
+				main = merged;
+			} else {
+				final holder = new HxClassDecl(moduleName, hasToplevelMain, moduleFunctions, moduleFields);
+				classes.push(holder);
+				main = holder;
+			}
+		} else {
+			main = primaryIndex >= 0 ? classes[primaryIndex] : classes[0];
+		}
+
+		final declaration = new HxModuleDecl(packagePath, directives, main, classes, false, hasToplevelMain);
 		final filePath = "<defined>/" + segments.join("/") + ".hx";
 		return new ResolvedModule(modulePath, filePath, new ParsedModule("", declaration, filePath));
 	}
 
-	static function classOf(definition:TypeDefinition, importer:MacroSyntaxImport):HxClassDecl {
+	/**
+		Import one nominal class, interface, or abstract `TypeDefinition` into an `HxClassDecl`.
+
+		For `TDAbstract`, the parser encodes abstract header facts as internal metadata markers
+		(`__hxhx_abstract`, `__hxhx_enum_abstract`, `__hxhx_abstract_underlying=...`,
+		`__hxhx_abstract_from=...`, `__hxhx_abstract_to=...`) so `TyperIndex` constructs a
+		`TyAbstractInfo`. Conversions from both `AbstractFlag` (`AbFrom`/`AbTo`) and the optional
+		`from`/`to` arrays are preserved in declaration order.
+	**/
+	static function typeOf(definition:TypeDefinition, importer:MacroSyntaxImport):HxClassDecl {
 		final name = definition.name;
-		if (definition.params != null && definition.params.length > 0)
-			throw unsupported("type parameters of defined type `" + name + "`");
-		final metadata = metadataOf(definition.meta, "type `" + name + "`");
+		final label = "type `" + name + "`";
+		final metadata = metadataOf(definition.meta, label);
+		final typeParameters = typeParametersOf(definition.params, label);
+		if (typeParameters.length > 0)
+			metadata.push("__hxhx_type_params=" + [for (parameter in typeParameters) parameter.name].join(","));
 		return switch definition.kind {
 			case TDClass(superClass, interfaces, isInterface, _, isAbstract):
 				if (isAbstract == true)
@@ -103,29 +173,208 @@ class MacroDefinitionImport {
 				final interfacePaths = interfaces == null ? [] : [for (path in interfaces) MacroSyntaxImport.typePathText(path)];
 				final functions = new Array<HxFunctionDecl>();
 				final fields = new Array<HxFieldDecl>();
-				for (field in definition.fields)
-					memberOf(field, name, importer, functions, fields);
-				new HxClassDecl(name, false, functions, fields, superClass == null ? null : MacroSyntaxImport.typePathText(superClass), metadata,
+				if (definition.fields != null)
+					for (field in definition.fields)
+						memberOf(field, name, importer, functions, fields, false);
+				var hasStaticMain = false;
+				for (fn in functions) {
+					if (HxFunctionDecl.getIsStatic(fn) && HxFunctionDecl.getName(fn) == "main") {
+						hasStaticMain = true;
+						break;
+					}
+				}
+				new HxClassDecl(name, hasStaticMain, functions, fields, superClass == null ? null : MacroSyntaxImport.typePathText(superClass), metadata,
 					isInterface == true, isInterface == true ? [] : interfacePaths, HxVisibility.Public, isInterface == true ? interfacePaths : [],
-					definition.isExtern == true);
-			case TDEnum | TDStructure | TDAlias(_) | TDAbstract(_, _, _, _) | TDField(_, _):
-				throw unsupported("defined type `" + name + "` of kind " + kindName(definition.kind) + "; only classes (`TDClass`) are defined yet");
+					definition.isExtern == true, null, typeParameters);
+			case TDAbstract(tthis, flags, from, to):
+				metadata.push("__hxhx_abstract");
+				var isEnumAbstract = hasCompilerMeta(definition.meta, ":enum");
+				final isCoreType = hasCompilerMeta(definition.meta, ":coreType");
+				final fromTypes = new Array<String>();
+				final toTypes = new Array<String>();
+				if (flags != null) {
+					for (flag in flags) {
+						if (flag == null)
+							throw invalid("abstract `" + name + "` has a missing abstract flag");
+						switch flag {
+							case AbEnum:
+								isEnumAbstract = true;
+							case AbFrom(type):
+								if (type == null)
+									throw invalid("abstract `" + name + "` has a missing `AbFrom` type");
+								fromTypes.push(MacroSyntaxImport.typeText(type));
+							case AbTo(type):
+								if (type == null)
+									throw invalid("abstract `" + name + "` has a missing `AbTo` type");
+								toTypes.push(MacroSyntaxImport.typeText(type));
+						}
+					}
+				}
+				if (from != null) {
+					for (type in from) {
+						if (type == null)
+							throw invalid("abstract `" + name + "` has a missing `from` type");
+						fromTypes.push(MacroSyntaxImport.typeText(type));
+					}
+				}
+				if (to != null) {
+					for (type in to) {
+						if (type == null)
+							throw invalid("abstract `" + name + "` has a missing `to` type");
+						toTypes.push(MacroSyntaxImport.typeText(type));
+					}
+				}
+				if (tthis == null && !isCoreType)
+					throw invalid("abstract `" + name + "` is missing its underlying type (only `@:coreType` abstracts may omit it)");
+				if (isEnumAbstract)
+					metadata.push("__hxhx_enum_abstract");
+				if (tthis != null)
+					metadata.push("__hxhx_abstract_underlying=" + MacroSyntaxImport.typeText(tthis));
+				for (fromType in fromTypes)
+					metadata.push("__hxhx_abstract_from=" + fromType);
+				for (toType in toTypes)
+					metadata.push("__hxhx_abstract_to=" + toType);
+				final functions = new Array<HxFunctionDecl>();
+				final fields = new Array<HxFieldDecl>();
+				if (definition.fields != null)
+					for (field in definition.fields)
+						memberOf(field, name, importer, functions, fields, isEnumAbstract);
+				new HxClassDecl(name, false, functions, fields, "", metadata, false, [], HxVisibility.Public, [], definition.isExtern == true, null,
+					typeParameters);
+			case TDEnum | TDStructure | TDAlias(_) | TDField(_, _):
+				throw unsupported("defined type `" + name + "` of kind " + kindName(definition.kind));
 		};
 	}
 
-	static function memberOf(field:Field, owner:String, importer:MacroSyntaxImport, functions:Array<HxFunctionDecl>, fields:Array<HxFieldDecl>):Void {
+	/**
+		Import one `TDField` module-level function, variable, final, or property.
+
+		Unlike class/abstract members (which default to `Private`), module-level declarations
+		default to `Public` unless `APrivate` is present, and always use static holder storage.
+		Returns `true` when the declaration is a module-level `function main`.
+	**/
+	static function moduleFieldOf(definition:TypeDefinition, kind:Null<FieldType>, access:Null<Array<Access>>, importer:MacroSyntaxImport,
+			functions:Array<HxFunctionDecl>, fields:Array<HxFieldDecl>):Bool {
+		final name = definition.name;
+		final label = "module field `" + name + "`";
+		if (kind == null)
+			throw invalid(label + " has no field kind");
+		final metadata = metadataOf(definition.meta, label);
+		final parsedAccess = parseAccess(access, HxVisibility.Public, metadata, label);
+		if (definition.isExtern == true && metadata.indexOf("extern") < 0)
+			metadata.push("extern");
+		switch kind {
+			case FFun(fn):
+				functions.push(functionDeclOf(name, label, parsedAccess.visibility, true, true, fn, metadata, importer));
+				return name == "main";
+			case FVar(type, value):
+				fields.push(new HxFieldDecl(name, parsedAccess.visibility, true, type == null ? "" : MacroSyntaxImport.typeText(type),
+					value == null ? null : importer.result(value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, "", "", ""));
+				return false;
+			case FProp(get, set, type, value):
+				if (get == null || set == null)
+					throw invalid(label + " is missing a property accessor");
+				fields.push(new HxFieldDecl(name, parsedAccess.visibility, true, type == null ? "" : MacroSyntaxImport.typeText(type),
+					value == null ? null : importer.result(value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, get, set, ""));
+				return false;
+		}
+	}
+
+	/**
+		Import one class or abstract member (`FVar`, `FProp`, or `FFun`).
+
+		Inside an `enum abstract`, non-static `FVar` declarations are enum-abstract constant values
+		rather than instance fields: they default to `Public` (unless `APrivate` is written), use
+		static inline storage (`propertyGet = "inline"`, `propertySet = "never"`), and carry
+		`__hxhx_enum_abstract_value` so `TyEnumAbstractConstants` resolves omitted or explicit
+		backing values. Explicit `AStatic` fields remain ordinary static fields.
+	**/
+	static function memberOf(field:Field, owner:String, importer:MacroSyntaxImport, functions:Array<HxFunctionDecl>, fields:Array<HxFieldDecl>,
+			isEnumAbstract:Bool):Void {
+		if (field == null)
+			throw invalid("type `" + owner + "` contains a missing field");
+		if (field.name == null || StringTools.trim(field.name).length == 0)
+			throw invalid("type `" + owner + "` contains a field with no name");
 		final label = "field `" + owner + "." + field.name + "`";
-		var visibility = HxVisibility.Private;
+		if (field.kind == null)
+			throw invalid(label + " has no field kind");
+		final metadata = metadataOf(field.meta, label);
+		final parsedAccess = parseAccess(field.access, HxVisibility.Private, metadata, label);
+		switch field.kind {
+			case FFun(fn):
+				functions.push(functionDeclOf(field.name, label, parsedAccess.visibility, parsedAccess.isStatic, false, fn, metadata, importer));
+			case FVar(type, value):
+				if (isEnumAbstract && !parsedAccess.isStatic) {
+					final enumVisibility = parsedAccess.hasExplicitVisibility ? parsedAccess.visibility : HxVisibility.Public;
+					metadata.push("__hxhx_enum_abstract_value");
+					if (metadata.indexOf("inline") < 0)
+						metadata.push("inline");
+					fields.push(new HxFieldDecl(field.name, enumVisibility, true, type == null ? "" : MacroSyntaxImport.typeText(type),
+						value == null ? null : importer.result(value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, "inline", "never",
+						""));
+				} else {
+					fields.push(new HxFieldDecl(field.name, parsedAccess.visibility, parsedAccess.isStatic,
+						type == null ? "" : MacroSyntaxImport.typeText(type), value == null ? null : importer.result(value), metadata, HxPos.unknown(),
+						HxPos.unknown(), parsedAccess.isFinal, "", "", ""));
+				}
+			case FProp(get, set, type, value):
+				if (get == null || set == null)
+					throw invalid(label + " is missing a property accessor");
+				fields.push(new HxFieldDecl(field.name, parsedAccess.visibility, parsedAccess.isStatic, type == null ? "" : MacroSyntaxImport.typeText(type),
+					value == null ? null : importer.result(value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, get, set, ""));
+		}
+	}
+
+	/**
+		Import one `FFun` declaration (for class/abstract methods or module-level functions).
+
+		Function-level type parameters and constraints are encoded with `HxFunctionTypeParamMetadata`
+		prefixes (`__hxhx_fn_type_params=` and `__hxhx_fn_type_constraint=`), matching `HxParser`.
+	**/
+	static function functionDeclOf(name:String, label:String, visibility:HxVisibility, isStatic:Bool, isModuleLevel:Bool, fn:Null<Function>,
+			metadata:Array<String>, importer:MacroSyntaxImport):HxFunctionDecl {
+		if (fn == null)
+			throw invalid(label + " has no function definition");
+		if (fn.params != null && fn.params.length > 0)
+			appendFunctionTypeParamMetadata(fn.params, label, metadata);
+		final rawArgs = fn.args == null ? [] : fn.args;
+		final args = [
+			for (argument in rawArgs)
+				new HxFunctionArg(argument.name, argument.type == null ? "" : MacroSyntaxImport.typeText(argument.type),
+					argument.value == null ? HxDefaultValue.NoDefault : HxDefaultValue.Default(importer.result(argument.value)), argument.opt == true, false,
+					"", metadataOf(argument.meta, "argument `" + argument.name + "` of " + label))
+		];
+		final body = fn.expr == null ? [] : [HxStmt.SExpr(importer.result(fn.expr), HxPos.unknown())];
+		final bodyBraced = fn.expr != null && fn.expr.expr != null && fn.expr.expr.match(EBlock(_));
+		return new HxFunctionDecl(name, visibility, isStatic, args, fn.ret == null ? "" : MacroSyntaxImport.typeText(fn.ret), body, "", metadata,
+			HxPos.unknown(), HxPos.unknown(), "", fn.expr != null, isModuleLevel, bodyBraced);
+	}
+
+	/**
+		Translate `Access` flags into `HxVisibility`, `isStatic`/`isFinal` flags, and parser modifier
+		metadata entries (`inline`, `dynamic`, `macro`, `extern`, `abstract`, `overload`).
+	**/
+	static function parseAccess(access:Null<Array<Access>>, defaultVisibility:HxVisibility, metadata:Array<String>, label:String):{
+		visibility:HxVisibility,
+		isStatic:Bool,
+		isFinal:Bool,
+		hasExplicitVisibility:Bool
+	} {
+		var visibility = defaultVisibility;
 		var isStatic = false;
 		var isFinal = false;
-		final metadata = metadataOf(field.meta, label);
-		if (field.access != null)
-			for (access in field.access)
-				switch access {
+		var hasExplicitVisibility = false;
+		if (access != null) {
+			for (entry in access) {
+				if (entry == null)
+					throw invalid(label + " has a missing access modifier");
+				switch entry {
 					case APublic:
 						visibility = HxVisibility.Public;
+						hasExplicitVisibility = true;
 					case APrivate:
 						visibility = HxVisibility.Private;
+						hasExplicitVisibility = true;
 					case AStatic:
 						isStatic = true;
 					case AFinal:
@@ -144,26 +393,278 @@ class MacroDefinitionImport {
 					case AOverload:
 						metadata.push("overload");
 				}
-		switch field.kind {
-			case FFun(f):
-				if (f.params != null && f.params.length > 0)
-					throw unsupported("type parameters of " + label);
-				final args = [
-					for (argument in f.args)
-						new HxFunctionArg(argument.name, argument.type == null ? "" : MacroSyntaxImport.typeText(argument.type),
-							argument.value == null ? HxDefaultValue.NoDefault : HxDefaultValue.Default(importer.result(argument.value)), argument.opt == true,
-							false, "", metadataOf(argument.meta, "argument `" + argument.name + "` of " + label))
-				];
-				final body = f.expr == null ? [] : [HxStmt.SExpr(importer.result(f.expr), HxPos.unknown())];
-				functions.push(new HxFunctionDecl(field.name, visibility, isStatic, args, f.ret == null ? "" : MacroSyntaxImport.typeText(f.ret), body, "",
-					metadata, HxPos.unknown(), HxPos.unknown(), "", f.expr != null, false, false));
-			case FVar(type, value):
-				fields.push(new HxFieldDecl(field.name, visibility, isStatic, type == null ? "" : MacroSyntaxImport.typeText(type),
-					value == null ? null : importer.result(value), metadata, HxPos.unknown(), HxPos.unknown(), isFinal, "", "", ""));
-			case FProp(get, set, type, value):
-				fields.push(new HxFieldDecl(field.name, visibility, isStatic, type == null ? "" : MacroSyntaxImport.typeText(type),
-					value == null ? null : importer.result(value), metadata, HxPos.unknown(), HxPos.unknown(), isFinal, get, set, ""));
+			}
 		}
+		return {
+			visibility: visibility,
+			isStatic: isStatic,
+			isFinal: isFinal,
+			hasExplicitVisibility: hasExplicitVisibility
+		};
+	}
+
+	/**
+		Convert type-level `TypeParamDecl` entries directly into `HxTypeSyntaxParameter` nodes so
+		`TyperIndex` resolves type-parameter bounds and default-type arity without re-parsing text.
+	**/
+	static function typeParametersOf(params:Null<Array<TypeParamDecl>>, label:String):Array<HxTypeSyntaxParameter> {
+		final out = new Array<HxTypeSyntaxParameter>();
+		if (params == null || params.length == 0)
+			return out;
+		final unknownPos = HxPos.unknown();
+		for (param in params) {
+			if (param == null || param.name == null || StringTools.trim(param.name).length == 0)
+				throw invalid("a type parameter of " + label + " has no name");
+			final paramLabel = "type parameter `" + param.name + "` of " + label;
+			if (param.params != null && param.params.length > 0)
+				throw unsupported("nested type parameters on " + paramLabel);
+			final constraints = new Array<HxTypeSyntax>();
+			if (param.constraints != null) {
+				for (constraint in param.constraints) {
+					if (constraint == null)
+						throw invalid("a constraint on " + paramLabel + " is missing");
+					constraints.push(typeSyntaxOf(constraint, "a constraint on " + paramLabel));
+				}
+			}
+			final defaultType = param.defaultType == null ? null : typeSyntaxOf(param.defaultType, "the default type of " + paramLabel);
+			out.push({
+				name: param.name,
+				constraints: constraints,
+				defaultType: defaultType,
+				metadata: metadataOf(param.meta, paramLabel),
+				pos: unknownPos,
+				endPos: unknownPos
+			});
+		}
+		return out;
+	}
+
+	/**
+		Encode method/function `TypeParamDecl` entries into the metadata bridge consumed by
+		`TyperIndex` (`HxFunctionTypeParamMetadata`).
+	**/
+	static function appendFunctionTypeParamMetadata(params:Array<TypeParamDecl>, label:String, metadata:Array<String>):Void {
+		final names = new Array<String>();
+		for (param in params) {
+			if (param == null || param.name == null || StringTools.trim(param.name).length == 0)
+				throw invalid("a type parameter of " + label + " has no name");
+			final paramLabel = "type parameter `" + param.name + "` of " + label;
+			if (param.params != null && param.params.length > 0)
+				throw unsupported("nested type parameters on " + paramLabel);
+			if (param.defaultType != null)
+				throw unsupported("default type on " + paramLabel);
+			names.push(param.name);
+		}
+		metadata.push(HxFunctionTypeParamMetadata.TYPE_PARAMS_PREFIX + names.join(","));
+		for (param in params) {
+			if (param.constraints == null || param.constraints.length == 0)
+				continue;
+			final what = "a constraint on type parameter `" + param.name + "` of " + label;
+			final hints = new Array<String>();
+			for (constraint in param.constraints)
+				collectConstraintHintTexts(constraint, what, hints);
+			if (hints.length > 0)
+				metadata.push(HxFunctionTypeParamMetadata.CONSTRAINT_PREFIX + param.name + ":" + hints.join("&"));
+		}
+	}
+
+	/**
+		Flatten top-level grouped intersections (`(A & B)`) into individual constraint hint strings,
+		matching `HxTypeSyntax.constraintMembers` / `HxFunctionTypeParamMetadata`.
+	**/
+	static function collectConstraintHintTexts(constraint:Null<ComplexType>, what:String, out:Array<String>):Void {
+		if (constraint == null)
+			throw invalid(what + " is missing");
+		switch constraint {
+			case TParent(inner):
+				collectConstraintHintTexts(inner, what, out);
+			case TIntersection(members):
+				if (members == null || members.length == 0)
+					throw invalid(what + " has an empty intersection type");
+				for (member in members)
+					collectConstraintHintTexts(member, what, out);
+			case _:
+				out.push(MacroSyntaxImport.typeText(constraint));
+		}
+	}
+
+	/**
+		Convert a macro `ComplexType` directly into an `HxTypeSyntax` node for type-parameter
+		constraints and defaults (without rendering and re-parsing source text).
+	**/
+	static function typeSyntaxOf(type:Null<ComplexType>, what:String):HxTypeSyntax {
+		if (type == null)
+			throw invalid(what + " is missing");
+		final unknownPos = HxPos.unknown();
+		return switch type {
+			case TPath(path):
+				typePathSyntaxOf(path, what);
+			case TParent(inner):
+				new HxTypeSyntax(GroupedType(typeSyntaxOf(inner, what)), unknownPos, unknownPos);
+			case TIntersection(members):
+				if (members == null || members.length == 0)
+					throw invalid(what + " has an empty intersection type");
+				new HxTypeSyntax(IntersectionType([for (member in members) typeSyntaxOf(member, what)]), unknownPos, unknownPos);
+			case TFunction(args, ret):
+				final rawArgs = args == null ? [] : args;
+				final syntaxArgs = [for (arg in rawArgs) typeSyntaxArgOf(arg, what)];
+				new HxTypeSyntax(FunctionType(syntaxArgs, typeSyntaxOf(ret, what)), unknownPos, unknownPos);
+			case TAnonymous(anonFields):
+				final rawFields = anonFields == null ? [] : anonFields;
+				new HxTypeSyntax(AnonymousType([for (field in rawFields) typeSyntaxFieldOf(field, what)], []), unknownPos, unknownPos);
+			case TExtend(paths, anonFields):
+				final rawPaths = paths == null ? [] : paths;
+				final rawFields = anonFields == null ? [] : anonFields;
+				new HxTypeSyntax(AnonymousType([for (field in rawFields) typeSyntaxFieldOf(field, what)],
+					[for (path in rawPaths) typePathSyntaxOf(path, what)]),
+					unknownPos, unknownPos);
+			case TOptional(_) | TNamed(_, _):
+				throw unsupported("standalone optional or named type in " + what);
+		};
+	}
+
+	static function typePathSyntaxOf(path:Null<TypePath>, what:String):HxTypeSyntax {
+		if (path == null || path.name == null || path.name.length == 0)
+			throw invalid(what + " has a type path with no name");
+		final segments = new Array<String>();
+		if (path.pack != null)
+			for (segment in path.pack) {
+				if (HxRootedPath.isRooted(segment))
+					throw invalid("`" + segment + "` is not a valid type path segment in " + what);
+				segments.push(segment);
+			}
+		if (HxRootedPath.isRooted(path.name))
+			throw invalid("`" + path.name + "` is not a valid type name in " + what);
+		segments.push(path.name);
+		if (path.sub != null) {
+			if (HxRootedPath.isRooted(path.sub))
+				throw invalid("`" + path.sub + "` is not a valid sub-type name in " + what);
+			segments.push(path.sub);
+		}
+		final args = new Array<HxTypeSyntax>();
+		if (path.params != null) {
+			for (param in path.params) {
+				if (param == null)
+					throw invalid("a type argument in " + what + " is missing");
+				switch param {
+					case TPType(inner):
+						args.push(typeSyntaxOf(inner, what));
+					case TPExpr(_):
+						throw unsupported("expression type parameters in " + what);
+				}
+			}
+		}
+		final unknownPos = HxPos.unknown();
+		return new HxTypeSyntax(TypePath(segments, args), unknownPos, unknownPos);
+	}
+
+	static function typeSyntaxArgOf(arg:Null<ComplexType>, what:String):HxTypeSyntaxArgument {
+		if (arg == null)
+			throw invalid("a function argument type in " + what + " is missing");
+		var current:ComplexType = arg;
+		var isOptional = false;
+		var argName:Null<String> = null;
+		var unwrapping = true;
+		while (unwrapping) {
+			switch current {
+				case TOptional(inner):
+					isOptional = true;
+					current = inner;
+				case TNamed(name, inner):
+					argName = name;
+					current = inner;
+				case _:
+					unwrapping = false;
+			}
+		}
+		final unknownPos = HxPos.unknown();
+		return {
+			name: argName,
+			type: typeSyntaxOf(current, what),
+			isOptional: isOptional,
+			isRest: false,
+			metadata: [],
+			pos: unknownPos,
+			endPos: unknownPos
+		};
+	}
+
+	static function typeSyntaxFieldOf(field:Null<Field>, what:String):HxTypeSyntaxField {
+		if (field == null || field.name == null || field.name.length == 0 || field.kind == null)
+			throw invalid("an anonymous structure field in " + what + " is incomplete");
+		final fieldLabel = "structure field `" + field.name + "` in " + what;
+		final meta = metadataOf(field.meta, fieldLabel);
+		var isOptional = hasCompilerMeta(field.meta, ":optional");
+		var visibility = HxVisibility.Public;
+		var isVisibilityExplicit = false;
+		var isFinal = false;
+		if (field.access != null) {
+			for (entry in field.access) {
+				if (entry == null)
+					throw invalid(fieldLabel + " has a missing access modifier");
+				switch entry {
+					case APublic:
+						visibility = HxVisibility.Public;
+						isVisibilityExplicit = true;
+					case APrivate:
+						visibility = HxVisibility.Private;
+						isVisibilityExplicit = true;
+					case AFinal:
+						isFinal = true;
+					case _:
+						throw unsupported("access modifier on " + fieldLabel);
+				}
+			}
+		}
+		final unknownPos = HxPos.unknown();
+		final kind:HxTypeSyntaxFieldKind = switch field.kind {
+			case FVar(type, null) if (type != null):
+				Variable(typeSyntaxOf(type, fieldLabel), isFinal, "", "");
+			case FProp(get, set, type, null) if (type != null && !isFinal && get != null && set != null):
+				Variable(typeSyntaxOf(type, fieldLabel), false, get, set);
+			case FFun(fn) if (fn != null && fn.expr == null && fn.ret != null && !isFinal):
+				final binders = typeParametersOf(fn.params, fieldLabel);
+				final rawArgs = fn.args == null ? [] : fn.args;
+				final args:Array<HxTypeSyntaxArgument> = [
+					for (argument in rawArgs) {
+						if (argument.value != null) throw unsupported("a default argument value on " + fieldLabel);
+						if (argument.type == null) throw invalid("argument `" + argument.name + "` of " + fieldLabel + " has no type");
+						{
+							name: argument.name,
+							type: typeSyntaxOf(argument.type, fieldLabel),
+							isOptional: argument.opt == true,
+							isRest: false,
+							metadata: metadataOf(argument.meta, "argument `" + argument.name + "` of " + fieldLabel),
+							pos: unknownPos,
+							endPos: unknownPos
+						};
+					}
+				];
+				Method(binders, args, typeSyntaxOf(fn.ret, fieldLabel));
+			case _:
+				throw unsupported(fieldLabel + " is not a typed variable, property, or method signature");
+		};
+		return {
+			name: field.name,
+			kind: kind,
+			isOptional: isOptional,
+			visibility: visibility,
+			isVisibilityExplicit: isVisibilityExplicit,
+			metadata: meta,
+			pos: unknownPos,
+			endPos: unknownPos
+		};
+	}
+
+	/** Whether `meta` contains a parameterless compiler metadata entry named `name` (e.g. `":enum"`). */
+	static function hasCompilerMeta(meta:Null<Metadata>, name:String):Bool {
+		if (meta == null)
+			return false;
+		for (entry in meta) {
+			if (entry != null && entry.name == name && (entry.params == null || entry.params.length == 0))
+				return true;
+		}
+		return false;
 	}
 
 	/**
@@ -176,6 +677,8 @@ class MacroDefinitionImport {
 		final out = new Array<String>();
 		if (meta != null)
 			for (entry in meta) {
+				if (entry == null || entry.name == null || StringTools.trim(entry.name).length == 0)
+					throw invalid("metadata on " + label + " contains a missing entry");
 				if (entry.params == null || entry.params.length == 0) {
 					out.push("@" + entry.name);
 					continue;
@@ -255,6 +758,9 @@ class MacroDefinitionImport {
 			case TDField(_, _): "TDField";
 		};
 	}
+
+	static function invalid(message:String):MacroDefinitionError
+		return new MacroDefinitionError(MacroContextWire.INVALID, message);
 
 	static function unsupported(what:String):MacroDefinitionError
 		return new MacroDefinitionError(MacroContextWire.UNSUPPORTED, what + " is not supported in hxhx yet");

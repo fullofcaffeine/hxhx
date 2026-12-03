@@ -778,6 +778,8 @@ class MacroSyntaxWireWriter {
 	}
 
 	function accessModifier(value:Access):Void {
+		if (value == null)
+			throw "macro syntax wire: a required access modifier is missing";
 		switch value {
 			case APublic:
 				tag("APublic");
@@ -805,6 +807,8 @@ class MacroSyntaxWireWriter {
 	}
 
 	function fieldType(value:FieldType):Void {
+		if (value == null)
+			throw "macro syntax wire: a required field type is missing";
 		switch value {
 			case FVar(t, e):
 				tag("FVar");
@@ -834,7 +838,7 @@ class MacroSyntaxWireWriter {
 	public function typeDefinition(value:TypeDefinition):Void {
 		if (value == null)
 			throw "macro syntax wire: a type definition is missing";
-		strings(value.pack);
+		strings(value.pack == null ? [] : value.pack);
 		string(value.name);
 		optionalString(value.doc);
 		position(value.pos);
@@ -842,10 +846,12 @@ class MacroSyntaxWireWriter {
 		optionalTypeParamDecls(value.params);
 		optionalBool(value.isExtern);
 		typeDefKind(value.kind);
-		typeFields(value.fields);
+		typeFields(value.fields == null ? [] : value.fields);
 	}
 
 	function typeDefKind(value:TypeDefKind):Void {
+		if (value == null)
+			throw "macro syntax wire: a required type definition kind is missing";
 		switch value {
 			case TDEnum:
 				tag("TDEnum");
@@ -887,6 +893,8 @@ class MacroSyntaxWireWriter {
 	}
 
 	function abstractFlag(value:AbstractFlag):Void {
+		if (value == null)
+			throw "macro syntax wire: a required abstract flag is missing";
 		switch value {
 			case AbEnum:
 				tag("AbEnum");
