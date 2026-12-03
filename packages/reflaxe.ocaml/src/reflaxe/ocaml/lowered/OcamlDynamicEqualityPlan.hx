@@ -61,11 +61,6 @@ class OcamlDynamicCarrierModel {
 				true;
 			case TAnonymous(_) if (anonymousUsesHxAnon(type)):
 				true;
-			// An unbound type variable left after typing, such as the result of an inlined
-			// `Map<String, Dynamic>.get`, holds a Dynamic value; the string model already
-			// prints it through the Dynamic path (haxe_ocaml-9cqxj.6).
-			case TMono(_):
-				true;
 			case _:
 				false;
 		}
@@ -80,14 +75,25 @@ class OcamlDynamicCarrierModel {
 
 		Why: a Dynamic carrier does not know its stored kind until run time. A type
 		parameter has the same property: one generic body can compare Int, Float,
-		String, and object values. OCaml physical equality is wrong there for
-		boxed Float values and for equal strings in separate allocations.
+		String, and object values. An unresolved type variable (`TMono`), such as the
+		result of an inlined `Map<String, Dynamic>.get`, may likewise hold a Dynamic
+		value (haxe_ocaml-9cqxj.6, haxe_ocaml-pqeom). OCaml physical equality is wrong
+		there for boxed Float values, tagged Booleans, and equal strings in separate
+		allocations.
 
 		How: planning and code generation both call this function, so each
 		comparison that it selects has exactly one sealed decision.
 	**/
 	public static function usesRuntimeEquality(left:Type, right:Type):Bool {
-		return usesDynamicCarrier(left) || usesDynamicCarrier(right) || isTypeParameter(left) || isTypeParameter(right);
+		return usesDynamicCarrier(left) || usesDynamicCarrier(right) || isTypeParameter(left) || isTypeParameter(right) || isUnresolvedMono(left)
+			|| isUnresolvedMono(right);
+	}
+
+	static function isUnresolvedMono(type:Type):Bool {
+		return switch (followNoAbstracts(unwrapNullType(type))) {
+			case TMono(_): true;
+			case _: false;
+		};
 	}
 
 	static function isTypeParameter(type:Type):Bool {
