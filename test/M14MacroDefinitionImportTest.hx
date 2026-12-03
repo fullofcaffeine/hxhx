@@ -233,6 +233,19 @@ class M14MacroDefinitionImportTest {
 		});
 		require(nullFieldTypeErr != null
 			&& StringTools.startsWith(nullFieldTypeErr, "macro syntax wire:"), "null fieldType wire error: " + nullFieldTypeErr);
+
+		final nullAccessErr = failureOf(() -> {
+			final writer = new MacroSyntaxWireWriter(MacroSyntaxWire.VERSION, "T");
+			writer.typeDefinition({
+				pack: [],
+				name: "Bad",
+				pos: p,
+				kind: TDField(FVar(macro :Int, null), [null]),
+				fields: []
+			});
+		});
+		require(nullAccessErr != null
+			&& StringTools.startsWith(nullAccessErr, "macro syntax wire:"), "null access wire error: " + nullAccessErr);
 	}
 
 	static function testModuleFieldsImportAndTyping():Void {
@@ -738,9 +751,10 @@ class M14MacroDefinitionImportTest {
 			+ "\tstatic function main():Void {\n"
 			+ "\t\tfinal d1:DualAbs = 5;\n"
 			+ "\t\tfinal d2:DualAbs = \"hello\";\n"
+			+ "\t\tfinal d3:DualAbs = new DualAbs(5);\n"
 			+ "\t\tfinal f:Float = d1;\n"
 			+ "\t\tfinal s:String = d2;\n"
-			+ "\t\tfinal n:Int = d1.doubled() + d1.value;\n"
+			+ "\t\tfinal n:Int = d1.doubled() + d1.value + d3.doubled();\n"
 			+ "\t\tfinal c1:Int = ColorEnum.Red;\n"
 			+ "\t\tfinal c1Ctx:ColorEnum = Red;\n"
 			+ "\t\tfinal c2:Int = ColorEnum.Green;\n"
@@ -826,6 +840,293 @@ class M14MacroDefinitionImportTest {
 
 		final pubEnumImportOk = typeAllWithCaller(defined, "import abs.ColorEnum.Red;\nclass Main { static function main():Void { final x:Int = Red; } }");
 		require(pubEnumImportOk.callerTyped != null, "public enum abstract value must be accepted by static import");
+
+		// Abstract constructor missing `this = ...` must be rejected by TyperStage.
+		final badCtorModules = defineViaWire(MacroContextWire.requestDefineType({
+			pos: p,
+			pack: ["abs"],
+			name: "BadCtorAbs",
+			kind: TDAbstract(macro :Int),
+			fields: [
+				{
+					name: "new",
+					access: [APublic],
+					kind: FFun({args: [{name: "v", type: macro :Int}], ret: null, expr: macro {}}),
+					pos: p
+				}
+			]
+		}, null));
+		final missingThisErr = failureOf(() -> typeAllWithCaller([badCtorModules[0]], "class Main { static function main():Void {} }"));
+		require(missingThisErr != null && missingThisErr.indexOf("Missing this = value") >= 0,
+			"abstract constructor without `this = ...` must fail typing: " + missingThisErr);
+	}
+
+	static function testRestParametersAndConstraintGrouping():Void {
+		final p = pos();
+
+		// haxe.Rest<T> on TDClass, TDAbstract, and TDField; optional `?optRest:haxe.Rest<Int>` stays non-rest.
+		final restClassModules = defineViaWire(MacroContextWire.requestDefineType({
+			pos: p,
+			pack: ["restpkg"],
+			name: "RestClass",
+			kind: TDClass(),
+			fields: [
+				{
+					name: "sum",
+					access: [APublic, AStatic],
+					kind: FFun({
+						args: [{name: "nums", type: macro :haxe.Rest<Int>}],
+						ret: macro :Int,
+						expr: macro return nums.length
+					}),
+					pos: p
+				},
+				{
+					name: "optRest",
+					access: [APublic, AStatic],
+					kind: FFun({
+						args: [{name: "nums", opt: true, type: macro :haxe.Rest<Int>}],
+						ret: macro :Int,
+						expr: macro return nums == null ? 0 : nums.length
+					}),
+					pos: p
+				}
+			]
+		}, null));
+		final restClassFns = HxClassDecl.getFunctions(HxModuleDecl.getMainClass(ResolvedModule.getParsed(restClassModules[0]).getDecl()));
+		for (fn in restClassFns) {
+			final arg = HxFunctionDecl.getArgs(fn)[0];
+			if (HxFunctionDecl.getName(fn) == "sum") {
+				require(HxFunctionArg.getIsRest(arg)
+					&& HxFunctionArg.getIsOptional(arg)
+					&& HxFunctionArg.getTypeHint(arg) == "haxe.Rest<Int>",
+					"TDClass rest parameter shape");
+			} else if (HxFunctionDecl.getName(fn) == "optRest") {
+				require(!HxFunctionArg.getIsRest(arg)
+					&& HxFunctionArg.getIsOptional(arg)
+					&& HxFunctionArg.getTypeHint(arg) == "haxe.Rest<Int>",
+					"optional haxe.Rest<Int> parameter must remain non-rest");
+			}
+		}
+
+		final restAbsModules = defineViaWire(MacroContextWire.requestDefineType({
+			pos: p,
+			pack: ["restpkg"],
+			name: "RestAbs",
+			kind: TDAbstract(macro :Int, [AbFrom(macro :Int), AbTo(macro :Int)]),
+			fields: [
+				{
+					name: "addCount",
+					access: [APublic],
+					kind: FFun({
+						args: [{name: "nums", type: macro :haxe.Rest<Int>}],
+						ret: macro :Int,
+						expr: macro return this + nums.length
+					}),
+					pos: p
+				}
+			]
+		}, null));
+		final restAbsArg = HxFunctionDecl.getArgs(HxClassDecl.getFunctions(HxModuleDecl.getMainClass(ResolvedModule.getParsed(restAbsModules[0])
+			.getDecl()))[0])[0];
+		require(HxFunctionArg.getIsRest(restAbsArg)
+			&& HxFunctionArg.getIsOptional(restAbsArg)
+			&& HxFunctionArg.getTypeHint(restAbsArg) == "haxe.Rest<Int>",
+			"TDAbstract rest parameter shape");
+
+		final restModModules = defineViaWire(MacroContextWire.requestDefineModule("restpkg.RestMod", [
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "modSum",
+				kind: TDField(FFun({
+					args: [{name: "nums", type: macro :haxe.Rest<Int>}],
+					ret: macro :Int,
+					expr: macro return nums.length
+				})),
+				fields: []
+			}
+		], null, null));
+		final restModArg = HxFunctionDecl.getArgs(HxClassDecl.getFunctions(HxModuleDecl.getMainClass(ResolvedModule.getParsed(restModModules[0])
+			.getDecl()))[0])[0];
+		require(HxFunctionArg.getIsRest(restModArg)
+			&& HxFunctionArg.getIsOptional(restModArg)
+			&& HxFunctionArg.getTypeHint(restModArg) == "haxe.Rest<Int>",
+			"TDField rest parameter shape");
+
+		final callerSource = "import restpkg.RestClass;\n"
+			+ "import restpkg.RestAbs;\n"
+			+ "import restpkg.RestMod;\n"
+			+ "class Main {\n"
+			+ "\tstatic function main():Void {\n"
+			+ "\t\tfinal a:Int = RestClass.sum() + RestClass.sum(1) + RestClass.sum(1, 2, 3);\n"
+			+ "\t\tfinal ra:RestAbs = 10;\n"
+			+ "\t\tfinal b:Int = ra.addCount() + ra.addCount(4, 5);\n"
+			+ "\t\tfinal c:Int = RestMod.modSum() + modSum(7, 8, 9);\n"
+			+ "\t\tfinal total:Int = a + b + c;\n"
+			+ "\t}\n"
+			+ "}\n";
+		typeAllWithCaller([restClassModules[0], restAbsModules[0], restModModules[0]], callerSource);
+
+		// Constraint grouping in function type parameters:
+		// outermost `((A & B))` splits into `A` and `B`, while nested `A & (B & C)` keeps `(B&C)` grouped.
+		final groupedConstraintMod = MacroDefinitionImport.module("restpkg.GroupedConstraints", [
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "outerGrouped",
+				kind: TDField(FFun({
+					params: [
+						{
+							name: "T",
+							constraints: [TParent(TParent(TIntersection([macro :A, macro :B])))]
+						}
+					],
+					args: [],
+					ret: macro :Void,
+					expr: macro {}
+				})),
+				fields: []
+			},
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "innerGrouped",
+				kind: TDField(FFun({
+					params: [
+						{
+							name: "T",
+							constraints: [TIntersection([macro :A, TParent(TIntersection([macro :B, macro :C]))])]
+						}
+					],
+					args: [],
+					ret: macro :Void,
+					expr: macro {}
+				})),
+				fields: []
+			}
+		], null, null, "src/TestMacro.hx");
+		final groupedFns = HxClassDecl.getFunctions(HxModuleDecl.getMainClass(ResolvedModule.getParsed(groupedConstraintMod).getDecl()));
+		for (fn in groupedFns) {
+			final constraints = HxFunctionTypeParamMetadata.constraints(HxFunctionDecl.getMetadata(fn));
+			final split = HxFunctionTypeParamMetadata.constraintHints(constraints.get("T"));
+			if (HxFunctionDecl.getName(fn) == "outerGrouped") {
+				require(split.join("|") == "A|B", "outer grouped intersection should split: got " + split.join("|"));
+			} else if (HxFunctionDecl.getName(fn) == "innerGrouped") {
+				require(split.join("|") == "A|(B&C)", "inner grouped intersection must stay intact: got " + split.join("|"));
+			}
+		}
+
+		// TExtend in a function constraint imports cleanly now that MacroSyntaxImport.typeText supports TExtend.
+		final extendConstraintMod = MacroDefinitionImport.module("restpkg.ExtendConstraint", [
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "f",
+				kind: TDField(FFun({
+					params: [
+						{
+							name: "T",
+							constraints: [
+								TExtend([{pack: [], name: "Base"}], [{name: "x", kind: FVar(macro :Int, null), pos: p}])
+							]
+						}
+					],
+					args: [],
+					ret: macro :Void,
+					expr: macro {}
+				})),
+				fields: []
+			}
+		], null, null, "src/TestMacro.hx");
+		final extendFn = HxClassDecl.getFunctions(HxModuleDecl.getMainClass(ResolvedModule.getParsed(extendConstraintMod).getDecl()))[0];
+		final extendConstraints = HxFunctionTypeParamMetadata.constraints(HxFunctionDecl.getMetadata(extendFn));
+		require(extendConstraints.get("T") == "{>Base,x:Int}", "TExtend function constraint should import as {>Base,x:Int}: got "
+			+ extendConstraints.get("T"));
+
+		// Unsupported MacroSyntaxImport.typeText shapes in a function constraint throw MacroDefinitionError(UNSUPPORTED), never a raw String.
+		final unsupportedTypeErr = try {
+			MacroDefinitionImport.module("restpkg.UnsupportedConstraint", [
+				{
+					pos: p,
+					pack: ["restpkg"],
+					name: "f",
+					kind: TDField(FFun({
+						params: [
+							{
+								name: "T",
+								constraints: [TPath({pack: [], name: "Const", params: [TPExpr(macro 1)]})]
+							}
+						],
+						args: [],
+						ret: macro :Void,
+						expr: macro {}
+					})),
+					fields: []
+				}
+			], null, null, "src/TestMacro.hx");
+			null;
+		} catch (error:MacroDefinitionError) {
+			error;
+		};
+		require(unsupportedTypeErr != null && unsupportedTypeErr.kind == MacroContextWire.UNSUPPORTED,
+			"TPExpr function constraint must throw MacroDefinitionError(UNSUPPORTED), got: " + Std.string(unsupportedTypeErr));
+
+		// Parameterized compiler metadata (`@:coreType(1)`, `@:enum(1)`) matches Meta.has semantics.
+		final paramCoreOk = MacroDefinitionImport.module("restpkg.ParamCore", [
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "ParamCore",
+				meta: [{name: ":coreType", params: [macro 1], pos: p}],
+				kind: TDAbstract(null),
+				fields: []
+			}
+		], null, null, "src/TestMacro.hx");
+		require(HxClassDecl.getMetadata(HxModuleDecl.getMainClass(ResolvedModule.getParsed(paramCoreOk).getDecl())).indexOf("@:coreType(1)") >= 0,
+			"parameterized @:coreType(1) accepted as coreType");
+
+		final paramEnumOk = MacroDefinitionImport.module("restpkg.ParamEnum", [
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "ParamEnum",
+				meta: [{name: ":enum", params: [macro 1], pos: p}],
+				kind: TDAbstract(macro :Int),
+				fields: [{name: "One", kind: FVar(null, macro 1), pos: p}]
+			}
+		], null, null, "src/TestMacro.hx");
+		final paramEnumDecl = HxModuleDecl.getMainClass(ResolvedModule.getParsed(paramEnumOk).getDecl());
+		require(HxClassDecl.getMetadata(paramEnumDecl).indexOf("__hxhx_enum_abstract") >= 0
+			&& HxFieldDecl.getMetadata(HxClassDecl.getFields(paramEnumDecl)[0]).indexOf("__hxhx_enum_abstract_value") >= 0,
+			"parameterized @:enum(1) recognized as enum abstract");
+
+		// Matching AOverload methods on one class are still allowed.
+		final overloadOk = MacroDefinitionImport.module("restpkg.Overloaded", [
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "Overloaded",
+				isExtern: true,
+				kind: TDClass(),
+				fields: [
+					{
+						name: "pick",
+						access: [APublic, AOverload],
+						kind: FFun({args: [{name: "x", type: macro :Int}], ret: macro :Int, expr: null}),
+						pos: p
+					},
+					{
+						name: "pick",
+						access: [APublic, AOverload],
+						kind: FFun({args: [{name: "x", type: macro :String}], ret: macro :String, expr: null}),
+						pos: p
+					}
+				]
+			}
+		], null, null, "src/TestMacro.hx");
+		require(HxClassDecl.getFunctions(HxModuleDecl.getMainClass(ResolvedModule.getParsed(overloadOk).getDecl())).length == 2,
+			"AOverload methods with same name are preserved");
 	}
 
 	static function testNegativeDefinitions():Void {
@@ -870,7 +1171,7 @@ class M14MacroDefinitionImportTest {
 				+ err);
 		}
 
-		// Non-@:coreType TDAbstract(null) must fail as invalid.
+		// Non-@:coreType TDAbstract(null) and @:coreType TDAbstract(nonNull) must both fail as invalid.
 		final missingUnderlying = defineFailureViaWire(MacroContextWire.requestDefineType({
 			pack: ["bad"],
 			name: "NoUnderlying",
@@ -882,6 +1183,185 @@ class M14MacroDefinitionImportTest {
 			&& StringTools.startsWith(missingUnderlying, "macro context: invalid: abstract `NoUnderlying` is missing its underlying type"),
 			"missing underlying error: "
 			+ missingUnderlying);
+
+		final coreWithUnderlying = defineFailureViaWire(MacroContextWire.requestDefineType({
+			pack: ["bad"],
+			name: "CoreWithUnderlying",
+			pos: p,
+			meta: [{name: ":coreType", params: [], pos: p}],
+			kind: TDAbstract(macro :Int),
+			fields: []
+		}, null));
+		require(coreWithUnderlying != null
+			&& StringTools.startsWith(coreWithUnderlying, "macro context: invalid: `@:coreType` abstract `CoreWithUnderlying` cannot have an underlying type"),
+			"coreType with underlying error: "
+			+ coreWithUnderlying);
+
+		final paramCoreWithUnderlying = defineFailureViaWire(MacroContextWire.requestDefineType({
+			pack: ["bad"],
+			name: "ParamCoreWithUnderlying",
+			pos: p,
+			meta: [{name: ":coreType", params: [macro 1], pos: p}],
+			kind: TDAbstract(macro :Int),
+			fields: []
+		}, null));
+		require(paramCoreWithUnderlying != null
+			&& StringTools.startsWith(paramCoreWithUnderlying,
+				"macro context: invalid: `@:coreType` abstract `ParamCoreWithUnderlying` cannot have an underlying type"),
+			"parameterized coreType with underlying error: "
+			+ paramCoreWithUnderlying);
+
+		// Duplicate/colliding module names and member names fail cleanly as invalid.
+		final dupTypesErr = defineFailureViaWire(MacroContextWire.requestDefineModule("bad.DupTypes", [
+			{
+				pack: ["bad"],
+				name: "Dup",
+				pos: p,
+				kind: TDClass(),
+				fields: []
+			},
+			{
+				pack: ["bad"],
+				name: "Dup",
+				pos: p,
+				kind: TDAbstract(macro :Int),
+				fields: []
+			}
+		], null, null));
+		require(dupTypesErr != null && StringTools.startsWith(dupTypesErr, "macro context: invalid: name `Dup` is already defined"),
+			"duplicate type names error: " + dupTypesErr);
+
+		final dupTdFieldErr = defineFailureViaWire(MacroContextWire.requestDefineModule("bad.DupFields", [
+			{
+				pack: ["bad"],
+				name: "f",
+				pos: p,
+				kind: TDField(FVar(macro :Int, macro 1)),
+				fields: []
+			},
+			{
+				pack: ["bad"],
+				name: "f",
+				pos: p,
+				kind: TDField(FFun({args: [], ret: macro :Int, expr: macro return 2})),
+				fields: []
+			}
+		], null, null));
+		require(dupTdFieldErr != null && StringTools.startsWith(dupTdFieldErr, "macro context: invalid: name `f` is already defined"),
+			"duplicate TDField names error: " + dupTdFieldErr);
+
+		final fieldTypeCollisionErr = defineFailureViaWire(MacroContextWire.requestDefineModule("bad.FieldTypeCollision", [
+			{
+				pack: ["bad"],
+				name: "Helper",
+				pos: p,
+				kind: TDClass(),
+				fields: []
+			},
+			{
+				pack: ["bad"],
+				name: "Helper",
+				pos: p,
+				kind: TDField(FVar(macro :Int, macro 1)),
+				fields: []
+			}
+		], null, null));
+		require(fieldTypeCollisionErr != null
+			&& StringTools.startsWith(fieldTypeCollisionErr, "macro context: invalid: name `Helper` is already defined"),
+			"TDField vs TDClass collision error: " + fieldTypeCollisionErr);
+
+		final fieldPrimaryFnCollisionErr = defineFailureViaWire(MacroContextWire.requestDefineModule("bad.PrimaryCollision", [
+			{
+				pack: ["bad"],
+				name: "PrimaryCollision",
+				pos: p,
+				kind: TDClass(),
+				fields: [
+					{
+						name: "clash",
+						access: [APublic, AStatic],
+						kind: FFun({args: [], ret: macro :Int, expr: macro return 1}),
+						pos: p
+					}
+				]
+			},
+			{
+				pack: ["bad"],
+				name: "clash",
+				pos: p,
+				kind: TDField(FFun({args: [], ret: macro :Int, expr: macro return 2})),
+				fields: []
+			}
+		], null, null));
+		require(fieldPrimaryFnCollisionErr != null
+			&& StringTools.startsWith(fieldPrimaryFnCollisionErr, "macro context: invalid: module field `clash` collides with an existing member"),
+			"TDField vs primary method collision error: "
+			+ fieldPrimaryFnCollisionErr);
+
+		final fieldPrimaryVarCollisionErr = defineFailureViaWire(MacroContextWire.requestDefineModule("bad.PrimaryVarCollision", [
+			{
+				pack: ["bad"],
+				name: "PrimaryVarCollision",
+				pos: p,
+				kind: TDAbstract(macro :Int),
+				fields: [
+					{
+						name: "x",
+						access: [APublic, AStatic],
+						kind: FVar(macro :Int, macro 1),
+						pos: p
+					}
+				]
+			},
+			{
+				pack: ["bad"],
+				name: "x",
+				pos: p,
+				kind: TDField(FVar(macro :Int, macro 2)),
+				fields: []
+			}
+		], null, null));
+		require(fieldPrimaryVarCollisionErr != null
+			&& StringTools.startsWith(fieldPrimaryVarCollisionErr, "macro context: invalid: module field `x` collides with an existing member"),
+			"TDField vs primary field collision error: "
+			+ fieldPrimaryVarCollisionErr);
+
+		final dupClassMemberErr = defineFailureViaWire(MacroContextWire.requestDefineType({
+			pack: ["bad"],
+			name: "DupMember",
+			pos: p,
+			kind: TDClass(),
+			fields: [
+				{
+					name: "v",
+					access: [APublic],
+					kind: FVar(macro :Int, macro 1),
+					pos: p
+				},
+				{
+					name: "v",
+					access: [APublic],
+					kind: FFun({args: [], ret: macro :Int, expr: macro return 2}),
+					pos: p
+				}
+			]
+		}, null));
+		require(dupClassMemberErr != null && StringTools.startsWith(dupClassMemberErr, "macro context: invalid: duplicate member `v`"),
+			"duplicate class member error: " + dupClassMemberErr);
+
+		final dupEnumAbsMemberErr = defineFailureViaWire(MacroContextWire.requestDefineType({
+			pack: ["bad"],
+			name: "DupEnumAbs",
+			pos: p,
+			kind: TDAbstract(macro :Int, [AbEnum]),
+			fields: [
+				{name: "Red", kind: FVar(null, macro 1), pos: p},
+				{name: "Red", kind: FVar(null, macro 2), pos: p}
+			]
+		}, null));
+		require(dupEnumAbsMemberErr != null
+			&& StringTools.startsWith(dupEnumAbsMemberErr, "macro context: invalid: duplicate member `Red`"),
+			"duplicate enum abstract member error: " + dupEnumAbsMemberErr);
 
 		// Unsupported type parameter shapes: nested params and defaultType on function type param.
 		final nestedParamErr = defineFailureViaWire(MacroContextWire.requestDefineType({
@@ -1011,12 +1491,51 @@ class M14MacroDefinitionImportTest {
 		], null, null, "src/TestMacro.hx"));
 		require(emptyParamNameErr != null && StringTools.startsWith(emptyParamNameErr, MacroContextWire.INVALID + ":"),
 			"empty param name error: " + emptyParamNameErr);
+
+		final nullFnArgErr = failureOf(() -> MacroDefinitionImport.module("bad.NullFnArg", [
+			{
+				pack: ["bad"],
+				name: "f",
+				pos: p,
+				kind: TDField(FFun({args: [null], ret: macro :Void, expr: macro {}})),
+				fields: []
+			}
+		], null, null, "src/TestMacro.hx"));
+		require(nullFnArgErr != null
+			&& StringTools.startsWith(nullFnArgErr, MacroContextWire.INVALID + ":"), "null fn arg error: " + nullFnArgErr);
+
+		final nullStructMethodArgErr = failureOf(() -> MacroDefinitionImport.module("bad.NullStructArg", [
+			{
+				pack: ["bad"],
+				name: "NullStructArg",
+				pos: p,
+				params: [
+					{
+						name: "T",
+						constraints: [
+							TAnonymous([
+								{
+									name: "m",
+									kind: FFun({args: [null], ret: macro :Void, expr: null}),
+									pos: p
+								}
+							])
+						]
+					}
+				],
+				kind: TDAbstract(macro :T),
+				fields: []
+			}
+		], null, null, "src/TestMacro.hx"));
+		require(nullStructMethodArgErr != null && StringTools.startsWith(nullStructMethodArgErr, MacroContextWire.INVALID + ":"),
+			"null struct method arg error: " + nullStructMethodArgErr);
 	}
 
 	static function main():Void {
 		testWireRoundTrip();
 		testModuleFieldsImportAndTyping();
 		testAbstractImportAndTyping();
+		testRestParametersAndConstraintGrouping();
 		testNegativeDefinitions();
 		MacroState.clearDefinedModules();
 		Sys.println("M14_MACRO_DEFINITION_IMPORT:PASS");
