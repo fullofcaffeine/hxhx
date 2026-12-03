@@ -18,4 +18,7 @@ enum MacroTypeEntry {
 
 	/** The member (`statics` false) or static fields of a class; none for a type parameter. */
 	Fields(info:Null<TyNominalInfo>, statics:Bool);
+
+	/** Non-primary `@:overload` / `overload` method signatures attached to one `ClassField.overloads` ref. */
+	Overloads(info:TyNominalInfo, declarations:Array<TyDeclarationInfo>);
 }

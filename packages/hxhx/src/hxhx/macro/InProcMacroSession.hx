@@ -267,7 +267,7 @@ class InProcMacroSession {
 				hookWorkers.set(kind + ":" + id, activeClient);
 			};
 			final services = MacroContextHostServices.forCall(request.getFilePath(), positions.getAnchor(), request.getTyper(), baseClassPaths,
-				onHookRegistered);
+				onHookRegistered, request.getArguments());
 			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);

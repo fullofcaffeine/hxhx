@@ -30,7 +30,8 @@ enum Message {
 	- Local: `makePosition` and `getPosInfos` build and read the `{file, min, max}` record that
 	  plugins use as a position; `error` stops the macro with `MacroContextAbort`.
 	- Compiler services (`MacroContextWire` requests through `HxHxMacroModuleHost.call_host`):
-	  `currentPos`, `defined`, `definedValue`, `warning`, `info`, `registerModuleDependency`,
+	  `currentPos`, `getLocalImports`, `getCallArguments`, `getLocalType`, `getExpectedType`,
+	  `getBuildFields`, `defined`, `definedValue`, `warning`, `info`, `registerModuleDependency`,
 	  `parse`, `parseInlineString`, `defineModule`, `defineType`, `typeof`, `typeExpr`,
 	  `resolveType`, `getType`, `follow`, `followWithAbstracts`, `unify`, and `toComplexType`.
 	  `typeof`, `typeExpr`, and `resolveType` report a typing or resolution error as
@@ -127,6 +128,26 @@ class Context {
 	/** The position of the macro call. */
 	public static function currentPos():Position
 		return MacroContextWire.readPosition(ContextHost.call(MacroContextWire.requestCurrentPos()));
+
+	/** Return all `import` directives active in the calling module (`context.getLocalImports`). */
+	public static function getLocalImports():Array<ImportExpr>
+		return MacroContextWire.readImportExprs(ContextHost.call(MacroContextWire.requestGetLocalImports()));
+
+	/** Return the call arguments for the current macro call, or `null` when unavailable (`context.getCallArguments`). */
+	public static function getCallArguments():Null<Array<Expr>>
+		return MacroContextWire.readOptionalExprs(ContextHost.call(MacroContextWire.requestGetCallArguments()));
+
+	/** Return the type in/on which the macro was called, or `null` when none exists (`context.getLocalType`). */
+	public static function getLocalType():Null<Type>
+		return types.getLocalType();
+
+	/** Return the type expected at the macro call site, or `null` when unavailable (`context.getExpectedType`). */
+	public static function getExpectedType():Null<Type>
+		return types.getExpectedType();
+
+	/** Return the fields of the class currently being built, or `null` outside a build macro (`context.getBuildFields`). */
+	public static function getBuildFields():Array<Field>
+		return MacroContextWire.readOptionalFields(ContextHost.call(MacroContextWire.requestGetBuildFields()));
 
 	/** A position with these facts, kept as given (upstream accepts any values). */
 	public static function makePosition(inf:{min:Int, max:Int, file:String}):Position {

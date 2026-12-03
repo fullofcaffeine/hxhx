@@ -10,9 +10,10 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 
 	Why
 	- `Context.typeof`, `Context.typeExpr`, `Context.resolveType`, `Context.getType`,
-	  `Context.follow`, `Context.followWithAbstracts`, `Context.unify`, `TypeTools.toString`,
-	  `Context.toComplexType`, and `Ref.get` need the compiler's types. A plugin cannot type code
-	  itself, so each is a `hxhx-macro-context.v1` request (`MacroContextWire`).
+	  `Context.follow`, `Context.followWithAbstracts`, `Context.unify`, `Context.getLocalType`,
+	  `Context.getExpectedType`, `TypeTools.toString`, `Context.toComplexType`, and `Ref.get` need
+	  the compiler's types. A plugin cannot type code itself, so each is a `hxhx-macro-context.v1`
+	  request (`MacroContextWire`).
 	- Upstream encodes types the same way (Haxe 4.3.7 `src/macro/macroApi.ml`, lines 1181-1245):
 	  the shape of a type travels by value, and every `Ref` is a handle that the compiler reads
 	  when the macro calls `get()`.
@@ -158,9 +159,24 @@ class MacroTypeWire {
 		return unified;
 	}
 
+	/** The current type in/on which the macro was called (`Context.getLocalType`), or `null` when none exists. */
+	public function getLocalType():Null<Type>
+		return optionalAnswer(MacroContextWire.request(MacroContextWire.GET_LOCAL_TYPE).toString());
+
+	/** The type expected at the macro call site (`Context.getExpectedType`), or `null` when none is known. */
+	public function getExpectedType():Null<Type>
+		return optionalAnswer(MacroContextWire.request(MacroContextWire.GET_EXPECTED_TYPE).toString());
+
 	function answer(request:String):Type {
 		final reader = response(request);
 		final result = readType(reader);
+		reader.finish();
+		return result;
+	}
+
+	function optionalAnswer(request:String):Null<Type> {
+		final reader = response(request);
+		final result:Null<Type> = reader.absent() ? null : readType(reader);
 		reader.finish();
 		return result;
 	}
@@ -557,6 +573,7 @@ class MacroTypeWire {
 		final kind = fieldKind(reader);
 		final pos = reader.position();
 		final doc = reader.optionalString();
+		final overloads = reader.absent() ? localFields([], "overloads") : fieldsRef(reader);
 		final value:ClassField = {
 			name: name,
 			type: fieldType,
@@ -570,7 +587,7 @@ class MacroTypeWire {
 			expr: MacroTypeUnavailable.typedExpression,
 			pos: pos,
 			doc: doc,
-			overloads: localFields([], "overloads")
+			overloads: overloads
 		};
 		return value;
 	}

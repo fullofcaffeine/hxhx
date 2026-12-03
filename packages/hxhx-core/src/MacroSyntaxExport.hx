@@ -56,6 +56,10 @@ class MacroSyntaxExport {
 		return convert(expression, positions.export(own));
 	}
 
+	/** Export one parsed `switch` case pattern using `position` for every generated node. */
+	public function switchPattern(pattern:HxSwitchPattern, position:Position):Expr
+		return patternExpr(pattern, position);
+
 	function convert(expression:HxExpr, inherited:Position):Expr {
 		if (expression == null)
 			throw failure("missing expression");

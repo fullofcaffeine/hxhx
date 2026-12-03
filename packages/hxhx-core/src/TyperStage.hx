@@ -117,6 +117,23 @@ class TyperStage {
 	}
 
 	/**
+		Resolve a written source type hint in `ctx` (using the enclosing class's type parameters),
+		returning `null` when the hint is blank or cannot yet be resolved before macro expansion.
+	**/
+	public static function resolveTypeHintInContext(hint:Null<String>, ctx:TyperContext, ?position:HxPos):Null<TyType> {
+		final raw = hint == null ? "" : StringTools.trim(hint);
+		if (raw.length == 0 || ctx == null)
+			return null;
+		return try {
+			final resolved = typeFromHintInContext(raw, ctx, null, position);
+			resolved == null
+			|| resolved.isUnknown() || resolved.hasUnresolvedComponent() ? null : resolved;
+		} catch (_:TyperError) {
+			null;
+		};
+	}
+
+	/**
 		Resolve a `new` path. A bare generic alias such as `new Map()` omits all of
 		its arguments, as Haxe permits for constructor paths but not for value type
 		uses. Apply the alias to its own required binders and report them, so the

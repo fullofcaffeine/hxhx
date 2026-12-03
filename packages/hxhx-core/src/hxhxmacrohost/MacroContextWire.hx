@@ -18,16 +18,18 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 
 	What
 	- Request: the header line `hxhx-macro-context.v1`, the letter `C`, the message name, and its
-	  arguments. Names in this version include `context.currentPos`, `context.defined` (name),
-	  `context.definedValue` (name), `context.parse` (code, position),
-	  `context.parseInlineString` (code, position), `context.defineModule` (module path, type
-	  definitions, optional imports, optional usings), `context.defineType` (type definition,
-	  optional module dependency), `context.typeof` (expr), `context.typeExpr` (expr),
-	  `context.resolveType` (complex type, position), `context.getType` (name), `type.follow`
-	  (type, once), `type.followWithAbstracts` (type, once), `type.unify` (t1, t2),
-	  `type.toString` (type), `type.toComplexType` (type), and `type.refGet` (handle).
-	- Response: `R` and the value (nothing, a position, a Bool, an optional String, or an
-	  expression), or
+	  arguments. Names in this version include `context.currentPos`, `context.getLocalImports`,
+	  `context.getCallArguments`, `context.getLocalType`, `context.getExpectedType`,
+	  `context.getBuildFields`, `context.defined` (name), `context.definedValue` (name),
+	  `context.parse` (code, position), `context.parseInlineString` (code, position),
+	  `context.defineModule` (module path, type definitions, optional imports, optional usings),
+	  `context.defineType` (type definition, optional module dependency), `context.typeof` (expr),
+	  `context.typeExpr` (expr), `context.resolveType` (complex type, position),
+	  `context.getType` (name), `type.follow` (type, once), `type.followWithAbstracts` (type, once),
+	  `type.unify` (t1, t2), `type.toString` (type), `type.toComplexType` (type), and `type.refGet`
+	  (handle).
+	- Response: `R` and the value (nothing, a position, a Bool, an optional String, an expression,
+	  an optional expression list, an import list, an optional build field list, or a type), or
 	  `E`, an error kind, a message, and an optional position. The kinds are `error` (a compile
 	  error at that position, as `Context.error`), `unsupported` (the compiler does not provide
 	  this service yet), and `invalid` (a malformed request).
@@ -48,6 +50,11 @@ class MacroContextWire {
 	public static inline final VERSION:String = "hxhx-macro-context.v1";
 
 	public static inline final CURRENT_POS:String = "context.currentPos";
+	public static inline final GET_LOCAL_IMPORTS:String = "context.getLocalImports";
+	public static inline final GET_CALL_ARGUMENTS:String = "context.getCallArguments";
+	public static inline final GET_LOCAL_TYPE:String = "context.getLocalType";
+	public static inline final GET_EXPECTED_TYPE:String = "context.getExpectedType";
+	public static inline final GET_BUILD_FIELDS:String = "context.getBuildFields";
 	public static inline final DEFINED:String = "context.defined";
 	public static inline final DEFINED_VALUE:String = "context.definedValue";
 	public static inline final WARNING:String = "context.warning";
@@ -89,6 +96,15 @@ class MacroContextWire {
 
 	public static function requestCurrentPos():String
 		return request(CURRENT_POS).toString();
+
+	public static function requestGetLocalImports():String
+		return request(GET_LOCAL_IMPORTS).toString();
+
+	public static function requestGetCallArguments():String
+		return request(GET_CALL_ARGUMENTS).toString();
+
+	public static function requestGetBuildFields():String
+		return request(GET_BUILD_FIELDS).toString();
 
 	public static function requestDefined(name:String):String {
 		final writer = request(DEFINED);
@@ -246,6 +262,31 @@ class MacroContextWire {
 	public static function respondUnit():String
 		return new MacroSyntaxWireWriter(VERSION, "R").toString();
 
+	/** The answer of a service returning an absent optional value (`null`), such as `getLocalType`. */
+	public static function respondAbsent():String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "R");
+		writer.absent();
+		return writer.toString();
+	}
+
+	public static function respondImportExprs(imports:Array<ImportExpr>):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "R");
+		writer.importExprs(imports == null ? [] : imports);
+		return writer.toString();
+	}
+
+	public static function respondOptionalExprs(values:Null<Array<Expr>>):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "R");
+		writer.optionalExprs(values);
+		return writer.toString();
+	}
+
+	public static function respondOptionalFields(values:Null<Array<Field>>):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "R");
+		writer.optionalFields(values);
+		return writer.toString();
+	}
+
 	public static function respondPosition(position:Position):String {
 		final writer = new MacroSyntaxWireWriter(VERSION, "R");
 		writer.position(position);
@@ -362,6 +403,27 @@ class MacroContextWire {
 	public static function readExpr(payload:String):Expr {
 		final reader = value(payload);
 		final result = reader.expr();
+		reader.finish();
+		return result;
+	}
+
+	public static function readImportExprs(payload:String):Array<ImportExpr> {
+		final reader = value(payload);
+		final result = reader.importExprs();
+		reader.finish();
+		return result;
+	}
+
+	public static function readOptionalExprs(payload:String):Null<Array<Expr>> {
+		final reader = value(payload);
+		final result = reader.optionalExprs();
+		reader.finish();
+		return result;
+	}
+
+	public static function readOptionalFields(payload:String):Null<Array<Field>> {
+		final reader = value(payload);
+		final result = reader.optionalFields();
 		reader.finish();
 		return result;
 	}

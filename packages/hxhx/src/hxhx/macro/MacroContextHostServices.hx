@@ -2,6 +2,7 @@ package hxhx.macro;
 
 import haxe.io.Path;
 import haxe.macro.Expr;
+import hxhx.macro.MacroBuildFieldsExport.MacroContextExportError;
 import hxhx.macro.MacroDefinitionImport.MacroDefinitionError;
 import hxhxmacrohost.MacroContextWire;
 import hxhxmacrohost.MacroContextWire.MacroWireMessage;
@@ -16,6 +17,15 @@ import hxhxmacrohost.MacroContextWire.MacroWireMessage;
 typedef MacroContextServices = {
 	/** The position of the macro call. */
 	final currentPos:() -> Position;
+
+	/** Active `import` directives of the calling module (`Context.getLocalImports`). */
+	final getLocalImports:() -> Array<ImportExpr>;
+
+	/** Authored call-site arguments (`Context.getCallArguments`), or `null` outside a call. */
+	final getCallArguments:() -> Null<Array<Expr>>;
+
+	/** Fields of the class currently being built (`Context.getBuildFields`), or `null` outside a build macro. */
+	final getBuildFields:() -> Null<Array<Field>>;
 
 	/** Whether the compilation defines `name`, after upstream's `-` to `_` conversion. */
 	final defined:(name:String) -> Bool;
@@ -102,6 +112,14 @@ class MacroContextIncludeError {
 	  which waits on per-node source ranges (`haxe_ocaml-9sj5p.2`).
 	- `currentPos` is the call's file and the start of its first argument when the parser
 	  recorded one. Upstream gives the whole call's range; that also waits on `haxe_ocaml-9sj5p.2`.
+	- `getLocalImports` exports active `import` directives from `TyperContext.getDirectives()` in
+	  upstream's reverse declaration order (skipping `using`, returning `[]` outside a module).
+	- `getCallArguments` exports raw call-site argument syntax (`MacroBuildFieldsExport`), returning
+	  `null` outside a call (such as init or non-call build hooks).
+	- `getBuildFields` exports the target class's parsed members (`MacroBuildFieldsExport`),
+	  returning `null` outside a build macro, matching Haxe 4.3.7.
+	- `getLocalType` and `getExpectedType` answer via `MacroTypeServices` (returning `null` outside
+	  a typing context without counting `unsupported`).
 	- `defineModule` and `defineType` build parser declarations (`MacroDefinitionImport`) and queue
 	  the module for the request (`MacroState.defineModule`); the expression macro pass types it.
 	  `defineType` defines module `pack.name`, as upstream does.
@@ -133,6 +151,29 @@ class MacroContextHostServices {
 				case MacroContextWire.CURRENT_POS:
 					reader.finish();
 					return MacroContextWire.respondPosition(services.currentPos());
+				case MacroContextWire.GET_LOCAL_IMPORTS:
+					reader.finish();
+					return MacroContextWire.respondImportExprs(services.getLocalImports());
+				case MacroContextWire.GET_CALL_ARGUMENTS:
+					reader.finish();
+					try {
+						return MacroContextWire.respondOptionalExprs(services.getCallArguments());
+					} catch (error:MacroContextExportError) {
+						return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+					}
+				case MacroContextWire.GET_LOCAL_TYPE:
+					reader.finish();
+					return services.types == null ? MacroContextWire.respondAbsent() : services.types.localType();
+				case MacroContextWire.GET_EXPECTED_TYPE:
+					reader.finish();
+					return services.types == null ? MacroContextWire.respondAbsent() : services.types.expectedType();
+				case MacroContextWire.GET_BUILD_FIELDS:
+					reader.finish();
+					try {
+						return MacroContextWire.respondOptionalFields(services.getBuildFields());
+					} catch (error:MacroContextExportError) {
+						return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+					}
 				case MacroContextWire.DEFINED:
 					final name = reader.string();
 					reader.finish();
@@ -289,13 +330,26 @@ class MacroContextHostServices {
 		and, with `typer`, the types at the call site. Type handles of earlier calls become stale.
 	**/
 	public static function forCall(filePath:String, anchor:Null<HxPos>, ?typer:MacroCallTyper, ?baseClassPaths:Array<String>,
-			?onHookRegistered:(kind:String, id:Int) -> Void):MacroContextServices {
+			?onHookRegistered:(kind:String, id:Int) -> Void, ?callArguments:Array<HxExpr>):MacroContextServices {
 		MacroTypeHandles.beginCall();
+		final effectiveCallArguments:Null<Array<HxExpr>> = callArguments != null ? callArguments : (typer == null ? null : typer.callArguments);
 		return {
 			currentPos: () -> {
 				final start = anchor == null || !MacroSyntaxPositions.isKnown(anchor) ? 0 : anchor.getIndex();
 				final position:Position = {file: filePath, min: start, max: start};
 				return position;
+			},
+			getLocalImports: () -> typer == null ? [] : MacroBuildFieldsExport.exportLocalImports(typer.context, filePath),
+			getCallArguments: () -> effectiveCallArguments == null ? null : MacroBuildFieldsExport.exportCallArguments(effectiveCallArguments, filePath,
+				anchor),
+			getBuildFields: () -> {
+				if (typer == null)
+					return null;
+				if (typer.buildFields != null)
+					return typer.buildFields;
+				if (typer.buildTargetClass != null)
+					return MacroBuildFieldsExport.exportClass(typer.buildTargetClass, filePath);
+				return null;
 			},
 			defined: name -> MacroState.contextDefined(defineName(name)),
 			definedValue: name -> MacroState.contextDefinedValue(defineName(name)),
@@ -347,7 +401,7 @@ class MacroContextHostServices {
 					throw new MacroDefinitionError(MacroContextWire.INVALID, error);
 				}
 			},
-			types: typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath)
+			types: typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType)
 		};
 	}
 
