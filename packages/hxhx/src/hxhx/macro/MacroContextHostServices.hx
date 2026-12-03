@@ -277,7 +277,8 @@ class MacroContextHostServices {
 		the compilation's defines in `MacroState`, the modules it defines (`MacroState.defineModule`),
 		and, with `typer`, the types at the call site. Type handles of earlier calls become stale.
 	**/
-	public static function forCall(filePath:String, anchor:Null<HxPos>, ?typer:MacroCallTyper, ?baseClassPaths:Array<String>):MacroContextServices {
+	public static function forCall(filePath:String, anchor:Null<HxPos>, ?typer:MacroCallTyper, ?baseClassPaths:Array<String>,
+			?onHookRegistered:(kind:String, id:Int) -> Void):MacroContextServices {
 		MacroTypeHandles.beginCall();
 		return {
 			currentPos: () -> {
@@ -291,7 +292,12 @@ class MacroContextHostServices {
 			info: (message, position) -> recordMessage("info", message, position, filePath),
 			getMessages: () -> readRecordedMessages(),
 			replaceMessages: messages -> writeRecordedMessages(messages, filePath),
-			registerHook: kind -> allocateHook(kind),
+			registerHook: kind -> {
+				final id = allocateHook(kind);
+				if (onHookRegistered != null)
+					onHookRegistered(kind, id);
+				return id;
+			},
 			registerModuleDependency: (modulePath, externFile) -> MacroState.registerModuleDependency(modulePath, externFile),
 			compilerDefine: (flag, value) -> MacroState.setDefine(defineName(flag), value == null ? "1" : value),
 			compilerAddClassPath: path -> MacroState.addClassPath(path),

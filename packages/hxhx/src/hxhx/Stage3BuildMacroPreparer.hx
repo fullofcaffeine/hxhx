@@ -220,7 +220,7 @@ class Stage3BuildMacroPreparer {
 		}
 
 		try {
-			session = MacroRuntimeMode.openSession(runtimeMode);
+			session = MacroRuntimeMode.openSession(runtimeMode, macroHostClassPaths);
 		} catch (error:String) {
 			throw new Stage3BuildMacroPreparationError("macro runtime required for @:build, but could not be started: " + error);
 		}

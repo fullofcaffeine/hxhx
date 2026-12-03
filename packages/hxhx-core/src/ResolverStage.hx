@@ -276,6 +276,63 @@ class ResolverStage {
 		return selected;
 	}
 
+	static function isPredefinedModulePath(modulePath:String, predefinedPaths:Map<String, Bool>):Bool {
+		if (modulePath == null || modulePath.length == 0)
+			return false;
+		if (predefinedPaths.exists(modulePath))
+			return true;
+		final dot = modulePath.lastIndexOf(".");
+		return dot > 0 && predefinedPaths.exists(modulePath.substr(0, dot));
+	}
+
+	static function collectDirectiveDeps(decl:HxModuleDecl, modulePkg:Null<String>, classPaths:Array<String>, definesMap:haxe.ds.StringMap<String>,
+			sources:CompilerSourceProvider, predefinedPaths:Map<String, Bool>, deps:Array<String>):Void {
+		for (directive in HxModuleDecl.getDirectives(decl)) {
+			final imp = HxModuleDirective.getPath(directive);
+			if (imp.length == 0)
+				continue;
+
+			// Haxe import paths can be relative to the current package. In upstream code it's common
+			// to write `import MyType` (or `import MyMod.SubType`) inside `package unit;`, which
+			// resolves to `unit.MyType` / `unit.MyMod.SubType` if present.
+			//
+			// Bootstrap rule: try the raw import first, then fall back to a same-package prefix.
+			final existsDirect = isPredefinedModulePath(imp, predefinedPaths) || sources.resolveModuleFile(classPaths, imp) != null;
+			if (!existsDirect
+				&& (HxConditionalCompilation.isActiveTargetNativeExternPath(imp, definesMap)
+					|| HxConditionalCompilation.isActiveNativeLibraryExternPath(imp, definesMap)))
+				continue;
+
+			final resolvedImp = {
+				if (existsDirect)
+					imp
+				else {
+					// Only consider a same-package prefix when the import path begins with an uppercase
+					// identifier (module/type). Lowercase-leading paths are typically absolute packages
+					// (e.g. `haxe.ds.List`) and should not be rewritten.
+					final dot = imp.indexOf(".");
+					final head = dot == -1 ? imp : imp.substr(0, dot);
+					final head0 = head.length == 0 ? 0 : head.charCodeAt(0);
+					final headIsUpper = head0 >= "A".code && head0 <= "Z".code;
+					if (headIsUpper && modulePkg != null && modulePkg.length > 0 && !StringTools.startsWith(imp, modulePkg + "."))
+						modulePkg + "." + imp
+					else
+						imp;
+				}
+			}
+
+			if (HxModuleDirective.getKind(directive).match(ImportAll)) {
+				// If the base module doesn't exist as a file, treat this as a package-wildcard import
+				// (`import pack.*`) and ignore it for graph traversal.
+				if (isPredefinedModulePath(resolvedImp, predefinedPaths) || sources.resolveModuleFile(classPaths, resolvedImp) != null)
+					deps.push(resolvedImp);
+				continue;
+			}
+
+			deps.push(resolvedImp);
+		}
+	}
+
 	/**
 		Resolve the explicit roots and standard declarations, without walking their dependencies.
 
@@ -289,22 +346,37 @@ class ResolverStage {
 		- Parse/filter each root exactly as `parseProjectRoots` does.
 		- Do not enqueue imports, same-package heuristics, or qualified type-path heuristics.
 		- `ModuleLoader` can still load dependencies on demand while typing the root surface.
+		- Modules already defined by CLI `--macro` initializers (`predefinedModules`) satisfy matching
+		  roots/imports before disk lookup and are included in the returned resolved module list.
 	**/
 	public static function parseProjectRootsShallow(classPaths:Array<String>, roots:Array<String>, ?defines:haxe.ds.StringMap<String>,
-			?sourceProvider:CompilerSourceProvider, ?macroContext:MacroCompilationContext):Array<ResolvedModule> {
+			?sourceProvider:CompilerSourceProvider, ?macroContext:MacroCompilationContext, ?predefinedModules:Array<ResolvedModule>):Array<ResolvedModule> {
 		final out = new Array<ResolvedModule>();
 		final visited = new Map<String, Bool>();
 		final visitedSourceFiles = new Map<String, Bool>();
+		final predefinedPaths = new Map<String, Bool>();
 		final definesMap = defines == null ? new haxe.ds.StringMap<String>() : defines;
 		final sources = sourceProvider == null ? new CompilerSourceProvider() : sourceProvider;
 
 		final macroDefines = macroContext == null ? MacroCompilationContext.standardMacroModulesOnly() : macroContext;
 
+		if (predefinedModules != null) {
+			for (predef in predefinedModules) {
+				final canonical = ResolvedModule.getModulePath(predef);
+				if (canonical == null || canonical.length == 0)
+					continue;
+				if (sources.resolveModuleFile(classPaths, canonical) != null)
+					throw "init macro defined module `" + canonical + "`, which already exists; adding types to an existing module is not supported yet";
+				predefinedPaths.set(canonical, true);
+				visited.set(canonical, true);
+			}
+		}
+
 		for (root in withStandardTypesRoots(classPaths, roots, sources)) {
 			if (root == null)
 				continue;
 			final modulePath = StringTools.trim(root);
-			if (modulePath.length == 0 || visited.exists(modulePath))
+			if (modulePath.length == 0 || visited.exists(modulePath) || isPredefinedModulePath(modulePath, predefinedPaths))
 				continue;
 			visited.set(modulePath, true);
 
@@ -338,6 +410,10 @@ class ResolverStage {
 			visited.set(canonicalModulePath, true);
 			out.push(new ResolvedModule(canonicalModulePath, filePath, parsed, resolution.toOrigin(modulePath), conditional.getObservation()));
 		}
+		if (predefinedModules != null) {
+			for (predef in predefinedModules)
+				out.push(predef);
+		}
 		return out;
 	}
 
@@ -349,18 +425,46 @@ class ResolverStage {
 		  into the compilation universe even when nothing imports them directly.
 		- Stage3 bring-up models this as "additional resolver roots" so we can validate that
 		  macros can affect the module graph without implementing full DCE/analyzer semantics yet.
+		- Modules defined during CLI `--macro` initialization (`Context.defineModule` /
+		  `Context.defineType`) are registered in `predefinedModules` before disk lookup so explicit
+		  `import pack.Generated;` statements in project sources resolve cleanly instead of failing
+		  with `import_missing`, and imports declared by those generated modules are walked too.
 	**/
 	public static function parseProjectRoots(classPaths:Array<String>, roots:Array<String>, ?defines:haxe.ds.StringMap<String>,
-			?sourceProvider:CompilerSourceProvider, ?macroContext:MacroCompilationContext):Array<ResolvedModule> {
+			?sourceProvider:CompilerSourceProvider, ?macroContext:MacroCompilationContext, ?predefinedModules:Array<ResolvedModule>):Array<ResolvedModule> {
 		final out = new Array<ResolvedModule>();
 		final visited = new Map<String, Bool>();
 		final visitedSourceFiles = new Map<String, Bool>();
+		final predefinedPaths = new Map<String, Bool>();
 		final definesMap = defines == null ? new haxe.ds.StringMap<String>() : defines;
 		final sources = sourceProvider == null ? new CompilerSourceProvider() : sourceProvider;
 
 		final macroDefines = macroContext == null ? MacroCompilationContext.standardMacroModulesOnly() : macroContext;
 
 		final stack = new Array<String>();
+		if (predefinedModules != null) {
+			for (predef in predefinedModules) {
+				final canonical = ResolvedModule.getModulePath(predef);
+				if (canonical == null || canonical.length == 0)
+					continue;
+				if (sources.resolveModuleFile(classPaths, canonical) != null)
+					throw "init macro defined module `" + canonical + "`, which already exists; adding types to an existing module is not supported yet";
+				predefinedPaths.set(canonical, true);
+				visited.set(canonical, true);
+			}
+			for (predef in predefinedModules) {
+				final decl = ResolvedModule.getParsed(predef).getDecl();
+				final predefDeps = new Array<String>();
+				collectDirectiveDeps(decl, HxModuleDecl.getPackagePath(decl), classPaths, definesMap, sources, predefinedPaths, predefDeps);
+				var j = predefDeps.length - 1;
+				while (j >= 0) {
+					final dep = predefDeps[j];
+					if (dep != null && dep.length > 0 && !visited.exists(dep) && !isPredefinedModulePath(dep, predefinedPaths))
+						stack.push(dep);
+					j -= 1;
+				}
+			}
+		}
 		for (r in withStandardTypesRoots(classPaths, roots, sources)) {
 			if (r == null)
 				continue;
@@ -378,6 +482,10 @@ class ResolverStage {
 				continue;
 			if (visited.exists(modulePath))
 				continue;
+			if (isPredefinedModulePath(modulePath, predefinedPaths)) {
+				visited.set(modulePath, true);
+				continue;
+			}
 			visited.set(modulePath, true);
 
 			final resolution = sources.resolveModule(classPaths, modulePath);
@@ -420,51 +528,7 @@ class ResolverStage {
 			out.push(new ResolvedModule(canonicalModulePath, filePath, parsed, resolution.toOrigin(modulePath), conditional.getObservation()));
 
 			final deps = new Array<String>();
-
-			for (directive in HxModuleDecl.getDirectives(decl)) {
-				final imp = HxModuleDirective.getPath(directive);
-				if (imp.length == 0)
-					continue;
-
-				// Haxe import paths can be relative to the current package. In upstream code it's common
-				// to write `import MyType` (or `import MyMod.SubType`) inside `package unit;`, which
-				// resolves to `unit.MyType` / `unit.MyMod.SubType` if present.
-				//
-				// Bootstrap rule: try the raw import first, then fall back to a same-package prefix.
-				final existsDirect = sources.resolveModuleFile(classPaths, imp) != null;
-				if (!existsDirect
-					&& (HxConditionalCompilation.isActiveTargetNativeExternPath(imp, definesMap)
-						|| HxConditionalCompilation.isActiveNativeLibraryExternPath(imp, definesMap)))
-					continue;
-
-				final resolvedImp = {
-					if (existsDirect)
-						imp
-					else {
-						// Only consider a same-package prefix when the import path begins with an uppercase
-						// identifier (module/type). Lowercase-leading paths are typically absolute packages
-						// (e.g. `haxe.ds.List`) and should not be rewritten.
-						final dot = imp.indexOf(".");
-						final head = dot == -1 ? imp : imp.substr(0, dot);
-						final head0 = head.length == 0 ? 0 : head.charCodeAt(0);
-						final headIsUpper = head0 >= "A".code && head0 <= "Z".code;
-						if (headIsUpper && modulePkg != null && modulePkg.length > 0 && !StringTools.startsWith(imp, modulePkg + "."))
-							modulePkg + "." + imp
-						else
-							imp;
-					}
-				}
-
-				if (HxModuleDirective.getKind(directive).match(ImportAll)) {
-					// If the base module doesn't exist as a file, treat this as a package-wildcard import
-					// (`import pack.*`) and ignore it for graph traversal.
-					if (sources.resolveModuleFile(classPaths, resolvedImp) != null)
-						deps.push(resolvedImp);
-					continue;
-				}
-
-				deps.push(resolvedImp);
-			}
+			collectDirectiveDeps(decl, modulePkg, classPaths, definesMap, sources, predefinedPaths, deps);
 
 			// Bootstrap extension: approximate "same-package type resolution" used by the real compiler.
 			//
@@ -506,6 +570,10 @@ class ResolverStage {
 					stack.push(dep);
 				i -= 1;
 			}
+		}
+		if (predefinedModules != null) {
+			for (predef in predefinedModules)
+				out.push(predef);
 		}
 		return out;
 	}

@@ -124,15 +124,36 @@ class M14UndeclaredNameDiagnosticTest {
 	}
 
 	/**
+		The `--hxhx-type-only` diagnostics lane skips `--macro` execution while still running the
+		typer's undeclared-name check; verify it rejects undeclared names when no `--macro` flag is
+		present so the `--macro` fail-open assertions below cannot pass vacuously.
+	**/
+	static function rejectTypeOnly(name:String, source:String):Void {
+		final root = ".tmp/m14_undeclared_names_type_only_" + name;
+		deleteRecursive(root);
+		FileSystem.createDirectory(root);
+		File.saveContent(root + "/Main.hx", source);
+		final code = driverExitCode(root, ["--hxhx-type-only"]);
+		if (code == 0)
+			throw name + ": the type-only driver must fail for an undeclared name";
+		deleteRecursive(root);
+		Sys.println("M14_UNDECLARED_NAMES_TYPE_ONLY_" + name.toUpperCase() + ":PASS");
+	}
+
+	/**
 		A program that upstream accepts, but whose declarations hxhx cannot fully
 		see (a macro can add them, or `import.hx` can bring them in), must not be
-		reported as naming something undeclared. `extra` holds driver-only flags
-		such as `--macro`.
+		reported as naming something undeclared. `extra` holds compiler flags
+		passed to both upstream and hxhx (such as `--macro`), while `driverFlags`
+		holds hxhx-only flags (such as `--hxhx-type-only` when testing the
+		undeclared-name fail-open rule in this interpreted suite without running
+		native init-macro plugins).
 	**/
-	static function accept(name:String, source:String, files:Array<{path:String, source:String}>, ?extra:Array<String>):Void {
+	static function accept(name:String, source:String, files:Array<{path:String, source:String}>, ?extra:Array<String>, ?driverFlags:Array<String>):Void {
 		final root = ".tmp/m14_undeclared_names_open_" + name;
 		writeProgram(root, source, files);
 		final flags = extra == null ? [] : extra;
+		final hxhxFlags = driverFlags == null ? [] : driverFlags;
 		final process = new sys.io.Process("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "--no-output"].concat(flags));
 		process.stdout.readAll();
 		final upstream = process.stderr.readAll().toString();
@@ -144,7 +165,7 @@ class M14UndeclaredNameDiagnosticTest {
 			if (typed != null)
 				throw name + ": hxhx typing must accept the program, got: " + typed;
 		}
-		final code = driverExitCode(root, flags);
+		final code = driverExitCode(root, flags.concat(hxhxFlags));
 		if (code != 0)
 			throw name + ": the no-emit driver must accept the program, exit " + code;
 		deleteRecursive(root);
@@ -192,6 +213,7 @@ class M14UndeclaredNameDiagnosticTest {
 		rejectNoEmit("static_call", main("Nope.foo();"));
 		rejectNoEmit("missing_import", "import does.not.Exist;\n" + main(""));
 		rejectNoEmit("enum_like_value", main("var mode = Run;"));
+		rejectTypeOnly("static_call", main("Nope.foo();"));
 		final buildMacro = {path: "Macros.hx",
 			source: "import haxe.macro.Context;\nimport haxe.macro.Expr;\nclass Macros {\n"
 			+ "\tpublic static macro function build():Array<Field> {\n"
@@ -203,7 +225,12 @@ class M14UndeclaredNameDiagnosticTest {
 		accept("autobuild_parent", "class Main extends Parent {\n\tstatic function main():Void {\n\t\ttrace(Generated);\n\t}\n}\n", [buildMacro, parent]);
 		accept("autobuild_receiver", "class Main extends Parent {\n\tstatic function main():Void {\n\t\ttrace(Generated.Foo);\n\t}\n}\n", [buildMacro, parent]);
 		accept("autobuild_interface", "class Main implements Tagged {\n\tstatic function main():Void {\n\t\ttrace(Generated);\n\t}\n}\n", [buildMacro, tagged]);
-		accept("cli_add_metadata", main("trace(Generated);"), [buildMacro], ["--macro", "addMetadata('@:build(Macros.build())', 'Main')"]);
+		// Real `--macro` execution runs native plugins in `--hxhx-no-emit` and fails closed on
+		// unsupported CLI forms (`haxe_ocaml-9sj5p.7`); this interpreted test asserts the
+		// `ModuleLoader.noteInitializationMacros()` undeclared-name fail-open rule under
+		// `--hxhx-type-only`, which still rejects undeclared names above (`rejectTypeOnly`).
+		accept("cli_add_metadata", main("trace(Generated);"), [buildMacro], ["--macro", "addMetadata('@:build(Macros.build())', 'Main')"],
+			["--hxhx-type-only"]);
 		accept("init_macro_define_type", main("trace(Generated.hi());"), [
 			{
 				path: "Init.hx",
@@ -211,7 +238,7 @@ class M14UndeclaredNameDiagnosticTest {
 				"\t\tContext.onAfterInitMacros(() -> Context.defineType(macro class Generated {\n" +
 				"\t\t\tpublic static function hi():Int return 1;\n\t\t}));\n\t}\n}\n"
 			}
-		], ["--macro", "Init.run()"]);
+		], ["--macro", "Init.run()"], ["--hxhx-type-only"]);
 		accept("import_hx", main("trace(ViaImportHx.fn());"), [
 			{path: "import.hx", source: "import pack.Cfg as ViaImportHx;\n"},
 			{path: "pack/Cfg.hx", source: "package pack;\nclass Cfg {\n\tpublic static function fn():Int return 1;\n}\n"}

@@ -28,8 +28,15 @@ class Stage3HookSupport {
 		for (i in 0...hookIds.length) {
 			try {
 				session.runHook(phase, hookIds[i]);
+			} catch (e:TyperError) {
+				final msg = e.getMessage();
+				if (StringTools.startsWith(msg, TyperStage.RAW_DIAGNOSTIC_PREFIX))
+					return msg.substr(TyperStage.RAW_DIAGNOSTIC_PREFIX.length);
+				return phase + " hook failed: " + e.toString();
 			} catch (e:String) {
 				return phase + " hook failed: " + e;
+			} catch (e:haxe.Exception) {
+				return phase + " hook failed: " + e.message;
 			}
 			CompilationRequestOutput.writeStdoutLine(output, "hook_" + phase + "[" + i + "]=ok");
 		}

@@ -4,6 +4,7 @@ import hxhx.macro.ExprMacroDispatch;
 import hxhx.macro.ProjectMacroPluginWorkerClient;
 import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginClientStarter;
 import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginSessionClient;
+import hxhxmacrohost.MacroDeclarationPlugin;
 import hxhxmacrohost.MacroSyntaxWire;
 
 /**
@@ -37,15 +38,23 @@ class InProcMacroSession {
 	final afterGenerateHooks:Array<Void->Void>;
 	final effectSink:InProcMacroEffectSink;
 	final nativeDeclarations:haxe.ds.StringMap<Bool>;
+	final initPluginClients:Array<ProjectMacroPluginSessionClient>;
+	final initDeclarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
+	final hookWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final pluginStarter:ProjectMacroPluginClientStarter;
+	final baseClassPaths:Null<Array<String>>;
 	var pluginClient:Null<ProjectMacroPluginSessionClient>;
 
-	public function new(?pluginStarter:ProjectMacroPluginClientStarter) {
+	public function new(?pluginStarter:ProjectMacroPluginClientStarter, ?baseClassPaths:Array<String>) {
 		afterTypingHooks = [];
 		onGenerateHooks = [];
 		afterGenerateHooks = [];
 		nativeDeclarations = new haxe.ds.StringMap();
+		initPluginClients = [];
+		initDeclarationWorkers = new haxe.ds.StringMap();
+		hookWorkers = new haxe.ds.StringMap();
 		this.pluginStarter = pluginStarter != null ? pluginStarter : ProjectMacroPluginWorkerClient.start;
+		this.baseClassPaths = baseClassPaths == null ? null : baseClassPaths.copy();
 		pluginClient = null;
 		effectSink = {
 			setDefine: setDefine,
@@ -141,7 +150,29 @@ class InProcMacroSession {
 	}
 
 	public function runHook(kind:String, id:Int):Void {
-		switch (kind == null ? "" : kind) {
+		final normalizedKind = kind == null ? "" : kind;
+		final hookKey = normalizedKind + ":" + id;
+		if (hookWorkers.exists(hookKey)) {
+			final worker = hookWorkers.get(hookKey);
+			if (worker == null)
+				throw "macro.runHook: plugin worker closed for " + normalizedKind + " hook id: " + id;
+			final payload = MacroSyntaxWire.encodeHookCall(normalizedKind, id);
+			final hookFile = "<hook:" + normalizedKind + ">";
+			final services = MacroContextHostServices.forCall(hookFile, null, null, baseClassPaths, (nestedKind, nestedId) -> {
+				hookWorkers.set(nestedKind + ":" + nestedId, worker);
+			});
+			final response = worker.runDeclaration(MacroDeclarationPlugin.HOOK_DISPATCH_KEY, payload,
+				contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			if (MacroSyntaxWire.isFailure(response)) {
+				final failure = MacroSyntaxWire.decodeFailureDetails(response);
+				if (failure.position != null)
+					throw reportedAt(failure.message, failure.position, hookFile);
+				throw failure.message;
+			}
+			MacroSyntaxWire.decodeInitResult(response);
+			return;
+		}
+		switch (normalizedKind) {
 			case "afterTyping":
 				if (id < 0 || id >= afterTypingHooks.length)
 					throw "macro.runHook: unknown afterTyping hook id: " + id;
@@ -228,8 +259,13 @@ class InProcMacroSession {
 			final payload = MacroSyntaxWire.encodeArguments(arguments);
 			// The plugin worker forwards `haxe.macro.Context.*` host requests synchronously back to
 			// this call's `MacroContextHostServices`.
-			final services = MacroContextHostServices.forCall(request.getFilePath(), positions.getAnchor(), request.getTyper());
-			final response = pluginClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			final activeClient = pluginClient;
+			final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
+				hookWorkers.set(kind + ":" + id, activeClient);
+			};
+			final services = MacroContextHostServices.forCall(request.getFilePath(), positions.getAnchor(), request.getTyper(), baseClassPaths,
+				onHookRegistered);
+			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
 				if (failure.position != null)
@@ -260,14 +296,71 @@ class InProcMacroSession {
 	}
 
 	/**
-		Load one validated project-macro plugin into a fresh self-spawned `hxhx` worker process,
-		closing any earlier worker first (`haxe_ocaml-xc4n6`).
+		Load one validated project-macro plugin for CLI `--macro` initialization into its own
+		worker process, independent of the expression-macro worker.
 
-		A session keeps at most one active plugin worker. When a multi-round macro pass discovers
-		declarations called by generated modules, `Stage3ProjectMacroPlugins` builds one union plugin
-		for all discovered declarations and replaces the Round-1 worker here. Because Dynlink runs
-		exclusively inside the worker child process, the parent compiler's global runtime tables are
-		never mutated, and every macro call within a round shares one clean macro-VM static state.
+		Keeping init workers separate from `pluginClient` ensures that loading or reloading an
+		expression-macro plugin during multi-round expansion never kills an init worker or discards
+		hooks (such as `Context.onGenerate`) registered by `--macro Macro.init()`. Earlier init
+		workers also stay alive when a chained `--macro` loads a second plugin after
+		`Compiler.addClassPath`, and all init workers close together on `session.close()`.
+	**/
+	public function loadInitNativeModule(modulePath:String, pluginId:String):Array<String> {
+		final started = pluginStarter(modulePath, pluginId);
+		initPluginClients.push(started);
+		for (declaration in started.declarations)
+			initDeclarationWorkers.set(declaration, started);
+		return started.declarations.copy();
+	}
+
+	/**
+		Invoke one `--macro` initialization declaration registered by a loaded init plugin.
+
+		Constant arguments travel as `haxe.macro.Expr` payloads (matching `Stage3OcamlMacroPluginEntry`'s
+		generated init adapter), and any `haxe.macro.Context.*` / `Compiler.*` calls made during
+		execution route synchronously back through `MacroContextHostServices`.
+	**/
+	public function runInitDeclaration(key:String, arguments:Array<haxe.macro.Expr.ExprDef>):String {
+		final activeClient = initDeclarationWorkers.get(key);
+		if (activeClient == null)
+			throw "no loaded project init macro plugin provides declaration `" + key + "`";
+		final callSite = "<--macro>: init macro " + key + ": ";
+		final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
+			hookWorkers.set(kind + ":" + id, activeClient);
+		};
+		try {
+			final constantPosition:haxe.macro.Expr.Position = {file: "<--macro>", min: 0, max: 0};
+			final wireArguments:Array<haxe.macro.Expr> = arguments == null ? [] : [
+				for (arg in arguments)
+					{expr: arg, pos: constantPosition}
+			];
+			final payload = MacroSyntaxWire.encodeArguments(wireArguments);
+			final services = MacroContextHostServices.forCall("<--macro>", null, null, baseClassPaths, onHookRegistered);
+			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			if (MacroSyntaxWire.isFailure(response)) {
+				final failure = MacroSyntaxWire.decodeFailureDetails(response);
+				if (failure.position != null)
+					throw reportedAt(failure.message, failure.position, "<--macro>");
+				throw "the macro failed: " + failure.message;
+			}
+			return MacroSyntaxWire.decodeInitResult(response);
+		} catch (error:TyperError) {
+			throw error;
+		} catch (error:String) {
+			throw callSite + error;
+		} catch (error:haxe.Exception) {
+			throw callSite + error.message;
+		}
+	}
+
+	/**
+		Load one validated project-macro plugin into a fresh self-spawned `hxhx` worker process,
+		closing any earlier expression-macro worker first (`haxe_ocaml-xc4n6`).
+
+		When a multi-round macro pass discovers declarations called by generated modules,
+		`Stage3ProjectMacroPlugins` builds one union plugin for all discovered declarations and
+		replaces the Round-1 worker here without closing `initPluginClient` or discarding hooks
+		registered by CLI `--macro` init calls.
 	**/
 	public function loadNativeModule(modulePath:String, pluginId:String):Array<String> {
 		closePluginClient();
@@ -279,12 +372,31 @@ class InProcMacroSession {
 		return started.declarations.copy();
 	}
 
+	function removeHooksOwnedBy(worker:ProjectMacroPluginSessionClient):Void {
+		final toRemove = new Array<String>();
+		for (key => owner in hookWorkers)
+			if (owner == worker)
+				toRemove.push(key);
+		for (key in toRemove)
+			hookWorkers.remove(key);
+	}
+
 	function closePluginClient():Void {
 		if (pluginClient != null) {
 			final active = pluginClient;
 			pluginClient = null;
+			removeHooksOwnedBy(active);
 			active.close();
 		}
+	}
+
+	function closeInitPluginClients():Void {
+		for (active in initPluginClients) {
+			removeHooksOwnedBy(active);
+			active.close();
+		}
+		initPluginClients.resize(0);
+		initDeclarationWorkers.clear();
 	}
 
 	public function setDefine(name:String, value:String):Void {
@@ -327,7 +439,9 @@ class InProcMacroSession {
 
 	public function close():Void {
 		closePluginClient();
+		closeInitPluginClients();
 		nativeDeclarations.clear();
+		hookWorkers.clear();
 	}
 
 	static function parseIncludeStringLiteralArg(s:String):Null<String> {

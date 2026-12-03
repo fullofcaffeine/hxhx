@@ -133,7 +133,7 @@ class NativeMacroModuleHostAbi {
 		identifiers with at least an owner type and a method. Owners under `haxe.macro.` are the
 		standard macro API and are reserved; a project plugin cannot register them.
 	**/
-	static function requireDeclarationKey(declaration:String, sourceLabel:String):Void {
+	public static function requireDeclarationKey(declaration:String, sourceLabel:String):Void {
 		final parts = declaration.split(".");
 		var valid = parts.length >= 2;
 		for (part in parts) {

@@ -437,12 +437,42 @@ class Stage3Compiler {
 		final runHaxelibMacros = isTrueEnv("HXHX_RUN_HAXELIB_MACROS");
 
 		final macroHostClassPaths = Stage3SetupSupport.macroHostClassPaths(parsedClassPaths, libsResolved, cwd);
+		final macroStandardRoot = Stage1Args.getStandardLibraryRoot(parsed).length == 0 ? "" : absFromCwd(cwd, Stage1Args.getStandardLibraryRoot(parsed));
 
 		if (!requestContext.checkpoint("macros"))
 			return CompilationRequestContext.CANCELLED_EXIT_CODE;
 		final hadConfiguredExternalMacroHost = hasConfiguredExternalMacroHostExe();
+		#if hxhx_stage0_no_expr_macros
 		final cliMacroRun = Stage3MacroHostSupport.runCliMacrosIfNeeded(macroRuntimeMode, typeOnly, hadConfiguredExternalMacroHost, parsedMacros, exprMacros,
 			runHaxelibMacros, libMacros, macroHostClassPaths, requestOutput);
+		#else
+		final preMacroClassPaths = Stage3SetupSupport.projectClassPaths({
+			explicitPaths: Stage1Args.getExplicitClassPaths(parsed),
+			libraries: libsResolved,
+			cwd: cwd,
+			standardRoot: Stage1Args.getStandardLibraryRoot(parsed),
+			targetDefine: backendTargetDefine
+		});
+		final preMacroDefines = try {
+			Stage3SetupSupport.buildDefinesMap(allDefines, backendTargetDefine, backendId);
+		} catch (e:String) {
+			return error(e);
+		}
+		hxhx.macro.MacroState.setCompilationDefines(preMacroDefines);
+		final preMacroClassPathLists = Stage3ProjectMacroPlugins.classPathsFor(preMacroClassPaths, hxhx.macro.MacroState.getGeneratedHxDir(),
+			macroStandardRoot);
+		final initMacroInputs:Stage3ProjectMacroPlugins.Stage3ProjectMacroPluginInputs = {
+			macroClassPaths: preMacroClassPathLists.macroClassPaths,
+			classPaths: preMacroClassPathLists.keyClassPaths,
+			defines: allDefines,
+			cwd: cwd,
+			cacheRoot: g.macroCacheRoot.length == 0 ? "" : absFromCwd(cwd, g.macroCacheRoot),
+			standardRoot: macroStandardRoot
+		};
+		final cliMacroRun = Stage3InitMacroPlugins.runCliMacrosIfNeeded(macroRuntimeMode, typeOnly, hadConfiguredExternalMacroHost,
+			requestContext.isServerRequest, g.macroClassPaths.length > 0, parsedMacros, exprMacros, runHaxelibMacros, libMacros, macroHostClassPaths,
+			initMacroInputs, requestOutput);
+		#end
 		if (cliMacroRun.error != null) {
 			return error(cliMacroRun.error);
 		}
@@ -485,16 +515,23 @@ class Stage3Compiler {
 		// Project macros see these defines through haxe.macro.Context (defined, parse).
 		hxhx.macro.MacroState.setCompilationDefines(definesMap);
 
-		// A project-macro plugin build compiles the classes that declare its listed macros.
+		// A project-macro plugin build compiles the classes that declare its listed expression/init macros
+		// (plus `haxe.macro.Context` when hook dispatch is enabled).
 		final roots = roots0.concat(hxhx.macro.MacroState.listIncludedModules())
-			.concat(backend.ocaml.Stage3OcamlMacroPluginEntry.ownerTypePaths(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE)));
+			.concat(backend.ocaml.Stage3OcamlMacroPluginEntry.ownerTypePathsFor(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE),
+				definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.INIT_DECLARATIONS_DEFINE),
+				backend.ocaml.Stage3OcamlMacroPluginEntry.hookRunnerEnabled(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE))));
 		if (!requestContext.checkpoint("resolution"))
 			return CompilationRequestContext.CANCELLED_EXIT_CODE;
+		// Drain modules defined by `--macro` initialization (`Context.defineModule` / `defineType`)
+		// before resolution so explicit `import pack.Generated;` statements resolve cleanly and
+		// generated modules' own imports are included in the module graph.
+		final initDefinedModules = hxhx.macro.MacroState.drainDefinedModules();
 		final resolved = try {
 			if (noEmit && !typeOnly)
-				ResolverStage.parseProjectRootsShallow(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext)
+				ResolverStage.parseProjectRootsShallow(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext, initDefinedModules)
 			else
-				ResolverStage.parseProjectRoots(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext);
+				ResolverStage.parseProjectRoots(classPaths, roots, definesMap, requestContext.sourceProvider, macroContext, initDefinedModules);
 		} catch (e:TyperError) {
 			closeMacroSession();
 			return error("resolve failed: " + formatException(e));
@@ -560,7 +597,6 @@ class Stage3Compiler {
 			closeMacroSession();
 			return error("expression macro expansion requested (HXHX_EXPR_MACROS), but no macro host session is available");
 		}
-		final macroStandardRoot = Stage1Args.getStandardLibraryRoot(parsed).length == 0 ? "" : absFromCwd(cwd, Stage1Args.getStandardLibraryRoot(parsed));
 		#if hxhx_stage0_no_expr_macros
 		if (expressionMacroSession != null) {
 			closeMacroSession();

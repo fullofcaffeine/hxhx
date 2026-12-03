@@ -22,6 +22,8 @@ class M14ExpressionMacroSourceTraversalTest {
 				};
 			},
 			loadProjectMacroPlugin: (_, _) -> throw "unexpected project macro plugin load",
+			loadInitMacroPlugin: (_, _) -> throw "unexpected init macro plugin load",
+			runInitDeclaration: (_, _) -> throw "unexpected init macro run",
 			close: () -> {}
 		};
 		final allowed = new haxe.ds.StringMap<Bool>();

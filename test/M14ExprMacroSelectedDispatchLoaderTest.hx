@@ -37,6 +37,8 @@ class M14ExprMacroSelectedDispatchLoaderTest {
 				answer(request);
 			},
 			loadProjectMacroPlugin: (_, _) -> throw "unexpected project macro plugin load",
+			loadInitMacroPlugin: (_, _) -> throw "unexpected init macro plugin load",
+			runInitDeclaration: (_, _) -> throw "unexpected init macro run",
 			close: () -> {}
 		};
 	}

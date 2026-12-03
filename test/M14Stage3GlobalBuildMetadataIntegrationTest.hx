@@ -104,6 +104,8 @@ class M14Stage3GlobalBuildMetadataIntegrationTest {
 			expandExpr: function(expr):String return expr,
 			expandSelected: function(_):hxhx.macro.ExprMacroDispatch.ExprMacroDispatchResult return Unavailable("test session"),
 			loadProjectMacroPlugin: (_, _) -> throw "unexpected project macro plugin load",
+			loadInitMacroPlugin: (_, _) -> throw "unexpected init macro plugin load",
+			runInitDeclaration: (_, _) -> throw "unexpected init macro run",
 			close: function():Void sessionClosed = true
 		};
 		final request = hxhx.CompilationRequestContext.direct();
@@ -128,6 +130,8 @@ class M14Stage3GlobalBuildMetadataIntegrationTest {
 			expandExpr: function(expr):String return expr,
 			expandSelected: function(_):hxhx.macro.ExprMacroDispatch.ExprMacroDispatchResult return Unavailable("test session"),
 			loadProjectMacroPlugin: (_, _) -> throw "unexpected project macro plugin load",
+			loadInitMacroPlugin: (_, _) -> throw "unexpected init macro plugin load",
+			runInitDeclaration: (_, _) -> throw "unexpected init macro run",
 			close: function():Void {}
 		};
 		final failingRequest = hxhx.CompilationRequestContext.server(1);
@@ -154,6 +158,8 @@ class M14Stage3GlobalBuildMetadataIntegrationTest {
 			expandExpr: function(expr):String return expr,
 			expandSelected: function(_):hxhx.macro.ExprMacroDispatch.ExprMacroDispatchResult return Unavailable("test session"),
 			loadProjectMacroPlugin: (_, _) -> throw "unexpected project macro plugin load",
+			loadInitMacroPlugin: (_, _) -> throw "unexpected init macro plugin load",
+			runInitDeclaration: (_, _) -> throw "unexpected init macro run",
 			close: function():Void {}
 		};
 		final cancelledRequest = hxhx.CompilationRequestContext.server(2);

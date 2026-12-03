@@ -590,6 +590,25 @@ require_line runtime_type '^expr_macros_expanded=1$'
 diff -u "$RUNTIME_TYPE_DIR/expected.stdout" "$ARTIFACT_DIR/runtime_type.stdout"
 echo "PROJECT_MACRO_MODULE_RUNTIME_TYPE:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
 
+# CLI `--macro` project init execution + compiler hooks (`onAfterTyping`, `onGenerate` with
+# `Context.filterMessages` on `enum Message`, `onAfterGenerate`), `Compiler.define`, and
+# `Context.defineType` during init: the native binary prints what upstream Haxe 4.3.7 prints.
+INIT_DIR="$ROOT/test/fixtures/project-macro-init"
+(
+  cd "$INIT_DIR"
+  haxe oracle.hxml
+) >"$ARTIFACT_DIR/init.oracle.stdout" 2>"$ARTIFACT_DIR/init.oracle.stderr"
+diff -u "$INIT_DIR/expected.stdout" "$ARTIFACT_DIR/init.oracle.stdout"
+compile_app init "$INIT_DIR/src" Main --macro 'InitMacros.init("alpha", 7)' --hxhx-macro-cache "$CACHE_DIR"
+require_line init '^project_macro_init_plugin=(built|reused)$'
+require_line init '^macro_run\[0\]=ok$'
+require_line init '^hook_afterTyping\[0\]=ok$'
+require_line init '^hook_onGenerate\[0\]=ok$'
+require_line init '^hook_afterGenerate\[0\]=ok$'
+"$WORK_DIR/app-init/out.exe" >"$ARTIFACT_DIR/init.stdout" 2>"$ARTIFACT_DIR/init.stderr"
+diff -u "$INIT_DIR/expected.stdout" "$ARTIFACT_DIR/init.stdout"
+echo "PROJECT_MACRO_MODULE_INIT:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
+
 {
   echo "candidate_commit=$CANDIDATE_COMMIT"
   echo "hxhx_bin=$HXHX_BIN_RESOLVED"
