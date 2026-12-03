@@ -599,12 +599,26 @@ class TyperContext {
 		final declared = identity == null ? null : index.getTypeUsing(identity.getCanonicalName());
 		if (declared == null)
 			return providers;
-		for (path in declared.paths) {
+		var pathOffset = declared.paths.length - 1;
+		while (pathOffset >= 0) {
+			final path = declared.paths[pathOffset];
 			if (loader != null)
-				loader.ensureDeclarationAvailable(path, declared.context);
-			final provider = index.resolveNominalProvider(path, declared.context);
-			if (provider != null)
-				providers.push(provider);
+				loader.ensureModuleAvailable(path);
+			final moduleProviders = index.resolveModuleUsingProviders(path);
+			if (moduleProviders.length > 0) {
+				var providerOffset = moduleProviders.length - 1;
+				while (providerOffset >= 0) {
+					providers.push(moduleProviders[providerOffset]);
+					providerOffset--;
+				}
+			} else {
+				if (loader != null)
+					loader.ensureDeclarationAvailable(path, declared.context);
+				final provider = index.resolveNominalProvider(path, declared.context);
+				if (provider != null)
+					providers.push(provider);
+			}
+			pathOffset--;
 		}
 		return providers;
 	}

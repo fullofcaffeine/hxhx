@@ -25,6 +25,16 @@ class TyTypeDeclarationCatalog {
 	public function get(canonicalName:String):Null<TyTypeDeclaration>
 		return byName.get(canonicalName);
 
+	/**
+		Return every declaration (nominal or alias) belonging to one module in
+		registration order. Callers receive a copy so they cannot mutate catalog state.
+	**/
+	public function getByModule(modulePath:String):Array<TyTypeDeclaration> {
+		if (modulePath == null || modulePath.length == 0 || !byModule.exists(modulePath))
+			return [];
+		return byModule.get(modulePath).copy();
+	}
+
 	public function add(declaration:TyTypeDeclaration):Void {
 		final key = declaration.getCanonicalName();
 		// Re-registering an already loaded header must not replace retained identities.

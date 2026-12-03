@@ -244,6 +244,27 @@ class ModuleLoader extends LazyTypeLoader {
 		return declaration;
 	}
 
+	/**
+		Load one module by its exact module path and prepare its declaration dependencies
+		and signatures. Returns true when `modulePath` names a loaded module; secondary-type
+		fallbacks still prepare their owning module so a subsequent declaration lookup finds
+		ready targets without treating the subtype path as a module.
+	**/
+	override public function ensureModuleAvailable(modulePath:String):Bool {
+		if (modulePath == null)
+			return false;
+		final raw = StringTools.trim(modulePath);
+		if (raw.length == 0)
+			return false;
+		var module = loadModuleHeadersByPath(raw, true);
+		if (module == null && index != null)
+			module = index.getRegisteredModule(raw);
+		if (module == null)
+			return false;
+		prepareSignatureDependencies(module);
+		return ResolvedModule.getModulePath(module) == raw;
+	}
+
 	/** Discover source headers without recursively publishing another module's signatures. */
 	function declarationHeadersAvailable(path:String, context:TyTypeResolutionContext):Null<TyTypeDeclaration> {
 		var hit = index.resolveTypeDeclaration(path, context, module -> {

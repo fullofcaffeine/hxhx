@@ -583,23 +583,28 @@ class TyperStage {
 	}
 
 	/**
-		Resolve the type named by one `using` directive in its source module.
+		Resolve the single type or typedef alias named by one `using` directive.
 
-		A one-segment directive can name a secondary type declared in the same
-		module. Its canonical identity includes that module (`Main.Helper`), so a
-		direct full-name lookup alone is insufficient. Ordinary type-path
-		resolution preserves that source meaning while still enforcing visibility.
+		This handles direct type/alias paths such as `using mod.Tools.Alias;` and
+		same-module secondary declarations (`using Main.Helper;` or `using Helper;`).
+		Resolution goes through the shared `TyTypeDeclarationCatalog` and
+		`TyperIndex.resolveNominalProvider`, enforcing declaration visibility and
+		resolving typedef chains transitively without consulting `import` directives.
 	**/
-	static function usingDirectiveProvider(path:String, packagePath:String, modulePath:String, sourceDirectives:Array<HxModuleDirective>, index:TyperIndex,
-			loader:ModuleLoader):Null<TyNominalInfo> {
+	static function usingDirectiveProvider(path:String, packagePath:String, modulePath:String, index:TyperIndex, loader:ModuleLoader):Null<TyNominalInfo> {
 		if (index == null || path == null || path.length == 0)
 			return null;
-		var provider = index.resolveTypePath(path, packagePath, sourceDirectives, null, modulePath);
-		if (provider == null && loader != null) {
-			loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
-			provider = index.resolveTypePath(path, packagePath, sourceDirectives, null, modulePath);
-		}
-		return provider;
+		final context:TyTypeDeclaration.TyTypeResolutionContext = {
+			packagePath: packagePath == null ? "" : packagePath,
+			modulePath: modulePath == null ? "" : modulePath,
+			directives: [],
+			filePath: "<using directive>",
+			position: HxPos.unknown(),
+			parameters: []
+		};
+		if (loader != null)
+			loader.ensureDeclarationAvailable(path, context);
+		return index.resolveNominalProvider(path, context);
 	}
 
 	static function providerDefinesStaticMember(provider:TyNominalInfo, memberName:String):Bool {
@@ -626,6 +631,51 @@ class TyperStage {
 		return index.getByModulePath(path);
 	}
 
+	/**
+		Load one module path (including typedef-only modules such as `haxe.macro.Tools`)
+		and return every nominal static-extension provider it exposes in source order.
+	**/
+	static function moduleUsingProviders(path:String, index:TyperIndex, loader:ModuleLoader):Array<TyNominalInfo> {
+		if (path == null || path.length == 0 || index == null)
+			return [];
+		if (loader != null)
+			loader.ensureModuleAvailable(path);
+		return index.resolveModuleUsingProviders(path);
+	}
+
+	/**
+		Find a private declaration from another module named directly by `using`.
+
+		Module-level `using M;` skips private declarations silently as Haxe 4.3.7 does,
+		even when `M` contains a private declaration sharing the module's name. Direct
+		subtype references (`using M.Priv;`) fail with `Cannot access private type`.
+	**/
+	static function inaccessibleUsingDeclaration(path:String, packagePath:String, modulePath:String, index:TyperIndex):Null<TyTypeDeclaration> {
+		if (index == null || path == null || path.length == 0)
+			return null;
+		function check(candidate:String):Null<TyTypeDeclaration> {
+			final exact = index.getTypeDeclaration(candidate);
+			if (exact != null
+				&& exact.getVisibility() != HxVisibility.Public
+				&& exact.getModulePath() != candidate
+				&& exact.getModulePath() != modulePath)
+				return exact;
+			return null;
+		}
+		final direct = check(path);
+		if (direct != null)
+			return direct;
+		var enclosing = packagePath == null ? "" : StringTools.trim(packagePath);
+		while (enclosing.length > 0) {
+			final hit = check(enclosing + "." + path);
+			if (hit != null)
+				return hit;
+			final dot = enclosing.lastIndexOf(".");
+			enclosing = dot < 0 ? "" : enclosing.substr(0, dot);
+		}
+		return null;
+	}
+
 	static function providerIdentities(providers:Array<TyNominalInfo>):Array<TyNominalTypeId> {
 		return providers == null ? [] : [for (provider in providers) provider.getIdentity()];
 	}
@@ -637,7 +687,7 @@ class TyperStage {
 		class as "Class<haxe.Json> has no field nope". Package wildcards
 		(`import pkg.*`) stay lenient: upstream accepts an empty package.
 	**/
-	static function requireResolvedDirectives(parsed:ParsedModule, resolved:Array<TyModuleDirective>, packagePath:String, index:TyperIndex,
+	static function requireResolvedDirectives(parsed:ParsedModule, resolved:Array<TyModuleDirective>, packagePath:String, modulePath:String, index:TyperIndex,
 			loader:ModuleLoader):Void {
 		final sourceDirectives = [for (directive in resolved) directive.getSource()];
 		for (directive in resolved) {
@@ -645,6 +695,15 @@ class TyperStage {
 				continue;
 			final source = directive.getSource();
 			final path = HxModuleDirective.getPath(source);
+			if (HxModuleDirective.getKind(source).match(Using)) {
+				final inaccessible = inaccessibleUsingDeclaration(path, packagePath, modulePath, index);
+				if (inaccessible != null)
+					throw new TyperError(parsed.getFilePath(), TyDirectivePosition.find(parsed.getSource(), path),
+						"Cannot access private type "
+						+ inaccessible.getShortName()
+						+ " in module "
+						+ inaccessible.getModulePath());
+			}
 			// Nominal resolution does not select type aliases, such as the
 			// `haxe.macro.Type.TypedExpr` typedef that std `Context` imports.
 			final context:TyTypeDeclaration.TyTypeResolutionContext = {
@@ -692,11 +751,11 @@ class TyperStage {
 			final path = HxModuleDirective.getPath(source);
 			switch (HxModuleDirective.getKind(source)) {
 				case Using:
-					final moduleProviders = moduleDirectiveProviders(path, packagePath, sourceDirectives, index, loader);
+					final moduleProviders = moduleUsingProviders(path, index, loader);
 					if (moduleProviders.length > 0) {
 						out.push(new TyModuleDirective(source, UsingType, providerIdentities(moduleProviders)));
 					} else {
-						final provider = usingDirectiveProvider(path, packagePath, modulePath, sourceDirectives, index, loader);
+						final provider = usingDirectiveProvider(path, packagePath, modulePath, index, loader);
 						out.push(provider == null ? new TyModuleDirective(source,
 							Unresolved) : new TyModuleDirective(source, UsingType, [provider.getIdentity()]));
 					}
@@ -884,7 +943,7 @@ class TyperStage {
 		// `--macro` initializers, or a loaded build macro cannot prove that an import
 		// names nothing; see TyperContext.hasDeclarationLoader.
 		if (index != null && loader != null && loader.declarationsAreComplete() && !index.hasBuildMacro())
-			requireResolvedDirectives(parsed, resolvedDirectives, packagePath, index, loader);
+			requireResolvedDirectives(parsed, resolvedDirectives, packagePath, modulePath, index, loader);
 		TyClassArgumentBounds.validateDeclarations(parsed, modulePath, index, (expected, supplied) -> constraintAccepts(expected, supplied, index));
 		final mainClass = HxModuleDecl.getMainClass(declaration);
 		final typedClasses = new Array<TypedClass>();
