@@ -1157,6 +1157,11 @@ class HxParser {
 				return PUnsupportedPattern(PWildcard);
 		}
 
+		// `packages/hxhx-macro-host` compiles `HxParser` for runtime `Context.parse` snippets
+		// (including during macro-context typechecks where `haxe.macro.Expr.Position` is opaque),
+		// and never lowers `case macro <expr>:` patterns. Keep `MacroPatternLowering` and its
+		// compiler-side reification graph out of macro-host / `#if macro` builds.
+		#if (!hxhx_macro_host && !macro)
 		final start = currentIndex();
 		final sub = new HxParser(source.substr(start), true);
 		final atPatternBoundary = () -> sub.cur.kind.match(TColon | TComma | TRParen | TRBrace | TKeyword(KIf) | TEof)
@@ -1181,6 +1186,7 @@ class HxParser {
 			if (StringTools.startsWith(error, "Unrecognized pattern"))
 				fail(error);
 		}
+		#end
 
 		var parenDepth = 0;
 		var bracketDepth = 0;
