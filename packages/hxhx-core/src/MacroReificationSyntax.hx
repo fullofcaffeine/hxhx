@@ -29,7 +29,8 @@ import MacroReificationLowering.MacroReificationHole;
 	- `EConst(CIdent("<hole>"))` stands for an expression, identifier, block, array, or value
 	  splice; `ECall(f, [<array hole>])`, `EArrayDecl([<array hole>])` and `EBlock([<array hole>])`
 	  splice the payload list itself, as upstream does for a sole `$a{}`;
-	- a field name or a `TypePath.name` that is a placeholder stands for `o.$name` / `new $tp()`;
+	- a field name, variable name, or `TypePath.name` that is a placeholder stands for `o.$name` /
+	  `var $vname` / `new $tp()`;
 	- `EMeta({name: ":pos", params: [<position hole>]}, e)` applies `@:pos(p)` to `e`.
 **/
 class MacroReificationSyntax {
@@ -235,7 +236,7 @@ class MacroReificationSyntax {
 		};
 	}
 
-	/** `o.$name` carries the authored name expression; any other field is its literal text. */
+	/** `o.$name` and `var $vname` carry the authored name expression; any other name is its literal text. */
 	function fieldName(field:String):HxExpr {
 		if (StringTools.startsWith(field, MacroReificationLowering.FIELD_SPLICE_PREFIX))
 			return EIdent(field.substr(MacroReificationLowering.FIELD_SPLICE_PREFIX.length));
@@ -293,9 +294,16 @@ class MacroReificationSyntax {
 	function objectField(value:ObjectField):HxExpr
 		return record(["field", "expr", "quotes"], [str(value.field), expr(value.expr), quoteStatus(value.quotes)]);
 
+	/**
+		Build the `haxe.macro.Var` record for one `EVars` declarator.
+
+		Literal variable names emit string literals; spliced names (`macro var $vname = ...`,
+		`macro final $vname = ...`) go through `fieldName` so they emit the authored identifier
+		expression (`EIdent(vname)`) that supplies the variable name string at macro run time.
+	**/
 	function variable(value:Var):HxExpr {
 		return record(["name", "namePos", "type", "expr", "isFinal", "isStatic", "meta"], [
-			str(value.name),
+			fieldName(value.name),
 			optionalPosition(value.namePos),
 			optionalType(value.type),
 			optionalExpr(value.expr),

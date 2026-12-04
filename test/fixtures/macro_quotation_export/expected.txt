@@ -68,3 +68,15 @@ macro $v{(f:Float)}
   => ({ expr : EConst(CFloat(f)), pos : { file : "Probe.txt", min : 8, max : 19 } } : haxe.macro.Expr)
 macro $v{123i64}
   => ({ expr : EConst(CInt("123", "i64")), pos : { file : "Probe.txt", min : 8, max : 16 } } : haxe.macro.Expr)
+macro var $vname = $e
+  => ({ expr : EVars([{ name : vname, namePos : { file : "Probe.txt", min : 10, max : 16 }, type : null, expr : e, isFinal : false, isStatic : false, meta : [] }]), pos : { file : "Probe.txt", min : 6, max : 9 } } : haxe.macro.Expr)
+macro final $vname = 1
+  => ({ expr : EVars([{ name : vname, namePos : { file : "Probe.txt", min : 12, max : 18 }, type : null, expr : { expr : EConst(CInt("1", null)), pos : { file : "Probe.txt", min : 21, max : 22 } }, isFinal : true, isStatic : false, meta : [] }]), pos : { file : "Probe.txt", min : 6, max : 11 } } : haxe.macro.Expr)
+macro var $a = 1, $b:Int = 2
+  => ({ expr : EVars([{ name : a, namePos : { file : "Probe.txt", min : 10, max : 12 }, type : null, expr : { expr : EConst(CInt("1", null)), pos : { file : "Probe.txt", min : 15, max : 16 } }, isFinal : false, isStatic : false, meta : [] }, { name : b, namePos : { file : "Probe.txt", min : 18, max : 20 }, type : TPath({ pack : [], name : "Int", params : [] }), expr : { expr : EConst(CInt("2", null)), pos : { file : "Probe.txt", min : 27, max : 28 } }, isFinal : false, isStatic : false, meta : [] }]), pos : { file : "Probe.txt", min : 6, max : 9 } } : haxe.macro.Expr)
+macro var $vname:Int
+  => ({ expr : EVars([{ name : vname, namePos : { file : "Probe.txt", min : 10, max : 16 }, type : TPath({ pack : [], name : "Int", params : [] }), expr : null, isFinal : false, isStatic : false, meta : [] }]), pos : { file : "Probe.txt", min : 6, max : 9 } } : haxe.macro.Expr)
+macro { var $vname = $e; }
+  => ({ expr : EBlock([{ expr : EVars([{ name : vname, namePos : { file : "Probe.txt", min : 12, max : 18 }, type : null, expr : e, isFinal : false, isStatic : false, meta : [] }]), pos : { file : "Probe.txt", min : 8, max : 24 } }]), pos : { file : "Probe.txt", min : 6, max : 26 } } : haxe.macro.Expr)
+macro @:pos(p) var $vname = $e
+  => ({ expr : EVars([{ name : vname, namePos : p, type : null, expr : e, isFinal : false, isStatic : false, meta : [] }]), pos : p } : haxe.macro.Expr)

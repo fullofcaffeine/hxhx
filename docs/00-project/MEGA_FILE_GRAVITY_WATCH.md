@@ -38,6 +38,10 @@ On November 23, 2026, the HxParser count was refreshed for parser parity
 oracle (regex literals, `var a, b` groups, `return if`) next to the ordinary
 lowering. The planned stage B moves those lowerings into a separate pass, which
 would make the parser smaller again.
+On December 4, 2026, the HxParser count was refreshed to 5,479 lines after
+cumulative parser and macro-quotation parity additions (`#316`, `#319`, `#345`,
+and `macro var $name` splices in `#353`); the stage B lowering extraction
+remains the plan to shrink `HxParser.hx`.
 The guard allows small drift but asks for this table to be refreshed when a
 watched file moves by more than 250 lines.
 
@@ -46,7 +50,7 @@ watched file moves by more than 250 lines.
 | `packages/hxhx-core/src/backend/source/SourceTargetCommon.hx` | 19,846 | Multiple source/native target families share one backend surface. Target-specific runtime/API shims can quietly become common-backend behavior. |
 | `packages/hxhx-core/src/backend/cpp/CppTargetCore.hx` | 25,549 | Fixed prelude assembly lives in `CppProgramPrelude`, and known standard-library carrier signatures live in `CppKnownStdlibSignatures`; rendering, helper reachability, runtime support coordination, type-flow inference, and smoke support still make this a red hotspot. |
 | `packages/hxhx-core/src/EmitterStage.hx` | 10,667 | Core stage orchestration plus target/runtime shims can blur frontend/backend ownership. |
-| `packages/hxhx-core/src/HxParser.hx` | 5,218 | Parser behavior is central and easy to destabilize with local workarounds. |
+| `packages/hxhx-core/src/HxParser.hx` | 5,479 | Parser behavior is central and easy to destabilize with local workarounds. |
 | `packages/hxhx-core/src/ParserStage.hx` | 279 | The July 24 parser hard cut removed the duplicate native decoder and profiling copies. Keep this file as the narrow stage/cache adapter around `HxParser`; module-local recovery scanning remains isolated in `ParserStageScanHelpers`. |
 | `packages/hxhx/src/hxhx/Stage3Compiler.hx` | 1,023 | Keep orchestration-only; do not let it become a target/runtime implementation surface. |
 

@@ -41,7 +41,13 @@ class Probe {
 		"macro $v{(s:String)}",
 		"macro $v{(i:Int)}",
 		"macro $v{(f:Float)}",
-		"macro $v{123i64}"
+		"macro $v{123i64}",
+		"macro var $vname = $e",
+		"macro final $vname = 1",
+		"macro var $a = 1, $b:Int = 2",
+		"macro var $vname:Int",
+		"macro { var $vname = $e; }",
+		"macro @:pos(p) var $vname = $e"
 	];
 
 	static function main() {
