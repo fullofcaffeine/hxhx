@@ -76,8 +76,105 @@ class M14JsValueBlockIntegrationTest {
 		return StringTools.trim(stdout);
 	}
 
+	/**
+		Verify that value-block static initializers order after classes they eagerly read
+		while deferred closures back-referencing earlier classes do not create false cycles.
+	**/
+	static function checkStaticInitDependencyOrdering():Void {
+		final source = '@:native("console") extern class Console {
+	public static function log(value:String):Void;
+}
+
+class SimpleMap {
+	var keys:Array<String> = [];
+	var vals:Array<String> = [];
+
+	public function new() {}
+
+	public function set(k:String, v:String):Void {
+		keys.push(k);
+		vals.push(v);
+	}
+
+	public function get(k:String):Null<String> {
+		var i = 0;
+		while (i < keys.length) {
+			if (keys[i] == k)
+				return vals[i];
+			i++;
+		}
+		return null;
+	}
+}
+
+class EarlyConsumer {
+	public static var fromLate = {
+		var m = new SimpleMap();
+		m.set("seed", LateProvider.seed);
+		m;
+	}
+
+	public static var fromBranch = {
+		var flag = true;
+		if (flag) LateProvider.make("ok") else "skip";
+	}
+}
+
+class LateProvider {
+	public static var lazyArrow:Void->String = () -> EarlyConsumer.fromLate.get("seed");
+	public static var lazyFunction:Void->String = function():String {
+		return EarlyConsumer.fromBranch;
+	};
+	public static var seed:String = "LATE_OK";
+
+	public static function make(tag:String):String {
+		return seed + ":" + tag;
+	}
+}
+
+class Main {
+	static function main():Void {
+		Console.log(EarlyConsumer.fromLate.get("seed"));
+		Console.log(EarlyConsumer.fromBranch);
+		Console.log(LateProvider.lazyArrow());
+		Console.log(LateProvider.lazyFunction());
+	}
+}
+';
+		final expected = "LATE_OK\nLATE_OK:ok\nLATE_OK\nLATE_OK:ok";
+		final outDir = Path.normalize(".tmp/m14_js_value_block_static_order_" + Std.string(Date.now().getTime()));
+		FileSystem.createDirectory(outDir);
+		final srcPath = Path.join([outDir, "Main.hx"]);
+		File.saveContent(srcPath, source);
+		final upstreamJs = Path.join([outDir, "upstream.js"]);
+		final configuredHaxe = Sys.getEnv("HXHX_UPSTREAM_HAXE");
+		final haxeBin = configuredHaxe == null || configuredHaxe.length == 0 ? "haxe" : configuredHaxe;
+		run(haxeBin, ["-cp", outDir, "-main", "Main", "-js", upstreamJs]);
+		final upstreamOutput = run("node", [upstreamJs]);
+		if (upstreamOutput != expected)
+			throw "upstream static value-block ordering result differs: " + upstreamOutput;
+
+		final parsed = ParserStage.parse(source, srcPath);
+		final resolved = new ResolvedModule("Main", srcPath, parsed);
+		final index = TyperIndex.build([resolved]);
+		final program = MacroStage.expandProgram([TyperStage.typeResolvedModule(resolved, index)], []);
+		final nativeJs = Path.join([outDir, "native.js"]);
+		new JsBackend().emit(program, new BackendContext(outDir, nativeJs, "Main", false, HxDefineMap.fromRawDefines(["js=1", "js-es=5"])));
+		run("node", ["--check", nativeJs]);
+		final jsText = File.getContent(nativeJs);
+		final lateInit = jsText.indexOf("__hx_cls_LateProvider.seed = \"LATE_OK\";");
+		final earlyInit = jsText.indexOf("__hx_cls_EarlyConsumer.fromLate =");
+		if (lateInit < 0 || earlyInit < 0 || lateInit > earlyInit)
+			throw "LateProvider must initialize before EarlyConsumer's value-block static field";
+		final nativeOutput = run("node", [nativeJs]);
+		if (nativeOutput != expected)
+			throw "native static value-block ordering result differs: " + nativeOutput;
+		deleteRecursive(outDir);
+	}
+
 	static function main():Void {
 		checkParserBoundaries();
+		checkStaticInitDependencyOrdering();
 		final fixtureDir = "test/fixtures/js_value_blocks";
 		final fixturePath = Path.join([fixtureDir, "ValueBlocks.hx"]);
 		final expected = "73\n42\n8\n4\n7342";

@@ -175,7 +175,7 @@ class JsTargetCore implements ITargetCore {
 		if (superDep != null)
 			deps.push(superDep);
 		for (dep in deps) {
-			if (dep == unit.fullName)
+			if (dep == unit.fullName || dep == unit.identity)
 				continue;
 			if (!byFullName.exists(dep))
 				continue;
@@ -186,11 +186,23 @@ class JsTargetCore implements ITargetCore {
 	}
 
 	/**
-		Collects classes that an initializer reads while the initializer itself runs.
+		Collects classes that a class's static field initializers read eagerly during startup.
 
-		Lambda bodies are deliberately lazy: creating a callback does not execute its
-		body, so following references inside it can invent dependency cycles and hide
-		real eager reads that must be ordered.
+		Why
+		- JavaScript executes static field initializers top-to-bottom after class declarations exist.
+		- If class `A` initializes a static field from a value block or lowered control region that
+		  constructs or reads class `B`, `B` must initialize before `A` so `A` does not observe
+		  uninitialized `undefined` static fields on `B`.
+
+		Invariants
+		- Walks all eagerly evaluated syntax and lowered control regions (`ELoweredControl`,
+		  `ESourceGroup`, `EVars`, `EVariableDeclaration`, `ESourceIf`, `ESourceFor`,
+		  `ESourceTry`, `EWhile`, `EThrow`, `EReturn`, `EPrivateAccess`), plus exact static-call
+		  and enum-constructor markers emitted by shared typing.
+		- Does NOT walk deferred function bodies (`ELambda`, `ESourceFunction`, and lowered
+		  `FunctionBody` regions): creating a closure does not execute its body or parameter
+		  defaults, so following references inside it would invent false initialization cycles
+		  and hide real eager ordering constraints.
 	**/
 	static function staticInitClassDeps(unit:JsClassUnit, byFullName:haxe.ds.StringMap<String>, bySimpleFullName:haxe.ds.StringMap<String>):Array<String> {
 		final deps = new Array<String>();
@@ -223,62 +235,110 @@ class JsTargetCore implements ITargetCore {
 				for (arg in args)
 					collectStaticInitClassDeps(arg, deps, byFullName, bySimpleFullName);
 			case EField(obj, _) | ENullSafeField(obj, _):
-				final dep = resolveStaticInitValuePath(obj, byFullName, bySimpleFullName);
-				if (dep != null)
-					deps.push(dep);
+				final objDep = resolveStaticInitValuePath(obj, byFullName, bySimpleFullName);
+				if (objDep != null) {
+					deps.push(objDep);
+				} else {
+					final exprDep = resolveStaticInitValuePath(expr, byFullName, bySimpleFullName);
+					if (exprDep != null)
+						deps.push(exprDep);
+				}
 				collectStaticInitClassDeps(obj, deps, byFullName, bySimpleFullName);
 			case ECall(callee, args):
+				final exactStaticCall = TypedExactStaticCallSource.decode(expr);
+				if (exactStaticCall != null) {
+					final dep = resolveStaticInitPath(exactStaticCall.owner, byFullName, bySimpleFullName);
+					if (dep != null)
+						deps.push(dep);
+					collectStaticInitClassDeps(exactStaticCall.callee, deps, byFullName, bySimpleFullName);
+					for (arg in exactStaticCall.arguments)
+						collectStaticInitClassDeps(arg, deps, byFullName, bySimpleFullName);
+					return;
+				}
+				final exactEnumCtor = TypedExactEnumConstructorSource.decode(expr);
+				if (exactEnumCtor != null) {
+					final dep = resolveStaticInitPath(exactEnumCtor.owner, byFullName, bySimpleFullName);
+					if (dep != null)
+						deps.push(dep);
+					collectStaticInitClassDeps(exactEnumCtor.callee, deps, byFullName, bySimpleFullName);
+					for (arg in exactEnumCtor.arguments)
+						collectStaticInitClassDeps(arg, deps, byFullName, bySimpleFullName);
+					return;
+				}
 				collectStaticInitClassDeps(callee, deps, byFullName, bySimpleFullName);
 				for (arg in args)
 					collectStaticInitClassDeps(arg, deps, byFullName, bySimpleFullName);
 			case EMacroExpr(inner, _):
 				collectStaticInitClassDeps(inner, deps, byFullName, bySimpleFullName);
-			case ELambda(_, _):
-				// The callback body runs later and cannot constrain startup order.
-			case ESwitch(scrutinee, _, exprs):
+			case ELambda(_, _) | ESourceFunction(_, _, _, _) | ELoweredControl(FunctionBody, _, _, _):
+				// Callback bodies and deferred parameter defaults run later and cannot constrain startup order.
+			case ESwitch(scrutinee, patterns, exprs):
 				collectStaticInitClassDeps(scrutinee, deps, byFullName, bySimpleFullName);
+				for (pattern in patterns) {
+					final guard = TypedSwitchGuards.condition(pattern);
+					if (guard != null)
+						collectStaticInitClassDeps(guard, deps, byFullName, bySimpleFullName);
+				}
 				for (caseExpr in exprs)
 					collectStaticInitClassDeps(caseExpr, deps, byFullName, bySimpleFullName);
-			case EUnop(_, _, inner):
+			case ELoweredControl(Switch(patterns, _), _, values, _):
+				for (pattern in patterns) {
+					final guard = TypedSwitchGuards.condition(pattern);
+					if (guard != null)
+						collectStaticInitClassDeps(guard, deps, byFullName, bySimpleFullName);
+				}
+				for (value in values)
+					collectStaticInitClassDeps(value, deps, byFullName, bySimpleFullName);
+			case ELoweredControl(_, _, values, _) | ESourceGroup(values, _) | ESourceTry(_, values, _) | EVars(values) | EAnon(_, values) | EArrayDecl(values):
+				for (value in values)
+					collectStaticInitClassDeps(value, deps, byFullName, bySimpleFullName);
+			case EVariableDeclaration(_, _, initializer, _, _, _):
+				if (initializer != null)
+					collectStaticInitClassDeps(initializer, deps, byFullName, bySimpleFullName);
+			case EWhile(condition, body, _, _, _):
+				collectStaticInitClassDeps(condition, deps, byFullName, bySimpleFullName);
+				for (entry in body)
+					collectStaticInitClassDeps(entry, deps, byFullName, bySimpleFullName);
+			case EUnop(_, _, inner) | EThrow(inner, _) | EPrivateAccess(inner, _) | EParenthesized(inner, _) | ECast(inner, _) | ECheckType(inner, _) |
+				EUntyped(inner):
 				collectStaticInitClassDeps(inner, deps, byFullName, bySimpleFullName);
-			case EBinop(_, left, right) | EDiscardThen(left, right):
+			case EReturn(inner):
+				if (inner != null)
+					collectStaticInitClassDeps(inner, deps, byFullName, bySimpleFullName);
+			case EBinop(_, left, right) | EDiscardThen(left, right) | EArrayAccess(left, right) | ERange(left, right) | ESourceFor(_, left, right, _):
 				collectStaticInitClassDeps(left, deps, byFullName, bySimpleFullName);
 				collectStaticInitClassDeps(right, deps, byFullName, bySimpleFullName);
 			case ETernary(cond, thenExpr, elseExpr):
 				collectStaticInitClassDeps(cond, deps, byFullName, bySimpleFullName);
 				collectStaticInitClassDeps(thenExpr, deps, byFullName, bySimpleFullName);
 				collectStaticInitClassDeps(elseExpr, deps, byFullName, bySimpleFullName);
-			case EAnon(_, fieldValues):
-				for (value in fieldValues)
-					collectStaticInitClassDeps(value, deps, byFullName, bySimpleFullName);
+			case ESourceIf(cond, thenExpr, elseExpr, _):
+				collectStaticInitClassDeps(cond, deps, byFullName, bySimpleFullName);
+				collectStaticInitClassDeps(thenExpr, deps, byFullName, bySimpleFullName);
+				if (elseExpr != null)
+					collectStaticInitClassDeps(elseExpr, deps, byFullName, bySimpleFullName);
 			case EArrayComprehension(_, iterable, guardExpr, yieldExpr):
 				collectStaticInitClassDeps(iterable, deps, byFullName, bySimpleFullName);
 				if (guardExpr != null)
 					collectStaticInitClassDeps(guardExpr, deps, byFullName, bySimpleFullName);
 				collectStaticInitClassDeps(yieldExpr, deps, byFullName, bySimpleFullName);
-			case EArrayDecl(values):
-				for (value in values)
-					collectStaticInitClassDeps(value, deps, byFullName, bySimpleFullName);
-			case EArrayAccess(array, index):
-				collectStaticInitClassDeps(array, deps, byFullName, bySimpleFullName);
-				collectStaticInitClassDeps(index, deps, byFullName, bySimpleFullName);
-			case ERange(start, end):
-				collectStaticInitClassDeps(start, deps, byFullName, bySimpleFullName);
-				collectStaticInitClassDeps(end, deps, byFullName, bySimpleFullName);
-			case EParenthesized(inner, _) | ECast(inner, _) | ECheckType(inner, _) | EUntyped(inner):
-				collectStaticInitClassDeps(inner, deps, byFullName, bySimpleFullName);
-			case _:
+			case ENull | EBool(_) | EString(_, _) | EInt(_) | EFloat(_) | EThis | ESuper | EMacroType(_) | ETryCatchRaw(_) | ESwitchRaw(_) | EUnsupported(_) |
+				EBreak(_) | EContinue(_) | ERegexLiteral(_, _):
 		}
 	}
 
 	static function resolveStaticInitTypePath(typePath:String, byFullName:haxe.ds.StringMap<String>, bySimpleFullName:haxe.ds.StringMap<String>):Null<String> {
 		if (typePath == null || typePath.length == 0)
 			return null;
-		if (byFullName.exists(typePath))
-			return typePath;
-		if (typePath.indexOf(".") >= 0)
+		final genericStart = typePath.indexOf("<");
+		final base = StringTools.trim(genericStart < 0 ? typePath : typePath.substr(0, genericStart));
+		if (base.length == 0)
 			return null;
-		final fullName = bySimpleFullName.get(typePath);
+		if (byFullName.exists(base))
+			return base;
+		if (base.indexOf(".") >= 0)
+			return null;
+		final fullName = bySimpleFullName.get(base);
 		return fullName == null || fullName.length == 0 ? null : fullName;
 	}
 
