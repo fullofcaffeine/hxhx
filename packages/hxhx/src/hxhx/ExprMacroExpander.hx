@@ -358,7 +358,9 @@ class ExprMacroExpander {
 		return trimmed.length == 0 ? null : trimmed;
 	}
 
-	static function withExpectedHint(context:ExprMacroSourceContext, hint:Null<String>):ExprMacroSourceContext {
+	static function withExpectedHint(context:Null<ExprMacroSourceContext>, hint:Null<String>):Null<ExprMacroSourceContext> {
+		if (context == null)
+			return null;
 		final normalized = normalizedHint(hint);
 		if (context.expectedTypeHint == normalized)
 			return context;
@@ -372,7 +374,7 @@ class ExprMacroExpander {
 		};
 	}
 
-	static function withoutExpectedHint(context:ExprMacroSourceContext):ExprMacroSourceContext
+	static function withoutExpectedHint(context:Null<ExprMacroSourceContext>):Null<ExprMacroSourceContext>
 		return withExpectedHint(context, null);
 
 	static function rewriteStmt(s:HxStmt, rewriter:ExprMacroCallRewriter, context:ExprMacroSourceContext, scope:ExprMacroLexicalScope,
