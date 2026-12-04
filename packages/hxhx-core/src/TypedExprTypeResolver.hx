@@ -64,4 +64,7 @@ typedef TypedExprTypeResolver = {
 
 	/** Undeclared extern members have a written contract even though they own no field storage. */
 	final isDynamicMemberWrite:(expression:HxExpr, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Bool;
+
+	/** Return `peerType` when `expression` references an unshadowed bare member of that enum or enum abstract. */
+	final contextualEnumExpected:(expression:HxExpr, peerType:TyType, environment:TyFunctionEnv) -> Null<TyType>;
 }
