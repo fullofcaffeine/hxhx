@@ -18,11 +18,14 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 
 	What
 	- Request: the header line `hxhx-macro-context.v1`, the letter `C`, the message name, and its
-	  arguments. Names in this version: `context.currentPos`, `context.defined` (name),
+	  arguments. Names in this version include `context.currentPos`, `context.defined` (name),
 	  `context.definedValue` (name), `context.parse` (code, position),
 	  `context.parseInlineString` (code, position), `context.defineModule` (module path, type
-	  definitions, optional imports, optional usings), and `context.defineType` (type definition,
-	  optional module dependency).
+	  definitions, optional imports, optional usings), `context.defineType` (type definition,
+	  optional module dependency), `context.typeof` (expr), `context.typeExpr` (expr),
+	  `context.resolveType` (complex type, position), `context.getType` (name), `type.follow`
+	  (type, once), `type.followWithAbstracts` (type, once), `type.unify` (t1, t2),
+	  `type.toString` (type), `type.toComplexType` (type), and `type.refGet` (handle).
 	- Response: `R` and the value (nothing, a position, a Bool, an optional String, or an
 	  expression), or
 	  `E`, an error kind, a message, and an optional position. The kinds are `error` (a compile
@@ -59,7 +62,11 @@ class MacroContextWire {
 	public static inline final DEFINE_TYPE:String = "context.defineType";
 	public static inline final TYPEOF:String = "context.typeof";
 	public static inline final TYPE_EXPR:String = "context.typeExpr";
+	public static inline final RESOLVE_TYPE:String = "context.resolveType";
+	public static inline final GET_TYPE:String = "context.getType";
 	public static inline final FOLLOW:String = "type.follow";
+	public static inline final FOLLOW_WITH_ABSTRACTS:String = "type.followWithAbstracts";
+	public static inline final UNIFY:String = "type.unify";
 	public static inline final TYPE_TO_STRING:String = "type.toString";
 	public static inline final TO_COMPLEX_TYPE:String = "type.toComplexType";
 	public static inline final COMPILER_DEFINE:String = "compiler.define";

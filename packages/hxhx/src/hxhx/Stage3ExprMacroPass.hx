@@ -126,7 +126,8 @@ class Stage3ExprMacroPass {
 				for (existing in modules)
 					if (ResolvedModule.getModulePath(existing) == path)
 						throw "a macro defined module `" + path + "`, which already exists; adding types to an existing module is not supported yet";
-				if (index.getRegisteredModule(path) != null)
+				final registered = index.getRegisteredModule(path);
+				if (registered != null && registered != module)
 					throw "a macro defined module `" + path + "`, which already exists; adding types to an existing module is not supported yet";
 				work.push(module);
 				modules.push(module);

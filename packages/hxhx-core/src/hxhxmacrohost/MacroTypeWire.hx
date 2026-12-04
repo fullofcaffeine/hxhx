@@ -9,9 +9,10 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	`haxe.macro.Type` values in a project-macro plugin, built from the compiler's answers.
 
 	Why
-	- `Context.typeof`, `Context.typeExpr`, `Context.follow`, `TypeTools.toString`, and `Ref.get`
-	  need the compiler's types. A plugin cannot type code itself, so each is a
-	  `hxhx-macro-context.v1` request (`MacroContextWire`).
+	- `Context.typeof`, `Context.typeExpr`, `Context.resolveType`, `Context.getType`,
+	  `Context.follow`, `Context.followWithAbstracts`, `Context.unify`, `TypeTools.toString`,
+	  `Context.toComplexType`, and `Ref.get` need the compiler's types. A plugin cannot type code
+	  itself, so each is a `hxhx-macro-context.v1` request (`MacroContextWire`).
 	- Upstream encodes types the same way (Haxe 4.3.7 `src/macro/macroApi.ml`, lines 1181-1245):
 	  the shape of a type travels by value, and every `Ref` is a handle that the compiler reads
 	  when the macro calls `get()`.
@@ -120,6 +121,43 @@ class MacroTypeWire {
 		return answer(writer.toString());
 	}
 
+	/**
+		`t` without its monomorphs, typedefs, `Null`, and non-`@:coreType` abstracts
+		(`Context.followWithAbstracts`); one typedef/abstract step when `once`.
+	**/
+	public function followWithAbstracts(t:Type, once:Bool):Type {
+		final writer = MacroContextWire.request(MacroContextWire.FOLLOW_WITH_ABSTRACTS);
+		type(writer, t);
+		writer.bool(once);
+		return answer(writer.toString());
+	}
+
+	/** Resolve syntax-level `t` in the macro call's context (`Context.resolveType`), reporting errors at `pos`. */
+	public function resolveType(t:ComplexType, pos:Position):Type {
+		final writer = MacroContextWire.request(MacroContextWire.RESOLVE_TYPE);
+		writer.complexType(t);
+		writer.position(pos);
+		return answer(writer.toString());
+	}
+
+	/** Resolve a type by module/type path (`Context.getType`); throws a `String` error if missing. */
+	public function getType(name:String):Type {
+		final writer = MacroContextWire.request(MacroContextWire.GET_TYPE);
+		writer.string(name == null ? "" : name);
+		return answer(writer.toString());
+	}
+
+	/** Return whether `t1` unifies with `t2` under Haxe's directional unification rules (`Context.unify`). */
+	public function unify(t1:Type, t2:Type):Bool {
+		final writer = MacroContextWire.request(MacroContextWire.UNIFY);
+		type(writer, t1);
+		type(writer, t2);
+		final reader = response(writer.toString());
+		final unified = reader.bool();
+		reader.finish();
+		return unified;
+	}
+
 	function answer(request:String):Type {
 		final reader = response(request);
 		final result = readType(reader);
@@ -127,12 +165,19 @@ class MacroTypeWire {
 		return result;
 	}
 
-	/** The reader of the compiler's answer; a compile error is thrown as `haxe.macro.Expr.Error`. */
+	/**
+		The reader of the compiler's answer. A positioned compile error is thrown as
+		`haxe.macro.Expr.Error` (`typeof`, `typeExpr`, `resolveType`); a positionless compile error
+		is thrown as a plain `String` (`getType` missing type), matching Haxe 4.3.7.
+	**/
 	function response(request:String):MacroSyntaxWireReader {
 		final payload = call(request);
 		final failure = MacroContextWire.failureOf(payload);
-		if (failure.failed && failure.kind == MacroContextWire.ERROR && failure.position != null)
-			throw new haxe.macro.Expr.Error(failure.message, failure.position);
+		if (failure.failed && failure.kind == MacroContextWire.ERROR) {
+			if (failure.position != null)
+				throw new haxe.macro.Expr.Error(failure.message, failure.position);
+			throw failure.message;
+		}
 		return MacroContextWire.value(payload);
 	}
 

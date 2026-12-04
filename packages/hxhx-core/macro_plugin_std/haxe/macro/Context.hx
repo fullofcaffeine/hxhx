@@ -31,9 +31,11 @@ enum Message {
 	  plugins use as a position; `error` stops the macro with `MacroContextAbort`.
 	- Compiler services (`MacroContextWire` requests through `HxHxMacroModuleHost.call_host`):
 	  `currentPos`, `defined`, `definedValue`, `warning`, `info`, `registerModuleDependency`,
-	  `parse`, `parseInlineString`, `defineModule`, `defineType`, `typeof`, `typeExpr`, `follow`,
-	  and `toComplexType`. `typeof` and `typeExpr` report a typing error as
-	  `haxe.macro.Expr.Error`, which the macro may catch.
+	  `parse`, `parseInlineString`, `defineModule`, `defineType`, `typeof`, `typeExpr`,
+	  `resolveType`, `getType`, `follow`, `followWithAbstracts`, `unify`, and `toComplexType`.
+	  `typeof`, `typeExpr`, and `resolveType` report a typing or resolution error as
+	  `haxe.macro.Expr.Error`, which the macro may catch; `getType` throws a `String` when no
+	  matching type exists.
 	- `typeExpr` gives a real type and position, but its typed body is a placeholder
 	  (`MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER`); the compiler counts each one
 	  (`macro_typed_expr_body_placeholder`). `TypeTools.toString` asks the compiler too
@@ -181,6 +183,26 @@ class Context {
 	/** `t` without monomorphs, typedefs, and `Null`; with `once`, one step. */
 	public static function follow(t:Type, ?once:Bool):Type
 		return types.follow(t, once == true);
+
+	/**
+		`t` without monomorphs, typedefs, `Null`, and non-`@:coreType` abstracts (including
+		`@:multiType` specialization such as `Map<String, V>` -> `haxe.ds.StringMap<V>`); with
+		`once`, one typedef or abstract step.
+	**/
+	public static function followWithAbstracts(t:Type, ?once:Bool = false):Type
+		return types.followWithAbstracts(t, once == true);
+
+	/** Resolve syntax-level `t` in the macro call's context, reporting resolution errors at `p`. */
+	public static function resolveType(t:ComplexType, p:Position):Type
+		return types.resolveType(t, p);
+
+	/** Resolve a type by module/type path (including newly defined types); throws `String` if missing. */
+	public static function getType(name:String):Type
+		return types.getType(name);
+
+	/** Return whether `t1` unifies with `t2` under Haxe's directional unification rules. */
+	public static function unify(t1:Type, t2:Type):Bool
+		return types.unify(t1, t2);
 
 	/** Convert `t` into a `ComplexType`, or `null` for `null` or an unbound monomorph. */
 	public static function toComplexType(t:Null<Type>):Null<ComplexType>

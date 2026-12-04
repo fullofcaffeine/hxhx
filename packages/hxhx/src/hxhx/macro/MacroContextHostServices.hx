@@ -105,9 +105,10 @@ class MacroContextIncludeError {
 	- `defineModule` and `defineType` build parser declarations (`MacroDefinitionImport`) and queue
 	  the module for the request (`MacroState.defineModule`); the expression macro pass types it.
 	  `defineType` defines module `pack.name`, as upstream does.
-	- `typeof`, `typeExpr`, `follow`, `TypeTools.toString`, and `Ref.get` are `MacroTypeServices`,
-	  over the handles of `MacroTypeHandles`. `getTypedExpr` and `storeTypedExpr` are
-	  `unsupported`: hxhx sends no typed bodies yet (`haxe_ocaml-2k0b2`).
+	- `typeof`, `typeExpr`, `resolveType`, `getType`, `follow`, `followWithAbstracts`, `unify`,
+	  `TypeTools.toString`, `toComplexType`, and `Ref.get` are `MacroTypeServices`, over the
+	  handles of `MacroTypeHandles`. `getTypedExpr` and `storeTypedExpr` are `unsupported`: hxhx
+	  sends no typed bodies yet (`haxe_ocaml-2k0b2`).
 
 	A failure never escapes as an exception: invalid code is an `error` at the given position, a
 	service this version does not provide is `unsupported`, and a malformed request or a stale type
@@ -240,8 +241,18 @@ class MacroContextHostServices {
 					final expression = reader.expr();
 					reader.finish();
 					return services.types == null ? noTyping(opened.name) : services.types.typeExpr(expression);
+				case MacroContextWire.RESOLVE_TYPE:
+					return services.types == null ? noTyping(opened.name) : services.types.resolveType(reader);
+				case MacroContextWire.GET_TYPE:
+					final name = reader.string();
+					reader.finish();
+					return services.types == null ? noTyping(opened.name) : services.types.getType(name);
 				case MacroContextWire.FOLLOW:
 					return services.types == null ? noTyping(opened.name) : services.types.follow(reader);
+				case MacroContextWire.FOLLOW_WITH_ABSTRACTS:
+					return services.types == null ? noTyping(opened.name) : services.types.followWithAbstracts(reader);
+				case MacroContextWire.UNIFY:
+					return services.types == null ? noTyping(opened.name) : services.types.unify(reader);
 				case MacroContextWire.TYPE_TO_STRING:
 					return services.types == null ? noTyping(opened.name) : services.types.typeString(reader);
 				case MacroContextWire.TO_COMPLEX_TYPE:

@@ -20,6 +20,8 @@ import haxe.macro.Type;
 	  using upstream's `s_type` layout (`hxhx.macro.MacroTypeText`).
 	- `toComplexType(t)`: delegates to `Context.toComplexType` (`type.toComplexType`).
 	- `follow(t, ?once)`: delegates to `Context.follow`.
+	- `followWithAbstracts(t, ?once)`: delegates to `Context.followWithAbstracts`.
+	- `unify(t1, t2)`: delegates to `Context.unify`.
 	- `getClass(t)` / `getEnum(t)`: extracts the referenced `ClassType` / `EnumType`, or throws
 	  upstream's `"Class instance expected"` / `"Enum instance expected"` message.
 	- `applyTypeParameters(t, typeParameters, concreteTypes)`: recursively substitutes occurrences
@@ -38,6 +40,14 @@ class TypeTools {
 	/** Resolve monomorphs, typedefs, and `Null<T>` via `Context.follow`. */
 	public static function follow(t:Type, ?once:Bool):Type
 		return Context.follow(t, once);
+
+	/** Resolve monomorphs, typedefs, `Null<T>`, and non-`@:coreType` abstracts via `Context.followWithAbstracts`. */
+	public static function followWithAbstracts(t:Type, ?once:Bool = false):Type
+		return Context.followWithAbstracts(t, once);
+
+	/** Return whether `t1` unifies with `t2` via `Context.unify`. */
+	public static function unify(t1:Type, t2:Type):Bool
+		return Context.unify(t1, t2);
 
 	/**
 		Follow `t` and return the `ClassType` of a `TInst`, `null` when `t == null`, or throw

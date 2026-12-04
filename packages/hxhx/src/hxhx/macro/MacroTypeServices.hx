@@ -7,19 +7,33 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireReader;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 
 /**
-	`Context.typeof`, `Context.typeExpr`, `Context.follow`, `TypeTools.toString`, and `Ref.get` for
-	one macro call, bound to the real typer.
+	`Context.typeof`, `Context.typeExpr`, `Context.resolveType`, `Context.getType`,
+	`Context.follow`, `Context.followWithAbstracts`, `Context.unify`, `TypeTools.toString`,
+	`Context.toComplexType`, and `Ref.get` for one macro call, bound to the real typer.
 
-	- `typeof` imports the expression as parser syntax and types it at the call's module and class
+	- `typeof` syncs any pending `Context.defineType`/`defineModule` modules into `index`, imports
+	  the expression as parser syntax, and types it at the call's module and class
 	  (`TyperStage.typeStandaloneExpression`). A typing failure is an `error` at the expression's
 	  position, which the plugin throws as `haxe.macro.Expr.Error`.
 	- `typeExpr` answers as `typeof` does. The plugin gives the macro that type with a placeholder
 	  typed body, so each typed answer is counted (`MacroState.noteTypedExprBodyPlaceholder`).
+	- `resolveType` converts a syntax-level `ComplexType` via `MacroSyntaxImport.typeText` and
+	  `HxTypedefParser.parseTypeHint`, lazily loads referenced modules, and resolves in the call
+	  site's `TyperContext` while preserving typedef applications (`TType`). Errors return `error`
+	  at the supplied position (`haxe.macro.Expr.Error`).
+	- `getType` resolves `StdTypes`, module/sub-type paths, and pending defined modules to a
+	  `TyType` applied to the declaration's own type parameters. Missing types return a positionless
+	  `error` (`"Type not found : " + name`), which the plugin throws as a `String`.
 	- `typeString` rebuilds a type as `follow` does and answers upstream's text for it
 	  (`MacroTypeText`, upstream's `s_type`).
 	- `follow` rebuilds the compiler's type from the plugin's (every ref is a handle) and follows it
 	  as upstream's `follow` does (Haxe 4.3.7 `src/core/tFunctions.ml`, lines 493-519): monomorphs,
 	  typedefs, and `Null<T>`; with `once`, one typedef step and no `Null`.
+	- `followWithAbstracts` additionally unwraps non-`@:coreType` abstracts, selecting `@:multiType`
+	  storage (for example `Map<String, V>` -> `haxe.ds.StringMap<V>`) or substituting the declared
+	  underlying type; with `once`, stops after one typedef step or one underlying-implementation
+	  unwrap and preserves outer `Null<T>`.
+	- `unify` imports both types and checks directional Haxe unification via `MacroTypeUnify`.
 	- `refGet` answers the record of one handle. The format is `hxhxmacrohost.MacroTypeWire`'s.
 
 	Facts the plugin receives and their gaps (see `EXPRESSION_MACRO_ARGUMENT_PLAN.md`, "Types in
@@ -51,6 +65,7 @@ class MacroTypeServices {
 		final syntax = new MacroSyntaxImport(positions).result(expression);
 		final anchor = positions.resolve(expression.pos);
 		final type = try {
+			syncPendingDefinedModules();
 			TyperStage.typeStandaloneExpression(syntax, context, loader, anchor == null ? HxPos.unknown() : anchor);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
@@ -64,6 +79,96 @@ class MacroTypeServices {
 		if (!MacroContextWire.failureOf(answer).failed)
 			MacroState.noteTypedExprBodyPlaceholder();
 		return answer;
+	}
+
+	public function resolveType(reader:MacroSyntaxWireReader):String {
+		final complex = reader.complexType();
+		final position = reader.position();
+		reader.finish();
+		final topError = rejectTopLevelModifier(complex);
+		if (topError != null)
+			return MacroContextWire.respondError(MacroContextWire.ERROR, topError, position);
+		final text = try {
+			MacroSyntaxImport.typeText(complex);
+		} catch (error:String) {
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error, position);
+		}
+		final syntax = try {
+			HxTypedefParser.parseTypeHint(text);
+		} catch (error:HxParseError) {
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error.message, position);
+		} catch (error:String) {
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error, position);
+		}
+		final anchor = new MacroSyntaxPositions(callFile).resolve(position);
+		final resolutionContext:TyTypeDeclaration.TyTypeResolutionContext = {
+			packagePath: context.getPackagePath(),
+			modulePath: context.getModulePath(),
+			directives: context.getDirectives(),
+			filePath: position.file.length > 0 ? position.file : callFile,
+			position: anchor == null ? HxPos.unknown() : anchor,
+			parameters: currentClassTypeParameters()
+		};
+		final resolved = try {
+			syncPendingDefinedModules();
+			preloadTypeSyntax(syntax, resolutionContext);
+			index.resolveParsedMacroType(syntax, resolutionContext, "macro-resolve:" + context.getModulePath()).getType();
+		} catch (error:TyperError) {
+			final message = TyperStage.extractRawDiagnostic(error.message);
+			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, position);
+		} catch (error:String) {
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error, position);
+		}
+		return respond(resolved);
+	}
+
+	public function getType(name:String):String {
+		final raw = name == null ? "" : StringTools.trim(name);
+		if (!isValidTypePath(raw))
+			return MacroContextWire.respondError(MacroContextWire.ERROR, "Type not found : " + (name == null ? "" : name));
+		try {
+			syncPendingDefinedModules();
+		} catch (error:TyperError) {
+			final message = TyperStage.extractRawDiagnostic(error.message);
+			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
+		}
+		final resolutionContext:TyTypeDeclaration.TyTypeResolutionContext = {
+			packagePath: context.getPackagePath(),
+			modulePath: context.getModulePath(),
+			directives: context.getDirectives(),
+			filePath: callFile,
+			position: HxPos.unknown(),
+			parameters: []
+		};
+		final builtin = resolveBuiltinType(raw, resolutionContext);
+		if (builtin != null)
+			return respond(builtin);
+		final declaration = try {
+			resolveDeclarationForPath(raw, resolutionContext);
+		} catch (error:TyperError) {
+			final message = TyperStage.extractRawDiagnostic(error.message);
+			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
+		} catch (error:String) {
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error);
+		}
+		if (declaration == null)
+			return MacroContextWire.respondError(MacroContextWire.ERROR, "Type not found : " + raw);
+		final resolved = switch declaration.getKind() {
+			case Nominal(identity):
+				final info = index.getByFullName(identity.getCanonicalName());
+				if (info == null)
+					return MacroContextWire.respondError(MacroContextWire.ERROR, "Type not found : " + raw);
+				final parameters = TyNominalApplication.parameterIds(info);
+				TyType.nominal(identity, [for (parameter in parameters) TyType.typeParameter(parameter)]);
+			case Alias(_):
+				try {
+					index.resolveAliasDeclaration(declaration);
+				} catch (error:TyperError) {
+					final message = TyperStage.extractRawDiagnostic(error.message);
+					return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
+				}
+		};
+		return respond(resolved);
 	}
 
 	public function typeString(reader:MacroSyntaxWireReader):String {
@@ -103,6 +208,271 @@ class MacroTypeServices {
 			TyAliasExpansion.revealNonNullable(type);
 		};
 		return respond(followed);
+	}
+
+	public function followWithAbstracts(reader:MacroSyntaxWireReader):String {
+		final type = importType(reader);
+		final once = reader.bool();
+		reader.finish();
+		return respond(followAbstracts(type, once));
+	}
+
+	public function unify(reader:MacroSyntaxWireReader):String {
+		final t1 = importType(reader);
+		final t2 = importType(reader);
+		reader.finish();
+		return MacroContextWire.respondBool(MacroTypeUnify.unifies(t1, t2, index));
+	}
+
+	/**
+		Make modules queued earlier in the same macro call (`Context.defineType`/`defineModule`)
+		visible to `index` (and `loader`) before resolving or typing against them.
+		`Stage3ExprMacroPass` still drains `MacroState` after the pass and accepts the exact same
+		`ResolvedModule` instance rather than rejecting it as a duplicate.
+	**/
+	function syncPendingDefinedModules():Void {
+		final pending = new Array<ResolvedModule>();
+		for (module in MacroState.listDefinedModules()) {
+			final path = ResolvedModule.getModulePath(module);
+			if (index.getRegisteredModule(path) == null)
+				pending.push(module);
+		}
+		if (pending.length == 0)
+			return;
+		if (loader != null) {
+			loader.markResolvedAlready(pending);
+		} else {
+			index.registerResolvedModules(pending);
+			for (module in pending)
+				index.publishResolvedModule(module);
+		}
+	}
+
+	static function rejectTopLevelModifier(complex:ComplexType):Null<String> {
+		return switch complex {
+			case TParent(inner): rejectTopLevelModifier(inner);
+			case TOptional(_): "Optional type not allowed here";
+			case TNamed(_, _): "Unexpected named type";
+			case _: null;
+		};
+	}
+
+	function currentClassTypeParameters():Array<TyTypeParameterId> {
+		final owner = context.currentClass();
+		return owner == null ? [] : TyNominalApplication.parameterIds(owner);
+	}
+
+	function preloadTypeSyntax(syntax:HxTypeSyntax, resolutionContext:TyTypeDeclaration.TyTypeResolutionContext):Void {
+		if (loader == null || syntax == null)
+			return;
+		switch syntax.getKind() {
+			case GroupedType(inner):
+				preloadTypeSyntax(inner, resolutionContext);
+			case IntersectionType(members):
+				for (member in members)
+					preloadTypeSyntax(member, resolutionContext);
+			case TypePath(segments, arguments):
+				for (argument in arguments)
+					preloadTypeSyntax(argument, resolutionContext);
+				final path = segments.join(".");
+				if (arguments.length > 0 || (path != "Int" && path != "Float" && path != "Bool" && path != "Void" && path != "Null"))
+					ensureDeclarationLoaded(path, resolutionContext);
+				if (path == "StdTypes.Null"
+					|| path == "Null"
+					|| path == "Dynamic"
+					|| path == "StdTypes.Dynamic"
+					|| (arguments.length > 0 && (path == "Int" || path == "Float" || path == "Bool" || path == "Void")))
+					loader.ensureDeclarationAvailable("Dynamic", resolutionContext);
+			case FunctionType(arguments, result):
+				for (argument in arguments)
+					preloadTypeSyntax(argument.type, resolutionContext);
+				preloadTypeSyntax(result, resolutionContext);
+			case ArrowType(argument, result):
+				preloadTypeSyntax(argument, resolutionContext);
+				preloadTypeSyntax(result, resolutionContext);
+			case AnonymousType(fields, extensions):
+				for (extension in extensions)
+					preloadTypeSyntax(extension, resolutionContext);
+				for (field in fields)
+					switch field.kind {
+						case Variable(type, _, _, _):
+							preloadTypeSyntax(type, resolutionContext);
+						case Method(_, arguments, result):
+							for (argument in arguments)
+								preloadTypeSyntax(argument.type, resolutionContext);
+							preloadTypeSyntax(result, resolutionContext);
+					}
+		}
+	}
+
+	function ensureDeclarationLoaded(path:String, resolutionContext:TyTypeDeclaration.TyTypeResolutionContext):Null<TyTypeDeclaration> {
+		if (loader == null)
+			return null;
+		final direct = loader.ensureDeclarationAvailable(path, resolutionContext);
+		if (direct != null)
+			return direct;
+		if (path.indexOf(".") >= 0) {
+			final segments = path.split(".");
+			if (segments.length >= 2 && segments[segments.length - 1] == segments[segments.length - 2])
+				return loader.ensureDeclarationAvailable(segments.slice(0, segments.length - 1).join("."), resolutionContext);
+		}
+		return null;
+	}
+
+	function resolveDeclarationForPath(path:String, resolutionContext:TyTypeDeclaration.TyTypeResolutionContext):Null<TyTypeDeclaration> {
+		if (loader != null) {
+			final loaded = ensureDeclarationLoaded(path, resolutionContext);
+			if (loaded != null)
+				return loaded;
+		}
+		final direct = index.resolveTypeDeclaration(path, resolutionContext);
+		if (direct != null)
+			return direct;
+		if (path.indexOf(".") >= 0) {
+			final segments = path.split(".");
+			if (segments.length >= 2 && segments[segments.length - 1] == segments[segments.length - 2])
+				return index.resolveTypeDeclaration(segments.slice(0, segments.length - 1).join("."), resolutionContext);
+		}
+		return null;
+	}
+
+	static function isValidTypePath(raw:String):Bool {
+		if (raw == null || raw.length == 0)
+			return false;
+		final ident = ~/^[A-Za-z_][A-Za-z0-9_]*$/;
+		for (segment in raw.split("."))
+			if (!ident.match(segment))
+				return false;
+		return true;
+	}
+
+	function resolveBuiltinType(raw:String, resolutionContext:TyTypeDeclaration.TyTypeResolutionContext):Null<TyType> {
+		return switch raw {
+			case "Int" | "StdTypes.Int":
+				if (loader != null)
+					loader.ensureDeclarationAvailable("Int", resolutionContext);
+				TyType.fromHintText("Int");
+			case "Float" | "StdTypes.Float":
+				if (loader != null)
+					loader.ensureDeclarationAvailable("Float", resolutionContext);
+				TyType.fromHintText("Float");
+			case "Bool" | "StdTypes.Bool":
+				if (loader != null)
+					loader.ensureDeclarationAvailable("Bool", resolutionContext);
+				TyType.fromHintText("Bool");
+			case "Void" | "StdTypes.Void":
+				if (loader != null)
+					loader.ensureDeclarationAvailable("Void", resolutionContext);
+				TyType.fromHintText("Void");
+			case "Dynamic" | "StdTypes.Dynamic":
+				if (loader != null)
+					loader.ensureDeclarationAvailable("Dynamic", resolutionContext);
+				TyType.fromHintText("Dynamic");
+			case "String":
+				if (loader != null)
+					loader.ensureDeclarationAvailable("String", resolutionContext);
+				TyType.fromHintText("String");
+			case "Null" | "StdTypes.Null":
+				if (loader != null)
+					loader.ensureDeclarationAvailable("Null", resolutionContext);
+				final nullInfo = index.getAbstractByFullName("StdTypes.Null");
+				final parameter = nullInfo != null
+					&& nullInfo.getTypeParameterIds().length == 1 ? nullInfo.getTypeParameterIds()[0] : new TyTypeParameterId("abstract:Null", 0, "T");
+				TyType.nullable(TyType.typeParameter(parameter));
+			case _:
+				null;
+		};
+	}
+
+	/**
+		Follow typedefs, `Null<T>`, and non-`@:coreType` abstracts (`Context.followWithAbstracts`).
+		When `once` is true, expands one typedef step (leaving `Null<T>` intact) or unwraps one
+		abstract's underlying implementation (including nested abstracts/typedefs, matching Haxe 4.3.7).
+		When `once` is false, loops through `Null<T>`, typedefs, and non-`@:coreType` abstracts with
+		a cycle guard until reaching a non-abstract or `@:coreType` abstract.
+	**/
+	function followAbstracts(type:TyType, once:Bool):TyType {
+		if (once) {
+			final definition = type.getAliasDefinition();
+			if (definition != null)
+				return definition.instantiate(type.getTypeArguments());
+			if (type.isNullable())
+				return type;
+			return unwrapAbstractUnderlying(type, new haxe.ds.StringMap<Bool>());
+		}
+		var current = type;
+		final visited = new haxe.ds.StringMap<Bool>();
+		while (true) {
+			current = TyAliasExpansion.revealNonNullable(current);
+			final info = followableAbstractInfo(current);
+			if (info == null)
+				return current;
+			final key = current.getSemanticKey();
+			if (visited.exists(key))
+				return current;
+			visited.set(key, true);
+			current = unwrapAbstractStep(info, current);
+		}
+	}
+
+	/** Unwrap an abstract's underlying implementation for `once=true`, preserving an outer `Null<T>`. */
+	function unwrapAbstractUnderlying(type:TyType, visited:haxe.ds.StringMap<Bool>):TyType {
+		var current = type;
+		while (true) {
+			final info = followableAbstractInfo(current);
+			if (info == null)
+				return current;
+			final key = current.getSemanticKey();
+			if (visited.exists(key))
+				return current;
+			visited.set(key, true);
+			final next = TyAliasExpansion.reveal(unwrapAbstractStep(info, current));
+			if (next.isNullable())
+				return TyType.nullable(unwrapAbstractUnderlying(TyAliasExpansion.reveal(next.unwrapNull()), visited));
+			current = next;
+		}
+	}
+
+	function followableAbstractInfo(type:TyType):Null<TyAbstractInfo> {
+		final identity = type.getNominalIdentity();
+		if (identity == null)
+			return null;
+		final info = index.getAbstractByFullName(identity.getCanonicalName());
+		return info != null && !info.isCoreType() ? info : null;
+	}
+
+	function unwrapAbstractStep(info:TyAbstractInfo, current:TyType):TyType {
+		if (info.getMultiTypePolicy() != null) {
+			switch TyMultiTypeSelection.select(index, current) {
+				case Selected(plan):
+					return plan.getStorageType();
+				case Ordinary | Rejected(_):
+					final identity = current.getNominalIdentity();
+					final rawArgs = current.getTypeArguments();
+					if (identity != null && rawArgs.length == info.getTypeParameterIds().length) {
+						final revealedArgs = rawArgs.copy();
+						var changed = false;
+						for (selected in info.getMultiTypePolicy().getParameters()) {
+							final ordinal = selected.parameter.getOrdinal();
+							if (ordinal >= 0 && ordinal < revealedArgs.length) {
+								final revealed = TyAliasExpansion.revealNonNullable(revealedArgs[ordinal]);
+								if (revealed.getSemanticKey() != revealedArgs[ordinal].getSemanticKey()) {
+									revealedArgs[ordinal] = revealed;
+									changed = true;
+								}
+							}
+						}
+						if (changed) {
+							switch TyMultiTypeSelection.select(index, TyType.nominal(identity, revealedArgs)) {
+								case Selected(plan):
+									return plan.getStorageType();
+								case Ordinary | Rejected(_):
+							}
+						}
+					}
+			}
+		}
+		return TyNominalApplication.applyType(index, info, current, info.getUnderlyingType());
 	}
 
 	public function refGet(handle:Int):String {
@@ -160,6 +530,15 @@ class MacroTypeServices {
 			return;
 		}
 		final identity = type.getNominalIdentity();
+		if (identity != null && identity.getCanonicalName() == "StdTypes.Dynamic") {
+			writer.string("TDynamic");
+			final arguments = type.getTypeArguments();
+			if (arguments.length == 1)
+				writeType(writer, arguments[0]);
+			else
+				writer.absent();
+			return;
+		}
 		if (identity != null) {
 			final info = index.getByFullName(identity.getCanonicalName());
 			if (info == null)
@@ -727,9 +1106,26 @@ class MacroTypeServices {
 				}
 				TyType.functionSignature(parameters, importType(reader));
 			case "TDynamic":
-				if (!reader.absent())
-					throw "a TDynamic with a type parameter cannot be sent back to hxhx yet";
-				TyType.fromHintText("Dynamic");
+				if (reader.absent()) {
+					TyType.fromHintText("Dynamic");
+				} else {
+					final inner = importType(reader);
+					var dynInfo = index.getByFullName("StdTypes.Dynamic");
+					if (dynInfo == null && loader != null) {
+						loader.ensureDeclarationAvailable("Dynamic", {
+							packagePath: context.getPackagePath(),
+							modulePath: context.getModulePath(),
+							directives: context.getDirectives(),
+							filePath: callFile,
+							position: HxPos.unknown(),
+							parameters: []
+						});
+						dynInfo = index.getByFullName("StdTypes.Dynamic");
+					}
+					if (dynInfo == null)
+						throw "a TDynamic with a type parameter requires StdTypes.Dynamic to be loaded";
+					TyType.nominal(dynInfo.getIdentity(), [inner]);
+				}
 			case other:
 				throw "unknown type tag `" + other + "`";
 		};

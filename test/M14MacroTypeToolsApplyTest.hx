@@ -577,6 +577,8 @@ class M14MacroTypeToolsApplyTest {
 			"\t@:allow(haxe.macro.TypeTools)",
 			"\tstatic final types = new StubTypePrinter();",
 			"\tpublic static function follow(t:Type, ?once:Bool):Type return t;",
+			"\tpublic static function followWithAbstracts(t:Type, ?once:Bool):Type return t;",
+			"\tpublic static function unify(t1:Type, t2:Type):Bool return false;",
 			"\tpublic static function toComplexType(t:Null<Type>):Null<ComplexType> return null;",
 			"}",
 			"private class StubTypePrinter {",
@@ -908,6 +910,8 @@ class M14MacroTypeToolsApplyTest {
 			"\t@:allow(WirePluginClient)",
 			"\tstatic var types:MacroTypeWire = null;",
 			"\tpublic static function follow(t:Type, ?once:Bool):Type return types.follow(t, once == true);",
+			"\tpublic static function followWithAbstracts(t:Type, ?once:Bool):Type return types.followWithAbstracts(t, once == true);",
+			"\tpublic static function unify(t1:Type, t2:Type):Bool return types.unify(t1, t2);",
 			"\tpublic static function toComplexType(t:Null<Type>):Null<ComplexType> return types.toComplexType(t);",
 			"}"
 		].join("\n"));
