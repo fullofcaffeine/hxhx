@@ -7186,7 +7186,8 @@ class OcamlBuilder {
 									]), false), false);
 								} else {
 									final tmp = freshTmp("assign");
-									var rhs = coerceForAssignment(e1.t, e2);
+									final rhs = coerceForAssignment(e1.t, e2);
+									final isTypeParamSlot = OcamlValueConversion.carrierOf(cf.type) == OcamlValueCarrier.TypeParameterValue;
 									final slotType = typeExprFromHaxeType(cf.type);
 									final isObjSlot = switch (slotType) {
 										case TIdent(name):
@@ -7194,20 +7195,33 @@ class OcamlBuilder {
 										case _:
 											false;
 									}
-									if (isObjSlot) {
-										rhs = OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [rhs]);
-									}
 									final fieldName = ctx.ocamlRecordLabel(cf.name);
 									final modName = moduleIdToOcamlModuleName(cls.module);
 									final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
 									final scopedType = ctx.scopedInstanceTypeName(cls.module, cls.name);
 									final fullType = (selfMod != null && selfMod == modName) ? scopedType : (modName + "." + scopedType);
-									final recvExpr = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [buildExpr(obj)]),
-										OcamlTypeExpr.TIdent(fullType));
-									OcamlExpr.ELet(tmp, rhs, OcamlExpr.ESeq([
-										OcamlExpr.EAssign(OcamlAssignOp.FieldSet, OcamlExpr.EField(recvExpr, fieldName), OcamlExpr.EIdent(tmp)),
-										OcamlExpr.EIdent(tmp)
-									]), false);
+									if (isTypeParamSlot) {
+										// A class type-parameter field stores `Obj.t` while the Haxe assignment
+										// expression retains the concrete instantiated type `e1.t` (haxe_ocaml-9cqxj.1).
+										// Evaluate the receiver before the RHS, box only the stored value, and
+										// return the unboxed concrete temporary.
+										final recvTmp = freshTmp("recv");
+										final recvExpr = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [OcamlExpr.EIdent(recvTmp)]),
+											OcamlTypeExpr.TIdent(fullType));
+										final stored = boxForTypeParameterSlot(e1.t, OcamlExpr.EIdent(tmp));
+										OcamlExpr.ELet(recvTmp, buildExpr(obj), OcamlExpr.ELet(tmp, rhs, OcamlExpr.ESeq([
+											OcamlExpr.EAssign(OcamlAssignOp.FieldSet, OcamlExpr.EField(recvExpr, fieldName), stored),
+											OcamlExpr.EIdent(tmp)
+										]), false), false);
+									} else {
+										final assignedRhs = isObjSlot ? OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [rhs]) : rhs;
+										final recvExpr = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [buildExpr(obj)]),
+											OcamlTypeExpr.TIdent(fullType));
+										OcamlExpr.ELet(tmp, assignedRhs, OcamlExpr.ESeq([
+											OcamlExpr.EAssign(OcamlAssignOp.FieldSet, OcamlExpr.EField(recvExpr, fieldName), OcamlExpr.EIdent(tmp)),
+											OcamlExpr.EIdent(tmp)
+										]), false);
+									}
 								}
 							case _:
 								OcamlExpr.EConst(OcamlConst.CUnit);
@@ -7443,47 +7457,155 @@ class OcamlBuilder {
 											OcamlTypeExpr.TIdent(fullType));
 								}
 								final lhsField = OcamlExpr.EField(OcamlExpr.EIdent(recvTypedTmp), ctx.ocamlRecordLabel(cf.name));
-								final floatMode = isFloatType(e1.t) || nullablePrimitiveKind(e1.t) == "float";
-								final rhs = switch (inner) {
-									case OpAdd:
-										if (isStringType(e1.t) || isStringType(e2.t)) {
-											orderedStringConcat(buildStaticStringConversion(e1, lhsField, OcamlStaticStringSourceKind.StringCompoundLeft),
-												buildStdString(e2, OcamlStaticStringSourceKind.StringCompoundRight));
-										} else if (floatMode) {
-											OcamlExpr.EBinop(OcamlBinop.AddF, lhsField, toFloatExpr(e2));
-										} else {
-											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "add"), [lhsField, toIntExpr(e2)]);
-										}
-									case OpSub:
-										floatMode ? OcamlExpr.EBinop(OcamlBinop.SubF, lhsField,
-											toFloatExpr(e2)) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "sub"), [lhsField, toIntExpr(e2)]);
-									case OpMult:
-										floatMode ? OcamlExpr.EBinop(OcamlBinop.MulF, lhsField,
-											toFloatExpr(e2)) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "mul"), [lhsField, toIntExpr(e2)]);
-									case OpDiv:
-										floatMode ? OcamlExpr.EBinop(OcamlBinop.DivF, lhsField,
-											toFloatExpr(e2)) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "div"), [lhsField, toIntExpr(e2)]);
-									case OpMod:
-										floatMode ? OcamlExpr.EApp(OcamlExpr.EIdent("mod_float"),
-											[lhsField, toFloatExpr(e2)]) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "rem"),
-												[lhsField, toIntExpr(e2)]);
-									case OpAnd:
-										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "logand"), [lhsField, toIntExpr(e2)]);
-									case OpOr:
-										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "logor"), [lhsField, toIntExpr(e2)]);
-									case OpXor:
-										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "logxor"), [lhsField, toIntExpr(e2)]);
-									case OpShl:
-										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "shl"), [lhsField, toIntExpr(e2)]);
-									case OpShr:
-										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "shr"), [lhsField, toIntExpr(e2)]);
-									case OpUShr:
-										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "ushr"), [lhsField, toIntExpr(e2)]);
-									case _:
-										OcamlExpr.EConst(OcamlConst.CUnit);
+								final isTypeParamSlot = OcamlValueConversion.carrierOf(cf.type) == OcamlValueCarrier.TypeParameterValue;
+								final lhsFieldIsBoxedSlot = isTypeParamSlot
+									|| nullablePrimitiveKind(cf.type) != null
+									|| isDynamicLike(cf.type);
+								final lhsNullableKind = nullablePrimitiveKind(e1.t);
+								final lhsTypeParamNumericKind = isTypeParameterType(e1.t) ? constrainedTypeParameterNumericKind(e1.t, 0) : null;
+								final lhsIsDynamic = isDynamicLike(e1.t);
+								final isStringCompound = inner == OpAdd && (isStringType(e1.t) || isStringType(e2.t));
+								final floatMode = isFloatType(e1.t)
+									|| lhsNullableKind == "float"
+									|| lhsTypeParamNumericKind == "float"
+									|| (lhsIsDynamic
+										&& (isFloatType(e2.t)
+											|| nullablePrimitiveKind(e2.t) == "float"
+											|| isFloatType(resultType)
+											|| inner == OpDiv));
+								final isDynamicNumericCompound = lhsIsDynamic
+									&& !isStringCompound
+									&& !floatMode
+									&& (inner == OpAdd || inner == OpSub || inner == OpMult || inner == OpMod);
+								inline function buildNumericCompoundOp(useFloat:Bool, lhsNum:OcamlExpr, rhsNum:OcamlExpr):OcamlExpr {
+									return switch (inner) {
+										case OpAdd:
+											useFloat ? OcamlExpr.EBinop(OcamlBinop.AddF, lhsNum,
+												rhsNum) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "add"), [lhsNum, rhsNum]);
+										case OpSub:
+											useFloat ? OcamlExpr.EBinop(OcamlBinop.SubF, lhsNum,
+												rhsNum) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "sub"), [lhsNum, rhsNum]);
+										case OpMult:
+											useFloat ? OcamlExpr.EBinop(OcamlBinop.MulF, lhsNum,
+												rhsNum) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "mul"), [lhsNum, rhsNum]);
+										case OpDiv:
+											useFloat ? OcamlExpr.EBinop(OcamlBinop.DivF, lhsNum,
+												rhsNum) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "div"), [lhsNum, rhsNum]);
+										case OpMod:
+											useFloat ? OcamlExpr.EApp(OcamlExpr.EIdent("mod_float"),
+												[lhsNum, rhsNum]) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "rem"), [lhsNum, rhsNum]);
+										case OpAnd:
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "logand"), [lhsNum, rhsNum]);
+										case OpOr:
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "logor"), [lhsNum, rhsNum]);
+										case OpXor:
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "logxor"), [lhsNum, rhsNum]);
+										case OpShl:
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "shl"), [lhsNum, rhsNum]);
+										case OpShr:
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "shr"), [lhsNum, rhsNum]);
+										case OpUShr:
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "ushr"), [lhsNum, rhsNum]);
+										case _:
+											OcamlExpr.EConst(OcamlConst.CUnit);
+									}
 								}
-								OcamlExpr.ELet(recvTmp, recvExpr,
-									OcamlExpr.ELet(recvTypedTmp, typedRecvExpr, OcamlExpr.EAssign(OcamlAssignOp.FieldSet, lhsField, rhs), false), false);
+								final assignBody = if (isDynamicNumericCompound) {
+									// A `Dynamic` field (`Holder<Dynamic>.value += n` or a `Dynamic` field)
+									// can hold either an unboxed int, a boxed float, or `hx_null` at runtime.
+									// Preserve float values when either operand is a runtime double, and keep
+									// integer values as ints otherwise.
+									final lhsDynTmp = freshTmp("dyn_lhs");
+									final rhsDynTmp = freshTmp("dyn_rhs");
+									final resultTmp = freshTmp("assign");
+									final rhsIsBoxed = isDynamicLike(e2.t) || isTypeParameterType(e2.t);
+									final rhsInit = rhsIsBoxed ? buildExpr(e2) : toIntExpr(e2);
+									final lhsIsDouble = OcamlExpr.EBinop(OcamlBinop.And,
+										OcamlExpr.EUnop(OcamlUnop.Not,
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "is_int"), [OcamlExpr.EIdent(lhsDynTmp)])),
+										OcamlExpr.EBinop(OcamlBinop.Eq,
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "tag"), [OcamlExpr.EIdent(lhsDynTmp)]),
+											OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "double_tag")));
+									final useFloat = if (rhsIsBoxed) {
+										final rhsIsDouble = OcamlExpr.EBinop(OcamlBinop.And,
+											OcamlExpr.EUnop(OcamlUnop.Not,
+												OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "is_int"), [OcamlExpr.EIdent(rhsDynTmp)])),
+											OcamlExpr.EBinop(OcamlBinop.Eq,
+												OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "tag"), [OcamlExpr.EIdent(rhsDynTmp)]),
+												OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "double_tag")));
+										OcamlExpr.EBinop(OcamlBinop.Or, lhsIsDouble, rhsIsDouble);
+									} else {
+										lhsIsDouble;
+									}
+									final lhsFloat = safeUnboxNullableFloat(OcamlExpr.EIdent(lhsDynTmp));
+									final rhsFloat = rhsIsBoxed ? safeUnboxNullableFloat(OcamlExpr.EIdent(rhsDynTmp)) : OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"),
+										[OcamlExpr.EIdent(rhsDynTmp)]);
+									final lhsInt = safeUnboxNullableInt(OcamlExpr.EIdent(lhsDynTmp));
+									final rhsInt = rhsIsBoxed ? safeUnboxNullableInt(OcamlExpr.EIdent(rhsDynTmp)) : OcamlExpr.EIdent(rhsDynTmp);
+									final computed = OcamlExpr.EIf(useFloat,
+										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildNumericCompoundOp(true, lhsFloat, rhsFloat)]),
+										OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildNumericCompoundOp(false, lhsInt, rhsInt)]));
+									final resultExpr = if (isDynamicLike(resultType)
+										|| nullablePrimitiveKind(resultType) != null
+										|| isTypeParameterType(resultType)) {
+										OcamlExpr.EIdent(resultTmp);
+									} else if (isFloatType(resultType)) {
+										safeUnboxNullableFloat(OcamlExpr.EIdent(resultTmp));
+									} else {
+										safeUnboxNullableInt(OcamlExpr.EIdent(resultTmp));
+									}
+									OcamlExpr.ELet(lhsDynTmp, lhsField, OcamlExpr.ELet(rhsDynTmp, rhsInit, OcamlExpr.ELet(resultTmp, computed, OcamlExpr.ESeq([
+										OcamlExpr.EAssign(OcamlAssignOp.FieldSet, lhsField, OcamlExpr.EIdent(resultTmp)),
+										resultExpr
+									]), false), false), false);
+								} else {
+									final genericRead = OcamlValueConversion.decideGenericRead(cf.type, e1.t);
+									final lhsValue = if (isStringCompound) {
+										genericRead != null ? applyValueConversion(genericRead, lhsField) : lhsField;
+									} else if (genericRead != null && genericRead != OcamlValueConversionKind.SameCarrier) {
+										applyValueConversion(genericRead, lhsField);
+									} else if (lhsFieldIsBoxedSlot) {
+										floatMode ? safeUnboxNullableFloat(lhsField) : safeUnboxNullableInt(lhsField);
+									} else {
+										lhsField;
+									}
+									final rhs = if (isStringCompound) {
+										orderedStringConcat(buildStaticStringConversion(e1, lhsValue, OcamlStaticStringSourceKind.StringCompoundLeft),
+											buildStdString(e2, OcamlStaticStringSourceKind.StringCompoundRight));
+									} else {
+										buildNumericCompoundOp(floatMode, lhsValue, floatMode ? toFloatExpr(e2) : toIntExpr(e2));
+									}
+									if (lhsFieldIsBoxedSlot) {
+										// Compound assignment on a boxed `Obj.t` field (`Holder<Int>`,
+										// `Holder<Null<Int|Float>>`, `IntBox<T:Int>`, `NumBox<T:Float>`,
+										// or `Dynamic` float/bitwise ops) computes the updated native
+										// string/int/float value, boxes it with `Obj.repr` for storage,
+										// and returns the carrier matching `resultType`.
+										final resultTmp = freshTmp("assign");
+										final resultExpectsBoxed = nullablePrimitiveKind(resultType) != null
+											|| isDynamicLike(resultType)
+											|| isTypeParameterType(resultType);
+										if (resultExpectsBoxed) {
+											final boxedTmp = freshTmp("boxed");
+											OcamlExpr.ELet(resultTmp, rhs,
+												OcamlExpr.ELet(boxedTmp,
+													OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(resultTmp)]),
+													OcamlExpr.ESeq([
+														OcamlExpr.EAssign(OcamlAssignOp.FieldSet, lhsField, OcamlExpr.EIdent(boxedTmp)),
+														OcamlExpr.EIdent(boxedTmp)
+													]), false), false);
+										} else {
+											OcamlExpr.ELet(resultTmp, rhs, OcamlExpr.ESeq([
+												OcamlExpr.EAssign(OcamlAssignOp.FieldSet, lhsField,
+													OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(resultTmp)])),
+												OcamlExpr.EIdent(resultTmp)
+											]), false);
+										}
+									} else {
+										OcamlExpr.EAssign(OcamlAssignOp.FieldSet, lhsField, rhs);
+									}
+								}
+								OcamlExpr.ELet(recvTmp, recvExpr, OcamlExpr.ELet(recvTypedTmp, typedRecvExpr, assignBody, false), false);
 							case _:
 								OcamlExpr.EConst(OcamlConst.CUnit);
 						}
@@ -7940,15 +8062,30 @@ class OcamlBuilder {
 			false);
 	}
 
+	// Boxes a concrete value for storage in a class type-parameter field (`Obj.t`),
+	// using the same Dynamic/type-parameter carrier contract as `coerceToObjCarrier`
+	// (haxe_ocaml-9cqxj.1): `OcamlValueConversion.between(carrier, DynamicObj)` runs
+	// first (so `Null<Bool>` gets `TagNullableBool` and future `NullableFunction`
+	// stays `SameCarrier`), exact `Bool` uses `BoxBoolIntoDynamic`, ordinary Haxe
+	// enums and `Null<Enum>` get `HxEnum.box_if_needed` (and enum-registry
+	// registration), already-`Obj.t` carriers stay unchanged, and remaining concrete
+	// carriers (`Int`, `Float`, references, functions) use `Obj.repr`.
+	function boxForTypeParameterSlot(valueType:Type, value:OcamlExpr):OcamlExpr {
+		return coerceToObjCarrier(valueType, value);
+	}
+
 	// Converts a value to the general `Obj.t` (`Dynamic`) carrier used by `HxAnon`,
-	// `Reflect.setField`, and erased interface boundaries (haxe_ocaml-9cqxj.4).
+	// `Reflect.setField`, type-parameter slots, and erased interface boundaries
+	// (haxe_ocaml-9cqxj.4, haxe_ocaml-9cqxj.1).
 	//
 	// Carriers with an explicit `DynamicObj` conversion in `OcamlValueConversion`
 	// (notably `Null<Bool>` -> `TagNullableBool` and `Dynamic` -> `SameCarrier`)
 	// and `boxIntoDynamic` (`Bool` -> `BoxBoolIntoDynamic`, other primitives and
 	// references -> `BoxIntoDynamic`) go through `applyValueConversion` so nullable
 	// Booleans retain their runtime tag instead of colliding with `Int` in Dynamic
-	// containers and anonymous objects.
+	// containers, generic holders, and anonymous objects. Ordinary Haxe enums and
+	// `Null<Enum>` are wrapped with `HxEnum.box_if_needed` (native `ocaml.*` interop
+	// enums stay unboxed because they do not use the Haxe enum runtime contract).
 	inline function coerceToObjCarrier(valueType:Type, value:OcamlExpr):OcamlExpr {
 		final carrier = OcamlValueConversion.carrierOf(valueType);
 		final tableConversion = OcamlValueConversion.between(carrier, OcamlValueCarrier.DynamicObj);
@@ -7961,6 +8098,9 @@ class OcamlBuilder {
 
 		final nullableEnumName = isNullableEnumType(valueType);
 		if (nullableEnumName != null) {
+			if (StringTools.startsWith(nullableEnumName, "ocaml.")) {
+				return value;
+			}
 			registerBoxedEnum(nullableEnumName);
 			return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxEnum"), "box_if_needed"),
 				[OcamlExpr.EConst(OcamlConst.CString(nullableEnumName)), value]);
@@ -7972,7 +8112,7 @@ class OcamlBuilder {
 				[value]) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value]));
 
 		final enumName = fullNameOfTypeEnum(valueType);
-		if (enumName != null) {
+		if (enumName != null && !StringTools.startsWith(enumName, "ocaml.")) {
 			registerBoxedEnum(enumName);
 			obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxEnum"), "box_if_needed"), [OcamlExpr.EConst(OcamlConst.CString(enumName)), obj]);
 		}
@@ -8294,9 +8434,11 @@ class OcamlBuilder {
 					case _: false;
 				}):
 				// Portable mode represents class type parameters as `Obj.t` in OCaml.
-				// This means generic method parameters (e.g. `StringBuf.add<T>(x:T)`) must
-				// box their arguments when crossing from a concrete value type (like `string`)
-				// into that `Obj.t` slot.
+				// Generic constructor/method parameters (`new Holder<T>(v)`, `StringBuf.add<T>(x:T)`)
+				// must box concrete arguments with the same contract as type-parameter field writes
+				// (`TagNullableBool` for `Null<Bool>`, `HxRuntime.box_bool` for `Bool`,
+				// `HxEnum.box_if_needed` for ordinary Haxe enums and `Null<Enum>`, `Obj.repr`
+				// for other concrete carriers).
 				final rhsUnwrapped = unwrap(rhs);
 				final rhsIsNull = switch (rhsUnwrapped.expr) {
 					case TConst(TNull): true;
@@ -8305,29 +8447,10 @@ class OcamlBuilder {
 				if (rhsIsNull) {
 					return OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
 				}
-				if (rhsKind != null) {
-					return buildExpr(rhs);
-				}
-				if (isTypeParameterType(rhs.t)) {
-					return buildExpr(rhs);
-				}
 				if (isBoolType(rhs.t)) {
 					return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(rhs)]);
 				}
-				// `Null<A -> B>` already uses `Obj.t`; avoid double-boxing into a type-parameter slot.
-				if (OcamlValueConversion.carrierOf(rhs.t) == NullableFunction) {
-					return buildExpr(rhs);
-				}
-				switch (followNoAbstracts(unwrapNullType(rhs.t))) {
-					case TDynamic(_):
-						return buildExpr(rhs);
-					case TAbstract(_, _) if (isStdAnyAbstract(rhs.t)):
-						return buildExpr(rhs);
-					case TAnonymous(_) if (shouldAnonUseHxAnon(rhs.t)):
-						return buildExpr(rhs);
-					case _:
-						return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(rhs)]);
-				}
+				return boxForTypeParameterSlot(rhs.t, buildExpr(rhs));
 			case TAbstract(_, _) if (!isStdAnyAbstract(lhsUnwrapped) && switch (typeExprFromHaxeType(lhsType)) {
 					case TIdent("Obj.t"): true;
 					case _: false;
@@ -8761,6 +8884,54 @@ class OcamlBuilder {
 	}
 
 	/**
+			Returns `"float"` or `"int"` when `t` is a type parameter constrained to a
+			numeric type (for example `T:Float` or `T:Int`), or `null` otherwise.
+		**/
+	static function constrainedTypeParameterNumericKind(t:Type, depth:Int = 0):Null<String> {
+		if (depth > 16)
+			return null;
+		return switch (followNoAbstracts(unwrapNullType(t))) {
+			case TInst(cRef, _):
+				switch (cRef.get().kind) {
+					case KTypeParameter(constraints):
+						var out:Null<String> = null;
+						if (constraints != null) {
+							for (c in constraints) {
+								final kind = numericConstraintKind(c, depth + 1);
+								if (kind == "float")
+									return "float";
+								if (out == null && kind == "int")
+									out = "int";
+							}
+						}
+						out;
+					case _:
+						null;
+				}
+			case _:
+				null;
+		}
+	}
+
+	static function numericConstraintKind(t:Type, depth:Int):Null<String> {
+		if (depth > 16)
+			return null;
+		if (isFloatType(t) || nullablePrimitiveKind(t) == "float")
+			return "float";
+		if (isIntType(t) || nullablePrimitiveKind(t) == "int")
+			return "int";
+		return switch (followNoAbstracts(unwrapNullType(t))) {
+			case TAbstract(aRef, params):
+				final a = aRef.get();
+				numericConstraintKind(TypeTools.applyTypeParameters(a.type, a.params, params), depth + 1);
+			case TInst(_, _):
+				constrainedTypeParameterNumericKind(t, depth + 1);
+			case _:
+				null;
+		}
+	}
+
+	/**
 			Builds one `String.fromCharCode` use from its sealed source form.
 			A direct call and a stored method value have different typed shapes. The
 				planner selects that shape and every private runtime identifier first. This
@@ -9171,22 +9342,8 @@ class OcamlBuilder {
 							// Follow the underlying representation of the abstract with the current type params applied.
 							final under = TypeTools.applyTypeParameters(a.type, a.params, params);
 							numericKind(under, depth + 1);
-						case TInst(cRef, _):
-							switch (cRef.get().kind) {
-								case KTypeParameter(constraints):
-									var out:Null<String> = null;
-									if (constraints != null) {
-										for (c in constraints) {
-											if (out == null && isFloatType(c))
-												out = "float";
-											if (out == null && isIntType(c))
-												out = "int";
-										}
-									}
-									out;
-								case _:
-									null;
-							}
+						case TInst(_, _):
+							constrainedTypeParameterNumericKind(t, depth);
 						case _:
 							null;
 					}
@@ -9197,6 +9354,7 @@ class OcamlBuilder {
 				final resultNullableKind = nullablePrimitiveKind(resultType);
 				final resultIsNullable = resultNullableKind != null;
 				final resultIsDynamic = isDynamicLike(resultType);
+				final resultIsTypeParam = isTypeParameterType(resultType);
 
 				if (kind == null || kind == "bool") {
 					#if macro
@@ -9247,7 +9405,7 @@ class OcamlBuilder {
 							OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(newIntName)]),
 							OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(newFloatName)]));
 
-						final resultExpr:OcamlExpr = if (resultIsDynamic || resultIsNullable) {
+						final resultExpr:OcamlExpr = if (resultIsDynamic || resultIsNullable || resultIsTypeParam) {
 							postFix ? OcamlExpr.EIdent(oldName) : OcamlExpr.EIdent(newRepName);
 						} else {
 							final resKind = numericKind(resultType, 0);
@@ -9350,14 +9508,17 @@ class OcamlBuilder {
 					}
 				} else {
 					final lvalueIsNullable = lvalueNullableKind != null;
+					final lvalueIsTypeParam = isTypeParameterType(e.t);
+					final lvalueIsBoxedRep = lvalueIsNullable || lvalueIsTypeParam;
+					final resultIsBoxedRep = resultIsNullable || resultIsDynamic || resultIsTypeParam;
 					final deltaInt = op == OpIncrement ? 1 : -1;
 					final deltaFloatLiteral = op == OpIncrement ? "1." : "-1.";
 					final deltaPrimExpr = kind == "float" ? OcamlExpr.EConst(OcamlConst.CFloat(deltaFloatLiteral)) : OcamlExpr.EConst(OcamlConst.CInt(deltaInt));
 
 					inline function incDec(getOldRep:OcamlExpr, setNewRep:OcamlExpr->OcamlExpr):OcamlExpr {
-						// Fast path: non-null primitive lvalue with non-null primitive result.
+						// Fast path: unboxed primitive lvalue with unboxed primitive result.
 						// Keep generated OCaml compact and stable for existing Int-only code.
-						if (!lvalueIsNullable && !resultIsNullable) {
+						if (!lvalueIsBoxedRep && !resultIsBoxedRep) {
 							final oldName = freshTmp("old");
 							final newName = freshTmp("new");
 							final updated = kind == "float" ? OcamlExpr.EBinop(OcamlBinop.AddF, OcamlExpr.EIdent(oldName),
@@ -9373,7 +9534,7 @@ class OcamlBuilder {
 						final newPrimName = freshTmp("newp");
 						final newRepName = freshTmp("new");
 
-						final oldPrimExpr:OcamlExpr = if (lvalueIsNullable) {
+						final oldPrimExpr:OcamlExpr = if (lvalueIsBoxedRep) {
 							kind == "float" ? safeUnboxNullableFloat(OcamlExpr.EIdent(oldRepName)) : safeUnboxNullableInt(OcamlExpr.EIdent(oldRepName));
 						} else {
 							OcamlExpr.EIdent(oldRepName);
@@ -9381,12 +9542,21 @@ class OcamlBuilder {
 
 						final newPrimExpr = kind == "float" ? OcamlExpr.EBinop(OcamlBinop.AddF, OcamlExpr.EIdent(oldPrimName),
 							deltaPrimExpr) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "add"), [OcamlExpr.EIdent(oldPrimName), deltaPrimExpr]);
-						final newRepExpr:OcamlExpr = lvalueIsNullable ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
+						final newRepExpr:OcamlExpr = lvalueIsBoxedRep ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
 							[OcamlExpr.EIdent(newPrimName)]) : OcamlExpr.EIdent(newPrimName);
 
 						final setExpr = OcamlExpr.EApp(OcamlExpr.EIdent("ignore"), [setNewRep(OcamlExpr.EIdent(newRepName))]);
 
-						final resultExpr:OcamlExpr = resultIsNullable ? (postFix ? OcamlExpr.EIdent(oldRepName) : OcamlExpr.EIdent(newRepName)) : (postFix ? OcamlExpr.EIdent(oldPrimName) : OcamlExpr.EIdent(newPrimName));
+						final resultExpr:OcamlExpr = if (resultIsBoxedRep) {
+							if (lvalueIsBoxedRep) {
+								postFix ? OcamlExpr.EIdent(oldRepName) : OcamlExpr.EIdent(newRepName);
+							} else {
+								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
+									[postFix ? OcamlExpr.EIdent(oldPrimName) : OcamlExpr.EIdent(newPrimName)]);
+							}
+						} else {
+							postFix ? OcamlExpr.EIdent(oldPrimName) : OcamlExpr.EIdent(newPrimName);
+						}
 
 						return OcamlExpr.ELet(oldRepName, getOldRep,
 							OcamlExpr.ELet(oldPrimName, oldPrimExpr,
@@ -9438,9 +9608,14 @@ class OcamlBuilder {
 									final fullType = (selfMod != null && selfMod == modName) ? scopedType : (modName + "." + scopedType);
 									final recvExpr = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [OcamlExpr.EIdent(objName)]),
 										OcamlTypeExpr.TIdent(fullType));
+									final fieldExpr = OcamlExpr.EField(recvExpr, fieldName);
+									final genericRead = OcamlValueConversion.decideGenericRead(cf.type, e.t);
+									final readExpr = genericRead != null ? applyValueConversion(genericRead, fieldExpr) : fieldExpr;
+									final isTypeParamSlot = OcamlValueConversion.carrierOf(cf.type) == OcamlValueCarrier.TypeParameterValue;
 									OcamlExpr.ELet(objName, buildExpr(obj),
-										incDec(OcamlExpr.EField(recvExpr, fieldName),
-											(newVal) -> OcamlExpr.EAssign(OcamlAssignOp.FieldSet, OcamlExpr.EField(recvExpr, fieldName), newVal)),
+										incDec(readExpr,
+											(newVal) -> OcamlExpr.EAssign(OcamlAssignOp.FieldSet, fieldExpr,
+												isTypeParamSlot ? boxForTypeParameterSlot(e.t, newVal) : newVal)),
 										false);
 								case _:
 									OcamlExpr.EConst(OcamlConst.CUnit);

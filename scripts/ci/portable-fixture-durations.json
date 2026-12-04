@@ -61,6 +61,7 @@
     "generated_entrypoint_call_plan": 53,
     "generic_class_enum_callback": 55,
     "generic_field_reads": 33,
+    "generic_field_writes": 50,
     "generic_float_values": 47,
     "generic_identity_all_carriers": 35,
     "generic_identity_carrier": 52,

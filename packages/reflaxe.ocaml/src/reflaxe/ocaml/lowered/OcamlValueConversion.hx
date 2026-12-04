@@ -57,7 +57,8 @@ enum OcamlValueCarrier {
 
 	/**
 		A value of a type parameter: an `Obj.t` that holds the boxed value. Generic
-		code writes `Bool` with `HxRuntime.box_bool` and other values with `Obj.repr`.
+		code writes `Bool` and `Null<Bool>` with the tagged Boolean form, ordinary
+		Haxe enums with `HxEnum.box_if_needed`, and other values with `Obj.repr`.
 	**/
 	TypeParameterValue;
 
@@ -293,6 +294,9 @@ class OcamlValueConversion {
 				// Generic code may store the Boolean tagged; Null<Bool> holds it plain.
 				UntagNullableBool;
 			case [TypeParameterValue, NativeEnum(target)] | [TypeParameterValue, NullableEnum(target)] if (usesHaxeEnumRuntime(target)):
+				// Generic code stores ordinary Haxe enums wrapped with `HxEnum.box_if_needed`
+				// so `Std.string`, `Std.isOfType`, `Type.getEnum`, and `Type.enumConstructor`
+				// see the enum inside generic bodies; concrete reads unbox the native variant.
 				UnboxDynamicEnum(target);
 			case [TypeParameterValue, NativeEnum(_)] | [TypeParameterValue, NullableEnum(_)]:
 				UnboxObj;
