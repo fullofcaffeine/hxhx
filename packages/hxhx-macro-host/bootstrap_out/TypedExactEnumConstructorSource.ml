@@ -1,0 +1,2 @@
+# 1 "TypedExactEnumConstructorSource.ml"
+include CompilerDiagnosticProbe.TypedExactEnumConstructorSource

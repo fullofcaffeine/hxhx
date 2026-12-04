@@ -1,0 +1,2 @@
+# 1 "TyAbstractBinaryOperatorInfo.ml"
+include CompilerDiagnosticProbe.TyAbstractBinaryOperatorInfo

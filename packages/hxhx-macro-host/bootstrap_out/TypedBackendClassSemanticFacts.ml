@@ -1,0 +1,2 @@
+# 1 "TypedBackendClassSemanticFacts.ml"
+include CompilerDiagnosticProbe.TypedBackendClassSemanticFacts

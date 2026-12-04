@@ -1,0 +1,2 @@
+# 1 "TyBoundAbstractBinaryOperator.ml"
+include CompilerDiagnosticProbe.TyBoundAbstractBinaryOperator

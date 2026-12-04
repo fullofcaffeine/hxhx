@@ -17,7 +17,7 @@
    ---------------------
    We wrap the internal object record in a small marker block:
 
-     block[0] = marker
+     block[0] = fresh identity header carrying marker
      block[1] = Obj.repr <t>
 
    This allows `get/set/has/...` to validate arbitrary `Obj.t` safely before cast. *)
@@ -29,6 +29,10 @@ type shape = {
 }
 
 type t = {
+  (* Native representation only: generated Haxe selects this opaque descriptor.
+     It is immutable and separate from the public field map. HxType validates
+     its class marker before using it; ordinary anonymous objects carry null. *)
+  class_value : Obj.t;
   mutable shape : shape;
   mutable values : Obj.t array;
   mutable present : bool array;
@@ -103,11 +107,13 @@ let add_slot (obj : t) (field : string) : int =
   idx
 
 let is_anon (o : Obj.t) : bool =
-  Obj.is_block o && Obj.size o = 2 && Obj.field o 0 == marker
+  Obj.is_block o && Obj.tag o = 0 && Obj.size o = 2
+  && HxRuntime.identity_payload (Obj.field o 0) == marker
 
-let create () : Obj.t =
+let create_with_class (class_value : Obj.t) : Obj.t =
   let obj : t =
     {
+      class_value;
       shape = create_shape ();
       values = [||];
       present = [||];
@@ -118,36 +124,32 @@ let create () : Obj.t =
     }
   in
   let b = Obj.new_block 0 2 in
-  Obj.set_field b 0 marker;
+  Obj.set_field b 0 (HxRuntime.identity_header marker);
   Obj.set_field b 1 (Obj.repr obj);
   b
 
+let create () : Obj.t =
+  create_with_class HxRuntime.hx_null
+
 let anon_of_obj (o : Obj.t) : t =
   Obj.obj (Obj.field o 1)
+
+(* Public fields and deletion cannot install or replace this value. `copy`
+   passes it to the new object, so a Stage3 class instance (an HxAnon object
+   with a class) keeps its class when copied. Upstream documents `Reflect.copy`
+   only for anonymous objects and targets differ for class instances: this
+   deliberately matches `--interp` and Neko, while JS and Python drop the class.
+   Native reflaxe.ocaml class instances are records, not HxAnon objects, so
+   `copy` still returns the same record for them.
+   Retaining the value in the object gives it the same ordinary GC lifetime. *)
+let class_value (o : Obj.t) : Obj.t =
+  if is_anon o then (anon_of_obj o).class_value else HxRuntime.hx_null
 
 let get (o : Obj.t) (field : string) : Obj.t =
   if is_anon o then
     let obj = anon_of_obj o in
     let idx = slot_index obj field in
     if idx >= 0 && Stdlib.Array.get obj.present idx then Stdlib.Array.get obj.values idx else HxRuntime.hx_null
-  else if
-    Obj.is_block o
-    && Obj.size o = 3
-    && Obj.field o 0 != marker
-    && Obj.is_int (Obj.field o 1)
-    && Obj.is_int (Obj.field o 2)
-    && Obj.is_block (Obj.field o 0)
-    && Obj.tag (Obj.field o 0) = 0
-    && Obj.size (Obj.field o 0) = 1
-  then
-    let a : Obj.t HxArray.t = Obj.obj o in
-    (match field with
-    | "iterator" -> Obj.repr (fun () -> HxIterator.of_array a)
-    | "length" -> Obj.repr (HxArray.length a)
-    | "indexOf" -> Obj.repr (fun (x : Obj.t) (fromIndex : int) -> HxArray.indexOf a x fromIndex)
-    | "lastIndexOf" -> Obj.repr (fun (x : Obj.t) (fromIndex : int) -> HxArray.lastIndexOf a x fromIndex)
-    | "slice" -> Obj.repr (fun (pos : int) (end_ : int) -> HxArray.slice a pos end_)
-    | _ -> HxRuntime.hx_null)
   else if Obj.is_block o && Obj.tag o = Obj.string_tag then
     let s : string = Obj.obj o in
     (match field with
@@ -157,8 +159,30 @@ let get (o : Obj.t) (field : string) : Obj.t =
     | "substr" -> Obj.repr (fun (pos : int) (len : int) -> HxString.substr s pos len)
     | "substring" -> Obj.repr (fun (startIndex : int) (endIndex : int) -> HxString.substring s startIndex endIndex)
     | _ -> HxRuntime.hx_null)
+  (* Use the array runtime's marker instead of inspecting a guessed record layout.
+     Other blocks, including strings, can have the same size as an old array record. *)
+  else if HxArray.is_value o then
+    let a : Obj.t HxArray.t = Obj.obj o in
+    (match field with
+    | "iterator" -> Obj.repr (fun () -> HxIterator.of_array a)
+    | "length" -> Obj.repr (HxArray.length a)
+    | "indexOf" -> Obj.repr (fun (x : Obj.t) (fromIndex : int) -> HxArray.indexOf a x fromIndex)
+    | "lastIndexOf" -> Obj.repr (fun (x : Obj.t) (fromIndex : int) -> HxArray.lastIndexOf a x fromIndex)
+    | "slice" -> Obj.repr (fun (pos : int) (end_ : int) -> HxArray.slice a pos end_)
+    | _ -> HxRuntime.hx_null)
   else
     HxRuntime.hx_null
+
+(* A Dynamic method call `d.f(x)` first reads `f` with `get`. A missing field
+   reads as null, and applying null as an OCaml function crashes the process.
+   Raise a catchable Haxe exception instead. Values without a Dynamic field
+   table, such as a native `EReg`, read every field as null. *)
+let require_callable (value : Obj.t) (field : string) : 'a =
+  if value == HxRuntime.hx_null then
+    HxRuntime.hx_throw_typed
+      (Obj.repr ("Cannot call null: Dynamic field " ^ field ^ " is not a function on this value"))
+      [ "String"; "Dynamic" ]
+  else Obj.magic value
 
 let set (o : Obj.t) (field : string) (value : Obj.t) : unit =
   if is_anon o then (
@@ -228,7 +252,9 @@ let copy (o : Obj.t) : Obj.t =
     o
   else
     let src = anon_of_obj o in
-    let out = create () in
+    (* A copied class instance keeps its class; plain anonymous objects carry
+       null here, so their copies stay classless. *)
+    let out = create_with_class src.class_value in
     let dst = anon_of_obj out in
     if src.shape.size > 0 then (
       ensure_shape_capacity dst.shape src.shape.size;

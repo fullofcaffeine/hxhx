@@ -1,0 +1,2 @@
+# 1 "TypedBackendLocalProjection.ml"
+include CompilerDiagnosticProbe.TypedBackendLocalProjection

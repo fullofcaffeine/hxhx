@@ -3,23 +3,282 @@
 (* Type registry used by `Type.resolveClass/resolveEnum`, `Type.get*Fields`, `Type.createInstance`, and typed catches. *)
 
 let init () : unit =
+  ignore (HxType.class_ "CompilerCacheIdentity");
+  ignore (HxType.class_ "CompilerConditionalCompilationObservation");
+  ignore (HxType.class_ "CompilerConditionalDecision");
+  ignore (HxType.class_ "CompilerConditionalDefineInput");
+  ignore (HxType.class_ "CompilerDiagnosticProbe");
+  ignore (HxType.class_ "CompilerGeneratedDeclarationObservation");
+  ignore (HxType.class_ "CompilerModuleOrigin");
+  ignore (HxType.class_ "CompilerTypedTreeRevision");
+  ignore (HxType.class_ "HxAuthoredSyntax");
+  ignore (HxType.class_ "HxBinaryOperatorTools");
   ignore (HxType.class_ "HxClassDecl");
+  ignore (HxType.class_ "HxEnumDeclaration");
   ignore (HxType.class_ "HxFieldDecl");
+  ignore (HxType.class_ "HxFloatPatternText");
   ignore (HxType.class_ "HxFunctionArg");
   ignore (HxType.class_ "HxFunctionDecl");
+  ignore (HxType.class_ "HxFunctionSyntaxParser");
   ignore (HxType.class_ "HxFunctionTypeParamMetadata");
+  ignore (HxType.class_ "HxIntegerLiteral");
+  ignore (HxType.class_ "HxLambdaSignature");
   ignore (HxType.class_ "HxLexer");
   ignore (HxType.class_ "HxModuleDecl");
   ignore (HxType.class_ "HxModuleDirective");
   ignore (HxType.class_ "HxParseError");
   ignore (HxType.class_ "HxParser");
   ignore (HxType.class_ "HxPos");
+  ignore (HxType.class_ "HxRootedPath");
+  ignore (HxType.class_ "HxSourceCatch");
+  ignore (HxType.class_ "HxSourceFunction");
+  ignore (HxType.class_ "HxSourceFunctionGenerics");
+  ignore (HxType.class_ "HxSourceOffsetCursor");
+  ignore (HxType.class_ "HxSwitchPatternName");
   ignore (HxType.class_ "HxToken");
+  ignore (HxType.class_ "HxTypeSyntax");
+  ignore (HxType.class_ "HxTypedefDecl");
+  ignore (HxType.class_ "HxTypedefParser");
   ignore (HxType.class_ "HxUnaryOperatorTools");
-  ignore (HxType.class_ "Macro");
+  ignore (HxType.class_ "LazyTypeLoader");
+  ignore (HxType.class_ "MacroCompilationContext");
+  ignore (HxType.class_ "ParsedModule");
+  ignore (HxType.class_ "ResolvedModule");
   ignore (HxType.class_ "StringBuf");
   ignore (HxType.class_ "StringTools");
+  ignore (HxType.class_ "TyAbstractBinaryArgument");
+  ignore (HxType.class_ "TyAbstractBinaryConversion");
+  ignore (HxType.class_ "TyAbstractBinaryOperatorInfo");
+  ignore (HxType.class_ "TyAbstractConversionViews");
+  ignore (HxType.class_ "TyAbstractInfo");
+  ignore (HxType.class_ "TyAbstractMethodConversion");
+  ignore (HxType.class_ "TyAbstractOperatorInfo");
+  ignore (HxType.class_ "TyAliasDefinition");
+  ignore (HxType.class_ "TyBoundAbstractBinaryOperator");
+  ignore (HxType.class_ "TyCallArgumentBinding");
+  ignore (HxType.class_ "TyCallableSignature");
+  ignore (HxType.class_ "TyClassEnv");
+  ignore (HxType.class_ "TyClassInfo");
+  ignore (HxType.class_ "TyClassValueScheme");
+  ignore (HxType.class_ "TyCompilerTemporaryAllocator");
+  ignore (HxType.class_ "TyControlScope");
+  ignore (HxType.class_ "TyControlTarget");
+  ignore (HxType.class_ "TyDeclarationId");
+  ignore (HxType.class_ "TyDeclarationInfo");
+  ignore (HxType.class_ "TyDirectivePosition");
+  ignore (HxType.class_ "TyEnumAbstractConstants");
+  ignore (HxType.class_ "TyEnumAbstractDomain");
+  ignore (HxType.class_ "TyExtensionMethod");
+  ignore (HxType.class_ "TyFieldConstant");
+  ignore (HxType.class_ "TyFieldInfo");
+  ignore (HxType.class_ "TyFieldInitializerTypes");
+  ignore (HxType.class_ "TyFunSig");
+  ignore (HxType.class_ "TyFunctionConstraint");
+  ignore (HxType.class_ "TyFunctionEnv");
+  ignore (HxType.class_ "TyFunctionInference");
+  ignore (HxType.class_ "TyFunctionReturnState");
+  ignore (HxType.class_ "TyImplicitConversionPlan");
+  ignore (HxType.class_ "TyImportedStaticMethod");
+  ignore (HxType.class_ "TyIndexedAccessBinding");
+  ignore (HxType.class_ "TyIndexedComputedResult");
+  ignore (HxType.class_ "TyIndexedNullableAbstractOperand");
+  ignore (HxType.class_ "TyIndexedUpdateOutcome");
+  ignore (HxType.class_ "TyIndexedUpdatePlan");
+  ignore (HxType.class_ "TyIndexedUpdateQuery");
+  ignore (HxType.class_ "TyIndexedUpdateSelection");
+  ignore (HxType.class_ "TyIndexedUpdateTrial");
+  ignore (HxType.class_ "TyInferenceSolver");
+  ignore (HxType.class_ "TyInferenceVariable");
+  ignore (HxType.class_ "TyIteratorProtocolSource");
+  ignore (HxType.class_ "TyLocalBinding");
+  ignore (HxType.class_ "TyLocalDeclarationKindTools");
+  ignore (HxType.class_ "TyLocalId");
+  ignore (HxType.class_ "TyMacroCallSignature");
+  ignore (HxType.class_ "TyMacroTargetView");
+  ignore (HxType.class_ "TyMethodArgumentOrder");
+  ignore (HxType.class_ "TyMethodBodyResults");
+  ignore (HxType.class_ "TyMethodGenericBinding");
+  ignore (HxType.class_ "TyMethodInputBatch");
+  ignore (HxType.class_ "TyMethodInputState");
+  ignore (HxType.class_ "TyMethodInputTrial");
+  ignore (HxType.class_ "TyModuleDirective");
+  ignore (HxType.class_ "TyModuleEnv");
+  ignore (HxType.class_ "TyMultiTypePolicy");
+  ignore (HxType.class_ "TyMultiTypeSelection");
+  ignore (HxType.class_ "TyNativeName");
+  ignore (HxType.class_ "TyNestedFunctionId");
+  ignore (HxType.class_ "TyNominalInfo");
+  ignore (HxType.class_ "TyNominalTypeId");
+  ignore (HxType.class_ "TyOpenMethodParameterId");
+  ignore (HxType.class_ "TyPropertyInfo");
+  ignore (HxType.class_ "TyPublicReflectionName");
+  ignore (HxType.class_ "TyReceiverCallContext");
+  ignore (HxType.class_ "TyResolvedTypeUse");
+  ignore (HxType.class_ "TySourceTokenPosition");
+  ignore (HxType.class_ "TySwitchPatternBindings");
+  ignore (HxType.class_ "TySymbol");
+  ignore (HxType.class_ "TyType");
+  ignore (HxType.class_ "TyTypeDeclaration");
+  ignore (HxType.class_ "TyTypeDeclarationCatalog");
+  ignore (HxType.class_ "TyTypeParameterId");
+  ignore (HxType.class_ "TyTypeSubstitution");
+  ignore (HxType.class_ "TyTypeUseResolution");
+  ignore (HxType.class_ "TyTypeUseResolver");
+  ignore (HxType.class_ "TyUndeclaredName");
+  ignore (HxType.class_ "TyUndeclaredValueNames");
+  ignore (HxType.class_ "TypedBackendAggregateOccurrence");
+  ignore (HxType.class_ "TypedBackendArithmeticOccurrence");
+  ignore (HxType.class_ "TypedBackendArrayAccess");
+  ignore (HxType.class_ "TypedBackendBitwiseOccurrence");
+  ignore (HxType.class_ "TypedBackendCallArgument");
+  ignore (HxType.class_ "TypedBackendCaptureCatalog");
+  ignore (HxType.class_ "TypedBackendCastOccurrence");
+  ignore (HxType.class_ "TypedBackendClassProjection");
+  ignore (HxType.class_ "TypedBackendClassSemanticFacts");
+  ignore (HxType.class_ "TypedBackendCollectionControl");
+  ignore (HxType.class_ "TypedBackendCondition");
+  ignore (HxType.class_ "TypedBackendConstructorCatalog");
+  ignore (HxType.class_ "TypedBackendConstructorOccurrence");
+  ignore (HxType.class_ "TypedBackendDeclarationCatalog");
+  ignore (HxType.class_ "TypedBackendEqualityOccurrence");
+  ignore (HxType.class_ "TypedBackendFieldInitializerProjection");
+  ignore (HxType.class_ "TypedBackendFieldOccurrence");
+  ignore (HxType.class_ "TypedBackendFieldReadCatalog");
+  ignore (HxType.class_ "TypedBackendFieldReadProjection");
+  ignore (HxType.class_ "TypedBackendFunctionProjection");
+  ignore (HxType.class_ "TypedBackendInstanceCallOccurrence");
+  ignore (HxType.class_ "TypedBackendLambdaOccurrence");
+  ignore (HxType.class_ "TypedBackendLocalCatalog");
+  ignore (HxType.class_ "TypedBackendLocalProjection");
+  ignore (HxType.class_ "TypedBackendLocalWrite");
+  ignore (HxType.class_ "TypedBackendMethodOccurrence");
+  ignore (HxType.class_ "TypedBackendModuleProjection");
+  ignore (HxType.class_ "TypedBackendNamedPattern");
+  ignore (HxType.class_ "TypedBackendObjectAccess");
+  ignore (HxType.class_ "TypedBackendReturnOccurrence");
+  ignore (HxType.class_ "TypedBackendRuntimeTypeCatalog");
+  ignore (HxType.class_ "TypedBackendRuntimeTypeOccurrence");
+  ignore (HxType.class_ "TypedBackendSourceWalk");
+  ignore (HxType.class_ "TypedBackendStatementControl");
+  ignore (HxType.class_ "TypedBackendStringConcatOccurrence");
+  ignore (HxType.class_ "TypedBackendThrownValue");
+  ignore (HxType.class_ "TypedBackendTraceOccurrence");
+  ignore (HxType.class_ "TypedBodyBuilder");
+  ignore (HxType.class_ "TypedBodyFingerprint");
+  ignore (HxType.class_ "TypedBodyInvariant");
+  ignore (HxType.class_ "TypedBodyProjectionBuilder");
+  ignore (HxType.class_ "TypedBodySource");
+  ignore (HxType.class_ "TypedCallResolution");
+  ignore (HxType.class_ "TypedCaptureBinding");
+  ignore (HxType.class_ "TypedCaptureFunction");
+  ignore (HxType.class_ "TypedCapturePlan");
+  ignore (HxType.class_ "TypedCatchUse");
+  ignore (HxType.class_ "TypedClass");
+  ignore (HxType.class_ "TypedConstructorApplication");
+  ignore (HxType.class_ "TypedConstructorPath");
+  ignore (HxType.class_ "TypedControlLowering");
+  ignore (HxType.class_ "TypedDeclaredFieldTypes");
+  ignore (HxType.class_ "TypedExactCallSource");
+  ignore (HxType.class_ "TypedExactEnumConstructorSource");
+  ignore (HxType.class_ "TypedExactStaticCallSource");
+  ignore (HxType.class_ "TypedExpr");
+  ignore (HxType.class_ "TypedFieldInitializer");
+  ignore (HxType.class_ "TypedFunction");
+  ignore (HxType.class_ "TypedFunctionBody");
+  ignore (HxType.class_ "TypedFunctionConstraintFlows");
+  ignore (HxType.class_ "TypedFunctionDefault");
+  ignore (HxType.class_ "TypedGuardedPatternPlan");
+  ignore (HxType.class_ "TypedIndexedUpdateLowering");
+  ignore (HxType.class_ "TypedIteratorProtocol");
+  ignore (HxType.class_ "TypedMemberResolution");
+  ignore (HxType.class_ "TypedModule");
+  ignore (HxType.class_ "TypedMultiTypeConstruction");
+  ignore (HxType.class_ "TypedNamedCallBinding");
+  ignore (HxType.class_ "TypedNamedCallPlan");
+  ignore (HxType.class_ "TypedNamedPattern");
+  ignore (HxType.class_ "TypedRepeatedCondition");
+  ignore (HxType.class_ "TypedRuntimeTypeProjectionBuilder");
+  ignore (HxType.class_ "TypedRuntimeTypeSource");
+  ignore (HxType.class_ "TypedRuntimeTypeTarget");
+  ignore (HxType.class_ "TypedStatementControl");
+  ignore (HxType.class_ "TypedStmt");
+  ignore (HxType.class_ "TypedSwitchPatterns");
+  ignore (HxType.class_ "TyperContext");
+  ignore (HxType.class_ "TyperError");
+  ignore (HxType.class_ "TyperIndex");
   ignore (HxType.class_ "_HxExprVarDecl.HxExprVarDecl_Impl_");
+  ignore (HxType.class_ "_HxForBinding.HxForBinding_Fields_");
+  ignore (HxType.class_ "_HxLiteralCharacterCode.HxLiteralCharacterCode_Fields_");
+  ignore (HxType.class_ "_HxMacroBinaryOperator.HxMacroBinaryOperator_Fields_");
+  ignore (HxType.class_ "_HxMacroBlockBoundary.HxMacroBlockBoundary_Fields_");
+  ignore (HxType.class_ "_HxMacroTypeSyntax.HxMacroTypeSyntax_Fields_");
+  ignore (HxType.class_ "_HxOverloadDeclarations.HxOverloadDeclarations_Fields_");
+  ignore (HxType.class_ "_HxSourceMacroSyntax.HxSourceMacroSyntax_Fields_");
+  ignore (HxType.class_ "_HxStringEscape.HxStringEscape_Fields_");
+  ignore (HxType.class_ "_ParsedTypedefIntegrity.ParsedTypedefIntegrity_Fields_");
+  ignore (HxType.class_ "_TyAliasEquivalence.AliasEquivalenceProof");
+  ignore (HxType.class_ "_TyAliasEquivalence.TyAliasEquivalence_Fields_");
+  ignore (HxType.class_ "_TyAliasExpansion.TyAliasExpansion_Fields_");
+  ignore (HxType.class_ "_TyAnonymousField.TyAnonymousField_Fields_");
+  ignore (HxType.class_ "_TyAssignmentCompatibility.TyAssignmentCompatibility_Fields_");
+  ignore (HxType.class_ "_TyBooleanSwitchCoverage.TyBooleanSwitchCoverage_Fields_");
+  ignore (HxType.class_ "_TyCallAlignment.TyCallAlignment_Fields_");
+  ignore (HxType.class_ "_TyCallArgumentProjection.TyCallArgumentProjection_Fields_");
+  ignore (HxType.class_ "_TyCallValidation.TyCallValidation_Fields_");
+  ignore (HxType.class_ "_TyCallbackArgumentContext.TyCallbackArgumentContext_Fields_");
+  ignore (HxType.class_ "_TyCallerConstraintProof.TyCallerConstraintProof_Fields_");
+  ignore (HxType.class_ "_TyClassRelationships.TyClassRelationships_Fields_");
+  ignore (HxType.class_ "_TyDefaultEnumExtensions.TyDefaultEnumExtensions_Fields_");
+  ignore (HxType.class_ "_TyDirectGenericCallConstraints.TyDirectGenericCallConstraints_Fields_");
+  ignore (HxType.class_ "_TyEmptyObjectConstraint.TyEmptyObjectConstraint_Fields_");
+  ignore (HxType.class_ "_TyEmptySourceGroup.TyEmptySourceGroup_Fields_");
+  ignore (HxType.class_ "_TyEnumPatternArguments.TyEnumPatternArguments_Fields_");
+  ignore (HxType.class_ "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_");
+  ignore (HxType.class_ "_TyFieldAssignment.TyFieldAssignment_Fields_");
+  ignore (HxType.class_ "_TyFunctionParameter.TyFunctionParameter_Fields_");
+  ignore (HxType.class_ "_TyInferenceAbstractDestination.TyInferenceAbstractDestination_Fields_");
+  ignore (HxType.class_ "_TyInferenceAbstractInput.TyInferenceAbstractInput_Fields_");
+  ignore (HxType.class_ "_TyInferenceAbstractOutput.TyInferenceAbstractOutput_Fields_");
+  ignore (HxType.class_ "_TyInferenceNominalContext.TyInferenceNominalContext_Fields_");
+  ignore (HxType.class_ "_TyInferenceSubstitution.TyInferenceSubstitution_Fields_");
+  ignore (HxType.class_ "_TyMetadataOverloadOrder.TyMetadataOverloadOrder_Fields_");
+  ignore (HxType.class_ "_TyMethodGenericBinding.TyBoundArguments");
+  ignore (HxType.class_ "_TyNominalAncestor.TyNominalAncestor_Fields_");
+  ignore (HxType.class_ "_TyNominalApplication.TyNominalApplication_Fields_");
+  ignore (HxType.class_ "_TyNullArgument.TyNullArgument_Fields_");
+  ignore (HxType.class_ "_TyNullableIntegerResult.TyNullableIntegerResult_Fields_");
+  ignore (HxType.class_ "_TySourceFor.TySourceFor_Fields_");
+  ignore (HxType.class_ "_TySourceTryResult.TySourceTryResult_Fields_");
+  ignore (HxType.class_ "_TyStructuralArgument.TyStructuralArgument_Fields_");
+  ignore (HxType.class_ "_TyStructuralConstraint.TyStructuralConstraint_Fields_");
+  ignore (HxType.class_ "_TyStructuralFieldRead.TyStructuralFieldRead_Fields_");
+  ignore (HxType.class_ "_TySwitchIrrefutable.TySwitchIrrefutable_Fields_");
+  ignore (HxType.class_ "_TyTraceCall.TyTraceCall_Fields_");
+  ignore (HxType.class_ "_TyValueCompatibility.TyValueCompatibility_Fields_");
+  ignore (HxType.class_ "_TypedAnonymousLiteral.TypedAnonymousLiteral_Fields_");
+  ignore (HxType.class_ "_TypedArrayComprehensionLowering.TypedArrayComprehensionLowering_Fields_");
+  ignore (HxType.class_ "_TypedArrayLiteral.TypedArrayLiteral_Fields_");
+  ignore (HxType.class_ "_TypedBodyFingerprint.BodyIdentityState");
+  ignore (HxType.class_ "_TypedCallArgumentSource.TypedCallArgumentSource_Fields_");
+  ignore (HxType.class_ "_TypedCallExpectedArguments.TypedCallExpectedArguments_Fields_");
+  ignore (HxType.class_ "_TypedCapturePlan.CaptureAnalysis");
+  ignore (HxType.class_ "_TypedCapturePlan.CaptureFunctionState");
+  ignore (HxType.class_ "_TypedCastExpectation.TypedCastExpectation_Fields_");
+  ignore (HxType.class_ "_TypedCollectionExpectation.TypedCollectionExpectation_Fields_");
+  ignore (HxType.class_ "_TypedCompoundDestination.TypedCompoundDestination_Fields_");
+  ignore (HxType.class_ "_TypedConstructorSource.TypedConstructorSource_Fields_");
+  ignore (HxType.class_ "_TypedControlBodySource.TypedControlBodySource_Fields_");
+  ignore (HxType.class_ "_TypedFeatureIntrinsic.TypedFeatureIntrinsic_Fields_");
+  ignore (HxType.class_ "_TypedFunctionDefault.TypedFunctionDefault_Fields_");
+  ignore (HxType.class_ "_TypedGuardedSwitch.TypedGuardedSwitch_Fields_");
+  ignore (HxType.class_ "_TypedJavaScriptSyntaxCall.TypedJavaScriptSyntaxCall_Fields_");
+  ignore (HxType.class_ "_TypedMapComprehensionLowering.TypedMapComprehensionLowering_Fields_");
+  ignore (HxType.class_ "_TypedMapLiteral.TypedMapLiteral_Fields_");
+  ignore (HxType.class_ "_TypedOmittedInputContext.TypedOmittedInputContext_Fields_");
+  ignore (HxType.class_ "_TypedSourceParameterEntry.TypedSourceParameterEntry_Fields_");
+  ignore (HxType.class_ "_TypedSourceSyntax.TypedSourceSyntax_Fields_");
+  ignore (HxType.class_ "_TypedSwitchGuards.TypedSwitchGuards_Fields_");
+  ignore (HxType.class_ "_TypedTargetScope.TypedTargetScope_Fields_");
   ignore (HxType.class_ "haxe.Exception");
   ignore (HxType.class_ "haxe.NativeStackTrace");
   ignore (HxType.class_ "haxe.ValueException");
@@ -28,20 +287,16 @@ let init () : unit =
   ignore (HxType.class_ "haxe.io.FPHelper");
   ignore (HxType.class_ "haxe.io.Input");
   ignore (HxType.class_ "haxe.io.Output");
-  ignore (HxType.class_ "haxe.macro.Compiler");
   ignore (HxType.class_ "haxe.macro.Context");
   ignore (HxType.class_ "haxe.macro.TypeTools");
-  ignore (HxType.class_ "hxhxmacrohost.BuildMacroSupport");
   ignore (HxType.class_ "hxhxmacrohost.BuiltinMacros");
   ignore (HxType.class_ "hxhxmacrohost.EntryPoints");
-  ignore (HxType.class_ "hxhxmacrohost.EntryPointsGen");
   ignore (HxType.class_ "hxhxmacrohost.HostToCompilerRpc");
   ignore (HxType.class_ "hxhxmacrohost.MacroError");
   ignore (HxType.class_ "hxhxmacrohost.MacroRuntime");
   ignore (HxType.class_ "hxhxmacrohost.Main");
   ignore (HxType.class_ "hxhxmacrohost.NativeMacroModuleAbi");
   ignore (HxType.class_ "hxhxmacrohost.NativeMacroModuleDynlink");
-  ignore (HxType.class_ "hxhxmacrohost.NativeMacroModuleHost");
   ignore (HxType.class_ "hxhxmacrohost.NativeMacroModuleHostAbi");
   ignore (HxType.class_ "hxhxmacrohost.OcamlInjection");
   ignore (HxType.class_ "hxhxmacrohost.Protocol");
@@ -51,175 +306,913 @@ let init () : unit =
   ignore (HxType.class_ "hxhxmacrohost.api.RuntimeMacroTypeDefinitions");
   ignore (HxType.class_ "hxhxmacrohost.api.RuntimeMacroTypes");
   ignore (HxType.class_ "hxhxmacrohost.api.RuntimeTypedExprs");
-  ignore (HxType.class_ "hxhxmacros.ArgsMacros");
-  ignore (HxType.class_ "hxhxmacros.BuildFieldMacros");
-  ignore (HxType.class_ "hxhxmacros.ExprMacroShim");
-  ignore (HxType.class_ "hxhxmacros.ExternalMacros");
-  ignore (HxType.class_ "hxhxmacros.FieldPrinterMacros");
-  ignore (HxType.class_ "hxhxmacros.HaxelibInitMacros");
-  ignore (HxType.class_ "hxhxmacros.PluginFixtureMacros");
-  ignore (HxType.class_ "hxhxmacros.ReturnFieldMacros");
   ignore (HxType.class_ "ocaml._Buffer.Buffer_Impl_");
+  ignore (HxType.class_ "sys.io.File");
+  ignore (HxType.class_ "sys.io.FileInput");
+  ignore (HxType.class_ "sys.io.FileOutput");
   ignore (HxType.class_ "sys.io.Stdio");
   ignore (HxType.class_ "sys.io._Stdio.OcamlStdioInput");
   ignore (HxType.class_ "sys.io._Stdio.OcamlStdioOutput");
+  ignore (HxType.enum_ "CompilerConditionalDefineAccess");
+  ignore (HxType.enum_ "GuardedPatternDecision");
+  ignore (HxType.enum_ "GuardedPatternRead");
+  ignore (HxType.enum_ "GuardedPatternTest");
   ignore (HxType.enum_ "HxDefaultValue");
   ignore (HxType.enum_ "HxExpr");
+  ignore (HxType.enum_ "HxForBinding");
   ignore (HxType.enum_ "HxKeyword");
+  ignore (HxType.enum_ "HxLiteralCharacterCodeResult");
+  ignore (HxType.enum_ "HxLoweredControlKind");
   ignore (HxType.enum_ "HxModuleDirectiveKind");
+  ignore (HxType.enum_ "HxParsedFunctionBody");
+  ignore (HxType.enum_ "HxParsedFunctionForm");
+  ignore (HxType.enum_ "HxParsedFunctionOrigin");
+  ignore (HxType.enum_ "HxSourceFunctionKind");
+  ignore (HxType.enum_ "HxSourceFunctionPlacement");
   ignore (HxType.enum_ "HxStmt");
   ignore (HxType.enum_ "HxSwitchPattern");
+  ignore (HxType.enum_ "HxTargetScopeKind");
   ignore (HxType.enum_ "HxTokenKind");
+  ignore (HxType.enum_ "HxTypeSyntaxFieldKind");
+  ignore (HxType.enum_ "HxTypeSyntaxKind");
   ignore (HxType.enum_ "HxUnaryFixity");
   ignore (HxType.enum_ "HxUnaryOperator");
   ignore (HxType.enum_ "HxVisibility");
+  ignore (HxType.enum_ "HxWhileKind");
+  ignore (HxType.enum_ "TyAnonymousFieldKind");
+  ignore (HxType.enum_ "TyAssignmentNullPolicy");
+  ignore (HxType.enum_ "TyCallAlignmentFailure");
+  ignore (HxType.enum_ "TyCallAlignmentResult");
+  ignore (HxType.enum_ "TyCallArgumentCompatibility");
+  ignore (HxType.enum_ "TyCallArgumentSlot");
+  ignore (HxType.enum_ "TyCallOperandKind");
+  ignore (HxType.enum_ "TyControlTargetKind");
+  ignore (HxType.enum_ "TyDiagnosticProbeOutcome");
+  ignore (HxType.enum_ "TyFieldConstantKind");
+  ignore (HxType.enum_ "TyIndexedUpdateKind");
+  ignore (HxType.enum_ "TyIndexedUpdatePayload");
+  ignore (HxType.enum_ "TyIndexedUpdateStep");
+  ignore (HxType.enum_ "TyInferenceTerm");
+  ignore (HxType.enum_ "TyInferenceVariableKind");
+  ignore (HxType.enum_ "TyIteratorProtocolKind");
+  ignore (HxType.enum_ "TyLocalDeclarationKind");
+  ignore (HxType.enum_ "TyModuleDirectiveKind");
+  ignore (HxType.enum_ "TyMultiTypeSelectionResult");
+  ignore (HxType.enum_ "TyNestedFunctionKind");
+  ignore (HxType.enum_ "TyTypeDeclarationKind");
+  ignore (HxType.enum_ "TypedBackendArrayAccessKind");
+  ignore (HxType.enum_ "TypedBackendEnumConstructorMember");
+  ignore (HxType.enum_ "TypedBackendFieldReceiver");
+  ignore (HxType.enum_ "TypedBackendNominalKind");
+  ignore (HxType.enum_ "TypedBackendObjectAccessKind");
+  ignore (HxType.enum_ "TypedCaptureCreation");
+  ignore (HxType.enum_ "TypedCaptureProjectionOwner");
+  ignore (HxType.enum_ "TypedCatchView");
+  ignore (HxType.enum_ "TypedCollectionControl");
+  ignore (HxType.enum_ "TypedExprTag");
+  ignore (HxType.enum_ "TypedMethodUse");
+  ignore (HxType.enum_ "TypedNamedPatternKind");
+  ignore (HxType.enum_ "TypedOpaqueExprKind");
+  ignore (HxType.enum_ "TypedRuntimeTypeKind");
+  ignore (HxType.enum_ "TypedRuntimeTypeNamespace");
+  ignore (HxType.enum_ "TypedStmtTag");
+  ignore (HxType.enum_ "_TyAbstractBinaryArgument.BinaryArgumentEvidence");
+  ignore (HxType.enum_ "_TyAbstractBinaryConversion.BinaryConversionEvidence");
+  ignore (HxType.enum_ "_TyIndexedComputedResult.IndexedArgumentAdmission");
+  ignore (HxType.enum_ "_TyIndexedComputedResult.IndexedPlaceAdmission");
+  ignore (HxType.enum_ "_TyIndexedComputedResult.IndexedResultEvidence");
+  ignore (HxType.enum_ "_TyMethodGenericBinding.TyParameterEvidence");
+  ignore (HxType.enum_ "_TyStructuralConstraint.StructuralDirection");
+  ignore (HxType.enum_ "_TypedMemberResolution.MemberValue");
   ignore (HxType.enum_ "haxe.StackItem");
+  ignore (HxType.enum_ "haxe.macro.AnonStatus");
+  ignore (HxType.enum_ "haxe.macro.CapturePolicy");
+  ignore (HxType.enum_ "haxe.macro.ClassKind");
+  ignore (HxType.enum_ "haxe.macro.ComplexType");
+  ignore (HxType.enum_ "haxe.macro.ExprDef");
+  ignore (HxType.enum_ "haxe.macro.FieldKind");
+  ignore (HxType.enum_ "haxe.macro.FieldType");
+  ignore (HxType.enum_ "haxe.macro.ImportMode");
   ignore (HxType.enum_ "haxe.macro.Message");
-  ignore (HxType.enum_ "haxe.macro.NullSafetyMode");
-  HxType.register_enum_ctors "HxDefaultValue" [ "NoDefault"; "Default" ];
-  HxType.register_enum_ctors "HxExpr" [ "ENull"; "EBool"; "EString"; "EInt"; "EFloat"; "EEnumValue"; "EThis"; "ESuper"; "EIdent"; "EField"; "ENullSafeField"; "ECall"; "EMacroExpr"; "EMacroType"; "ELambda"; "ETryCatchRaw"; "ESwitchRaw"; "ESwitch"; "ENew"; "EUnop"; "EBinop"; "ETernary"; "EAnon"; "EArrayComprehension"; "EArrayDecl"; "EArrayAccess"; "ERange"; "ECast"; "EUntyped"; "EUnsupported"; "EReturn"; "EVars"; "EVariableDeclaration"; "EWhile"; "EBreak"; "EContinue" ];
-  HxType.register_enum_ctors "HxKeyword" [ "KPackage"; "KImport"; "KUsing"; "KAs"; "KClass"; "KPublic"; "KPrivate"; "KStatic"; "KInline"; "KFunction"; "KReturn"; "KIf"; "KElse"; "KSwitch"; "KCase"; "KDefault"; "KTry"; "KCatch"; "KThrow"; "KWhile"; "KDo"; "KFor"; "KIn"; "KBreak"; "KContinue"; "KUntyped"; "KCast"; "KVar"; "KFinal"; "KNew"; "KThis"; "KSuper"; "KTrue"; "KFalse"; "KNull" ];
-  HxType.register_enum_ctors "HxModuleDirectiveKind" [ "ImportNormal"; "ImportAlias"; "ImportAll"; "Using" ];
-  HxType.register_enum_ctors "HxStmt" [ "SBlock"; "SVar"; "SIf"; "SForIn"; "SForKeyValue"; "SWhile"; "SDoWhile"; "SSwitch"; "STry"; "SBreak"; "SContinue"; "SThrow"; "SReturnVoid"; "SReturn"; "SExpr" ];
-  HxType.register_enum_ctors "HxSwitchPattern" [ "PNull"; "PWildcard"; "PBool"; "PString"; "PInt"; "PEnumValue"; "PEnumExtract"; "PObject"; "PCapture"; "PArray"; "PExtractor"; "PLengthGuard"; "PStartsWithGuard"; "PIntEqualsGuard"; "PIntCompareGuard"; "PParsedIntSwitchGuard"; "PUnsupportedGuard"; "PBind"; "POr" ];
-  HxType.register_enum_ctors "HxTokenKind" [ "TEof"; "TIdent"; "TString"; "TInt"; "TFloat"; "TRegex"; "TKeyword"; "TLBrace"; "TRBrace"; "TLParen"; "TRParen"; "TSemicolon"; "TColon"; "TDot"; "TComma"; "TOther" ];
-  HxType.register_enum_ctors "HxUnaryFixity" [ "Prefix"; "Postfix" ];
-  HxType.register_enum_ctors "HxUnaryOperator" [ "Increment"; "Decrement"; "Negate"; "LogicalNot"; "BitwiseNot" ];
-  HxType.register_enum_ctors "HxVisibility" [ "Public"; "Private" ];
-  HxType.register_enum_ctors "haxe.StackItem" [ "CFunction"; "Module"; "FilePos"; "Method"; "LocalFunction" ];
-  HxType.register_enum_ctors "haxe.macro.Message" [ "Info"; "Warning" ];
-  HxType.register_enum_ctors "haxe.macro.NullSafetyMode" [ "Loose"; "Strict"; "StrictThreaded" ];
+  ignore (HxType.enum_ "haxe.macro.QuoteStatus");
+  ignore (HxType.enum_ "haxe.macro.Type");
+  ignore (HxType.enum_ "haxe.macro.TypedExprDef");
+  ignore (HxType.enum_ "haxe.macro.VarScope");
+  HxType.register_enum_ctor_layout "CompilerConditionalDefineAccess" "Presence" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "CompilerConditionalDefineAccess" "Value" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "GuardedPatternDecision" "Exhausted" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "GuardedPatternDecision" "NullAccess" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "GuardedPatternDecision" "Test" 2 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "GuardedPatternDecision" "Read" 3 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "GuardedPatternDecision" "Attempt" 4 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "GuardedPatternRead" "Input" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "GuardedPatternRead" "ArrayItem" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "GuardedPatternRead" "ObjectField" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "GuardedPatternRead" "EnumArgument" 3 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "GuardedPatternTest" "IsNull" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "GuardedPatternTest" "IsBool" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "GuardedPatternTest" "IsInt" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "GuardedPatternTest" "IsFloat" 3 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "GuardedPatternTest" "IsString" 4 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "GuardedPatternTest" "ArrayLength" 5 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "GuardedPatternTest" "EnumConstructor" 6 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "HxDefaultValue" "NoDefault" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxDefaultValue" "Default" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxExpr" "EParenthesized" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxExpr" "ESourceTry" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxExpr" "ESourceFor" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "HxExpr" "ELoweredControl" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "HxExpr" "ENull" 4 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxExpr" "EBool" 5 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "HxExpr" "EString" 6 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "HxExpr" "EInt" 7 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "HxExpr" "EFloat" 8 (HxType.EnumBlock 7);
+  HxType.register_enum_ctor_layout "HxExpr" "EEnumValue" 9 (HxType.EnumBlock 8);
+  HxType.register_enum_ctor_layout "HxExpr" "EThis" 10 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxExpr" "ESuper" 11 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "HxExpr" "EIdent" 12 (HxType.EnumBlock 9);
+  HxType.register_enum_ctor_layout "HxExpr" "EField" 13 (HxType.EnumBlock 10);
+  HxType.register_enum_ctor_layout "HxExpr" "ENullSafeField" 14 (HxType.EnumBlock 11);
+  HxType.register_enum_ctor_layout "HxExpr" "ECall" 15 (HxType.EnumBlock 12);
+  HxType.register_enum_ctor_layout "HxExpr" "EMacroExpr" 16 (HxType.EnumBlock 13);
+  HxType.register_enum_ctor_layout "HxExpr" "EMacroType" 17 (HxType.EnumBlock 14);
+  HxType.register_enum_ctor_layout "HxExpr" "ELambda" 18 (HxType.EnumBlock 15);
+  HxType.register_enum_ctor_layout "HxExpr" "ETryCatchRaw" 19 (HxType.EnumBlock 16);
+  HxType.register_enum_ctor_layout "HxExpr" "ESwitchRaw" 20 (HxType.EnumBlock 17);
+  HxType.register_enum_ctor_layout "HxExpr" "ESwitch" 21 (HxType.EnumBlock 18);
+  HxType.register_enum_ctor_layout "HxExpr" "ENew" 22 (HxType.EnumBlock 19);
+  HxType.register_enum_ctor_layout "HxExpr" "EUnop" 23 (HxType.EnumBlock 20);
+  HxType.register_enum_ctor_layout "HxExpr" "EBinop" 24 (HxType.EnumBlock 21);
+  HxType.register_enum_ctor_layout "HxExpr" "ETernary" 25 (HxType.EnumBlock 22);
+  HxType.register_enum_ctor_layout "HxExpr" "ESourceIf" 26 (HxType.EnumBlock 23);
+  HxType.register_enum_ctor_layout "HxExpr" "EThrow" 27 (HxType.EnumBlock 24);
+  HxType.register_enum_ctor_layout "HxExpr" "EAnon" 28 (HxType.EnumBlock 25);
+  HxType.register_enum_ctor_layout "HxExpr" "EArrayComprehension" 29 (HxType.EnumBlock 26);
+  HxType.register_enum_ctor_layout "HxExpr" "EArrayDecl" 30 (HxType.EnumBlock 27);
+  HxType.register_enum_ctor_layout "HxExpr" "EArrayAccess" 31 (HxType.EnumBlock 28);
+  HxType.register_enum_ctor_layout "HxExpr" "ERange" 32 (HxType.EnumBlock 29);
+  HxType.register_enum_ctor_layout "HxExpr" "ECast" 33 (HxType.EnumBlock 30);
+  HxType.register_enum_ctor_layout "HxExpr" "ECheckType" 34 (HxType.EnumBlock 31);
+  HxType.register_enum_ctor_layout "HxExpr" "EUntyped" 35 (HxType.EnumBlock 32);
+  HxType.register_enum_ctor_layout "HxExpr" "EUnsupported" 36 (HxType.EnumBlock 33);
+  HxType.register_enum_ctor_layout "HxExpr" "EReturn" 37 (HxType.EnumBlock 34);
+  HxType.register_enum_ctor_layout "HxExpr" "EVars" 38 (HxType.EnumBlock 35);
+  HxType.register_enum_ctor_layout "HxExpr" "EVariableDeclaration" 39 (HxType.EnumBlock 36);
+  HxType.register_enum_ctor_layout "HxExpr" "EWhile" 40 (HxType.EnumBlock 37);
+  HxType.register_enum_ctor_layout "HxExpr" "EBreak" 41 (HxType.EnumBlock 38);
+  HxType.register_enum_ctor_layout "HxExpr" "EContinue" 42 (HxType.EnumBlock 39);
+  HxType.register_enum_ctor_layout "HxExpr" "EDiscardThen" 43 (HxType.EnumBlock 40);
+  HxType.register_enum_ctor_layout "HxExpr" "ESourceGroup" 44 (HxType.EnumBlock 41);
+  HxType.register_enum_ctor_layout "HxExpr" "ESourceFunction" 45 (HxType.EnumBlock 42);
+  HxType.register_enum_ctor_layout "HxExpr" "EPrivateAccess" 46 (HxType.EnumBlock 43);
+  HxType.register_enum_ctor_layout "HxExpr" "ERegexLiteral" 47 (HxType.EnumBlock 44);
+  HxType.register_enum_ctor_layout "HxForBinding" "Value" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxForBinding" "KeyValue" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxKeyword" "KPackage" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxKeyword" "KImport" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxKeyword" "KUsing" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "HxKeyword" "KAs" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "HxKeyword" "KClass" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "HxKeyword" "KPublic" 5 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "HxKeyword" "KPrivate" 6 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "HxKeyword" "KStatic" 7 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "HxKeyword" "KInline" 8 (HxType.EnumImmediate 8);
+  HxType.register_enum_ctor_layout "HxKeyword" "KFunction" 9 (HxType.EnumImmediate 9);
+  HxType.register_enum_ctor_layout "HxKeyword" "KReturn" 10 (HxType.EnumImmediate 10);
+  HxType.register_enum_ctor_layout "HxKeyword" "KIf" 11 (HxType.EnumImmediate 11);
+  HxType.register_enum_ctor_layout "HxKeyword" "KElse" 12 (HxType.EnumImmediate 12);
+  HxType.register_enum_ctor_layout "HxKeyword" "KSwitch" 13 (HxType.EnumImmediate 13);
+  HxType.register_enum_ctor_layout "HxKeyword" "KCase" 14 (HxType.EnumImmediate 14);
+  HxType.register_enum_ctor_layout "HxKeyword" "KDefault" 15 (HxType.EnumImmediate 15);
+  HxType.register_enum_ctor_layout "HxKeyword" "KTry" 16 (HxType.EnumImmediate 16);
+  HxType.register_enum_ctor_layout "HxKeyword" "KCatch" 17 (HxType.EnumImmediate 17);
+  HxType.register_enum_ctor_layout "HxKeyword" "KThrow" 18 (HxType.EnumImmediate 18);
+  HxType.register_enum_ctor_layout "HxKeyword" "KWhile" 19 (HxType.EnumImmediate 19);
+  HxType.register_enum_ctor_layout "HxKeyword" "KDo" 20 (HxType.EnumImmediate 20);
+  HxType.register_enum_ctor_layout "HxKeyword" "KFor" 21 (HxType.EnumImmediate 21);
+  HxType.register_enum_ctor_layout "HxKeyword" "KIn" 22 (HxType.EnumImmediate 22);
+  HxType.register_enum_ctor_layout "HxKeyword" "KBreak" 23 (HxType.EnumImmediate 23);
+  HxType.register_enum_ctor_layout "HxKeyword" "KContinue" 24 (HxType.EnumImmediate 24);
+  HxType.register_enum_ctor_layout "HxKeyword" "KUntyped" 25 (HxType.EnumImmediate 25);
+  HxType.register_enum_ctor_layout "HxKeyword" "KCast" 26 (HxType.EnumImmediate 26);
+  HxType.register_enum_ctor_layout "HxKeyword" "KVar" 27 (HxType.EnumImmediate 27);
+  HxType.register_enum_ctor_layout "HxKeyword" "KFinal" 28 (HxType.EnumImmediate 28);
+  HxType.register_enum_ctor_layout "HxKeyword" "KNew" 29 (HxType.EnumImmediate 29);
+  HxType.register_enum_ctor_layout "HxKeyword" "KThis" 30 (HxType.EnumImmediate 30);
+  HxType.register_enum_ctor_layout "HxKeyword" "KSuper" 31 (HxType.EnumImmediate 31);
+  HxType.register_enum_ctor_layout "HxKeyword" "KTrue" 32 (HxType.EnumImmediate 32);
+  HxType.register_enum_ctor_layout "HxKeyword" "KFalse" 33 (HxType.EnumImmediate 33);
+  HxType.register_enum_ctor_layout "HxKeyword" "KNull" 34 (HxType.EnumImmediate 34);
+  HxType.register_enum_ctor_layout "HxLiteralCharacterCodeResult" "NotApplicable" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxLiteralCharacterCodeResult" "Character" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxLiteralCharacterCodeResult" "InvalidLiteral" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "FunctionBody" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Initializer" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Scope" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "TargetScope" 3 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Return" 4 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Branch" 5 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Throw" 6 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "While" 7 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "For" 8 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Switch" 9 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "PatternAttempts" 10 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Try" 11 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Break" 12 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "Continue" 13 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "ArrayAppend" 14 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "HxLoweredControlKind" "MapInsert" 15 (HxType.EnumImmediate 8);
+  HxType.register_enum_ctor_layout "HxModuleDirectiveKind" "ImportNormal" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxModuleDirectiveKind" "ImportAlias" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxModuleDirectiveKind" "ImportAll" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxModuleDirectiveKind" "Using" 3 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "HxParsedFunctionBody" "Statements" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxParsedFunctionBody" "ImplicitResult" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxParsedFunctionForm" "Ordinary" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxParsedFunctionForm" "Arrow" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxParsedFunctionOrigin" "Authored" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxParsedFunctionOrigin" "Generated" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxSourceFunctionKind" "Anonymous" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxSourceFunctionKind" "Named" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxSourceFunctionKind" "Arrow" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxSourceFunctionPlacement" "Value" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxSourceFunctionPlacement" "Declaration" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxStmt" "SBlock" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxStmt" "SVar" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxStmt" "SIf" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "HxStmt" "SForIn" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "HxStmt" "SForKeyValue" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "HxStmt" "SWhile" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "HxStmt" "SDoWhile" 6 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "HxStmt" "SSwitch" 7 (HxType.EnumBlock 7);
+  HxType.register_enum_ctor_layout "HxStmt" "SGuardedSwitch" 8 (HxType.EnumBlock 8);
+  HxType.register_enum_ctor_layout "HxStmt" "STry" 9 (HxType.EnumBlock 9);
+  HxType.register_enum_ctor_layout "HxStmt" "SBreak" 10 (HxType.EnumBlock 10);
+  HxType.register_enum_ctor_layout "HxStmt" "SContinue" 11 (HxType.EnumBlock 11);
+  HxType.register_enum_ctor_layout "HxStmt" "SThrow" 12 (HxType.EnumBlock 12);
+  HxType.register_enum_ctor_layout "HxStmt" "SReturnVoid" 13 (HxType.EnumBlock 13);
+  HxType.register_enum_ctor_layout "HxStmt" "SReturn" 14 (HxType.EnumBlock 14);
+  HxType.register_enum_ctor_layout "HxStmt" "SExpr" 15 (HxType.EnumBlock 15);
+  HxType.register_enum_ctor_layout "HxStmt" "STargetScope" 16 (HxType.EnumBlock 16);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PNull" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PWildcard" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PBool" 2 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PString" 3 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PInt" 4 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PFloat" 5 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PEnumValue" 6 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PEnumExtract" 7 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PObject" 8 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PCapture" 9 (HxType.EnumBlock 7);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PArray" 10 (HxType.EnumBlock 8);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PExtractor" 11 (HxType.EnumBlock 9);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PGuard" 12 (HxType.EnumBlock 10);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PUnsupportedPattern" 13 (HxType.EnumBlock 11);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "PBind" 14 (HxType.EnumBlock 12);
+  HxType.register_enum_ctor_layout "HxSwitchPattern" "POr" 15 (HxType.EnumBlock 13);
+  HxType.register_enum_ctor_layout "HxTargetScopeKind" "CsUnsafe" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TEof" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TIdent" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TString" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TInt" 3 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TFloat" 4 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TRegex" 5 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TKeyword" 6 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TLBrace" 7 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TRBrace" 8 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TLParen" 9 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TRParen" 10 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TSemicolon" 11 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TColon" 12 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TDot" 13 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TComma" 14 (HxType.EnumImmediate 8);
+  HxType.register_enum_ctor_layout "HxTokenKind" "TOther" 15 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxFieldKind" "Variable" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxFieldKind" "Method" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxKind" "TypePath" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxKind" "FunctionType" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxKind" "ArrowType" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxKind" "GroupedType" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxKind" "IntersectionType" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "HxTypeSyntaxKind" "AnonymousType" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "HxUnaryFixity" "Prefix" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxUnaryFixity" "Postfix" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxUnaryOperator" "Increment" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxUnaryOperator" "Decrement" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxUnaryOperator" "Negate" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "HxUnaryOperator" "LogicalNot" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "HxUnaryOperator" "BitwiseNot" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "HxVisibility" "Public" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxVisibility" "Private" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "HxWhileKind" "Normal" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "HxWhileKind" "DoWhile" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyAnonymousFieldKind" "Variable" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyAnonymousFieldKind" "Method" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyAssignmentNullPolicy" "Unchecked" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyAssignmentNullPolicy" "Strict" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyCallAlignmentFailure" "MissingRequired" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyCallAlignmentFailure" "TooManyArguments" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyCallAlignmentFailure" "IncompatibleArgument" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "TyCallAlignmentFailure" "UnprovedArgument" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "TyCallAlignmentFailure" "UnexpectedSpread" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "TyCallAlignmentFailure" "MixedRestSpread" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "TyCallAlignmentFailure" "UnsupportedRestPosition" 6 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "TyCallAlignmentResult" "Aligned" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyCallAlignmentResult" "Rejected" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyCallArgumentCompatibility" "Compatible" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyCallArgumentCompatibility" "Incompatible" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyCallArgumentCompatibility" "Unknown" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TyCallArgumentSlot" "Omitted" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyCallArgumentSlot" "Supplied" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyCallArgumentSlot" "RestElements" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyCallArgumentSlot" "RestSpread" 3 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "TyCallOperandKind" "Value" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyCallOperandKind" "Spread" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyControlTargetKind" "Initializer" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyControlTargetKind" "Function" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyControlTargetKind" "Loop" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TyDiagnosticProbeOutcome" "Accepted" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyDiagnosticProbeOutcome" "Rejected" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyFieldConstantKind" "Ordinary" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyFieldConstantKind" "Unresolved" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyFieldConstantKind" "NullValue" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyFieldConstantKind" "IntValue" 3 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyFieldConstantKind" "StringValue" 4 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "TyFieldConstantKind" "BoolValue" 5 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "TyIndexedUpdateKind" "Unary" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyIndexedUpdateKind" "Compound" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyIndexedUpdatePayload" "OldGetter" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyIndexedUpdatePayload" "SetterValue" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyIndexedUpdateStep" "Primitive" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyIndexedUpdateStep" "StorageView" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyIndexedUpdateStep" "Selected" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "TyInferenceTerm" "Known" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyInferenceTerm" "Variable" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyInferenceTerm" "Nominal" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "TyInferenceTerm" "Nullable" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "TyInferenceTerm" "Function" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "TyInferenceTerm" "Structure" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "TyInferenceVariableKind" "Required" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyInferenceVariableKind" "OmittedInput" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyInferenceVariableKind" "UntypedResult" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TyInferenceVariableKind" "UncheckedCastResult" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TyInferenceVariableKind" "SelfCallResult" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "TyIteratorProtocolKind" "Values" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyIteratorProtocolKind" "KeyValues" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "Parameter" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "Variable" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "NamedFunction" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "LoopVariable" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "CatchVariable" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "PatternVariable" 5 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "LambdaParameter" 6 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "ComprehensionVariable" 7 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "TyLocalDeclarationKind" "CompilerTemporary" 8 (HxType.EnumImmediate 8);
+  HxType.register_enum_ctor_layout "TyModuleDirectiveKind" "TypeImport" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyModuleDirectiveKind" "StaticMemberImport" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyModuleDirectiveKind" "StaticWildcardImport" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyModuleDirectiveKind" "PackageWildcardImport" 3 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TyModuleDirectiveKind" "UsingType" 4 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TyModuleDirectiveKind" "Unresolved" 5 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "TyMultiTypeSelectionResult" "Ordinary" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyMultiTypeSelectionResult" "Selected" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyMultiTypeSelectionResult" "Rejected" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TyNestedFunctionKind" "LocalDeclaration" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TyNestedFunctionKind" "FunctionExpression" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TyTypeDeclarationKind" "Nominal" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TyTypeDeclarationKind" "Alias" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TypedBackendArrayAccessKind" "Read" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedBackendArrayAccessKind" "Write" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedBackendArrayAccessKind" "Compound" 2 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedBackendEnumConstructorMember" "Singleton" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedBackendEnumConstructorMember" "Callable" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TypedBackendFieldReceiver" "ImplicitOwner" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedBackendFieldReceiver" "TypeQualifier" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedBackendFieldReceiver" "ValueReceiver" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedBackendNominalKind" "ClassInstance" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedBackendNominalKind" "EnumValue" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedBackendNominalKind" "AbstractValue" 2 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedBackendObjectAccessKind" "Read" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedBackendObjectAccessKind" "Write" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedBackendObjectAccessKind" "Compound" 2 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedCaptureCreation" "FunctionEntry" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedCaptureCreation" "Declaration" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedCaptureCreation" "LoopIteration" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedCaptureCreation" "PatternMatch" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TypedCaptureCreation" "CatchEntry" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "TypedCaptureProjectionOwner" "FunctionBody" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedCaptureProjectionOwner" "FieldInitializer" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TypedCatchView" "Carrier" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedCatchView" "BaseException" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedCatchView" "ExceptionSubtype" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedCatchView" "OrdinaryValue" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TypedCollectionControl" "Iterate" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedCollectionControl" "Append" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Parenthesized" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedExprTag" "NullValue" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedExprTag" "BoolValue" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedExprTag" "StringValue" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TypedExprTag" "IntValue" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "TypedExprTag" "FloatValue" 5 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "TypedExprTag" "EnumValue" 6 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "TypedExprTag" "RuntimeTypeValue" 7 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "TypedExprTag" "RuntimeTypeTest" 8 (HxType.EnumImmediate 8);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ThisValue" 9 (HxType.EnumImmediate 9);
+  HxType.register_enum_ctor_layout "TypedExprTag" "SuperValue" 10 (HxType.EnumImmediate 10);
+  HxType.register_enum_ctor_layout "TypedExprTag" "LocalRead" 11 (HxType.EnumImmediate 11);
+  HxType.register_enum_ctor_layout "TypedExprTag" "NameRead" 12 (HxType.EnumImmediate 12);
+  HxType.register_enum_ctor_layout "TypedExprTag" "FieldRead" 13 (HxType.EnumImmediate 13);
+  HxType.register_enum_ctor_layout "TypedExprTag" "NullSafeFieldRead" 14 (HxType.EnumImmediate 14);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Call" 15 (HxType.EnumImmediate 15);
+  HxType.register_enum_ctor_layout "TypedExprTag" "TraceCall" 16 (HxType.EnumImmediate 16);
+  HxType.register_enum_ctor_layout "TypedExprTag" "TargetScope" 17 (HxType.EnumImmediate 17);
+  HxType.register_enum_ctor_layout "TypedExprTag" "FeatureDefinition" 18 (HxType.EnumImmediate 18);
+  HxType.register_enum_ctor_layout "TypedExprTag" "FeatureSelection" 19 (HxType.EnumImmediate 19);
+  HxType.register_enum_ctor_layout "TypedExprTag" "MacroExpr" 20 (HxType.EnumImmediate 20);
+  HxType.register_enum_ctor_layout "TypedExprTag" "MacroType" 21 (HxType.EnumImmediate 21);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Lambda" 22 (HxType.EnumImmediate 22);
+  HxType.register_enum_ctor_layout "TypedExprTag" "SwitchExpr" 23 (HxType.EnumImmediate 23);
+  HxType.register_enum_ctor_layout "TypedExprTag" "NewValue" 24 (HxType.EnumImmediate 24);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Unary" 25 (HxType.EnumImmediate 25);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Binary" 26 (HxType.EnumImmediate 26);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Assign" 27 (HxType.EnumImmediate 27);
+  HxType.register_enum_ctor_layout "TypedExprTag" "CompoundAssign" 28 (HxType.EnumImmediate 28);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Ternary" 29 (HxType.EnumImmediate 29);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Anonymous" 30 (HxType.EnumImmediate 30);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ArrayComprehension" 31 (HxType.EnumImmediate 31);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ArrayAppend" 32 (HxType.EnumImmediate 32);
+  HxType.register_enum_ctor_layout "TypedExprTag" "MapInsert" 33 (HxType.EnumImmediate 33);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ArrayDecl" 34 (HxType.EnumImmediate 34);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ArrayAccess" 35 (HxType.EnumImmediate 35);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Range" 36 (HxType.EnumImmediate 36);
+  HxType.register_enum_ctor_layout "TypedExprTag" "FixedRange" 37 (HxType.EnumImmediate 37);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Cast" 38 (HxType.EnumImmediate 38);
+  HxType.register_enum_ctor_layout "TypedExprTag" "CheckType" 39 (HxType.EnumImmediate 39);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Untyped" 40 (HxType.EnumImmediate 40);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Opaque" 41 (HxType.EnumImmediate 41);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Block" 42 (HxType.EnumImmediate 42);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Temporary" 43 (HxType.EnumImmediate 43);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ReturnExpr" 44 (HxType.EnumImmediate 44);
+  HxType.register_enum_ctor_layout "TypedExprTag" "VariableDeclarations" 45 (HxType.EnumImmediate 45);
+  HxType.register_enum_ctor_layout "TypedExprTag" "VariableDeclaration" 46 (HxType.EnumImmediate 46);
+  HxType.register_enum_ctor_layout "TypedExprTag" "WhileExpr" 47 (HxType.EnumImmediate 47);
+  HxType.register_enum_ctor_layout "TypedExprTag" "BreakExpr" 48 (HxType.EnumImmediate 48);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ContinueExpr" 49 (HxType.EnumImmediate 49);
+  HxType.register_enum_ctor_layout "TypedExprTag" "SourceGroup" 50 (HxType.EnumImmediate 50);
+  HxType.register_enum_ctor_layout "TypedExprTag" "SourceFunction" 51 (HxType.EnumImmediate 51);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ControlRegion" 52 (HxType.EnumImmediate 52);
+  HxType.register_enum_ctor_layout "TypedExprTag" "SourceIf" 53 (HxType.EnumImmediate 53);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ThrowExpr" 54 (HxType.EnumImmediate 54);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ControlBranch" 55 (HxType.EnumImmediate 55);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ControlWhile" 56 (HxType.EnumImmediate 56);
+  HxType.register_enum_ctor_layout "TypedExprTag" "SourceFor" 57 (HxType.EnumImmediate 57);
+  HxType.register_enum_ctor_layout "TypedExprTag" "IteratorProtocol" 58 (HxType.EnumImmediate 58);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ControlFor" 59 (HxType.EnumImmediate 59);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ControlSwitch" 60 (HxType.EnumImmediate 60);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ControlPatternAttempts" 61 (HxType.EnumImmediate 61);
+  HxType.register_enum_ctor_layout "TypedExprTag" "SourceTry" 62 (HxType.EnumImmediate 62);
+  HxType.register_enum_ctor_layout "TypedExprTag" "ControlTry" 63 (HxType.EnumImmediate 63);
+  HxType.register_enum_ctor_layout "TypedExprTag" "PrivateAccess" 64 (HxType.EnumImmediate 64);
+  HxType.register_enum_ctor_layout "TypedExprTag" "Metadata" 65 (HxType.EnumImmediate 65);
+  HxType.register_enum_ctor_layout "TypedMethodUse" "ValueRead" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedMethodUse" "DirectCall" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedMethodUse" "WriteTarget" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedNamedPatternKind" "Constructor" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedNamedPatternKind" "Constant" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TypedOpaqueExprKind" "TryCatch" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedOpaqueExprKind" "Switch" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedOpaqueExprKind" "Unsupported" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "Nominal" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "EnumDeclaration" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "ArrayCore" 2 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "StringCore" 3 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "IntCore" 4 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "FloatCore" 5 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "BoolCore" 6 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "DynamicCore" 7 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "ClassCore" 8 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeKind" "EnumCore" 9 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeNamespace" "TypeOperand" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedRuntimeTypeNamespace" "ValueExpression" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Block" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Var" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "If" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "ForIn" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "ForKeyValue" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "While" 5 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "DoWhile" 6 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Switch" 7 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Try" 8 (HxType.EnumImmediate 8);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Break" 9 (HxType.EnumImmediate 9);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Continue" 10 (HxType.EnumImmediate 10);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Throw" 11 (HxType.EnumImmediate 11);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "ReturnVoid" 12 (HxType.EnumImmediate 12);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Return" 13 (HxType.EnumImmediate 13);
+  HxType.register_enum_ctor_layout "TypedStmtTag" "Expression" 14 (HxType.EnumImmediate 14);
+  HxType.register_enum_ctor_layout "_TyAbstractBinaryArgument.BinaryArgumentEvidence" "Converted" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "_TyAbstractBinaryArgument.BinaryArgumentEvidence" "IndexedNullableAdmission" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "_TyAbstractBinaryConversion.BinaryConversionEvidence" "Implicit" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "_TyAbstractBinaryConversion.BinaryConversionEvidence" "Method" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedArgumentAdmission" "ArgumentAssignment" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedArgumentAdmission" "ArgumentUnaryNullableAbstract" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedPlaceAdmission" "PlaceAssignment" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedPlaceAdmission" "PlaceUnaryNullableAbstract" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedPlaceAdmission" "PlaceSelectedAbstractResult" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedResultEvidence" "CheckedBuiltin" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedResultEvidence" "SelectedCall" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedResultEvidence" "Converted" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedResultEvidence" "CheckedPlace" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "_TyIndexedComputedResult.IndexedResultEvidence" "CheckedArgument" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "_TyMethodGenericBinding.TyParameterEvidence" "Constraining" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "_TyMethodGenericBinding.TyParameterEvidence" "Unreached" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "_TyMethodGenericBinding.TyParameterEvidence" "DynamicOnly" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "_TyMethodGenericBinding.TyParameterEvidence" "NullOnly" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "_TyStructuralConstraint.StructuralDirection" "Output" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "_TyStructuralConstraint.StructuralDirection" "Input" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "_TyStructuralConstraint.StructuralDirection" "Exact" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "_TypedMemberResolution.MemberValue" "DataField" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "_TypedMemberResolution.MemberValue" "StaticMethod" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "_TypedMemberResolution.MemberValue" "InstanceMethod" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "_TypedMemberResolution.MemberValue" "UnresolvedAbstractField" 3 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.StackItem" "CFunction" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.StackItem" "Module" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.StackItem" "FilePos" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.StackItem" "Method" 3 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.StackItem" "LocalFunction" 4 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "haxe.macro.AnonStatus" "AClosed" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.AnonStatus" "AOpened" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "haxe.macro.AnonStatus" "AConst" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "haxe.macro.AnonStatus" "AExtend" 3 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.AnonStatus" "AClassStatics" 4 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.AnonStatus" "AEnumStatics" 5 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.macro.AnonStatus" "AAbstractStatics" 6 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "haxe.macro.CapturePolicy" "None" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.CapturePolicy" "WrapRef" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "haxe.macro.CapturePolicy" "LoopVars" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KNormal" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KTypeParameter" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KModuleFields" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KExpr" 3 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KGeneric" 4 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KGenericInstance" 5 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KMacroType" 6 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KAbstractImpl" 7 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "haxe.macro.ClassKind" "KGenericBuild" 8 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TPath" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TFunction" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TAnonymous" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TParent" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TExtend" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TOptional" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TNamed" 6 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "haxe.macro.ComplexType" "TIntersection" 7 (HxType.EnumBlock 7);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EConst" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EArray" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EBinop" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EField" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EParenthesis" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EObjectDecl" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EArrayDecl" 6 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "ECall" 7 (HxType.EnumBlock 7);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "ENew" 8 (HxType.EnumBlock 8);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EUnop" 9 (HxType.EnumBlock 9);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EVars" 10 (HxType.EnumBlock 10);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EFunction" 11 (HxType.EnumBlock 11);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EBlock" 12 (HxType.EnumBlock 12);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EFor" 13 (HxType.EnumBlock 13);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EIf" 14 (HxType.EnumBlock 14);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EWhile" 15 (HxType.EnumBlock 15);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "ESwitch" 16 (HxType.EnumBlock 16);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "ETry" 17 (HxType.EnumBlock 17);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EReturn" 18 (HxType.EnumBlock 18);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EBreak" 19 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EContinue" 20 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EUntyped" 21 (HxType.EnumBlock 19);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EThrow" 22 (HxType.EnumBlock 20);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "ECast" 23 (HxType.EnumBlock 21);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EDisplay" 24 (HxType.EnumBlock 22);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "ETernary" 25 (HxType.EnumBlock 23);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "ECheckType" 26 (HxType.EnumBlock 24);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EMeta" 27 (HxType.EnumBlock 25);
+  HxType.register_enum_ctor_layout "haxe.macro.ExprDef" "EIs" 28 (HxType.EnumBlock 26);
+  HxType.register_enum_ctor_layout "haxe.macro.FieldKind" "FVar" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.FieldKind" "FMethod" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.FieldType" "FVar" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.FieldType" "FFun" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.FieldType" "FProp" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.macro.ImportMode" "INormal" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.ImportMode" "IAsName" 1 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.ImportMode" "IAll" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "haxe.macro.Message" "Info" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.Message" "Warning" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.QuoteStatus" "Unquoted" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.QuoteStatus" "Quoted" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TMono" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TEnum" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TInst" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TType" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TFun" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TAnonymous" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TDynamic" 6 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TLazy" 7 (HxType.EnumBlock 7);
+  HxType.register_enum_ctor_layout "haxe.macro.Type" "TAbstract" 8 (HxType.EnumBlock 8);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TConst" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TLocal" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TArray" 2 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TBinop" 3 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TField" 4 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TTypeExpr" 5 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TParenthesis" 6 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TObjectDecl" 7 (HxType.EnumBlock 7);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TArrayDecl" 8 (HxType.EnumBlock 8);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TCall" 9 (HxType.EnumBlock 9);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TNew" 10 (HxType.EnumBlock 10);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TUnop" 11 (HxType.EnumBlock 11);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TFunction" 12 (HxType.EnumBlock 12);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TVar" 13 (HxType.EnumBlock 13);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TBlock" 14 (HxType.EnumBlock 14);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TFor" 15 (HxType.EnumBlock 15);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TIf" 16 (HxType.EnumBlock 16);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TWhile" 17 (HxType.EnumBlock 17);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TSwitch" 18 (HxType.EnumBlock 18);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TTry" 19 (HxType.EnumBlock 19);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TReturn" 20 (HxType.EnumBlock 20);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TBreak" 21 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TContinue" 22 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TThrow" 23 (HxType.EnumBlock 21);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TCast" 24 (HxType.EnumBlock 22);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TMeta" 25 (HxType.EnumBlock 23);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TEnumParameter" 26 (HxType.EnumBlock 24);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TEnumIndex" 27 (HxType.EnumBlock 25);
+  HxType.register_enum_ctor_layout "haxe.macro.TypedExprDef" "TIdent" 28 (HxType.EnumBlock 26);
+  HxType.register_enum_ctor_layout "haxe.macro.VarScope" "FunctionScope" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "haxe.macro.VarScope" "BlockScope" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor "CompilerConditionalDefineAccess" "Presence" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (CompilerConditionalDefineAccess.Presence : CompilerConditionalDefineAccess.compilerconditionaldefineaccess)
+  );
+  HxType.register_enum_ctor "CompilerConditionalDefineAccess" "Value" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (CompilerConditionalDefineAccess.Value : CompilerConditionalDefineAccess.compilerconditionaldefineaccess)
+  );
+  HxType.register_enum_ctor "GuardedPatternDecision" "Exhausted" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedGuardedPatternPlan.Exhausted : TypedGuardedPatternPlan.guardedpatterndecision)
+  );
+  HxType.register_enum_ctor "GuardedPatternDecision" "NullAccess" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedGuardedPatternPlan.NullAccess : TypedGuardedPatternPlan.guardedpatterndecision)
+  );
+  HxType.register_enum_ctor "GuardedPatternDecision" "Test" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'column' for GuardedPatternDecision.Test" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'test' for GuardedPatternDecision.Test" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'matched' for GuardedPatternDecision.Test" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'unmatched' for GuardedPatternDecision.Test" in
+    Obj.repr (TypedGuardedPatternPlan.Test (a0, a1, a2, a3) : TypedGuardedPatternPlan.guardedpatterndecision)
+  );
+  HxType.register_enum_ctor "GuardedPatternDecision" "Read" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'columns' for GuardedPatternDecision.Read" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'next' for GuardedPatternDecision.Read" in
+    Obj.repr (TypedGuardedPatternPlan.Read (a0, a1) : TypedGuardedPatternPlan.guardedpatterndecision)
+  );
+  HxType.register_enum_ctor "GuardedPatternDecision" "Attempt" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'caseIndex' for GuardedPatternDecision.Attempt" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'captures' for GuardedPatternDecision.Attempt" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'rejected' for GuardedPatternDecision.Attempt" in
+    Obj.repr (TypedGuardedPatternPlan.Attempt (a0, a1, a2) : TypedGuardedPatternPlan.guardedpatterndecision)
+  );
+  HxType.register_enum_ctor "GuardedPatternRead" "Input" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedGuardedPatternPlan.Input : TypedGuardedPatternPlan.guardedpatternread)
+  );
+  HxType.register_enum_ctor "GuardedPatternRead" "ArrayItem" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parent' for GuardedPatternRead.ArrayItem" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'index' for GuardedPatternRead.ArrayItem" in
+    Obj.repr (TypedGuardedPatternPlan.ArrayItem (a0, a1) : TypedGuardedPatternPlan.guardedpatternread)
+  );
+  HxType.register_enum_ctor "GuardedPatternRead" "ObjectField" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parent' for GuardedPatternRead.ObjectField" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'name' for GuardedPatternRead.ObjectField" in
+    Obj.repr (TypedGuardedPatternPlan.ObjectField (a0, a1) : TypedGuardedPatternPlan.guardedpatternread)
+  );
+  HxType.register_enum_ctor "GuardedPatternRead" "EnumArgument" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parent' for GuardedPatternRead.EnumArgument" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'constructor' for GuardedPatternRead.EnumArgument" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'index' for GuardedPatternRead.EnumArgument" in
+    Obj.repr (TypedGuardedPatternPlan.EnumArgument (a0, a1, a2) : TypedGuardedPatternPlan.guardedpatternread)
+  );
+  HxType.register_enum_ctor "GuardedPatternTest" "IsNull" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedGuardedPatternPlan.IsNull : TypedGuardedPatternPlan.guardedpatterntest)
+  );
+  HxType.register_enum_ctor "GuardedPatternTest" "IsBool" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for GuardedPatternTest.IsBool" in
+    Obj.repr (TypedGuardedPatternPlan.IsBool a0 : TypedGuardedPatternPlan.guardedpatterntest)
+  );
+  HxType.register_enum_ctor "GuardedPatternTest" "IsInt" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for GuardedPatternTest.IsInt" in
+    Obj.repr (TypedGuardedPatternPlan.IsInt a0 : TypedGuardedPatternPlan.guardedpatterntest)
+  );
+  HxType.register_enum_ctor "GuardedPatternTest" "IsFloat" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'text' for GuardedPatternTest.IsFloat" in
+    Obj.repr (TypedGuardedPatternPlan.IsFloat a0 : TypedGuardedPatternPlan.guardedpatterntest)
+  );
+  HxType.register_enum_ctor "GuardedPatternTest" "IsString" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for GuardedPatternTest.IsString" in
+    Obj.repr (TypedGuardedPatternPlan.IsString a0 : TypedGuardedPatternPlan.guardedpatterntest)
+  );
+  HxType.register_enum_ctor "GuardedPatternTest" "ArrayLength" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'length' for GuardedPatternTest.ArrayLength" in
+    Obj.repr (TypedGuardedPatternPlan.ArrayLength a0 : TypedGuardedPatternPlan.guardedpatterntest)
+  );
+  HxType.register_enum_ctor "GuardedPatternTest" "EnumConstructor" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'source' for GuardedPatternTest.EnumConstructor" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'selection' for GuardedPatternTest.EnumConstructor" in
+    Obj.repr (TypedGuardedPatternPlan.EnumConstructor (a0, a1) : TypedGuardedPatternPlan.guardedpatterntest)
+  );
   HxType.register_enum_ctor "HxDefaultValue" "NoDefault" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxDefaultValue.NoDefault)
+    Obj.repr (HxDefaultValue.NoDefault : HxDefaultValue.hxdefaultvalue)
   );
   HxType.register_enum_ctor "HxDefaultValue" "Default" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxDefaultValue.Default" in
-    Obj.repr (HxDefaultValue.Default a0)
+    Obj.repr (HxDefaultValue.Default a0 : HxDefaultValue.hxdefaultvalue)
+  );
+  HxType.register_enum_ctor "HxExpr" "EParenthesized" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'inner' for HxExpr.EParenthesized" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EParenthesized" in
+    Obj.repr (HxExpr.EParenthesized (a0, a1) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ESourceTry" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'catches' for HxExpr.ESourceTry" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'bodies' for HxExpr.ESourceTry" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.ESourceTry" in
+    Obj.repr (HxExpr.ESourceTry (a0, a1, a2) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ESourceFor" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'binding' for HxExpr.ESourceFor" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'iterable' for HxExpr.ESourceFor" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'body' for HxExpr.ESourceFor" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.ESourceFor" in
+    Obj.repr (HxExpr.ESourceFor (a0, a1, a2, a3) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ELoweredControl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'kind' for HxExpr.ELoweredControl" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'targetIdentity' for HxExpr.ELoweredControl" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'expressions' for HxExpr.ELoweredControl" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.ELoweredControl" in
+    Obj.repr (HxExpr.ELoweredControl (a0, a1, a2, a3) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ENull" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxExpr.ENull)
+    Obj.repr (HxExpr.ENull : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EBool" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxExpr.EBool" in
-    Obj.repr (HxExpr.EBool a0)
+    Obj.repr (HxExpr.EBool a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EString" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxExpr.EString" in
-    Obj.repr (HxExpr.EString a0)
+    let a1 = if len > 1 then (HxArray.get args 1) else HxRuntime.hx_null in
+    Obj.repr (HxExpr.EString (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EInt" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxExpr.EInt" in
-    Obj.repr (HxExpr.EInt a0)
+    Obj.repr (HxExpr.EInt a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EFloat" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxExpr.EFloat" in
-    Obj.repr (HxExpr.EFloat a0)
+    Obj.repr (HxExpr.EFloat a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EEnumValue" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxExpr.EEnumValue" in
-    Obj.repr (HxExpr.EEnumValue a0)
+    Obj.repr (HxExpr.EEnumValue a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EThis" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxExpr.EThis)
+    Obj.repr (HxExpr.EThis : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ESuper" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxExpr.ESuper)
+    Obj.repr (HxExpr.ESuper : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EIdent" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxExpr.EIdent" in
-    Obj.repr (HxExpr.EIdent a0)
+    Obj.repr (HxExpr.EIdent a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EField" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'obj' for HxExpr.EField" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'field' for HxExpr.EField" in
-    Obj.repr (HxExpr.EField (a0, a1))
+    Obj.repr (HxExpr.EField (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ENullSafeField" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'obj' for HxExpr.ENullSafeField" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'field' for HxExpr.ENullSafeField" in
-    Obj.repr (HxExpr.ENullSafeField (a0, a1))
+    Obj.repr (HxExpr.ENullSafeField (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ECall" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'callee' for HxExpr.ECall" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'args' for HxExpr.ECall" in
-    Obj.repr (HxExpr.ECall (a0, a1))
+    Obj.repr (HxExpr.ECall (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EMacroExpr" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EMacroExpr" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'wrappers' for HxExpr.EMacroExpr" in
-    Obj.repr (HxExpr.EMacroExpr (a0, a1))
+    Obj.repr (HxExpr.EMacroExpr (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EMacroType" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'typeText' for HxExpr.EMacroType" in
-    Obj.repr (HxExpr.EMacroType a0)
+    Obj.repr (HxExpr.EMacroType a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ELambda" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'args' for HxExpr.ELambda" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'body' for HxExpr.ELambda" in
-    Obj.repr (HxExpr.ELambda (a0, a1))
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ELambda (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ETryCatchRaw" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'raw' for HxExpr.ETryCatchRaw" in
-    Obj.repr (HxExpr.ETryCatchRaw a0)
+    Obj.repr (HxExpr.ETryCatchRaw a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ESwitchRaw" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'raw' for HxExpr.ESwitchRaw" in
-    Obj.repr (HxExpr.ESwitchRaw a0)
+    Obj.repr (HxExpr.ESwitchRaw a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ESwitch" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'scrutinee' for HxExpr.ESwitch" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'patterns' for HxExpr.ESwitch" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'exprs' for HxExpr.ESwitch" in
-    Obj.repr (HxExpr.ESwitch (a0, a1, a2))
+    let a3 = if len > 3 then (HxArray.get args 3) else HxRuntime.hx_null in
+    Obj.repr (HxExpr.ESwitch (a0, a1, a2, a3) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ENew" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'typePath' for HxExpr.ENew" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'args' for HxExpr.ENew" in
-    Obj.repr (HxExpr.ENew (a0, a1))
+    Obj.repr (HxExpr.ENew (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EUnop" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for HxExpr.EUnop" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fixity' for HxExpr.EUnop" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EUnop" in
-    Obj.repr (HxExpr.EUnop (a0, a1, a2))
+    Obj.repr (HxExpr.EUnop (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EBinop" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for HxExpr.EBinop" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'left' for HxExpr.EBinop" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'right' for HxExpr.EBinop" in
-    Obj.repr (HxExpr.EBinop (a0, a1, a2))
+    Obj.repr (HxExpr.EBinop (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ETernary" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'cond' for HxExpr.ETernary" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'thenExpr' for HxExpr.ETernary" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'elseExpr' for HxExpr.ETernary" in
-    Obj.repr (HxExpr.ETernary (a0, a1, a2))
+    Obj.repr (HxExpr.ETernary (a0, a1, a2) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ESourceIf" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'condition' for HxExpr.ESourceIf" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'whenTrue' for HxExpr.ESourceIf" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'whenFalse' for HxExpr.ESourceIf" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.ESourceIf" in
+    Obj.repr (HxExpr.ESourceIf (a0, a1, a2, a3) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "EThrow" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxExpr.EThrow" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EThrow" in
+    Obj.repr (HxExpr.EThrow (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EAnon" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fieldNames' for HxExpr.EAnon" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fieldValues' for HxExpr.EAnon" in
-    Obj.repr (HxExpr.EAnon (a0, a1))
+    Obj.repr (HxExpr.EAnon (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EArrayComprehension" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -227,50 +1220,56 @@ let init () : unit =
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'iterable' for HxExpr.EArrayComprehension" in
     let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'guardExpr' for HxExpr.EArrayComprehension" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'yieldExpr' for HxExpr.EArrayComprehension" in
-    Obj.repr (HxExpr.EArrayComprehension (a0, a1, a2, a3))
+    Obj.repr (HxExpr.EArrayComprehension (a0, a1, a2, a3) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EArrayDecl" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'values' for HxExpr.EArrayDecl" in
-    Obj.repr (HxExpr.EArrayDecl a0)
+    Obj.repr (HxExpr.EArrayDecl a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EArrayAccess" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'array' for HxExpr.EArrayAccess" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'index' for HxExpr.EArrayAccess" in
-    Obj.repr (HxExpr.EArrayAccess (a0, a1))
+    Obj.repr (HxExpr.EArrayAccess (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ERange" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'start' for HxExpr.ERange" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'end' for HxExpr.ERange" in
-    Obj.repr (HxExpr.ERange (a0, a1))
+    Obj.repr (HxExpr.ERange (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ECast" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.ECast" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'typeHint' for HxExpr.ECast" in
-    Obj.repr (HxExpr.ECast (a0, a1))
+    Obj.repr (HxExpr.ECast (a0, a1) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ECheckType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.ECheckType" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'typeHint' for HxExpr.ECheckType" in
+    Obj.repr (HxExpr.ECheckType (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EUntyped" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EUntyped" in
-    Obj.repr (HxExpr.EUntyped a0)
+    Obj.repr (HxExpr.EUntyped a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EUnsupported" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'raw' for HxExpr.EUnsupported" in
-    Obj.repr (HxExpr.EUnsupported a0)
+    Obj.repr (HxExpr.EUnsupported a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EReturn" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EReturn" in
-    Obj.repr (HxExpr.EReturn a0)
+    Obj.repr (HxExpr.EReturn a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EVars" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'declarations' for HxExpr.EVars" in
-    Obj.repr (HxExpr.EVars a0)
+    Obj.repr (HxExpr.EVars a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EVariableDeclaration" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -280,7 +1279,7 @@ let init () : unit =
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EVariableDeclaration" in
     let a4 = if len > 4 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 4)) else failwith "Type.createEnum: missing ctor arg 'isFinal' for HxExpr.EVariableDeclaration" in
     let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else failwith "Type.createEnum: missing ctor arg 'isStatic' for HxExpr.EVariableDeclaration" in
-    Obj.repr (HxExpr.EVariableDeclaration (a0, a1, a2, a3, a4, a5))
+    Obj.repr (HxExpr.EVariableDeclaration (a0, a1, a2, a3, a4, a5) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EWhile" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -288,142 +1287,301 @@ let init () : unit =
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'body' for HxExpr.EWhile" in
     let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'bodyIsBlock' for HxExpr.EWhile" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EWhile" in
-    Obj.repr (HxExpr.EWhile (a0, a1, a2, a3))
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createEnum: missing ctor arg 'loopKind' for HxExpr.EWhile" in
+    Obj.repr (HxExpr.EWhile (a0, a1, a2, a3, a4) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EBreak" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EBreak" in
-    Obj.repr (HxExpr.EBreak a0)
+    Obj.repr (HxExpr.EBreak a0 : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EContinue" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EContinue" in
-    Obj.repr (HxExpr.EContinue a0)
+    Obj.repr (HxExpr.EContinue a0 : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "EDiscardThen" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'effect' for HxExpr.EDiscardThen" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'continuation' for HxExpr.EDiscardThen" in
+    Obj.repr (HxExpr.EDiscardThen (a0, a1) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ESourceGroup" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expressions' for HxExpr.ESourceGroup" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.ESourceGroup" in
+    Obj.repr (HxExpr.ESourceGroup (a0, a1) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ESourceFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'facts' for HxExpr.ESourceFunction" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'body' for HxExpr.ESourceFunction" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'defaults' for HxExpr.ESourceFunction" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.ESourceFunction" in
+    Obj.repr (HxExpr.ESourceFunction (a0, a1, a2, a3) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "EPrivateAccess" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'inner' for HxExpr.EPrivateAccess" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EPrivateAccess" in
+    Obj.repr (HxExpr.EPrivateAccess (a0, a1) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxExpr" "ERegexLiteral" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxExpr.ERegexLiteral" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'flags' for HxExpr.ERegexLiteral" in
+    Obj.repr (HxExpr.ERegexLiteral (a0, a1) : HxExpr.hxexpr)
+  );
+  HxType.register_enum_ctor "HxForBinding" "Value" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxForBinding.Value" in
+    Obj.repr (HxForBinding.Value a0 : HxForBinding.hxforbinding)
+  );
+  HxType.register_enum_ctor "HxForBinding" "KeyValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'key' for HxForBinding.KeyValue" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'value' for HxForBinding.KeyValue" in
+    Obj.repr (HxForBinding.KeyValue (a0, a1) : HxForBinding.hxforbinding)
   );
   HxType.register_enum_ctor "HxKeyword" "KPackage" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KPackage)
+    Obj.repr (HxKeyword.KPackage : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KImport" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KImport)
+    Obj.repr (HxKeyword.KImport : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KUsing" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KUsing)
+    Obj.repr (HxKeyword.KUsing : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KAs" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KAs)
+    Obj.repr (HxKeyword.KAs : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KClass" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KClass)
+    Obj.repr (HxKeyword.KClass : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KPublic" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KPublic)
+    Obj.repr (HxKeyword.KPublic : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KPrivate" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KPrivate)
+    Obj.repr (HxKeyword.KPrivate : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KStatic" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KStatic)
+    Obj.repr (HxKeyword.KStatic : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KInline" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KInline)
+    Obj.repr (HxKeyword.KInline : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KFunction" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KFunction)
+    Obj.repr (HxKeyword.KFunction : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KReturn" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KReturn)
+    Obj.repr (HxKeyword.KReturn : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KIf" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KIf)
+    Obj.repr (HxKeyword.KIf : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KElse" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KElse)
+    Obj.repr (HxKeyword.KElse : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KSwitch" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KSwitch)
+    Obj.repr (HxKeyword.KSwitch : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KCase" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KCase)
+    Obj.repr (HxKeyword.KCase : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KDefault" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KDefault)
+    Obj.repr (HxKeyword.KDefault : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KTry" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KTry)
+    Obj.repr (HxKeyword.KTry : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KCatch" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KCatch)
+    Obj.repr (HxKeyword.KCatch : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KThrow" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KThrow)
+    Obj.repr (HxKeyword.KThrow : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KWhile" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KWhile)
+    Obj.repr (HxKeyword.KWhile : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KDo" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KDo)
+    Obj.repr (HxKeyword.KDo : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KFor" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KFor)
+    Obj.repr (HxKeyword.KFor : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KIn" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KIn)
+    Obj.repr (HxKeyword.KIn : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KBreak" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KBreak)
+    Obj.repr (HxKeyword.KBreak : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KContinue" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KContinue)
+    Obj.repr (HxKeyword.KContinue : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KUntyped" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KUntyped)
+    Obj.repr (HxKeyword.KUntyped : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KCast" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KCast)
+    Obj.repr (HxKeyword.KCast : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KVar" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KVar)
+    Obj.repr (HxKeyword.KVar : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KFinal" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KFinal)
+    Obj.repr (HxKeyword.KFinal : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KNew" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KNew)
+    Obj.repr (HxKeyword.KNew : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KThis" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KThis)
+    Obj.repr (HxKeyword.KThis : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KSuper" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KSuper)
+    Obj.repr (HxKeyword.KSuper : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KTrue" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KTrue)
+    Obj.repr (HxKeyword.KTrue : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KFalse" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KFalse)
+    Obj.repr (HxKeyword.KFalse : HxKeyword.hxkeyword)
   );
   HxType.register_enum_ctor "HxKeyword" "KNull" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxKeyword.KNull)
+    Obj.repr (HxKeyword.KNull : HxKeyword.hxkeyword)
+  );
+  HxType.register_enum_ctor "HxLiteralCharacterCodeResult" "NotApplicable" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLiteralCharacterCode.NotApplicable : HxLiteralCharacterCode.hxliteralcharactercoderesult)
+  );
+  HxType.register_enum_ctor "HxLiteralCharacterCodeResult" "Character" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxLiteralCharacterCodeResult.Character" in
+    Obj.repr (HxLiteralCharacterCode.Character a0 : HxLiteralCharacterCode.hxliteralcharactercoderesult)
+  );
+  HxType.register_enum_ctor "HxLiteralCharacterCodeResult" "InvalidLiteral" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLiteralCharacterCode.InvalidLiteral : HxLiteralCharacterCode.hxliteralcharactercoderesult)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "FunctionBody" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.FunctionBody : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Initializer" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'hasValue' for HxLoweredControlKind.Initializer" in
+    Obj.repr (HxLoweredControlKind.Initializer a0 : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Scope" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.Scope : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "TargetScope" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'kind' for HxLoweredControlKind.TargetScope" in
+    Obj.repr (HxLoweredControlKind.TargetScope a0 : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Return" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.Return : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Branch" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.Branch : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Throw" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.Throw : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "While" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'kind' for HxLoweredControlKind.While" in
+    Obj.repr (HxLoweredControlKind.While a0 : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "For" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'binding' for HxLoweredControlKind.For" in
+    Obj.repr (HxLoweredControlKind.For a0 : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Switch" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'patterns' for HxLoweredControlKind.Switch" in
+    let a1 = if len > 1 then (HxArray.get args 1) else HxRuntime.hx_null in
+    Obj.repr (HxLoweredControlKind.Switch (a0, a1) : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "PatternAttempts" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'plan' for HxLoweredControlKind.PatternAttempts" in
+    Obj.repr (HxLoweredControlKind.PatternAttempts a0 : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Try" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'catches' for HxLoweredControlKind.Try" in
+    Obj.repr (HxLoweredControlKind.Try a0 : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Break" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.Break : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "Continue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.Continue : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "ArrayAppend" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.ArrayAppend : HxLoweredControlKind.hxloweredcontrolkind)
+  );
+  HxType.register_enum_ctor "HxLoweredControlKind" "MapInsert" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxLoweredControlKind.MapInsert : HxLoweredControlKind.hxloweredcontrolkind)
   );
   HxType.register_enum_ctor "HxModuleDirectiveKind" "ImportNormal" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxModuleDirectiveKind.ImportNormal)
+    Obj.repr (HxModuleDirectiveKind.ImportNormal : HxModuleDirectiveKind.hxmoduledirectivekind)
   );
   HxType.register_enum_ctor "HxModuleDirectiveKind" "ImportAlias" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'alias' for HxModuleDirectiveKind.ImportAlias" in
-    Obj.repr (HxModuleDirectiveKind.ImportAlias a0)
+    Obj.repr (HxModuleDirectiveKind.ImportAlias a0 : HxModuleDirectiveKind.hxmoduledirectivekind)
   );
   HxType.register_enum_ctor "HxModuleDirectiveKind" "ImportAll" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxModuleDirectiveKind.ImportAll)
+    Obj.repr (HxModuleDirectiveKind.ImportAll : HxModuleDirectiveKind.hxmoduledirectivekind)
   );
   HxType.register_enum_ctor "HxModuleDirectiveKind" "Using" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxModuleDirectiveKind.Using)
+    Obj.repr (HxModuleDirectiveKind.Using : HxModuleDirectiveKind.hxmoduledirectivekind)
+  );
+  HxType.register_enum_ctor "HxParsedFunctionBody" "Statements" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'body' for HxParsedFunctionBody.Statements" in
+    Obj.repr (HxParsedFunction.Statements a0 : HxParsedFunction.hxparsedfunctionbody)
+  );
+  HxType.register_enum_ctor "HxParsedFunctionBody" "ImplicitResult" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expression' for HxParsedFunctionBody.ImplicitResult" in
+    Obj.repr (HxParsedFunction.ImplicitResult a0 : HxParsedFunction.hxparsedfunctionbody)
+  );
+  HxType.register_enum_ctor "HxParsedFunctionForm" "Ordinary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxParsedFunction.Ordinary : HxParsedFunction.hxparsedfunctionform)
+  );
+  HxType.register_enum_ctor "HxParsedFunctionForm" "Arrow" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxParsedFunction.Arrow : HxParsedFunction.hxparsedfunctionform)
+  );
+  HxType.register_enum_ctor "HxParsedFunctionOrigin" "Authored" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxParsedFunction.Authored : HxParsedFunction.hxparsedfunctionorigin)
+  );
+  HxType.register_enum_ctor "HxParsedFunctionOrigin" "Generated" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxParsedFunction.Generated : HxParsedFunction.hxparsedfunctionorigin)
+  );
+  HxType.register_enum_ctor "HxSourceFunctionKind" "Anonymous" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxSourceFunction.Anonymous : HxSourceFunction.hxsourcefunctionkind)
+  );
+  HxType.register_enum_ctor "HxSourceFunctionKind" "Named" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxSourceFunctionKind.Named" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'isInline' for HxSourceFunctionKind.Named" in
+    Obj.repr (HxSourceFunction.Named (a0, a1) : HxSourceFunction.hxsourcefunctionkind)
+  );
+  HxType.register_enum_ctor "HxSourceFunctionKind" "Arrow" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxSourceFunction.Arrow : HxSourceFunction.hxsourcefunctionkind)
+  );
+  HxType.register_enum_ctor "HxSourceFunctionPlacement" "Value" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxSourceFunction.Value : HxSourceFunction.hxsourcefunctionplacement)
+  );
+  HxType.register_enum_ctor "HxSourceFunctionPlacement" "Declaration" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxSourceFunction.Declaration : HxSourceFunction.hxsourcefunctionplacement)
   );
   HxType.register_enum_ctor "HxStmt" "SBlock" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'stmts' for HxStmt.SBlock" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SBlock" in
-    Obj.repr (HxStmt.SBlock (a0, a1))
+    let a2 = if len > 2 then (HxArray.get args 2) else HxRuntime.hx_null in
+    Obj.repr (HxStmt.SBlock (a0, a1, a2) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SVar" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -432,7 +1590,7 @@ let init () : unit =
     let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'init' for HxStmt.SVar" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SVar" in
     let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
-    Obj.repr (HxStmt.SVar (a0, a1, a2, a3, a4))
+    Obj.repr (HxStmt.SVar (a0, a1, a2, a3, a4) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SIf" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -440,7 +1598,8 @@ let init () : unit =
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'thenBranch' for HxStmt.SIf" in
     let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'elseBranch' for HxStmt.SIf" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SIf" in
-    Obj.repr (HxStmt.SIf (a0, a1, a2, a3))
+    let a4 = if len > 4 then (HxArray.get args 4) else HxRuntime.hx_null in
+    Obj.repr (HxStmt.SIf (a0, a1, a2, a3, a4) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SForIn" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -448,7 +1607,7 @@ let init () : unit =
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'iterable' for HxStmt.SForIn" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'body' for HxStmt.SForIn" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SForIn" in
-    Obj.repr (HxStmt.SForIn (a0, a1, a2, a3))
+    Obj.repr (HxStmt.SForIn (a0, a1, a2, a3) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SForKeyValue" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -457,21 +1616,21 @@ let init () : unit =
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'iterable' for HxStmt.SForKeyValue" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'body' for HxStmt.SForKeyValue" in
     let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SForKeyValue" in
-    Obj.repr (HxStmt.SForKeyValue (a0, a1, a2, a3, a4))
+    Obj.repr (HxStmt.SForKeyValue (a0, a1, a2, a3, a4) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SWhile" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'cond' for HxStmt.SWhile" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'body' for HxStmt.SWhile" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SWhile" in
-    Obj.repr (HxStmt.SWhile (a0, a1, a2))
+    Obj.repr (HxStmt.SWhile (a0, a1, a2) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SDoWhile" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'body' for HxStmt.SDoWhile" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'cond' for HxStmt.SDoWhile" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SDoWhile" in
-    Obj.repr (HxStmt.SDoWhile (a0, a1, a2))
+    Obj.repr (HxStmt.SDoWhile (a0, a1, a2) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SSwitch" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -479,253 +1638,1157 @@ let init () : unit =
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'patterns' for HxStmt.SSwitch" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'bodies' for HxStmt.SSwitch" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SSwitch" in
-    Obj.repr (HxStmt.SSwitch (a0, a1, a2, a3))
+    let a4 = if len > 4 then (HxArray.get args 4) else HxRuntime.hx_null in
+    Obj.repr (HxStmt.SSwitch (a0, a1, a2, a3, a4) : HxStmt.hxstmt)
+  );
+  HxType.register_enum_ctor "HxStmt" "SGuardedSwitch" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'scrutinee' for HxStmt.SGuardedSwitch" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'enabled' for HxStmt.SGuardedSwitch" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'plan' for HxStmt.SGuardedSwitch" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'bodies' for HxStmt.SGuardedSwitch" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SGuardedSwitch" in
+    Obj.repr (HxStmt.SGuardedSwitch (a0, a1, a2, a3, a4) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "STry" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'tryBody' for HxStmt.STry" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'catches' for HxStmt.STry" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.STry" in
-    Obj.repr (HxStmt.STry (a0, a1, a2))
+    Obj.repr (HxStmt.STry (a0, a1, a2) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SBreak" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SBreak" in
-    Obj.repr (HxStmt.SBreak a0)
+    Obj.repr (HxStmt.SBreak a0 : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SContinue" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SContinue" in
-    Obj.repr (HxStmt.SContinue a0)
+    Obj.repr (HxStmt.SContinue a0 : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SThrow" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxStmt.SThrow" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SThrow" in
-    Obj.repr (HxStmt.SThrow (a0, a1))
+    Obj.repr (HxStmt.SThrow (a0, a1) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SReturnVoid" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SReturnVoid" in
-    Obj.repr (HxStmt.SReturnVoid a0)
+    Obj.repr (HxStmt.SReturnVoid a0 : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SReturn" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxStmt.SReturn" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SReturn" in
-    Obj.repr (HxStmt.SReturn (a0, a1))
+    Obj.repr (HxStmt.SReturn (a0, a1) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxStmt" "SExpr" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxStmt.SExpr" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.SExpr" in
-    Obj.repr (HxStmt.SExpr (a0, a1))
+    Obj.repr (HxStmt.SExpr (a0, a1) : HxStmt.hxstmt)
+  );
+  HxType.register_enum_ctor "HxStmt" "STargetScope" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'kind' for HxStmt.STargetScope" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'body' for HxStmt.STargetScope" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'pos' for HxStmt.STargetScope" in
+    Obj.repr (HxStmt.STargetScope (a0, a1, a2) : HxStmt.hxstmt)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PNull" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxSwitchPattern.PNull)
+    Obj.repr (HxSwitchPattern.PNull : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PWildcard" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxSwitchPattern.PWildcard)
+    Obj.repr (HxSwitchPattern.PWildcard : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PBool" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxSwitchPattern.PBool" in
-    Obj.repr (HxSwitchPattern.PBool a0)
+    Obj.repr (HxSwitchPattern.PBool a0 : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PString" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxSwitchPattern.PString" in
-    Obj.repr (HxSwitchPattern.PString a0)
+    Obj.repr (HxSwitchPattern.PString a0 : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PInt" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxSwitchPattern.PInt" in
-    Obj.repr (HxSwitchPattern.PInt a0)
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxSwitchPattern.PInt (a0, a1) : HxSwitchPattern.hxswitchpattern)
+  );
+  HxType.register_enum_ctor "HxSwitchPattern" "PFloat" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'text' for HxSwitchPattern.PFloat" in
+    Obj.repr (HxSwitchPattern.PFloat a0 : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PEnumValue" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxSwitchPattern.PEnumValue" in
-    Obj.repr (HxSwitchPattern.PEnumValue a0)
+    let a1 = if len > 1 then (HxArray.get args 1) else HxRuntime.hx_null in
+    Obj.repr (HxSwitchPattern.PEnumValue (a0, a1) : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PEnumExtract" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxSwitchPattern.PEnumExtract" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'args' for HxSwitchPattern.PEnumExtract" in
-    Obj.repr (HxSwitchPattern.PEnumExtract (a0, a1))
+    let a2 = if len > 2 then (HxArray.get args 2) else HxRuntime.hx_null in
+    Obj.repr (HxSwitchPattern.PEnumExtract (a0, a1, a2) : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PObject" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fieldNames' for HxSwitchPattern.PObject" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fieldPatterns' for HxSwitchPattern.PObject" in
-    Obj.repr (HxSwitchPattern.PObject (a0, a1))
+    Obj.repr (HxSwitchPattern.PObject (a0, a1) : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PCapture" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxSwitchPattern.PCapture" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PCapture" in
-    Obj.repr (HxSwitchPattern.PCapture (a0, a1))
+    Obj.repr (HxSwitchPattern.PCapture (a0, a1) : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PArray" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'items' for HxSwitchPattern.PArray" in
-    Obj.repr (HxSwitchPattern.PArray a0)
+    Obj.repr (HxSwitchPattern.PArray a0 : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PExtractor" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'extractorText' for HxSwitchPattern.PExtractor" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'resultPattern' for HxSwitchPattern.PExtractor" in
-    Obj.repr (HxSwitchPattern.PExtractor (a0, a1))
+    Obj.repr (HxSwitchPattern.PExtractor (a0, a1) : HxSwitchPattern.hxswitchpattern)
   );
-  HxType.register_enum_ctor "HxSwitchPattern" "PLengthGuard" (fun (args : Obj.t HxArray.t) ->
+  HxType.register_enum_ctor "HxSwitchPattern" "PGuard" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
-    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PLengthGuard" in
-    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'bindingName' for HxSwitchPattern.PLengthGuard" in
-    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'length' for HxSwitchPattern.PLengthGuard" in
-    Obj.repr (HxSwitchPattern.PLengthGuard (a0, a1, a2))
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PGuard" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'condition' for HxSwitchPattern.PGuard" in
+    Obj.repr (HxSwitchPattern.PGuard (a0, a1) : HxSwitchPattern.hxswitchpattern)
   );
-  HxType.register_enum_ctor "HxSwitchPattern" "PStartsWithGuard" (fun (args : Obj.t HxArray.t) ->
+  HxType.register_enum_ctor "HxSwitchPattern" "PUnsupportedPattern" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
-    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PStartsWithGuard" in
-    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'bindingName' for HxSwitchPattern.PStartsWithGuard" in
-    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'prefix' for HxSwitchPattern.PStartsWithGuard" in
-    Obj.repr (HxSwitchPattern.PStartsWithGuard (a0, a1, a2))
-  );
-  HxType.register_enum_ctor "HxSwitchPattern" "PIntEqualsGuard" (fun (args : Obj.t HxArray.t) ->
-    let len = HxArray.length args in
-    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PIntEqualsGuard" in
-    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'bindingName' for HxSwitchPattern.PIntEqualsGuard" in
-    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'value' for HxSwitchPattern.PIntEqualsGuard" in
-    Obj.repr (HxSwitchPattern.PIntEqualsGuard (a0, a1, a2))
-  );
-  HxType.register_enum_ctor "HxSwitchPattern" "PIntCompareGuard" (fun (args : Obj.t HxArray.t) ->
-    let len = HxArray.length args in
-    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PIntCompareGuard" in
-    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'bindingName' for HxSwitchPattern.PIntCompareGuard" in
-    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'op' for HxSwitchPattern.PIntCompareGuard" in
-    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'value' for HxSwitchPattern.PIntCompareGuard" in
-    Obj.repr (HxSwitchPattern.PIntCompareGuard (a0, a1, a2, a3))
-  );
-  HxType.register_enum_ctor "HxSwitchPattern" "PParsedIntSwitchGuard" (fun (args : Obj.t HxArray.t) ->
-    let len = HxArray.length args in
-    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PParsedIntSwitchGuard" in
-    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'bindingName' for HxSwitchPattern.PParsedIntSwitchGuard" in
-    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'multiplier' for HxSwitchPattern.PParsedIntSwitchGuard" in
-    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'matchValue' for HxSwitchPattern.PParsedIntSwitchGuard" in
-    Obj.repr (HxSwitchPattern.PParsedIntSwitchGuard (a0, a1, a2, a3))
-  );
-  HxType.register_enum_ctor "HxSwitchPattern" "PUnsupportedGuard" (fun (args : Obj.t HxArray.t) ->
-    let len = HxArray.length args in
-    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PUnsupportedGuard" in
-    Obj.repr (HxSwitchPattern.PUnsupportedGuard a0)
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxSwitchPattern.PUnsupportedPattern" in
+    Obj.repr (HxSwitchPattern.PUnsupportedPattern a0 : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "PBind" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxSwitchPattern.PBind" in
-    Obj.repr (HxSwitchPattern.PBind a0)
+    Obj.repr (HxSwitchPattern.PBind a0 : HxSwitchPattern.hxswitchpattern)
   );
   HxType.register_enum_ctor "HxSwitchPattern" "POr" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'patterns' for HxSwitchPattern.POr" in
-    Obj.repr (HxSwitchPattern.POr a0)
+    let a1 = if len > 1 then (HxArray.get args 1) else HxRuntime.hx_null in
+    Obj.repr (HxSwitchPattern.POr (a0, a1) : HxSwitchPattern.hxswitchpattern)
+  );
+  HxType.register_enum_ctor "HxTargetScopeKind" "CsUnsafe" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxTargetScopeKind.CsUnsafe : HxTargetScopeKind.hxtargetscopekind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TEof" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TEof)
+    Obj.repr (HxTokenKind.TEof : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TIdent" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxTokenKind.TIdent" in
-    Obj.repr (HxTokenKind.TIdent a0)
+    Obj.repr (HxTokenKind.TIdent a0 : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TString" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxTokenKind.TString" in
     let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'interpolate' for HxTokenKind.TString" in
-    Obj.repr (HxTokenKind.TString (a0, a1))
+    Obj.repr (HxTokenKind.TString (a0, a1) : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TInt" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxTokenKind.TInt" in
-    Obj.repr (HxTokenKind.TInt a0)
+    Obj.repr (HxTokenKind.TInt a0 : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TFloat" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for HxTokenKind.TFloat" in
-    Obj.repr (HxTokenKind.TFloat a0)
+    Obj.repr (HxTokenKind.TFloat a0 : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TRegex" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxTokenKind.TRegex" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'flags' for HxTokenKind.TRegex" in
-    Obj.repr (HxTokenKind.TRegex (a0, a1))
+    Obj.repr (HxTokenKind.TRegex (a0, a1) : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TKeyword" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'k' for HxTokenKind.TKeyword" in
-    Obj.repr (HxTokenKind.TKeyword a0)
+    Obj.repr (HxTokenKind.TKeyword a0 : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TLBrace" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TLBrace)
+    Obj.repr (HxTokenKind.TLBrace : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TRBrace" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TRBrace)
+    Obj.repr (HxTokenKind.TRBrace : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TLParen" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TLParen)
+    Obj.repr (HxTokenKind.TLParen : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TRParen" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TRParen)
+    Obj.repr (HxTokenKind.TRParen : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TSemicolon" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TSemicolon)
+    Obj.repr (HxTokenKind.TSemicolon : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TColon" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TColon)
+    Obj.repr (HxTokenKind.TColon : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TDot" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TDot)
+    Obj.repr (HxTokenKind.TDot : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TComma" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxTokenKind.TComma)
+    Obj.repr (HxTokenKind.TComma : HxTokenKind.hxtokenkind)
   );
   HxType.register_enum_ctor "HxTokenKind" "TOther" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'code' for HxTokenKind.TOther" in
-    Obj.repr (HxTokenKind.TOther a0)
+    Obj.repr (HxTokenKind.TOther a0 : HxTokenKind.hxtokenkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxFieldKind" "Variable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'type' for HxTypeSyntaxFieldKind.Variable" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'isFinal' for HxTypeSyntaxFieldKind.Variable" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'propertyGet' for HxTypeSyntaxFieldKind.Variable" in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'propertySet' for HxTypeSyntaxFieldKind.Variable" in
+    Obj.repr (HxTypeSyntax.Variable (a0, a1, a2, a3) : HxTypeSyntax.hxtypesyntaxfieldkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxFieldKind" "Method" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parameters' for HxTypeSyntaxFieldKind.Method" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'arguments' for HxTypeSyntaxFieldKind.Method" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'result' for HxTypeSyntaxFieldKind.Method" in
+    Obj.repr (HxTypeSyntax.Method (a0, a1, a2) : HxTypeSyntax.hxtypesyntaxfieldkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxKind" "TypePath" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'segments' for HxTypeSyntaxKind.TypePath" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'arguments' for HxTypeSyntaxKind.TypePath" in
+    Obj.repr (HxTypeSyntax.TypePath (a0, a1) : HxTypeSyntax.hxtypesyntaxkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxKind" "FunctionType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'arguments' for HxTypeSyntaxKind.FunctionType" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'result' for HxTypeSyntaxKind.FunctionType" in
+    Obj.repr (HxTypeSyntax.FunctionType (a0, a1) : HxTypeSyntax.hxtypesyntaxkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxKind" "ArrowType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'argument' for HxTypeSyntaxKind.ArrowType" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'result' for HxTypeSyntaxKind.ArrowType" in
+    Obj.repr (HxTypeSyntax.ArrowType (a0, a1) : HxTypeSyntax.hxtypesyntaxkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxKind" "GroupedType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'inner' for HxTypeSyntaxKind.GroupedType" in
+    Obj.repr (HxTypeSyntax.GroupedType a0 : HxTypeSyntax.hxtypesyntaxkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxKind" "IntersectionType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'members' for HxTypeSyntaxKind.IntersectionType" in
+    Obj.repr (HxTypeSyntax.IntersectionType a0 : HxTypeSyntax.hxtypesyntaxkind)
+  );
+  HxType.register_enum_ctor "HxTypeSyntaxKind" "AnonymousType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fields' for HxTypeSyntaxKind.AnonymousType" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'extensions' for HxTypeSyntaxKind.AnonymousType" in
+    Obj.repr (HxTypeSyntax.AnonymousType (a0, a1) : HxTypeSyntax.hxtypesyntaxkind)
   );
   HxType.register_enum_ctor "HxUnaryFixity" "Prefix" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxUnaryFixity.Prefix)
+    Obj.repr (HxUnaryFixity.Prefix : HxUnaryFixity.hxunaryfixity)
   );
   HxType.register_enum_ctor "HxUnaryFixity" "Postfix" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxUnaryFixity.Postfix)
+    Obj.repr (HxUnaryFixity.Postfix : HxUnaryFixity.hxunaryfixity)
   );
   HxType.register_enum_ctor "HxUnaryOperator" "Increment" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxUnaryOperator.Increment)
+    Obj.repr (HxUnaryOperator.Increment : HxUnaryOperator.hxunaryoperator)
   );
   HxType.register_enum_ctor "HxUnaryOperator" "Decrement" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxUnaryOperator.Decrement)
+    Obj.repr (HxUnaryOperator.Decrement : HxUnaryOperator.hxunaryoperator)
   );
   HxType.register_enum_ctor "HxUnaryOperator" "Negate" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxUnaryOperator.Negate)
+    Obj.repr (HxUnaryOperator.Negate : HxUnaryOperator.hxunaryoperator)
   );
   HxType.register_enum_ctor "HxUnaryOperator" "LogicalNot" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxUnaryOperator.LogicalNot)
+    Obj.repr (HxUnaryOperator.LogicalNot : HxUnaryOperator.hxunaryoperator)
   );
   HxType.register_enum_ctor "HxUnaryOperator" "BitwiseNot" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxUnaryOperator.BitwiseNot)
+    Obj.repr (HxUnaryOperator.BitwiseNot : HxUnaryOperator.hxunaryoperator)
   );
   HxType.register_enum_ctor "HxVisibility" "Public" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxVisibility.Public)
+    Obj.repr (HxVisibility.Public : HxVisibility.hxvisibility)
   );
   HxType.register_enum_ctor "HxVisibility" "Private" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxVisibility.Private)
+    Obj.repr (HxVisibility.Private : HxVisibility.hxvisibility)
+  );
+  HxType.register_enum_ctor "HxWhileKind" "Normal" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxWhileKind.Normal : HxWhileKind.hxwhilekind)
+  );
+  HxType.register_enum_ctor "HxWhileKind" "DoWhile" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxWhileKind.DoWhile : HxWhileKind.hxwhilekind)
+  );
+  HxType.register_enum_ctor "TyAnonymousFieldKind" "Variable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'isFinal' for TyAnonymousFieldKind.Variable" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'propertyGet' for TyAnonymousFieldKind.Variable" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'propertySet' for TyAnonymousFieldKind.Variable" in
+    Obj.repr (TyAnonymousField.Variable (a0, a1, a2) : TyAnonymousField.tyanonymousfieldkind)
+  );
+  HxType.register_enum_ctor "TyAnonymousFieldKind" "Method" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parameters' for TyAnonymousFieldKind.Method" in
+    Obj.repr (TyAnonymousField.Method a0 : TyAnonymousField.tyanonymousfieldkind)
+  );
+  HxType.register_enum_ctor "TyAssignmentNullPolicy" "Unchecked" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyAssignmentCompatibility.Unchecked : TyAssignmentCompatibility.tyassignmentnullpolicy)
+  );
+  HxType.register_enum_ctor "TyAssignmentNullPolicy" "Strict" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyAssignmentCompatibility.Strict : TyAssignmentCompatibility.tyassignmentnullpolicy)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentFailure" "MissingRequired" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parameterIndex' for TyCallAlignmentFailure.MissingRequired" in
+    Obj.repr (TyCallAlignment.MissingRequired a0 : TyCallAlignment.tycallalignmentfailure)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentFailure" "TooManyArguments" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndex' for TyCallAlignmentFailure.TooManyArguments" in
+    Obj.repr (TyCallAlignment.TooManyArguments a0 : TyCallAlignment.tycallalignmentfailure)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentFailure" "IncompatibleArgument" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndex' for TyCallAlignmentFailure.IncompatibleArgument" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'parameterIndex' for TyCallAlignmentFailure.IncompatibleArgument" in
+    Obj.repr (TyCallAlignment.IncompatibleArgument (a0, a1) : TyCallAlignment.tycallalignmentfailure)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentFailure" "UnprovedArgument" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndex' for TyCallAlignmentFailure.UnprovedArgument" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'parameterIndex' for TyCallAlignmentFailure.UnprovedArgument" in
+    Obj.repr (TyCallAlignment.UnprovedArgument (a0, a1) : TyCallAlignment.tycallalignmentfailure)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentFailure" "UnexpectedSpread" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndex' for TyCallAlignmentFailure.UnexpectedSpread" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'parameterIndex' for TyCallAlignmentFailure.UnexpectedSpread" in
+    Obj.repr (TyCallAlignment.UnexpectedSpread (a0, a1) : TyCallAlignment.tycallalignmentfailure)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentFailure" "MixedRestSpread" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndex' for TyCallAlignmentFailure.MixedRestSpread" in
+    Obj.repr (TyCallAlignment.MixedRestSpread a0 : TyCallAlignment.tycallalignmentfailure)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentFailure" "UnsupportedRestPosition" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parameterIndex' for TyCallAlignmentFailure.UnsupportedRestPosition" in
+    Obj.repr (TyCallAlignment.UnsupportedRestPosition a0 : TyCallAlignment.tycallalignmentfailure)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentResult" "Aligned" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'slots' for TyCallAlignmentResult.Aligned" in
+    Obj.repr (TyCallAlignment.Aligned a0 : TyCallAlignment.tycallalignmentresult)
+  );
+  HxType.register_enum_ctor "TyCallAlignmentResult" "Rejected" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'failure' for TyCallAlignmentResult.Rejected" in
+    Obj.repr (TyCallAlignment.Rejected a0 : TyCallAlignment.tycallalignmentresult)
+  );
+  HxType.register_enum_ctor "TyCallArgumentCompatibility" "Compatible" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyCallArgumentCompatibility.Compatible : TyCallArgumentCompatibility.tycallargumentcompatibility)
+  );
+  HxType.register_enum_ctor "TyCallArgumentCompatibility" "Incompatible" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyCallArgumentCompatibility.Incompatible : TyCallArgumentCompatibility.tycallargumentcompatibility)
+  );
+  HxType.register_enum_ctor "TyCallArgumentCompatibility" "Unknown" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyCallArgumentCompatibility.Unknown : TyCallArgumentCompatibility.tycallargumentcompatibility)
+  );
+  HxType.register_enum_ctor "TyCallArgumentSlot" "Omitted" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyCallArgumentSlot.Omitted : TyCallArgumentSlot.tycallargumentslot)
+  );
+  HxType.register_enum_ctor "TyCallArgumentSlot" "Supplied" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndex' for TyCallArgumentSlot.Supplied" in
+    Obj.repr (TyCallArgumentSlot.Supplied a0 : TyCallArgumentSlot.tycallargumentslot)
+  );
+  HxType.register_enum_ctor "TyCallArgumentSlot" "RestElements" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndices' for TyCallArgumentSlot.RestElements" in
+    Obj.repr (TyCallArgumentSlot.RestElements a0 : TyCallArgumentSlot.tycallargumentslot)
+  );
+  HxType.register_enum_ctor "TyCallArgumentSlot" "RestSpread" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'sourceIndex' for TyCallArgumentSlot.RestSpread" in
+    Obj.repr (TyCallArgumentSlot.RestSpread a0 : TyCallArgumentSlot.tycallargumentslot)
+  );
+  HxType.register_enum_ctor "TyCallOperandKind" "Value" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyCallAlignment.Value : TyCallAlignment.tycalloperandkind)
+  );
+  HxType.register_enum_ctor "TyCallOperandKind" "Spread" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyCallAlignment.Spread : TyCallAlignment.tycalloperandkind)
+  );
+  HxType.register_enum_ctor "TyControlTargetKind" "Initializer" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyControlTarget.Initializer : TyControlTarget.tycontroltargetkind)
+  );
+  HxType.register_enum_ctor "TyControlTargetKind" "Function" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyControlTarget.Function : TyControlTarget.tycontroltargetkind)
+  );
+  HxType.register_enum_ctor "TyControlTargetKind" "Loop" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyControlTarget.Loop : TyControlTarget.tycontroltargetkind)
+  );
+  HxType.register_enum_ctor "TyDiagnosticProbeOutcome" "Accepted" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'type' for TyDiagnosticProbeOutcome.Accepted" in
+    Obj.repr (TyDiagnosticProbeOutcome.Accepted a0 : TyDiagnosticProbeOutcome.tydiagnosticprobeoutcome)
+  );
+  HxType.register_enum_ctor "TyDiagnosticProbeOutcome" "Rejected" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'message' for TyDiagnosticProbeOutcome.Rejected" in
+    Obj.repr (TyDiagnosticProbeOutcome.Rejected a0 : TyDiagnosticProbeOutcome.tydiagnosticprobeoutcome)
+  );
+  HxType.register_enum_ctor "TyFieldConstantKind" "Ordinary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyFieldConstant.Ordinary : TyFieldConstant.tyfieldconstantkind)
+  );
+  HxType.register_enum_ctor "TyFieldConstantKind" "Unresolved" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'reason' for TyFieldConstantKind.Unresolved" in
+    Obj.repr (TyFieldConstant.Unresolved a0 : TyFieldConstant.tyfieldconstantkind)
+  );
+  HxType.register_enum_ctor "TyFieldConstantKind" "NullValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyFieldConstant.NullValue : TyFieldConstant.tyfieldconstantkind)
+  );
+  HxType.register_enum_ctor "TyFieldConstantKind" "IntValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for TyFieldConstantKind.IntValue" in
+    Obj.repr (TyFieldConstant.IntValue a0 : TyFieldConstant.tyfieldconstantkind)
+  );
+  HxType.register_enum_ctor "TyFieldConstantKind" "StringValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for TyFieldConstantKind.StringValue" in
+    Obj.repr (TyFieldConstant.StringValue a0 : TyFieldConstant.tyfieldconstantkind)
+  );
+  HxType.register_enum_ctor "TyFieldConstantKind" "BoolValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'value' for TyFieldConstantKind.BoolValue" in
+    Obj.repr (TyFieldConstant.BoolValue a0 : TyFieldConstant.tyfieldconstantkind)
+  );
+  HxType.register_enum_ctor "TyIndexedUpdateKind" "Unary" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for TyIndexedUpdateKind.Unary" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fixity' for TyIndexedUpdateKind.Unary" in
+    Obj.repr (TyIndexedUpdateSelection.Unary (a0, a1) : TyIndexedUpdateSelection.tyindexedupdatekind)
+  );
+  HxType.register_enum_ctor "TyIndexedUpdateKind" "Compound" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for TyIndexedUpdateKind.Compound" in
+    Obj.repr (TyIndexedUpdateSelection.Compound a0 : TyIndexedUpdateSelection.tyindexedupdatekind)
+  );
+  HxType.register_enum_ctor "TyIndexedUpdatePayload" "OldGetter" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyIndexedUpdateOutcome.OldGetter : TyIndexedUpdateOutcome.tyindexedupdatepayload)
+  );
+  HxType.register_enum_ctor "TyIndexedUpdatePayload" "SetterValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyIndexedUpdateOutcome.SetterValue : TyIndexedUpdateOutcome.tyindexedupdatepayload)
+  );
+  HxType.register_enum_ctor "TyIndexedUpdateStep" "Primitive" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for TyIndexedUpdateStep.Primitive" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'result' for TyIndexedUpdateStep.Primitive" in
+    Obj.repr (TyIndexedUpdatePlan.Primitive (a0, a1) : TyIndexedUpdatePlan.tyindexedupdatestep)
+  );
+  HxType.register_enum_ctor "TyIndexedUpdateStep" "StorageView" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for TyIndexedUpdateStep.StorageView" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'storage' for TyIndexedUpdateStep.StorageView" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'result' for TyIndexedUpdateStep.StorageView" in
+    Obj.repr (TyIndexedUpdatePlan.StorageView (a0, a1, a2) : TyIndexedUpdatePlan.tyindexedupdatestep)
+  );
+  HxType.register_enum_ctor "TyIndexedUpdateStep" "Selected" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'binding' for TyIndexedUpdateStep.Selected" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'left' for TyIndexedUpdateStep.Selected" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'right' for TyIndexedUpdateStep.Selected" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'result' for TyIndexedUpdateStep.Selected" in
+    Obj.repr (TyIndexedUpdatePlan.Selected (a0, a1, a2, a3) : TyIndexedUpdatePlan.tyindexedupdatestep)
+  );
+  HxType.register_enum_ctor "TyInferenceTerm" "Known" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'type' for TyInferenceTerm.Known" in
+    Obj.repr (TyInferenceTerm.Known a0 : TyInferenceTerm.tyinferenceterm)
+  );
+  HxType.register_enum_ctor "TyInferenceTerm" "Variable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'identity' for TyInferenceTerm.Variable" in
+    Obj.repr (TyInferenceTerm.Variable a0 : TyInferenceTerm.tyinferenceterm)
+  );
+  HxType.register_enum_ctor "TyInferenceTerm" "Nominal" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'identity' for TyInferenceTerm.Nominal" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'arguments' for TyInferenceTerm.Nominal" in
+    Obj.repr (TyInferenceTerm.Nominal (a0, a1) : TyInferenceTerm.tyinferenceterm)
+  );
+  HxType.register_enum_ctor "TyInferenceTerm" "Nullable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'inner' for TyInferenceTerm.Nullable" in
+    Obj.repr (TyInferenceTerm.Nullable a0 : TyInferenceTerm.tyinferenceterm)
+  );
+  HxType.register_enum_ctor "TyInferenceTerm" "Function" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'arguments' for TyInferenceTerm.Function" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'result' for TyInferenceTerm.Function" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'signature' for TyInferenceTerm.Function" in
+    Obj.repr (TyInferenceTerm.Function (a0, a1, a2) : TyInferenceTerm.tyinferenceterm)
+  );
+  HxType.register_enum_ctor "TyInferenceTerm" "Structure" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fields' for TyInferenceTerm.Structure" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'signature' for TyInferenceTerm.Structure" in
+    Obj.repr (TyInferenceTerm.Structure (a0, a1) : TyInferenceTerm.tyinferenceterm)
+  );
+  HxType.register_enum_ctor "TyInferenceVariableKind" "Required" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyInferenceTerm.Required : TyInferenceTerm.tyinferencevariablekind)
+  );
+  HxType.register_enum_ctor "TyInferenceVariableKind" "OmittedInput" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyInferenceTerm.OmittedInput : TyInferenceTerm.tyinferencevariablekind)
+  );
+  HxType.register_enum_ctor "TyInferenceVariableKind" "UntypedResult" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyInferenceTerm.UntypedResult : TyInferenceTerm.tyinferencevariablekind)
+  );
+  HxType.register_enum_ctor "TyInferenceVariableKind" "UncheckedCastResult" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyInferenceTerm.UncheckedCastResult : TyInferenceTerm.tyinferencevariablekind)
+  );
+  HxType.register_enum_ctor "TyInferenceVariableKind" "SelfCallResult" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyInferenceTerm.SelfCallResult : TyInferenceTerm.tyinferencevariablekind)
+  );
+  HxType.register_enum_ctor "TyIteratorProtocolKind" "Values" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyIteratorProtocolSource.Values : TyIteratorProtocolSource.tyiteratorprotocolkind)
+  );
+  HxType.register_enum_ctor "TyIteratorProtocolKind" "KeyValues" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyIteratorProtocolSource.KeyValues : TyIteratorProtocolSource.tyiteratorprotocolkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "Parameter" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.Parameter : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "Variable" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.Variable : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "NamedFunction" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.NamedFunction : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "LoopVariable" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.LoopVariable : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "CatchVariable" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.CatchVariable : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "PatternVariable" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.PatternVariable : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "LambdaParameter" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.LambdaParameter : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "ComprehensionVariable" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.ComprehensionVariable : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyLocalDeclarationKind" "CompilerTemporary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.CompilerTemporary : TyLocalDeclarationKind.tylocaldeclarationkind)
+  );
+  HxType.register_enum_ctor "TyModuleDirectiveKind" "TypeImport" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyModuleDirectiveKind.TypeImport : TyModuleDirectiveKind.tymoduledirectivekind)
+  );
+  HxType.register_enum_ctor "TyModuleDirectiveKind" "StaticMemberImport" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'memberName' for TyModuleDirectiveKind.StaticMemberImport" in
+    Obj.repr (TyModuleDirectiveKind.StaticMemberImport a0 : TyModuleDirectiveKind.tymoduledirectivekind)
+  );
+  HxType.register_enum_ctor "TyModuleDirectiveKind" "StaticWildcardImport" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyModuleDirectiveKind.StaticWildcardImport : TyModuleDirectiveKind.tymoduledirectivekind)
+  );
+  HxType.register_enum_ctor "TyModuleDirectiveKind" "PackageWildcardImport" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyModuleDirectiveKind.PackageWildcardImport : TyModuleDirectiveKind.tymoduledirectivekind)
+  );
+  HxType.register_enum_ctor "TyModuleDirectiveKind" "UsingType" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyModuleDirectiveKind.UsingType : TyModuleDirectiveKind.tymoduledirectivekind)
+  );
+  HxType.register_enum_ctor "TyModuleDirectiveKind" "Unresolved" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyModuleDirectiveKind.Unresolved : TyModuleDirectiveKind.tymoduledirectivekind)
+  );
+  HxType.register_enum_ctor "TyMultiTypeSelectionResult" "Ordinary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMultiTypeSelection.Ordinary : TyMultiTypeSelection.tymultitypeselectionresult)
+  );
+  HxType.register_enum_ctor "TyMultiTypeSelectionResult" "Selected" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'plan' for TyMultiTypeSelectionResult.Selected" in
+    Obj.repr (TyMultiTypeSelection.Selected a0 : TyMultiTypeSelection.tymultitypeselectionresult)
+  );
+  HxType.register_enum_ctor "TyMultiTypeSelectionResult" "Rejected" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'reason' for TyMultiTypeSelectionResult.Rejected" in
+    Obj.repr (TyMultiTypeSelection.Rejected a0 : TyMultiTypeSelection.tymultitypeselectionresult)
+  );
+  HxType.register_enum_ctor "TyNestedFunctionKind" "LocalDeclaration" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyNestedFunctionId.LocalDeclaration : TyNestedFunctionId.tynestedfunctionkind)
+  );
+  HxType.register_enum_ctor "TyNestedFunctionKind" "FunctionExpression" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyNestedFunctionId.FunctionExpression : TyNestedFunctionId.tynestedfunctionkind)
+  );
+  HxType.register_enum_ctor "TyTypeDeclarationKind" "Nominal" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'identity' for TyTypeDeclarationKind.Nominal" in
+    Obj.repr (TyTypeDeclaration.Nominal a0 : TyTypeDeclaration.tytypedeclarationkind)
+  );
+  HxType.register_enum_ctor "TyTypeDeclarationKind" "Alias" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'source' for TyTypeDeclarationKind.Alias" in
+    Obj.repr (TyTypeDeclaration.Alias a0 : TyTypeDeclaration.tytypedeclarationkind)
+  );
+  HxType.register_enum_ctor "TypedBackendArrayAccessKind" "Read" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendArrayAccess.Read : TypedBackendArrayAccess.typedbackendarrayaccesskind)
+  );
+  HxType.register_enum_ctor "TypedBackendArrayAccessKind" "Write" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendArrayAccess.Write : TypedBackendArrayAccess.typedbackendarrayaccesskind)
+  );
+  HxType.register_enum_ctor "TypedBackendArrayAccessKind" "Compound" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for TypedBackendArrayAccessKind.Compound" in
+    Obj.repr (TypedBackendArrayAccess.Compound a0 : TypedBackendArrayAccess.typedbackendarrayaccesskind)
+  );
+  HxType.register_enum_ctor "TypedBackendEnumConstructorMember" "Singleton" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'field' for TypedBackendEnumConstructorMember.Singleton" in
+    Obj.repr (TypedBackendClassSemanticFacts.Singleton a0 : TypedBackendClassSemanticFacts.typedbackendenumconstructormember)
+  );
+  HxType.register_enum_ctor "TypedBackendEnumConstructorMember" "Callable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'method' for TypedBackendEnumConstructorMember.Callable" in
+    Obj.repr (TypedBackendClassSemanticFacts.Callable a0 : TypedBackendClassSemanticFacts.typedbackendenumconstructormember)
+  );
+  HxType.register_enum_ctor "TypedBackendFieldReceiver" "ImplicitOwner" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendFieldOccurrence.ImplicitOwner : TypedBackendFieldOccurrence.typedbackendfieldreceiver)
+  );
+  HxType.register_enum_ctor "TypedBackendFieldReceiver" "TypeQualifier" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendFieldOccurrence.TypeQualifier : TypedBackendFieldOccurrence.typedbackendfieldreceiver)
+  );
+  HxType.register_enum_ctor "TypedBackendFieldReceiver" "ValueReceiver" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendFieldOccurrence.ValueReceiver : TypedBackendFieldOccurrence.typedbackendfieldreceiver)
+  );
+  HxType.register_enum_ctor "TypedBackendNominalKind" "ClassInstance" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendClassSemanticFacts.ClassInstance : TypedBackendClassSemanticFacts.typedbackendnominalkind)
+  );
+  HxType.register_enum_ctor "TypedBackendNominalKind" "EnumValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendClassSemanticFacts.EnumValue : TypedBackendClassSemanticFacts.typedbackendnominalkind)
+  );
+  HxType.register_enum_ctor "TypedBackendNominalKind" "AbstractValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'underlyingType' for TypedBackendNominalKind.AbstractValue" in
+    Obj.repr (TypedBackendClassSemanticFacts.AbstractValue a0 : TypedBackendClassSemanticFacts.typedbackendnominalkind)
+  );
+  HxType.register_enum_ctor "TypedBackendObjectAccessKind" "Read" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendObjectAccess.Read : TypedBackendObjectAccess.typedbackendobjectaccesskind)
+  );
+  HxType.register_enum_ctor "TypedBackendObjectAccessKind" "Write" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendObjectAccess.Write : TypedBackendObjectAccess.typedbackendobjectaccesskind)
+  );
+  HxType.register_enum_ctor "TypedBackendObjectAccessKind" "Compound" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for TypedBackendObjectAccessKind.Compound" in
+    Obj.repr (TypedBackendObjectAccess.Compound a0 : TypedBackendObjectAccess.typedbackendobjectaccesskind)
+  );
+  HxType.register_enum_ctor "TypedCaptureCreation" "FunctionEntry" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCaptureBinding.FunctionEntry : TypedCaptureBinding.typedcapturecreation)
+  );
+  HxType.register_enum_ctor "TypedCaptureCreation" "Declaration" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCaptureBinding.Declaration : TypedCaptureBinding.typedcapturecreation)
+  );
+  HxType.register_enum_ctor "TypedCaptureCreation" "LoopIteration" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCaptureBinding.LoopIteration : TypedCaptureBinding.typedcapturecreation)
+  );
+  HxType.register_enum_ctor "TypedCaptureCreation" "PatternMatch" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCaptureBinding.PatternMatch : TypedCaptureBinding.typedcapturecreation)
+  );
+  HxType.register_enum_ctor "TypedCaptureCreation" "CatchEntry" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCaptureBinding.CatchEntry : TypedCaptureBinding.typedcapturecreation)
+  );
+  HxType.register_enum_ctor "TypedCaptureProjectionOwner" "FunctionBody" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'source' for TypedCaptureProjectionOwner.FunctionBody" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'lowered' for TypedCaptureProjectionOwner.FunctionBody" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'declaration' for TypedCaptureProjectionOwner.FunctionBody" in
+    Obj.repr (TypedCaptureProjectionOwner.FunctionBody (a0, a1, a2) : TypedCaptureProjectionOwner.typedcaptureprojectionowner)
+  );
+  HxType.register_enum_ctor "TypedCaptureProjectionOwner" "FieldInitializer" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'source' for TypedCaptureProjectionOwner.FieldInitializer" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'lowered' for TypedCaptureProjectionOwner.FieldInitializer" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'declaration' for TypedCaptureProjectionOwner.FieldInitializer" in
+    Obj.repr (TypedCaptureProjectionOwner.FieldInitializer (a0, a1, a2) : TypedCaptureProjectionOwner.typedcaptureprojectionowner)
+  );
+  HxType.register_enum_ctor "TypedCatchView" "Carrier" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCatchUse.Carrier : TypedCatchUse.typedcatchview)
+  );
+  HxType.register_enum_ctor "TypedCatchView" "BaseException" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCatchUse.BaseException : TypedCatchUse.typedcatchview)
+  );
+  HxType.register_enum_ctor "TypedCatchView" "ExceptionSubtype" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCatchUse.ExceptionSubtype : TypedCatchUse.typedcatchview)
+  );
+  HxType.register_enum_ctor "TypedCatchView" "OrdinaryValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedCatchUse.OrdinaryValue : TypedCatchUse.typedcatchview)
+  );
+  HxType.register_enum_ctor "TypedCollectionControl" "Iterate" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'iterableType' for TypedCollectionControl.Iterate" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'isRange' for TypedCollectionControl.Iterate" in
+    Obj.repr (TypedBackendCollectionControl.Iterate (a0, a1) : TypedBackendCollectionControl.typedcollectioncontrol)
+  );
+  HxType.register_enum_ctor "TypedCollectionControl" "Append" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'arrayType' for TypedCollectionControl.Append" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'valueType' for TypedCollectionControl.Append" in
+    Obj.repr (TypedBackendCollectionControl.Append (a0, a1) : TypedBackendCollectionControl.typedcollectioncontrol)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Parenthesized" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Parenthesized : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "NullValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.NullValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "BoolValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.BoolValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "StringValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.StringValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "IntValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.IntValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "FloatValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.FloatValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "EnumValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.EnumValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "RuntimeTypeValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.RuntimeTypeValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "RuntimeTypeTest" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.RuntimeTypeTest : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ThisValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ThisValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "SuperValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.SuperValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "LocalRead" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.LocalRead : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "NameRead" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.NameRead : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "FieldRead" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.FieldRead : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "NullSafeFieldRead" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.NullSafeFieldRead : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Call" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Call : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "TraceCall" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.TraceCall : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "TargetScope" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.TargetScope : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "FeatureDefinition" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.FeatureDefinition : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "FeatureSelection" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.FeatureSelection : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "MacroExpr" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.MacroExpr : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "MacroType" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.MacroType : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Lambda" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Lambda : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "SwitchExpr" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.SwitchExpr : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "NewValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.NewValue : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Unary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Unary : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Binary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Binary : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Assign" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Assign : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "CompoundAssign" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.CompoundAssign : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Ternary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Ternary : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Anonymous" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Anonymous : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ArrayComprehension" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ArrayComprehension : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ArrayAppend" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ArrayAppend : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "MapInsert" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.MapInsert : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ArrayDecl" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ArrayDecl : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ArrayAccess" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ArrayAccess : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Range" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Range : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "FixedRange" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.FixedRange : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Cast" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Cast : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "CheckType" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.CheckType : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Untyped" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Untyped : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Opaque" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Opaque : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Block" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Block : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Temporary" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Temporary : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ReturnExpr" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ReturnExpr : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "VariableDeclarations" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.VariableDeclarations : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "VariableDeclaration" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.VariableDeclaration : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "WhileExpr" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.WhileExpr : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "BreakExpr" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.BreakExpr : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ContinueExpr" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ContinueExpr : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "SourceGroup" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.SourceGroup : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "SourceFunction" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.SourceFunction : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ControlRegion" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ControlRegion : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "SourceIf" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.SourceIf : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ThrowExpr" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ThrowExpr : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ControlBranch" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ControlBranch : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ControlWhile" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ControlWhile : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "SourceFor" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.SourceFor : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "IteratorProtocol" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.IteratorProtocol : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ControlFor" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ControlFor : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ControlSwitch" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ControlSwitch : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ControlPatternAttempts" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ControlPatternAttempts : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "SourceTry" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.SourceTry : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "ControlTry" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.ControlTry : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "PrivateAccess" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.PrivateAccess : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedExprTag" "Metadata" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExpr.Metadata : TypedExpr.typedexprtag)
+  );
+  HxType.register_enum_ctor "TypedMethodUse" "ValueRead" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendMethodOccurrence.ValueRead : TypedBackendMethodOccurrence.typedmethoduse)
+  );
+  HxType.register_enum_ctor "TypedMethodUse" "DirectCall" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendMethodOccurrence.DirectCall : TypedBackendMethodOccurrence.typedmethoduse)
+  );
+  HxType.register_enum_ctor "TypedMethodUse" "WriteTarget" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendMethodOccurrence.WriteTarget : TypedBackendMethodOccurrence.typedmethoduse)
+  );
+  HxType.register_enum_ctor "TypedNamedPatternKind" "Constructor" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'owner' for TypedNamedPatternKind.Constructor" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'name' for TypedNamedPatternKind.Constructor" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'index' for TypedNamedPatternKind.Constructor" in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'arity' for TypedNamedPatternKind.Constructor" in
+    Obj.repr (TypedNamedPattern.Constructor (a0, a1, a2, a3) : TypedNamedPattern.typednamedpatternkind)
+  );
+  HxType.register_enum_ctor "TypedNamedPatternKind" "Constant" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'field' for TypedNamedPatternKind.Constant" in
+    Obj.repr (TypedNamedPattern.Constant a0 : TypedNamedPattern.typednamedpatternkind)
+  );
+  HxType.register_enum_ctor "TypedOpaqueExprKind" "TryCatch" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedOpaqueExprKind.TryCatch : TypedOpaqueExprKind.typedopaqueexprkind)
+  );
+  HxType.register_enum_ctor "TypedOpaqueExprKind" "Switch" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedOpaqueExprKind.Switch : TypedOpaqueExprKind.typedopaqueexprkind)
+  );
+  HxType.register_enum_ctor "TypedOpaqueExprKind" "Unsupported" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedOpaqueExprKind.Unsupported : TypedOpaqueExprKind.typedopaqueexprkind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "Nominal" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'identity' for TypedRuntimeTypeKind.Nominal" in
+    Obj.repr (TypedRuntimeTypeKind.Nominal a0 : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "EnumDeclaration" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'identity' for TypedRuntimeTypeKind.EnumDeclaration" in
+    Obj.repr (TypedRuntimeTypeKind.EnumDeclaration a0 : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "ArrayCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.ArrayCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "StringCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.StringCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "IntCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.IntCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "FloatCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.FloatCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "BoolCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.BoolCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "DynamicCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.DynamicCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "ClassCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.ClassCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeKind" "EnumCore" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeKind.EnumCore : TypedRuntimeTypeKind.typedruntimetypekind)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeNamespace" "TypeOperand" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeNamespace.TypeOperand : TypedRuntimeTypeNamespace.typedruntimetypenamespace)
+  );
+  HxType.register_enum_ctor "TypedRuntimeTypeNamespace" "ValueExpression" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeNamespace.ValueExpression : TypedRuntimeTypeNamespace.typedruntimetypenamespace)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Block" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Block : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Var" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Var : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "If" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.If : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "ForIn" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.ForIn : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "ForKeyValue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.ForKeyValue : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "While" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.While : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "DoWhile" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.DoWhile : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Switch" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Switch : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Try" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Try : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Break" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Break : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Continue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Continue : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Throw" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Throw : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "ReturnVoid" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.ReturnVoid : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Return" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Return : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "TypedStmtTag" "Expression" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStmt.Expression : TypedStmt.typedstmttag)
+  );
+  HxType.register_enum_ctor "_TyAbstractBinaryArgument.BinaryArgumentEvidence" "Converted" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'plan' for _TyAbstractBinaryArgument.BinaryArgumentEvidence.Converted" in
+    Obj.repr (TyAbstractBinaryArgument.Converted a0 : TyAbstractBinaryArgument.binaryargumentevidence)
+  );
+  HxType.register_enum_ctor "_TyAbstractBinaryArgument.BinaryArgumentEvidence" "IndexedNullableAdmission" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'operand' for _TyAbstractBinaryArgument.BinaryArgumentEvidence.IndexedNullableAdmission" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'expected' for _TyAbstractBinaryArgument.BinaryArgumentEvidence.IndexedNullableAdmission" in
+    Obj.repr (TyAbstractBinaryArgument.IndexedNullableAdmission (a0, a1) : TyAbstractBinaryArgument.binaryargumentevidence)
+  );
+  HxType.register_enum_ctor "_TyAbstractBinaryConversion.BinaryConversionEvidence" "Implicit" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'plan' for _TyAbstractBinaryConversion.BinaryConversionEvidence.Implicit" in
+    Obj.repr (TyAbstractBinaryConversion.Implicit a0 : TyAbstractBinaryConversion.binaryconversionevidence)
+  );
+  HxType.register_enum_ctor "_TyAbstractBinaryConversion.BinaryConversionEvidence" "Method" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'plan' for _TyAbstractBinaryConversion.BinaryConversionEvidence.Method" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'result' for _TyAbstractBinaryConversion.BinaryConversionEvidence.Method" in
+    Obj.repr (TyAbstractBinaryConversion.Method (a0, a1) : TyAbstractBinaryConversion.binaryconversionevidence)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedArgumentAdmission" "ArgumentAssignment" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyIndexedComputedResult.ArgumentAssignment : TyIndexedComputedResult.indexedargumentadmission)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedArgumentAdmission" "ArgumentUnaryNullableAbstract" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'result' for _TyIndexedComputedResult.IndexedArgumentAdmission.ArgumentUnaryNullableAbstract" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'placeTerm' for _TyIndexedComputedResult.IndexedArgumentAdmission.ArgumentUnaryNullableAbstract" in
+    Obj.repr (TyIndexedComputedResult.ArgumentUnaryNullableAbstract (a0, a1) : TyIndexedComputedResult.indexedargumentadmission)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedPlaceAdmission" "PlaceAssignment" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyIndexedComputedResult.PlaceAssignment : TyIndexedComputedResult.indexedplaceadmission)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedPlaceAdmission" "PlaceUnaryNullableAbstract" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'result' for _TyIndexedComputedResult.IndexedPlaceAdmission.PlaceUnaryNullableAbstract" in
+    Obj.repr (TyIndexedComputedResult.PlaceUnaryNullableAbstract a0 : TyIndexedComputedResult.indexedplaceadmission)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedPlaceAdmission" "PlaceSelectedAbstractResult" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyIndexedComputedResult.PlaceSelectedAbstractResult : TyIndexedComputedResult.indexedplaceadmission)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedResultEvidence" "CheckedBuiltin" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'operands' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedBuiltin" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'numericStep' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedBuiltin" in
+    Obj.repr (TyIndexedComputedResult.CheckedBuiltin (a0, a1) : TyIndexedComputedResult.indexedresultevidence)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedResultEvidence" "SelectedCall" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'binding' for _TyIndexedComputedResult.IndexedResultEvidence.SelectedCall" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'operands' for _TyIndexedComputedResult.IndexedResultEvidence.SelectedCall" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'left' for _TyIndexedComputedResult.IndexedResultEvidence.SelectedCall" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'right' for _TyIndexedComputedResult.IndexedResultEvidence.SelectedCall" in
+    Obj.repr (TyIndexedComputedResult.SelectedCall (a0, a1, a2, a3) : TyIndexedComputedResult.indexedresultevidence)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedResultEvidence" "Converted" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'input' for _TyIndexedComputedResult.IndexedResultEvidence.Converted" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'plan' for _TyIndexedComputedResult.IndexedResultEvidence.Converted" in
+    Obj.repr (TyIndexedComputedResult.Converted (a0, a1) : TyIndexedComputedResult.indexedresultevidence)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedResultEvidence" "CheckedPlace" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'input' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedPlace" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'expected' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedPlace" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'admission' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedPlace" in
+    Obj.repr (TyIndexedComputedResult.CheckedPlace (a0, a1, a2) : TyIndexedComputedResult.indexedresultevidence)
+  );
+  HxType.register_enum_ctor "_TyIndexedComputedResult.IndexedResultEvidence" "CheckedArgument" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'input' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedArgument" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'expected' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedArgument" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'admission' for _TyIndexedComputedResult.IndexedResultEvidence.CheckedArgument" in
+    Obj.repr (TyIndexedComputedResult.CheckedArgument (a0, a1, a2) : TyIndexedComputedResult.indexedresultevidence)
+  );
+  HxType.register_enum_ctor "_TyMethodGenericBinding.TyParameterEvidence" "Constraining" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMethodGenericBinding.Constraining : TyMethodGenericBinding.typarameterevidence)
+  );
+  HxType.register_enum_ctor "_TyMethodGenericBinding.TyParameterEvidence" "Unreached" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMethodGenericBinding.Unreached : TyMethodGenericBinding.typarameterevidence)
+  );
+  HxType.register_enum_ctor "_TyMethodGenericBinding.TyParameterEvidence" "DynamicOnly" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMethodGenericBinding.DynamicOnly : TyMethodGenericBinding.typarameterevidence)
+  );
+  HxType.register_enum_ctor "_TyMethodGenericBinding.TyParameterEvidence" "NullOnly" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMethodGenericBinding.NullOnly : TyMethodGenericBinding.typarameterevidence)
+  );
+  HxType.register_enum_ctor "_TyStructuralConstraint.StructuralDirection" "Output" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyStructuralConstraint.Output : TyStructuralConstraint.structuraldirection)
+  );
+  HxType.register_enum_ctor "_TyStructuralConstraint.StructuralDirection" "Input" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyStructuralConstraint.Input : TyStructuralConstraint.structuraldirection)
+  );
+  HxType.register_enum_ctor "_TyStructuralConstraint.StructuralDirection" "Exact" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyStructuralConstraint.Exact : TyStructuralConstraint.structuraldirection)
+  );
+  HxType.register_enum_ctor "_TypedMemberResolution.MemberValue" "DataField" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'field' for _TypedMemberResolution.MemberValue.DataField" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'qualifyOwner' for _TypedMemberResolution.MemberValue.DataField" in
+    Obj.repr (TypedMemberResolution.DataField (a0, a1) : TypedMemberResolution.membervalue)
+  );
+  HxType.register_enum_ctor "_TypedMemberResolution.MemberValue" "StaticMethod" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'declaration' for _TypedMemberResolution.MemberValue.StaticMethod" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'qualifyOwner' for _TypedMemberResolution.MemberValue.StaticMethod" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'nonRuntimeQualifier' for _TypedMemberResolution.MemberValue.StaticMethod" in
+    Obj.repr (TypedMemberResolution.StaticMethod (a0, a1, a2) : TypedMemberResolution.membervalue)
+  );
+  HxType.register_enum_ctor "_TypedMemberResolution.MemberValue" "InstanceMethod" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'declaration' for _TypedMemberResolution.MemberValue.InstanceMethod" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'implicitReceiver' for _TypedMemberResolution.MemberValue.InstanceMethod" in
+    Obj.repr (TypedMemberResolution.InstanceMethod (a0, a1) : TypedMemberResolution.membervalue)
+  );
+  HxType.register_enum_ctor "_TypedMemberResolution.MemberValue" "UnresolvedAbstractField" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedMemberResolution.UnresolvedAbstractField : TypedMemberResolution.membervalue)
   );
   HxType.register_enum_ctor "haxe.StackItem" "CFunction" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Haxe_CallStack.CFunction)
+    Obj.repr (Haxe_CallStack.CFunction : Haxe_CallStack.stackitem)
   );
   HxType.register_enum_ctor "haxe.StackItem" "Module" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'm' for haxe.StackItem.Module" in
-    Obj.repr (Haxe_CallStack.Module a0)
+    Obj.repr (Haxe_CallStack.Module a0 : Haxe_CallStack.stackitem)
   );
   HxType.register_enum_ctor "haxe.StackItem" "FilePos" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -733,39 +2796,630 @@ let init () : unit =
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'file' for haxe.StackItem.FilePos" in
     let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'line' for haxe.StackItem.FilePos" in
     let a3 = if len > 3 then (HxArray.get args 3) else HxRuntime.hx_null in
-    Obj.repr (Haxe_CallStack.FilePos (a0, a1, a2, a3))
+    Obj.repr (Haxe_CallStack.FilePos (a0, a1, a2, a3) : Haxe_CallStack.stackitem)
   );
   HxType.register_enum_ctor "haxe.StackItem" "Method" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'classname' for haxe.StackItem.Method" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'method' for haxe.StackItem.Method" in
-    Obj.repr (Haxe_CallStack.Method (a0, a1))
+    Obj.repr (Haxe_CallStack.Method (a0, a1) : Haxe_CallStack.stackitem)
   );
   HxType.register_enum_ctor "haxe.StackItem" "LocalFunction" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then (HxArray.get args 0) else HxRuntime.hx_null in
-    Obj.repr (Haxe_CallStack.LocalFunction a0)
+    Obj.repr (Haxe_CallStack.LocalFunction a0 : Haxe_CallStack.stackitem)
+  );
+  HxType.register_enum_ctor "haxe.macro.AnonStatus" "AClosed" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.AClosed : Haxe_macro_Type.anonstatus)
+  );
+  HxType.register_enum_ctor "haxe.macro.AnonStatus" "AOpened" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.AOpened : Haxe_macro_Type.anonstatus)
+  );
+  HxType.register_enum_ctor "haxe.macro.AnonStatus" "AConst" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.AConst : Haxe_macro_Type.anonstatus)
+  );
+  HxType.register_enum_ctor "haxe.macro.AnonStatus" "AExtend" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'tl' for haxe.macro.AnonStatus.AExtend" in
+    Obj.repr (Haxe_macro_Type.AExtend a0 : Haxe_macro_Type.anonstatus)
+  );
+  HxType.register_enum_ctor "haxe.macro.AnonStatus" "AClassStatics" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.AnonStatus.AClassStatics" in
+    Obj.repr (Haxe_macro_Type.AClassStatics a0 : Haxe_macro_Type.anonstatus)
+  );
+  HxType.register_enum_ctor "haxe.macro.AnonStatus" "AEnumStatics" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.AnonStatus.AEnumStatics" in
+    Obj.repr (Haxe_macro_Type.AEnumStatics a0 : Haxe_macro_Type.anonstatus)
+  );
+  HxType.register_enum_ctor "haxe.macro.AnonStatus" "AAbstractStatics" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.AnonStatus.AAbstractStatics" in
+    Obj.repr (Haxe_macro_Type.AAbstractStatics a0 : Haxe_macro_Type.anonstatus)
+  );
+  HxType.register_enum_ctor "haxe.macro.CapturePolicy" "None" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_PlatformConfig.None : Haxe_macro_PlatformConfig.capturepolicy)
+  );
+  HxType.register_enum_ctor "haxe.macro.CapturePolicy" "WrapRef" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_PlatformConfig.WrapRef : Haxe_macro_PlatformConfig.capturepolicy)
+  );
+  HxType.register_enum_ctor "haxe.macro.CapturePolicy" "LoopVars" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_PlatformConfig.LoopVars : Haxe_macro_PlatformConfig.capturepolicy)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KNormal" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.KNormal : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KTypeParameter" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'constraints' for haxe.macro.ClassKind.KTypeParameter" in
+    Obj.repr (Haxe_macro_Type.KTypeParameter a0 : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KModuleFields" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'module' for haxe.macro.ClassKind.KModuleFields" in
+    Obj.repr (Haxe_macro_Type.KModuleFields a0 : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KExpr" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'expr' for haxe.macro.ClassKind.KExpr" in
+    Obj.repr (Haxe_macro_Type.KExpr a0 : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KGeneric" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.KGeneric : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KGenericInstance" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'cl' for haxe.macro.ClassKind.KGenericInstance" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.ClassKind.KGenericInstance" in
+    Obj.repr (Haxe_macro_Type.KGenericInstance (a0, a1) : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KMacroType" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.KMacroType : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KAbstractImpl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'a' for haxe.macro.ClassKind.KAbstractImpl" in
+    Obj.repr (Haxe_macro_Type.KAbstractImpl a0 : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ClassKind" "KGenericBuild" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.KGenericBuild : Haxe_macro_Type.classkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TPath" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'p' for haxe.macro.ComplexType.TPath" in
+    Obj.repr (Haxe_macro_Expr.TPath a0 : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'args' for haxe.macro.ComplexType.TFunction" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'ret' for haxe.macro.ComplexType.TFunction" in
+    Obj.repr (Haxe_macro_Expr.TFunction (a0, a1) : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TAnonymous" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fields' for haxe.macro.ComplexType.TAnonymous" in
+    Obj.repr (Haxe_macro_Expr.TAnonymous a0 : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TParent" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.ComplexType.TParent" in
+    Obj.repr (Haxe_macro_Expr.TParent a0 : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TExtend" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'p' for haxe.macro.ComplexType.TExtend" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fields' for haxe.macro.ComplexType.TExtend" in
+    Obj.repr (Haxe_macro_Expr.TExtend (a0, a1) : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TOptional" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.ComplexType.TOptional" in
+    Obj.repr (Haxe_macro_Expr.TOptional a0 : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TNamed" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'n' for haxe.macro.ComplexType.TNamed" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.ComplexType.TNamed" in
+    Obj.repr (Haxe_macro_Expr.TNamed (a0, a1) : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ComplexType" "TIntersection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'tl' for haxe.macro.ComplexType.TIntersection" in
+    Obj.repr (Haxe_macro_Expr.TIntersection a0 : Haxe_macro_Expr.complextype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EConst" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'c' for haxe.macro.ExprDef.EConst" in
+    Obj.repr (Haxe_macro_Expr.EConst a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EArray" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.ExprDef.EArray" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e2' for haxe.macro.ExprDef.EArray" in
+    Obj.repr (Haxe_macro_Expr.EArray (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EBinop" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for haxe.macro.ExprDef.EBinop" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.ExprDef.EBinop" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'e2' for haxe.macro.ExprDef.EBinop" in
+    Obj.repr (Haxe_macro_Expr.EBinop (a0, a1, a2) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EField" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EField" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'field' for haxe.macro.ExprDef.EField" in
+    let a2 = if len > 2 then (HxArray.get args 2) else HxRuntime.hx_null in
+    Obj.repr (Haxe_macro_Expr.EField (a0, a1, a2) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EParenthesis" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EParenthesis" in
+    Obj.repr (Haxe_macro_Expr.EParenthesis a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EObjectDecl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fields' for haxe.macro.ExprDef.EObjectDecl" in
+    Obj.repr (Haxe_macro_Expr.EObjectDecl a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EArrayDecl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'values' for haxe.macro.ExprDef.EArrayDecl" in
+    Obj.repr (Haxe_macro_Expr.EArrayDecl a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "ECall" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.ECall" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.ExprDef.ECall" in
+    Obj.repr (Haxe_macro_Expr.ECall (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "ENew" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.ExprDef.ENew" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.ExprDef.ENew" in
+    Obj.repr (Haxe_macro_Expr.ENew (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EUnop" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for haxe.macro.ExprDef.EUnop" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'postFix' for haxe.macro.ExprDef.EUnop" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EUnop" in
+    Obj.repr (Haxe_macro_Expr.EUnop (a0, a1, a2) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EVars" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'vars' for haxe.macro.ExprDef.EVars" in
+    Obj.repr (Haxe_macro_Expr.EVars a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'kind' for haxe.macro.ExprDef.EFunction" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'f' for haxe.macro.ExprDef.EFunction" in
+    Obj.repr (Haxe_macro_Expr.EFunction (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EBlock" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'exprs' for haxe.macro.ExprDef.EBlock" in
+    Obj.repr (Haxe_macro_Expr.EBlock a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EFor" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'it' for haxe.macro.ExprDef.EFor" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'expr' for haxe.macro.ExprDef.EFor" in
+    Obj.repr (Haxe_macro_Expr.EFor (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EIf" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'econd' for haxe.macro.ExprDef.EIf" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'eif' for haxe.macro.ExprDef.EIf" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'eelse' for haxe.macro.ExprDef.EIf" in
+    Obj.repr (Haxe_macro_Expr.EIf (a0, a1, a2) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EWhile" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'econd' for haxe.macro.ExprDef.EWhile" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EWhile" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'normalWhile' for haxe.macro.ExprDef.EWhile" in
+    Obj.repr (Haxe_macro_Expr.EWhile (a0, a1, a2) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "ESwitch" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.ESwitch" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'cases' for haxe.macro.ExprDef.ESwitch" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'edef' for haxe.macro.ExprDef.ESwitch" in
+    Obj.repr (Haxe_macro_Expr.ESwitch (a0, a1, a2) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "ETry" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.ETry" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'catches' for haxe.macro.ExprDef.ETry" in
+    Obj.repr (Haxe_macro_Expr.ETry (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EReturn" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else HxRuntime.hx_null in
+    Obj.repr (Haxe_macro_Expr.EReturn a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EBreak" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Expr.EBreak : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EContinue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Expr.EContinue : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EUntyped" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EUntyped" in
+    Obj.repr (Haxe_macro_Expr.EUntyped a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EThrow" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EThrow" in
+    Obj.repr (Haxe_macro_Expr.EThrow a0 : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "ECast" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.ECast" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.ExprDef.ECast" in
+    Obj.repr (Haxe_macro_Expr.ECast (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EDisplay" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EDisplay" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'displayKind' for haxe.macro.ExprDef.EDisplay" in
+    Obj.repr (Haxe_macro_Expr.EDisplay (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "ETernary" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'econd' for haxe.macro.ExprDef.ETernary" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'eif' for haxe.macro.ExprDef.ETernary" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'eelse' for haxe.macro.ExprDef.ETernary" in
+    Obj.repr (Haxe_macro_Expr.ETernary (a0, a1, a2) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "ECheckType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.ECheckType" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.ExprDef.ECheckType" in
+    Obj.repr (Haxe_macro_Expr.ECheckType (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EMeta" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 's' for haxe.macro.ExprDef.EMeta" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EMeta" in
+    Obj.repr (Haxe_macro_Expr.EMeta (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.ExprDef" "EIs" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.ExprDef.EIs" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.ExprDef.EIs" in
+    Obj.repr (Haxe_macro_Expr.EIs (a0, a1) : Haxe_macro_Expr.exprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.FieldKind" "FVar" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'read' for haxe.macro.FieldKind.FVar" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'write' for haxe.macro.FieldKind.FVar" in
+    Obj.repr (Haxe_macro_Type.FVar (a0, a1) : Haxe_macro_Type.fieldkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.FieldKind" "FMethod" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'k' for haxe.macro.FieldKind.FMethod" in
+    Obj.repr (Haxe_macro_Type.FMethod a0 : Haxe_macro_Type.fieldkind)
+  );
+  HxType.register_enum_ctor "haxe.macro.FieldType" "FVar" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.FieldType.FVar" in
+    let a1 = if len > 1 then (HxArray.get args 1) else HxRuntime.hx_null in
+    Obj.repr (Haxe_macro_Expr.FVar (a0, a1) : Haxe_macro_Expr.fieldtype)
+  );
+  HxType.register_enum_ctor "haxe.macro.FieldType" "FFun" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'f' for haxe.macro.FieldType.FFun" in
+    Obj.repr (Haxe_macro_Expr.FFun a0 : Haxe_macro_Expr.fieldtype)
+  );
+  HxType.register_enum_ctor "haxe.macro.FieldType" "FProp" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'get' for haxe.macro.FieldType.FProp" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'set' for haxe.macro.FieldType.FProp" in
+    let a2 = if len > 2 then (HxArray.get args 2) else HxRuntime.hx_null in
+    let a3 = if len > 3 then (HxArray.get args 3) else HxRuntime.hx_null in
+    Obj.repr (Haxe_macro_Expr.FProp (a0, a1, a2, a3) : Haxe_macro_Expr.fieldtype)
+  );
+  HxType.register_enum_ctor "haxe.macro.ImportMode" "INormal" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Expr.INormal : Haxe_macro_Expr.importmode)
+  );
+  HxType.register_enum_ctor "haxe.macro.ImportMode" "IAsName" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'alias' for haxe.macro.ImportMode.IAsName" in
+    Obj.repr (Haxe_macro_Expr.IAsName a0 : Haxe_macro_Expr.importmode)
+  );
+  HxType.register_enum_ctor "haxe.macro.ImportMode" "IAll" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Expr.IAll : Haxe_macro_Expr.importmode)
   );
   HxType.register_enum_ctor "haxe.macro.Message" "Info" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'msg' for haxe.macro.Message.Info" in
     let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'pos' for haxe.macro.Message.Info" in
-    Obj.repr (Haxe_macro_Context.Info (a0, a1))
+    Obj.repr (Haxe_macro_Context.Info (a0, a1) : Haxe_macro_Context.message)
   );
   HxType.register_enum_ctor "haxe.macro.Message" "Warning" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'msg' for haxe.macro.Message.Warning" in
     let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'pos' for haxe.macro.Message.Warning" in
-    Obj.repr (Haxe_macro_Context.Warning (a0, a1))
+    Obj.repr (Haxe_macro_Context.Warning (a0, a1) : Haxe_macro_Context.message)
   );
-  HxType.register_enum_ctor "haxe.macro.NullSafetyMode" "Loose" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Haxe_macro_Compiler.Loose)
+  HxType.register_enum_ctor "haxe.macro.QuoteStatus" "Unquoted" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Expr.Unquoted : Haxe_macro_Expr.quotestatus)
   );
-  HxType.register_enum_ctor "haxe.macro.NullSafetyMode" "Strict" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Haxe_macro_Compiler.Strict)
+  HxType.register_enum_ctor "haxe.macro.QuoteStatus" "Quoted" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Expr.Quoted : Haxe_macro_Expr.quotestatus)
   );
-  HxType.register_enum_ctor "haxe.macro.NullSafetyMode" "StrictThreaded" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Haxe_macro_Compiler.StrictThreaded)
+  HxType.register_enum_ctor "haxe.macro.Type" "TMono" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.Type.TMono" in
+    Obj.repr (Haxe_macro_Type.TMono a0 : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TEnum" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.Type.TEnum" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.Type.TEnum" in
+    Obj.repr (Haxe_macro_Type.TEnum (a0, a1) : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TInst" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.Type.TInst" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.Type.TInst" in
+    Obj.repr (Haxe_macro_Type.TInst (a0, a1) : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.Type.TType" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.Type.TType" in
+    Obj.repr (Haxe_macro_Type.TType (a0, a1) : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TFun" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'args' for haxe.macro.Type.TFun" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'ret' for haxe.macro.Type.TFun" in
+    Obj.repr (Haxe_macro_Type.TFun (a0, a1) : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TAnonymous" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'a' for haxe.macro.Type.TAnonymous" in
+    Obj.repr (Haxe_macro_Type.TAnonymous a0 : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TDynamic" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.Type.TDynamic" in
+    Obj.repr (Haxe_macro_Type.TDynamic a0 : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TLazy" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'f' for haxe.macro.Type.TLazy" in
+    Obj.repr (Haxe_macro_Type.TLazy a0 : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.Type" "TAbstract" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 't' for haxe.macro.Type.TAbstract" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.Type.TAbstract" in
+    Obj.repr (Haxe_macro_Type.TAbstract (a0, a1) : Haxe_macro_Type.hx_type)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TConst" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'c' for haxe.macro.TypedExprDef.TConst" in
+    Obj.repr (Haxe_macro_Type.TConst a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TLocal" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'v' for haxe.macro.TypedExprDef.TLocal" in
+    Obj.repr (Haxe_macro_Type.TLocal a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TArray" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.TypedExprDef.TArray" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e2' for haxe.macro.TypedExprDef.TArray" in
+    Obj.repr (Haxe_macro_Type.TArray (a0, a1) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TBinop" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for haxe.macro.TypedExprDef.TBinop" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.TypedExprDef.TBinop" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'e2' for haxe.macro.TypedExprDef.TBinop" in
+    Obj.repr (Haxe_macro_Type.TBinop (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TField" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TField" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fa' for haxe.macro.TypedExprDef.TField" in
+    Obj.repr (Haxe_macro_Type.TField (a0, a1) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TTypeExpr" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'm' for haxe.macro.TypedExprDef.TTypeExpr" in
+    Obj.repr (Haxe_macro_Type.TTypeExpr a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TParenthesis" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TParenthesis" in
+    Obj.repr (Haxe_macro_Type.TParenthesis a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TObjectDecl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fields' for haxe.macro.TypedExprDef.TObjectDecl" in
+    Obj.repr (Haxe_macro_Type.TObjectDecl a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TArrayDecl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'el' for haxe.macro.TypedExprDef.TArrayDecl" in
+    Obj.repr (Haxe_macro_Type.TArrayDecl a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TCall" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TCall" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'el' for haxe.macro.TypedExprDef.TCall" in
+    Obj.repr (Haxe_macro_Type.TCall (a0, a1) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TNew" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'c' for haxe.macro.TypedExprDef.TNew" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'params' for haxe.macro.TypedExprDef.TNew" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'el' for haxe.macro.TypedExprDef.TNew" in
+    Obj.repr (Haxe_macro_Type.TNew (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TUnop" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for haxe.macro.TypedExprDef.TUnop" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'postFix' for haxe.macro.TypedExprDef.TUnop" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TUnop" in
+    Obj.repr (Haxe_macro_Type.TUnop (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'tfunc' for haxe.macro.TypedExprDef.TFunction" in
+    Obj.repr (Haxe_macro_Type.TFunction a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TVar" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'v' for haxe.macro.TypedExprDef.TVar" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'expr' for haxe.macro.TypedExprDef.TVar" in
+    Obj.repr (Haxe_macro_Type.TVar (a0, a1) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TBlock" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'el' for haxe.macro.TypedExprDef.TBlock" in
+    Obj.repr (Haxe_macro_Type.TBlock a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TFor" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'v' for haxe.macro.TypedExprDef.TFor" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.TypedExprDef.TFor" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'e2' for haxe.macro.TypedExprDef.TFor" in
+    Obj.repr (Haxe_macro_Type.TFor (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TIf" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'econd' for haxe.macro.TypedExprDef.TIf" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'eif' for haxe.macro.TypedExprDef.TIf" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'eelse' for haxe.macro.TypedExprDef.TIf" in
+    Obj.repr (Haxe_macro_Type.TIf (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TWhile" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'econd' for haxe.macro.TypedExprDef.TWhile" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TWhile" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'normalWhile' for haxe.macro.TypedExprDef.TWhile" in
+    Obj.repr (Haxe_macro_Type.TWhile (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TSwitch" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TSwitch" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'cases' for haxe.macro.TypedExprDef.TSwitch" in
+    let a2 = if len > 2 then (HxArray.get args 2) else failwith "Type.createEnum: missing ctor arg 'edef' for haxe.macro.TypedExprDef.TSwitch" in
+    Obj.repr (Haxe_macro_Type.TSwitch (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TTry" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TTry" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'catches' for haxe.macro.TypedExprDef.TTry" in
+    Obj.repr (Haxe_macro_Type.TTry (a0, a1) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TReturn" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TReturn" in
+    Obj.repr (Haxe_macro_Type.TReturn a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TBreak" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.TBreak : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TContinue" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_Type.TContinue : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TThrow" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TThrow" in
+    Obj.repr (Haxe_macro_Type.TThrow a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TCast" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e' for haxe.macro.TypedExprDef.TCast" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'm' for haxe.macro.TypedExprDef.TCast" in
+    Obj.repr (Haxe_macro_Type.TCast (a0, a1) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TMeta" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'm' for haxe.macro.TypedExprDef.TMeta" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.TypedExprDef.TMeta" in
+    Obj.repr (Haxe_macro_Type.TMeta (a0, a1) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TEnumParameter" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.TypedExprDef.TEnumParameter" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createEnum: missing ctor arg 'ef' for haxe.macro.TypedExprDef.TEnumParameter" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'index' for haxe.macro.TypedExprDef.TEnumParameter" in
+    Obj.repr (Haxe_macro_Type.TEnumParameter (a0, a1, a2) : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TEnumIndex" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'e1' for haxe.macro.TypedExprDef.TEnumIndex" in
+    Obj.repr (Haxe_macro_Type.TEnumIndex a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.TypedExprDef" "TIdent" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 's' for haxe.macro.TypedExprDef.TIdent" in
+    Obj.repr (Haxe_macro_Type.TIdent a0 : Haxe_macro_Type.typedexprdef)
+  );
+  HxType.register_enum_ctor "haxe.macro.VarScope" "FunctionScope" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_PlatformConfig.FunctionScope : Haxe_macro_PlatformConfig.varscope)
+  );
+  HxType.register_enum_ctor "haxe.macro.VarScope" "BlockScope" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Haxe_macro_PlatformConfig.BlockScope : Haxe_macro_PlatformConfig.varscope)
+  );
+  HxType.register_class_ctor "CompilerCacheIdentity" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (CompilerCacheIdentity.create ())
+  );
+  HxType.register_class_ctor "CompilerConditionalCompilationObservation" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'decisions' for CompilerConditionalCompilationObservation" in
+    Obj.repr (CompilerConditionalCompilationObservation.create a0)
+  );
+  HxType.register_class_ctor "CompilerConditionalDecision" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'expressionRevision' for CompilerConditionalDecision" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'result' for CompilerConditionalDecision" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'inputs' for CompilerConditionalDecision" in
+    Obj.repr (CompilerConditionalDecision.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "CompilerConditionalDefineInput" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for CompilerConditionalDefineInput" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'access' for CompilerConditionalDefineInput" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'observedInputRevision' for CompilerConditionalDefineInput" in
+    Obj.repr (CompilerConditionalDefineInput.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "CompilerDiagnosticProbe" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (CompilerDiagnosticProbe.create ())
+  );
+  HxType.register_class_ctor "CompilerGeneratedDeclarationObservation" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'generatedMemberCount' for CompilerGeneratedDeclarationObservation" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'resultRevision' for CompilerGeneratedDeclarationObservation" in
+    Obj.repr (CompilerGeneratedDeclarationObservation.create a0 a1)
+  );
+  HxType.register_class_ctor "CompilerModuleOrigin" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'requestedModulePath' for CompilerModuleOrigin" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'selectedClassPathIndex' for CompilerModuleOrigin" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'usedSecondaryTypeFallback' for CompilerModuleOrigin" in
+    let a3 = if len > 3 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (CompilerModuleOrigin.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "CompilerTypedTreeRevision" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (CompilerTypedTreeRevision.create ())
+  );
+  HxType.register_class_ctor "HxAuthoredSyntax" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxAuthoredSyntax.create ())
+  );
+  HxType.register_class_ctor "HxBinaryOperatorTools" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxBinaryOperatorTools.create ())
   );
   HxType.register_class_ctor "HxClassDecl" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -778,7 +3432,17 @@ let init () : unit =
     let a6 = if len > 6 then (HxArray.get args 6) else HxRuntime.hx_null in
     let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
     let a8 = if len > 8 then (HxArray.get args 8) else HxRuntime.hx_null in
-    Obj.repr (HxClassDecl.create a0 a1 a2 a3 a4 a5 a6 a7 a8)
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
+    let a10 = if len > 10 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then Obj.magic ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then (HxArray.get args 13) else HxRuntime.hx_null in
+    Obj.repr (HxClassDecl.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13)
+  );
+  HxType.register_class_ctor "HxEnumDeclaration" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'constructors' for HxEnumDeclaration" in
+    Obj.repr (HxEnumDeclaration.create a0)
   );
   HxType.register_class_ctor "HxFieldDecl" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -796,6 +3460,9 @@ let init () : unit =
     let a11 = if len > 11 then Obj.obj ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
     Obj.repr (HxFieldDecl.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11)
   );
+  HxType.register_class_ctor "HxFloatPatternText" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxFloatPatternText.create ())
+  );
   HxType.register_class_ctor "HxFunctionArg" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for HxFunctionArg" in
@@ -804,7 +3471,8 @@ let init () : unit =
     let a3 = if len > 3 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
     let a4 = if len > 4 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
     let a5 = if len > 5 then Obj.obj ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
-    Obj.repr (HxFunctionArg.create a0 a1 a2 a3 a4 a5)
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxFunctionArg.create a0 a1 a2 a3 a4 a5 a6)
   );
   HxType.register_class_ctor "HxFunctionDecl" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -820,10 +3488,26 @@ let init () : unit =
     let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
     let a10 = if len > 10 then Obj.obj ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
     let a11 = if len > 11 then (HxArray.get args 11) else HxRuntime.hx_null in
-    Obj.repr (HxFunctionDecl.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11)
+    let a12 = if len > 12 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxFunctionDecl.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13)
+  );
+  HxType.register_class_ctor "HxFunctionSyntaxParser" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parser' for HxFunctionSyntaxParser" in
+    Obj.repr (HxFunctionSyntaxParser.create a0)
   );
   HxType.register_class_ctor "HxFunctionTypeParamMetadata" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (HxFunctionTypeParamMetadata.create ())
+  );
+  HxType.register_class_ctor "HxIntegerLiteral" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxIntegerLiteral.create ())
+  );
+  HxType.register_class_ctor "HxLambdaSignature" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parameters' for HxLambdaSignature" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxLambdaSignature.create a0 a1)
   );
   HxType.register_class_ctor "HxLexer" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -838,7 +3522,8 @@ let init () : unit =
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'classes' for HxModuleDecl" in
     let a4 = if len > 4 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'headerOnly' for HxModuleDecl" in
     let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'hasToplevelMain' for HxModuleDecl" in
-    Obj.repr (HxModuleDecl.create a0 a1 a2 a3 a4 a5)
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxModuleDecl.create a0 a1 a2 a3 a4 a5 a6)
   );
   HxType.register_class_ctor "HxModuleDirective" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -865,19 +3550,87 @@ let init () : unit =
     let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'column' for HxPos" in
     Obj.repr (HxPos.create a0 a1 a2)
   );
+  HxType.register_class_ctor "HxRootedPath" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxRootedPath.create ())
+  );
+  HxType.register_class_ctor "HxSourceCatch" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for HxSourceCatch" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'typeHint' for HxSourceCatch" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'position' for HxSourceCatch" in
+    Obj.repr (HxSourceCatch.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "HxSourceFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for HxSourceFunction" in
+    Obj.repr (HxSourceFunction.create a0)
+  );
+  HxType.register_class_ctor "HxSourceFunctionGenerics" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parameters' for HxSourceFunctionGenerics" in
+    Obj.repr (HxSourceFunctionGenerics.create a0)
+  );
+  HxType.register_class_ctor "HxSourceOffsetCursor" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for HxSourceOffsetCursor" in
+    Obj.repr (HxSourceOffsetCursor.create a0)
+  );
+  HxType.register_class_ctor "HxSwitchPatternName" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (HxSwitchPatternName.create ())
+  );
   HxType.register_class_ctor "HxToken" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'kind' for HxToken" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'pos' for HxToken" in
     let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
     let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
-    Obj.repr (HxToken.create a0 a1 a2 a3)
+    let a4 = if len > 4 then (HxArray.get args 4) else HxRuntime.hx_null in
+    Obj.repr (HxToken.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "HxTypeSyntax" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'kind' for HxTypeSyntax" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'pos' for HxTypeSyntax" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'endPos' for HxTypeSyntax" in
+    Obj.repr (HxTypeSyntax.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "HxTypedefDecl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for HxTypedefDecl" in
+    Obj.repr (HxTypedefDecl.create a0)
+  );
+  HxType.register_class_ctor "HxTypedefParser" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parser' for HxTypedefParser" in
+    Obj.repr (HxTypedefParser.create a0)
   );
   HxType.register_class_ctor "HxUnaryOperatorTools" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (HxUnaryOperatorTools.create ())
   );
-  HxType.register_class_ctor "Macro" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Macro.create ())
+  HxType.register_class_ctor "LazyTypeLoader" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (LazyTypeLoader.create ())
+  );
+  HxType.register_class_ctor "MacroCompilationContext" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'roots' for MacroCompilationContext" in
+    Obj.repr (MacroCompilationContext.create a0)
+  );
+  HxType.register_class_ctor "ParsedModule" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for ParsedModule" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'decl' for ParsedModule" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'filePath' for ParsedModule" in
+    Obj.repr (ParsedModule.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "ResolvedModule" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'modulePath' for ResolvedModule" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'filePath' for ResolvedModule" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'parsed' for ResolvedModule" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (ResolvedModule.create a0 a1 a2 a3 a4 a5)
   );
   HxType.register_class_ctor "StringBuf" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (StringBuf.create ())
@@ -885,8 +3638,1163 @@ let init () : unit =
   HxType.register_class_ctor "StringTools" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (StringTools.create ())
   );
-  HxType.register_class_ctor "_HxExprVarDecl.HxExprVarDecl_Impl_" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (HxExprVarDecl.create ())
+  HxType.register_class_ctor "TyAbstractBinaryArgument" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'evidence' for TyAbstractBinaryArgument" in
+    Obj.repr (TyAbstractBinaryArgument.create a0)
+  );
+  HxType.register_class_ctor "TyAbstractBinaryConversion" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'actual' for TyAbstractBinaryConversion" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'expected' for TyAbstractBinaryConversion" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'evidence' for TyAbstractBinaryConversion" in
+    Obj.repr (TyAbstractBinaryConversion.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyAbstractBinaryOperatorInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'op' for TyAbstractBinaryOperatorInfo" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyAbstractBinaryOperatorInfo" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'leftType' for TyAbstractBinaryOperatorInfo" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'rightType' for TyAbstractBinaryOperatorInfo" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'resultType' for TyAbstractBinaryOperatorInfo" in
+    let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'commutative' for TyAbstractBinaryOperatorInfo" in
+    Obj.repr (TyAbstractBinaryOperatorInfo.create a0 a1 a2 a3 a4 a5)
+  );
+  HxType.register_class_ctor "TyAbstractConversionViews" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyAbstractConversionViews.create ())
+  );
+  HxType.register_class_ctor "TyAbstractInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'identity' for TyAbstractInfo" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'shortName' for TyAbstractInfo" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'modulePath' for TyAbstractInfo" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'fields' for TyAbstractInfo" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'properties' for TyAbstractInfo" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'staticMethods' for TyAbstractInfo" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'instanceMethods' for TyAbstractInfo" in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else failwith "Type.createInstance: missing ctor arg 'staticMethodLists' for TyAbstractInfo" in
+    let a8 = if len > 8 then Obj.magic ((HxArray.get args 8)) else failwith "Type.createInstance: missing ctor arg 'instanceMethodLists' for TyAbstractInfo" in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else failwith "Type.createInstance: missing ctor arg 'declarations' for TyAbstractInfo" in
+    let a10 = if len > 10 then Obj.magic ((HxArray.get args 10)) else failwith "Type.createInstance: missing ctor arg 'underlyingType' for TyAbstractInfo" in
+    let a11 = if len > 11 then Obj.magic ((HxArray.get args 11)) else failwith "Type.createInstance: missing ctor arg 'typeParameters' for TyAbstractInfo" in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else failwith "Type.createInstance: missing ctor arg 'implicitFromTypes' for TyAbstractInfo" in
+    let a13 = if len > 13 then Obj.magic ((HxArray.get args 13)) else failwith "Type.createInstance: missing ctor arg 'implicitToTypes' for TyAbstractInfo" in
+    let a14 = if len > 14 then Obj.magic ((HxArray.get args 14)) else failwith "Type.createInstance: missing ctor arg 'visibility' for TyAbstractInfo" in
+    let a15 = if len > 15 then (HxArray.get args 15) else failwith "Type.createInstance: missing ctor arg 'policies' for TyAbstractInfo" in
+    Obj.repr (TyAbstractInfo.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15)
+  );
+  HxType.register_class_ctor "TyAbstractMethodConversion" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyAbstractMethodConversion" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'actual' for TyAbstractMethodConversion" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'callable' for TyAbstractMethodConversion" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'index' for TyAbstractMethodConversion" in
+    let a4 = if len > 4 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyAbstractMethodConversion.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TyAbstractOperatorInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'unaryOperator' for TyAbstractOperatorInfo" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'fixity' for TyAbstractOperatorInfo" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyAbstractOperatorInfo" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'operandType' for TyAbstractOperatorInfo" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'resultType' for TyAbstractOperatorInfo" in
+    Obj.repr (TyAbstractOperatorInfo.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TyAliasDefinition" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyAliasDefinition" in
+    let a1 = if len > 1 then (HxArray.get args 1) else HxRuntime.hx_null in
+    Obj.repr (TyAliasDefinition.create a0 a1)
+  );
+  HxType.register_class_ctor "TyBoundAbstractBinaryOperator" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'sourceOperator' for TyBoundAbstractBinaryOperator" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'operatorInfo' for TyBoundAbstractBinaryOperator" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'reverseArguments' for TyBoundAbstractBinaryOperator" in
+    let a3 = if len > 3 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'requiresWriteback' for TyBoundAbstractBinaryOperator" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'sourceLeftArgument' for TyBoundAbstractBinaryOperator" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'sourceRightArgument' for TyBoundAbstractBinaryOperator" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'resultConversion' for TyBoundAbstractBinaryOperator" in
+    Obj.repr (TyBoundAbstractBinaryOperator.create a0 a1 a2 a3 a4 a5 a6)
+  );
+  HxType.register_class_ctor "TyCallArgumentBinding" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'signature' for TyCallArgumentBinding" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'types' for TyCallArgumentBinding" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'kinds' for TyCallArgumentBinding" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'slots' for TyCallArgumentBinding" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'policy' for TyCallArgumentBinding" in
+    Obj.repr (TyCallArgumentBinding.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TyCallableSignature" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'functionType' for TyCallableSignature" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyCallableSignature" in
+    Obj.repr (TyCallableSignature.create a0 a1)
+  );
+  HxType.register_class_ctor "TyClassEnv" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for TyClassEnv" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'functions' for TyClassEnv" in
+    Obj.repr (TyClassEnv.create a0 a1)
+  );
+  HxType.register_class_ctor "TyClassInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'identity' for TyClassInfo" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'shortName' for TyClassInfo" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'modulePath' for TyClassInfo" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'fields' for TyClassInfo" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'properties' for TyClassInfo" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'staticMethods' for TyClassInfo" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'instanceMethods' for TyClassInfo" in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else failwith "Type.createInstance: missing ctor arg 'staticMethodLists' for TyClassInfo" in
+    let a8 = if len > 8 then Obj.magic ((HxArray.get args 8)) else failwith "Type.createInstance: missing ctor arg 'instanceMethodLists' for TyClassInfo" in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else failwith "Type.createInstance: missing ctor arg 'declarations' for TyClassInfo" in
+    let a10 = if len > 10 then Obj.magic ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then Obj.magic ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    let a14 = if len > 14 then (HxArray.get args 14) else HxRuntime.hx_null in
+    let a15 = if len > 15 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 15)) else Obj.magic HxRuntime.hx_null in
+    let a16 = if len > 16 then Obj.magic ((HxArray.get args 16)) else Obj.magic HxRuntime.hx_null in
+    let a17 = if len > 17 then Obj.magic ((HxArray.get args 17)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyClassInfo.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17)
+  );
+  HxType.register_class_ctor "TyClassValueScheme" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'target' for TyClassValueScheme" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'parameters' for TyClassValueScheme" in
+    Obj.repr (TyClassValueScheme.create a0 a1)
+  );
+  HxType.register_class_ctor "TyCompilerTemporaryAllocator" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'functionIdentity' for TyCompilerTemporaryAllocator" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'passIdentity' for TyCompilerTemporaryAllocator" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'generatedNamePrefix' for TyCompilerTemporaryAllocator" in
+    Obj.repr (TyCompilerTemporaryAllocator.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyControlScope" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'ownerIdentity' for TyControlScope" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'sourceRevision' for TyControlScope" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyControlScope.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyControlTarget" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyControlTarget" in
+    Obj.repr (TyControlTarget.create a0)
+  );
+  HxType.register_class_ctor "TyDeclarationId" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'canonicalKey' for TyDeclarationId" in
+    Obj.repr (TyDeclarationId.create a0)
+  );
+  HxType.register_class_ctor "TyDeclarationInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'identity' for TyDeclarationInfo" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyDeclarationInfo" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'signature' for TyDeclarationInfo" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'metadata' for TyDeclarationInfo" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'sourceDeclaration' for TyDeclarationInfo" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'position' for TyDeclarationInfo" in
+    let a6 = if len > 6 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'isInline' for TyDeclarationInfo" in
+    let a7 = if len > 7 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 7)) else failwith "Type.createInstance: missing ctor arg 'isPublic' for TyDeclarationInfo" in
+    let a8 = if len > 8 then Obj.obj ((HxArray.get args 8)) else failwith "Type.createInstance: missing ctor arg 'modulePath' for TyDeclarationInfo" in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else failwith "Type.createInstance: missing ctor arg 'resolvedConstraints' for TyDeclarationInfo" in
+    let a10 = if len > 10 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then Obj.magic ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then Obj.magic ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyDeclarationInfo.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13)
+  );
+  HxType.register_class_ctor "TyDirectivePosition" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyDirectivePosition.create ())
+  );
+  HxType.register_class_ctor "TyEnumAbstractConstants" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyEnumAbstractConstants" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'underlying' for TyEnumAbstractConstants" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'fields' for TyEnumAbstractConstants" in
+    Obj.repr (TyEnumAbstractConstants.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyEnumAbstractDomain" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyEnumAbstractDomain" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'members' for TyEnumAbstractDomain" in
+    Obj.repr (TyEnumAbstractDomain.create a0 a1)
+  );
+  HxType.register_class_ctor "TyExtensionMethod" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'usingProvider' for TyExtensionMethod" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'declaringProvider' for TyExtensionMethod" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'memberName' for TyExtensionMethod" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'candidates' for TyExtensionMethod" in
+    Obj.repr (TyExtensionMethod.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyFieldConstant" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'kind' for TyFieldConstant" in
+    Obj.repr (TyFieldConstant.create a0)
+  );
+  HxType.register_class_ctor "TyFieldInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyFieldInfo" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'modulePath' for TyFieldInfo" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'name' for TyFieldInfo" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'type' for TyFieldInfo" in
+    let a4 = if len > 4 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'isStatic' for TyFieldInfo" in
+    let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'isPublic' for TyFieldInfo" in
+    let a6 = if len > 6 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'isFinal' for TyFieldInfo" in
+    let a7 = if len > 7 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 7)) else failwith "Type.createInstance: missing ctor arg 'isInline' for TyFieldInfo" in
+    let a8 = if len > 8 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 8)) else failwith "Type.createInstance: missing ctor arg 'hasInitializer' for TyFieldInfo" in
+    let a9 = if len > 9 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
+    let a10 = if len > 10 then Obj.obj ((HxArray.get args 10)) else HxString.hx_null_string in
+    let a11 = if len > 11 then Obj.obj ((HxArray.get args 11)) else HxString.hx_null_string in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyFieldInfo.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13)
+  );
+  HxType.register_class_ctor "TyFieldInitializerTypes" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyFieldInitializerTypes.create ())
+  );
+  HxType.register_class_ctor "TyFunSig" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for TyFunSig" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'isStatic' for TyFunSig" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'argNames' for TyFunSig" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'args' for TyFunSig" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'argOptional' for TyFunSig" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'argRest' for TyFunSig" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'returnType' for TyFunSig" in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else failwith "Type.createInstance: missing ctor arg 'pos' for TyFunSig" in
+    Obj.repr (TyFunSig.create a0 a1 a2 a3 a4 a5 a6 a7)
+  );
+  HxType.register_class_ctor "TyFunctionConstraint" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyFunctionConstraint.create ())
+  );
+  HxType.register_class_ctor "TyFunctionEnv" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for TyFunctionEnv" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'params' for TyFunctionEnv" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'locals' for TyFunctionEnv" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'returnType' for TyFunctionEnv" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'returnExprType' for TyFunctionEnv" in
+    let a5 = if len > 5 then Obj.obj ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    let a7 = if len > 7 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    let a8 = if len > 8 then Obj.obj ((HxArray.get args 8)) else Obj.magic HxRuntime.hx_null in
+    let a9 = if len > 9 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
+    let a10 = if len > 10 then Obj.magic ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then Obj.magic ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyFunctionEnv.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
+  );
+  HxType.register_class_ctor "TyFunctionInference" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyFunctionInference" in
+    Obj.repr (TyFunctionInference.create a0)
+  );
+  HxType.register_class_ctor "TyFunctionReturnState" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'target' for TyFunctionReturnState" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'expected' for TyFunctionReturnState" in
+    Obj.repr (TyFunctionReturnState.create a0 a1)
+  );
+  HxType.register_class_ctor "TyImplicitConversionPlan" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'kind' for TyImplicitConversionPlan" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'actualType' for TyImplicitConversionPlan" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'expectedType' for TyImplicitConversionPlan" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'viaType' for TyImplicitConversionPlan" in
+    let a4 = if len > 4 then Obj.obj ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'score' for TyImplicitConversionPlan" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyImplicitConversionPlan.create a0 a1 a2 a3 a4 a5 a6)
+  );
+  HxType.register_class_ctor "TyImportedStaticMethod" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'provider' for TyImportedStaticMethod" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'memberName' for TyImportedStaticMethod" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'candidates' for TyImportedStaticMethod" in
+    Obj.repr (TyImportedStaticMethod.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyIndexedAccessBinding" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for TyIndexedAccessBinding" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'receiver' for TyIndexedAccessBinding" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'arguments' for TyIndexedAccessBinding" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyIndexedAccessBinding.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TyIndexedComputedResult" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'query' for TyIndexedComputedResult" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'source' for TyIndexedComputedResult" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'type' for TyIndexedComputedResult" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'evidence' for TyIndexedComputedResult" in
+    Obj.repr (TyIndexedComputedResult.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyIndexedNullableAbstractOperand" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyIndexedNullableAbstractOperand" in
+    Obj.repr (TyIndexedNullableAbstractOperand.create a0)
+  );
+  HxType.register_class_ctor "TyIndexedUpdateOutcome" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyIndexedUpdateOutcome" in
+    Obj.repr (TyIndexedUpdateOutcome.create a0)
+  );
+  HxType.register_class_ctor "TyIndexedUpdatePlan" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyIndexedUpdatePlan" in
+    Obj.repr (TyIndexedUpdatePlan.create a0)
+  );
+  HxType.register_class_ctor "TyIndexedUpdateQuery" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyIndexedUpdateQuery" in
+    Obj.repr (TyIndexedUpdateSelection.tyindexedupdatequery_create a0)
+  );
+  HxType.register_class_ctor "TyIndexedUpdateSelection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyIndexedUpdateSelection" in
+    Obj.repr (TyIndexedUpdateSelection.create a0)
+  );
+  HxType.register_class_ctor "TyIndexedUpdateTrial" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parent' for TyIndexedUpdateTrial" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'candidate' for TyIndexedUpdateTrial" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'query' for TyIndexedUpdateTrial" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'parentUnchanged' for TyIndexedUpdateTrial" in
+    Obj.repr (TyIndexedUpdateTrial.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyInferenceSolver" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyInferenceSolver" in
+    Obj.repr (TyInferenceSolver.create a0)
+  );
+  HxType.register_class_ctor "TyInferenceVariable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyInferenceVariable" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'ordinal' for TyInferenceVariable" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyInferenceTerm.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyIteratorProtocolSource" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for TyIteratorProtocolSource" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyIteratorProtocolSource" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'kind' for TyIteratorProtocolSource" in
+    let a3 = if len > 3 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyIteratorProtocolSource.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyLocalBinding" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'identity' for TyLocalBinding" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'sourceName' for TyLocalBinding" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'type' for TyLocalBinding" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'kind' for TyLocalBinding" in
+    Obj.repr (TyLocalBinding.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyLocalDeclarationKindTools" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyLocalDeclarationKind.create ())
+  );
+  HxType.register_class_ctor "TyLocalId" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'canonicalKey' for TyLocalId" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'ownerIdentity' for TyLocalId" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'declarationKind' for TyLocalId" in
+    let a3 = if len > 3 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'compilerTemporary' for TyLocalId" in
+    Obj.repr (TyLocalId.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyMacroCallSignature" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMacroCallSignature.create ())
+  );
+  HxType.register_class_ctor "TyMacroTargetView" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMacroTargetView.create ())
+  );
+  HxType.register_class_ctor "TyMethodArgumentOrder" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'slots' for TyMethodArgumentOrder" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'sourceCount' for TyMethodArgumentOrder" in
+    Obj.repr (TyMethodArgumentOrder.create a0 a1)
+  );
+  HxType.register_class_ctor "TyMethodBodyResults" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyMethodBodyResults.create a0)
+  );
+  HxType.register_class_ctor "TyMethodGenericBinding" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMethodGenericBinding.create ())
+  );
+  HxType.register_class_ctor "TyMethodInputBatch" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyMethodInputBatch" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'revision' for TyMethodInputBatch" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'trials' for TyMethodInputBatch" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'changes' for TyMethodInputBatch" in
+    Obj.repr (TyMethodInputState.tymethodinputbatch_create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyMethodInputState" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyMethodInputState.create ())
+  );
+  HxType.register_class_ctor "TyMethodInputTrial" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyMethodInputTrial" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'revision' for TyMethodInputTrial" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyMethodInputTrial" in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'sourceIdentity' for TyMethodInputTrial" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'signature' for TyMethodInputTrial" in
+    let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'changed' for TyMethodInputTrial" in
+    Obj.repr (TyMethodInputState.tymethodinputtrial_create a0 a1 a2 a3 a4 a5)
+  );
+  HxType.register_class_ctor "TyModuleDirective" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for TyModuleDirective" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'kind' for TyModuleDirective" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyModuleDirective.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyModuleEnv" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'packagePath' for TyModuleEnv" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'directives' for TyModuleEnv" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'mainClass' for TyModuleEnv" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyModuleEnv.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyMultiTypePolicy" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parameters' for TyMultiTypePolicy" in
+    Obj.repr (TyMultiTypePolicy.create a0)
+  );
+  HxType.register_class_ctor "TyMultiTypeSelection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TyMultiTypeSelection" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'constructed' for TyMultiTypeSelection" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyMultiTypeSelection" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'callable' for TyMultiTypeSelection" in
+    Obj.repr (TyMultiTypeSelection.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyNativeName" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'metadata' for TyNativeName" in
+    Obj.repr (TyNativeName.create a0)
+  );
+  HxType.register_class_ctor "TyNestedFunctionId" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyNestedFunctionId" in
+    Obj.repr (TyNestedFunctionId.create a0)
+  );
+  HxType.register_class_ctor "TyNominalInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'identity' for TyNominalInfo" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'shortName' for TyNominalInfo" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'modulePath' for TyNominalInfo" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'fields' for TyNominalInfo" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'properties' for TyNominalInfo" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'staticMethods' for TyNominalInfo" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'instanceMethods' for TyNominalInfo" in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else failwith "Type.createInstance: missing ctor arg 'staticMethodLists' for TyNominalInfo" in
+    let a8 = if len > 8 then Obj.magic ((HxArray.get args 8)) else failwith "Type.createInstance: missing ctor arg 'instanceMethodLists' for TyNominalInfo" in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else failwith "Type.createInstance: missing ctor arg 'declarations' for TyNominalInfo" in
+    let a10 = if len > 10 then Obj.magic ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyNominalInfo.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
+  );
+  HxType.register_class_ctor "TyNominalTypeId" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'canonicalName' for TyNominalTypeId" in
+    Obj.repr (TyNominalTypeId.create a0)
+  );
+  HxType.register_class_ctor "TyOpenMethodParameterId" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'executable' for TyOpenMethodParameterId" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'occurrence' for TyOpenMethodParameterId" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyOpenMethodParameterId" in
+    Obj.repr (TyOpenMethodParameterId.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyPropertyInfo" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for TyPropertyInfo" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'type' for TyPropertyInfo" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'isStatic' for TyPropertyInfo" in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'getterAccess' for TyPropertyInfo" in
+    let a4 = if len > 4 then Obj.obj ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'setterAccess' for TyPropertyInfo" in
+    Obj.repr (TyPropertyInfo.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TyPublicReflectionName" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'info' for TyPublicReflectionName" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'metadata' for TyPublicReflectionName" in
+    Obj.repr (TyPublicReflectionName.create a0 a1)
+  );
+  HxType.register_class_ctor "TyReceiverCallContext" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for TyReceiverCallContext" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TyReceiverCallContext" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'parameters' for TyReceiverCallContext" in
+    Obj.repr (TyReceiverCallContext.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyResolvedTypeUse" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'type' for TyResolvedTypeUse" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'declarations' for TyResolvedTypeUse" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'position' for TyResolvedTypeUse" in
+    Obj.repr (TyResolvedTypeUse.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TySourceTokenPosition" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TySourceTokenPosition.create ())
+  );
+  HxType.register_class_ctor "TySwitchPatternBindings" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TySwitchPatternBindings.create ())
+  );
+  HxType.register_class_ctor "TySymbol" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'name' for TySymbol" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'ty' for TySymbol" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'identity' for TySymbol" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'kind' for TySymbol" in
+    Obj.repr (TySymbol.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TyType" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyType" in
+    Obj.repr (TyType.create a0)
+  );
+  HxType.register_class_ctor "TyTypeDeclaration" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TyTypeDeclaration" in
+    Obj.repr (TyTypeDeclaration.create a0)
+  );
+  HxType.register_class_ctor "TyTypeDeclarationCatalog" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyTypeDeclarationCatalog.create ())
+  );
+  HxType.register_class_ctor "TyTypeParameterId" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'scopeIdentity' for TyTypeParameterId" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'ordinal' for TyTypeParameterId" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'name' for TyTypeParameterId" in
+    Obj.repr (TyTypeParameterId.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyTypeSubstitution" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyTypeSubstitution.create ())
+  );
+  HxType.register_class_ctor "TyTypeUseResolution" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'catalog' for TyTypeUseResolution" in
+    Obj.repr (TyTypeUseResolution.create a0)
+  );
+  HxType.register_class_ctor "TyTypeUseResolver" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'catalog' for TyTypeUseResolver" in
+    Obj.repr (TyTypeUseResolver.create a0)
+  );
+  HxType.register_class_ctor "TyUndeclaredName" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyUndeclaredName.create ())
+  );
+  HxType.register_class_ctor "TyUndeclaredValueNames" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'filePath' for TyUndeclaredValueNames" in
+    Obj.repr (TyUndeclaredName.tyundeclaredvaluenames_create a0)
+  );
+  HxType.register_class_ctor "TypedBackendAggregateOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendAggregateOccurrence" in
+    Obj.repr (TypedBackendAggregateOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendArithmeticOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendArithmeticOccurrence" in
+    Obj.repr (TypedBackendArithmeticOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendArrayAccess" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendArrayAccess" in
+    Obj.repr (TypedBackendArrayAccess.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendBitwiseOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendBitwiseOccurrence" in
+    Obj.repr (TypedBackendBitwiseOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendCallArgument" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedBackendCallArgument" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'revision' for TypedBackendCallArgument" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'source' for TypedBackendCallArgument" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'expression' for TypedBackendCallArgument" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedBackendCallArgument.create a0 a1 a2 a3 a4 a5)
+  );
+  HxType.register_class_ctor "TypedBackendCaptureCatalog" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedBackendCaptureCatalog" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'locals' for TypedBackendCaptureCatalog" in
+    Obj.repr (TypedBackendCaptureCatalog.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedBackendCastOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendCastOccurrence" in
+    Obj.repr (TypedBackendCastOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendClassProjection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedBackendClassProjection" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'functions' for TypedBackendClassProjection" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedBackendClassProjection.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TypedBackendClassSemanticFacts" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'info' for TypedBackendClassSemanticFacts" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'resolvedSuperType' for TypedBackendClassSemanticFacts" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'typedFunctions' for TypedBackendClassSemanticFacts" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedBackendClassSemanticFacts.create a0 a1 a2 a3 a4 a5)
+  );
+  HxType.register_class_ctor "TypedBackendCollectionControl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendCollectionControl" in
+    Obj.repr (TypedBackendCollectionControl.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendCondition" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendCondition" in
+    Obj.repr (TypedBackendCondition.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendConstructorCatalog" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'ownerIdentity' for TypedBackendConstructorCatalog" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'bodyRevision' for TypedBackendConstructorCatalog" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'entries' for TypedBackendConstructorCatalog" in
+    Obj.repr (TypedBackendConstructorCatalog.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TypedBackendConstructorOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendConstructorOccurrence" in
+    Obj.repr (TypedBackendConstructorOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendDeclarationCatalog" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedBackendDeclarationCatalog" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'functions' for TypedBackendDeclarationCatalog" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedBackendDeclarationCatalog.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TypedBackendEqualityOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendEqualityOccurrence" in
+    Obj.repr (TypedBackendEqualityOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendFieldInitializerProjection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for TypedBackendFieldInitializerProjection" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createInstance: missing ctor arg 'lowered' for TypedBackendFieldInitializerProjection" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'stableIdentity' for TypedBackendFieldInitializerProjection" in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'bodyRevision' for TypedBackendFieldInitializerProjection" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'field' for TypedBackendFieldInitializerProjection" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedBackendFieldInitializerProjection" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else failwith "Type.createInstance: missing ctor arg 'localCatalog' for TypedBackendFieldInitializerProjection" in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    let a8 = if len > 8 then Obj.magic ((HxArray.get args 8)) else Obj.magic HxRuntime.hx_null in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
+    let a10 = if len > 10 then Obj.magic ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then Obj.magic ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then Obj.magic ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    let a14 = if len > 14 then Obj.magic ((HxArray.get args 14)) else Obj.magic HxRuntime.hx_null in
+    let a15 = if len > 15 then Obj.magic ((HxArray.get args 15)) else Obj.magic HxRuntime.hx_null in
+    let a16 = if len > 16 then Obj.magic ((HxArray.get args 16)) else Obj.magic HxRuntime.hx_null in
+    let a17 = if len > 17 then Obj.magic ((HxArray.get args 17)) else Obj.magic HxRuntime.hx_null in
+    let a18 = if len > 18 then Obj.magic ((HxArray.get args 18)) else Obj.magic HxRuntime.hx_null in
+    let a19 = if len > 19 then (HxArray.get args 19) else HxRuntime.hx_null in
+    Obj.repr (TypedBackendFieldInitializerProjection.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19)
+  );
+  HxType.register_class_ctor "TypedBackendFieldOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendFieldOccurrence" in
+    Obj.repr (TypedBackendFieldOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendFieldReadCatalog" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'reads' for TypedBackendFieldReadCatalog" in
+    Obj.repr (TypedBackendFieldReadCatalog.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendFieldReadProjection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'projectedName' for TypedBackendFieldReadProjection" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'field' for TypedBackendFieldReadProjection" in
+    Obj.repr (TypedBackendFieldReadProjection.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedBackendFunctionProjection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'source' for TypedBackendFunctionProjection" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'lowered' for TypedBackendFunctionProjection" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedBackendFunctionProjection" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'localCatalog' for TypedBackendFunctionProjection" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'returnType' for TypedBackendFunctionProjection" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    let a8 = if len > 8 then Obj.magic ((HxArray.get args 8)) else Obj.magic HxRuntime.hx_null in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
+    let a10 = if len > 10 then Obj.magic ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then Obj.magic ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then Obj.magic ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then Obj.magic ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    let a14 = if len > 14 then Obj.magic ((HxArray.get args 14)) else Obj.magic HxRuntime.hx_null in
+    let a15 = if len > 15 then Obj.magic ((HxArray.get args 15)) else Obj.magic HxRuntime.hx_null in
+    let a16 = if len > 16 then Obj.magic ((HxArray.get args 16)) else Obj.magic HxRuntime.hx_null in
+    let a17 = if len > 17 then Obj.magic ((HxArray.get args 17)) else Obj.magic HxRuntime.hx_null in
+    let a18 = if len > 18 then Obj.magic ((HxArray.get args 18)) else Obj.magic HxRuntime.hx_null in
+    let a19 = if len > 19 then Obj.magic ((HxArray.get args 19)) else Obj.magic HxRuntime.hx_null in
+    let a20 = if len > 20 then (HxArray.get args 20) else HxRuntime.hx_null in
+    Obj.repr (TypedBackendFunctionProjection.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20)
+  );
+  HxType.register_class_ctor "TypedBackendInstanceCallOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendInstanceCallOccurrence" in
+    Obj.repr (TypedBackendInstanceCallOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendLambdaOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendLambdaOccurrence" in
+    Obj.repr (TypedBackendLambdaOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendLocalCatalog" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'bindings' for TypedBackendLocalCatalog" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedBackendLocalCatalog.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TypedBackendLocalProjection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'projectedName' for TypedBackendLocalProjection" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'binding' for TypedBackendLocalProjection" in
+    Obj.repr (TypedBackendLocalProjection.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedBackendLocalWrite" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendLocalWrite" in
+    Obj.repr (TypedBackendLocalWrite.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendMethodOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendMethodOccurrence" in
+    Obj.repr (TypedBackendMethodOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendModuleProjection" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedBackendModuleProjection" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'classes' for TypedBackendModuleProjection" in
+    Obj.repr (TypedBackendModuleProjection.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedBackendNamedPattern" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendNamedPattern" in
+    Obj.repr (TypedBackendNamedPattern.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendObjectAccess" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendObjectAccess" in
+    Obj.repr (TypedBackendObjectAccess.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendReturnOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedBackendReturnOccurrence" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'revision' for TypedBackendReturnOccurrence" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'source' for TypedBackendReturnOccurrence" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'expression' for TypedBackendReturnOccurrence" in
+    Obj.repr (TypedBackendReturnOccurrence.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TypedBackendRuntimeTypeCatalog" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'ownerIdentity' for TypedBackendRuntimeTypeCatalog" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'bodyRevision' for TypedBackendRuntimeTypeCatalog" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'entries' for TypedBackendRuntimeTypeCatalog" in
+    Obj.repr (TypedBackendRuntimeTypeCatalog.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TypedBackendRuntimeTypeOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'ownerIdentity' for TypedBackendRuntimeTypeOccurrence" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'bodyRevision' for TypedBackendRuntimeTypeOccurrence" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'target' for TypedBackendRuntimeTypeOccurrence" in
+    let a3 = if len > 3 then (HxArray.get args 3) else HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedBackendRuntimeTypeOccurrence.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TypedBackendSourceWalk" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBackendSourceWalk.create ())
+  );
+  HxType.register_class_ctor "TypedBackendStatementControl" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedBackendStatementControl" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'revision' for TypedBackendStatementControl" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'source' for TypedBackendStatementControl" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'statement' for TypedBackendStatementControl" in
+    Obj.repr (TypedBackendStatementControl.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TypedBackendStringConcatOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendStringConcatOccurrence" in
+    Obj.repr (TypedBackendStringConcatOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBackendThrownValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedBackendThrownValue" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'revision' for TypedBackendThrownValue" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'source' for TypedBackendThrownValue" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'expression' for TypedBackendThrownValue" in
+    Obj.repr (TypedBackendThrownValue.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TypedBackendTraceOccurrence" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedBackendTraceOccurrence" in
+    Obj.repr (TypedBackendTraceOccurrence.create a0)
+  );
+  HxType.register_class_ctor "TypedBodyBuilder" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBodyBuilder.create ())
+  );
+  HxType.register_class_ctor "TypedBodyFingerprint" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBodyFingerprint.create ())
+  );
+  HxType.register_class_ctor "TypedBodyInvariant" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBodyInvariant.create ())
+  );
+  HxType.register_class_ctor "TypedBodyProjectionBuilder" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'ownerIdentity' for TypedBodyProjectionBuilder" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'bodyRevision' for TypedBodyProjectionBuilder" in
+    Obj.repr (TypedBodyProjectionBuilder.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedBodySource" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedBodySource.create ())
+  );
+  HxType.register_class_ctor "TypedCallResolution" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else Obj.magic HxRuntime.hx_null in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then (HxArray.get args 6) else HxRuntime.hx_null in
+    Obj.repr (TypedCallResolution.create a0 a1 a2 a3 a4 a5 a6)
+  );
+  HxType.register_class_ctor "TypedCaptureBinding" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'binding' for TypedCaptureBinding" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'functionIdentity' for TypedCaptureBinding" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'occurrence' for TypedCaptureBinding" in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'slot' for TypedCaptureBinding" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'creation' for TypedCaptureBinding" in
+    let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'isRepeated' for TypedCaptureBinding" in
+    Obj.repr (TypedCaptureBinding.create a0 a1 a2 a3 a4 a5)
+  );
+  HxType.register_class_ctor "TypedCaptureFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedCaptureFunction" in
+    Obj.repr (TypedCaptureFunction.create a0)
+  );
+  HxType.register_class_ctor "TypedCapturePlan" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedCapturePlan" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedCapturePlan.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedCatchUse" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'binding' for TypedCatchUse" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'view' for TypedCatchUse" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'target' for TypedCatchUse" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'conversion' for TypedCatchUse" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'payload' for TypedCatchUse" in
+    Obj.repr (TypedCatchUse.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TypedClass" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'sourceDeclaration' for TypedClass" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'semanticInfo' for TypedClass" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'functions' for TypedClass" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    let a8 = if len > 8 then Obj.magic ((HxArray.get args 8)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedClass.create a0 a1 a2 a3 a4 a5 a6 a7 a8)
+  );
+  HxType.register_class_ctor "TypedConstructorApplication" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedConstructorApplication" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedConstructorApplication" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'constructedType' for TypedConstructorApplication" in
+    let a3 = if len > 3 then (HxArray.get args 3) else HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedConstructorApplication.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TypedConstructorPath" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'constructed' for TypedConstructorPath" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedConstructorPath" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'ownerType' for TypedConstructorPath" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'forwarded' for TypedConstructorPath" in
+    Obj.repr (TypedConstructorPath.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TypedControlLowering" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedControlLowering" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'rootTarget' for TypedControlLowering" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'constructorBody' for TypedControlLowering" in
+    Obj.repr (TypedControlLowering.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TypedDeclaredFieldTypes" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'owner' for TypedDeclaredFieldTypes" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'entries' for TypedDeclaredFieldTypes" in
+    Obj.repr (TypedDeclaredFieldTypes.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedExactCallSource" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExactCallSource.create ())
+  );
+  HxType.register_class_ctor "TypedExactEnumConstructorSource" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExactEnumConstructorSource.create ())
+  );
+  HxType.register_class_ctor "TypedExactStaticCallSource" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedExactStaticCallSource.create ())
+  );
+  HxType.register_class_ctor "TypedExpr" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'tag' for TypedExpr" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'type' for TypedExpr" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'position' for TypedExpr" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    let a7 = if len > 7 then Obj.obj ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    let a8 = if len > 8 then Obj.obj ((HxArray.get args 8)) else Obj.magic HxRuntime.hx_null in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
+    let a10 = if len > 10 then (HxArray.get args 10) else HxRuntime.hx_null in
+    let a11 = if len > 11 then (HxArray.get args 11) else HxRuntime.hx_null in
+    let a12 = if len > 12 then (HxArray.get args 12) else HxRuntime.hx_null in
+    let a13 = if len > 13 then Obj.magic ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    let a14 = if len > 14 then Obj.magic ((HxArray.get args 14)) else Obj.magic HxRuntime.hx_null in
+    let a15 = if len > 15 then Obj.magic ((HxArray.get args 15)) else Obj.magic HxRuntime.hx_null in
+    let a16 = if len > 16 then Obj.magic ((HxArray.get args 16)) else Obj.magic HxRuntime.hx_null in
+    let a17 = if len > 17 then Obj.magic ((HxArray.get args 17)) else Obj.magic HxRuntime.hx_null in
+    let a18 = if len > 18 then Obj.magic ((HxArray.get args 18)) else Obj.magic HxRuntime.hx_null in
+    let a19 = if len > 19 then Obj.magic ((HxArray.get args 19)) else Obj.magic HxRuntime.hx_null in
+    let a20 = if len > 20 then Obj.magic ((HxArray.get args 20)) else Obj.magic HxRuntime.hx_null in
+    let a21 = if len > 21 then Obj.magic ((HxArray.get args 21)) else Obj.magic HxRuntime.hx_null in
+    let a22 = if len > 22 then Obj.magic ((HxArray.get args 22)) else Obj.magic HxRuntime.hx_null in
+    let a23 = if len > 23 then Obj.magic ((HxArray.get args 23)) else Obj.magic HxRuntime.hx_null in
+    let a24 = if len > 24 then Obj.magic ((HxArray.get args 24)) else Obj.magic HxRuntime.hx_null in
+    let a25 = if len > 25 then Obj.magic ((HxArray.get args 25)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedExpr.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25)
+  );
+  HxType.register_class_ctor "TypedFieldInitializer" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'field' for TypedFieldInitializer" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'expression' for TypedFieldInitializer" in
+    Obj.repr (TypedFieldInitializer.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'ownerName' for TypedFunction" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'sourceOrdinal' for TypedFunction" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'sourceDeclaration' for TypedFunction" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedFunction" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'environment' for TypedFunction" in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'body' for TypedFunction" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedFunction.create a0 a1 a2 a3 a4 a5 a6 a7)
+  );
+  HxType.register_class_ctor "TypedFunctionBody" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'statements' for TypedFunctionBody" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'sourceFingerprint' for TypedFunctionBody" in
+    Obj.repr (TypedFunctionBody.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedFunctionConstraintFlows" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedFunctionConstraintFlows.create ())
+  );
+  HxType.register_class_ctor "TypedFunctionDefault" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parameterIndex' for TypedFunctionDefault" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'expression' for TypedFunctionDefault" in
+    Obj.repr (TypedFunctionDefault.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedGuardedPatternPlan" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'patterns' for TypedGuardedPatternPlan" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'named' for TypedGuardedPatternPlan" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'canCompleteNormally' for TypedGuardedPatternPlan" in
+    let a3 = if len > 3 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'exhaustive' for TypedGuardedPatternPlan" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'caseCompletion' for TypedGuardedPatternPlan" in
+    Obj.repr (TypedGuardedPatternPlan.create a0 a1 a2 a3 a4)
+  );
+  HxType.register_class_ctor "TypedIndexedUpdateLowering" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'plan' for TypedIndexedUpdateLowering" in
+    let a1 = if len > 1 then (HxArray.get args 1) else failwith "Type.createInstance: missing ctor arg 'input' for TypedIndexedUpdateLowering" in
+    Obj.repr (TypedIndexedUpdateLowering.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedIteratorProtocol" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedIteratorProtocol.create ())
+  );
+  HxType.register_class_ctor "TypedMemberResolution" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'value' for TypedMemberResolution" in
+    Obj.repr (TypedMemberResolution.create a0)
+  );
+  HxType.register_class_ctor "TypedModule" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'parsed' for TypedModule" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'env' for TypedModule" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedModule.create a0 a1 a2 a3 a4 a5 a6)
+  );
+  HxType.register_class_ctor "TypedMultiTypeConstruction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'selection' for TypedMultiTypeConstruction" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'index' for TypedMultiTypeConstruction" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'sources' for TypedMultiTypeConstruction" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'types' for TypedMultiTypeConstruction" in
+    Obj.repr (TypedMultiTypeConstruction.create a0 a1 a2 a3)
+  );
+  HxType.register_class_ctor "TypedNamedCallBinding" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'declaration' for TypedNamedCallBinding" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'extensionProvider' for TypedNamedCallBinding" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'arguments' for TypedNamedCallBinding" in
+    Obj.repr (TypedNamedCallBinding.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TypedNamedCallPlan" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for TypedNamedCallPlan" in
+    Obj.repr (TypedNamedCallPlan.create a0)
+  );
+  HxType.register_class_ctor "TypedNamedPattern" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'kind' for TypedNamedPattern" in
+    Obj.repr (TypedNamedPattern.create a0)
+  );
+  HxType.register_class_ctor "TypedRepeatedCondition" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRepeatedCondition.create ())
+  );
+  HxType.register_class_ctor "TypedRuntimeTypeProjectionBuilder" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'ownerIdentity' for TypedRuntimeTypeProjectionBuilder" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'bodyRevision' for TypedRuntimeTypeProjectionBuilder" in
+    Obj.repr (TypedRuntimeTypeProjectionBuilder.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedRuntimeTypeSource" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedRuntimeTypeSource.create ())
+  );
+  HxType.register_class_ctor "TypedRuntimeTypeTarget" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'kind' for TypedRuntimeTypeTarget" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedRuntimeTypeTarget.create a0 a1)
+  );
+  HxType.register_class_ctor "TypedStatementControl" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TypedStatementControl.create ())
+  );
+  HxType.register_class_ctor "TypedStmt" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'tag' for TypedStmt" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'position' for TypedStmt" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    let a8 = if len > 8 then Obj.magic ((HxArray.get args 8)) else Obj.magic HxRuntime.hx_null in
+    let a9 = if len > 9 then Obj.magic ((HxArray.get args 9)) else Obj.magic HxRuntime.hx_null in
+    let a10 = if len > 10 then Obj.magic ((HxArray.get args 10)) else Obj.magic HxRuntime.hx_null in
+    let a11 = if len > 11 then Obj.magic ((HxArray.get args 11)) else Obj.magic HxRuntime.hx_null in
+    let a12 = if len > 12 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 12)) else Obj.magic HxRuntime.hx_null in
+    let a13 = if len > 13 then Obj.magic ((HxArray.get args 13)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TypedStmt.create a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13)
+  );
+  HxType.register_class_ctor "TypedSwitchPatterns" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'input' for TypedSwitchPatterns" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'patterns' for TypedSwitchPatterns" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'selections' for TypedSwitchPatterns" in
+    Obj.repr (TypedSwitchPatterns.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyperContext" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'index' for TyperContext" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'filePath' for TyperContext" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'modulePath' for TyperContext" in
+    let a3 = if len > 3 then Obj.obj ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'packagePath' for TyperContext" in
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'directives' for TyperContext" in
+    let a5 = if len > 5 then Obj.obj ((HxArray.get args 5)) else failwith "Type.createInstance: missing ctor arg 'classFullName' for TyperContext" in
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (TyperContext.create a0 a1 a2 a3 a4 a5 a6 a7)
+  );
+  HxType.register_class_ctor "TyperError" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'filePath' for TyperError" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'pos' for TyperError" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'message' for TyperError" in
+    Obj.repr (TyperError.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "TyperIndex" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (TyperIndex.create ())
+  );
+  HxType.register_class_ctor "_TyAliasEquivalence.AliasEquivalenceProof" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'left' for _TyAliasEquivalence.AliasEquivalenceProof" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'right' for _TyAliasEquivalence.AliasEquivalenceProof" in
+    Obj.repr (TyAliasEquivalence.aliasequivalenceproof_create a0 a1)
+  );
+  HxType.register_class_ctor "_TyMethodGenericBinding.TyBoundArguments" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'types' for _TyMethodGenericBinding.TyBoundArguments" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'open' for _TyMethodGenericBinding.TyBoundArguments" in
+    Obj.repr (TyMethodGenericBinding.tyboundarguments_create a0 a1)
+  );
+  HxType.register_class_ctor "_TypedBodyFingerprint.BodyIdentityState" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'exact' for _TypedBodyFingerprint.BodyIdentityState" in
+    Obj.repr (TypedBodyFingerprint.bodyidentitystate_create a0)
+  );
+  HxType.register_class_ctor "_TypedCapturePlan.CaptureAnalysis" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'input' for _TypedCapturePlan.CaptureAnalysis" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'origin' for _TypedCapturePlan.CaptureAnalysis" in
+    Obj.repr (TypedCapturePlan.captureanalysis_create a0 a1)
+  );
+  HxType.register_class_ctor "_TypedCapturePlan.CaptureFunctionState" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'identity' for _TypedCapturePlan.CaptureFunctionState" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createInstance: missing ctor arg 'parent' for _TypedCapturePlan.CaptureFunctionState" in
+    let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'occurrence' for _TypedCapturePlan.CaptureFunctionState" in
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'namedBinding' for _TypedCapturePlan.CaptureFunctionState" in
+    let a4 = if len > 4 then Obj.obj ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'controlTargetIdentity' for _TypedCapturePlan.CaptureFunctionState" in
+    Obj.repr (TypedCapturePlan.capturefunctionstate_create a0 a1 a2 a3 a4)
   );
   HxType.register_class_ctor "haxe.Exception" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -905,9 +4813,6 @@ let init () : unit =
     let a2 = if len > 2 then (HxArray.get args 2) else HxRuntime.hx_null in
     Obj.repr (Haxe_ValueException.create a0 a1 a2)
   );
-  HxType.register_class_ctor "haxe._CallStack.CallStack_Impl_" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Haxe_CallStack.create ())
-  );
   HxType.register_class_ctor "haxe.io.BytesBuffer" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Haxe_io_BytesBuffer.create ())
   );
@@ -920,26 +4825,17 @@ let init () : unit =
   HxType.register_class_ctor "haxe.io.Output" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Haxe_io_Output.create ())
   );
-  HxType.register_class_ctor "haxe.macro.Compiler" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Haxe_macro_Compiler.create ())
-  );
   HxType.register_class_ctor "haxe.macro.Context" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Haxe_macro_Context.create ())
   );
   HxType.register_class_ctor "haxe.macro.TypeTools" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Haxe_macro_TypeTools.create ())
   );
-  HxType.register_class_ctor "hxhxmacrohost.BuildMacroSupport" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacrohost_BuildMacroSupport.create ())
-  );
   HxType.register_class_ctor "hxhxmacrohost.BuiltinMacros" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhxmacrohost_BuiltinMacros.create ())
   );
   HxType.register_class_ctor "hxhxmacrohost.EntryPoints" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhxmacrohost_EntryPoints.create ())
-  );
-  HxType.register_class_ctor "hxhxmacrohost.EntryPointsGen" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacrohost_EntryPointsGen.create ())
   );
   HxType.register_class_ctor "hxhxmacrohost.HostToCompilerRpc" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhxmacrohost_HostToCompilerRpc.create ())
@@ -958,9 +4854,6 @@ let init () : unit =
   );
   HxType.register_class_ctor "hxhxmacrohost.NativeMacroModuleDynlink" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhxmacrohost_NativeMacroModuleDynlink.create ())
-  );
-  HxType.register_class_ctor "hxhxmacrohost.NativeMacroModuleHost" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacrohost_NativeMacroModuleHost.create ())
   );
   HxType.register_class_ctor "hxhxmacrohost.NativeMacroModuleHostAbi" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhxmacrohost_NativeMacroModuleHostAbi.create ())
@@ -989,29 +4882,18 @@ let init () : unit =
   HxType.register_class_ctor "hxhxmacrohost.api.RuntimeTypedExprs" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhxmacrohost_api_RuntimeTypedExprs.create ())
   );
-  HxType.register_class_ctor "hxhxmacros.ArgsMacros" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_ArgsMacros.create ())
+  HxType.register_class_ctor "sys.io.File" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Sys_io_File.create ())
   );
-  HxType.register_class_ctor "hxhxmacros.BuildFieldMacros" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_BuildFieldMacros.create ())
+  HxType.register_class_ctor "sys.io.FileInput" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'h' for sys.io.FileInput" in
+    Obj.repr (Sys_io_FileInput.create a0)
   );
-  HxType.register_class_ctor "hxhxmacros.ExprMacroShim" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_ExprMacroShim.create ())
-  );
-  HxType.register_class_ctor "hxhxmacros.ExternalMacros" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_ExternalMacros.create ())
-  );
-  HxType.register_class_ctor "hxhxmacros.FieldPrinterMacros" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_FieldPrinterMacros.create ())
-  );
-  HxType.register_class_ctor "hxhxmacros.HaxelibInitMacros" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_HaxelibInitMacros.create ())
-  );
-  HxType.register_class_ctor "hxhxmacros.PluginFixtureMacros" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_PluginFixtureMacros.create ())
-  );
-  HxType.register_class_ctor "hxhxmacros.ReturnFieldMacros" (fun (_args : Obj.t HxArray.t) ->
-    Obj.repr (Hxhxmacros_ReturnFieldMacros.create ())
+  HxType.register_class_ctor "sys.io.FileOutput" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'h' for sys.io.FileOutput" in
+    Obj.repr (Sys_io_FileOutput.create a0)
   );
   HxType.register_class_ctor "sys.io.Stdio" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Sys_io_Stdio.create ())
@@ -1026,45 +4908,231 @@ let init () : unit =
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'stream' for sys.io._Stdio.OcamlStdioOutput" in
     Obj.repr (Sys_io_Stdio.ocamlstdiooutput_create a0)
   );
+  HxType.register_class_empty_ctor "CompilerCacheIdentity" (fun () -> Obj.repr (CompilerCacheIdentity.__empty ()));
+  HxType.register_class_empty_ctor "CompilerConditionalCompilationObservation" (fun () -> Obj.repr (CompilerConditionalCompilationObservation.__empty ()));
+  HxType.register_class_empty_ctor "CompilerConditionalDecision" (fun () -> Obj.repr (CompilerConditionalDecision.__empty ()));
+  HxType.register_class_empty_ctor "CompilerConditionalDefineInput" (fun () -> Obj.repr (CompilerConditionalDefineInput.__empty ()));
+  HxType.register_class_empty_ctor "CompilerDiagnosticProbe" (fun () -> Obj.repr (CompilerDiagnosticProbe.__empty ()));
+  HxType.register_class_empty_ctor "CompilerGeneratedDeclarationObservation" (fun () -> Obj.repr (CompilerGeneratedDeclarationObservation.__empty ()));
+  HxType.register_class_empty_ctor "CompilerModuleOrigin" (fun () -> Obj.repr (CompilerModuleOrigin.__empty ()));
+  HxType.register_class_empty_ctor "CompilerTypedTreeRevision" (fun () -> Obj.repr (CompilerTypedTreeRevision.__empty ()));
+  HxType.register_class_empty_ctor "HxAuthoredSyntax" (fun () -> Obj.repr (HxAuthoredSyntax.__empty ()));
+  HxType.register_class_empty_ctor "HxBinaryOperatorTools" (fun () -> Obj.repr (HxBinaryOperatorTools.__empty ()));
   HxType.register_class_empty_ctor "HxClassDecl" (fun () -> Obj.repr (HxClassDecl.__empty ()));
+  HxType.register_class_empty_ctor "HxEnumDeclaration" (fun () -> Obj.repr (HxEnumDeclaration.__empty ()));
   HxType.register_class_empty_ctor "HxFieldDecl" (fun () -> Obj.repr (HxFieldDecl.__empty ()));
+  HxType.register_class_empty_ctor "HxFloatPatternText" (fun () -> Obj.repr (HxFloatPatternText.__empty ()));
   HxType.register_class_empty_ctor "HxFunctionArg" (fun () -> Obj.repr (HxFunctionArg.__empty ()));
   HxType.register_class_empty_ctor "HxFunctionDecl" (fun () -> Obj.repr (HxFunctionDecl.__empty ()));
+  HxType.register_class_empty_ctor "HxFunctionSyntaxParser" (fun () -> Obj.repr (HxFunctionSyntaxParser.__empty ()));
   HxType.register_class_empty_ctor "HxFunctionTypeParamMetadata" (fun () -> Obj.repr (HxFunctionTypeParamMetadata.__empty ()));
+  HxType.register_class_empty_ctor "HxIntegerLiteral" (fun () -> Obj.repr (HxIntegerLiteral.__empty ()));
+  HxType.register_class_empty_ctor "HxLambdaSignature" (fun () -> Obj.repr (HxLambdaSignature.__empty ()));
   HxType.register_class_empty_ctor "HxLexer" (fun () -> Obj.repr (HxLexer.__empty ()));
   HxType.register_class_empty_ctor "HxModuleDecl" (fun () -> Obj.repr (HxModuleDecl.__empty ()));
   HxType.register_class_empty_ctor "HxModuleDirective" (fun () -> Obj.repr (HxModuleDirective.__empty ()));
   HxType.register_class_empty_ctor "HxParseError" (fun () -> Obj.repr (HxParseError.__empty ()));
   HxType.register_class_empty_ctor "HxParser" (fun () -> Obj.repr (HxParser.__empty ()));
   HxType.register_class_empty_ctor "HxPos" (fun () -> Obj.repr (HxPos.__empty ()));
+  HxType.register_class_empty_ctor "HxRootedPath" (fun () -> Obj.repr (HxRootedPath.__empty ()));
+  HxType.register_class_empty_ctor "HxSourceCatch" (fun () -> Obj.repr (HxSourceCatch.__empty ()));
+  HxType.register_class_empty_ctor "HxSourceFunction" (fun () -> Obj.repr (HxSourceFunction.__empty ()));
+  HxType.register_class_empty_ctor "HxSourceFunctionGenerics" (fun () -> Obj.repr (HxSourceFunctionGenerics.__empty ()));
+  HxType.register_class_empty_ctor "HxSourceOffsetCursor" (fun () -> Obj.repr (HxSourceOffsetCursor.__empty ()));
+  HxType.register_class_empty_ctor "HxSwitchPatternName" (fun () -> Obj.repr (HxSwitchPatternName.__empty ()));
   HxType.register_class_empty_ctor "HxToken" (fun () -> Obj.repr (HxToken.__empty ()));
+  HxType.register_class_empty_ctor "HxTypeSyntax" (fun () -> Obj.repr (HxTypeSyntax.__empty ()));
+  HxType.register_class_empty_ctor "HxTypedefDecl" (fun () -> Obj.repr (HxTypedefDecl.__empty ()));
+  HxType.register_class_empty_ctor "HxTypedefParser" (fun () -> Obj.repr (HxTypedefParser.__empty ()));
   HxType.register_class_empty_ctor "HxUnaryOperatorTools" (fun () -> Obj.repr (HxUnaryOperatorTools.__empty ()));
-  HxType.register_class_empty_ctor "Macro" (fun () -> Obj.repr (Macro.__empty ()));
+  HxType.register_class_empty_ctor "LazyTypeLoader" (fun () -> Obj.repr (LazyTypeLoader.__empty ()));
+  HxType.register_class_empty_ctor "MacroCompilationContext" (fun () -> Obj.repr (MacroCompilationContext.__empty ()));
+  HxType.register_class_empty_ctor "ParsedModule" (fun () -> Obj.repr (ParsedModule.__empty ()));
+  HxType.register_class_empty_ctor "ResolvedModule" (fun () -> Obj.repr (ResolvedModule.__empty ()));
   HxType.register_class_empty_ctor "StringBuf" (fun () -> Obj.repr (StringBuf.__empty ()));
   HxType.register_class_empty_ctor "StringTools" (fun () -> Obj.repr (StringTools.__empty ()));
-  HxType.register_class_empty_ctor "_HxExprVarDecl.HxExprVarDecl_Impl_" (fun () -> Obj.repr (HxExprVarDecl.__empty ()));
+  HxType.register_class_empty_ctor "TyAbstractBinaryArgument" (fun () -> Obj.repr (TyAbstractBinaryArgument.__empty ()));
+  HxType.register_class_empty_ctor "TyAbstractBinaryConversion" (fun () -> Obj.repr (TyAbstractBinaryConversion.__empty ()));
+  HxType.register_class_empty_ctor "TyAbstractBinaryOperatorInfo" (fun () -> Obj.repr (TyAbstractBinaryOperatorInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyAbstractConversionViews" (fun () -> Obj.repr (TyAbstractConversionViews.__empty ()));
+  HxType.register_class_empty_ctor "TyAbstractInfo" (fun () -> Obj.repr (TyAbstractInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyAbstractMethodConversion" (fun () -> Obj.repr (TyAbstractMethodConversion.__empty ()));
+  HxType.register_class_empty_ctor "TyAbstractOperatorInfo" (fun () -> Obj.repr (TyAbstractOperatorInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyAliasDefinition" (fun () -> Obj.repr (TyAliasDefinition.__empty ()));
+  HxType.register_class_empty_ctor "TyBoundAbstractBinaryOperator" (fun () -> Obj.repr (TyBoundAbstractBinaryOperator.__empty ()));
+  HxType.register_class_empty_ctor "TyCallArgumentBinding" (fun () -> Obj.repr (TyCallArgumentBinding.__empty ()));
+  HxType.register_class_empty_ctor "TyCallableSignature" (fun () -> Obj.repr (TyCallableSignature.__empty ()));
+  HxType.register_class_empty_ctor "TyClassEnv" (fun () -> Obj.repr (TyClassEnv.__empty ()));
+  HxType.register_class_empty_ctor "TyClassInfo" (fun () -> Obj.repr (TyClassInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyClassValueScheme" (fun () -> Obj.repr (TyClassValueScheme.__empty ()));
+  HxType.register_class_empty_ctor "TyCompilerTemporaryAllocator" (fun () -> Obj.repr (TyCompilerTemporaryAllocator.__empty ()));
+  HxType.register_class_empty_ctor "TyControlScope" (fun () -> Obj.repr (TyControlScope.__empty ()));
+  HxType.register_class_empty_ctor "TyControlTarget" (fun () -> Obj.repr (TyControlTarget.__empty ()));
+  HxType.register_class_empty_ctor "TyDeclarationId" (fun () -> Obj.repr (TyDeclarationId.__empty ()));
+  HxType.register_class_empty_ctor "TyDeclarationInfo" (fun () -> Obj.repr (TyDeclarationInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyDirectivePosition" (fun () -> Obj.repr (TyDirectivePosition.__empty ()));
+  HxType.register_class_empty_ctor "TyEnumAbstractConstants" (fun () -> Obj.repr (TyEnumAbstractConstants.__empty ()));
+  HxType.register_class_empty_ctor "TyEnumAbstractDomain" (fun () -> Obj.repr (TyEnumAbstractDomain.__empty ()));
+  HxType.register_class_empty_ctor "TyExtensionMethod" (fun () -> Obj.repr (TyExtensionMethod.__empty ()));
+  HxType.register_class_empty_ctor "TyFieldConstant" (fun () -> Obj.repr (TyFieldConstant.__empty ()));
+  HxType.register_class_empty_ctor "TyFieldInfo" (fun () -> Obj.repr (TyFieldInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyFieldInitializerTypes" (fun () -> Obj.repr (TyFieldInitializerTypes.__empty ()));
+  HxType.register_class_empty_ctor "TyFunSig" (fun () -> Obj.repr (TyFunSig.__empty ()));
+  HxType.register_class_empty_ctor "TyFunctionConstraint" (fun () -> Obj.repr (TyFunctionConstraint.__empty ()));
+  HxType.register_class_empty_ctor "TyFunctionEnv" (fun () -> Obj.repr (TyFunctionEnv.__empty ()));
+  HxType.register_class_empty_ctor "TyFunctionInference" (fun () -> Obj.repr (TyFunctionInference.__empty ()));
+  HxType.register_class_empty_ctor "TyFunctionReturnState" (fun () -> Obj.repr (TyFunctionReturnState.__empty ()));
+  HxType.register_class_empty_ctor "TyImplicitConversionPlan" (fun () -> Obj.repr (TyImplicitConversionPlan.__empty ()));
+  HxType.register_class_empty_ctor "TyImportedStaticMethod" (fun () -> Obj.repr (TyImportedStaticMethod.__empty ()));
+  HxType.register_class_empty_ctor "TyIndexedAccessBinding" (fun () -> Obj.repr (TyIndexedAccessBinding.__empty ()));
+  HxType.register_class_empty_ctor "TyIndexedComputedResult" (fun () -> Obj.repr (TyIndexedComputedResult.__empty ()));
+  HxType.register_class_empty_ctor "TyIndexedNullableAbstractOperand" (fun () -> Obj.repr (TyIndexedNullableAbstractOperand.__empty ()));
+  HxType.register_class_empty_ctor "TyIndexedUpdateOutcome" (fun () -> Obj.repr (TyIndexedUpdateOutcome.__empty ()));
+  HxType.register_class_empty_ctor "TyIndexedUpdatePlan" (fun () -> Obj.repr (TyIndexedUpdatePlan.__empty ()));
+  HxType.register_class_empty_ctor "TyIndexedUpdateQuery" (fun () -> Obj.repr (TyIndexedUpdateSelection.tyindexedupdatequery___empty ()));
+  HxType.register_class_empty_ctor "TyIndexedUpdateSelection" (fun () -> Obj.repr (TyIndexedUpdateSelection.__empty ()));
+  HxType.register_class_empty_ctor "TyIndexedUpdateTrial" (fun () -> Obj.repr (TyIndexedUpdateTrial.__empty ()));
+  HxType.register_class_empty_ctor "TyInferenceSolver" (fun () -> Obj.repr (TyInferenceSolver.__empty ()));
+  HxType.register_class_empty_ctor "TyInferenceVariable" (fun () -> Obj.repr (TyInferenceTerm.__empty ()));
+  HxType.register_class_empty_ctor "TyIteratorProtocolSource" (fun () -> Obj.repr (TyIteratorProtocolSource.__empty ()));
+  HxType.register_class_empty_ctor "TyLocalBinding" (fun () -> Obj.repr (TyLocalBinding.__empty ()));
+  HxType.register_class_empty_ctor "TyLocalDeclarationKindTools" (fun () -> Obj.repr (TyLocalDeclarationKind.__empty ()));
+  HxType.register_class_empty_ctor "TyLocalId" (fun () -> Obj.repr (TyLocalId.__empty ()));
+  HxType.register_class_empty_ctor "TyMacroCallSignature" (fun () -> Obj.repr (TyMacroCallSignature.__empty ()));
+  HxType.register_class_empty_ctor "TyMacroTargetView" (fun () -> Obj.repr (TyMacroTargetView.__empty ()));
+  HxType.register_class_empty_ctor "TyMethodArgumentOrder" (fun () -> Obj.repr (TyMethodArgumentOrder.__empty ()));
+  HxType.register_class_empty_ctor "TyMethodBodyResults" (fun () -> Obj.repr (TyMethodBodyResults.__empty ()));
+  HxType.register_class_empty_ctor "TyMethodGenericBinding" (fun () -> Obj.repr (TyMethodGenericBinding.__empty ()));
+  HxType.register_class_empty_ctor "TyMethodInputBatch" (fun () -> Obj.repr (TyMethodInputState.tymethodinputbatch___empty ()));
+  HxType.register_class_empty_ctor "TyMethodInputState" (fun () -> Obj.repr (TyMethodInputState.__empty ()));
+  HxType.register_class_empty_ctor "TyMethodInputTrial" (fun () -> Obj.repr (TyMethodInputState.tymethodinputtrial___empty ()));
+  HxType.register_class_empty_ctor "TyModuleDirective" (fun () -> Obj.repr (TyModuleDirective.__empty ()));
+  HxType.register_class_empty_ctor "TyModuleEnv" (fun () -> Obj.repr (TyModuleEnv.__empty ()));
+  HxType.register_class_empty_ctor "TyMultiTypePolicy" (fun () -> Obj.repr (TyMultiTypePolicy.__empty ()));
+  HxType.register_class_empty_ctor "TyMultiTypeSelection" (fun () -> Obj.repr (TyMultiTypeSelection.__empty ()));
+  HxType.register_class_empty_ctor "TyNativeName" (fun () -> Obj.repr (TyNativeName.__empty ()));
+  HxType.register_class_empty_ctor "TyNestedFunctionId" (fun () -> Obj.repr (TyNestedFunctionId.__empty ()));
+  HxType.register_class_empty_ctor "TyNominalInfo" (fun () -> Obj.repr (TyNominalInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyNominalTypeId" (fun () -> Obj.repr (TyNominalTypeId.__empty ()));
+  HxType.register_class_empty_ctor "TyOpenMethodParameterId" (fun () -> Obj.repr (TyOpenMethodParameterId.__empty ()));
+  HxType.register_class_empty_ctor "TyPropertyInfo" (fun () -> Obj.repr (TyPropertyInfo.__empty ()));
+  HxType.register_class_empty_ctor "TyPublicReflectionName" (fun () -> Obj.repr (TyPublicReflectionName.__empty ()));
+  HxType.register_class_empty_ctor "TyReceiverCallContext" (fun () -> Obj.repr (TyReceiverCallContext.__empty ()));
+  HxType.register_class_empty_ctor "TyResolvedTypeUse" (fun () -> Obj.repr (TyResolvedTypeUse.__empty ()));
+  HxType.register_class_empty_ctor "TySourceTokenPosition" (fun () -> Obj.repr (TySourceTokenPosition.__empty ()));
+  HxType.register_class_empty_ctor "TySwitchPatternBindings" (fun () -> Obj.repr (TySwitchPatternBindings.__empty ()));
+  HxType.register_class_empty_ctor "TySymbol" (fun () -> Obj.repr (TySymbol.__empty ()));
+  HxType.register_class_empty_ctor "TyType" (fun () -> Obj.repr (TyType.__empty ()));
+  HxType.register_class_empty_ctor "TyTypeDeclaration" (fun () -> Obj.repr (TyTypeDeclaration.__empty ()));
+  HxType.register_class_empty_ctor "TyTypeDeclarationCatalog" (fun () -> Obj.repr (TyTypeDeclarationCatalog.__empty ()));
+  HxType.register_class_empty_ctor "TyTypeParameterId" (fun () -> Obj.repr (TyTypeParameterId.__empty ()));
+  HxType.register_class_empty_ctor "TyTypeSubstitution" (fun () -> Obj.repr (TyTypeSubstitution.__empty ()));
+  HxType.register_class_empty_ctor "TyTypeUseResolution" (fun () -> Obj.repr (TyTypeUseResolution.__empty ()));
+  HxType.register_class_empty_ctor "TyTypeUseResolver" (fun () -> Obj.repr (TyTypeUseResolver.__empty ()));
+  HxType.register_class_empty_ctor "TyUndeclaredName" (fun () -> Obj.repr (TyUndeclaredName.__empty ()));
+  HxType.register_class_empty_ctor "TyUndeclaredValueNames" (fun () -> Obj.repr (TyUndeclaredName.tyundeclaredvaluenames___empty ()));
+  HxType.register_class_empty_ctor "TypedBackendAggregateOccurrence" (fun () -> Obj.repr (TypedBackendAggregateOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendArithmeticOccurrence" (fun () -> Obj.repr (TypedBackendArithmeticOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendArrayAccess" (fun () -> Obj.repr (TypedBackendArrayAccess.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendBitwiseOccurrence" (fun () -> Obj.repr (TypedBackendBitwiseOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendCallArgument" (fun () -> Obj.repr (TypedBackendCallArgument.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendCaptureCatalog" (fun () -> Obj.repr (TypedBackendCaptureCatalog.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendCastOccurrence" (fun () -> Obj.repr (TypedBackendCastOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendClassProjection" (fun () -> Obj.repr (TypedBackendClassProjection.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendClassSemanticFacts" (fun () -> Obj.repr (TypedBackendClassSemanticFacts.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendCollectionControl" (fun () -> Obj.repr (TypedBackendCollectionControl.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendCondition" (fun () -> Obj.repr (TypedBackendCondition.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendConstructorCatalog" (fun () -> Obj.repr (TypedBackendConstructorCatalog.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendConstructorOccurrence" (fun () -> Obj.repr (TypedBackendConstructorOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendDeclarationCatalog" (fun () -> Obj.repr (TypedBackendDeclarationCatalog.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendEqualityOccurrence" (fun () -> Obj.repr (TypedBackendEqualityOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendFieldInitializerProjection" (fun () -> Obj.repr (TypedBackendFieldInitializerProjection.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendFieldOccurrence" (fun () -> Obj.repr (TypedBackendFieldOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendFieldReadCatalog" (fun () -> Obj.repr (TypedBackendFieldReadCatalog.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendFieldReadProjection" (fun () -> Obj.repr (TypedBackendFieldReadProjection.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendFunctionProjection" (fun () -> Obj.repr (TypedBackendFunctionProjection.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendInstanceCallOccurrence" (fun () -> Obj.repr (TypedBackendInstanceCallOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendLambdaOccurrence" (fun () -> Obj.repr (TypedBackendLambdaOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendLocalCatalog" (fun () -> Obj.repr (TypedBackendLocalCatalog.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendLocalProjection" (fun () -> Obj.repr (TypedBackendLocalProjection.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendLocalWrite" (fun () -> Obj.repr (TypedBackendLocalWrite.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendMethodOccurrence" (fun () -> Obj.repr (TypedBackendMethodOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendModuleProjection" (fun () -> Obj.repr (TypedBackendModuleProjection.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendNamedPattern" (fun () -> Obj.repr (TypedBackendNamedPattern.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendObjectAccess" (fun () -> Obj.repr (TypedBackendObjectAccess.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendReturnOccurrence" (fun () -> Obj.repr (TypedBackendReturnOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendRuntimeTypeCatalog" (fun () -> Obj.repr (TypedBackendRuntimeTypeCatalog.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendRuntimeTypeOccurrence" (fun () -> Obj.repr (TypedBackendRuntimeTypeOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendSourceWalk" (fun () -> Obj.repr (TypedBackendSourceWalk.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendStatementControl" (fun () -> Obj.repr (TypedBackendStatementControl.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendStringConcatOccurrence" (fun () -> Obj.repr (TypedBackendStringConcatOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendThrownValue" (fun () -> Obj.repr (TypedBackendThrownValue.__empty ()));
+  HxType.register_class_empty_ctor "TypedBackendTraceOccurrence" (fun () -> Obj.repr (TypedBackendTraceOccurrence.__empty ()));
+  HxType.register_class_empty_ctor "TypedBodyBuilder" (fun () -> Obj.repr (TypedBodyBuilder.__empty ()));
+  HxType.register_class_empty_ctor "TypedBodyFingerprint" (fun () -> Obj.repr (TypedBodyFingerprint.__empty ()));
+  HxType.register_class_empty_ctor "TypedBodyInvariant" (fun () -> Obj.repr (TypedBodyInvariant.__empty ()));
+  HxType.register_class_empty_ctor "TypedBodyProjectionBuilder" (fun () -> Obj.repr (TypedBodyProjectionBuilder.__empty ()));
+  HxType.register_class_empty_ctor "TypedBodySource" (fun () -> Obj.repr (TypedBodySource.__empty ()));
+  HxType.register_class_empty_ctor "TypedCallResolution" (fun () -> Obj.repr (TypedCallResolution.__empty ()));
+  HxType.register_class_empty_ctor "TypedCaptureBinding" (fun () -> Obj.repr (TypedCaptureBinding.__empty ()));
+  HxType.register_class_empty_ctor "TypedCaptureFunction" (fun () -> Obj.repr (TypedCaptureFunction.__empty ()));
+  HxType.register_class_empty_ctor "TypedCapturePlan" (fun () -> Obj.repr (TypedCapturePlan.__empty ()));
+  HxType.register_class_empty_ctor "TypedCatchUse" (fun () -> Obj.repr (TypedCatchUse.__empty ()));
+  HxType.register_class_empty_ctor "TypedClass" (fun () -> Obj.repr (TypedClass.__empty ()));
+  HxType.register_class_empty_ctor "TypedConstructorApplication" (fun () -> Obj.repr (TypedConstructorApplication.__empty ()));
+  HxType.register_class_empty_ctor "TypedConstructorPath" (fun () -> Obj.repr (TypedConstructorPath.__empty ()));
+  HxType.register_class_empty_ctor "TypedControlLowering" (fun () -> Obj.repr (TypedControlLowering.__empty ()));
+  HxType.register_class_empty_ctor "TypedDeclaredFieldTypes" (fun () -> Obj.repr (TypedDeclaredFieldTypes.__empty ()));
+  HxType.register_class_empty_ctor "TypedExactCallSource" (fun () -> Obj.repr (TypedExactCallSource.__empty ()));
+  HxType.register_class_empty_ctor "TypedExactEnumConstructorSource" (fun () -> Obj.repr (TypedExactEnumConstructorSource.__empty ()));
+  HxType.register_class_empty_ctor "TypedExactStaticCallSource" (fun () -> Obj.repr (TypedExactStaticCallSource.__empty ()));
+  HxType.register_class_empty_ctor "TypedExpr" (fun () -> Obj.repr (TypedExpr.__empty ()));
+  HxType.register_class_empty_ctor "TypedFieldInitializer" (fun () -> Obj.repr (TypedFieldInitializer.__empty ()));
+  HxType.register_class_empty_ctor "TypedFunction" (fun () -> Obj.repr (TypedFunction.__empty ()));
+  HxType.register_class_empty_ctor "TypedFunctionBody" (fun () -> Obj.repr (TypedFunctionBody.__empty ()));
+  HxType.register_class_empty_ctor "TypedFunctionConstraintFlows" (fun () -> Obj.repr (TypedFunctionConstraintFlows.__empty ()));
+  HxType.register_class_empty_ctor "TypedFunctionDefault" (fun () -> Obj.repr (TypedFunctionDefault.__empty ()));
+  HxType.register_class_empty_ctor "TypedGuardedPatternPlan" (fun () -> Obj.repr (TypedGuardedPatternPlan.__empty ()));
+  HxType.register_class_empty_ctor "TypedIndexedUpdateLowering" (fun () -> Obj.repr (TypedIndexedUpdateLowering.__empty ()));
+  HxType.register_class_empty_ctor "TypedIteratorProtocol" (fun () -> Obj.repr (TypedIteratorProtocol.__empty ()));
+  HxType.register_class_empty_ctor "TypedMemberResolution" (fun () -> Obj.repr (TypedMemberResolution.__empty ()));
+  HxType.register_class_empty_ctor "TypedModule" (fun () -> Obj.repr (TypedModule.__empty ()));
+  HxType.register_class_empty_ctor "TypedMultiTypeConstruction" (fun () -> Obj.repr (TypedMultiTypeConstruction.__empty ()));
+  HxType.register_class_empty_ctor "TypedNamedCallBinding" (fun () -> Obj.repr (TypedNamedCallBinding.__empty ()));
+  HxType.register_class_empty_ctor "TypedNamedCallPlan" (fun () -> Obj.repr (TypedNamedCallPlan.__empty ()));
+  HxType.register_class_empty_ctor "TypedNamedPattern" (fun () -> Obj.repr (TypedNamedPattern.__empty ()));
+  HxType.register_class_empty_ctor "TypedRepeatedCondition" (fun () -> Obj.repr (TypedRepeatedCondition.__empty ()));
+  HxType.register_class_empty_ctor "TypedRuntimeTypeProjectionBuilder" (fun () -> Obj.repr (TypedRuntimeTypeProjectionBuilder.__empty ()));
+  HxType.register_class_empty_ctor "TypedRuntimeTypeSource" (fun () -> Obj.repr (TypedRuntimeTypeSource.__empty ()));
+  HxType.register_class_empty_ctor "TypedRuntimeTypeTarget" (fun () -> Obj.repr (TypedRuntimeTypeTarget.__empty ()));
+  HxType.register_class_empty_ctor "TypedStatementControl" (fun () -> Obj.repr (TypedStatementControl.__empty ()));
+  HxType.register_class_empty_ctor "TypedStmt" (fun () -> Obj.repr (TypedStmt.__empty ()));
+  HxType.register_class_empty_ctor "TypedSwitchPatterns" (fun () -> Obj.repr (TypedSwitchPatterns.__empty ()));
+  HxType.register_class_empty_ctor "TyperContext" (fun () -> Obj.repr (TyperContext.__empty ()));
+  HxType.register_class_empty_ctor "TyperError" (fun () -> Obj.repr (TyperError.__empty ()));
+  HxType.register_class_empty_ctor "TyperIndex" (fun () -> Obj.repr (TyperIndex.__empty ()));
+  HxType.register_class_empty_ctor "_TyAliasEquivalence.AliasEquivalenceProof" (fun () -> Obj.repr (TyAliasEquivalence.aliasequivalenceproof___empty ()));
+  HxType.register_class_empty_ctor "_TyMethodGenericBinding.TyBoundArguments" (fun () -> Obj.repr (TyMethodGenericBinding.tyboundarguments___empty ()));
+  HxType.register_class_empty_ctor "_TypedBodyFingerprint.BodyIdentityState" (fun () -> Obj.repr (TypedBodyFingerprint.bodyidentitystate___empty ()));
+  HxType.register_class_empty_ctor "_TypedCapturePlan.CaptureAnalysis" (fun () -> Obj.repr (TypedCapturePlan.captureanalysis___empty ()));
+  HxType.register_class_empty_ctor "_TypedCapturePlan.CaptureFunctionState" (fun () -> Obj.repr (TypedCapturePlan.capturefunctionstate___empty ()));
   HxType.register_class_empty_ctor "haxe.Exception" (fun () -> Obj.repr (Haxe_Exception.__empty ()));
   HxType.register_class_empty_ctor "haxe.NativeStackTrace" (fun () -> Obj.repr (Haxe_NativeStackTrace.__empty ()));
   HxType.register_class_empty_ctor "haxe.ValueException" (fun () -> Obj.repr (Haxe_ValueException.__empty ()));
-  HxType.register_class_empty_ctor "haxe._CallStack.CallStack_Impl_" (fun () -> Obj.repr (Haxe_CallStack.__empty ()));
   HxType.register_class_empty_ctor "haxe.io.BytesBuffer" (fun () -> Obj.repr (Haxe_io_BytesBuffer.__empty ()));
   HxType.register_class_empty_ctor "haxe.io.FPHelper" (fun () -> Obj.repr (Haxe_io_FPHelper.__empty ()));
   HxType.register_class_empty_ctor "haxe.io.Input" (fun () -> Obj.repr (Haxe_io_Input.__empty ()));
   HxType.register_class_empty_ctor "haxe.io.Output" (fun () -> Obj.repr (Haxe_io_Output.__empty ()));
-  HxType.register_class_empty_ctor "haxe.macro.Compiler" (fun () -> Obj.repr (Haxe_macro_Compiler.__empty ()));
   HxType.register_class_empty_ctor "haxe.macro.Context" (fun () -> Obj.repr (Haxe_macro_Context.__empty ()));
   HxType.register_class_empty_ctor "haxe.macro.TypeTools" (fun () -> Obj.repr (Haxe_macro_TypeTools.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacrohost.BuildMacroSupport" (fun () -> Obj.repr (Hxhxmacrohost_BuildMacroSupport.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.BuiltinMacros" (fun () -> Obj.repr (Hxhxmacrohost_BuiltinMacros.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.EntryPoints" (fun () -> Obj.repr (Hxhxmacrohost_EntryPoints.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacrohost.EntryPointsGen" (fun () -> Obj.repr (Hxhxmacrohost_EntryPointsGen.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.HostToCompilerRpc" (fun () -> Obj.repr (Hxhxmacrohost_HostToCompilerRpc.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.MacroError" (fun () -> Obj.repr (Hxhxmacrohost_MacroError.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.MacroRuntime" (fun () -> Obj.repr (Hxhxmacrohost_MacroRuntime.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.Main" (fun () -> Obj.repr (Hxhxmacrohost_Main.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.NativeMacroModuleAbi" (fun () -> Obj.repr (Hxhxmacrohost_NativeMacroModuleAbi.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.NativeMacroModuleDynlink" (fun () -> Obj.repr (Hxhxmacrohost_NativeMacroModuleDynlink.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacrohost.NativeMacroModuleHost" (fun () -> Obj.repr (Hxhxmacrohost_NativeMacroModuleHost.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.NativeMacroModuleHostAbi" (fun () -> Obj.repr (Hxhxmacrohost_NativeMacroModuleHostAbi.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.OcamlInjection" (fun () -> Obj.repr (Hxhxmacrohost_OcamlInjection.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.Protocol" (fun () -> Obj.repr (Hxhxmacrohost_Protocol.__empty ()));
@@ -1074,56 +5142,569 @@ let init () : unit =
   HxType.register_class_empty_ctor "hxhxmacrohost.api.RuntimeMacroTypeDefinitions" (fun () -> Obj.repr (Hxhxmacrohost_api_RuntimeMacroTypeDefinitions.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.api.RuntimeMacroTypes" (fun () -> Obj.repr (Hxhxmacrohost_api_RuntimeMacroTypes.__empty ()));
   HxType.register_class_empty_ctor "hxhxmacrohost.api.RuntimeTypedExprs" (fun () -> Obj.repr (Hxhxmacrohost_api_RuntimeTypedExprs.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.ArgsMacros" (fun () -> Obj.repr (Hxhxmacros_ArgsMacros.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.BuildFieldMacros" (fun () -> Obj.repr (Hxhxmacros_BuildFieldMacros.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.ExprMacroShim" (fun () -> Obj.repr (Hxhxmacros_ExprMacroShim.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.ExternalMacros" (fun () -> Obj.repr (Hxhxmacros_ExternalMacros.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.FieldPrinterMacros" (fun () -> Obj.repr (Hxhxmacros_FieldPrinterMacros.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.HaxelibInitMacros" (fun () -> Obj.repr (Hxhxmacros_HaxelibInitMacros.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.PluginFixtureMacros" (fun () -> Obj.repr (Hxhxmacros_PluginFixtureMacros.__empty ()));
-  HxType.register_class_empty_ctor "hxhxmacros.ReturnFieldMacros" (fun () -> Obj.repr (Hxhxmacros_ReturnFieldMacros.__empty ()));
+  HxType.register_class_empty_ctor "sys.io.File" (fun () -> Obj.repr (Sys_io_File.__empty ()));
+  HxType.register_class_empty_ctor "sys.io.FileInput" (fun () -> Obj.repr (Sys_io_FileInput.__empty ()));
+  HxType.register_class_empty_ctor "sys.io.FileOutput" (fun () -> Obj.repr (Sys_io_FileOutput.__empty ()));
   HxType.register_class_empty_ctor "sys.io.Stdio" (fun () -> Obj.repr (Sys_io_Stdio.__empty ()));
   HxType.register_class_empty_ctor "sys.io._Stdio.OcamlStdioInput" (fun () -> Obj.repr (Sys_io_Stdio.ocamlstdioinput___empty ()));
   HxType.register_class_empty_ctor "sys.io._Stdio.OcamlStdioOutput" (fun () -> Obj.repr (Sys_io_Stdio.ocamlstdiooutput___empty ()));
-  HxType.register_class_instance_fields "HxClassDecl" [ "extendsPath"; "fields"; "functions"; "hasStaticMain"; "implementsPaths"; "isInterface"; "metadata"; "name"; "visibility" ];
-  HxType.register_class_static_fields "HxClassDecl" [ "getExtendsPath"; "getFields"; "getFunctions"; "getHasStaticMain"; "getImplementsPaths"; "getIsInterface"; "getMetadata"; "getName"; "getVisibility" ];
+  HxType.register_class_instance_fields "CompilerCacheIdentity" [];
+  HxType.register_class_static_fields "CompilerCacheIdentity" [ "encode" ];
+  HxType.register_class_instance_fields "CompilerConditionalCompilationObservation" [ "canonicalIdentity"; "changedDefineNames"; "decisions"; "getCanonicalIdentity"; "getObservedDefineNames"; "inputIdentitiesByName" ];
+  HxType.register_class_static_fields "CompilerConditionalCompilationObservation" [ "compareText"; "empty"; "sameIdentities" ];
+  HxType.register_class_instance_fields "CompilerConditionalDecision" [ "canonicalIdentity"; "expressionRevision"; "getCanonicalIdentity"; "getInputs"; "inputs"; "result" ];
+  HxType.register_class_static_fields "CompilerConditionalDecision" [ "compareText"; "fromEvaluation"; "normalizeInputs" ];
+  HxType.register_class_instance_fields "CompilerConditionalDefineInput" [ "access"; "accessKey"; "canonicalKey"; "getObservedInputRevision"; "name"; "observedInputRevision" ];
+  HxType.register_class_static_fields "CompilerConditionalDefineInput" [ "fromDefines" ];
+  HxType.register_class_instance_fields "CompilerDiagnosticProbe" [];
+  HxType.register_class_static_fields "CompilerDiagnosticProbe" [ "arraySwitchNeedsBoolFalse"; "collectPatternBindingTypes"; "collectPatternBindings"; "diagnosticBindingName"; "diagnosticScrutineeExpr"; "duplicateBindingName"; "getErrorMessage"; "orBindingMessage"; "orBindingTypeMismatchMessage"; "patternBindingCounts"; "patternBindingOrder"; "patternHasBool"; "patternHasEnumExtract"; "patternHasEnumValue"; "patternIsGuardedLeaf"; "patternIsLeafSpecific"; "patternIsLeafWildcard"; "patternIsNodeLeafSpecific"; "patternIsWildcardish"; "patternListHasBool"; "patternListHasEnumExtract"; "patternListHasEnumValue"; "patternListHasGuardedLeaf"; "patternListHasLeafSpecific"; "patternListHasNodeLeafSpecificThenLeafWildcard"; "patternPayloadType"; "patternValueType"; "switchInvalidBindingMessage"; "switchNonExhaustiveMessage" ];
+  HxType.register_class_instance_fields "CompilerGeneratedDeclarationObservation" [ "canonicalIdentity"; "generatedMemberCount"; "getCanonicalIdentity"; "getGeneratedMemberCount"; "resultRevision" ];
+  HxType.register_class_static_fields "CompilerGeneratedDeclarationObservation" [ "EMPTY"; "empty"; "fromGeneratedMemberSnippets" ];
+  HxType.register_class_instance_fields "CompilerModuleOrigin" [ "describeLookup"; "describeSource"; "getSourceIdentity"; "isSynthetic"; "requestedModulePath"; "selectedClassPathIndex"; "sourceIdentity"; "sourceModulePath"; "usedSecondaryTypeFallback" ];
+  HxType.register_class_static_fields "CompilerModuleOrigin" [ "direct"; "normalize"; "parentModule"; "synthetic" ];
+  HxType.register_class_instance_fields "CompilerTypedTreeRevision" [];
+  HxType.register_class_static_fields "CompilerTypedTreeRevision" [ "addExpression"; "addLocalBindings"; "addPattern"; "addStatement"; "addStrings"; "expression"; "expressionTagName"; "functionBody"; "opaqueKindName"; "statementTagName"; "unaryFixityName"; "unaryOperatorName" ];
+  HxType.register_class_instance_fields "HxAuthoredSyntax" [];
+  HxType.register_class_static_fields "HxAuthoredSyntax" [];
+  HxType.register_class_instance_fields "HxBinaryOperatorTools" [];
+  HxType.register_class_static_fields "HxBinaryOperatorTools" [ "baseOperator"; "isAbstractOverloadable"; "isCompoundAssignment"; "permitsOrdinaryAbstractFallback" ];
+  HxType.register_class_instance_fields "HxClassDecl" [ "enumDeclaration"; "extendsPath"; "fields"; "functions"; "hasStaticMain"; "implementsPaths"; "interfaceExtendsPaths"; "isExtern"; "isInterface"; "metadata"; "name"; "sourceRange"; "typeParameters"; "visibility" ];
+  HxType.register_class_static_fields "HxClassDecl" [ "getEnumDeclaration"; "getExtendsPath"; "getFields"; "getFunctions"; "getHasStaticMain"; "getImplementsPaths"; "getInterfaceExtendsPaths"; "getIsExtern"; "getIsInterface"; "getMetadata"; "getName"; "getSourceRange"; "getTypeParameters"; "getVisibility" ];
+  HxType.register_class_instance_fields "HxEnumDeclaration" [ "constructors"; "getCanonicalIdentity"; "getConstructors"; "identity" ];
+  HxType.register_class_static_fields "HxEnumDeclaration" [];
   HxType.register_class_instance_fields "HxFieldDecl" [ "endPos"; "init"; "initText"; "isFinal"; "isStatic"; "metadata"; "name"; "pos"; "propertyGet"; "propertySet"; "typeHint"; "visibility" ];
   HxType.register_class_static_fields "HxFieldDecl" [ "getEndPos"; "getInit"; "getInitText"; "getIsFinal"; "getIsStatic"; "getMetadata"; "getName"; "getPos"; "getPropertyGet"; "getPropertySet"; "getTypeHint"; "getVisibility" ];
-  HxType.register_class_instance_fields "HxFunctionArg" [ "defaultValue"; "defaultValueText"; "isOptional"; "isRest"; "name"; "typeHint" ];
-  HxType.register_class_static_fields "HxFunctionArg" [ "getDefaultValue"; "getDefaultValueText"; "getIsOptional"; "getIsRest"; "getName"; "getTypeHint" ];
-  HxType.register_class_instance_fields "HxFunctionDecl" [ "args"; "body"; "bodyText"; "endPos"; "getFirstReturnExpr"; "hasBody"; "isStatic"; "metadata"; "name"; "pos"; "returnStringLiteral"; "returnTypeHint"; "visibility" ];
-  HxType.register_class_static_fields "HxFunctionDecl" [ "getArgs"; "getBody"; "getBodyText"; "getEndPos"; "getHasBody"; "getIsStatic"; "getMetadata"; "getName"; "getPos"; "getReturnStringLiteral"; "getReturnTypeHint"; "getVisibility"; "normalizeReturnTypeHint" ];
+  HxType.register_class_instance_fields "HxFloatPatternText" [];
+  HxType.register_class_static_fields "HxFloatPatternText" [ "of"; "value" ];
+  HxType.register_class_instance_fields "HxFunctionArg" [ "defaultValue"; "defaultValueText"; "isOptional"; "isRest"; "metadata"; "name"; "typeHint" ];
+  HxType.register_class_static_fields "HxFunctionArg" [ "getDefaultValue"; "getDefaultValueText"; "getIsOptional"; "getIsRest"; "getMetadata"; "getName"; "getTypeHint" ];
+  HxType.register_class_instance_fields "HxFunctionDecl" [ "args"; "body"; "bodyBraced"; "bodyText"; "endPos"; "getFirstReturnExpr"; "hasBody"; "isModuleLevel"; "isStatic"; "metadata"; "name"; "pos"; "returnStringLiteral"; "returnTypeHint"; "visibility" ];
+  HxType.register_class_static_fields "HxFunctionDecl" [ "getArgs"; "getBody"; "getBodyBraced"; "getBodyText"; "getEndPos"; "getHasBody"; "getIsModuleLevel"; "getIsStatic"; "getMetadata"; "getName"; "getPos"; "getReturnStringLiteral"; "getReturnTypeHint"; "getVisibility"; "normalizeReturnTypeHint" ];
+  HxType.register_class_instance_fields "HxFunctionSyntaxParser" [ "parser"; "read"; "readArgument"; "readArrow"; "readBlock"; "readOrdinary"; "readParenthesizedArguments" ];
+  HxType.register_class_static_fields "HxFunctionSyntaxParser" [ "methodArgument"; "parse"; "parseOverloadMetadata" ];
   HxType.register_class_instance_fields "HxFunctionTypeParamMetadata" [];
-  HxType.register_class_static_fields "HxFunctionTypeParamMetadata" [ "compactTypeHint"; "constraints"; "fromGenericText"; "splitTopLevelComma"; "topLevelColon"; "typeParamName"; "typeParamNames" ];
-  HxType.register_class_instance_fields "HxLexer" [ "bump"; "column"; "consumeNumericSuffix"; "copyInterpolationBracePayload"; "copyQuotedInterpolationPart"; "eof"; "index"; "isLeadingDotNumberStart"; "line"; "next"; "peek"; "pos"; "readIdent"; "readLeadingDotNumber"; "readNumber"; "readRegexLiteral"; "readSingleQuotedString"; "readString"; "skipWhitespaceAndComments"; "src" ];
-  HxType.register_class_static_fields "HxLexer" [ "isDigit"; "isHexDigit"; "isIdentCont"; "isIdentStart"; "isNumericSeparator"; "isNumericSuffixStart"; "isSpace"; "normalizeNumberText" ];
-  HxType.register_class_instance_fields "HxModuleDecl" [ "classes"; "directives"; "hasToplevelMain"; "headerOnly"; "mainClass"; "packagePath" ];
-  HxType.register_class_static_fields "HxModuleDecl" [ "getClasses"; "getDirectives"; "getHasToplevelMain"; "getHeaderOnly"; "getMainClass"; "getPackagePath" ];
+  HxType.register_class_static_fields "HxFunctionTypeParamMetadata" [ "compactTypeHint"; "constraintHints"; "constraints"; "fromGenericText"; "fromParameters"; "isWordCode"; "splitTopLevel"; "splitTopLevelComma"; "topLevelColon"; "typeParamNames" ];
+  HxType.register_class_instance_fields "HxIntegerLiteral" [];
+  HxType.register_class_static_fields "HxIntegerLiteral" [ "decimal"; "hexDigit"; "hexadecimal"; "isDecimalDigits" ];
+  HxType.register_class_instance_fields "HxLambdaSignature" [ "getCanonicalIdentity"; "getParameters"; "getReturnTypeHint"; "parameters"; "returnTypeHint" ];
+  HxType.register_class_static_fields "HxLambdaSignature" [ "copyParameter" ];
+  HxType.register_class_instance_fields "HxLexer" [ "bump"; "column"; "consumeNumericSuffix"; "copyInterpolationBracePayload"; "copyQuotedInterpolationPart"; "eof"; "fork"; "index"; "isLeadingDotNumberStart"; "line"; "markupClosingTagAt"; "markupName"; "markupNameLength"; "moveTo"; "next"; "peek"; "pos"; "readIdent"; "readLeadingDotNumber"; "readMarkupLiteral"; "readNumber"; "readRegexLiteral"; "readSingleQuotedString"; "readString"; "skipByteOrderMarks"; "skipWhitespaceAndComments"; "src"; "suffixedIntToken"; "token" ];
+  HxType.register_class_static_fields "HxLexer" [ "isDigit"; "isHexDigit"; "isIdentCont"; "isIdentStart"; "isMarkupNameChar"; "isMarkupNameStart"; "isNumericSeparator"; "isNumericSuffixStart"; "isSpace"; "maskComments"; "normalizeNumberText"; "tokenize" ];
+  HxType.register_class_instance_fields "HxModuleDecl" [ "classes"; "directives"; "hasToplevelMain"; "headerOnly"; "mainClass"; "packagePath"; "typedefs" ];
+  HxType.register_class_static_fields "HxModuleDecl" [ "getClasses"; "getDirectives"; "getHasToplevelMain"; "getHeaderOnly"; "getMainClass"; "getPackagePath"; "getTypedefs" ];
   HxType.register_class_instance_fields "HxModuleDirective" [ "kind"; "path" ];
   HxType.register_class_static_fields "HxModuleDirective" [ "aliasImport"; "canonicalIdentity"; "getImportedLocalName"; "getKind"; "getPath"; "isBootstrapIdentifier"; "isImport"; "normalImport"; "usingDirective"; "wildcardImport" ];
   HxType.register_class_instance_fields "HxParseError" [ "message"; "pos"; "toString" ];
   HxType.register_class_static_fields "HxParseError" [];
-  HxType.register_class_instance_fields "HxParser" [ "acceptKeyword"; "acceptOtherChar"; "applyDefaultedLambdaArgs"; "blockExprFromStmts"; "blockExprShouldStayOpaque"; "braceStartsAnonLiteral"; "bump"; "capturedReturnStringLiteral"; "consumeBalancedBracesForExpr"; "consumeBalancedParensForExpr"; "consumeBinop"; "consumePreprocessorLine"; "consumeUntilIndex"; "cur"; "currentIndex"; "expect"; "fail"; "hasAttachedMetadataArgs"; "intLiteralExpr"; "isClassMemberBoundary"; "isIntCompareGuardOp"; "isLikelyExtractorPatternStart"; "isLocalFunctionInitExpr"; "isLocalStaticVarDecl"; "isOtherChar"; "isSemicolonlessFieldInitializer"; "isSemicolonlessStatementBoundary"; "isValidLambdaArgName"; "lambdaArgNameEnd"; "lambdaBodyExprFromStmts"; "lex"; "localFunctionArgTypeHintNeedsBackend"; "nextIsAdjacentDot"; "nextIsAdjacentOther"; "parseAnonExpr"; "parseAnonExprAfterOpen"; "parseArrayDeclExpr"; "parseBinaryExpr"; "parseBraceExpr"; "parseCallArg"; "parseClassMembers"; "parseDoWhileExpr"; "parseExpr"; "parseExpressionVariableDeclarations"; "parseForExprRaw"; "parseFunctionBodyStatements"; "parseFunctionBodyStatementsBestEffort"; "parseFunctionDecl"; "parseFunctionExpr"; "parseIfExpr"; "parseInterpolatedStringExpr"; "parseLambdaArgInfo"; "parseLambdaArgName"; "parseLocalFunctionStmt"; "parseMacroClassQuoteExpr"; "parseMacroExprSwitchPattern"; "parseMacroQuoteExpr"; "parseMacroQuoteIfPayload"; "parseMacroQuotePayload"; "parseMacroReificationExpr"; "parseMacroTypeSwitchPattern"; "parseMetadataText"; "parseModule"; "parsePostfixExpr"; "parsePostfixSuffix"; "parsePrimaryExpr"; "parseRecoveredCaseFragmentStmt"; "parseReturnStmt"; "parseStmt"; "parseStmtInto"; "parseStructuralTryCatchExpr"; "parseSwitchExpr"; "parseSwitchPattern"; "parseSwitchPatternAtom"; "parseSwitchPatternCaseGroup"; "parseSwitchPatternOr"; "parseTryCatchExpr"; "parseUnaryExpr"; "parseVarDecls"; "parseVarStmt"; "parseWhileExpr"; "peek"; "peek2"; "peek3"; "peekBinop"; "peekKind"; "peekKind2"; "peekKind3"; "peeked1"; "peeked2"; "peeked3"; "posIndex"; "readAnonFieldName"; "readBalancedParenBodyText"; "readConstructorTypePath"; "readDottedPath"; "readFunctionReturnTypeHint"; "readHeaderTypePath"; "readIdent"; "readImportPath"; "readMetadataHead"; "readPostfixFieldName"; "readPropertyAccessorText"; "readTypeHintText"; "readTypeParameterNamesFromCurrentAngles"; "skipBalancedAngles"; "skipBalancedBraces"; "skipBalancedParens"; "skipHeaderTypeParameters"; "sliceSource"; "source"; "structuralTryCatch"; "switchCaseExprFromStmts"; "switchParsedIntGuard"; "switchPatternWithGuard"; "syncToStmtEnd"; "syncToStmtEndUntil"; "tryParseInlineNekoElseThrowStmt"; "tryParseSwitchExtractorPattern"; "tryReadArrowLambdaExpr"; "tryReadParenthesizedLambdaArgs"; "unsupportedKeywordDetail" ];
-  HxType.register_class_static_fields "HxParser" [ "binopPrec"; "declsCanEndBeforeIdentifier"; "isAssignmentBinop"; "isRestTypeHintText"; "isRightAssoc"; "isUpperStart"; "keywordText"; "markTraceExpressionLine"; "normalizeInlineJsConditionalMarkers"; "normalizeInlineNekoElseConditionalMarkers"; "normalizeInlineStdClassSwitchConditionalMarkers"; "normalizeInlineStdCppLengthConditionalMarkers"; "normalizeInlineStdHxSerializeConditionalMarkers"; "offsetFunctionBodyColumns"; "offsetFunctionBodyExprColumns"; "offsetFunctionBodyPosColumn"; "offsetFunctionBodyStmtColumns"; "parseCompleteExprText"; "parseExprText"; "parseFunctionBodyText"; "parseFunctionBodyTextAt"; "parseStructuralExprText"; "rebaseFunctionBodyExpr"; "rebaseFunctionBodyExprValue"; "rebaseFunctionBodyPos"; "rebaseFunctionBodyStmt"; "sourcePosAt"; "tokenCanStartStatement" ];
+  HxType.register_class_instance_fields "HxParser" [ "acceptKeyword"; "acceptOtherChar"; "authoredSyntax"; "binaryExpression"; "blockExprFromStmts"; "braceStartsAnonLiteral"; "bump"; "capturedReturnStringLiteral"; "consumeBalancedBracesForExpr"; "consumeBalancedParensForExpr"; "consumeBinop"; "consumePreprocessorLine"; "consumedRBrace"; "consumedSemicolon"; "cur"; "currentIndex"; "expect"; "fail"; "hasAttachedMetadataArgs"; "hasTopLevelExtractorArrow"; "inMacroQuote"; "intLiteralExpr"; "isAssignmentExpression"; "isClassMemberBoundary"; "isLikelyExtractorPatternStart"; "isLocalStaticVarDecl"; "isMarkupLiteralStart"; "isOtherChar"; "isSemicolonlessFieldInitializer"; "isSemicolonlessStatementBoundary"; "lambdaBodyExprFromStmts"; "lex"; "nextIsAdjacentDot"; "nextIsAdjacentOther"; "parenthesizedArrowAhead"; "parseAnonExpr"; "parseAnonExprAfterOpen"; "parseArrayDeclExpr"; "parseAuthoredControl"; "parseBinaryExpr"; "parseBraceExpr"; "parseCallArg"; "parseClassMembers"; "parseDoWhileExpr"; "parseDollarExpression"; "parseExpr"; "parseExpressionVariableDeclarations"; "parseFunctionBodyStatements"; "parseFunctionBodyStatementsBestEffort"; "parseFunctionDecl"; "parseFunctionExpr"; "parseIfExpr"; "parseInterpolatedStringExpr"; "parseIsTypeOperand"; "parseLocalFunctionStmt"; "parseMacroClassQuoteExpr"; "parseMacroExprSwitchPattern"; "parseMacroQuoteContents"; "parseMacroQuoteExpr"; "parseMacroQuoteIfPayload"; "parseMacroQuotePayload"; "parseMacroTypeSwitchPattern"; "parseMarkupLiteral"; "parseMetadataText"; "parseModule"; "parsePostfixExpr"; "parsePostfixSuffix"; "parsePrimaryExpr"; "parseRecoveredCaseFragmentStmt"; "parseReturnStmt"; "parseSourceForExpr"; "parseSourceFunctionParameters"; "parseSourceTryExpr"; "parseStmt"; "parseStmtInto"; "parseSwitchExpr"; "parseSwitchPattern"; "parseSwitchPatternAtom"; "parseSwitchPatternCaseGroup"; "parseSwitchPatternOr"; "parseThrowExpr"; "parseUnaryExpr"; "parseVarDecls"; "parseVarStmt"; "parseWhileBody"; "parseWhileExpr"; "peek"; "peek2"; "peek3"; "peekBinop"; "peekKind"; "peekKind2"; "peekKind3"; "peeked1"; "peeked2"; "peeked3"; "posIndex"; "readAnonFieldName"; "readBalancedParenBodyText"; "readConstructorTypePath"; "readDottedPath"; "readFunctionReturnTypeHint"; "readHeaderTypePath"; "readIdent"; "readImportPath"; "readMetadataHead"; "readPostfixFieldName"; "readPropertyAccessorText"; "readTypeHintText"; "requireNonEmptyTypeArguments"; "requireValidHexLiteral"; "skipBalancedAngles"; "skipBalancedBraces"; "skipBalancedParens"; "skipConditionalStaticModifier"; "skipHeaderTypeParameters"; "sliceSource"; "source"; "startsExpressionBody"; "startsForBinding"; "syncToStmtEnd"; "syncToStmtEndUntil"; "ternaryExpression"; "tryParseInlineNekoElseThrowStmt"; "tryParseSwitchExtractorPattern"; "tryReadArrowLambdaExpr"; "unsupportedKeywordDetail"; "withMacroQuoteContext" ];
+  HxType.register_class_static_fields "HxParser" [ "authoredRegexPattern"; "binopPrec"; "declsCanEndBeforeIdentifier"; "hasLowercaseAscii"; "isAbstractClassModifier"; "isAssignmentBinop"; "isRestTypeHintText"; "isRightAssoc"; "isUpperStart"; "isUppercaseStart"; "keywordText"; "markTraceExpressionLine"; "normalizeInlineJsConditionalMarkers"; "normalizeInlineNekoElseConditionalMarkers"; "normalizeInlineStdClassSwitchConditionalMarkers"; "normalizeInlineStdCppLengthConditionalMarkers"; "normalizeInlineStdHxSerializeConditionalMarkers"; "offsetFunctionBodyColumns"; "offsetFunctionBodyExprColumns"; "offsetFunctionBodyPosColumn"; "offsetFunctionBodyStmtColumns"; "parseCompleteExprText"; "parseExprText"; "parseFunctionBodyText"; "parseFunctionBodyTextAt"; "parseStructuralExprText"; "parseUnbracedFunctionBodyAt"; "patternTokenText"; "pushTypeHintWord"; "rebaseFunctionBodyExpr"; "rebaseFunctionBodyExprValue"; "rebaseFunctionBodyPos"; "rebaseFunctionBodyStmt"; "sourcePosAt"; "tokenCanStartStatement" ];
   HxType.register_class_instance_fields "HxPos" [ "column"; "getColumn"; "getIndex"; "getLine"; "index"; "line"; "toString" ];
   HxType.register_class_static_fields "HxPos" [ "unknown" ];
-  HxType.register_class_instance_fields "HxToken" [ "getKind"; "getPos"; "kind"; "numericSuffix"; "numericText"; "pos" ];
+  HxType.register_class_instance_fields "HxRootedPath" [];
+  HxType.register_class_static_fields "HxRootedPath" [ "assertResolved"; "expression"; "isRooted"; "unrooted" ];
+  HxType.register_class_instance_fields "HxSourceCatch" [ "getCanonicalIdentity"; "getName"; "getPosition"; "getTypeHint"; "name"; "position"; "typeHint" ];
+  HxType.register_class_static_fields "HxSourceCatch" [];
+  HxType.register_class_instance_fields "HxSourceFunction" [ "arguments"; "assertDefaultCount"; "defaultParameterIndexes"; "generics"; "getArguments"; "getBindingNames"; "getCanonicalIdentity"; "getDeclaredName"; "getDefaultParameterIndexes"; "getGenerics"; "getKind"; "getPlacement"; "getSignature"; "kind"; "placement"; "signature" ];
+  HxType.register_class_static_fields "HxSourceFunction" [];
+  HxType.register_class_instance_fields "HxSourceFunctionGenerics" [ "canonicalIdentity"; "getCanonicalIdentity"; "getParameters"; "parameters" ];
+  HxType.register_class_static_fields "HxSourceFunctionGenerics" [ "empty" ];
+  HxType.register_class_instance_fields "HxSourceOffsetCursor" [ "advance"; "source"; "stringOffset"; "unicodeOffset" ];
+  HxType.register_class_static_fields "HxSourceOffsetCursor" [];
+  HxType.register_class_instance_fields "HxSwitchPatternName" [];
+  HxType.register_class_static_fields "HxSwitchPatternName" [ "isConstructor" ];
+  HxType.register_class_instance_fields "HxToken" [ "endIndex"; "getKind"; "getPos"; "kind"; "numericSuffix"; "numericText"; "pos" ];
   HxType.register_class_static_fields "HxToken" [];
+  HxType.register_class_instance_fields "HxTypeSyntax" [ "endPos"; "getEndPos"; "getKind"; "getPos"; "kind"; "pos" ];
+  HxType.register_class_static_fields "HxTypeSyntax" [ "constraintMembers"; "copyArguments"; "copyFieldKind"; "copyKind"; "copyParameters"; "ungroup" ];
+  HxType.register_class_instance_fields "HxTypedefDecl" [ "endPos"; "getEndPos"; "getIsExtern"; "getMetadata"; "getName"; "getParameters"; "getPos"; "getTarget"; "getVisibility"; "isExtern"; "metadata"; "name"; "parameters"; "pos"; "target"; "visibility" ];
+  HxType.register_class_static_fields "HxTypedefDecl" [];
+  HxType.register_class_instance_fields "HxTypedefParser" [ "accessor"; "advance"; "anonymous"; "arguments"; "arrow"; "declaration"; "end"; "metadata"; "name"; "other"; "parameters"; "parser"; "require"; "take"; "type" ];
+  HxType.register_class_static_fields "HxTypedefParser" [ "parseParameters"; "parseParametersAt"; "parseTypeHint" ];
   HxType.register_class_instance_fields "HxUnaryOperatorTools" [];
   HxType.register_class_static_fields "HxUnaryOperatorTools" [ "macroConstructor"; "requireValidFixity"; "sourceToken"; "supportsPostfix" ];
-  HxType.register_class_instance_fields "Macro" [];
-  HxType.register_class_static_fields "Macro" [ "init" ];
-  HxType.register_class_instance_fields "StringBuf" [ "add"; "addChar"; "addSub"; "buf"; "get_length"; "toString" ];
+  HxType.register_class_instance_fields "LazyTypeLoader" [ "declarationsAreComplete"; "ensureDeclarationAvailable"; "ensureTypeAvailable"; "hasDefine"; "hasModuleSource"; "hasStandardLibrary"; "isMacroModule"; "typesMacroBodies" ];
+  HxType.register_class_static_fields "LazyTypeLoader" [];
+  HxType.register_class_instance_fields "MacroCompilationContext" [ "definesFor"; "isMacroModule"; "roots"; "typesMacroBodies" ];
+  HxType.register_class_static_fields "MacroCompilationContext" [ "directoryKey"; "forMacroClassPaths"; "isBundledSourcesMacro"; "slashes"; "standardMacroModulesOnly" ];
+  HxType.register_class_instance_fields "ParsedModule" [ "decl"; "filePath"; "getDecl"; "getFilePath"; "getSource"; "source" ];
+  HxType.register_class_static_fields "ParsedModule" [];
+  HxType.register_class_instance_fields "ResolvedModule" [ "conditionalCompilation"; "filePath"; "generatedDeclarations"; "modulePath"; "parsed"; "sourceOrigin" ];
+  HxType.register_class_static_fields "ResolvedModule" [ "getConditionalCompilation"; "getFilePath"; "getGeneratedDeclarations"; "getModulePath"; "getParsed"; "getSourceOrigin" ];
+  HxType.register_class_instance_fields "StringBuf" [ "add"; "addChar"; "addSub"; "append"; "buf"; "characters"; "get_length"; "toString" ];
   HxType.register_class_static_fields "StringBuf" [];
   HxType.register_class_instance_fields "StringTools" [];
   HxType.register_class_static_fields "StringTools" [ "_hexUpper"; "_hexValue"; "_isUrlUnreserved"; "_quoteUnixArgOcaml"; "_quoteWinArgOcaml"; "_urlDecodeOcaml"; "_urlEncodeOcaml"; "_winMetaCharactersOcaml"; "contains"; "endsWith"; "fastCodeAt"; "hex"; "htmlEscape"; "htmlUnescape"; "isEof"; "isSpace"; "iterator"; "keyValueIterator"; "lpad"; "ltrim"; "quoteUnixArg"; "quoteWinArg"; "replace"; "rpad"; "rtrim"; "startsWith"; "trim"; "unsafeCodeAt"; "urlDecode"; "urlEncode"; "utf16CodePointAt"; "winMetaCharacters" ];
+  HxType.register_class_instance_fields "TyAbstractBinaryArgument" [ "admitsSource"; "evidence"; "executableConversion"; "getActualType"; "getExpectedType"; "getScore"; "requireConversion"; "validateSource" ];
+  HxType.register_class_static_fields "TyAbstractBinaryArgument" [ "converted"; "indexed" ];
+  HxType.register_class_instance_fields "TyAbstractBinaryConversion" [ "actual"; "apply"; "evidence"; "expected"; "getActualType"; "getExpectedType"; "getScore" ];
+  HxType.register_class_static_fields "TyAbstractBinaryConversion" [ "select" ];
+  HxType.register_class_instance_fields "TyAbstractBinaryOperatorInfo" [ "commutative"; "declaration"; "getDeclaration"; "getIsCommutative"; "getLeftType"; "getOperator"; "getResultType"; "getRightType"; "leftType"; "op"; "resultType"; "rightType" ];
+  HxType.register_class_static_fields "TyAbstractBinaryOperatorInfo" [];
+  HxType.register_class_instance_fields "TyAbstractConversionViews" [];
+  HxType.register_class_static_fields "TyAbstractConversionViews" [ "abstractInfo"; "bindResult"; "declaredOutputs"; "hasConversion"; "inputs"; "outputs"; "substitute" ];
+  HxType.register_class_instance_fields "TyAbstractInfo" [ "addBinaryOperator"; "addIndexedDeclaration"; "addUnaryOperator"; "binaryOperators"; "coreType"; "declarationForSignature"; "declarationForSource"; "declarations"; "enumDeclaration"; "enumDomain"; "fieldInfo"; "fieldReader"; "fieldType"; "fields"; "forwarding"; "getAllBinaryOperators"; "getAllUnaryOperators"; "getBinaryOperators"; "getDeclarations"; "getEnumDeclaration"; "getEnumDomain"; "getFieldInfos"; "getFieldReader"; "getFullName"; "getIdentity"; "getImplicitFromTypes"; "getImplicitToTypes"; "getIndexedDeclarations"; "getIsEnum"; "getModulePath"; "getMultiTypePolicy"; "getShortName"; "getTypeParameterIds"; "getTypeParameters"; "getUnaryOperators"; "getUnderlyingType"; "getVisibility"; "hasField"; "identity"; "implicitFromTypes"; "implicitToTypes"; "indexedDeclarations"; "instanceMethod"; "instanceMethodCandidates"; "instanceMethodLists"; "instanceMethods"; "isCoreType"; "isEnum"; "isForwarding"; "modulePath"; "multiTypePolicy"; "properties"; "propertyInfo"; "setFieldReader"; "shortName"; "staticMethod"; "staticMethodCandidates"; "staticMethodLists"; "staticMethods"; "typeParameters"; "unaryOperators"; "underlyingType"; "visibility" ];
+  HxType.register_class_static_fields "TyAbstractInfo" [ "unaryKey" ];
+  HxType.register_class_instance_fields "TyAbstractMethodConversion" [ "actual"; "apply"; "callable"; "castOnly"; "declaration"; "getDeclaration"; "getInputType"; "getResultType"; "index" ];
+  HxType.register_class_static_fields "TyAbstractMethodConversion" [ "acceptsBound"; "choose"; "complete"; "constrain"; "effectiveCallable"; "hasConversion"; "select"; "term" ];
+  HxType.register_class_instance_fields "TyAbstractOperatorInfo" [ "declaration"; "fixity"; "getDeclaration"; "getFixity"; "getOperandType"; "getOperator"; "getResultType"; "operandType"; "resultType"; "unaryOperator" ];
+  HxType.register_class_static_fields "TyAbstractOperatorInfo" [];
+  HxType.register_class_instance_fields "TyAliasDefinition" [ "bind"; "body"; "declaration"; "defaultIndex"; "getBody"; "getBoundBody"; "getCanonicalName"; "getDeclaration"; "getParameterIds"; "getSourceSyntax"; "instantiate"; "sealed" ];
+  HxType.register_class_static_fields "TyAliasDefinition" [ "seal" ];
+  HxType.register_class_instance_fields "TyBoundAbstractBinaryOperator" [ "getOperatorInfo"; "getRequiresWriteback"; "getResultConversion"; "getReverseArguments"; "getSourceLeftArgument"; "getSourceLeftParameterType"; "getSourceOperator"; "getSourceRightArgument"; "getSourceRightParameterType"; "operatorInfo"; "requiresWriteback"; "resultConversion"; "reverseArguments"; "sourceLeftArgument"; "sourceOperator"; "sourceRightArgument" ];
+  HxType.register_class_static_fields "TyBoundAbstractBinaryOperator" [];
+  HxType.register_class_instance_fields "TyCallArgumentBinding" [ "assertCurrent"; "functionType"; "getExpectedArguments"; "getFunctionType"; "getOperandKinds"; "getOperandTypes"; "getSemanticKey"; "getSlots"; "nullPolicy"; "operandKinds"; "operandTypes"; "slots"; "substituteTypes" ];
+  HxType.register_class_static_fields "TyCallArgumentBinding" [ "copySlots"; "require" ];
+  HxType.register_class_instance_fields "TyCallableSignature" [ "declaration"; "functionType"; "getDeclaration"; "getFunctionType"; "getMethodTypeParameters"; "getParameters"; "getResultType"; "methodTypeParameters" ];
+  HxType.register_class_static_fields "TyCallableSignature" [ "argumentParameter"; "fromDeclaration"; "fromFunctionValue"; "restElement"; "sourceFunctionType" ];
+  HxType.register_class_instance_fields "TyClassEnv" [ "functions"; "getFunctions"; "getName"; "name" ];
+  HxType.register_class_static_fields "TyClassEnv" [];
+  HxType.register_class_instance_fields "TyClassInfo" [ "declarationForSignature"; "declarationForSource"; "declarations"; "declaredInterfaceTypes"; "dynamicMemberType"; "enumDeclaration"; "fieldInfo"; "fieldType"; "fields"; "getDeclarations"; "getDeclaredInterfaceTypes"; "getDynamicMemberType"; "getEnumDeclaration"; "getFieldInfos"; "getFullName"; "getIdentity"; "getInterfaceTypes"; "getIsEnum"; "getIsExtern"; "getIsInterface"; "getModulePath"; "getNativeName"; "getPublicReflectionName"; "getShortName"; "getSuperType"; "getTypeParameterIds"; "getTypeParameters"; "getVisibility"; "hasField"; "identity"; "instanceMethod"; "instanceMethodCandidates"; "instanceMethodLists"; "instanceMethods"; "interfaceTypes"; "isEnum"; "isExtern"; "isInterface"; "modulePath"; "nativeName"; "properties"; "propertyInfo"; "publicReflectionName"; "shortName"; "staticMethod"; "staticMethodCandidates"; "staticMethodLists"; "staticMethods"; "superType"; "typeParameters"; "visibility" ];
+  HxType.register_class_static_fields "TyClassInfo" [];
+  HxType.register_class_instance_fields "TyClassValueScheme" [ "accepts"; "application"; "getCanonicalDisplay"; "getIdentity"; "getParameters"; "getSemanticKey"; "parameters"; "preview"; "target" ];
+  HxType.register_class_static_fields "TyClassValueScheme" [ "convert"; "select" ];
+  HxType.register_class_instance_fields "TyCompilerTemporaryAllocator" [ "allocate"; "copy"; "functionIdentity"; "generatedNamePrefix"; "nextOrdinal"; "passIdentity" ];
+  HxType.register_class_static_fields "TyCompilerTemporaryAllocator" [];
+  HxType.register_class_instance_fields "TyControlScope" [ "active"; "assertReplayComplete"; "beginReturns"; "copy"; "copyForInference"; "createReplay"; "currentReturns"; "cursor"; "enter"; "exit"; "finishReturns"; "getRoot"; "loopTarget"; "ownerIdentity"; "replay"; "returnStates"; "returnTarget"; "sourceRevision"; "targets"; "unchangedForIndexedSelection" ];
+  HxType.register_class_static_fields "TyControlScope" [ "copyState" ];
+  HxType.register_class_instance_fields "TyControlTarget" [ "getCanonicalIdentity"; "getKind"; "getOwnerIdentity"; "getParent"; "getSourceIdentity"; "kind"; "ordinal"; "ownerIdentity"; "parent"; "sourceIdentity"; "sourceRevision" ];
+  HxType.register_class_static_fields "TyControlTarget" [];
+  HxType.register_class_instance_fields "TyDeclarationId" [ "canonicalKey"; "equals"; "getCanonicalKey"; "toString" ];
+  HxType.register_class_static_fields "TyDeclarationId" [];
+  HxType.register_class_instance_fields "TyDeclarationInfo" [ "getHasBody"; "getIdentity"; "getImplementation"; "getIsDynamic"; "getIsEnumConstructor"; "getIsExtern"; "getIsInline"; "getIsModuleLevel"; "getIsPublic"; "getIsStatic"; "getMacroSignature"; "getMetadata"; "getModulePath"; "getNativeName"; "getNoImportGlobal"; "getOwner"; "getPosition"; "getResolvedTypeParameterConstraints"; "getSignature"; "getSourceDeclaration"; "getTypeParameterConstraints"; "getTypeParameterIds"; "getTypeParameters"; "hasMacroTargetView"; "identity"; "implementation"; "isEnumConstructor"; "isInline"; "isModuleLevel"; "isPublic"; "macroSignature"; "metadata"; "modulePath"; "nativeName"; "owner"; "position"; "requireSupportedImplementation"; "resolvedConstraints"; "signature"; "sourceDeclaration"; "typeParameters" ];
+  HxType.register_class_static_fields "TyDeclarationInfo" [];
+  HxType.register_class_instance_fields "TyDirectivePosition" [];
+  HxType.register_class_static_fields "TyDirectivePosition" [ "find"; "mask"; "position" ];
+  HxType.register_class_instance_fields "TyEnumAbstractConstants" [ "active"; "declarations"; "evaluate"; "owner"; "previous"; "resolve"; "resolved"; "underlying"; "unresolved" ];
+  HxType.register_class_static_fields "TyEnumAbstractConstants" [];
+  HxType.register_class_instance_fields "TyEnumAbstractDomain" [ "getMembers"; "getOwner"; "members"; "owner" ];
+  HxType.register_class_static_fields "TyEnumAbstractDomain" [];
+  HxType.register_class_instance_fields "TyExtensionMethod" [ "candidates"; "declaringProvider"; "getCandidates"; "getDeclaringProvider"; "getMemberName"; "getUsingProvider"; "memberName"; "usingProvider" ];
+  HxType.register_class_static_fields "TyExtensionMethod" [];
+  HxType.register_class_instance_fields "TyFieldConstant" [ "getCanonicalIdentity"; "getKind"; "isEnumValue"; "kind"; "project" ];
+  HxType.register_class_static_fields "TyFieldConstant" [];
+  HxType.register_class_instance_fields "TyFieldInfo" [ "canEmbedCrossModuleValue"; "canonicalKey"; "constant"; "getCanonicalKey"; "getConstant"; "getHasInitializer"; "getHasStorage"; "getIsFinal"; "getIsInline"; "getIsPublic"; "getIsStatic"; "getModulePath"; "getName"; "getNoImportGlobal"; "getOwner"; "getPropertyGet"; "getPropertySet"; "getType"; "hasInitializer"; "hasStorage"; "isFinal"; "isInline"; "isPublic"; "isStatic"; "modulePath"; "name"; "noImportGlobal"; "owner"; "propertyGet"; "propertySet"; "type" ];
+  HxType.register_class_static_fields "TyFieldInfo" [ "directMode" ];
+  HxType.register_class_instance_fields "TyFieldInitializerTypes" [ "active"; "checked"; "configure"; "infer"; "publish"; "register"; "result"; "sources" ];
+  HxType.register_class_static_fields "TyFieldInitializerTypes" [];
+  HxType.register_class_instance_fields "TyFunSig" [ "acceptsArity"; "argNames"; "argOptional"; "argRest"; "args"; "getArgNames"; "getArgOptional"; "getArgRest"; "getArgs"; "getIsStatic"; "getName"; "getPos"; "getReturnType"; "isStatic"; "name"; "pos"; "returnType" ];
+  HxType.register_class_static_fields "TyFunSig" [];
+  HxType.register_class_instance_fields "TyFunctionConstraint" [];
+  HxType.register_class_static_fields "TyFunctionConstraint" [ "accepts"; "isFunctionConstraint"; "isFunctionValue"; "mentions"; "reaches" ];
+  HxType.register_class_instance_fields "TyFunctionEnv" [ "assertReplayComplete"; "controlScope"; "copyForIndexedSelection"; "copyForInference"; "copyWithInference"; "createBodyReplay"; "createNestedFunction"; "currentSourceReturns"; "declaration"; "declareLocal"; "enclosingSymbols"; "enterLexicalScope"; "exitLexicalScope"; "functionBodyForReplay"; "getDeclaration"; "getInference"; "getLocals"; "getName"; "getOwnerIdentity"; "getParams"; "getReturnExprType"; "getReturnType"; "getRootControlTarget"; "getTypeParameters"; "indexedUpdateAllocator"; "indexedUpdateTemporaries"; "inference"; "isSpeculative"; "isStaticContext"; "isUntypedContext"; "locals"; "matchesProtocolSource"; "name"; "ownerIdentity"; "params"; "protocolSource"; "protocolSourceExpression"; "protocolSourceType"; "replayCursor"; "replayLocal"; "replayMode"; "requireControlScope"; "resolveLocal"; "resolveSymbol"; "retainFunctionBody"; "retainedBody"; "returnExprType"; "returnType"; "scopes"; "sealInference"; "setDeclaration"; "speculative"; "staticContext"; "typeParameters"; "unchangedForIndexedSelection"; "untypedContext"; "withEnclosingSymbolsFrom"; "withProtocolSource"; "withReturnTypes"; "withUntyped"; "writtenReturnTypeHint" ];
+  HxType.register_class_static_fields "TyFunctionEnv" [];
+  HxType.register_class_instance_fields "TyFunctionInference" [ "beginIndexedUpdate"; "beginValueReturn"; "bindNullComparison"; "bindReturnedInputs"; "callCaptured"; "callbackArguments"; "callbackBinding"; "callbackContextType"; "canReceiveContext"; "captureMethod"; "capturedCalls"; "classValueTerm"; "classValueUses"; "commitIndexedUpdate"; "completeArrayBranches"; "conditionalArrayResult"; "constrain"; "constrainAssignedField"; "constrainConstructor"; "constrainIndexedAccess"; "constrainInferredCallable"; "constrainMember"; "construct"; "contextParameter"; "contextualCollection"; "declareNamedFunction"; "diagnosticProbe"; "diagnosticProbes"; "directCallType"; "directCalls"; "emptyLiteralOccurrence"; "endValueReturn"; "expressionType"; "extractorResults"; "fork"; "indexedAccess"; "indexedAccesses"; "indexedUpdateOutcome"; "indexedUpdateOutcomes"; "indexedUpdates"; "inferDirectCall"; "inferredArray"; "instantiate"; "instantiateMethod"; "isSealed"; "isUncheckedCallable"; "isUnresolvedInput"; "iteratorProtocolSource"; "iteratorProtocols"; "knownExtractorResult"; "linkAssignedTerm"; "literalTerm"; "localType"; "locals"; "noteReturn"; "occurrence"; "occurrences"; "openCallbackInputs"; "owner"; "receiverCallParameters"; "receiverCalls"; "recordCallbackAlignment"; "recordExtractorResult"; "recordIndexedComputed"; "recordIndexedOutcome"; "recordIndexedResult"; "recordLocal"; "recordReceiverCall"; "recordReceiverResult"; "recordSourceFunction"; "registerOmittedParameter"; "requireDiagnosticProbe"; "seal"; "selfBoundResult"; "selfCallResult"; "selfResult"; "selfResultBoundFirst"; "settleNamedFunction"; "solver"; "sourceFunctionResult"; "sourceFunctionType"; "sourceFunctions"; "sourceTerm"; "speculativeReplay"; "termType"; "unchangedFacts"; "uncheckedCastResult"; "untypedResult"; "valueReturnDepth" ];
+  HxType.register_class_static_fields "TyFunctionInference" [ "classValueSourceKey"; "nonNullableReceiver"; "unchangedArray" ];
+  HxType.register_class_instance_fields "TyFunctionReturnState" [ "copy"; "expected"; "getValues"; "record"; "target"; "values" ];
+  HxType.register_class_static_fields "TyFunctionReturnState" [];
+  HxType.register_class_instance_fields "TyImplicitConversionPlan" [ "actualType"; "apply"; "backingType"; "coreTypeCast"; "expectedType"; "getActualType"; "getExpectedType"; "getKind"; "getScore"; "getViaType"; "isAbstractTo"; "isRepresentationPreservingAbstractConversion"; "kind"; "score"; "viaType" ];
+  HxType.register_class_static_fields "TyImplicitConversionPlan" [ "abstractBindings"; "nullableCompatible"; "select"; "uniqueCompatible" ];
+  HxType.register_class_instance_fields "TyImportedStaticMethod" [ "candidates"; "getCandidates"; "getMemberName"; "getProvider"; "memberName"; "provider" ];
+  HxType.register_class_static_fields "TyImportedStaticMethod" [];
+  HxType.register_class_instance_fields "TyIndexedAccessBinding" [ "arguments"; "conversion"; "declaration"; "fingerprint"; "getArguments"; "owns"; "receiver"; "source" ];
+  HxType.register_class_static_fields "TyIndexedAccessBinding" [];
+  HxType.register_class_instance_fields "TyIndexedComputedResult" [ "admitsSelectedAbstractPlace"; "admitsUnaryAbstractArgument"; "evidence"; "executableConversion"; "getType"; "hasUnaryNullableAbstractStep"; "predecessor"; "query"; "register"; "source"; "storageStep"; "type"; "unaryAbstractPlaceResult"; "unaryAbstractResult"; "unaryNullableOperand"; "validate"; "validateUnaryResult"; "validatesParameter" ];
+  HxType.register_class_static_fields "TyIndexedComputedResult" [ "admittedArgument"; "admittedPlace"; "admittedSelectedAbstractPlace"; "admittedUnaryAbstractArgument"; "admittedUnaryAbstractPlace"; "builtin"; "converted"; "requireComplete"; "selected" ];
+  HxType.register_class_instance_fields "TyIndexedNullableAbstractOperand" [ "admits"; "applied"; "index"; "originalType"; "owner"; "query"; "storage"; "term"; "validate" ];
+  HxType.register_class_static_fields "TyIndexedNullableAbstractOperand" [ "select"; "stripNullable" ];
+  HxType.register_class_instance_fields "TyIndexedUpdateOutcome" [ "admission"; "computed"; "environment"; "finalSources"; "finalTypes"; "getStaticType"; "index"; "payload"; "placeResult"; "projection"; "selection"; "setterInput"; "validate" ];
+  HxType.register_class_static_fields "TyIndexedUpdateOutcome" [];
+  HxType.register_class_instance_fields "TyIndexedUpdatePlan" [ "getterType"; "kind"; "payload"; "placeConversion"; "query"; "setterCall"; "setterConversion"; "setterDeclaration"; "setterSources"; "staticType"; "step" ];
+  HxType.register_class_static_fields "TyIndexedUpdatePlan" [];
+  HxType.register_class_instance_fields "TyIndexedUpdateQuery" [ "authored"; "computedSource"; "fingerprints"; "getterSource"; "kind"; "matchesSource"; "owner"; "placeResultSource"; "setterInputSource"; "setterSource"; "source"; "sources"; "validate" ];
+  HxType.register_class_static_fields "TyIndexedUpdateQuery" [];
+  HxType.register_class_instance_fields "TyIndexedUpdateSelection" [ "binary"; "declarationKeys"; "declarations"; "getter"; "query"; "setter"; "validate" ];
+  HxType.register_class_static_fields "TyIndexedUpdateSelection" [];
+  HxType.register_class_instance_fields "TyIndexedUpdateTrial" [ "candidate"; "committed"; "environmentsUnchanged"; "parent"; "parentUnchanged"; "query" ];
+  HxType.register_class_static_fields "TyIndexedUpdateTrial" [];
+  HxType.register_class_instance_fields "TyInferenceSolver" [ "allocate"; "applyDynamicUses"; "assertOwned"; "baseRevision"; "commit"; "constrain"; "constrainNullableInput"; "dynamicUses"; "field"; "fieldRequirements"; "follow"; "followsNull"; "fork"; "fresh"; "freshClassValueArgument"; "freshEmptyArrayElement"; "freshMethodParameter"; "freshNullLiteralValue"; "freshOmittedParameter"; "freshSelfCallResult"; "freshUncheckedCastResult"; "freshUntypedResult"; "freshWithOrigin"; "hasOmittedInputOrigin"; "indexedElement"; "inferredCallResult"; "inferredCallable"; "isInferredCallableResult"; "isSealed"; "isUncheckedCastResult"; "isUnresolvedInput"; "materialize"; "observeDynamicUse"; "occurs"; "owner"; "parent"; "preview"; "previewDynamicUses"; "publishOpenMethods"; "published"; "requireMutable"; "requireSolved"; "revision"; "seal"; "sealed"; "solutions"; "unify"; "unifyArguments"; "validateCandidate"; "variables"; "visitDynamicUse" ];
+  HxType.register_class_static_fields "TyInferenceSolver" [ "copyTerm"; "fromType"; "isComplete"; "matchingCallableRules"; "matchingStructuralRules"; "structuralRuleKey"; "typeEqual" ];
+  HxType.register_class_instance_fields "TyInferenceVariable" [ "allowsUnknown"; "kind"; "openMethodParameter"; "ordinal"; "owner" ];
+  HxType.register_class_static_fields "TyInferenceVariable" [];
+  HxType.register_class_instance_fields "TyIteratorProtocolSource" [ "acquire"; "assertOwner"; "condition"; "factory"; "fingerprint"; "key"; "kind"; "next"; "owner"; "owns"; "queries"; "queryFingerprint"; "source"; "value" ];
+  HxType.register_class_static_fields "TyIteratorProtocolSource" [];
+  HxType.register_class_instance_fields "TyLocalBinding" [ "getCanonicalIdentity"; "getIdentity"; "getKind"; "getSourceName"; "getType"; "identity"; "kind"; "sourceName"; "type" ];
+  HxType.register_class_static_fields "TyLocalBinding" [];
+  HxType.register_class_instance_fields "TyLocalDeclarationKindTools" [];
+  HxType.register_class_static_fields "TyLocalDeclarationKindTools" [ "canonicalName" ];
+  HxType.register_class_instance_fields "TyLocalId" [ "canonicalKey"; "compilerTemporary"; "declarationKind"; "equals"; "getCanonicalKey"; "getDeclarationKind"; "getOwnerIdentity"; "isCompilerTemporary"; "ownerIdentity"; "toString" ];
+  HxType.register_class_static_fields "TyLocalId" [ "forCompilerTemporary"; "forLoweredDeclaration"; "forSourceDeclaration" ];
+  HxType.register_class_instance_fields "TyMacroCallSignature" [];
+  HxType.register_class_static_fields "TyMacroCallSignature" [ "callSite"; "isExprArray"; "isMacro"; "written" ];
+  HxType.register_class_instance_fields "TyMacroTargetView" [];
+  HxType.register_class_static_fields "TyMacroTargetView" [ "applies"; "declaration"; "rejectsTypeHint"; "typeHint" ];
+  HxType.register_class_instance_fields "TyMethodArgumentOrder" [ "getSlots"; "parameterIndex"; "rankedSources"; "rankedTypes"; "slots"; "sourceContexts"; "sourceCount"; "withoutReceiver" ];
+  HxType.register_class_static_fields "TyMethodArgumentOrder" [ "rankSelectedSlots"; "select" ];
+  HxType.register_class_instance_fields "TyMethodBodyResults" [ "active"; "checked"; "checkedResult"; "configure"; "infer"; "inputRevision"; "methodInputs"; "parameters"; "recordAssumptions"; "result"; "selfBoundCandidate"; "signature" ];
+  HxType.register_class_static_fields "TyMethodBodyResults" [ "sourceFingerprint" ];
+  HxType.register_class_instance_fields "TyMethodGenericBinding" [];
+  HxType.register_class_static_fields "TyMethodGenericBinding" [ "argumentsAreConsistent"; "assignsToBinding"; "bindings"; "boundIntersection"; "closeFromBounds"; "closeFromDependentBounds"; "closeUnreached"; "closeWithDynamicEvidence"; "collect"; "collectThroughConversion"; "constraintFailure"; "evidence"; "failure"; "fillOpen"; "fillOpenBindings"; "fillPart"; "fillParts"; "hasNestedDynamic"; "hasParameter"; "hasUnbound"; "inferableTypeParameters"; "inferenceCallable"; "inlineBindings"; "isAny"; "isInferableParameter"; "maskWildcards"; "openPartsUnknown"; "parameterIdentity"; "reachesOnlyOpenPositions"; "sameTypeConstructor"; "specializeParameters"; "specializeResult"; "structuralArgument"; "substitute"; "substitutedGenericDisplay" ];
+  HxType.register_class_instance_fields "TyMethodInputBatch" [ "changes"; "owner"; "revision"; "trials" ];
+  HxType.register_class_static_fields "TyMethodInputBatch" [];
+  HxType.register_class_instance_fields "TyMethodInputState" [ "commit"; "commitBatch"; "getRevision"; "prepareBatch"; "publishBatch"; "revision"; "signature"; "solutions"; "trial"; "validateBatch"; "validateTrial" ];
+  HxType.register_class_static_fields "TyMethodInputState" [ "fillOpen"; "omitted"; "ownParametersOnly"; "replaceInputs"; "sourceIdentity" ];
+  HxType.register_class_instance_fields "TyMethodInputTrial" [ "changed"; "declaration"; "getSignature"; "inputs"; "owner"; "revision"; "signature"; "sourceIdentity" ];
+  HxType.register_class_static_fields "TyMethodInputTrial" [];
+  HxType.register_class_instance_fields "TyModuleDirective" [ "canonicalIdentity"; "getImportedTypeLocalName"; "getKind"; "getProviders"; "getSingleProvider"; "getSource"; "getStaticLocalName"; "kind"; "providers"; "source" ];
+  HxType.register_class_static_fields "TyModuleDirective" [];
+  HxType.register_class_instance_fields "TyModuleEnv" [ "directives"; "getDirectives"; "getMainClass"; "getPackagePath"; "getResolvedDirectives"; "mainClass"; "packagePath"; "resolvedDirectives" ];
+  HxType.register_class_static_fields "TyModuleEnv" [];
+  HxType.register_class_instance_fields "TyMultiTypePolicy" [ "getParameters"; "parameters" ];
+  HxType.register_class_static_fields "TyMultiTypePolicy" [ "fromMetadata" ];
+  HxType.register_class_instance_fields "TyMultiTypeSelection" [ "assertCurrent"; "callable"; "constructed"; "declaration"; "getCallableType"; "getConstructedType"; "getDeclaration"; "getStorageType"; "owner" ];
+  HxType.register_class_static_fields "TyMultiTypeSelection" [ "follow"; "select" ];
+  HxType.register_class_instance_fields "TyNativeName" [ "conflict"; "getCanonicalIdentity"; "getName"; "hasConflict"; "identity"; "name" ];
+  HxType.register_class_static_fields "TyNativeName" [];
+  HxType.register_class_instance_fields "TyNestedFunctionId" [ "canonicalKey"; "equals"; "getCanonicalKey"; "getOwnerIdentity"; "ownerIdentity" ];
+  HxType.register_class_static_fields "TyNestedFunctionId" [];
+  HxType.register_class_instance_fields "TyNominalInfo" [ "declarationForSignature"; "declarationForSource"; "declarations"; "enumDeclaration"; "fieldInfo"; "fieldType"; "fields"; "getDeclarations"; "getEnumDeclaration"; "getFieldInfos"; "getFullName"; "getIdentity"; "getIsEnum"; "getModulePath"; "getShortName"; "getVisibility"; "hasField"; "identity"; "instanceMethod"; "instanceMethodCandidates"; "instanceMethodLists"; "instanceMethods"; "isEnum"; "modulePath"; "properties"; "propertyInfo"; "shortName"; "staticMethod"; "staticMethodCandidates"; "staticMethodLists"; "staticMethods"; "visibility" ];
+  HxType.register_class_static_fields "TyNominalInfo" [];
+  HxType.register_class_instance_fields "TyNominalTypeId" [ "canonicalName"; "equals"; "getCanonicalName"; "toString" ];
+  HxType.register_class_static_fields "TyNominalTypeId" [];
+  HxType.register_class_instance_fields "TyOpenMethodParameterId" [ "getCanonicalKey"; "getName"; "key"; "name" ];
+  HxType.register_class_static_fields "TyOpenMethodParameterId" [];
+  HxType.register_class_instance_fields "TyPropertyInfo" [ "getGetterName"; "getIsStatic"; "getName"; "getSetterName"; "getType"; "getterAccess"; "hasExplicitGetter"; "hasExplicitSetter"; "isStatic"; "name"; "setterAccess"; "type"; "usesExplicitAccessors" ];
+  HxType.register_class_static_fields "TyPropertyInfo" [];
+  HxType.register_class_instance_fields "TyPublicReflectionName" [ "canonicalIdentity"; "getCanonicalIdentity"; "name"; "owner"; "requireName"; "unavailableReason" ];
+  HxType.register_class_static_fields "TyPublicReflectionName" [];
+  HxType.register_class_instance_fields "TyReceiverCallContext" [ "apply"; "declarationKey"; "fingerprint"; "owns"; "parameters"; "source" ];
+  HxType.register_class_static_fields "TyReceiverCallContext" [ "dynamicContext"; "select" ];
+  HxType.register_class_instance_fields "TyResolvedTypeUse" [ "declarations"; "getDeclarations"; "getPosition"; "getType"; "position"; "type" ];
+  HxType.register_class_static_fields "TyResolvedTypeUse" [];
+  HxType.register_class_instance_fields "TySourceTokenPosition" [];
+  HxType.register_class_static_fields "TySourceTokenPosition" [ "afterParameterList"; "argumentStarts"; "constructorArgumentsOpen"; "firstAtOrAfter"; "hintStartsAt"; "surplusConstructorArgument"; "tokens"; "typeHint" ];
+  HxType.register_class_instance_fields "TySwitchPatternBindings" [];
+  HxType.register_class_static_fields "TySwitchPatternBindings" [ "analyze"; "analyzeOr"; "arrayItemType"; "bindingFact"; "declare"; "effectiveType"; "emptyAnalysis"; "extractorResult"; "literalElements"; "mergeIndependent"; "occurrenceCount"; "sourceNames" ];
+  HxType.register_class_instance_fields "TySymbol" [ "getIdentity"; "getKind"; "getName"; "getStaticsOwner"; "getType"; "identity"; "kind"; "markStaticsOwner"; "name"; "setType"; "staticsOwner"; "toBinding"; "ty" ];
+  HxType.register_class_static_fields "TySymbol" [];
+  HxType.register_class_instance_fields "TyType" [ "aliasDefinition"; "anonymousFields"; "classValueScheme"; "containsComponent"; "display"; "functionParameters"; "functionReturn"; "getAliasDefinition"; "getAnonymousFieldNames"; "getAnonymousFieldTypes"; "getAnonymousFields"; "getCanonicalDisplay"; "getClassValueScheme"; "getDisplay"; "getFunctionArguments"; "getFunctionParameters"; "getFunctionReturn"; "getNominalIdentity"; "getNullableInner"; "getSemanticKey"; "getTypeArguments"; "getTypeParameterIdentity"; "getTypeParameterName"; "getUnresolvedPath"; "hasOpenMethodParameter"; "hasTypeParameter"; "hasUnknownComponent"; "isAbstractMeta"; "isAnonymous"; "isDynamic"; "isFunction"; "isNoNormalCompletion"; "isNullLiteral"; "isNullWrapped"; "isNullable"; "isNumeric"; "isOpenMethodParameter"; "isOpenValue"; "isPrimitive"; "isTypeParameter"; "isUnknown"; "isUnresolved"; "isVoid"; "kind"; "nominalIdentity"; "nullableInner"; "openMethodParameterIdentity"; "semanticKeyInScopes"; "toString"; "typeArguments"; "typeParameterIdentity"; "unresolvedPath"; "unwrapNull"; "withAnonymousTypes"; "withFunctionTypes" ];
+  HxType.register_class_static_fields "TyType" [ "KIND_ABSTRACT_META"; "KIND_ALIAS_APPLICATION"; "KIND_ANONYMOUS"; "KIND_CLASS_VALUE"; "KIND_DYNAMIC"; "KIND_FUNCTION"; "KIND_NOMINAL"; "KIND_NO_NORMAL_COMPLETION"; "KIND_NULL"; "KIND_NULLABLE"; "KIND_OPEN_METHOD_PARAMETER"; "KIND_PRIMITIVE"; "KIND_TYPE_PARAMETER"; "KIND_UNKNOWN"; "KIND_UNRESOLVED"; "abstractMeta"; "aliasApplication"; "anonymous"; "classValue"; "declaredAnonymous"; "dynamicType"; "fromHintText"; "functionParameterFromHint"; "functionSignature"; "functionType"; "genericStart"; "hasWrappingParentheses"; "isConcreteJoinPeer"; "noNormalCompletion"; "nominal"; "nullType"; "nullable"; "openMethodParameter"; "parseAnonymousType"; "parseFunctionType"; "primitive"; "splitFunctionSegments"; "splitTopLevel"; "splitTypeArguments"; "typeParameter"; "unify"; "unifyStructures"; "unknown"; "unresolved" ];
+  HxType.register_class_instance_fields "TyTypeDeclaration" [ "canonicalName"; "context"; "getCanonicalName"; "getContext"; "getKind"; "getModulePath"; "getNominalArity"; "getParameterIds"; "getShortName"; "getUsesBuildMacro"; "getVisibility"; "kind"; "nominalArity"; "parameterIds"; "usesBuildMacro"; "visibility" ];
+  HxType.register_class_static_fields "TyTypeDeclaration" [ "copyContext" ];
+  HxType.register_class_instance_fields "TyTypeDeclarationCatalog" [ "add"; "byModule"; "byName"; "get"; "moduleMember"; "resolve"; "visible" ];
+  HxType.register_class_static_fields "TyTypeDeclarationCatalog" [ "rootQualifiedPath" ];
+  HxType.register_class_instance_fields "TyTypeParameterId" [ "canonicalKey"; "equals"; "getCanonicalKey"; "getName"; "getOrdinal"; "getScopeIdentity"; "name"; "ordinal"; "scopeIdentity"; "toString" ];
+  HxType.register_class_static_fields "TyTypeParameterId" [ "method"; "nestedFunction"; "nominal"; "normalize" ];
+  HxType.register_class_instance_fields "TyTypeSubstitution" [];
+  HxType.register_class_static_fields "TyTypeSubstitution" [ "apply"; "bind"; "collectParameters"; "freeParameterIdentities"; "identity"; "normalize"; "parameterIdentities"; "parameterNames" ];
+  HxType.register_class_instance_fields "TyTypeUseResolution" [ "buildDefinition"; "catalog"; "comparisons"; "constructing"; "declarations"; "definitionFor"; "definitions"; "finish"; "materialize"; "normalize"; "pending"; "remember"; "resolve"; "resolveArrow"; "resolveParsed"; "resolvePath"; "resolveStructuralHint"; "resolveStructure"; "resolveSyntax"; "validateDeclaration" ];
+  HxType.register_class_static_fields "TyTypeUseResolution" [];
+  HxType.register_class_instance_fields "TyTypeUseResolver" [ "catalog"; "resolve"; "resolveParsed"; "validateDeclaration" ];
+  HxType.register_class_static_fields "TyTypeUseResolver" [];
+  HxType.register_class_instance_fields "TyUndeclaredName" [];
+  HxType.register_class_static_fields "TyUndeclaredName" [ "declarationsVisible"; "declaredBySameFile"; "dottedPath"; "hasUnloadedAncestor"; "importDirectives"; "importHxApplies"; "isIdentifierCode"; "isMacroCallee"; "isSpaceCode"; "isUpperStart"; "namedInMacroArgument"; "namesType"; "recordValueName"; "requireStaticReceiver"; "sourceImportsName" ];
+  HxType.register_class_instance_fields "TyUndeclaredValueNames" [ "contextual"; "filePath"; "firstPosition"; "markContextual"; "order"; "record"; "requireDeclared" ];
+  HxType.register_class_static_fields "TyUndeclaredValueNames" [];
+  HxType.register_class_instance_fields "TypedBackendAggregateOccurrence" [ "assertCurrent"; "bodyRevision"; "childTypes"; "children"; "expression"; "fingerprint"; "getChildTypes"; "getChildren"; "getExpression"; "getMapEntries"; "getType"; "mapEntries"; "ownerIdentity"; "type" ];
+  HxType.register_class_static_fields "TypedBackendAggregateOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendArithmeticOccurrence" [ "assertCurrent"; "expression"; "fingerprint"; "left"; "leftType"; "operation"; "owner"; "resultType"; "revision"; "right"; "rightType" ];
+  HxType.register_class_static_fields "TypedBackendArithmeticOccurrence" [ "supports" ];
+  HxType.register_class_instance_fields "TypedBackendArrayAccess" [ "assertCurrent"; "expression"; "fingerprint"; "index"; "indexType"; "kind"; "owner"; "receiver"; "receiverType"; "resultType"; "revision"; "value"; "valueType" ];
+  HxType.register_class_static_fields "TypedBackendArrayAccess" [ "supports" ];
+  HxType.register_class_instance_fields "TypedBackendBitwiseOccurrence" [ "assertCurrent"; "expression"; "fingerprint"; "isConcreteInt"; "left"; "leftType"; "operation"; "owner"; "resultType"; "revision"; "right"; "rightType" ];
+  HxType.register_class_static_fields "TypedBackendBitwiseOccurrence" [ "supports" ];
+  HxType.register_class_instance_fields "TypedBackendCallArgument" [ "assertCurrent"; "expectedIsOptional"; "expectedType"; "expression"; "fingerprint"; "owner"; "revision"; "type" ];
+  HxType.register_class_static_fields "TypedBackendCallArgument" [];
+  HxType.register_class_instance_fields "TypedBackendCaptureCatalog" [ "ascriptions"; "assertCurrent"; "assertOwner"; "bodyIdentity"; "byTarget"; "callableExpressions"; "callableTypes"; "collect"; "entries"; "expressionOrder"; "findCallableExpression"; "getCallableExpressions"; "getExpressions"; "getPlan"; "hasBinaryOperation"; "owner"; "plan"; "projectedFingerprint"; "require"; "requireAscribedClosure"; "requireCallableType"; "scanExpression"; "scanStatement" ];
+  HxType.register_class_static_fields "TypedBackendCaptureCatalog" [ "functionIdentity"; "initializerEntries" ];
+  HxType.register_class_instance_fields "TypedBackendCastOccurrence" [ "assertCurrent"; "bodyRevision"; "expression"; "fingerprint"; "getExpression"; "getOperand"; "getOwnerIdentity"; "getSourceType"; "getTargetType"; "isAnnotation"; "isRepresentationPreserving"; "isUnchecked"; "operand"; "ownerIdentity"; "preservesRepresentation"; "sourceType"; "targetType" ];
+  HxType.register_class_static_fields "TypedBackendCastOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendClassProjection" [ "declaration"; "fieldInitializers"; "findFunction"; "functions"; "getDeclaration"; "getFieldInitializers"; "getFunctions"; "hasSemanticFacts"; "requireSemanticFacts"; "semanticFacts" ];
+  HxType.register_class_static_fields "TypedBackendClassProjection" [];
+  HxType.register_class_instance_fields "TypedBackendClassSemanticFacts" [ "addField"; "addMethod"; "canonicalIdentity"; "classIdentity"; "copyEnumConstructors"; "copyFields"; "copyMethods"; "declarationOwner"; "declaredFieldTypes"; "declaredName"; "dynamicMemberType"; "enumConstructors"; "fieldIndex"; "fields"; "findField"; "findMethod"; "getCanonicalIdentity"; "getClassIdentity"; "getDeclaredName"; "getDynamicMemberType"; "getInterfaceTypes"; "getIsExtern"; "getIsInterface"; "getModuleIdentity"; "getNativeName"; "getNominalKind"; "getSchemaRevision"; "getSuperClassIdentity"; "getSuperType"; "getSuperTypeDisplay"; "getSuperTypeIdentity"; "getTypeParameterIds"; "getTypeParameters"; "interfaceTypes"; "isExtern"; "isInterface"; "methodIndex"; "methods"; "moduleIdentity"; "nativeName"; "nominalKind"; "publicReflectionName"; "requireField"; "requireMethod"; "requirePublicReflectionName"; "superClassIdentity"; "superType"; "superTypeDisplay"; "superTypeIdentity"; "typeParameters" ];
+  HxType.register_class_static_fields "TypedBackendClassSemanticFacts" [ "boolText"; "copyArgument"; "copyField"; "copyMethod"; "hasUnresolvedHeaderType"; "normalize"; "requireDeclaredTypeParameters"; "resolvedMethodResult"; "sameField"; "sameMethod"; "sameTypeParameters" ];
+  HxType.register_class_instance_fields "TypedBackendCollectionControl" [ "assertCurrent"; "expression"; "fingerprint"; "operands"; "operation"; "owner"; "revision" ];
+  HxType.register_class_static_fields "TypedBackendCollectionControl" [];
+  HxType.register_class_instance_fields "TypedBackendCondition" [ "assertCurrent"; "expression"; "fingerprint"; "owner"; "revision"; "type" ];
+  HxType.register_class_static_fields "TypedBackendCondition" [];
+  HxType.register_class_instance_fields "TypedBackendConstructorCatalog" [ "assertExpressions"; "assertOwner"; "bodyRevision"; "entries"; "find"; "getEntries"; "ownerIdentity"; "require" ];
+  HxType.register_class_static_fields "TypedBackendConstructorCatalog" [];
+  HxType.register_class_instance_fields "TypedBackendConstructorOccurrence" [ "application"; "arguments"; "assertCurrent"; "assertOwner"; "bodyRevision"; "constructedType"; "expression"; "findApplication"; "getArguments"; "getConstructedType"; "getExpression"; "getIsSuperCall"; "operandKinds"; "operandTypes"; "ownerIdentity"; "projectedArguments"; "requireApplication"; "requireArgumentBinding"; "sourceIdentity"; "superCall" ];
+  HxType.register_class_static_fields "TypedBackendConstructorOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendDeclarationCatalog" [ "assertRuntimeTypeOperandsAbsent"; "constructorExpressions"; "declaration"; "findFunctionIdentity"; "findInitializer"; "functions"; "getDeclaration"; "initializers"; "requireConstructor"; "runtimeTypeCatalogs" ];
+  HxType.register_class_static_fields "TypedBackendDeclarationCatalog" [];
+  HxType.register_class_instance_fields "TypedBackendEqualityOccurrence" [ "assertCurrent"; "equal"; "expression"; "fingerprint"; "left"; "leftType"; "owner"; "revision"; "right"; "rightType" ];
+  HxType.register_class_static_fields "TypedBackendEqualityOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendFieldInitializerProjection" [ "aggregates"; "arithmeticOperations"; "arrayAccesses"; "assertCurrent"; "assertUninitializedLocal"; "bitwiseOperations"; "bodyRevision"; "callArguments"; "captureCatalog"; "captureCatalogForLookup"; "casts"; "collectionControls"; "conditions"; "constructorCatalog"; "declaration"; "equalities"; "field"; "fieldReadCatalog"; "fields"; "findArithmetic"; "findArrayAccess"; "findBitwise"; "findCallArgument"; "findCallArgumentType"; "findCallableExpression"; "findCast"; "findCondition"; "findConversion"; "findEquality"; "findField"; "findInstanceCall"; "findLambda"; "findMethodUse"; "findNamedPattern"; "findObjectAccess"; "findStringConcatOperandType"; "findTrace"; "findUntyped"; "fingerprint"; "functionConstraintFlows"; "getBodyRevision"; "getConstructorCatalog"; "getDeclaration"; "getExpression"; "getField"; "getFieldReadCatalog"; "getFunctionConstraintArguments"; "getFunctionConstraintFlows"; "getFunctionConstraintLocalWrites"; "getLocalCatalog"; "getResultType"; "getRuntimeTypeCatalog"; "getStableIdentity"; "instanceCalls"; "lambdas"; "localCatalog"; "localWrites"; "lowered"; "methods"; "namedPatterns"; "objectAccesses"; "requireAggregate"; "requireCaptureCatalog"; "requireCollectionControl"; "requireConstructor"; "requireExpression"; "requireLocalWrite"; "requireRuntimeType"; "runtimeTypeCatalog"; "source"; "stableIdentity"; "stringConcats"; "traces"; "verifiedArithmetic"; "verifiedStringConcats" ];
+  HxType.register_class_static_fields "TypedBackendFieldInitializerProjection" [];
+  HxType.register_class_instance_fields "TypedBackendFieldOccurrence" [ "assertCurrent"; "bodyRevision"; "expression"; "field"; "fingerprint"; "getExpression"; "getField"; "getHasPropertyStorageAccess"; "getReceiver"; "getType"; "ownerIdentity"; "propertyStorageAccess"; "receiver"; "type" ];
+  HxType.register_class_static_fields "TypedBackendFieldOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendFieldReadCatalog" [ "byProjectedName"; "entries"; "findByProjectedName"; "getEntries"; "getReservedProjectedNames" ];
+  HxType.register_class_static_fields "TypedBackendFieldReadCatalog" [];
+  HxType.register_class_instance_fields "TypedBackendFieldReadProjection" [ "canonicalIdentity"; "field"; "getCanonicalIdentity"; "getField"; "getProjectedName"; "projectedName" ];
+  HxType.register_class_static_fields "TypedBackendFieldReadProjection" [];
+  HxType.register_class_instance_fields "TypedBackendFunctionProjection" [ "aggregates"; "arithmeticOperations"; "arrayAccesses"; "assertUninitializedLocal"; "bitwiseOperations"; "bodyRevision"; "callArguments"; "captureCatalog"; "captureCatalogForLookup"; "casts"; "collectionControls"; "conditions"; "constructorCatalog"; "declaration"; "defaults"; "equalities"; "fieldReadCatalog"; "fields"; "findArithmetic"; "findArrayAccess"; "findBitwise"; "findCallArgument"; "findCallArgumentType"; "findCallableExpression"; "findCast"; "findCondition"; "findConversion"; "findEquality"; "findField"; "findInstanceCall"; "findLambda"; "findMethodUse"; "findNamedPattern"; "findObjectAccess"; "findStringConcatOperandType"; "findTrace"; "findUntyped"; "functionConstraintFlows"; "getBody"; "getBodyRevision"; "getConstructorCatalog"; "getDeclaration"; "getDefaults"; "getFieldReadCatalog"; "getFunctionConstraintArguments"; "getFunctionConstraintFlows"; "getFunctionConstraintLocalWrites"; "getLocalCatalog"; "getParameterBindingIdentities"; "getParameters"; "getReturnType"; "getRuntimeTypeCatalog"; "getStableIdentity"; "getThisType"; "hasDefaults"; "instanceCalls"; "lambdas"; "localCatalog"; "localWrites"; "lowered"; "methods"; "namedPatterns"; "objectAccesses"; "parameterBindingIdentities"; "requireAggregate"; "requireCaptureCatalog"; "requireCollectionControl"; "requireConstructor"; "requireExpression"; "requireLocalWrite"; "requireRootControlIdentity"; "requireRuntimeType"; "requireSemanticDeclaration"; "requireStatementControl"; "requireThrownValue"; "returnType"; "runtimeTypeCatalog"; "source"; "stableIdentity"; "statementControls"; "stringConcats"; "thisType"; "thrownValues"; "traces"; "verifiedArithmetic"; "verifiedStringConcats" ];
+  HxType.register_class_static_fields "TypedBackendFunctionProjection" [];
+  HxType.register_class_instance_fields "TypedBackendInstanceCallOccurrence" [ "argumentTypes"; "assertCurrent"; "declaration"; "expression"; "fingerprint"; "getArgumentTypes"; "getCall"; "getDeclaration"; "getExpression"; "getProjectedArgumentTypes"; "getReceiverType"; "getResultType"; "owner"; "projectedArgumentTypes"; "receiverType"; "resultType"; "revision" ];
+  HxType.register_class_static_fields "TypedBackendInstanceCallOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendLambdaOccurrence" [ "assertCurrent"; "body"; "bodyType"; "callableType"; "collectReturns"; "expression"; "fingerprint"; "getReturnTypes"; "owner"; "requireReturn"; "returnTypes"; "returns"; "revision" ];
+  HxType.register_class_static_fields "TypedBackendLambdaOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendLocalCatalog" [ "byIdentity"; "byProjectedName"; "catchUses"; "entries"; "findByIdentity"; "findByProjectedName"; "findCatchUse"; "getEntries"; "projectedName" ];
+  HxType.register_class_static_fields "TypedBackendLocalCatalog" [];
+  HxType.register_class_instance_fields "TypedBackendLocalProjection" [ "binding"; "getBinding"; "getProjectedName"; "projectedName" ];
+  HxType.register_class_static_fields "TypedBackendLocalProjection" [];
+  HxType.register_class_instance_fields "TypedBackendLocalWrite" [ "assertCurrent"; "binding"; "expression"; "fingerprint"; "owner"; "projectedName"; "revision"; "sourceType" ];
+  HxType.register_class_static_fields "TypedBackendLocalWrite" [ "matchesExpression" ];
+  HxType.register_class_instance_fields "TypedBackendMethodOccurrence" [ "assertCurrent"; "callableType"; "declaration"; "expression"; "fingerprint"; "getCallableType"; "getDeclaration"; "getExpression"; "getReceiverType"; "getUse"; "owner"; "receiverType"; "revision"; "use" ];
+  HxType.register_class_static_fields "TypedBackendMethodOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendModuleProjection" [ "assertRuntimeTypeOperandsAbsent"; "classes"; "declaration"; "findClass"; "getClasses"; "getDeclaration" ];
+  HxType.register_class_static_fields "TypedBackendModuleProjection" [];
+  HxType.register_class_instance_fields "TypedBackendNamedPattern" [ "assertCurrent"; "identity"; "owner"; "pattern"; "revision"; "selection" ];
+  HxType.register_class_static_fields "TypedBackendNamedPattern" [ "inExpression"; "inStatement" ];
+  HxType.register_class_instance_fields "TypedBackendObjectAccess" [ "assertCurrent"; "expression"; "field"; "fingerprint"; "kind"; "owner"; "placeType"; "receiver"; "resultType"; "revision"; "value"; "valueType" ];
+  HxType.register_class_static_fields "TypedBackendObjectAccess" [ "fieldDestination"; "supports"; "writtenPlaceType" ];
+  HxType.register_class_instance_fields "TypedBackendReturnOccurrence" [ "assertCurrent"; "belongsTo"; "expression"; "fingerprint"; "owner"; "revision"; "source"; "type" ];
+  HxType.register_class_static_fields "TypedBackendReturnOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendRuntimeTypeCatalog" [ "assertMarkers"; "assertOwner"; "assertUnsupportedAbsent"; "bodyRevision"; "entries"; "getEntries"; "ownerIdentity"; "require" ];
+  HxType.register_class_static_fields "TypedBackendRuntimeTypeCatalog" [];
+  HxType.register_class_instance_fields "TypedBackendRuntimeTypeOccurrence" [ "assertCurrent"; "assertOwner"; "bodyRevision"; "expression"; "getExpression"; "getTarget"; "getValue"; "getValueType"; "ownerIdentity"; "target"; "value"; "valueType" ];
+  HxType.register_class_static_fields "TypedBackendRuntimeTypeOccurrence" [];
+  HxType.register_class_instance_fields "TypedBackendSourceWalk" [];
+  HxType.register_class_static_fields "TypedBackendSourceWalk" [ "expression"; "expressionChildren"; "functionDeclaration"; "statement"; "statementChildren" ];
+  HxType.register_class_instance_fields "TypedBackendStatementControl" [ "assertCurrent"; "binding"; "destination"; "fingerprint"; "owner"; "revision"; "statement" ];
+  HxType.register_class_static_fields "TypedBackendStatementControl" [];
+  HxType.register_class_instance_fields "TypedBackendStringConcatOccurrence" [ "assertCurrent"; "expression"; "fingerprint"; "left"; "leftType"; "operandType"; "operation"; "owner"; "revision"; "right"; "rightType" ];
+  HxType.register_class_static_fields "TypedBackendStringConcatOccurrence" [ "supports" ];
+  HxType.register_class_instance_fields "TypedBackendThrownValue" [ "assertCurrent"; "expression"; "fingerprint"; "owner"; "revision"; "type" ];
+  HxType.register_class_static_fields "TypedBackendThrownValue" [];
+  HxType.register_class_instance_fields "TypedBackendTraceOccurrence" [ "argumentTypes"; "arguments"; "assertCurrent"; "expression"; "fingerprint"; "line"; "owner"; "revision" ];
+  HxType.register_class_static_fields "TypedBackendTraceOccurrence" [];
+  HxType.register_class_instance_fields "TypedBodyBuilder" [];
+  HxType.register_class_static_fields "TypedBodyBuilder" [ "alignStructuralTryCatchResults"; "applyCallArgumentConversions"; "buildExpr"; "buildExpression"; "buildExpressions"; "buildFallbackModule"; "buildFunction"; "buildIndexedAccess"; "buildIndexedCall"; "buildIndexedUpdate"; "buildIterable"; "buildLambda"; "buildStatements"; "buildStmt"; "buildStructuralTryArguments"; "compileTimeProbe"; "conditionalBranch"; "convertCallValues"; "declarePatternBindings"; "exactPosition"; "expandStatement"; "expandStructuralStatements"; "expressionPath"; "expressionType"; "fallbackType"; "isCompoundAssignment"; "normalizeProbeText"; "opaqueBlockBody"; "opaqueBlockProbeResult"; "parsedOpaqueBlockStatements"; "recoveredOpaqueBlockStatements"; "recoveredStructuralExpression"; "statementAlwaysExits"; "structuralOpaqueBlock"; "structuralTryCatch"; "successfulProbeInferenceIsDecisive"; "untypedExpression"; "untypedStatement" ];
+  HxType.register_class_instance_fields "TypedBodyFingerprint" [];
+  HxType.register_class_static_fields "TypedBodyFingerprint" [ "addExpression"; "addExpressions"; "addInt"; "addPattern"; "addPatterns"; "addPosition"; "addStatement"; "addStatements"; "addString"; "addStrings"; "addUnaryFixity"; "addUnaryOperator"; "exactExpression"; "exactStatements"; "forExpression"; "forStatements"; "loweredControlName" ];
+  HxType.register_class_instance_fields "TypedBodyInvariant" [];
+  HxType.register_class_static_fields "TypedBodyInvariant" [ "assertBinding"; "assertBindingNames"; "assertCatchUses"; "assertClasses"; "assertExpr"; "assertFunction"; "assertStmt"; "opaqueContainsSemanticSyntax"; "scrubQuotedAndCommentText" ];
+  HxType.register_class_instance_fields "TypedBodyProjectionBuilder" [ "aggregates"; "arithmeticOperations"; "arrayAccesses"; "ascribeCallable"; "bitwiseOperations"; "bodyRevision"; "callArguments"; "callableAscriptions"; "callableExpressions"; "callableReturnTypes"; "casts"; "collectionControls"; "conditions"; "constructors"; "currentReturnType"; "enterCallable"; "equalities"; "exitCallable"; "fields"; "functionConstraintFlows"; "getAggregates"; "getArithmeticOperations"; "getArrayAccesses"; "getBitwiseOperations"; "getCallArguments"; "getCallableAscriptions"; "getCallableExpressions"; "getCasts"; "getCollectionControls"; "getConditions"; "getEqualities"; "getFields"; "getFunctionConstraintFlows"; "getInstanceCalls"; "getLambdas"; "getLocalWrites"; "getMethods"; "getNamedPatterns"; "getObjectAccesses"; "getStatementControls"; "getStringConcats"; "getThisType"; "getThrownValues"; "getTraces"; "instanceCalls"; "lambdas"; "localWrites"; "methods"; "namedPatterns"; "objectAccesses"; "observeFunctionConstraintFlow"; "observeFunctionConstraintFlows"; "ownerIdentity"; "projectAggregate"; "projectArrayAccess"; "projectBinary"; "projectCallArguments"; "projectCallableExpression"; "projectCast"; "projectCollectionControl"; "projectCondition"; "projectConstructor"; "projectField"; "projectInstanceCall"; "projectLambda"; "projectLocalWrite"; "projectMethod"; "projectNamedPatterns"; "projectObjectAccess"; "projectReturn"; "projectRuntimeType"; "projectStatementControl"; "projectStringCompound"; "projectThis"; "projectThrownValue"; "projectTrace"; "returns"; "runtimeTypes"; "seal"; "sealed"; "statementControls"; "stringConcats"; "thisType"; "thisTypeConflict"; "thrownValues"; "traces" ];
+  HxType.register_class_static_fields "TypedBodyProjectionBuilder" [];
+  HxType.register_class_instance_fields "TypedBodySource" [];
+  HxType.register_class_static_fields "TypedBodySource" [ "addBinding"; "ascribeCallable"; "blockExpression"; "callableSignature"; "callableTypeHint"; "canonicalTypeHint"; "classDeclaration"; "classProjection"; "collectExpressionBindings"; "collectExpressionFieldReads"; "collectStatementBindings"; "collectStatementFieldReads"; "condition"; "constantTypeReceiver"; "containsAliasSpelling"; "containsNominalType"; "exactProjectedName"; "exactProjectedNames"; "expression"; "expressionTail"; "fieldDeclaration"; "fieldInitializerProjection"; "fieldReadCatalog"; "functionDeclaration"; "functionProjection"; "localCatalog"; "moduleDeclarationCatalog"; "moduleProjection"; "optionalLambdaCall"; "projectExpression"; "projectFieldRead"; "projectPattern"; "projectPatterns"; "projectedClassDeclaration"; "projectedModuleDeclaration"; "projectedPatternBinding"; "projectedTypeHint"; "resolvedNameWhenAliased"; "resolvedTypeExpression"; "simpleTypeName"; "sourcePosition"; "sourceTypeBase"; "statement"; "statements"; "variableTypeHint" ];
+  HxType.register_class_instance_fields "TypedCallResolution" [ "argumentConversions"; "declaration"; "expectedArguments"; "extensionProvider"; "getArgumentConversions"; "getDeclaration"; "getExpectedArguments"; "getExtensionProvider"; "getNamedArguments"; "getRequiresOwnerQualification"; "getTargetScope"; "namedArguments"; "requiresOwnerQualification"; "targetScope" ];
+  HxType.register_class_static_fields "TypedCallResolution" [];
+  HxType.register_class_instance_fields "TypedCaptureBinding" [ "binding"; "creation"; "functionIdentity"; "getCanonicalIdentity"; "isRepeated"; "occurrence"; "slot" ];
+  HxType.register_class_static_fields "TypedCaptureBinding" [];
+  HxType.register_class_instance_fields "TypedCaptureFunction" [ "captures"; "capturesReceiver"; "controlTargetIdentity"; "directCaptures"; "directReceiver"; "getCaptures"; "getDirectCaptures"; "identity"; "namedBinding"; "occurrence"; "parentIdentity" ];
+  HxType.register_class_static_fields "TypedCaptureFunction" [];
+  HxType.register_class_instance_fields "TypedCapturePlan" [ "assertCurrent"; "assertInitializerCurrent"; "bindings"; "bodyRevision"; "canonicalIdentity"; "functions"; "getBindings"; "getCanonicalIdentity"; "getFunctionExpressions"; "getFunctions"; "occurrences"; "ownerIdentity"; "receiverOwner"; "receiverType"; "requireFunction"; "sourceBodyRevision" ];
+  HxType.register_class_static_fields "TypedCapturePlan" [ "afterInitializerLowering"; "afterLowering"; "analyze"; "analyzeInitializer"; "functionInput"; "initializerInput" ];
+  HxType.register_class_instance_fields "TypedCatchUse" [ "binding"; "conversion"; "getCanonicalIdentity"; "payload"; "target"; "view" ];
+  HxType.register_class_static_fields "TypedCatchUse" [ "requireProvider"; "resolve" ];
+  HxType.register_class_instance_fields "TypedClass" [ "declaredFieldTypes"; "fieldInitializers"; "fields"; "functions"; "getDeclaredFieldTypes"; "getFieldInitializers"; "getFields"; "getFunctions"; "getResolvedExtends"; "getResolvedImplements"; "getResolvedInterfaceExtends"; "getSemanticInfo"; "getSourceDeclaration"; "resolvedExtends"; "resolvedImplements"; "resolvedInterfaceExtends"; "semanticInfo"; "sourceDeclaration"; "withFunctions"; "withMembers" ];
+  HxType.register_class_static_fields "TypedClass" [];
+  HxType.register_class_instance_fields "TypedConstructorApplication" [ "argumentBinding"; "assertResult"; "callableSignature"; "constructedType"; "declaration"; "forwardedTypes"; "getCallableSignature"; "getConstructedType"; "getDeclaration"; "getForwardedTypes"; "getMultiTypeConstruction"; "getOwnerArguments"; "getOwnerType"; "getParameterTypes"; "getSemanticKey"; "getUnderlyingType"; "multiType"; "ownerArguments"; "ownerType"; "parameterTypes"; "requireArgumentBinding"; "specialize"; "underlyingType" ];
+  HxType.register_class_static_fields "TypedConstructorApplication" [];
+  HxType.register_class_instance_fields "TypedConstructorPath" [ "assertOwner"; "constructed"; "forwarded"; "getForwardedTypes"; "getOwner"; "getOwnerType"; "owner"; "ownerType" ];
+  HxType.register_class_static_fields "TypedConstructorPath" [ "inheritedSignature"; "select" ];
+  HxType.register_class_instance_fields "TypedControlLowering" [ "activeLoop"; "assignment"; "collectionComprehension"; "compoundAssignment"; "conditional"; "constructorBody"; "declaration"; "didLower"; "discard"; "forIterable"; "group"; "hasTargetScope"; "nextTemporary"; "owner"; "patternLoopTargets"; "plain"; "repeatedCondition"; "repeatedStatement"; "requireThisDestination"; "retainAddressOperand"; "retainDestination"; "retainInvocationCallee"; "rootTarget"; "sourceFunction"; "statement"; "statements"; "stepStatements"; "switchValue"; "temporary"; "tryValue"; "untypedContext"; "value" ];
+  HxType.register_class_static_fields "TypedControlLowering" [ "fieldInitializer"; "functionBody"; "isEnumConstructorSelection"; "passIdentity"; "statementCompletes" ];
+  HxType.register_class_instance_fields "TypedDeclaredFieldTypes" [ "assertCurrent"; "assertOwner"; "entries"; "owner"; "typeFor" ];
+  HxType.register_class_static_fields "TypedDeclaredFieldTypes" [];
+  HxType.register_class_instance_fields "TypedExactCallSource" [];
+  HxType.register_class_static_fields "TypedExactCallSource" [ "decodeInstance"; "encodeInstance"; "ordinaryInstanceCall" ];
+  HxType.register_class_instance_fields "TypedExactEnumConstructorSource" [];
+  HxType.register_class_static_fields "TypedExactEnumConstructorSource" [ "decode"; "encode"; "marker"; "ordinaryCall" ];
+  HxType.register_class_instance_fields "TypedExactStaticCallSource" [];
+  HxType.register_class_static_fields "TypedExactStaticCallSource" [ "decode"; "encode"; "ordinaryCall" ];
+  HxType.register_class_instance_fields "TypedExpr" [ "argumentBinding"; "assertArgumentBinding"; "boolValue"; "catchUses"; "constructorApplication"; "controlTarget"; "declaration"; "expressions"; "extensionProvider"; "fieldInfo"; "floatValue"; "getArgumentBinding"; "getBoolValue"; "getCatchUses"; "getConstructorApplication"; "getControlTarget"; "getDeclaration"; "getExpressions"; "getExtensionProvider"; "getFieldInfo"; "getFloatValue"; "getHasPropertyStorageAccess"; "getIntValue"; "getLambdaSignature"; "getLocalBindings"; "getNamedArguments"; "getOpaqueKind"; "getPatterns"; "getPosition"; "getRequiresOwnerQualification"; "getRuntimeTypeTarget"; "getSourceCatches"; "getSourceFunction"; "getSwitchBranches"; "getSwitchGuards"; "getSwitchHasExhaustiveCoverage"; "getSwitchPatterns"; "getTag"; "getTexts"; "getType"; "getUnaryFixity"; "getUnaryOperator"; "getVariableIsFinal"; "getVariableIsStatic"; "getWhileKind"; "hasUnresolvedAbstractReceiver"; "intValue"; "isRepresentationPreservingCast"; "lambdaSignature"; "localBindings"; "namedArguments"; "opaqueKind"; "patterns"; "position"; "runtimeTypeTarget"; "sourceCatches"; "sourceFunction"; "switchPatterns"; "tag"; "texts"; "type"; "unaryFixity"; "unaryOperator"; "withCatchUses"; "withControlTarget"; "withExpressions"; "withInlineTypes"; "withNamedArguments"; "withPropertyStorageAccess"; "withSwitchPatterns"; "withType" ];
+  HxType.register_class_static_fields "TypedExpr" [ "anonymous"; "arrayAccess"; "arrayAppend"; "arrayComprehension"; "arrayDecl"; "assign"; "binary"; "block"; "boolLiteral"; "breakExpr"; "call"; "castValue"; "checkType"; "compoundAssign"; "continueExpr"; "controlBranch"; "controlFor"; "controlPatternAttempts"; "controlRegion"; "controlSwitch"; "controlTry"; "controlWhile"; "enumValue"; "featureDefinition"; "featureSelection"; "fieldRead"; "fixedRange"; "floatLiteral"; "functionValueCall"; "instanceMethodRead"; "intLiteral"; "iteratorProtocol"; "lambda"; "localRead"; "macroExpr"; "macroType"; "mapInsert"; "metadata"; "nameRead"; "newValue"; "nullSafeFieldRead"; "nullValue"; "opaque"; "operandKinds"; "operandTypes"; "parenthesized"; "privateAccess"; "range"; "returnExpr"; "runtimeTypeTest"; "runtimeTypeValue"; "sourceFor"; "sourceFunctionExpr"; "sourceGroup"; "sourceIf"; "sourceTry"; "staticMethodRead"; "stringLiteral"; "superConstructorCall"; "superValue"; "switchExpr"; "targetScope"; "temporary"; "ternary"; "thisValue"; "throwExpr"; "traceCall"; "unary"; "unresolvedAbstractFieldRead"; "untypedValue"; "variableDeclaration"; "variableDeclarations"; "whileExpr" ];
+  HxType.register_class_instance_fields "TypedFieldInitializer" [ "expression"; "field"; "getExpression"; "getField" ];
+  HxType.register_class_static_fields "TypedFieldInitializer" [];
+  HxType.register_class_instance_fields "TypedFunction" [ "assertParsedBodyCurrent"; "authoredDeclaration"; "body"; "declaration"; "defaults"; "environment"; "getAuthoredDeclaration"; "getBody"; "getDeclaration"; "getDefaults"; "getEnvironment"; "getOwnerName"; "getSourceDeclaration"; "getSourceOrdinal"; "getStableIdentity"; "isBodyOmitted"; "ownerName"; "sourceArgumentsIdentity"; "sourceBodyIdentity"; "sourceDeclaration"; "sourceOrdinal"; "withBody"; "withOmittedBody" ];
+  HxType.register_class_static_fields "TypedFunction" [ "stableIdentityFor" ];
+  HxType.register_class_instance_fields "TypedFunctionBody" [ "getSourceFingerprint"; "getStatements"; "sourceFingerprint"; "statements" ];
+  HxType.register_class_static_fields "TypedFunctionBody" [];
+  HxType.register_class_instance_fields "TypedFunctionConstraintFlows" [];
+  HxType.register_class_static_fields "TypedFunctionConstraintFlows" [ "isExactFunctionArray"; "localFlow"; "ofNode" ];
+  HxType.register_class_instance_fields "TypedFunctionDefault" [ "expression"; "getExpression"; "getParameterIndex"; "parameterIndex" ];
+  HxType.register_class_static_fields "TypedFunctionDefault" [];
+  HxType.register_class_instance_fields "TypedGuardedPatternPlan" [ "addColumn"; "canCompleteNormally"; "caseCanCompleteNormally"; "caseCompletion"; "columns"; "compile"; "exhaustive"; "getCanCompleteNormally"; "getColumns"; "getHasExhaustiveCoverage"; "getPatterns"; "getRoot"; "getSemanticKey"; "namedPatterns"; "namedSelections"; "observe"; "patterns"; "root"; "test" ];
+  HxType.register_class_static_fields "TypedGuardedPatternPlan" [ "alternatives"; "capture"; "fromSelected"; "replace"; "replaceColumns"; "sameTest"; "usesValue" ];
+  HxType.register_class_instance_fields "TypedIndexedUpdateLowering" [ "allocator"; "computed"; "helperCall"; "input"; "keySource"; "lower"; "plan"; "receiverSource"; "requireSavedKeyFitsSetter"; "rightOperand"; "rightSource"; "save"; "selectedCall"; "steps"; "unsupported"; "view"; "written" ];
+  HxType.register_class_static_fields "TypedIndexedUpdateLowering" [ "build"; "repeatableReceiver"; "voidType" ];
+  HxType.register_class_instance_fields "TypedIteratorProtocol" [];
+  HxType.register_class_static_fields "TypedIteratorProtocol" [ "assertProtocol"; "lower"; "lowerExpression"; "pairField"; "prepare"; "protocol"; "receiver"; "structuralCall" ];
+  HxType.register_class_instance_fields "TypedMemberResolution" [ "fieldRead"; "isUnresolvedAbstractField"; "nameRead"; "nonRuntimeQualifierRead"; "value" ];
+  HxType.register_class_static_fields "TypedMemberResolution" [ "field"; "instanceMethod"; "method"; "unresolvedAbstractField" ];
+  HxType.register_class_instance_fields "TypedModule" [ "assertBodyRevisionCurrent"; "backendDeclarationCatalog"; "backendProjection"; "conditionalCompilation"; "env"; "findBackendFieldInitializer"; "findBackendFunctionProjection"; "generatedDeclarations"; "getBackendDeclaration"; "getBackendProjection"; "getConditionalCompilation"; "getEnv"; "getGeneratedDeclarations"; "getParsed"; "getPythonStructureDeclaration"; "getRevision"; "getSourceOrigin"; "getTypedClasses"; "parsed"; "requireBackendDeclarationCatalog"; "revision"; "sourceOrigin"; "typedClasses"; "withTypedClasses" ];
+  HxType.register_class_static_fields "TypedModule" [ "syntheticSourceOrigin" ];
+  HxType.register_class_instance_fields "TypedMultiTypeConstruction" [ "apply"; "binding"; "getSemanticKey"; "selection" ];
+  HxType.register_class_static_fields "TypedMultiTypeConstruction" [];
+  HxType.register_class_instance_fields "TypedNamedCallBinding" [ "arguments"; "assertCurrent"; "declaration"; "declarationSignature"; "extensionProvider"; "getArguments"; "getDeclaration"; "getSemanticKey"; "substituteTypes" ];
+  HxType.register_class_static_fields "TypedNamedCallBinding" [];
+  HxType.register_class_instance_fields "TypedNamedCallPlan" [ "declaration"; "extensionProvider"; "getExpectedArguments"; "index"; "order"; "parameterTypes"; "publish"; "signature"; "sources" ];
+  HxType.register_class_static_fields "TypedNamedCallPlan" [ "mentionsDynamic" ];
+  HxType.register_class_instance_fields "TypedNamedPattern" [ "getKind"; "getSemanticKey"; "kind" ];
+  HxType.register_class_static_fields "TypedNamedPattern" [];
+  HxType.register_class_instance_fields "TypedRepeatedCondition" [];
+  HxType.register_class_static_fields "TypedRepeatedCondition" [ "build" ];
+  HxType.register_class_instance_fields "TypedRuntimeTypeProjectionBuilder" [ "bodyRevision"; "entries"; "ownerIdentity"; "project"; "seal"; "sealed" ];
+  HxType.register_class_static_fields "TypedRuntimeTypeProjectionBuilder" [];
+  HxType.register_class_instance_fields "TypedRuntimeTypeSource" [];
+  HxType.register_class_static_fields "TypedRuntimeTypeSource" [ "inExpression"; "inFunction"; "inStatements"; "isMarker" ];
+  HxType.register_class_instance_fields "TypedRuntimeTypeTarget" [ "getDeclarationIdentity"; "getInstanceType"; "getKind"; "getSemanticKey"; "getSourceSpelling"; "getValueType"; "kind"; "requireCoreReflectionName"; "requireDeclarationIdentity"; "sourceSpelling" ];
+  HxType.register_class_static_fields "TypedRuntimeTypeTarget" [];
+  HxType.register_class_instance_fields "TypedStatementControl" [];
+  HxType.register_class_static_fields "TypedStatementControl" [ "expression"; "loopTarget"; "region" ];
+  HxType.register_class_instance_fields "TypedStmt" [ "catchNames"; "catchTypeHints"; "catchUses"; "controlTarget"; "expressions"; "getCatchNames"; "getCatchTypeHints"; "getCatchUses"; "getControlTarget"; "getExpressions"; "getLocalBindings"; "getMetadata"; "getNames"; "getPatterns"; "getPosition"; "getStatements"; "getSwitchGuards"; "getSwitchHasExhaustiveCoverage"; "getSwitchPatterns"; "getTag"; "localBindings"; "metadata"; "names"; "patterns"; "position"; "statements"; "switchHasExhaustiveCoverage"; "switchPatterns"; "tag"; "withCatchUses"; "withChildren"; "withControlTarget"; "withSwitchPatterns" ];
+  HxType.register_class_static_fields "TypedStmt" [ "block"; "breakStmt"; "continueStmt"; "doWhile"; "expressionStmt"; "forIn"; "forKeyValue"; "ifStmt"; "returnValue"; "returnVoid"; "switchStmt"; "throwStmt"; "tryStmt"; "variable"; "whileStmt" ];
+  HxType.register_class_instance_fields "TypedSwitchPatterns" [ "assertInput"; "getSelections"; "getSemanticKey"; "input"; "inputKey"; "projectPayloads"; "selections"; "sourceIdentity"; "substituteTypes"; "writtenShapes" ];
+  HxType.register_class_static_fields "TypedSwitchPatterns" [ "identity"; "named"; "writtenShape" ];
+  HxType.register_class_instance_fields "TyperContext" [ "classFullName"; "classIsOrExtends"; "currentClass"; "directives"; "expectedEnumAbstractValueField"; "expectedEnumConstructorField"; "expectedEnumConstructorMethod"; "extensionMethods"; "filePath"; "getClassFullName"; "getDirectives"; "getFilePath"; "getIndex"; "getModulePath"; "getPackagePath"; "getResolvedDirectives"; "hasDeclarationLoader"; "hasDefine"; "hasLoader"; "importedEnums"; "importedModuleFunction"; "importedModuleLacksType"; "importedStaticField"; "importedStaticMethod"; "importsLocalName"; "index"; "inferredReturnTypes"; "instanceField"; "instanceMethodOwner"; "isMacroModule"; "loader"; "loweredQuotation"; "loweredQuotations"; "moduleEnumAbstractValueField"; "moduleEnumConstructorField"; "moduleEnumConstructorMethod"; "modulePath"; "namesModule"; "omitsMacroBodies"; "packagePath"; "recordInferredReturnType"; "refinedMethodReturnType"; "resolveCoreProvider"; "resolvePrimitiveProvider"; "resolveType"; "resolveTypeDeclaration"; "resolveTypeUse"; "resolvedDirectives"; "resolvedProvider"; "superclass"; "typeUsingProviders" ];
+  HxType.register_class_static_fields "TyperContext" [ "asClass"; "expectedEnumAbstract"; "expectedEnumOwner" ];
+  HxType.register_class_instance_fields "TyperError" [ "filePath"; "getFilePath"; "getMessage"; "getPos"; "message"; "pos"; "toString" ];
+  HxType.register_class_static_fields "TyperError" [];
+  HxType.register_class_instance_fields "TyperIndex" [ "addNominal"; "addResolvedModule"; "addResolvedModules"; "buildMacroSeen"; "byFullName"; "byShortName"; "bySourceClass"; "catalogOperators"; "declarationUsesBuildMacro"; "declaresEnumMember"; "declaresMacroFunction"; "fieldInitializerTypes"; "getAbstractByFullName"; "getBinaryOperators"; "getByFullName"; "getByModulePath"; "getByShortName"; "getDeclaredByModulePath"; "getFieldInitializerTypes"; "getForSourceClass"; "getMethodBodyResults"; "getMethodInputs"; "getParameterBounds"; "getRegisteredModule"; "getTypeUsing"; "getTypedInputRevision"; "getUnaryOperators"; "hasBuildMacro"; "hintPosition"; "identitiesByModulePath"; "identityByFullName"; "identityFromModuleByShortName"; "identityIsPublic"; "indexModule"; "isModulePublished"; "methodBodyResults"; "methodInputs"; "parameterBounds"; "publishResolvedModule"; "publishedModules"; "rawSourceText"; "rawSources"; "rawStaticWildcardHidesType"; "recordTypedInputRevision"; "registerIdentity"; "registerModuleIdentities"; "registerResolvedModules"; "registeredModules"; "resolveNominalProvider"; "resolveTypeDeclaration"; "resolveTypePath"; "resolveTypeUse"; "resolvedStaticWildcardHidesType"; "returnHintAnchor"; "semanticDump"; "semanticType"; "signatureFilePath"; "signatureSource"; "signatureTokenList"; "signatureTokens"; "typeDeclarations"; "typeUseResolver"; "typeUsing"; "typedInputRevisions"; "undeclaredNamesByFile"; "undeclaredValueNames"; "visibilityByFullName" ];
+  HxType.register_class_static_fields "TyperIndex" [ "addMethod"; "build"; "buildHeaders"; "canonicalModulePath"; "classFullNameInModule"; "classifyOperatorExpression"; "compareText"; "declarationSignatureKey"; "expectedModuleNameFromFile"; "hasMetadata"; "hasMetadataNamed"; "hasMetadataWithOrWithoutArguments"; "hidesOriginalNameBehindAlias"; "isBuildMacroMetadata"; "malformedOperator"; "metadataValue"; "metadataValues"; "nominalArity"; "parseOperatorMetadata"; "typeParameters"; "typeVisibleFromModule"; "usesBuildMacro"; "usingPaths" ];
   HxType.register_class_instance_fields "_HxExprVarDecl.HxExprVarDecl_Impl_" [];
   HxType.register_class_static_fields "_HxExprVarDecl.HxExprVarDecl_Impl_" [ "getInitializer"; "getIsFinal"; "getIsStatic"; "getName"; "getPosition"; "getTypeHint"; "invalidMessage"; "make" ];
-  HxType.register_class_instance_fields "haxe.Exception" [ "__exceptionMessage"; "__exceptionStack"; "__nativeException"; "__nativeStack"; "__previousException"; "__shiftStack"; "__skipStack"; "__unshiftStack"; "details"; "get_message"; "get_native"; "get_previous"; "get_stack"; "toString"; "unwrap" ];
+  HxType.register_class_instance_fields "_HxForBinding.HxForBinding_Fields_" [];
+  HxType.register_class_static_fields "_HxForBinding.HxForBinding_Fields_" [ "fromNames"; "names" ];
+  HxType.register_class_instance_fields "_HxLiteralCharacterCode.HxLiteralCharacterCode_Fields_" [];
+  HxType.register_class_static_fields "_HxLiteralCharacterCode.HxLiteralCharacterCode_Fields_" [ "resolve" ];
+  HxType.register_class_instance_fields "_HxMacroBinaryOperator.HxMacroBinaryOperator_Fields_" [];
+  HxType.register_class_static_fields "_HxMacroBinaryOperator.HxMacroBinaryOperator_Fields_" [ "parse"; "render"; "renderOperation" ];
+  HxType.register_class_instance_fields "_HxMacroBlockBoundary.HxMacroBlockBoundary_Fields_" [];
+  HxType.register_class_static_fields "_HxMacroBlockBoundary.HxMacroBlockBoundary_Fields_" [ "missingSourceGroup" ];
+  HxType.register_class_instance_fields "_HxMacroTypeSyntax.HxMacroTypeSyntax_Fields_" [];
+  HxType.register_class_static_fields "_HxMacroTypeSyntax.HxMacroTypeSyntax_Fields_" [ "argumentType"; "convert"; "metadata"; "parameterDeclarations"; "path"; "restType" ];
+  HxType.register_class_instance_fields "_HxOverloadDeclarations.HxOverloadDeclarations_Fields_" [];
+  HxType.register_class_static_fields "_HxOverloadDeclarations.HxOverloadDeclarations_Fields_" [ "forClass" ];
+  HxType.register_class_instance_fields "_HxSourceMacroSyntax.HxSourceMacroSyntax_Fields_" [];
+  HxType.register_class_static_fields "_HxSourceMacroSyntax.HxSourceMacroSyntax_Fields_" [ "definition" ];
+  HxType.register_class_instance_fields "_HxStringEscape.HxStringEscape_Fields_" [];
+  HxType.register_class_static_fields "_HxStringEscape.HxStringEscape_Fields_" [ "read" ];
+  HxType.register_class_instance_fields "_ParsedTypedefIntegrity.ParsedTypedefIntegrity_Fields_" [];
+  HxType.register_class_static_fields "_ParsedTypedefIntegrity.ParsedTypedefIntegrity_Fields_" [ "appendDeclaration"; "appendParameters"; "appendType"; "arguments"; "position"; "strings"; "text" ];
+  HxType.register_class_instance_fields "_TyAliasEquivalence.AliasEquivalenceProof" [ "collect"; "compare"; "definitions"; "used" ];
+  HxType.register_class_static_fields "_TyAliasEquivalence.AliasEquivalenceProof" [ "children" ];
+  HxType.register_class_instance_fields "_TyAliasEquivalence.TyAliasEquivalence_Fields_" [];
+  HxType.register_class_static_fields "_TyAliasEquivalence.TyAliasEquivalence_Fields_" [ "equivalentApplications"; "equivalentTypes" ];
+  HxType.register_class_instance_fields "_TyAliasExpansion.TyAliasExpansion_Fields_" [];
+  HxType.register_class_static_fields "_TyAliasExpansion.TyAliasExpansion_Fields_" [ "containsApplication"; "follow"; "reveal"; "revealForResolution"; "revealNonNullable"; "substitute" ];
+  HxType.register_class_instance_fields "_TyAnonymousField.TyAnonymousField_Fields_" [];
+  HxType.register_class_static_fields "_TyAnonymousField.TyAnonymousField_Fields_" [ "copy"; "display"; "inferred"; "semanticKey"; "valueType"; "withType" ];
+  HxType.register_class_instance_fields "_TyAssignmentCompatibility.TyAssignmentCompatibility_Fields_" [];
+  HxType.register_class_static_fields "_TyAssignmentCompatibility.TyAssignmentCompatibility_Fields_" [ "classify"; "classifyRestSpread"; "functions"; "incomplete"; "invariantEqual"; "nominalArguments"; "restParameter"; "sameType" ];
+  HxType.register_class_instance_fields "_TyBooleanSwitchCoverage.TyBooleanSwitchCoverage_Fields_" [];
+  HxType.register_class_static_fields "_TyBooleanSwitchCoverage.TyBooleanSwitchCoverage_Fields_" [ "proves" ];
+  HxType.register_class_instance_fields "_TyCallAlignment.TyCallAlignment_Fields_" [];
+  HxType.register_class_static_fields "_TyCallAlignment.TyCallAlignment_Fields_" [ "align" ];
+  HxType.register_class_instance_fields "_TyCallArgumentProjection.TyCallArgumentProjection_Fields_" [];
+  HxType.register_class_static_fields "_TyCallArgumentProjection.TyCallArgumentProjection_Fields_" [ "project" ];
+  HxType.register_class_instance_fields "_TyCallValidation.TyCallValidation_Fields_" [];
+  HxType.register_class_static_fields "_TyCallValidation.TyCallValidation_Fields_" [ "describeFailure"; "validate" ];
+  HxType.register_class_instance_fields "_TyCallbackArgumentContext.TyCallbackArgumentContext_Fields_" [];
+  HxType.register_class_static_fields "_TyCallbackArgumentContext.TyCallbackArgumentContext_Fields_" [ "align"; "compatible"; "dynamicInputTypes"; "publish"; "publishSelected"; "publishSlots"; "resolve"; "sourceOmittedInputsMatch" ];
+  HxType.register_class_instance_fields "_TyCallerConstraintProof.TyCallerConstraintProof_Fields_" [];
+  HxType.register_class_static_fields "_TyCallerConstraintProof.TyCallerConstraintProof_Fields_" [ "accepts" ];
+  HxType.register_class_instance_fields "_TyClassRelationships.TyClassRelationships_Fields_" [];
+  HxType.register_class_static_fields "_TyClassRelationships.TyClassRelationships_Fields_" [ "resolve" ];
+  HxType.register_class_instance_fields "_TyDefaultEnumExtensions.TyDefaultEnumExtensions_Fields_" [];
+  HxType.register_class_static_fields "_TyDefaultEnumExtensions.TyDefaultEnumExtensions_Fields_" [ "findProvider"; "providerPath" ];
+  HxType.register_class_instance_fields "_TyDirectGenericCallConstraints.TyDirectGenericCallConstraints_Fields_" [];
+  HxType.register_class_static_fields "_TyDirectGenericCallConstraints.TyDirectGenericCallConstraints_Fields_" [ "constrain"; "element" ];
+  HxType.register_class_instance_fields "_TyEmptyObjectConstraint.TyEmptyObjectConstraint_Fields_" [];
+  HxType.register_class_static_fields "_TyEmptyObjectConstraint.TyEmptyObjectConstraint_Fields_" [ "accepts" ];
+  HxType.register_class_instance_fields "_TyEmptySourceGroup.TyEmptySourceGroup_Fields_" [];
+  HxType.register_class_static_fields "_TyEmptySourceGroup.TyEmptySourceGroup_Fields_" [ "functionBody"; "isEmpty" ];
+  HxType.register_class_instance_fields "_TyEnumPatternArguments.TyEnumPatternArguments_Fields_" [];
+  HxType.register_class_static_fields "_TyEnumPatternArguments.TyEnumPatternArguments_Fields_" [ "acceptsArity"; "hasWildcardSuffix"; "resolve" ];
+  HxType.register_class_instance_fields "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_" [];
+  HxType.register_class_static_fields "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_" [ "accepts" ];
+  HxType.register_class_instance_fields "_TyFieldAssignment.TyFieldAssignment_Fields_" [];
+  HxType.register_class_static_fields "_TyFieldAssignment.TyFieldAssignment_Fields_" [ "check"; "explicitlyUntyped" ];
+  HxType.register_class_instance_fields "_TyFunctionParameter.TyFunctionParameter_Fields_" [];
+  HxType.register_class_static_fields "_TyFunctionParameter.TyFunctionParameter_Fields_" [ "copy"; "declarationBodyType"; "isNullDefault"; "normalizeRest"; "withType" ];
+  HxType.register_class_instance_fields "_TyInferenceAbstractDestination.TyInferenceAbstractDestination_Fields_" [];
+  HxType.register_class_static_fields "_TyInferenceAbstractDestination.TyInferenceAbstractDestination_Fields_" [ "constrain" ];
+  HxType.register_class_instance_fields "_TyInferenceAbstractInput.TyInferenceAbstractInput_Fields_" [];
+  HxType.register_class_static_fields "_TyInferenceAbstractInput.TyInferenceAbstractInput_Fields_" [ "constrain" ];
+  HxType.register_class_instance_fields "_TyInferenceAbstractOutput.TyInferenceAbstractOutput_Fields_" [];
+  HxType.register_class_static_fields "_TyInferenceAbstractOutput.TyInferenceAbstractOutput_Fields_" [ "constrain" ];
+  HxType.register_class_instance_fields "_TyInferenceNominalContext.TyInferenceNominalContext_Fields_" [];
+  HxType.register_class_static_fields "_TyInferenceNominalContext.TyInferenceNominalContext_Fields_" [ "view" ];
+  HxType.register_class_instance_fields "_TyInferenceSubstitution.TyInferenceSubstitution_Fields_" [];
+  HxType.register_class_static_fields "_TyInferenceSubstitution.TyInferenceSubstitution_Fields_" [ "apply" ];
+  HxType.register_class_instance_fields "_TyMetadataOverloadOrder.TyMetadataOverloadOrder_Fields_" [];
+  HxType.register_class_static_fields "_TyMetadataOverloadOrder.TyMetadataOverloadOrder_Fields_" [ "accept" ];
+  HxType.register_class_instance_fields "_TyMethodGenericBinding.TyBoundArguments" [ "open"; "types" ];
+  HxType.register_class_static_fields "_TyMethodGenericBinding.TyBoundArguments" [];
+  HxType.register_class_instance_fields "_TyNominalAncestor.TyNominalAncestor_Fields_" [];
+  HxType.register_class_static_fields "_TyNominalAncestor.TyNominalAncestor_Fields_" [ "view" ];
+  HxType.register_class_instance_fields "_TyNominalApplication.TyNominalApplication_Fields_" [];
+  HxType.register_class_static_fields "_TyNominalApplication.TyNominalApplication_Fields_" [ "applyType"; "dynamicMemberType"; "fieldType"; "parameterIds"; "receiverBindings"; "signature" ];
+  HxType.register_class_instance_fields "_TyNullArgument.TyNullArgument_Fields_" [];
+  HxType.register_class_static_fields "_TyNullArgument.TyNullArgument_Fields_" [ "acceptsLiteral" ];
+  HxType.register_class_instance_fields "_TyNullableIntegerResult.TyNullableIntegerResult_Fields_" [];
+  HxType.register_class_static_fields "_TyNullableIntegerResult.TyNullableIntegerResult_Fields_" [ "admits"; "isInteger"; "result" ];
+  HxType.register_class_instance_fields "_TySourceFor.TySourceFor_Fields_" [];
+  HxType.register_class_static_fields "_TySourceFor.TySourceFor_Fields_" [ "bindingTypes"; "infer"; "protocolDiagnostic"; "selectProtocol" ];
+  HxType.register_class_instance_fields "_TySourceTryResult.TySourceTryResult_Fields_" [];
+  HxType.register_class_static_fields "_TySourceTryResult.TySourceTryResult_Fields_" [ "convertBranch"; "select" ];
+  HxType.register_class_instance_fields "_TyStructuralArgument.TyStructuralArgument_Fields_" [];
+  HxType.register_class_static_fields "_TyStructuralArgument.TyStructuralArgument_Fields_" [ "compatibility"; "hasOpenComponent"; "literalFits"; "openComponents" ];
+  HxType.register_class_instance_fields "_TyStructuralConstraint.TyStructuralConstraint_Fields_" [];
+  HxType.register_class_static_fields "_TyStructuralConstraint.TyStructuralConstraint_Fields_" [ "access"; "argumentMember"; "assignArguments"; "assignsNominalArguments"; "constrain"; "constrainExact"; "constrainNominalAssignment"; "constrainTerms"; "hasStructuralArgument"; "inferredMember"; "member"; "memberDirection"; "memberRules"; "term"; "value" ];
+  HxType.register_class_instance_fields "_TyStructuralFieldRead.TyStructuralFieldRead_Fields_" [];
+  HxType.register_class_static_fields "_TyStructuralFieldRead.TyStructuralFieldRead_Fields_" [ "readType"; "resolve" ];
+  HxType.register_class_instance_fields "_TySwitchIrrefutable.TySwitchIrrefutable_Fields_" [];
+  HxType.register_class_static_fields "_TySwitchIrrefutable.TySwitchIrrefutable_Fields_" [ "proves" ];
+  HxType.register_class_instance_fields "_TyTraceCall.TyTraceCall_Fields_" [];
+  HxType.register_class_static_fields "_TyTraceCall.TyTraceCall_Fields_" [ "isDisabled"; "isLanguageCall" ];
+  HxType.register_class_instance_fields "_TyValueCompatibility.TyValueCompatibility_Fields_" [];
+  HxType.register_class_static_fields "_TyValueCompatibility.TyValueCompatibility_Fields_" [ "accepts" ];
+  HxType.register_class_instance_fields "_TypedAnonymousLiteral.TypedAnonymousLiteral_Fields_" [];
+  HxType.register_class_static_fields "_TypedAnonymousLiteral.TypedAnonymousLiteral_Fields_" [ "fieldTypes"; "infer"; "isLiteral" ];
+  HxType.register_class_instance_fields "_TypedArrayComprehensionLowering.TypedArrayComprehensionLowering_Fields_" [];
+  HxType.register_class_static_fields "_TypedArrayComprehensionLowering.TypedArrayComprehensionLowering_Fields_" [ "appendYields" ];
+  HxType.register_class_instance_fields "_TypedArrayLiteral.TypedArrayLiteral_Fields_" [];
+  HxType.register_class_static_fields "_TypedArrayLiteral.TypedArrayLiteral_Fields_" [ "elementType"; "infer"; "isLiteral"; "isNullOnly" ];
+  HxType.register_class_instance_fields "_TypedBodyFingerprint.BodyIdentityState" [ "addInt"; "addString"; "count"; "fingerprint"; "hash"; "hashInt"; "identity"; "isExact"; "tokens" ];
+  HxType.register_class_static_fields "_TypedBodyFingerprint.BodyIdentityState" [];
+  HxType.register_class_instance_fields "_TypedCallArgumentSource.TypedCallArgumentSource_Fields_" [];
+  HxType.register_class_static_fields "_TypedCallArgumentSource.TypedCallArgumentSource_Fields_" [ "arguments"; "types" ];
+  HxType.register_class_instance_fields "_TypedCallExpectedArguments.TypedCallExpectedArguments_Fields_" [];
+  HxType.register_class_static_fields "_TypedCallExpectedArguments.TypedCallExpectedArguments_Fields_" [ "resolve"; "resolveParameters" ];
+  HxType.register_class_instance_fields "_TypedCapturePlan.CaptureAnalysis" [ "activeLoop"; "bindings"; "declarationCreation"; "declarations"; "declare"; "declareAll"; "defaultedBodyBindings"; "expression"; "freezeFunctions"; "functionAt"; "functions"; "input"; "occurrences"; "origin"; "owner"; "receiverOwner"; "receiverType"; "repeating"; "run"; "seenFunctions"; "seenTargets"; "sourceBindings"; "sourceExpressions"; "sourceFunctions"; "statement"; "useReceiver" ];
+  HxType.register_class_static_fields "_TypedCapturePlan.CaptureAnalysis" [];
+  HxType.register_class_instance_fields "_TypedCapturePlan.CaptureFunctionState" [ "captures"; "capturesReceiver"; "controlTargetIdentity"; "direct"; "directReceiver"; "identity"; "namedBinding"; "occurrence"; "parent"; "references" ];
+  HxType.register_class_static_fields "_TypedCapturePlan.CaptureFunctionState" [];
+  HxType.register_class_instance_fields "_TypedCastExpectation.TypedCastExpectation_Fields_" [];
+  HxType.register_class_static_fields "_TypedCastExpectation.TypedCastExpectation_Fields_" [ "isUnchecked" ];
+  HxType.register_class_instance_fields "_TypedCollectionExpectation.TypedCollectionExpectation_Fields_" [];
+  HxType.register_class_static_fields "_TypedCollectionExpectation.TypedCollectionExpectation_Fields_" [ "context"; "isEmpty"; "select" ];
+  HxType.register_class_instance_fields "_TypedCompoundDestination.TypedCompoundDestination_Fields_" [];
+  HxType.register_class_static_fields "_TypedCompoundDestination.TypedCompoundDestination_Fields_" [ "retain" ];
+  HxType.register_class_instance_fields "_TypedConstructorSource.TypedConstructorSource_Fields_" [];
+  HxType.register_class_static_fields "_TypedConstructorSource.TypedConstructorSource_Fields_" [ "collect"; "inExpression"; "inFunction"; "inStatements" ];
+  HxType.register_class_instance_fields "_TypedControlBodySource.TypedControlBodySource_Fields_" [];
+  HxType.register_class_static_fields "_TypedControlBodySource.TypedControlBodySource_Fields_" [ "arguments"; "body" ];
+  HxType.register_class_instance_fields "_TypedFeatureIntrinsic.TypedFeatureIntrinsic_Fields_" [];
+  HxType.register_class_static_fields "_TypedFeatureIntrinsic.TypedFeatureIntrinsic_Fields_" [ "capture" ];
+  HxType.register_class_instance_fields "_TypedFunctionDefault.TypedFunctionDefault_Fields_" [];
+  HxType.register_class_static_fields "_TypedFunctionDefault.TypedFunctionDefault_Fields_" [ "sourceIdentity" ];
+  HxType.register_class_instance_fields "_TypedGuardedSwitch.TypedGuardedSwitch_Fields_" [];
+  HxType.register_class_static_fields "_TypedGuardedSwitch.TypedGuardedSwitch_Fields_" [ "acceptedCanComplete"; "lower" ];
+  HxType.register_class_instance_fields "_TypedJavaScriptSyntaxCall.TypedJavaScriptSyntaxCall_Fields_" [];
+  HxType.register_class_static_fields "_TypedJavaScriptSyntaxCall.TypedJavaScriptSyntaxCall_Fields_" [ "retainsOperand" ];
+  HxType.register_class_instance_fields "_TypedMapComprehensionLowering.TypedMapComprehensionLowering_Fields_" [];
+  HxType.register_class_static_fields "_TypedMapComprehensionLowering.TypedMapComprehensionLowering_Fields_" [ "insertYields" ];
+  HxType.register_class_instance_fields "_TypedMapLiteral.TypedMapLiteral_Fields_" [];
+  HxType.register_class_static_fields "_TypedMapLiteral.TypedMapLiteral_Fields_" [ "context"; "infer"; "isLiteral" ];
+  HxType.register_class_instance_fields "_TypedOmittedInputContext.TypedOmittedInputContext_Fields_" [];
+  HxType.register_class_static_fields "_TypedOmittedInputContext.TypedOmittedInputContext_Fields_" [ "convert" ];
+  HxType.register_class_instance_fields "_TypedSourceParameterEntry.TypedSourceParameterEntry_Fields_" [];
+  HxType.register_class_static_fields "_TypedSourceParameterEntry.TypedSourceParameterEntry_Fields_" [ "binding" ];
+  HxType.register_class_instance_fields "_TypedSourceSyntax.TypedSourceSyntax_Fields_" [];
+  HxType.register_class_static_fields "_TypedSourceSyntax.TypedSourceSyntax_Fields_" [ "expression" ];
+  HxType.register_class_instance_fields "_TypedSwitchGuards.TypedSwitchGuards_Fields_" [];
+  HxType.register_class_static_fields "_TypedSwitchGuards.TypedSwitchGuards_Fields_" [ "children"; "condition"; "has"; "pattern"; "project" ];
+  HxType.register_class_instance_fields "_TypedTargetScope.TypedTargetScope_Fields_" [];
+  HxType.register_class_static_fields "_TypedTargetScope.TypedTargetScope_Fields_" [ "kind"; "select" ];
+  HxType.register_class_instance_fields "haxe.Exception" [ "__exceptionMessage"; "__exceptionStack"; "__nativeException"; "__nativeStack"; "__previousException"; "__shiftStack"; "__skipStack"; "__unshiftStack"; "__wrapsCaughtValue"; "details"; "get_message"; "get_native"; "get_previous"; "get_stack"; "toString"; "unwrap" ];
   HxType.register_class_static_fields "haxe.Exception" [ "caught"; "thrown" ];
   HxType.register_class_instance_fields "haxe.NativeStackTrace" [];
   HxType.register_class_static_fields "haxe.NativeStackTrace" [ "callStack"; "exceptionStack"; "parseFileLine"; "saveStack"; "toHaxe" ];
-  HxType.register_class_instance_fields "haxe.ValueException" [ "__exceptionMessage"; "__exceptionStack"; "__nativeException"; "__nativeStack"; "__previousException"; "__shiftStack"; "__skipStack"; "__unshiftStack"; "details"; "get_message"; "get_native"; "get_previous"; "get_stack"; "toString"; "unwrap"; "value" ];
+  HxType.register_class_instance_fields "haxe.ValueException" [ "__exceptionMessage"; "__exceptionStack"; "__nativeException"; "__nativeStack"; "__previousException"; "__shiftStack"; "__skipStack"; "__unshiftStack"; "__wrapsCaughtValue"; "details"; "get_message"; "get_native"; "get_previous"; "get_stack"; "toString"; "unwrap"; "value" ];
   HxType.register_class_static_fields "haxe.ValueException" [];
   HxType.register_class_instance_fields "haxe._CallStack.CallStack_Impl_" [];
   HxType.register_class_static_fields "haxe._CallStack.CallStack_Impl_" [ "asArray"; "callStack"; "copy"; "equalItems"; "exceptionStack"; "get"; "get_length"; "itemToString"; "nativeToHaxe"; "parseFileLine"; "subtract"; "toString" ];
@@ -1135,20 +5716,14 @@ let init () : unit =
   HxType.register_class_static_fields "haxe.io.Input" [];
   HxType.register_class_instance_fields "haxe.io.Output" [ "bigEndian"; "close"; "flush"; "prepare"; "set_bigEndian"; "write"; "writeByte"; "writeBytes"; "writeDouble"; "writeFloat"; "writeFullBytes"; "writeInput"; "writeInt16"; "writeInt24"; "writeInt32"; "writeInt8"; "writeString"; "writeUInt16"; "writeUInt24"; "writeUInt8" ];
   HxType.register_class_static_fields "haxe.io.Output" [];
-  HxType.register_class_instance_fields "haxe.macro.Compiler" [];
-  HxType.register_class_static_fields "haxe.macro.Compiler" [ "addClassPath"; "addGlobalMetadata"; "collectRecursiveModules"; "define"; "effectiveClassPaths"; "emitHxModule"; "emitOcamlModule"; "getConfiguration"; "getDefine"; "include"; "normalizedModulePath"; "nullSafety"; "registerCustomMetadata"; "renderNullSafetyMode"; "shouldIgnoreModule" ];
   HxType.register_class_instance_fields "haxe.macro.Context" [];
   HxType.register_class_static_fields "haxe.macro.Context" [ "addResource"; "containsDisplayPosition"; "currentPos"; "defineModule"; "defineType"; "defined"; "definedValue"; "error"; "fatalError"; "filterMessages"; "follow"; "followWithAbstracts"; "getBuildFields"; "getCallArguments"; "getClassPath"; "getDefines"; "getDisplayMode"; "getExpectedType"; "getLocalClass"; "getLocalImports"; "getLocalMethod"; "getLocalModule"; "getLocalTVars"; "getLocalType"; "getLocalUsing"; "getMainExpr"; "getMessages"; "getModule"; "getPosInfos"; "getResources"; "getType"; "getTypedExpr"; "info"; "makeExpr"; "makePosition"; "onAfterGenerate"; "onAfterInitMacros"; "onAfterTyping"; "onGenerate"; "onTypeNotFound"; "parse"; "parseInlineString"; "registerModuleDependency"; "resolvePath"; "resolveType"; "signature"; "storeExpr"; "storeTypedExpr"; "timer"; "toComplexType"; "typeExpr"; "typeof"; "unify"; "warning" ];
   HxType.register_class_instance_fields "haxe.macro.TypeTools" [];
   HxType.register_class_static_fields "haxe.macro.TypeTools" [ "applyTypeParameters"; "follow"; "followWithAbstracts"; "iter"; "toComplexType"; "toString"; "unify" ];
-  HxType.register_class_instance_fields "hxhxmacrohost.BuildMacroSupport" [];
-  HxType.register_class_static_fields "hxhxmacrohost.BuildMacroSupport" [ "afterEntrypoint"; "escapeHaxeString"; "printFieldMinimal"; "tryConstToHaxe"; "tryExtractReturnInt"; "tryExtractReturnString"; "tryExtractTraceString" ];
   HxType.register_class_instance_fields "hxhxmacrohost.BuiltinMacros" [];
   HxType.register_class_static_fields "hxhxmacrohost.BuiltinMacros" [ "addCpFromEnv"; "dumpDefines"; "fail"; "genHxModule"; "genModule"; "readFlag"; "registerHooks"; "smoke" ];
   HxType.register_class_instance_fields "hxhxmacrohost.EntryPoints" [];
   HxType.register_class_static_fields "hxhxmacrohost.EntryPoints" [ "handles"; "run" ];
-  HxType.register_class_instance_fields "hxhxmacrohost.EntryPointsGen" [];
-  HxType.register_class_static_fields "hxhxmacrohost.EntryPointsGen" [ "handles"; "run" ];
   HxType.register_class_instance_fields "hxhxmacrohost.HostToCompilerRpc" [];
   HxType.register_class_static_fields "hxhxmacrohost.HostToCompilerRpc" [ "call"; "clearLocalHandler"; "isTrueEnv"; "localHandler"; "nextId"; "safeReadLine"; "setLocalHandler"; "summarizeTail"; "traceEnabled"; "writeTraceLine" ];
   HxType.register_class_instance_fields "hxhxmacrohost.MacroError" [];
@@ -1156,15 +5731,13 @@ let init () : unit =
   HxType.register_class_instance_fields "hxhxmacrohost.MacroRuntime" [];
   HxType.register_class_static_fields "hxhxmacrohost.MacroRuntime" [ "afterGenerateHooks"; "afterTypingHooks"; "builtinTypeDesc"; "clearCurrentBuildFieldSnapshot"; "currentBuildFieldNames"; "defines"; "hasBuildFieldSnapshot"; "hasCurrentBuildFieldName"; "hasCurrentBuildFieldSnapshot"; "onGenerateHooks"; "onTypeNotFoundHooks"; "registerAfterGenerate"; "registerAfterTyping"; "registerOnGenerate"; "registerOnTypeNotFound"; "runHook"; "runTypeNotFoundHook"; "setCurrentBuildFieldNames" ];
   HxType.register_class_instance_fields "hxhxmacrohost.Main" [];
-  HxType.register_class_static_fields "hxhxmacrohost.Main" [ "expandExprMacro"; "flushStdout"; "handleReq"; "isReservedNativeExpression"; "loadNativeModule"; "main"; "nativeExprToPlugin"; "parseDecInt"; "parseKV"; "parseOneStringLiteralArg"; "replyErr"; "replyOk"; "runMacroExpr"; "runNativeExpr"; "safeReadLine" ];
+  HxType.register_class_static_fields "hxhxmacrohost.Main" [ "expandExprMacro"; "flushStdout"; "handleReq"; "loadNativeModule"; "main"; "nativeDeclarationToPlugin"; "parseDecInt"; "parseKV"; "parseOneStringLiteralArg"; "replyErr"; "replyOk"; "runMacroExpr"; "safeReadLine" ];
   HxType.register_class_instance_fields "hxhxmacrohost.NativeMacroModuleAbi" [];
   HxType.register_class_static_fields "hxhxmacrohost.NativeMacroModuleAbi" [];
   HxType.register_class_instance_fields "hxhxmacrohost.NativeMacroModuleDynlink" [];
   HxType.register_class_static_fields "hxhxmacrohost.NativeMacroModuleDynlink" [ "loadAndCapture" ];
-  HxType.register_class_instance_fields "hxhxmacrohost.NativeMacroModuleHost" [];
-  HxType.register_class_static_fields "hxhxmacrohost.NativeMacroModuleHost" [ "clear"; "runExpr"; "snapshot" ];
   HxType.register_class_instance_fields "hxhxmacrohost.NativeMacroModuleHostAbi" [];
-  HxType.register_class_static_fields "hxhxmacrohost.NativeMacroModuleHostAbi" [ "decodeRow"; "decodeSnapshot"; "exprsForPlugin"; "exprsForPluginAllowEmpty"; "exprsForPluginInternal"; "fail"; "normalizeSourceLabel"; "requireHeaderInt"; "requireToken"; "trim"; "trimTrailingCr" ];
+  HxType.register_class_static_fields "hxhxmacrohost.NativeMacroModuleHostAbi" [ "declarationsForPlugin"; "declarationsForPluginAllowEmpty"; "declarationsForPluginInternal"; "decodeRow"; "decodeSnapshot"; "fail"; "normalizeSourceLabel"; "requireDeclarationKey"; "requireHeaderInt"; "requireToken"; "trim"; "trimTrailingCr" ];
   HxType.register_class_instance_fields "hxhxmacrohost.OcamlInjection" [];
   HxType.register_class_static_fields "hxhxmacrohost.OcamlInjection" [];
   HxType.register_class_instance_fields "hxhxmacrohost.Protocol" [];
@@ -1174,60 +5747,328 @@ let init () : unit =
   HxType.register_class_instance_fields "hxhxmacrohost.api.Context" [];
   HxType.register_class_static_fields "hxhxmacrohost.api.Context" [ "addResource"; "containsDisplayPosition"; "currentPos"; "defineModule"; "defineType"; "defined"; "definedValue"; "encodePosition"; "filterMessages"; "follow"; "followWithAbstracts"; "getBuildFields"; "getCallArguments"; "getClassPath"; "getDefines"; "getDisplayMode"; "getExpectedType"; "getLocalImports"; "getLocalMethod"; "getLocalModule"; "getLocalTVars"; "getLocalType"; "getLocalUsing"; "getMainExpr"; "getMessages"; "getModule"; "getPosInfos"; "getResources"; "getType"; "getTypedExpr"; "info"; "makeExpr"; "makePosition"; "onAfterGenerate"; "onAfterInitMacros"; "onAfterTyping"; "onGenerate"; "onTypeNotFound"; "parse"; "parseInlineString"; "parseNonNegativeInt"; "parseOptionalTypeSnapshot"; "registerModuleDependency"; "resolvePath"; "resolveType"; "signature"; "storeExpr"; "storeTypedExpr"; "timer"; "toComplexType"; "typeExpr"; "typeof"; "unify"; "warning" ];
   HxType.register_class_instance_fields "hxhxmacrohost.api.RuntimeMacroExprs" [];
-  HxType.register_class_static_fields "hxhxmacrohost.api.RuntimeMacroExprs" [ "convert"; "convertDef"; "convertStmt"; "convertValue"; "defaultPos"; "endsWithSelfClose"; "findTopLevelArrow"; "findTopLevelCallOpen"; "hasKeywordAt"; "innerType"; "isIdentChar"; "isValidLambdaArg"; "macroUnop"; "makeConstExpr"; "makeExpr"; "makeMarkupExpr"; "parse"; "parseBinop"; "parseComplexType"; "parseFunctionBodyText"; "parseInlineString"; "parseLambdaArgs"; "parseOptionalComplexType"; "parseOptionalComplexTypeText"; "parseTypePath"; "readMarkupTagName"; "scanBalanced"; "scanMarkupLiteral"; "signature"; "skipInterpolation"; "skipQuoted"; "skipWhitespace"; "splitTopLevelArgs"; "tryParseInlineCallExpr"; "tryParseInlineExpr"; "tryParseInlineIfExpr"; "tryParseInlineLambdaExpr" ];
+  HxType.register_class_static_fields "hxhxmacrohost.api.RuntimeMacroExprs" [ "convert"; "convertDef"; "convertStmt"; "convertValue"; "defaultPos"; "endsWithSelfClose"; "findTopLevelArrow"; "findTopLevelCallOpen"; "hasKeywordAt"; "innerType"; "isIdentChar"; "isValidLambdaArg"; "macroUnop"; "makeConstExpr"; "makeExpr"; "makeMarkupExpr"; "parse"; "parseComplexType"; "parseFunctionBodyText"; "parseInlineString"; "parseLambdaArgs"; "parseMetadataEntries"; "parseMetadataEntry"; "parseOptionalComplexType"; "parseOptionalComplexTypeText"; "parseTypePath"; "readMarkupTagName"; "scanBalanced"; "scanMarkupLiteral"; "signature"; "skipInterpolation"; "skipQuoted"; "skipWhitespace"; "splitMetadataArgs"; "splitTopLevelArgs"; "tryParseInlineCallExpr"; "tryParseInlineExpr"; "tryParseInlineIfExpr"; "tryParseInlineLambdaExpr" ];
   HxType.register_class_instance_fields "hxhxmacrohost.api.RuntimeMacroTypeDefinitions" [];
   HxType.register_class_static_fields "hxhxmacrohost.api.RuntimeMacroTypeDefinitions" [ "emitTypeDefinitionResult"; "escapeHaxeString"; "isValidIdent"; "printFieldMinimal"; "printImportExpr"; "printTypePath"; "printUsingPath"; "renderMetadataLines"; "renderModuleDefinition"; "renderSingleTypeSource"; "renderTypeBody"; "renderTypeDefinition"; "trimNonEmptySegments"; "tryConstToHaxe"; "tryExtractReturnInt"; "tryExtractReturnString"; "tryExtractTraceString"; "validateModulePath" ];
   HxType.register_class_instance_fields "hxhxmacrohost.api.RuntimeMacroTypes" [];
-  HxType.register_class_static_fields "hxhxmacrohost.api.RuntimeMacroTypes" [ "abstractImplClassRefOf"; "abstractRef"; "abstractType"; "anonymousComplexField"; "anonymousFieldSummaryOfType"; "applyTypeParameters"; "boolType"; "buildFieldExpr"; "buildFieldTypedExpr"; "buildMethodType"; "buildNamedPathScope"; "classField"; "classRef"; "classRefOf"; "classType"; "defTypeRef"; "defaultPos"; "describe"; "describeTypeShape"; "describeTypeShapeInner"; "emptyMetaAccess"; "emptyNamedPathScope"; "ensureNoParams"; "ensureNoRuntimeParams"; "enumRef"; "extractNullInner"; "extractWrappedInnerText"; "firstTypeParameterArityMismatch"; "firstTypeParameterArityMismatchInner"; "floatType"; "follow"; "followWithAbstracts"; "followedAnonymousFieldSummary"; "followedAnonymousFieldSummaryWithAbstracts"; "fullPath"; "functionFieldArgs"; "functionFieldReturnType"; "getTypeByName"; "intType"; "isDynamicType"; "isNullWrapper"; "iter"; "localTVar"; "localUsingRefsForPaths"; "makeRef"; "makeTypedExpr"; "metaHas"; "metadataAccess"; "mismatchKind"; "moduleFieldsCarrier"; "moduleFieldsCarrierOf"; "moduleTypeExpr"; "moduleTypeOfType"; "moduleTypePath"; "moduleTypesForModule"; "moduleTypesForPath"; "normalizeName"; "nullType"; "nullWrapped"; "parseAnonymousField"; "parseAnonymousTypeText"; "parseDeclaredTypePayload"; "parseMetadataEntries"; "parseMetadataEntry"; "parseNonNegativeInt"; "parsePathTypeText"; "parseTypeText"; "parseTypeTextWithParameters"; "parseTypeTextWithParametersAndNamedPaths"; "parseTypeTextWithScope"; "pathExpr"; "position"; "rebuildResolvedPathType"; "refPath"; "renderNamedType"; "requireInnerType"; "resolveAddType"; "resolveAnonymousComplexField"; "resolveAnonymousComplexType"; "resolveComplexType"; "resolveNamedPathType"; "resolveNamedPathTypeFromCompiler"; "resolveNullCoalesceType"; "resolveTypePath"; "skipBlockComment"; "skipLineComment"; "skipQuotedText"; "splitMetadataArgs"; "splitTopLevelTypeParts"; "splitTopLevelTypePartsMulti"; "stringType"; "stripLeadingMetadataEntries"; "substituteTypeParameters"; "syntheticAbstractRef"; "syntheticDefTypeRef"; "toComplexType"; "toString"; "topLevelIndexOf"; "typeForPath"; "typeForResolvedDecl"; "typeFromResolvedDecl"; "typeFromText"; "typeParameter"; "typeParameterRefs"; "typePos"; "typeofExpr"; "unify"; "voidType" ];
+  HxType.register_class_static_fields "hxhxmacrohost.api.RuntimeMacroTypes" [ "abstractImplClassRefOf"; "abstractRef"; "abstractType"; "anonymousComplexField"; "anonymousFieldSummaryOfType"; "applyTypeParameters"; "boolType"; "buildFieldExpr"; "buildFieldTypedExpr"; "buildMethodType"; "buildNamedPathScope"; "classField"; "classRef"; "classRefOf"; "classType"; "defTypeRef"; "defaultPos"; "describe"; "describeTypeShape"; "describeTypeShapeInner"; "emptyMetaAccess"; "emptyNamedPathScope"; "ensureNoParams"; "ensureNoRuntimeParams"; "enumRef"; "extractNullInner"; "extractWrappedInnerText"; "firstTypeParameterArityMismatch"; "firstTypeParameterArityMismatchInner"; "floatType"; "follow"; "followWithAbstracts"; "followedAnonymousFieldSummary"; "followedAnonymousFieldSummaryWithAbstracts"; "fullPath"; "functionFieldArgs"; "functionFieldReturnType"; "getTypeByName"; "intType"; "isDynamicType"; "isNullWrapper"; "iter"; "localTVar"; "localUsingRefsForPaths"; "makeRef"; "makeTypedExpr"; "metaHas"; "metadataAccess"; "mismatchKind"; "moduleFieldsCarrier"; "moduleFieldsCarrierOf"; "moduleTypeExpr"; "moduleTypeOfType"; "moduleTypePath"; "moduleTypesForModule"; "moduleTypesForPath"; "normalizeName"; "nullType"; "nullWrapped"; "parseAnonymousField"; "parseAnonymousTypeText"; "parseDeclaredTypePayload"; "parseNonNegativeInt"; "parsePathTypeText"; "parseTypeText"; "parseTypeTextWithParameters"; "parseTypeTextWithParametersAndNamedPaths"; "parseTypeTextWithScope"; "pathExpr"; "position"; "rebuildResolvedPathType"; "refPath"; "renderNamedType"; "requireInnerType"; "resolveAddType"; "resolveAnonymousComplexField"; "resolveAnonymousComplexType"; "resolveComplexType"; "resolveNamedPathType"; "resolveNamedPathTypeFromCompiler"; "resolveNullCoalesceType"; "resolveTypePath"; "skipBlockComment"; "skipLineComment"; "skipQuotedText"; "splitTopLevelTypeParts"; "splitTopLevelTypePartsMulti"; "stringType"; "stripLeadingMetadataEntries"; "substituteTypeParameters"; "syntheticAbstractRef"; "syntheticDefTypeRef"; "toComplexType"; "toString"; "topLevelIndexOf"; "typeForPath"; "typeForResolvedDecl"; "typeFromResolvedDecl"; "typeFromText"; "typeParameter"; "typeParameterRefs"; "typePos"; "typeofExpr"; "unify"; "voidType" ];
   HxType.register_class_instance_fields "hxhxmacrohost.api.RuntimeTypedExprs" [];
   HxType.register_class_static_fields "hxhxmacrohost.api.RuntimeTypedExprs" [ "collectTypePathParts"; "defaultPosition"; "dynamicType"; "extractTypePathCandidate"; "isSimpleTypePathSegment"; "looksLikeTypeName"; "makeExpr"; "makeTyped"; "parseNonNegativeInt"; "quoteString"; "renderBinop"; "renderComplexType"; "renderMetadata"; "renderRawExpr"; "renderRawUnop"; "renderTypeParam"; "renderTypePath"; "renderTypedArrowFunction"; "renderUnop"; "resolveTypePathFromCompiler"; "stripArrowReturn"; "stripTypePathWrappers"; "toExpr"; "toString"; "tryTypeExprFromPath"; "typeArrowFunctionExpr"; "typeBlockExpr"; "typeExpr"; "typeVarsExpr"; "unwrapArrowBody" ];
-  HxType.register_class_instance_fields "hxhxmacros.ArgsMacros" [];
-  HxType.register_class_static_fields "hxhxmacros.ArgsMacros" [ "setArg" ];
-  HxType.register_class_instance_fields "hxhxmacros.BuildFieldMacros" [];
-  HxType.register_class_static_fields "hxhxmacros.BuildFieldMacros" [ "addGeneratedField" ];
-  HxType.register_class_instance_fields "hxhxmacros.ExprMacroShim" [];
-  HxType.register_class_static_fields "hxhxmacros.ExprMacroShim" [ "hello" ];
-  HxType.register_class_instance_fields "hxhxmacros.ExternalMacros" [];
-  HxType.register_class_static_fields "hxhxmacros.ExternalMacros" [ "external" ];
-  HxType.register_class_instance_fields "hxhxmacros.FieldPrinterMacros" [];
-  HxType.register_class_static_fields "hxhxmacros.FieldPrinterMacros" [ "addArgFunctionAndVar" ];
-  HxType.register_class_instance_fields "hxhxmacros.HaxelibInitMacros" [];
-  HxType.register_class_static_fields "hxhxmacros.HaxelibInitMacros" [ "init" ];
-  HxType.register_class_instance_fields "hxhxmacros.PluginFixtureMacros" [];
-  HxType.register_class_static_fields "hxhxmacros.PluginFixtureMacros" [ "init" ];
-  HxType.register_class_instance_fields "hxhxmacros.ReturnFieldMacros" [];
-  HxType.register_class_static_fields "hxhxmacros.ReturnFieldMacros" [ "addGeneratedFieldReturn"; "replaceGeneratedFieldReturn" ];
   HxType.register_class_instance_fields "ocaml._Buffer.Buffer_Impl_" [];
   HxType.register_class_static_fields "ocaml._Buffer.Buffer_Impl_" [ "_new"; "addString"; "contents"; "create"; "length" ];
+  HxType.register_class_instance_fields "sys.io.File" [];
+  HxType.register_class_static_fields "sys.io.File" [ "append"; "copy"; "getBytes"; "getContent"; "read"; "saveBytes"; "saveContent"; "update"; "write" ];
+  HxType.register_class_instance_fields "sys.io.FileInput" [ "bigEndian"; "close"; "eof"; "h"; "read"; "readAll"; "readByte"; "readBytes"; "readDouble"; "readFloat"; "readFullBytes"; "readInt16"; "readInt24"; "readInt32"; "readInt8"; "readLine"; "readString"; "readUInt16"; "readUInt24"; "readUntil"; "seek"; "set_bigEndian"; "tell" ];
+  HxType.register_class_static_fields "sys.io.FileInput" [ "seekKind" ];
+  HxType.register_class_instance_fields "sys.io.FileOutput" [ "bigEndian"; "close"; "flush"; "h"; "prepare"; "seek"; "set_bigEndian"; "tell"; "write"; "writeByte"; "writeBytes"; "writeDouble"; "writeFloat"; "writeFullBytes"; "writeInput"; "writeInt16"; "writeInt24"; "writeInt32"; "writeInt8"; "writeString"; "writeUInt16"; "writeUInt24"; "writeUInt8" ];
+  HxType.register_class_static_fields "sys.io.FileOutput" [ "seekKind" ];
   HxType.register_class_instance_fields "sys.io.Stdio" [];
   HxType.register_class_static_fields "sys.io.Stdio" [ "stderr"; "stdin"; "stdout" ];
   HxType.register_class_instance_fields "sys.io._Stdio.OcamlStdioInput" [ "bigEndian"; "close"; "read"; "readAll"; "readByte"; "readBytes"; "readDouble"; "readFloat"; "readFullBytes"; "readInt16"; "readInt24"; "readInt32"; "readInt8"; "readLine"; "readString"; "readUInt16"; "readUInt24"; "readUntil"; "set_bigEndian"; "stream" ];
   HxType.register_class_static_fields "sys.io._Stdio.OcamlStdioInput" [];
   HxType.register_class_instance_fields "sys.io._Stdio.OcamlStdioOutput" [ "bigEndian"; "close"; "flush"; "prepare"; "set_bigEndian"; "stream"; "write"; "writeByte"; "writeBytes"; "writeDouble"; "writeFloat"; "writeFullBytes"; "writeInput"; "writeInt16"; "writeInt24"; "writeInt32"; "writeInt8"; "writeString"; "writeUInt16"; "writeUInt24"; "writeUInt8" ];
   HxType.register_class_static_fields "sys.io._Stdio.OcamlStdioOutput" [];
+  HxDynamic.register_class_stringifier "HxParseError" (fun value -> HxParseError.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "HxPos" (fun value -> HxPos.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "StringBuf" (fun value -> StringBuf.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "TyDeclarationId" (fun value -> TyDeclarationId.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "TyLocalId" (fun value -> TyLocalId.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "TyNominalTypeId" (fun value -> TyNominalTypeId.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "TyType" (fun value -> TyType.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "TyTypeParameterId" (fun value -> TyTypeParameterId.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "TyperError" (fun value -> TyperError.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "haxe.Exception" (fun value -> Haxe_Exception.toString__impl (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "haxe.Serializer" (fun value -> Haxe_Serializer.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "haxe.exceptions.PosException" (fun value -> Haxe_exceptions_PosException.toString__impl (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "haxe.io.Eof" (fun value -> Haxe_io_Eof.toString (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "haxe.io.Path" (fun value -> Haxe_io_Path.toString (Obj.obj value) ());
+  HxType.register_class_super "TyAbstractInfo" (HxType.class_ "TyNominalInfo");
+  HxType.register_class_super "TyClassInfo" (HxType.class_ "TyNominalInfo");
   HxType.register_class_super "haxe.ValueException" (HxType.class_ "haxe.Exception");
+  HxType.register_class_super "sys.io.FileInput" (HxType.class_ "haxe.io.Input");
+  HxType.register_class_super "sys.io.FileOutput" (HxType.class_ "haxe.io.Output");
   HxType.register_class_super "sys.io._Stdio.OcamlStdioInput" (HxType.class_ "haxe.io.Input");
   HxType.register_class_super "sys.io._Stdio.OcamlStdioOutput" (HxType.class_ "haxe.io.Output");
+  HxType.register_class_tags "CompilerCacheIdentity" [ "CompilerCacheIdentity" ];
+  HxType.register_class_tags "CompilerConditionalCompilationObservation" [ "CompilerConditionalCompilationObservation" ];
+  HxType.register_class_tags "CompilerConditionalDecision" [ "CompilerConditionalDecision" ];
+  HxType.register_class_tags "CompilerConditionalDefineInput" [ "CompilerConditionalDefineInput" ];
+  HxType.register_class_tags "CompilerDiagnosticProbe" [ "CompilerDiagnosticProbe" ];
+  HxType.register_class_tags "CompilerGeneratedDeclarationObservation" [ "CompilerGeneratedDeclarationObservation" ];
+  HxType.register_class_tags "CompilerModuleOrigin" [ "CompilerModuleOrigin" ];
+  HxType.register_class_tags "CompilerTypedTreeRevision" [ "CompilerTypedTreeRevision" ];
+  HxType.register_class_tags "HxAuthoredSyntax" [ "HxAuthoredSyntax" ];
+  HxType.register_class_tags "HxBinaryOperatorTools" [ "HxBinaryOperatorTools" ];
   HxType.register_class_tags "HxClassDecl" [ "HxClassDecl" ];
+  HxType.register_class_tags "HxEnumDeclaration" [ "HxEnumDeclaration" ];
   HxType.register_class_tags "HxFieldDecl" [ "HxFieldDecl" ];
+  HxType.register_class_tags "HxFloatPatternText" [ "HxFloatPatternText" ];
   HxType.register_class_tags "HxFunctionArg" [ "HxFunctionArg" ];
   HxType.register_class_tags "HxFunctionDecl" [ "HxFunctionDecl" ];
+  HxType.register_class_tags "HxFunctionSyntaxParser" [ "HxFunctionSyntaxParser" ];
   HxType.register_class_tags "HxFunctionTypeParamMetadata" [ "HxFunctionTypeParamMetadata" ];
+  HxType.register_class_tags "HxIntegerLiteral" [ "HxIntegerLiteral" ];
+  HxType.register_class_tags "HxLambdaSignature" [ "HxLambdaSignature" ];
   HxType.register_class_tags "HxLexer" [ "HxLexer" ];
   HxType.register_class_tags "HxModuleDecl" [ "HxModuleDecl" ];
   HxType.register_class_tags "HxModuleDirective" [ "HxModuleDirective" ];
   HxType.register_class_tags "HxParseError" [ "HxParseError" ];
   HxType.register_class_tags "HxParser" [ "HxParser" ];
   HxType.register_class_tags "HxPos" [ "HxPos" ];
+  HxType.register_class_tags "HxRootedPath" [ "HxRootedPath" ];
+  HxType.register_class_tags "HxSourceCatch" [ "HxSourceCatch" ];
+  HxType.register_class_tags "HxSourceFunction" [ "HxSourceFunction" ];
+  HxType.register_class_tags "HxSourceFunctionGenerics" [ "HxSourceFunctionGenerics" ];
+  HxType.register_class_tags "HxSourceOffsetCursor" [ "HxSourceOffsetCursor" ];
+  HxType.register_class_tags "HxSwitchPatternName" [ "HxSwitchPatternName" ];
   HxType.register_class_tags "HxToken" [ "HxToken" ];
+  HxType.register_class_tags "HxTypeSyntax" [ "HxTypeSyntax" ];
+  HxType.register_class_tags "HxTypedefDecl" [ "HxTypedefDecl" ];
+  HxType.register_class_tags "HxTypedefParser" [ "HxTypedefParser" ];
   HxType.register_class_tags "HxUnaryOperatorTools" [ "HxUnaryOperatorTools" ];
   HxType.register_class_tags "IntIterator" [ "IntIterator" ];
-  HxType.register_class_tags "Macro" [ "Macro" ];
+  HxType.register_class_tags "Lambda" [ "Lambda" ];
+  HxType.register_class_tags "LazyTypeLoader" [ "LazyTypeLoader" ];
+  HxType.register_class_tags "MacroCompilationContext" [ "MacroCompilationContext" ];
+  HxType.register_class_tags "ParsedModule" [ "ParsedModule" ];
+  HxType.register_class_tags "ResolvedModule" [ "ResolvedModule" ];
   HxType.register_class_tags "StringBuf" [ "StringBuf" ];
   HxType.register_class_tags "StringTools" [ "StringTools" ];
+  HxType.register_class_tags "TyAbstractBinaryArgument" [ "TyAbstractBinaryArgument" ];
+  HxType.register_class_tags "TyAbstractBinaryConversion" [ "TyAbstractBinaryConversion" ];
+  HxType.register_class_tags "TyAbstractBinaryOperatorInfo" [ "TyAbstractBinaryOperatorInfo" ];
+  HxType.register_class_tags "TyAbstractConversionViews" [ "TyAbstractConversionViews" ];
+  HxType.register_class_tags "TyAbstractInfo" [ "TyAbstractInfo"; "TyNominalInfo" ];
+  HxType.register_class_tags "TyAbstractMethodConversion" [ "TyAbstractMethodConversion" ];
+  HxType.register_class_tags "TyAbstractOperatorInfo" [ "TyAbstractOperatorInfo" ];
+  HxType.register_class_tags "TyAliasDefinition" [ "TyAliasDefinition" ];
+  HxType.register_class_tags "TyBoundAbstractBinaryOperator" [ "TyBoundAbstractBinaryOperator" ];
+  HxType.register_class_tags "TyCallArgumentBinding" [ "TyCallArgumentBinding" ];
+  HxType.register_class_tags "TyCallableSignature" [ "TyCallableSignature" ];
+  HxType.register_class_tags "TyClassEnv" [ "TyClassEnv" ];
+  HxType.register_class_tags "TyClassInfo" [ "TyClassInfo"; "TyNominalInfo" ];
+  HxType.register_class_tags "TyClassValueScheme" [ "TyClassValueScheme" ];
+  HxType.register_class_tags "TyCompilerTemporaryAllocator" [ "TyCompilerTemporaryAllocator" ];
+  HxType.register_class_tags "TyControlScope" [ "TyControlScope" ];
+  HxType.register_class_tags "TyControlTarget" [ "TyControlTarget" ];
+  HxType.register_class_tags "TyDeclarationId" [ "TyDeclarationId" ];
+  HxType.register_class_tags "TyDeclarationInfo" [ "TyDeclarationInfo" ];
+  HxType.register_class_tags "TyDirectivePosition" [ "TyDirectivePosition" ];
+  HxType.register_class_tags "TyEnumAbstractConstants" [ "TyEnumAbstractConstants" ];
+  HxType.register_class_tags "TyEnumAbstractDomain" [ "TyEnumAbstractDomain" ];
+  HxType.register_class_tags "TyExtensionMethod" [ "TyExtensionMethod" ];
+  HxType.register_class_tags "TyFieldConstant" [ "TyFieldConstant" ];
+  HxType.register_class_tags "TyFieldInfo" [ "TyFieldInfo" ];
+  HxType.register_class_tags "TyFieldInitializerTypes" [ "TyFieldInitializerTypes" ];
+  HxType.register_class_tags "TyFunSig" [ "TyFunSig" ];
+  HxType.register_class_tags "TyFunctionConstraint" [ "TyFunctionConstraint" ];
+  HxType.register_class_tags "TyFunctionEnv" [ "TyFunctionEnv" ];
+  HxType.register_class_tags "TyFunctionInference" [ "TyFunctionInference" ];
+  HxType.register_class_tags "TyFunctionReturnState" [ "TyFunctionReturnState" ];
+  HxType.register_class_tags "TyImplicitConversionPlan" [ "TyImplicitConversionPlan" ];
+  HxType.register_class_tags "TyImportedStaticMethod" [ "TyImportedStaticMethod" ];
+  HxType.register_class_tags "TyIndexedAccessBinding" [ "TyIndexedAccessBinding" ];
+  HxType.register_class_tags "TyIndexedComputedResult" [ "TyIndexedComputedResult" ];
+  HxType.register_class_tags "TyIndexedNullableAbstractOperand" [ "TyIndexedNullableAbstractOperand" ];
+  HxType.register_class_tags "TyIndexedUpdateOutcome" [ "TyIndexedUpdateOutcome" ];
+  HxType.register_class_tags "TyIndexedUpdatePlan" [ "TyIndexedUpdatePlan" ];
+  HxType.register_class_tags "TyIndexedUpdateQuery" [ "TyIndexedUpdateQuery" ];
+  HxType.register_class_tags "TyIndexedUpdateSelection" [ "TyIndexedUpdateSelection" ];
+  HxType.register_class_tags "TyIndexedUpdateTrial" [ "TyIndexedUpdateTrial" ];
+  HxType.register_class_tags "TyInferenceSolver" [ "TyInferenceSolver" ];
+  HxType.register_class_tags "TyInferenceVariable" [ "TyInferenceVariable" ];
+  HxType.register_class_tags "TyIteratorProtocolSource" [ "TyIteratorProtocolSource" ];
+  HxType.register_class_tags "TyLocalBinding" [ "TyLocalBinding" ];
+  HxType.register_class_tags "TyLocalDeclarationKindTools" [ "TyLocalDeclarationKindTools" ];
+  HxType.register_class_tags "TyLocalId" [ "TyLocalId" ];
+  HxType.register_class_tags "TyMacroCallSignature" [ "TyMacroCallSignature" ];
+  HxType.register_class_tags "TyMacroTargetView" [ "TyMacroTargetView" ];
+  HxType.register_class_tags "TyMethodArgumentOrder" [ "TyMethodArgumentOrder" ];
+  HxType.register_class_tags "TyMethodBodyResults" [ "TyMethodBodyResults" ];
+  HxType.register_class_tags "TyMethodGenericBinding" [ "TyMethodGenericBinding" ];
+  HxType.register_class_tags "TyMethodInputBatch" [ "TyMethodInputBatch" ];
+  HxType.register_class_tags "TyMethodInputState" [ "TyMethodInputState" ];
+  HxType.register_class_tags "TyMethodInputTrial" [ "TyMethodInputTrial" ];
+  HxType.register_class_tags "TyModuleDirective" [ "TyModuleDirective" ];
+  HxType.register_class_tags "TyModuleEnv" [ "TyModuleEnv" ];
+  HxType.register_class_tags "TyMultiTypePolicy" [ "TyMultiTypePolicy" ];
+  HxType.register_class_tags "TyMultiTypeSelection" [ "TyMultiTypeSelection" ];
+  HxType.register_class_tags "TyNativeName" [ "TyNativeName" ];
+  HxType.register_class_tags "TyNestedFunctionId" [ "TyNestedFunctionId" ];
+  HxType.register_class_tags "TyNominalInfo" [ "TyNominalInfo" ];
+  HxType.register_class_tags "TyNominalTypeId" [ "TyNominalTypeId" ];
+  HxType.register_class_tags "TyOpenMethodParameterId" [ "TyOpenMethodParameterId" ];
+  HxType.register_class_tags "TyPropertyInfo" [ "TyPropertyInfo" ];
+  HxType.register_class_tags "TyPublicReflectionName" [ "TyPublicReflectionName" ];
+  HxType.register_class_tags "TyReceiverCallContext" [ "TyReceiverCallContext" ];
+  HxType.register_class_tags "TyResolvedTypeUse" [ "TyResolvedTypeUse" ];
+  HxType.register_class_tags "TySourceTokenPosition" [ "TySourceTokenPosition" ];
+  HxType.register_class_tags "TySwitchPatternBindings" [ "TySwitchPatternBindings" ];
+  HxType.register_class_tags "TySymbol" [ "TySymbol" ];
+  HxType.register_class_tags "TyType" [ "TyType" ];
+  HxType.register_class_tags "TyTypeDeclaration" [ "TyTypeDeclaration" ];
+  HxType.register_class_tags "TyTypeDeclarationCatalog" [ "TyTypeDeclarationCatalog" ];
+  HxType.register_class_tags "TyTypeParameterId" [ "TyTypeParameterId" ];
+  HxType.register_class_tags "TyTypeSubstitution" [ "TyTypeSubstitution" ];
+  HxType.register_class_tags "TyTypeUseResolution" [ "TyTypeUseResolution" ];
+  HxType.register_class_tags "TyTypeUseResolver" [ "TyTypeUseResolver" ];
+  HxType.register_class_tags "TyUndeclaredName" [ "TyUndeclaredName" ];
+  HxType.register_class_tags "TyUndeclaredValueNames" [ "TyUndeclaredValueNames" ];
+  HxType.register_class_tags "TypedBackendAggregateOccurrence" [ "TypedBackendAggregateOccurrence" ];
+  HxType.register_class_tags "TypedBackendArithmeticOccurrence" [ "TypedBackendArithmeticOccurrence" ];
+  HxType.register_class_tags "TypedBackendArrayAccess" [ "TypedBackendArrayAccess" ];
+  HxType.register_class_tags "TypedBackendBitwiseOccurrence" [ "TypedBackendBitwiseOccurrence" ];
+  HxType.register_class_tags "TypedBackendCallArgument" [ "TypedBackendCallArgument" ];
+  HxType.register_class_tags "TypedBackendCaptureCatalog" [ "TypedBackendCaptureCatalog" ];
+  HxType.register_class_tags "TypedBackendCastOccurrence" [ "TypedBackendCastOccurrence" ];
+  HxType.register_class_tags "TypedBackendClassProjection" [ "TypedBackendClassProjection" ];
+  HxType.register_class_tags "TypedBackendClassSemanticFacts" [ "TypedBackendClassSemanticFacts" ];
+  HxType.register_class_tags "TypedBackendCollectionControl" [ "TypedBackendCollectionControl" ];
+  HxType.register_class_tags "TypedBackendCondition" [ "TypedBackendCondition" ];
+  HxType.register_class_tags "TypedBackendConstructorCatalog" [ "TypedBackendConstructorCatalog" ];
+  HxType.register_class_tags "TypedBackendConstructorOccurrence" [ "TypedBackendConstructorOccurrence" ];
+  HxType.register_class_tags "TypedBackendDeclarationCatalog" [ "TypedBackendDeclarationCatalog" ];
+  HxType.register_class_tags "TypedBackendEqualityOccurrence" [ "TypedBackendEqualityOccurrence" ];
+  HxType.register_class_tags "TypedBackendFieldInitializerProjection" [ "TypedBackendFieldInitializerProjection" ];
+  HxType.register_class_tags "TypedBackendFieldOccurrence" [ "TypedBackendFieldOccurrence" ];
+  HxType.register_class_tags "TypedBackendFieldReadCatalog" [ "TypedBackendFieldReadCatalog" ];
+  HxType.register_class_tags "TypedBackendFieldReadProjection" [ "TypedBackendFieldReadProjection" ];
+  HxType.register_class_tags "TypedBackendFunctionProjection" [ "TypedBackendFunctionProjection" ];
+  HxType.register_class_tags "TypedBackendInstanceCallOccurrence" [ "TypedBackendInstanceCallOccurrence" ];
+  HxType.register_class_tags "TypedBackendLambdaOccurrence" [ "TypedBackendLambdaOccurrence" ];
+  HxType.register_class_tags "TypedBackendLocalCatalog" [ "TypedBackendLocalCatalog" ];
+  HxType.register_class_tags "TypedBackendLocalProjection" [ "TypedBackendLocalProjection" ];
+  HxType.register_class_tags "TypedBackendLocalWrite" [ "TypedBackendLocalWrite" ];
+  HxType.register_class_tags "TypedBackendMethodOccurrence" [ "TypedBackendMethodOccurrence" ];
+  HxType.register_class_tags "TypedBackendModuleProjection" [ "TypedBackendModuleProjection" ];
+  HxType.register_class_tags "TypedBackendNamedPattern" [ "TypedBackendNamedPattern" ];
+  HxType.register_class_tags "TypedBackendObjectAccess" [ "TypedBackendObjectAccess" ];
+  HxType.register_class_tags "TypedBackendReturnOccurrence" [ "TypedBackendReturnOccurrence" ];
+  HxType.register_class_tags "TypedBackendRuntimeTypeCatalog" [ "TypedBackendRuntimeTypeCatalog" ];
+  HxType.register_class_tags "TypedBackendRuntimeTypeOccurrence" [ "TypedBackendRuntimeTypeOccurrence" ];
+  HxType.register_class_tags "TypedBackendSourceWalk" [ "TypedBackendSourceWalk" ];
+  HxType.register_class_tags "TypedBackendStatementControl" [ "TypedBackendStatementControl" ];
+  HxType.register_class_tags "TypedBackendStringConcatOccurrence" [ "TypedBackendStringConcatOccurrence" ];
+  HxType.register_class_tags "TypedBackendThrownValue" [ "TypedBackendThrownValue" ];
+  HxType.register_class_tags "TypedBackendTraceOccurrence" [ "TypedBackendTraceOccurrence" ];
+  HxType.register_class_tags "TypedBodyBuilder" [ "TypedBodyBuilder" ];
+  HxType.register_class_tags "TypedBodyFingerprint" [ "TypedBodyFingerprint" ];
+  HxType.register_class_tags "TypedBodyInvariant" [ "TypedBodyInvariant" ];
+  HxType.register_class_tags "TypedBodyProjectionBuilder" [ "TypedBodyProjectionBuilder" ];
+  HxType.register_class_tags "TypedBodySource" [ "TypedBodySource" ];
+  HxType.register_class_tags "TypedCallResolution" [ "TypedCallResolution" ];
+  HxType.register_class_tags "TypedCaptureBinding" [ "TypedCaptureBinding" ];
+  HxType.register_class_tags "TypedCaptureFunction" [ "TypedCaptureFunction" ];
+  HxType.register_class_tags "TypedCapturePlan" [ "TypedCapturePlan" ];
+  HxType.register_class_tags "TypedCatchUse" [ "TypedCatchUse" ];
+  HxType.register_class_tags "TypedClass" [ "TypedClass" ];
+  HxType.register_class_tags "TypedConstructorApplication" [ "TypedConstructorApplication" ];
+  HxType.register_class_tags "TypedConstructorPath" [ "TypedConstructorPath" ];
+  HxType.register_class_tags "TypedControlLowering" [ "TypedControlLowering" ];
+  HxType.register_class_tags "TypedDeclaredFieldTypes" [ "TypedDeclaredFieldTypes" ];
+  HxType.register_class_tags "TypedExactCallSource" [ "TypedExactCallSource" ];
+  HxType.register_class_tags "TypedExactEnumConstructorSource" [ "TypedExactEnumConstructorSource" ];
+  HxType.register_class_tags "TypedExactStaticCallSource" [ "TypedExactStaticCallSource" ];
+  HxType.register_class_tags "TypedExpr" [ "TypedExpr" ];
+  HxType.register_class_tags "TypedFieldInitializer" [ "TypedFieldInitializer" ];
+  HxType.register_class_tags "TypedFunction" [ "TypedFunction" ];
+  HxType.register_class_tags "TypedFunctionBody" [ "TypedFunctionBody" ];
+  HxType.register_class_tags "TypedFunctionConstraintFlows" [ "TypedFunctionConstraintFlows" ];
+  HxType.register_class_tags "TypedFunctionDefault" [ "TypedFunctionDefault" ];
+  HxType.register_class_tags "TypedGuardedPatternPlan" [ "TypedGuardedPatternPlan" ];
+  HxType.register_class_tags "TypedIndexedUpdateLowering" [ "TypedIndexedUpdateLowering" ];
+  HxType.register_class_tags "TypedIteratorProtocol" [ "TypedIteratorProtocol" ];
+  HxType.register_class_tags "TypedMemberResolution" [ "TypedMemberResolution" ];
+  HxType.register_class_tags "TypedModule" [ "TypedModule" ];
+  HxType.register_class_tags "TypedMultiTypeConstruction" [ "TypedMultiTypeConstruction" ];
+  HxType.register_class_tags "TypedNamedCallBinding" [ "TypedNamedCallBinding" ];
+  HxType.register_class_tags "TypedNamedCallPlan" [ "TypedNamedCallPlan" ];
+  HxType.register_class_tags "TypedNamedPattern" [ "TypedNamedPattern" ];
+  HxType.register_class_tags "TypedRepeatedCondition" [ "TypedRepeatedCondition" ];
+  HxType.register_class_tags "TypedRuntimeTypeProjectionBuilder" [ "TypedRuntimeTypeProjectionBuilder" ];
+  HxType.register_class_tags "TypedRuntimeTypeSource" [ "TypedRuntimeTypeSource" ];
+  HxType.register_class_tags "TypedRuntimeTypeTarget" [ "TypedRuntimeTypeTarget" ];
+  HxType.register_class_tags "TypedStatementControl" [ "TypedStatementControl" ];
+  HxType.register_class_tags "TypedStmt" [ "TypedStmt" ];
+  HxType.register_class_tags "TypedSwitchPatterns" [ "TypedSwitchPatterns" ];
+  HxType.register_class_tags "TyperContext" [ "TyperContext" ];
+  HxType.register_class_tags "TyperError" [ "TyperError" ];
+  HxType.register_class_tags "TyperIndex" [ "TyperIndex" ];
   HxType.register_class_tags "_Any.Any_Impl_" [ "_Any.Any_Impl_" ];
   HxType.register_class_tags "_EnumValue.EnumValue_Impl_" [ "_EnumValue.EnumValue_Impl_" ];
   HxType.register_class_tags "_HxExprVarDecl.HxExprVarDecl_Impl_" [ "_HxExprVarDecl.HxExprVarDecl_Impl_" ];
+  HxType.register_class_tags "_HxForBinding.HxForBinding_Fields_" [ "_HxForBinding.HxForBinding_Fields_" ];
+  HxType.register_class_tags "_HxLiteralCharacterCode.HxLiteralCharacterCode_Fields_" [ "_HxLiteralCharacterCode.HxLiteralCharacterCode_Fields_" ];
+  HxType.register_class_tags "_HxMacroBinaryOperator.HxMacroBinaryOperator_Fields_" [ "_HxMacroBinaryOperator.HxMacroBinaryOperator_Fields_" ];
+  HxType.register_class_tags "_HxMacroBlockBoundary.HxMacroBlockBoundary_Fields_" [ "_HxMacroBlockBoundary.HxMacroBlockBoundary_Fields_" ];
+  HxType.register_class_tags "_HxMacroTypeSyntax.HxMacroTypeSyntax_Fields_" [ "_HxMacroTypeSyntax.HxMacroTypeSyntax_Fields_" ];
+  HxType.register_class_tags "_HxOverloadDeclarations.HxOverloadDeclarations_Fields_" [ "_HxOverloadDeclarations.HxOverloadDeclarations_Fields_" ];
+  HxType.register_class_tags "_HxSourceMacroSyntax.HxSourceMacroSyntax_Fields_" [ "_HxSourceMacroSyntax.HxSourceMacroSyntax_Fields_" ];
+  HxType.register_class_tags "_HxStringEscape.HxStringEscape_Fields_" [ "_HxStringEscape.HxStringEscape_Fields_" ];
+  HxType.register_class_tags "_ParsedTypedefIntegrity.ParsedTypedefIntegrity_Fields_" [ "_ParsedTypedefIntegrity.ParsedTypedefIntegrity_Fields_" ];
+  HxType.register_class_tags "_TyAliasEquivalence.AliasEquivalenceProof" [ "_TyAliasEquivalence.AliasEquivalenceProof" ];
+  HxType.register_class_tags "_TyAliasEquivalence.TyAliasEquivalence_Fields_" [ "_TyAliasEquivalence.TyAliasEquivalence_Fields_" ];
+  HxType.register_class_tags "_TyAliasExpansion.TyAliasExpansion_Fields_" [ "_TyAliasExpansion.TyAliasExpansion_Fields_" ];
+  HxType.register_class_tags "_TyAnonymousField.TyAnonymousField_Fields_" [ "_TyAnonymousField.TyAnonymousField_Fields_" ];
+  HxType.register_class_tags "_TyAssignmentCompatibility.TyAssignmentCompatibility_Fields_" [ "_TyAssignmentCompatibility.TyAssignmentCompatibility_Fields_" ];
+  HxType.register_class_tags "_TyBooleanSwitchCoverage.TyBooleanSwitchCoverage_Fields_" [ "_TyBooleanSwitchCoverage.TyBooleanSwitchCoverage_Fields_" ];
+  HxType.register_class_tags "_TyCallAlignment.TyCallAlignment_Fields_" [ "_TyCallAlignment.TyCallAlignment_Fields_" ];
+  HxType.register_class_tags "_TyCallArgumentProjection.TyCallArgumentProjection_Fields_" [ "_TyCallArgumentProjection.TyCallArgumentProjection_Fields_" ];
+  HxType.register_class_tags "_TyCallValidation.TyCallValidation_Fields_" [ "_TyCallValidation.TyCallValidation_Fields_" ];
+  HxType.register_class_tags "_TyCallbackArgumentContext.TyCallbackArgumentContext_Fields_" [ "_TyCallbackArgumentContext.TyCallbackArgumentContext_Fields_" ];
+  HxType.register_class_tags "_TyCallerConstraintProof.TyCallerConstraintProof_Fields_" [ "_TyCallerConstraintProof.TyCallerConstraintProof_Fields_" ];
+  HxType.register_class_tags "_TyClassRelationships.TyClassRelationships_Fields_" [ "_TyClassRelationships.TyClassRelationships_Fields_" ];
+  HxType.register_class_tags "_TyDefaultEnumExtensions.TyDefaultEnumExtensions_Fields_" [ "_TyDefaultEnumExtensions.TyDefaultEnumExtensions_Fields_" ];
+  HxType.register_class_tags "_TyDirectGenericCallConstraints.TyDirectGenericCallConstraints_Fields_" [ "_TyDirectGenericCallConstraints.TyDirectGenericCallConstraints_Fields_" ];
+  HxType.register_class_tags "_TyEmptyObjectConstraint.TyEmptyObjectConstraint_Fields_" [ "_TyEmptyObjectConstraint.TyEmptyObjectConstraint_Fields_" ];
+  HxType.register_class_tags "_TyEmptySourceGroup.TyEmptySourceGroup_Fields_" [ "_TyEmptySourceGroup.TyEmptySourceGroup_Fields_" ];
+  HxType.register_class_tags "_TyEnumPatternArguments.TyEnumPatternArguments_Fields_" [ "_TyEnumPatternArguments.TyEnumPatternArguments_Fields_" ];
+  HxType.register_class_tags "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_" [ "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_" ];
+  HxType.register_class_tags "_TyFieldAssignment.TyFieldAssignment_Fields_" [ "_TyFieldAssignment.TyFieldAssignment_Fields_" ];
+  HxType.register_class_tags "_TyFunctionParameter.TyFunctionParameter_Fields_" [ "_TyFunctionParameter.TyFunctionParameter_Fields_" ];
+  HxType.register_class_tags "_TyInferenceAbstractDestination.TyInferenceAbstractDestination_Fields_" [ "_TyInferenceAbstractDestination.TyInferenceAbstractDestination_Fields_" ];
+  HxType.register_class_tags "_TyInferenceAbstractInput.TyInferenceAbstractInput_Fields_" [ "_TyInferenceAbstractInput.TyInferenceAbstractInput_Fields_" ];
+  HxType.register_class_tags "_TyInferenceAbstractOutput.TyInferenceAbstractOutput_Fields_" [ "_TyInferenceAbstractOutput.TyInferenceAbstractOutput_Fields_" ];
+  HxType.register_class_tags "_TyInferenceNominalContext.TyInferenceNominalContext_Fields_" [ "_TyInferenceNominalContext.TyInferenceNominalContext_Fields_" ];
+  HxType.register_class_tags "_TyInferenceSubstitution.TyInferenceSubstitution_Fields_" [ "_TyInferenceSubstitution.TyInferenceSubstitution_Fields_" ];
+  HxType.register_class_tags "_TyMetadataOverloadOrder.TyMetadataOverloadOrder_Fields_" [ "_TyMetadataOverloadOrder.TyMetadataOverloadOrder_Fields_" ];
+  HxType.register_class_tags "_TyMethodGenericBinding.TyBoundArguments" [ "_TyMethodGenericBinding.TyBoundArguments" ];
+  HxType.register_class_tags "_TyNominalAncestor.TyNominalAncestor_Fields_" [ "_TyNominalAncestor.TyNominalAncestor_Fields_" ];
+  HxType.register_class_tags "_TyNominalApplication.TyNominalApplication_Fields_" [ "_TyNominalApplication.TyNominalApplication_Fields_" ];
+  HxType.register_class_tags "_TyNullArgument.TyNullArgument_Fields_" [ "_TyNullArgument.TyNullArgument_Fields_" ];
+  HxType.register_class_tags "_TyNullableIntegerResult.TyNullableIntegerResult_Fields_" [ "_TyNullableIntegerResult.TyNullableIntegerResult_Fields_" ];
+  HxType.register_class_tags "_TySourceFor.TySourceFor_Fields_" [ "_TySourceFor.TySourceFor_Fields_" ];
+  HxType.register_class_tags "_TySourceTryResult.TySourceTryResult_Fields_" [ "_TySourceTryResult.TySourceTryResult_Fields_" ];
+  HxType.register_class_tags "_TyStructuralArgument.TyStructuralArgument_Fields_" [ "_TyStructuralArgument.TyStructuralArgument_Fields_" ];
+  HxType.register_class_tags "_TyStructuralConstraint.TyStructuralConstraint_Fields_" [ "_TyStructuralConstraint.TyStructuralConstraint_Fields_" ];
+  HxType.register_class_tags "_TyStructuralFieldRead.TyStructuralFieldRead_Fields_" [ "_TyStructuralFieldRead.TyStructuralFieldRead_Fields_" ];
+  HxType.register_class_tags "_TySwitchIrrefutable.TySwitchIrrefutable_Fields_" [ "_TySwitchIrrefutable.TySwitchIrrefutable_Fields_" ];
+  HxType.register_class_tags "_TyTraceCall.TyTraceCall_Fields_" [ "_TyTraceCall.TyTraceCall_Fields_" ];
+  HxType.register_class_tags "_TyValueCompatibility.TyValueCompatibility_Fields_" [ "_TyValueCompatibility.TyValueCompatibility_Fields_" ];
+  HxType.register_class_tags "_TypedAnonymousLiteral.TypedAnonymousLiteral_Fields_" [ "_TypedAnonymousLiteral.TypedAnonymousLiteral_Fields_" ];
+  HxType.register_class_tags "_TypedArrayComprehensionLowering.TypedArrayComprehensionLowering_Fields_" [ "_TypedArrayComprehensionLowering.TypedArrayComprehensionLowering_Fields_" ];
+  HxType.register_class_tags "_TypedArrayLiteral.TypedArrayLiteral_Fields_" [ "_TypedArrayLiteral.TypedArrayLiteral_Fields_" ];
+  HxType.register_class_tags "_TypedBodyFingerprint.BodyIdentityState" [ "_TypedBodyFingerprint.BodyIdentityState" ];
+  HxType.register_class_tags "_TypedCallArgumentSource.TypedCallArgumentSource_Fields_" [ "_TypedCallArgumentSource.TypedCallArgumentSource_Fields_" ];
+  HxType.register_class_tags "_TypedCallExpectedArguments.TypedCallExpectedArguments_Fields_" [ "_TypedCallExpectedArguments.TypedCallExpectedArguments_Fields_" ];
+  HxType.register_class_tags "_TypedCapturePlan.CaptureAnalysis" [ "_TypedCapturePlan.CaptureAnalysis" ];
+  HxType.register_class_tags "_TypedCapturePlan.CaptureFunctionState" [ "_TypedCapturePlan.CaptureFunctionState" ];
+  HxType.register_class_tags "_TypedCastExpectation.TypedCastExpectation_Fields_" [ "_TypedCastExpectation.TypedCastExpectation_Fields_" ];
+  HxType.register_class_tags "_TypedCollectionExpectation.TypedCollectionExpectation_Fields_" [ "_TypedCollectionExpectation.TypedCollectionExpectation_Fields_" ];
+  HxType.register_class_tags "_TypedCompoundDestination.TypedCompoundDestination_Fields_" [ "_TypedCompoundDestination.TypedCompoundDestination_Fields_" ];
+  HxType.register_class_tags "_TypedConstructorSource.TypedConstructorSource_Fields_" [ "_TypedConstructorSource.TypedConstructorSource_Fields_" ];
+  HxType.register_class_tags "_TypedControlBodySource.TypedControlBodySource_Fields_" [ "_TypedControlBodySource.TypedControlBodySource_Fields_" ];
+  HxType.register_class_tags "_TypedFeatureIntrinsic.TypedFeatureIntrinsic_Fields_" [ "_TypedFeatureIntrinsic.TypedFeatureIntrinsic_Fields_" ];
+  HxType.register_class_tags "_TypedFunctionDefault.TypedFunctionDefault_Fields_" [ "_TypedFunctionDefault.TypedFunctionDefault_Fields_" ];
+  HxType.register_class_tags "_TypedGuardedSwitch.TypedGuardedSwitch_Fields_" [ "_TypedGuardedSwitch.TypedGuardedSwitch_Fields_" ];
+  HxType.register_class_tags "_TypedJavaScriptSyntaxCall.TypedJavaScriptSyntaxCall_Fields_" [ "_TypedJavaScriptSyntaxCall.TypedJavaScriptSyntaxCall_Fields_" ];
+  HxType.register_class_tags "_TypedMapComprehensionLowering.TypedMapComprehensionLowering_Fields_" [ "_TypedMapComprehensionLowering.TypedMapComprehensionLowering_Fields_" ];
+  HxType.register_class_tags "_TypedMapLiteral.TypedMapLiteral_Fields_" [ "_TypedMapLiteral.TypedMapLiteral_Fields_" ];
+  HxType.register_class_tags "_TypedOmittedInputContext.TypedOmittedInputContext_Fields_" [ "_TypedOmittedInputContext.TypedOmittedInputContext_Fields_" ];
+  HxType.register_class_tags "_TypedSourceParameterEntry.TypedSourceParameterEntry_Fields_" [ "_TypedSourceParameterEntry.TypedSourceParameterEntry_Fields_" ];
+  HxType.register_class_tags "_TypedSourceSyntax.TypedSourceSyntax_Fields_" [ "_TypedSourceSyntax.TypedSourceSyntax_Fields_" ];
+  HxType.register_class_tags "_TypedSwitchGuards.TypedSwitchGuards_Fields_" [ "_TypedSwitchGuards.TypedSwitchGuards_Fields_" ];
+  HxType.register_class_tags "_TypedTargetScope.TypedTargetScope_Fields_" [ "_TypedTargetScope.TypedTargetScope_Fields_" ];
   HxType.register_class_tags "haxe.Exception" [ "haxe.Exception" ];
   HxType.register_class_tags "haxe.IMap" [ "haxe.IMap" ];
   HxType.register_class_tags "haxe.Int64Helper" [ "haxe.Int64Helper" ];
@@ -1243,41 +6084,7 @@ let init () : unit =
   HxType.register_class_tags "haxe._Int64.Int64_Impl_" [ "haxe._Int64.Int64_Impl_" ];
   HxType.register_class_tags "haxe._Int64.___Int64" [ "haxe._Int64.___Int64" ];
   HxType.register_class_tags "haxe.crypto.Md5" [ "haxe.crypto.Md5" ];
-  HxType.register_class_tags "haxe.display.DisplayMethods" [ "haxe.display.DisplayMethods" ];
-  HxType.register_class_tags "haxe.display.Methods" [ "haxe.display.Methods" ];
-  HxType.register_class_tags "haxe.display._Diagnostic.DiagnosticKind_Impl_" [ "haxe.display._Diagnostic.DiagnosticKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Diagnostic.DiagnosticSeverity_Impl_" [ "haxe.display._Diagnostic.DiagnosticSeverity_Impl_" ];
-  HxType.register_class_tags "haxe.display._Diagnostic.MissingFieldCauseKind_Impl_" [ "haxe.display._Diagnostic.MissingFieldCauseKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Diagnostic.UnresolvedIdentifierSuggestion_Impl_" [ "haxe.display._Diagnostic.UnresolvedIdentifierSuggestion_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.ClassFieldOriginKind_Impl_" [ "haxe.display._Display.ClassFieldOriginKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.CompletionModeKind_Impl_" [ "haxe.display._Display.CompletionModeKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.DisplayItemKind_Impl_" [ "haxe.display._Display.DisplayItemKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.DisplayModuleTypeKind_Impl_" [ "haxe.display._Display.DisplayModuleTypeKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.EnumFieldOriginKind_Impl_" [ "haxe.display._Display.EnumFieldOriginKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.FindReferencesKind_Impl_" [ "haxe.display._Display.FindReferencesKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.HoverExpectedNameKind_Impl_" [ "haxe.display._Display.HoverExpectedNameKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.KeywordKind_Impl_" [ "haxe.display._Display.KeywordKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.Literal_Impl_" [ "haxe.display._Display.Literal_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.LocalOrigin_Impl_" [ "haxe.display._Display.LocalOrigin_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.MetadataTarget_Impl_" [ "haxe.display._Display.MetadataTarget_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.Platform_Impl_" [ "haxe.display._Display.Platform_Impl_" ];
-  HxType.register_class_tags "haxe.display._Display.SignatureItemKind_Impl_" [ "haxe.display._Display.SignatureItemKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._FsPath.FsPath_Impl_" [ "haxe.display._FsPath.FsPath_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.ImportStatus_Impl_" [ "haxe.display._JsonModuleTypes.ImportStatus_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonAnonStatusKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonAnonStatusKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonBinopKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonBinopKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonClassFieldScope_Impl_" [ "haxe.display._JsonModuleTypes.JsonClassFieldScope_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonClassKindKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonClassKindKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonFieldKindKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonFieldKindKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonMethodKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonMethodKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonModuleTypeKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonModuleTypeKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonTConstantKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonTConstantKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonTypeKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonTypeKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonUnop_Impl_" [ "haxe.display._JsonModuleTypes.JsonUnop_Impl_" ];
-  HxType.register_class_tags "haxe.display._JsonModuleTypes.JsonVarAccessKind_Impl_" [ "haxe.display._JsonModuleTypes.JsonVarAccessKind_Impl_" ];
-  HxType.register_class_tags "haxe.display._Protocol.HaxeNotificationMethod_Impl_" [ "haxe.display._Protocol.HaxeNotificationMethod_Impl_" ];
-  HxType.register_class_tags "haxe.display._Protocol.HaxeRequestMethod_Impl_" [ "haxe.display._Protocol.HaxeRequestMethod_Impl_" ];
-  HxType.register_class_tags "haxe.display._Protocol.HaxeResponseErrorSeverity_Impl_" [ "haxe.display._Protocol.HaxeResponseErrorSeverity_Impl_" ];
+  HxType.register_class_tags "haxe.crypto.Sha256" [ "haxe.crypto.Sha256" ];
   HxType.register_class_tags "haxe.ds.BalancedTree" [ "haxe.IMap"; "haxe.ds.BalancedTree" ];
   HxType.register_class_tags "haxe.ds.EnumValueMap" [ "haxe.IMap"; "haxe.ds.BalancedTree"; "haxe.ds.EnumValueMap" ];
   HxType.register_class_tags "haxe.ds.List" [ "haxe.ds.List" ];
@@ -1286,7 +6093,6 @@ let init () : unit =
   HxType.register_class_tags "haxe.ds._List.ListKeyValueIterator" [ "haxe.ds._List.ListKeyValueIterator" ];
   HxType.register_class_tags "haxe.ds._List.ListNode" [ "haxe.ds._List.ListNode" ];
   HxType.register_class_tags "haxe.ds._Map.Map_Impl_" [ "haxe.ds._Map.Map_Impl_" ];
-  HxType.register_class_tags "haxe.ds._ReadOnlyArray.ReadOnlyArray_Impl_" [ "haxe.ds._ReadOnlyArray.ReadOnlyArray_Impl_" ];
   HxType.register_class_tags "haxe.ds._Vector.Vector_Impl_" [ "haxe.ds._Vector.Vector_Impl_" ];
   HxType.register_class_tags "haxe.exceptions.NotImplementedException" [ "haxe.Exception"; "haxe.exceptions.NotImplementedException"; "haxe.exceptions.PosException" ];
   HxType.register_class_tags "haxe.exceptions.PosException" [ "haxe.Exception"; "haxe.exceptions.PosException" ];
@@ -1302,21 +6108,17 @@ let init () : unit =
   HxType.register_class_tags "haxe.iterators.StringIterator" [ "haxe.iterators.StringIterator" ];
   HxType.register_class_tags "haxe.iterators.StringIteratorUnicode" [ "haxe.iterators.StringIteratorUnicode" ];
   HxType.register_class_tags "haxe.iterators.StringKeyValueIterator" [ "haxe.iterators.StringKeyValueIterator" ];
-  HxType.register_class_tags "haxe.macro.Compiler" [ "haxe.macro.Compiler" ];
   HxType.register_class_tags "haxe.macro.Context" [ "haxe.macro.Context" ];
   HxType.register_class_tags "haxe.macro.Error" [ "haxe.Exception"; "haxe.macro.Error" ];
   HxType.register_class_tags "haxe.macro.TypeTools" [ "haxe.macro.TypeTools" ];
-  HxType.register_class_tags "hxhxmacrohost.BuildMacroSupport" [ "hxhxmacrohost.BuildMacroSupport" ];
   HxType.register_class_tags "hxhxmacrohost.BuiltinMacros" [ "hxhxmacrohost.BuiltinMacros" ];
   HxType.register_class_tags "hxhxmacrohost.EntryPoints" [ "hxhxmacrohost.EntryPoints" ];
-  HxType.register_class_tags "hxhxmacrohost.EntryPointsGen" [ "hxhxmacrohost.EntryPointsGen" ];
   HxType.register_class_tags "hxhxmacrohost.HostToCompilerRpc" [ "hxhxmacrohost.HostToCompilerRpc" ];
   HxType.register_class_tags "hxhxmacrohost.MacroError" [ "hxhxmacrohost.MacroError" ];
   HxType.register_class_tags "hxhxmacrohost.MacroRuntime" [ "hxhxmacrohost.MacroRuntime" ];
   HxType.register_class_tags "hxhxmacrohost.Main" [ "hxhxmacrohost.Main" ];
   HxType.register_class_tags "hxhxmacrohost.NativeMacroModuleAbi" [ "hxhxmacrohost.NativeMacroModuleAbi" ];
   HxType.register_class_tags "hxhxmacrohost.NativeMacroModuleDynlink" [ "hxhxmacrohost.NativeMacroModuleDynlink" ];
-  HxType.register_class_tags "hxhxmacrohost.NativeMacroModuleHost" [ "hxhxmacrohost.NativeMacroModuleHost" ];
   HxType.register_class_tags "hxhxmacrohost.NativeMacroModuleHostAbi" [ "hxhxmacrohost.NativeMacroModuleHostAbi" ];
   HxType.register_class_tags "hxhxmacrohost.OcamlInjection" [ "hxhxmacrohost.OcamlInjection" ];
   HxType.register_class_tags "hxhxmacrohost.Protocol" [ "hxhxmacrohost.Protocol" ];
@@ -1326,15 +6128,10 @@ let init () : unit =
   HxType.register_class_tags "hxhxmacrohost.api.RuntimeMacroTypeDefinitions" [ "hxhxmacrohost.api.RuntimeMacroTypeDefinitions" ];
   HxType.register_class_tags "hxhxmacrohost.api.RuntimeMacroTypes" [ "hxhxmacrohost.api.RuntimeMacroTypes" ];
   HxType.register_class_tags "hxhxmacrohost.api.RuntimeTypedExprs" [ "hxhxmacrohost.api.RuntimeTypedExprs" ];
-  HxType.register_class_tags "hxhxmacros.ArgsMacros" [ "hxhxmacros.ArgsMacros" ];
-  HxType.register_class_tags "hxhxmacros.BuildFieldMacros" [ "hxhxmacros.BuildFieldMacros" ];
-  HxType.register_class_tags "hxhxmacros.ExprMacroShim" [ "hxhxmacros.ExprMacroShim" ];
-  HxType.register_class_tags "hxhxmacros.ExternalMacros" [ "hxhxmacros.ExternalMacros" ];
-  HxType.register_class_tags "hxhxmacros.FieldPrinterMacros" [ "hxhxmacros.FieldPrinterMacros" ];
-  HxType.register_class_tags "hxhxmacros.HaxelibInitMacros" [ "hxhxmacros.HaxelibInitMacros" ];
-  HxType.register_class_tags "hxhxmacros.PluginFixtureMacros" [ "hxhxmacros.PluginFixtureMacros" ];
-  HxType.register_class_tags "hxhxmacros.ReturnFieldMacros" [ "hxhxmacros.ReturnFieldMacros" ];
   HxType.register_class_tags "ocaml._Buffer.Buffer_Impl_" [ "ocaml._Buffer.Buffer_Impl_" ];
+  HxType.register_class_tags "sys.io.File" [ "sys.io.File" ];
+  HxType.register_class_tags "sys.io.FileInput" [ "haxe.io.Input"; "sys.io.FileInput" ];
+  HxType.register_class_tags "sys.io.FileOutput" [ "haxe.io.Output"; "sys.io.FileOutput" ];
   HxType.register_class_tags "sys.io.Stdio" [ "sys.io.Stdio" ];
   HxType.register_class_tags "sys.io._Stdio.OcamlStdioInput" [ "haxe.io.Input"; "sys.io._Stdio.OcamlStdioInput" ];
   HxType.register_class_tags "sys.io._Stdio.OcamlStdioOutput" [ "haxe.io.Output"; "sys.io._Stdio.OcamlStdioOutput" ];

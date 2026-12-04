@@ -1,0 +1,2 @@
+# 1 "TypedBackendDeclarationCatalog.ml"
+include CompilerDiagnosticProbe.TypedBackendDeclarationCatalog
