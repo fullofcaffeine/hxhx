@@ -19,7 +19,7 @@ The project treats practical edit-compile-test latency as a product goal. A fast
 
 ## Status
 
-Last update: 2026-11-25. Neither product is ready for production.
+Last update: 2026-12-03 (`main` at `003379235`). Neither product is ready for production.
 
 | Product | Status today | Use it for |
 | --- | --- | --- |
@@ -39,20 +39,22 @@ Also change the "Last update" date.
 
 | Measure | Product | On `main` |
 | --- | --- | --- |
-| Parse oracle: field bodies that `hxhx` parses the same as upstream | `hxhx` | 1842 of 1850 (99.6%) |
-| Parse oracle: files where each body matches | `hxhx` | 132 of 138 |
-| Typed oracle: method signatures that `hxhx` types the same as upstream | `hxhx` | 1663 of 1671 (99.5%) |
-| Representation matrix: cells with the same output as upstream | `reflaxe.ocaml` | 220 of 239 (92.1%) |
-| Upstream unit suite (milestone F2) | `hxhx` | There is no pass count yet. The run stops at a macro call. |
+| Parse oracle: field bodies that `hxhx` parses the same as upstream | `hxhx` | 1847 of 1850 (99.8%) |
+| Parse oracle: files where each body matches | `hxhx` | 135 of 138 |
+| Typed oracle: method signatures that `hxhx` types the same as upstream | `hxhx` | 1671 of 1671 (100.0%) |
+| Representation matrix: cells with the same output as upstream | `reflaxe.ocaml` | 239 of 239 (100.0%) |
+| Upstream unit suite (milestone F2) | `hxhx` | There is no pass count yet. The run stops on remaining macro APIs. |
 
-The two oracles compare `hxhx` with upstream Haxe 4.3.7 on the `haxe` package of the standard library. [`scripts/oracle/README.md`](scripts/oracle/README.md) gives the method.
+The two oracles compare `hxhx` with upstream Haxe 4.3.7 on the `haxe` package of the standard library. On `main`, the typed oracle matches all 1671 method signatures (`mismatch=0`, `missing=0`, `hxhx_error=0`, `module_errors=0`). Thirty matches stop at the 12-level signature depth cut (`...`) on both compilers. On the parse oracle, 3 field-body mismatches remain across 138 files. All 3 differ only in source-position character ranges inside macro quotations (`haxe.macro.PositionTools.here`, `haxe.macro.MacroStringTools.toFieldExpr`, and `haxe.macro.Compiler.getDefine`). [`scripts/oracle/README.md`](scripts/oracle/README.md) gives the method.
 
-The representation matrix moves 16 value types through 15 boundaries. On `main`, 19 cells fail, and no cell prints a wrong value:
+The representation matrix moves 16 Haxe value types through 15 storage and call boundaries and compares native output with `haxe --interp`. Earlier, 19 cells failed to build or stopped with an unsupported-conversion error, and `Null<Bool>` through `Dynamic` once printed wrong output. On `main`, all 239 measured cells print the same output as upstream (`wrong=0`, `ocaml_build=0`, `compile=0`, `crash=0`). This covers nullable default and boxing boundaries (`Null<Int>`, `Null<Float>`, `Null<Bool>`, `Null<String>`, `Null<Enum>`, and `Null<Function>`), generic identity across all concrete value types, and higher-order callback returns. Unresolved type variables (`TMono`) fall back to `Dynamic` only for runtime equality (`haxe_ocaml-pqeom`). [The baseline](scripts/reflaxe-ocaml/representation-matrix-baseline.md) shows each cell.
 
-- 3 cells give OCaml that does not build.
-- 16 cells stop with a named error.
+Recent `hxhx` frontend and macro milestones on `main`:
 
-[The baseline](scripts/reflaxe-ocaml/representation-matrix-baseline.md) shows each cell.
+- **Real `--macro` initialization plugins and hooks (`haxe_ocaml-9sj5p.7` PRs 5a–5c).** Earlier, initialization macros relied on a hardcoded stub table (`InProcGeneratedEntrypoints`). Now `hxhx` removes that stub table, compiles and runs real project `--macro` plugins, and executes their registered compiler hooks.
+- **Target-neutral general switch extractors (`haxe_ocaml-4r3o8`, `haxe_ocaml-l0oh8`).** Earlier, `switch` patterns with `=>` extractors or nested object patterns failed in `hxhx` backends. Now `hxhx-core` types and lowers general extractors once into target-neutral control flow for all backends.
+- **Expression metadata and direct typed `$v{}` quotation lowering (`haxe_ocaml-1d2zn`).** Earlier, `macro @myMeta ...` stopped quotation lowering, and typed `$v{}` constants always wrapped values in `Context.makeExpr`. Now `hxhx` keeps written metadata names, lowers them to `EMeta`, and emits typed `$v{}` string, integer, and float constants directly.
+- **Isolated per-round macro plugin workers (`haxe_ocaml-xc4n6`).** Earlier, project macro plugins ran inside the main compiler process. Now each plugin round runs in an isolated child worker process.
 
 ### Roadmap
 
@@ -60,22 +62,22 @@ The owner set these priorities on 2026-11-16. Work goes in this order.
 
 | Order | Milestone | Exit condition | State |
 | --- | --- | --- | --- |
-| 1 | `reflaxe.ocaml` 1.0 | A declared scope works on upstream Haxe 4.3.7 with no known silent wrong output. | In progress |
-| 2 | F1: frontend parity | The parse oracle and the typed oracle show that `hxhx` agrees with upstream. | In progress, measured |
-| 3 | F2: unit suite on JavaScript | `hxhx` passes the upstream unit suite on the JavaScript target. | Not reached. Macro support blocks it. |
-| 4 | F3: self-hosting | `hxhx` builds two native generations of `hxhx` and does not use upstream Haxe. | Not reached |
-| 5 | Full1 | `hxhx` passes the upstream suites for [each target in the Full1 scope](docs/02-user-guide/compat/FULL1_TARGET_SCOPE.md). | Not started |
+| 1 | `reflaxe.ocaml` 1.0 | A declared scope works on upstream Haxe 4.3.7 with no known silent wrong output. | In progress. Representation matrix is at 239 of 239 (100.0%). |
+| 2 | F1: frontend parity | The parse oracle and the typed oracle show that `hxhx` agrees with upstream. | In progress, measured. Typed oracle is at 1671 of 1671 (100.0%). Parse oracle is at 1847 of 1850 (99.8%). |
+| 3 | F2: unit suite on JavaScript | `hxhx` passes the upstream unit suite on the JavaScript target. | Not reached. Remaining macro APIs and `TLazy` ownership block it. |
+| 4 | F3: self-hosting | `hxhx` builds two native generations of `hxhx` and does not use upstream Haxe. | Not reached (`haxe_ocaml-38gsp.1` and `.2` remain open). |
+| 5 | Full1 | `hxhx` passes the upstream suites for [each target in the Full1 scope](docs/02-user-guide/compat/FULL1_TARGET_SCOPE.md). | Not started. C++, HashLink, and other non-JS targets wait for F2. |
 
-The plugin SDK, compiler customization, and new features for backends other than JavaScript wait for F2.
+M22 native target plugin packaging, the broader plugin SDK, compiler customization, and new features for backends other than JavaScript wait for F2 and F3.
 
 ### Known limits
 
-- `reflaxe.ocaml` can generate OCaml that does not build. Without `-D ocaml_build=native`, a failed OCaml build is only a warning, and `haxe` exits with 0.
-- `hxhx` does not run all macros. The run of the upstream unit suite stops at a macro call.
-- The `hxhx` typer rejects some valid programs.
-- `hxhx --ocaml` does not compile ordinary programs yet. On 2026-11-18, it rejected a program with an empty `main`.
-- The `hxhx` build uses a committed OCaml snapshot. Upstream Haxe and `reflaxe.ocaml` generate that snapshot from the `hxhx` sources.
-- On `main`, the Gate 1 Lite check and the weekly upstream gates fail. The Full1 gate failed on each recent scheduled run.
+- **`reflaxe.ocaml` conversion follow-ups remain open outside the 239-cell matrix.** Remaining work covers `nullable_bool_unwrap` cleanup and bootstrap snapshot import (`haxe_ocaml-9cqxj.2` Steps 7–8), post-construction generic field writes (`haxe_ocaml-9cqxj.1`), nullable function calls (`haxe_ocaml-9cqxj.5`), and remaining generic field reads (`haxe_ocaml-9cqxj.7`).
+- **`reflaxe.ocaml` can still generate OCaml that does not build outside tested paths.** Without `-D ocaml_build=native`, a failed OCaml build is only a warning, and `haxe` exits with 0.
+- **Gate 1 Lite and milestone F2 do not pass yet.** `hxhx` runs real project macros, but remaining `haxe.macro.Context` APIs and the `TLazy` ownership decision still block the upstream JavaScript unit suite (`haxe_ocaml-9sj5p.8`).
+- **The `hxhx` typer can still reject valid programs outside the oracle corpus.** Strict typing is not yet the default on every compile path.
+- **`hxhx` does not yet route `--ocaml` through the standalone `reflaxe.ocaml` target core.** Both that cutover (`haxe_ocaml-38gsp.1`) and two-generation native self-hosting without upstream Haxe (`haxe_ocaml-38gsp.2`) remain open. Today, the `hxhx` binary still builds from a committed OCaml snapshot generated by upstream Haxe and `reflaxe.ocaml`.
+- **Full1 targets beyond JavaScript and M22 plugin packaging are not ready.** C++, HashLink, and the other Full1 targets wait for F2, and their weekly upstream gates still fail on `main`. M22 native target plugin packaging waits for F2 and F3.
 
 The evidence is in the [architecture review](docs/00-project/ARCHITECTURE_REVIEW_2026_11_16.md) and the [goals](docs/00-project/NORTH_STAR_GOALS.md).
 
@@ -200,10 +202,10 @@ These use cases are experimental or deferred.
 | --- | --- | --- |
 | Run `reflaxe.ocaml` through `hxhx` | Not usable yet. Ordinary programs fail. | [reflaxe.ocaml with hxhx](docs/01-getting-started/REFLAXE_OCAML_WITH_HXHX.md) |
 | Embed `hxhx` in a tool as a subprocess | Experimental | [Embedding](docs/02-user-guide/EMBEDDING.md) |
-| Package a Reflaxe target as a native `hxhx` plugin | Experimental. New work waits for F2. | [Promote a Reflaxe target](docs/01-getting-started/PROMOTE_REFLAXE_TO_NATIVE.md) |
-| Run Haxe macros with `hxhx` | Partial. The upstream unit suite stops at a macro call. | [Expression macros](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md) |
+| Package a Reflaxe target as a native `hxhx` plugin | Experimental. M22 plugin packaging waits for F2 and F3. | [Promote a Reflaxe target](docs/01-getting-started/PROMOTE_REFLAXE_TO_NATIVE.md) |
+| Run Haxe macros with `hxhx` | Partial. Real `--macro` init plugins and isolated worker rounds run, but Gate 1 Lite still stops on remaining macro APIs. | [Expression macros](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md) |
 | Compile to other targets with `hxhx` | Experimental. New features wait for F2. | [Builtin backends](docs/02-user-guide/HXHX_BUILTIN_BACKENDS.md) |
-| One native target core for upstream Haxe and `hxhx` | Planned. This work waits for F2. | [Goals](docs/00-project/NORTH_STAR_GOALS.md) |
+| One native target core for upstream Haxe and `hxhx` | Planned (`haxe_ocaml-38gsp.1` and `.2`). This work waits for F2. | [Goals](docs/00-project/NORTH_STAR_GOALS.md) |
 
 ## Where to go next
 
@@ -236,7 +238,13 @@ These use cases are experimental or deferred.
    npm run test:oracle:parse
    ```
 
-5. If the oracle count increases, increase the baseline in the same pull request.
+5. If you change the `hxhx` typer, run the typed oracle.
+
+   ```bash
+   npm run test:oracle:typed
+   ```
+
+6. If an oracle count increases, increase its baseline in the same pull request.
 
 Keep each pull request small. For the test commands, read [Testing](docs/01-getting-started/TESTING.md) and [Fast local validation](docs/01-getting-started/FAST_LOCAL_VALIDATION.md).
 
