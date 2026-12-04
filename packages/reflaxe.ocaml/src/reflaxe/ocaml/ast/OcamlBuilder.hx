@@ -1154,8 +1154,12 @@ class OcamlBuilder {
 							case BoxAndRecoverCallableView:
 								requirePreparedCallbackReturn(decision);
 								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildDirectFunctionResult(value)]);
-							case BoxAndRecoverExactValue, BoxAndRecoverNominalValue, BoxAndRecoverTypedFunctionResult:
+							case BoxAndRecoverExactValue, BoxAndRecoverNominalValue:
 								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(value)]);
+							case BoxAndRecoverTypedFunctionResult:
+								final returnValue = currentFunctionReturnType != null
+									&& !isVoidType(currentFunctionReturnType) ? convertReturnValueForType(value, currentFunctionReturnType) : buildExpr(value);
+								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [returnValue]);
 							case BoxBoolAndRecoverDynamicTypedFunctionResult:
 								buildAuthorizedDynamicBoolReturnPayload(decision, buildExpr(value), position);
 							case PreserveNullableCarrier:
@@ -4726,6 +4730,27 @@ class OcamlBuilder {
 							}
 						}
 
+						// A type-parameter or boxed nullable-abstract branch joined with a concrete
+						// expected type (e.g. `if (flag) value else 0.0` inside `NumBox<T:Float>`)
+						// converts through the shared value-conversion table.
+						if (isTypeParameterType(branch.t)) {
+							final conversion = OcamlValueConversion.decideGenericRead(branch.t, expected);
+							if (conversion != null && conversion != SameCarrier) {
+								final converted = buildValueConversion(conversion, branch);
+								return OcamlValueConversion.carrierOf(expected) == FunctionValue ? OcamlExpr.EAnnot(converted,
+									typeExprFromHaxeType(expected)) : converted;
+							}
+						} else {
+							final fromCarrier = OcamlValueConversion.carrierOf(branch.t);
+							final toCarrier = OcamlValueConversion.carrierOf(expected);
+							if (fromCarrier == NullableObjectReference && toCarrier == ObjectReference) {
+								return buildValueConversion(UnboxObj, branch);
+							}
+							if (fromCarrier == ObjectReference && toCarrier == NullableObjectReference) {
+								return buildValueConversion(BoxNullable, branch);
+							}
+						}
+
 						// prim -> Null<prim>
 						if (toKind != null && fromKind == null) {
 							switch (toKind) {
@@ -4759,6 +4784,10 @@ class OcamlBuilder {
 								if (conversion != null)
 									return buildValueConversion(conversion, branch);
 							case _:
+						}
+						// Int -> Float branch promotion (e.g. `if (flag) value else 0` in `NumBox<T:Float>`).
+						if (isFloatType(expected) && isIntType(branch.t)) {
+							return OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [buildExpr(branch)]);
 						}
 
 						return buildExpr(branch);
@@ -5649,7 +5678,23 @@ class OcamlBuilder {
 												for (a in args)
 													builtArgs.push(buildExpr(a));
 											}
-											buildFunctionValueCall(fn, builtArgs.length == 0 ? [OcamlExpr.EConst(OcamlConst.CUnit)] : builtArgs);
+											final staticCall = buildFunctionValueCall(fn,
+												builtArgs.length == 0 ? [OcamlExpr.EConst(OcamlConst.CUnit)] : builtArgs);
+											// A non-extern Haxe static method declared to return a type parameter `T`
+											// returns the generic `Obj.t` carrier (except `DirectStaticGenericIdentity`,
+											// which is handled earlier by `buildPlannedCall`). Convert at concrete sites.
+											final genericReturnConversion = (!cls.isExtern
+												&& !OcamlCallPlanner.isDirectStaticGenericIdentity(cls, cf)) ? switch (TypeTools.follow(cf.type)) {
+													case TFun(_, declaredRet): OcamlValueConversion.decideGenericRead(declaredRet, e.t);
+													case _: null;
+												} : null;
+											if (genericReturnConversion != null) {
+												final converted = applyValueConversion(genericReturnConversion, staticCall);
+												OcamlValueConversion.carrierOf(e.t) == FunctionValue ? OcamlExpr.EAnnot(converted,
+													typeExprFromHaxeType(e.t)) : converted;
+											} else {
+												staticCall;
+											}
 										}
 									case TField(objExpr, FInstance(clsRef, _, cfRef)):
 										final cf = cfRef.get();
@@ -5786,7 +5831,7 @@ class OcamlBuilder {
 													final allowSuperCall = ctx.currentTypeFullName != null
 														&& ctx.dispatchTypes.exists(ctx.currentTypeFullName);
 
-													if (isSuperReceiver && allowSuperCall) {
+													final instanceCall = if (isSuperReceiver && allowSuperCall) {
 														// `super.foo(...)`: call the base implementation directly (no virtual dispatch).
 														final modName = moduleIdToOcamlModuleName(cls.module);
 														final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
@@ -5834,6 +5879,19 @@ class OcamlBuilder {
 														if (expectsNoArgs)
 															builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
 														OcamlExpr.EApp(callFn, builtArgs);
+													}
+													// An instance method or property getter declared to return a class type parameter `T`
+													// (e.g. `get_value():T`) returns the generic `Obj.t` carrier. Convert at concrete call sites.
+													final genericReturnConversion = !cls.isExtern ? switch (TypeTools.follow(cf.type)) {
+														case TFun(_, declaredRet): OcamlValueConversion.decideGenericRead(declaredRet, e.t);
+														case _: null;
+													} : null;
+													if (genericReturnConversion != null) {
+														final converted = applyValueConversion(genericReturnConversion, instanceCall);
+														OcamlValueConversion.carrierOf(e.t) == FunctionValue ? OcamlExpr.EAnnot(converted,
+															typeExprFromHaxeType(e.t)) : converted;
+													} else {
+														instanceCall;
 													}
 												}
 											case _:
@@ -6903,6 +6961,10 @@ class OcamlBuilder {
 				final checked = buildCheckedNullableIntOperand(expr);
 				return checked != null ? checked : safeUnboxNullableInt(buildExpr(expr));
 			}
+			final carrier = OcamlValueConversion.carrierOf(expr.t);
+			if (carrier == TypeParameterValue || carrier == DynamicObj) {
+				return buildValueConversion(UnboxNullablePrimitive(IntCarrier), expr);
+			}
 			return buildExpr(expr);
 		}
 
@@ -6914,7 +6976,10 @@ class OcamlBuilder {
 					final checked = buildCheckedNullableIntOperand(expr);
 					OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [checked != null ? checked : safeUnboxNullableInt(buildExpr(expr))]);
 				case _:
-					if (isIntType(expr.t)) {
+					final carrier = OcamlValueConversion.carrierOf(expr.t);
+					if (carrier == TypeParameterValue || carrier == DynamicObj) {
+						buildValueConversion(UnboxNullablePrimitive(FloatCarrier), expr);
+					} else if (isIntType(expr.t)) {
 						OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [buildExpr(expr)]);
 					} else {
 						buildExpr(expr);
@@ -7054,6 +7119,17 @@ class OcamlBuilder {
 		}
 
 		inline function coerceForComparison(left:TypedExpr, right:TypedExpr):{l:OcamlExpr, r:OcamlExpr} {
+			// Constrained numeric type parameters (`T:Float`, `T:Int`) store boxed `Obj.t` values.
+			// Unbox them before OCaml ordered comparisons so `<`/`<=`/`>`/`>=` compare numbers, not `Obj.t`.
+			final leftConstraint = typeParameterNumericConstraint(left.t);
+			final rightConstraint = typeParameterNumericConstraint(right.t);
+			if (leftConstraint != null || rightConstraint != null) {
+				final useFloat = leftConstraint == "float" || rightConstraint == "float" || isFloatType(left.t) || isFloatType(right.t);
+				if (useFloat) {
+					return {l: toFloatExpr(left), r: toFloatExpr(right)};
+				}
+				return {l: toIntExpr(left), r: toIntExpr(right)};
+			}
 			// Haxe allows comparisons between `Int` and `Float` by promoting `Int` to `Float`.
 			// OCaml requires both operands to have the same type.
 			if (isFloatType(left.t) && isIntType(right.t)) {
@@ -7516,43 +7592,78 @@ class OcamlBuilder {
 					}
 					acc;
 				} else {
-					final floatMode = isFloatType(resultType) || nullablePrimitiveKind(resultType) == "float";
-					if (floatMode) {
+					final floatMode = isFloatType(resultType)
+						|| nullablePrimitiveKind(resultType) == "float"
+						|| typeParameterNumericConstraint(resultType) == "float"
+						|| typeParameterNumericConstraint(e1.t) == "float"
+						|| typeParameterNumericConstraint(e2.t) == "float";
+					final result = if (floatMode) {
 						OcamlExpr.EBinop(OcamlBinop.AddF, toFloatExpr(e1), toFloatExpr(e2));
 					} else {
 						OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "add"), [toIntExpr(e1), toIntExpr(e2)]);
 					}
+						(isTypeParameterType(resultType)
+							|| OcamlValueConversion.carrierOf(resultType) == DynamicObj) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
+								[result]) : result;
 				}
 			case OpSub:
-				final floatMode = isFloatType(resultType) || nullablePrimitiveKind(resultType) == "float";
-				if (floatMode) {
+				final floatMode = isFloatType(resultType)
+					|| nullablePrimitiveKind(resultType) == "float"
+					|| typeParameterNumericConstraint(resultType) == "float"
+					|| typeParameterNumericConstraint(e1.t) == "float"
+					|| typeParameterNumericConstraint(e2.t) == "float";
+				final result = if (floatMode) {
 					OcamlExpr.EBinop(OcamlBinop.SubF, toFloatExpr(e1), toFloatExpr(e2));
 				} else {
 					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "sub"), [toIntExpr(e1), toIntExpr(e2)]);
 				}
+					(isTypeParameterType(resultType)
+						|| OcamlValueConversion.carrierOf(resultType) == DynamicObj) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
+							[result]) : result;
 			case OpMult:
-				final floatMode = isFloatType(resultType) || nullablePrimitiveKind(resultType) == "float";
-				if (floatMode) {
+				final floatMode = isFloatType(resultType)
+					|| nullablePrimitiveKind(resultType) == "float"
+					|| typeParameterNumericConstraint(resultType) == "float"
+					|| typeParameterNumericConstraint(e1.t) == "float"
+					|| typeParameterNumericConstraint(e2.t) == "float";
+				final result = if (floatMode) {
 					OcamlExpr.EBinop(OcamlBinop.MulF, toFloatExpr(e1), toFloatExpr(e2));
 				} else {
 					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "mul"), [toIntExpr(e1), toIntExpr(e2)]);
 				}
+					(isTypeParameterType(resultType)
+						|| OcamlValueConversion.carrierOf(resultType) == DynamicObj) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
+							[result]) : result;
 			case OpDiv:
 				// Haxe `/` always produces Float (Int/Int => Float). OCaml needs `/.` with
 				// float operands, so we promote ints as needed.
-				final floatMode = isFloatType(resultType) || nullablePrimitiveKind(resultType) == "float";
-				if (floatMode) {
+				final floatMode = isFloatType(resultType)
+					|| nullablePrimitiveKind(resultType) == "float"
+					|| typeParameterNumericConstraint(resultType) == "float"
+					|| typeParameterNumericConstraint(e1.t) == "float"
+					|| typeParameterNumericConstraint(e2.t) == "float";
+				final result = if (floatMode) {
 					OcamlExpr.EBinop(OcamlBinop.DivF, toFloatExpr(e1), toFloatExpr(e2));
 				} else {
 					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "div"), [toIntExpr(e1), toIntExpr(e2)]);
 				}
+					(isTypeParameterType(resultType)
+						|| OcamlValueConversion.carrierOf(resultType) == DynamicObj) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
+							[result]) : result;
 			case OpMod:
-				final floatMode = isFloatType(resultType) || nullablePrimitiveKind(resultType) == "float";
-				if (floatMode) {
+				final floatMode = isFloatType(resultType)
+					|| nullablePrimitiveKind(resultType) == "float"
+					|| typeParameterNumericConstraint(resultType) == "float"
+					|| typeParameterNumericConstraint(e1.t) == "float"
+					|| typeParameterNumericConstraint(e2.t) == "float";
+				final result = if (floatMode) {
 					OcamlExpr.EApp(OcamlExpr.EIdent("mod_float"), [toFloatExpr(e1), toFloatExpr(e2)]);
 				} else {
 					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "rem"), [toIntExpr(e1), toIntExpr(e2)]);
 				}
+					(isTypeParameterType(resultType)
+						|| OcamlValueConversion.carrierOf(resultType) == DynamicObj) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
+							[result]) : result;
 			case OpAnd:
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxInt"), "logand"), [toIntExpr(e1), toIntExpr(e2)]);
 			case OpOr:
@@ -8062,10 +8173,16 @@ class OcamlBuilder {
 						OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null")]);
 					}
 				case _:
+					final rhsIsObjCarrier = switch (typeExprFromHaxeType(rhs.t)) {
+						case TIdent("Obj.t"): true;
+						case _: false;
+					}
 					if (rhsDynamicCarrier) {
 						lhsIsObjCarrier ? coerceToObjCarrier(rhs.t, buildExpr(rhs)) : OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [buildExpr(rhs)]);
 					} else if (lhsIsObjCarrier) {
-						OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(rhs)]);
+						rhsIsObjCarrier ? buildExpr(rhs) : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(rhs)]);
+					} else if (rhsIsObjCarrier) {
+						OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [buildExpr(rhs)]), lhsTypeExpr);
 					} else {
 						OcamlExpr.EAnnot(buildExpr(rhs), lhsTypeExpr);
 					}
@@ -8428,6 +8545,17 @@ class OcamlBuilder {
 			}
 		}
 
+		// A type-parameter value (`T`, stored as `Obj.t`) assigned to a concrete slot
+		// (including Reflaxe's lowered `tempResult = value;` from `if (flag) value else 0.0`
+		// inside `NumBox<T:Float>`) converts through the shared table.
+		if (isTypeParameterType(rhs.t)) {
+			final conversion = OcamlValueConversion.decideGenericRead(rhs.t, lhsType);
+			if (conversion != null && conversion != SameCarrier) {
+				final converted = buildValueConversion(conversion, rhs);
+				return OcamlValueConversion.carrierOf(lhsType) == FunctionValue ? OcamlExpr.EAnnot(converted, typeExprFromHaxeType(lhsType)) : converted;
+			}
+		}
+
 		// Non-null primitive slot <- nullable primitive value. The table owns the null rule
 		// (null gives the default value, decision of 2026-11-17) and the Null<Int> -> Float move.
 		if (lhsKind == null && rhsKind != null) {
@@ -8597,6 +8725,27 @@ class OcamlBuilder {
 		}
 
 		return buildExpr(rhs);
+	}
+
+	static function typeParameterNumericConstraint(t:Type):Null<String> {
+		return switch (followNoAbstracts(t)) {
+			case TInst(cRef, _):
+				switch (cRef.get().kind) {
+					case KTypeParameter(constraints):
+						var hasFloat = false;
+						for (constraint in constraints) {
+							if (isIntType(constraint))
+								return "int";
+							if (isFloatType(constraint))
+								hasFloat = true;
+						}
+						hasFloat ? "float" : null;
+					case _:
+						null;
+				}
+			case _:
+				null;
+		};
 	}
 
 	static inline function isTypeParameterType(t:Type):Bool {
@@ -8949,23 +9098,36 @@ class OcamlBuilder {
 					callPlanInvariant("bitwise complement reached target syntax without an admitted integer operand carrier", expression.pos);
 				}
 			case OpNeg:
-				if (isFloatType(resultType) || nullablePrimitiveKind(resultType) == "float") {
+				final paramConstraint = typeParameterNumericConstraint(resultType);
+				final operandConstraint = typeParameterNumericConstraint(e.t);
+				if (isFloatType(resultType)
+					|| nullablePrimitiveKind(resultType) == "float"
+					|| paramConstraint == "float"
+					|| (operandConstraint == "float"
+						&& !isIntType(resultType)
+						&& nullablePrimitiveKind(resultType) != "int"
+						&& paramConstraint != "int")) {
 					final kind = nullablePrimitiveKind(e.t);
 					final v = switch (kind) {
 						case "float":
-							safeUnboxNullableFloat(buildExpr(e));
+							buildValueConversion(UnboxNullablePrimitive(FloatCarrier), e);
 						case "int":
-							OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [safeUnboxNullableInt(buildExpr(e))]);
+							OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [buildValueConversion(UnboxNullablePrimitive(IntCarrier), e)]);
 						case _:
-							if (isDynamicLike(e.t)) {
-								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [buildExpr(e)]);
+							final operandCarrier = OcamlValueConversion.carrierOf(e.t);
+							if (operandCarrier == TypeParameterValue || operandCarrier == DynamicObj) {
+								buildValueConversion(UnboxNullablePrimitive(FloatCarrier), e);
 							} else if (isIntType(e.t)) {
 								OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [buildExpr(e)]);
 							} else {
 								buildExpr(e);
 							}
 					}
-					OcamlExpr.EUnop(OcamlUnop.NegF, v);
+					final negated = OcamlExpr.EUnop(OcamlUnop.NegF, v);
+					isTypeParameterType(resultType) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [negated]) : negated;
+				} else if (paramConstraint == "int" || operandConstraint == "int") {
+					final negated = OcamlExpr.EUnop(OcamlUnop.Neg, buildValueConversion(UnboxNullablePrimitive(IntCarrier), e));
+					isTypeParameterType(resultType) ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [negated]) : negated;
 				} else {
 					if (isIntType(e.t) || nullablePrimitiveKind(e.t) == "int") {
 						buildPlannedIntUnary(expression, e, OcamlIntUnaryOperation.Negate);
@@ -9612,35 +9774,51 @@ class OcamlBuilder {
 				case _: false;
 			})
 			return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(value)]);
-		// A nullable primitive returned as a non-null primitive follows the table: null gives
-		// the default value (decision of 2026-11-17, haxe_ocaml-9cqxj), never Null Access.
-		final fromCarrier = OcamlValueConversion.carrierOf(value.t);
-		final toCarrier = OcamlValueConversion.carrierOf(returnType);
-		if (nullablePrimitiveKind(value.t) != null && nullablePrimitiveKind(returnType) == null) {
-			final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
-			switch (conversion) {
-				case UnboxNullablePrimitive(_) | UnboxNullableIntAsFloat:
-					return buildValueConversion(conversion, value);
-				case _:
+		return convertReturnValueForType(value, returnType);
+	}
+
+	// Converts a return expression to the owning function's declared Haxe result
+	// carrier before returning directly or boxing into `Hx_return`.
+	//
+	// Why: `BoxAndRecoverTypedFunctionResult` wraps the payload in `Obj.repr` and
+	// recovers it at the function boundary with `(Obj.obj __ret : <returnType>)`.
+	// If a type-parameter value (`T:Float`, stored as `Obj.t`) or nullable value
+	// is boxed without first converting to `<returnType>`, `Obj.obj` reinterprets
+	// a boxed `Int` or `hx_null` directly as an OCaml `float`.
+	function convertReturnValueForType(value:TypedExpr, returnType:Type):OcamlExpr {
+		if (isTypeParameterType(value.t)) {
+			final conversion = OcamlValueConversion.decideGenericRead(value.t, returnType);
+			if (conversion != null && conversion != SameCarrier) {
+				final converted = buildValueConversion(conversion, value);
+				return OcamlValueConversion.carrierOf(returnType) == FunctionValue ? OcamlExpr.EAnnot(converted, typeExprFromHaxeType(returnType)) : converted;
 			}
 		}
-		// Function values crossing nullable or Dynamic return boundaries follow the same table
-		// (`Obj.obj` with an OCaml type annotation for non-null returns, `Obj.repr` for `Null<A -> B>`,
-		// and `boxIntoDynamic` for `Dynamic`/`Any`).
-		switch [fromCarrier, toCarrier] {
-			case [NullableFunction, FunctionValue] | [DynamicObj, FunctionValue]:
-				final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
-				if (conversion != null)
-					return OcamlExpr.EAnnot(buildValueConversion(conversion, value), typeExprFromHaxeType(returnType));
-			case [FunctionValue, NullableFunction]:
-				final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
-				if (conversion != null)
-					return buildValueConversion(conversion, value);
-			case [FunctionValue, DynamicObj]:
-				final conversion = OcamlValueConversion.boxIntoDynamic(fromCarrier);
-				if (conversion != null)
-					return buildValueConversion(conversion, value);
-			case _:
+		final fromCarrier = OcamlValueConversion.carrierOf(value.t);
+		final toCarrier = OcamlValueConversion.carrierOf(returnType);
+		final conversion = OcamlValueConversion.between(fromCarrier, toCarrier);
+		if (conversion != null && conversion != SameCarrier) {
+			return switch (conversion) {
+				case UnboxNullablePrimitive(_) | UnboxNullableIntAsFloat | BoxIntAsNullableFloat | TagNullableBool | UntagNullableBool | UnboxDynamicEnum(_):
+					buildValueConversion(conversion, value);
+				case UnboxObj if ((fromCarrier == NullableFunction || fromCarrier == DynamicObj) && toCarrier == FunctionValue):
+					OcamlExpr.EAnnot(buildValueConversion(conversion, value), typeExprFromHaxeType(returnType));
+				case UnboxObj if (fromCarrier == NullableObjectReference && toCarrier == ObjectReference):
+					buildValueConversion(conversion, value);
+				case BoxNullable
+					if ((fromCarrier == ObjectReference && toCarrier == NullableObjectReference)
+						|| (fromCarrier == FunctionValue && toCarrier == NullableFunction)):
+					buildValueConversion(conversion, value);
+				case _:
+					buildExpr(value);
+			};
+		}
+		if (fromCarrier == FunctionValue && toCarrier == DynamicObj) {
+			final box = OcamlValueConversion.boxIntoDynamic(fromCarrier);
+			if (box != null)
+				return buildValueConversion(box, value);
+		}
+		if (isFloatType(returnType) && isIntType(value.t)) {
+			return OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [buildExpr(value)]);
 		}
 		return buildExpr(value);
 	}
