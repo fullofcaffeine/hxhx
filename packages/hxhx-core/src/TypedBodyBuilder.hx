@@ -874,7 +874,7 @@ class TypedBodyBuilder {
 				if (environment != null)
 					environment.enterLexicalScope();
 				final typedBodies = [
-					buildExpr(bodies[0], null, sourcePosition, environment, typeResolver, callResolver, memberResolver)
+					buildExpr(bodies[0], null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected)
 				];
 				if (environment != null)
 					environment.exitLexicalScope();
@@ -888,7 +888,8 @@ class TypedBodyBuilder {
 						bindings.push(environment.declareLocal(entry.getName(), TyType.fromHintText(hint.length == 0 ? "haxe.Exception" : hint), CatchVariable)
 							.toBinding());
 					}
-					typedBodies.push(buildExpr(bodies[index + 1], null, entry.getPosition(), environment, typeResolver, callResolver, memberResolver));
+					typedBodies.push(buildExpr(bodies[index + 1], null, entry.getPosition(), environment, typeResolver, callResolver, memberResolver,
+						expected));
 					if (environment != null)
 						environment.exitLexicalScope();
 				}
@@ -1179,7 +1180,8 @@ class TypedBodyBuilder {
 					.withControlTarget(environment == null ? null : environment.requireControlScope().loopTarget());
 			case EDiscardThen(effect, continuation):
 				final typedEffect = buildExpr(effect, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-				final typedContinuation = buildExpr(continuation, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
+				final typedContinuation = buildExpr(continuation, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+					typedEffect.getType().isNoNormalCompletion() ? null : expected);
 				TypedExpr.block([typedEffect, typedContinuation], nodeType, position);
 			case EMacroExpr(_, _) | EMacroType(_) if (typeResolver != null && environment != null):
 				// The quotation is ordinary syntax that builds its `haxe.macro.Expr`; build that tree

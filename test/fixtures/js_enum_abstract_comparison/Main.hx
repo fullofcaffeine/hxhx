@@ -43,13 +43,37 @@ class Main {
 		if (holder.tag != pk.Holder.Alpha || pk.Holder.Alpha != Alpha)
 			throw "pk.Holder.Alpha comparison failed";
 
-		// Grouped, ternary, if-expression, and nullable comparisons.
+		// Grouped, ternary, if-expression, try/catch, block, switch, and nullable comparisons.
 		if (!(holder.kind == (Element)))
 			throw "parenthesized enum-abstract comparison failed";
 		if (!(holder.kind == (flag ? Element : Text)))
 			throw "ternary enum-abstract comparison failed";
 		if (!(holder.kind == (if (flag) Element else Comment)))
 			throw "if-expr enum-abstract comparison failed";
+		if (!(holder.kind == try Element catch (_:String) Text))
+			throw "try-expr enum-abstract comparison failed";
+		if (holder.kind == try {
+			throw "boom";
+			Element;
+		} catch (_:String)
+			Text)
+			throw "catch-expr enum-abstract comparison failed";
+		var ticks = 0;
+		function tick():Void {
+			ticks++;
+		}
+		if (!(holder.kind == {
+			tick();
+			Element;
+		}) || ticks != 1)
+			throw "block-expr enum-abstract comparison failed";
+		if (!(holder.kind == switch (flag) {
+			case true: Element;
+			case false: Text;
+		}))
+			throw "switch-expr enum-abstract comparison failed";
+		if (!(holder.kind == (nullableKind ?? Element)))
+			throw "coalesce-expr enum-abstract comparison failed";
 		if (nullableKind == Element || !(nullableKind != Element))
 			throw "null enum-abstract comparison failed";
 		final presentKind:Null<pk.Kinds.MyKind> = pk.Kinds.MyKind.Comment;
@@ -64,8 +88,18 @@ class Main {
 		if (!(flex == "0") || !(flex == id("0")) || !(flex == Zero) || flex == One)
 			throw "custom @:op(A == B) comparison failed";
 
-		// Assignment and null-coalescing with bare enum-abstract values.
+		// Assignment (direct and try/catch) and null-coalescing with bare enum-abstract values.
 		var assigned:pk.Kinds.MyKind = pk.Kinds.MyKind.Element;
+		assigned = try Element catch (_:String) Text;
+		if (assigned != Element)
+			throw "enum-abstract try assignment failed";
+		assigned = try {
+			throw "boom";
+			Element;
+		} catch (_:String)
+			Text;
+		if (assigned != Text)
+			throw "enum-abstract catch assignment failed";
 		assigned = Comment;
 		if (assigned != Comment)
 			throw "enum-abstract assignment failed";
