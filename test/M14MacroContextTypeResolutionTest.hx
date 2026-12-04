@@ -225,7 +225,7 @@ class Main {
 		require(shape(wire.getType("String")) == "TInst(String,[])", "getType String");
 		require(shape(wire.getType("Void")) == "TAbstract(Void,[])", "getType Void");
 		require(shape(wire.getType("Dynamic")) == "TDynamic(null)", "getType Dynamic");
-		require(shape(wire.getType("Null")) == "TAbstract(Null,[TInst(T,[])])", "getType Null: " + shape(wire.getType("Null")));
+		require(shape(wire.getType("Null")) == "TAbstract(Null,[TInst(Null.T,[])])", "getType Null: " + shape(wire.getType("Null")));
 		require(shape(wire.getType("Any")) == "TAbstract(Any,[])", "getType Any");
 
 		// Issue8261: `toComplexType(getType("Int"))` produces `StdTypes.Int`.
@@ -239,10 +239,10 @@ class Main {
 				throw "Issue8261 expected TPath, got " + Std.string(other);
 		}
 
-		// Generic declarations receive their own type parameters (`TInst(Array, [T])`, `TType(Map, [K, V])`).
-		require(shape(wire.getType("Array")) == "TInst(Array,[TInst(T,[])])", "getType Array: " + shape(wire.getType("Array")));
-		require(shape(wire.getType("Map")) == "TType(Map,[TInst(K,[]),TInst(V,[])])", "getType Map: " + shape(wire.getType("Map")));
-		require(shape(wire.getType("haxe.ds.StringMap")) == "TInst(haxe.ds.StringMap,[TInst(T,[])])",
+		// Generic declarations receive their own owner-qualified type parameters (`Null.T`, `Array.T`, `Map.K`/`Map.V`).
+		require(shape(wire.getType("Array")) == "TInst(Array,[TInst(Array.T,[])])", "getType Array: " + shape(wire.getType("Array")));
+		require(shape(wire.getType("Map")) == "TType(Map,[TInst(Map.K,[]),TInst(Map.V,[])])", "getType Map: " + shape(wire.getType("Map")));
+		require(shape(wire.getType("haxe.ds.StringMap")) == "TInst(haxe.ds.StringMap,[TInst(haxe.ds.StringMap.T,[])])",
 			"getType StringMap: " + shape(wire.getType("haxe.ds.StringMap")));
 
 		// Module/sub-type paths (`Issue2521` pattern).
@@ -460,8 +460,8 @@ class Main {
 			{
 				label: "getType(Map)",
 				type: wire.getType("Map"),
-				full: "TInst(haxe.IMap,[TInst(K,[]),TInst(V,[])])",
-				once: "TAbstract(haxe.ds.Map,[TInst(K,[]),TInst(V,[])])"
+				full: "TInst(haxe.IMap,[TInst(Map.K,[]),TInst(Map.V,[])])",
+				once: "TAbstract(haxe.ds.Map,[TInst(Map.K,[]),TInst(Map.V,[])])"
 			},
 			{
 				label: "Any",
