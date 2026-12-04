@@ -113,6 +113,10 @@ class TyperIndex {
 	public function resolveTypeDeclaration(path:String, context:TyTypeResolutionContext, ?loadHeaders:String->Void):Null<TyTypeDeclaration>
 		return typeDeclarations.resolve(path, context, loadHeaders);
 
+	/** Look up an indexed class, enum, abstract, or typedef header directly by its canonical name. */
+	public function getTypeDeclaration(canonicalName:String):Null<TyTypeDeclaration>
+		return typeDeclarations.get(canonicalName);
+
 	/**
 		Find a static-member provider without constructing a value type.
 		Required alias parameters use their own declaration binders for this lookup;

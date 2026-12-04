@@ -23,7 +23,8 @@ import haxe.macro.Expr;
 		`{pack: [], name: <name>, sub: null, params: ...}`.
 	  - Nominal types (`Class`, `Enum`, `Abstract`) and typedef aliases keep their declaring module
 		path (`pack`, module `name`, and `sub` when the type name differs from the module name) and
-		type arguments.
+		type arguments. Private types omit package and module qualifiers (`pack: []`,
+		`name: shortName`, `sub: null`), matching upstream's `to_complex_type`.
 	  - Function types wrap named parameters in `TNamed` and optional parameters in `TOptional`,
 		preserving the parameter's `Null<T>` wrapper as upstream's `to_complex_type` does.
 	  - Anonymous structures list fields in descending name order (upstream's map fold order),
@@ -67,7 +68,7 @@ class MacroTypeComplexType {
 			if (params == null)
 				return null;
 			final decl = alias.getDeclaration();
-			return TPath(moduleTypePath(decl.getModulePath(), decl.getShortName(), params));
+			return TPath(moduleTypePath(decl.getModulePath(), decl.getShortName(), decl.getVisibility() == HxVisibility.Private, params));
 		}
 		if (type.isDynamic()) {
 			final arguments = type.getTypeArguments();
@@ -113,7 +114,7 @@ class MacroTypeComplexType {
 			final params = typeParams(type.getTypeArguments());
 			if (params == null)
 				return null;
-			return TPath(moduleTypePath(info.getModulePath(), info.getShortName(), params));
+			return TPath(moduleTypePath(info.getModulePath(), info.getShortName(), info.getVisibility() == HxVisibility.Private, params));
 		}
 		if (type.isFunction()) {
 			final args = new Array<ComplexType>();
@@ -159,7 +160,14 @@ class MacroTypeComplexType {
 		return out;
 	}
 
-	static function moduleTypePath(modulePath:String, shortName:String, params:Array<TypeParam>):TypePath {
+	static function moduleTypePath(modulePath:String, shortName:String, isPrivate:Bool, params:Array<TypeParam>):TypePath {
+		if (isPrivate)
+			return {
+				pack: [],
+				name: shortName,
+				sub: null,
+				params: params
+			};
 		final segments = modulePath.split(".");
 		final moduleName = segments.pop();
 		final sub = shortName == moduleName ? null : shortName;

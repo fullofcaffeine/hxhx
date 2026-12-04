@@ -35,8 +35,11 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  `HxHxMacroModuleHost.call_host`). A compile error comes back as `haxe.macro.Expr.Error`,
 	  which macro code may catch, as with upstream's typing errors.
 	- Each `Ref` this decoder builds is remembered with its handle (`MacroTypeRefHandles`, one
-	  typed store per kind, compared by identity), so `follow` can send a type the compiler gave
-	  back. A `Ref` the macro built itself has no handle and is `invalid` there.
+	  typed store per kind, cached by handle and compared by identity), so `follow`, `toString`,
+	  and `toComplexType` can send compiler-issued refs back and repeated decodes preserve physical
+	  `Ref` identity (`==`). A plugin-local `TAnonymous` ref (such as one produced by
+	  `TypeTools.applyTypeParameters`) has no compiler handle and travels inline as
+	  `TAnonymousInline`; other plugin-built refs remain `invalid`.
 	- Every closure has an expression body that calls a method: the Stage3 emitter's block-bodied
 	  closures cannot return a nullable value or a structure, and cannot loop over an array
 	  (haxe_ocaml-kmm68).
@@ -198,56 +201,69 @@ class MacroTypeWire {
 		return out;
 	}
 
-	// Refs: `get` asks the compiler each time, as upstream's refs do.
+	// Refs: `get` asks the compiler each time, as upstream's refs do. Caching one canonical `Ref`
+	// per compiler handle preserves physical `==` identity across repeated wire decodes.
 
 	function classRef(reader:MacroSyntaxWireReader):Ref<ClassType> {
 		final handle = reader.int();
 		final label = reader.string();
-		final ref:Ref<ClassType> = {get: () -> classType(record(handle, "class")), toString: () -> label};
-		classRefs.remember(ref, handle);
-		return ref;
+		final cached = classRefs.refForHandle(handle);
+		if (cached != null)
+			return cached;
+		final entryRef:Ref<ClassType> = {get: () -> classType(record(handle, "class")), toString: () -> label};
+		return classRefs.remember(entryRef, handle);
 	}
 
 	function enumRef(reader:MacroSyntaxWireReader):Ref<EnumType> {
 		final handle = reader.int();
 		final label = reader.string();
-		final ref:Ref<EnumType> = {get: () -> enumType(record(handle, "enum")), toString: () -> label};
-		enumRefs.remember(ref, handle);
-		return ref;
+		final cached = enumRefs.refForHandle(handle);
+		if (cached != null)
+			return cached;
+		final entryRef:Ref<EnumType> = {get: () -> enumType(record(handle, "enum")), toString: () -> label};
+		return enumRefs.remember(entryRef, handle);
 	}
 
 	function defRef(reader:MacroSyntaxWireReader):Ref<DefType> {
 		final handle = reader.int();
 		final label = reader.string();
-		final ref:Ref<DefType> = {get: () -> defType(record(handle, "typedef")), toString: () -> label};
-		defRefs.remember(ref, handle);
-		return ref;
+		final cached = defRefs.refForHandle(handle);
+		if (cached != null)
+			return cached;
+		final entryRef:Ref<DefType> = {get: () -> defType(record(handle, "typedef")), toString: () -> label};
+		return defRefs.remember(entryRef, handle);
 	}
 
 	function abstractRef(reader:MacroSyntaxWireReader):Ref<AbstractType> {
 		final handle = reader.int();
 		final label = reader.string();
-		final ref:Ref<AbstractType> = {get: () -> abstractType(record(handle, "abstract")), toString: () -> label};
-		abstractRefs.remember(ref, handle);
-		return ref;
+		final cached = abstractRefs.refForHandle(handle);
+		if (cached != null)
+			return cached;
+		final entryRef:Ref<AbstractType> = {get: () -> abstractType(record(handle, "abstract")), toString: () -> label};
+		return abstractRefs.remember(entryRef, handle);
 	}
 
 	function anonRef(reader:MacroSyntaxWireReader):Ref<AnonType> {
 		final handle = reader.int();
 		final label = reader.string();
-		final ref:Ref<AnonType> = {get: () -> anonType(record(handle, "anonymous")), toString: () -> label};
-		anonRefs.remember(ref, handle);
-		return ref;
+		final cached = anonRefs.refForHandle(handle);
+		if (cached != null)
+			return cached;
+		final entryRef:Ref<AnonType> = {get: () -> anonType(record(handle, "anonymous")), toString: () -> label};
+		return anonRefs.remember(entryRef, handle);
 	}
 
 	function monoRef(reader:MacroSyntaxWireReader):Ref<Null<Type>> {
 		final handle = reader.int();
 		final label = reader.string();
+		final cached = monoRefs.refForHandle(handle);
+		if (cached != null)
+			return cached;
 		// A bound method, not a closure: the emitter's closures cannot return a nullable value.
 		final binding = new MacroTypeMonoRef(monoBinding, handle);
-		final ref:Ref<Null<Type>> = {get: binding.get, toString: () -> label};
-		monoRefs.remember(ref, handle);
-		return ref;
+		final entryRef:Ref<Null<Type>> = {get: binding.get, toString: () -> label};
+		return monoRefs.remember(entryRef, handle);
 	}
 
 	function fieldsRef(reader:MacroSyntaxWireReader):Ref<Array<ClassField>> {
@@ -624,55 +640,108 @@ class MacroTypeWire {
 		return out;
 	}
 
-	// Types sent back (`follow`).
+	// Types sent back (`follow`, `toString`, `toComplexType`).
 
 	public function type(writer:MacroSyntaxWireWriter, t:Type):Void {
+		writeTypeWithAnons(writer, t, []);
+	}
+
+	function writeTypeWithAnons(writer:MacroSyntaxWireWriter, t:Type, activeAnons:Array<Ref<AnonType>>):Void {
 		switch t {
-			case TMono(ref):
+			case TMono(monoHandle):
 				writer.string("TMono");
-				writer.int(monoRefs.handleOf(ref));
-			case TEnum(ref, params):
+				writer.int(monoRefs.handleOf(monoHandle));
+			case TEnum(enumHandle, params):
 				writer.string("TEnum");
-				writer.int(enumRefs.handleOf(ref));
-				types(writer, params);
-			case TInst(ref, params):
+				writer.int(enumRefs.handleOf(enumHandle));
+				writeTypesWithAnons(writer, params, activeAnons);
+			case TInst(classHandle, params):
 				writer.string("TInst");
-				writer.int(classRefs.handleOf(ref));
-				types(writer, params);
-			case TType(ref, params):
+				writer.int(classRefs.handleOf(classHandle));
+				writeTypesWithAnons(writer, params, activeAnons);
+			case TType(defHandle, params):
 				writer.string("TType");
-				writer.int(defRefs.handleOf(ref));
-				types(writer, params);
+				writer.int(defRefs.handleOf(defHandle));
+				writeTypesWithAnons(writer, params, activeAnons);
 			case TFun(args, ret):
 				writer.string("TFun");
 				writer.count(args.length);
 				for (arg in args) {
 					writer.string(arg.name);
 					writer.bool(arg.opt);
-					type(writer, arg.t);
+					writeTypeWithAnons(writer, arg.t, activeAnons);
 				}
-				type(writer, ret);
-			case TAnonymous(ref):
-				writer.string("TAnonymous");
-				writer.int(anonRefs.handleOf(ref));
+				writeTypeWithAnons(writer, ret, activeAnons);
+			case TAnonymous(anonHandle):
+				if (anonRefs.hasHandle(anonHandle)) {
+					writer.string("TAnonymous");
+					writer.int(anonRefs.handleOf(anonHandle));
+				} else {
+					writeInlineAnon(writer, anonHandle, activeAnons);
+				}
 			case TDynamic(inner):
 				writer.string("TDynamic");
 				if (inner == null)
 					writer.absent();
 				else
-					type(writer, inner);
-			case TAbstract(ref, params):
+					writeTypeWithAnons(writer, inner, activeAnons);
+			case TAbstract(abstractHandle, params):
 				writer.string("TAbstract");
-				writer.int(abstractRefs.handleOf(ref));
-				types(writer, params);
+				writer.int(abstractRefs.handleOf(abstractHandle));
+				writeTypesWithAnons(writer, params, activeAnons);
 			case TLazy(_):
 				throw "macro context: invalid: a TLazy type cannot be sent to the compiler";
 		}
 	}
 
-	function types(writer:MacroSyntaxWireWriter, values:Array<Type>):Void {
+	function writeTypesWithAnons(writer:MacroSyntaxWireWriter, values:Array<Type>, activeAnons:Array<Ref<AnonType>>):Void {
 		writer.count(values.length);
 		for (value in values)
-			type(writer, value);
+			writeTypeWithAnons(writer, value, activeAnons);
+	}
+
+	function writeInlineAnon(writer:MacroSyntaxWireWriter, anonHandle:Ref<AnonType>, activeAnons:Array<Ref<AnonType>>):Void {
+		for (seen in activeAnons)
+			if (seen == anonHandle)
+				throw "macro context: invalid: cyclic plugin-local TAnonymous cannot be sent to the compiler";
+		activeAnons.push(anonHandle);
+		final anon = anonHandle.get();
+		writer.string("TAnonymousInline");
+		writer.count(anon.fields.length);
+		for (field in anon.fields)
+			writeInlineAnonField(writer, field, activeAnons);
+		activeAnons.pop();
+	}
+
+	function writeInlineAnonField(writer:MacroSyntaxWireWriter, field:ClassField, activeAnons:Array<Ref<AnonType>>):Void {
+		writer.string(field.name);
+		writeTypeWithAnons(writer, field.type, activeAnons);
+		writer.bool(field.isPublic);
+		writer.bool(field.isFinal);
+		final isOptional = field.meta != null && field.meta.has(":optional");
+		writer.bool(isOptional);
+		final metaNames:Array<String> = [];
+		if (field.meta != null) {
+			for (entry in field.meta.get())
+				metaNames.push(entry.name);
+		}
+		writer.strings(metaNames);
+		switch field.kind {
+			case FVar(read, write):
+				writer.string("FVar");
+				writer.string(varAccessName(read, false));
+				writer.string(varAccessName(write, true));
+			case FMethod(_):
+				writer.string("FMethod");
+		}
+	}
+
+	static function varAccessName(access:VarAccess, isWrite:Bool):String {
+		return switch access {
+			case AccNo: "null";
+			case AccNever: "never";
+			case AccCall: isWrite ? "set" : "get";
+			case _: "default";
+		};
 	}
 }

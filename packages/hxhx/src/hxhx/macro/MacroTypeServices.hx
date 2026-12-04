@@ -189,8 +189,11 @@ class MacroTypeServices {
 		}
 		if (type.isTypeParameter()) {
 			final parameter = type.getTypeParameterIdentity();
+			final name = parameter == null ? type.getDisplay() : parameter.getName();
+			final owner = typeParameterOwner(parameter);
+			final label = owner.pack.length == 0 ? name : owner.pack.join(".") + "." + name;
 			writer.string("TInst");
-			writeRef(writer, MacroTypeHandles.issue(null, TypeParameter(type)), parameter == null ? type.getDisplay() : parameter.getName());
+			writeRef(writer, MacroTypeHandles.issue(parameter == null ? null : "type-param:" + parameter.getCanonicalKey(), TypeParameter(type)), label);
 			writer.count(0);
 			return;
 		}
@@ -229,6 +232,98 @@ class MacroTypeServices {
 	static function packOf(modulePath:String):Array<String> {
 		final segments = modulePath.split(".");
 		segments.pop();
+		return segments;
+	}
+
+	/**
+		Owner package segments (`pack`) and declaring module (`module`) for a `KTypeParameter`'s
+		`ClassType`, matching live upstream Haxe 4.3.7:
+		- Public main or sub-type (`p.First`, `p.Mod.SubClass`, `p.Mod.Pair`):
+		  `pack = ["p", shortName]`, `module = declaringModule` (e.g. `"p.First"` vs `"p.Mod"`).
+		- Private type (`private class PrivClass` or `private typedef PrivAlias` in `p.Mod`):
+		  `pack = ["p", "_Mod", shortName]`, `module = "p.Mod"`.
+		- `Null<T>`: `pack = ["Null"]`, `module = "StdTypes"`.
+		- Method / structural-method type parameter (`function shadow<T>` in `p.Mod`):
+		  `pack = ["shadow"]`, `module = declaringModule`.
+	**/
+	function typeParameterOwner(parameter:Null<TyTypeParameterId>):{pack:Array<String>, module:String} {
+		final fallbackModule = context.getModulePath();
+		if (parameter == null)
+			return {pack: [], module: fallbackModule};
+		final scope = parameter.getScopeIdentity();
+		if (StringTools.startsWith(scope, "nominal:")) {
+			final canonical = scope.substr("nominal:".length);
+			final info = index.getByFullName(canonical);
+			if (info != null)
+				return {
+					pack: ownerPack(info.getModulePath(), info.getShortName(), info.getVisibility() == HxVisibility.Private),
+					module: info.getModulePath()
+				};
+			return {pack: canonical.split("."), module: fallbackModule};
+		}
+		if (StringTools.startsWith(scope, "typedef:")) {
+			final canonical = scope.substr("typedef:".length);
+			final declaration = index.getTypeDeclaration(canonical);
+			if (declaration != null)
+				return {
+					pack: ownerPack(declaration.getModulePath(), declaration.getShortName(), declaration.getVisibility() == HxVisibility.Private),
+					module: declaration.getModulePath()
+				};
+			return {pack: canonical.split("."), module: fallbackModule};
+		}
+		if (StringTools.startsWith(scope, "abstract:")) {
+			final canonical = scope.substr("abstract:".length);
+			final info = index.getByFullName(canonical);
+			if (info != null)
+				return {
+					pack: ownerPack(info.getModulePath(), info.getShortName(), info.getVisibility() == HxVisibility.Private),
+					module: info.getModulePath()
+				};
+			if (canonical == "Null")
+				return {pack: ["Null"], module: "StdTypes"};
+			return {pack: canonical.split("."), module: fallbackModule};
+		}
+		if (StringTools.startsWith(scope, "method:")) {
+			final parts = scope.substr("method:".length).split("#");
+			final ownerCanonical = parts.length > 0 ? parts[0] : "";
+			final methodName = parts.length > 2 ? parts[2] : "";
+			final info = ownerCanonical.length == 0 ? null : index.getByFullName(ownerCanonical);
+			return {
+				pack: methodName.length > 0 ? [methodName] : [],
+				module: info != null ? info.getModulePath() : fallbackModule
+			};
+		}
+		if (StringTools.startsWith(scope, "structural-method:")) {
+			final tail = scope.substr("structural-method:".length);
+			final fieldMarker = "/field:";
+			final markerPos = tail.lastIndexOf(fieldMarker);
+			final methodName = markerPos >= 0 ? tail.substr(markerPos + fieldMarker.length) : "";
+			final slashPos = tail.indexOf("/");
+			final ownerPrefix = slashPos >= 0 ? tail.substr(0, slashPos) : tail;
+			var ownerModule = fallbackModule;
+			if (StringTools.startsWith(ownerPrefix, "typedef:")) {
+				final decl = index.getTypeDeclaration(ownerPrefix.substr("typedef:".length));
+				if (decl != null)
+					ownerModule = decl.getModulePath();
+			} else if (StringTools.startsWith(ownerPrefix, "nominal:")) {
+				final info = index.getByFullName(ownerPrefix.substr("nominal:".length));
+				if (info != null)
+					ownerModule = info.getModulePath();
+			}
+			return {
+				pack: methodName.length > 0 ? [methodName] : [],
+				module: ownerModule
+			};
+		}
+		return {pack: [], module: fallbackModule};
+	}
+
+	static function ownerPack(modulePath:String, shortName:String, isPrivate:Bool):Array<String> {
+		final segments = modulePath.split(".");
+		final moduleName = segments.pop();
+		if (isPrivate)
+			segments.push("_" + moduleName);
+		segments.push(shortName);
 		return segments;
 	}
 
@@ -273,9 +368,10 @@ class MacroTypeServices {
 				writer.absent();
 			case TypeParameter(type):
 				final parameter = type.getTypeParameterIdentity();
+				final owner = typeParameterOwner(parameter);
 				writer.string("class");
-				writeBase(writer, [], parameter == null ? type.getDisplay() : parameter.getName(), context.getModulePath(), unknownPosition(), false, false,
-					[], []);
+				writeBase(writer, owner.pack, parameter == null ? type.getDisplay() : parameter.getName(), owner.module, unknownPosition(), false, false, [],
+					[]);
 				writer.string("KTypeParameter");
 				writer.count(0);
 				writer.bool(false);
@@ -516,7 +612,10 @@ class MacroTypeServices {
 		writer.bool(false);
 		writer.count(0);
 		final position = positionOf(callFile, field.position);
-		writer.optionalMetadata(metadataEntries(field.metadata, position));
+		final entries = metadataEntries(field.metadata, position);
+		if (field.isOptional && !hasMetadataName(entries, ":optional"))
+			entries.push({name: ":optional", params: [], pos: position});
+		writer.optionalMetadata(entries);
 		switch field.kind {
 			case Variable(finalField, get, set):
 				writer.string("FVar");
@@ -528,6 +627,13 @@ class MacroTypeServices {
 		}
 		writer.position(position);
 		writer.absent();
+	}
+
+	static function hasMetadataName(entries:Metadata, name:String):Bool {
+		for (entry in entries)
+			if (entry.name == name)
+				return true;
+		return false;
 	}
 
 	static function functionOf(signature:TyFunSig, result:Null<TyType>):TyType {
@@ -598,6 +704,8 @@ class MacroTypeServices {
 		return switch tag {
 			case "TMono" | "TAnonymous":
 				entryType(reader.int(), []);
+			case "TAnonymousInline":
+				importInlineAnonymous(reader);
 			case "TEnum" | "TInst" | "TType" | "TAbstract":
 				final handle = reader.int();
 				final parameters = importTypes(reader);
@@ -630,6 +738,52 @@ class MacroTypeServices {
 	function importTypes(reader:MacroSyntaxWireReader):Array<TyType> {
 		final total = reader.count();
 		return [for (_ in 0...total) importType(reader)];
+	}
+
+	/**
+		Decode a plugin-local `TAnonymous` sent inline (`TAnonymousInline`) into a real compiler
+		`TyType.declaredAnonymous`, so `TypeTools.toString`, `Context.toComplexType`, and
+		`Context.follow` work on substituted structural typedefs produced by
+		`TypeTools.applyTypeParameters`.
+	**/
+	function importInlineAnonymous(reader:MacroSyntaxWireReader):TyType {
+		final total = reader.count();
+		final fields = new Array<TyAnonymousField>();
+		for (_ in 0...total) {
+			final name = reader.string();
+			final rawType = importType(reader);
+			final isPublic = reader.bool();
+			final isFinal = reader.bool();
+			final isOptional = reader.bool();
+			final metaCount = reader.count();
+			final metadata = new Array<String>();
+			for (_ in 0...metaCount) {
+				final entry = reader.string();
+				if (entry.length > 0)
+					metadata.push(StringTools.startsWith(entry, "@") ? entry : "@" + entry);
+			}
+			final kindTag = reader.string();
+			final kind:TyAnonymousFieldKind = switch kindTag {
+				case "FVar":
+					final getAcc = reader.string();
+					final setAcc = reader.string();
+					Variable(isFinal, getAcc, setAcc);
+				case "FMethod":
+					Method([]);
+				case other:
+					throw "unknown inline anonymous field kind `" + other + "`";
+			};
+			fields.push({
+				name: name,
+				type: isOptional && rawType.isNullable() ? rawType.unwrapNull() : rawType,
+				kind: kind,
+				isOptional: isOptional,
+				visibility: isPublic ? Public : Private,
+				metadata: metadata,
+				position: HxPos.unknown()
+			});
+		}
+		return TyType.declaredAnonymous(fields);
 	}
 
 	static function entryType(handle:Int, parameters:Array<TyType>):TyType {
