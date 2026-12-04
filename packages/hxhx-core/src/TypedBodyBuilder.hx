@@ -1200,14 +1200,26 @@ class TypedBodyBuilder {
 				TypedExpr.opaque(TypedOpaqueExprKind.Switch, raw, nodeType, position);
 			case ESwitch(scrutinee, patterns, expressions):
 				final typedScrutinee = buildExpr(scrutinee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-				// A pattern capture shadows an existing lexical local, including a
-				// payload captured by an outer switch. Without that local, resolve
-				// members first: a static constant restricts the matched values.
-				function isCapture(name:String):Bool {
-					return environment != null
-						&& memberResolver != null
-						&& (environment.resolveSymbol(name) != null
-							|| memberResolver(EIdent(name), diagnosticPosition, environment, null) == null);
+				// Match upstream Haxe 4.3.7 (`src/typing/matcher.ml`, `handle_ident`):
+				// 1. If the matched type itself owns an accessible switch-constant member
+				//    named `name` (declared enum constructor, enum-abstract value, or
+				//    read-only static constant), `name` is a constant pattern even when a
+				//    local, instance field, or method in scope shares that spelling.
+				// 2. Otherwise, an in-scope lexical local shadows outer constants and turns
+				//    `name` into a capture variable.
+				// 3. Without a lexical local, resolve members with `matchedType` as expected
+				//    type; only switch-eligible constants restrict matched values, while
+				//    instance fields, methods, mutable static vars, and getter properties
+				//    (`(get, never)`, `(dynamic, never)`) leave `name` as a capture variable.
+				function isCapture(name:String, matchedType:Null<TyType>):Bool {
+					if (environment == null || memberResolver == null)
+						return false;
+					if (typeResolver != null && typeResolver.matchedTypeHasSwitchConstant(matchedType, name))
+						return false;
+					if (environment.resolveSymbol(name) != null)
+						return true;
+					final member = memberResolver(EIdent(name), diagnosticPosition, environment, matchedType);
+					return member == null || !member.isSwitchConstantPattern();
 				}
 				final typedBranches = new Array<TypedExpr>();
 				final patternBindings = new Array<TyLocalBinding>();

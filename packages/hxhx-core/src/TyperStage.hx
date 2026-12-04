@@ -850,6 +850,16 @@ class TyperStage {
 			throw new TyperError(ctx.getFilePath(), pos, actual.getDisplay() + " should be Bool in a switch guard");
 	}
 
+	/** Whether `owner` is an enum declaration that owns a constructor named `name` (ignoring synthetic metadata fields). */
+	static function isDeclaredEnumConstructor(owner:Null<TyNominalInfo>, name:String):Bool {
+		if (owner == null || !owner.getIsEnum() || owner.getEnumDeclaration() == null || name == null || name.length == 0)
+			return false;
+		for (ctor in owner.getEnumDeclaration().getConstructors())
+			if (ctor.name == name)
+				return true;
+		return false;
+	}
+
 	/** Patterns constrain omitted inputs before either switch form declares payload locals. */
 	static function inferSwitchInput(scrutinee:HxExpr, patterns:Array<HxSwitchPattern>, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):TyType {
 		final actual = inferExprType(scrutinee, scope, ctx, pos);
@@ -943,6 +953,25 @@ class TyperStage {
 				enumSwitchCoverage: function(input, patterns, position, isCapture, ?extractorType) {
 					return TyEnumSwitchCoverage.proves(input, patterns, context, position, isCapture, extractorType)
 						|| TySwitchTyping.provesValueCoverage(input, patterns, context);
+				},
+				matchedTypeHasSwitchConstant: function(matchedType, name) {
+					if (matchedType == null || name == null || name.length == 0 || context.getIndex() == null)
+						return false;
+					final revealed = TyAliasExpansion.revealNonNullable(matchedType);
+					final identity = revealed.getNominalIdentity();
+					if (identity == null)
+						return false;
+					final owner = context.getIndex().getByFullName(identity.getCanonicalName());
+					if (owner == null)
+						return false;
+					if (isDeclaredEnumConstructor(owner, name))
+						return true;
+					final field = owner.fieldInfo(name);
+					if (field == null)
+						return false;
+					final current = context.currentClass();
+					final accessible = field.getIsPublic() || (current != null && current.getIdentity().equals(owner.getIdentity()));
+					return accessible && TypedMemberResolution.isSwitchConstantField(field, false);
 				},
 				isDynamicMemberWrite: function(expression, position, environment) {
 					return dynamicMemberWriteName(expression, environment, context, position) != null;
@@ -1214,7 +1243,9 @@ class TyperStage {
 							|| context.expectedEnumConstructorField(name, expected) == field);
 					case _: false;
 				};
-				return TypedMemberResolution.field(field, importedBareField);
+				final fieldOwner = context.getIndex() == null ? null : context.getIndex().getByFullName(field.getOwner().getCanonicalName());
+				final isEnumConstructorField = isDeclaredEnumConstructor(fieldOwner, field.getName());
+				return TypedMemberResolution.field(field, importedBareField, isEnumConstructorField);
 			};
 			for (field in HxClassDecl.getFields(classDeclaration)) {
 				final initializer = HxFieldDecl.getInit(field);

@@ -47,8 +47,11 @@ typedef TypedExprTypeResolver = {
 		?extractorType:HxSwitchPattern->Null<TyType>) -> Null<TypedSwitchPatterns>;
 
 	/** Prove constructor coverage against the exact input enum before pattern locals enter scope. */
-	final enumSwitchCoverage:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos, isCapture:String->Bool,
+	final enumSwitchCoverage:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos, isCapture:(String, Null<TyType>) -> Bool,
 		?extractorType:HxSwitchPattern->Null<TyType>) -> Bool;
+
+	/** Whether `matchedType` itself declares an accessible switch-constant member named `name`. */
+	final matchedTypeHasSwitchConstant:(matchedType:Null<TyType>, name:String) -> Bool;
 
 	/** Select an applied constructor using typed arguments without replaying their effects or lexical declarations. */
 	final constructorApplication:(constructed:TyType, arguments:Array<TyType>, sources:Array<HxExpr>) -> Null<TypedConstructorApplication>;
