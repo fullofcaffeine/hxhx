@@ -268,8 +268,6 @@ class JsTargetCore implements ITargetCore {
 				collectStaticInitClassDeps(callee, deps, byFullName, bySimpleFullName);
 				for (arg in args)
 					collectStaticInitClassDeps(arg, deps, byFullName, bySimpleFullName);
-			case EMacroExpr(inner, _):
-				collectStaticInitClassDeps(inner, deps, byFullName, bySimpleFullName);
 			case ELambda(_, _) | ESourceFunction(_, _, _, _) | ELoweredControl(FunctionBody, _, _, _):
 				// Callback bodies and deferred parameter defaults run later and cannot constrain startup order.
 			case ESwitch(scrutinee, patterns, exprs):
@@ -322,8 +320,8 @@ class JsTargetCore implements ITargetCore {
 				if (guardExpr != null)
 					collectStaticInitClassDeps(guardExpr, deps, byFullName, bySimpleFullName);
 				collectStaticInitClassDeps(yieldExpr, deps, byFullName, bySimpleFullName);
-			case ENull | EBool(_) | EString(_, _) | EInt(_) | EFloat(_) | EThis | ESuper | EMacroType(_) | ETryCatchRaw(_) | ESwitchRaw(_) | EUnsupported(_) |
-				EBreak(_) | EContinue(_) | ERegexLiteral(_, _):
+			case ENull | EBool(_) | EString(_, _) | EInt(_) | EFloat(_) | EThis | ESuper | EMacroExpr(_, _) | EMacroType(_) | ETryCatchRaw(_) |
+				ESwitchRaw(_) | EUnsupported(_) | EBreak(_) | EContinue(_) | ERegexLiteral(_, _):
 		}
 	}
 

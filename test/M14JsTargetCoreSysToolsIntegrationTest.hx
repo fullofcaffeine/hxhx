@@ -1180,11 +1180,20 @@ class M14JsTargetCoreSysToolsIntegrationTest {
 		assertContains(prefixIndexJs, "return __hx_next", "JS prefix indexed update should return the updated value");
 		assertNotContains(prefixIndexJs, "++(function", "JS prefix indexed update must not apply ++ to a non-assignable read helper");
 
-		final prefixMacro = JsExprEmitter.emit(HxExpr.EMacroExpr(prefix, []), scope);
-		final postfixMacro = JsExprEmitter.emit(HxExpr.EMacroExpr(postfix, []), scope);
-		assertContains(prefixMacro, '__hx_ctor: "OpIncrement"', "JS macro quote should use the public unary enum constructor");
-		assertContains(prefixMacro, "false", "JS macro quote should preserve prefix fixity as postFix=false");
-		assertContains(postfixMacro, "true", "JS macro quote should preserve postfix fixity as postFix=true");
+		var rejectedPrefix = false;
+		try {
+			JsExprEmitter.emit(HxExpr.EMacroExpr(prefix, []), scope);
+		} catch (error:haxe.Exception) {
+			rejectedPrefix = error.message.indexOf("[js-native:unsupported_expr] kind=EMacroExpr") >= 0;
+		}
+		assertTrue(rejectedPrefix, "JS emitter must reject unlowered EMacroExpr for prefix unary");
+
+		final prefixMacro = MacroReificationLowering.lowerExpression(prefix, [], "Main.hx", HxPos.unknown(), _ -> TyType.unknown(), false);
+		final postfixMacro = MacroReificationLowering.lowerExpression(postfix, [], "Main.hx", HxPos.unknown(), _ -> TyType.unknown(), false);
+		assertTrue(prefixMacro.match(EAnon(["expr", "pos"], [ECall(EField(_, "EUnop"), [EField(_, "OpIncrement"), EBool(false), _]), _])),
+			"macro quote lowering should preserve prefix OpIncrement with postFix=false");
+		assertTrue(postfixMacro.match(EAnon(["expr", "pos"], [ECall(EField(_, "EUnop"), [EField(_, "OpIncrement"), EBool(true), _]), _])),
+			"macro quote lowering should preserve postfix OpIncrement with postFix=true");
 	}
 
 	static function main():Void {

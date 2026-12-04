@@ -488,9 +488,20 @@ class TypedExpr {
 	public static function continueExpr(position:Null<HxPos>):TypedExpr
 		return new TypedExpr(ContinueExpr, TyType.noNormalCompletion(), position);
 
+	/**
+		Fallback quoted-expression node used only when `TypedBodyBuilder` runs without a typer
+		context (such as `TypedBodyBuilder.buildFallbackModule` or untyped syntax round-trip tests).
+		Real typed modules lower every `macro ...` quotation in `TyperStage` through
+		`MacroReificationLowering`, so backends never receive `MacroExpr` from a typed compile.
+	**/
 	public static function macroExpr(expression:TypedExpr, wrappers:Array<String>, type:TyType, position:Null<HxPos>):TypedExpr
 		return new TypedExpr(MacroExpr, type, position, wrappers, [expression]);
 
+	/**
+		Fallback quoted-type node used only when `TypedBodyBuilder` runs without a typer context.
+		Real typed modules lower every `macro :Type` quotation in `TyperStage` through
+		`MacroReificationLowering`, so backends never receive `MacroType` from a typed compile.
+	**/
 	public static function macroType(typeText:String, type:TyType, position:Null<HxPos>):TypedExpr
 		return new TypedExpr(MacroType, type, position, [typeText]);
 
