@@ -343,6 +343,10 @@ class TyType {
 	public function hasUnknownComponent():Bool
 		return containsComponent(type -> type.isUnknown(), []);
 
+	/** Whether this type or any nested argument/field/parameter remains unresolved. */
+	public function hasUnresolvedComponent():Bool
+		return containsComponent(type -> type.isUnresolved(), []);
+
 	public function isNoNormalCompletion():Bool
 		return kind == KIND_NO_NORMAL_COMPLETION;
 

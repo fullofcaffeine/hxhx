@@ -758,24 +758,44 @@ class MacroSyntaxWireWriter {
 		}
 	}
 
-	function typeFields(values:Array<Field>):Void {
-		count(values.length);
-		for (value in values) {
-			string(value.name);
-			optionalString(value.doc);
-			final access:Null<Array<Access>> = value.access;
-			if (access == null) {
-				absent();
-			} else {
-				count(access.length);
-				for (entry in access)
-					accessModifier(entry);
-			}
-			fieldType(value.kind);
-			position(value.pos);
-			optionalMetadata(value.meta);
+	/** Encode one class/structure/build `Field` (`Context.defineType`, `Context.getBuildFields`). */
+	public function field(value:Field):Void {
+		if (value == null)
+			throw "macro syntax wire: a required field is missing";
+		string(value.name);
+		optionalString(value.doc);
+		final access:Null<Array<Access>> = value.access;
+		if (access == null) {
+			absent();
+		} else {
+			count(access.length);
+			for (entry in access)
+				accessModifier(entry);
 		}
+		fieldType(value.kind);
+		position(value.pos);
+		optionalMetadata(value.meta);
 	}
+
+	/** Encode an ordered list of `Field` declarations (`Context.getBuildFields`, `TypeDefinition.fields`). */
+	public function fields(values:Array<Field>):Void {
+		if (values == null)
+			throw "macro syntax wire: a required field list is missing";
+		count(values.length);
+		for (value in values)
+			field(value);
+	}
+
+	/** Encode an optional list of `Field` declarations, or `_` when null (outside a `@:build` macro). */
+	public function optionalFields(values:Null<Array<Field>>):Void {
+		if (values == null)
+			absent()
+		else
+			fields(values);
+	}
+
+	function typeFields(values:Array<Field>):Void
+		fields(values);
 
 	function accessModifier(value:Access):Void {
 		switch value {
@@ -899,12 +919,10 @@ class MacroSyntaxWireWriter {
 		}
 	}
 
-	/** Module imports (`Context.defineModule`), or none. */
-	public function optionalImportExprs(values:Null<Array<ImportExpr>>):Void {
-		if (values == null) {
-			absent();
-			return;
-		}
+	/** Encode module imports (`Context.getLocalImports`, `Context.defineModule`). */
+	public function importExprs(values:Array<ImportExpr>):Void {
+		if (values == null)
+			throw "macro syntax wire: a required import list is missing";
 		count(values.length);
 		for (value in values) {
 			count(value.path.length);
@@ -922,6 +940,14 @@ class MacroSyntaxWireWriter {
 					tag("IAll");
 			}
 		}
+	}
+
+	/** Module imports (`Context.defineModule`), or none. */
+	public function optionalImportExprs(values:Null<Array<ImportExpr>>):Void {
+		if (values == null)
+			absent()
+		else
+			importExprs(values);
 	}
 
 	function optionalTypePath(value:Null<TypePath>):Void {
@@ -1079,7 +1105,7 @@ class MacroSyntaxWireReader {
 		return expr();
 	}
 
-	function exprs():Array<Expr> {
+	public function exprs():Array<Expr> {
 		final total = count();
 		final out = new Array<Expr>();
 		for (slot in 0...total)
@@ -1087,7 +1113,7 @@ class MacroSyntaxWireReader {
 		return out;
 	}
 
-	function optionalExprs():Null<Array<Expr>>
+	public function optionalExprs():Null<Array<Expr>>
 		return absent() ? null : exprs();
 
 	function exprDef():ExprDef {
@@ -1518,34 +1544,43 @@ class MacroSyntaxWireReader {
 		};
 	}
 
-	function typeFields():Array<Field> {
+	public function field():Field {
+		final name = string();
+		final doc = optionalString();
+		var access:Null<Array<Access>> = null;
+		if (!absent()) {
+			final accessCount = count();
+			final values = new Array<Access>();
+			for (slot in 0...accessCount)
+				values.push(accessModifier());
+			access = values;
+		}
+		final kind = fieldType();
+		final pos = position();
+		final meta = optionalMetadata();
+		return {
+			name: name,
+			doc: doc,
+			access: access,
+			kind: kind,
+			pos: pos,
+			meta: meta
+		};
+	}
+
+	public function fields():Array<Field> {
 		final total = count();
 		final out = new Array<Field>();
-		for (slot in 0...total) {
-			final name = string();
-			final doc = optionalString();
-			var access:Null<Array<Access>> = null;
-			if (!absent()) {
-				final accessCount = count();
-				final values = new Array<Access>();
-				for (slot in 0...accessCount)
-					values.push(accessModifier());
-				access = values;
-			}
-			final kind = fieldType();
-			final pos = position();
-			final meta = optionalMetadata();
-			out.push({
-				name: name,
-				doc: doc,
-				access: access,
-				kind: kind,
-				pos: pos,
-				meta: meta
-			});
-		}
+		for (slot in 0...total)
+			out.push(field());
 		return out;
 	}
+
+	public function optionalFields():Null<Array<Field>>
+		return absent() ? null : fields();
+
+	function typeFields():Array<Field>
+		return fields();
 
 	public function typeDefinitions():Array<TypeDefinition> {
 		final total = count();
@@ -1633,9 +1668,7 @@ class MacroSyntaxWireReader {
 		};
 	}
 
-	public function optionalImportExprs():Null<Array<ImportExpr>> {
-		if (absent())
-			return null;
+	public function importExprs():Array<ImportExpr> {
 		final total = count();
 		final out = new Array<ImportExpr>();
 		for (slot in 0...total) {
@@ -1657,6 +1690,9 @@ class MacroSyntaxWireReader {
 		}
 		return out;
 	}
+
+	public function optionalImportExprs():Null<Array<ImportExpr>>
+		return absent() ? null : importExprs();
 
 	function optionalTypePath():Null<TypePath>
 		return absent() ? null : typePath();

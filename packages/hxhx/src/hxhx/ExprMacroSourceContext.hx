@@ -13,4 +13,5 @@ typedef ExprMacroSourceContext = {
 	final packagePath:String;
 	final directives:Array<HxModuleDirective>;
 	final sourceClass:HxClassDecl;
+	final ?expectedTypeHint:String;
 }

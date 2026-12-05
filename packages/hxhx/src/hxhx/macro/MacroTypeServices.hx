@@ -8,8 +8,9 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 
 /**
 	`Context.typeof`, `Context.typeExpr`, `Context.resolveType`, `Context.getType`,
-	`Context.follow`, `Context.followWithAbstracts`, `Context.unify`, `TypeTools.toString`,
-	`Context.toComplexType`, and `Ref.get` for one macro call, bound to the real typer.
+	`Context.follow`, `Context.followWithAbstracts`, `Context.unify`, `Context.getLocalType`,
+	`Context.getExpectedType`, `TypeTools.toString`, `Context.toComplexType`, and `Ref.get` for
+	one macro call, bound to the real typer.
 
 	- `typeof` syncs any pending `Context.defineType`/`defineModule` modules into `index`, imports
 	  the expression as parser syntax, and types it at the call's module and class
@@ -24,6 +25,10 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- `getType` resolves `StdTypes`, module/sub-type paths, and pending defined modules to a
 	  `TyType` applied to the declaration's own type parameters. Missing types return a positionless
 	  `error` (`"Type not found : " + name`), which the plugin throws as a `String`.
+	- `localType` returns the explicit build/call-site local type when supplied, or otherwise the
+	  calling class from `TyperContext.currentClass()` instantiated with its declared type parameters.
+	- `expectedType` returns the explicit expected type threaded from the call site, or `null` when
+	  none is known.
 	- `typeString` rebuilds a type as `follow` does and answers upstream's text for it
 	  (`MacroTypeText`, upstream's `s_type`).
 	- `follow` rebuilds the compiler's type from the plugin's (every ref is a handle) and follows it
@@ -34,17 +39,20 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  underlying type; with `once`, stops after one typedef step or one underlying-implementation
 	  unwrap and preserves outer `Null<T>`.
 	- `unify` imports both types and checks directional Haxe unification via `MacroTypeUnify`.
-	- `refGet` answers the record of one handle. The format is `hxhxmacrohost.MacroTypeWire`'s.
+	- `refGet` answers the record of one handle (`class`, `enum`, `typedef`, `abstract`, `anonymous`,
+	  `mono`, `fields`, or method `overloads`). The format is `hxhxmacrohost.MacroTypeWire`'s.
 
 	Facts the plugin receives and their gaps (see `EXPRESSION_MACRO_ARGUMENT_PLAN.md`, "Types in
 	project macros"):
 	- Shape, `toString`, pack, name, module, privacy, externs, type parameters, superclass,
-	  interfaces, enum constructors, structure fields, and the implicit casts of an abstract.
+	  interfaces, enum constructors, structure fields, method `@:overload`/`overload` lists, and the
+	  implicit casts of an abstract.
 	- A declaration's position is its source range when the parser recorded one; otherwise the
 	  file's start. A method's position is where it is declared.
-	- Metadata carries names only. Class fields list variables before methods. An abstract has no
-	  operators, array access, or `impl`. A class has no constructor, `init`, or overrides.
-	  A variable's position is its declaration's.
+	- Metadata carries names only (`:overload` is omitted on typed `ClassField`s, matching Haxe
+	  4.3.7). Class fields list variables before methods. An abstract has no operators, array access,
+	  or `impl`. A class has no constructor, `init`, or overrides. A variable's position is its
+	  declaration's.
 	- An optional function argument has type `Null<T>`, as upstream gives `?x:T`.
 **/
 class MacroTypeServices {
@@ -52,12 +60,54 @@ class MacroTypeServices {
 	final loader:Null<ModuleLoader>;
 	final index:TyperIndex;
 	final callFile:String;
+	final explicitLocalType:Null<TyType>;
+	final explicitExpectedType:Null<TyType>;
 
-	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String) {
+	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType) {
 		this.context = context;
 		this.loader = loader;
 		this.index = context.getIndex();
 		this.callFile = callFile;
+		this.explicitLocalType = localType;
+		this.explicitExpectedType = expectedType;
+	}
+
+	/** Return the nominal `TyType` for `info` instantiated with its own declared type parameters. */
+	public static function nominalTypeOf(info:TyNominalInfo):TyType {
+		final paramIds:Array<TyTypeParameterId> = if (Std.isOfType(info, TyClassInfo)) {
+			(cast info : TyClassInfo).getTypeParameterIds();
+		} else if (Std.isOfType(info, TyAbstractInfo)) {
+			(cast info : TyAbstractInfo).getTypeParameterIds();
+		} else {
+			[];
+		};
+		return TyType.nominal(info.getIdentity(), [for (id in paramIds) TyType.typeParameter(id)]);
+	}
+
+	/** Answer `Context.getLocalType()`: explicit call-site local type, or `context.currentClass()`. */
+	public function localType():String
+		return respondOptional(resolveLocalType());
+
+	/** Answer `Context.getExpectedType()`: explicit expected type at the call site, or `null`. */
+	public function expectedType():String
+		return respondOptional(explicitExpectedType);
+
+	function resolveLocalType():Null<TyType> {
+		if (explicitLocalType != null)
+			return explicitLocalType;
+		final current = context.currentClass();
+		if (current == null)
+			return null;
+		return nominalTypeOf(current);
+	}
+
+	function respondOptional(type:Null<TyType>):String {
+		if (type == null) {
+			final writer = MacroContextWire.response();
+			writer.absent();
+			return writer.toString();
+		}
+		return respond(type);
 	}
 
 	public function typeof(expression:Expr):String {
@@ -766,6 +816,12 @@ class MacroTypeServices {
 					writer.count(0);
 				else
 					classFields(writer, info, statics);
+			case Overloads(info, declarations):
+				writer.string("fields");
+				final position = declarationPosition(info);
+				writer.count(declarations.length);
+				for (declaration in declarations)
+					writeMethodField(writer, info, declaration, [], position);
 		}
 	}
 
@@ -893,14 +949,18 @@ class MacroTypeServices {
 		writer.position(position);
 		writer.bool(isPrivate);
 		writer.bool(isExtern);
+		writeTypeParameters(writer, parameters);
+		writer.optionalMetadata(metadataEntries(metadata, position));
+		writer.absent();
+	}
+
+	function writeTypeParameters(writer:MacroSyntaxWireWriter, parameters:Array<TyTypeParameterId>):Void {
 		writer.count(parameters.length);
 		for (parameter in parameters) {
 			writer.string(parameter.getName());
 			writeType(writer, TyType.typeParameter(parameter));
 			writer.absent();
 		}
-		writer.optionalMetadata(metadataEntries(metadata, position));
-		writer.absent();
 	}
 
 	/** Source metadata such as `@:coreType`; hxhx's own markers are left out. Names only. */
@@ -921,16 +981,38 @@ class MacroTypeServices {
 		return out;
 	}
 
+	/**
+		Export class member or static fields.
+
+		In upstream Haxe 4.3.7, `ClassType.fields` / `ClassType.statics` contain one `ClassField` per
+		method name (the primary declaration), while `@:overload(...)` and secondary `overload`
+		signatures travel on `ClassField.overloads` (`Issue3460`).
+	**/
 	function classFields(writer:MacroSyntaxWireWriter, info:TyNominalInfo, statics:Bool):Void {
 		final position = declarationPosition(info);
 		final variables = [for (field in info.getFieldInfos()) if (field.getIsStatic() == statics) field];
-		final methods = [
-			for (declaration in info.getDeclarations())
-				if (declaration.getIsStatic() == statics
-					&& declaration.getSignature().getName() != "new"
-					&& !declaration.getIsEnumConstructor()) declaration
-		];
-		writer.count(variables.length + methods.length);
+		final primaries = new Array<TyDeclarationInfo>();
+		final overloadGroups = new Array<Array<TyDeclarationInfo>>();
+		final slotByName = new haxe.ds.StringMap<Int>();
+		for (declaration in info.getDeclarations()) {
+			if (declaration.getIsStatic() != statics
+				|| declaration.getSignature().getName() == "new"
+				|| declaration.getIsEnumConstructor())
+				continue;
+			final name = declaration.getSignature().getName();
+			final slot = if (slotByName.exists(name)) {
+				slotByName.get(name);
+			} else {
+				final nextSlot = primaries.length;
+				slotByName.set(name, nextSlot);
+				primaries.push(declaration.getImplementation());
+				overloadGroups.push([]);
+				nextSlot;
+			};
+			if (declaration != primaries[slot])
+				overloadGroups[slot].push(declaration);
+		}
+		writer.count(variables.length + primaries.length);
 		for (field in variables) {
 			writer.string(field.getName());
 			writeType(writer, field.getType());
@@ -950,23 +1032,41 @@ class MacroTypeServices {
 			}
 			writer.position(position);
 			writer.absent();
-		}
-		for (declaration in methods) {
-			final signature = declaration.getSignature();
-			final at = exportPosition(info, declaration.getPosition(), position);
-			writer.string(signature.getName());
-			writeType(writer, functionOf(signature, null));
-			writer.bool(declaration.getIsPublic());
-			writer.bool(declaration.getIsExtern());
-			writer.bool(false);
-			writer.bool(false);
-			writer.count(0);
-			writer.optionalMetadata(metadataEntries(declaration.getMetadata(), at));
-			writer.string("FMethod");
-			writer.string(declaration.getIsInline() ? "MethInline" : declaration.getIsDynamic() ? "MethDynamic" : "MethNormal");
-			writer.position(at);
 			writer.absent();
 		}
+		for (slot in 0...primaries.length)
+			writeMethodField(writer, info, primaries[slot], overloadGroups[slot], position);
+	}
+
+	function writeMethodField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, declaration:TyDeclarationInfo, overloads:Array<TyDeclarationInfo>,
+			fallbackPosition:Position):Void {
+		final signature = declaration.getSignature();
+		final at = exportPosition(info, declaration.getPosition(), fallbackPosition);
+		writer.string(signature.getName());
+		writeType(writer, functionOf(signature, null));
+		writer.bool(declaration.getIsPublic());
+		writer.bool(declaration.getIsExtern());
+		writer.bool(false);
+		writer.bool(false);
+		writeTypeParameters(writer, declaration.getTypeParameterIds());
+		writer.optionalMetadata(methodMetadataEntries(declaration.getMetadata(), at));
+		writer.string("FMethod");
+		writer.string(declaration.getIsInline() ? "MethInline" : declaration.getIsDynamic() ? "MethDynamic" : "MethNormal");
+		writer.position(at);
+		writer.absent();
+		if (overloads == null || overloads.length == 0)
+			writer.absent();
+		else
+			writeRef(writer, MacroTypeHandles.issue(null, Overloads(info, overloads)), "overloads");
+	}
+
+	/** Filter out `@:overload`, which Haxe 4.3.7 consumes into `ClassField.overloads` rather than `meta`. */
+	static function methodMetadataEntries(metadata:Array<String>, position:Position):Metadata {
+		final out:Metadata = [];
+		for (entry in metadataEntries(metadata, position))
+			if (entry.name != ":overload")
+				out.push(entry);
+		return out;
 	}
 
 	static function access(writer:MacroSyntaxWireWriter, accessor:String, isFinal:Bool):Void {
@@ -1005,6 +1105,7 @@ class MacroTypeServices {
 				writer.string("MethNormal");
 		}
 		writer.position(position);
+		writer.absent();
 		writer.absent();
 	}
 
@@ -1192,7 +1293,7 @@ class MacroTypeServices {
 				TyType.nullable(parameters[0]);
 			case Alias(definition): TyType.aliasApplication(definition, parameters);
 			case Anonymous(type) | Mono(type) | TypeParameter(type): type;
-			case Fields(_, _): throw "type handle " + handle + " names class fields, not a type";
+			case Fields(_, _) | Overloads(_, _): throw "type handle " + handle + " names class fields, not a type";
 		};
 	}
 }
