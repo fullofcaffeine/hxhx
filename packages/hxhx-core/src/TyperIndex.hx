@@ -11,6 +11,13 @@ private typedef TyParsedAbstractOperatorMetadata = {
 	final ?fieldAccess:Bool;
 };
 
+private typedef TyPendingModuleDeclaration = {
+	final declaration:TyTypeDeclaration;
+	final unicodeOffset:Int;
+	final rawIndex:Int;
+	final order:Int;
+};
+
 /**
 	Program-level semantic declaration index for Stage3 typing.
 
@@ -124,9 +131,40 @@ class TyperIndex {
 	public function resolveTypeDeclaration(path:String, context:TyTypeResolutionContext, ?loadHeaders:String->Void):Null<TyTypeDeclaration>
 		return typeDeclarations.resolve(path, context, loadHeaders);
 
-	/** Look up an indexed class, enum, abstract, or typedef header directly by its canonical name. */
+	/** Look up an indexed class, enum, abstract, or typedef header directly by its exact canonical name. */
 	public function getTypeDeclaration(canonicalName:String):Null<TyTypeDeclaration>
-		return typeDeclarations.get(canonicalName);
+		return canonicalName == null ? null : typeDeclarations.get(canonicalName);
+
+	/**
+		Resolve one already-selected declaration (nominal or alias) to its underlying
+		nominal static-member provider.
+
+		Aliases expand in their own defining module context, substituting declaration
+		binders for required parameters and letting defaulted parameters resolve
+		normally. Nullable wrappers (`typedef N = Null<Ext>;`) are peeled through
+		`TyAliasExpansion.revealNonNullable`, matching Haxe 4.3.7. Structural, function,
+		and primitive aliases have no nominal provider and return null.
+	**/
+	function resolveDeclarationNominalProvider(declaration:Null<TyTypeDeclaration>):Null<TyNominalInfo> {
+		if (declaration == null)
+			return null;
+		final identity = switch (declaration.getKind()) {
+			case Nominal(identity): identity;
+			case Alias(source):
+				final parameters = source.getParameters();
+				var required = 0;
+				for (index in 0...parameters.length)
+					if (parameters[index].defaultType == null)
+						required = index + 1;
+				final binders = declaration.getParameterIds();
+				final resolved = resolveTypeUse(TyType.unresolved(declaration.getCanonicalName(), [
+					for (index in 0...required)
+						TyType.typeParameter(binders[index])
+				]), declaration.getContext()).getType();
+				TyAliasExpansion.revealNonNullable(resolved).getNominalIdentity();
+		};
+		return identity == null ? null : getByFullName(identity.getCanonicalName());
+	}
 
 	/**
 		Find a static-member provider without constructing a value type.
@@ -136,22 +174,47 @@ class TyperIndex {
 		no nominal provider and return null.
 	 */
 	public function resolveNominalProvider(path:String, context:TyTypeResolutionContext):Null<TyNominalInfo> {
-		final declaration = resolveTypeDeclaration(path, context);
-		if (declaration == null)
-			return null;
-		final identity = switch declaration.getKind() {
-			case Nominal(identity): identity;
-			case Alias(source):
-				final parameters = source.getParameters();
-				var required = 0;
-				for (index in 0...parameters.length)
-					if (parameters[index].defaultType == null)
-						required = index + 1;
-				final binders = declaration.getParameterIds();
-				resolveTypeUse(TyType.unresolved(path, [for (index in 0...required) TyType.typeParameter(binders[index])]),
-					context).getType().getNominalIdentity();
-		};
-		return identity == null ? null : getByFullName(identity.getCanonicalName());
+		return resolveDeclarationNominalProvider(resolveTypeDeclaration(path, context));
+	}
+
+	/**
+		Return every nominal static-extension provider exposed by a module-level `using`
+		directive (`using mod.Pack;`), in Haxe 4.3.7 declaration order (later entries have
+		higher precedence when `TyperContext.extensionMethods` walks them in reverse).
+
+		Public classes, interfaces, enums, abstracts, and public `typedef` aliases whose
+		targets resolve transitively to a nominal type are included. Private declarations
+		and aliases to structural, function, or primitive types are skipped without error.
+		When multiple declarations in the same module resolve to the same nominal provider,
+		the last occurrence is retained so later declarations win.
+	**/
+	public function resolveModuleUsingProviders(modulePath:String):Array<TyNominalInfo> {
+		if (modulePath == null || modulePath.length == 0)
+			return [];
+		final resolved = new Array<TyNominalInfo>();
+		for (declaration in typeDeclarations.getByModule(modulePath)) {
+			if (declaration.getVisibility() != HxVisibility.Public)
+				continue;
+			final provider = resolveDeclarationNominalProvider(declaration);
+			if (provider != null)
+				resolved.push(provider);
+		}
+		if (resolved.length <= 1)
+			return resolved;
+		final seen = new StringMap<Bool>();
+		final reversed = new Array<TyNominalInfo>();
+		var offset = resolved.length - 1;
+		while (offset >= 0) {
+			final candidate = resolved[offset];
+			final key = candidate.getFullName();
+			if (!seen.exists(key)) {
+				seen.set(key, true);
+				reversed.push(candidate);
+			}
+			offset--;
+		}
+		reversed.reverse();
+		return reversed;
 	}
 
 	/** A registered source module supplies headers without promising ready signatures. */
@@ -501,15 +564,33 @@ class TyperIndex {
 		return identity;
 	}
 
+	static function classRawPositionIndex(classDeclaration:HxClassDecl):Int {
+		var best = -1;
+		for (fn in HxClassDecl.getFunctions(classDeclaration)) {
+			final pos = HxFunctionDecl.getPos(fn);
+			final index = pos == null ? -1 : pos.getIndex();
+			if (index >= 0 && (best < 0 || index < best))
+				best = index;
+		}
+		for (field in HxClassDecl.getFields(classDeclaration)) {
+			final pos = HxFieldDecl.getPos(field);
+			final index = pos == null ? -1 : pos.getIndex();
+			if (index >= 0 && (best < 0 || index < best))
+				best = index;
+		}
+		return best;
+	}
+
 	function registerModuleIdentities(module:ResolvedModule):Void {
 		if (module == null || ResolvedModule.getParsed(module) == null)
 			return;
-		final declaration = ResolvedModule.getParsed(module).getDecl();
+		final parsed = ResolvedModule.getParsed(module);
+		final declaration = parsed.getDecl();
 		final packagePath = HxModuleDecl.getPackagePath(declaration);
 		final moduleName = expectedModuleNameFromFile(ResolvedModule.getFilePath(module));
 		final modulePath = canonicalModulePath(packagePath, moduleName);
 		final previous = registeredModules.get(modulePath);
-		if (previous != null && ResolvedModule.getParsed(previous) != ResolvedModule.getParsed(module))
+		if (previous != null && ResolvedModule.getParsed(previous) != parsed)
 			throw "type index cannot replace a registered source module: " + modulePath;
 		registeredModules.set(modulePath, module);
 		final context:TyTypeResolutionContext = {
@@ -520,19 +601,26 @@ class TyperIndex {
 			position: HxPos.unknown(),
 			parameters: []
 		};
+		final pendingDeclarations = new Array<TyPendingModuleDeclaration>();
 		for (classDeclaration in HxModuleDecl.getClasses(declaration)) {
 			final shortName = HxClassDecl.getName(classDeclaration);
 			if (shortName == null || shortName.length == 0)
 				continue;
 			final identity = registerIdentity(classFullNameInModule(packagePath, moduleName, shortName));
-			typeDeclarations.add(new TyTypeDeclaration({
-				canonicalName: identity.getCanonicalName(),
-				visibility: HxClassDecl.getVisibility(classDeclaration),
-				kind: Nominal(identity),
-				context: context,
-				nominalArity: nominalArity(classDeclaration),
-				usesBuildMacro: usesBuildMacro(HxClassDecl.getMetadata(classDeclaration))
-			}));
+			final range = HxClassDecl.getSourceRange(classDeclaration);
+			pendingDeclarations.push({
+				declaration: new TyTypeDeclaration({
+					canonicalName: identity.getCanonicalName(),
+					visibility: HxClassDecl.getVisibility(classDeclaration),
+					kind: Nominal(identity),
+					context: context,
+					nominalArity: nominalArity(classDeclaration),
+					usesBuildMacro: usesBuildMacro(HxClassDecl.getMetadata(classDeclaration))
+				}),
+				unicodeOffset: range != null ? range.start : -1,
+				rawIndex: range != null ? -1 : classRawPositionIndex(classDeclaration),
+				order: pendingDeclarations.length
+			});
 			visibilityByFullName.set(identity.getCanonicalName(), HxClassDecl.getVisibility(classDeclaration));
 			final moduleIdentities = identitiesByModulePath.exists(modulePath) ? identitiesByModulePath.get(modulePath) : [];
 			var alreadyRegistered = false;
@@ -545,13 +633,55 @@ class TyperIndex {
 				moduleIdentities.push(identity);
 			identitiesByModulePath.set(modulePath, moduleIdentities);
 		}
-		for (alias in HxModuleDecl.getTypedefs(declaration))
-			typeDeclarations.add(new TyTypeDeclaration({
-				canonicalName: classFullNameInModule(packagePath, moduleName, alias.getName()),
-				visibility: alias.getVisibility(),
-				kind: Alias(alias),
-				context: context
-			}));
+		for (alias in HxModuleDecl.getTypedefs(declaration)) {
+			final aliasPos = alias.getPos();
+			pendingDeclarations.push({
+				declaration: new TyTypeDeclaration({
+					canonicalName: classFullNameInModule(packagePath, moduleName, alias.getName()),
+					visibility: alias.getVisibility(),
+					kind: Alias(alias),
+					context: context
+				}),
+				unicodeOffset: -1,
+				rawIndex: aliasPos == null ? -1 : aliasPos.getIndex(),
+				order: pendingDeclarations.length
+			});
+		}
+		// Preserve exact source declaration order across classes and typedefs so
+		// module-level `using` obeys Haxe 4.3.7 last-declared precedence.
+		final resolvedOffsets = [for (entry in pendingDeclarations) entry.unicodeOffset];
+		final rawEntries = new Array<Int>();
+		for (entryIndex in 0...pendingDeclarations.length)
+			if (resolvedOffsets[entryIndex] < 0 && pendingDeclarations[entryIndex].rawIndex >= 0)
+				rawEntries.push(entryIndex);
+		if (rawEntries.length > 0) {
+			final source = parsed.getSource();
+			if (source != null && source.length > 0) {
+				rawEntries.sort((left, right) -> pendingDeclarations[left].rawIndex - pendingDeclarations[right].rawIndex);
+				final cursor = new HxSourceOffsetCursor(source);
+				for (entryIndex in rawEntries) {
+					final rawIndex = pendingDeclarations[entryIndex].rawIndex;
+					resolvedOffsets[entryIndex] = rawIndex <= source.length ? cursor.advance(rawIndex) : rawIndex;
+				}
+			} else {
+				for (entryIndex in rawEntries)
+					resolvedOffsets[entryIndex] = pendingDeclarations[entryIndex].rawIndex;
+			}
+		}
+		final orderIndices = [for (entryIndex in 0...pendingDeclarations.length) entryIndex];
+		orderIndices.sort((left, right) -> {
+			final leftOffset = resolvedOffsets[left];
+			final rightOffset = resolvedOffsets[right];
+			final leftUnpositioned = leftOffset < 0 ? 1 : 0;
+			final rightUnpositioned = rightOffset < 0 ? 1 : 0;
+			if (leftUnpositioned != rightUnpositioned)
+				return leftUnpositioned - rightUnpositioned;
+			if (leftOffset != rightOffset)
+				return leftOffset - rightOffset;
+			return pendingDeclarations[left].order - pendingDeclarations[right].order;
+		});
+		for (entryIndex in orderIndices)
+			typeDeclarations.add(pendingDeclarations[entryIndex].declaration);
 	}
 
 	function identityFromModuleByShortName(modulePath:String, shortName:String, publicOnly:Bool = false):Null<TyNominalTypeId> {

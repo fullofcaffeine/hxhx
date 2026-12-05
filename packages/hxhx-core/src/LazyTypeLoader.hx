@@ -53,6 +53,14 @@ class LazyTypeLoader {
 	public function ensureDeclarationAvailable(_path:String, _context:TyTypeDeclaration.TyTypeResolutionContext):Null<TyTypeDeclaration>
 		return null;
 
+	/**
+		Load one module by its exact module path and prepare its declaration dependencies
+		and signatures, even when the module declares no type matching its own file name
+		(for example a typedef-only module such as `haxe.macro.Tools`).
+	**/
+	public function ensureModuleAvailable(_modulePath:String):Bool
+		return false;
+
 	public function ensureTypeAvailable(typePath:String, packagePath:String, directives:Array<HxModuleDirective>,
 			?resolvedDirectives:Array<TyModuleDirective>):Null<TyNominalInfo> {
 		// Default no-op implementation.
