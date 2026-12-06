@@ -6,7 +6,7 @@
       "model": "checked-runtime-source-selection-v1",
       "status": "complete",
       "message": "Every packaged runtime source is manifest-checked, and the selected runtime closure is revisioned for source replay.",
-      "revision": "sha256:ddce569079b2b5a796cf9571a938926c2dc17264b28b732eb47d1bec21f8f2df"
+      "revision": "sha256:d19f834805f533b66522222160be2861a6b26bc4084a36a301fa9bc2852748e0"
     },
     "nativeDependencies": {
       "model": "normalized-native-source-declarations-v2",
@@ -23,16 +23,16 @@
     "ocaml_artifact_manifest.json (this inventory root)"
   ],
   "profile": "portable",
-  "configurationRevision": "sha256:4834a24932064aca9d9003e879fbf14e611e29ef05907f141290b6c5ec085f8b",
+  "configurationRevision": "sha256:ca72fab4603ea8444a4a0955138719819e3db00699d249d29a9c4af3486c3ab7",
   "programRevision": "sha256:784757264ff599c8e24573d5845e0564058126f1a3a124969c53a5e820fdc67a",
   "summary": {
     "entryCount": 67,
     "volatileEvidenceEntryCount": 0,
-    "sourceBundleRevision": "sha256:5b59b6017adcc1f65d6c3eca866c6882bc36a724ac53d7cd095ace542925394a",
+    "sourceBundleRevision": "sha256:8f396cf3501cb13d606ec69bbe81975870a180a2cde984e0e5866a9a3819e8fe",
     "completeForSourceBundle": true,
     "sourceBundleEntryCount": 63,
     "blockers": [],
-    "artifactSetRevision": "sha256:023837be2d0274803f3d521d3c012c82cca707e4a6fc6612bfc2bc68f33bccae"
+    "artifactSetRevision": "sha256:d7cc447a242706c4e67f5d9278983b4a4693dfc105679970e4580e9583c79260"
   },
   "entries": [
     {
@@ -555,7 +555,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_requirement_report.json",
-      "sha256": "sha256:a3243e262af93a847fe1218d3d4fcf32dab629e8a8a21cfb439db2b1c12e6859",
+      "sha256": "sha256:4e701f4e2b32aee785660e1bfa902ffdf3d7d68782cb5fe7fd459bc5dc9ab06c",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -571,7 +571,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_selection_shadow_report.json",
-      "sha256": "sha256:174bd2ad20014606a19104d0ad02d9cc75e63b0e5e92849f14d32e9375f2347f",
+      "sha256": "sha256:07ecfc13126bb47d8ae079600e82954c3a3a74c8f3e2104bd54761db0842f3e2",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -731,14 +731,14 @@
       "sourcePath": "std/runtime/HxEnum.ml",
       "stability": "stable",
       "path": "runtime/HxEnum.ml",
-      "sha256": "sha256:09105ff1f110b16ed5cc879b9ea4c7c5d9ba97eb9b6a89871f0dc007c031e019",
+      "sha256": "sha256:b0bf7c0ab24cfce8cf3cb970a5a078557e7392cfd7796996a92de35f3e0d1a3e",
       "kind": "runtime-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 5313,
+      "bytes": 5909,
       "sourceKind": "copied-runtime",
       "license": "MIT",
       "includeInSourceBundle": true
@@ -987,14 +987,14 @@
       "sourcePath": "std/runtime/HxType.ml",
       "stability": "stable",
       "path": "runtime/HxType.ml",
-      "sha256": "sha256:561fce326d31b2d2fc1d1a28c5488377b51d18d739ba6dcd76b787997f1b94ac",
+      "sha256": "sha256:3d0b2f0e627dbed7d3853133cc6406ea0a3a46769b9da1bc2001af344ff206e5",
       "kind": "runtime-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 21867,
+      "bytes": 21900,
       "sourceKind": "copied-runtime",
       "license": "MIT",
       "includeInSourceBundle": true
