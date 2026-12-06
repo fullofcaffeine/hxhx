@@ -3,6 +3,7 @@ package haxe.macro;
 import haxe.macro.Expr;
 import haxe.macro.Type;
 import hxhxmacrohost.MacroContextAbort;
+import hxhxmacrohost.MacroContextMakeExpr;
 import hxhxmacrohost.MacroContextWire;
 import hxhxmacrohost.MacroContextWire.MacroWireMessage;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition;
@@ -26,9 +27,11 @@ enum Message {
 	  `Ref`s are compiler handles (`hxhxmacrohost.MacroTypeWire`). The Stage3 emitter cannot build
 	  `TLazy`, and no plugin needs to: the compiler never sends one.
 
-	What (Context PRs 1 to 4)
+	What (Context PRs 1 to 4 + pure-Haxe makeExpr)
 	- Local: `makePosition` and `getPosInfos` build and read the `{file, min, max}` record that
-	  plugins use as a position; `error` stops the macro with `MacroContextAbort`.
+	  plugins use as a position; `makeExpr` builds `Expr` AST nodes for scalars (`null`, `Bool`,
+	  `Int`, `Float`, `String`), `Array`, anonymous objects (`TObject`), and enum values (`TEnum`)
+	  without crossing `MacroContextWire`; `error` stops the macro with `MacroContextAbort`.
 	- Compiler services (`MacroContextWire` requests through `HxHxMacroModuleHost.call_host`):
 	  `currentPos`, `getLocalImports`, `getCallArguments`, `getLocalType`, `getExpectedType`,
 	  `getBuildFields`, `defined`, `definedValue`, `warning`, `info`, `registerModuleDependency`,
@@ -159,6 +162,20 @@ class Context {
 	public static function getPosInfos(p:Position):{min:Int, max:Int, file:String} {
 		final facts:MacroSyntaxWirePosition = cast p;
 		return {min: facts.min, max: facts.max, file: facts.file};
+	}
+
+	/**
+		Build a syntax-level `Expr` from runtime value `v`, assigning `pos` to every generated node.
+
+		Supports `null`, `Bool`, `Int`, `Float` (including `NaN` / `±Infinity`), `String`, nested
+		`Array`, anonymous objects (`TObject` with deterministic sorted fields), and enum values
+		(`TEnum`, 0-arg and N-arg). Throws an explicit unsupported error for other runtime values
+		such as arbitrary class instances, functions, or `haxe.ds.IntMap` / `StringMap` / `ObjectMap`
+		(in Stage3 OCaml plugins those maps are extern `HxMap` wrappers that cannot be tested with
+		`Std.isOfType` across the `Stage3OcamlRuntimeTypes` boundary).
+	**/
+	public static function makeExpr(v:Dynamic, pos:Position):Expr {
+		return MacroContextMakeExpr.makeExpr(v, pos);
 	}
 
 	/** Whether the compilation defines `s` (`-` in the name reads as `_`, as upstream). */

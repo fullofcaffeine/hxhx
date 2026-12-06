@@ -27,6 +27,9 @@ import haxe.macro.Type;
 	- `applyTypeParameters(t, typeParameters, concreteTypes)`: recursively substitutes occurrences
 	  of `typeParameters` in `t` with `concreteTypes` using upstream Haxe 4.3.7 semantics, without
 	  binding or constructing `TLazy` so Stage3 OCaml plugins compile cleanly.
+	- `map(t, f)`: pure-Haxe shallow subtype mapper matching upstream Haxe 4.3.7 across `TMono`,
+	  `TEnum`, `TInst`, `TType`, `TAbstract`, `TFun`, `TDynamic`, and `TAnonymous`, while keeping
+	  `TLazy(_)` as a wildcard no-op to honor the Stage3 OCaml enum-plan gate (`haxe_ocaml-fmiag`).
 **/
 class TypeTools {
 	/** Format `t` using the compiler's type printer (`type.toString` host request). */
@@ -100,6 +103,124 @@ class TypeTools {
 		if (typeParameters.length == 0 || t == null)
 			return t;
 		return new TypeParameterSubstitution(typeParameters, concreteTypes).apply(t);
+	}
+
+	/**
+		Transform the direct subtypes of `t` by applying `f` to each immediate component type.
+
+		Why this lives in `macro_plugin_std`
+		- Macro code passes a plugin-side closure `f:Type->Type` (for example calling `Context.getType`
+		  while rewriting anonymous fields), so mapping must execute inside the plugin rather than
+		  through an interpreter `Context.load("map_anon_ref", 2)` call.
+		- Upstream `std/haxe/macro/TypeTools.map` also binds `case TLazy(ft): ft()`. Native Stage3
+		  OCaml plugins forbid binding or constructing `TLazy`'s function payload (`haxe_ocaml-fmiag`),
+		  and the compiler forces lazy types before sending them over `MacroTypeWire`.
+
+		Behavior and invariants
+		- Returns `null` when `t == null`.
+		- `TMono`: returns `t` unchanged when unbound; returns `f(bound)` when bound.
+		- `TEnum`, `TInst`, `TType`, `TAbstract`: applies `f` to each type parameter in order; keeps
+		  `t` unchanged when there are no parameters or every mapped parameter is identical (`==`).
+		- `TFun`: applies `f` to each argument type in order and then to the return type, preserving
+		  argument names and optionality; keeps `t` unchanged when nothing changed.
+		- `TDynamic`: returns `t` unchanged when untyped (`TDynamic(null)`) or self-referential;
+		  otherwise maps the inner type and reconstructs `TDynamic(mapped)` if it changed.
+		- `TAnonymous`: builds a fresh `Ref<AnonType>` (`{get: () -> mappedAnon, toString: anonRef.toString}`)
+		  preserving `status` and copying every `ClassField` with `type: f(field.type)` so compiler
+		  refs are never mutated. Acyclic plugin-constructed `TAnonymous` values also round-trip back
+		  over `MacroTypeWire` via inline `TAnonymousInline` encoding.
+		- `TLazy(_)`: wildcard no-op returning `t` unchanged without binding `TLazy`.
+	**/
+	public static function map(t:Type, f:Type->Type):Type {
+		if (t == null)
+			return null;
+		final value:Type = t;
+		return switch value {
+			case TMono(monoRef):
+				final bound = monoRef.get();
+				bound == null ? t : f(bound);
+			case TEnum(enumRef, params):
+				final mapped = mapTypeList(params, f);
+				mapped == null ? t : TEnum(enumRef, mapped);
+			case TInst(classRef, params):
+				final mapped = mapTypeList(params, f);
+				mapped == null ? t : TInst(classRef, mapped);
+			case TType(defRef, params):
+				final mapped = mapTypeList(params, f);
+				mapped == null ? t : TType(defRef, mapped);
+			case TAbstract(abstractRef, params):
+				final mapped = mapTypeList(params, f);
+				mapped == null ? t : TAbstract(abstractRef, mapped);
+			case TFun(args, ret):
+				var changed = false;
+				final mappedArgs:Array<{name:String, opt:Bool, t:Type}> = [];
+				for (arg in args) {
+					final mappedArgType = f(arg.t);
+					if (mappedArgType != arg.t)
+						changed = true;
+					final mappedArg:{name:String, opt:Bool, t:Type} = {
+						name: arg.name,
+						opt: arg.opt,
+						t: mappedArgType
+					};
+					mappedArgs.push(mappedArg);
+				}
+				final mappedRet = f(ret);
+				if (mappedRet != ret)
+					changed = true;
+				changed ? TFun(mappedArgs, mappedRet) : t;
+			case TAnonymous(anonRef):
+				final original = anonRef.get();
+				final mappedFields:Array<ClassField> = [];
+				for (field in original.fields) {
+					final mappedField:ClassField = {
+						name: field.name,
+						type: f(field.type),
+						isPublic: field.isPublic,
+						isExtern: field.isExtern,
+						isFinal: field.isFinal,
+						isAbstract: field.isAbstract,
+						params: field.params,
+						meta: field.meta,
+						kind: field.kind,
+						expr: field.expr,
+						pos: field.pos,
+						doc: field.doc,
+						overloads: field.overloads
+					};
+					mappedFields.push(mappedField);
+				}
+				final mappedAnon:AnonType = {fields: mappedFields, status: original.status};
+				final mappedRef:Ref<AnonType> = {get: () -> mappedAnon, toString: anonRef.toString};
+				TAnonymous(mappedRef);
+			case TDynamic(inner):
+				if (inner == null || inner == t) {
+					t;
+				} else {
+					final mapped = f(inner);
+					mapped == inner ? t : TDynamic(mapped);
+				}
+			case TLazy(_):
+				t;
+		};
+	}
+
+	/**
+		Apply `f` to every element of `params` in order, returning `null` when `params` is empty or
+		every mapped element is identical (`==`) to its input.
+	**/
+	static function mapTypeList(params:Array<Type>, f:Type->Type):Null<Array<Type>> {
+		if (params.length == 0)
+			return null;
+		var changed = false;
+		final out:Array<Type> = [];
+		for (item in params) {
+			final mapped = f(item);
+			if (mapped != item)
+				changed = true;
+			out.push(mapped);
+		}
+		return changed ? out : null;
 	}
 }
 
