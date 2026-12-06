@@ -202,6 +202,7 @@
     "std_int_float_wrap": 34,
     "std_is_of_type_runtime_use": 106,
     "std_string_abstract_values": 49,
+    "std_string_array_values": 35,
     "std_string_enum_values": 33,
     "stdlib_core_01": 49,
     "string_default_catch_copy": 48,

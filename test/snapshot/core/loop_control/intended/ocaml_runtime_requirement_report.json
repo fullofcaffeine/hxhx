@@ -1,7 +1,7 @@
 {
   "model": "recorded-ocaml-runtime-requirements",
   "runtimeVersion": "1",
-  "runtimeSourceRevision": "sha256:f4f3e0290c19c61947791fef18c6d45336add01228e29ce3d14e69220f490425",
+  "runtimeSourceRevision": "sha256:1a9e45f88a10af3de8d2569fb7320db8c1674bad5f776d63a243513cf32b47cc",
   "compilerObservationGranularity": "module-name-only",
   "runtimeSources": [
     {
@@ -10692,7 +10692,7 @@
     "HxSys",
     "HxType"
   ],
-  "reportRevision": "sha256:53bc32be7c4455cd3de7771825f4c1b0fd382ef6e7b6fdf4f99608d64623e200",
+  "reportRevision": "sha256:50eb165a552e9b7ae32d598eae858b43eca09fa77cf9f3ba1792baf0364bdf69",
   "runtimeMode": "full",
   "recordedRequirementSourceKinds": [
     "compiler-infrastructure",

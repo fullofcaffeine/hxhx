@@ -85,8 +85,10 @@ class OcamlDynamicStringModel {
 				OcamlDynamicStringStrategy.BoxWithObjRepr;
 			// Null<A> for an abstract that is not a core type, such as Null<Mime> with
 			// `enum abstract Mime(String)`, is stored as Obj.t. It prints through the Dynamic
-			// path, which also prints null (haxe_ocaml-trjbi).
-			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isValueAbstract(inner) && !isOverBasicType(inner)):
+			// path, which also prints null (haxe_ocaml-trjbi). Array-backed value abstracts
+			// stay on the typed Array printer so Bool/enum/nested elements keep their types.
+			case TAbstract(abstractRef, [inner])
+				if (isNullAbstract(abstractRef.get()) && isValueAbstract(inner) && !isOverBasicType(inner) && !isOverArrayType(inner)):
 				OcamlDynamicStringStrategy.DirectCarrier;
 			// An abstract over its own type parameter stores the generic Obj.t carrier.
 			case TAbstract(abstractRef, _) if (isTypeParameterAbstract(abstractRef.get())):
@@ -127,6 +129,23 @@ class OcamlDynamicStringModel {
 					|| abstractType.name == "Float" || abstractType.name == "Bool");
 			case _: false;
 		};
+	}
+
+	/** Whether a value abstract stores a standard Array; its Null<A> prints through the typed Array printer. */
+	static function isOverArrayType(type:Type):Bool {
+		var current = OcamlStaticStringPlanner.followValueAbstracts(type);
+		for (_ in 0...32) {
+			switch (current) {
+				case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get())):
+					current = OcamlStaticStringPlanner.followValueAbstracts(inner);
+				case TInst(classRef, _):
+					final classType = classRef.get();
+					return classType.pack.length == 0 && classType.name == "Array";
+				case _:
+					return false;
+			}
+		}
+		return false;
 	}
 
 	static function isTypeParameterAbstract(abstractType:AbstractType):Bool {
