@@ -1,0 +1,23 @@
+{
+  "schema": "hxhx.parallel-test-group.v1",
+  "name": "runtime-type-neko",
+  "commands": [
+    "npm run test:m14:abstract-capture-temporary",
+    "npm run test:m14:abstract-receiver",
+    "npm run test:m14:runtime-class-field",
+    "npm run test:m14:neko-vm-loader",
+    "npm run test:m14:neko-abstract-construction",
+    "npm run test:m14:neko-prototypes",
+    "npm run test:m14:neko-array-objects",
+    "npm run test:m14:neko-string-methods",
+    "npm run test:m14:neko-native-bindings",
+    "npm run test:m14:neko-boot-registry",
+    "npm run test:m14:neko-runtime-meta",
+    "haxe test/m14_neko_dynamic_call_result_test.hxml",
+    "haxe test/m14_neko_runtime_type_registry_integration_test.hxml",
+    "haxe test/m14_neko_extern_interface_integration_test.hxml",
+    "haxe test/m14_neko_std_is_of_type_integration_test.hxml",
+    "haxe test/m14_runtime_type_occurrence_identity_test.hxml",
+    "haxe test/m14_runtime_type_unsupported_backend_integration_test.hxml"
+  ]
+}

@@ -116,6 +116,7 @@
       "prefixes": [
         "examples/hxhx-",
         "haxe_libraries/",
+        "packages/hxhx-core/macro_plugin_std/",
         "packages/hxhx-core/src/",
         "packages/hxhx/src/",
         "packages/reflaxe.ocaml/examples/hxhx-",
@@ -124,8 +125,10 @@
         "packages/reflaxe.ocaml/templates/",
         "scripts/hxhx/",
         "scripts/stdlib/",
+        "test/M14",
         "test/fixtures/",
         "test/m14-typed-inference-suite/",
+        "test/m14_",
         "test/oracle/",
         "test/snapshot/",
         "test/upstream_shims/"
@@ -197,17 +200,21 @@
         "scripts/ci/qa-risk-classifier.js",
         "scripts/ci/qa-risk-policy.json",
         "scripts/ci/qa-risk-workflow-contract-check.js",
+        "scripts/ci/run-parallel-group-test.js",
+        "scripts/ci/run-parallel-group.js",
         "scripts/ci/testing-product-surfaces-check.js",
         "scripts/ci/testing-product-surfaces-fixture-test.js",
         "scripts/hxhx/build-hxhx.sh",
         "scripts/hxhx/build-hxhx-macro-host.sh"
       ],
       "prefixes": [
+        ".github/actions/",
         ".github/workflows/",
         "packages/hxhx/bootstrap_out/",
         "packages/hxhx-core/src/backend/plugin/",
         "packages/hxhx-core/src/hxhxmacrohost/",
         "packages/hxhx-macro-host/",
+        "scripts/ci/groups/",
         "scripts/release/"
       ]
     }

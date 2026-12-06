@@ -250,6 +250,87 @@ function sourceIdentity(options) {
   return { repository: options.repository, workflow: options.workflow, runId, runAttempt }
 }
 
+const HXHX_OR_DOCS_EXACT = new Set([
+  'AGENTS.md',
+  'CHANGELOG.md',
+  'CONTRIBUTING.md',
+  'LICENSE',
+  'PROVENANCE.md',
+  'README.md',
+  'RELEASING.md',
+  'THIRD_PARTY_NOTICES.md'
+])
+
+const HXHX_OR_DOCS_PREFIXES = [
+  'packages/hxhx/',
+  'packages/hxhx-core/',
+  'packages/hxhx-macro-host/',
+  'test/m14',
+  'test/M14',
+  'test/fixtures/',
+  'scripts/hxhx/',
+  'docs/',
+  '.beads/'
+]
+
+const MACRO_HOST_STAGE0_EXACT = new Set([
+  'package.json',
+  'package-lock.json',
+  '.haxerc',
+  'haxelib.json',
+  'extraParams.hxml',
+  'scripts/hxhx/build-hxhx-macro-host.sh'
+])
+
+const MACRO_HOST_STAGE0_PREFIXES = [
+  'packages/hxhx-macro-host/src/',
+  'packages/hxhx-macro-host/overrides/',
+  'packages/hxhx-core/src/hxhxmacrohost/',
+  'packages/reflaxe.ocaml/',
+  '.github/',
+  'haxe_libraries/'
+]
+
+function isHxhxOrDocsOnlyPath(changedPath) {
+  const normalized = normalizeChangedPath(changedPath)
+  if (!normalized) return false
+  if (HXHX_OR_DOCS_EXACT.has(normalized) || normalized.endsWith('.md')) return true
+  return HXHX_OR_DOCS_PREFIXES.some(prefix => normalized.startsWith(prefix))
+}
+
+/**
+ * Determines whether the reflaxe.ocaml portable-fixture surface must run.
+ *
+ * Pure hxhx/docs pull requests at Q2 do not execute reflaxe.ocaml's standalone
+ * upstream-Haxe portable suite (`scripts/test-portable.sh`), which invokes only
+ * upstream `haxe` + `packages/reflaxe.ocaml`. Any change outside the strict
+ * hxhx/docs allowlist, any Q3/Q4 route, any empty/unknown path inventory, or
+ * any scheduled/manual/release run fails closed to `true`.
+ */
+function needsReflaxePortableSurface(result) {
+  if (!result || ['schedule', 'workflow_dispatch', 'release'].includes(result.event)) return true
+  if (tierIndex(result.tier) >= tierIndex('Q3')) return true
+  if (!Array.isArray(result.changedPaths) || result.changedPaths.length === 0) return true
+  if (Array.isArray(result.unknownPaths) && result.unknownPaths.length > 0) return true
+  return !result.changedPaths.every(isHxhxOrDocsOnlyPath)
+}
+
+/**
+ * Determines whether plugin-matrix must rebuild the external macro host from
+ * stage0 Haxe sources rather than reusing its committed bootstrap snapshot.
+ */
+function needsMacroHostStage0Rebuild(result) {
+  if (!result || ['schedule', 'workflow_dispatch', 'release'].includes(result.event)) return true
+  if (!Array.isArray(result.changedPaths) || result.changedPaths.length === 0) return true
+  if (Array.isArray(result.unknownPaths) && result.unknownPaths.length > 0) return true
+  return result.changedPaths.some(changedPath => {
+    const normalized = normalizeChangedPath(changedPath)
+    if (!normalized) return true
+    if (MACRO_HOST_STAGE0_EXACT.has(normalized)) return true
+    return MACRO_HOST_STAGE0_PREFIXES.some(prefix => normalized.startsWith(prefix))
+  })
+}
+
 function writeGithubOutput(filePath, result) {
   const values = {
     tier: result.tier,
@@ -258,6 +339,8 @@ function writeGithubOutput(filePath, result) {
     run_q3: result.runs.largeHxhxConsumer,
     run_authentic_compiler: result.runs.authenticCompilerPromotion,
     run_q4: result.runs.hxhxReleaseEvidence,
+    run_reflaxe_portable_surface: needsReflaxePortableSurface(result),
+    rebuild_macro_host_stage0: needsMacroHostStage0Rebuild(result),
     policy_sha256: result.policySha256,
     reason: result.reasons.join('; ')
   }
@@ -298,6 +381,8 @@ module.exports = {
   loadInventory,
   loadPolicy,
   maxTier,
+  needsMacroHostStage0Rebuild,
+  needsReflaxePortableSurface,
   normalizeChangedPath,
   parseArgs,
   ruleMatches,

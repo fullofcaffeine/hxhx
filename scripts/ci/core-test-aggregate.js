@@ -27,7 +27,10 @@ function main() {
     fail(error.message)
   }
 
-  const requiredJobs = new Set(jobsRequiredAtTier(plan.manifest, tier))
+  const runReflaxePortable = process.env.CORE_TEST_RUN_REFLAXE_PORTABLE !== 'false'
+  const requiredJobs = new Set(jobsRequiredAtTier(plan.manifest, tier, {
+    surfaces: { 'reflaxe-portable': runReflaxePortable }
+  }))
   const allowSkipped = plan.manifest.aggregateJobs.filter(job => !requiredJobs.has(job))
   const failures = [
     ...evaluateAggregateResults(alwaysRequiredJobs, needs),

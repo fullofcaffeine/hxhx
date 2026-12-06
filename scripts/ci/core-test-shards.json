@@ -171,6 +171,7 @@
     "plugin-matrix",
     "native-plugin-happy-path",
     "test-shards",
+    "portable-shards",
     "hxhx-e2e",
     "slow-test-shards",
     "reflaxe-self-compile"
@@ -183,9 +184,13 @@
     "plugin-matrix": "Q2",
     "native-plugin-happy-path": "Q2",
     "test-shards": "Q2",
+    "portable-shards": "Q2",
     "hxhx-e2e": "Q3",
     "slow-test-shards": "Q3",
     "reflaxe-self-compile": "Q2"
+  },
+  "aggregateJobSurfaces": {
+    "portable-shards": "reflaxe-portable"
   },
   "assignments": {
     "test:reflaxe-ocaml:shared-construction": "compiler-packaging",

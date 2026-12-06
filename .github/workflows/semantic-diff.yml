@@ -36,7 +36,7 @@ env:
 jobs:
   semantic_diff_pr:
     name: Semantic diff (PR smoke)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     steps:
@@ -82,69 +82,17 @@ jobs:
             echo "should_run=0" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
+      - name: Setup HXHX toolchain
         if: steps.scope.outputs.should_run == '1'
-        uses: ocaml/setup-ocaml@v3
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
 
       - name: Skip semantic-diff setup (scope unchanged)
         if: steps.scope.outputs.should_run != '1'
         run: echo "Skipping toolchain setup (semantic-diff scope not touched)."
-
-      - name: Install OCaml packages
-        if: steps.scope.outputs.should_run == '1'
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-
-      - name: Export OCaml switch binaries to PATH
-        if: steps.scope.outputs.should_run == '1'
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-
-      - name: Setup Node.js
-        if: steps.scope.outputs.should_run == '1'
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-
-      - name: Cache Haxe toolchain (lix)
-        if: steps.scope.outputs.should_run == '1'
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-
-      - name: Install npm dependencies
-        if: steps.scope.outputs.should_run == '1'
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Install Haxe (pinned via lix)
-        if: steps.scope.outputs.should_run == '1'
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-
-      - name: Download Haxe libraries (lix)
-        if: steps.scope.outputs.should_run == '1'
-        run: npx lix download
 
       - name: Run semantic-diff PR smoke lane
         if: steps.scope.outputs.should_run == '1'
@@ -184,7 +132,7 @@ jobs:
 
   semantic_diff_nightly:
     name: Semantic diff (nightly expanded)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     steps:
@@ -193,57 +141,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
 
       - name: Run semantic-diff nightly expanded lane
         env:

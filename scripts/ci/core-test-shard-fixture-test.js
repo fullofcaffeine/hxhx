@@ -122,12 +122,102 @@ function checkCommandFailureReporting() {
   const corrupt = observe([], true, true)
   assert(corrupt.status === 1 && corrupt.invoked.length === 0, 'invalid shared artifact must not start a consumer')
   assert(corrupt.artifactResults.join() === 'fail:test:first,finish:failed', 'invalid artifact must finish as failed')
+  expectThrow(() => {
+    const badJobs = observe([], false, false, { CORE_SHARD_JOBS: '0' })
+    if (badJobs.status !== 0) throw new Error(badJobs.lines)
+  }, 'CORE_SHARD_JOBS must be a positive integer', 'invalid shard concurrency')
+}
+
+/** Exercise bounded parallel execution (`CORE_SHARD_JOBS > 1`), log isolation, and serial cleanup ordering. */
+async function checkParallelShardExecution() {
+  const source = fs.readFileSync(path.join(__dirname, 'core-test-shard.js'), 'utf8')
+  const { EventEmitter } = require('events')
+  async function observeParallel(commands, outcomesByCommand, env = { CORE_SHARD_JOBS: '3' }) {
+    const events = []
+    const lines = []
+    let active = 0
+    let maxActive = 0
+    let nextPid = 1000
+    const runtime = { argv: ['node', 'core-test-shard.js', '--shard', 'fixture'], platform: 'linux', env, cwd: () => repoRoot }
+    vm.runInNewContext(source, {
+      process: runtime,
+      console: { log: line => lines.push(line), error: line => lines.push(line) },
+      setTimeout,
+      clearTimeout,
+      require: name => {
+        if (name === 'child_process') return {
+          spawnSync: (executable, args) => {
+            assert(executable === 'npm' && args[0] === 'run', 'serial fallback changed npm invocation')
+            assert(active === 0, `serial-only command ${args[1]} overlapped with active parallel commands`)
+            events.push(`sync:${args[1]}`)
+            const outcome = outcomesByCommand[args[1]] || { status: 0 }
+            return outcome
+          },
+          spawn: (executable, args) => {
+            assert(executable === 'npm' && args[0] === 'run', 'parallel runner changed npm invocation')
+            const command = args[1]
+            events.push(`start:${command}`)
+            active += 1
+            if (active > maxActive) maxActive = active
+            const child = new EventEmitter()
+            child.pid = nextPid++
+            child.stdout = new EventEmitter()
+            child.stderr = new EventEmitter()
+            child.kill = () => {
+              events.push(`kill:${command}`)
+              setImmediate(() => {
+                active -= 1
+                child.emit('close', null, 'SIGKILL')
+              })
+            }
+            const outcome = outcomesByCommand[command] || { status: 0 }
+            setTimeout(() => {
+              if (outcome.stdout) child.stdout.emit('data', outcome.stdout)
+              if (outcome.error) {
+                active -= 1
+                child.emit('error', outcome.error)
+                return
+              }
+              active -= 1
+              events.push(`done:${command}`)
+              child.emit('close', outcome.status ?? 0, outcome.signal ?? null)
+            }, outcome.delayMs || 5)
+            return child
+          }
+        }
+        if (name === './core-test-shards') return { loadPlan: () => ({ shards: [{ id: 'fixture', commands }] }) }
+        if (name === './macro-host-test-artifact') return { maybePrepareSharedArtifact: () => null }
+        throw new Error(`unexpected runner dependency: ${name}`)
+      }
+    }, { filename: 'core-test-shard.js' })
+    await new Promise(resolve => setTimeout(resolve, 120))
+    return { events, lines: lines.join('\n'), maxActive, status: runtime.exitCode || 0 }
+  }
+
+  const clean = await observeParallel(['test:a', 'test:clean-artifacts', 'test:b', 'test:c'], {
+    'test:a': { status: 0, delayMs: 20, stdout: 'A_OK\n' },
+    'test:b': { status: 0, delayMs: 20, stdout: 'B_OK\n' },
+    'test:c': { status: 0, delayMs: 20, stdout: 'C_OK\n' }
+  })
+  assert(clean.status === 0, `parallel shard failed:\n${clean.lines}`)
+  assert(clean.maxActive === 3, `expected 3 concurrent workers, saw ${clean.maxActive}`)
+  assert(clean.events[clean.events.length - 1] === 'sync:test:clean-artifacts', 'test:clean-artifacts must run serially after parallel commands drain')
+  requireIncludes(clean.lines, 'PASS shard=fixture', 'parallel shard pass')
+
+  const ordinaryFail = await observeParallel(['test:a', 'test:b', 'test:c'], {
+    'test:a': { status: 0, delayMs: 10 },
+    'test:b': { status: 5, delayMs: 10 },
+    'test:c': { status: 0, delayMs: 15 }
+  }, { CORE_SHARD_JOBS: '2' })
+  assert(ordinaryFail.status === 1, 'ordinary failure in parallel shard must fail')
+  requireIncludes(ordinaryFail.lines, 'test:b failed with exit 5', 'parallel failure summary')
+  assert(ordinaryFail.events.includes('done:test:c'), 'ordinary failure must not hide remaining independent commands')
 }
 
 /** Independent runners consume routing outputs; final aggregation still owns guard enforcement. */
 function checkIndependentJobStarts(workflow) {
   const lines = workflow.split('\n')
-  for (const job of ['standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'hxhx-e2e']) {
+  for (const job of ['standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'portable-shards', 'hxhx-e2e']) {
     const start = lines.indexOf(`  ${job}:`)
     if (start < 0) throw new Error(`missing independent job ${job}`)
     let end = start + 1
@@ -137,7 +227,10 @@ function checkIndependentJobStarts(workflow) {
     if (!block.includes('    needs: [route]\n') || block.includes('needs.guards')) {
       throw new Error(`${job} must start after routing without waiting for guards`)
     }
-    if (!block.includes("    if: ${{ needs.route.outputs.run_" + tier + " == 'true' }}\n")) {
+    const expectedCondition = job === 'portable-shards'
+      ? "    if: ${{ needs.route.outputs.run_q2 == 'true' && needs.route.outputs.run_reflaxe_portable_surface == 'true' }}\n"
+      : "    if: ${{ needs.route.outputs.run_" + tier + " == 'true' }}\n"
+    if (!block.includes(expectedCondition)) {
       throw new Error(`${job} lost its exact routing condition`)
     }
   }
@@ -152,9 +245,16 @@ function checkRuntimeTypeCoverage(packageJson, plan, expected) {
   if (groups.length !== 19 || JSON.stringify(scheduled) !== JSON.stringify(groups)) {
     throw new Error('runtime-type groups must run exactly once in their original order')
   }
-  const expanded = groups.flatMap(group => expected.includes(`npm run ${group}`)
-    ? [`npm run ${group}`]
-    : packageJson.scripts[group].split(/\s*&&\s*/))
+  const expanded = groups.flatMap(group => {
+    if (expected.includes(`npm run ${group}`)) return [`npm run ${group}`]
+    const raw = packageJson.scripts[group]
+    const parallelMatch = raw.match(/^node scripts\/ci\/run-parallel-group\.js\s+(scripts\/ci\/groups\/[A-Za-z0-9_.-]+\.json)$/)
+    if (parallelMatch) {
+      const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, parallelMatch[1]), 'utf8'))
+      return manifest.commands
+    }
+    return raw.split(/\s*&&\s*/)
+  })
   if (JSON.stringify(expanded) !== JSON.stringify(expected)) {
     throw new Error('runtime-type split changed original commands or order')
   }
@@ -165,8 +265,9 @@ function checkRuntimeTypeCoverage(packageJson, plan, expected) {
   }
 }
 
-function main() {
+async function main() {
   checkCommandFailureReporting()
+  await checkParallelShardExecution()
   const plan = loadPlan(repoRoot)
   assert(plan.aggregateCommands.length === 363, `expected 363 npm test commands, found ${plan.aggregateCommands.length}`)
 
@@ -178,6 +279,7 @@ function main() {
     'plugin-matrix',
     'native-plugin-happy-path',
     'test-shards',
+    'portable-shards',
     'hxhx-e2e',
     'slow-test-shards',
     'reflaxe-self-compile'
@@ -251,6 +353,7 @@ function main() {
     'plugin-matrix': 'Q2',
     'native-plugin-happy-path': 'Q2',
     'test-shards': 'Q2',
+    'portable-shards': 'Q2',
     'hxhx-e2e': 'Q3',
     'slow-test-shards': 'Q3',
     'reflaxe-self-compile': 'Q2'
@@ -427,8 +530,17 @@ function main() {
   )
   assert(
     JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q2')) ===
-      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'reflaxe-self-compile']),
+      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'portable-shards', 'reflaxe-self-compile']),
     'Q2 job boundary changed'
+  )
+  assert(
+    JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q2', { surfaces: { 'reflaxe-portable': false } })) ===
+      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'reflaxe-self-compile']),
+    'Q2 hxhx-only surface routing did not scope portable-shards cleanly'
+  )
+  assert(
+    JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q3', { surfaces: { 'reflaxe-portable': false } })) === JSON.stringify(expectedAggregateJobs),
+    'Q3 must always require portable-shards even when reflaxe-portable surface is false'
   )
   assert(
     JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q3')) === JSON.stringify(expectedAggregateJobs),
@@ -487,10 +599,38 @@ function main() {
   const aggregateQ2 = runScript('scripts/ci/core-test-aggregate.js', [], {
     ...process.env,
     CORE_TEST_NEEDS_JSON: JSON.stringify({ ...alwaysNeeds, ...q2Needs }),
-    CORE_TEST_QA_TIER: 'Q2'
+    CORE_TEST_QA_TIER: 'Q2',
+    CORE_TEST_RUN_REFLAXE_PORTABLE: 'true'
   })
   assert(aggregateQ2.status === 0, `aggregate CLI rejected the policy-authorized Q2 hxhx skip\n${aggregateQ2.stderr}`)
-  assert(aggregateQ2.stdout.includes('required=8 skipped=2'), 'aggregate Q2 receipt omits its required/skip counts')
+  assert(aggregateQ2.stdout.includes('required=9 skipped=2'), 'aggregate Q2 receipt omits its required/skip counts')
+
+  const q2HxhxOnlyNeeds = structuredClone(q2Needs)
+  q2HxhxOnlyNeeds['portable-shards'].result = 'skipped'
+  const aggregateQ2HxhxOnly = runScript('scripts/ci/core-test-aggregate.js', [], {
+    ...process.env,
+    CORE_TEST_NEEDS_JSON: JSON.stringify({ ...alwaysNeeds, ...q2HxhxOnlyNeeds }),
+    CORE_TEST_QA_TIER: 'Q2',
+    CORE_TEST_RUN_REFLAXE_PORTABLE: 'false'
+  })
+  assert(aggregateQ2HxhxOnly.status === 0, `aggregate CLI rejected policy-authorized Q2 hxhx-only portable skip\n${aggregateQ2HxhxOnly.stderr}`)
+  assert(aggregateQ2HxhxOnly.stdout.includes('required=8 skipped=3'), 'aggregate Q2 hxhx-only receipt omits its required/skip counts')
+
+  const aggregateQ2MissingPortable = runScript('scripts/ci/core-test-aggregate.js', [], {
+    ...process.env,
+    CORE_TEST_NEEDS_JSON: JSON.stringify({ ...alwaysNeeds, ...q2HxhxOnlyNeeds }),
+    CORE_TEST_QA_TIER: 'Q2',
+    CORE_TEST_RUN_REFLAXE_PORTABLE: 'true'
+  })
+  assert(aggregateQ2MissingPortable.status !== 0, 'aggregate CLI accepted skipped portable-shards when reflaxe portable surface was required')
+
+  const aggregateQ3MissingPortable = runScript('scripts/ci/core-test-aggregate.js', [], {
+    ...process.env,
+    CORE_TEST_NEEDS_JSON: JSON.stringify({ ...alwaysNeeds, ...q2HxhxOnlyNeeds }),
+    CORE_TEST_QA_TIER: 'Q3',
+    CORE_TEST_RUN_REFLAXE_PORTABLE: 'false'
+  })
+  assert(aggregateQ3MissingPortable.status !== 0, 'aggregate CLI accepted skipped portable-shards at Q3')
 
   const aggregateQ3MissingHxhx = runScript('scripts/ci/core-test-aggregate.js', [], {
     ...process.env,
@@ -599,8 +739,8 @@ function main() {
   }
   expectThrow(
     () => checkIndependentJobStarts(workflow.replace(
-      '  test-shards:\n    name: Tests / ${{ matrix.label }}\n    runs-on: ubuntu-latest\n    needs: [route]',
-      '  test-shards:\n    name: Tests / ${{ matrix.label }}\n    runs-on: ubuntu-latest\n    needs: [route, guards]'
+      '  test-shards:\n    name: Tests / ${{ matrix.label }}\n    runs-on: ubuntu-24.04\n    needs: [route]',
+      '  test-shards:\n    name: Tests / ${{ matrix.label }}\n    runs-on: ubuntu-24.04\n    needs: [route, guards]'
     )),
     'must start after routing',
     'restored guard dependency'
@@ -611,13 +751,15 @@ function main() {
     requireIncludes(workflow, `shard: ${shard.id}`, 'Core test shard matrix')
   }
   const q2MatrixStart = workflow.indexOf('  test-shards:')
+  const portableStart = workflow.indexOf('  portable-shards:')
   const q3HxhxStart = workflow.indexOf('  hxhx-e2e:')
-  assert(q2MatrixStart >= 0 && q3HxhxStart > q2MatrixStart, 'Core workflow does not separate Q2 and Q3 shards')
+  assert(q2MatrixStart >= 0 && portableStart > q2MatrixStart && q3HxhxStart > portableStart, 'Core workflow does not separate Q2, portable, and Q3 shards')
   assert(
     !workflow.slice(q2MatrixStart, q3HxhxStart).includes('shard: hxhx-targets'),
     'Q2 matrix still contains the large hxhx target shard'
   )
-  const q2Matrix = workflow.slice(q2MatrixStart, q3HxhxStart)
+  const q2Matrix = workflow.slice(q2MatrixStart, portableStart)
+  const portableBlock = workflow.slice(portableStart, q3HxhxStart)
   const expectedBoundedRows = [
     ['compiler-foundation', 'Compiler foundations and runtime', 80],
     ['compiler-packaging', 'OCaml packaging and metal profile'],
@@ -667,22 +809,22 @@ function main() {
     "      - name: Expose the Neko compiler for focused tests\n        if: ${{ startsWith(matrix.shard, 'compiler-focused-') }}",
     'all focused partitions must retain Neko compiler setup')
   assert(
-    (q2Matrix.match(/          - shard: portable\n/g) || []).length === 3,
+    (portableBlock.match(/          - shard: portable\n/g) || []).length === 3,
     'Core workflow must run exactly three portable fixture partitions'
   )
   for (const index of [0, 1, 2]) {
     requireIncludes(
-      q2Matrix,
+      portableBlock,
       `          - shard: portable\n            label: Portable fixtures (${index + 1}/3)\n            timeout_minutes: 60\n            portable_shard_index: "${index}"\n            portable_shard_count: "3"\n            portable_jobs: "4"\n            portable_fixture_timeout_seconds: "2100"`,
       `Core portable fixture partition ${index}`
     )
   }
   requireIncludes(q2Matrix, '    timeout-minutes: ${{ matrix.timeout_minutes }}', 'Core test shard timeout budget')
-  requireIncludes(q2Matrix, 'PORTABLE_SHARD_INDEX: ${{ matrix.portable_shard_index }}', 'Core portable shard index')
-  requireIncludes(q2Matrix, 'PORTABLE_SHARD_COUNT: ${{ matrix.portable_shard_count }}', 'Core portable shard count')
-  requireIncludes(q2Matrix, 'PORTABLE_JOBS: ${{ matrix.portable_jobs }}', 'Core portable worker budget')
+  requireIncludes(portableBlock, 'PORTABLE_SHARD_INDEX: ${{ matrix.portable_shard_index }}', 'Core portable shard index')
+  requireIncludes(portableBlock, 'PORTABLE_SHARD_COUNT: ${{ matrix.portable_shard_count }}', 'Core portable shard count')
+  requireIncludes(portableBlock, 'PORTABLE_JOBS: ${{ matrix.portable_jobs }}', 'Core portable worker budget')
   requireIncludes(
-    q2Matrix,
+    portableBlock,
     'PORTABLE_FIXTURE_TIMEOUT_SECONDS: ${{ matrix.portable_fixture_timeout_seconds }}',
     'Core portable fixture deadline'
   )
@@ -719,6 +861,7 @@ function main() {
   )
   requireIncludes(workflow, 'CORE_TEST_NEEDS_JSON: ${{ toJSON(needs) }}', 'Tests aggregate inputs')
   requireIncludes(workflow, 'CORE_TEST_QA_TIER: ${{ needs.route.outputs.tier }}', 'Tests aggregate tier input')
+  requireIncludes(workflow, 'CORE_TEST_RUN_REFLAXE_PORTABLE: ${{ needs.route.outputs.run_reflaxe_portable_surface }}', 'Tests aggregate portable surface input')
   requireIncludes(workflow, 'node scripts/ci/core-test-aggregate.js', 'Tests aggregate command')
 
   const ciList = childProcess.spawnSync('npm', ['run', 'test:ci:shard', '--', '--shard', 'hxhx-targets', '--list'], {
@@ -734,4 +877,7 @@ function main() {
   console.log('CORE_TEST_SHARD_CONTRACT:PASS')
 }
 
-main()
+main().catch(error => {
+  console.error(`[core-test-shard-fixture-test] ERROR: ${error && error.message ? error.message : error}`)
+  process.exit(1)
+})
