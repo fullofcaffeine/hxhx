@@ -50,6 +50,8 @@ jobs:
       run_q3: ${{ steps.classify.outputs.run_q3 }}
       run_authentic_compiler: ${{ steps.classify.outputs.run_authentic_compiler }}
       run_q4: ${{ steps.classify.outputs.run_q4 }}
+      run_reflaxe_portable_surface: ${{ steps.classify.outputs.run_reflaxe_portable_surface }}
+      rebuild_macro_host_stage0: ${{ steps.classify.outputs.rebuild_macro_host_stage0 }}
       policy_sha256: ${{ steps.classify.outputs.policy_sha256 }}
       reason: ${{ steps.classify.outputs.reason }}
     steps:
@@ -116,6 +118,8 @@ jobs:
           {
             echo "### QA risk route"
             echo "- Tier: \`${{ steps.classify.outputs.tier }}\`"
+            echo "- Reflaxe portable surface: \`${{ steps.classify.outputs.run_reflaxe_portable_surface }}\`"
+            echo "- Rebuild macro host from stage0: \`${{ steps.classify.outputs.rebuild_macro_host_stage0 }}\`"
             echo "- Policy SHA-256: \`${{ steps.classify.outputs.policy_sha256 }}\`"
             echo "- Reason: ${{ steps.classify.outputs.reason }}"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -162,70 +166,13 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Install OCaml toolchain for connect-retry smoke
-        run: |
-          set -euo pipefail
-          retry_apt() {
-            local max_attempts=4
-            local attempt=1
-            while true; do
-              if "$@"; then
-                return 0
-              fi
-              if [ "$attempt" -ge "$max_attempts" ]; then
-                echo "APT command failed after ${attempt} attempts: $*" >&2
-                return 1
-              fi
-              echo "APT command failed (attempt ${attempt}/${max_attempts}): $*" >&2
-              attempt=$((attempt + 1))
-              sleep 5
-            done
-          }
-
-          # These packages come from Ubuntu. Unrelated preinstalled repositories
-          # must not block compiler checks when their package indexes are broken.
-          test -s /etc/apt/sources.list.d/ubuntu.sources
-          apt_sources=(
-            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
-            -o Dir::Etc::sourceparts=/dev/null
-          )
-          retry_apt sudo apt-get "${apt_sources[@]}" update
-
-          dune_candidate="$(apt-cache "${apt_sources[@]}" policy dune | awk '/Candidate:/ { print $2; exit }')"
-          if [ -n "${dune_candidate:-}" ] && [ "${dune_candidate}" != "(none)" ]; then
-            dune_pkg="dune"
-          else
-            dune_pkg="ocaml-dune"
-          fi
-
-          retry_apt sudo apt-get "${apt_sources[@]}" install -y ocaml ocaml-findlib "${dune_pkg}"
-          dune --version
-          ocamlc -version
-          ocamlfind ocamlc -version
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
+          save_apt_cache: 'true'
       - name: Build pinned formatter
         run: npm run setup:formatter
       - name: Run guardrails
@@ -273,76 +220,18 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Install OCaml toolchain for standalone target
-        run: |
-          set -euo pipefail
-          retry_apt() {
-            local max_attempts=4
-            local attempt=1
-            while true; do
-              if "$@"; then
-                return 0
-              fi
-              if [ "$attempt" -ge "$max_attempts" ]; then
-                echo "APT command failed after ${attempt} attempts: $*" >&2
-                return 1
-              fi
-              echo "APT command failed (attempt ${attempt}/${max_attempts}): $*" >&2
-              attempt=$((attempt + 1))
-              sleep 5
-            done
-          }
-
-          # These packages come from Ubuntu. Unrelated preinstalled repositories
-          # must not block compiler checks when their package indexes are broken.
-          test -s /etc/apt/sources.list.d/ubuntu.sources
-          apt_sources=(
-            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
-            -o Dir::Etc::sourceparts=/dev/null
-          )
-          retry_apt sudo apt-get "${apt_sources[@]}" update
-
-          dune_candidate="$(apt-cache "${apt_sources[@]}" policy dune | awk '/Candidate:/ { print $2; exit }')"
-          if [ -n "${dune_candidate:-}" ] && [ "${dune_candidate}" != "(none)" ]; then
-            dune_pkg="dune"
-          else
-            dune_pkg="ocaml-dune"
-          fi
-
-          retry_apt sudo apt-get "${apt_sources[@]}" install -y ocaml ocaml-findlib "${dune_pkg}"
-          dune --version
-          ocamlc -version
-          ocamlfind ocamlc -version
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
       - name: Run independent standalone target checks
         run: npm run "${{ matrix.script }}"
 
   stage0-free-smoke:
     name: Stage0-free smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [route]
     if: ${{ needs.route.outputs.run_q2 == 'true' }}
     timeout-minutes: 30
@@ -351,50 +240,12 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
       - name: Build and run stage0-free smoke
         run: |
           set -euo pipefail
@@ -404,7 +255,7 @@ jobs:
 
   js-native-smoke:
     name: JS-native smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [route]
     if: ${{ needs.route.outputs.run_q2 == 'true' }}
     timeout-minutes: 25
@@ -413,51 +264,15 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
       - name: Build hxhx once (shared for smoke + oracle subset)
+        env:
+          HXHX_BOOTSTRAP_PREFER_NATIVE: "1"
         run: |
           set -euo pipefail
           HXHX_BIN="$(bash scripts/hxhx/build-hxhx.sh | tail -n 1)"
@@ -493,7 +308,7 @@ jobs:
 
   plugin-matrix:
     name: Plugin matrix (strict)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [route]
     if: ${{ needs.route.outputs.run_q2 == 'true' }}
     # Successful runs on 17-18 November took 19.4-32.9 minutes in the test step and up to 40.0
@@ -504,78 +319,15 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      # Restore the .deb files that test-shards saves on main, so setup-ocaml and the runtime
-      # installs do not download them again from a slow mirror (haxe_ocaml-vxnea). Restore only.
-      - name: Select apt package cache
-        id: apt-cache-key
-        run: |
-          set -euo pipefail
-          package_set=base
-          prefix="${RUNNER_OS}-apt-${package_set}-v1-${ImageOS:-unknown}-"
-          echo "prefix=${prefix}" >> "$GITHUB_OUTPUT"
-          echo "key=${prefix}${ImageVersion:-unknown}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - name: Restore downloaded apt packages
-        uses: actions/cache/restore@v5
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          path: ~/.cache/hxhx-apt-archives
-          key: ${{ steps.apt-cache-key.outputs.key }}
-          restore-keys: |
-            ${{ steps.apt-cache-key.outputs.prefix }}
-      - name: Seed apt with cached packages
-        run: |
-          set -euo pipefail
-          cache_dir="$HOME/.cache/hxhx-apt-archives"
-          mkdir -p "$cache_dir"
-          count="$(find "$cache_dir" -maxdepth 1 -name '*.deb' | wc -l)"
-          if [ "$count" -gt 0 ]; then
-            sudo cp "$cache_dir"/*.deb /var/cache/apt/archives/
-          fi
-          echo "Seeded ${count} cached apt packages"
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
-        with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
       - name: Build hxhx for strict plugin matrix
+        env:
+          HXHX_BOOTSTRAP_PREFER_NATIVE: "1"
         run: |
           set -euo pipefail
           HXHX_BIN="$(bash scripts/hxhx/build-hxhx.sh | tail -n 1)"
@@ -584,10 +336,29 @@ jobs:
             exit 1
           fi
           echo "HXHX_BIN=$HXHX_BIN" >> "$GITHUB_ENV"
+      - name: Build hxhx macro host once for strict plugin matrix
+        env:
+          REBUILD_STAGE0: ${{ needs.route.outputs.rebuild_macro_host_stage0 }}
+        run: |
+          set -euo pipefail
+          if [ "$REBUILD_STAGE0" = "true" ]; then
+            echo "== Rebuilding external macro host from stage0 sources (macro-host sources touched)"
+            HXHX_MACRO_HOST_EXE="$(HXHX_MACRO_HOST_FORCE_STAGE0=1 bash scripts/hxhx/build-hxhx-macro-host.sh | tail -n 1)"
+          else
+            echo "== Building external macro host from committed bootstrap_out snapshot"
+            HXHX_MACRO_HOST_EXE="$(bash scripts/hxhx/build-hxhx-macro-host.sh | tail -n 1)"
+          fi
+          if [ -z "$HXHX_MACRO_HOST_EXE" ] || [ ! -x "$HXHX_MACRO_HOST_EXE" ]; then
+            echo "Failed to build hxhx macro host binary for plugin matrix lanes." >&2
+            exit 1
+          fi
+          echo "HXHX_MACRO_HOST_EXE=$HXHX_MACRO_HOST_EXE" >> "$GITHUB_ENV"
       - name: Run strict plugin matrix
         env:
           HXHX_PLUGIN_MATRIX_STRICT: "1"
+          HXHX_PLUGIN_MATRIX_JOBS: "3"
           HXHX_BIN: ${{ env.HXHX_BIN }}
+          HXHX_MACRO_HOST_EXE: ${{ env.HXHX_MACRO_HOST_EXE }}
         run: |
           set -euo pipefail
           npm run -s test:plugins:strict-matrix
@@ -596,7 +367,7 @@ jobs:
 
   native-plugin-happy-path:
     name: Native plugin happy path
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [route]
     if: ${{ needs.route.outputs.run_q2 == 'true' }}
     timeout-minutes: 40
@@ -605,51 +376,15 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
       - name: Build hxhx for native plugin happy path
+        env:
+          HXHX_BOOTSTRAP_PREFER_NATIVE: "1"
         run: |
           set -euo pipefail
           HXHX_BIN="$(bash scripts/hxhx/build-hxhx.sh | tail -n 1)"
@@ -667,7 +402,7 @@ jobs:
 
   test-shards:
     name: Tests / ${{ matrix.label }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [route]
     if: ${{ needs.route.outputs.run_q2 == 'true' }}
     strategy:
@@ -679,18 +414,22 @@ jobs:
           - shard: compiler-foundation
             label: Compiler foundations and runtime
             timeout_minutes: 80
+            jobs: "3"
           - shard: compiler-packaging
             label: OCaml packaging and metal profile
             timeout_minutes: 40
+            jobs: "3"
           - shard: compiler-focused-1
             label: Focused compiler regressions (1/5)
             timeout_minutes: 40
+            jobs: "3"
           # compiler-focused-1 ran 45 commands past its 40-minute budget (PRs #344 and #346,
           # jobs 144303959401, 144343089845, and 144454581111). Its nine JS expression and
           # statement commands (~15 minutes) run here instead.
           - shard: compiler-focused-js
             label: JS expression and statement regressions
             timeout_minutes: 40
+            jobs: "3"
           # This suite passed in 17 minutes, but its old shard hit the 40-minute
           # limit before all remaining commands ran (job 117947579860).
           - shard: compiler-focused-call-arguments
@@ -699,43 +438,53 @@ jobs:
           - shard: compiler-focused-2
             label: Focused compiler regressions (2/5)
             timeout_minutes: 40
+            jobs: "3"
           - shard: compiler-focused-neko-runtime
             label: Neko runtime types and target admission
             timeout_minutes: 60
           - shard: compiler-focused-neko-locals
             label: Neko local bindings and constructors
             timeout_minutes: 40
+            jobs: "2"
           - shard: compiler-focused-3
             label: C++ constructor and instance regressions
             timeout_minutes: 40
+            jobs: "3"
           - shard: compiler-focused-4
             label: C++ arithmetic and control regressions
             timeout_minutes: 40
+            jobs: "3"
           - shard: compiler-focused-cpp-closure-storage
             label: C++ closures and inherited storage
             timeout_minutes: 40
+            jobs: "2"
           - shard: compiler-focused-5
             label: C++ runtime type and Map regressions
             timeout_minutes: 40
+            jobs: "3"
           # compiler-focused-5 ran 24 commands in 28-39 minutes against its
           # 40-minute budget (haxe_ocaml-bfcjp). Its five project-macro
           # commands (about 9 minutes) run here instead.
           - shard: compiler-focused-macro-plugins
             label: Project macro plugins and syntax wire
             timeout_minutes: 40
+            jobs: "3"
           # The November 2026 consolidation (PR #193) added these commands to
           # compiler-focused-1 and -2, which then exceeded their 40-minute budget.
           - shard: compiler-focused-6
             label: Consolidated Stage3 numeric and text regressions
             timeout_minutes: 40
+            jobs: "3"
           - shard: compiler-focused-7
             label: Stage3 file system, reflection and structural methods
             timeout_minutes: 40
+            jobs: "3"
           # Commands the consolidation added to compiler-foundation, which then
           # exceeded its 60-minute budget.
           - shard: compiler-focused-8
             label: Consolidated Stage3 text, typing and runtime regressions
             timeout_minutes: 40
+            jobs: "3"
           # Fast tests that no CI job ran before haxe_ocaml-k86ww. Slow ones run
           # in the Q3 slow-test-shards job below.
           # Main run 43959120906 needed 39.4 minutes for this shard; slower
@@ -743,8 +492,8 @@ jobs:
           - shard: compiler-focused-audit
             label: Regressions found outside CI
             timeout_minutes: 55
-            # Report a starved command by name before the job limit.
             command_timeout_seconds: "900"
+            jobs: "3"
           # Split into six round-robin partitions across two parallel CI jobs after
           # growing drop-in Stage3 JS tests pushed shard 2/3 past the 900s per-command
           # limit (haxe_ocaml-buhae, haxe_ocaml-97jia).
@@ -752,16 +501,156 @@ jobs:
             label: Typed inference and capture regressions (1/2)
             timeout_minutes: 40
             command_timeout_seconds: "900"
+            jobs: "3"
           - shard: compiler-focused-m14-inference-2
             label: Typed inference and capture regressions (2/2)
             timeout_minutes: 40
             command_timeout_seconds: "900"
+            jobs: "3"
           - shard: macro-host-integration
             label: Macro-host integration
             timeout_minutes: 40
           - shard: target-packages
             label: Snapshots and examples
             timeout_minutes: 40
+    # Run 38840273698 exhausted the inheritance runner's 40-minute budget.
+    # The runtime-type command also stopped at step 34 of 52; its early-failure
+    # duration hid 18 later checks. Give each C++ runtime check its own command
+    # on a fifth focused runner and move three Int64 checks off inheritance.
+    # Preserve all commands, relative aggregate order, dependencies and limits.
+    # Passing hosted runs must establish durations; early failures are not a
+    # reliable baseline for the completed workload.
+    # The large hxhx application workload retains its own Q3 job below.
+    timeout-minutes: ${{ matrix.timeout_minutes }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Setup HXHX toolchain
+        id: toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
+        with:
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: ${{ (startsWith(matrix.shard, 'compiler-focused-') && matrix.shard != 'compiler-focused-4') && 'runtimes' || 'base' }}
+          save_apt_cache: 'false'
+      - name: Ensure PHP, Mono and Lua are available for focused runtime tests
+        if: ${{ startsWith(matrix.shard, 'compiler-focused-') && matrix.shard != 'compiler-focused-4' }}
+        run: |
+          set -euo pipefail
+          retry_apt() {
+            local max_attempts=4
+            local attempt=1
+            while true; do
+              if "$@"; then
+                return 0
+              fi
+              if [ "$attempt" -ge "$max_attempts" ]; then
+                echo "APT command failed after ${attempt} attempts: $*" >&2
+                return 1
+              fi
+              echo "APT command failed (attempt ${attempt}/${max_attempts}): $*" >&2
+              attempt=$((attempt + 1))
+              sleep 5
+            done
+          }
+          runtime_packages=()
+          if ! command -v php >/dev/null 2>&1; then
+            runtime_packages+=(php-cli)
+          fi
+          if ! command -v mcs >/dev/null 2>&1 || ! command -v mono >/dev/null 2>&1; then
+            runtime_packages+=(mono-devel)
+          fi
+          if ! command -v lua >/dev/null 2>&1; then
+            runtime_packages+=(lua5.4)
+          fi
+          if [ "${#runtime_packages[@]}" -gt 0 ]; then
+            apt_sources=()
+            if [ -s /etc/apt/sources.list.d/ubuntu.sources ]; then
+              apt_sources=(
+                -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
+                -o Dir::Etc::sourceparts=/dev/null
+              )
+            fi
+            retry_apt sudo apt-get "${apt_sources[@]}" install -y "${runtime_packages[@]}"
+          fi
+          php --version
+          mcs --version
+          mono --version
+          lua -v
+      # Only main saves the weekly runtime package cache. Pull requests restore it (or an
+      # older week's by prefix); saving from each pull request stored one copy per
+      # branch (29 copies of one key, about 1 GB, in bead haxe_ocaml-vxnea).
+      - name: Select runtime apt package cache key
+        id: runtime-apt-key
+        if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 'compiler-focused-1' && steps.toolchain.outputs.apt_cache_hit != 'true' }}
+        run: |
+          set -euo pipefail
+          prefix="${RUNNER_OS}-apt-ocaml414-runtimes-v1-${ImageOS:-unknown}-"
+          echo "key=${prefix}${ImageVersion:-unknown}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      - name: Collect downloaded runtime apt packages
+        if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 'compiler-focused-1' && steps.toolchain.outputs.apt_cache_hit != 'true' }}
+        run: |
+          set -euo pipefail
+          cache_dir="$HOME/.cache/hxhx-apt-archives"
+          sudo apt-get autoclean -qq
+          find "$cache_dir" -maxdepth 1 -name '*.deb' -delete
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t "$cache_dir" {} +
+          du -sh "$cache_dir"
+      - name: Save downloaded runtime apt packages
+        if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 'compiler-focused-1' && steps.toolchain.outputs.apt_cache_hit != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/hxhx-apt-archives
+          key: ${{ steps.runtime-apt-key.outputs.key }}
+      - name: Expose the Neko compiler for focused tests
+        if: ${{ startsWith(matrix.shard, 'compiler-focused-') }}
+        run: |
+          set -euo pipefail
+          # Lix 16.0.2 downloads Neko 2.4.0, but npm exposes only its VM shim.
+          # This job uses ubuntu-24.04 (x64); keep the compiler and VM together.
+          neko -version
+          neko_root="$HOME/haxe/neko/versions/2.4.0-linux64"
+          test -x "$neko_root/nekoc"
+          echo "$neko_root" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          echo "NEKOPATH=$neko_root" >> "$GITHUB_ENV"
+          export PATH="$neko_root:$PATH"
+          export LD_LIBRARY_PATH="$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export NEKOPATH="$neko_root"
+          smoke_dir="$(mktemp -d)"
+          trap 'rm -rf "$smoke_dir"' EXIT
+          printf '$print("NEKO_TOOLCHAIN:PASS")\n' > "$smoke_dir/main.neko"
+          nekoc "$smoke_dir/main.neko"
+          test "$(neko "$smoke_dir/main.n")" = "NEKO_TOOLCHAIN:PASS"
+      - name: Run test shard
+        env:
+          HXHX_FORCE_STAGE0: "0"
+          HXHX_STAGE0_HEARTBEAT: "30"
+          HXHX_STAGE0_FAILFAST_SECS: "7200"
+          CORE_TEST_COMMAND_TIMEOUT_SECONDS: ${{ matrix.command_timeout_seconds }}
+          CORE_SHARD_JOBS: ${{ matrix.jobs || '1' }}
+        run: npm run test:ci:shard -- --shard "${{ matrix.shard }}"
+      - name: Upload shared macro-host evidence
+        if: ${{ always() && matrix.shard == 'macro-host-integration' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-macro-host-reuse-evidence-${{ github.sha }}
+          path: .artifacts/core-test/macro-host-integration
+          if-no-files-found: error
+          retention-days: 14
+
+  portable-shards:
+    name: Tests / ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    needs: [route]
+    if: ${{ needs.route.outputs.run_q2 == 'true' && needs.route.outputs.run_reflaxe_portable_surface == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           # Shards are balanced by recorded fixture time (scripts/ci/portable-fixture-durations.json,
           # about 28 minutes of pool time each). Attempt 2 of run 45139880800 passed all 77 fixtures
           # and was still cut off at 50 minutes on a slow runner, so the limit has 10 minutes of slack
@@ -787,185 +676,32 @@ jobs:
             portable_shard_count: "3"
             portable_jobs: "4"
             portable_fixture_timeout_seconds: "2100"
-    # Run 38840273698 exhausted the inheritance runner's 40-minute budget.
-    # The runtime-type command also stopped at step 34 of 52; its early-failure
-    # duration hid 18 later checks. Give each C++ runtime check its own command
-    # on a fifth focused runner and move three Int64 checks off inheritance.
-    # Preserve all commands, relative aggregate order, dependencies and limits.
-    # Passing hosted runs must establish durations; early failures are not a
-    # reliable baseline for the completed workload.
-    # The large hxhx application workload retains its own Q3 job below.
     timeout-minutes: ${{ matrix.timeout_minutes }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      # Some hosted runners download Ubuntu packages at about 30 kB/s. Then
-      # setup-ocaml's system packages and the focused runtimes below each took
-      # 16-20 minutes before a test ran (haxe_ocaml-bfcjp). Keep the downloaded
-      # .deb files between runs; apt still checks each file against its index
-      # and downloads only what is missing or changed.
-      - name: Select apt package cache
-        id: apt-cache-key
-        env:
-          RUNTIME_PACKAGES: ${{ startsWith(matrix.shard, 'compiler-focused-') && matrix.shard != 'compiler-focused-4' }}
-        run: |
-          set -euo pipefail
-          package_set=base
-          if [ "$RUNTIME_PACKAGES" = "true" ]; then
-            package_set=runtimes
-          fi
-          prefix="${RUNNER_OS}-apt-${package_set}-v1-${ImageOS:-unknown}-"
-          echo "prefix=${prefix}" >> "$GITHUB_OUTPUT"
-          echo "key=${prefix}${ImageVersion:-unknown}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - name: Restore downloaded apt packages
-        id: apt-cache
-        uses: actions/cache/restore@v5
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          path: ~/.cache/hxhx-apt-archives
-          key: ${{ steps.apt-cache-key.outputs.key }}
-          restore-keys: |
-            ${{ steps.apt-cache-key.outputs.prefix }}
-      - name: Seed apt with cached packages
-        run: |
-          set -euo pipefail
-          cache_dir="$HOME/.cache/hxhx-apt-archives"
-          mkdir -p "$cache_dir"
-          count="$(find "$cache_dir" -maxdepth 1 -name '*.deb' | wc -l)"
-          if [ "$count" -gt 0 ]; then
-            sudo cp "$cache_dir"/*.deb /var/cache/apt/archives/
-          fi
-          echo "Seeded ${count} cached apt packages"
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
-        with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          # `npm ci --ignore-scripts` skips postinstall; fetch the toolchain explicitly (incl. neko).
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
-      - name: Ensure PHP, Mono and Lua are available for focused runtime tests
-        if: ${{ startsWith(matrix.shard, 'compiler-focused-') && matrix.shard != 'compiler-focused-4' }}
-        run: |
-          set -euo pipefail
-          runtime_packages=()
-          if ! command -v php >/dev/null 2>&1; then
-            runtime_packages+=(php-cli)
-          fi
-          if ! command -v mcs >/dev/null 2>&1 || ! command -v mono >/dev/null 2>&1; then
-            runtime_packages+=(mono-devel)
-          fi
-          if ! command -v lua >/dev/null 2>&1; then
-            runtime_packages+=(lua5.4)
-          fi
-          if [ "${#runtime_packages[@]}" -gt 0 ]; then
-            sudo apt-get update
-            sudo apt-get install -y "${runtime_packages[@]}"
-          fi
-          php --version
-          mcs --version
-          mono --version
-          lua -v
-      # Only main saves the weekly package cache. Pull requests restore it (or an
-      # older week's by prefix); saving from each pull request stored one copy per
-      # branch (29 copies of one key, about 1 GB, in bead haxe_ocaml-vxnea).
-      - name: Collect downloaded apt packages
-        if: ${{ steps.apt-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' }}
-        run: |
-          set -euo pipefail
-          cache_dir="$HOME/.cache/hxhx-apt-archives"
-          # Drop package versions that the current indexes no longer list.
-          sudo apt-get autoclean -qq
-          find "$cache_dir" -maxdepth 1 -name '*.deb' -delete
-          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t "$cache_dir" {} +
-          du -sh "$cache_dir"
-      - name: Save downloaded apt packages
-        if: ${{ steps.apt-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' }}
-        uses: actions/cache/save@v5
-        with:
-          path: ~/.cache/hxhx-apt-archives
-          key: ${{ steps.apt-cache-key.outputs.key }}
-      - name: Expose the Neko compiler for focused tests
-        if: ${{ startsWith(matrix.shard, 'compiler-focused-') }}
-        run: |
-          set -euo pipefail
-          # Lix 16.0.2 downloads Neko 2.4.0, but npm exposes only its VM shim.
-          # This job uses ubuntu-latest (x64); keep the compiler and VM together.
-          neko -version
-          neko_root="$HOME/haxe/neko/versions/2.4.0-linux64"
-          test -x "$neko_root/nekoc"
-          echo "$neko_root" >> "$GITHUB_PATH"
-          echo "LD_LIBRARY_PATH=$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
-          echo "NEKOPATH=$neko_root" >> "$GITHUB_ENV"
-          export PATH="$neko_root:$PATH"
-          export LD_LIBRARY_PATH="$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          export NEKOPATH="$neko_root"
-          smoke_dir="$(mktemp -d)"
-          trap 'rm -rf "$smoke_dir"' EXIT
-          printf '$print("NEKO_TOOLCHAIN:PASS")\n' > "$smoke_dir/main.neko"
-          nekoc "$smoke_dir/main.neko"
-          test "$(neko "$smoke_dir/main.n")" = "NEKO_TOOLCHAIN:PASS"
-      - name: Run test shard
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
+      - name: Run portable fixture shard
         env:
           HXHX_FORCE_STAGE0: "0"
           HXHX_STAGE0_HEARTBEAT: "30"
           HXHX_STAGE0_FAILFAST_SECS: "7200"
-          CORE_TEST_COMMAND_TIMEOUT_SECONDS: ${{ matrix.command_timeout_seconds }}
           PORTABLE_SHARD_INDEX: ${{ matrix.portable_shard_index }}
           PORTABLE_SHARD_COUNT: ${{ matrix.portable_shard_count }}
           PORTABLE_JOBS: ${{ matrix.portable_jobs }}
           PORTABLE_FIXTURE_TIMEOUT_SECONDS: ${{ matrix.portable_fixture_timeout_seconds }}
         run: npm run test:ci:shard -- --shard "${{ matrix.shard }}"
-      - name: Upload shared macro-host evidence
-        if: ${{ always() && matrix.shard == 'macro-host-integration' }}
-        uses: actions/upload-artifact@v6
-        with:
-          name: core-macro-host-reuse-evidence-${{ github.sha }}
-          path: .artifacts/core-test/macro-host-integration
-          if-no-files-found: error
-          retention-days: 14
 
   hxhx-e2e:
     name: Tests / hxhx target end-to-end
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [route]
     if: ${{ needs.route.outputs.run_q3 == 'true' }}
     # Repeated compiler invocations amortize the native bootstrap build cost.
@@ -978,77 +714,12 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      # Restore the .deb files that test-shards saves on main, so setup-ocaml and the runtime
-      # installs do not download them again from a slow mirror (haxe_ocaml-vxnea). Restore only.
-      - name: Select apt package cache
-        id: apt-cache-key
-        run: |
-          set -euo pipefail
-          package_set=base
-          prefix="${RUNNER_OS}-apt-${package_set}-v1-${ImageOS:-unknown}-"
-          echo "prefix=${prefix}" >> "$GITHUB_OUTPUT"
-          echo "key=${prefix}${ImageVersion:-unknown}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - name: Restore downloaded apt packages
-        uses: actions/cache/restore@v5
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          path: ~/.cache/hxhx-apt-archives
-          key: ${{ steps.apt-cache-key.outputs.key }}
-          restore-keys: |
-            ${{ steps.apt-cache-key.outputs.prefix }}
-      - name: Seed apt with cached packages
-        run: |
-          set -euo pipefail
-          cache_dir="$HOME/.cache/hxhx-apt-archives"
-          mkdir -p "$cache_dir"
-          count="$(find "$cache_dir" -maxdepth 1 -name '*.deb' | wc -l)"
-          if [ "$count" -gt 0 ]; then
-            sudo cp "$cache_dir"/*.deb /var/cache/apt/archives/
-          fi
-          echo "Seeded ${count} cached apt packages"
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
-        with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
       - name: Run hxhx target end-to-end shard
         env:
           HXHX_FORCE_STAGE0: "0"
@@ -1059,7 +730,7 @@ jobs:
 
   slow-test-shards:
     name: Tests / ${{ matrix.label }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [route]
     if: ${{ needs.route.outputs.run_q3 == 'true' }}
     # Slow tests that no CI job ran before haxe_ocaml-k86ww: dune-building
@@ -1075,10 +746,12 @@ jobs:
             label: Slow regressions found outside CI
             timeout_minutes: 40
             command_timeout_seconds: "1500"
+            jobs: "3"
           - shard: compiler-focused-audit-slow-neko
             label: Slow Neko regressions found outside CI
             timeout_minutes: 40
             command_timeout_seconds: "1500"
+            jobs: "3"
           # Test step median 28.5, max 35.0 minutes; successful totals reach 38.2 (haxe_ocaml-vxnea).
           - shard: compiler-focused-audit-slow-memory
             label: Target reuse memory checks found outside CI
@@ -1090,182 +763,16 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      # Restore the .deb files that test-shards saves on main, so setup-ocaml and the runtime
-      # installs do not download them again from a slow mirror (haxe_ocaml-vxnea). Restore only; the
-      # memory shard uses the base set because it skips the runtimes.
-      - name: Select apt package cache
-        id: apt-cache-key
-        env:
-          RUNTIME_PACKAGES: ${{ startsWith(matrix.shard, 'compiler-focused-') && matrix.shard != 'compiler-focused-4' && matrix.shard != 'compiler-focused-audit-slow-memory' }}
-        run: |
-          set -euo pipefail
-          package_set=base
-          if [ "$RUNTIME_PACKAGES" = "true" ]; then
-            package_set=runtimes
-          fi
-          prefix="${RUNNER_OS}-apt-${package_set}-v1-${ImageOS:-unknown}-"
-          echo "prefix=${prefix}" >> "$GITHUB_OUTPUT"
-          echo "key=${prefix}${ImageVersion:-unknown}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - name: Restore downloaded apt packages
-        uses: actions/cache/restore@v5
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          path: ~/.cache/hxhx-apt-archives
-          key: ${{ steps.apt-cache-key.outputs.key }}
-          restore-keys: |
-            ${{ steps.apt-cache-key.outputs.prefix }}
-      - name: Seed apt with cached packages
-        run: |
-          set -euo pipefail
-          cache_dir="$HOME/.cache/hxhx-apt-archives"
-          mkdir -p "$cache_dir"
-          count="$(find "$cache_dir" -maxdepth 1 -name '*.deb' | wc -l)"
-          if [ "$count" -gt 0 ]; then
-            sudo cp "$cache_dir"/*.deb /var/cache/apt/archives/
-          fi
-          echo "Seeded ${count} cached apt packages"
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
-        with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          # `npm ci --ignore-scripts` skips postinstall; fetch the toolchain explicitly (incl. neko).
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: ${{ (startsWith(matrix.shard, 'compiler-focused-') && matrix.shard != 'compiler-focused-4' && matrix.shard != 'compiler-focused-audit-slow-memory') && 'runtimes' || 'base' }}
       # The memory shard runs only OCaml target-reuse checks. This job has no apt cache, so the
       # PHP, Mono and Lua install took 21 minutes of its 40-minute budget (haxe_ocaml-vxnea).
       - name: Ensure PHP, Mono and Lua are available for focused runtime tests
         if: ${{ startsWith(matrix.shard, 'compiler-focused-') && matrix.shard != 'compiler-focused-4' && matrix.shard != 'compiler-focused-audit-slow-memory' }}
-        run: |
-          set -euo pipefail
-          runtime_packages=()
-          if ! command -v php >/dev/null 2>&1; then
-            runtime_packages+=(php-cli)
-          fi
-          if ! command -v mcs >/dev/null 2>&1 || ! command -v mono >/dev/null 2>&1; then
-            runtime_packages+=(mono-devel)
-          fi
-          if ! command -v lua >/dev/null 2>&1; then
-            runtime_packages+=(lua5.4)
-          fi
-          if [ "${#runtime_packages[@]}" -gt 0 ]; then
-            sudo apt-get update
-            sudo apt-get install -y "${runtime_packages[@]}"
-          fi
-          php --version
-          mcs --version
-          mono --version
-          lua -v
-      - name: Expose the Neko compiler for focused tests
-        if: ${{ startsWith(matrix.shard, 'compiler-focused-') }}
-        run: |
-          set -euo pipefail
-          # Lix 16.0.2 downloads Neko 2.4.0, but npm exposes only its VM shim.
-          # This job uses ubuntu-latest (x64); keep the compiler and VM together.
-          neko -version
-          neko_root="$HOME/haxe/neko/versions/2.4.0-linux64"
-          test -x "$neko_root/nekoc"
-          echo "$neko_root" >> "$GITHUB_PATH"
-          echo "LD_LIBRARY_PATH=$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
-          echo "NEKOPATH=$neko_root" >> "$GITHUB_ENV"
-          export PATH="$neko_root:$PATH"
-          export LD_LIBRARY_PATH="$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          export NEKOPATH="$neko_root"
-          smoke_dir="$(mktemp -d)"
-          trap 'rm -rf "$smoke_dir"' EXIT
-          printf '$print("NEKO_TOOLCHAIN:PASS")\n' > "$smoke_dir/main.neko"
-          nekoc "$smoke_dir/main.neko"
-          test "$(neko "$smoke_dir/main.n")" = "NEKO_TOOLCHAIN:PASS"
-      - name: Run test shard
-        env:
-          HXHX_FORCE_STAGE0: "0"
-          HXHX_STAGE0_HEARTBEAT: "30"
-          HXHX_STAGE0_FAILFAST_SECS: "7200"
-          CORE_TEST_COMMAND_TIMEOUT_SECONDS: ${{ matrix.command_timeout_seconds }}
-        run: npm run test:ci:shard -- --shard "${{ matrix.shard }}"
-
-  # The other jobs build hxhx from the committed bootstrap snapshot, so none of
-  # them shows whether reflaxe.ocaml still accepts the current hxhx sources.
-  # This job runs that stage0 emit (lowering and printing every hxhx class) and
-  # then builds the emitted OCaml. The build costs about 80 seconds and catches
-  # type errors in the generated compiler, which the emit cannot see: PR #168
-  # broke bootstrap regeneration that way for ten days. The job starts right
-  # after routing and runs beside the longer test shards. PR #116 merged code
-  # that failed only here.
-  reflaxe-self-compile:
-    name: hxhx self-compile through reflaxe.ocaml
-    runs-on: ubuntu-latest
-    needs: [route]
-    if: ${{ needs.route.outputs.run_q2 == 'true' }}
-    # The full emit takes about an hour on a hosted runner and peaks near 10 GB.
-    timeout-minutes: 100
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          # `npm ci --ignore-scripts` skips postinstall; fetch the toolchain explicitly (incl. neko).
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
-      - name: Install OCaml toolchain for the emitted compiler build
         run: |
           set -euo pipefail
           retry_apt() {
@@ -1284,26 +791,84 @@ jobs:
               sleep 5
             done
           }
-
-          # These packages come from Ubuntu. Unrelated preinstalled repositories
-          # must not block compiler checks when their package indexes are broken.
-          test -s /etc/apt/sources.list.d/ubuntu.sources
-          apt_sources=(
-            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
-            -o Dir::Etc::sourceparts=/dev/null
-          )
-          retry_apt sudo apt-get "${apt_sources[@]}" update
-
-          dune_candidate="$(apt-cache "${apt_sources[@]}" policy dune | awk '/Candidate:/ { print $2; exit }')"
-          if [ -n "${dune_candidate:-}" ] && [ "${dune_candidate}" != "(none)" ]; then
-            dune_pkg="dune"
-          else
-            dune_pkg="ocaml-dune"
+          runtime_packages=()
+          if ! command -v php >/dev/null 2>&1; then
+            runtime_packages+=(php-cli)
           fi
+          if ! command -v mcs >/dev/null 2>&1 || ! command -v mono >/dev/null 2>&1; then
+            runtime_packages+=(mono-devel)
+          fi
+          if ! command -v lua >/dev/null 2>&1; then
+            runtime_packages+=(lua5.4)
+          fi
+          if [ "${#runtime_packages[@]}" -gt 0 ]; then
+            apt_sources=()
+            if [ -s /etc/apt/sources.list.d/ubuntu.sources ]; then
+              apt_sources=(
+                -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
+                -o Dir::Etc::sourceparts=/dev/null
+              )
+            fi
+            retry_apt sudo apt-get "${apt_sources[@]}" install -y "${runtime_packages[@]}"
+          fi
+          php --version
+          mcs --version
+          mono --version
+          lua -v
+      - name: Expose the Neko compiler for focused tests
+        if: ${{ startsWith(matrix.shard, 'compiler-focused-') }}
+        run: |
+          set -euo pipefail
+          # Lix 16.0.2 downloads Neko 2.4.0, but npm exposes only its VM shim.
+          # This job uses ubuntu-24.04 (x64); keep the compiler and VM together.
+          neko -version
+          neko_root="$HOME/haxe/neko/versions/2.4.0-linux64"
+          test -x "$neko_root/nekoc"
+          echo "$neko_root" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          echo "NEKOPATH=$neko_root" >> "$GITHUB_ENV"
+          export PATH="$neko_root:$PATH"
+          export LD_LIBRARY_PATH="$neko_root${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export NEKOPATH="$neko_root"
+          smoke_dir="$(mktemp -d)"
+          trap 'rm -rf "$smoke_dir"' EXIT
+          printf '$print("NEKO_TOOLCHAIN:PASS")\n' > "$smoke_dir/main.neko"
+          nekoc "$smoke_dir/main.neko"
+          test "$(neko "$smoke_dir/main.n")" = "NEKO_TOOLCHAIN:PASS"
+      - name: Run test shard
+        env:
+          HXHX_FORCE_STAGE0: "0"
+          HXHX_STAGE0_HEARTBEAT: "30"
+          HXHX_STAGE0_FAILFAST_SECS: "7200"
+          CORE_TEST_COMMAND_TIMEOUT_SECONDS: ${{ matrix.command_timeout_seconds }}
+          CORE_SHARD_JOBS: ${{ matrix.jobs || '1' }}
+        run: npm run test:ci:shard -- --shard "${{ matrix.shard }}"
 
-          retry_apt sudo apt-get "${apt_sources[@]}" install -y ocaml ocaml-findlib "${dune_pkg}"
-          dune --version
-          ocamlc -version
+  # The other jobs build hxhx from the committed bootstrap snapshot, so none of
+  # them shows whether reflaxe.ocaml still accepts the current hxhx sources.
+  # This job runs that stage0 emit (lowering and printing every hxhx class) and
+  # then builds the emitted OCaml. The build costs about 80 seconds and catches
+  # type errors in the generated compiler, which the emit cannot see: PR #168
+  # broke bootstrap regeneration that way for ten days. The job starts right
+  # after routing and runs beside the longer test shards. PR #116 merged code
+  # that failed only here.
+  reflaxe-self-compile:
+    name: hxhx self-compile through reflaxe.ocaml
+    runs-on: ubuntu-24.04
+    needs: [route]
+    if: ${{ needs.route.outputs.run_q2 == 'true' }}
+    # The full emit takes about an hour on a hosted runner and peaks near 10 GB.
+    timeout-minutes: 100
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup HXHX toolchain
+        id: toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
+        with:
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
       - name: Emit and build hxhx through reflaxe.ocaml
         env:
           HXHX_STAGE0_PROGRESS: "1"
@@ -1318,6 +883,16 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/reflaxe-self-compile"
           npm run hxhx:check:reflaxe-self-compile
+      - name: Trim Dune build cache before saving on main
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: dune cache trim --size=500MB || true
+      - name: Save Dune build cache on main
+        if: ${{ github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/dune
+          key: ${{ steps.toolchain.outputs.dune_key }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload self-compile evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v6
@@ -1331,7 +906,7 @@ jobs:
     name: Tests
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    needs: [route, secret-scan, guards, standalone-guards, stage0-free-smoke, js-native-smoke, plugin-matrix, native-plugin-happy-path, test-shards, hxhx-e2e, slow-test-shards, reflaxe-self-compile]
+    needs: [route, secret-scan, guards, standalone-guards, stage0-free-smoke, js-native-smoke, plugin-matrix, native-plugin-happy-path, test-shards, portable-shards, hxhx-e2e, slow-test-shards, reflaxe-self-compile]
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -1340,4 +915,5 @@ jobs:
         env:
           CORE_TEST_NEEDS_JSON: ${{ toJSON(needs) }}
           CORE_TEST_QA_TIER: ${{ needs.route.outputs.tier }}
+          CORE_TEST_RUN_REFLAXE_PORTABLE: ${{ needs.route.outputs.run_reflaxe_portable_surface }}
         run: node scripts/ci/core-test-aggregate.js

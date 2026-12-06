@@ -66,9 +66,47 @@ env:
   HXHX_KPI_RUN_MACRO_LANE: "1"
 
 jobs:
+  scope:
+    name: Detect HXHX KPI benchmark scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_run: ${{ steps.detect.outputs.should_run }}
+    steps:
+      - name: Checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Check whether PR touches KPI benchmark harness
+        id: detect
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          if [ -z "$BASE_SHA" ] || ! changed="$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")"; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          scope_regex='^(scripts/hxhx/bench-|scripts/ci/.*kpi|workloads/hih-compiler/|\.github/workflows/hxhx-kpi-report\.yml|\.github/actions/setup-hxhx-toolchain/)'
+          if printf '%s\n' "$changed" | grep -Eq "$scope_regex"; then
+            echo "HXHX_KPI_PR_SCOPE:RUN"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "HXHX_KPI_PR_SCOPE:SKIP_REPORT_ONLY_UNLESS_HARNESS_CHANGED"
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   kpi-report:
     name: HXHX KPI upstream/portable/metal (report-only)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    needs: [scope]
+    if: ${{ needs.scope.outputs.should_run == 'true' }}
     timeout-minutes: 60
     continue-on-error: true
     steps:
@@ -77,57 +115,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup OCaml toolchain (OCaml 5.2.1)
-        uses: ocaml/setup-ocaml@v3
+      - name: Setup HXHX toolchain
+        uses: ./.github/actions/setup-hxhx-toolchain
         with:
-          ocaml-compiler: 5.2.1
-          dune-cache: true
-
-      - name: Install OCaml packages
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          opam install -y dune ocamlfind
-          eval "$(opam env)"
-          dune --version
-          ocamlc -version
-
-      - name: Export OCaml switch binaries to PATH
-        run: |
-          set -euo pipefail
-          eval "$(opam env)"
-          echo "${OPAM_SWITCH_PREFIX}/bin" >> "$GITHUB_PATH"
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-
-      - name: Cache Haxe toolchain (lix)
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/haxe
-          key: ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-lix-haxe-${{ env.HAXE_VERSION }}-
-
-      - name: Install npm dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Install Haxe (pinned via lix)
-        run: |
-          set -euo pipefail
-          npx lix download
-          npx lix download haxe "${{ env.HAXE_VERSION }}"
-          npx lix use haxe "${{ env.HAXE_VERSION }}"
-          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
-          export PATH="$(pwd)/node_modules/.bin:$PATH"
-          haxe -version
-
-      - name: Download Haxe libraries (lix)
-        run: npx lix download
+          node_version: ${{ env.NODE_VERSION }}
+          haxe_version: ${{ env.HAXE_VERSION }}
+          apt_cache_set: base
 
       - name: Run HXHX KPI benchmark (report-only)
         id: bench

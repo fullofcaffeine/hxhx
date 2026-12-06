@@ -1,0 +1,184 @@
+name: Setup HXHX Toolchain (Cached Ubuntu apt OCaml + Dune Cache + Node + Lix)
+description: >-
+  Installs Ubuntu 24.04 OCaml, dune, ocamlfind (plus optional extlib) using
+  isolated ubuntu.sources and weekly cached .deb archives, enables Dune's
+  shared cache, and sets up Node.js + pinned Haxe/lix in a single pass.
+
+inputs:
+  node_version:
+    description: Node.js major version
+    required: false
+    default: '20'
+  haxe_version:
+    description: Pinned Haxe version managed by lix
+    required: false
+    default: '4.3.7'
+  apt_cache_set:
+    description: Apt cache partition name (base, extlib, or runtimes)
+    required: false
+    default: 'base'
+  include_extlib:
+    description: Install libextlib-ocaml-dev for extlib workloads/examples
+    required: false
+    default: 'false'
+  save_apt_cache:
+    description: Save downloaded apt packages on main pushes when cache missed
+    required: false
+    default: 'false'
+
+outputs:
+  apt_cache_hit:
+    description: Whether the apt archive cache was an exact key hit
+    value: ${{ steps.apt-cache.outputs.cache-hit }}
+  dune_key:
+    description: Weekly + SHA Dune build cache key for main-branch saving
+    value: ${{ steps.cache-keys.outputs.dune_key }}
+
+runs:
+  using: composite
+  steps:
+    - name: Select apt and dune cache keys
+      id: cache-keys
+      shell: bash
+      run: |
+        set -euo pipefail
+        apt_prefix="${RUNNER_OS}-apt-ocaml414-${{ inputs.apt_cache_set }}-v1-${ImageOS:-unknown}-"
+        echo "apt_prefix=${apt_prefix}" >> "$GITHUB_OUTPUT"
+        echo "apt_key=${apt_prefix}${ImageVersion:-unknown}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+        dune_prefix="${RUNNER_OS}-dune-ocaml414-v1-${ImageOS:-unknown}-"
+        echo "dune_prefix=${dune_prefix}" >> "$GITHUB_OUTPUT"
+        echo "dune_key=${dune_prefix}$(date -u +%G-W%V)-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore downloaded apt packages
+      id: apt-cache
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.cache/hxhx-apt-archives
+        key: ${{ steps.cache-keys.outputs.apt_key }}
+        restore-keys: |
+          ${{ steps.cache-keys.outputs.apt_prefix }}
+
+    - name: Restore Dune build cache
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.cache/dune
+        key: ${{ steps.cache-keys.outputs.dune_key }}
+        restore-keys: |
+          ${{ steps.cache-keys.outputs.dune_prefix }}
+
+    - name: Install cached Ubuntu OCaml toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache_dir="$HOME/.cache/hxhx-apt-archives"
+        mkdir -p "$cache_dir" "$HOME/.cache/dune"
+        count="$(find "$cache_dir" -maxdepth 1 -name '*.deb' | wc -l)"
+        if [ "$count" -gt 0 ]; then
+          sudo cp "$cache_dir"/*.deb /var/cache/apt/archives/
+        fi
+        echo "Seeded ${count} cached apt packages"
+
+        retry_apt() {
+          local max_attempts=4
+          local attempt=1
+          while true; do
+            if "$@"; then
+              return 0
+            fi
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "APT command failed after ${attempt} attempts: $*" >&2
+              return 1
+            fi
+            echo "APT command failed (attempt ${attempt}/${max_attempts}): $*" >&2
+            attempt=$((attempt + 1))
+            sleep 5
+          done
+        }
+
+        apt_sources=()
+        if [ -s /etc/apt/sources.list.d/ubuntu.sources ]; then
+          apt_sources=(
+            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
+            -o Dir::Etc::sourceparts=/dev/null
+          )
+        fi
+        retry_apt sudo apt-get "${apt_sources[@]}" update
+
+        dune_candidate="$(apt-cache "${apt_sources[@]}" policy dune | awk '/Candidate:/ { print $2; exit }')"
+        if [ -n "${dune_candidate:-}" ] && [ "${dune_candidate}" != "(none)" ]; then
+          dune_pkg="dune"
+        else
+          dune_pkg="ocaml-dune"
+        fi
+
+        pkgs=(ocaml ocaml-findlib "${dune_pkg}")
+        if [ "${{ inputs.include_extlib }}" = "true" ]; then
+          pkgs+=(libextlib-ocaml-dev)
+        fi
+        retry_apt sudo apt-get "${apt_sources[@]}" install -y "${pkgs[@]}"
+
+        echo "DUNE_CACHE=enabled" >> "$GITHUB_ENV"
+        echo "DUNE_CACHE_STORAGE_MODE=copy" >> "$GITHUB_ENV"
+        dune --version
+        ocamlc -version
+
+    - name: Collect downloaded apt packages
+      if: ${{ inputs.save_apt_cache == 'true' && steps.apt-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache_dir="$HOME/.cache/hxhx-apt-archives"
+        sudo apt-get autoclean -qq
+        find "$cache_dir" -maxdepth 1 -name '*.deb' -delete
+        find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t "$cache_dir" {} +
+        du -sh "$cache_dir"
+
+    - name: Save downloaded apt packages
+      if: ${{ inputs.save_apt_cache == 'true' && steps.apt-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' }}
+      continue-on-error: true
+      uses: actions/cache/save@v5
+      with:
+        path: ~/.cache/hxhx-apt-archives
+        key: ${{ steps.cache-keys.outputs.apt_key }}
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v5
+      with:
+        node-version: ${{ inputs.node_version }}
+        cache: 'npm'
+
+    - name: Cache Haxe toolchain (lix)
+      id: lix-cache
+      uses: actions/cache@v5
+      with:
+        path: |
+          ~/haxe
+        key: ${{ runner.os }}-lix-haxe-${{ inputs.haxe_version }}-${{ hashFiles('.haxerc', 'haxe_libraries/*.hxml', 'package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-lix-haxe-${{ inputs.haxe_version }}-
+
+    - name: Install npm dependencies
+      shell: bash
+      run: npm ci --ignore-scripts --no-audit --no-fund
+
+    - name: Install Haxe and libraries (pinned via lix, single pass)
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
+        export PATH="$(pwd)/node_modules/.bin:$PATH"
+        if [ "${{ steps.lix-cache.outputs.cache-hit }}" = "true" ] \
+          && [ -x "$HOME/haxe/versions/${{ inputs.haxe_version }}/haxe" ] \
+          && [ -d "$HOME/haxe/haxe_libraries" ]; then
+          npx lix use haxe "${{ inputs.haxe_version }}"
+          if ! haxe -version >/dev/null 2>&1 || ! neko -version >/dev/null 2>&1; then
+            npx lix download haxe "${{ inputs.haxe_version }}"
+            npx lix use haxe "${{ inputs.haxe_version }}"
+            npx lix download
+          fi
+        else
+          npx lix download haxe "${{ inputs.haxe_version }}"
+          npx lix use haxe "${{ inputs.haxe_version }}"
+          npx lix download
+        fi
+        haxe -version

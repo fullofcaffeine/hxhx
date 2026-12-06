@@ -14,6 +14,7 @@ const path = require('path')
 
 const SCHEMA = 'hxhx.core-test-shards.v4'
 const QA_TIERS = ['Q0', 'Q1', 'Q2', 'Q3', 'Q4']
+const JOB_SURFACES = ['reflaxe-portable']
 const manifestRelativePath = 'scripts/ci/core-test-shards.json'
 
 function invariant(condition, message) {
@@ -88,6 +89,16 @@ function validateManifest(manifest, aggregateCommands) {
     tieredJobs.length === manifest.aggregateJobs.length && tieredJobs.every(job => manifest.aggregateJobs.includes(job)),
     'aggregateJobMinimumTiers must contain exactly the aggregateJobs entries'
   )
+  if (manifest.aggregateJobSurfaces !== undefined) {
+    invariant(
+      manifest.aggregateJobSurfaces && typeof manifest.aggregateJobSurfaces === 'object',
+      'aggregateJobSurfaces must be an object when present'
+    )
+    for (const [job, surface] of Object.entries(manifest.aggregateJobSurfaces)) {
+      invariant(manifest.aggregateJobs.includes(job), `aggregateJobSurfaces references unknown job ${job}`)
+      invariant(JOB_SURFACES.includes(surface), `aggregate job ${job} has unknown surface ${surface}`)
+    }
+  }
 
   const aggregateSet = new Set(aggregateCommands)
   const assignedCommands = Object.keys(manifest.assignments)
@@ -115,11 +126,22 @@ function validateManifest(manifest, aggregateCommands) {
   }))
 }
 
-/** Returns aggregate jobs whose declared minimum tier is satisfied. */
-function jobsRequiredAtTier(manifest, tier) {
+/**
+ * Returns aggregate jobs whose declared minimum tier and optional PR surface
+ * scope are satisfied. At Q3 and Q4 every surface-scoped job is always required
+ * regardless of surface flags so scheduled, manual, and release runs stay full.
+ */
+function jobsRequiredAtTier(manifest, tier, options = {}) {
   invariant(QA_TIERS.includes(tier), `QA tier must be one of ${QA_TIERS.join(', ')}`)
   const tierIndex = QA_TIERS.indexOf(tier)
-  return manifest.aggregateJobs.filter(job => tierIndex >= QA_TIERS.indexOf(manifest.aggregateJobMinimumTiers[job]))
+  const surfaces = options.surfaces || {}
+  const jobSurfaces = manifest.aggregateJobSurfaces || {}
+  return manifest.aggregateJobs.filter(job => {
+    if (tierIndex < QA_TIERS.indexOf(manifest.aggregateJobMinimumTiers[job])) return false
+    const surface = jobSurfaces[job]
+    if (surface && tierIndex < QA_TIERS.indexOf('Q3') && surfaces[surface] === false) return false
+    return true
+  })
 }
 
 function loadPlan(repoRoot = process.cwd()) {

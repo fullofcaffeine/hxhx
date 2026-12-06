@@ -12,7 +12,9 @@ const { execFileSync } = require('child_process')
 const {
   RESULT_SCHEMA,
   classify,
-  loadPolicy
+  loadPolicy,
+  needsMacroHostStage0Rebuild,
+  needsReflaxePortableSurface
 } = require('./qa-risk-classifier')
 
 const loaded = loadPolicy()
@@ -269,9 +271,59 @@ try {
   })
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^run_q2=true$/m)
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^run_q3=false$/m)
+  assert.match(fs.readFileSync(githubOutput, 'utf8'), /^run_reflaxe_portable_surface=false$/m)
+  assert.match(fs.readFileSync(githubOutput, 'utf8'), /^rebuild_macro_host_stage0=false$/m)
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^policy_sha256=[a-f0-9]{64}$/m)
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true })
 }
+
+// Surface-routing invariants: pure hxhx PRs at Q2 skip standalone reflaxe.ocaml
+// portable fixtures, while reflaxe.ocaml, Q3, scheduled, empty, or unknown changes fail closed.
+assert.strictEqual(
+  needsReflaxePortableSurface(classify({ event: 'pull_request', changedPaths: ['packages/hxhx-core/src/TyperStage.hx', 'test/M14DemoTest.hx'] }, loaded)),
+  false,
+  'pure hxhx PR at Q2 must allow skipping standalone reflaxe.ocaml portable shards'
+)
+assert.strictEqual(
+  needsReflaxePortableSurface(classify({ event: 'pull_request', changedPaths: ['packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlExpr.hx'] }, loaded)),
+  true,
+  'reflaxe.ocaml PR must run portable shards'
+)
+assert.strictEqual(
+  needsReflaxePortableSurface(classify({ event: 'pull_request', changedPaths: ['packages/hxhx/src/hxhx/NativeBackendPluginHostAbi.hx'] }, loaded)),
+  true,
+  'Q3 PR must always run portable shards'
+)
+assert.strictEqual(
+  needsReflaxePortableSurface(classify({ event: 'schedule', changedPaths: ['packages/hxhx-core/src/TyperStage.hx'] }, loaded)),
+  true,
+  'scheduled run must always run portable shards'
+)
+assert.strictEqual(
+  needsReflaxePortableSurface(classify({ event: 'pull_request', changedPaths: ['new-compiler-layer/Thing.hx'] }, loaded)),
+  true,
+  'unknown path must fail closed to running portable shards'
+)
+assert.strictEqual(
+  needsMacroHostStage0Rebuild(classify({ event: 'pull_request', changedPaths: ['packages/hxhx-core/src/TyperStage.hx'] }, loaded)),
+  false,
+  'non-macro-host hxhx PR can reuse committed macro-host bootstrap_out'
+)
+assert.strictEqual(
+  needsMacroHostStage0Rebuild(classify({ event: 'pull_request', changedPaths: ['packages/hxhx-macro-host/src/hxhxmacrohost/Main.hx'] }, loaded)),
+  true,
+  'macro-host source PR must rebuild macro host from stage0'
+)
+assert.strictEqual(
+  needsMacroHostStage0Rebuild(classify({ event: 'pull_request', changedPaths: ['packages/hxhx-core/src/hxhxmacrohost/MacroContextWire.hx'] }, loaded)),
+  true,
+  'macro-host wire protocol PR must rebuild macro host from stage0'
+)
+assert.strictEqual(
+  needsMacroHostStage0Rebuild(classify({ event: 'schedule', changedPaths: ['packages/hxhx-core/src/TyperStage.hx'] }, loaded)),
+  true,
+  'scheduled run must always rebuild macro host from stage0'
+)
 
 console.log('QA_RISK_CLASSIFIER_FIXTURES:PASS')

@@ -77,10 +77,37 @@ fi
 # freshly built host to a stable temp path so the rest of this script remains
 # deterministic.
 macrohost_tmp="$(mktemp -d)"
-trap 'rm -f "${mini_hxml:-}" "${legacy_log:-}" "${strict_log:-}" "${strict_sep_log:-}"; rm -rf "${tmpdir:-}" "$macrohost_tmp"' EXIT
+bg_macro_host_pid=""
+bg_macro_host_dir=""
+bg_macro_host_path_file="$macrohost_tmp/build_fixtures_host.path"
+bg_macro_host_log="$macrohost_tmp/build_fixtures_host.log"
+cleanup_hxhx_targets() {
+  if [ -n "${bg_macro_host_pid:-}" ] && kill -0 "$bg_macro_host_pid" 2>/dev/null; then
+    kill "$bg_macro_host_pid" 2>/dev/null || true
+    wait "$bg_macro_host_pid" 2>/dev/null || true
+  fi
+  rm -f "${mini_hxml:-}" "${legacy_log:-}" "${strict_log:-}" "${strict_sep_log:-}"
+  rm -rf "${tmpdir:-}" "$macrohost_tmp"
+}
+trap cleanup_hxhx_targets EXIT
 HXHX_MACRO_HOST_EXE_STABLE="$macrohost_tmp/hxhx-macro-host"
 cp "$HXHX_MACRO_HOST_EXE" "$HXHX_MACRO_HOST_EXE_STABLE"
 chmod +x "$HXHX_MACRO_HOST_EXE_STABLE"
+
+# Overlap the slow stage0 dynamic macro-host build (used later for legacy @:build and
+# ExprMacroShim fixtures) in an isolated temp directory while the main Stage1-3 checks run.
+if [ "${HXHX_TARGETS_OVERLAP_BUILD_FIXTURES_HOST:-1}" = "1" ] && command -v haxe >/dev/null 2>&1; then
+  bg_macro_host_dir="$macrohost_tmp/macro_host_build_fixtures"
+  echo "== Starting background build of dynamic external macro host for legacy @:build/ExprMacroShim fixtures"
+  (
+    HXHX_MACRO_HOST_FORCE_STAGE0=1 \
+    HXHX_MACRO_HOST_EXTRA_CP="$ROOT/test/fixtures/hxhx-macros/src" \
+    HXHX_MACRO_HOST_ENTRYPOINTS="hxhxmacros.BuildFieldMacros.addGeneratedField();hxhxmacros.ReturnFieldMacros.addGeneratedFieldReturn();hxhxmacros.ReturnFieldMacros.replaceGeneratedFieldReturn();hxhxmacros.FieldPrinterMacros.addArgFunctionAndVar();hxhxmacros.ExprMacroShim.hello()" \
+    HXHX_MACRO_HOST_OUT_DIR="$bg_macro_host_dir" \
+    bash "$ROOT/scripts/hxhx/build-hxhx-macro-host.sh" >"$bg_macro_host_path_file" 2>"$bg_macro_host_log"
+  ) &
+  bg_macro_host_pid="$!"
+fi
 
 echo "== Stage4 bring-up: macro host autodiscovery (sibling binary)"
 tmpbin="$(mktemp -d)"
@@ -2585,14 +2612,26 @@ echo "$out" | grep -q "^macro_define2\\[HXHX_HAXELIB_INIT_AFTER_GENERATE\\]=1$"
 echo "$out" | grep -q "^stage3=no_emit_ok$"
 
 echo "== Building dynamic external macro host for legacy @:build and ExprMacroShim fixtures"
-HXHX_MACRO_HOST_BUILD_FIXTURES_DIR="$tmpdir/macro_host_build_fixtures"
-HXHX_MACRO_HOST_EXE_BUILD_FIXTURES="$(
-  HXHX_MACRO_HOST_FORCE_STAGE0=1 \
-  HXHX_MACRO_HOST_EXTRA_CP="$ROOT/test/fixtures/hxhx-macros/src" \
-  HXHX_MACRO_HOST_ENTRYPOINTS="hxhxmacros.BuildFieldMacros.addGeneratedField();hxhxmacros.ReturnFieldMacros.addGeneratedFieldReturn();hxhxmacros.ReturnFieldMacros.replaceGeneratedFieldReturn();hxhxmacros.FieldPrinterMacros.addArgFunctionAndVar();hxhxmacros.ExprMacroShim.hello()" \
-  HXHX_MACRO_HOST_OUT_DIR="$HXHX_MACRO_HOST_BUILD_FIXTURES_DIR" \
-  bash "$ROOT/scripts/hxhx/build-hxhx-macro-host.sh" | tail -n 1
-)"
+if [ -n "${bg_macro_host_pid:-}" ]; then
+  bg_wait_started_ts="$(now_ts)"
+  if ! wait "$bg_macro_host_pid"; then
+    echo "Background dynamic macro host build failed:" >&2
+    cat "$bg_macro_host_log" >&2 || true
+    exit 1
+  fi
+  bg_macro_host_pid=""
+  echo "== Background dynamic macro host build ready (wait=$(elapsed_since "$bg_wait_started_ts")s)"
+  HXHX_MACRO_HOST_EXE_BUILD_FIXTURES="$(tail -n 1 "$bg_macro_host_path_file")"
+else
+  HXHX_MACRO_HOST_BUILD_FIXTURES_DIR="$tmpdir/macro_host_build_fixtures"
+  HXHX_MACRO_HOST_EXE_BUILD_FIXTURES="$(
+    HXHX_MACRO_HOST_FORCE_STAGE0=1 \
+    HXHX_MACRO_HOST_EXTRA_CP="$ROOT/test/fixtures/hxhx-macros/src" \
+    HXHX_MACRO_HOST_ENTRYPOINTS="hxhxmacros.BuildFieldMacros.addGeneratedField();hxhxmacros.ReturnFieldMacros.addGeneratedFieldReturn();hxhxmacros.ReturnFieldMacros.replaceGeneratedFieldReturn();hxhxmacros.FieldPrinterMacros.addArgFunctionAndVar();hxhxmacros.ExprMacroShim.hello()" \
+    HXHX_MACRO_HOST_OUT_DIR="$HXHX_MACRO_HOST_BUILD_FIXTURES_DIR" \
+    bash "$ROOT/scripts/hxhx/build-hxhx-macro-host.sh" | tail -n 1
+  )"
+fi
 if [ -z "$HXHX_MACRO_HOST_EXE_BUILD_FIXTURES" ] || [ ! -f "$HXHX_MACRO_HOST_EXE_BUILD_FIXTURES" ]; then
   echo "Missing built dynamic macro host for legacy @:build/ExprMacroShim fixtures." >&2
   exit 1
