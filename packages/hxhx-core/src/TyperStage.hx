@@ -3032,8 +3032,9 @@ class TyperStage {
 			if (trial != null) {
 				applied = trial.getSignature();
 			}
-			if (declaration != null) {
-				final expected = order.sourceContexts(TyMethodGenericBinding.specializeParameters(declaration, applied, ranked, ctx.getIndex()));
+			if (declaration != null || applied.getArgs().length > 0) {
+				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
+					ctx.getIndex()) : applied.getArgs());
 				// A complete update result retains its source type until its selected
 				// conversion runs. Exact solver equality must not turn Int into Float.
 				final constrained = [
