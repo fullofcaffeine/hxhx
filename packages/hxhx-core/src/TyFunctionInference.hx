@@ -1658,6 +1658,18 @@ class TyFunctionInference {
 					final fields = TypedAnonymousLiteral.fieldTypes(names, type);
 					for (index in 0...values.length)
 						append(values[index], fields[index]);
+				case EArrayDecl(items) if (items.length > 0):
+					final revealed = TyAliasExpansion.revealNonNullable(type);
+					final identity = revealed.getNominalIdentity();
+					if (identity != null && identity.getCanonicalName() == "Array" && revealed.getTypeArguments().length == 1) {
+						final element = revealed.getTypeArguments()[0];
+						for (item in items)
+							switch item {
+								case EParenthesized(_, _) | EPrivateAccess(_, _) | EAnon(_, _) | EArrayDecl(_):
+									append(item, element);
+								case _:
+							}
+					}
 				case _:
 			}
 		}

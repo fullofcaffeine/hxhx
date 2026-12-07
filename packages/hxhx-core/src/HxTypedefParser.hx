@@ -13,10 +13,16 @@ import HxTypeSyntax.HxTypeSyntaxParameter;
 @:access(HxParser)
 class HxTypedefParser {
 	final parser:HxParser;
+	final typeSplice:Null<String->String>;
 	var end:HxPos;
 
-	public function new(parser:HxParser) {
+	/**
+		`typeSplice`, when provided by a macro quotation parser (`MacroClassQuotation`), accepts a
+		`$name` complex-type splice in type position and returns the placeholder type name to record.
+	**/
+	public function new(parser:HxParser, ?typeSplice:String->String) {
 		this.parser = parser;
+		this.typeSplice = typeSplice;
 		end = parser.cur.getPos();
 	}
 
@@ -261,8 +267,20 @@ class HxTypedefParser {
 		return new HxTypeSyntax(AnonymousType(fields, extensions), pos, end);
 	}
 
+	/** Parse optional generic type arguments `<T1, T2>` after a type path or `$tp` type-path splice. */
+	public function typeArguments():Array<HxTypeSyntax> {
+		final args = new Array<HxTypeSyntax>();
+		if (other("<")) {
+			do {
+				args.push(type());
+			} while (take(TComma));
+			require(TOther(">".code), "'>'");
+		}
+		return args;
+	}
+
 	/** Parse nested type syntax without flattening arrow or grouping information. */
-	function type():HxTypeSyntax {
+	public function type():HxTypeSyntax {
 		final pos = parser.cur.getPos();
 		final value = if (take(TLBrace)) {
 			anonymous(pos);
@@ -280,18 +298,14 @@ class HxTypedefParser {
 			} else {
 				parser.fail("Expected '->' after function type arguments");
 			}
+		} else if (typeSplice != null && other("$")) {
+			final splicedName = name();
+			new HxTypeSyntax(TypePath([typeSplice(splicedName)], typeArguments()), pos, end);
 		} else {
 			final segments = [name()];
 			while (take(TDot))
 				segments.push(name());
-			final args = new Array<HxTypeSyntax>();
-			if (other("<")) {
-				do {
-					args.push(type());
-				} while (take(TComma));
-				require(TOther(">".code), "'>'");
-			}
-			new HxTypeSyntax(TypePath(segments, args), pos, end);
+			new HxTypeSyntax(TypePath(segments, typeArguments()), pos, end);
 		};
 		if (arrow()) {
 			final result = type();

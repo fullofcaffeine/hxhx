@@ -25,7 +25,11 @@ class M14MacroReificationLoweringTest {
 		"EFieldKind",
 		"FunctionKind",
 		"QuoteStatus",
-		"TypeParam"
+		"TypeParam",
+		"TypeDefKind",
+		"AbstractFlag",
+		"FieldType",
+		"Access"
 	];
 
 	static var types:Map<String, String> = new Map();
@@ -125,6 +129,63 @@ class M14MacroReificationLoweringTest {
 			throw label + ": expected a named failure, got `" + message + "`";
 		if (message.indexOf(fragment) < 0)
 			throw label + ": expected `" + fragment + "` in `" + message + "`";
+	}
+
+	static function expectCompleteParseFailure(label:String, source:String):Void {
+		var failed = false;
+		try {
+			HxParser.parseCompleteExprText(source);
+		} catch (_:HxParseError) {
+			failed = true;
+		} catch (_:String) {
+			failed = true;
+		}
+		if (!failed)
+			throw label + ": expected parse failure matching upstream Haxe 4.3.7 for `" + source + "`";
+	}
+
+	/** Every lowered position record inside a sliced `macro class` body must equal the quote anchor. */
+	static function assertAllPositionRecordsAtAnchor(label:String, expression:HxExpr, expectedIndex:Int):Void {
+		var sawPosition = false;
+		function walk(node:HxExpr):Void {
+			switch node {
+				case EAnon(["file", "min", "max"], [EString(_), EInt(min), EInt(max)]):
+					sawPosition = true;
+					if (min != expectedIndex || max != expectedIndex)
+						throw label + ": slice-relative position leaked (min=" + min + ", max=" + max + ", expected=" + expectedIndex + ")";
+				case EAnon(_, values):
+					for (value in values)
+						walk(value);
+				case EArrayDecl(values):
+					for (value in values)
+						walk(value);
+				case ECall(callee, arguments):
+					walk(callee);
+					for (argument in arguments)
+						walk(argument);
+				case EField(inner, _):
+					walk(inner);
+				case ECast(inner, _):
+					walk(inner);
+				case ECheckType(inner, _):
+					walk(inner);
+				case ETernary(c, t, f):
+					walk(c);
+					walk(t);
+					walk(f);
+				case EBinop(_, l, r):
+					walk(l);
+					walk(r);
+				case EUnop(_, _, inner):
+					walk(inner);
+				case EParenthesized(inner, _):
+					walk(inner);
+				case _:
+			}
+		}
+		walk(expression);
+		if (!sawPosition)
+			throw label + ": expected at least one lowered position record";
 	}
 
 	static function constant(definition:String):String
@@ -409,20 +470,116 @@ class M14MacroReificationLoweringTest {
 		expect("type splice argument", "macro :Null<$complexType>",
 			' ComplexType.TPath({pack: [], name: "Null", params: [ TypeParam.TPType(complexType)], sub: null})');
 
-		// `macro class` is refused in a macro module and keeps the parser's placeholder elsewhere.
-		switch lower("macro class Foo {}") {
-			case EAnon(names, _) if (names.length == 8 && names[1] == "name"):
-			case other:
-				throw "macro class placeholder: unexpected shape " + Std.string(other);
-		}
-		final classFailure = try {
-			lower("macro class Foo {}", true);
-			"";
-		} catch (error:String) {
-			error;
-		}
-		if (classFailure.indexOf("`macro class` quotations are not lowered yet") < 0)
-			throw "macro class in a macro module: expected a named failure, got `" + classFailure + "`";
+		// `macro class` and `macro interface` lower to real `TypeDefinition` syntax in both ordinary and macro modules.
+		expect("empty macro class", "macro class Foo {}",
+			'{pack: [], name: "Foo", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(null, [], false, false, false), fields: []}');
+		expect("anonymous macro class", "macro class {}",
+			'{pack: [], name: "", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(null, [], false, false, false), fields: []}');
+		final macroContextClass = TypedBodyFingerprint.exactExpression(lower("macro class Foo { public static var x:Int = 1; }", true));
+		final normalContextClass = TypedBodyFingerprint.exactExpression(lower("macro class Foo { public static var x:Int = 1; }", false));
+		if (macroContextClass != normalContextClass)
+			throw "macro class lowering must match across macro and ordinary contexts";
+		expect("macro class fields and access",
+			'macro class X extends Base implements I1 { public static var x:Int = 1; final y:String; private var p(get, never):Bool = true; function decl():Void; }',
+			'{pack: [], name: "X", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass({pack: [], name: "Base", params: [], sub: null}, [{pack: [], name: "I1", params: [], sub: null}], false, false, false), fields: ['
+			+ '{name: "x", doc: null, access: [ Access.APublic, Access.AStatic], kind: FieldType.FVar('
+			+ path("Int")
+			+ ", "
+			+ constant('CInt("1", null)')
+			+ "), pos: @P, meta: []},"
+			+ '{name: "y", doc: null, access: [ Access.AFinal], kind: FieldType.FVar('
+			+ path("String")
+			+ ", null), pos: @P, meta: []},"
+			+ '{name: "p", doc: null, access: [ Access.APrivate], kind: FieldType.FProp("get", "never", '
+			+ path("Bool")
+			+ ", "
+			+ constant('CIdent("true")')
+			+ "), pos: @P, meta: []},"
+			+ '{name: "decl", doc: null, access: [], kind: FieldType.FFun({args: [], ret: '
+			+ path("Void")
+			+ ", expr: null, params: []}), pos: @P, meta: []}]}");
+		expect("macro interface heritage", "macro interface I extends A extends B { function f():Void; }",
+			'{pack: [], name: "I", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass({pack: [], name: "A", params: [], sub: null}, [{pack: [], name: "B", params: [], sub: null}], true, false, false), fields: ['
+			+ '{name: "f", doc: null, access: [], kind: FieldType.FFun({args: [], ret: '
+			+ path("Void")
+			+ ", expr: null, params: []}), pos: @P, meta: []}]}");
+		expect("macro class splices", "macro class $cls extends $superTp { public var $fieldName:$t = $v{n}; static function $fn(v:$t):$r { $b{es}; } }",
+			'{pack: [], name: cls, doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(superTp, [], false, false, false), fields: ['
+			+ '{name: fieldName, doc: null, access: [ Access.APublic], kind: FieldType.FVar(t, '
+			+ constant("CInt(Std.string(n), null)")
+			+ "), pos: @P, meta: []},"
+			+
+			'{name: fn, doc: null, access: [ Access.AStatic], kind: FieldType.FFun({args: [{name: "v", opt: false, type: t, value: null, meta: null}], ret: r, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EBlock(es), pos: @P}]), pos: @P}, params: []}), pos: @P, meta: []}]}');
+		expect("macro class parameterized type-path splices",
+			"macro class C extends $tp<Int> implements $iface<String> { var x:$tp<Int>; var ext:{ > $tp<Int>, a:Int }; }",
+			'{pack: [], name: "C", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType('
+			+ path("Int")
+			+ ")]}, [{pack: iface.pack, name: iface.name, sub: iface.sub, params: [ TypeParam.TPType("
+			+ path("String")
+			+ ")]}], false, false, false), fields: ["
+			+
+			'{name: "x", doc: null, access: [], kind: FieldType.FVar( ComplexType.TPath({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType('
+			+ path("Int")
+			+ ")]}), null), pos: @P, meta: []},"
+			+
+			'{name: "ext", doc: null, access: [], kind: FieldType.FVar( ComplexType.TExtend([{pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType('
+			+ path("Int")
+			+ ')]}], [{name: "a", doc: null, access: [], kind: FieldType.FVar('
+			+ path("Int")
+			+ ", null), pos: @P, meta: []}]), null), pos: @P, meta: []}]}");
+		// Empty `default:` inside a quoted class method must not crash position normalization.
+		expect("macro class switch empty default", "macro class C { function f(x:Int) { switch (x) { case 1: 2; default: } } }",
+			'{pack: [], name: "C", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(null, [], false, false, false), fields: ['
+			+ '{name: "f", doc: null, access: [], kind: FieldType.FFun({args: [{name: "x", opt: false, type: '
+			+ path("Int")
+			+ ', value: null, meta: null}], ret: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.ESwitch({expr: ExprDef.EParenthesis('
+			+ constant('CIdent("x")')
+			+ "), pos: @P}, [{values: ["
+			+ constant('CInt("1", null)')
+			+ "], guard: null, expr: {expr: ExprDef.EBlock(["
+			+ constant('CInt("2", null)')
+			+ "]), pos: @P}}], null), pos: @P}]), pos: @P}, params: []}), pos: @P, meta: []}]}");
+		// Every nested ComplexType, Function, Catch, ENew, EVars, and MetadataEntry inside a quoted class body normalizes to the quote anchor.
+		assertAllPositionRecordsAtAnchor("macro class body complex types",
+			lower("macro class PosCheck { function f<T:{a:Int}>(x:{b:String}):{c:Bool} { var v:{d:Int, ?e:String} = null; var ext:{ > Base, k:Int } = null; var c = (v : {d:Int}); var d = cast(v, (Int -> {d:Int})); var ok = (v is Array<{d:Int}>); var obj = new Box<{d:Int}>(); try v catch (err:{d:Int}) v; return function<U:{m:Int}>(p:{n:String}):{c:Bool} return null; } }"),
+			ANCHOR.getIndex());
+		// Upstream Haxe 4.3.7 parity: `macro final` declares a final local, `macro abstract` is an identifier expression,
+		// and leading `extern`/`final`/`abstract` class modifiers after `macro` are rejected.
+		expect("macro final var", "macro final x = 1",
+			'{expr: ExprDef.EVars([{name: "x", namePos: '
+			+ position(12)
+			+ ', type: null, expr: {expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
+			+ position(12)
+			+ "}, isFinal: true, isStatic: false, meta: []}]), pos: @P}");
+		expect("macro abstract expr", "macro abstract + 1",
+			"{expr: ExprDef.EBinop( Binop.OpAdd, "
+			+ constant('CIdent("abstract")')
+			+ ", "
+			+ constant('CInt("1", null)')
+			+ "), pos: @P}");
+		expectCompleteParseFailure("macro extern class", "macro extern class Foo {}");
+		expectCompleteParseFailure("macro final class", "macro final class Foo {}");
+		expectCompleteParseFailure("macro abstract class", "macro abstract class Foo {}");
+		// Unbraced method bodies require `;` unless the body itself ended with `}`.
+		expectFailure("macro class unbraced method missing semicolon before field", "macro class C { function f() return 1 var x = 2; }", "';'");
+		expectFailure("macro class unbraced method missing semicolon before rbrace", "macro class C { function f() return 1 }", "';'");
+		lower("macro class C { function f() return { 1; } var x = 2; }");
+		// Authored mode propagates into `MacroClassQuotation` so regex literals and single-quoted interpolated strings stay authored.
+		final authoredClassExpr = switch HxParser.parseCompleteExprText("macro class C { var r = ~/foo\\/bar/g; var s = 'hi $x'; }", true) {
+			case EMacroExpr(inner, wrappers): MacroReificationLowering.lowerExpression(inner, wrappers, FILE, ANCHOR, probe, false);
+			case other: throw "expected authored macro class quote, got " + Std.string(other);
+		};
+		final authoredClassWanted = TypedBodyFingerprint.exactExpression(rootPaths(HxParser.parseExprText(expand('{pack: [], name: "C", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(null, [], false, false, false), fields: ['
+			+ '{name: "r", doc: null, access: [], kind: FieldType.FVar(null, '
+			+ constant('CRegexp("foo/bar", "g")')
+			+ "), pos: @P, meta: []},"
+			+ '{name: "s", doc: null, access: [], kind: FieldType.FVar(null, '
+			+ constant('CString("hi $$x", StringLiteralKind.SingleQuotes)')
+			+ "), pos: @P, meta: []}]}"))));
+		if (TypedBodyFingerprint.exactExpression(authoredClassExpr) != authoredClassWanted)
+			throw "authored macro class lowering mismatch:\n  lowered:  " + TypedBodyFingerprint.exactExpression(authoredClassExpr) + "\n  expected: "
+				+ authoredClassWanted;
+		expectFailure("macro class duplicate extends", "macro class A extends B extends C {}", "cannot extend more than one superclass");
 
 		// Path splice (`$p{parts}`) lowers to a self-contained target-neutral loop matching
 		// `haxe.macro.MacroStringTools.toFieldExpr(parts, pos)` without pulling macro-only stdlib

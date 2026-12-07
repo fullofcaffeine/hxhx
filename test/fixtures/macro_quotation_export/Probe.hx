@@ -71,7 +71,31 @@ class Probe {
 		"macro switch (x) { case -(a + b) => 0: 1; }",
 		"macro switch (x) { case ~/a\\/b/i.match(_) => true: 1; }",
 		"macro switch (x) { case x = f(_) => 2: 0; }",
-		"macro switch (x) { case (a => b) => c: 0; }"
+		"macro switch (x) { case (a => b) => c: 0; }",
+		"macro class Foo {}",
+		"macro class {}",
+		"macro class $name { public var a:Int; }",
+		"macro class DefaultTPClass_y<T=String> {}",
+		"macro class Foo<@:foo T> {}",
+		"macro class A<T:{a:Int}> { public static function func<T:{a:Int}>(v:T) return v; }",
+		"macro class Q extends pack.Base<Int> implements pack.I1<String> implements I2 {}",
+		"macro class Foo extends $superTp implements $iface {}",
+		"macro interface I extends A extends B { function f():Void; }",
+		"macro class X { final x:Int = 0; var y:Int = 0; private final z:Int = 0; private var w:Int = 0; }",
+		"macro class P { public var a(get, never):Int; public var b(default, null):Int = 3; }",
+		"macro class C { static function $name(v : $typeFrom):$typeTo return cast v; public var $fieldName:$typeParam; }",
+		"macro class M { @:keep @:meta(1, \"a\") public static inline function g(x:Int = 1, ?y:String):Void { var z = 2; } }",
+		"macro class S { static public var result = $v{s}; public function test() { $b{tests}; } }",
+		"macro class Nested { macro public static function test() { return macro 1; } }",
+		"macro class SwitchDefault { function f(x:Int) { switch (x) { case 1: 2; default: } } }",
+		"macro class SwitchOnlyDefault { function f(x:Int) { switch (x) { default: } } }",
+		"macro class BodyTypes { function f<T:{a:Int}>(x:{b:String}):{c:Bool} { var v:{d:Int} = null; var ext:{ > Base, k:Int } = null; var c = (v : {d:Int}); var d = cast(v, {d:Int}); var ok = (v is Array<Int>); return function<U:{m:Int}>(p:{n:String}):{c:Bool} return null; } }",
+		"macro final x = 1",
+		"macro abstract + 1",
+		"macro class P1 extends $tp<Int> implements $iface<String> {}",
+		"macro class P2 extends $tp<Int, $t> { public var x:$tp<Int>; public var y:Array<$tp<String>>; function f(a:$tp<Int>):$rt<Bool> return null; }",
+		"macro class P3 { var ext:{ > $tp<Int>, a:Int }; var plainExt:{ > $tp, a:Int }; }",
+		"macro class Unbraced { function a() return { 1; } function b() if (true) { f(); } var x = 2; }"
 	];
 
 	static function main() {

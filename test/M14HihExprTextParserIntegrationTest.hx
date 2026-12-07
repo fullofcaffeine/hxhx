@@ -1724,21 +1724,16 @@ class M14HihExprTextParserIntegrationTest {
 
 		final macroClassVars = HxParser.parseFunctionBodyText('var td = macro class Generated extends Base { static function build():Int return 1; }; td.fields.push(field); (macro class Helper { public function run() {} }).fields;');
 		assertTrue(macroClassVars.length == 3, "expected macro class quote body to parse");
-		// The placeholder is wrapped as a quotation with the `class` marker, so the typer can refuse
-		// it in a macro module (`MacroReificationLowering`) and keep it for bring-up code elsewhere.
+		// The parser retains the balanced class declaration slice under the `class` marker so
+		// `MacroReificationLowering` and `MacroSyntaxExport` lower it to a real `TypeDefinition`.
 		switch (macroClassVars[0]) {
-			case SVar("td", _, EMacroExpr(EAnon(names, values), ["class"]), _):
-				assertTrue(names.indexOf("name") >= 0, "expected macro class placeholder to expose a name field");
-				assertTrue(names.indexOf("fields") >= 0, "expected macro class placeholder to expose fields");
-				switch (values[names.indexOf("name")]) {
-					case EString("Generated"):
-					case _:
-						fail("expected macro class placeholder name to match the quoted class");
-				}
+			case SVar("td", _, EMacroExpr(EString(raw, _), ["class"]), _):
+				assertTrue(raw.indexOf("class Generated extends Base") == 0, "expected macro class quote slice to keep its header");
+				assertTrue(raw.indexOf("static function build():Int return 1;") >= 0, "expected macro class quote slice to keep its fields");
 			case SVar(_, _, EUnsupported(raw), _):
 				fail("macro class quote parsed as unsupported: " + raw);
 			case _:
-				fail("expected macro class quote to parse as a type-definition placeholder");
+				fail("expected macro class quote to parse as a quoted class slice");
 		}
 		switch (macroClassVars[1]) {
 			case SExpr(ECall(EField(EField(EIdent("td"), "fields"), "push"), [EIdent("field")]), _):
@@ -1748,8 +1743,8 @@ class M14HihExprTextParserIntegrationTest {
 				fail("expected macro class follow-up field push to parse");
 		}
 		switch (macroClassVars[2]) {
-			case SExpr(EField(EParenthesized(EMacroExpr(EAnon(names, _), ["class"]), _), "fields"), _):
-				assertTrue(names.indexOf("fields") >= 0, "expected parenthesized macro class quote to expose fields");
+			case SExpr(EField(EParenthesized(EMacroExpr(EString(raw, _), ["class"]), _), "fields"), _):
+				assertTrue(raw.indexOf("class Helper") == 0, "expected parenthesized macro class quote slice to keep its header");
 			case SExpr(EUnsupported(raw), _):
 				fail("parenthesized macro class field access parsed as unsupported: " + raw);
 			case _:

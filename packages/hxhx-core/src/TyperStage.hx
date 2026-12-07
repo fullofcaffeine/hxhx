@@ -2456,7 +2456,7 @@ class TyperStage {
 				return Compatible;
 			if (!TyStructuralArgument.literalFits(sources[source], parameter.type))
 				return Incompatible;
-			if ((TypedAnonymousLiteral.isLiteral(sources[source]) && parameter.type.unwrapNull().isAnonymous())
+			if ((TypedAnonymousLiteral.isLiteral(sources[source]) && TyAliasExpansion.revealNonNullable(parameter.type).isAnonymous())
 				|| (TypedMapLiteral.isLiteral(sources[source]) && TypedMapLiteral.context(parameter.type, parameters) != null)) {
 				// Infer from the original field values before a generic destination
 				// supplies their storage types. Each candidate keeps its own context.
@@ -3032,8 +3032,9 @@ class TyperStage {
 			if (trial != null) {
 				applied = trial.getSignature();
 			}
-			if (declaration != null) {
-				final expected = order.sourceContexts(TyMethodGenericBinding.specializeParameters(declaration, applied, ranked, ctx.getIndex()));
+			if (declaration != null || applied.getArgs().length > 0) {
+				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
+					ctx.getIndex()) : applied.getArgs());
 				// A complete update result retains its source type until its selected
 				// conversion runs. Exact solver equality must not turn Int into Float.
 				final constrained = [
@@ -3148,12 +3149,12 @@ class TyperStage {
 			// scoring and ambiguity checks when more than one accepts the literal.
 			final contextual = argTypes.copy();
 			if (!retainedUpdateOperands
-				&& declaration != null
 				&& (args.filter(TypedCollectionExpectation.isEmpty).length > 0
 					|| args.filter(TypedCastExpectation.isUnchecked).length > 0
 					|| args.filter(TypedMapLiteral.isLiteral).length > 0
 					|| args.filter(TypedAnonymousLiteral.isLiteral).length > 0)) {
-				final expected = order.sourceContexts(TyMethodGenericBinding.specializeParameters(declaration, applied, ranked, ctx.getIndex()));
+				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
+					ctx.getIndex()) : applied.getArgs());
 				final rest = candidate.getArgRest();
 				for (index in 0...args.length)
 					if (index < expected.length && !(order.parameterIndex(index) < rest.length && rest[order.parameterIndex(index)])) {

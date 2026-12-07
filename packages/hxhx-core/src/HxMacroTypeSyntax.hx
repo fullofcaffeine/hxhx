@@ -77,8 +77,14 @@ function convert(type:HxTypeSyntax, position:Position, parseMetadata:Null<Array<
 	};
 }
 
-/** Haxe's public function syntax omits type-parameter defaults; executable typing owns their rejection. */
-function parameterDeclarations(parameters:Array<HxTypeSyntaxParameter>, position:Position, parseMetadata:Null<Array<String>->Metadata>):Array<TypeParamDecl> {
+/**
+	Convert parsed generic parameters to macro `TypeParamDecl` values.
+
+	Function syntax omits type-parameter defaults (`includeDefaults == false`); class and
+	interface type definitions keep them (`includeDefaults == true`).
+**/
+function parameterDeclarations(parameters:Array<HxTypeSyntaxParameter>, position:Position, parseMetadata:Null<Array<String>->Metadata>,
+		includeDefaults:Bool = false):Array<TypeParamDecl> {
 	return [
 		for (parameter in parameters)
 			{
@@ -87,7 +93,8 @@ function parameterDeclarations(parameters:Array<HxTypeSyntaxParameter>, position
 					for (constraint in parameter.constraints)
 						convert(constraint, position, parseMetadata)
 				],
-				defaultType: null,
+				defaultType: includeDefaults
+				&& parameter.defaultType != null ? convert(parameter.defaultType, position, parseMetadata) : null,
 				params: [],
 				meta: metadata(parameter.metadata, parseMetadata)
 			}
