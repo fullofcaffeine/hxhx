@@ -4385,11 +4385,16 @@ class TyperStage {
 	**/
 	static function lowerMacroQuotation(quote:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):HxExpr {
 		return ctx.loweredQuotation(quote, () -> {
+			// `isMacroModule()` is also true for `haxe.macro.*` in ordinary target compiles so
+			// `Position` keeps its macro typedef; `!omitsMacroBodies()` ensures an actual macro
+			// compilation (such as a project-macro plugin build) before admitting plugin-only
+			// `$v{}` support helpers.
+			final inMacroContext = ctx.isMacroModule() && !ctx.omitsMacroBodies();
 			final lowered = try {
 				switch quote {
 					case EMacroExpr(inner, wrappers):
 						MacroReificationLowering.lowerExpression(inner, wrappers, ctx.getFilePath(), pos, payload -> inferExprType(payload, scope, ctx, pos),
-							ctx.isMacroModule(), ctx.hasLoader());
+							inMacroContext, ctx.hasLoader());
 					case EMacroType(typeText):
 						MacroReificationLowering.lowerType(typeText, ctx.getFilePath(), pos, ctx.hasLoader());
 					case _:

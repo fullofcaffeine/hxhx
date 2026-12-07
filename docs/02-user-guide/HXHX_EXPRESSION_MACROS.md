@@ -237,7 +237,7 @@ upstream Haxe 4.3.7 is the behavior reference for every form:
 | `$i{name}` | `EConst(CIdent(name))` |
 | `$a{list}` as the only call argument, array element, or block entry | the `Array<Expr>` as that list; elsewhere `EArrayDecl(list)` |
 | `$b{list}` | `EBlock(list)` |
-| `$v{value}` | a constant chosen from the payload's static type: `Int`, `Float`, `Bool`, `String`, and `Null<T>` or `Array<T>` of those four (`Null` and arrays go through `hxhxmacrohost.MacroReificationValues`, which every plugin build has on its classpath; the payload is read once and null is decided when the macro runs) |
+| `$v{value}` | a constant chosen from the payload's static type: `Int`, `Float`, `Bool`, `String`, and (inside a macro compilation) `Null<T>` or `Array<T>` of those four (`Null` and arrays go through `hxhxmacrohost.MacroReificationValues`, which every plugin build has on its classpath; the payload is read once and null is decided when the macro runs). Outside a macro compilation, `Null<T>` and `Array<T>` fail with upstream's `Class<haxe.macro.Context> has no field makeExpr` diagnostic instead of naming the plugin support module |
 | `f(...xs)`, `1i32`, `1.5f64` | `EUnop(OpSpread, ...)`, `CInt("1", "i32")`, `CFloat("1.5", "f64")` |
 | `o.$name`, `new $tp(...)` | the `String` field name, the `TypePath` value |
 | `@:pos(p) e` | every position inside `e` is `p` |
@@ -248,8 +248,9 @@ parameter, or field can capture (imports and the current package do not apply to
 macro 1; }` returns `CInt("1", null)` as upstream does. A splice payload with one of those names (`$v{Std}`,
 `$i{haxe}`) still reads your own binding. The root marker is internal syntax (`HxRootedPath`); source and macro
 results cannot write it (a macro that returns `$i{"::Std"}` gets a named error). If a rooted type is not on the
-classpath, the quotation is a compile error that names it, for example the `$v{}` support module
-`hxhxmacrohost.MacroReificationValues` outside a project-macro plugin build.
+classpath, the quotation is a compile error that names it, for example a macro compilation whose classpath omits the
+plugin support module `hxhxmacrohost.MacroReificationValues`. Outside a macro compilation, `$v{}` on `Null<T>` or
+`Array<T>` fails earlier during lowering with `Class<haxe.macro.Context> has no field makeExpr`.
 
 Positions: every quoted node gets a zero-width position in the macro's source file, the same approximation macro
 arguments receive (a node that starts a group, function, loop, branch, or declaration gets its own start; other nodes

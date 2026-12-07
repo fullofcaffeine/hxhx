@@ -70,8 +70,9 @@ class M14Stage3RuntimeFixture {
 		the `haxe.Rest` abstract API: those members stay calls into the provider's emitted
 		module, so the native build needs that module next to `Main`.
 	 */
-	public static function prepareProgram(input:{source:String, path:String, root:String}, ?extraClassPaths:Array<String>):Array<TypedModule> {
-		final context = loadContext(input, extraClassPaths);
+	public static function prepareProgram(input:{source:String, path:String, root:String}, ?extraClassPaths:Array<String>,
+			?macroClassPaths:Array<String>):Array<TypedModule> {
+		final context = loadContext(input, extraClassPaths, macroClassPaths);
 		final pending = [context.main];
 		final typed = new Array<TypedModule>();
 		var cursor = 0;
@@ -88,16 +89,16 @@ class M14Stage3RuntimeFixture {
 	}
 
 	/** Focused typing and native preparation share the same provider identity and classpath rules. */
-	static function loadContext(input:{source:String, path:String, root:String}, ?extraClassPaths:Array<String>):{
+	static function loadContext(input:{source:String, path:String, root:String}, ?extraClassPaths:Array<String>, ?macroClassPaths:Array<String>):{
 		main:ResolvedModule,
 		index:TyperIndex,
 		loader:ModuleLoader
 	} {
 		final module = new ResolvedModule("Main", input.path, ParserStage.parse(input.source, input.path));
-		return loadResolvedContext({module: module, root: input.root}, extraClassPaths);
+		return loadResolvedContext({module: module, root: input.root}, extraClassPaths, macroClassPaths);
 	}
 
-	static function loadResolvedContext(input:{module:ResolvedModule, root:String}, ?extraClassPaths:Array<String>):{
+	static function loadResolvedContext(input:{module:ResolvedModule, root:String}, ?extraClassPaths:Array<String>, ?macroClassPaths:Array<String>):{
 		main:ResolvedModule,
 		index:TyperIndex,
 		loader:ModuleLoader
@@ -116,7 +117,9 @@ class M14Stage3RuntimeFixture {
 			targetDefine: "ocaml"
 		});
 		final index = TyperIndex.buildHeaders([module]);
-		final loader = new ModuleLoader(paths, Stage3SetupSupport.buildDefinesMap([], "ocaml", "ocaml"), index);
+		final macroContext = macroClassPaths != null
+			&& macroClassPaths.length > 0 ? MacroCompilationContext.forMacroClassPaths(macroClassPaths, paths) : null;
+		final loader = new ModuleLoader(paths, Stage3SetupSupport.buildDefinesMap([], "ocaml", "ocaml"), index, null, true, null, null, macroContext);
 		loader.markResolvedAlready([module]);
 		return {main: module, index: index, loader: loader};
 	}

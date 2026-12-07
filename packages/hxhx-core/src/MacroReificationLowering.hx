@@ -56,10 +56,13 @@ enum MacroReificationHole {
 	- `lowerType` handles `macro :Type` through the shared type grammar (`HxTypedefParser`) and
 	  `HxMacroTypeSyntax`, giving a `ComplexType` construction.
 	- `$v{}` is decided by the payload's static type, supplied by the caller's `valueType` probe:
-	  Int, Float, Bool, String, and `Null<T>` or `Array<T>` of those four (through
-	  `hxhxmacrohost.MacroReificationValues`, present on every plugin build's classpath, which
-	  reads the payload once and decides null at run time). Other types are a compile error, as upstream rejects unsupported values
-	  at macro run time.
+	  Int, Float, Bool, String, and (inside a macro context) `Null<T>` or `Array<T>` of those
+	  four through `hxhxmacrohost.MacroReificationValues`, present on every plugin build's
+	  classpath, which reads the payload once and decides null at run time. Outside a macro
+	  context (`!inMacroContext`), `Null<T>` and `Array<T>` fail with a named error mirroring
+	  upstream's `Class<haxe.macro.Context> has no field makeExpr` rather than referencing the
+	  plugin-only support module. Other types are a compile error, as upstream rejects unsupported
+	  values at macro run time.
 
 	Positions
 	- Every node receives a zero-width position in the macro's source file: a quoted node that
@@ -93,6 +96,7 @@ class MacroReificationLowering {
 	final holes:Array<MacroReificationHole>;
 	final valueType:HxExpr->TyType;
 
+	final inMacroContext:Bool;
 	final rooted:Bool;
 
 	/** True for syntax a macro receives (`exportQuotation`), written as upstream's parser writes it. */
@@ -101,10 +105,12 @@ class MacroReificationLowering {
 	/** True when re-exporting an expression parsed from a source slice whose `HxPos` offsets are slice-relative. */
 	final ignoreOwnPositions:Bool;
 
-	function new(positions:MacroSyntaxPositions, root:Position, valueType:HxExpr->TyType, rooted:Bool, exporting:Bool, ignoreOwnPositions:Bool = false) {
+	function new(positions:MacroSyntaxPositions, root:Position, valueType:HxExpr->TyType, inMacroContext:Bool, rooted:Bool, exporting:Bool,
+			ignoreOwnPositions:Bool = false) {
 		this.positions = positions;
 		this.root = root;
 		this.valueType = valueType;
+		this.inMacroContext = inMacroContext;
 		this.rooted = rooted;
 		this.exporting = exporting;
 		this.ignoreOwnPositions = ignoreOwnPositions;
@@ -112,22 +118,23 @@ class MacroReificationLowering {
 	}
 
 	/** A lowering in the typer: positions in `file`, and the quote as a whole at `anchor`. */
-	static function inFile(file:String, anchor:HxPos, valueType:HxExpr->TyType, rooted:Bool):MacroReificationLowering {
+	static function inFile(file:String, anchor:HxPos, valueType:HxExpr->TyType, inMacroContext:Bool, rooted:Bool):MacroReificationLowering {
 		if (file == null || file.length == 0)
 			throw failure("the macro's source file is unknown");
 		final positions = new MacroSyntaxPositions(file);
 		final root:Position = MacroSyntaxPositions.isKnown(anchor) ? positions.export(anchor) : {file: file, min: 0, max: 0};
-		return new MacroReificationLowering(positions, root, valueType, rooted, false);
+		return new MacroReificationLowering(positions, root, valueType, inMacroContext, rooted, false);
 	}
 
 	/**
 		Syntax that builds the `Expr` of `macro <quoted>`.
 
-		`wrappers` is the parser's list of quote modifiers (`untyped`, or `class` for a
-		`macro class` placeholder). `anchor` is the position of the statement that contains the
-		quote, in `file`. `valueType` gives the static type of a `$v{}` payload in the quote's
-		scope. `inMacroContext` is true when the module is compiled as macro code (a plugin
-		build), where a placeholder class definition is refused.
+		`wrappers` is the parser's list of quote modifiers (`untyped`, `class` for `macro class` /
+		`macro interface`, and `authored` when parsed in authored mode). `anchor` is the position
+		of the statement that contains the quote, in `file`. `valueType` gives the static type of a
+		`$v{}` payload in the quote's scope. `inMacroContext` is true when the module is compiled in
+		a macro compilation (such as a project-macro plugin build), where `$v{}` on `Null<T>` or
+		`Array<T>` can call `hxhxmacrohost.MacroReificationValues`.
 
 		`rooted` writes the generated type paths as rooted paths (`HxRootedPath`) so user names
 		cannot capture them. The typer passes false only when it has no module loader: a module
@@ -137,7 +144,7 @@ class MacroReificationLowering {
 	**/
 	public static function lowerExpression(quoted:HxExpr, wrappers:Null<Array<String>>, file:String, anchor:HxPos, valueType:HxExpr->TyType,
 			inMacroContext:Bool, rooted:Bool = true):HxExpr {
-		final lowering = inFile(file, anchor, valueType, rooted);
+		final lowering = inFile(file, anchor, valueType, inMacroContext, rooted);
 		if (wrappers != null && wrappers.indexOf("class") >= 0)
 			return lowering.classConstruction(quoted, wrappers.indexOf("authored") >= 0);
 		return lowering.construction(quoted, wrappers);
@@ -158,7 +165,7 @@ class MacroReificationLowering {
 	**/
 	public static function exportQuotation(quoted:HxExpr, wrappers:Null<Array<String>>, positions:MacroSyntaxPositions, root:Position,
 			ignoreOwnPositions:Bool = false):HxExpr {
-		final lowering = new MacroReificationLowering(positions, root, _ -> TyType.unknown(), false, true, ignoreOwnPositions);
+		final lowering = new MacroReificationLowering(positions, root, _ -> TyType.unknown(), false, false, true, ignoreOwnPositions);
 		try {
 			if (wrappers != null && wrappers.indexOf("class") >= 0)
 				return ECheckType(lowering.classConstruction(quoted, wrappers.indexOf("authored") >= 0), "haxe.macro.Expr.TypeDefinition");
@@ -198,7 +205,7 @@ class MacroReificationLowering {
 
 	/** Syntax that builds the `ComplexType` of `macro :<typeText>`. */
 	public static function lowerType(typeText:String, file:String, anchor:HxPos, rooted:Bool = true):HxExpr {
-		final lowering = inFile(file, anchor, _ -> TyType.unknown(), rooted);
+		final lowering = inFile(file, anchor, _ -> TyType.unknown(), false, rooted);
 		final authored = typeText == null ? "" : StringTools.trim(typeText);
 		if (authored.length == 0)
 			throw failure("`macro :` requires a type");
@@ -371,7 +378,7 @@ class MacroReificationLowering {
 			} : null;
 			if (helper == null)
 				throw failure("`$v{}` supports Null of Int, Float, Bool, or String; this payload has type " + type.getDisplay());
-			return ECall(valuesHelper(helper), [payload, at]);
+			return ECall(valuesHelper(helper, type), [payload, at]);
 		}
 		final stringOf = ECall(HxRootedPath.expression("Std.string", rooted), [payload]);
 		if (type.isPrimitive()) {
@@ -400,13 +407,24 @@ class MacroReificationLowering {
 			} : null;
 			if (helper == null)
 				throw failure("`$v{}` supports arrays of Int, Float, Bool, or String; this payload has type " + type.getDisplay());
-			return ECall(valuesHelper(helper), [payload, at]);
+			return ECall(valuesHelper(helper, type), [payload, at]);
 		}
 		throw failure("`$v{}` supports Int, Float, Bool, String, Null of those, and arrays of those; this payload has type " + type.getDisplay());
 	}
 
-	function valuesHelper(name:String):HxExpr
+	/**
+		Select the plugin support helper for a `Null<T>` or `Array<T>` `$v{}` payload.
+
+		Outside a macro compilation (`!inMacroContext`), `hxhxmacrohost.MacroReificationValues` is
+		not on the target classpath and upstream Haxe 4.3.7 rejects `$v{}` on non-eval targets
+		because `haxe.macro.Context.makeExpr` does not exist there. Failing here with upstream's
+		message avoids leaking the internal support module name to ordinary target compiles.
+	**/
+	function valuesHelper(name:String, payloadType:TyType):HxExpr {
+		if (!inMacroContext)
+			throw failure("Class<haxe.macro.Context> has no field makeExpr (`$v{}` on " + payloadType.getDisplay() + " is only available in a macro context)");
 		return HxRootedPath.expression("hxhxmacrohost.MacroReificationValues." + name, rooted);
+	}
 
 	static function arrayElementType(type:TyType):Null<TyType> {
 		final display = type.getDisplay();

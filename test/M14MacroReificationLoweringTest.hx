@@ -77,8 +77,8 @@ class M14MacroReificationLoweringTest {
 		};
 	}
 
-	static function expectExpr(label:String, source:String, wantedExpr:HxExpr):Void {
-		final lowered = TypedBodyFingerprint.exactExpression(lower(source));
+	static function expectExpr(label:String, source:String, wantedExpr:HxExpr, inMacroContext:Bool = false):Void {
+		final lowered = TypedBodyFingerprint.exactExpression(lower(source, inMacroContext));
 		final wanted = TypedBodyFingerprint.exactExpression(wantedExpr);
 		if (lowered != wanted)
 			throw label + ": lowered syntax differs from the expectation\n  lowered:  " + lowered + "\n  expected: " + wanted;
@@ -114,13 +114,13 @@ class M14MacroReificationLoweringTest {
 		], p);
 	}
 
-	static function expect(label:String, source:String, expected:String):Void {
-		expectExpr(label, source, rootPaths(HxParser.parseExprText(expand(expected))));
+	static function expect(label:String, source:String, expected:String, inMacroContext:Bool = false):Void {
+		expectExpr(label, source, rootPaths(HxParser.parseExprText(expand(expected))), inMacroContext);
 	}
 
-	static function expectFailure(label:String, source:String, fragment:String):Void {
+	static function expectFailure(label:String, source:String, fragment:String, inMacroContext:Bool = false, ?forbidden:String):Void {
 		final message = try {
-			lower(source);
+			lower(source, inMacroContext);
 			"";
 		} catch (error:String) {
 			error;
@@ -129,6 +129,8 @@ class M14MacroReificationLoweringTest {
 			throw label + ": expected a named failure, got `" + message + "`";
 		if (message.indexOf(fragment) < 0)
 			throw label + ": expected `" + fragment + "` in `" + message + "`";
+		if (forbidden != null && message.indexOf(forbidden) >= 0)
+			throw label + ": diagnostic leaked `" + forbidden + "` in `" + message + "`";
 	}
 
 	static function expectCompleteParseFailure(label:String, source:String):Void {
@@ -191,25 +193,58 @@ class M14MacroReificationLoweringTest {
 	static function constant(definition:String):String
 		return "{expr: ExprDef.EConst( Constant." + definition + "), pos: @P}";
 
-	/** Type `class Quotes { static function run(<parameters>) <body> }` against the standard library only. */
-	static function typeQuotes(parameters:String, body:String):TypedModule {
-		final filePath = "checks/Quotes.hx";
-		final parsed = ParserStage.parse("import haxe.macro.Expr;\nclass Quotes {\n  static function run("
+	/**
+		Type `class <moduleName> { static function run(<parameters>) <body> }` against the standard
+		library, optionally inside a macro compilation and/or with the plugin support classpath.
+	**/
+	static function typeQuotes(parameters:String, body:String, inMacroCompilation:Bool = false, withSupportClassPath:Bool = false,
+			packagePath:String = ""):TypedModule {
+		final modulePath = packagePath.length == 0 ? "Quotes" : packagePath + ".Quotes";
+		final relativeFile = packagePath.length == 0 ? "Quotes.hx" : packagePath.split(".").join("/") + "/Quotes.hx";
+		final root = haxe.io.Path.normalize(sys.FileSystem.absolutePath("checks"));
+		final filePath = root + "/" + relativeFile;
+		final packageHeader = packagePath.length == 0 ? "" : "package " + packagePath + ";\n";
+		final parsed = ParserStage.parse(packageHeader
+			+ "import haxe.macro.Expr;\nclass Quotes {\n  static function run("
 			+ parameters
 			+ "):Expr "
 			+ body
 			+ "\n}\n", filePath);
-		final resolved = new ResolvedModule("Quotes", filePath, parsed);
-		final args = hxhx.Stage1Compiler.Stage1Args.parse(["-main", "Quotes"], true);
+		final resolved = new ResolvedModule(modulePath, filePath, parsed);
+		final args = hxhx.Stage1Compiler.Stage1Args.parse(["-main", modulePath], true);
 		if (args == null)
 			throw "typed quotation fixture could not locate its standard library";
+		final standardRoot = hxhx.Stage1Compiler.Stage1Args.getStandardLibraryRoot(args);
+		final paths = withSupportClassPath ? [
+			root,
+			haxe.io.Path.normalize(sys.FileSystem.absolutePath("packages/hxhx-core/src")),
+			standardRoot
+		] : [root, standardRoot];
+		final macroContext = inMacroCompilation ? MacroCompilationContext.forMacroClassPaths([root], paths) : null;
 		final index = TyperIndex.buildHeaders([resolved]);
-		final loader = new ModuleLoader([hxhx.Stage1Compiler.Stage1Args.getStandardLibraryRoot(args)], new haxe.ds.StringMap<String>(), index, null, false);
+		final loader = new ModuleLoader(paths, new haxe.ds.StringMap<String>(), index, null, false, null, null, macroContext);
 		loader.markResolvedAlready([resolved]);
 		return TyperStage.typeResolvedModule(resolved, index, loader);
 	}
 
-	/** Typed lowering: rooted paths resolve, project with their ordinary spelling, and a missing support module is named. */
+	static function expectTypedFailure(label:String, run:() -> Void, fragment:String, ?forbidden:String):Void {
+		final message = try {
+			run();
+			"";
+		} catch (error:TyperError) {
+			error.toString();
+		}
+		if (message.indexOf(fragment) < 0)
+			throw label + ": expected `" + fragment + "`, got `" + message + "`";
+		if (forbidden != null && message.indexOf(forbidden) >= 0)
+			throw label + ": diagnostic leaked `" + forbidden + "` in `" + message + "`";
+	}
+
+	/**
+		Typed lowering: rooted paths resolve, project with their ordinary spelling, non-plugin
+		`$v{}` on `Null<T>`/`Array<T>` fails like upstream without leaking `hxhxmacrohost`, and
+		macro compilations resolve or report the plugin support module.
+	**/
 	static function typedRoots():Void {
 		final typed = typeQuotes("n:Int, Std:Float, haxe:Int", "return macro $v{n};");
 		var stringCall = false;
@@ -229,14 +264,25 @@ class M14MacroReificationLoweringTest {
 			}, _ -> {});
 		if (!stringCall)
 			throw "`$v{}` on an Int did not project to the canonical `Std.string(n)` call";
-		final missing = try {
-			typeQuotes("maybe:Null<Int>", "return macro $v{maybe};");
-			"";
-		} catch (error:TyperError) {
-			error.toString();
-		}
-		if (missing.indexOf("the support module hxhxmacrohost.MacroReificationValues is not on the classpath") < 0)
-			throw "a missing `$v{}` support module: expected a named error, got `" + missing + "`";
+		// Outside a macro compilation, `$v{}` on Null<T> or Array<T> fails with upstream's
+		// `Context.makeExpr` error instead of leaking `hxhxmacrohost.MacroReificationValues`.
+		expectTypedFailure("non-plugin nullable $v{}", () -> typeQuotes("maybe:Null<Int>", "return macro $v{maybe};"),
+			"Class<haxe.macro.Context> has no field makeExpr", "hxhxmacrohost.MacroReificationValues");
+		expectTypedFailure("non-plugin array $v{}", () -> typeQuotes("words:Array<String>", "return macro $v{words};"),
+			"Class<haxe.macro.Context> has no field makeExpr", "hxhxmacrohost.MacroReificationValues");
+		// Even a module in package `haxe.macro` compiled in an ordinary target build (where
+		// `isMacroModule()` is true for `Position` typedefs but `omitsMacroBodies()` is true)
+		// must still fail like upstream rather than emitting the plugin-only helper.
+		expectTypedFailure("non-plugin haxe.macro package array $v{}",
+			() -> typeQuotes("words:Array<String>", "return macro $v{words};", false, false, "haxe.macro"), "Class<haxe.macro.Context> has no field makeExpr",
+			"hxhxmacrohost.MacroReificationValues");
+
+		// Inside a macro compilation without the plugin support classpath, the missing helper is named.
+		expectTypedFailure("macro compilation missing support module", () -> typeQuotes("maybe:Null<Int>", "return macro $v{maybe};", true, false),
+			"the support module hxhxmacrohost.MacroReificationValues is not on the classpath");
+
+		// Inside a macro compilation with the plugin support classpath, both Null<T> and Array<T> type cleanly.
+		typeQuotes("maybe:Null<Int>, words:Array<String>", "return macro [$v{maybe}, $v{words}];", true, true);
 
 		// Path splices (`$p{parts}`) must type against the standard library alone without pulling
 		// macro-only `haxe.macro.MacroStringTools` into target builds.
@@ -323,11 +369,18 @@ class M14MacroReificationLoweringTest {
 		expect("value string", "macro $v{s}", constant("CString(s, StringLiteralKind.DoubleQuotes)"));
 		expect("value bool", "macro $v{b}", constant('CIdent(b ? "true" : "false")'));
 		expect("value null", "macro $v{null}", constant('CIdent("null")'));
-		expect("value nullable", "macro $v{maybe}", "hxhxmacrohost.MacroReificationValues.nullableInt(maybe, @P)");
+		expect("value nullable (macro)", "macro $v{maybe}", "hxhxmacrohost.MacroReificationValues.nullableInt(maybe, @P)", true);
 		// The helper reads a nullable payload once; a call payload must not be repeated.
-		expect("value nullable call", "macro $v{next()}", "hxhxmacrohost.MacroReificationValues.nullableInt(next(), @P)");
-		expect("value array", "macro $v{words}", "hxhxmacrohost.MacroReificationValues.strings(words, @P)");
-		expectFailure("value nested array", "macro $v{grid}", "arrays of Int, Float, Bool, or String; this payload has type Array<Null<Int>>");
+		expect("value nullable call (macro)", "macro $v{next()}", "hxhxmacrohost.MacroReificationValues.nullableInt(next(), @P)", true);
+		expect("value array (macro)", "macro $v{words}", "hxhxmacrohost.MacroReificationValues.strings(words, @P)", true);
+		// Outside a macro context, helper-backed `$v{}` fails like upstream rather than naming `hxhxmacrohost`.
+		expectFailure("value nullable outside macro context", "macro $v{maybe}", "Class<haxe.macro.Context> has no field makeExpr", false,
+			"hxhxmacrohost.MacroReificationValues");
+		expectFailure("value nullable call outside macro context", "macro $v{next()}", "Class<haxe.macro.Context> has no field makeExpr", false,
+			"hxhxmacrohost.MacroReificationValues");
+		expectFailure("value array outside macro context", "macro $v{words}", "Class<haxe.macro.Context> has no field makeExpr", false,
+			"hxhxmacrohost.MacroReificationValues");
+		expectFailure("value nested array", "macro $v{grid}", "arrays of Int, Float, Bool, or String; this payload has type Array<Null<Int>>", true);
 
 		// Generated paths are rooted; a payload named like a root keeps naming the user's value.
 		switch lower("macro 1") {
@@ -580,6 +633,16 @@ class M14MacroReificationLoweringTest {
 			throw "authored macro class lowering mismatch:\n  lowered:  " + TypedBodyFingerprint.exactExpression(authoredClassExpr) + "\n  expected: "
 				+ authoredClassWanted;
 		expectFailure("macro class duplicate extends", "macro class A extends B extends C {}", "cannot extend more than one superclass");
+		// Helper-backed `$v{}` inside a quoted class body enforces the same macro-context boundary.
+		expect("macro class value nullable and array (macro)", "macro class C { var a = $v{maybe}; var b = $v{words}; }",
+			'{pack: [], name: "C", doc: null, pos: @P, meta: [], params: [], isExtern: false, kind: TypeDefKind.TDClass(null, [], false, false, false), fields: [' +
+			'{name: "a", doc: null, access: [], kind: FieldType.FVar(null, hxhxmacrohost.MacroReificationValues.nullableInt(maybe, @P)), pos: @P, meta: []},' +
+			'{name: "b", doc: null, access: [], kind: FieldType.FVar(null, hxhxmacrohost.MacroReificationValues.strings(words, @P)), pos: @P, meta: []}]}',
+			true);
+		expectFailure("macro class value nullable outside macro context", "macro class C { var a = $v{maybe}; }",
+			"Class<haxe.macro.Context> has no field makeExpr", false, "hxhxmacrohost.MacroReificationValues");
+		expectFailure("macro class value array outside macro context", "macro class C { function f() return $v{words}; }",
+			"Class<haxe.macro.Context> has no field makeExpr", false, "hxhxmacrohost.MacroReificationValues");
 
 		// Path splice (`$p{parts}`) lowers to a self-contained target-neutral loop matching
 		// `haxe.macro.MacroStringTools.toFieldExpr(parts, pos)` without pulling macro-only stdlib
