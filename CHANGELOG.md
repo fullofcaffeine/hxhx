@@ -1,3 +1,23 @@
+# [0.48.0](https://github.com/fullofcaffeine/hxhx/compare/v0.47.0...v0.48.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* **reflaxe.ocaml:** box Type.createEnum values with HxEnum and unbox typed results (haxe_ocaml-b07mo) ([#362](https://github.com/fullofcaffeine/hxhx/issues/362)) ([de6ce4d](https://github.com/fullofcaffeine/hxhx/commit/de6ce4db31e7551c06ff983ea461ebbe8933f616))
+* **reflaxe.ocaml:** lower Null<Enum> switches and nested struct patterns and remove hxhx-core workarounds (hhihe) ([#367](https://github.com/fullofcaffeine/hxhx/issues/367)) ([d16de3b](https://github.com/fullofcaffeine/hxhx/commit/d16de3b0c8886efdb6e22cbd8b99a0641ae8da15))
+* **reflaxe.ocaml:** lower Std.string(Array<T>) via HxArray.toString (haxe_ocaml-uo4xg) ([#359](https://github.com/fullofcaffeine/hxhx/issues/359)) ([3dae265](https://github.com/fullofcaffeine/hxhx/commit/3dae265b1bd9c3d3593ff3a243a8e2e3f81035d0))
+* **reflaxe.ocaml:** read package-install Reflaxe identity from committed haxe_libraries/reflaxe.hxml (s7jry.6) ([#368](https://github.com/fullofcaffeine/hxhx/issues/368)) ([7416b44](https://github.com/fullofcaffeine/hxhx/commit/7416b444a97d8efb972d43406892cba9fc160d76))
+* **reflaxe.ocaml:** return static-target defaults on typed primitive Array out-of-bounds reads (haxe_ocaml-dt4ij) ([#365](https://github.com/fullofcaffeine/hxhx/issues/365)) ([b63bfae](https://github.com/fullofcaffeine/hxhx/commit/b63bfae2242a1f520ca9e706f179b1e476829acd))
+
+
+### Features
+
+* **hxhx:** support TDField, TDAbstract, and type params in MacroDefinitionImport ([#357](https://github.com/fullofcaffeine/hxhx/issues/357)) ([56c8fdd](https://github.com/fullofcaffeine/hxhx/commit/56c8fddac2ec5776282c66107b0ea08e2d7e64d5))
+* **macro:** add macro_plugin_std tools shadows, TypeTools.map, and Context.makeExpr ([#360](https://github.com/fullofcaffeine/hxhx/issues/360)) ([edf6dac](https://github.com/fullofcaffeine/hxhx/commit/edf6dac3002543bd0accec610843558d2f77fe29))
+* **macro:** export comprehensions and switch extractor patterns (haxe_ocaml-9sj5p.5.5) ([#369](https://github.com/fullofcaffeine/hxhx/issues/369)) ([ffcd0e6](https://github.com/fullofcaffeine/hxhx/commit/ffcd0e66a07803a44c43e9b6caeb45595196e87e))
+* **macro:** lower $p{} path splice in macro quotations (haxe_ocaml-9sj5p.5.1) ([#366](https://github.com/fullofcaffeine/hxhx/issues/366)) ([733e6b1](https://github.com/fullofcaffeine/hxhx/commit/733e6b18a64dd336ac4d54565cc7533f2e8b864b))
+* **macro:** preserve written type arguments on spliced new $tp<T>() quotations (haxe_ocaml-9sj5p.5.8) ([#363](https://github.com/fullofcaffeine/hxhx/issues/363)) ([0bef21e](https://github.com/fullofcaffeine/hxhx/commit/0bef21e5caf3b9b330d7652e06268f7f7d84c037))
+
 # [0.47.0](https://github.com/fullofcaffeine/hxhx/compare/v0.46.3...v0.47.0) (2026-12-05)
 
 
