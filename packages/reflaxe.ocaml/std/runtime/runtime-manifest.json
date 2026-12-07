@@ -222,7 +222,7 @@
     {
       "module": "HxRuntime",
       "scope": "application",
-      "files": [{ "path": "HxRuntime.ml", "sha256": "8ae7d5482aaa4cb7560a9edb737380340d9857abe8234e97deb6e86106be029f" }],
+      "files": [{ "path": "HxRuntime.ml", "sha256": "4f27c3ee64b69a9605f6ff14fc4397c9a72a943ae50296d9ab286ffef6a8d798" }],
       "dependencies": [],
       "duneLibraries": [],
       "profiles": ["metal", "portable"],
