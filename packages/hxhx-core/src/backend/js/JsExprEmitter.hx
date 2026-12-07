@@ -138,10 +138,10 @@ class JsExprEmitter {
 				unsupported("EVars", "expression-position variable declarations must be consumed by macro expansion before JS emission");
 			case EVariableDeclaration(_, _, _, _, _, _):
 				unsupported("EVariableDeclaration", "a variable declaration must remain inside its expression declaration list");
-			case EMacroExpr(inner, wrappers):
-				new JsMacroQuotation(scope).expression(inner, wrappers);
-			case EMacroType(typeText):
-				new JsMacroQuotation(scope).type(typeText);
+			case EMacroExpr(_, _):
+				unsupported("EMacroExpr", "macro quotations must be lowered by the typer before JS emission");
+			case EMacroType(_):
+				unsupported("EMacroType", "macro type quotations must be lowered by the typer before JS emission");
 			case EUnop(op, fixity, inner) if (op == Increment || op == Decrement):
 				emitIncDec(op, fixity, inner, scope);
 			case EUnop(op, fixity, inner):

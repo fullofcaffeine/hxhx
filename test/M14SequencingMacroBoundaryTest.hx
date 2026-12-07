@@ -9,10 +9,14 @@ import hxhxmacrohost.api.RuntimeMacroExprs;
 /** Source braces survive parsing; semantic sequences cannot fabricate macro block syntax. */
 class M14SequencingMacroBoundaryTest {
 	static function reject(action:Void->Void, label:String):Void {
+		rejectWith(action, "source brace grouping was lost", label);
+	}
+
+	static function rejectWith(action:Void->Void, expectedFragment:String, label:String):Void {
 		try {
 			action();
 		} catch (error:haxe.Exception) {
-			if (error.message.indexOf("source brace grouping was lost") >= 0)
+			if (error.message.indexOf(expectedFragment) >= 0)
 				return;
 			throw label + " failed for another reason: " + error.message;
 		}
@@ -83,7 +87,9 @@ class M14SequencingMacroBoundaryTest {
 		reject(() -> TypedSourceSyntax.expression(TypedExpr.controlRegion([], TyType.fromHintText("Void"), null)), "typed executable control adapter");
 		final quoted = HxExpr.EMacroExpr(inner, []);
 		reject(() -> @:privateAccess RuntimeMacroExprs.convert(inner, null), "runtime semantic sequence adapter");
-		reject(() -> JsExprEmitter.emit(quoted, null), "JavaScript macro adapter");
+		reject(() -> MacroReificationLowering.lowerExpression(inner, [], "Main.hx", HxPos.unknown(), _ -> TyType.unknown(), false),
+			"shared macro reification lowering");
+		rejectWith(() -> JsExprEmitter.emit(quoted, null), "[js-native:unsupported_expr] kind=EMacroExpr", "JavaScript unlowered quotation boundary");
 		reject(() -> @:privateAccess EmitterStage.exprToOcaml(quoted), "OCaml unexpanded macro boundary");
 		reject(() -> CppMacroExpr.macroExpr(inner, []), "C++ macro object adapter");
 		reject(() -> @:privateAccess CppTargetCore.macroExprText(inner, []), "C++ macro text adapter");

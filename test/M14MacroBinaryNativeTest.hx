@@ -1,5 +1,6 @@
+import backend.BackendContext;
 import backend.cpp.CppMacroExpr;
-import backend.js.JsExprEmitter;
+import backend.js.JsBackend;
 import backend.source.SourceTargetCommon;
 import backend.vm.NekoMacroExprLowering;
 import sys.io.File;
@@ -22,6 +23,36 @@ class M14MacroBinaryNativeTest {
 		return stdout;
 	}
 
+	/** Compile every quoted binary operator through the real typed JS lowering and append the JS observer. */
+	static function buildJavascriptProgram(tokens:Array<String>, observerPath:String):String {
+		final entries = [for (token in tokens) "\t\t\tmacro ((left " + token + " right))"];
+		final source = [
+			"import haxe.macro.Expr;",
+			"class Main {",
+			"\tpublic static function values():Array<Expr> {",
+			"\t\treturn [",
+			entries.join(",\n"),
+			"\t\t];",
+			"\t}",
+			"\tstatic function main():Void {",
+			"\t\tvalues();",
+			"\t}",
+			"}"
+		].join("\n");
+		final built = JsSourceProgramFixture.build({
+			sources: [{path: "Main.hx", source: source}],
+			requiredModules: ["haxe.macro.Expr"],
+			mode: "full"
+		});
+		final emittedPath = output + "main.lowered.js";
+		new JsBackend().emit(built, new BackendContext(output, emittedPath, "Main", false, HxDefineMap.fromRawDefines(["js=1", "js-es=5", "js-classic=1"])));
+		final calls = ["const __values = Type.resolveClass(\"Main\").values();"];
+		for (index in 0...tokens.length)
+			calls.push("check(" + haxe.Json.stringify(tokens[index]) + ", __values[" + index + "]);");
+		final observer = StringTools.replace(File.getContent(observerPath), "/*VALUES*/", calls.join("\n"));
+		return File.getContent(emittedPath) + "\n" + observer;
+	}
+
 	public static function run():Void {
 		sys.FileSystem.createDirectory(output);
 		final tokens = [
@@ -33,39 +64,27 @@ class M14MacroBinaryNativeTest {
 				HxParser.parseCompleteExprText("((left " + token + " right))")
 		];
 		for (target in ["cpp", "js", "py", "php", "neko"]) {
-			final javascript = target == "js" ? JsMacroQuotationFixture.load() : null;
-			final calls = new Array<String>();
-			for (index in 0...tokens.length) {
-				final source = expressions[index];
-				final value = switch target {
-					case "cpp": CppMacroExpr.macroExpr(source, []);
-					case "js": JsExprEmitter.emit(EMacroExpr(source, []), javascript.scope);
-					case "py": @:privateAccess SourceTargetCommon.pythonMacroExpr(source, []);
-					case "php": @:privateAccess SourceTargetCommon.phpMacroExpr(source, []);
-					case "neko": NekoMacroExprLowering.render(source, [], _ -> throw "native operator probe reached unsupported fallback", null);
-					case _: throw "unknown native observer";
-				};
-				calls.push("check(" + haxe.Json.stringify(tokens[index]) + ", " + value + ")" + (target == "py" ? "" : ";"));
-			}
-			var program = File.getContent(root + "observers/main." + target);
-			program = StringTools.replace(program, target == "py" ? "# VALUES" : "/*VALUES*/", calls.join("\n"));
-			if (target == "cpp")
-				program = StringTools.replace(program, "/*RUNTIME*/", CppMacroExpr.runtimePreludeLines().join("\n"));
-			if (target == "js") {
-				// Emit real enum factories; the observer reads their public reflection
-				// metadata and compares every operator with the upstream expectation.
-				final writer = new backend.js.JsWriter();
-				writer.writeln("var $hxEnums = {};");
-				for (identity in ["haxe.macro.Expr.Constant", "haxe.macro.Expr.Binop", "haxe.macro.Expr.ExprDef"]) {
-					final provider = javascript.declarations.requireRuntimeEnum(identity);
-					backend.js.JsEnumDeclaration.emit(writer, {
-						constructors: provider.enumConstructors,
-						reference: provider.reference,
-						runtimeName: provider.fullName
-					});
+			var program = if (target == "js") {
+				buildJavascriptProgram(tokens, root + "observers/main.js");
+			} else {
+				final calls = new Array<String>();
+				for (index in 0...tokens.length) {
+					final source = expressions[index];
+					final value = switch target {
+						case "cpp": CppMacroExpr.macroExpr(source, []);
+						case "py": @:privateAccess SourceTargetCommon.pythonMacroExpr(source, []);
+						case "php": @:privateAccess SourceTargetCommon.phpMacroExpr(source, []);
+						case "neko": NekoMacroExprLowering.render(source, [], _ -> throw "native operator probe reached unsupported fallback", null);
+						case _: throw "unknown native observer";
+					};
+					calls.push("check(" + haxe.Json.stringify(tokens[index]) + ", " + value + ")" + (target == "py" ? "" : ";"));
 				}
-				program = writer.toString() + program;
-			}
+				var rendered = File.getContent(root + "observers/main." + target);
+				rendered = StringTools.replace(rendered, target == "py" ? "# VALUES" : "/*VALUES*/", calls.join("\n"));
+				if (target == "cpp")
+					rendered = StringTools.replace(rendered, "/*RUNTIME*/", CppMacroExpr.runtimePreludeLines().join("\n"));
+				rendered;
+			};
 			final path = output + "main." + target;
 			File.saveContent(path, program);
 			final stdout = switch target {
