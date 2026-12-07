@@ -496,17 +496,19 @@ jobs:
             jobs: "3"
           # Split into six round-robin partitions across two parallel CI jobs after
           # growing drop-in Stage3 JS tests pushed shard 2/3 past the 900s per-command
-          # limit (haxe_ocaml-buhae, haxe_ocaml-97jia).
+          # limit (haxe_ocaml-buhae, haxe_ocaml-97jia). Keep jobs=2 to match 2-vCPU
+          # hosted runners: jobs=3 oversubscribed CPU and stretched partition 3/6
+          # past the 900s per-command limit on PR #361 and PR #362.
           - shard: compiler-focused-m14-inference-1
             label: Typed inference and capture regressions (1/2)
             timeout_minutes: 40
             command_timeout_seconds: "900"
-            jobs: "3"
+            jobs: "2"
           - shard: compiler-focused-m14-inference-2
             label: Typed inference and capture regressions (2/2)
             timeout_minutes: 40
             command_timeout_seconds: "900"
-            jobs: "3"
+            jobs: "2"
           - shard: macro-host-integration
             label: Macro-host integration
             timeout_minutes: 40
