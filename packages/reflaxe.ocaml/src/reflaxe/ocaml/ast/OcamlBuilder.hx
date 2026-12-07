@@ -81,6 +81,7 @@ import reflaxe.ocaml.lowered.OcamlArrayReadPlan;
 import reflaxe.ocaml.lowered.OcamlArrayIteratorPlan;
 import reflaxe.ocaml.lowered.OcamlArrayIteratorPlan.OcamlArrayIteratorDecision;
 import reflaxe.ocaml.lowered.OcamlArrayIteratorPlan.OcamlArrayIteratorUseKind;
+import reflaxe.ocaml.lowered.OcamlArrayReadModel.OcamlArrayReadContract;
 import reflaxe.ocaml.lowered.OcamlArrayReadModel.OcamlArrayReadDecision;
 import reflaxe.ocaml.lowered.OcamlArrayReadModel.OcamlArrayReadIndexCarrier;
 import reflaxe.ocaml.lowered.OcamlArrayReadModel.OcamlArrayReadResultCarrier;
@@ -854,7 +855,7 @@ class OcamlBuilder {
 					return arrayReadInvariant('Array read "${decision.id}" has no exact $role/$symbol runtime occurrence', position);
 				return OcamlExpr.ERuntimeIdent(runtimeAuthority.expressionIdentifier(occurrence.id, occurrence.planRevision, occurrence.exactSymbol));
 			}
-			final runtimeFunction = runtimeReference("read-element", "HxArray.get");
+			final runtimeFunction = runtimeReference("read-element", OcamlArrayReadContract.readSymbolFor(decision.resultCarrier));
 			final receiverName = freshTmp("array_read_receiver");
 			final indexName = freshTmp("array_read_index");
 			final directRead = OcamlExpr.EApp(runtimeFunction, [
@@ -877,7 +878,7 @@ class OcamlBuilder {
 			// only the runtime identifiers inserted by this read decision.
 			runtimeAuthority.reconcileExpression(checkedRead);
 			final representedRead = switch (decision.resultCarrier) {
-				case OcamlArrayReadResultCarrier.Inferred:
+				case OcamlArrayReadResultCarrier.Inferred | OcamlArrayReadResultCarrier.DefaultedInt | OcamlArrayReadResultCarrier.DefaultedFloat | OcamlArrayReadResultCarrier.DefaultedBool:
 					checkedRead;
 				case OcamlArrayReadResultCarrier.ExactCallable:
 					switch (TypeTools.follow(resultType)) {

@@ -161,7 +161,8 @@ class OcamlArrayReadPlan {
 			case TArray(receiver, index):
 				final elementSemanticTypeId = arrayElementSemanticTypeId(receiver.t);
 				final resultSemanticTypeId = TypeTools.toString(expression.t);
-				final resultCarrier = isExactFunctionType(expression.t) ? OcamlArrayReadResultCarrier.ExactCallable : OcamlArrayReadResultCarrier.Inferred;
+				final defaultedPrimitive = defaultedPrimitiveResultCarrier(expression.t);
+				final resultCarrier = defaultedPrimitive != null ? defaultedPrimitive : (isExactFunctionType(expression.t) ? OcamlArrayReadResultCarrier.ExactCallable : OcamlArrayReadResultCarrier.Inferred);
 				final indexCarrier = if (OcamlRepresentationRegistry.isExactInt(index.t)) {
 					OcamlArrayReadIndexCarrier.ExactInt;
 				} else if (OcamlRepresentationRegistry.isExactNullInt(index.t)) {
@@ -244,6 +245,60 @@ class OcamlArrayReadPlan {
 			case TFun(_, _): true;
 			case _: false;
 		};
+	}
+
+	/**
+		Classifies non-nullable native primitive element types (`Int`, `haxe.Int32`,
+		`Float`, `Bool`, plus typedefs and non-core value abstracts over them) so
+		typed array reads apply the Haxe static-target null-to-default rule instead
+		of returning `hx_null` as a corrupted primitive. Stops before `Null<T>` so
+		`Array<Null<Int>>` etc. continue returning `hx_null`.
+	**/
+	static function defaultedPrimitiveResultCarrier(type:Type):Null<OcamlArrayReadResultCarrier> {
+		var current = type;
+		var depth = 0;
+		while (depth < 32) {
+			depth += 1;
+			switch (current) {
+				case TLazy(resolve):
+					current = resolve();
+				case TMono(reference):
+					final resolved = reference.get();
+					if (resolved == null)
+						return null;
+					current = resolved;
+				case TType(typeRef, parameters):
+					final typedefType = typeRef.get();
+					current = TypeTools.applyTypeParameters(typedefType.type, typedefType.params, parameters);
+				case TAbstract(abstractRef, parameters):
+					final abstractType = abstractRef.get();
+					final pack = abstractType.pack == null ? "" : abstractType.pack.join(".");
+					switch [pack, abstractType.name] {
+						case ["", "Null"]:
+							return null;
+						case ["", "Int"] | ["haxe", "Int32"]:
+							return OcamlArrayReadResultCarrier.DefaultedInt;
+						case ["", "Float"]:
+							return OcamlArrayReadResultCarrier.DefaultedFloat;
+						case ["", "Bool"]:
+							return OcamlArrayReadResultCarrier.DefaultedBool;
+						case _:
+							if (abstractType.meta.has(":coreType") || abstractType.meta.has(":ocamlNativeType"))
+								return null;
+							// Match `OcamlCompiler.ocamlTypeExprFromHaxeType`, which follows `abstractType.type`
+							// without substituting `abstractType.params`: generic abstracts such as
+							// `abstract Box<T>(T)` lower to `Obj.t HxArray.t`, so only abstracts whose uninstantiated
+							// underlying type is already a native primitive use `HxArray.get_int/get_float/get_bool`.
+							final underlying = abstractType.type;
+							if (underlying == current)
+								return null;
+							current = underlying;
+					}
+				case _:
+					return null;
+			}
+		}
+		return null;
 	}
 
 	function requireLookupCompleteness():Void {
@@ -395,7 +450,7 @@ class OcamlArrayReadPlanner {
 						profileEligibility: profileEligibility,
 						runtimeRequirementIds: OcamlArrayReadContract.runtimeRequirementIdsFor(id, occurrence.indexCarrier),
 						runtimeUseOccurrences: OcamlArrayReadContract.runtimeUseOccurrencesFor(binding, id, source, profileEligibility,
-							occurrence.indexCarrier),
+							occurrence.indexCarrier, occurrence.resultCarrier),
 						proofId: OcamlArrayReadContract.PROOF_ID,
 						proofClaim: OcamlArrayReadContract.PROOF_CLAIM,
 						functionId: binding.functionId,

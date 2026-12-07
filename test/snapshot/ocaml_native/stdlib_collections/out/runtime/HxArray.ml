@@ -245,6 +245,60 @@ let get (a : 'a t) (i : int) : 'a =
       | FloatStore data -> Obj.magic (Stdlib.Array.get data i)
       | StringStore data -> Obj.magic (Stdlib.Array.get data i))
 
+(* Typed reads for non-nullable Array<Int>, Array<Float>, and Array<Bool>.
+   Out-of-bounds reads, sparse null slots, and null receivers return the Haxe
+   static-target default (0, 0.0, false) instead of exposing hx_null as an
+   invalid native primitive bit pattern. *)
+let get_int (a : int t) (i : int) : int =
+  match unwrap_or_empty a with
+  | None -> 0
+  | Some a ->
+    if i < 0 || i >= a.length then
+      0
+    else
+      (match a.store with
+      | IntStore data -> Stdlib.Array.get data i
+      | ObjStore data ->
+        let raw = Stdlib.Array.get data i in
+        if raw == hx_null then 0 else (Obj.obj raw : int)
+      | FloatStore data -> Obj.magic (Stdlib.Array.get data i)
+      | StringStore data -> Obj.magic (Stdlib.Array.get data i))
+
+let get_float (a : float t) (i : int) : float =
+  match unwrap_or_empty a with
+  | None -> 0.0
+  | Some a ->
+    if i < 0 || i >= a.length then
+      0.0
+    else
+      (match a.store with
+      | FloatStore data -> Stdlib.Array.get data i
+      | IntStore data -> float_of_int (Stdlib.Array.get data i)
+      | ObjStore data ->
+        let raw = Stdlib.Array.get data i in
+        if raw == hx_null then
+          0.0
+        else if Obj.is_int raw then
+          float_of_int (Obj.obj raw)
+        else
+          (Obj.obj raw : float)
+      | StringStore data -> Obj.magic (Stdlib.Array.get data i))
+
+let get_bool (a : bool t) (i : int) : bool =
+  match unwrap_or_empty a with
+  | None -> false
+  | Some a ->
+    if i < 0 || i >= a.length then
+      false
+    else
+      (match a.store with
+      | ObjStore data ->
+        let raw = Stdlib.Array.get data i in
+        if raw == hx_null then false else HxRuntime.unbox_bool_or_obj raw
+      | IntStore data -> Stdlib.Array.get data i <> 0
+      | FloatStore data -> Obj.magic (Stdlib.Array.get data i)
+      | StringStore data -> Obj.magic (Stdlib.Array.get data i))
+
 let set_obj_store_value (a : 'a t) (i : int) (raw : Obj.t) : unit =
   let data = ensure_obj_store a in
   if i >= a.length then (

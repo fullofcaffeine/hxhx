@@ -19,4 +19,4 @@ let floatToI32 = fun f -> HxFPHelper.floatToI32 f
 
 let i64ToDouble = fun low high -> HxFPHelper.i64ToDouble low high
 
-let doubleToI64 = fun v -> let parts = HxFPHelper.doubleToI64Parts v in let x = Obj.magic (Haxe_Int64.___int64_create (let __array_read_receiver_1 = parts in let __array_read_index_2 = 1 in HxArray.get __array_read_receiver_1 __array_read_index_2) (let __array_read_receiver_3 = parts in let __array_read_index_4 = 0 in HxArray.get __array_read_receiver_3 __array_read_index_4)) in let tempResult = x in tempResult
+let doubleToI64 = fun v -> let parts = HxFPHelper.doubleToI64Parts v in let x = Obj.magic (Haxe_Int64.___int64_create (let __array_read_receiver_1 = parts in let __array_read_index_2 = 1 in HxArray.get_int __array_read_receiver_1 __array_read_index_2) (let __array_read_receiver_3 = parts in let __array_read_index_4 = 0 in HxArray.get_int __array_read_receiver_3 __array_read_index_4)) in let tempResult = x in tempResult

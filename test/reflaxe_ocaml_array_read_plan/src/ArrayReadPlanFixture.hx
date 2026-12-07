@@ -52,7 +52,7 @@ class ArrayReadPlanFixture {
 			|| decision.elementSemanticTypeId != "Int"
 			|| decision.indexSemanticTypeId != "Int"
 			|| decision.resultSemanticTypeId != "Int"
-			|| decision.resultCarrier != OcamlArrayReadResultCarrier.Inferred
+			|| decision.resultCarrier != OcamlArrayReadResultCarrier.DefaultedInt
 			|| decision.evaluationOrder.join(",") != "receiver,index,runtime-read"
 			|| decision.runtimeRequirementIds.length != 1
 			|| decision.runtimeUseOccurrences.length != 1
@@ -68,18 +68,19 @@ class ArrayReadPlanFixture {
 			|| use.ownerId != decision.id
 			|| use.requirementId != decision.runtimeRequirementIds[0]
 			|| use.domain != OcamlRuntimeUseDomain.ExpressionIdentifier
-			|| use.exactSymbol != "HxArray.get"
+			|| use.exactSymbol != "HxArray.get_int"
 			|| use.role != "read-element"
 			|| use.order != 0
 			|| use.profileEligibility.join(",") != "metal,portable"
 			|| use.cardinality != 1) {
-			Context.error("The ordered case has an invalid HxArray.get occurrence.", orderedBody.pos);
+			Context.error("The ordered case has an invalid HxArray.get_int occurrence.", orderedBody.pos);
 		}
 
 		assertReadCount(fields, "assignmentTarget", 1);
 		assertReadCount(fields, "updateTarget", 1);
 		assertReadCount(fields, "guardedNullableIndex", 1);
 		proveGuardedNullableIndex(fields);
+		proveDefaultedAndNullablePrimitiveCarriers(fields);
 		proveCallableRead(fields);
 		proveDynamicRead(fields);
 
@@ -151,12 +152,34 @@ class ArrayReadPlanFixture {
 		final decision = plan.requireFor(read);
 		if (decision.indexSemanticTypeId != "Null<Int>"
 			|| decision.indexCarrier != OcamlArrayReadIndexCarrier.CheckedNullableInt
+			|| decision.resultCarrier != OcamlArrayReadResultCarrier.DefaultedInt
 			|| decision.runtimeRequirementIds.length != 2
 			|| decision.runtimeUseOccurrences.length != 2
 			|| decision.runtimeUseOccurrences[0].exactSymbol != "HxRuntime.nullable_int_unwrap"
-			|| decision.runtimeUseOccurrences[1].exactSymbol != "HxArray.get") {
+			|| decision.runtimeUseOccurrences[1].exactSymbol != "HxArray.get_int") {
 			Context.error("The guarded nullable-index case did not seal its checked index before the Array read.", body.pos);
 		}
+	}
+
+	static function proveDefaultedAndNullablePrimitiveCarriers(fields:Map<String, ClassField>):Void {
+		function assertCase(name:String, expectedCarrier:OcamlArrayReadResultCarrier, expectedSymbol:String):Void {
+			final body = fieldBody(requiredField(fields, name));
+			final plan = new OcamlArrayReadPlanner(binding(name)).plan(body);
+			final read = firstArrayRead(body);
+			if (read == null)
+				Context.error('The $name case did not retain its Array read.', body.pos);
+			final decision = plan.requireFor(read);
+			if (decision.resultCarrier != expectedCarrier
+				|| decision.runtimeUseOccurrences.length != 1
+				|| decision.runtimeUseOccurrences[0].exactSymbol != expectedSymbol) {
+				Context.error('The $name case expected ($expectedCarrier, $expectedSymbol), received (${decision.resultCarrier}, ${decision.runtimeUseOccurrences[0].exactSymbol}).',
+					body.pos);
+			}
+		}
+		assertCase("floatRead", OcamlArrayReadResultCarrier.DefaultedFloat, "HxArray.get_float");
+		assertCase("boolRead", OcamlArrayReadResultCarrier.DefaultedBool, "HxArray.get_bool");
+		assertCase("nullableIntRead", OcamlArrayReadResultCarrier.Inferred, "HxArray.get");
+		assertCase("stringRead", OcamlArrayReadResultCarrier.Inferred, "HxArray.get");
 	}
 
 	static function proveDynamicRead(fields:Map<String, ClassField>):Void {
@@ -213,8 +236,8 @@ class ArrayReadPlanFixture {
 			Context.error("The valid Array read did not consume one runtime occurrence.", Context.currentPos());
 
 		final plainAuthority = new OcamlRuntimeUseAuthority(OcamlRuntimeUseModel.planRevision(owner), "portable", requirements, decision.runtimeUseOccurrences);
-		final plain = OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "get");
-		expectThrows("plain private runtime reference HxArray.get", () -> plainAuthority.reconcileExpression(plain));
+		final plain = OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "get_int");
+		expectThrows("plain private runtime reference HxArray.get_int", () -> plainAuthority.reconcileExpression(plain));
 
 		final missingAuthority = new OcamlRuntimeUseAuthority(OcamlRuntimeUseModel.planRevision(owner), "portable", requirements,
 			decision.runtimeUseOccurrences);
@@ -269,7 +292,8 @@ class ArrayReadPlanFixture {
 			evaluationOrder: copy.evaluationOrder,
 			profileEligibility: copy.profileEligibility,
 			runtimeRequirementIds: OcamlArrayReadContract.runtimeRequirementIdsFor(id, copy.indexCarrier),
-			runtimeUseOccurrences: OcamlArrayReadContract.runtimeUseOccurrencesFor(binding, id, copy.source, copy.profileEligibility, copy.indexCarrier),
+			runtimeUseOccurrences: OcamlArrayReadContract.runtimeUseOccurrencesFor(binding, id, copy.source, copy.profileEligibility, copy.indexCarrier,
+				resultCarrier),
 			proofId: copy.proofId,
 			proofClaim: copy.proofClaim,
 			functionId: copy.functionId,

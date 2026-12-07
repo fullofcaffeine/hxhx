@@ -1,7 +1,7 @@
 {
   "model": "requirements-only-runtime-selection-shadow",
-  "runtimeSourceRevision": "sha256:38f07b3ddad0f85b3e1680c9a83c89201594769d8a9bc8554151077c2b6267a7",
-  "requirementRevision": "sha256:3a46cb3d3f297eeff64a4a9118c005e91482e22166f7b858cb7618cfee230079",
+  "runtimeSourceRevision": "sha256:b0278b0c35a6ee28e1e8bb3c7d3fb2e53ca8499dd1a66d7d0d71f4cdc333351a",
+  "requirementRevision": "sha256:51b616f45814bbfe3030fb0e45247fd4f9fded5b72baf9534225e36dfcde2666",
   "schemaVersion": 1,
   "selectionMode": "full",
   "exactComparisonStatus": "mismatch",
@@ -17,8 +17,8 @@
       {
         "module": "HxArray",
         "path": "HxArray.ml",
-        "sha256": "sha256:2668da4164ceaf3cd60589cf787fd86b5a24b79369ab8ff62292a9c55fa23bb6",
-        "bytes": 33504
+        "sha256": "sha256:49163ea631587c956e20d259915f3c842271835d3fb708af94867458204e3404",
+        "bytes": 35381
       },
       {
         "module": "HxBacktrace",
@@ -127,16 +127,16 @@
         "module": "HxArray",
         "reasons": [
           "requirement:array-literal-producer:c7c2fd3fcc0d7fba152b054a63214fd6:runtime:haxe-array-literal-construction",
-          "requirement:array-read:4168a4f5a0ee0c83f376dfdf3415696a:runtime:haxe-array-index-read",
-          "requirement:array-read:5928319fe264315fca78fcdd0b562b9c:runtime:haxe-array-index-read",
-          "requirement:array-read:5a14163a7aec5c265eb502fe7d969057:runtime:haxe-array-index-read",
-          "requirement:array-read:6db40579f7473857ba159e60b4164ef1:runtime:haxe-array-index-read",
-          "requirement:array-read:88a5fe1ea761cc6f4df1c3d0d9c0d1d0:runtime:haxe-array-index-read",
-          "requirement:array-read:9ec17711c5ee8910700a17223e8a5bcc:runtime:haxe-array-index-read",
-          "requirement:array-read:aaec37025816754b76bf65f52b75855f:runtime:haxe-array-index-read",
-          "requirement:array-read:ab33cfb265d9fe986da984acf0c3a4fd:runtime:haxe-array-index-read",
-          "requirement:array-read:dd49f44f52c9829d5b3977f7321145cf:runtime:haxe-array-index-read",
-          "requirement:array-read:e50dfa43e2163833843a4e53e93ebf29:runtime:haxe-array-index-read",
+          "requirement:array-read:1f98a54f334c6656c04471754ab151aa:runtime:haxe-array-index-read",
+          "requirement:array-read:527cf260206ca79f1f979676273bd54c:runtime:haxe-array-index-read",
+          "requirement:array-read:55bae5ece082cacff8e7a6dea4e2b068:runtime:haxe-array-index-read",
+          "requirement:array-read:571a51637ad7fba7ffc0fbe3f86377ce:runtime:haxe-array-index-read",
+          "requirement:array-read:670da15a7846a979621658b0323c8248:runtime:haxe-array-index-read",
+          "requirement:array-read:8db290896031d0b0bf4bbb361b974b56:runtime:haxe-array-index-read",
+          "requirement:array-read:cbec7e4daa9fbbe4a85d210031e809c6:runtime:haxe-array-index-read",
+          "requirement:array-read:d7bcacb37f405d91108d8000e692533c:runtime:haxe-array-index-read",
+          "requirement:array-read:d8438c243433353c42351a3e0f6f4476:runtime:haxe-array-index-read",
+          "requirement:array-read:fb1a36b965947206e4f45624d3648a3e:runtime:haxe-array-index-read",
           "requirement:call:1061610502f4bda591d10e6f:runtime:haxe-array:push",
           "requirement:call:131b1e5f9a5d29ccd27a4a5f:runtime:haxe-array:push",
           "requirement:call:16de57928dc9069f008a913c:runtime:haxe-array:push",
@@ -635,7 +635,7 @@
       "HxSys",
       "HxType"
     ],
-    "revision": "sha256:24088e84096404c494a6f61565b0a314ea41728c5cba02e0d47012f797f08819"
+    "revision": "sha256:d012e998f79c2afc701bfb3fa2ff0c19a9bd30af2ec1d44e3e40d37717261ada"
   },
   "profile": "portable",
   "message": "Explicit requirements do not yet select the same checked runtime source bytes. This mismatch blocks a hard cut, while the current compiler selection remains authoritative.",
@@ -663,8 +663,8 @@
       {
         "module": "HxArray",
         "path": "HxArray.ml",
-        "sha256": "sha256:2668da4164ceaf3cd60589cf787fd86b5a24b79369ab8ff62292a9c55fa23bb6",
-        "bytes": 33504
+        "sha256": "sha256:49163ea631587c956e20d259915f3c842271835d3fb708af94867458204e3404",
+        "bytes": 35381
       },
       {
         "module": "HxBacktrace",
@@ -1041,9 +1041,9 @@
       "Std",
       "haxe_CallStack"
     ],
-    "revision": "sha256:6eb6c1a27decf5e588b12a0bf910ca424581f792f6a8d3db7dfde9c1eecb65d9"
+    "revision": "sha256:c52e7d575cbf289a2ca67f007cbf95aee2523306a8fe208edbc19911d5ea30f1"
   },
-  "reportRevision": "sha256:a190ef7d6ad87f1401bba17f14dde4ca546b804c9f6862c790311a7bd7043796",
+  "reportRevision": "sha256:85735577f4ca4016e3a5ca8037ec9c4f4a79c04d5e2a45bb007f43b8365b0ede",
   "differences": {
     "currentOnlyRoots": [
       "Date",
@@ -1257,43 +1257,43 @@
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:4168a4f5a0ee0c83f376dfdf3415696a:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:1f98a54f334c6656c04471754ab151aa:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:5928319fe264315fca78fcdd0b562b9c:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:527cf260206ca79f1f979676273bd54c:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:5a14163a7aec5c265eb502fe7d969057:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:55bae5ece082cacff8e7a6dea4e2b068:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:6db40579f7473857ba159e60b4164ef1:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:571a51637ad7fba7ffc0fbe3f86377ce:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:88a5fe1ea761cc6f4df1c3d0d9c0d1d0:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:670da15a7846a979621658b0323c8248:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:9ec17711c5ee8910700a17223e8a5bcc:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:8db290896031d0b0bf4bbb361b974b56:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:aaec37025816754b76bf65f52b75855f:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:cbec7e4daa9fbbe4a85d210031e809c6:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:ab33cfb265d9fe986da984acf0c3a4fd:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:d7bcacb37f405d91108d8000e692533c:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:dd49f44f52c9829d5b3977f7321145cf:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:d8438c243433353c42351a3e0f6f4476:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
-        "reason": "requirement:array-read:e50dfa43e2163833843a4e53e93ebf29:runtime:haxe-array-index-read"
+        "reason": "requirement:array-read:fb1a36b965947206e4f45624d3648a3e:runtime:haxe-array-index-read"
       },
       {
         "module": "HxArray",
