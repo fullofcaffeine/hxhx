@@ -33,7 +33,7 @@
     {
       "module": "HxArray",
       "scope": "application",
-      "files": [{ "path": "HxArray.ml", "sha256": "2668da4164ceaf3cd60589cf787fd86b5a24b79369ab8ff62292a9c55fa23bb6" }],
+      "files": [{ "path": "HxArray.ml", "sha256": "49163ea631587c956e20d259915f3c842271835d3fb708af94867458204e3404" }],
       "dependencies": ["HxRuntime"],
       "duneLibraries": [],
       "profiles": ["metal", "portable"],

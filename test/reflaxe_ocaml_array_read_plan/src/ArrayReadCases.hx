@@ -44,4 +44,20 @@ class ArrayReadCases {
 			return values[index];
 		return -1;
 	}
+
+	public static function floatRead(values:Array<Float>):Float {
+		return values[2];
+	}
+
+	public static function boolRead(values:Array<Bool>):Bool {
+		return values[2];
+	}
+
+	public static function nullableIntRead(values:Array<Null<Int>>):Null<Int> {
+		return values[2];
+	}
+
+	public static function stringRead(values:Array<String>):String {
+		return values[2];
+	}
 }
