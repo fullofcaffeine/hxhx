@@ -7,3 +7,4 @@ g(named, 3, [4, 5])
 7
 (marker + 2)
 2.5
+pkg.Mod.member(1)

@@ -1694,6 +1694,10 @@ class CppTargetCore {
 	}
 
 	static function isCompileTimeMacroApiClass(packagePath:String, cls:HxClassDecl):Bool {
+		// `haxe.macro.MacroStringTools` exposes pure-Haxe runtime helpers (`toFieldExpr`,
+		// `toDotPath`, `toComplex`) outside `#if macro` (matching `JsTargetCore`).
+		if (packagePath == "haxe.macro" && sanitizeTypePath(typeBaseName(HxClassDecl.getName(cls))) == "MacroStringTools")
+			return false;
 		return packagePath == "haxe.macro";
 	}
 

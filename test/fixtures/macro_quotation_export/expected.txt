@@ -28,6 +28,14 @@ macro $a{xs}
   => ({ expr : EArrayDecl(xs), pos : { file : "Probe.txt", min : 8, max : 12 } } : haxe.macro.Expr)
 macro $b{es}
   => ({ expr : EBlock(es), pos : { file : "Probe.txt", min : 8, max : 12 } } : haxe.macro.Expr)
+macro $p{parts}
+  => (haxe.macro.MacroStringTools.toFieldExpr(parts) : haxe.macro.Expr)
+macro $p{parts}.foo
+  => ({ expr : EField(haxe.macro.MacroStringTools.toFieldExpr(parts), "foo", Normal), pos : { file : "Probe.txt", min : 8, max : 19 } } : haxe.macro.Expr)
+macro $p{parts}(1)
+  => ({ expr : ECall(haxe.macro.MacroStringTools.toFieldExpr(parts), [{ expr : EConst(CInt("1", null)), pos : { file : "Probe.txt", min : 16, max : 17 } }]), pos : { file : "Probe.txt", min : 8, max : 18 } } : haxe.macro.Expr)
+macro @:pos(p) $p{parts}
+  => (haxe.macro.MacroStringTools.toFieldExpr(parts) : haxe.macro.Expr)
 macro new pack.Mod.Sub()
   => ({ expr : ENew({ pack : ["pack"], name : "Mod", params : [], sub : "Sub" }, []), pos : { file : "Probe.txt", min : 6, max : 24 } } : haxe.macro.Expr)
 macro untyped 1

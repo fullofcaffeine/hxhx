@@ -89,7 +89,7 @@ class M14ProjectMacroReificationTest {
 		});
 		Sys.println("M14_PROJECT_MACRO_REIFICATION_ORACLE:PASS");
 
-		// 2. The reified result, computed natively.
+		// 2. The reified result, computed natively without macro-plugin classpaths.
 		final mainSource = "class Main {\n\tstatic function main():Void {\n\t\tProbe.main();\n\t}\n}\n";
 		final mainPath = src + "/Main.hx";
 		File.saveContent(mainPath, mainSource);

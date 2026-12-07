@@ -83,7 +83,6 @@ class M14MacroQuotationExportTest {
 			throw failures.length + " quotation(s) differ from upstream:\n" + failures.join("\n");
 		checkAuthoredParsePos();
 		expectExportFailure("macro class", "macro class Foo {}", "macro class");
-		expectExportFailure("package splice", "macro $p{parts}", "$p{}");
 		Sys.println("M14_MACRO_QUOTATION_EXPORT:PASS");
 	}
 }

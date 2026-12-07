@@ -20,6 +20,9 @@ enum MacroReificationHole {
 	/** `$v{value}`: a run-time value turned into a constant by its static type. */
 	ValueHole(payload:HxExpr);
 
+	/** `$p{parts}`: an `Array<String>` turned into an identifier / `EField` chain via `MacroStringTools.toFieldExpr`. */
+	PathHole(payload:HxExpr);
+
 	/** `new $tp(...)`: a `TypePath` value. */
 	TypePathHole(payload:HxExpr);
 
@@ -68,7 +71,7 @@ enum MacroReificationHole {
 	Expression metadata keeps its written name (`@:meta` against `@meta`) and becomes
 	`EMeta({name, params, pos}, e)`; `@:pos(p)` sets the positions instead.
 
-	Not lowered yet (explicit errors): `$p{}`, the syntax `MacroSyntaxExport` cannot export
+	Not lowered yet (explicit errors): the syntax `MacroSyntaxExport` cannot export
 	(switch), and `macro class` in a macro module;
 	outside one, `macro class` keeps the parser's placeholder object for bring-up code.
 **/
@@ -228,7 +231,7 @@ class MacroReificationLowering {
 					case "__hxhx_macro_block_splice": hole(BlockHole(payload(marker, arguments)));
 					case "__hxhx_macro_a_splice": hole(ArrayHole(payload(marker, arguments)));
 					case "__hxhx_macro_v_splice": hole(ValueHole(payload(marker, arguments)));
-					case "__hxhx_macro_p_splice": throw error(exporting ? "`$p{}` is not exported yet" : "`$p{}` is not lowered yet");
+					case "__hxhx_macro_p_splice": hole(PathHole(payload(marker, arguments)));
 					case "__hxhx_macro_if":
 						if (arguments.length != 3)
 							throw error("a quoted `if` requires a condition and a branch");
