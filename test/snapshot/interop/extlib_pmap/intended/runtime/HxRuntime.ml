@@ -231,12 +231,6 @@ let nullable_float_unwrap (v : Obj.t) : float =
   else
     Obj.obj v
 
-let nullable_bool_unwrap (v : Obj.t) : bool =
-  if is_null v then
-    failwith "Null<Bool> unwrap"
-  else
-    unbox_bool_or_obj v
-
 let tags_has (tags : string list) (tag : string) : bool =
   Stdlib.List.exists (fun t -> t = tag) tags
 

@@ -81,7 +81,7 @@ All six original failure classes in this matrix now pass:
 Passing this 239-cell matrix does not close every conversion boundary in `reflaxe.ocaml`. Open
 follow-up work outside the matrix:
 
-- `haxe_ocaml-9cqxj.2` Steps 7–8: `nullable_bool_unwrap` cleanup and bootstrap snapshot import.
+- `haxe_ocaml-9cqxj.2` Step 8: bootstrap snapshot import (Step 7 `nullable_bool_unwrap` cleanup is done).
 - `haxe_ocaml-9cqxj.1`: post-construction writes to generic class fields.
 - `haxe_ocaml-9cqxj.5`: calls through nullable function values (`Null<A->B>`).
 - `haxe_ocaml-9cqxj.7`: remaining generic field read patterns outside `Holder<T>.value`.
