@@ -59,6 +59,13 @@ class M14ExtractorPatternParseTest {
 			case _:
 				throw "nested extractor: got " + nested;
 		}
+		// Capture assignment binds outside extractor arrows (`x = (f(_) => 2)`), while explicit
+		// parentheses, equality comparisons, and bare arrows still parse as extractors.
+		expectPattern("x = f(_) => 2:", PCapture("x", PExtractor("f(_)", PInt(2))));
+		expectExtractor("(x = f(_)) => 2:", "(x = f(_))", PInt(2));
+		expectExtractor("x == 1 => true:", "x == 1", PBool(true));
+		expectExtractor("x => 1:", "x", PInt(1));
+		expectPattern("(a(_) => 1) | (b(_) => 2):", POr([PExtractor("a(_)", PInt(1)), PExtractor("b(_)", PInt(2))]));
 
 		Sys.println("M14_EXTRACTOR_PATTERN_PARSE:PASS");
 	}

@@ -63,6 +63,45 @@ class M14MacroQuotationExportTest {
 			throw label + " error missing `" + expectedSubstring + "`, got: " + caught;
 	}
 
+	static function checkExtractorPositionsAndNonQuoted():Void {
+		// Non-quoted switch export keeps `$fn` as a plain identifier (`inMacroQuote == false`).
+		final nonQuotedSource = "switch (x) { case $fn(_) => 0: 1; }";
+		final nonQuotedPos = new MacroSyntaxPositions("NonQuoted.hx");
+		final nonQuotedExported = new MacroSyntaxExport(nonQuotedPos).quotation(HxParser.parseExprText(nonQuotedSource),
+			{file: "NonQuoted.hx", min: 100, max: 100});
+		final nonQuotedPrinted = StringTools.replace(StringTools.replace(new haxe.macro.Printer().printExpr(nonQuotedExported), "\n", " "), "\t", "");
+		if (nonQuotedPrinted.indexOf("case $fn(_) => 0:") < 0)
+			throw "non-quoted extractor must keep `$fn` as identifier, got: " + nonQuotedPrinted;
+
+		// Reparsed extractor nodes must inherit the enclosing arm position, never 0-based slice offsets.
+		final padded = "/* padding */ (switch (x) { case (_ : Int) => 0: 1; case (f(_)) => 0: 2; })";
+		final positions = new MacroSyntaxPositions("Padded.hx");
+		final exported = new MacroSyntaxExport(positions).argument(HxParser.parseExprText(padded), 0);
+		if (positions.resolve({file: "Padded.hx", min: 0, max: 0}) != null)
+			throw "extractor reparse polluted call positions with slice-relative offset 0";
+		function requireAllAt(expr:Expr, expected:Position, label:String):Void {
+			final actual:hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition = cast expr.pos;
+			final want:hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition = cast expected;
+			if (actual.file != want.file || actual.min != want.min || actual.max != want.max)
+				throw label + " leaked position " + actual.min + ".." + actual.max + " instead of " + want.min + ".." + want.max;
+			haxe.macro.ExprTools.iter(expr, child -> requireAllAt(child, expected, label));
+		}
+		switch exported.expr {
+			case EParenthesis({expr: ESwitch(_, cases, _)}):
+				if (cases.length != 2)
+					throw "expected 2 extractor cases in padded switch";
+				for (index in 0...cases.length) {
+					final armPos = cases[index].expr.pos;
+					final armInfo:hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition = cast armPos;
+					if (armInfo.min <= 0)
+						throw "expected positive arm position for padded case " + index;
+					requireAllAt(cases[index].values[0], armPos, "padded extractor case " + index);
+				}
+			case _:
+				throw "expected parenthesized ESwitch in padded extractor check";
+		}
+	}
+
 	static function main():Void {
 		final lines = File.getContent(FIXTURE + "/expected.txt").split("\n").filter(line -> line.length > 0);
 		if (lines.length == 0 || lines.length % 2 != 0)
@@ -82,6 +121,7 @@ class M14MacroQuotationExportTest {
 		if (failures.length > 0)
 			throw failures.length + " quotation(s) differ from upstream:\n" + failures.join("\n");
 		checkAuthoredParsePos();
+		checkExtractorPositionsAndNonQuoted();
 		expectExportFailure("macro class", "macro class Foo {}", "macro class");
 		Sys.println("M14_MACRO_QUOTATION_EXPORT:PASS");
 	}

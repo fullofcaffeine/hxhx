@@ -11,3 +11,4 @@
 (switch x { case 10, 11: case 12 if (flag): case 13: }) | 2:none,1+guard:none,1:none default:none
 (switch x {  }) |  default:none
 (switch x {  default: }) |  default:empty
+(switch (x) { case (a(_) => 1) | (b(_) => 2):{ 0; }; case x = f(_) => 2:{ x; }; case (_ + 1) * 2 => 0:{ 1; }; case f(-(a + b)) => 0:{ 2; }; case ~/a/b/i.match(_) => true:{ 3; }; case ((_ : Int)) => 0:{ 4; }; case (a => b) => c:{ c; }; }) | 1:body,1:body,1:body,1:body,1:body,1:body,1:body default:none

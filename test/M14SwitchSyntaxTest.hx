@@ -153,6 +153,18 @@ class M14SwitchSyntaxTest {
 			"empty switch must have 0 arms and null defaultArm");
 		require(unwrapSwitch(importedList[12]).patterns.length == 1 && unwrapSwitch(importedList[12]).defaultArm == 0,
 			"default-only switch must have 1 arm with defaultArm == 0");
+		// Case 13 (extractor grouping, precedence, regex escaping, and `x = f(_) => 2` capture).
+		final extractorSwitch = unwrapSwitch(importedList[13]);
+		switch extractorSwitch.patterns[0] {
+			case POr([PExtractor("a(_)", PInt(1)), PExtractor("b(_)", PInt(2))], null):
+			case other:
+				throw "expected POr of two PExtractors for (a(_) => 1) | (b(_) => 2), got " + Std.string(other);
+		}
+		switch extractorSwitch.patterns[1] {
+			case PCapture("x", PExtractor("f(_)", PInt(2))):
+			case other:
+				throw "expected PCapture(x, PExtractor(f(_), 2)) for x = f(_) => 2, got " + Std.string(other);
+		}
 		// Verify authored `case var y:` exports complete `Var` struct fields matching Haxe 4.3.7.
 		final varSwitchPos = new MacroSyntaxPositions(root + "/Main.hx");
 		final varSwitchExported = new MacroSyntaxExport(varSwitchPos).argument(found[7], 0);

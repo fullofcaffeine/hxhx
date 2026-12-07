@@ -273,6 +273,7 @@ class MacroSyntaxImport {
 				PEnumExtract(name, [for (argument in arguments) patternOf(argument)], bareWildcardSuffix);
 			case EBinop(OpOr, left, right): POr(alternatives(left).concat(alternatives(right)));
 			case EBinop(OpAssign, left, inner): assignCapturePattern(left, inner);
+			case EBinop(OpArrow, extractor, result): PExtractor(extractorText(extractor, EXTRACTOR_PREC_ASSIGN + 1), patternOf(result));
 			case EVars(variables):
 				if (variables == null || variables.length != 1)
 					throw failure("a `var` case pattern must declare one variable");
@@ -313,6 +314,259 @@ class MacroSyntaxImport {
 			case EConst(CInt(text, null)): integerPattern(text, true);
 			case EConst(CFloat(text, null)): floatPattern(text, true);
 			case _: throw failure("only numeric literals can be negated in a case pattern");
+		};
+	}
+
+	static inline final EXTRACTOR_PREC_ASSIGN = 1;
+	static inline final EXTRACTOR_PREC_TERNARY = 2;
+	static inline final EXTRACTOR_PREC_OR_COAL = 3;
+	static inline final EXTRACTOR_PREC_BOOL_AND = 4;
+	static inline final EXTRACTOR_PREC_INTERVAL = 5;
+	static inline final EXTRACTOR_PREC_EQUALITY = 6;
+	static inline final EXTRACTOR_PREC_COMPARE_BITWISE = 7;
+	static inline final EXTRACTOR_PREC_ADD = 8;
+	static inline final EXTRACTOR_PREC_MULT = 9;
+	static inline final EXTRACTOR_PREC_MOD = 10;
+	static inline final EXTRACTOR_PREC_IS = 11;
+	static inline final EXTRACTOR_PREC_UNARY = 12;
+	static inline final EXTRACTOR_PREC_POSTFIX = 13;
+	static inline final EXTRACTOR_PREC_PRIMARY = 14;
+
+	static function extractorBinopPrec(op:Binop):Int {
+		return switch op {
+			case OpArrow | OpAssign | OpAssignOp(_): EXTRACTOR_PREC_ASSIGN;
+			case OpBoolOr | OpNullCoal: EXTRACTOR_PREC_OR_COAL;
+			case OpBoolAnd: EXTRACTOR_PREC_BOOL_AND;
+			case OpInterval | OpIn: EXTRACTOR_PREC_INTERVAL;
+			case OpEq | OpNotEq: EXTRACTOR_PREC_EQUALITY;
+			case OpLt | OpLte | OpGt | OpGte | OpOr | OpAnd | OpXor | OpShl | OpShr | OpUShr: EXTRACTOR_PREC_COMPARE_BITWISE;
+			case OpAdd | OpSub: EXTRACTOR_PREC_ADD;
+			case OpMult | OpDiv: EXTRACTOR_PREC_MULT;
+			case OpMod: EXTRACTOR_PREC_MOD;
+		};
+	}
+
+	static function isRightAssocExtractorBinop(op:Binop):Bool {
+		return switch op {
+			case OpArrow | OpAssign | OpAssignOp(_): true;
+			case _: false;
+		};
+	}
+
+	/**
+		Upstream Haxe separates relational, bitwise, shift, and null-coalescing tiers that
+		`HxParser.binopPrec` shares. Wrapping a left operand that binds looser upstream ensures
+		both `HxParser` and upstream Haxe re-parse the same tree.
+	**/
+	static function needsSamePrecLeftParens(parent:Binop, left:Null<Expr>):Bool {
+		if (left == null || left.expr == null)
+			return false;
+		final leftOp = switch left.expr {
+			case EBinop(op, _, _): op;
+			case _: return false;
+		};
+		return switch [parent, leftOp] {
+			case [OpBoolOr, OpNullCoal]: true;
+			case [OpOr | OpAnd | OpXor | OpShl | OpShr | OpUShr, OpLt | OpLte | OpGt | OpGte]: true;
+			case [OpShl | OpShr | OpUShr, OpOr | OpAnd | OpXor]: true;
+			case _: false;
+		};
+	}
+
+	/**
+		Render the left-hand expression of a switch extractor pattern (`e => p`) back to source text
+		for `HxSwitchPattern.PExtractor`. Preserves grouping according to operator precedence and
+		associativity (`minPrec`) so re-parsing recovers the same tree, and fails closed on forms
+		that have no compact source spelling here.
+	**/
+	static function extractorText(expression:Null<Expr>, minPrec:Int = 0):String {
+		if (expression == null || expression.expr == null)
+			throw failure("an extractor pattern is missing its extractor expression");
+		final shape:ExprDef = expression.expr;
+		var nodePrec = EXTRACTOR_PREC_PRIMARY;
+		final rendered = switch shape {
+			case EConst(CIdent(name)):
+				if (StringTools.startsWith(name, HxRootedPath.PREFIX))
+					throw failure("rooted identifier `" + name + "` cannot appear in an extractor pattern");
+				name;
+			case EConst(CInt(value, suffix)):
+				if (value == null)
+					throw failure("an extractor integer literal is missing its digits");
+				if (StringTools.startsWith(value, "-"))
+					nodePrec = EXTRACTOR_PREC_UNARY;
+				suffix == null ? value : value + suffix;
+			case EConst(CFloat(value, suffix)):
+				if (value == null)
+					throw failure("an extractor float literal is missing its digits");
+				if (StringTools.startsWith(value, "-"))
+					nodePrec = EXTRACTOR_PREC_UNARY;
+				suffix == null ? value : value + suffix;
+			case EConst(CString(value, kind)):
+				quoteStringText(value, kind == SingleQuotes ? "'" : "\"");
+			case EConst(CRegexp(pattern, options)):
+				"~/" + escapeRegexPattern(pattern) + "/" + (options == null ? "" : options);
+			case EField(owner, field, kind):
+				nodePrec = EXTRACTOR_PREC_POSTFIX;
+				extractorText(owner, EXTRACTOR_PREC_POSTFIX) + (kind == Safe ? "?." : ".") + field;
+			case ECall(callee, arguments):
+				if (arguments == null)
+					throw failure("an extractor call is missing its argument list");
+				nodePrec = EXTRACTOR_PREC_POSTFIX;
+				extractorText(callee, EXTRACTOR_PREC_POSTFIX) + "(" + [for (argument in arguments) extractorText(argument, 0)].join(", ") + ")";
+			case EParenthesis(inner):
+				if (inner != null && inner.expr != null) switch (inner.expr) {
+					case ECheckType(value, hint):
+						"(" + extractorText(value, 0) + " : " + typeText(hint) + ")";
+					case _:
+						"(" + extractorText(inner, 0) + ")";
+				} else "(" + extractorText(inner, 0) + ")";
+			case EArray(array, index):
+				nodePrec = EXTRACTOR_PREC_POSTFIX;
+				extractorText(array, EXTRACTOR_PREC_POSTFIX) + "[" + extractorText(index, 0) + "]";
+			case EArrayDecl(items):
+				if (items == null)
+					throw failure("an extractor array literal is missing its element list");
+				"[" + [for (item in items) extractorText(item, 0)].join(", ") + "]";
+			case EObjectDecl(fields):
+				if (fields == null)
+					throw failure("an extractor object literal is missing its field list");
+				final entries = new Array<String>();
+				for (field in fields) {
+					if (field == null)
+						throw failure("an extractor object field is missing");
+					final key = field.quotes == Quoted ? quoteStringText(field.field, "\"") : field.field;
+					entries.push(key + ": " + extractorText(field.expr, 0));
+				}
+				"{" + entries.join(", ") + "}";
+			case EBinop(op, left, right):
+				final token = binopToken(op);
+				nodePrec = extractorBinopPrec(op);
+				switch op {
+					case OpInterval:
+						extractorText(left, EXTRACTOR_PREC_POSTFIX) + token + extractorText(right, nodePrec + 1);
+					case OpIn:
+						extractorText(left, EXTRACTOR_PREC_POSTFIX) + " " + token + " " + extractorText(right, EXTRACTOR_PREC_TERNARY + 1);
+					case _:
+						final rightAssoc = isRightAssocExtractorBinop(op);
+						final leftMin = rightAssoc || needsSamePrecLeftParens(op, left) ? nodePrec + 1 : nodePrec;
+						final rightMin = rightAssoc ? nodePrec : nodePrec + 1;
+						extractorText(left, leftMin) + " " + token + " " + extractorText(right, rightMin);
+				}
+			case EUnop(op, postFix, inner):
+				final token = unopText(op);
+				if (postFix) {
+					nodePrec = EXTRACTOR_PREC_POSTFIX;
+					final nestedPostfix = inner != null && inner.expr != null && inner.expr.match(EUnop(_, true, _));
+					final operand = nestedPostfix ? "(" + extractorText(inner, 0) + ")" : extractorText(inner, EXTRACTOR_PREC_POSTFIX);
+					operand + token;
+				} else {
+					nodePrec = EXTRACTOR_PREC_UNARY;
+					var operand = extractorText(inner, EXTRACTOR_PREC_UNARY);
+					if (((op == OpNeg || op == OpDecrement) && StringTools.startsWith(operand, "-"))
+						|| (op == OpIncrement && StringTools.startsWith(operand, "+")))
+						operand = "(" + operand + ")";
+					token + operand;
+				}
+			case ETernary(condition, whenTrue, whenFalse):
+				nodePrec = EXTRACTOR_PREC_TERNARY;
+				extractorText(condition, EXTRACTOR_PREC_TERNARY + 1)
+				+ " ? "
+				+ extractorText(whenTrue, 0)
+				+ " : "
+				+ extractorText(whenFalse, EXTRACTOR_PREC_TERNARY);
+			case ECast(inner, hint):
+				if (hint == null) {
+					nodePrec = EXTRACTOR_PREC_UNARY;
+					"cast " + extractorText(inner, EXTRACTOR_PREC_UNARY);
+				} else {
+					"cast(" + extractorText(inner, 0) + ", " + typeText(hint) + ")";
+				}
+			case ECheckType(inner, hint):
+				"(" + extractorText(inner, 0) + " : " + typeText(hint) + ")";
+			case EIs(inner, hint):
+				nodePrec = EXTRACTOR_PREC_IS;
+				extractorText(inner, EXTRACTOR_PREC_IS) + " is " + typeText(hint);
+			case ENew(path, arguments):
+				if (arguments == null)
+					throw failure("an extractor constructor call is missing its argument list");
+				"new "
+				+ typePathText(path)
+				+ "("
+				+ [for (argument in arguments) extractorText(argument, 0)].join(", ") + ")";
+			case _:
+				throw failure("extractor pattern expression `" + Std.string(shape) + "` has no parser form yet");
+		};
+		return nodePrec < minPrec ? "(" + rendered + ")" : rendered;
+	}
+
+	static function escapeRegexPattern(pattern:Null<String>):String {
+		if (pattern == null)
+			throw failure("an extractor regular expression is missing its pattern");
+		final out = new StringBuf();
+		var backslashes = 0;
+		for (index in 0...pattern.length) {
+			final ch = pattern.charAt(index);
+			switch ch {
+				case "\\":
+					backslashes++;
+					out.add(ch);
+				case "/":
+					if (backslashes % 2 == 1)
+						throw failure("extractor regular expression pattern cannot be represented as a regex literal");
+					backslashes = 0;
+					out.add("\\/");
+				case "\n":
+					backslashes = 0;
+					out.add("\\n");
+				case "\r":
+					backslashes = 0;
+					out.add("\\r");
+				case "\t":
+					backslashes = 0;
+					out.add("\\t");
+				case _:
+					backslashes = 0;
+					out.add(ch);
+			}
+		}
+		if (backslashes % 2 == 1)
+			throw failure("extractor regular expression pattern cannot end with an unescaped backslash");
+		return out.toString();
+	}
+
+	static function quoteStringText(value:String, quote:String):String {
+		final out = new StringBuf();
+		out.add(quote);
+		for (index in 0...value.length) {
+			final ch = value.charAt(index);
+			switch ch {
+				case "\\":
+					out.add("\\\\");
+				case "\n":
+					out.add("\\n");
+				case "\r":
+					out.add("\\r");
+				case "\t":
+					out.add("\\t");
+				case _:
+					if (ch == quote)
+						out.add("\\" + quote)
+					else
+						out.add(ch);
+			}
+		}
+		out.add(quote);
+		return out.toString();
+	}
+
+	static function unopText(op:Unop):String {
+		return switch op {
+			case OpIncrement: "++";
+			case OpDecrement: "--";
+			case OpNot: "!";
+			case OpNeg: "-";
+			case OpNegBits: "~";
+			case OpSpread: "...";
 		};
 	}
 

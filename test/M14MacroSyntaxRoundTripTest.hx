@@ -565,8 +565,110 @@ class M14MacroSyntaxRoundTripTest {
 		});
 	}
 
+	/**
+		Quoted comprehensions (`[for (...)]`, `[while (...)]`, legacy `EArrayComprehension`) and
+		switch extractor patterns (`case _.length => 0:`) export to upstream's public macro tree
+		and round-trip cleanly through `MacroSyntaxImport` (`haxe_ocaml-9sj5p.5.5`).
+	**/
+	static function comprehensionsAndExtractors():Void {
+		final file = ".tmp/m14_comprehensions_extractors.hx";
+		final cases = [
+			"[for (x in xs) x * 2]",
+			"[for (x in xs) if (x > 0) x * 2]",
+			"[for (i in 0...3) for (j in 0...2) i + j]",
+			"[for (k => v in m) k => v]",
+			"[for (x in xs) (k => v)]",
+			"[for (x in xs) ((k => v))]",
+			"[while (c) next()]",
+			"switch (x) { case _.length => 0: 1; case f(_) => A(v): v; default: 2; }",
+			"switch (x) { case (a(_) => 1) | (b(_) => 2): 0; }",
+			"switch (x) { case (_ + 1) * 2 => 0: 1; case -(a + b) => 0: 2; }",
+			"switch (x) { case ~/a\\/b/i.match(_) => true: 1; }",
+			"switch (x) { case (_ : Int) => 0: 1; case (f(_)) => 0: 2; }",
+			"switch (x) { case x = f(_) => 2: x; case (a => b) => c: c; }"
+		];
+		sys.FileSystem.createDirectory(".tmp");
+		for (text in cases) {
+			sys.io.File.saveContent(file, text);
+			final parsed = HxParser.parseExprText(text);
+			final wrapped = HxExpr.ESourceGroup([parsed], new HxPos(0, 1, 1));
+			roundTrip(file, wrapped);
+		}
+		// Direct legacy `EArrayComprehension` export (guarded and unguarded).
+		final pos:Position = {file: file, min: 0, max: 0};
+		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(file));
+		final unguarded = exporter.quotation(EArrayComprehension("x", EIdent("xs"), null, EBinop("*", EIdent("x"), EInt(2))), pos);
+		switch unguarded.expr {
+			case EArrayDecl([
+				{expr: EFor({expr: EBinop(OpIn, {expr: EConst(CIdent("x"))}, {expr: EConst(CIdent("xs"))})}, {expr: EBinop(OpMult, _, _)})}
+			]):
+			case _:
+				throw "unguarded EArrayComprehension export mismatch: " + Std.string(unguarded.expr);
+		}
+		final guarded = exporter.quotation(EArrayComprehension("x", EIdent("xs"), EBinop(">", EIdent("x"), EInt(0)), EIdent("x")), pos);
+		switch guarded.expr {
+			case EArrayDecl([
+				{
+					expr: EFor({expr: EBinop(OpIn, {expr: EConst(CIdent("x"))}, {expr: EConst(CIdent("xs"))})},
+						{expr: EIf({expr: EBinop(OpGt, _, _)}, {expr: EConst(CIdent("x"))}, null)})
+				}
+			]):
+			case _:
+				throw "guarded EArrayComprehension export mismatch: " + Std.string(guarded.expr);
+		}
+		// Synthetic macro-built extractor patterns without explicit EParenthesis must preserve precedence
+		// and escape regex slashes on import so re-export recovers the exact tree.
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(file));
+		inline function mk(def:ExprDef):Expr
+			return {expr: def, pos: pos};
+		function importSingleExtractor(patternExpr:Expr):HxSwitchPattern {
+			final sw = mk(ESwitch(mk(EConst(CIdent("x"))), [{values: [patternExpr], guard: null, expr: mk(EConst(CInt("1", null)))}], null));
+			return switch importer.result(sw) {
+				case ESwitch(_, [pat], _, _): pat;
+				case other: throw "expected ESwitch, got " + Std.string(other);
+			};
+		}
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow,
+			mk(EBinop(OpMult, mk(EBinop(OpAdd, mk(EConst(CIdent("_"))), mk(EConst(CInt("1", null))))), mk(EConst(CInt("2", null))))),
+			mk(EConst(CInt("0", null))))))) == Std.string(HxSwitchPattern.PExtractor("(_ + 1) * 2", PInt(0))),
+			"extractorText must parenthesize low-precedence left binop operand");
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow,
+			mk(EUnop(OpNeg, false, mk(EBinop(OpAdd, mk(EConst(CIdent("a"))), mk(EConst(CIdent("b"))))))),
+			mk(EConst(CInt("0", null))))))) == Std.string(HxSwitchPattern.PExtractor("-(a + b)", PInt(0))),
+			"extractorText must parenthesize binop inside prefix unop");
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow, mk(EBinop(OpArrow, mk(EConst(CIdent("a"))), mk(EConst(CIdent("b"))))),
+			mk(EConst(CIdent("c"))))))) == Std.string(HxSwitchPattern.PExtractor("(a => b)", PBind("c"))),
+			"extractorText must parenthesize left-nested OpArrow");
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow,
+			mk(EBinop(OpArrow, mk(EBinop(OpArrow, mk(EConst(CIdent("a"))), mk(EConst(CIdent("b"))))), mk(EConst(CIdent("c"))))),
+			mk(EConst(CIdent("d"))))))) == Std.string(HxSwitchPattern.PExtractor("((a => b) => c)", PBind("d"))),
+			"extractorText must parenthesize deeply left-nested OpArrow");
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow, mk(EConst(CRegexp("a/b", "i"))),
+			mk(EConst(CInt("0", null))))))) == Std.string(HxSwitchPattern.PExtractor("~/a\\/b/i", PInt(0))),
+			"extractorText must escape '/' inside CRegexp");
+		requireFailure("unrepresentable trailing backslash regex", "macro syntax import:", "unescaped backslash",
+			() -> importSingleExtractor(mk(EBinop(OpArrow, mk(EConst(CRegexp("a\\", "i"))), mk(EConst(CInt("0", null)))))));
+		// Unprintable extractor expression fails closed on import.
+		requireFailure("unprintable extractor expression", "macro syntax import:", "extractor pattern expression", () -> importer.result({
+			expr: ESwitch({expr: EConst(CIdent("x")), pos: pos}, [
+				{
+					values: [
+						{
+							expr: EBinop(OpArrow, {expr: EBlock([]), pos: pos}, {expr: EConst(CInt("0", null)), pos: pos}),
+							pos: pos
+						}
+					],
+					guard: null,
+					expr: {expr: EConst(CInt("1", null)), pos: pos}
+				}
+			], null),
+			pos: pos
+		}));
+	}
+
 	static function main():Void {
 		expressionMetadata();
+		comprehensionsAndExtractors();
 		markupLiterals();
 		anonymousMethodFields();
 		integerConstantImport();
