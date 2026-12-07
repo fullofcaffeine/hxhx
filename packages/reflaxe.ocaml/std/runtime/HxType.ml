@@ -342,7 +342,7 @@ let createEnum (e : Obj.t) (ctor_name : string) (params : Obj.t HxArray.t) : Obj
   else if is_type_value enum_marker e then
     let enum_name = type_value_name enum_marker e in
     match Hashtbl.find_opt enum_ctor_fns (enum_ctor_key enum_name ctor_name) with
-    | Some f -> f params
+    | Some f -> HxEnum.box_if_needed enum_name (f params)
     | None -> HxRuntime.hx_null
   else
     HxRuntime.hx_null

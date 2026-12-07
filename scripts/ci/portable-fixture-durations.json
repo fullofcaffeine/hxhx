@@ -230,6 +230,7 @@
     "sys_thread_bucket01_basic": 39,
     "sys_thread_bucket02_tls": 51,
     "target_literal_carrier_module": 65,
+    "type_create_enum_boxed": 47,
     "type_getclass_basic": 33,
     "type_getclass_dynamic_token": 47,
     "type_of_runtime_use": 104,

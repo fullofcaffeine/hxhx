@@ -1,0 +1,8 @@
+dyn_str=Rect(4,5)|Dot|Circle(3.5)
+dyn_ctor=Rect|Dot|Circle
+dyn_enum=true,true,Shape
+dyn_params=4,5|0
+dyn_eq=true,true,true
+typed=rect:6x7|dot|circle:1.5
+cast_dyn=rect:4x5
+enum_val=Rect|Rect(8,9)
