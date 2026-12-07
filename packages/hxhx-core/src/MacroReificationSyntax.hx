@@ -430,11 +430,29 @@ class MacroReificationSyntax {
 		return hole != null && holeOf(hole) != null && holeOf(hole).match(ComplexTypeHole(_));
 	}
 
-	/** `new $tp()` names its placeholder in `TypePath.name`; the authored `tp` expression replaces the record. */
+	/**
+		`new $tp()` names its placeholder in `TypePath.name`; the authored `tp` expression replaces
+		the record. When explicit type arguments follow (`new $tp<Int>()`), upstream Haxe 4.3.7
+		preserves `tp.pack`, `tp.name`, and `tp.sub` and supplies the written `params`.
+	**/
 	function typePath(value:TypePath):HxExpr {
-		switch holeOf(value.name) {
-			case TypePathHole(payload):
-				return payload;
+		final directHole = holeOf(value.name);
+		final parameterizedTypeHole = directHole == null
+			&& value.pack.length == 0
+			&& value.sub == null
+			&& value.params != null
+			&& value.params.length > 0 ? holeOf(typeHoleName(value.name)) : null;
+		final hole = directHole != null ? directHole : parameterizedTypeHole;
+		switch hole {
+			case TypePathHole(payload) | ComplexTypeHole(payload):
+				if (value.params == null || value.params.length == 0)
+					return payload;
+				return record(["pack", "name", "sub", "params"], [
+					EField(payload, "pack"),
+					EField(payload, "name"),
+					EField(payload, "sub"),
+					list([for (p in value.params) typeParam(p)])
+				]);
 			case null:
 			case _:
 				throw "macro reification: only a `TypePath` value can be spliced into `new`";

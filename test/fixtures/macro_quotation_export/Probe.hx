@@ -28,6 +28,8 @@ class Probe {
 		"macro if (c) a else b",
 		"macro o.$field",
 		"macro new $tp()",
+		"macro new $tp<Int>()",
+		"macro new $tp<Int, String>(1)",
 		"macro @:pos(p) 1",
 		"macro @:pos(p) $v{x}",
 		"macro function(x:Int) return x",
