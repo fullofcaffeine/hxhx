@@ -307,7 +307,7 @@ let _winMetaCharactersOcaml = Obj.magic (let __arr_194 = HxArray.create () in (
 ))
 
 let _quoteWinArgOcaml = fun (argument : string) (escapeMetaCharacters : bool) -> (let quoted = ref (let __string_part_173 = "\"" in let __string_part_174 = HxString.toStdString (HxArray.join (let __string_receiver_171 = argument in let __string_argument_0_172 = "\"" in HxString.split __string_receiver_171 __string_argument_0_172) "\\\"" (HxString.toStdString)) in let __string_part_175 = "\"" in (__string_part_173 ^ __string_part_174) ^ __string_part_175 : string) in (
-  ignore (if escapeMetaCharacters then ignore (let _g = ref 0 in let _g1 = _winMetaCharactersOcaml in while !_g < HxArray.length _g1 do ignore (let charCode = let __array_read_receiver_176 = _g1 in let __array_read_index_177 = !_g in HxArray.get __array_read_receiver_176 __array_read_index_177 in (
+  ignore (if escapeMetaCharacters then ignore (let _g = ref 0 in let _g1 = _winMetaCharactersOcaml in while !_g < HxArray.length _g1 do ignore (let charCode = let __array_read_receiver_176 = _g1 in let __array_read_index_177 = !_g in HxArray.get_int __array_read_receiver_176 __array_read_index_177 in (
     ignore (let __old_178 = !_g in let __new_179 = HxInt.add __old_178 1 in (
       ignore (_g := __new_179);
       __new_179

@@ -62,6 +62,6 @@ let getBytes = fun self () -> let out = Obj.magic (let __bytes_producer_arg_0_35
   ignore (while !_g < _g1 do ignore (let i = let __old_36 = !_g in let __new_37 = HxInt.add __old_36 1 in (
     ignore (_g := __new_37);
     __old_36
-  ) in let __bytes_access_receiver_38 = out in let __bytes_access_arg_0_39 = i in let __bytes_access_arg_1_40 = let __array_read_receiver_41 = (Obj.magic self : t).b in let __array_read_index_42 = i in HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42 in HxBytes.set __bytes_access_receiver_38 __bytes_access_arg_0_39 __bytes_access_arg_1_40) done);
+  ) in let __bytes_access_receiver_38 = out in let __bytes_access_arg_0_39 = i in let __bytes_access_arg_1_40 = let __array_read_receiver_41 = (Obj.magic self : t).b in let __array_read_index_42 = i in HxArray.get_int (Obj.magic __array_read_receiver_41) __array_read_index_42 in HxBytes.set __bytes_access_receiver_38 __bytes_access_arg_0_39 __bytes_access_arg_1_40) done);
   out
 )

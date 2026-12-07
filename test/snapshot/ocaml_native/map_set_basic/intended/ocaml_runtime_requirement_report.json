@@ -1,7 +1,7 @@
 {
   "model": "recorded-ocaml-runtime-requirements",
   "runtimeVersion": "1",
-  "runtimeSourceRevision": "sha256:38f07b3ddad0f85b3e1680c9a83c89201594769d8a9bc8554151077c2b6267a7",
+  "runtimeSourceRevision": "sha256:b0278b0c35a6ee28e1e8bb3c7d3fb2e53ca8499dd1a66d7d0d71f4cdc333351a",
   "compilerObservationGranularity": "module-name-only",
   "runtimeSources": [
     {
@@ -37,8 +37,8 @@
       "files": [
         {
           "path": "HxArray.ml",
-          "sha256": "sha256:2668da4164ceaf3cd60589cf787fd86b5a24b79369ab8ff62292a9c55fa23bb6",
-          "bytes": 33504
+          "sha256": "sha256:49163ea631587c956e20d259915f3c842271835d3fb708af94867458204e3404",
+          "bytes": 35381
         }
       ],
       "profiles": [
@@ -289,7 +289,7 @@
     "HxString",
     "HxType"
   ],
-  "requirementRevision": "sha256:857af6ef3e656454203c261ede58e39a35ffbeb3cf2db748e799e2fab2996133",
+  "requirementRevision": "sha256:66d720cf31cc922fbca934a2384f6d592744698c8fed7c71877e5d78cad54429",
   "schemaVersion": 5,
   "selectionMode": "full",
   "authorityStatus": "partial",
@@ -749,18 +749,44 @@
       "rootModules": [
         "HxArray"
       ],
-      "id": "array-read:1314ac508d5e6785588b33d1f9ba1267:runtime:haxe-array-index-read",
+      "id": "array-read:0c917015c76a8a111f87e2e4bcb631d3:runtime:haxe-array-index-read",
       "source": {
-        "min": 3310,
-        "max": 3555,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/NativeStackTrace.hx"
+        "min": 2769,
+        "max": 3013,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
       },
-      "sourceId": "array-read:1314ac508d5e6785588b33d1f9ba1267",
+      "sourceId": "array-read:0c917015c76a8a111f87e2e4bcb631d3",
       "profileEligibility": [
         "metal",
         "portable"
       ],
-      "decisionId": "array-read:1314ac508d5e6785588b33d1f9ba1267",
+      "decisionId": "array-read:0c917015c76a8a111f87e2e4bcb631d3",
+      "sourceKind": "haxe-expression"
+    },
+    {
+      "implementationFeature": "haxe-array-v1",
+      "subject": {
+        "id": "Array<haxe.StackItem>",
+        "kind": "haxe-type"
+      },
+      "cause": "lowering-decision",
+      "semanticCapability": "haxe-array-index-read",
+      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
+      "rootModules": [
+        "HxArray"
+      ],
+      "id": "array-read:11d5f01f0829f9be1d4821bf4a54a2ba:runtime:haxe-array-index-read",
+      "source": {
+        "min": 3826,
+        "max": 3833,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
+      },
+      "sourceId": "array-read:11d5f01f0829f9be1d4821bf4a54a2ba",
+      "profileEligibility": [
+        "metal",
+        "portable"
+      ],
+      "decisionId": "array-read:11d5f01f0829f9be1d4821bf4a54a2ba",
       "sourceKind": "haxe-expression"
     },
     {
@@ -775,18 +801,18 @@
       "rootModules": [
         "HxArray"
       ],
-      "id": "array-read:4e2ce6d2def7c84a2b124c81e7246134:runtime:haxe-array-index-read",
+      "id": "array-read:16d5d5c3aa8d4320248326190267976e:runtime:haxe-array-index-read",
       "source": {
-        "min": 2861,
-        "max": 2865,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/io/BytesBuffer.hx"
+        "min": 1800,
+        "max": 1808,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/io/FPHelper.hx"
       },
-      "sourceId": "array-read:4e2ce6d2def7c84a2b124c81e7246134",
+      "sourceId": "array-read:16d5d5c3aa8d4320248326190267976e",
       "profileEligibility": [
         "metal",
         "portable"
       ],
-      "decisionId": "array-read:4e2ce6d2def7c84a2b124c81e7246134",
+      "decisionId": "array-read:16d5d5c3aa8d4320248326190267976e",
       "sourceKind": "haxe-expression"
     },
     {
@@ -801,18 +827,18 @@
       "rootModules": [
         "HxArray"
       ],
-      "id": "array-read:69b12625a7e4ec22a5b68dfff1283274:runtime:haxe-array-index-read",
+      "id": "array-read:5791df4f0a89770685a0f6690649b4f1:runtime:haxe-array-index-read",
       "source": {
-        "min": 2769,
-        "max": 3013,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
+        "min": 3310,
+        "max": 3555,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/NativeStackTrace.hx"
       },
-      "sourceId": "array-read:69b12625a7e4ec22a5b68dfff1283274",
+      "sourceId": "array-read:5791df4f0a89770685a0f6690649b4f1",
       "profileEligibility": [
         "metal",
         "portable"
       ],
-      "decisionId": "array-read:69b12625a7e4ec22a5b68dfff1283274",
+      "decisionId": "array-read:5791df4f0a89770685a0f6690649b4f1",
       "sourceKind": "haxe-expression"
     },
     {
@@ -827,18 +853,18 @@
       "rootModules": [
         "HxArray"
       ],
-      "id": "array-read:788cdec3c348eea8a920b0904baa44bd:runtime:haxe-array-index-read",
+      "id": "array-read:587ec261096e37ce6d1aac49488e1148:runtime:haxe-array-index-read",
       "source": {
-        "min": 21458,
-        "max": 21607,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/StringTools.hx"
+        "min": 2861,
+        "max": 2865,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/io/BytesBuffer.hx"
       },
-      "sourceId": "array-read:788cdec3c348eea8a920b0904baa44bd",
+      "sourceId": "array-read:587ec261096e37ce6d1aac49488e1148",
       "profileEligibility": [
         "metal",
         "portable"
       ],
-      "decisionId": "array-read:788cdec3c348eea8a920b0904baa44bd",
+      "decisionId": "array-read:587ec261096e37ce6d1aac49488e1148",
       "sourceKind": "haxe-expression"
     },
     {
@@ -853,96 +879,18 @@
       "rootModules": [
         "HxArray"
       ],
-      "id": "array-read:9afe362cd8b5d59f140417723baf14e9:runtime:haxe-array-index-read",
-      "source": {
-        "min": 1800,
-        "max": 1808,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/io/FPHelper.hx"
-      },
-      "sourceId": "array-read:9afe362cd8b5d59f140417723baf14e9",
-      "profileEligibility": [
-        "metal",
-        "portable"
-      ],
-      "decisionId": "array-read:9afe362cd8b5d59f140417723baf14e9",
-      "sourceKind": "haxe-expression"
-    },
-    {
-      "implementationFeature": "haxe-array-v1",
-      "subject": {
-        "id": "Array<haxe.StackItem>",
-        "kind": "haxe-type"
-      },
-      "cause": "lowering-decision",
-      "semanticCapability": "haxe-array-index-read",
-      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
-      "rootModules": [
-        "HxArray"
-      ],
-      "id": "array-read:b0f1a07994837cabbddef9f38a3b6339:runtime:haxe-array-index-read",
-      "source": {
-        "min": 4238,
-        "max": 4249,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
-      },
-      "sourceId": "array-read:b0f1a07994837cabbddef9f38a3b6339",
-      "profileEligibility": [
-        "metal",
-        "portable"
-      ],
-      "decisionId": "array-read:b0f1a07994837cabbddef9f38a3b6339",
-      "sourceKind": "haxe-expression"
-    },
-    {
-      "implementationFeature": "haxe-array-v1",
-      "subject": {
-        "id": "Array<haxe.StackItem>",
-        "kind": "haxe-type"
-      },
-      "cause": "lowering-decision",
-      "semanticCapability": "haxe-array-index-read",
-      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
-      "rootModules": [
-        "HxArray"
-      ],
-      "id": "array-read:c2f77903b0049e7a940fabedf6405833:runtime:haxe-array-index-read",
-      "source": {
-        "min": 3826,
-        "max": 3833,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
-      },
-      "sourceId": "array-read:c2f77903b0049e7a940fabedf6405833",
-      "profileEligibility": [
-        "metal",
-        "portable"
-      ],
-      "decisionId": "array-read:c2f77903b0049e7a940fabedf6405833",
-      "sourceKind": "haxe-expression"
-    },
-    {
-      "implementationFeature": "haxe-array-v1",
-      "subject": {
-        "id": "Array<Int>",
-        "kind": "haxe-type"
-      },
-      "cause": "lowering-decision",
-      "semanticCapability": "haxe-array-index-read",
-      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
-      "rootModules": [
-        "HxArray"
-      ],
-      "id": "array-read:d784e021fdd22c517790e26e0c65fca0:runtime:haxe-array-index-read",
+      "id": "array-read:5957124123b1a62dd6bbfbb784f91a8a:runtime:haxe-array-index-read",
       "source": {
         "min": 1810,
         "max": 1818,
         "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/io/FPHelper.hx"
       },
-      "sourceId": "array-read:d784e021fdd22c517790e26e0c65fca0",
+      "sourceId": "array-read:5957124123b1a62dd6bbfbb784f91a8a",
       "profileEligibility": [
         "metal",
         "portable"
       ],
-      "decisionId": "array-read:d784e021fdd22c517790e26e0c65fca0",
+      "decisionId": "array-read:5957124123b1a62dd6bbfbb784f91a8a",
       "sourceKind": "haxe-expression"
     },
     {
@@ -957,44 +905,96 @@
       "rootModules": [
         "HxArray"
       ],
-      "id": "array-read:de316b181f6928363a7c439b57ad5001:runtime:haxe-array-index-read",
-      "source": {
-        "min": 3541,
-        "max": 3624,
-        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
-      },
-      "sourceId": "array-read:de316b181f6928363a7c439b57ad5001",
-      "profileEligibility": [
-        "metal",
-        "portable"
-      ],
-      "decisionId": "array-read:de316b181f6928363a7c439b57ad5001",
-      "sourceKind": "haxe-expression"
-    },
-    {
-      "implementationFeature": "haxe-array-v1",
-      "subject": {
-        "id": "Array<haxe.StackItem>",
-        "kind": "haxe-type"
-      },
-      "cause": "lowering-decision",
-      "semanticCapability": "haxe-array-index-read",
-      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
-      "rootModules": [
-        "HxArray"
-      ],
-      "id": "array-read:f97d48591f855f7de7cd4faaa6f8aa33:runtime:haxe-array-index-read",
+      "id": "array-read:9775054f7dd348d9b5bc384a3d3442f8:runtime:haxe-array-index-read",
       "source": {
         "min": 3835,
         "max": 3843,
         "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
       },
-      "sourceId": "array-read:f97d48591f855f7de7cd4faaa6f8aa33",
+      "sourceId": "array-read:9775054f7dd348d9b5bc384a3d3442f8",
       "profileEligibility": [
         "metal",
         "portable"
       ],
-      "decisionId": "array-read:f97d48591f855f7de7cd4faaa6f8aa33",
+      "decisionId": "array-read:9775054f7dd348d9b5bc384a3d3442f8",
+      "sourceKind": "haxe-expression"
+    },
+    {
+      "implementationFeature": "haxe-array-v1",
+      "subject": {
+        "id": "Array<haxe.StackItem>",
+        "kind": "haxe-type"
+      },
+      "cause": "lowering-decision",
+      "semanticCapability": "haxe-array-index-read",
+      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
+      "rootModules": [
+        "HxArray"
+      ],
+      "id": "array-read:aaaa5711a6c48a20b49c6200a7ecbefa:runtime:haxe-array-index-read",
+      "source": {
+        "min": 4238,
+        "max": 4249,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
+      },
+      "sourceId": "array-read:aaaa5711a6c48a20b49c6200a7ecbefa",
+      "profileEligibility": [
+        "metal",
+        "portable"
+      ],
+      "decisionId": "array-read:aaaa5711a6c48a20b49c6200a7ecbefa",
+      "sourceKind": "haxe-expression"
+    },
+    {
+      "implementationFeature": "haxe-array-v1",
+      "subject": {
+        "id": "Array<Int>",
+        "kind": "haxe-type"
+      },
+      "cause": "lowering-decision",
+      "semanticCapability": "haxe-array-index-read",
+      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
+      "rootModules": [
+        "HxArray"
+      ],
+      "id": "array-read:b2eca152547bd7d9b07f33bc9056c0a6:runtime:haxe-array-index-read",
+      "source": {
+        "min": 21458,
+        "max": 21607,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/StringTools.hx"
+      },
+      "sourceId": "array-read:b2eca152547bd7d9b07f33bc9056c0a6",
+      "profileEligibility": [
+        "metal",
+        "portable"
+      ],
+      "decisionId": "array-read:b2eca152547bd7d9b07f33bc9056c0a6",
+      "sourceKind": "haxe-expression"
+    },
+    {
+      "implementationFeature": "haxe-array-v1",
+      "subject": {
+        "id": "Array<haxe.StackItem>",
+        "kind": "haxe-type"
+      },
+      "cause": "lowering-decision",
+      "semanticCapability": "haxe-array-index-read",
+      "explanation": "The sealed Array bracket read evaluates its receiver before its Int index and then reads the selected element once through HxArray.",
+      "rootModules": [
+        "HxArray"
+      ],
+      "id": "array-read:b38dc0f7730cfa47236f09f0edb0c340:runtime:haxe-array-index-read",
+      "source": {
+        "min": 3541,
+        "max": 3624,
+        "file": "packages/reflaxe.ocaml/std/ocaml/_std/haxe/CallStack.hx"
+      },
+      "sourceId": "array-read:b38dc0f7730cfa47236f09f0edb0c340",
+      "profileEligibility": [
+        "metal",
+        "portable"
+      ],
+      "decisionId": "array-read:b38dc0f7730cfa47236f09f0edb0c340",
       "sourceKind": "haxe-expression"
     },
     {
@@ -10172,7 +10172,7 @@
     "HxString",
     "HxType"
   ],
-  "reportRevision": "sha256:16c4345f6a8cd5cf6a44e72069437ea729096ae5e41a29cbf7f62fb7a023a3b9",
+  "reportRevision": "sha256:978c8c5bca9237a4265b593ff9677344da454637d35efddd91097966cb413953",
   "runtimeMode": "full",
   "recordedRequirementSourceKinds": [
     "compiler-infrastructure",
@@ -10354,70 +10354,70 @@
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:1314ac508d5e6785588b33d1f9ba1267:runtime:haxe-array-index-read"
+      "requirementId": "array-read:0c917015c76a8a111f87e2e4bcb631d3:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:4e2ce6d2def7c84a2b124c81e7246134:runtime:haxe-array-index-read"
+      "requirementId": "array-read:11d5f01f0829f9be1d4821bf4a54a2ba:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:69b12625a7e4ec22a5b68dfff1283274:runtime:haxe-array-index-read"
+      "requirementId": "array-read:16d5d5c3aa8d4320248326190267976e:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:788cdec3c348eea8a920b0904baa44bd:runtime:haxe-array-index-read"
+      "requirementId": "array-read:5791df4f0a89770685a0f6690649b4f1:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:9afe362cd8b5d59f140417723baf14e9:runtime:haxe-array-index-read"
+      "requirementId": "array-read:587ec261096e37ce6d1aac49488e1148:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:b0f1a07994837cabbddef9f38a3b6339:runtime:haxe-array-index-read"
+      "requirementId": "array-read:5957124123b1a62dd6bbfbb784f91a8a:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:c2f77903b0049e7a940fabedf6405833:runtime:haxe-array-index-read"
+      "requirementId": "array-read:9775054f7dd348d9b5bc384a3d3442f8:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:d784e021fdd22c517790e26e0c65fca0:runtime:haxe-array-index-read"
+      "requirementId": "array-read:aaaa5711a6c48a20b49c6200a7ecbefa:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:de316b181f6928363a7c439b57ad5001:runtime:haxe-array-index-read"
+      "requirementId": "array-read:b2eca152547bd7d9b07f33bc9056c0a6:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
         "HxArray",
         "HxRuntime"
       ],
-      "requirementId": "array-read:f97d48591f855f7de7cd4faaa6f8aa33:runtime:haxe-array-index-read"
+      "requirementId": "array-read:b38dc0f7730cfa47236f09f0edb0c340:runtime:haxe-array-index-read"
     },
     {
       "resolvedModules": [
