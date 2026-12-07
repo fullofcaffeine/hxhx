@@ -223,6 +223,13 @@ class TypedBodyBuilder {
 		};
 	}
 
+	static function isComparisonOp(op:String):Bool {
+		return switch (op) {
+			case "==" | "!=" | "<" | "<=" | ">" | ">=": true;
+			case _: false;
+		};
+	}
+
 	static function expressionPath(expression:HxExpr):String {
 		return switch (expression) {
 			case EIdent(name): name;
@@ -867,7 +874,7 @@ class TypedBodyBuilder {
 				if (environment != null)
 					environment.enterLexicalScope();
 				final typedBodies = [
-					buildExpr(bodies[0], null, sourcePosition, environment, typeResolver, callResolver, memberResolver)
+					buildExpr(bodies[0], null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected)
 				];
 				if (environment != null)
 					environment.exitLexicalScope();
@@ -881,7 +888,8 @@ class TypedBodyBuilder {
 						bindings.push(environment.declareLocal(entry.getName(), TyType.fromHintText(hint.length == 0 ? "haxe.Exception" : hint), CatchVariable)
 							.toBinding());
 					}
-					typedBodies.push(buildExpr(bodies[index + 1], null, entry.getPosition(), environment, typeResolver, callResolver, memberResolver));
+					typedBodies.push(buildExpr(bodies[index + 1], null, entry.getPosition(), environment, typeResolver, callResolver, memberResolver,
+						expected));
 					if (environment != null)
 						environment.exitLexicalScope();
 				}
@@ -1172,7 +1180,8 @@ class TypedBodyBuilder {
 					.withControlTarget(environment == null ? null : environment.requireControlScope().loopTarget());
 			case EDiscardThen(effect, continuation):
 				final typedEffect = buildExpr(effect, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-				final typedContinuation = buildExpr(continuation, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
+				final typedContinuation = buildExpr(continuation, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+					typedEffect.getType().isNoNormalCompletion() ? null : expected);
 				TypedExpr.block([typedEffect, typedContinuation], nodeType, position);
 			case EMacroExpr(_, _) | EMacroType(_) if (typeResolver != null && environment != null):
 				// The quotation is ordinary syntax that builds its `haxe.macro.Expr`; build that tree
@@ -1288,9 +1297,18 @@ class TypedBodyBuilder {
 				final indexed = buildIndexedAccess(expression, nodeType, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				if (indexed != null)
 					return indexed;
-				final destination = TypedCastExpectation.isUnchecked(right)
+				final needsDestination = TypedCastExpectation.isUnchecked(right)
 					|| TypedArrayLiteral.isLiteral(right)
-					|| TypedAnonymousLiteral.isLiteral(right) ? expressionType(left, diagnosticPosition, environment, typeResolver) : null;
+					|| TypedAnonymousLiteral.isLiteral(right);
+				final checkEnumDestination = !needsDestination
+					&& typeResolver != null
+					&& environment != null
+					&& TyContextualEnumContext.mayContainBareName(right);
+				final leftType = needsDestination
+					|| checkEnumDestination ? expressionType(left, diagnosticPosition, environment, typeResolver) : null;
+				final destination = needsDestination ? leftType : (checkEnumDestination
+					&& leftType != null
+					&& !leftType.isNullLiteral() ? typeResolver.contextualEnumExpected(right, leftType, environment) : null);
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, destination);
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				// A declared conversion is executable behavior, including effects.
@@ -1312,9 +1330,18 @@ class TypedBodyBuilder {
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				TypedExpr.compoundAssign(op, typedLeft, typedRight, nodeType, position);
+			case EBinop("??", left, right):
+				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
+				final leftType = typedLeft.getType();
+				final fallbackExpected = leftType.isUnknown() || leftType.isNullLiteral() ? expected : leftType.unwrapNull();
+				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, fallbackExpected);
+				TypedExpr.binary("??", typedLeft, typedRight, nodeType, position);
 			case EBinop(op, left, right):
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
+				final rightExpected = isComparisonOp(op)
+					&& typeResolver != null
+					&& environment != null ? typeResolver.contextualEnumExpected(right, typedLeft.getType(), environment) : null;
+				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, rightExpected);
 				TypedExpr.binary(op, typedLeft, typedRight, nodeType, position);
 			case ETernary(condition, whenTrue, whenFalse):
 				final typedCondition = buildExpr(condition, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);

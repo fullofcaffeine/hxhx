@@ -1493,6 +1493,15 @@ class JsExprEmitter {
 		final dot = fullPath == null ? -1 : fullPath.lastIndexOf(".");
 		if (dot <= 0 || dot + 1 >= fullPath.length)
 			return null;
+		switch (expr) {
+			case EField(owner, _):
+				// If the receiver already names a class (such as `pk.Holder` in `pk.Holder.Element`),
+				// the trailing segment is a static field read rather than a short class name.
+				final ownerPath = typeTestName(owner);
+				if (hasClassRefForTypePath(ownerPath, owner, scope))
+					return null;
+			case _:
+		}
 		final root = rootIdentName(expr);
 		if (!isLikelyPackageRoot(root))
 			return null;

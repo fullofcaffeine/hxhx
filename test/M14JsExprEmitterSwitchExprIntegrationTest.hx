@@ -19,6 +19,7 @@ class M14JsExprEmitterSwitchExprIntegrationTest {
 	static function main():Void {
 		M14JsSwitchExpressionRuntimeTest.run();
 		M14JsGeneralExtractorRuntimeTest.run();
+		M14JsEnumAbstractComparisonTest.run();
 		assertRawControlRejected();
 	}
 }

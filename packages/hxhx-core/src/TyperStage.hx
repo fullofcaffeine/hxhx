@@ -1052,6 +1052,9 @@ class TyperStage {
 				isDynamicMemberWrite: function(expression, position, environment) {
 					return dynamicMemberWriteName(expression, environment, context, position) != null;
 				},
+				contextualEnumExpected: function(expression, peerType, environment) {
+					return TyContextualEnumContext.comparisonRightExpected(expression, peerType, environment, context);
+				},
 				convertValue: function(value, expected) {
 					if (value.getTag() == RuntimeTypeValue && expected.getClassValueScheme() == null) {
 						final scheme = TyClassValueScheme.select(value.getRuntimeTypeTarget(), context.getIndex());
@@ -1316,7 +1319,8 @@ class TyperStage {
 							|| current.fieldInfo(name) == null) && (context.importedStaticField(name) == field
 							|| context.moduleEnumConstructorField(name) == field
 							|| context.moduleEnumAbstractValueField(name) == field
-							|| context.expectedEnumConstructorField(name, expected) == field);
+							|| context.expectedEnumConstructorField(name, expected) == field
+							|| context.expectedEnumAbstractValueField(name, expected) == field);
 					case _: false;
 				};
 				final fieldOwner = context.getIndex() == null ? null : context.getIndex().getByFullName(field.getOwner().getCanonicalName());
@@ -5541,7 +5545,8 @@ class TyperStage {
 						}
 					case "==" | "!=" | "<" | "<=" | ">" | ">=":
 						final leftType = inferExprType(a, scope, ctx, pos);
-						final rightType = inferExprType(b, scope, ctx, pos);
+						final rightExpected = TyContextualEnumContext.comparisonRightExpected(b, leftType, scope, ctx);
+						final rightType = inferExprType(b, scope, ctx, pos, rightExpected);
 						final bound = TyAbstractBinaryBinding.select(ctx.getIndex(), leftType, rightType, op, ctx.getFilePath(), pos);
 						// Builtin comparison binds unresolved inputs, as in Haxe 4.3.7, including the inner
 						// type of an input that `value == null` made `Null<fresh>` (`x < 3` gives Null<Int>).
