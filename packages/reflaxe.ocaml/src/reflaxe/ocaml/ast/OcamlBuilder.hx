@@ -4042,6 +4042,40 @@ class OcamlBuilder {
 	}
 
 	/**
+		Resolves an enum switch/parameter scrutinee through monomorphs, lazy types,
+		typedef aliases, and core `Null<...>` wrappers while tracking whether any
+		`Null<...>` layer is present.
+
+		This avoids mistaking a plain typedef alias of an enum for a nullable `Obj.t`
+		carrier, while still recognizing `TMono(Null<E>)`, `typedef MaybeE = Null<E>`,
+		and `Null<TypedefAliasOfE>` as nullable enum carriers (`haxe_ocaml-hhihe`).
+	**/
+	static function resolveEnumScrutineeType(t:Type):{enumType:Null<EnumType>, isNullable:Bool} {
+		var current = followNoAbstracts(t);
+		var isNullable = false;
+		var depth = 0;
+		while (depth < 16) {
+			depth += 1;
+			switch (current) {
+				case TAbstract(aRef, [inner]):
+					final a = aRef.get();
+					if (a.pack != null && a.pack.length == 0 && a.name == "Null") {
+						isNullable = true;
+						current = followNoAbstracts(inner);
+						continue;
+					}
+					break;
+				case _:
+					break;
+			}
+		}
+		return switch (current) {
+			case TEnum(eRef, _): {enumType: eRef.get(), isNullable: isNullable};
+			case _: {enumType: null, isNullable: isNullable};
+		};
+	}
+
+	/**
 	 * Value used when a callsite omits an optional parameter.
 	 *
 	 * Nullable primitives carry `HxRuntime.hx_null`; everything else keeps
@@ -6294,12 +6328,9 @@ class OcamlBuilder {
 					&& currentEnumParamNames.exists(key)) {
 					OcamlExpr.EIdent(currentEnumParamNames.get(key));
 				} else {
-					final unwrappedType = unwrapNullType(enumValueExpr.t);
-					final isNullable = unwrappedType != enumValueExpr.t;
-					final enumType:Null<EnumType> = switch (unwrappedType) {
-						case TEnum(eRef, _): eRef.get();
-						case _: null;
-					}
+					final resolvedEnum = resolveEnumScrutineeType(enumValueExpr.t);
+					final isNullable = resolvedEnum.isNullable;
+					final enumType = resolvedEnum.enumType;
 					if (enumType == null) {
 						OcamlExpr.EConst(OcamlConst.CUnit);
 					} else {
@@ -6312,7 +6343,7 @@ class OcamlBuilder {
 							isSameModule ? ef.name : (moduleIdToOcamlModuleName(enumType.module) + "." + ef.name);
 						}
 
-						final argCount = switch (ef.type) {
+						final argCount = switch (TypeTools.follow(ef.type)) {
 							case TFun(args, _): args.length;
 							case _: 0;
 						}
@@ -6605,79 +6636,78 @@ class OcamlBuilder {
 
 	/** Builds the Haxe declaration index from a typed enum match or a Dynamic value's generated layout. */
 	function buildEnumIndex(enumValueExpr:TypedExpr):OcamlExpr {
-		final unwrappedType = unwrapNullType(enumValueExpr.t);
-		final isNullable = unwrappedType != enumValueExpr.t;
-		return switch (unwrappedType) {
-			case TEnum(eRef, _):
-				// OCaml numbers constant and payload constructors separately.
-				// Matching the typed value returns its Haxe source index instead.
-				final enumType = eRef.get();
-				final scrutRaw = buildExpr(enumValueExpr);
-				final scrut = isNullable ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [scrutRaw]) : scrutRaw;
-				final modName = moduleIdToOcamlModuleName(enumType.module);
-				final isSameModule = ctx.currentModuleId != null && enumType.module == ctx.currentModuleId;
+		final resolvedEnum = resolveEnumScrutineeType(enumValueExpr.t);
+		final isNullable = resolvedEnum.isNullable;
+		final enumType = resolvedEnum.enumType;
+		return if (enumType != null) {
+			// OCaml numbers constant and payload constructors separately.
+			// Matching the typed value returns its Haxe source index instead.
+			final scrutRaw = buildExpr(enumValueExpr);
+			final scrut = isNullable ? OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [scrutRaw]) : scrutRaw;
+			final modName = moduleIdToOcamlModuleName(enumType.module);
+			final isSameModule = ctx.currentModuleId != null && enumType.module == ctx.currentModuleId;
 
-				final ctors:Array<EnumField> = [];
-				for (name in enumType.names) {
-					final ef = enumType.constructs.get(name);
-					if (ef != null)
-						ctors.push(ef);
-				}
-				ctors.sort((a, b) -> a.index - b.index);
+			final ctors:Array<EnumField> = [];
+			for (name in enumType.names) {
+				final ef = enumType.constructs.get(name);
+				if (ef != null)
+					ctors.push(ef);
+			}
+			ctors.sort((a, b) -> a.index - b.index);
 
-				final arms:Array<OcamlMatchCase> = [];
-				for (ef in ctors) {
-					final ctorName = if (isOcamlNativeEnumType(enumType, "Option") || isOcamlNativeEnumType(enumType, "Result")) {
-						ef.name;
-					} else if (isOcamlNativeEnumType(enumType, "List")) {
-						ef.name == "Nil" ? "[]" : (ef.name == "Cons" ? "::" : ef.name);
-					} else {
-						isSameModule ? ef.name : (modName + "." + ef.name);
-					}
-
-					final argCount = switch (ef.type) {
-						case TFun(args, _): args.length;
-						case _: 0;
-					}
-					final patArgs:Array<OcamlPat> = [];
-					for (_ in 0...argCount)
-						patArgs.push(OcamlPat.PAny);
-
-					arms.push({
-						pat: OcamlPat.PConstructor(ctorName, patArgs),
-						guard: null,
-						expr: OcamlExpr.EConst(OcamlConst.CInt(ef.index))
-					});
-				}
-
-				if (isNullable) {
-					final tmp = freshTmp("enum_idx");
-					final hxNull = OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
-					final nonNullIdx = if (arms.length == 0) {
-						OcamlExpr.EConst(OcamlConst.CInt(-1));
-					} else {
-						OcamlExpr.EMatch(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)]), arms);
-					}
-					OcamlExpr.ELet(tmp, scrutRaw,
-						OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull), OcamlExpr.EConst(OcamlConst.CInt(-1)), nonNullIdx),
-						false);
+			final arms:Array<OcamlMatchCase> = [];
+			for (ef in ctors) {
+				final ctorName = if (isOcamlNativeEnumType(enumType, "Option") || isOcamlNativeEnumType(enumType, "Result")) {
+					ef.name;
+				} else if (isOcamlNativeEnumType(enumType, "List")) {
+					ef.name == "Nil" ? "[]" : (ef.name == "Cons" ? "::" : ef.name);
 				} else {
-					// If the enum has constructors, the match is exhaustive: no
-					// default arm is needed, which also avoids OCaml warnings.
-					if (arms.length == 0)
-						OcamlExpr.EConst(OcamlConst.CInt(-1))
-					else
-						OcamlExpr.EMatch(scrut, arms);
+					isSameModule ? ef.name : (modName + "." + ef.name);
 				}
-			case _:
-				// A Dynamic value has no static enum identity here. Its earlier
-				// representation conversion must preserve that identity in an
-				// HxEnum box before this runtime lookup can succeed.
-				final built = buildExpr(enumValueExpr);
-				final asObj = (isDynamicLike(enumValueExpr.t)
-					|| nullablePrimitiveKind(enumValueExpr.t) != null) ? built : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [built]);
-				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxType"), "enumIndex"), [asObj]);
-		}
+
+				final argCount = switch (TypeTools.follow(ef.type)) {
+					case TFun(args, _): args.length;
+					case _: 0;
+				}
+				final patArgs:Array<OcamlPat> = [];
+				for (_ in 0...argCount)
+					patArgs.push(OcamlPat.PAny);
+
+				arms.push({
+					pat: OcamlPat.PConstructor(ctorName, patArgs),
+					guard: null,
+					expr: OcamlExpr.EConst(OcamlConst.CInt(ef.index))
+				});
+			}
+
+			if (isNullable) {
+				final tmp = freshTmp("enum_idx");
+				final hxNull = OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
+				final nonNullIdx = if (arms.length == 0) {
+					OcamlExpr.EConst(OcamlConst.CInt(-1));
+				} else {
+					OcamlExpr.EMatch(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)]), arms);
+				}
+				OcamlExpr.ELet(tmp, scrutRaw,
+					OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull), OcamlExpr.EConst(OcamlConst.CInt(-1)), nonNullIdx),
+					false);
+			} else {
+				// If the enum has constructors, the match is exhaustive: no
+				// default arm is needed, which also avoids OCaml warnings.
+				if (arms.length == 0)
+					OcamlExpr.EConst(OcamlConst.CInt(-1))
+				else
+					OcamlExpr.EMatch(scrut, arms);
+			}
+		} else {
+			// A Dynamic value has no static enum identity here. Its earlier
+			// representation conversion must preserve that identity in an
+			// HxEnum box before this runtime lookup can succeed.
+			final built = buildExpr(enumValueExpr);
+			final asObj = (isDynamicLike(enumValueExpr.t)
+				|| nullablePrimitiveKind(enumValueExpr.t) != null) ? built : OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [built]);
+			OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxType"), "enumIndex"), [asObj]);
+		};
 	}
 
 	// An abstract that is not a core type stores its underlying value, such as
@@ -11193,38 +11223,37 @@ class OcamlBuilder {
 		final scrutineeUnwrapped = unwrap(scrutinee);
 		switch (scrutineeUnwrapped.expr) {
 			case TEnumIndex(enumValueExpr):
-				switch (enumValueExpr.t) {
-					case TEnum(eRef, _):
-						final enumType = eRef.get();
-						final isExhaustive = enumIndexSwitchIsExhaustive(enumType, cases);
-						final defaultArm:Null<OcamlMatchCase> = isExhaustive ? null : {
-							pat: OcamlPat.PAny,
-							guard: null,
-							expr: wrapCaseExpr(edef, buildDefaultExpr())
-						};
-						final scrut = buildExpr(enumValueExpr);
-						final arms:Array<OcamlMatchCase> = [];
+				final resolvedEnum = resolveEnumScrutineeType(enumValueExpr.t);
+				if (resolvedEnum.enumType != null && !resolvedEnum.isNullable) {
+					final enumType = resolvedEnum.enumType;
+					final isExhaustive = enumIndexSwitchIsExhaustive(enumType, cases);
+					final defaultArm:Null<OcamlMatchCase> = isExhaustive ? null : {
+						pat: OcamlPat.PAny,
+						guard: null,
+						expr: wrapCaseExpr(edef, buildDefaultExpr())
+					};
+					final scrut = buildExpr(enumValueExpr);
+					final arms:Array<OcamlMatchCase> = [];
 
-						for (c in cases) {
-							final patRes = buildEnumIndexCasePats(enumType, c.values, c.expr.pos);
-							final pat = patRes.pat;
+					for (c in cases) {
+						final patRes = buildEnumIndexCasePats(enumType, c.values, c.expr.pos);
+						final pat = patRes.pat;
 
-							final prev = currentEnumParamNames;
-							final prevScrut = currentEnumParamScrutineeLocalId;
-							currentEnumParamNames = patRes != null ? patRes.enumParams : null;
-							currentEnumParamScrutineeLocalId = patRes != null ? enumParamScrutineeLocalId(enumValueExpr) : null;
-							final expr = wrapCaseExpr(c.expr, buildExpr(c.expr));
-							currentEnumParamNames = prev;
-							currentEnumParamScrutineeLocalId = prevScrut;
+						final prev = currentEnumParamNames;
+						final prevScrut = currentEnumParamScrutineeLocalId;
+						currentEnumParamNames = patRes != null ? patRes.enumParams : null;
+						currentEnumParamScrutineeLocalId = patRes != null ? enumParamScrutineeLocalId(enumValueExpr) : null;
+						final expr = wrapCaseExpr(c.expr, buildExpr(c.expr));
+						currentEnumParamNames = prev;
+						currentEnumParamScrutineeLocalId = prevScrut;
 
-							arms.push({pat: pat, guard: null, expr: expr});
-						}
+						arms.push({pat: pat, guard: null, expr: expr});
+					}
 
-						if (defaultArm != null)
-							arms.push(defaultArm);
+					if (defaultArm != null)
+						arms.push(defaultArm);
 
-						return OcamlExpr.EMatch(scrut, arms);
-					case _:
+					return OcamlExpr.EMatch(scrut, arms);
 				}
 			case _:
 		}

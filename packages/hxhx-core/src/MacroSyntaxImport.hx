@@ -182,8 +182,7 @@ class MacroSyntaxImport {
 	static function isOperand(type:Null<ComplexType>):HxExpr {
 		if (type == null)
 			throw failure("the `is` operator is missing its type");
-		final written:ComplexType = type;
-		return switch written {
+		return switch type {
 			case TPath(path) if (path.params == null || path.params.length == 0):
 				final text = typePathText(path);
 				try {
@@ -600,8 +599,6 @@ class MacroSyntaxImport {
 		return ESourceFunction(facts, convert(body.expr, false), defaults, position(expression));
 	}
 
-	// Switches below take non-null typed values: the bootstrap OCaml backend mislowers a switch whose
-	// scrutinee has a `Null<T>` static type, so each nullable value is checked first.
 	static function functionKind(kind:FunctionKind):HxSourceFunctionKind {
 		return switch kind {
 			case FAnonymous: Anonymous;
@@ -611,11 +608,9 @@ class MacroSyntaxImport {
 	}
 
 	/** `haxe.Rest<T>` on a parameter is the written `...name:T` form. */
-	static function restElement(type:Null<ComplexType>):Null<ComplexType>
-		return type == null ? null : restElementOf(type);
-
-	static function restElementOf(type:ComplexType):Null<ComplexType> {
+	static function restElement(type:Null<ComplexType>):Null<ComplexType> {
 		final path = switch type {
+			case null: return null;
 			case TPath(value): value;
 			case _: return null;
 		};
@@ -633,23 +628,17 @@ class MacroSyntaxImport {
 		A loop whose head is `name in iterable` or `key => value in iterable`, with plain names
 		(not reserved literal/receiver keywords), is the parser's `ESourceFor`. Upstream parses any
 		other head expression (`for (0) "body"`), and the parser keeps it as
-		`__hxhx_for_expression(iterator, body)`. Each level is matched separately because the
-		bootstrap OCaml backend does not lower a structure pattern nested in an enum pattern.
+		`__hxhx_for_expression(iterator, body)`.
 	**/
 	function sourceFor(iterator:Expr, body:Expr, expression:Expr):HxExpr {
 		if (iterator == null)
 			throw failure("a for loop has no iterator");
-		final shape:ExprDef = iterator.expr;
-		switch shape {
+		switch iterator.expr {
 			case EBinop(OpIn, binding, iterable) if (isLoopName(binding)):
 				return ESourceFor(Value(loopName(binding)), convert(iterable, false), convert(body, false), position(expression));
-			case EBinop(OpArrow, key, valueIterator) if (isLoopName(key) && valueIterator != null):
-				final inner:ExprDef = valueIterator.expr;
-				switch inner {
-					case EBinop(OpIn, value, iterable) if (isLoopName(value)):
-						return ESourceFor(KeyValue(loopName(key), loopName(value)), convert(iterable, false), convert(body, false), position(expression));
-					case _:
-				}
+			case EBinop(OpArrow, _, null):
+			case EBinop(OpArrow, key, {expr: EBinop(OpIn, value, iterable)}) if (isLoopName(key) && isLoopName(value)):
+				return ESourceFor(KeyValue(loopName(key), loopName(value)), convert(iterable, false), convert(body, false), position(expression));
 			case _:
 		}
 		return ECall(EIdent("__hxhx_for_expression"), [convert(iterator, false), convert(body, false)]);

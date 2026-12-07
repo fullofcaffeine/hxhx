@@ -1,0 +1,17 @@
+n1=null
+n2=id:k
+n3=arrow:id:k->int:9
+n4=other
+a1=alias_other
+a2=add:1+2
+a3=alias:k
+s1=kv:id:k:id:v:id:xs
+s2=pair:k@1=9
+s3=in:v:id:xs
+s4=fallback
+c1=comb:null
+c2=comb:k=>v in id:xs
+c3=comb:other
+i1=inferred_other|td_other
+i2=inferred_kv:id:k:id:v:id:xs|td_arrow:1->4
+i3=inferred_id:k|td_arrow:1->6
