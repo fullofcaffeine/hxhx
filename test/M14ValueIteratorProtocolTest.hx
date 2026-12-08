@@ -28,6 +28,13 @@ class M14ValueIteratorProtocolTest {
 				'public function hasNext():String return "bad"; public function next():Int return 1;}',
 				upstream: "Bool",
 				local: "protocol"
+			},
+			{
+				label: "alias_condition",
+				source: "typedef BadIter = {function hasNext():String; function next():Int;}" +
+				'class Main {static function main():Void {final it:BadIter = {hasNext: () -> "bad", next: () -> 1}; for (value in it) {}}}',
+				upstream: "has no field iterator",
+				local: "has no field iterator"
 			}
 		]) {
 			final output = JsRuntimeFixture.reserveOutput();

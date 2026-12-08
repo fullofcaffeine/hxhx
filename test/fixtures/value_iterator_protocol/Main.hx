@@ -68,8 +68,75 @@ class Main {
 			throw "inline iterator values";
 		if (evaluations != before + 1 || selected.starts != 1 || selected.cursor.reads != 3)
 			throw "inline iterator duplicated its source or protocol calls";
+		final aliasDirect:CustomIterator<Int> = makeStructuralCursor(3);
+		var aliasDirectSum = 0;
+		for (value in aliasDirect)
+			aliasDirectSum += value;
+		if (aliasDirectSum != 6)
+			throw "typedef structural iterator direct loop";
+		final nestedDirect:NestedIterator<Int> = makeStructuralCursor(4);
+		var nestedSum = 0;
+		for (value in nestedDirect)
+			nestedSum += value;
+		if (nestedSum != 10)
+			throw "nested typedef structural iterator direct loop";
+		final aliasIterable:CustomIterable<Int> = {
+			iterator: function():CustomIterator<Int> return makeStructuralCursor(4)
+		};
+		if (foldAlias(aliasIterable, function(item:Int, acc:Int):Int return acc + item, 5) != 15)
+			throw "generic typedef Iterable fold";
+		final pairIter:PairIterator<String, Int> = makePairCursor();
+		var pairSummary = "";
+		for (key => value in pairIter)
+			pairSummary += key + ":" + value + ";";
+		if (pairSummary != "a:1;b:2;")
+			throw "typedef structural key/value iterator";
+	}
+
+	static function makeStructuralCursor(limit:Int):CustomIterator<Int> {
+		var index = 0;
+		return {
+			hasNext: function():Bool return index < limit,
+			next: function():Int {
+				index++;
+				return index;
+			}
+		};
+	}
+
+	static function foldAlias<A, B>(it:CustomIterable<A>, f:(item:A, acc:B) -> B, acc:B):B {
+		for (item in it)
+			acc = f(item, acc);
+		return acc;
+	}
+
+	static function makePairCursor():PairIterator<String, Int> {
+		final keys = ["a", "b"];
+		final values = [1, 2];
+		var index = 0;
+		return {
+			hasNext: function():Bool return index < keys.length,
+			next: function():{key:String, value:Int} {
+				final current = index;
+				index++;
+				return {key: keys[current], value: values[current]};
+			}
+		};
 	}
 }
+
+typedef CustomIterator<T> = {
+	function hasNext():Bool;
+	function next():T;
+}
+
+typedef NestedIterator<T> = CustomIterator<T>;
+
+typedef CustomIterable<T> = {
+	function iterator():CustomIterator<T>;
+}
+
+typedef PairIterator<K, V> = CustomIterator<{key:K, value:V}>;
 
 /** The source records factory calls independently from cursor operations. */
 class Values {

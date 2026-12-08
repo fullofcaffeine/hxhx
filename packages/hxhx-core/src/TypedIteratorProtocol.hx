@@ -46,11 +46,18 @@ class TypedIteratorProtocol {
 				throw "iterator protocol operands must have complete types";
 	}
 
-	/** Structural iterator methods have an exact member signature without a nominal declaration. */
+	/**
+		Structural iterator methods have an exact member signature without a nominal declaration.
+
+		Reveal typedef aliases (such as `Iterator<T>` and `KeyValueIterator<K, V>`) through
+		`TyAliasExpansion.revealNonNullable` so lowering accepts the same structural iterators
+		that `TyStructuralFieldRead.resolve` selected during typing.
+	 */
 	static function structuralCall(call:TypedExpr, callee:TypedExpr, receiver:TyType):Bool {
-		if (!receiver.isAnonymous() || callee.getTexts().length != 1)
+		final revealed = TyAliasExpansion.revealNonNullable(receiver);
+		if (!revealed.isAnonymous() || callee.getTexts().length != 1)
 			return false;
-		for (field in receiver.getAnonymousFields())
+		for (field in revealed.getAnonymousFields())
 			if (field.name == callee.getTexts()[0]
 				&& !field.isOptional
 				&& field.visibility == Public
