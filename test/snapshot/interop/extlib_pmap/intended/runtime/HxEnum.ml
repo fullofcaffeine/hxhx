@@ -14,7 +14,7 @@
    - Runtime code (typed catches, `Std.isOfType`, etc.) can then match on the
      box marker and recover the enum name safely. *)
 
-let enum_box_marker : Obj.t = Obj.repr (ref 0)
+let enum_box_marker : Obj.t = HxRuntime.enum_box_marker
 
 (* Intern table for boxed *constant* constructors.
 

@@ -1,0 +1,56 @@
+proj_color_0=red
+proj_color_1=rgb(1,2,3)
+proj_nested_0=tagged(rgb(4,5,6),ok)
+proj_nested_1=blue
+proj_bool=true,false
+proj_null_bool=T,null
+proj_null_color=rgb(9,8,7),none
+proj_int=10,20
+mut_color=blue|blue|rgb(2,3,4)
+pair_bool=true,false show=true
+pair_color=red,rgb(7,8,9) show=Red
+dyn_arr_color=[Red,Rgb(1,2,3)]
+dyn_arr_bool=[true,false]
+dyn_arr_null_bool=[true,null,false]
+arr_assign_color=blue|blue
+arr_contains_const=true same_ref=true diff_ref=false
+arr_indexOf_same=3 diff=-1 last=2
+arr_pop_shift_color=rgb(1,2,3)|red|empty=none
+arr_remove_same=true len=2 join=Red|Blue
+arr_sort_color=red,blue,rgb(5,0,0)
+arr_filter_color=rgb(2,3,4)
+arr_assign_bool=true|true
+arr_bool_ops=true,2,true/true/false,[true,true,false]
+arr_bool_pop=F|null
+arr_bool_hof=false,true,false,true|0,1,0,1|2|false,false,true,true
+arr_null_bool=T|null|F|null|str=null,false
+iter_color=red,rgb(3,4,5),blue,red,red,rgb(6,7,8) custom_bool=T,F
+lambda_has_color=true,true,false,false
+lambda_has_bool=true,false,true,true
+lambda_map_c2b=true,false,true
+lambda_fold_bool=2
+lambda_filter_color=red,rgb(9,9,9)
+map_color_get=red|rgb(1,2,3)|none|gen=rgb(1,2,3)|show=Red
+map_color_kv=a:red,b:rgb(1,2,3)
+map_color_vals=red,rgb(1,2,3)|has=true
+map_bool_get=T|F|null|show=false
+map_bool_kv=f:F,t:T
+map_null_bool=T|null|F|null
+imap_bool=T|F|null|F
+imap_bool_str=[only => false]
+imap_color=blue|rgb(1,2,3)|none
+imap_color_str=[only => Rgb(2,4,6)]
+int_map_color=red|rgb(5,6,7)|none
+obj_map_color=rgb(8,9,10)
+apply_bool=NO,YES
+apply_color=rgb(4,5,6),red
+apply_static_i2b=true,false
+apply_i2c=rgb(7,8,9)
+apply_null_bool=T,F
+apply_null_color=blue
+apply_arr_color=2
+apply_opt=FALLBACK,FALLBACK2,P_F
+foreach_color=12
+wrap_apply=rgb(3,2,1)
+box_map=rgb(9,1,2)
+dyn_eq_same_ref=true diff_ref=false other_enum=false

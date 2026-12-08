@@ -290,9 +290,41 @@ class ValueConversionTableTest {
 				failures.push('call conversion ${entry.conversion}: expected ${entry.expected}, got $actual');
 		}
 
+		// Carriers whose concrete representation differs from `TypeParameterValue` storage (`haxe_ocaml-9cqxj.9`).
+		final tpBoxChecks:Array<{type:ComplexType, expected:Bool}> = [
+			{type: macro :Bool, expected: true},
+			{type: macro :Null<Bool>, expected: true},
+			{type: macro :ConversionColor, expected: true},
+			{type: macro :Null<ConversionColor>, expected: true},
+			{type: macro :ConversionMaybeColor, expected: true},
+			{type: macro :Int, expected: false},
+			{type: macro :Float, expected: false},
+			{type: macro :Null<Int>, expected: false},
+			{type: macro :Null<Float>, expected: false},
+			{type: macro :String, expected: false},
+			{type: macro :ConversionBox, expected: false},
+			{type: macro :Array<Int>, expected: false},
+			{type: macro :Int->Int, expected: false},
+			{type: macro :Null<Int->Int>, expected: false},
+			{type: macro :Dynamic, expected: false},
+			{type: macro :Any, expected: false},
+		];
+		for (entry in tpBoxChecks) {
+			final carrier = OcamlValueConversion.carrierOf(ComplexTypeTools.toType(entry.type));
+			final actual = OcamlValueConversion.requiresTypeParameterBox(carrier);
+			if (actual != entry.expected)
+				failures.push('requiresTypeParameterBox(${ComplexTypeTools.toString(entry.type)}): expected ${entry.expected}, got $actual');
+		}
+		if (OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(holderValue)))
+			failures.push('requiresTypeParameterBox(TypeParameterValue): expected false, got true');
+		if (OcamlValueConversion.requiresTypeParameterBox(NativeEnum("ocaml.Option")))
+			failures.push('requiresTypeParameterBox(NativeEnum("ocaml.Option")): expected false, got true');
+		if (OcamlValueConversion.requiresTypeParameterBox(NullableEnum("ocaml.Option")))
+			failures.push('requiresTypeParameterBox(NullableEnum("ocaml.Option")): expected false, got true');
+
 		if (failures.length > 0)
 			Context.error("VALUE_CONVERSION_TABLE:FAIL\n" + failures.join("\n"), Context.currentPos());
-		final summary = 'VALUE_CONVERSION_TABLE:PASS carriers=${carriers.length + 1} pairs=${pairs.length} generic_reads=${genericReads.length + 1} boxes=${boxes.length} registry_decisions=${decisions.length} call_conversions=${callConversions.length}';
+		final summary = 'VALUE_CONVERSION_TABLE:PASS carriers=${carriers.length + 1} pairs=${pairs.length} generic_reads=${genericReads.length + 1} boxes=${boxes.length} registry_decisions=${decisions.length} call_conversions=${callConversions.length} tp_box=${tpBoxChecks.length + 3}';
 		return macro $v{summary};
 	}
 }

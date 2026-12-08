@@ -78,7 +78,7 @@
     {
       "module": "HxEnum",
       "scope": "application",
-      "files": [{ "path": "HxEnum.ml", "sha256": "b0bf7c0ab24cfce8cf3cb970a5a078557e7392cfd7796996a92de35f3e0d1a3e" }],
+      "files": [{ "path": "HxEnum.ml", "sha256": "2be859e78f5279434e4f5fd406c4efece3d8d8a9193eb2fcc27a0084ad06905f" }],
       "dependencies": ["HxRuntime"],
       "duneLibraries": [],
       "profiles": ["metal", "portable"],
@@ -222,7 +222,7 @@
     {
       "module": "HxRuntime",
       "scope": "application",
-      "files": [{ "path": "HxRuntime.ml", "sha256": "4f27c3ee64b69a9605f6ff14fc4397c9a72a943ae50296d9ab286ffef6a8d798" }],
+      "files": [{ "path": "HxRuntime.ml", "sha256": "e663298501a8b9c857cfa635f50a52b6c524ff0345473d85f52885937508c65a" }],
       "dependencies": [],
       "duneLibraries": [],
       "profiles": ["metal", "portable"],

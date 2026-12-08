@@ -104,6 +104,11 @@ class OcamlDynamicStringModel {
 				OcamlDynamicStringStrategy.DirectCarrier;
 			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isCoreEnumValueType(inner)):
 				OcamlDynamicStringStrategy.DirectCarrier;
+			// `Null<T>` for a type parameter `T` (for example `Map<String, T>.get(...)` or
+			// `Array<T>.pop()`) carries the same boxed `Obj.t` / `hx_null` value as `T`;
+			// print it through `HxDynamic.toStdString` rather than `<unsupported>`.
+			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isTypeParameterType(inner)):
+				OcamlDynamicStringStrategy.DirectCarrier;
 			case TAbstract(_, _):
 				null;
 			case TInst(classRef, _):
@@ -158,6 +163,13 @@ class OcamlDynamicStringModel {
 		if (abstractType.meta.has(":coreType"))
 			return false;
 		return switch (followNoAbstracts(abstractType.type)) {
+			case TInst(classRef, _): classRef.get().kind.match(KTypeParameter(_));
+			case _: false;
+		};
+	}
+
+	static function isTypeParameterType(type:Type):Bool {
+		return switch (followNoAbstracts(OcamlDynamicCarrierModel.unwrapNullType(type))) {
 			case TInst(classRef, _): classRef.get().kind.match(KTypeParameter(_));
 			case _: false;
 		};

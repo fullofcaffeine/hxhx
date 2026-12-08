@@ -38,6 +38,8 @@ import reflaxe.ocaml.ast.OcamlConst;
 import reflaxe.ocaml.ast.OcamlExpr;
 import reflaxe.ocaml.ast.OcamlExpr.OcamlBinop;
 import reflaxe.ocaml.ast.OcamlExpr.OcamlUnop;
+import reflaxe.ocaml.ast.OcamlGenericContainerCarrier;
+import reflaxe.ocaml.ast.OcamlGenericContainerCarrier.OcamlGenericContainerCarrierServices;
 import reflaxe.ocaml.ast.OcamlApplyArg;
 import reflaxe.ocaml.ast.OcamlAnonymousStructureSyntax;
 import reflaxe.ocaml.ast.OcamlAnonymousStructureSyntax.OcamlAnonymousStructureMaterialization;
@@ -192,6 +194,7 @@ import reflaxe.ocaml.lowered.OcamlStaticStoragePlan.OcamlStaticStorageEntry;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldDecision;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldPlanner;
+import reflaxe.ocaml.lowered.OcamlStructuralIteratorCallModel.OcamlStructuralIteratorOperation;
 import reflaxe.ocaml.lowered.OcamlStandardArrayCallModel.OcamlStandardArrayCallContract;
 import reflaxe.ocaml.lowered.OcamlStandardIMapCallModel.OcamlStandardIMapCallContract;
 import reflaxe.ocaml.lowered.OcamlStructuralIteratorCallModel.OcamlStructuralIteratorCallContract;
@@ -672,7 +675,8 @@ class OcamlBuilder {
 	}
 
 	/** Builds and reconciles only the runtime subtree owned by one structural field. */
-	function buildStructuralField(decision:OcamlStructuralFieldDecision, receiver:TypedExpr, value:Null<TypedExpr>, position:Position):OcamlExpr {
+	function buildStructuralField(decision:OcamlStructuralFieldDecision, receiver:TypedExpr, value:Null<TypedExpr>, resultType:Type,
+			position:Position):OcamlExpr {
 		return try {
 			// The structural-field planner currently owns nested expressions as part
 			// of their enclosing typed body. Use that sealed owner here instead of
@@ -691,7 +695,23 @@ class OcamlBuilder {
 			// The receiver and assigned value can contain separately planned work.
 			// Reconcile only the completed call subtree created for this field.
 			runtimeAuthority.reconcileExpression(materialization.runtimeOperation);
-			materialization.expression;
+			if (decision.operation == ProjectTupleValue) {
+				OcamlGenericContainerCarrier.unboxContainerElement(resultType, materialization.expression, genericContainerCarrierServices());
+			} else if (decision.operation == CaptureIteratorMethod && decision.fieldName == "next") {
+				switch (TypeTools.follow(resultType)) {
+					case TFun([], itemType) if (OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(itemType))):
+						final fnTmp = freshTmp("iter_next_fn");
+						OcamlExpr.ELet(fnTmp, materialization.expression,
+							OcamlExpr.EFun([OcamlPat.PConst(OcamlConst.CUnit)],
+								OcamlGenericContainerCarrier.unboxContainerElement(itemType,
+									OcamlExpr.EApp(OcamlExpr.EIdent(fnTmp), [OcamlExpr.EConst(OcamlConst.CUnit)]), genericContainerCarrierServices())),
+							false);
+					case _:
+						materialization.expression;
+				}
+			} else {
+				materialization.expression;
+			}
 		} catch (error:Dynamic) {
 			structuralFieldInvariant(Std.string(error), position);
 		}
@@ -878,7 +898,9 @@ class OcamlBuilder {
 			// only the runtime identifiers inserted by this read decision.
 			runtimeAuthority.reconcileExpression(checkedRead);
 			final representedRead = switch (decision.resultCarrier) {
-				case OcamlArrayReadResultCarrier.Inferred | OcamlArrayReadResultCarrier.DefaultedInt | OcamlArrayReadResultCarrier.DefaultedFloat | OcamlArrayReadResultCarrier.DefaultedBool:
+				case OcamlArrayReadResultCarrier.Inferred:
+					OcamlGenericContainerCarrier.unboxContainerElement(resultType, checkedRead, genericContainerCarrierServices());
+				case OcamlArrayReadResultCarrier.DefaultedInt | OcamlArrayReadResultCarrier.DefaultedFloat | OcamlArrayReadResultCarrier.DefaultedBool:
 					checkedRead;
 				case OcamlArrayReadResultCarrier.ExactCallable:
 					switch (TypeTools.follow(resultType)) {
@@ -1940,8 +1962,22 @@ class OcamlBuilder {
 		final method = selfModule == moduleName ? OcamlExpr.EIdent(name) : OcamlExpr.EField(OcamlExpr.EIdent(moduleName), name);
 		final receiver = freshTmp("enum_callback_receiver");
 		final callback = freshTmp("enum_callback_source");
-		final adapted = reflaxe.ocaml.ast.OcamlGenericCallEmitter.convertArrow(plan.conversion, OcamlExpr.EIdent(callback), "enum-callback", freshTmp,
-			(_, _) -> throw "native enum callback conversion cannot require a runtime helper");
+		final enumType = switch (TypeTools.follow(plan.callback.t)) {
+			case TFun(_, output): output;
+			case _: plan.callback.t;
+		};
+		final rawInput = freshTmp("generic_input");
+		final unboxedInput = freshTmp("generic_converted_input");
+		final callbackResult = freshTmp("generic_callback_result");
+		// Generic containers and type-parameter slots store ordinary Haxe enums in
+		// the boxed `TypeParameterValue` carrier (`HxEnum.box_if_needed`), so the
+		// callback adapter unboxes each incoming argument and re-boxes each result
+		// while preserving `HxRuntime.hx_null` (haxe_ocaml-9cqxj.9).
+		final adapted = OcamlExpr.EFun([OcamlPat.PVar(rawInput)],
+			OcamlExpr.ELet(unboxedInput, applyValueConversion(UnboxDynamicEnum(plan.enumType.semanticTypeId), OcamlExpr.EIdent(rawInput)),
+				OcamlExpr.ELet(callbackResult, OcamlExpr.EApp(OcamlExpr.EIdent(callback), [OcamlExpr.EIdent(unboxedInput)]),
+					boxForTypeParameterSlot(enumType, OcamlExpr.EIdent(callbackResult)), false),
+				false));
 		return OcamlExpr.ELet(receiver, buildExpr(plan.receiver),
 			OcamlExpr.ELet(callback, buildExpr(plan.callback), OcamlExpr.EApp(method, [OcamlExpr.EIdent(receiver), adapted]), false), false);
 	}
@@ -2318,18 +2354,30 @@ class OcamlBuilder {
 			materialized.push({name: receiverName, value: coerceForAssignment(typedField.receiver.t, typedField.receiver)});
 			final applicationArguments:Array<OcamlExpr> = [OcamlExpr.EIdent(receiverName)];
 			final elementArgumentIndex = OcamlStandardArrayCallContract.elementArgumentIndex(target.operation);
+			final carrierServices = genericContainerCarrierServices();
+			final elementType = typedField.parameters[0];
 			for (index in 0...arguments.length) {
 				final argumentName = freshTmp('array_arg_$index');
 				// Haxe can pass Null<Enum> into Array<Enum> without a cast. Use the
-				// same storage conversion as assignment before binding the argument once.
-				final argumentValue = elementArgumentIndex == index ? coerceForAssignment(typedField.parameters[0],
-					arguments[index]) : target.operation == Concat ? coerceForAssignment(typedField.receiver.t, arguments[index]) : buildExpr(arguments[index]);
+				// same storage conversion as assignment before binding the argument once,
+				// then box carriers that differ under TypeParameterValue storage.
+				final argumentValue = if (elementArgumentIndex == index) {
+					OcamlGenericContainerCarrier.boxContainerElement(elementType, coerceForAssignment(elementType, arguments[index]), carrierServices);
+				} else if (target.operation == Concat) {
+					coerceForAssignment(typedField.receiver.t, arguments[index]);
+				} else {
+					buildExpr(arguments[index]);
+				};
 				materialized.push({name: argumentName, value: argumentValue});
-				applicationArguments.push(OcamlExpr.EIdent(argumentName));
+				final appArg = index == 0 ? OcamlGenericContainerCarrier.adaptStandardArrayCallback(target.operation, elementType, resultType,
+					OcamlExpr.EIdent(argumentName), carrierServices) : OcamlExpr.EIdent(argumentName);
+				applicationArguments.push(appArg);
 			}
 			if (target.runtimeTakesUnitArgument)
 				applicationArguments.push(OcamlExpr.EConst(OcamlConst.CUnit));
 			var out = OcamlExpr.EApp(runtimeFunction, applicationArguments);
+			if (target.operation == Pop || target.operation == Shift)
+				out = OcamlGenericContainerCarrier.unboxNullableContainerResult(resultType, out, carrierServices);
 			for (offset in 0...materialized.length) {
 				final binding = materialized[materialized.length - 1 - offset];
 				out = OcamlExpr.ELet(binding.name, binding.value, out, false);
@@ -2719,13 +2767,14 @@ class OcamlBuilder {
 			case _:
 				return callPlanInvariant('structural Iterator call "${call.id}" no longer matches its typed field occurrence', position);
 		}
+		final iteratorCallResultType = switch (callee.t) {
+			case TFun(_, result): result;
+			case _: return callPlanInvariant('structural Iterator call "${call.id}" no longer has a callable field type', position);
+		};
 		if (!OcamlStructuralIteratorCallContract.matches(target, receiver, switch (callee.expr) {
 			case TField(_, FAnon(fieldRef)): fieldRef.get();
 			case _: return callPlanInvariant('structural Iterator call "${call.id}" lost its typed field', position);
-		}, arguments, switch (callee.t) {
-			case TFun(_, result): result;
-			case _: return callPlanInvariant('structural Iterator call "${call.id}" no longer has a callable field type', position);
-		})) {
+		}, arguments, iteratorCallResultType)) {
 			return callPlanInvariant('structural Iterator call "${call.id}" disagrees with its final typed occurrence', position);
 		}
 
@@ -2737,7 +2786,10 @@ class OcamlBuilder {
 			return callPlanInvariant('structural Iterator call "${call.id}" has an invalid receiver-first evaluation schedule', position);
 		}
 		final receiverName = freshTmp("iterator_receiver");
-		final runtimeCall = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent(target.runtimeModule), target.runtimeFunction), [OcamlExpr.EIdent(receiverName)]);
+		var runtimeCall = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent(target.runtimeModule), target.runtimeFunction), [OcamlExpr.EIdent(receiverName)]);
+		if (target.operation == OcamlStructuralIteratorOperation.Next) {
+			runtimeCall = OcamlGenericContainerCarrier.unboxContainerElement(iteratorCallResultType, runtimeCall, genericContainerCarrierServices());
+		}
 		return OcamlExpr.ELet(receiverName, buildExpr(receiver), runtimeCall, false);
 	}
 
@@ -2904,6 +2956,11 @@ class OcamlBuilder {
 			case Unknown:
 				return containerElementInvariant("typed array element is absent from the sealed request-local syntax lookup", item.pos);
 			case Excluded:
+				final elementType = OcamlGenericContainerCarrier.arrayElementType(container.t);
+				if (elementType != null && OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(elementType))) {
+					return OcamlGenericContainerCarrier.boxContainerElement(elementType, coerceForAssignment(elementType, item),
+						genericContainerCarrierServices());
+				}
 				return buildExpr(item);
 			case Required(id, null):
 				return containerElementInvariant('required array element occurrence "$id" has no sealed conversion decision', item.pos);
@@ -3131,7 +3188,20 @@ class OcamlBuilder {
 			freshName: prefix -> freshTmp(prefix),
 			typeExpression: type -> typeExprFromHaxeType(type),
 			coerceToObjectCarrier: (type, value) -> coerceToObjCarrier(type, value),
+			unboxNullableContainerResult: (type,
+				value) -> OcamlGenericContainerCarrier.unboxNullableContainerResult(type, value, genericContainerCarrierServices()),
 			userMethodTarget: method -> iMapInterfaceUserMethodTarget(method)
+		};
+	}
+
+	/** Supplies existing builder conversion callbacks to `OcamlGenericContainerCarrier`. */
+	function genericContainerCarrierServices():OcamlGenericContainerCarrierServices {
+		return {
+			freshTmp: prefix -> freshTmp(prefix),
+			applyValueConversion: (conversion, value) -> applyValueConversion(conversion, value),
+			boxForTypeParameterSlot: (type, value) -> boxForTypeParameterSlot(type, value),
+			hxNullExpr: () -> hxNullSentinel(),
+			typeExprFromHaxeType: type -> typeExprFromHaxeType(type)
 		};
 	}
 
@@ -4438,8 +4508,12 @@ class OcamlBuilder {
 			final valueElemType = OcamlStaticStringPlanner.followValueAbstracts(rawElemType);
 			if (isIntType(valueElemType))
 				return OcamlExpr.EIdent("string_of_int");
-			if (isBoolType(valueElemType))
-				return OcamlExpr.EIdent("string_of_bool");
+			if (isBoolType(valueElemType)) {
+				final v = renameVar("x");
+				return OcamlExpr.EFun([OcamlPat.PVar(v)], OcamlExpr.EApp(OcamlExpr.EIdent("string_of_bool"), [
+					safeUnboxNullableBool(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(v)]))
+				]));
+			}
 			if (isStdArrayType(valueElemType)) {
 				final v = renameVar("x");
 				return OcamlExpr.EFun([OcamlPat.PVar(v)], buildStdArrayStringForType(rawElemType, OcamlExpr.EIdent(v), pos));
@@ -4451,7 +4525,8 @@ class OcamlBuilder {
 					OcamlExpr.EIdent(v)) : coerceToObjCarrier(unwrappedElemType, OcamlExpr.EIdent(v));
 				return OcamlExpr.EFun([OcamlPat.PVar(v)], OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [boxed]));
 			}
-			if (OcamlStaticStringPlanner.semanticTypeId(rawElemType) == "Null<Bool>") {
+			if (OcamlStaticStringPlanner.semanticTypeId(rawElemType) == "Null<Bool>"
+				|| OcamlValueConversion.carrierOf(rawElemType) == NullablePrimitive(BoolCarrier)) {
 				final v = renameVar("x");
 				return OcamlExpr.EFun([OcamlPat.PVar(v)],
 					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [applyValueConversion(TagNullableBool, OcamlExpr.EIdent(v))]));
@@ -4682,11 +4757,11 @@ class OcamlBuilder {
 			case _ if (plannedAnonymousOperation != null):
 				anonymousStructureInvariant('anonymous operation "${plannedAnonymousOperation.id}" no longer matches its typed expression', e.pos);
 			case TField(receiver, FAnon(_)) if (plannedStructuralField != null):
-				buildStructuralField(plannedStructuralField, receiver, null, e.pos);
+				buildStructuralField(plannedStructuralField, receiver, null, e.t, e.pos);
 			case TField(receiver, FClosure(null, _)) if (plannedStructuralField != null):
-				buildStructuralField(plannedStructuralField, receiver, null, e.pos);
+				buildStructuralField(plannedStructuralField, receiver, null, e.t, e.pos);
 			case TBinop(OpAssign, {expr: TField(receiver, FAnon(_))}, value) if (plannedStructuralField != null):
-				buildStructuralField(plannedStructuralField, receiver, value, e.pos);
+				buildStructuralField(plannedStructuralField, receiver, value, e.t, e.pos);
 			case _ if (structuralFieldCandidate):
 				structuralFieldInvariant("an ambiguous structural field reached syntax without its sealed typed decision", e.pos);
 			case _ if (plannedBytesAccess != null && bytesAccessOccurrence != null):
@@ -5856,13 +5931,27 @@ class OcamlBuilder {
 												return missingOptionalArgValue(t, "static-call-optional:" + index, e.pos);
 											}
 											final builtArgs:Array<OcamlExpr> = [];
+											final isNativeHxMap = OcamlGenericContainerCarrier.isNativeHxMapClass(cls);
+											final isNativeHxMapSet = isNativeHxMap
+												&& (cf.name == "set_string" || cf.name == "set_int" || cf.name == "set_object")
+												&& args.length == 3;
+											final isNativeHxMapGet = isNativeHxMap
+												&& (cf.name == "get_string" || cf.name == "get_int" || cf.name == "get_object")
+												&& args.length == 2;
 											if (expectedArgs != null) {
 												final externCall = cls.isExtern;
 												for (i in 0...args.length) {
-													final argExpr = if (i < expectedArgs.length) {
+													final argExpr = if (isNativeHxMapSet && i == 2) {
+														final mapValueType = OcamlGenericContainerCarrier.nativeMapValueType(args[0].t) ?? args[2].t;
+														OcamlGenericContainerCarrier.boxContainerElement(mapValueType,
+															coerceForAssignment(mapValueType, args[2]), genericContainerCarrierServices());
+													} else if (i < expectedArgs.length) {
 														final expectedType = expectedArgs[i].t;
-														(externCall && isTypeParameterType(expectedType)) ? buildExpr(args[i]) : coerceForAssignment(expectedType,
-															args[i]);
+														final skipExternPolymorphicCoercion = externCall
+															&& (isTypeParameterType(expectedType)
+																|| (OcamlGenericContainerCarrier.isFunctionType(expectedType)
+																	&& OcamlGenericContainerCarrier.containsTypeParameter(expectedType)));
+														skipExternPolymorphicCoercion ? buildExpr(args[i]) : coerceForAssignment(expectedType, args[i]);
 													} else {
 														buildExpr(args[i]);
 													}
@@ -5909,6 +5998,8 @@ class OcamlBuilder {
 												final converted = applyValueConversion(genericReturnConversion, staticCall);
 												OcamlValueConversion.carrierOf(e.t) == FunctionValue ? OcamlExpr.EAnnot(converted,
 													typeExprFromHaxeType(e.t)) : converted;
+											} else if (isNativeHxMapGet) {
+												OcamlGenericContainerCarrier.unboxNullableContainerResult(e.t, staticCall, genericContainerCarrierServices());
 											} else {
 												staticCall;
 											}
@@ -6004,8 +6095,9 @@ class OcamlBuilder {
 														for (i in 0...args.length) {
 															final argExpr = if (i < expectedArgs.length) {
 																final expectedType = expectedArgs[i].t;
-																(externCall && isTypeParameterType(expectedType)) ? buildExpr(args[i]) : coerceForAssignment(expectedType,
-																	args[i]);
+																(externCall
+																	&& OcamlGenericContainerCarrier.containsTypeParameter(expectedType)) ? buildExpr(args[i]) : coerceForAssignment(expectedType,
+																		args[i]);
 															} else {
 																buildExpr(args[i]);
 															}
@@ -7532,9 +7624,12 @@ class OcamlBuilder {
 							bytesAccessInvariant("standard Bytes bracket assignments are not Haxe 4.3.7 API and must not bypass sealed Bytes.set", e1.pos);
 						} else {
 							final coercedArrExpr = coerceArrayReceiver(arrExpr, arr);
-							OcamlExpr.ELet(tmp, rhs, // `HxArray.set` already returns the assigned value, matching Haxe's
-								// assignment-expression semantics (`a[i] = v` evaluates to `v`).
-								OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "set"), [coercedArrExpr, idxExpr, OcamlExpr.EIdent(tmp)]), false);
+							final needsBox = OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(e1.t));
+							final stored = needsBox ? OcamlGenericContainerCarrier.boxContainerElement(e1.t, OcamlExpr.EIdent(tmp),
+								genericContainerCarrierServices()) : OcamlExpr.EIdent(tmp);
+							final setCall = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "set"), [coercedArrExpr, idxExpr, stored]);
+							OcamlExpr.ELet(tmp, rhs,
+								needsBox ? OcamlExpr.ESeq([OcamlExpr.EApp(OcamlExpr.EIdent("ignore"), [setCall]), OcamlExpr.EIdent(tmp)]) : setCall, false);
 						}
 					case _:
 						OcamlExpr.EConst(OcamlConst.CUnit);
@@ -8286,9 +8381,13 @@ class OcamlBuilder {
 			OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull), OcamlExpr.EConst(OcamlConst.CFloat("0.")), asFloat), false);
 	}
 
+	inline function hxNullSentinel():OcamlExpr {
+		return OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
+	}
+
 	function safeUnboxNullableBool(expr:OcamlExpr):OcamlExpr {
 		final tmp = freshTmp("nullable_bool");
-		final hxNull = OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
+		final hxNull = hxNullSentinel();
 		return OcamlExpr.ELet(tmp, expr,
 			OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull), OcamlExpr.EConst(OcamlConst.CBool(false)),
 				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "unbox_bool_or_obj"), [OcamlExpr.EIdent(tmp)])),
@@ -8444,16 +8543,25 @@ class OcamlBuilder {
 		final nullableFunction = nullableCallableType(lhsType);
 		if (nullableFunction != null) {
 			// Present functions enter the same Obj.t storage used by absent callbacks.
-			// Delegate to the non-null signature first so Void adaptation remains intact.
+			// Delegate to the non-null signature first so Void and generic callback adaptation remain intact.
 			if (OcamlValueConversion.carrierOf(rhs.t) == DynamicObj)
 				return buildExpr(rhs);
-			return nullableCallableType(rhs.t) != null ? buildExpr(rhs) : OcamlExpr.EApp(OcamlExpr.EIdent("Obj.repr"),
-				[coerceForAssignment(nullableFunction, rhs)]);
+			if (nullableCallableType(rhs.t) != null) {
+				final adaptedNullable = unwrap(rhs)
+					.expr.match(TConst(TNull)) ? null : OcamlGenericContainerCarrier.adaptGenericCallbackIfNeeded(nullableFunction, rhs.t, () ->
+						buildExpr(rhs), false, false, true, genericContainerCarrierServices());
+				return adaptedNullable != null ? OcamlExpr.EApp(OcamlExpr.EIdent("Obj.repr"), [adaptedNullable]) : buildExpr(rhs);
+			}
+			return OcamlExpr.EApp(OcamlExpr.EIdent("Obj.repr"), [coerceForAssignment(nullableFunction, rhs)]);
 		}
 		if (nullableCallableType(rhs.t) != null && switch (followNoAbstracts(lhsType)) {
 				case TFun(_, _): true;
 				case _: false;
 			}) {
+			final adaptedNullable = unwrap(rhs).expr.match(TConst(TNull)) ? null : OcamlGenericContainerCarrier.adaptGenericCallbackIfNeeded(lhsType, rhs.t,
+				() -> buildExpr(rhs), false, false, true, genericContainerCarrierServices());
+			if (adaptedNullable != null)
+				return adaptedNullable;
 			return OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [buildExpr(rhs)]), typeExprFromHaxeType(lhsType));
 			}
 		// A standard `Map` inline expansion can pass its hidden `IMap` local to a
@@ -8591,16 +8699,20 @@ class OcamlBuilder {
 					if (hasNextField != null && nextField != null) {
 						final recvTmp = freshTmp("iter_obj");
 						final recvVar = OcamlExpr.EIdent(recvTmp);
-						return OcamlExpr.ELet(recvTmp, buildExpr(rhs), OcamlExpr.ERecord([
+						final iterRecord = OcamlExpr.ERecord([
 							{
 								name: "hasNext",
 								value: buildBoundMethodClosureFromReceiverVar(rhs, recvVar, rhs.t, hasNextField.owner, hasNextField.field, rhs.pos)
 							},
 							{
 								name: "next",
-								value: buildBoundMethodClosureFromReceiverVar(rhs, recvVar, rhs.t, nextField.owner, nextField.field, rhs.pos)
+								value: OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [
+									buildBoundMethodClosureFromReceiverVar(rhs, recvVar, rhs.t, nextField.owner, nextField.field, rhs.pos)
+								])
 							}
-						]), false);
+						]);
+						return OcamlExpr.ELet(recvTmp, buildExpr(rhs),
+							OcamlExpr.EAnnot(iterRecord, OcamlTypeExpr.TApp("HxIterator.t", [OcamlTypeExpr.TIdent("_")])), false);
 					}
 				case _:
 			}
@@ -9025,6 +9137,19 @@ class OcamlBuilder {
 				return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [unboxed]);
 			}
 			return OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [buildExpr(rhs)]);
+		}
+
+		// Generic callback adaptation: when a function value crosses a type-parameter
+		// boundary (e.g. passing `(b:Bool) -> String` where `T -> U` is expected),
+		// wrap it once to convert parameters and return values between `Obj.t`
+		// (`TypeParameterValue`) and concrete OCaml carriers (`haxe_ocaml-9cqxj.9`).
+		if (!unwrap(rhs).expr.match(TConst(TNull))) {
+			final isGuaranteedNonNullCallback = isDirectStaticMethodCallee(rhs) || unwrap(rhs).expr.match(TFunction(_));
+			final adaptedGenericCallback = OcamlGenericContainerCarrier.adaptGenericCallbackIfNeeded(lhsType, rhs.t, () -> buildExpr(rhs),
+				isGuaranteedNonNullCallback, isCallableViewLocal(rhs), false, genericContainerCarrierServices());
+			if (adaptedGenericCallback != null) {
+				return adaptedGenericCallback;
+			}
 		}
 
 		// Function return adaptation: when a callsite expects `Void` but the provided

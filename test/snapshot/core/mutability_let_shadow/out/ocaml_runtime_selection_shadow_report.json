@@ -1,6 +1,6 @@
 {
   "model": "requirements-only-runtime-selection-shadow",
-  "runtimeSourceRevision": "sha256:1c0ca80b38adfba079a36f8ad173ee989926cff3747003e3c2aea1e9cb973928",
+  "runtimeSourceRevision": "sha256:1f0aee9c856dfc12b07b3b22397922f91072638c16f9f62829e63aae4d36967f",
   "requirementRevision": "sha256:0db09c197549badcb43abbfa3d2918a8984a4a09300a97de9c07f225f6b42f4e",
   "schemaVersion": 1,
   "selectionMode": "full",
@@ -41,8 +41,8 @@
       {
         "module": "HxEnum",
         "path": "HxEnum.ml",
-        "sha256": "sha256:b0bf7c0ab24cfce8cf3cb970a5a078557e7392cfd7796996a92de35f3e0d1a3e",
-        "bytes": 5909
+        "sha256": "sha256:2be859e78f5279434e4f5fd406c4efece3d8d8a9193eb2fcc27a0084ad06905f",
+        "bytes": 5918
       },
       {
         "module": "HxFPHelper",
@@ -71,8 +71,8 @@
       {
         "module": "HxRuntime",
         "path": "HxRuntime.ml",
-        "sha256": "sha256:4f27c3ee64b69a9605f6ff14fc4397c9a72a943ae50296d9ab286ffef6a8d798",
-        "bytes": 10658
+        "sha256": "sha256:e663298501a8b9c857cfa635f50a52b6c524ff0345473d85f52885937508c65a",
+        "bytes": 11296
       },
       {
         "module": "HxStdio",
@@ -639,7 +639,7 @@
       "HxSys",
       "HxType"
     ],
-    "revision": "sha256:f25bb0ee587799faad66ab14ddb995396ede4902423ef0a604d0de8dc483b14e"
+    "revision": "sha256:d84135ca5f6e3302069c0f24077617a9c7831358e8ff9d18a2c8d30e68a97cb7"
   },
   "profile": "portable",
   "message": "Explicit requirements do not yet select the same checked runtime source bytes. This mismatch blocks a hard cut, while the current compiler selection remains authoritative.",
@@ -697,8 +697,8 @@
       {
         "module": "HxEnum",
         "path": "HxEnum.ml",
-        "sha256": "sha256:b0bf7c0ab24cfce8cf3cb970a5a078557e7392cfd7796996a92de35f3e0d1a3e",
-        "bytes": 5909
+        "sha256": "sha256:2be859e78f5279434e4f5fd406c4efece3d8d8a9193eb2fcc27a0084ad06905f",
+        "bytes": 5918
       },
       {
         "module": "HxFPHelper",
@@ -763,8 +763,8 @@
       {
         "module": "HxRuntime",
         "path": "HxRuntime.ml",
-        "sha256": "sha256:4f27c3ee64b69a9605f6ff14fc4397c9a72a943ae50296d9ab286ffef6a8d798",
-        "bytes": 10658
+        "sha256": "sha256:e663298501a8b9c857cfa635f50a52b6c524ff0345473d85f52885937508c65a",
+        "bytes": 11296
       },
       {
         "module": "HxStdio",
@@ -1045,9 +1045,9 @@
       "Std",
       "haxe_CallStack"
     ],
-    "revision": "sha256:8383879d7b789b2d109fba0befe3b1351c85e3e1f02ffe8b7c25ddb888af0038"
+    "revision": "sha256:dd9b021c5498a992a89d6bdd800c58e70782fa1134f83ff8e96797c1ae5869df"
   },
-  "reportRevision": "sha256:bcc60137abee8ff1b5dfedc537d9e8b3db1d680d56d69b526e778b18eaf85458",
+  "reportRevision": "sha256:21b6907ddecdd6cd72fd4d177d6958861e37bec6d54472e599bcec9555857a9f",
   "differences": {
     "currentOnlyRoots": [
       "Date",
