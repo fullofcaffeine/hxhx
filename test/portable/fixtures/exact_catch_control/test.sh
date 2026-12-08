@@ -36,8 +36,8 @@ function fail(message) {
 }
 
 if (report.schemaVersion !== 95
-	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v28'
-	|| report.controlCatchModel !== 'typed-ocaml-represented-value-catch-chain-v7'
+	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v29'
+	|| report.controlCatchModel !== 'typed-ocaml-represented-value-catch-chain-v8'
 	|| report.controlCatchCount !== report.controlCatches.length
 	|| !sha256.test(report.controlCatchRevision)) {
 	fail('unexpected exact-catch report schema, model, inventory, or revision')
@@ -52,14 +52,19 @@ if (allCatches.length !== 19 || catches.length !== 15) {
 const catchRequirements = requirements.requirements.filter(requirement =>
 	requirement.semanticCapability === 'hxhx-runtime:typed-haxe-catch-chain-v1'
 	&& allCatches.some(chain => chain.id === requirement.decisionId))
+const catchById = new Map(allCatches.map(chain => [chain.id, chain]))
 if (catchRequirements.length !== allCatches.length
-	|| catchRequirements.some(requirement =>
-		requirement.sourceKind !== 'haxe-expression'
-		|| requirement.cause !== 'lowering-decision'
-		|| requirement.rootModules.join(',') !== 'HxRuntime'
-		|| requirement.sourceId !== requirement.decisionId
-		|| requirement.id !== `${requirement.decisionId}:runtime:hxhx-runtime:typed-haxe-catch-chain-v1`)) {
-	fail('the real catch chains did not each publish one exact HxRuntime requirement')
+	|| catchRequirements.some(requirement => {
+		const chain = catchById.get(requirement.decisionId)
+		const expectsUnwrap = chain && chain.clauses.some(clause => clause.matchPolicy === 'exact-runtime-tag')
+		const expectedRoots = expectsUnwrap ? 'HxRuntime,HxType' : 'HxRuntime'
+		return requirement.sourceKind !== 'haxe-expression'
+			|| requirement.cause !== 'lowering-decision'
+			|| requirement.rootModules.join(',') !== expectedRoots
+			|| requirement.sourceId !== requirement.decisionId
+			|| requirement.id !== `${requirement.decisionId}:runtime:hxhx-runtime:typed-haxe-catch-chain-v1`
+	})) {
+	fail('the real catch chains did not each publish their exact HxRuntime/HxType requirement')
 }
 const enumCatchRequirements = requirements.requirements.filter(requirement =>
 	requirement.semanticCapability === 'haxe-enum-catch-payload-recovery-v1')
@@ -101,7 +106,7 @@ for (const chain of catches) {
 		|| chain.targetNativeRuntimeTags.join(',') !== 'OcamlExn'
 		|| chain.runtimeCapabilityId !== 'hxhx-runtime:typed-haxe-catch-chain-v1'
 		|| !resultPolicies.has(chain.tryBodyResultPolicy)
-		|| chain.proofId !== 'represented-value-catch-control-v7'
+		|| chain.proofId !== 'represented-value-catch-control-v8'
 		|| chain.pipelineRevision !== 'ocaml-function-plans-v120'
 		|| chain.profileEligibility.join(',') !== 'metal,portable'
 		|| !rawSha256.test(chain.programRevision)

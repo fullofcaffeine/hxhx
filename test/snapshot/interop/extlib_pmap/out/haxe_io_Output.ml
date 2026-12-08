@@ -88,30 +88,30 @@ let writeInput__impl = fun (self : t) (i : Haxe_io_Input.t) (bufsize : Obj.t) ->
     tempNumber := __assign_17;
     __assign_17
   ));
-  let size = !tempNumber in let buf = Obj.magic (let __bytes_producer_arg_0_19 = size in HxBytes.alloc __bytes_producer_arg_0_19) in try ignore (let rec __while_loop_24 = fun () -> (
+  let size = !tempNumber in let buf = Obj.magic (let __bytes_producer_arg_0_19 = size in HxBytes.alloc __bytes_producer_arg_0_19) in try ignore (let rec __while_loop_27 = fun () -> (
     ignore (let len = (Obj.magic i : Haxe_io_Input.t).readBytes (Obj.magic i) (Obj.magic buf) 0 size in (
       ignore (if len = 0 then HxType.hx_throw_typed_rtti (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr (Haxe_io_Error.Blocked))) ["Dynamic"; "haxe.io.Error"] else ());
       (Obj.magic self : t).writeFullBytes (Obj.magic self) (Obj.magic buf) 0 len
     ));
-    __while_loop_24 ()
-  ) in __while_loop_24 ()) with
+    __while_loop_27 ()
+  ) in __while_loop_27 ()) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
     | HxRuntime.Hx_return __ret_20 -> Stdlib.raise (HxRuntime.Hx_return __ret_20)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_21, __exn_tags_22) -> if HxRuntime.tags_has __exn_tags_22 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_21 : Haxe_io_Eof.t) in (
+    | HxRuntime.Hx_exception (__exn_v_21, __exn_tags_22) -> let __exn_is_value_exn_23 = HxRuntime.tags_has __exn_tags_22 "haxe.ValueException" in let __exn_unwrapped_v_24 = if __exn_is_value_exn_23 then (Obj.obj __exn_v_21 : Haxe_ValueException.t).value else __exn_v_21 in let __exn_unwrapped_tags_25 = if __exn_is_value_exn_23 then HxType.tags_for_value __exn_unwrapped_v_24 else __exn_tags_22 in if HxRuntime.tags_has __exn_unwrapped_tags_25 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_24 : Haxe_io_Eof.t) in (
       ignore _hx;
       ignore ()
     ) else HxRuntime.hx_throw_typed __exn_v_21 __exn_tags_22
-    | __exn_23 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_23) : Haxe_io_Eof.t) in (
+    | __exn_26 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_26) : Haxe_io_Eof.t) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_23)
+    ) else Stdlib.raise (__exn_26)
 )))
 
 let writeString__impl = fun (self : t) (s : string) (encoding : Obj.t) -> ignore ((
   ignore encoding;
-  ignore (let b = Obj.magic (let __bytes_producer_arg_0_25 = s in HxBytes.ofString __bytes_producer_arg_0_25 ()) in (Obj.magic self : t).writeFullBytes (Obj.magic self) (Obj.magic b) 0 (let __bytes_receiver_26 = b in HxBytes.length __bytes_receiver_26))
+  ignore (let b = Obj.magic (let __bytes_producer_arg_0_28 = s in HxBytes.ofString __bytes_producer_arg_0_28 ()) in (Obj.magic self : t).writeFullBytes (Obj.magic self) (Obj.magic b) 0 (let __bytes_receiver_29 = b in HxBytes.length __bytes_receiver_29))
 ))
 
 let writeFloat__impl = fun (self : t) (x : float) -> ignore (ignore ((Obj.magic self : t).writeInt32 (Obj.magic self) (Haxe_io_FPHelper.floatToI32 x)))

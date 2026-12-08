@@ -10566,8 +10566,8 @@
     }
   ],
   "controlCatchCount": 4,
-  "controlCatchModel": "typed-ocaml-represented-value-catch-chain-v7",
-  "controlCatchRevision": "sha256:a81539e549c68d225a20beaf62c5a8c8301958e8357b3d0a18ae63704a338922",
+  "controlCatchModel": "typed-ocaml-represented-value-catch-chain-v8",
+  "controlCatchRevision": "sha256:baf4b0715248c7747a973859e2783e1e70b78955209f1e7d23ede86f0fffa605",
   "controlCatches": [
     {
       "bodyRevision": "12:cc8318d40db4c6a3e8b7212a4cb05f72e5a83e4b9ce17e850e7ef818127352c2",
@@ -10597,7 +10597,7 @@
           "pipelineRevision": "ocaml-function-plans-v120",
           "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
           "proofClaim": "The final typed Haxe try expression assigns source catch clause 0 to exact haxe.io.Eof/t binding \"_\". The sealed exact-runtime-tag policy selects the first matching source clause, and recover-nominal-value materializes its variable without reclassifying the payload during OCaml syntax construction.",
-          "proofId": "represented-value-catch-control-v7",
+          "proofId": "represented-value-catch-control-v8",
           "runtimeTag": "haxe.io.Eof",
           "semanticTypeId": "haxe.io.Eof",
           "signalCarrierTypeId": "Obj.t",
@@ -10624,7 +10624,7 @@
       ],
       "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
       "proofClaim": "The final typed Haxe body fixes all 1 catch clauses in source order before target syntax. Compiler-owned Haxe exceptions and target-native exceptions enter the same ordered predicates, but unmatched values return through their original channel and compiler-private return/loop signals bypass every source catch.",
-      "proofId": "represented-value-catch-control-v7",
+      "proofId": "represented-value-catch-control-v8",
       "reason": "This complete source catch chain has represented primitive, ordinary-enum, monomorphic-class, Haxe exception-wrapper, or Dynamic matching and payload binding fixed before OCaml syntax.",
       "runtimeCapabilityId": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -10666,7 +10666,7 @@
           "pipelineRevision": "ocaml-function-plans-v120",
           "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
           "proofClaim": "The final typed Haxe try expression assigns source catch clause 0 to exact haxe.io.Eof/t binding \"e\". The sealed exact-runtime-tag policy selects the first matching source clause, and recover-nominal-value materializes its variable without reclassifying the payload during OCaml syntax construction.",
-          "proofId": "represented-value-catch-control-v7",
+          "proofId": "represented-value-catch-control-v8",
           "runtimeTag": "haxe.io.Eof",
           "semanticTypeId": "haxe.io.Eof",
           "signalCarrierTypeId": "Obj.t",
@@ -10693,7 +10693,7 @@
       ],
       "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
       "proofClaim": "The final typed Haxe body fixes all 1 catch clauses in source order before target syntax. Compiler-owned Haxe exceptions and target-native exceptions enter the same ordered predicates, but unmatched values return through their original channel and compiler-private return/loop signals bypass every source catch.",
-      "proofId": "represented-value-catch-control-v7",
+      "proofId": "represented-value-catch-control-v8",
       "reason": "This complete source catch chain has represented primitive, ordinary-enum, monomorphic-class, Haxe exception-wrapper, or Dynamic matching and payload binding fixed before OCaml syntax.",
       "runtimeCapabilityId": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -10735,7 +10735,7 @@
           "pipelineRevision": "ocaml-function-plans-v120",
           "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
           "proofClaim": "The final typed Haxe try expression assigns source catch clause 0 to exact haxe.io.Eof/t binding \"_\". The sealed exact-runtime-tag policy selects the first matching source clause, and recover-nominal-value materializes its variable without reclassifying the payload during OCaml syntax construction.",
-          "proofId": "represented-value-catch-control-v7",
+          "proofId": "represented-value-catch-control-v8",
           "runtimeTag": "haxe.io.Eof",
           "semanticTypeId": "haxe.io.Eof",
           "signalCarrierTypeId": "Obj.t",
@@ -10762,7 +10762,7 @@
       ],
       "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
       "proofClaim": "The final typed Haxe body fixes all 1 catch clauses in source order before target syntax. Compiler-owned Haxe exceptions and target-native exceptions enter the same ordered predicates, but unmatched values return through their original channel and compiler-private return/loop signals bypass every source catch.",
-      "proofId": "represented-value-catch-control-v7",
+      "proofId": "represented-value-catch-control-v8",
       "reason": "This complete source catch chain has represented primitive, ordinary-enum, monomorphic-class, Haxe exception-wrapper, or Dynamic matching and payload binding fixed before OCaml syntax.",
       "runtimeCapabilityId": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -10804,7 +10804,7 @@
           "pipelineRevision": "ocaml-function-plans-v120",
           "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
           "proofClaim": "The final typed Haxe try expression assigns source catch clause 0 to exact haxe.io.Eof/t binding \"_\". The sealed exact-runtime-tag policy selects the first matching source clause, and recover-nominal-value materializes its variable without reclassifying the payload during OCaml syntax construction.",
-          "proofId": "represented-value-catch-control-v7",
+          "proofId": "represented-value-catch-control-v8",
           "runtimeTag": "haxe.io.Eof",
           "semanticTypeId": "haxe.io.Eof",
           "signalCarrierTypeId": "Obj.t",
@@ -10831,7 +10831,7 @@
       ],
       "programRevision": "eb84a0d90bc20bfec598ef305f66e591eae65f8e6ff880a6e4d9be626dca8ec1",
       "proofClaim": "The final typed Haxe body fixes all 1 catch clauses in source order before target syntax. Compiler-owned Haxe exceptions and target-native exceptions enter the same ordered predicates, but unmatched values return through their original channel and compiler-private return/loop signals bypass every source catch.",
-      "proofId": "represented-value-catch-control-v7",
+      "proofId": "represented-value-catch-control-v8",
       "reason": "This complete source catch chain has represented primitive, ordinary-enum, monomorphic-class, Haxe exception-wrapper, or Dynamic matching and payload binding fixed before OCaml syntax.",
       "runtimeCapabilityId": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -10847,8 +10847,8 @@
     }
   ],
   "controlCount": 56,
-  "controlModel": "typed-ocaml-function-loop-throw-and-catch-control-v28",
-  "controlRevision": "sha256:693150644e3cf8908d73744108ef2dafe4159d1cc17fbe5ac115b2861500b7a2",
+  "controlModel": "typed-ocaml-function-loop-throw-and-catch-control-v29",
+  "controlRevision": "sha256:2bddf8cd9c05c762ca6be545d891f2a65081b97c4b302ef841398440748e8fe0",
   "controlTargetCount": 37,
   "controlTargetModel": "typed-ocaml-lexical-loop-target-v1",
   "controlTargetRevision": "sha256:5f22c7d7512babde69ced07268252555182318c112dc252db6993a615f17059f",

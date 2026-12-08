@@ -1,7 +1,7 @@
 {
   "model": "requirements-only-runtime-selection-shadow",
   "runtimeSourceRevision": "sha256:1c0ca80b38adfba079a36f8ad173ee989926cff3747003e3c2aea1e9cb973928",
-  "requirementRevision": "sha256:69eae767638c18a6cf7cb7a19cf7da51cbd36ccd05e5db30a8e058a2c8576469",
+  "requirementRevision": "sha256:0db09c197549badcb43abbfa3d2918a8984a4a09300a97de9c07f225f6b42f4e",
   "schemaVersion": 1,
   "selectionMode": "full",
   "exactComparisonStatus": "mismatch",
@@ -578,6 +578,10 @@
           "requirement:class-identity-marker:f45d975dbe56f62293d0ad2c:runtime:haxe-class-identity-marker",
           "requirement:class-identity-marker:f4d9b8ef50f91e98b6eb15af:runtime:haxe-class-identity-marker",
           "requirement:compiler:generated:HxTypeRegistry:type-registry",
+          "requirement:control-catch-chain:14eb2b30de7affc80bda2280:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
+          "requirement:control-catch-chain:360b9f35afd0c8dcf200dfe6:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
+          "requirement:control-catch-chain:ea73231edef82fc1e536517e:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
+          "requirement:control-catch-chain:fdb203cd6f8c0dabcbed7f6b:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
           "requirement:control:throw:176c0f43597c139896b605a9:runtime:hxhx-runtime:typed-haxe-exception-signal-v1",
           "requirement:control:throw:2100085bb51a40200c3beba6:runtime:hxhx-runtime:typed-haxe-exception-signal-v1",
           "requirement:control:throw:3d33477b4f57d894cb0d00ae:runtime:hxhx-runtime:typed-haxe-exception-signal-v1",
@@ -635,7 +639,7 @@
       "HxSys",
       "HxType"
     ],
-    "revision": "sha256:178ce2b694637429a406861dcb6b3f35d9155c75f927ed31e607b27632fe3ea1"
+    "revision": "sha256:f25bb0ee587799faad66ab14ddb995396ede4902423ef0a604d0de8dc483b14e"
   },
   "profile": "portable",
   "message": "Explicit requirements do not yet select the same checked runtime source bytes. This mismatch blocks a hard cut, while the current compiler selection remains authoritative.",
@@ -1043,7 +1047,7 @@
     ],
     "revision": "sha256:8383879d7b789b2d109fba0befe3b1351c85e3e1f02ffe8b7c25ddb888af0038"
   },
-  "reportRevision": "sha256:1251e2d073e2f4fc26da0f72efc98d750d580d70d5f78629f6d50505b4d41779",
+  "reportRevision": "sha256:bcc60137abee8ff1b5dfedc537d9e8b3db1d680d56d69b526e778b18eaf85458",
   "differences": {
     "currentOnlyRoots": [
       "Date",
@@ -2798,6 +2802,22 @@
       {
         "module": "HxType",
         "reason": "requirement:compiler:generated:HxTypeRegistry:type-registry"
+      },
+      {
+        "module": "HxType",
+        "reason": "requirement:control-catch-chain:14eb2b30de7affc80bda2280:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
+      },
+      {
+        "module": "HxType",
+        "reason": "requirement:control-catch-chain:360b9f35afd0c8dcf200dfe6:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
+      },
+      {
+        "module": "HxType",
+        "reason": "requirement:control-catch-chain:ea73231edef82fc1e536517e:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
+      },
+      {
+        "module": "HxType",
+        "reason": "requirement:control-catch-chain:fdb203cd6f8c0dabcbed7f6b:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
       },
       {
         "module": "HxType",

@@ -953,7 +953,7 @@ class OcamlRuntimeRequirementLedger {
 		record. Neither reason is inferred from the generated OCaml pattern or call.
 	**/
 	public static function requirementsForCatchChain(chain:OcamlCatchChainDecision):Array<OcamlRuntimeRequirement> {
-		OcamlControlPlan.requireCatchChain(chain);
+		final plan = OcamlCatchRuntimeUseContract.forChain(chain);
 		final requirements = [
 			normalize({
 				id: OcamlCatchRuntimeUseContract.requirementId(chain),
@@ -968,7 +968,7 @@ class OcamlRuntimeRequirementLedger {
 					id: "haxe.Exception"
 				},
 				implementationFeature: "haxe-typed-catch-signal-v1",
-				rootModules: ["HxRuntime"],
+				rootModules: OcamlCatchRuntimeUseContract.rootModules(plan),
 				profileEligibility: chain.profileEligibility,
 				explanation: "The sealed Haxe catch chain propagates compiler-owned return and loop signals, receives one typed Haxe exception signal, and rethrows the same payload and runtime tags when no source catch clause matches."
 			})

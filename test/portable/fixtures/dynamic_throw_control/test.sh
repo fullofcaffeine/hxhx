@@ -30,7 +30,7 @@ function fail(message) {
 }
 
 if (report.schemaVersion !== 95
-	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v28') {
+	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v29') {
 	fail('unexpected Dynamic throw report schema or control model')
 }
 

@@ -119,9 +119,20 @@ typedef OcamlControlNominalRepresentationProof = {
 	final representationProofId:String;
 }
 
-/** How one source catch decides whether its clause receives an exception. */
+/**
+	How one source catch decides whether its clause receives an exception.
+
+	`ExactRuntimeTag` matches non-`haxe.Exception` concrete types (primitives,
+	enums, and ordinary classes) and unwraps a caught `haxe.ValueException` so
+	rethrowing through `catch (e:haxe.Exception)` or throwing an explicit
+	`new haxe.ValueException(v)` still matches outer typed catches.
+	`ExactExceptionRuntimeTag` matches strict subclasses of `haxe.Exception`
+	directly against the thrown exception object without unwrapping
+	`haxe.ValueException`, matching upstream Haxe semantics.
+**/
 enum abstract OcamlCatchMatchPolicy(String) from String to String {
 	final ExactRuntimeTag = "exact-runtime-tag";
+	final ExactExceptionRuntimeTag = "exact-exception-runtime-tag";
 	final MatchAll = "match-all";
 	final MatchHaxeException = "match-haxe-exception";
 	final MatchHaxeValueException = "match-haxe-value-exception";
@@ -489,7 +500,7 @@ class OcamlControlPlan {
 	public static inline final EXACT_ENUM_THROW_PROOF_ID = "exact-enum-constructor-throw-control-v1";
 	public static inline final EXACT_ENUM_CATCH_RETHROW_PROOF_ID = "exact-enum-catch-binding-rethrow-control-v1";
 	public static inline final RUNTIME_CLASS_THROW_PROOF_ID = "runtime-tagged-class-throw-control-v1";
-	public static inline final REPRESENTED_VALUE_CATCH_PROOF_ID = "represented-value-catch-control-v7";
+	public static inline final REPRESENTED_VALUE_CATCH_PROOF_ID = "represented-value-catch-control-v8";
 	public static inline final RETURN_SIGNAL_CAPABILITY_ID = "hxhx-runtime:function-return-signal-v1";
 	public static inline final VOID_RETURN_SIGNAL_CAPABILITY_ID = "hxhx-runtime:function-void-return-signal-v1";
 	public static inline final BREAK_SIGNAL_CAPABILITY_ID = "hxhx-runtime:loop-break-signal-v1";
@@ -1766,7 +1777,8 @@ class OcamlControlPlan {
 		return clause.semanticTypeId.length > 0
 			&& clause.outputCarrierTypeId == nominal.targetTypeName
 			&& clause.outputRepresentationId == 'representation:${clause.semanticTypeId}:internal-value'
-			&& clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag
+			&& (clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag
+				|| clause.matchPolicy == OcamlCatchMatchPolicy.ExactExceptionRuntimeTag)
 			&& clause.runtimeTag == clause.semanticTypeId
 			&& clause.conversion == OcamlCatchPayloadConversion.RecoverNominalValue
 			&& nominal.targetModuleName.length > 0
@@ -1798,7 +1810,8 @@ class OcamlControlPlan {
 		return clause.semanticTypeId.length > 0
 			&& clause.outputCarrierTypeId == RUNTIME_CLASS_CARRIER_PREFIX + clause.semanticTypeId
 			&& clause.outputRepresentationId == RUNTIME_CLASS_CATCH_CONTROL_REPRESENTATION_PREFIX + clause.semanticTypeId
-			&& clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag
+			&& (clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag
+				|| clause.matchPolicy == OcamlCatchMatchPolicy.ExactExceptionRuntimeTag)
 			&& clause.runtimeTag == clause.semanticTypeId
 			&& clause.conversion == OcamlCatchPayloadConversion.RecoverRuntimeClassValue
 			&& clause.nominalRepresentation == null;
@@ -2393,6 +2406,44 @@ class OcamlControlPlan {
 		}
 	}
 
+	/**
+		Reports whether `type` is a strict subclass of `haxe.Exception` other than
+		`haxe.ValueException`.
+
+		Why this boundary exists:
+		- In upstream Haxe, catching a non-`Exception` type such as `TyperError`,
+		  `String`, `Int`, `Bool`, or an enum unwraps a thrown `haxe.ValueException`
+		  and matches against its wrapped `.value`.
+		- Catching a `haxe.Exception` subclass (such as `haxe.exceptions.PosException`
+		  or user `class SubExn extends haxe.Exception`) matches the thrown exception
+		  object directly and must NOT unwrap `new haxe.ValueException(new SubExn(...))`.
+	**/
+	public static function isHaxeExceptionSubclass(type:Type):Bool {
+		return switch (haxe.macro.TypeTools.follow(type)) {
+			case TInst(classRef, _):
+				final current = classRef.get();
+				final selfPack = current.pack ?? [];
+				if (selfPack.length == 1 && selfPack[0] == "haxe" && (current.name == "Exception" || current.name == "ValueException")) {
+					false;
+				} else {
+					var superClass = current.superClass;
+					var found = false;
+					while (superClass != null) {
+						final parent = superClass.t.get();
+						final pack = parent.pack ?? [];
+						if (pack.length == 1 && pack[0] == "haxe" && parent.name == "Exception") {
+							found = true;
+							break;
+						}
+						superClass = parent.superClass;
+					}
+					found;
+				}
+			case _:
+				false;
+		}
+	}
+
 	static function catchTypesMatchChain(catches:Array<{v:TVar, expr:TypedExpr}>, chain:OcamlCatchChainDecision):Bool {
 		if (catches.length != chain.clauses.length)
 			return false;
@@ -2426,14 +2477,20 @@ class OcamlControlPlan {
 					&& isAdmittedEnumCatchClause(clause);
 				} else if (StringTools.startsWith(clause.outputRepresentationId, RUNTIME_CLASS_CATCH_CONTROL_REPRESENTATION_PREFIX)) {
 					final identity = runtimeClassCarrierIdentityForType(type);
+					final expectedPolicy = isHaxeExceptionSubclass(type) ? OcamlCatchMatchPolicy.ExactExceptionRuntimeTag : OcamlCatchMatchPolicy.ExactRuntimeTag;
 					identity != null
 					&& identity.semanticTypeId == clause.semanticTypeId
 					&& identity.carrierTypeId == clause.outputCarrierTypeId
 					&& identity.catchRepresentationId == clause.outputRepresentationId
+					&& clause.matchPolicy == expectedPolicy
 					&& isAdmittedRuntimeClassCatchClause(clause);
 				} else {
 					final semanticTypeId = OcamlRepresentationRegistry.monomorphicClassSemanticTypeId(type);
-					semanticTypeId != null && semanticTypeId == clause.semanticTypeId && isAdmittedNominalCatchClause(clause)
+					final expectedPolicy = isHaxeExceptionSubclass(type) ? OcamlCatchMatchPolicy.ExactExceptionRuntimeTag : OcamlCatchMatchPolicy.ExactRuntimeTag;
+					semanticTypeId != null
+					&& semanticTypeId == clause.semanticTypeId
+					&& clause.matchPolicy == expectedPolicy
+					&& isAdmittedNominalCatchClause(clause)
 					;
 				}
 		}
@@ -3361,7 +3418,7 @@ class OcamlControlPlanner {
 				semanticTypeId: representation.semanticTypeId,
 				outputCarrierTypeId: representation.carrierTypeId,
 				outputRepresentationId: representation.id,
-				matchPolicy: OcamlCatchMatchPolicy.ExactRuntimeTag,
+				matchPolicy: OcamlControlPlan.isHaxeExceptionSubclass(type) ? OcamlCatchMatchPolicy.ExactExceptionRuntimeTag : OcamlCatchMatchPolicy.ExactRuntimeTag,
 				runtimeTag: representation.semanticTypeId,
 				conversion: OcamlCatchPayloadConversion.RecoverNominalValue,
 				nominalRepresentation: nominalRepresentation
@@ -3373,7 +3430,7 @@ class OcamlControlPlanner {
 				semanticTypeId: runtimeClassIdentity.semanticTypeId,
 				outputCarrierTypeId: runtimeClassIdentity.carrierTypeId,
 				outputRepresentationId: runtimeClassIdentity.catchRepresentationId,
-				matchPolicy: OcamlCatchMatchPolicy.ExactRuntimeTag,
+				matchPolicy: OcamlControlPlan.isHaxeExceptionSubclass(type) ? OcamlCatchMatchPolicy.ExactExceptionRuntimeTag : OcamlCatchMatchPolicy.ExactRuntimeTag,
 				runtimeTag: runtimeClassIdentity.semanticTypeId,
 				conversion: OcamlCatchPayloadConversion.RecoverRuntimeClassValue,
 				nominalRepresentation: null

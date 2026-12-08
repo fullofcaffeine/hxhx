@@ -36,7 +36,7 @@ if (!Array.isArray(report.controlAdmissions)) {
 }
 
 if (report.schemaVersion !== 95
-	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v28'
+	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v29'
 	|| report.controlAdmissionModel !== 'typed-ocaml-control-admission-v1'
 	|| report.controlTargetModel !== 'typed-ocaml-lexical-loop-target-v1'
 	|| report.functionResultBoundaryModel !== 'typed-ocaml-function-result-boundary-v7'
