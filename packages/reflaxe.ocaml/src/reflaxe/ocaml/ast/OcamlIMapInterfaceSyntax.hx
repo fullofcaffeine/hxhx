@@ -30,6 +30,7 @@ typedef OcamlIMapInterfaceSyntaxServices = {
 	final freshName:String->String;
 	final typeExpression:Type->OcamlTypeExpr;
 	final coerceToObjectCarrier:(Type, OcamlExpr) -> OcamlExpr;
+	final unboxNullableContainerResult:(Type, OcamlExpr) -> OcamlExpr;
 	final userMethodTarget:OcamlIMapInterfaceMethodMaterialization->OcamlExpr;
 }
 
@@ -122,11 +123,14 @@ class OcamlIMapInterfaceSyntax {
 		final record = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [receiverValue]),
 			OcamlTypeExpr.TIdent("Haxe_Constraints.imap_t"));
 		final field = OcamlExpr.EField(record, OcamlStandardIMapCallContract.sourceFieldName(decision.operation));
-		final resultType = switch (TypeTools.follow(callee.t)) {
-			case TFun(_, result): services.typeExpression(result);
+		final resultHaxeType = switch (TypeTools.follow(callee.t)) {
+			case TFun(_, result): result;
 			case _: throw 'IMap interface call "${decision.id}" lost its typed result';
 		};
+		final resultType = services.typeExpression(resultHaxeType);
 		var out = adaptCallResult(decision.operation, resultType, OcamlExpr.EApp(field, invocationArguments));
+		if (decision.operation == OcamlStandardIMapOperation.Get)
+			out = services.unboxNullableContainerResult(resultHaxeType, out);
 		for (offset in 0...materialized.length) {
 			final binding = materialized[materialized.length - 1 - offset];
 			out = OcamlExpr.ELet(binding.name, binding.value, out, false);
@@ -241,10 +245,12 @@ class OcamlIMapInterfaceSyntax {
 					parameters.push(OcamlPat.PVar(name));
 			}
 			final runtimeArguments:Array<OcamlExpr> = [receiver];
-			for (index in 0...argumentTypes.length)
+			for (index in 0...argumentTypes.length) {
+				final keepBoxedValue = operation == OcamlStandardIMapOperation.Set && index == 1;
 				runtimeArguments.push(decodeArgument(materialization.decision,
 					'decode-bool:${OcamlStandardIMapCallContract.sourceFieldName(operation)}:$index', argumentTypes[index],
-					OcamlExpr.EIdent(parameterNames[index]), services, runtimeAuthority, runtimeReferences));
+					OcamlExpr.EIdent(parameterNames[index]), services, runtimeAuthority, runtimeReferences, keepBoxedValue));
+			}
 			final methodName = OcamlStandardIMapCallContract.sourceFieldName(operation);
 			final runtimeCall = OcamlExpr.EApp(runtimeIdentifier(materialization.decision, 'standard-map:$methodName',
 				"HxMap." + OcamlStandardIMapCallContract.runtimeFunction(operation, keyKind), runtimeAuthority, runtimeReferences),
@@ -329,12 +335,12 @@ class OcamlIMapInterfaceSyntax {
 
 	/** Converts one erased interface argument to its already-selected OCaml carrier. */
 	static function decodeArgument(decision:reflaxe.ocaml.lowered.OcamlIMapInterfaceModel.OcamlIMapInterfaceConversionDecision, role:String, type:Type,
-			value:OcamlExpr, services:OcamlIMapInterfaceSyntaxServices, runtimeAuthority:OcamlRuntimeUseAuthority,
-			runtimeReferences:Array<OcamlExpr>):OcamlExpr {
+			value:OcamlExpr, services:OcamlIMapInterfaceSyntaxServices, runtimeAuthority:OcamlRuntimeUseAuthority, runtimeReferences:Array<OcamlExpr>,
+			keepBoxedValue:Bool = false):OcamlExpr {
 		final carrier = services.typeExpression(type);
 		if (isObjectCarrierType(carrier))
 			return value;
-		if (OcamlRepresentationRegistry.isExactBool(type))
+		if (!keepBoxedValue && OcamlRepresentationRegistry.isExactBool(type))
 			return OcamlExpr.EApp(runtimeIdentifier(decision, role, "HxRuntime.unbox_bool_or_obj", runtimeAuthority, runtimeReferences), [value]);
 		return OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [value]), carrier);
 	}
@@ -410,7 +416,10 @@ class OcamlIMapInterfaceSyntax {
 			case ExactInt:
 				OcamlExpr.EApp(OcamlExpr.EIdent("string_of_int"), [value]);
 			case ExactBool:
-				OcamlExpr.EApp(OcamlExpr.EIdent("string_of_bool"), [value]);
+				OcamlExpr.EApp(OcamlExpr.EIdent("string_of_bool"), [
+					OcamlExpr.EApp(runtimeIdentifier(decision, role, "HxRuntime.unbox_bool_or_obj", runtimeAuthority, runtimeReferences),
+						[OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value])])
+				]);
 			case DynamicObject:
 				OcamlExpr.EApp(runtimeIdentifier(decision, role, "HxDynamic.toStdString", runtimeAuthority, runtimeReferences),
 					[OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [value])]);

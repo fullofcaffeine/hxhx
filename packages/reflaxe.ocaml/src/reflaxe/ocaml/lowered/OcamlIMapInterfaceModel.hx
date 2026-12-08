@@ -579,9 +579,11 @@ class OcamlIMapInterfaceContract {
 		switch (stringifier) {
 			case ExactString:
 				planned.push({role: role, symbol: "HxString.toStdString"});
+			case ExactBool:
+				planned.push({role: role, symbol: "HxRuntime.unbox_bool_or_obj"});
 			case DynamicObject:
 				planned.push({role: role, symbol: "HxDynamic.toStdString"});
-			case ExactInt, ExactBool, null:
+			case ExactInt, null:
 		}
 	}
 

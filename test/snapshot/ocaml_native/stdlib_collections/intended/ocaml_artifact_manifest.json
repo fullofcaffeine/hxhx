@@ -6,7 +6,7 @@
       "model": "checked-runtime-source-selection-v1",
       "status": "complete",
       "message": "Every packaged runtime source is manifest-checked, and the selected runtime closure is revisioned for source replay.",
-      "revision": "sha256:580a681d16bacf2052a99249ab11658a6548080d4767f526f5c5efd008a3e232"
+      "revision": "sha256:ae4f73c57156a86423acad14d8513b82d0c50075994fbc61d17913815c8252b6"
     },
     "nativeDependencies": {
       "model": "normalized-native-source-declarations-v2",
@@ -28,11 +28,11 @@
   "summary": {
     "entryCount": 73,
     "volatileEvidenceEntryCount": 0,
-    "sourceBundleRevision": "sha256:d141a63396dc1ed88ecda191947a0b05a94da6a0241ce27b8b25412b5ddb22fb",
+    "sourceBundleRevision": "sha256:2eedb7f1cf4dcd9d4a1df82fc114fe9e7558069daeb802021c591ba21caedb59",
     "completeForSourceBundle": true,
     "sourceBundleEntryCount": 69,
     "blockers": [],
-    "artifactSetRevision": "sha256:e49bee713575ef04cf3f3bd737a2e72a60f135d45b3242d91dbee02afaea47da"
+    "artifactSetRevision": "sha256:aafa2c67760628938470f29eda9277765f774b488b33e8584574cbf62667dd97"
   },
   "entries": [
     {
@@ -223,13 +223,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "haxe_CallStack.ml",
-      "sha256": "sha256:a28c8c2ee60b6afadadcddcd07a339c9478c9786240f1c97eb0840c72e4851b8",
+      "sha256": "sha256:74b1bb3de63658b9b80f4daa25fce2df20dafbe5fc2d24d403a54b3099f654f9",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 21595,
+      "bytes": 21961,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -298,13 +298,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "haxe_NativeStackTrace.ml",
-      "sha256": "sha256:c38c0ffa353326a8512709f15f579423fd29e462cf04f7ff66d5a8bf28e5e9ac",
+      "sha256": "sha256:8b4c0e3eb8bc5eb909a84937c0a5f13dff700fdd82bd83133785c94e9ef16859",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 6249,
+      "bytes": 6375,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -645,7 +645,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_requirement_report.json",
-      "sha256": "sha256:25ad1cb66139080fc8d0a8df6e219a46ae5f113761357daf6a55516cde9f5dea",
+      "sha256": "sha256:4708fa66ee64739af39b8936c479dc1122f56bf07a2055e8d0d9d3c11c4944f0",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -661,7 +661,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_selection_shadow_report.json",
-      "sha256": "sha256:7aab3001001870bb49280742ffa966d71a7c8b53bb81f27d420099d106eba824",
+      "sha256": "sha256:2007deb82a803226c7ac87cc6b0b2ed1b9706ff0d844205a4006b4935c2921ff",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -821,14 +821,14 @@
       "sourcePath": "std/runtime/HxEnum.ml",
       "stability": "stable",
       "path": "runtime/HxEnum.ml",
-      "sha256": "sha256:b0bf7c0ab24cfce8cf3cb970a5a078557e7392cfd7796996a92de35f3e0d1a3e",
+      "sha256": "sha256:2be859e78f5279434e4f5fd406c4efece3d8d8a9193eb2fcc27a0084ad06905f",
       "kind": "runtime-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 5909,
+      "bytes": 5918,
       "sourceKind": "copied-runtime",
       "license": "MIT",
       "includeInSourceBundle": true
@@ -997,14 +997,14 @@
       "sourcePath": "std/runtime/HxRuntime.ml",
       "stability": "stable",
       "path": "runtime/HxRuntime.ml",
-      "sha256": "sha256:4f27c3ee64b69a9605f6ff14fc4397c9a72a943ae50296d9ab286ffef6a8d798",
+      "sha256": "sha256:e663298501a8b9c857cfa635f50a52b6c524ff0345473d85f52885937508c65a",
       "kind": "runtime-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 10658,
+      "bytes": 11296,
       "sourceKind": "copied-runtime",
       "license": "MIT",
       "includeInSourceBundle": true

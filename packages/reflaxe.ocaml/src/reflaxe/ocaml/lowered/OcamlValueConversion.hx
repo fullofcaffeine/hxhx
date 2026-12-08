@@ -401,6 +401,33 @@ class OcamlValueConversion {
 	}
 	#end
 
+	/**
+		Returns whether values of `carrier` use a different runtime representation
+		inside a `TypeParameterValue` slot (`Obj.t`) than in concrete code.
+
+		Why: generic functions (`Array<T>` helpers, `Map<K, T>` helpers, `Lambda.*`,
+		and generic callbacks) transport `T` as `TypeParameterValue`, where `Bool`
+		uses `HxRuntime.box_bool`, `Null<Bool>` uses the tagged Boolean form, and
+		ordinary non-`ocaml.*` Haxe enums and `Null<Enum>` use `HxEnum.box_if_needed`.
+		All other concrete carriers (`Int`, `Float`, `String`, classes, arrays,
+		functions, `Dynamic`, and native `ocaml.*` interop enums) already share the
+		same runtime bit representation across concrete and generic code.
+
+		What: `Array<T>` and `Map<K, T>` store elements/values whose carrier returns
+		`true` here in their `TypeParameterValue` boxed form so concrete and generic
+		views of the same mutable container always agree without copying.
+	**/
+	public static function requiresTypeParameterBox(carrier:OcamlValueCarrier):Bool {
+		return switch (carrier) {
+			case NativePrimitive(BoolCarrier) | NullablePrimitive(BoolCarrier):
+				true;
+			case NativeEnum(id) | NullableEnum(id):
+				usesHaxeEnumRuntime(id);
+			case _:
+				false;
+		};
+	}
+
 	/** Native interop enums in the `ocaml` package do not use the Haxe enum runtime contract. */
 	static function usesHaxeEnumRuntime(semanticTypeId:String):Bool {
 		return !StringTools.startsWith(semanticTypeId, "ocaml.");

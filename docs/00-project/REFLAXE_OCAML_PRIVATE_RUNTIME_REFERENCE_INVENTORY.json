@@ -2,10 +2,10 @@
   "schema": "reflaxe-ocaml-private-runtime-reference-inventory.v1",
   "model": "source-level-legacy-reference-migration-inventory",
   "authority": "migration-inventory-only",
-  "reviewBead": "haxe_ocaml-uo4xg",
+  "reviewBead": "haxe_ocaml-9cqxj.9",
   "sourceRoot": "packages/reflaxe.ocaml/src/reflaxe/ocaml",
   "generator": "scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js",
-  "regenerationCommand": "node scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js --write --review-bead haxe_ocaml-uo4xg",
+  "regenerationCommand": "node scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js --write --review-bead haxe_ocaml-9cqxj.9",
   "completionRule": "This inventory must be empty before runtime-reference authority can be complete.",
   "megaFileRisks": [
     {
@@ -15,9 +15,10 @@
     }
   ],
   "counts": {
-    "total": 203,
+    "total": 204,
     "byDomain": {
-      "expression": 203
+      "expression": 203,
+      "type": 1
     },
     "byMigrationFamily": {
       "builder-anon": 12,
@@ -26,12 +27,13 @@
       "builder-dynamic-runtime": 1,
       "builder-enum": 21,
       "builder-int": 58,
+      "builder-iterator": 1,
       "builder-nullable-carriers": 46,
       "builder-string": 1,
       "builder-type": 20
     }
   },
-  "inventoryRevision": "46d489ad943116a266e89d4ab730785f6b0f096204a4f675fc1ed5cf7199df85",
+  "inventoryRevision": "dd575b5f2d13c34dbe436fa3e5d85a137e2e3269f7add50b9f70456ef1d3a517",
   "entries": [
     {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxRuntime.hx_null::1",
@@ -1612,6 +1614,16 @@
       "rootModule": "HxRuntime",
       "ordinal": 35,
       "migrationFamily": "builder-nullable-carriers"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::type::TApp::HxIterator.t::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "type",
+      "construction": "TApp",
+      "symbol": "HxIterator.t",
+      "rootModule": "HxIterator",
+      "ordinal": 1,
+      "migrationFamily": "builder-iterator"
     },
     {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxRuntime.hx_null::36",

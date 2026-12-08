@@ -68,7 +68,7 @@ let nativeToHaxe = fun native skip -> let skip = if Obj.repr skip == HxRuntime.h
       ));
       Stdlib.raise (HxRuntime.Hx_continue)
     )) else ());
-    let loc = parseFileLine (line : string) in if loc != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_39 = Obj.magic out in let __array_arg_0_40 = Obj.magic (let __enum_arg_41 = Obj.magic (HxRuntime.hx_null) in let __enum_arg_42 = (Obj.obj (HxAnon.get loc "file") : string) in let __enum_arg_43 = Obj.obj (HxAnon.get loc "line") in let __enum_arg_44 = HxRuntime.hx_null in FilePos (Stdlib.Sys.opaque_identity __enum_arg_41, __enum_arg_42, __enum_arg_43, __enum_arg_44)) in HxArray.push __array_receiver_39 __array_arg_0_40) else ignore (let __array_receiver_45 = Obj.magic out in let __array_arg_0_46 = Obj.magic (let __enum_arg_47 = (line : string) in Module (Stdlib.Sys.opaque_identity __enum_arg_47)) in HxArray.push __array_receiver_45 __array_arg_0_46)
+    let loc = parseFileLine (line : string) in if loc != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_39 = Obj.magic out in let __array_arg_0_40 = Obj.magic (HxEnum.box_if_needed "haxe.StackItem" (Obj.repr (Obj.magic (let __enum_arg_41 = Obj.magic (HxRuntime.hx_null) in let __enum_arg_42 = (Obj.obj (HxAnon.get loc "file") : string) in let __enum_arg_43 = Obj.obj (HxAnon.get loc "line") in let __enum_arg_44 = HxRuntime.hx_null in FilePos (Stdlib.Sys.opaque_identity __enum_arg_41, __enum_arg_42, __enum_arg_43, __enum_arg_44))))) in HxArray.push __array_receiver_39 __array_arg_0_40) else ignore (let __array_receiver_45 = Obj.magic out in let __array_arg_0_46 = Obj.magic (HxEnum.box_if_needed "haxe.StackItem" (Obj.repr (Obj.magic (let __enum_arg_47 = (line : string) in Module (Stdlib.Sys.opaque_identity __enum_arg_47))))) in HxArray.push __array_receiver_45 __array_arg_0_46)
   )) with
     | HxRuntime.Hx_continue -> () done);
   out
@@ -82,7 +82,7 @@ let callStack = fun () -> nativeToHaxe (let __anon_48 = HxAnon.create () in (
 
 let copy = fun this1 -> let __array_receiver_73 = Obj.magic this1 in HxArray.copy __array_receiver_73
 
-let get = fun this1 index -> let __array_read_receiver_74 = this1 in let __array_read_index_75 = index in HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75
+let get = fun this1 index -> let __array_read_receiver_74 = this1 in let __array_read_index_75 = index in Obj.obj (HxEnum.unbox_or_obj "haxe.StackItem" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75)))
 
 let asArray = fun this1 -> this1
 
@@ -220,7 +220,7 @@ let subtract = fun this1 stack -> let startIndex = ref (-1) in let i = ref (-1) 
       ignore (try while !_g < _g1 do ignore (let j = let __old_58 = !_g in let __new_59 = HxInt.add __old_58 1 in (
         ignore (_g := __new_59);
         __old_58
-      ) in if equalItems (Obj.repr (let __array_read_receiver_60 = this1 in let __array_read_index_61 = !i in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61)) (Obj.repr (let __array_read_receiver_62 = stack in let __array_read_index_63 = j in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63)) then ignore ((
+      ) in if equalItems (Obj.repr (let __array_read_receiver_60 = this1 in let __array_read_index_61 = !i in Obj.obj (HxEnum.unbox_or_obj "haxe.StackItem" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61))))) (Obj.repr (let __array_read_receiver_62 = stack in let __array_read_index_63 = j in Obj.obj (HxEnum.unbox_or_obj "haxe.StackItem" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63))))) then ignore ((
         ignore (if !startIndex < 0 then ignore (let __assign_64 = !i in (
           startIndex := __assign_64;
           __assign_64
@@ -304,7 +304,7 @@ let rec itemToString = fun b s -> ignore (match s with
   )))
 
 let toString = fun stack -> let b = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = Obj.magic stack in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let s = Obj.magic (let __array_read_receiver_52 = _g1 in let __array_read_index_53 = !_g in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
+  ignore (while !_g < HxArray.length _g1 do ignore (let s = Obj.magic (let __array_read_receiver_52 = _g1 in let __array_read_index_53 = !_g in Obj.obj (HxEnum.unbox_or_obj "haxe.StackItem" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53)))) in (
     ignore (let __old_54 = !_g in let __new_55 = HxInt.add __old_54 1 in (
       ignore (_g := __new_55);
       __new_55
