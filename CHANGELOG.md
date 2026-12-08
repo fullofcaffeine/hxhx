@@ -1,3 +1,18 @@
+# [0.49.0](https://github.com/fullofcaffeine/hxhx/compare/v0.48.0...v0.49.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* **js:** resolve contextual enum-abstract comparisons in native JS (haxe_ocaml-0nxwf) ([#372](https://github.com/fullofcaffeine/hxhx/issues/372)) ([e94476d](https://github.com/fullofcaffeine/hxhx/commit/e94476d20ca3107e4fb2502f7dc8f004def4640f))
+* **js:** walk lowered control and value blocks in staticInitClassDeps (vcagy) ([#371](https://github.com/fullofcaffeine/hxhx/issues/371)) ([a1d37fb](https://github.com/fullofcaffeine/hxhx/commit/a1d37fb3ae7510a87cdca70a503f38dff0a99763))
+* **macro:** reject non-macro $v{} helper splices like upstream (9sj5p.5.9) ([#375](https://github.com/fullofcaffeine/hxhx/issues/375)) ([490411b](https://github.com/fullofcaffeine/hxhx/commit/490411bdfc997bf414ee119b08e185d892eabc6b))
+* **reflaxe.ocaml:** unwrap haxe.ValueException on non-Exception typed catches (9cqxj.8) ([#377](https://github.com/fullofcaffeine/hxhx/issues/377)) ([9cf8a38](https://github.com/fullofcaffeine/hxhx/commit/9cf8a38a0c2ca606f881b1df319f3511fbbd071c))
+
+
+### Features
+
+* **macro:** lower macro class and interface quotations to TypeDefinition values (haxe_ocaml-9sj5p.5.4) ([#373](https://github.com/fullofcaffeine/hxhx/issues/373)) ([1003762](https://github.com/fullofcaffeine/hxhx/commit/1003762e17fd2313e8e81d4ee7552fae9bc9be80))
+
 # [0.48.0](https://github.com/fullofcaffeine/hxhx/compare/v0.47.0...v0.48.0) (2026-12-07)
 
 
