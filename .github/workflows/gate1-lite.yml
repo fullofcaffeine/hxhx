@@ -78,6 +78,8 @@ jobs:
         run: bash scripts/vendor/fetch-haxe-upstream.sh
 
       - name: Run Gate1 lite macro smoke
+        env:
+          HXHX_BOOTSTRAP_PREFER_NATIVE: "1"
         run: |
           set -euo pipefail
           mkdir -p .artifacts
