@@ -23,8 +23,8 @@ function fail(message) {
 }
 
 if (report.schemaVersion !== 95
-	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v28'
-	|| report.controlCatchModel !== 'typed-ocaml-represented-value-catch-chain-v7') {
+	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v29'
+	|| report.controlCatchModel !== 'typed-ocaml-represented-value-catch-chain-v8') {
 	fail('unexpected enum catch-rethrow report contract')
 }
 

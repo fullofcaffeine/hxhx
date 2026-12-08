@@ -27,7 +27,7 @@ function fail(message) {
 }
 
 if (report.schemaVersion !== 95
-	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v28'
+	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v29'
 	|| report.controlTargetModel !== 'typed-ocaml-lexical-loop-target-v1'
 	|| report.controlCount !== report.controls.length
 	|| report.controlTargetCount !== report.controlTargets.length

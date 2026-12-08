@@ -1571,7 +1571,8 @@ class OcamlBuilder {
 			return OcamlExpr.EApp(runtimeFunction, [tagsExpression, OcamlExpr.EConst(OcamlConst.CString(runtimeTag))]);
 		}
 
-		function buildChain(valueExpression:OcamlExpr, tagsExpression:OcamlExpr, fallback:OcamlExpr, copyForNativeChannel:Bool):OcamlExpr {
+		function buildChain(valueExpression:OcamlExpr, tagsExpression:OcamlExpr, unwrappedValueExpression:OcamlExpr, unwrappedTagsExpression:OcamlExpr,
+				fallback:OcamlExpr, copyForNativeChannel:Bool):OcamlExpr {
 			var current = fallback;
 			for (offset in 0...chain.clauses.length) {
 				final index = chain.clauses.length - 1 - offset;
@@ -1582,6 +1583,12 @@ class OcamlBuilder {
 						final runtimeTag = clause.runtimeTag;
 						if (runtimeTag == null)
 							return controlPlanInvariant('exact catch clause "${clause.id}" has no sealed runtime tag', position);
+						runtimeTagTest(clause, index, OcamlCatchRuntimeTagUseRole.MatchExactRuntimeTag, unwrappedTagsExpression, runtimeTag,
+							copyForNativeChannel);
+					case ExactExceptionRuntimeTag:
+						final runtimeTag = clause.runtimeTag;
+						if (runtimeTag == null)
+							return controlPlanInvariant('exact exception catch clause "${clause.id}" has no sealed runtime tag', position);
 						runtimeTagTest(clause, index, OcamlCatchRuntimeTagUseRole.MatchExactRuntimeTag, tagsExpression, runtimeTag, copyForNativeChannel);
 					case MatchAll:
 						OcamlExpr.EConst(OcamlConst.CBool(true));
@@ -1594,7 +1601,8 @@ class OcamlBuilder {
 							copyForNativeChannel);
 						OcamlExpr.EBinop(OcamlBinop.Or, isValueException, OcamlExpr.EUnop(OcamlUnop.Not, isAnyException));
 				};
-				final inputValue = entry.enumCarrierName == null ? valueExpression : OcamlExpr.EIdent(entry.enumCarrierName);
+				final clauseValue = clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag ? unwrappedValueExpression : valueExpression;
+				final inputValue = entry.enumCarrierName == null ? clauseValue : OcamlExpr.EIdent(entry.enumCarrierName);
 				final boundValue = switch (clause.conversion) {
 					case RecoverExactValue:
 						OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [inputValue]);
@@ -1639,7 +1647,7 @@ class OcamlBuilder {
 					entry.body
 				]), false);
 				if (entry.enumCarrierName != null)
-					body = OcamlExpr.ELet(entry.enumCarrierName, valueExpression, body, false);
+					body = OcamlExpr.ELet(entry.enumCarrierName, clauseValue, body, false);
 				current = OcamlExpr.EIf(condition, body, current);
 			}
 			return current;
@@ -1709,7 +1717,41 @@ class OcamlBuilder {
 			case _:
 				return controlPlanInvariant('catch chain "${chain.id}" selected invalid Haxe unmatched policy ${chain.haxeUnmatchedPolicy}', position);
 		};
-		final haxeHandler = buildChain(OcamlExpr.EIdent(haxeValueVariable), OcamlExpr.EIdent(haxeTagsVariable), haxeFallback, false);
+		final unwrapsValueException = OcamlCatchRuntimeUseContract.unwrapsValueException(chain);
+		var unwrapCheckProof:Null<OcamlExpr> = null;
+		var unwrapTagsProof:Null<OcamlExpr> = null;
+		final haxeHandler = if (unwrapsValueException) {
+			final unwrapCheckOccurrence = OcamlCatchRuntimeUseContract.unwrapValueExceptionCheckOccurrence(runtimeUsePlan);
+			final unwrapTagsOccurrence = OcamlCatchRuntimeUseContract.unwrapValueExceptionTagsOccurrence(runtimeUsePlan);
+			final unwrapCheckFunction = OcamlExpr.ERuntimeIdent(runtimeAuthority.expressionIdentifier(unwrapCheckOccurrence.id, runtimeUsePlan.planRevision,
+				unwrapCheckOccurrence.exactSymbol));
+			final unwrapTagsFunction = OcamlExpr.ERuntimeIdent(runtimeAuthority.expressionIdentifier(unwrapTagsOccurrence.id, runtimeUsePlan.planRevision,
+				unwrapTagsOccurrence.exactSymbol));
+			unwrapCheckProof = unwrapCheckFunction;
+			unwrapTagsProof = unwrapTagsFunction;
+			final isValueExnVariable = freshTmp("exn_is_value_exn");
+			final unwrappedValueVariable = freshTmp("exn_unwrapped_v");
+			final unwrappedTagsVariable = freshTmp("exn_unwrapped_tags");
+			final chainBody = buildChain(OcamlExpr.EIdent(haxeValueVariable), OcamlExpr.EIdent(haxeTagsVariable), OcamlExpr.EIdent(unwrappedValueVariable),
+				OcamlExpr.EIdent(unwrappedTagsVariable), haxeFallback, false);
+			final isValueExnExpr = OcamlExpr.EApp(unwrapCheckFunction, [
+				OcamlExpr.EIdent(haxeTagsVariable),
+				OcamlExpr.EConst(OcamlConst.CString("haxe.ValueException"))
+			]);
+			final unwrappedValueExpr = OcamlExpr.EIf(OcamlExpr.EIdent(isValueExnVariable),
+				OcamlExpr.EField(OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(haxeValueVariable)]),
+					OcamlTypeExpr.TIdent("Haxe_ValueException.t")),
+					"value"),
+				OcamlExpr.EIdent(haxeValueVariable));
+			final unwrappedTagsExpr = OcamlExpr.EIf(OcamlExpr.EIdent(isValueExnVariable),
+				OcamlExpr.EApp(unwrapTagsFunction, [OcamlExpr.EIdent(unwrappedValueVariable)]), OcamlExpr.EIdent(haxeTagsVariable));
+			OcamlExpr.ELet(isValueExnVariable, isValueExnExpr,
+				OcamlExpr.ELet(unwrappedValueVariable, unwrappedValueExpr, OcamlExpr.ELet(unwrappedTagsVariable, unwrappedTagsExpr, chainBody, false), false),
+				false);
+		} else {
+			buildChain(OcamlExpr.EIdent(haxeValueVariable), OcamlExpr.EIdent(haxeTagsVariable), OcamlExpr.EIdent(haxeValueVariable),
+				OcamlExpr.EIdent(haxeTagsVariable), haxeFallback, false);
+		};
 		final patternOccurrence = OcamlCatchRuntimeUseContract.patternOccurrence(runtimeUsePlan);
 		final haxeCase:OcamlMatchCase = {
 			pat: OcamlPat.PRuntimeConstructor(runtimeAuthority.patternIdentifier(patternOccurrence.id, runtimeUsePlan.planRevision,
@@ -1725,6 +1767,10 @@ class OcamlBuilder {
 			// tests. Final output checking still walks the complete returned try
 			// expression and proves that these exact IDs survived.
 			final tagProofs:Array<OcamlExpr> = [];
+			if (unwrapCheckProof != null)
+				tagProofs.push(unwrapCheckProof);
+			if (unwrapTagsProof != null)
+				tagProofs.push(unwrapTagsProof);
 			for (clauseProofs in tagProofsByClause)
 				for (proof in clauseProofs)
 					tagProofs.push(proof);
@@ -1744,13 +1790,14 @@ class OcamlBuilder {
 					position);
 		};
 		final nativeTags = OcamlExpr.EList(chain.targetNativeRuntimeTags.map(tag -> OcamlExpr.EConst(OcamlConst.CString(tag))));
+		final nativeValue = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [OcamlExpr.EIdent(nativeExceptionVariable)]);
 		// One catch body is emitted for Haxe-wrapped exceptions and again for native
 		// OCaml exceptions. The chain ID keeps nested copies distinct, so each emitted
 		// private runtime name has one permission and one final output location.
-		final nativeHandler = ctx.finalRuntimeUses.copyExpressionForOutput(buildChain(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"),
-			[OcamlExpr.EIdent(nativeExceptionVariable)]), nativeTags, nativeFallback, true),
-			"target-native-catch-channel:"
-			+ chain.id, ctx.activateStagedTypeRuntimeUse);
+		// Target-native OCaml exceptions carry only ["OcamlExn"] tags and are never
+		// `haxe.ValueException` instances, so no ValueException unwrapping is emitted here.
+		final nativeHandler = ctx.finalRuntimeUses.copyExpressionForOutput(buildChain(nativeValue, nativeTags, nativeValue, nativeTags, nativeFallback, true),
+			"target-native-catch-channel:" + chain.id, ctx.activateStagedTypeRuntimeUse);
 		final nativeCase:OcamlMatchCase = {
 			pat: OcamlPat.PVar(nativeExceptionVariable),
 			guard: null,

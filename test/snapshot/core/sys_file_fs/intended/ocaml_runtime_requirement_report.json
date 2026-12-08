@@ -424,7 +424,7 @@
     "HxSys",
     "HxType"
   ],
-  "requirementRevision": "sha256:9ec9763a9c441a6c8fd34f17f24fb457dfa81c7293150542d774a95905850ab1",
+  "requirementRevision": "sha256:1e4cbac8b1ec8433c68b7e584fde73dfce581049a5715e9cc1e8f77ca32d4bc4",
   "schemaVersion": 5,
   "selectionMode": "full",
   "authorityStatus": "partial",
@@ -4496,7 +4496,8 @@
       "semanticCapability": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "explanation": "The sealed Haxe catch chain propagates compiler-owned return and loop signals, receives one typed Haxe exception signal, and rethrows the same payload and runtime tags when no source catch clause matches.",
       "rootModules": [
-        "HxRuntime"
+        "HxRuntime",
+        "HxType"
       ],
       "id": "control-catch-chain:01a4a6572dab9e00c34acffe:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -4522,7 +4523,8 @@
       "semanticCapability": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "explanation": "The sealed Haxe catch chain propagates compiler-owned return and loop signals, receives one typed Haxe exception signal, and rethrows the same payload and runtime tags when no source catch clause matches.",
       "rootModules": [
-        "HxRuntime"
+        "HxRuntime",
+        "HxType"
       ],
       "id": "control-catch-chain:14eb2b30de7affc80bda2280:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -4548,7 +4550,8 @@
       "semanticCapability": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "explanation": "The sealed Haxe catch chain propagates compiler-owned return and loop signals, receives one typed Haxe exception signal, and rethrows the same payload and runtime tags when no source catch clause matches.",
       "rootModules": [
-        "HxRuntime"
+        "HxRuntime",
+        "HxType"
       ],
       "id": "control-catch-chain:360b9f35afd0c8dcf200dfe6:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -4574,7 +4577,8 @@
       "semanticCapability": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "explanation": "The sealed Haxe catch chain propagates compiler-owned return and loop signals, receives one typed Haxe exception signal, and rethrows the same payload and runtime tags when no source catch clause matches.",
       "rootModules": [
-        "HxRuntime"
+        "HxRuntime",
+        "HxType"
       ],
       "id": "control-catch-chain:ea73231edef82fc1e536517e:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -4600,7 +4604,8 @@
       "semanticCapability": "hxhx-runtime:typed-haxe-catch-chain-v1",
       "explanation": "The sealed Haxe catch chain propagates compiler-owned return and loop signals, receives one typed Haxe exception signal, and rethrows the same payload and runtime tags when no source catch clause matches.",
       "rootModules": [
-        "HxRuntime"
+        "HxRuntime",
+        "HxType"
       ],
       "id": "control-catch-chain:fdb203cd6f8c0dabcbed7f6b:runtime:hxhx-runtime:typed-haxe-catch-chain-v1",
       "source": {
@@ -11755,7 +11760,7 @@
     "HxSys",
     "HxType"
   ],
-  "reportRevision": "sha256:32be8d3c1877e59c0e7fcf97dc6c217c7bd622d948a1ef616f5ee743e2bc22a5",
+  "reportRevision": "sha256:4adec2579e384ebf92c1a309be0a1c261d4e8d11dd105b2cc6b9f415ae59f1c2",
   "runtimeMode": "full",
   "recordedRequirementSourceKinds": [
     "compiler-infrastructure",
@@ -13216,31 +13221,61 @@
     },
     {
       "resolvedModules": [
-        "HxRuntime"
+        "HxAnon",
+        "HxArray",
+        "HxEnum",
+        "HxIterator",
+        "HxRuntime",
+        "HxString",
+        "HxType"
       ],
       "requirementId": "control-catch-chain:01a4a6572dab9e00c34acffe:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
     },
     {
       "resolvedModules": [
-        "HxRuntime"
+        "HxAnon",
+        "HxArray",
+        "HxEnum",
+        "HxIterator",
+        "HxRuntime",
+        "HxString",
+        "HxType"
       ],
       "requirementId": "control-catch-chain:14eb2b30de7affc80bda2280:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
     },
     {
       "resolvedModules": [
-        "HxRuntime"
+        "HxAnon",
+        "HxArray",
+        "HxEnum",
+        "HxIterator",
+        "HxRuntime",
+        "HxString",
+        "HxType"
       ],
       "requirementId": "control-catch-chain:360b9f35afd0c8dcf200dfe6:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
     },
     {
       "resolvedModules": [
-        "HxRuntime"
+        "HxAnon",
+        "HxArray",
+        "HxEnum",
+        "HxIterator",
+        "HxRuntime",
+        "HxString",
+        "HxType"
       ],
       "requirementId": "control-catch-chain:ea73231edef82fc1e536517e:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
     },
     {
       "resolvedModules": [
-        "HxRuntime"
+        "HxAnon",
+        "HxArray",
+        "HxEnum",
+        "HxIterator",
+        "HxRuntime",
+        "HxString",
+        "HxType"
       ],
       "requirementId": "control-catch-chain:fdb203cd6f8c0dabcbed7f6b:runtime:hxhx-runtime:typed-haxe-catch-chain-v1"
     },

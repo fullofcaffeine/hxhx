@@ -2214,6 +2214,23 @@ class ControlPlanFixture {
 		};
 		expectThrows("stale-root-binding", () -> nestedRegistry.nestedFunctionPlanFor(admittedExpression, nestedParent, staleSyntaxRoot));
 
+		// Strict subclasses of haxe.Exception select ExactExceptionRuntimeTag so they
+		// never unwrap a thrown haxe.ValueException, whereas ordinary classes and
+		// primitives keep ExactRuntimeTag.
+		final subExnClause = runtimeClassCatchClause("control-catch-clause:pos-exception", 540, 0, "err", "haxe.exceptions.PosException");
+		Reflect.setField(subExnClause, "matchPolicy", OcamlCatchMatchPolicy.ExactExceptionRuntimeTag);
+		OcamlControlPlan.requireCatchClause(subExnClause);
+		final badIntSubExnClause = catchClause("control-catch-clause:bad-int-exn-policy", 545, 0, "n", "Int");
+		Reflect.setField(badIntSubExnClause, "matchPolicy", OcamlCatchMatchPolicy.ExactExceptionRuntimeTag);
+		expectThrows("invalid-catch-clause", () -> OcamlControlPlan.requireCatchClause(badIntSubExnClause));
+		if (!OcamlControlPlan.isHaxeExceptionSubclass(Context.getType("haxe.exceptions.PosException")))
+			throw "Expected haxe.exceptions.PosException to classify as a haxe.Exception subclass";
+		if (OcamlControlPlan.isHaxeExceptionSubclass(Context.getType("haxe.Exception"))
+			|| OcamlControlPlan.isHaxeExceptionSubclass(Context.getType("haxe.ValueException"))
+			|| OcamlControlPlan.isHaxeExceptionSubclass(Context.getType("haxe.io.Eof"))) {
+			throw "haxe.Exception, haxe.ValueException, and haxe.io.Eof must not classify as strict haxe.Exception subclasses";
+		}
+
 		Sys.println("REFLAXE_OCAML_CONTROL_PLAN_FIXTURE:PASS");
 		return macro null;
 	}

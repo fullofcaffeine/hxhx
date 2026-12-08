@@ -913,7 +913,7 @@ class ReflaxeOcamlInspection {
 
 	static function inspectControls(value:Dynamic, representation:InspectionRepresentation, arrayLiteralProducers:Array<OcamlArrayLiteralProducerDecision>,
 			targets:Array<InspectionControlLoopTarget>):Array<InspectionControl> {
-		if (requiredString(value, "controlModel") != "typed-ocaml-function-loop-throw-and-catch-control-v28")
+		if (requiredString(value, "controlModel") != "typed-ocaml-function-loop-throw-and-catch-control-v29")
 			throw "Unsupported control report model.";
 		final rawControls = requiredArray(value, "controls");
 		if (rawControls.length != requiredInt(value, "controlCount"))
@@ -1514,7 +1514,7 @@ class ReflaxeOcamlInspection {
 	}
 
 	static function inspectControlCatches(value:Dynamic, representation:InspectionRepresentation):Array<InspectionControlCatchChain> {
-		if (requiredString(value, "controlCatchModel") != "typed-ocaml-represented-value-catch-chain-v7")
+		if (requiredString(value, "controlCatchModel") != "typed-ocaml-represented-value-catch-chain-v8")
 			throw "Unsupported control catch-chain report model.";
 		final rawChains = requiredArray(value, "controlCatches");
 		if (rawChains.length != requiredInt(value, "controlCatchCount"))
@@ -1542,7 +1542,7 @@ class ReflaxeOcamlInspection {
 				|| chain.runtimeCapabilityId != "hxhx-runtime:typed-haxe-catch-chain-v1"
 				|| !sameStrings(chain.profileEligibility, ["metal", "portable"])
 				|| chain.reason.length == 0
-				|| chain.proofId != "represented-value-catch-control-v7"
+				|| chain.proofId != "represented-value-catch-control-v8"
 				|| chain.proofClaim.length == 0
 				|| chain.functionId.length == 0
 				|| chain.programRevision.length == 0
@@ -1563,7 +1563,7 @@ class ReflaxeOcamlInspection {
 					|| clause.signalCarrierTypeId != "Obj.t"
 					|| !isControlCatchBranchResultPolicy(clause.bodyResultPolicy)
 					|| !sameStrings(clause.effects, ["select-first-matching-clause", "bind-catch-variable", "execute-catch-body"])
-					|| clause.proofId != "represented-value-catch-control-v7"
+					|| clause.proofId != "represented-value-catch-control-v8"
 					|| clause.proofClaim.length == 0
 					|| clause.functionId != chain.functionId
 					|| clause.programRevision != chain.programRevision
@@ -1614,7 +1614,7 @@ class ReflaxeOcamlInspection {
 						if (StringTools.startsWith(clause.outputRepresentationId, "control-representation:runtime-class-catch-v1:")) {
 							if (clause.outputCarrierTypeId != "haxe-class-runtime-tagged-carrier-v1:" + clause.semanticTypeId
 								|| clause.outputRepresentationId != "control-representation:runtime-class-catch-v1:" + clause.semanticTypeId
-								|| clause.matchPolicy != "exact-runtime-tag"
+								|| (clause.matchPolicy != "exact-runtime-tag" && clause.matchPolicy != "exact-exception-runtime-tag")
 								|| clause.runtimeTag != clause.semanticTypeId
 								|| clause.conversion != "recover-runtime-class-value"
 								|| clause.nominalRepresentation != null) {
@@ -1632,7 +1632,7 @@ class ReflaxeOcamlInspection {
 						} else {
 							final nominal = clause.nominalRepresentation;
 							if (nominal == null
-								|| clause.matchPolicy != "exact-runtime-tag"
+								|| (clause.matchPolicy != "exact-runtime-tag" && clause.matchPolicy != "exact-exception-runtime-tag")
 								|| clause.runtimeTag != clause.semanticTypeId
 								|| clause.conversion != "recover-nominal-value"
 								|| !validControlNominalRepresentation(clause.outputRepresentationId, clause.semanticTypeId, clause.outputCarrierTypeId,

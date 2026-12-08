@@ -35,7 +35,7 @@ function fail(message) {
 }
 
 if (report.schemaVersion !== 95
-	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v28'
+	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v29'
 	|| report.controlCount !== report.controls.length
 	|| !sha256.test(report.controlRevision)) {
 	fail('unexpected exact-throw control report schema, model, inventory, or revision')
@@ -181,8 +181,8 @@ for (const { chain, clause } of wrapperClauses) {
 		|| clause.runtimeTag !== null
 		|| clause.conversion !== expected.conversion
 		|| clause.nominalRepresentation !== null
-		|| clause.proofId !== 'represented-value-catch-control-v7'
-		|| chain.proofId !== 'represented-value-catch-control-v7'
+		|| clause.proofId !== 'represented-value-catch-control-v8'
+		|| chain.proofId !== 'represented-value-catch-control-v8'
 		|| clause.pipelineRevision !== 'ocaml-function-plans-v120'
 		|| chain.pipelineRevision !== 'ocaml-function-plans-v120') {
 		fail(`wrapper catch clause ${clause.id} has an incomplete sealed policy`)

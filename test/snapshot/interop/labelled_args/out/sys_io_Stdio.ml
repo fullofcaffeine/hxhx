@@ -24,28 +24,28 @@ let ocamlstdioinput_readBytes__impl = fun (self : ocamlstdioinput_t) (buf : HxBy
   ignore (if len <= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ());
   let i = ref 0 in (
     ignore (try ignore (while !i < len do ignore ((
-      ignore (let __bytes_access_receiver_7 = buf in let __bytes_access_arg_0_8 = HxInt.add pos (!i) in let __bytes_access_arg_1_9 = (Obj.magic self : ocamlstdioinput_t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_7 __bytes_access_arg_0_8 __bytes_access_arg_1_9);
-      let __old_10 = !i in let __new_11 = HxInt.add __old_10 1 in (
-        ignore (i := __new_11);
-        __old_10
+      ignore (let __bytes_access_receiver_10 = buf in let __bytes_access_arg_0_11 = HxInt.add pos (!i) in let __bytes_access_arg_1_12 = (Obj.magic self : ocamlstdioinput_t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_10 __bytes_access_arg_0_11 __bytes_access_arg_1_12);
+      let __old_13 = !i in let __new_14 = HxInt.add __old_13 1 in (
+        ignore (i := __new_14);
+        __old_13
       )
     )) done) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_3 -> Stdlib.raise (HxRuntime.Hx_return __ret_3)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_4, __exn_tags_5) -> if HxRuntime.tags_has __exn_tags_5 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_4 : Haxe_io_Eof.t) in (
+      | HxRuntime.Hx_exception (__exn_v_4, __exn_tags_5) -> let __exn_is_value_exn_6 = HxRuntime.tags_has __exn_tags_5 "haxe.ValueException" in let __exn_unwrapped_v_7 = if __exn_is_value_exn_6 then (Obj.obj __exn_v_4 : Haxe_ValueException.t).value else __exn_v_4 in let __exn_unwrapped_tags_8 = if __exn_is_value_exn_6 then HxType.tags_for_value __exn_unwrapped_v_7 else __exn_tags_5 in if HxRuntime.tags_has __exn_unwrapped_tags_8 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_7 : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore (if !i = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ())
       ) else HxRuntime.hx_throw_typed __exn_v_4 __exn_tags_5
-      | __exn_6 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_6) : Haxe_io_Eof.t) in (
+      | __exn_9 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_9) : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore (if !i = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ())
-      ) else Stdlib.raise (__exn_6));
+      ) else Stdlib.raise (__exn_9));
     !i
   )
 ) with
-  | HxRuntime.Hx_return __ret_12 -> (Obj.obj __ret_12 : int) : int)
+  | HxRuntime.Hx_return __ret_15 -> (Obj.obj __ret_15 : int) : int)
 
 let ocamlstdioinput_readLine__impl = fun (self : ocamlstdioinput_t) () -> let s = (HxStdio.read_line ((Obj.magic self : ocamlstdioinput_t).stream) : string) in (
   ignore (if s == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ());

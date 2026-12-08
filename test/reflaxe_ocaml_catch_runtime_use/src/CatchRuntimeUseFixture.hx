@@ -220,10 +220,76 @@ class CatchRuntimeUseFixture {
 		};
 	}
 
+	static function exactExceptionSubclassClause():OcamlCatchClauseDecision {
+		return {
+			id: "catch-clause:sub-exception",
+			source: {file: "src/Main.hx", min: 20, max: 32},
+			order: 0,
+			variableName: "error",
+			localId: "lexical-local-v1:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+			semanticTypeId: "SubException",
+			signalCarrierTypeId: "Obj.t",
+			outputCarrierTypeId: OcamlControlPlan.RUNTIME_CLASS_CARRIER_PREFIX + "SubException",
+			outputRepresentationId: OcamlControlPlan.RUNTIME_CLASS_CATCH_CONTROL_REPRESENTATION_PREFIX + "SubException",
+			matchPolicy: OcamlCatchMatchPolicy.ExactExceptionRuntimeTag,
+			runtimeTag: "SubException",
+			conversion: OcamlCatchPayloadConversion.RecoverRuntimeClassValue,
+			nominalRepresentation: null,
+			bodyResultPolicy: OcamlCatchBranchResultPolicy.PreserveTypedResult,
+			effects: [
+				OcamlCatchEffect.SelectFirstMatchingClause,
+				OcamlCatchEffect.BindCatchVariable,
+				OcamlCatchEffect.ExecuteCatchBody
+			],
+			proofId: OcamlControlPlan.REPRESENTED_VALUE_CATCH_PROOF_ID,
+			proofClaim: "The final typed fixture has one haxe.Exception subclass catch clause.",
+			functionId: "Main|Main|static|catchFixture",
+			programRevision: "program:catch-runtime-use",
+			bodyRevision: "body:catch-runtime-use",
+			pipelineRevision: "typed-ocaml-function-plan-v33"
+		};
+	}
+
+	static function exactExceptionSubclassChain():OcamlCatchChainDecision {
+		final selected = chain();
+		return {
+			id: selected.id,
+			source: selected.source,
+			clauses: [exactExceptionSubclassClause()],
+			tryBodyResultPolicy: selected.tryBodyResultPolicy,
+			inputChannels: selected.inputChannels,
+			targetNativeRuntimeTags: selected.targetNativeRuntimeTags,
+			haxeUnmatchedPolicy: selected.haxeUnmatchedPolicy,
+			targetNativeUnmatchedPolicy: selected.targetNativeUnmatchedPolicy,
+			privateControlPolicy: selected.privateControlPolicy,
+			runtimeCapabilityId: selected.runtimeCapabilityId,
+			profileEligibility: selected.profileEligibility,
+			reason: selected.reason,
+			proofId: selected.proofId,
+			proofClaim: selected.proofClaim,
+			functionId: selected.functionId,
+			programRevision: selected.programRevision,
+			bodyRevision: selected.bodyRevision,
+			pipelineRevision: selected.pipelineRevision
+		};
+	}
+
 	static function exactTagTestIsPlanned():Void {
 		final plan = OcamlCatchRuntimeUseContract.forChain(exactIntChain());
 		final tagTests = plan.runtimeUseOccurrences.filter(use -> use.exactSymbol == "HxRuntime.tags_has");
-		assertTrue(tagTests.length == 1, "One exact Int catch must own one runtime-tag test before syntax is built.");
+		final unwrapTags = plan.runtimeUseOccurrences.filter(use -> use.exactSymbol == "HxType.tags_for_value");
+		assertTrue(tagTests.length == 2, "One exact Int catch must own both its ValueException unwrap check and its runtime-tag test before syntax is built.");
+		assertTrue(unwrapTags.length == 1, "One exact Int catch must own one HxType.tags_for_value unwrap lookup before syntax is built.");
+		assertTrue(OcamlCatchRuntimeUseContract.rootModules(plan).join(",") == "HxRuntime,HxType",
+			"A catch chain that unwraps haxe.ValueException must require both HxRuntime and HxType.");
+
+		final subExnPlan = OcamlCatchRuntimeUseContract.forChain(exactExceptionSubclassChain());
+		final subExnTagTests = subExnPlan.runtimeUseOccurrences.filter(use -> use.exactSymbol == "HxRuntime.tags_has");
+		final subExnUnwrapTags = subExnPlan.runtimeUseOccurrences.filter(use -> use.exactSymbol == "HxType.tags_for_value");
+		assertTrue(subExnTagTests.length == 1 && subExnUnwrapTags.length == 0,
+			"A haxe.Exception subclass catch must match directly without unwrapping haxe.ValueException.");
+		assertTrue(OcamlCatchRuntimeUseContract.rootModules(subExnPlan).join(",") == "HxRuntime",
+			"A haxe.Exception subclass catch without non-Exception clauses must require only HxRuntime.");
 	}
 
 	static function catchReturnSignalsArePlanned():Void {
@@ -257,17 +323,26 @@ class CatchRuntimeUseFixture {
 		final selected = orderedTagChain();
 		final plan = OcamlCatchRuntimeUseContract.forChain(selected);
 		OcamlCatchRuntimeUseContract.requireForChain(selected, plan);
+		final unwrapCheck = OcamlCatchRuntimeUseContract.unwrapValueExceptionCheckOccurrence(plan);
+		final unwrapTags = OcamlCatchRuntimeUseContract.unwrapValueExceptionTagsOccurrence(plan);
 		final exact = OcamlCatchRuntimeUseContract.runtimeTagOccurrence(plan, "catch-clause:int", OcamlCatchRuntimeTagUseRole.MatchExactRuntimeTag);
 		final matchValue = OcamlCatchRuntimeUseContract.runtimeTagOccurrence(plan, "catch-clause:value-exception",
 			OcamlCatchRuntimeTagUseRole.MatchValueException);
 		final matchAny = OcamlCatchRuntimeUseContract.runtimeTagOccurrence(plan, "catch-clause:value-exception", OcamlCatchRuntimeTagUseRole.MatchAnyException);
 		final convertValue = OcamlCatchRuntimeUseContract.runtimeTagOccurrence(plan, "catch-clause:value-exception",
 			OcamlCatchRuntimeTagUseRole.ConvertValueException);
-		assertTrue([exact.order, matchValue.order, matchAny.order, convertValue.order].join(",") == "9,10,11,12",
-			"Catch tag tests must follow source clause order and then their expression order.");
+		assertTrue([
+			unwrapCheck.order,
+			unwrapTags.order,
+			exact.order,
+			matchValue.order,
+			matchAny.order,
+			convertValue.order
+		].join(",") == "9,10,11,12,13,14",
+			"ValueException unwrap uses must precede catch tag tests, which must follow source clause order and then their expression order.");
 		assertTrue(exact.source.min == 20 && convertValue.source.min == 33, "Each catch tag test must retain the source span of its exact clause.");
-		assertTrue(plan.runtimeUseOccurrences.length == 14,
-			"The four private control pairs, Haxe pattern, four tag tests, and unmatched rethrow must form one complete catch-owned runtime plan.");
+		assertTrue(plan.runtimeUseOccurrences.length == 16,
+			"The four private control pairs, Haxe pattern, two ValueException unwrap uses, four tag tests, and unmatched rethrow must form one complete catch-owned runtime plan.");
 	}
 
 	static function checkedTry(?finalOutput:OcamlFinalRuntimeUseAuthority):OcamlExpr {
@@ -477,25 +552,41 @@ class CatchRuntimeUseFixture {
 		final plan = OcamlCatchRuntimeUseContract.forChain(selected);
 		final requirements = OcamlRuntimeRequirementLedger.requirementsForCatchChain(selected);
 		final pattern = OcamlCatchRuntimeUseContract.patternOccurrence(plan);
+		final unwrapCheck = OcamlCatchRuntimeUseContract.unwrapValueExceptionCheckOccurrence(plan);
+		final unwrapTags = OcamlCatchRuntimeUseContract.unwrapValueExceptionTagsOccurrence(plan);
 		final tag = OcamlCatchRuntimeUseContract.runtimeTagOccurrence(plan, "catch-clause:int", OcamlCatchRuntimeTagUseRole.MatchExactRuntimeTag);
 		final rethrow = OcamlCatchRuntimeUseContract.rethrowOccurrence(plan);
 
 		final authority = new OcamlRuntimeUseAuthority(plan.planRevision, PROFILE, requirements, plan.runtimeUseOccurrences);
 		final patternReference = authority.patternIdentifier(pattern.id, plan.planRevision, pattern.exactSymbol);
+		final unwrapCheckReference = authority.expressionIdentifier(unwrapCheck.id, plan.planRevision, unwrapCheck.exactSymbol);
+		final unwrapTagsReference = authority.expressionIdentifier(unwrapTags.id, plan.planRevision, unwrapTags.exactSymbol);
 		final tagReference = authority.expressionIdentifier(tag.id, plan.planRevision, tag.exactSymbol);
 		final rethrowReference = authority.expressionIdentifier(rethrow.id, plan.planRevision, rethrow.exactSymbol);
 		final cases = privateControlCases(plan, authority);
 		cases.push({
 			pat: OcamlPat.PRuntimeConstructor(patternReference, [OcamlPat.PVar("value"), OcamlPat.PVar("tags")]),
 			guard: null,
-			expr: OcamlExpr.EIf(OcamlExpr.EApp(OcamlExpr.ERuntimeIdent(tagReference), [OcamlExpr.EIdent("tags"), OcamlExpr.EConst(OcamlConst.CString("Int"))]),
-				OcamlExpr.EConst(OcamlConst.CUnit),
-				OcamlExpr.EApp(OcamlExpr.ERuntimeIdent(rethrowReference), [OcamlExpr.EIdent("value"), OcamlExpr.EIdent("tags")]))
+			expr: OcamlExpr.ELet("is_ve", OcamlExpr.EApp(OcamlExpr.ERuntimeIdent(unwrapCheckReference),
+				[
+					OcamlExpr.EIdent("tags"),
+					OcamlExpr.EConst(OcamlConst.CString("haxe.ValueException"))
+				]),
+				OcamlExpr.ELet("unwrapped_tags",
+					OcamlExpr.EIf(OcamlExpr.EIdent("is_ve"), OcamlExpr.EApp(OcamlExpr.ERuntimeIdent(unwrapTagsReference), [OcamlExpr.EIdent("value")]),
+						OcamlExpr.EIdent("tags")),
+					OcamlExpr.EIf(OcamlExpr.EApp(OcamlExpr.ERuntimeIdent(tagReference),
+						[OcamlExpr.EIdent("unwrapped_tags"), OcamlExpr.EConst(OcamlConst.CString("Int"))]),
+						OcamlExpr.EConst(OcamlConst.CUnit),
+						OcamlExpr.EApp(OcamlExpr.ERuntimeIdent(rethrowReference), [OcamlExpr.EIdent("value"), OcamlExpr.EIdent("tags")])),
+					false),
+				false)
 		});
 		final expression = OcamlExpr.ETry(OcamlExpr.EConst(OcamlConst.CUnit), cases);
 		authority.reconcileExpression(expression);
 		final rendered = new OcamlASTPrinter().printExpr(expression);
-		assertTrue(rendered.contains("HxRuntime.tags_has tags \"Int\""), "The checked exact catch tag test must print unchanged OCaml syntax.");
+		assertTrue(rendered.contains("HxType.tags_for_value value"), "The checked ValueException unwrap must print HxType.tags_for_value.");
+		assertTrue(rendered.contains("HxRuntime.tags_has unwrapped_tags \"Int\""), "The checked exact catch tag test must print unchanged OCaml syntax.");
 
 		final duplicate = new OcamlRuntimeUseAuthority(plan.planRevision, PROFILE, requirements, plan.runtimeUseOccurrences);
 		duplicate.expressionIdentifier(tag.id, plan.planRevision, tag.exactSymbol);
@@ -667,6 +758,20 @@ class CatchRuntimeUseFixture {
 			}
 		]);
 		expectFailure("plain catch tag test", "plain private runtime reference HxRuntime.tags_has", () -> authority.reconcileExpression(expression));
+
+		final plainTagsForValue = new OcamlRuntimeUseAuthority(plan.planRevision, PROFILE, requirements, plan.runtimeUseOccurrences);
+		final patternRef2 = plainTagsForValue.patternIdentifier(pattern.id, plan.planRevision, pattern.exactSymbol);
+		final rethrowRef2 = plainTagsForValue.expressionIdentifier(rethrow.id, plan.planRevision, rethrow.exactSymbol);
+		final expression2 = OcamlExpr.ETry(OcamlExpr.EConst(OcamlConst.CUnit), [
+			{
+				pat: OcamlPat.PRuntimeConstructor(patternRef2, [OcamlPat.PVar("value"), OcamlPat.PVar("tags")]),
+				guard: null,
+				expr: OcamlExpr.ELet("u", OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxType"), "tags_for_value"), [OcamlExpr.EIdent("value")]),
+					OcamlExpr.EApp(OcamlExpr.ERuntimeIdent(rethrowRef2), [OcamlExpr.EIdent("value"), OcamlExpr.EIdent("u")]), false)
+			}
+		]);
+		expectFailure("plain ValueException tags_for_value", "plain private runtime reference HxType.tags_for_value",
+			() -> plainTagsForValue.reconcileExpression(expression2));
 	}
 
 	public static macro function run():Expr {

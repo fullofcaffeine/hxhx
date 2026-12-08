@@ -6,7 +6,7 @@
       "model": "checked-runtime-source-selection-v1",
       "status": "complete",
       "message": "Every packaged runtime source is manifest-checked, and the selected runtime closure is revisioned for source replay.",
-      "revision": "sha256:fa4ae8f17460bd2ebac84fc832c8950256fccdf8cf694d46352f70f9a6b5a13b"
+      "revision": "sha256:9411edbe8c16e8cd659e4478b2f54de5c85ef8a5cb67c31767b6237a3388f7ad"
     },
     "nativeDependencies": {
       "model": "normalized-native-source-declarations-v2",
@@ -28,11 +28,11 @@
   "summary": {
     "entryCount": 72,
     "volatileEvidenceEntryCount": 0,
-    "sourceBundleRevision": "sha256:6509cbbb4457f56be9a3ea9932c62ede9729ab9bd453d42808e456edde6b163b",
+    "sourceBundleRevision": "sha256:626aad26f47f036e629626f2abcd91b54508d5ed442d50ec9455bebb9fd4e058",
     "completeForSourceBundle": true,
     "sourceBundleEntryCount": 68,
     "blockers": [],
-    "artifactSetRevision": "sha256:28454018b5f750feb8347fb93ef8492989e6092963e1e1b6d682f684e52d8059"
+    "artifactSetRevision": "sha256:a14abcbd481377139fb931525ac9907a778c638756378404978beaca8896f51c"
   },
   "entries": [
     {
@@ -478,13 +478,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "haxe_io_Input.ml",
-      "sha256": "sha256:2994ed5c488dd366508b298956555441bdf7dc983f45b9d2b3e9e13ae3101652",
+      "sha256": "sha256:4fc032ed501cb0f4ecc91a36d03b0b63d1ea892194a55d9b3a10a80ae9233530",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 18457,
+      "bytes": 19173,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -493,13 +493,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "haxe_io_Output.ml",
-      "sha256": "sha256:385be2b16078481650c03fff44c74600c383a3aa97f4cb837821f05a33146d98",
+      "sha256": "sha256:b3d973fb7766ee69616981b0d1a6f795aa8e0c49409c16d41f5de2415eb3384c",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 14455,
+      "bytes": 14813,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -630,14 +630,14 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_requirement_report.json",
-      "sha256": "sha256:7ebe9cbe2698566f7a910eb12938c25a53055c1fa37ee7ac82b183963074d7df",
+      "sha256": "sha256:b65b751cae07218c7be3a31368823b892d6136f2e11098211c2e99820c8821fe",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 474889,
+      "bytes": 475421,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": false
@@ -646,14 +646,14 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_selection_shadow_report.json",
-      "sha256": "sha256:1d73272857930e1687ccb469e3e15c105490f0d259db8eaf204465efd2c370cb",
+      "sha256": "sha256:7b593548a3a44c1c3d94d4c7de9e25ed375dace319b29049eb5ec931ce91f055",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 128416,
+      "bytes": 129560,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": false
@@ -1142,13 +1142,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "sys_io_Stdio.ml",
-      "sha256": "sha256:56243ba8627905696ae53303903581c3488b457814d6154a1ed12889c998d2d3",
+      "sha256": "sha256:cb18498176da5f68b0f651c439175c38c84f8733ca0121899d7ee645f049e4af",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 15509,
+      "bytes": 15863,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true

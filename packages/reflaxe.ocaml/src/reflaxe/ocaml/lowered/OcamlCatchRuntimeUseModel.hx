@@ -3,6 +3,7 @@ package reflaxe.ocaml.lowered;
 #if macro
 import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchChainDecision;
 import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchClauseDecision;
+import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchMatchPolicy;
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeUseDomain;
@@ -38,10 +39,13 @@ typedef OcamlCatchRuntimeUsePlan = {
 /** Builds and checks the private-runtime ownership derived from one sealed catch chain. */
 class OcamlCatchRuntimeUseContract {
 	public static inline final PATTERN_ROLE = "haxe-exception-pattern";
+	public static inline final UNWRAP_VALUE_EXCEPTION_CHECK_ROLE = "unwrap-value-exception-check";
+	public static inline final UNWRAP_VALUE_EXCEPTION_TAGS_ROLE = "unwrap-value-exception-tags";
 	public static inline final RETHROW_ROLE = "unmatched-haxe-exception-rethrow";
 	public static inline final PATTERN_SYMBOL = "HxRuntime.Hx_exception";
 	public static inline final RETHROW_SYMBOL = "HxRuntime.hx_throw_typed";
 	public static inline final RUNTIME_TAG_SYMBOL = "HxRuntime.tags_has";
+	public static inline final RUNTIME_TAGS_FOR_VALUE_SYMBOL = "HxType.tags_for_value";
 	public static inline final PRIVATE_BREAK_PATTERN_ROLE = "private-break-pattern";
 	public static inline final PRIVATE_BREAK_RERAISE_ROLE = "private-break-reraise";
 	public static inline final PRIVATE_CONTINUE_PATTERN_ROLE = "private-continue-pattern";
@@ -92,6 +96,15 @@ class OcamlCatchRuntimeUseContract {
 			OcamlRuntimeUseDomain.ExpressionIdentifier, "HxRuntime.Hx_return_void", order++));
 		occurrences.push(occurrence(chain, chain.source, planRevision, selectedRequirementId, PATTERN_ROLE, OcamlRuntimeUseDomain.PatternConstructor,
 			PATTERN_SYMBOL, order++));
+		if (unwrapsValueException(chain)) {
+			// Any chain with a non-Exception concrete catch unwraps `haxe.ValueException`
+			// once at the entry of the Haxe exception arm so rethrown values match their
+			// underlying runtime tags without changing unmatched rethrow identity.
+			occurrences.push(occurrence(chain, chain.source, planRevision, selectedRequirementId, UNWRAP_VALUE_EXCEPTION_CHECK_ROLE,
+				OcamlRuntimeUseDomain.ExpressionIdentifier, RUNTIME_TAG_SYMBOL, order++));
+			occurrences.push(occurrence(chain, chain.source, planRevision, selectedRequirementId, UNWRAP_VALUE_EXCEPTION_TAGS_ROLE,
+				OcamlRuntimeUseDomain.ExpressionIdentifier, RUNTIME_TAGS_FOR_VALUE_SYMBOL, order++));
+		}
 		for (clause in chain.clauses) {
 			for (role in runtimeTagRoles(clause)) {
 				occurrences.push(occurrence(chain, clause.source, planRevision, selectedRequirementId, runtimeTagRole(clause.id, role),
@@ -123,6 +136,42 @@ class OcamlCatchRuntimeUseContract {
 				throw 'reflaxe.ocaml [ocaml-catch:invalid-runtime-use]: catch chain "${chain.id}" has a stale, missing, reordered, or conflicting runtime use at index $index';
 			}
 		}
+	}
+
+	/**
+		Reports whether this catch chain needs once-per-chain `haxe.ValueException`
+		unwrapping before evaluating non-`Exception` concrete catch clauses.
+	**/
+	public static function unwrapsValueException(chain:OcamlCatchChainDecision):Bool {
+		return Lambda.exists(chain.clauses, clause -> clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag);
+	}
+
+	/** Returns the checked occurrence that checks whether the caught carrier is a `haxe.ValueException`. */
+	public static function unwrapValueExceptionCheckOccurrence(plan:OcamlCatchRuntimeUsePlan):OcamlRuntimeUseOccurrence {
+		return occurrenceForRole(plan, UNWRAP_VALUE_EXCEPTION_CHECK_ROLE);
+	}
+
+	/** Returns the checked occurrence that derives runtime tags from an unwrapped `haxe.ValueException.value`. */
+	public static function unwrapValueExceptionTagsOccurrence(plan:OcamlCatchRuntimeUsePlan):OcamlRuntimeUseOccurrence {
+		return occurrenceForRole(plan, UNWRAP_VALUE_EXCEPTION_TAGS_ROLE);
+	}
+
+	/** Returns the exact runtime modules required by every planned symbol in this catch chain. */
+	public static function rootModules(plan:OcamlCatchRuntimeUsePlan):Array<String> {
+		final roots = new Array<String>();
+		final seen:Map<String, Bool> = [];
+		for (runtimeUse in plan.runtimeUseOccurrences) {
+			final separator = runtimeUse.exactSymbol.indexOf(".");
+			if (separator <= 0)
+				throw 'reflaxe.ocaml [ocaml-catch:invalid-runtime-use]: catch chain "${plan.chainId}" has invalid private symbol "${runtimeUse.exactSymbol}"';
+			final root = runtimeUse.exactSymbol.substr(0, separator);
+			if (!seen.exists(root)) {
+				seen.set(root, true);
+				roots.push(root);
+			}
+		}
+		roots.sort((left, right) -> left < right ? -1 : (left > right ? 1 : 0));
+		return roots;
 	}
 
 	/** Returns the checked occurrence that prints the Haxe exception pattern. */
@@ -157,7 +206,7 @@ class OcamlCatchRuntimeUseContract {
 
 	static function runtimeTagRoles(clause:OcamlCatchClauseDecision):Array<OcamlCatchRuntimeTagUseRole> {
 		final roles:Array<OcamlCatchRuntimeTagUseRole> = switch (clause.matchPolicy) {
-			case ExactRuntimeTag: [OcamlCatchRuntimeTagUseRole.MatchExactRuntimeTag];
+			case ExactRuntimeTag, ExactExceptionRuntimeTag: [OcamlCatchRuntimeTagUseRole.MatchExactRuntimeTag];
 			case MatchHaxeValueException: [
 					OcamlCatchRuntimeTagUseRole.MatchValueException,
 					OcamlCatchRuntimeTagUseRole.MatchAnyException

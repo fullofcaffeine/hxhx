@@ -28,8 +28,8 @@ function fail(message) {
 }
 
 if (report.schemaVersion !== 95
-	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v28'
-	|| report.controlCatchModel !== 'typed-ocaml-represented-value-catch-chain-v7'
+	|| report.controlModel !== 'typed-ocaml-function-loop-throw-and-catch-control-v29'
+	|| report.controlCatchModel !== 'typed-ocaml-represented-value-catch-chain-v8'
 	|| report.controlCatchCount !== report.controlCatches.length) {
 	fail('unexpected nominal throw/catch report schema, model, or inventory')
 }
@@ -88,7 +88,7 @@ for (const functionName of throwFunctions) {
 
 let nominalClauseCount = 0
 for (const chain of mainCatchChains) {
-	if (chain.proofId !== 'represented-value-catch-control-v7'
+	if (chain.proofId !== 'represented-value-catch-control-v8'
 		|| chain.pipelineRevision !== 'ocaml-function-plans-v120') {
 		fail(`catch chain ${chain.id} does not use the represented-value proof`)
 	}
@@ -120,7 +120,7 @@ if (nominalClauseCount !== 4) {
 const plannedThrows = source.match(/HxType\.hx_throw_typed_rtti \(Obj\.repr [^)]+\) \["Dynamic"\]/g) ?? []
 if (plannedThrows.length < 4
 	|| source.includes('["Dynamic"; "Box"]')
-	|| !/HxRuntime\.tags_has __exn_tags_\d+ "Box" then let caught = \(Obj\.obj __exn_v_\d+ : box_t\)/.test(source)) {
+	|| !/HxRuntime\.tags_has __exn_unwrapped_tags_\d+ "Box" then let caught = \(Obj\.obj __exn_unwrapped_v_\d+ : box_t\)/.test(source)) {
 	fail('generated OCaml did not mechanically consume the Dynamic-only throw tags and nominal catch recovery')
 }
 NODE

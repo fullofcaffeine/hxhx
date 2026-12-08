@@ -6,7 +6,7 @@
       "model": "checked-runtime-source-selection-v1",
       "status": "complete",
       "message": "Every packaged runtime source is manifest-checked, and the selected runtime closure is revisioned for source replay.",
-      "revision": "sha256:a9e862f5d66d4f9363e1809e17eae72f4cd97ef948e1bd5ccc268bc7c284618a"
+      "revision": "sha256:5fd7f9d94c738b6827e5c959955a5f0ad3fbca74feb7e80dfdbf7a91466b8899"
     },
     "nativeDependencies": {
       "model": "normalized-native-source-declarations-v2",
@@ -28,11 +28,11 @@
   "summary": {
     "entryCount": 76,
     "volatileEvidenceEntryCount": 0,
-    "sourceBundleRevision": "sha256:43b50f825bb6a75f0630488ead6a088aafd9ea610817608311d54496a6680c2f",
+    "sourceBundleRevision": "sha256:37372a4a290b4375c6148f8e472f755ee1ec4967913f9691b4029c2fd5b8af67",
     "completeForSourceBundle": true,
     "sourceBundleEntryCount": 72,
     "blockers": [],
-    "artifactSetRevision": "sha256:54257c999f1e6377cb4287b9b5b78736943b95a3ae70b45f127ce279f8765ca9"
+    "artifactSetRevision": "sha256:18344cc9205f3756ea749d9e4ae5099f8bc4fa159aca0d00004b2e89f6ac6e0d"
   },
   "entries": [
     {
@@ -478,13 +478,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "haxe_io_Input.ml",
-      "sha256": "sha256:2994ed5c488dd366508b298956555441bdf7dc983f45b9d2b3e9e13ae3101652",
+      "sha256": "sha256:4fc032ed501cb0f4ecc91a36d03b0b63d1ea892194a55d9b3a10a80ae9233530",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 18457,
+      "bytes": 19173,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -493,13 +493,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "haxe_io_Output.ml",
-      "sha256": "sha256:385be2b16078481650c03fff44c74600c383a3aa97f4cb837821f05a33146d98",
+      "sha256": "sha256:b3d973fb7766ee69616981b0d1a6f795aa8e0c49409c16d41f5de2415eb3384c",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 14455,
+      "bytes": 14813,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -630,14 +630,14 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_requirement_report.json",
-      "sha256": "sha256:9441f5585ea94fd3591dbc806686a1e34cb491ba28d72829452f9de653e12d07",
+      "sha256": "sha256:79cfd28006e057e954502851bc3f9453bd85e215ce8875f8c8766718ad51eadf",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 523950,
+      "bytes": 524615,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": false
@@ -646,14 +646,14 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_selection_shadow_report.json",
-      "sha256": "sha256:ce20d903317b849f8a80d7d3f747aa20ed61ab8773acfbc6e426bd8152325e0f",
+      "sha256": "sha256:84d701c71bf3a64e6a07f5b29fbb039ee2963fcc8014a51374c91f5f27bb5657",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 138812,
+      "bytes": 140242,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": false
@@ -1157,13 +1157,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "sys_io_FileInput.ml",
-      "sha256": "sha256:3d97c84e27c934dee6c79fbe8d78c1a739328a4dfe5b57116c3d8eeabbd0f966",
+      "sha256": "sha256:fd485733699f7f22a9758716c1b32051f61538047e5381d217409cce568bef6c",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 8879,
+      "bytes": 9234,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -1202,13 +1202,13 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "sys_io_Stdio.ml",
-      "sha256": "sha256:56243ba8627905696ae53303903581c3488b457814d6154a1ed12889c998d2d3",
+      "sha256": "sha256:cb18498176da5f68b0f651c439175c38c84f8733ca0121899d7ee645f049e4af",
       "kind": "haxe-module-source",
       "profileEligibility": [
         "portable"
       ],
       "owner": "reflaxe-framework",
-      "bytes": 15509,
+      "bytes": 15863,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true

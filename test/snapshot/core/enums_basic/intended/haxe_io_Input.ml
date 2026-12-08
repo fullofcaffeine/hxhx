@@ -34,28 +34,28 @@ let readBytes__impl = fun (self : t) (s : HxBytes.t) (pos : int) (len : int) -> 
   ignore (if !pos < 0 || len < 0 || HxInt.add (!pos) len > (let __bytes_receiver_8 = s in HxBytes.length __bytes_receiver_8) then HxType.hx_throw_typed_rtti (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr (Haxe_io_Error.OutsideBounds))) ["Dynamic"; "haxe.io.Error"] else ());
   let k = ref len in (
     ignore (try ignore (while !k > 0 do ignore ((
-      ignore (let __bytes_access_receiver_13 = s in let __bytes_access_arg_0_14 = !pos in let __bytes_access_arg_1_15 = (Obj.magic self : t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_13 __bytes_access_arg_0_14 __bytes_access_arg_1_15);
-      ignore (let __old_16 = !pos in let __new_17 = HxInt.add __old_16 1 in (
-        ignore (pos := __new_17);
-        __old_16
+      ignore (let __bytes_access_receiver_16 = s in let __bytes_access_arg_0_17 = !pos in let __bytes_access_arg_1_18 = (Obj.magic self : t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_16 __bytes_access_arg_0_17 __bytes_access_arg_1_18);
+      ignore (let __old_19 = !pos in let __new_20 = HxInt.add __old_19 1 in (
+        ignore (pos := __new_20);
+        __old_19
       ));
-      let __old_18 = !k in let __new_19 = HxInt.add __old_18 (-1) in (
-        ignore (k := __new_19);
-        __old_18
+      let __old_21 = !k in let __new_22 = HxInt.add __old_21 (-1) in (
+        ignore (k := __new_22);
+        __old_21
       )
     )) done) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_9 -> Stdlib.raise (HxRuntime.Hx_return __ret_9)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_10, __exn_tags_11) -> if HxRuntime.tags_has __exn_tags_11 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_10 : Haxe_io_Eof.t) in (
+      | HxRuntime.Hx_exception (__exn_v_10, __exn_tags_11) -> let __exn_is_value_exn_12 = HxRuntime.tags_has __exn_tags_11 "haxe.ValueException" in let __exn_unwrapped_v_13 = if __exn_is_value_exn_12 then (Obj.obj __exn_v_10 : Haxe_ValueException.t).value else __exn_v_10 in let __exn_unwrapped_tags_14 = if __exn_is_value_exn_12 then HxType.tags_for_value __exn_unwrapped_v_13 else __exn_tags_11 in if HxRuntime.tags_has __exn_unwrapped_tags_14 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_13 : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore ()
       ) else HxRuntime.hx_throw_typed __exn_v_10 __exn_tags_11
-      | __exn_12 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_12) : Haxe_io_Eof.t) in (
+      | __exn_15 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_15) : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore ()
-      ) else Stdlib.raise (__exn_12));
+      ) else Stdlib.raise (__exn_15));
     HxInt.sub len (!k)
   )
 )
@@ -66,14 +66,14 @@ let close__impl = fun (self : t) () -> ignore ((
 ))
 
 let readAll__impl = fun (self : t) (bufsize : Obj.t) -> let tempNumber = ref (0 : int) in (
-  ignore (if bufsize == HxRuntime.hx_null then let __assign_20 = 16384 in (
-    tempNumber := __assign_20;
-    __assign_20
-  ) else let __assign_21 = let __nullable_int_22 = bufsize in if __nullable_int_22 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_22 in (
-    tempNumber := __assign_21;
-    __assign_21
+  ignore (if bufsize == HxRuntime.hx_null then let __assign_23 = 16384 in (
+    tempNumber := __assign_23;
+    __assign_23
+  ) else let __assign_24 = let __nullable_int_25 = bufsize in if __nullable_int_25 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_25 in (
+    tempNumber := __assign_24;
+    __assign_24
   ));
-  let size = !tempNumber in let buf = Obj.magic (let __bytes_producer_arg_0_23 = size in HxBytes.alloc __bytes_producer_arg_0_23) in let total = Obj.magic (Haxe_io_BytesBuffer.create ()) in (
+  let size = !tempNumber in let buf = Obj.magic (let __bytes_producer_arg_0_26 = size in HxBytes.alloc __bytes_producer_arg_0_26) in let total = Obj.magic (Haxe_io_BytesBuffer.create ()) in (
     ignore (try while true do ignore (let len = (Obj.magic self : t).readBytes (Obj.magic self) (Obj.magic buf) 0 size in (
       ignore (if len = 0 then Stdlib.raise (HxRuntime.Hx_break) else ());
       Haxe_io_BytesBuffer.addBytes (Obj.magic total) (Obj.magic buf) 0 len
@@ -89,7 +89,7 @@ let readFullBytes__impl = fun (self : t) (s : HxBytes.t) (pos : int) (len : int)
   len := HxInt.sub (!len) k
 )) done))
 
-let read__impl = fun (self : t) (nbytes : int) -> let nbytes = ref nbytes in let s = Obj.magic (let __bytes_producer_arg_0_24 = !nbytes in HxBytes.alloc __bytes_producer_arg_0_24) in let p = ref 0 in (
+let read__impl = fun (self : t) (nbytes : int) -> let nbytes = ref nbytes in let s = Obj.magic (let __bytes_producer_arg_0_27 = !nbytes in HxBytes.alloc __bytes_producer_arg_0_27) in let p = ref 0 in (
   ignore (while !nbytes > 0 do ignore (let k = (Obj.magic self : t).readBytes (Obj.magic self) (Obj.magic s) (!p) (!nbytes) in (
     ignore (if k = 0 then HxType.hx_throw_typed_rtti (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr (Haxe_io_Error.Blocked))) ["Dynamic"; "haxe.io.Error"] else ());
     ignore (p := HxInt.add (!p) k);
@@ -100,129 +100,98 @@ let read__impl = fun (self : t) (nbytes : int) -> let nbytes = ref nbytes in let
 
 let readUntil__impl = fun (self : t) (hx_end : int) -> let buf = Obj.magic (Haxe_io_BytesBuffer.create ()) in let last = ref (0 : int) in (
   ignore (try while true do ignore ((
-    ignore (let __assign_25 = (Obj.magic self : t).readByte (Obj.magic self) () in (
-      last := __assign_25;
-      __assign_25
+    ignore (let __assign_28 = (Obj.magic self : t).readByte (Obj.magic self) () in (
+      last := __assign_28;
+      __assign_28
     ));
     ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!last <> hx_end))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-    let __array_receiver_26 = Obj.magic ((Obj.magic buf : Haxe_io_BytesBuffer.t).b) in let __array_arg_0_27 = !last in HxArray.push __array_receiver_26 __array_arg_0_27
+    let __array_receiver_29 = Obj.magic ((Obj.magic buf : Haxe_io_BytesBuffer.t).b) in let __array_arg_0_30 = !last in HxArray.push __array_receiver_29 __array_arg_0_30
   )) done with
     | HxRuntime.Hx_break -> ());
-  let __bytes_receiver_28 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_28 ()
+  let __bytes_receiver_31 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_31 ()
 )
 
 let readLine__impl = fun (self : t) () -> let buf = Obj.magic (Haxe_io_BytesBuffer.create ()) in let last = ref (0 : int) in let s = ref (HxString.hx_null_string : string) in (
   ignore (try ignore ((
     ignore (try while true do ignore ((
-      ignore (let __assign_36 = (Obj.magic self : t).readByte (Obj.magic self) () in (
-        last := __assign_36;
-        __assign_36
+      ignore (let __assign_42 = (Obj.magic self : t).readByte (Obj.magic self) () in (
+        last := __assign_42;
+        __assign_42
       ));
       ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!last <> 10))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-      let __array_receiver_37 = Obj.magic ((Obj.magic buf : Haxe_io_BytesBuffer.t).b) in let __array_arg_0_38 = !last in HxArray.push __array_receiver_37 __array_arg_0_38
+      let __array_receiver_43 = Obj.magic ((Obj.magic buf : Haxe_io_BytesBuffer.t).b) in let __array_arg_0_44 = !last in HxArray.push __array_receiver_43 __array_arg_0_44
     )) done with
       | HxRuntime.Hx_break -> ());
-    ignore (let __assign_39 = (let __bytes_receiver_40 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_40 () : string) in (
-      s := __assign_39;
-      __assign_39
+    ignore (let __assign_45 = (let __bytes_receiver_46 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_46 () : string) in (
+      s := __assign_45;
+      __assign_45
     ));
-    if (let __string_receiver_41 = !s in HxString.length __string_receiver_41) > 0 && (let __nullable_45 = let __string_receiver_42 = !s in let __string_argument_0_43 = HxInt.sub (let __string_receiver_44 = !s in HxString.length __string_receiver_44) 1 in HxString.charCodeAt __string_receiver_42 __string_argument_0_43 in if __nullable_45 == HxRuntime.hx_null then false else Obj.obj __nullable_45 = 13) then ignore (let __assign_46 = (let __string_receiver_47 = !s in let __string_argument_0_48 = 0 in let __string_argument_1_49 = -1 in HxString.substr __string_receiver_47 __string_argument_0_48 __string_argument_1_49 : string) in (
-      s := __assign_46;
-      __assign_46
+    if (let __string_receiver_47 = !s in HxString.length __string_receiver_47) > 0 && (let __nullable_51 = let __string_receiver_48 = !s in let __string_argument_0_49 = HxInt.sub (let __string_receiver_50 = !s in HxString.length __string_receiver_50) 1 in HxString.charCodeAt __string_receiver_48 __string_argument_0_49 in if __nullable_51 == HxRuntime.hx_null then false else Obj.obj __nullable_51 = 13) then ignore (let __assign_52 = (let __string_receiver_53 = !s in let __string_argument_0_54 = 0 in let __string_argument_1_55 = -1 in HxString.substr __string_receiver_53 __string_argument_0_54 __string_argument_1_55 : string) in (
+      s := __assign_52;
+      __assign_52
     )) else ()
   )) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_32 -> Stdlib.raise (HxRuntime.Hx_return __ret_32)
+    | HxRuntime.Hx_return __ret_35 -> Stdlib.raise (HxRuntime.Hx_return __ret_35)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_33, __exn_tags_34) -> if HxRuntime.tags_has __exn_tags_34 "haxe.io.Eof" then let e = (Obj.obj __exn_v_33 : Haxe_io_Eof.t) in (
+    | HxRuntime.Hx_exception (__exn_v_36, __exn_tags_37) -> let __exn_is_value_exn_38 = HxRuntime.tags_has __exn_tags_37 "haxe.ValueException" in let __exn_unwrapped_v_39 = if __exn_is_value_exn_38 then (Obj.obj __exn_v_36 : Haxe_ValueException.t).value else __exn_v_36 in let __exn_unwrapped_tags_40 = if __exn_is_value_exn_38 then HxType.tags_for_value __exn_unwrapped_v_39 else __exn_tags_37 in if HxRuntime.tags_has __exn_unwrapped_tags_40 "haxe.io.Eof" then let e = (Obj.obj __exn_unwrapped_v_39 : Haxe_io_Eof.t) in (
       ignore e;
       ignore ((
-        ignore (let __assign_29 = (let __bytes_receiver_30 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_30 () : string) in (
-          s := __assign_29;
-          __assign_29
+        ignore (let __assign_32 = (let __bytes_receiver_33 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_33 () : string) in (
+          s := __assign_32;
+          __assign_32
         ));
-        if (let __string_receiver_31 = !s in HxString.length __string_receiver_31) = 0 then HxType.hx_throw_typed_rtti (Obj.repr e) ["Dynamic"] else ()
+        if (let __string_receiver_34 = !s in HxString.length __string_receiver_34) = 0 then HxType.hx_throw_typed_rtti (Obj.repr e) ["Dynamic"] else ()
       ))
-    ) else HxRuntime.hx_throw_typed __exn_v_33 __exn_tags_34
-    | __exn_35 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let e = (Obj.obj (Obj.repr __exn_35) : Haxe_io_Eof.t) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_36 __exn_tags_37
+    | __exn_41 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let e = (Obj.obj (Obj.repr __exn_41) : Haxe_io_Eof.t) in (
       ignore e;
       ignore ((
-        ignore (let __assign_29 = (let __bytes_receiver_30 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_30 () : string) in (
-          s := __assign_29;
-          __assign_29
+        ignore (let __assign_32 = (let __bytes_receiver_33 = Haxe_io_BytesBuffer.getBytes (Obj.magic buf) () in HxBytes.toString __bytes_receiver_33 () : string) in (
+          s := __assign_32;
+          __assign_32
         ));
-        if (let __string_receiver_31 = !s in HxString.length __string_receiver_31) = 0 then HxType.hx_throw_typed_rtti (Obj.repr e) ["Dynamic"] else ()
+        if (let __string_receiver_34 = !s in HxString.length __string_receiver_34) = 0 then HxType.hx_throw_typed_rtti (Obj.repr e) ["Dynamic"] else ()
       ))
-    ) else Stdlib.raise (__exn_35));
+    ) else Stdlib.raise (__exn_41));
   !s
 )
 
 let readFloat__impl = fun (self : t) () -> Haxe_io_FPHelper.i32ToFloat ((Obj.magic self : t).readInt32 (Obj.magic self) ())
 
 let readDouble__impl = fun (self : t) () -> let i1 = (Obj.magic self : t).readInt32 (Obj.magic self) () in let i2 = (Obj.magic self : t).readInt32 (Obj.magic self) () in let tempResult = ref (0. : float) in (
-  ignore (if (Obj.magic self : t).bigEndian then let __assign_50 = Haxe_io_FPHelper.i64ToDouble i2 i1 in (
-    tempResult := __assign_50;
-    __assign_50
-  ) else let __assign_51 = Haxe_io_FPHelper.i64ToDouble i1 i2 in (
-    tempResult := __assign_51;
-    __assign_51
+  ignore (if (Obj.magic self : t).bigEndian then let __assign_56 = Haxe_io_FPHelper.i64ToDouble i2 i1 in (
+    tempResult := __assign_56;
+    __assign_56
+  ) else let __assign_57 = Haxe_io_FPHelper.i64ToDouble i1 i2 in (
+    tempResult := __assign_57;
+    __assign_57
   ));
   !tempResult
 )
 
 let readInt8__impl = fun (self : t) () -> let n = (Obj.magic self : t).readByte (Obj.magic self) () in let tempResult = ref (0 : int) in (
-  ignore (if n >= 128 then let __assign_52 = HxInt.sub n 256 in (
-    tempResult := __assign_52;
-    __assign_52
-  ) else let __assign_53 = n in (
-    tempResult := __assign_53;
-    __assign_53
-  ));
-  !tempResult
-)
-
-let readInt16__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempNumber = ref (0 : int) in (
-  ignore (if (Obj.magic self : t).bigEndian then let __assign_54 = HxInt.logor ch2 (HxInt.shl ch1 8) in (
-    tempNumber := __assign_54;
-    __assign_54
-  ) else let __assign_55 = HxInt.logor ch1 (HxInt.shl ch2 8) in (
-    tempNumber := __assign_55;
-    __assign_55
-  ));
-  let n = !tempNumber in let tempResult = ref (0 : int) in (
-    ignore (if HxInt.logand n 32768 <> 0 then let __assign_56 = HxInt.sub n 65536 in (
-      tempResult := __assign_56;
-      __assign_56
-    ) else let __assign_57 = n in (
-      tempResult := __assign_57;
-      __assign_57
-    ));
-    !tempResult
-  )
-)
-
-let readUInt16__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempResult = ref (0 : int) in (
-  ignore (if (Obj.magic self : t).bigEndian then let __assign_58 = HxInt.logor ch2 (HxInt.shl ch1 8) in (
+  ignore (if n >= 128 then let __assign_58 = HxInt.sub n 256 in (
     tempResult := __assign_58;
     __assign_58
-  ) else let __assign_59 = HxInt.logor ch1 (HxInt.shl ch2 8) in (
+  ) else let __assign_59 = n in (
     tempResult := __assign_59;
     __assign_59
   ));
   !tempResult
 )
 
-let readInt24__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch3 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempNumber = ref (0 : int) in (
-  ignore (if (Obj.magic self : t).bigEndian then let __assign_60 = HxInt.logor (HxInt.logor ch3 (HxInt.shl ch2 8)) (HxInt.shl ch1 16) in (
+let readInt16__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempNumber = ref (0 : int) in (
+  ignore (if (Obj.magic self : t).bigEndian then let __assign_60 = HxInt.logor ch2 (HxInt.shl ch1 8) in (
     tempNumber := __assign_60;
     __assign_60
-  ) else let __assign_61 = HxInt.logor (HxInt.logor ch1 (HxInt.shl ch2 8)) (HxInt.shl ch3 16) in (
+  ) else let __assign_61 = HxInt.logor ch1 (HxInt.shl ch2 8) in (
     tempNumber := __assign_61;
     __assign_61
   ));
   let n = !tempNumber in let tempResult = ref (0 : int) in (
-    ignore (if HxInt.logand n 8388608 <> 0 then let __assign_62 = HxInt.sub n 16777216 in (
+    ignore (if HxInt.logand n 32768 <> 0 then let __assign_62 = HxInt.sub n 65536 in (
       tempResult := __assign_62;
       __assign_62
     ) else let __assign_63 = n in (
@@ -233,33 +202,64 @@ let readInt24__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readBy
   )
 )
 
-let readUInt24__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch3 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempResult = ref (0 : int) in (
-  ignore (if (Obj.magic self : t).bigEndian then let __assign_64 = HxInt.logor (HxInt.logor ch3 (HxInt.shl ch2 8)) (HxInt.shl ch1 16) in (
+let readUInt16__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempResult = ref (0 : int) in (
+  ignore (if (Obj.magic self : t).bigEndian then let __assign_64 = HxInt.logor ch2 (HxInt.shl ch1 8) in (
     tempResult := __assign_64;
     __assign_64
-  ) else let __assign_65 = HxInt.logor (HxInt.logor ch1 (HxInt.shl ch2 8)) (HxInt.shl ch3 16) in (
+  ) else let __assign_65 = HxInt.logor ch1 (HxInt.shl ch2 8) in (
     tempResult := __assign_65;
     __assign_65
   ));
   !tempResult
 )
 
-let readInt32__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch3 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch4 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempResult = ref (0 : int) in (
-  ignore (if (Obj.magic self : t).bigEndian then let __assign_66 = HxInt.logor (HxInt.logor (HxInt.logor ch4 (HxInt.shl ch3 8)) (HxInt.shl ch2 16)) (HxInt.shl ch1 24) in (
-    tempResult := __assign_66;
+let readInt24__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch3 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempNumber = ref (0 : int) in (
+  ignore (if (Obj.magic self : t).bigEndian then let __assign_66 = HxInt.logor (HxInt.logor ch3 (HxInt.shl ch2 8)) (HxInt.shl ch1 16) in (
+    tempNumber := __assign_66;
     __assign_66
-  ) else let __assign_67 = HxInt.logor (HxInt.logor (HxInt.logor ch1 (HxInt.shl ch2 8)) (HxInt.shl ch3 16)) (HxInt.shl ch4 24) in (
-    tempResult := __assign_67;
+  ) else let __assign_67 = HxInt.logor (HxInt.logor ch1 (HxInt.shl ch2 8)) (HxInt.shl ch3 16) in (
+    tempNumber := __assign_67;
     __assign_67
+  ));
+  let n = !tempNumber in let tempResult = ref (0 : int) in (
+    ignore (if HxInt.logand n 8388608 <> 0 then let __assign_68 = HxInt.sub n 16777216 in (
+      tempResult := __assign_68;
+      __assign_68
+    ) else let __assign_69 = n in (
+      tempResult := __assign_69;
+      __assign_69
+    ));
+    !tempResult
+  )
+)
+
+let readUInt24__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch3 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempResult = ref (0 : int) in (
+  ignore (if (Obj.magic self : t).bigEndian then let __assign_70 = HxInt.logor (HxInt.logor ch3 (HxInt.shl ch2 8)) (HxInt.shl ch1 16) in (
+    tempResult := __assign_70;
+    __assign_70
+  ) else let __assign_71 = HxInt.logor (HxInt.logor ch1 (HxInt.shl ch2 8)) (HxInt.shl ch3 16) in (
+    tempResult := __assign_71;
+    __assign_71
+  ));
+  !tempResult
+)
+
+let readInt32__impl = fun (self : t) () -> let ch1 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch2 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch3 = (Obj.magic self : t).readByte (Obj.magic self) () in let ch4 = (Obj.magic self : t).readByte (Obj.magic self) () in let tempResult = ref (0 : int) in (
+  ignore (if (Obj.magic self : t).bigEndian then let __assign_72 = HxInt.logor (HxInt.logor (HxInt.logor ch4 (HxInt.shl ch3 8)) (HxInt.shl ch2 16)) (HxInt.shl ch1 24) in (
+    tempResult := __assign_72;
+    __assign_72
+  ) else let __assign_73 = HxInt.logor (HxInt.logor (HxInt.logor ch1 (HxInt.shl ch2 8)) (HxInt.shl ch3 16)) (HxInt.shl ch4 24) in (
+    tempResult := __assign_73;
+    __assign_73
   ));
   !tempResult
 )
 
 let readString__impl = fun (self : t) (len : int) (encoding : Obj.t) -> (
   ignore encoding;
-  let b = Obj.magic (let __bytes_producer_arg_0_68 = len in HxBytes.alloc __bytes_producer_arg_0_68) in (
+  let b = Obj.magic (let __bytes_producer_arg_0_74 = len in HxBytes.alloc __bytes_producer_arg_0_74) in (
     ignore ((Obj.magic self : t).readFullBytes (Obj.magic self) (Obj.magic b) 0 len);
-    let __bytes_receiver_69 = b in let __bytes_arg_0_70 = 0 in let __bytes_arg_1_71 = len in HxBytes.getString __bytes_receiver_69 __bytes_arg_0_70 __bytes_arg_1_71 ()
+    let __bytes_receiver_75 = b in let __bytes_arg_0_76 = 0 in let __bytes_arg_1_77 = len in HxBytes.getString __bytes_receiver_75 __bytes_arg_0_76 __bytes_arg_1_77 ()
   )
 )
 
