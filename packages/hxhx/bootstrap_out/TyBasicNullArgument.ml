@@ -65,8 +65,8 @@ let basicNullPositions = fun signature types index -> let parameters = Obj.magic
     ignore (_g := __new_55);
     __old_54
   ) in (
-    ignore (if position >= HxArray.length parameters || position < HxArray.length rest && (let __array_read_receiver_56 = rest in let __array_read_index_57 = position in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57) then Stdlib.raise (HxRuntime.Hx_break) else ());
-    if TyType.isNullLiteral (Obj.magic (let __array_read_receiver_58 = types in let __array_read_index_59 = position in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59)) () && requiresValue (Obj.magic (let __array_read_receiver_60 = parameters in let __array_read_index_61 = position in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61)) (position < HxArray.length optional && (let __array_read_receiver_62 = optional in let __array_read_index_63 = position in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63)) (Obj.magic index) then ignore (let __array_receiver_64 = Obj.magic positions in let __array_arg_0_65 = position in HxArray.push __array_receiver_64 __array_arg_0_65) else ()
+    ignore (if position >= HxArray.length parameters || position < HxArray.length rest && (let __array_read_receiver_56 = rest in let __array_read_index_57 = position in HxArray.get_bool (Obj.magic __array_read_receiver_56) __array_read_index_57) then Stdlib.raise (HxRuntime.Hx_break) else ());
+    if TyType.isNullLiteral (Obj.magic (let __array_read_receiver_58 = types in let __array_read_index_59 = position in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59)) () && requiresValue (Obj.magic (let __array_read_receiver_60 = parameters in let __array_read_index_61 = position in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61)) (position < HxArray.length optional && (let __array_read_receiver_62 = optional in let __array_read_index_63 = position in HxArray.get_bool (Obj.magic __array_read_receiver_62) __array_read_index_63)) (Obj.magic index) then ignore (let __array_receiver_64 = Obj.magic positions in let __array_arg_0_65 = position in HxArray.push __array_receiver_64 __array_arg_0_65) else ()
   )) done with
     | HxRuntime.Hx_break -> ());
   positions
@@ -93,7 +93,7 @@ let isStaticTarget = fun ctx -> (try let _g = ref 0 in let _g1 = Obj.magic hx_ST
 ) with
   | HxRuntime.Hx_return __ret_5 -> (Obj.obj __ret_5 : bool) : bool)
 
-let admit = fun signature declaration types ctx pos -> ignore (let _g = ref 0 in let _g1 = basicNullPositions (Obj.magic signature) (Obj.magic types) (Obj.magic (TyperContext.getIndex (Obj.magic ctx) ())) in while !_g < HxArray.length _g1 do ignore (let index = let __array_read_receiver_34 = _g1 in let __array_read_index_35 = !_g in HxArray.get __array_read_receiver_34 __array_read_index_35 in (
+let admit = fun signature declaration types ctx pos -> ignore (let _g = ref 0 in let _g1 = basicNullPositions (Obj.magic signature) (Obj.magic types) (Obj.magic (TyperContext.getIndex (Obj.magic ctx) ())) in while !_g < HxArray.length _g1 do ignore (let index = let __array_read_receiver_34 = _g1 in let __array_read_index_35 = !_g in HxArray.get_int __array_read_receiver_34 __array_read_index_35 in (
   ignore (let __old_36 = !_g in let __new_37 = HxInt.add __old_36 1 in (
     ignore (_g := __new_37);
     __new_37
@@ -116,7 +116,7 @@ let scoringTypes = fun signature types ctx -> (try let tempArray = ref (Obj.magi
   let positions = !tempArray in (
     ignore (if HxArray.length positions = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr types)) else ());
     let scored = Obj.magic (let __array_receiver_44 = Obj.magic types in HxArray.copy __array_receiver_44) in let _g = ref 0 in (
-      ignore (while !_g < HxArray.length positions do ignore (let index = let __array_read_receiver_45 = positions in let __array_read_index_46 = !_g in HxArray.get __array_read_receiver_45 __array_read_index_46 in (
+      ignore (while !_g < HxArray.length positions do ignore (let index = let __array_read_receiver_45 = positions in let __array_read_index_46 = !_g in HxArray.get_int __array_read_receiver_45 __array_read_index_46 in (
         ignore (let __old_47 = !_g in let __new_48 = HxInt.add __old_47 1 in (
           ignore (_g := __new_48);
           __new_48
@@ -132,7 +132,7 @@ let scoringTypes = fun signature types ctx -> (try let tempArray = ref (Obj.magi
 let check = fun parameters optional types ctx pos nativeConverted -> let nativeConverted = if Obj.repr nativeConverted == HxRuntime.hx_null then true else nativeConverted in ignore (let _g = ref 0 in let _g1 = HxArray.length types in while !_g < _g1 do ignore (let index = let __old_66 = !_g in let __new_67 = HxInt.add __old_66 1 in (
   ignore (_g := __new_67);
   __old_66
-) in if index < HxArray.length parameters && TyType.isNullLiteral (Obj.magic (let __array_read_receiver_68 = types in let __array_read_index_69 = index in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69)) () && requiresValue (Obj.magic (let __array_read_receiver_70 = parameters in let __array_read_index_71 = index in HxArray.get (Obj.magic __array_read_receiver_70) __array_read_index_71)) (index < HxArray.length optional && (let __array_read_receiver_72 = optional in let __array_read_index_73 = index in HxArray.get (Obj.magic __array_read_receiver_72) __array_read_index_73)) (Obj.magic (TyperContext.getIndex (Obj.magic ctx) ())) then ignore ((
+) in if index < HxArray.length parameters && TyType.isNullLiteral (Obj.magic (let __array_read_receiver_68 = types in let __array_read_index_69 = index in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69)) () && requiresValue (Obj.magic (let __array_read_receiver_70 = parameters in let __array_read_index_71 = index in HxArray.get (Obj.magic __array_read_receiver_70) __array_read_index_71)) (index < HxArray.length optional && (let __array_read_receiver_72 = optional in let __array_read_index_73 = index in HxArray.get_bool (Obj.magic __array_read_receiver_72) __array_read_index_73)) (Obj.magic (TyperContext.getIndex (Obj.magic ctx) ())) then ignore ((
   ignore (if isStaticTarget (Obj.magic ctx) then HxType.hx_throw_typed_rtti (Obj.repr (staticPlatformError (Obj.magic (let __array_read_receiver_74 = parameters in let __array_read_index_75 = index in HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75)) (Obj.magic ctx) (Obj.magic pos))) ["Dynamic"] else ());
   if not (nativeConverted) && TyperContext.hasDefine (Obj.magic ctx) ("ocaml" : string) || nativeUnsupported (Obj.magic (let __array_read_receiver_76 = parameters in let __array_read_index_77 = index in HxArray.get (Obj.magic __array_read_receiver_76) __array_read_index_77)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic ctx) then HxType.hx_throw_typed_rtti (Obj.repr (nativeUnsupportedError (Obj.magic (let __array_read_receiver_78 = parameters in let __array_read_index_79 = index in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79)) (Obj.magic ctx) (Obj.magic pos))) ["Dynamic"] else ()
 )) else ()) done)

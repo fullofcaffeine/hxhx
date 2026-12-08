@@ -16,7 +16,7 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppPr
 let rec stmtListHasLocalDeclEvidence = fun stmts evidence -> (try (
   ignore (if stmts == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_5 = stmts in let __array_read_index_6 = !_g in HxArray.get (Obj.magic __array_read_receiver_5) __array_read_index_6) in (
+    ignore (while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_5 = stmts in let __array_read_index_6 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_5) __array_read_index_6)))) in (
       ignore (let __old_7 = !_g in let __new_8 = HxInt.add __old_7 1 in (
         ignore (_g := __new_8);
         __new_8
@@ -42,7 +42,7 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
       | HxStmt.SVar (_p0, _p1, _p2, _p3, _p4) -> let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in (
         ignore _p3;
         ignore _p4;
-        let name = (_g : string) in let typeHint = (_g1 : string) in let init = _g2 in let __assign_11 = evidence (name : string) (typeHint : string) init in (
+        let name = (_g : string) in let typeHint = (_g1 : string) in let init = _g2 in let __assign_11 = let __typed_function_12 = evidence in let __typed_argument_13 = (name : string) in let __typed_argument_14 = (typeHint : string) in let __typed_argument_15 = init in (let __callable_raw_16 = Obj.repr __typed_function_12 in if Obj.is_block __callable_raw_16 && (Obj.tag __callable_raw_16 = Obj.closure_tag || Obj.tag __callable_raw_16 = Obj.infix_tag) then __typed_function_12 else invalid_arg "Cannot call null") __typed_argument_13 __typed_argument_14 __typed_argument_15 in (
           tempResult := __assign_11;
           __assign_11
         )
@@ -52,9 +52,9 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
         let _g2 = Obj.magic _p1 in let _g1 = _p2 in (
           ignore _p3;
           ignore _p4;
-          let thenBranch = Obj.magic _g2 in let elseBranch = _g1 in let __assign_12 = stmtHasLocalDeclEvidence (Obj.magic thenBranch) evidence || elseBranch != Obj.magic (HxRuntime.hx_null) && stmtHasLocalDeclEvidence (Obj.obj (HxEnum.unbox_or_obj "HxStmt" elseBranch)) evidence in (
-            tempResult := __assign_12;
-            __assign_12
+          let thenBranch = Obj.magic _g2 in let elseBranch = _g1 in let __assign_17 = stmtHasLocalDeclEvidence (Obj.magic thenBranch) evidence || elseBranch != Obj.magic (HxRuntime.hx_null) && stmtHasLocalDeclEvidence (Obj.obj (HxEnum.unbox_or_obj "HxStmt" elseBranch)) evidence in (
+            tempResult := __assign_17;
+            __assign_17
           )
         )
       )
@@ -63,9 +63,9 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
         ignore _p1;
         let _g3 = Obj.magic _p2 in (
           ignore _p3;
-          let body = Obj.magic _g3 in let __assign_13 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
-            tempResult := __assign_13;
-            __assign_13
+          let body = Obj.magic _g3 in let __assign_18 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
+            tempResult := __assign_18;
+            __assign_18
           )
         )
       )
@@ -75,9 +75,9 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
         ignore _p2;
         let _g4 = Obj.magic _p3 in (
           ignore _p4;
-          let body = Obj.magic _g4 in let __assign_14 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
-            tempResult := __assign_14;
-            __assign_14
+          let body = Obj.magic _g4 in let __assign_19 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
+            tempResult := __assign_19;
+            __assign_19
           )
         )
       )
@@ -85,18 +85,18 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
         ignore _p0;
         let _g2 = Obj.magic _p1 in (
           ignore _p2;
-          let body = Obj.magic _g2 in let __assign_15 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
-            tempResult := __assign_15;
-            __assign_15
+          let body = Obj.magic _g2 in let __assign_20 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
+            tempResult := __assign_20;
+            __assign_20
           )
         )
       )
       | HxStmt.SDoWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
         ignore _p1;
         ignore _p2;
-        let body = Obj.magic _g in let __assign_16 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
-          tempResult := __assign_16;
-          __assign_16
+        let body = Obj.magic _g in let __assign_21 = stmtHasLocalDeclEvidence (Obj.magic body) evidence in (
+          tempResult := __assign_21;
+          __assign_21
         )
       )
       | HxStmt.SSwitch (_p0, _p1, _p2, _p3, _p4) -> (
@@ -105,9 +105,9 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
         let _g3 = Obj.magic _p2 in (
           ignore _p3;
           ignore _p4;
-          let bodies = Obj.magic _g3 in let __assign_17 = stmtListHasLocalDeclEvidence (Obj.magic bodies) evidence in (
-            tempResult := __assign_17;
-            __assign_17
+          let bodies = Obj.magic _g3 in let __assign_22 = stmtListHasLocalDeclEvidence (Obj.magic bodies) evidence in (
+            tempResult := __assign_22;
+            __assign_22
           )
         )
       )
@@ -121,69 +121,69 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
       )
       | HxStmt.STry (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let tryBody = Obj.magic _g in let catches = Obj.magic _g1 in if stmtHasLocalDeclEvidence (Obj.magic tryBody) evidence then let __assign_18 = true in (
-          tempResult := __assign_18;
-          __assign_18
+        let tryBody = Obj.magic _g in let catches = Obj.magic _g1 in if stmtHasLocalDeclEvidence (Obj.magic tryBody) evidence then let __assign_23 = true in (
+          tempResult := __assign_23;
+          __assign_23
         ) else let found = ref false in let _g3 = ref 0 in (
-          ignore (while !_g3 < HxArray.length catches do ignore (let c = let __array_read_receiver_19 = catches in let __array_read_index_20 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_19) __array_read_index_20 in (
-            ignore (let __old_21 = !_g3 in let __new_22 = HxInt.add __old_21 1 in (
-              ignore (_g3 := __new_22);
-              __new_22
+          ignore (while !_g3 < HxArray.length catches do ignore (let c = let __array_read_receiver_24 = catches in let __array_read_index_25 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25 in (
+            ignore (let __old_26 = !_g3 in let __new_27 = HxInt.add __old_26 1 in (
+              ignore (_g3 := __new_27);
+              __new_27
             ));
-            if stmtHasLocalDeclEvidence (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get c "body")))) evidence then ignore (let __assign_23 = true in (
-              found := __assign_23;
-              __assign_23
+            if stmtHasLocalDeclEvidence (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get c "body")))) evidence then ignore (let __assign_28 = true in (
+              found := __assign_28;
+              __assign_28
             )) else ()
           )) done);
-          let __assign_24 = !found in (
-            tempResult := __assign_24;
-            __assign_24
+          let __assign_29 = !found in (
+            tempResult := __assign_29;
+            __assign_29
           )
         )
       )
       | HxStmt.SBreak _p0 -> (
         ignore _p0;
-        let __assign_25 = false in (
-          tempResult := __assign_25;
-          __assign_25
+        let __assign_30 = false in (
+          tempResult := __assign_30;
+          __assign_30
         )
       )
       | HxStmt.SContinue _p0 -> (
         ignore _p0;
-        let __assign_26 = false in (
-          tempResult := __assign_26;
-          __assign_26
+        let __assign_31 = false in (
+          tempResult := __assign_31;
+          __assign_31
         )
       )
       | HxStmt.SThrow (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_27 = false in (
-          tempResult := __assign_27;
-          __assign_27
+        let __assign_32 = false in (
+          tempResult := __assign_32;
+          __assign_32
         )
       )
       | HxStmt.SReturnVoid _p0 -> (
         ignore _p0;
-        let __assign_28 = false in (
-          tempResult := __assign_28;
-          __assign_28
+        let __assign_33 = false in (
+          tempResult := __assign_33;
+          __assign_33
         )
       )
       | HxStmt.SReturn (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_29 = false in (
-          tempResult := __assign_29;
-          __assign_29
+        let __assign_34 = false in (
+          tempResult := __assign_34;
+          __assign_34
         )
       )
       | HxStmt.SExpr (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_30 = false in (
-          tempResult := __assign_30;
-          __assign_30
+        let __assign_35 = false in (
+          tempResult := __assign_35;
+          __assign_35
         )
       )
       | HxStmt.STargetScope (_p0, _p1, _p2) -> (
@@ -195,7 +195,7 @@ and stmtHasLocalDeclEvidence = fun stmt evidence -> (try (
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_31 -> (Obj.obj __ret_31 : bool) : bool)
+  | HxRuntime.Hx_return __ret_36 -> (Obj.obj __ret_36 : bool) : bool)
 
 let functionHasLocalDeclEvidence = fun fn evidence -> (try (
   ignore (if fn == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
@@ -204,32 +204,32 @@ let functionHasLocalDeclEvidence = fun fn evidence -> (try (
   | HxRuntime.Hx_return __ret_4 -> (Obj.obj __ret_4 : bool) : bool)
 
 let hasTypeHint = fun (typeHint : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if typeHint == HxString.hx_null_string then let __assign_62 = ("" : string) in (
-    tempString := __assign_62;
-    __assign_62
-  ) else let __assign_63 = (typeHint : string) in (
-    tempString := __assign_63;
-    __assign_63
+  ignore (if typeHint == HxString.hx_null_string then let __assign_68 = ("" : string) in (
+    tempString := __assign_68;
+    __assign_68
+  ) else let __assign_69 = (typeHint : string) in (
+    tempString := __assign_69;
+    __assign_69
   ));
-  (let __string_receiver_64 = let __call_arg_0_65 = !tempString in StringTools.trim __call_arg_0_65 in HxString.length __string_receiver_64) > 0
+  (let __string_receiver_70 = let __call_arg_0_71 = !tempString in StringTools.trim __call_arg_0_71 in HxString.length __string_receiver_70) > 0
 ) : bool)
 
 let localDeclHasGenericFactoryLocalInferenceEvidence = fun _hx typeHint init -> (
   ignore _hx;
   (try (
-    ignore (if let __call_arg_0_47 = typeHint in hasTypeHint __call_arg_0_47 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    ignore (if let __call_arg_0_52 = typeHint in hasTypeHint __call_arg_0_52 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     let tempResult = ref (false : bool) in (
-      ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_48 = false in (
-        tempResult := __assign_48;
-        __assign_48
-      ) else if (let __enum_idx_49 = init in if __enum_idx_49 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_49 with
+      ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_53 = false in (
+        tempResult := __assign_53;
+        __assign_53
+      ) else if (let __enum_idx_54 = init in if __enum_idx_54 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_54 with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
         | HxExpr.ESourceFor (_, _, _, _) -> 2
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -244,7 +244,7 @@ let localDeclHasGenericFactoryLocalInferenceEvidence = fun _hx typeHint init -> 
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -271,50 +271,50 @@ let localDeclHasGenericFactoryLocalInferenceEvidence = fun _hx typeHint init -> 
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 22 then (
-        ignore (let __enum_param_51 = init in if __enum_param_51 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_51 with
-          | HxExpr.ENew (__enum_param_50, _) -> __enum_param_50
+        ignore (let __enum_param_56 = init in if __enum_param_56 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_56 with
+          | HxExpr.ENew (__enum_param_55, _) -> __enum_param_55
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_53 = init in if __enum_param_53 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_53 with
-          | HxExpr.ENew (_, __enum_param_52) -> __enum_param_52
-          | _ -> failwith "Unexpected enum parameter") in let args = Obj.magic _g2 in let __assign_54 = args != Obj.magic (HxRuntime.hx_null) && HxArray.length args = 0 in (
-          tempResult := __assign_54;
-          __assign_54
+        let _g2 = Obj.magic (let __enum_param_58 = init in if __enum_param_58 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_58 with
+          | HxExpr.ENew (_, __enum_param_57) -> __enum_param_57
+          | _ -> failwith "Unexpected enum parameter") in let args = Obj.magic _g2 in let __assign_59 = args != Obj.magic (HxRuntime.hx_null) && HxArray.length args = 0 in (
+          tempResult := __assign_59;
+          __assign_59
         )
-      ) else let __assign_55 = false in (
-        tempResult := __assign_55;
-        __assign_55
+      ) else let __assign_60 = false in (
+        tempResult := __assign_60;
+        __assign_60
       ));
       !tempResult
     )
   ) with
-    | HxRuntime.Hx_return __ret_56 -> (Obj.obj __ret_56 : bool) : bool)
+    | HxRuntime.Hx_return __ret_61 -> (Obj.obj __ret_61 : bool) : bool)
 )
 
 let functionHasGenericFactoryLocalInferenceEvidence = fun fn -> functionHasLocalDeclEvidence (Obj.magic fn) localDeclHasGenericFactoryLocalInferenceEvidence
 
 let typePathBaseName = fun (typePath : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if typePath == HxString.hx_null_string then let __assign_66 = ("" : string) in (
-    tempString := __assign_66;
-    __assign_66
-  ) else let __assign_67 = (typePath : string) in (
-    tempString := __assign_67;
-    __assign_67
+  ignore (if typePath == HxString.hx_null_string then let __assign_72 = ("" : string) in (
+    tempString := __assign_72;
+    __assign_72
+  ) else let __assign_73 = (typePath : string) in (
+    tempString := __assign_73;
+    __assign_73
   ));
-  let clean = let __call_arg_0_68 = !tempString in StringTools.trim __call_arg_0_68 in let dot = let __string_receiver_69 = clean in let __string_argument_0_70 = "." in HxString.lastIndexOf __string_receiver_69 __string_argument_0_70 (HxString.length __string_receiver_69) in let slash = let __string_receiver_71 = clean in let __string_argument_0_72 = "/" in HxString.lastIndexOf __string_receiver_71 __string_argument_0_72 (HxString.length __string_receiver_71) in let tempNumber = ref (0 : int) in (
-    ignore (if dot > slash then let __assign_73 = dot in (
-      tempNumber := __assign_73;
-      __assign_73
-    ) else let __assign_74 = slash in (
-      tempNumber := __assign_74;
-      __assign_74
+  let clean = let __call_arg_0_74 = !tempString in StringTools.trim __call_arg_0_74 in let dot = let __string_receiver_75 = clean in let __string_argument_0_76 = "." in HxString.lastIndexOf __string_receiver_75 __string_argument_0_76 (HxString.length __string_receiver_75) in let slash = let __string_receiver_77 = clean in let __string_argument_0_78 = "/" in HxString.lastIndexOf __string_receiver_77 __string_argument_0_78 (HxString.length __string_receiver_77) in let tempNumber = ref (0 : int) in (
+    ignore (if dot > slash then let __assign_79 = dot in (
+      tempNumber := __assign_79;
+      __assign_79
+    ) else let __assign_80 = slash in (
+      tempNumber := __assign_80;
+      __assign_80
     ));
     let sep = !tempNumber in let tempResult = ref (HxString.hx_null_string : string) in (
-      ignore (if sep < 0 then let __assign_75 = (clean : string) in (
-        tempResult := __assign_75;
-        __assign_75
-      ) else let __assign_76 = (let __string_receiver_77 = clean in let __string_argument_0_78 = HxInt.add sep 1 in HxString.substr __string_receiver_77 __string_argument_0_78 (-1) : string) in (
-        tempResult := __assign_76;
-        __assign_76
+      ignore (if sep < 0 then let __assign_81 = (clean : string) in (
+        tempResult := __assign_81;
+        __assign_81
+      ) else let __assign_82 = (let __string_receiver_83 = clean in let __string_argument_0_84 = HxInt.add sep 1 in HxString.substr __string_receiver_83 __string_argument_0_84 (-1) : string) in (
+        tempResult := __assign_82;
+        __assign_82
       ));
       !tempResult
     )
@@ -324,19 +324,19 @@ let typePathBaseName = fun (typePath : string) -> (let tempString = ref (HxStrin
 let localDeclHasStringMapLocalInferenceEvidence = fun _hx typeHint init -> (
   ignore _hx;
   (try (
-    ignore (if let __call_arg_0_32 = typeHint in hasTypeHint __call_arg_0_32 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    ignore (if let __call_arg_0_37 = typeHint in hasTypeHint __call_arg_0_37 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     let tempResult = ref (false : bool) in (
-      ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_33 = false in (
-        tempResult := __assign_33;
-        __assign_33
-      ) else match let __enum_idx_45 = init in if __enum_idx_45 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_45 with
+      ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_38 = false in (
+        tempResult := __assign_38;
+        __assign_38
+      ) else match let __enum_idx_50 = init in if __enum_idx_50 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_50 with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
         | HxExpr.ESourceFor (_, _, _, _) -> 2
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -351,7 +351,7 @@ let localDeclHasStringMapLocalInferenceEvidence = fun _hx typeHint init -> (
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -378,105 +378,41 @@ let localDeclHasStringMapLocalInferenceEvidence = fun _hx typeHint init -> (
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47 with
-        | 22 -> let _g = (let __enum_param_36 = init in if __enum_param_36 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_36 with
-          | HxExpr.ENew (__enum_param_35, _) -> __enum_param_35
+        | 22 -> let _g = (let __enum_param_41 = init in if __enum_param_41 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_41 with
+          | HxExpr.ENew (__enum_param_40, _) -> __enum_param_40
           | _ -> failwith "Unexpected enum parameter" : string) in (
-          ignore (let __enum_param_38 = init in if __enum_param_38 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_38 with
-            | HxExpr.ENew (_, __enum_param_37) -> __enum_param_37
+          ignore (let __enum_param_43 = init in if __enum_param_43 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_43 with
+            | HxExpr.ENew (_, __enum_param_42) -> __enum_param_42
             | _ -> failwith "Unexpected enum parameter");
-          let typePath = (_g : string) in let _g2 = let __call_arg_0_39 = typePath in typePathBaseName __call_arg_0_39 in match _g2 with
-            | "IntMap" | "Map" | "StringMap" -> let __assign_41 = true in (
-              tempResult := __assign_41;
-              __assign_41
+          let typePath = (_g : string) in let _g2 = let __call_arg_0_44 = typePath in typePathBaseName __call_arg_0_44 in match _g2 with
+            | "IntMap" | "Map" | "StringMap" -> let __assign_46 = true in (
+              tempResult := __assign_46;
+              __assign_46
             )
-            | _ -> let __assign_40 = false in (
-              tempResult := __assign_40;
-              __assign_40
+            | _ -> let __assign_45 = false in (
+              tempResult := __assign_45;
+              __assign_45
             )
         )
-        | 30 -> let _g = Obj.magic (let __enum_param_43 = init in if __enum_param_43 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_43 with
-          | HxExpr.EArrayDecl __enum_param_42 -> __enum_param_42
-          | _ -> failwith "Unexpected enum parameter") in let elements = Obj.magic _g in let __assign_44 = Backend_cpp_CppMapLiteral.isElements (Obj.magic elements) in (
-          tempResult := __assign_44;
-          __assign_44
+        | 30 -> let _g = Obj.magic (let __enum_param_48 = init in if __enum_param_48 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_48 with
+          | HxExpr.EArrayDecl __enum_param_47 -> __enum_param_47
+          | _ -> failwith "Unexpected enum parameter") in let elements = Obj.magic _g in let __assign_49 = Backend_cpp_CppMapLiteral.isElements (Obj.magic elements) in (
+          tempResult := __assign_49;
+          __assign_49
         )
-        | _ -> let __assign_34 = false in (
-          tempResult := __assign_34;
-          __assign_34
+        | _ -> let __assign_39 = false in (
+          tempResult := __assign_39;
+          __assign_39
         ));
       !tempResult
     )
   ) with
-    | HxRuntime.Hx_return __ret_46 -> (Obj.obj __ret_46 : bool) : bool)
+    | HxRuntime.Hx_return __ret_51 -> (Obj.obj __ret_51 : bool) : bool)
 )
 
 let functionHasStringMapLocalInferenceEvidence = fun fn -> functionHasLocalDeclEvidence (Obj.magic fn) localDeclHasStringMapLocalInferenceEvidence
 
 let isEmptyArrayExpr = fun expr -> let tempResult = ref (false : bool) in (
-  ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_79 = false in (
-    tempResult := __assign_79;
-    __assign_79
-  ) else if (let __enum_idx_80 = expr in if __enum_idx_80 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_80 with
-    | HxExpr.EParenthesized (_, _) -> 0
-    | HxExpr.ESourceTry (_, _, _) -> 1
-    | HxExpr.ESourceFor (_, _, _, _) -> 2
-    | HxExpr.ELoweredControl (_, _, _, _) -> 3
-    | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
-    | HxExpr.EEnumValue _ -> 9
-    | HxExpr.EThis -> 10
-    | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
-    | HxExpr.ELambda (_, _, _) -> 18
-    | HxExpr.ETryCatchRaw _ -> 19
-    | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
-    | HxExpr.ESourceIf (_, _, _, _) -> 26
-    | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
-    | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
-    | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-    | HxExpr.EWhile (_, _, _, _, _) -> 40
-    | HxExpr.EBreak _ -> 41
-    | HxExpr.EContinue _ -> 42
-    | HxExpr.EDiscardThen (_, _) -> 43
-    | HxExpr.ESourceGroup (_, _) -> 44
-    | HxExpr.ESourceFunction (_, _, _, _) -> 45
-    | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 30 then let _g = Obj.magic (let __enum_param_82 = expr in if __enum_param_82 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_82 with
-    | HxExpr.EArrayDecl __enum_param_81 -> __enum_param_81
-    | _ -> failwith "Unexpected enum parameter") in let values = Obj.magic _g in let __assign_83 = HxArray.length values = 0 in (
-    tempResult := __assign_83;
-    __assign_83
-  ) else let __assign_84 = false in (
-    tempResult := __assign_84;
-    __assign_84
-  ));
-  !tempResult
-)
-
-let isNullExpr = fun expr -> let tempResult = ref (false : bool) in (
   ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_85 = false in (
     tempResult := __assign_85;
     __assign_85
@@ -487,7 +423,7 @@ let isNullExpr = fun expr -> let tempResult = ref (false : bool) in (
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -502,7 +438,7 @@ let isNullExpr = fun expr -> let tempResult = ref (false : bool) in (
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -528,28 +464,30 @@ let isNullExpr = fun expr -> let tempResult = ref (false : bool) in (
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 4 then let __assign_87 = true in (
-    tempResult := __assign_87;
-    __assign_87
-  ) else let __assign_88 = false in (
-    tempResult := __assign_88;
-    __assign_88
+    | HxExpr.ERegexLiteral (_, _) -> 47) = 30 then let _g = Obj.magic (let __enum_param_88 = expr in if __enum_param_88 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_88 with
+    | HxExpr.EArrayDecl __enum_param_87 -> __enum_param_87
+    | _ -> failwith "Unexpected enum parameter") in let values = Obj.magic _g in let __assign_89 = HxArray.length values = 0 in (
+    tempResult := __assign_89;
+    __assign_89
+  ) else let __assign_90 = false in (
+    tempResult := __assign_90;
+    __assign_90
   ));
   !tempResult
 )
 
-let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) in (
-  ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_113 = false in (
-    tempResult := __assign_113;
-    __assign_113
-  ) else if (let __enum_idx_114 = expr in if __enum_idx_114 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_114 with
+let isNullExpr = fun expr -> let tempResult = ref (false : bool) in (
+  ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_91 = false in (
+    tempResult := __assign_91;
+    __assign_91
+  ) else if (let __enum_idx_92 = expr in if __enum_idx_92 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_92 with
     | HxExpr.EParenthesized (_, _) -> 0
     | HxExpr.ESourceTry (_, _, _) -> 1
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -564,7 +502,7 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -590,10 +528,72 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then let _g = Obj.magic (let __enum_param_116 = expr in if __enum_param_116 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_116 with
-    | HxExpr.ECall (__enum_param_115, _) -> __enum_param_115
-    | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_118 = expr in if __enum_param_118 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_118 with
-    | HxExpr.ECall (_, __enum_param_117) -> __enum_param_117
+    | HxExpr.ERegexLiteral (_, _) -> 47) = 4 then let __assign_93 = true in (
+    tempResult := __assign_93;
+    __assign_93
+  ) else let __assign_94 = false in (
+    tempResult := __assign_94;
+    __assign_94
+  ));
+  !tempResult
+)
+
+let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) in (
+  ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_119 = false in (
+    tempResult := __assign_119;
+    __assign_119
+  ) else if (let __enum_idx_120 = expr in if __enum_idx_120 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_120 with
+    | HxExpr.EParenthesized (_, _) -> 0
+    | HxExpr.ESourceTry (_, _, _) -> 1
+    | HxExpr.ESourceFor (_, _, _, _) -> 2
+    | HxExpr.ELoweredControl (_, _, _, _) -> 3
+    | HxExpr.ENull -> 4
+    | HxExpr.EBool _ -> 5
+    | HxExpr.EString (_, _) -> 6
+    | HxExpr.EInt _ -> 7
+    | HxExpr.EFloat _ -> 8
+    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EThis -> 10
+    | HxExpr.ESuper -> 11
+    | HxExpr.EIdent _ -> 12
+    | HxExpr.EField (_, _) -> 13
+    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.EMacroExpr (_, _) -> 16
+    | HxExpr.EMacroType _ -> 17
+    | HxExpr.ELambda (_, _, _) -> 18
+    | HxExpr.ETryCatchRaw _ -> 19
+    | HxExpr.ESwitchRaw _ -> 20
+    | HxExpr.ESwitch (_, _, _, _) -> 21
+    | HxExpr.ENew (_, _) -> 22
+    | HxExpr.EUnop (_, _, _) -> 23
+    | HxExpr.EBinop (_, _, _) -> 24
+    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESourceIf (_, _, _, _) -> 26
+    | HxExpr.EThrow (_, _) -> 27
+    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayAccess (_, _) -> 31
+    | HxExpr.ERange (_, _) -> 32
+    | HxExpr.ECast (_, _) -> 33
+    | HxExpr.ECheckType (_, _) -> 34
+    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EUnsupported _ -> 36
+    | HxExpr.EReturn _ -> 37
+    | HxExpr.EVars _ -> 38
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EWhile (_, _, _, _, _) -> 40
+    | HxExpr.EBreak _ -> 41
+    | HxExpr.EContinue _ -> 42
+    | HxExpr.EDiscardThen (_, _) -> 43
+    | HxExpr.ESourceGroup (_, _) -> 44
+    | HxExpr.ESourceFunction (_, _, _, _) -> 45
+    | HxExpr.EPrivateAccess (_, _) -> 46
+    | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then let _g = Obj.magic (let __enum_param_122 = expr in if __enum_param_122 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_122 with
+    | HxExpr.ECall (__enum_param_121, _) -> __enum_param_121
+    | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_124 = expr in if __enum_param_124 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_124 with
+    | HxExpr.ECall (_, __enum_param_123) -> __enum_param_123
     | _ -> failwith "Unexpected enum parameter") in if (match _g with
     | HxExpr.EParenthesized (_, _) -> 0
     | HxExpr.ESourceTry (_, _, _) -> 1
@@ -601,7 +601,7 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -616,7 +616,7 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -643,15 +643,15 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g2 = (match _g with
-    | HxExpr.EIdent __enum_param_119 -> __enum_param_119
-    | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_120 = _g2 in let __string_eq_right_121 = "__hxhx_optional_lambda" in HxString.equals __string_eq_left_120 __string_eq_right_121 then if HxArray.length _g1 = 2 then let _g3 = Obj.magic (let __array_read_receiver_122 = _g1 in let __array_read_index_123 = 0 in HxArray.get (Obj.magic __array_read_receiver_122) __array_read_index_123) in let _g4 = Obj.magic (let __array_read_receiver_124 = _g1 in let __array_read_index_125 = 1 in HxArray.get (Obj.magic __array_read_receiver_124) __array_read_index_125) in if (match _g3 with
+    | HxExpr.EIdent __enum_param_125 -> __enum_param_125
+    | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_126 = _g2 in let __string_eq_right_127 = "__hxhx_optional_lambda" in HxString.equals __string_eq_left_126 __string_eq_right_127 then if HxArray.length _g1 = 2 then let _g3 = Obj.magic (let __array_read_receiver_128 = _g1 in let __array_read_index_129 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129)))) in let _g4 = Obj.magic (let __array_read_receiver_130 = _g1 in let __array_read_index_131 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_130) __array_read_index_131)))) in if (match _g3 with
     | HxExpr.EParenthesized (_, _) -> 0
     | HxExpr.ESourceTry (_, _, _) -> 1
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -666,7 +666,7 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -694,13 +694,13 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 18 then (
     ignore (match _g3 with
-      | HxExpr.ELambda (__enum_param_126, _, _) -> __enum_param_126
+      | HxExpr.ELambda (__enum_param_132, _, _) -> __enum_param_132
       | _ -> failwith "Unexpected enum parameter");
     ignore (match _g3 with
-      | HxExpr.ELambda (_, __enum_param_127, _) -> __enum_param_127
+      | HxExpr.ELambda (_, __enum_param_133, _) -> __enum_param_133
       | _ -> failwith "Unexpected enum parameter");
     ignore (match _g3 with
-      | HxExpr.ELambda (_, _, __enum_param_128) -> __enum_param_128
+      | HxExpr.ELambda (_, _, __enum_param_134) -> __enum_param_134
       | _ -> failwith "Unexpected enum parameter");
     if (match _g4 with
       | HxExpr.EParenthesized (_, _) -> 0
@@ -709,7 +709,7 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -724,7 +724,7 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -752,71 +752,71 @@ let isOptionalLambdaLocalInit = fun expr -> let tempResult = ref (false : bool) 
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47) = 30 then (
       ignore (match _g4 with
-        | HxExpr.EArrayDecl __enum_param_129 -> __enum_param_129
+        | HxExpr.EArrayDecl __enum_param_135 -> __enum_param_135
         | _ -> failwith "Unexpected enum parameter");
-      let __assign_130 = true in (
-        tempResult := __assign_130;
-        __assign_130
+      let __assign_136 = true in (
+        tempResult := __assign_136;
+        __assign_136
       )
-    ) else let __assign_131 = false in (
-      tempResult := __assign_131;
-      __assign_131
+    ) else let __assign_137 = false in (
+      tempResult := __assign_137;
+      __assign_137
     )
-  ) else let __assign_132 = false in (
-    tempResult := __assign_132;
-    __assign_132
-  ) else let __assign_133 = false in (
-    tempResult := __assign_133;
-    __assign_133
-  ) else let __assign_134 = false in (
-    tempResult := __assign_134;
-    __assign_134
-  ) else let __assign_135 = false in (
-    tempResult := __assign_135;
-    __assign_135
-  ) else let __assign_136 = false in (
-    tempResult := __assign_136;
-    __assign_136
+  ) else let __assign_138 = false in (
+    tempResult := __assign_138;
+    __assign_138
+  ) else let __assign_139 = false in (
+    tempResult := __assign_139;
+    __assign_139
+  ) else let __assign_140 = false in (
+    tempResult := __assign_140;
+    __assign_140
+  ) else let __assign_141 = false in (
+    tempResult := __assign_141;
+    __assign_141
+  ) else let __assign_142 = false in (
+    tempResult := __assign_142;
+    __assign_142
   ));
   !tempResult
 )
 
 let localDeclHasOptionalLambdaLocalInferenceEvidence = fun _hx typeHint init -> (
   ignore _hx;
-  not (let __call_arg_0_57 = typeHint in hasTypeHint __call_arg_0_57) && isOptionalLambdaLocalInit init
+  not (let __call_arg_0_62 = typeHint in hasTypeHint __call_arg_0_62) && isOptionalLambdaLocalInit init
 )
 
 let functionHasOptionalLambdaLocalInferenceEvidence = fun fn -> functionHasLocalDeclEvidence (Obj.magic fn) localDeclHasOptionalLambdaLocalInferenceEvidence
 
 let rec isReflectStaticReceiver = fun expr -> let tempResult = ref (false : bool) in (
   ignore (match expr with
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_138 = let __string_eq_left_139 = let __call_arg_0_141 = name in typePathBaseName __call_arg_0_141 in let __string_eq_right_140 = "Reflect" in HxString.equals __string_eq_left_139 __string_eq_right_140 in (
-      tempResult := __assign_138;
-      __assign_138
+    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_144 = let __string_eq_left_145 = let __call_arg_0_147 = name in typePathBaseName __call_arg_0_147 in let __string_eq_right_146 = "Reflect" in HxString.equals __string_eq_left_145 __string_eq_right_146 in (
+      tempResult := __assign_144;
+      __assign_144
     )
-    | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in let __assign_142 = (let __string_eq_left_143 = let __call_arg_0_145 = name in typePathBaseName __call_arg_0_145 in let __string_eq_right_144 = "Reflect" in HxString.equals __string_eq_left_143 __string_eq_right_144) || isReflectStaticReceiver (Obj.magic receiver) in (
-      tempResult := __assign_142;
-      __assign_142
+    | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in let __assign_148 = (let __string_eq_left_149 = let __call_arg_0_151 = name in typePathBaseName __call_arg_0_151 in let __string_eq_right_150 = "Reflect" in HxString.equals __string_eq_left_149 __string_eq_right_150) || isReflectStaticReceiver (Obj.magic receiver) in (
+      tempResult := __assign_148;
+      __assign_148
     )
-    | _ -> let __assign_137 = false in (
-      tempResult := __assign_137;
-      __assign_137
+    | _ -> let __assign_143 = false in (
+      tempResult := __assign_143;
+      __assign_143
     ));
   !tempResult
 )
 
 let isLocalCallableInit = fun expr -> let tempResult = ref (false : bool) in (
-  ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_89 = false in (
-    tempResult := __assign_89;
-    __assign_89
-  ) else match let __enum_idx_112 = expr in if __enum_idx_112 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_112 with
+  ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_95 = false in (
+    tempResult := __assign_95;
+    __assign_95
+  ) else match let __enum_idx_118 = expr in if __enum_idx_118 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_118 with
     | HxExpr.EParenthesized (_, _) -> 0
     | HxExpr.ESourceTry (_, _, _) -> 1
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -831,7 +831,7 @@ let isLocalCallableInit = fun expr -> let tempResult = ref (false : bool) in (
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -858,61 +858,61 @@ let isLocalCallableInit = fun expr -> let tempResult = ref (false : bool) in (
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47 with
-    | 15 -> (let _g = Obj.magic (let __enum_param_92 = expr in if __enum_param_92 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_92 with
-      | HxExpr.ECall (__enum_param_91, _) -> __enum_param_91
-      | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_94 = expr in if __enum_param_94 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_94 with
-      | HxExpr.ECall (_, __enum_param_93) -> __enum_param_93
+    | 15 -> (let _g = Obj.magic (let __enum_param_98 = expr in if __enum_param_98 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_98 with
+      | HxExpr.ECall (__enum_param_97, _) -> __enum_param_97
+      | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_100 = expr in if __enum_param_100 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_100 with
+      | HxExpr.ECall (_, __enum_param_99) -> __enum_param_99
       | _ -> failwith "Unexpected enum parameter") in match _g with
-      | HxExpr.EIdent _p0 -> let _g2 = (_p0 : string) in if let __string_eq_left_96 = _g2 in let __string_eq_right_97 = "__hxhx_optional_lambda" in HxString.equals __string_eq_left_96 __string_eq_right_97 then let __assign_98 = true in (
-        tempResult := __assign_98;
-        __assign_98
-      ) else let __assign_99 = false in (
-        tempResult := __assign_99;
-        __assign_99
-      )
-      | HxExpr.EField (_p0, _p1) -> let _g2 = Obj.magic _p0 in let _g3 = (_p1 : string) in if let __string_eq_left_100 = _g3 in let __string_eq_right_101 = "makeVarArgs" in HxString.equals __string_eq_left_100 __string_eq_right_101 then let receiver = Obj.magic _g2 in let args = Obj.magic _g1 in if HxArray.length args = 1 && isReflectStaticReceiver (Obj.magic receiver) then let __assign_102 = true in (
-        tempResult := __assign_102;
-        __assign_102
-      ) else let __assign_103 = false in (
-        tempResult := __assign_103;
-        __assign_103
-      ) else let __assign_104 = false in (
+      | HxExpr.EIdent _p0 -> let _g2 = (_p0 : string) in if let __string_eq_left_102 = _g2 in let __string_eq_right_103 = "__hxhx_optional_lambda" in HxString.equals __string_eq_left_102 __string_eq_right_103 then let __assign_104 = true in (
         tempResult := __assign_104;
         __assign_104
+      ) else let __assign_105 = false in (
+        tempResult := __assign_105;
+        __assign_105
       )
-      | _ -> let __assign_95 = false in (
-        tempResult := __assign_95;
-        __assign_95
+      | HxExpr.EField (_p0, _p1) -> let _g2 = Obj.magic _p0 in let _g3 = (_p1 : string) in if let __string_eq_left_106 = _g3 in let __string_eq_right_107 = "makeVarArgs" in HxString.equals __string_eq_left_106 __string_eq_right_107 then let receiver = Obj.magic _g2 in let args = Obj.magic _g1 in if HxArray.length args = 1 && isReflectStaticReceiver (Obj.magic receiver) then let __assign_108 = true in (
+        tempResult := __assign_108;
+        __assign_108
+      ) else let __assign_109 = false in (
+        tempResult := __assign_109;
+        __assign_109
+      ) else let __assign_110 = false in (
+        tempResult := __assign_110;
+        __assign_110
+      )
+      | _ -> let __assign_101 = false in (
+        tempResult := __assign_101;
+        __assign_101
       ))
     | 18 -> (
-      ignore (let __enum_param_106 = expr in if __enum_param_106 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_106 with
-        | HxExpr.ELambda (__enum_param_105, _, _) -> __enum_param_105
+      ignore (let __enum_param_112 = expr in if __enum_param_112 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_112 with
+        | HxExpr.ELambda (__enum_param_111, _, _) -> __enum_param_111
         | _ -> failwith "Unexpected enum parameter");
-      ignore (let __enum_param_108 = expr in if __enum_param_108 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_108 with
-        | HxExpr.ELambda (_, __enum_param_107, _) -> __enum_param_107
+      ignore (let __enum_param_114 = expr in if __enum_param_114 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_114 with
+        | HxExpr.ELambda (_, __enum_param_113, _) -> __enum_param_113
         | _ -> failwith "Unexpected enum parameter");
-      ignore (let __enum_param_110 = expr in if __enum_param_110 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_110 with
-        | HxExpr.ELambda (_, _, __enum_param_109) -> __enum_param_109
+      ignore (let __enum_param_116 = expr in if __enum_param_116 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_116 with
+        | HxExpr.ELambda (_, _, __enum_param_115) -> __enum_param_115
         | _ -> failwith "Unexpected enum parameter");
-      let __assign_111 = true in (
-        tempResult := __assign_111;
-        __assign_111
+      let __assign_117 = true in (
+        tempResult := __assign_117;
+        __assign_117
       )
     )
-    | _ -> let __assign_90 = false in (
-      tempResult := __assign_90;
-      __assign_90
+    | _ -> let __assign_96 = false in (
+      tempResult := __assign_96;
+      __assign_96
     ));
   !tempResult
 )
 
 let localDeclHasDynamicLocalInferenceEvidence = fun typeHint init dynamicTypeHint -> (try (
   ignore (if isLocalCallableInit init then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_callee_58 = dynamicTypeHint in let __call_arg_0_59 = typeHint in __call_callee_58 __call_arg_0_59 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_arg_0_60 = typeHint in hasTypeHint __call_arg_0_60 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  ignore (if let __call_callee_63 = dynamicTypeHint in let __call_arg_0_65 = typeHint in (let __callable_raw_64 = Obj.repr __call_callee_63 in if Obj.is_block __callable_raw_64 && (Obj.tag __callable_raw_64 = Obj.closure_tag || Obj.tag __callable_raw_64 = Obj.infix_tag) then __call_callee_63 else invalid_arg "Cannot call null") __call_arg_0_65 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __call_arg_0_66 = typeHint in hasTypeHint __call_arg_0_66 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   init == Obj.magic (HxRuntime.hx_null) || isEmptyArrayExpr init || isNullExpr init
 ) with
-  | HxRuntime.Hx_return __ret_61 -> (Obj.obj __ret_61 : bool) : bool)
+  | HxRuntime.Hx_return __ret_67 -> (Obj.obj __ret_67 : bool) : bool)
 
 let functionHasDynamicLocalInferenceEvidence = fun fn dynamicTypeHint -> (try (
   ignore (if dynamicTypeHint == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
@@ -926,17 +926,17 @@ let functionHasDynamicLocalInferenceEvidence = fun fn dynamicTypeHint -> (try (
 let rec exprHasBindCallableEvidence = fun expr -> (try (
   ignore (if expr == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let tempResult = ref (false : bool) in (
-    ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_173 = false in (
-      tempResult := __assign_173;
-      __assign_173
-    ) else match let __enum_idx_286 = expr in if __enum_idx_286 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_286 with
+    ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_179 = false in (
+      tempResult := __assign_179;
+      __assign_179
+    ) else match let __enum_idx_294 = expr in if __enum_idx_294 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_294 with
       | HxExpr.EParenthesized (_, _) -> 0
       | HxExpr.ESourceTry (_, _, _) -> 1
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -951,7 +951,7 @@ let rec exprHasBindCallableEvidence = fun expr -> (try (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -978,32 +978,32 @@ let rec exprHasBindCallableEvidence = fun expr -> (try (
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47 with
-      | 0 -> let _g = Obj.magic (let __enum_param_176 = expr in if __enum_param_176 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_176 with
-        | HxExpr.EParenthesized (__enum_param_175, _) -> __enum_param_175
+      | 0 -> let _g = Obj.magic (let __enum_param_182 = expr in if __enum_param_182 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_182 with
+        | HxExpr.EParenthesized (__enum_param_181, _) -> __enum_param_181
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_178 = expr in if __enum_param_178 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_178 with
-          | HxExpr.EParenthesized (_, __enum_param_177) -> __enum_param_177
+        ignore (let __enum_param_184 = expr in if __enum_param_184 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_184 with
+          | HxExpr.EParenthesized (_, __enum_param_183) -> __enum_param_183
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_179 = exprHasBindCallableEvidence (Obj.repr receiver) in (
-          tempResult := __assign_179;
-          __assign_179
+        let receiver = Obj.magic _g in let __assign_185 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+          tempResult := __assign_185;
+          __assign_185
         )
       )
-      | 13 -> let _g = Obj.magic (let __enum_param_181 = expr in if __enum_param_181 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_181 with
-        | HxExpr.EField (__enum_param_180, _) -> __enum_param_180
+      | 13 -> let _g = Obj.magic (let __enum_param_187 = expr in if __enum_param_187 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_187 with
+        | HxExpr.EField (__enum_param_186, _) -> __enum_param_186
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_183 = expr in if __enum_param_183 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_183 with
-          | HxExpr.EField (_, __enum_param_182) -> __enum_param_182
+        ignore (let __enum_param_189 = expr in if __enum_param_189 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_189 with
+          | HxExpr.EField (_, __enum_param_188) -> __enum_param_188
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_184 = exprHasBindCallableEvidence (Obj.repr receiver) in (
-          tempResult := __assign_184;
-          __assign_184
+        let receiver = Obj.magic _g in let __assign_190 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+          tempResult := __assign_190;
+          __assign_190
         )
       )
-      | 15 -> let _g = Obj.magic (let __enum_param_186 = expr in if __enum_param_186 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_186 with
-        | HxExpr.ECall (__enum_param_185, _) -> __enum_param_185
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_188 = expr in if __enum_param_188 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_188 with
-        | HxExpr.ECall (_, __enum_param_187) -> __enum_param_187
+      | 15 -> let _g = Obj.magic (let __enum_param_192 = expr in if __enum_param_192 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_192 with
+        | HxExpr.ECall (__enum_param_191, _) -> __enum_param_191
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_194 = expr in if __enum_param_194 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_194 with
+        | HxExpr.ECall (_, __enum_param_193) -> __enum_param_193
         | _ -> failwith "Unexpected enum parameter") in if (match _g with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
@@ -1011,7 +1011,7 @@ let rec exprHasBindCallableEvidence = fun expr -> (try (
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -1026,7 +1026,7 @@ let rec exprHasBindCallableEvidence = fun expr -> (try (
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -1054,230 +1054,235 @@ let rec exprHasBindCallableEvidence = fun expr -> (try (
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then (
         ignore (match _g with
-          | HxExpr.EField (__enum_param_189, _) -> __enum_param_189
+          | HxExpr.EField (__enum_param_195, _) -> __enum_param_195
           | _ -> failwith "Unexpected enum parameter");
         let _g3 = (match _g with
-          | HxExpr.EField (_, __enum_param_190) -> __enum_param_190
-          | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_191 = _g3 in let __string_eq_right_192 = "bind" in HxString.equals __string_eq_left_191 __string_eq_right_192 then let __assign_193 = true in (
-          tempResult := __assign_193;
-          __assign_193
-        ) else let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_194 = exprHasBindCallableEvidence (Obj.repr callee) || exprListHasBindCallableEvidence (Obj.magic args) in (
-          tempResult := __assign_194;
-          __assign_194
-        )
-      ) else let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_195 = exprHasBindCallableEvidence (Obj.repr callee) || exprListHasBindCallableEvidence (Obj.magic args) in (
-        tempResult := __assign_195;
-        __assign_195
-      )
-      | 16 -> let _g = Obj.magic (let __enum_param_197 = expr in if __enum_param_197 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_197 with
-        | HxExpr.EMacroExpr (__enum_param_196, _) -> __enum_param_196
-        | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_199 = expr in if __enum_param_199 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_199 with
-          | HxExpr.EMacroExpr (_, __enum_param_198) -> __enum_param_198
-          | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_200 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+          | HxExpr.EField (_, __enum_param_196) -> __enum_param_196
+          | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_197 = _g3 in let __string_eq_right_198 = "bind" in HxString.equals __string_eq_left_197 __string_eq_right_198 then let __assign_199 = true in (
+          tempResult := __assign_199;
+          __assign_199
+        ) else let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_200 = exprHasBindCallableEvidence (Obj.repr callee) || exprListHasBindCallableEvidence (Obj.magic args) in (
           tempResult := __assign_200;
           __assign_200
         )
+      ) else let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_201 = exprHasBindCallableEvidence (Obj.repr callee) || exprListHasBindCallableEvidence (Obj.magic args) in (
+        tempResult := __assign_201;
+        __assign_201
+      )
+      | 16 -> let _g = Obj.magic (let __enum_param_203 = expr in if __enum_param_203 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_203 with
+        | HxExpr.EMacroExpr (__enum_param_202, _) -> __enum_param_202
+        | _ -> failwith "Unexpected enum parameter") in (
+        ignore (let __enum_param_205 = expr in if __enum_param_205 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_205 with
+          | HxExpr.EMacroExpr (_, __enum_param_204) -> __enum_param_204
+          | _ -> failwith "Unexpected enum parameter");
+        let receiver = Obj.magic _g in let __assign_206 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+          tempResult := __assign_206;
+          __assign_206
+        )
       )
       | 18 -> (
-        ignore (let __enum_param_202 = expr in if __enum_param_202 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_202 with
-          | HxExpr.ELambda (__enum_param_201, _, _) -> __enum_param_201
+        ignore (let __enum_param_208 = expr in if __enum_param_208 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_208 with
+          | HxExpr.ELambda (__enum_param_207, _, _) -> __enum_param_207
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_204 = expr in if __enum_param_204 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_204 with
-          | HxExpr.ELambda (_, __enum_param_203, _) -> __enum_param_203
+        let _g2 = Obj.magic (let __enum_param_210 = expr in if __enum_param_210 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_210 with
+          | HxExpr.ELambda (_, __enum_param_209, _) -> __enum_param_209
           | _ -> failwith "Unexpected enum parameter") in (
-          ignore (let __enum_param_206 = expr in if __enum_param_206 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_206 with
-            | HxExpr.ELambda (_, _, __enum_param_205) -> __enum_param_205
+          ignore (let __enum_param_212 = expr in if __enum_param_212 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_212 with
+            | HxExpr.ELambda (_, _, __enum_param_211) -> __enum_param_211
             | _ -> failwith "Unexpected enum parameter");
-          let body = Obj.magic _g2 in let __assign_207 = exprHasBindCallableEvidence (Obj.repr body) in (
-            tempResult := __assign_207;
-            __assign_207
+          let body = Obj.magic _g2 in let __assign_213 = exprHasBindCallableEvidence (Obj.repr body) in (
+            tempResult := __assign_213;
+            __assign_213
           )
         )
       )
-      | 21 -> let _g = Obj.magic (let __enum_param_209 = expr in if __enum_param_209 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_209 with
-        | HxExpr.ESwitch (__enum_param_208, _, _) -> __enum_param_208
+      | 21 -> let _g = Obj.magic (let __enum_param_215 = expr in if __enum_param_215 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_215 with
+        | HxExpr.ESwitch (__enum_param_214, _, _, _) -> __enum_param_214
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_211 = expr in if __enum_param_211 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_211 with
-          | HxExpr.ESwitch (_, __enum_param_210, _) -> __enum_param_210
+        ignore (let __enum_param_217 = expr in if __enum_param_217 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_217 with
+          | HxExpr.ESwitch (_, __enum_param_216, _, _) -> __enum_param_216
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_213 = expr in if __enum_param_213 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_213 with
-          | HxExpr.ESwitch (_, _, __enum_param_212) -> __enum_param_212
-          | _ -> failwith "Unexpected enum parameter") in let scrutinee = Obj.magic _g in let exprs = Obj.magic _g2 in let __assign_214 = exprHasBindCallableEvidence (Obj.repr scrutinee) || exprListHasBindCallableEvidence (Obj.magic exprs) in (
-          tempResult := __assign_214;
-          __assign_214
+        let _g2 = Obj.magic (let __enum_param_219 = expr in if __enum_param_219 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_219 with
+          | HxExpr.ESwitch (_, _, __enum_param_218, _) -> __enum_param_218
+          | _ -> failwith "Unexpected enum parameter") in (
+          ignore (let __enum_param_221 = expr in if __enum_param_221 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_221 with
+            | HxExpr.ESwitch (_, _, _, __enum_param_220) -> __enum_param_220
+            | _ -> failwith "Unexpected enum parameter");
+          let scrutinee = Obj.magic _g in let exprs = Obj.magic _g2 in let __assign_222 = exprHasBindCallableEvidence (Obj.repr scrutinee) || exprListHasBindCallableEvidence (Obj.magic exprs) in (
+            tempResult := __assign_222;
+            __assign_222
+          )
         )
       )
       | 22 -> (
-        ignore (let __enum_param_216 = expr in if __enum_param_216 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_216 with
-          | HxExpr.ENew (__enum_param_215, _) -> __enum_param_215
+        ignore (let __enum_param_224 = expr in if __enum_param_224 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_224 with
+          | HxExpr.ENew (__enum_param_223, _) -> __enum_param_223
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_218 = expr in if __enum_param_218 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_218 with
-          | HxExpr.ENew (_, __enum_param_217) -> __enum_param_217
-          | _ -> failwith "Unexpected enum parameter") in let args = Obj.magic _g2 in let __assign_219 = exprListHasBindCallableEvidence (Obj.magic args) in (
-          tempResult := __assign_219;
-          __assign_219
+        let _g2 = Obj.magic (let __enum_param_226 = expr in if __enum_param_226 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_226 with
+          | HxExpr.ENew (_, __enum_param_225) -> __enum_param_225
+          | _ -> failwith "Unexpected enum parameter") in let args = Obj.magic _g2 in let __assign_227 = exprListHasBindCallableEvidence (Obj.magic args) in (
+          tempResult := __assign_227;
+          __assign_227
         )
       )
       | 23 -> (
-        ignore (let __enum_param_221 = expr in if __enum_param_221 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_221 with
-          | HxExpr.EUnop (__enum_param_220, _, _) -> __enum_param_220
+        ignore (let __enum_param_229 = expr in if __enum_param_229 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_229 with
+          | HxExpr.EUnop (__enum_param_228, _, _) -> __enum_param_228
           | _ -> failwith "Unexpected enum parameter");
-        ignore (let __enum_param_223 = expr in if __enum_param_223 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_223 with
-          | HxExpr.EUnop (_, __enum_param_222, _) -> __enum_param_222
+        ignore (let __enum_param_231 = expr in if __enum_param_231 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_231 with
+          | HxExpr.EUnop (_, __enum_param_230, _) -> __enum_param_230
           | _ -> failwith "Unexpected enum parameter");
-        let _g3 = Obj.magic (let __enum_param_225 = expr in if __enum_param_225 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_225 with
-          | HxExpr.EUnop (_, _, __enum_param_224) -> __enum_param_224
-          | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g3 in let __assign_226 = exprHasBindCallableEvidence (Obj.repr receiver) in (
-          tempResult := __assign_226;
-          __assign_226
+        let _g3 = Obj.magic (let __enum_param_233 = expr in if __enum_param_233 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_233 with
+          | HxExpr.EUnop (_, _, __enum_param_232) -> __enum_param_232
+          | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g3 in let __assign_234 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+          tempResult := __assign_234;
+          __assign_234
         )
       )
       | 24 -> (
-        ignore (let __enum_param_228 = expr in if __enum_param_228 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_228 with
-          | HxExpr.EBinop (__enum_param_227, _, _) -> __enum_param_227
+        ignore (let __enum_param_236 = expr in if __enum_param_236 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_236 with
+          | HxExpr.EBinop (__enum_param_235, _, _) -> __enum_param_235
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_230 = expr in if __enum_param_230 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_230 with
-          | HxExpr.EBinop (_, __enum_param_229, _) -> __enum_param_229
-          | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_232 = expr in if __enum_param_232 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_232 with
-          | HxExpr.EBinop (_, _, __enum_param_231) -> __enum_param_231
-          | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g2 in let right = Obj.magic _g1 in let __assign_233 = exprHasBindCallableEvidence (Obj.repr left) || exprHasBindCallableEvidence (Obj.repr right) in (
-          tempResult := __assign_233;
-          __assign_233
+        let _g2 = Obj.magic (let __enum_param_238 = expr in if __enum_param_238 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_238 with
+          | HxExpr.EBinop (_, __enum_param_237, _) -> __enum_param_237
+          | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_240 = expr in if __enum_param_240 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_240 with
+          | HxExpr.EBinop (_, _, __enum_param_239) -> __enum_param_239
+          | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g2 in let right = Obj.magic _g1 in let __assign_241 = exprHasBindCallableEvidence (Obj.repr left) || exprHasBindCallableEvidence (Obj.repr right) in (
+          tempResult := __assign_241;
+          __assign_241
         )
       )
-      | 25 -> let _g = Obj.magic (let __enum_param_235 = expr in if __enum_param_235 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_235 with
-        | HxExpr.ETernary (__enum_param_234, _, _) -> __enum_param_234
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_237 = expr in if __enum_param_237 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_237 with
-        | HxExpr.ETernary (_, __enum_param_236, _) -> __enum_param_236
-        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_239 = expr in if __enum_param_239 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_239 with
-        | HxExpr.ETernary (_, _, __enum_param_238) -> __enum_param_238
-        | _ -> failwith "Unexpected enum parameter") in let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in let __assign_240 = exprHasBindCallableEvidence (Obj.repr cond) || exprHasBindCallableEvidence (Obj.repr thenExpr) || exprHasBindCallableEvidence (Obj.repr elseExpr) in (
-        tempResult := __assign_240;
-        __assign_240
+      | 25 -> let _g = Obj.magic (let __enum_param_243 = expr in if __enum_param_243 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_243 with
+        | HxExpr.ETernary (__enum_param_242, _, _) -> __enum_param_242
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_245 = expr in if __enum_param_245 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_245 with
+        | HxExpr.ETernary (_, __enum_param_244, _) -> __enum_param_244
+        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_247 = expr in if __enum_param_247 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_247 with
+        | HxExpr.ETernary (_, _, __enum_param_246) -> __enum_param_246
+        | _ -> failwith "Unexpected enum parameter") in let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in let __assign_248 = exprHasBindCallableEvidence (Obj.repr cond) || exprHasBindCallableEvidence (Obj.repr thenExpr) || exprHasBindCallableEvidence (Obj.repr elseExpr) in (
+        tempResult := __assign_248;
+        __assign_248
       )
       | 28 -> (
-        ignore (let __enum_param_242 = expr in if __enum_param_242 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_242 with
-          | HxExpr.EAnon (__enum_param_241, _) -> __enum_param_241
+        ignore (let __enum_param_250 = expr in if __enum_param_250 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_250 with
+          | HxExpr.EAnon (__enum_param_249, _) -> __enum_param_249
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_244 = expr in if __enum_param_244 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_244 with
-          | HxExpr.EAnon (_, __enum_param_243) -> __enum_param_243
-          | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g2 in let __assign_245 = exprListHasBindCallableEvidence (Obj.magic fieldValues) in (
-          tempResult := __assign_245;
-          __assign_245
+        let _g2 = Obj.magic (let __enum_param_252 = expr in if __enum_param_252 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_252 with
+          | HxExpr.EAnon (_, __enum_param_251) -> __enum_param_251
+          | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g2 in let __assign_253 = exprListHasBindCallableEvidence (Obj.magic fieldValues) in (
+          tempResult := __assign_253;
+          __assign_253
         )
       )
       | 29 -> (
-        ignore (let __enum_param_247 = expr in if __enum_param_247 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_247 with
-          | HxExpr.EArrayComprehension (__enum_param_246, _, _, _) -> __enum_param_246
+        ignore (let __enum_param_255 = expr in if __enum_param_255 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_255 with
+          | HxExpr.EArrayComprehension (__enum_param_254, _, _, _) -> __enum_param_254
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_249 = expr in if __enum_param_249 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_249 with
-          | HxExpr.EArrayComprehension (_, __enum_param_248, _, _) -> __enum_param_248
-          | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_251 = expr in if __enum_param_251 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_251 with
-          | HxExpr.EArrayComprehension (_, _, __enum_param_250, _) -> __enum_param_250
-          | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_253 = expr in if __enum_param_253 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_253 with
-          | HxExpr.EArrayComprehension (_, _, _, __enum_param_252) -> __enum_param_252
-          | _ -> failwith "Unexpected enum parameter") in let iterable = Obj.magic _g2 in let guardExpr = _g1 in let yieldExpr = Obj.magic _g3 in let __assign_254 = exprHasBindCallableEvidence (Obj.repr iterable) || exprHasBindCallableEvidence guardExpr || exprHasBindCallableEvidence (Obj.repr yieldExpr) in (
-          tempResult := __assign_254;
-          __assign_254
+        let _g2 = Obj.magic (let __enum_param_257 = expr in if __enum_param_257 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_257 with
+          | HxExpr.EArrayComprehension (_, __enum_param_256, _, _) -> __enum_param_256
+          | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_259 = expr in if __enum_param_259 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_259 with
+          | HxExpr.EArrayComprehension (_, _, __enum_param_258, _) -> __enum_param_258
+          | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_261 = expr in if __enum_param_261 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_261 with
+          | HxExpr.EArrayComprehension (_, _, _, __enum_param_260) -> __enum_param_260
+          | _ -> failwith "Unexpected enum parameter") in let iterable = Obj.magic _g2 in let guardExpr = _g1 in let yieldExpr = Obj.magic _g3 in let __assign_262 = exprHasBindCallableEvidence (Obj.repr iterable) || exprHasBindCallableEvidence guardExpr || exprHasBindCallableEvidence (Obj.repr yieldExpr) in (
+          tempResult := __assign_262;
+          __assign_262
         )
       )
-      | 30 -> let _g = Obj.magic (let __enum_param_256 = expr in if __enum_param_256 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_256 with
-        | HxExpr.EArrayDecl __enum_param_255 -> __enum_param_255
-        | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g in let __assign_257 = exprListHasBindCallableEvidence (Obj.magic fieldValues) in (
-        tempResult := __assign_257;
-        __assign_257
+      | 30 -> let _g = Obj.magic (let __enum_param_264 = expr in if __enum_param_264 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_264 with
+        | HxExpr.EArrayDecl __enum_param_263 -> __enum_param_263
+        | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g in let __assign_265 = exprListHasBindCallableEvidence (Obj.magic fieldValues) in (
+        tempResult := __assign_265;
+        __assign_265
       )
-      | 31 -> let _g = Obj.magic (let __enum_param_259 = expr in if __enum_param_259 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_259 with
-        | HxExpr.EArrayAccess (__enum_param_258, _) -> __enum_param_258
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_261 = expr in if __enum_param_261 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_261 with
-        | HxExpr.EArrayAccess (_, __enum_param_260) -> __enum_param_260
-        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_262 = exprHasBindCallableEvidence (Obj.repr left) || exprHasBindCallableEvidence (Obj.repr right) in (
-        tempResult := __assign_262;
-        __assign_262
+      | 31 -> let _g = Obj.magic (let __enum_param_267 = expr in if __enum_param_267 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_267 with
+        | HxExpr.EArrayAccess (__enum_param_266, _) -> __enum_param_266
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_269 = expr in if __enum_param_269 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_269 with
+        | HxExpr.EArrayAccess (_, __enum_param_268) -> __enum_param_268
+        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_270 = exprHasBindCallableEvidence (Obj.repr left) || exprHasBindCallableEvidence (Obj.repr right) in (
+        tempResult := __assign_270;
+        __assign_270
       )
-      | 32 -> let _g = Obj.magic (let __enum_param_264 = expr in if __enum_param_264 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_264 with
-        | HxExpr.ERange (__enum_param_263, _) -> __enum_param_263
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_266 = expr in if __enum_param_266 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_266 with
-        | HxExpr.ERange (_, __enum_param_265) -> __enum_param_265
-        | _ -> failwith "Unexpected enum parameter") in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_267 = exprHasBindCallableEvidence (Obj.repr start) || exprHasBindCallableEvidence (Obj.repr hx_end) in (
-        tempResult := __assign_267;
-        __assign_267
+      | 32 -> let _g = Obj.magic (let __enum_param_272 = expr in if __enum_param_272 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_272 with
+        | HxExpr.ERange (__enum_param_271, _) -> __enum_param_271
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_274 = expr in if __enum_param_274 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_274 with
+        | HxExpr.ERange (_, __enum_param_273) -> __enum_param_273
+        | _ -> failwith "Unexpected enum parameter") in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_275 = exprHasBindCallableEvidence (Obj.repr start) || exprHasBindCallableEvidence (Obj.repr hx_end) in (
+        tempResult := __assign_275;
+        __assign_275
       )
-      | 33 -> let _g = Obj.magic (let __enum_param_269 = expr in if __enum_param_269 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_269 with
-        | HxExpr.ECast (__enum_param_268, _) -> __enum_param_268
+      | 33 -> let _g = Obj.magic (let __enum_param_277 = expr in if __enum_param_277 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_277 with
+        | HxExpr.ECast (__enum_param_276, _) -> __enum_param_276
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_271 = expr in if __enum_param_271 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_271 with
-          | HxExpr.ECast (_, __enum_param_270) -> __enum_param_270
+        ignore (let __enum_param_279 = expr in if __enum_param_279 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_279 with
+          | HxExpr.ECast (_, __enum_param_278) -> __enum_param_278
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_272 = exprHasBindCallableEvidence (Obj.repr receiver) in (
-          tempResult := __assign_272;
-          __assign_272
+        let receiver = Obj.magic _g in let __assign_280 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+          tempResult := __assign_280;
+          __assign_280
         )
       )
-      | 34 -> let _g = Obj.magic (let __enum_param_274 = expr in if __enum_param_274 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_274 with
-        | HxExpr.ECheckType (__enum_param_273, _) -> __enum_param_273
+      | 34 -> let _g = Obj.magic (let __enum_param_282 = expr in if __enum_param_282 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_282 with
+        | HxExpr.ECheckType (__enum_param_281, _) -> __enum_param_281
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_276 = expr in if __enum_param_276 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_276 with
-          | HxExpr.ECheckType (_, __enum_param_275) -> __enum_param_275
+        ignore (let __enum_param_284 = expr in if __enum_param_284 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_284 with
+          | HxExpr.ECheckType (_, __enum_param_283) -> __enum_param_283
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_277 = exprHasBindCallableEvidence (Obj.repr receiver) in (
-          tempResult := __assign_277;
-          __assign_277
+        let receiver = Obj.magic _g in let __assign_285 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+          tempResult := __assign_285;
+          __assign_285
         )
       )
-      | 35 -> let _g = Obj.magic (let __enum_param_279 = expr in if __enum_param_279 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_279 with
-        | HxExpr.EUntyped __enum_param_278 -> __enum_param_278
-        | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g in let __assign_280 = exprHasBindCallableEvidence (Obj.repr receiver) in (
-        tempResult := __assign_280;
-        __assign_280
+      | 35 -> let _g = Obj.magic (let __enum_param_287 = expr in if __enum_param_287 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_287 with
+        | HxExpr.EUntyped __enum_param_286 -> __enum_param_286
+        | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g in let __assign_288 = exprHasBindCallableEvidence (Obj.repr receiver) in (
+        tempResult := __assign_288;
+        __assign_288
       )
-      | 43 -> let _g = Obj.magic (let __enum_param_282 = expr in if __enum_param_282 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_282 with
-        | HxExpr.EDiscardThen (__enum_param_281, _) -> __enum_param_281
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_284 = expr in if __enum_param_284 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_284 with
-        | HxExpr.EDiscardThen (_, __enum_param_283) -> __enum_param_283
-        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_285 = exprHasBindCallableEvidence (Obj.repr left) || exprHasBindCallableEvidence (Obj.repr right) in (
-        tempResult := __assign_285;
-        __assign_285
+      | 43 -> let _g = Obj.magic (let __enum_param_290 = expr in if __enum_param_290 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_290 with
+        | HxExpr.EDiscardThen (__enum_param_289, _) -> __enum_param_289
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_292 = expr in if __enum_param_292 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_292 with
+        | HxExpr.EDiscardThen (_, __enum_param_291) -> __enum_param_291
+        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_293 = exprHasBindCallableEvidence (Obj.repr left) || exprHasBindCallableEvidence (Obj.repr right) in (
+        tempResult := __assign_293;
+        __assign_293
       )
-      | _ -> let __assign_174 = false in (
-        tempResult := __assign_174;
-        __assign_174
+      | _ -> let __assign_180 = false in (
+        tempResult := __assign_180;
+        __assign_180
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_287 -> (Obj.obj __ret_287 : bool) : bool)
+  | HxRuntime.Hx_return __ret_295 -> (Obj.obj __ret_295 : bool) : bool)
 and exprListHasBindCallableEvidence = fun exprs -> (try (
   ignore (if exprs == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length exprs do ignore (let expr = Obj.magic (let __array_read_receiver_288 = exprs in let __array_read_index_289 = !_g in HxArray.get (Obj.magic __array_read_receiver_288) __array_read_index_289) in (
-      ignore (let __old_290 = !_g in let __new_291 = HxInt.add __old_290 1 in (
-        ignore (_g := __new_291);
-        __new_291
+    ignore (while !_g < HxArray.length exprs do ignore (let expr = Obj.magic (let __array_read_receiver_296 = exprs in let __array_read_index_297 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_296) __array_read_index_297)))) in (
+      ignore (let __old_298 = !_g in let __new_299 = HxInt.add __old_298 1 in (
+        ignore (_g := __new_299);
+        __new_299
       ));
       if exprHasBindCallableEvidence (Obj.repr expr) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done);
     false
   )
 ) with
-  | HxRuntime.Hx_return __ret_292 -> (Obj.obj __ret_292 : bool) : bool)
+  | HxRuntime.Hx_return __ret_300 -> (Obj.obj __ret_300 : bool) : bool)
 
 let rec stmtListHasBindCallableEvidence = fun stmts -> (try (
   ignore (if stmts == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_146 = stmts in let __array_read_index_147 = !_g in HxArray.get (Obj.magic __array_read_receiver_146) __array_read_index_147) in (
-      ignore (let __old_148 = !_g in let __new_149 = HxInt.add __old_148 1 in (
-        ignore (_g := __new_149);
-        __new_149
+    ignore (while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_152 = stmts in let __array_read_index_153 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_152) __array_read_index_153)))) in (
+      ignore (let __old_154 = !_g in let __new_155 = HxInt.add __old_154 1 in (
+        ignore (_g := __new_155);
+        __new_155
       ));
       if stmtHasBindCallableEvidence (Obj.magic stmt) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done);
     false
   )
 ) with
-  | HxRuntime.Hx_return __ret_150 -> (Obj.obj __ret_150 : bool) : bool)
+  | HxRuntime.Hx_return __ret_156 -> (Obj.obj __ret_156 : bool) : bool)
 and stmtHasBindCallableEvidence = fun stmt -> (try (
   ignore (if stmt == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let tempResult = ref (false : bool) in (
@@ -1285,9 +1290,9 @@ and stmtHasBindCallableEvidence = fun stmt -> (try (
       | HxStmt.SBlock (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
         ignore _p1;
         ignore _p2;
-        let stmts = Obj.magic _g in let __assign_151 = stmtListHasBindCallableEvidence (Obj.magic stmts) in (
-          tempResult := __assign_151;
-          __assign_151
+        let stmts = Obj.magic _g in let __assign_157 = stmtListHasBindCallableEvidence (Obj.magic stmts) in (
+          tempResult := __assign_157;
+          __assign_157
         )
       )
       | HxStmt.SVar (_p0, _p1, _p2, _p3, _p4) -> (
@@ -1296,27 +1301,27 @@ and stmtHasBindCallableEvidence = fun stmt -> (try (
         let _g3 = _p2 in (
           ignore _p3;
           ignore _p4;
-          let init = _g3 in let __assign_152 = exprHasBindCallableEvidence init in (
-            tempResult := __assign_152;
-            __assign_152
+          let init = _g3 in let __assign_158 = exprHasBindCallableEvidence init in (
+            tempResult := __assign_158;
+            __assign_158
           )
         )
       )
       | HxStmt.SIf (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in (
         ignore _p3;
         ignore _p4;
-        let cond = Obj.magic _g in let thenBranch = Obj.magic _g1 in let elseBranch = _g2 in let __assign_153 = exprHasBindCallableEvidence (Obj.repr cond) || stmtHasBindCallableEvidence (Obj.magic thenBranch) || elseBranch != Obj.magic (HxRuntime.hx_null) && stmtHasBindCallableEvidence (Obj.obj (HxEnum.unbox_or_obj "HxStmt" elseBranch)) in (
-          tempResult := __assign_153;
-          __assign_153
+        let cond = Obj.magic _g in let thenBranch = Obj.magic _g1 in let elseBranch = _g2 in let __assign_159 = exprHasBindCallableEvidence (Obj.repr cond) || stmtHasBindCallableEvidence (Obj.magic thenBranch) || elseBranch != Obj.magic (HxRuntime.hx_null) && stmtHasBindCallableEvidence (Obj.obj (HxEnum.unbox_or_obj "HxStmt" elseBranch)) in (
+          tempResult := __assign_159;
+          __assign_159
         )
       )
       | HxStmt.SForIn (_p0, _p1, _p2, _p3) -> (
         ignore _p0;
         let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in (
           ignore _p3;
-          let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let __assign_154 = exprHasBindCallableEvidence (Obj.repr iterable) || stmtHasBindCallableEvidence (Obj.magic body) in (
-            tempResult := __assign_154;
-            __assign_154
+          let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let __assign_160 = exprHasBindCallableEvidence (Obj.repr iterable) || stmtHasBindCallableEvidence (Obj.magic body) in (
+            tempResult := __assign_160;
+            __assign_160
           )
         )
       )
@@ -1325,24 +1330,24 @@ and stmtHasBindCallableEvidence = fun stmt -> (try (
         ignore _p1;
         let _g3 = Obj.magic _p2 in let _g1 = Obj.magic _p3 in (
           ignore _p4;
-          let iterable = Obj.magic _g3 in let body = Obj.magic _g1 in let __assign_155 = exprHasBindCallableEvidence (Obj.repr iterable) || stmtHasBindCallableEvidence (Obj.magic body) in (
-            tempResult := __assign_155;
-            __assign_155
+          let iterable = Obj.magic _g3 in let body = Obj.magic _g1 in let __assign_161 = exprHasBindCallableEvidence (Obj.repr iterable) || stmtHasBindCallableEvidence (Obj.magic body) in (
+            tempResult := __assign_161;
+            __assign_161
           )
         )
       )
       | HxStmt.SWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let cond = Obj.magic _g in let body = Obj.magic _g1 in let __assign_156 = exprHasBindCallableEvidence (Obj.repr cond) || stmtHasBindCallableEvidence (Obj.magic body) in (
-          tempResult := __assign_156;
-          __assign_156
+        let cond = Obj.magic _g in let body = Obj.magic _g1 in let __assign_162 = exprHasBindCallableEvidence (Obj.repr cond) || stmtHasBindCallableEvidence (Obj.magic body) in (
+          tempResult := __assign_162;
+          __assign_162
         )
       )
       | HxStmt.SDoWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let body = Obj.magic _g in let cond = Obj.magic _g1 in let __assign_157 = stmtHasBindCallableEvidence (Obj.magic body) || exprHasBindCallableEvidence (Obj.repr cond) in (
-          tempResult := __assign_157;
-          __assign_157
+        let body = Obj.magic _g in let cond = Obj.magic _g1 in let __assign_163 = stmtHasBindCallableEvidence (Obj.magic body) || exprHasBindCallableEvidence (Obj.repr cond) in (
+          tempResult := __assign_163;
+          __assign_163
         )
       )
       | HxStmt.SSwitch (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in (
@@ -1350,9 +1355,9 @@ and stmtHasBindCallableEvidence = fun stmt -> (try (
         let _g2 = Obj.magic _p2 in (
           ignore _p3;
           ignore _p4;
-          let scrutinee = Obj.magic _g in let bodies = Obj.magic _g2 in let __assign_158 = exprHasBindCallableEvidence (Obj.repr scrutinee) || stmtListHasBindCallableEvidence (Obj.magic bodies) in (
-            tempResult := __assign_158;
-            __assign_158
+          let scrutinee = Obj.magic _g in let bodies = Obj.magic _g2 in let __assign_164 = exprHasBindCallableEvidence (Obj.repr scrutinee) || stmtListHasBindCallableEvidence (Obj.magic bodies) in (
+            tempResult := __assign_164;
+            __assign_164
           )
         )
       )
@@ -1366,66 +1371,66 @@ and stmtHasBindCallableEvidence = fun stmt -> (try (
       )
       | HxStmt.STry (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let tryBody = Obj.magic _g in let catches = Obj.magic _g1 in if stmtHasBindCallableEvidence (Obj.magic tryBody) then let __assign_159 = true in (
-          tempResult := __assign_159;
-          __assign_159
+        let tryBody = Obj.magic _g in let catches = Obj.magic _g1 in if stmtHasBindCallableEvidence (Obj.magic tryBody) then let __assign_165 = true in (
+          tempResult := __assign_165;
+          __assign_165
         ) else let found = ref false in let _g3 = ref 0 in (
-          ignore (while !_g3 < HxArray.length catches do ignore (let c = let __array_read_receiver_160 = catches in let __array_read_index_161 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_160) __array_read_index_161 in (
-            ignore (let __old_162 = !_g3 in let __new_163 = HxInt.add __old_162 1 in (
-              ignore (_g3 := __new_163);
-              __new_163
+          ignore (while !_g3 < HxArray.length catches do ignore (let c = let __array_read_receiver_166 = catches in let __array_read_index_167 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167 in (
+            ignore (let __old_168 = !_g3 in let __new_169 = HxInt.add __old_168 1 in (
+              ignore (_g3 := __new_169);
+              __new_169
             ));
-            if stmtHasBindCallableEvidence (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get c "body")))) then ignore (let __assign_164 = true in (
-              found := __assign_164;
-              __assign_164
+            if stmtHasBindCallableEvidence (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get c "body")))) then ignore (let __assign_170 = true in (
+              found := __assign_170;
+              __assign_170
             )) else ()
           )) done);
-          let __assign_165 = !found in (
-            tempResult := __assign_165;
-            __assign_165
+          let __assign_171 = !found in (
+            tempResult := __assign_171;
+            __assign_171
           )
         )
       )
       | HxStmt.SBreak _p0 -> (
         ignore _p0;
-        let __assign_166 = false in (
-          tempResult := __assign_166;
-          __assign_166
+        let __assign_172 = false in (
+          tempResult := __assign_172;
+          __assign_172
         )
       )
       | HxStmt.SContinue _p0 -> (
         ignore _p0;
-        let __assign_167 = false in (
-          tempResult := __assign_167;
-          __assign_167
+        let __assign_173 = false in (
+          tempResult := __assign_173;
+          __assign_173
         )
       )
       | HxStmt.SThrow (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let expr = Obj.magic _g in let __assign_168 = exprHasBindCallableEvidence (Obj.repr expr) in (
-          tempResult := __assign_168;
-          __assign_168
+        let expr = Obj.magic _g in let __assign_174 = exprHasBindCallableEvidence (Obj.repr expr) in (
+          tempResult := __assign_174;
+          __assign_174
         )
       )
       | HxStmt.SReturnVoid _p0 -> (
         ignore _p0;
-        let __assign_169 = false in (
-          tempResult := __assign_169;
-          __assign_169
+        let __assign_175 = false in (
+          tempResult := __assign_175;
+          __assign_175
         )
       )
       | HxStmt.SReturn (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let expr = Obj.magic _g in let __assign_170 = exprHasBindCallableEvidence (Obj.repr expr) in (
-          tempResult := __assign_170;
-          __assign_170
+        let expr = Obj.magic _g in let __assign_176 = exprHasBindCallableEvidence (Obj.repr expr) in (
+          tempResult := __assign_176;
+          __assign_176
         )
       )
       | HxStmt.SExpr (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let expr = Obj.magic _g in let __assign_171 = exprHasBindCallableEvidence (Obj.repr expr) in (
-          tempResult := __assign_171;
-          __assign_171
+        let expr = Obj.magic _g in let __assign_177 = exprHasBindCallableEvidence (Obj.repr expr) in (
+          tempResult := __assign_177;
+          __assign_177
         )
       )
       | HxStmt.STargetScope (_p0, _p1, _p2) -> (
@@ -1437,7 +1442,7 @@ and stmtHasBindCallableEvidence = fun stmt -> (try (
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_172 -> (Obj.obj __ret_172 : bool) : bool)
+  | HxRuntime.Hx_return __ret_178 -> (Obj.obj __ret_178 : bool) : bool)
 
 let functionHasBindCallableEvidence = fun fn -> (try (
   ignore (if fn == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
@@ -1447,23 +1452,23 @@ let functionHasBindCallableEvidence = fun fn -> (try (
 
 let isHelperTypedAsCallee = fun callee -> let tempResult = ref (false : bool) in (
   ignore (match callee with
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in if let __string_eq_left_435 = _g in let __string_eq_right_436 = "typedAs" in HxString.equals __string_eq_left_435 __string_eq_right_436 then let __assign_437 = true in (
-      tempResult := __assign_437;
-      __assign_437
-    ) else let __assign_438 = false in (
-      tempResult := __assign_438;
-      __assign_438
+    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in if let __string_eq_left_445 = _g in let __string_eq_right_446 = "typedAs" in HxString.equals __string_eq_left_445 __string_eq_right_446 then let __assign_447 = true in (
+      tempResult := __assign_447;
+      __assign_447
+    ) else let __assign_448 = false in (
+      tempResult := __assign_448;
+      __assign_448
     )
     | HxExpr.EField (_p0, _p1) -> (let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in match _g with
-      | HxExpr.EIdent _p0 -> let _g2 = (_p0 : string) in if let __string_eq_left_440 = _g2 in let __string_eq_right_441 = "HelperMacros" in HxString.equals __string_eq_left_440 __string_eq_right_441 then if let __string_eq_left_442 = _g1 in let __string_eq_right_443 = "typedAs" in HxString.equals __string_eq_left_442 __string_eq_right_443 then let __assign_444 = true in (
-        tempResult := __assign_444;
-        __assign_444
-      ) else let __assign_445 = false in (
-        tempResult := __assign_445;
-        __assign_445
-      ) else let __assign_446 = false in (
-        tempResult := __assign_446;
-        __assign_446
+      | HxExpr.EIdent _p0 -> let _g2 = (_p0 : string) in if let __string_eq_left_450 = _g2 in let __string_eq_right_451 = "HelperMacros" in HxString.equals __string_eq_left_450 __string_eq_right_451 then if let __string_eq_left_452 = _g1 in let __string_eq_right_453 = "typedAs" in HxString.equals __string_eq_left_452 __string_eq_right_453 then let __assign_454 = true in (
+        tempResult := __assign_454;
+        __assign_454
+      ) else let __assign_455 = false in (
+        tempResult := __assign_455;
+        __assign_455
+      ) else let __assign_456 = false in (
+        tempResult := __assign_456;
+        __assign_456
       )
       | HxExpr.EField (_p0, _p1) -> let _g2 = Obj.magic _p0 in let _g3 = (_p1 : string) in if (match _g2 with
         | HxExpr.EParenthesized (_, _) -> 0
@@ -1472,7 +1477,7 @@ let isHelperTypedAsCallee = fun callee -> let tempResult = ref (false : bool) in
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -1487,7 +1492,7 @@ let isHelperTypedAsCallee = fun callee -> let tempResult = ref (false : bool) in
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -1514,30 +1519,30 @@ let isHelperTypedAsCallee = fun callee -> let tempResult = ref (false : bool) in
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g4 = (match _g2 with
-        | HxExpr.EIdent __enum_param_447 -> __enum_param_447
-        | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_448 = _g4 in let __string_eq_right_449 = "unit" in HxString.equals __string_eq_left_448 __string_eq_right_449 then if let __string_eq_left_450 = _g3 in let __string_eq_right_451 = "HelperMacros" in HxString.equals __string_eq_left_450 __string_eq_right_451 then if let __string_eq_left_452 = _g1 in let __string_eq_right_453 = "typedAs" in HxString.equals __string_eq_left_452 __string_eq_right_453 then let __assign_454 = true in (
-        tempResult := __assign_454;
-        __assign_454
-      ) else let __assign_455 = false in (
-        tempResult := __assign_455;
-        __assign_455
-      ) else let __assign_456 = false in (
-        tempResult := __assign_456;
-        __assign_456
-      ) else let __assign_457 = false in (
-        tempResult := __assign_457;
-        __assign_457
-      ) else let __assign_458 = false in (
-        tempResult := __assign_458;
-        __assign_458
+        | HxExpr.EIdent __enum_param_457 -> __enum_param_457
+        | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_458 = _g4 in let __string_eq_right_459 = "unit" in HxString.equals __string_eq_left_458 __string_eq_right_459 then if let __string_eq_left_460 = _g3 in let __string_eq_right_461 = "HelperMacros" in HxString.equals __string_eq_left_460 __string_eq_right_461 then if let __string_eq_left_462 = _g1 in let __string_eq_right_463 = "typedAs" in HxString.equals __string_eq_left_462 __string_eq_right_463 then let __assign_464 = true in (
+        tempResult := __assign_464;
+        __assign_464
+      ) else let __assign_465 = false in (
+        tempResult := __assign_465;
+        __assign_465
+      ) else let __assign_466 = false in (
+        tempResult := __assign_466;
+        __assign_466
+      ) else let __assign_467 = false in (
+        tempResult := __assign_467;
+        __assign_467
+      ) else let __assign_468 = false in (
+        tempResult := __assign_468;
+        __assign_468
       )
-      | _ -> let __assign_439 = false in (
-        tempResult := __assign_439;
-        __assign_439
+      | _ -> let __assign_449 = false in (
+        tempResult := __assign_449;
+        __assign_449
       ))
-    | _ -> let __assign_434 = false in (
-      tempResult := __assign_434;
-      __assign_434
+    | _ -> let __assign_444 = false in (
+      tempResult := __assign_444;
+      __assign_444
     ));
   !tempResult
 )
@@ -1545,17 +1550,17 @@ let isHelperTypedAsCallee = fun callee -> let tempResult = ref (false : bool) in
 let rec exprHasHelperTypedAsEvidence = fun expr -> (try (
   ignore (if expr == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let tempResult = ref (false : bool) in (
-    ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_320 = false in (
-      tempResult := __assign_320;
-      __assign_320
-    ) else match let __enum_idx_427 = expr in if __enum_idx_427 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_427 with
+    ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_328 = false in (
+      tempResult := __assign_328;
+      __assign_328
+    ) else match let __enum_idx_437 = expr in if __enum_idx_437 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_437 with
       | HxExpr.EParenthesized (_, _) -> 0
       | HxExpr.ESourceTry (_, _, _) -> 1
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -1570,7 +1575,7 @@ let rec exprHasHelperTypedAsEvidence = fun expr -> (try (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -1597,245 +1602,250 @@ let rec exprHasHelperTypedAsEvidence = fun expr -> (try (
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47 with
-      | 0 -> let _g = Obj.magic (let __enum_param_323 = expr in if __enum_param_323 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_323 with
-        | HxExpr.EParenthesized (__enum_param_322, _) -> __enum_param_322
+      | 0 -> let _g = Obj.magic (let __enum_param_331 = expr in if __enum_param_331 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_331 with
+        | HxExpr.EParenthesized (__enum_param_330, _) -> __enum_param_330
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_325 = expr in if __enum_param_325 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_325 with
-          | HxExpr.EParenthesized (_, __enum_param_324) -> __enum_param_324
+        ignore (let __enum_param_333 = expr in if __enum_param_333 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_333 with
+          | HxExpr.EParenthesized (_, __enum_param_332) -> __enum_param_332
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_326 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
-          tempResult := __assign_326;
-          __assign_326
+        let receiver = Obj.magic _g in let __assign_334 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
+          tempResult := __assign_334;
+          __assign_334
         )
       )
-      | 13 -> let _g = Obj.magic (let __enum_param_328 = expr in if __enum_param_328 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_328 with
-        | HxExpr.EField (__enum_param_327, _) -> __enum_param_327
+      | 13 -> let _g = Obj.magic (let __enum_param_336 = expr in if __enum_param_336 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_336 with
+        | HxExpr.EField (__enum_param_335, _) -> __enum_param_335
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_330 = expr in if __enum_param_330 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_330 with
-          | HxExpr.EField (_, __enum_param_329) -> __enum_param_329
+        ignore (let __enum_param_338 = expr in if __enum_param_338 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_338 with
+          | HxExpr.EField (_, __enum_param_337) -> __enum_param_337
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_331 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
-          tempResult := __assign_331;
-          __assign_331
+        let receiver = Obj.magic _g in let __assign_339 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
+          tempResult := __assign_339;
+          __assign_339
         )
       )
-      | 15 -> let _g = Obj.magic (let __enum_param_333 = expr in if __enum_param_333 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_333 with
-        | HxExpr.ECall (__enum_param_332, _) -> __enum_param_332
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_335 = expr in if __enum_param_335 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_335 with
-        | HxExpr.ECall (_, __enum_param_334) -> __enum_param_334
-        | _ -> failwith "Unexpected enum parameter") in let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_336 = isHelperTypedAsCallee (Obj.magic callee) || exprHasHelperTypedAsEvidence (Obj.repr callee) || exprListHasHelperTypedAsEvidence (Obj.magic args) in (
-        tempResult := __assign_336;
-        __assign_336
+      | 15 -> let _g = Obj.magic (let __enum_param_341 = expr in if __enum_param_341 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_341 with
+        | HxExpr.ECall (__enum_param_340, _) -> __enum_param_340
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_343 = expr in if __enum_param_343 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_343 with
+        | HxExpr.ECall (_, __enum_param_342) -> __enum_param_342
+        | _ -> failwith "Unexpected enum parameter") in let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_344 = isHelperTypedAsCallee (Obj.magic callee) || exprHasHelperTypedAsEvidence (Obj.repr callee) || exprListHasHelperTypedAsEvidence (Obj.magic args) in (
+        tempResult := __assign_344;
+        __assign_344
       )
-      | 16 -> let _g = Obj.magic (let __enum_param_338 = expr in if __enum_param_338 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_338 with
-        | HxExpr.EMacroExpr (__enum_param_337, _) -> __enum_param_337
+      | 16 -> let _g = Obj.magic (let __enum_param_346 = expr in if __enum_param_346 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_346 with
+        | HxExpr.EMacroExpr (__enum_param_345, _) -> __enum_param_345
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_340 = expr in if __enum_param_340 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_340 with
-          | HxExpr.EMacroExpr (_, __enum_param_339) -> __enum_param_339
+        ignore (let __enum_param_348 = expr in if __enum_param_348 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_348 with
+          | HxExpr.EMacroExpr (_, __enum_param_347) -> __enum_param_347
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_341 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
-          tempResult := __assign_341;
-          __assign_341
+        let receiver = Obj.magic _g in let __assign_349 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
+          tempResult := __assign_349;
+          __assign_349
         )
       )
       | 18 -> (
-        ignore (let __enum_param_343 = expr in if __enum_param_343 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_343 with
-          | HxExpr.ELambda (__enum_param_342, _, _) -> __enum_param_342
+        ignore (let __enum_param_351 = expr in if __enum_param_351 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_351 with
+          | HxExpr.ELambda (__enum_param_350, _, _) -> __enum_param_350
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_345 = expr in if __enum_param_345 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_345 with
-          | HxExpr.ELambda (_, __enum_param_344, _) -> __enum_param_344
+        let _g2 = Obj.magic (let __enum_param_353 = expr in if __enum_param_353 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_353 with
+          | HxExpr.ELambda (_, __enum_param_352, _) -> __enum_param_352
           | _ -> failwith "Unexpected enum parameter") in (
-          ignore (let __enum_param_347 = expr in if __enum_param_347 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_347 with
-            | HxExpr.ELambda (_, _, __enum_param_346) -> __enum_param_346
+          ignore (let __enum_param_355 = expr in if __enum_param_355 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_355 with
+            | HxExpr.ELambda (_, _, __enum_param_354) -> __enum_param_354
             | _ -> failwith "Unexpected enum parameter");
-          let body = Obj.magic _g2 in let __assign_348 = exprHasHelperTypedAsEvidence (Obj.repr body) in (
-            tempResult := __assign_348;
-            __assign_348
+          let body = Obj.magic _g2 in let __assign_356 = exprHasHelperTypedAsEvidence (Obj.repr body) in (
+            tempResult := __assign_356;
+            __assign_356
           )
         )
       )
-      | 21 -> let _g = Obj.magic (let __enum_param_350 = expr in if __enum_param_350 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_350 with
-        | HxExpr.ESwitch (__enum_param_349, _, _) -> __enum_param_349
+      | 21 -> let _g = Obj.magic (let __enum_param_358 = expr in if __enum_param_358 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_358 with
+        | HxExpr.ESwitch (__enum_param_357, _, _, _) -> __enum_param_357
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_352 = expr in if __enum_param_352 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_352 with
-          | HxExpr.ESwitch (_, __enum_param_351, _) -> __enum_param_351
+        ignore (let __enum_param_360 = expr in if __enum_param_360 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_360 with
+          | HxExpr.ESwitch (_, __enum_param_359, _, _) -> __enum_param_359
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_354 = expr in if __enum_param_354 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_354 with
-          | HxExpr.ESwitch (_, _, __enum_param_353) -> __enum_param_353
-          | _ -> failwith "Unexpected enum parameter") in let scrutinee = Obj.magic _g in let exprs = Obj.magic _g2 in let __assign_355 = exprHasHelperTypedAsEvidence (Obj.repr scrutinee) || exprListHasHelperTypedAsEvidence (Obj.magic exprs) in (
-          tempResult := __assign_355;
-          __assign_355
+        let _g2 = Obj.magic (let __enum_param_362 = expr in if __enum_param_362 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_362 with
+          | HxExpr.ESwitch (_, _, __enum_param_361, _) -> __enum_param_361
+          | _ -> failwith "Unexpected enum parameter") in (
+          ignore (let __enum_param_364 = expr in if __enum_param_364 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_364 with
+            | HxExpr.ESwitch (_, _, _, __enum_param_363) -> __enum_param_363
+            | _ -> failwith "Unexpected enum parameter");
+          let scrutinee = Obj.magic _g in let exprs = Obj.magic _g2 in let __assign_365 = exprHasHelperTypedAsEvidence (Obj.repr scrutinee) || exprListHasHelperTypedAsEvidence (Obj.magic exprs) in (
+            tempResult := __assign_365;
+            __assign_365
+          )
         )
       )
       | 22 -> (
-        ignore (let __enum_param_357 = expr in if __enum_param_357 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_357 with
-          | HxExpr.ENew (__enum_param_356, _) -> __enum_param_356
+        ignore (let __enum_param_367 = expr in if __enum_param_367 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_367 with
+          | HxExpr.ENew (__enum_param_366, _) -> __enum_param_366
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_359 = expr in if __enum_param_359 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_359 with
-          | HxExpr.ENew (_, __enum_param_358) -> __enum_param_358
-          | _ -> failwith "Unexpected enum parameter") in let args = Obj.magic _g2 in let __assign_360 = exprListHasHelperTypedAsEvidence (Obj.magic args) in (
-          tempResult := __assign_360;
-          __assign_360
+        let _g2 = Obj.magic (let __enum_param_369 = expr in if __enum_param_369 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_369 with
+          | HxExpr.ENew (_, __enum_param_368) -> __enum_param_368
+          | _ -> failwith "Unexpected enum parameter") in let args = Obj.magic _g2 in let __assign_370 = exprListHasHelperTypedAsEvidence (Obj.magic args) in (
+          tempResult := __assign_370;
+          __assign_370
         )
       )
       | 23 -> (
-        ignore (let __enum_param_362 = expr in if __enum_param_362 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_362 with
-          | HxExpr.EUnop (__enum_param_361, _, _) -> __enum_param_361
+        ignore (let __enum_param_372 = expr in if __enum_param_372 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_372 with
+          | HxExpr.EUnop (__enum_param_371, _, _) -> __enum_param_371
           | _ -> failwith "Unexpected enum parameter");
-        ignore (let __enum_param_364 = expr in if __enum_param_364 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_364 with
-          | HxExpr.EUnop (_, __enum_param_363, _) -> __enum_param_363
+        ignore (let __enum_param_374 = expr in if __enum_param_374 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_374 with
+          | HxExpr.EUnop (_, __enum_param_373, _) -> __enum_param_373
           | _ -> failwith "Unexpected enum parameter");
-        let _g3 = Obj.magic (let __enum_param_366 = expr in if __enum_param_366 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_366 with
-          | HxExpr.EUnop (_, _, __enum_param_365) -> __enum_param_365
-          | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g3 in let __assign_367 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
-          tempResult := __assign_367;
-          __assign_367
+        let _g3 = Obj.magic (let __enum_param_376 = expr in if __enum_param_376 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_376 with
+          | HxExpr.EUnop (_, _, __enum_param_375) -> __enum_param_375
+          | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g3 in let __assign_377 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
+          tempResult := __assign_377;
+          __assign_377
         )
       )
       | 24 -> (
-        ignore (let __enum_param_369 = expr in if __enum_param_369 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_369 with
-          | HxExpr.EBinop (__enum_param_368, _, _) -> __enum_param_368
+        ignore (let __enum_param_379 = expr in if __enum_param_379 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_379 with
+          | HxExpr.EBinop (__enum_param_378, _, _) -> __enum_param_378
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_371 = expr in if __enum_param_371 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_371 with
-          | HxExpr.EBinop (_, __enum_param_370, _) -> __enum_param_370
-          | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_373 = expr in if __enum_param_373 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_373 with
-          | HxExpr.EBinop (_, _, __enum_param_372) -> __enum_param_372
-          | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g2 in let right = Obj.magic _g1 in let __assign_374 = exprHasHelperTypedAsEvidence (Obj.repr left) || exprHasHelperTypedAsEvidence (Obj.repr right) in (
-          tempResult := __assign_374;
-          __assign_374
+        let _g2 = Obj.magic (let __enum_param_381 = expr in if __enum_param_381 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_381 with
+          | HxExpr.EBinop (_, __enum_param_380, _) -> __enum_param_380
+          | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_383 = expr in if __enum_param_383 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_383 with
+          | HxExpr.EBinop (_, _, __enum_param_382) -> __enum_param_382
+          | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g2 in let right = Obj.magic _g1 in let __assign_384 = exprHasHelperTypedAsEvidence (Obj.repr left) || exprHasHelperTypedAsEvidence (Obj.repr right) in (
+          tempResult := __assign_384;
+          __assign_384
         )
       )
-      | 25 -> let _g = Obj.magic (let __enum_param_376 = expr in if __enum_param_376 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_376 with
-        | HxExpr.ETernary (__enum_param_375, _, _) -> __enum_param_375
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_378 = expr in if __enum_param_378 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_378 with
-        | HxExpr.ETernary (_, __enum_param_377, _) -> __enum_param_377
-        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_380 = expr in if __enum_param_380 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_380 with
-        | HxExpr.ETernary (_, _, __enum_param_379) -> __enum_param_379
-        | _ -> failwith "Unexpected enum parameter") in let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in let __assign_381 = exprHasHelperTypedAsEvidence (Obj.repr cond) || exprHasHelperTypedAsEvidence (Obj.repr thenExpr) || exprHasHelperTypedAsEvidence (Obj.repr elseExpr) in (
-        tempResult := __assign_381;
-        __assign_381
+      | 25 -> let _g = Obj.magic (let __enum_param_386 = expr in if __enum_param_386 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_386 with
+        | HxExpr.ETernary (__enum_param_385, _, _) -> __enum_param_385
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_388 = expr in if __enum_param_388 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_388 with
+        | HxExpr.ETernary (_, __enum_param_387, _) -> __enum_param_387
+        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_390 = expr in if __enum_param_390 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_390 with
+        | HxExpr.ETernary (_, _, __enum_param_389) -> __enum_param_389
+        | _ -> failwith "Unexpected enum parameter") in let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in let __assign_391 = exprHasHelperTypedAsEvidence (Obj.repr cond) || exprHasHelperTypedAsEvidence (Obj.repr thenExpr) || exprHasHelperTypedAsEvidence (Obj.repr elseExpr) in (
+        tempResult := __assign_391;
+        __assign_391
       )
       | 28 -> (
-        ignore (let __enum_param_383 = expr in if __enum_param_383 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_383 with
-          | HxExpr.EAnon (__enum_param_382, _) -> __enum_param_382
+        ignore (let __enum_param_393 = expr in if __enum_param_393 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_393 with
+          | HxExpr.EAnon (__enum_param_392, _) -> __enum_param_392
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_385 = expr in if __enum_param_385 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_385 with
-          | HxExpr.EAnon (_, __enum_param_384) -> __enum_param_384
-          | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g2 in let __assign_386 = exprListHasHelperTypedAsEvidence (Obj.magic fieldValues) in (
-          tempResult := __assign_386;
-          __assign_386
+        let _g2 = Obj.magic (let __enum_param_395 = expr in if __enum_param_395 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_395 with
+          | HxExpr.EAnon (_, __enum_param_394) -> __enum_param_394
+          | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g2 in let __assign_396 = exprListHasHelperTypedAsEvidence (Obj.magic fieldValues) in (
+          tempResult := __assign_396;
+          __assign_396
         )
       )
       | 29 -> (
-        ignore (let __enum_param_388 = expr in if __enum_param_388 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_388 with
-          | HxExpr.EArrayComprehension (__enum_param_387, _, _, _) -> __enum_param_387
+        ignore (let __enum_param_398 = expr in if __enum_param_398 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_398 with
+          | HxExpr.EArrayComprehension (__enum_param_397, _, _, _) -> __enum_param_397
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_390 = expr in if __enum_param_390 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_390 with
-          | HxExpr.EArrayComprehension (_, __enum_param_389, _, _) -> __enum_param_389
-          | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_392 = expr in if __enum_param_392 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_392 with
-          | HxExpr.EArrayComprehension (_, _, __enum_param_391, _) -> __enum_param_391
-          | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_394 = expr in if __enum_param_394 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_394 with
-          | HxExpr.EArrayComprehension (_, _, _, __enum_param_393) -> __enum_param_393
-          | _ -> failwith "Unexpected enum parameter") in let iterable = Obj.magic _g2 in let guardExpr = _g1 in let yieldExpr = Obj.magic _g3 in let __assign_395 = exprHasHelperTypedAsEvidence (Obj.repr iterable) || exprHasHelperTypedAsEvidence guardExpr || exprHasHelperTypedAsEvidence (Obj.repr yieldExpr) in (
-          tempResult := __assign_395;
-          __assign_395
+        let _g2 = Obj.magic (let __enum_param_400 = expr in if __enum_param_400 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_400 with
+          | HxExpr.EArrayComprehension (_, __enum_param_399, _, _) -> __enum_param_399
+          | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_402 = expr in if __enum_param_402 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_402 with
+          | HxExpr.EArrayComprehension (_, _, __enum_param_401, _) -> __enum_param_401
+          | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_404 = expr in if __enum_param_404 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_404 with
+          | HxExpr.EArrayComprehension (_, _, _, __enum_param_403) -> __enum_param_403
+          | _ -> failwith "Unexpected enum parameter") in let iterable = Obj.magic _g2 in let guardExpr = _g1 in let yieldExpr = Obj.magic _g3 in let __assign_405 = exprHasHelperTypedAsEvidence (Obj.repr iterable) || exprHasHelperTypedAsEvidence guardExpr || exprHasHelperTypedAsEvidence (Obj.repr yieldExpr) in (
+          tempResult := __assign_405;
+          __assign_405
         )
       )
-      | 30 -> let _g = Obj.magic (let __enum_param_397 = expr in if __enum_param_397 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_397 with
-        | HxExpr.EArrayDecl __enum_param_396 -> __enum_param_396
-        | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g in let __assign_398 = exprListHasHelperTypedAsEvidence (Obj.magic fieldValues) in (
-        tempResult := __assign_398;
-        __assign_398
-      )
-      | 31 -> let _g = Obj.magic (let __enum_param_400 = expr in if __enum_param_400 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_400 with
-        | HxExpr.EArrayAccess (__enum_param_399, _) -> __enum_param_399
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_402 = expr in if __enum_param_402 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_402 with
-        | HxExpr.EArrayAccess (_, __enum_param_401) -> __enum_param_401
-        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_403 = exprHasHelperTypedAsEvidence (Obj.repr left) || exprHasHelperTypedAsEvidence (Obj.repr right) in (
-        tempResult := __assign_403;
-        __assign_403
-      )
-      | 32 -> let _g = Obj.magic (let __enum_param_405 = expr in if __enum_param_405 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_405 with
-        | HxExpr.ERange (__enum_param_404, _) -> __enum_param_404
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_407 = expr in if __enum_param_407 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_407 with
-        | HxExpr.ERange (_, __enum_param_406) -> __enum_param_406
-        | _ -> failwith "Unexpected enum parameter") in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_408 = exprHasHelperTypedAsEvidence (Obj.repr start) || exprHasHelperTypedAsEvidence (Obj.repr hx_end) in (
+      | 30 -> let _g = Obj.magic (let __enum_param_407 = expr in if __enum_param_407 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_407 with
+        | HxExpr.EArrayDecl __enum_param_406 -> __enum_param_406
+        | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g in let __assign_408 = exprListHasHelperTypedAsEvidence (Obj.magic fieldValues) in (
         tempResult := __assign_408;
         __assign_408
       )
-      | 33 -> let _g = Obj.magic (let __enum_param_410 = expr in if __enum_param_410 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_410 with
-        | HxExpr.ECast (__enum_param_409, _) -> __enum_param_409
+      | 31 -> let _g = Obj.magic (let __enum_param_410 = expr in if __enum_param_410 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_410 with
+        | HxExpr.EArrayAccess (__enum_param_409, _) -> __enum_param_409
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_412 = expr in if __enum_param_412 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_412 with
+        | HxExpr.EArrayAccess (_, __enum_param_411) -> __enum_param_411
+        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_413 = exprHasHelperTypedAsEvidence (Obj.repr left) || exprHasHelperTypedAsEvidence (Obj.repr right) in (
+        tempResult := __assign_413;
+        __assign_413
+      )
+      | 32 -> let _g = Obj.magic (let __enum_param_415 = expr in if __enum_param_415 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_415 with
+        | HxExpr.ERange (__enum_param_414, _) -> __enum_param_414
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_417 = expr in if __enum_param_417 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_417 with
+        | HxExpr.ERange (_, __enum_param_416) -> __enum_param_416
+        | _ -> failwith "Unexpected enum parameter") in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_418 = exprHasHelperTypedAsEvidence (Obj.repr start) || exprHasHelperTypedAsEvidence (Obj.repr hx_end) in (
+        tempResult := __assign_418;
+        __assign_418
+      )
+      | 33 -> let _g = Obj.magic (let __enum_param_420 = expr in if __enum_param_420 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_420 with
+        | HxExpr.ECast (__enum_param_419, _) -> __enum_param_419
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_412 = expr in if __enum_param_412 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_412 with
-          | HxExpr.ECast (_, __enum_param_411) -> __enum_param_411
+        ignore (let __enum_param_422 = expr in if __enum_param_422 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_422 with
+          | HxExpr.ECast (_, __enum_param_421) -> __enum_param_421
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_413 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
-          tempResult := __assign_413;
-          __assign_413
+        let receiver = Obj.magic _g in let __assign_423 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
+          tempResult := __assign_423;
+          __assign_423
         )
       )
-      | 34 -> let _g = Obj.magic (let __enum_param_415 = expr in if __enum_param_415 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_415 with
-        | HxExpr.ECheckType (__enum_param_414, _) -> __enum_param_414
+      | 34 -> let _g = Obj.magic (let __enum_param_425 = expr in if __enum_param_425 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_425 with
+        | HxExpr.ECheckType (__enum_param_424, _) -> __enum_param_424
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_417 = expr in if __enum_param_417 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_417 with
-          | HxExpr.ECheckType (_, __enum_param_416) -> __enum_param_416
+        ignore (let __enum_param_427 = expr in if __enum_param_427 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_427 with
+          | HxExpr.ECheckType (_, __enum_param_426) -> __enum_param_426
           | _ -> failwith "Unexpected enum parameter");
-        let receiver = Obj.magic _g in let __assign_418 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
-          tempResult := __assign_418;
-          __assign_418
+        let receiver = Obj.magic _g in let __assign_428 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
+          tempResult := __assign_428;
+          __assign_428
         )
       )
-      | 35 -> let _g = Obj.magic (let __enum_param_420 = expr in if __enum_param_420 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_420 with
-        | HxExpr.EUntyped __enum_param_419 -> __enum_param_419
-        | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g in let __assign_421 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
-        tempResult := __assign_421;
-        __assign_421
+      | 35 -> let _g = Obj.magic (let __enum_param_430 = expr in if __enum_param_430 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_430 with
+        | HxExpr.EUntyped __enum_param_429 -> __enum_param_429
+        | _ -> failwith "Unexpected enum parameter") in let receiver = Obj.magic _g in let __assign_431 = exprHasHelperTypedAsEvidence (Obj.repr receiver) in (
+        tempResult := __assign_431;
+        __assign_431
       )
-      | 43 -> let _g = Obj.magic (let __enum_param_423 = expr in if __enum_param_423 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_423 with
-        | HxExpr.EDiscardThen (__enum_param_422, _) -> __enum_param_422
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_425 = expr in if __enum_param_425 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_425 with
-        | HxExpr.EDiscardThen (_, __enum_param_424) -> __enum_param_424
-        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_426 = exprHasHelperTypedAsEvidence (Obj.repr left) || exprHasHelperTypedAsEvidence (Obj.repr right) in (
-        tempResult := __assign_426;
-        __assign_426
+      | 43 -> let _g = Obj.magic (let __enum_param_433 = expr in if __enum_param_433 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_433 with
+        | HxExpr.EDiscardThen (__enum_param_432, _) -> __enum_param_432
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_435 = expr in if __enum_param_435 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_435 with
+        | HxExpr.EDiscardThen (_, __enum_param_434) -> __enum_param_434
+        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_436 = exprHasHelperTypedAsEvidence (Obj.repr left) || exprHasHelperTypedAsEvidence (Obj.repr right) in (
+        tempResult := __assign_436;
+        __assign_436
       )
-      | _ -> let __assign_321 = false in (
-        tempResult := __assign_321;
-        __assign_321
+      | _ -> let __assign_329 = false in (
+        tempResult := __assign_329;
+        __assign_329
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_428 -> (Obj.obj __ret_428 : bool) : bool)
+  | HxRuntime.Hx_return __ret_438 -> (Obj.obj __ret_438 : bool) : bool)
 and exprListHasHelperTypedAsEvidence = fun exprs -> (try (
   ignore (if exprs == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length exprs do ignore (let expr = Obj.magic (let __array_read_receiver_429 = exprs in let __array_read_index_430 = !_g in HxArray.get (Obj.magic __array_read_receiver_429) __array_read_index_430) in (
-      ignore (let __old_431 = !_g in let __new_432 = HxInt.add __old_431 1 in (
-        ignore (_g := __new_432);
-        __new_432
+    ignore (while !_g < HxArray.length exprs do ignore (let expr = Obj.magic (let __array_read_receiver_439 = exprs in let __array_read_index_440 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_439) __array_read_index_440)))) in (
+      ignore (let __old_441 = !_g in let __new_442 = HxInt.add __old_441 1 in (
+        ignore (_g := __new_442);
+        __new_442
       ));
       if exprHasHelperTypedAsEvidence (Obj.repr expr) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done);
     false
   )
 ) with
-  | HxRuntime.Hx_return __ret_433 -> (Obj.obj __ret_433 : bool) : bool)
+  | HxRuntime.Hx_return __ret_443 -> (Obj.obj __ret_443 : bool) : bool)
 
 let rec stmtListHasHelperTypedAsEvidence = fun stmts -> (try (
   ignore (if stmts == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_293 = stmts in let __array_read_index_294 = !_g in HxArray.get (Obj.magic __array_read_receiver_293) __array_read_index_294) in (
-      ignore (let __old_295 = !_g in let __new_296 = HxInt.add __old_295 1 in (
-        ignore (_g := __new_296);
-        __new_296
+    ignore (while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_301 = stmts in let __array_read_index_302 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_301) __array_read_index_302)))) in (
+      ignore (let __old_303 = !_g in let __new_304 = HxInt.add __old_303 1 in (
+        ignore (_g := __new_304);
+        __new_304
       ));
       if stmtHasHelperTypedAsEvidence (Obj.magic stmt) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done);
     false
   )
 ) with
-  | HxRuntime.Hx_return __ret_297 -> (Obj.obj __ret_297 : bool) : bool)
+  | HxRuntime.Hx_return __ret_305 -> (Obj.obj __ret_305 : bool) : bool)
 and stmtHasHelperTypedAsEvidence = fun stmt -> (try (
   ignore (if stmt == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let tempResult = ref (false : bool) in (
@@ -1843,9 +1853,9 @@ and stmtHasHelperTypedAsEvidence = fun stmt -> (try (
       | HxStmt.SBlock (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
         ignore _p1;
         ignore _p2;
-        let stmts = Obj.magic _g in let __assign_298 = stmtListHasHelperTypedAsEvidence (Obj.magic stmts) in (
-          tempResult := __assign_298;
-          __assign_298
+        let stmts = Obj.magic _g in let __assign_306 = stmtListHasHelperTypedAsEvidence (Obj.magic stmts) in (
+          tempResult := __assign_306;
+          __assign_306
         )
       )
       | HxStmt.SVar (_p0, _p1, _p2, _p3, _p4) -> (
@@ -1854,27 +1864,27 @@ and stmtHasHelperTypedAsEvidence = fun stmt -> (try (
         let _g3 = _p2 in (
           ignore _p3;
           ignore _p4;
-          let init = _g3 in let __assign_299 = exprHasHelperTypedAsEvidence init in (
-            tempResult := __assign_299;
-            __assign_299
+          let init = _g3 in let __assign_307 = exprHasHelperTypedAsEvidence init in (
+            tempResult := __assign_307;
+            __assign_307
           )
         )
       )
       | HxStmt.SIf (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in (
         ignore _p3;
         ignore _p4;
-        let cond = Obj.magic _g in let thenBranch = Obj.magic _g1 in let elseBranch = _g2 in let __assign_300 = exprHasHelperTypedAsEvidence (Obj.repr cond) || stmtHasHelperTypedAsEvidence (Obj.magic thenBranch) || elseBranch != Obj.magic (HxRuntime.hx_null) && stmtHasHelperTypedAsEvidence (Obj.obj (HxEnum.unbox_or_obj "HxStmt" elseBranch)) in (
-          tempResult := __assign_300;
-          __assign_300
+        let cond = Obj.magic _g in let thenBranch = Obj.magic _g1 in let elseBranch = _g2 in let __assign_308 = exprHasHelperTypedAsEvidence (Obj.repr cond) || stmtHasHelperTypedAsEvidence (Obj.magic thenBranch) || elseBranch != Obj.magic (HxRuntime.hx_null) && stmtHasHelperTypedAsEvidence (Obj.obj (HxEnum.unbox_or_obj "HxStmt" elseBranch)) in (
+          tempResult := __assign_308;
+          __assign_308
         )
       )
       | HxStmt.SForIn (_p0, _p1, _p2, _p3) -> (
         ignore _p0;
         let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in (
           ignore _p3;
-          let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let __assign_301 = exprHasHelperTypedAsEvidence (Obj.repr iterable) || stmtHasHelperTypedAsEvidence (Obj.magic body) in (
-            tempResult := __assign_301;
-            __assign_301
+          let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let __assign_309 = exprHasHelperTypedAsEvidence (Obj.repr iterable) || stmtHasHelperTypedAsEvidence (Obj.magic body) in (
+            tempResult := __assign_309;
+            __assign_309
           )
         )
       )
@@ -1883,24 +1893,24 @@ and stmtHasHelperTypedAsEvidence = fun stmt -> (try (
         ignore _p1;
         let _g3 = Obj.magic _p2 in let _g1 = Obj.magic _p3 in (
           ignore _p4;
-          let iterable = Obj.magic _g3 in let body = Obj.magic _g1 in let __assign_302 = exprHasHelperTypedAsEvidence (Obj.repr iterable) || stmtHasHelperTypedAsEvidence (Obj.magic body) in (
-            tempResult := __assign_302;
-            __assign_302
+          let iterable = Obj.magic _g3 in let body = Obj.magic _g1 in let __assign_310 = exprHasHelperTypedAsEvidence (Obj.repr iterable) || stmtHasHelperTypedAsEvidence (Obj.magic body) in (
+            tempResult := __assign_310;
+            __assign_310
           )
         )
       )
       | HxStmt.SWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let cond = Obj.magic _g in let body = Obj.magic _g1 in let __assign_303 = exprHasHelperTypedAsEvidence (Obj.repr cond) || stmtHasHelperTypedAsEvidence (Obj.magic body) in (
-          tempResult := __assign_303;
-          __assign_303
+        let cond = Obj.magic _g in let body = Obj.magic _g1 in let __assign_311 = exprHasHelperTypedAsEvidence (Obj.repr cond) || stmtHasHelperTypedAsEvidence (Obj.magic body) in (
+          tempResult := __assign_311;
+          __assign_311
         )
       )
       | HxStmt.SDoWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let body = Obj.magic _g in let cond = Obj.magic _g1 in let __assign_304 = stmtHasHelperTypedAsEvidence (Obj.magic body) || exprHasHelperTypedAsEvidence (Obj.repr cond) in (
-          tempResult := __assign_304;
-          __assign_304
+        let body = Obj.magic _g in let cond = Obj.magic _g1 in let __assign_312 = stmtHasHelperTypedAsEvidence (Obj.magic body) || exprHasHelperTypedAsEvidence (Obj.repr cond) in (
+          tempResult := __assign_312;
+          __assign_312
         )
       )
       | HxStmt.SSwitch (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in (
@@ -1908,9 +1918,9 @@ and stmtHasHelperTypedAsEvidence = fun stmt -> (try (
         let _g2 = Obj.magic _p2 in (
           ignore _p3;
           ignore _p4;
-          let scrutinee = Obj.magic _g in let bodies = Obj.magic _g2 in let __assign_305 = exprHasHelperTypedAsEvidence (Obj.repr scrutinee) || stmtListHasHelperTypedAsEvidence (Obj.magic bodies) in (
-            tempResult := __assign_305;
-            __assign_305
+          let scrutinee = Obj.magic _g in let bodies = Obj.magic _g2 in let __assign_313 = exprHasHelperTypedAsEvidence (Obj.repr scrutinee) || stmtListHasHelperTypedAsEvidence (Obj.magic bodies) in (
+            tempResult := __assign_313;
+            __assign_313
           )
         )
       )
@@ -1924,66 +1934,66 @@ and stmtHasHelperTypedAsEvidence = fun stmt -> (try (
       )
       | HxStmt.STry (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let tryBody = Obj.magic _g in let catches = Obj.magic _g1 in if stmtHasHelperTypedAsEvidence (Obj.magic tryBody) then let __assign_306 = true in (
-          tempResult := __assign_306;
-          __assign_306
+        let tryBody = Obj.magic _g in let catches = Obj.magic _g1 in if stmtHasHelperTypedAsEvidence (Obj.magic tryBody) then let __assign_314 = true in (
+          tempResult := __assign_314;
+          __assign_314
         ) else let found = ref false in let _g3 = ref 0 in (
-          ignore (while !_g3 < HxArray.length catches do ignore (let c = let __array_read_receiver_307 = catches in let __array_read_index_308 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_307) __array_read_index_308 in (
-            ignore (let __old_309 = !_g3 in let __new_310 = HxInt.add __old_309 1 in (
-              ignore (_g3 := __new_310);
-              __new_310
+          ignore (while !_g3 < HxArray.length catches do ignore (let c = let __array_read_receiver_315 = catches in let __array_read_index_316 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_315) __array_read_index_316 in (
+            ignore (let __old_317 = !_g3 in let __new_318 = HxInt.add __old_317 1 in (
+              ignore (_g3 := __new_318);
+              __new_318
             ));
-            if stmtHasHelperTypedAsEvidence (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get c "body")))) then ignore (let __assign_311 = true in (
-              found := __assign_311;
-              __assign_311
+            if stmtHasHelperTypedAsEvidence (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get c "body")))) then ignore (let __assign_319 = true in (
+              found := __assign_319;
+              __assign_319
             )) else ()
           )) done);
-          let __assign_312 = !found in (
-            tempResult := __assign_312;
-            __assign_312
+          let __assign_320 = !found in (
+            tempResult := __assign_320;
+            __assign_320
           )
         )
       )
       | HxStmt.SBreak _p0 -> (
         ignore _p0;
-        let __assign_313 = false in (
-          tempResult := __assign_313;
-          __assign_313
+        let __assign_321 = false in (
+          tempResult := __assign_321;
+          __assign_321
         )
       )
       | HxStmt.SContinue _p0 -> (
         ignore _p0;
-        let __assign_314 = false in (
-          tempResult := __assign_314;
-          __assign_314
+        let __assign_322 = false in (
+          tempResult := __assign_322;
+          __assign_322
         )
       )
       | HxStmt.SThrow (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let expr = Obj.magic _g in let __assign_315 = exprHasHelperTypedAsEvidence (Obj.repr expr) in (
-          tempResult := __assign_315;
-          __assign_315
+        let expr = Obj.magic _g in let __assign_323 = exprHasHelperTypedAsEvidence (Obj.repr expr) in (
+          tempResult := __assign_323;
+          __assign_323
         )
       )
       | HxStmt.SReturnVoid _p0 -> (
         ignore _p0;
-        let __assign_316 = false in (
-          tempResult := __assign_316;
-          __assign_316
+        let __assign_324 = false in (
+          tempResult := __assign_324;
+          __assign_324
         )
       )
       | HxStmt.SReturn (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let expr = Obj.magic _g in let __assign_317 = exprHasHelperTypedAsEvidence (Obj.repr expr) in (
-          tempResult := __assign_317;
-          __assign_317
+        let expr = Obj.magic _g in let __assign_325 = exprHasHelperTypedAsEvidence (Obj.repr expr) in (
+          tempResult := __assign_325;
+          __assign_325
         )
       )
       | HxStmt.SExpr (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let expr = Obj.magic _g in let __assign_318 = exprHasHelperTypedAsEvidence (Obj.repr expr) in (
-          tempResult := __assign_318;
-          __assign_318
+        let expr = Obj.magic _g in let __assign_326 = exprHasHelperTypedAsEvidence (Obj.repr expr) in (
+          tempResult := __assign_326;
+          __assign_326
         )
       )
       | HxStmt.STargetScope (_p0, _p1, _p2) -> (
@@ -1995,7 +2005,7 @@ and stmtHasHelperTypedAsEvidence = fun stmt -> (try (
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_319 -> (Obj.obj __ret_319 : bool) : bool)
+  | HxRuntime.Hx_return __ret_327 -> (Obj.obj __ret_327 : bool) : bool)
 
 let functionHasHelperTypedAsLocalInferenceEvidence = fun fn -> (try (
   ignore (if fn == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());

@@ -47,7 +47,7 @@ let touch = fun self (invocationIdentity : string) -> ignore (ignore ((
 )))
 
 let publish = fun self (invocationIdentity : string) (snapshot : CompilerDependencySnapshot.t) -> ignore (ignore (let _this = Obj.magic ((Obj.magic self : t).snapshotByInvocation) in (
-  ignore (HxMap.set_string (Obj.magic _this) (invocationIdentity : string) snapshot);
+  ignore (HxMap.set_string (Obj.magic _this) (invocationIdentity : string) (Obj.magic snapshot));
   ignore (touch (Obj.magic self) (invocationIdentity : string));
   while HxArray.length ((Obj.magic self : t).invocationOrder) > (Obj.magic self : t).maxInvocations do ignore (let evicted = (let __array_receiver_18 = Obj.magic ((Obj.magic self : t).invocationOrder) in HxArray.shift __array_receiver_18 () : string) in if evicted != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).snapshotByInvocation) in HxMap.remove_string (Obj.magic _this) (evicted : string)) else ()) done
 )))

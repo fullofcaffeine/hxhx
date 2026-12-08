@@ -9,7 +9,7 @@ let signatureFromTypes = fun types result -> (try (
   let signature = ref (Obj.magic result) in let index = ref (HxArray.length types) in (
     ignore (while !index > 0 do ignore ((
       ignore (index := HxInt.sub (!index) 1);
-      let __assign_15 = Obj.magic (let __enum_arg_18 = Obj.magic (let __array_read_receiver_16 = types in let __array_read_index_17 = !index in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17) in let __enum_arg_19 = Obj.magic (!signature) in Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (Stdlib.Sys.opaque_identity __enum_arg_18, __enum_arg_19)) in (
+      let __assign_15 = Obj.magic (let __enum_arg_18 = Obj.magic (let __array_read_receiver_16 = types in let __array_read_index_17 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17)))) in let __enum_arg_19 = Obj.magic (!signature) in Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (Stdlib.Sys.opaque_identity __enum_arg_18, __enum_arg_19)) in (
         signature := __assign_15;
         __assign_15
       )
@@ -22,7 +22,7 @@ let signatureFromTypes = fun types result -> (try (
 let signatureFromParameters = fun parameters result -> (try Obj.repr ((
   ignore (if HxArray.length parameters = 0 then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
   let types = Obj.magic (let __arr_1 = HxArray.create () in __arr_1) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_2 = parameters in let __array_read_index_3 = !_g in HxArray.get (Obj.magic __array_read_receiver_2) __array_read_index_3) in (
+    ignore (while !_g < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_2 = parameters in let __array_read_index_3 = !_g in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2) __array_read_index_3)))) in (
       ignore (let __old_4 = !_g in let __new_5 = HxInt.add __old_4 1 in (
         ignore (_g := __new_5);
         __new_5
@@ -33,10 +33,10 @@ let signatureFromParameters = fun parameters result -> (try Obj.repr ((
           | Reflaxe_ocaml_ast_OcamlConst.CFloat _ -> 1
           | Reflaxe_ocaml_ast_OcamlConst.CString _ -> 2
           | Reflaxe_ocaml_ast_OcamlConst.CBool _ -> 3
-          | Reflaxe_ocaml_ast_OcamlConst.CUnit -> 4) = 4 then ignore (let __array_receiver_6 = Obj.magic types in let __array_arg_0_7 = Obj.magic (let __enum_arg_8 = ("unit" : string) in Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent (Stdlib.Sys.opaque_identity __enum_arg_8)) in HxArray.push __array_receiver_6 __array_arg_0_7) else Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)))
+          | Reflaxe_ocaml_ast_OcamlConst.CUnit -> 4) = 4 then ignore (let __array_receiver_6 = Obj.magic types in let __array_arg_0_7 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (Obj.magic (let __enum_arg_8 = ("unit" : string) in Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent (Stdlib.Sys.opaque_identity __enum_arg_8))))) in HxArray.push __array_receiver_6 __array_arg_0_7) else Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)))
         | Reflaxe_ocaml_ast_OcamlPat.PAnnot (_p0, _p1) -> ignore ((
           ignore _p0;
-          let _g3 = Obj.magic _p1 in let hx_type = Obj.magic _g3 in let __array_receiver_9 = Obj.magic types in let __array_arg_0_10 = Obj.magic hx_type in HxArray.push __array_receiver_9 __array_arg_0_10
+          let _g3 = Obj.magic _p1 in let hx_type = Obj.magic _g3 in let __array_receiver_9 = Obj.magic types in let __array_arg_0_10 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (Obj.magic hx_type))) in HxArray.push __array_receiver_9 __array_arg_0_10
         ))
         | _ -> Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null))
     )) done);

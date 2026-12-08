@@ -53,7 +53,7 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -68,7 +68,7 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -118,11 +118,14 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
         )
       )
     )
-    | HxExpr.ESwitch (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
+    | HxExpr.ESwitch (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let _g2 = Obj.magic _p2 in let scrutinee = Obj.magic _g in let expressions = Obj.magic _g2 in let __assign_41 = expressionNeedsValueSlot (Obj.magic scrutinee) || expressionListNeedsValueSlot (Obj.magic expressions) in (
-        tempResult := __assign_41;
-        __assign_41
+      let _g2 = Obj.magic _p2 in (
+        ignore _p3;
+        let scrutinee = Obj.magic _g in let expressions = Obj.magic _g2 in let __assign_41 = expressionNeedsValueSlot (Obj.magic scrutinee) || expressionListNeedsValueSlot (Obj.magic expressions) in (
+          tempResult := __assign_41;
+          __assign_41
+        )
       )
     )
     | HxExpr.ENew (_p0, _p1) -> (
@@ -141,7 +144,7 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -156,7 +159,7 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -200,7 +203,7 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -215,7 +218,7 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -308,7 +311,7 @@ let rec expressionNeedsValueSlot = fun expression -> let tempResult = ref (false
 and expressionListNeedsValueSlot = fun expressions -> (try (
   ignore (if expressions == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length expressions do ignore (let expression = Obj.magic (let __array_read_receiver_67 = expressions in let __array_read_index_68 = !_g in HxArray.get (Obj.magic __array_read_receiver_67) __array_read_index_68) in (
+    ignore (while !_g < HxArray.length expressions do ignore (let expression = Obj.magic (let __array_read_receiver_67 = expressions in let __array_read_index_68 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_67) __array_read_index_68)))) in (
       ignore (let __old_69 = !_g in let __new_70 = HxInt.add __old_69 1 in (
         ignore (_g := __new_70);
         __new_70
@@ -323,7 +326,7 @@ and expressionListNeedsValueSlot = fun expressions -> (try (
 let rec statementListNeedsValueSlot = fun statements -> (try (
   ignore (if statements == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length statements do ignore (let statement = Obj.magic (let __array_read_receiver_6 = statements in let __array_read_index_7 = !_g in HxArray.get (Obj.magic __array_read_receiver_6) __array_read_index_7) in (
+    ignore (while !_g < HxArray.length statements do ignore (let statement = Obj.magic (let __array_read_receiver_6 = statements in let __array_read_index_7 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_6) __array_read_index_7)))) in (
       ignore (let __old_8 = !_g in let __new_9 = HxInt.add __old_8 1 in (
         ignore (_g := __new_9);
         __new_9

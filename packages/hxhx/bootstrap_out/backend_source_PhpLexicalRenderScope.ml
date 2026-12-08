@@ -118,7 +118,7 @@ let copyTargetTypeHints = fun self () -> let out = Obj.magic (HxMap.create_strin
       ignore (_g := __new_73);
       __new_73
     ));
-    let key = (Obj.obj (HxAnon.get local "targetName") : string) in let value = (Obj.obj (HxAnon.get local "targetTypeHint") : string) in HxMap.set_string (Obj.magic out) (key : string) value
+    let key = (Obj.obj (HxAnon.get local "targetName") : string) in let value = (Obj.obj (HxAnon.get local "targetTypeHint") : string) in HxMap.set_string (Obj.magic out) (key : string) (value : string)
   )) done);
   out
 )
@@ -143,20 +143,20 @@ let copyLocalMap = fun values -> let out = Obj.magic (HxMap.create_string ()) in
 )
 
 let copyExprMap = fun values -> let out = Obj.magic (HxMap.create_string ()) in (
-  ignore (if let __map_eq_left_90 = values in let __map_eq_right_91 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_90 != Obj.repr __map_eq_right_91 then ignore (let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic values))) in while let __iterator_receiver_92 = _g in HxIterator.hasNext __iterator_receiver_92 do ignore (let _g2 = let __iterator_receiver_93 = _g in HxIterator.next __iterator_receiver_93 in let name = (let __structural_receiver_94 = _g2 in Stdlib.fst __structural_receiver_94 : string) in let expression = Obj.magic (let __structural_receiver_95 = _g2 in Stdlib.snd __structural_receiver_95) in HxMap.set_string (Obj.magic out) (name : string) expression) done) else ());
+  ignore (if let __map_eq_left_90 = values in let __map_eq_right_91 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_90 != Obj.repr __map_eq_right_91 then ignore (let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic values))) in while let __iterator_receiver_92 = _g in HxIterator.hasNext __iterator_receiver_92 do ignore (let _g2 = let __iterator_receiver_93 = _g in HxIterator.next __iterator_receiver_93 in let name = (let __structural_receiver_94 = _g2 in Stdlib.fst __structural_receiver_94 : string) in let expression = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (let __structural_receiver_95 = _g2 in Stdlib.snd __structural_receiver_95)))) in HxMap.set_string (Obj.magic out) (name : string) (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic expression))))) done) else ());
   out
 )
 
 let copyInitializers = fun self () -> copyExprMap (Obj.magic ((Obj.magic self : t).initializers))
 
 let copyBoolMap = fun values -> let out = Obj.magic (HxMap.create_string ()) in (
-  ignore (if let __map_eq_left_96 = values in let __map_eq_right_97 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_96 != Obj.repr __map_eq_right_97 then ignore (let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic values))) in while let __iterator_receiver_98 = _g in HxIterator.hasNext __iterator_receiver_98 do ignore (let _g2 = let __iterator_receiver_99 = _g in HxIterator.next __iterator_receiver_99 in let name = (let __structural_receiver_100 = _g2 in Stdlib.fst __structural_receiver_100 : string) in let enabled = let __structural_receiver_101 = _g2 in Stdlib.snd __structural_receiver_101 in HxMap.set_string (Obj.magic out) (name : string) enabled) done) else ());
+  ignore (if let __map_eq_left_96 = values in let __map_eq_right_97 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_96 != Obj.repr __map_eq_right_97 then ignore (let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic values))) in while let __iterator_receiver_98 = _g in HxIterator.hasNext __iterator_receiver_98 do ignore (let _g2 = let __iterator_receiver_99 = _g in HxIterator.next __iterator_receiver_99 in let name = (let __structural_receiver_100 = _g2 in Stdlib.fst __structural_receiver_100 : string) in let enabled = let __nullable_bool_102 = Obj.repr (let __structural_receiver_101 = _g2 in Stdlib.snd __structural_receiver_101) in if __nullable_bool_102 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_102 in HxMap.set_string (Obj.magic out) (name : string) (Obj.magic (HxRuntime.box_bool enabled))) done) else ());
   out
 )
 
-let sortedBoolKeys = fun values -> let _g = Obj.magic (let __represented_array_102 = HxArray.create () in __represented_array_102) in let _g1 = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic values))) in (
-  ignore (while let __iterator_receiver_103 = _g1 in HxIterator.hasNext __iterator_receiver_103 do ignore (let _g2 = let __iterator_receiver_104 = _g1 in HxIterator.next __iterator_receiver_104 in let name = (let __structural_receiver_105 = _g2 in Stdlib.fst __structural_receiver_105 : string) in let enabled = let __structural_receiver_106 = _g2 in Stdlib.snd __structural_receiver_106 in if enabled then ignore (let __array_receiver_107 = Obj.magic _g in let __array_arg_0_108 = (name : string) in HxArray.push __array_receiver_107 __array_arg_0_108) else ()) done);
-  ignore (let __array_receiver_109 = Obj.magic _g in let __array_arg_0_110 = fun left right -> let __reflect_arg_0_111 = left in let __reflect_arg_1_112 = right in (fun (__reflect_left_113 : string) (__reflect_right_114 : string) -> let __reflect_left_null_115 = HxString.isNull __reflect_left_113 in let __reflect_right_null_116 = HxString.isNull __reflect_right_114 in if __reflect_left_null_115 && __reflect_right_null_116 then 0 else if __reflect_left_null_115 || __reflect_right_null_116 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_113 < __reflect_right_114 then -1 else if __reflect_left_113 > __reflect_right_114 then 1 else 0) __reflect_arg_0_111 __reflect_arg_1_112 in HxArray.sort __array_receiver_109 __array_arg_0_110);
+let sortedBoolKeys = fun values -> let _g = Obj.magic (let __represented_array_103 = HxArray.create () in __represented_array_103) in let _g1 = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic values))) in (
+  ignore (while let __iterator_receiver_104 = _g1 in HxIterator.hasNext __iterator_receiver_104 do ignore (let _g2 = let __iterator_receiver_105 = _g1 in HxIterator.next __iterator_receiver_105 in let name = (let __structural_receiver_106 = _g2 in Stdlib.fst __structural_receiver_106 : string) in let enabled = let __nullable_bool_108 = Obj.repr (let __structural_receiver_107 = _g2 in Stdlib.snd __structural_receiver_107) in if __nullable_bool_108 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_108 in if enabled then ignore (let __array_receiver_109 = Obj.magic _g in let __array_arg_0_110 = (name : string) in HxArray.push __array_receiver_109 __array_arg_0_110) else ()) done);
+  ignore (let __array_receiver_111 = Obj.magic _g in let __array_arg_0_112 = fun left right -> let __reflect_arg_0_113 = left in let __reflect_arg_1_114 = right in (fun (__reflect_left_115 : string) (__reflect_right_116 : string) -> let __reflect_left_null_117 = HxString.isNull __reflect_left_115 in let __reflect_right_null_118 = HxString.isNull __reflect_right_116 in if __reflect_left_null_117 && __reflect_right_null_118 then 0 else if __reflect_left_null_117 || __reflect_right_null_118 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_115 < __reflect_right_116 then -1 else if __reflect_left_115 > __reflect_right_116 then 1 else 0) __reflect_arg_0_113 __reflect_arg_1_114 in HxArray.sort __array_receiver_111 __array_arg_0_112);
   _g
 )
 
@@ -165,12 +165,12 @@ let copyReferenceCaptures = fun self () -> sortedBoolKeys (Obj.magic ((Obj.magic
 let copyOptionalLambdaArguments = fun self () -> sortedBoolKeys (Obj.magic ((Obj.magic self : t).optionalLambdaArguments))
 
 let normalize = fun (value : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_121 = "" in (
-    tempResult := __assign_121;
-    __assign_121
-  ) else let __assign_122 = let __call_arg_0_123 = value in StringTools.trim __call_arg_0_123 in (
-    tempResult := __assign_122;
-    __assign_122
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_123 = "" in (
+    tempResult := __assign_123;
+    __assign_123
+  ) else let __assign_124 = let __call_arg_0_125 = value in StringTools.trim __call_arg_0_125 in (
+    tempResult := __assign_124;
+    __assign_124
   ));
   !tempResult
 ) : string)
@@ -186,8 +186,8 @@ let findLocal = fun self (targetName : string) -> let _this = Obj.magic ((Obj.ma
   Obj.magic (!tempResult)
 )
 
-let requireTargetName = fun (value : string) -> (let normalized = let __call_arg_0_117 = value in normalize __call_arg_0_117 in (
-  ignore (if (let __string_receiver_118 = normalized in HxString.length __string_receiver_118) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "PHP lexical scope requires a target local name") ["Dynamic"] else ());
+let requireTargetName = fun (value : string) -> (let normalized = let __call_arg_0_119 = value in normalize __call_arg_0_119 in (
+  ignore (if (let __string_receiver_120 = normalized in HxString.length __string_receiver_120) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "PHP lexical scope requires a target local name") ["Dynamic"] else ());
   normalized
 ) : string)
 
@@ -196,18 +196,18 @@ let requireActiveLocal = fun self (targetName : string) -> let normalized = let 
   normalized
 )
 
-let requireIdentity = fun (value : string) -> (let normalized = let __call_arg_0_119 = value in normalize __call_arg_0_119 in (
-  ignore (if (let __string_receiver_120 = normalized in HxString.length __string_receiver_120) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "PHP lexical scope requires a non-empty semantic identity") ["Dynamic"] else ());
+let requireIdentity = fun (value : string) -> (let normalized = let __call_arg_0_121 = value in normalize __call_arg_0_121 in (
+  ignore (if (let __string_receiver_122 = normalized in HxString.length __string_receiver_122) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "PHP lexical scope requires a non-empty semantic identity") ["Dynamic"] else ());
   normalized
 ) : string)
 
-let normalizeNullable = fun (value : string) -> (let normalized = let __call_arg_0_124 = value in normalize __call_arg_0_124 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if (let __string_receiver_125 = normalized in HxString.length __string_receiver_125) = 0 then let __assign_126 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_126;
-    __assign_126
-  ) else let __assign_127 = Obj.magic (normalized : string) in (
-    tempResult := __assign_127;
-    __assign_127
+let normalizeNullable = fun (value : string) -> (let normalized = let __call_arg_0_126 = value in normalize __call_arg_0_126 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+  ignore (if (let __string_receiver_127 = normalized in HxString.length __string_receiver_127) = 0 then let __assign_128 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_128;
+    __assign_128
+  ) else let __assign_129 = Obj.magic (normalized : string) in (
+    tempResult := __assign_129;
+    __assign_129
   ));
   !tempResult
 ) : string)
@@ -343,18 +343,18 @@ let withTargetTypeHint = fun self (targetName : string) (targetTypeHint : string
 let withInitializer = fun self (targetName : string) (hx_initializer : HxExpr.hxexpr) -> let normalized = (requireActiveLocal (Obj.magic self) (targetName : string) : string) in (
   ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP lexical scope requires an initializer expression for " ^ HxString.toStdString normalized)) ["Dynamic"] else ());
   let nextInitializers = Obj.magic (copyExprMap (Obj.magic ((Obj.magic self : t).initializers))) in (
-    ignore (HxMap.set_string (Obj.magic nextInitializers) (normalized : string) hx_initializer);
+    ignore (HxMap.set_string (Obj.magic nextInitializers) (normalized : string) (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic hx_initializer)))));
     copyState (Obj.magic self) (Obj.magic ((Obj.magic self : t).kind)) ((Obj.magic self : t).depth) (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic nextInitializers) (Obj.magic ((Obj.magic self : t).referenceCaptures)) (Obj.magic ((Obj.magic self : t).optionalLambdaArguments)) ((Obj.magic self : t).thisValueSlot) ((Obj.magic self : t).thisCaptureName : string) ((Obj.magic self : t).preferredEnumOwnerIdentity : string)
   )
 )
 
 let withReferenceCapture = fun self (targetName : string) -> let normalized = (requireActiveLocal (Obj.magic self) (targetName : string) : string) in let nextCaptures = Obj.magic (copyBoolMap (Obj.magic ((Obj.magic self : t).referenceCaptures))) in (
-  ignore (HxMap.set_string (Obj.magic nextCaptures) (normalized : string) true);
+  ignore (HxMap.set_string (Obj.magic nextCaptures) (normalized : string) (Obj.magic (HxRuntime.box_bool true)));
   copyState (Obj.magic self) (Obj.magic ((Obj.magic self : t).kind)) ((Obj.magic self : t).depth) (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic ((Obj.magic self : t).initializers)) (Obj.magic nextCaptures) (Obj.magic ((Obj.magic self : t).optionalLambdaArguments)) ((Obj.magic self : t).thisValueSlot) ((Obj.magic self : t).thisCaptureName : string) ((Obj.magic self : t).preferredEnumOwnerIdentity : string)
 )
 
 let withOptionalLambdaArgument = fun self (targetName : string) -> let normalized = (requireActiveLocal (Obj.magic self) (targetName : string) : string) in let nextOptional = Obj.magic (copyBoolMap (Obj.magic ((Obj.magic self : t).optionalLambdaArguments))) in (
-  ignore (HxMap.set_string (Obj.magic nextOptional) (normalized : string) true);
+  ignore (HxMap.set_string (Obj.magic nextOptional) (normalized : string) (Obj.magic (HxRuntime.box_bool true)));
   copyState (Obj.magic self) (Obj.magic ((Obj.magic self : t).kind)) ((Obj.magic self : t).depth) (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic ((Obj.magic self : t).initializers)) (Obj.magic ((Obj.magic self : t).referenceCaptures)) (Obj.magic nextOptional) ((Obj.magic self : t).thisValueSlot) ((Obj.magic self : t).thisCaptureName : string) ((Obj.magic self : t).preferredEnumOwnerIdentity : string)
 )
 

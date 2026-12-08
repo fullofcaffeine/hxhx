@@ -35,7 +35,7 @@ let normalizeInputs = fun values -> let byAccess = Obj.magic (HxMap.create_strin
     ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "conditional-compilation decision contains a null definition input") ["Dynamic"] else ());
     let accessKey = (CompilerConditionalDefineInput.accessKey (Obj.magic value) () : string) in let previous = Obj.magic (HxMap.get_string (Obj.magic byAccess) (accessKey : string)) in (
       ignore (if previous != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_29 = CompilerConditionalDefineInput.getObservedInputRevision (Obj.magic previous) () in let __string_eq_right_30 = CompilerConditionalDefineInput.getObservedInputRevision (Obj.magic value) () in not (HxString.equals __string_eq_left_29 __string_eq_right_30)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_31 = "conditional-compilation decision contains conflicting observations for definition: " in let __string_part_32 = HxString.toStdString ((Obj.magic value : CompilerConditionalDefineInput.t).name) in __string_part_31 ^ __string_part_32)) ["Dynamic"] else ());
-      HxMap.set_string (Obj.magic byAccess) (accessKey : string) value
+      HxMap.set_string (Obj.magic byAccess) (accessKey : string) (Obj.magic value)
     )
   )) done) else ());
   let _g = Obj.magic (let __represented_array_33 = HxArray.create () in __represented_array_33) in let key = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic byAccess))) in (

@@ -34,61 +34,61 @@ let create = fun projection normalizeName initializerCatalog -> let self = ({ __
               ignore (_g := __new_9);
               __new_9
             ));
-            let projectedName = (TypedBackendLocalProjection.getProjectedName (Obj.magic local) () : string) in let targetName = let __call_callee_10 = normalizeName in let __call_arg_0_11 = projectedName in __call_callee_10 __call_arg_0_11 in (
-              ignore (if targetName == HxString.hx_null_string || (let __string_receiver_12 = targetName in HxString.length __string_receiver_12) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ("PHP local facts produced an empty target name for " ^ HxString.toStdString projectedName)) ["Dynamic"] else ());
+            let projectedName = (TypedBackendLocalProjection.getProjectedName (Obj.magic local) () : string) in let targetName = let __call_callee_10 = normalizeName in let __call_arg_0_12 = projectedName in (let __callable_raw_11 = Obj.repr __call_callee_10 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __call_callee_10 else invalid_arg "Cannot call null") __call_arg_0_12 in (
+              ignore (if targetName == HxString.hx_null_string || (let __string_receiver_13 = targetName in HxString.length __string_receiver_13) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ("PHP local facts produced an empty target name for " ^ HxString.toStdString projectedName)) ["Dynamic"] else ());
               let binding = Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic local) ()) in let semanticType = Obj.magic (TyLocalBinding.getType (Obj.magic binding) ()) in let tempString = ref (HxString.hx_null_string : string) in (
-                ignore (if TyType.isUnknown (Obj.magic semanticType) () || TyType.isNoNormalCompletion (Obj.magic semanticType) () then let __assign_13 = ("" : string) in (
-                  tempString := __assign_13;
-                  __assign_13
-                ) else let __assign_14 = (TyType.getCanonicalDisplay (Obj.magic semanticType) () : string) in (
+                ignore (if TyType.isUnknown (Obj.magic semanticType) () || TyType.isNoNormalCompletion (Obj.magic semanticType) () then let __assign_14 = ("" : string) in (
                   tempString := __assign_14;
                   __assign_14
+                ) else let __assign_15 = (TyType.getCanonicalDisplay (Obj.magic semanticType) () : string) in (
+                  tempString := __assign_15;
+                  __assign_15
                 ));
                 let typeHint = (!tempString : string) in let tempShortCircuit = ref (false : bool) in let tempCond = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).typeHints) in (
-                  ignore (let __assign_15 = HxMap.exists_string (Obj.magic _this) (targetName : string) in (
-                    tempCond := __assign_15;
-                    __assign_15
+                  ignore (let __assign_16 = HxMap.exists_string (Obj.magic _this) (targetName : string) in (
+                    tempCond := __assign_16;
+                    __assign_16
                   ));
                   ignore (if !tempCond then let tempLeft = ref (Obj.magic (HxRuntime.hx_null) : string) in let _this = Obj.magic ((Obj.magic self : t).typeHints) in (
-                    ignore (let __assign_16 = Obj.magic (HxMap.get_string (Obj.magic _this) (targetName : string) : string) in (
-                      tempLeft := __assign_16;
-                      __assign_16
-                    ));
-                    let __assign_17 = let __string_eq_left_18 = !tempLeft in let __string_eq_right_19 = typeHint in not (HxString.equals __string_eq_left_18 __string_eq_right_19) in (
-                      tempShortCircuit := __assign_17;
+                    ignore (let __assign_17 = Obj.magic (HxMap.get_string (Obj.magic _this) (targetName : string) : string) in (
+                      tempLeft := __assign_17;
                       __assign_17
+                    ));
+                    let __assign_18 = let __string_eq_left_19 = !tempLeft in let __string_eq_right_20 = typeHint in not (HxString.equals __string_eq_left_19 __string_eq_right_20) in (
+                      tempShortCircuit := __assign_18;
+                      __assign_18
                     )
-                  ) else let __assign_20 = false in (
-                    tempShortCircuit := __assign_20;
-                    __assign_20
+                  ) else let __assign_21 = false in (
+                    tempShortCircuit := __assign_21;
+                    __assign_21
                   ));
                   ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr ("PHP local facts contain conflicting types for target local " ^ HxString.toStdString targetName)) ["Dynamic"] else ());
                   let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic self : t).locals) in (
-                    ignore (while !_g2 < HxArray.length _g3 do ignore (let fact = let __array_read_receiver_21 = _g3 in let __array_read_index_22 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22 in (
-                      ignore (let __old_23 = !_g2 in let __new_24 = HxInt.add __old_23 1 in (
-                        ignore (_g2 := __new_24);
-                        __new_24
+                    ignore (while !_g2 < HxArray.length _g3 do ignore (let fact = let __array_read_receiver_22 = _g3 in let __array_read_index_23 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23 in (
+                      ignore (let __old_24 = !_g2 in let __new_25 = HxInt.add __old_24 1 in (
+                        ignore (_g2 := __new_25);
+                        __new_25
                       ));
-                      if (let __string_eq_left_25 = Obj.obj (HxAnon.get fact "targetName") in let __string_eq_right_26 = targetName in HxString.equals __string_eq_left_25 __string_eq_right_26) && (let __string_eq_left_27 = Obj.obj (HxAnon.get fact "bindingIdentity") in let __string_eq_right_28 = TyLocalId.getCanonicalKey (Obj.magic (TyLocalBinding.getIdentity (Obj.magic binding) ())) () in not (HxString.equals __string_eq_left_27 __string_eq_right_28)) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP local facts contain conflicting exact locals for target name " ^ HxString.toStdString targetName)) ["Dynamic"] else ()
+                      if (let __string_eq_left_26 = Obj.obj (HxAnon.get fact "targetName") in let __string_eq_right_27 = targetName in HxString.equals __string_eq_left_26 __string_eq_right_27) && (let __string_eq_left_28 = Obj.obj (HxAnon.get fact "bindingIdentity") in let __string_eq_right_29 = TyLocalId.getCanonicalKey (Obj.magic (TyLocalBinding.getIdentity (Obj.magic binding) ())) () in not (HxString.equals __string_eq_left_28 __string_eq_right_29)) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP local facts contain conflicting exact locals for target name " ^ HxString.toStdString targetName)) ["Dynamic"] else ()
                     )) done);
-                    ignore (let __array_receiver_29 = Obj.magic ((Obj.magic self : t).locals) in let __array_arg_0_30 = let __anon_31 = HxAnon.create () in (
-                      ignore (HxAnon.set __anon_31 "projectedName" (Obj.repr projectedName));
-                      ignore (HxAnon.set __anon_31 "targetName" (Obj.repr targetName));
-                      ignore (HxAnon.set __anon_31 "bindingIdentity" (Obj.repr (TyLocalId.getCanonicalKey (Obj.magic (TyLocalBinding.getIdentity (Obj.magic binding) ())) ())));
-                      ignore (HxAnon.set __anon_31 "sourceName" (Obj.repr (TyLocalBinding.getSourceName (Obj.magic binding) ())));
-                      ignore (HxAnon.set __anon_31 "semanticType" (Obj.repr semanticType));
-                      ignore (HxAnon.set __anon_31 "typeIdentity" (Obj.repr (TyType.getSemanticKey (Obj.magic semanticType) ())));
-                      ignore (HxAnon.set __anon_31 "typeDisplay" (Obj.repr (TyType.getCanonicalDisplay (Obj.magic semanticType) ())));
-                      ignore (HxAnon.set __anon_31 "declarationKind" (HxEnum.box_if_needed "TyLocalDeclarationKind" (Obj.repr (TyLocalBinding.getKind (Obj.magic binding) ()))));
-                      __anon_31
-                    ) in HxArray.push __array_receiver_29 __array_arg_0_30);
-                    let _this = Obj.magic ((Obj.magic self : t).typeHints) in HxMap.set_string (Obj.magic _this) (targetName : string) typeHint
+                    ignore (let __array_receiver_30 = Obj.magic ((Obj.magic self : t).locals) in let __array_arg_0_31 = let __anon_32 = HxAnon.create () in (
+                      ignore (HxAnon.set __anon_32 "projectedName" (Obj.repr projectedName));
+                      ignore (HxAnon.set __anon_32 "targetName" (Obj.repr targetName));
+                      ignore (HxAnon.set __anon_32 "bindingIdentity" (Obj.repr (TyLocalId.getCanonicalKey (Obj.magic (TyLocalBinding.getIdentity (Obj.magic binding) ())) ())));
+                      ignore (HxAnon.set __anon_32 "sourceName" (Obj.repr (TyLocalBinding.getSourceName (Obj.magic binding) ())));
+                      ignore (HxAnon.set __anon_32 "semanticType" (Obj.repr semanticType));
+                      ignore (HxAnon.set __anon_32 "typeIdentity" (Obj.repr (TyType.getSemanticKey (Obj.magic semanticType) ())));
+                      ignore (HxAnon.set __anon_32 "typeDisplay" (Obj.repr (TyType.getCanonicalDisplay (Obj.magic semanticType) ())));
+                      ignore (HxAnon.set __anon_32 "declarationKind" (HxEnum.box_if_needed "TyLocalDeclarationKind" (Obj.repr (TyLocalBinding.getKind (Obj.magic binding) ()))));
+                      __anon_32
+                    ) in HxArray.push __array_receiver_30 __array_arg_0_31);
+                    let _this = Obj.magic ((Obj.magic self : t).typeHints) in HxMap.set_string (Obj.magic _this) (targetName : string) (typeHint : string)
                   )
                 )
               )
             )
           )) done);
-          let __array_receiver_32 = Obj.magic ((Obj.magic self : t).locals) in let __array_arg_0_33 = fun left right -> let __reflect_arg_0_34 = Obj.obj (HxAnon.get left "bindingIdentity") in let __reflect_arg_1_35 = Obj.obj (HxAnon.get right "bindingIdentity") in (fun (__reflect_left_36 : string) (__reflect_right_37 : string) -> let __reflect_left_null_38 = HxString.isNull __reflect_left_36 in let __reflect_right_null_39 = HxString.isNull __reflect_right_37 in if __reflect_left_null_38 && __reflect_right_null_39 then 0 else if __reflect_left_null_38 || __reflect_right_null_39 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_36 < __reflect_right_37 then -1 else if __reflect_left_36 > __reflect_right_37 then 1 else 0) __reflect_arg_0_34 __reflect_arg_1_35 in HxArray.sort __array_receiver_32 __array_arg_0_33
+          let __array_receiver_33 = Obj.magic ((Obj.magic self : t).locals) in let __array_arg_0_34 = fun left right -> let __reflect_arg_0_35 = Obj.obj (HxAnon.get left "bindingIdentity") in let __reflect_arg_1_36 = Obj.obj (HxAnon.get right "bindingIdentity") in (fun (__reflect_left_37 : string) (__reflect_right_38 : string) -> let __reflect_left_null_39 = HxString.isNull __reflect_left_37 in let __reflect_right_null_40 = HxString.isNull __reflect_right_38 in if __reflect_left_null_39 && __reflect_right_null_40 then 0 else if __reflect_left_null_39 || __reflect_right_null_40 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_37 < __reflect_right_38 then -1 else if __reflect_left_37 > __reflect_right_38 then 1 else 0) __reflect_arg_0_35 __reflect_arg_1_36 in HxArray.sort __array_receiver_33 __array_arg_0_34
         )
       )
     )
@@ -99,31 +99,31 @@ let create = fun projection normalizeName initializerCatalog -> let self = ({ __
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.source.PhpFunctionLocalFacts"; locals = Obj.magic HxRuntime.hx_null; typeHints = Obj.magic HxRuntime.hx_null } : t)
 
 let copyTypeHints = fun self () -> let copy = Obj.magic (HxMap.create_string ()) in let _this = Obj.magic ((Obj.magic self : t).typeHints) in let tempKeyValueIterator = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic _this))) in let _g = tempKeyValueIterator in (
-  ignore (while let __iterator_receiver_47 = _g in HxIterator.hasNext __iterator_receiver_47 do ignore (let _g2 = let __iterator_receiver_48 = _g in HxIterator.next __iterator_receiver_48 in let name = (let __structural_receiver_49 = _g2 in Stdlib.fst __structural_receiver_49 : string) in let typeHint = (let __structural_receiver_50 = _g2 in Stdlib.snd __structural_receiver_50 : string) in HxMap.set_string (Obj.magic copy) (name : string) typeHint) done);
+  ignore (while let __iterator_receiver_48 = _g in HxIterator.hasNext __iterator_receiver_48 do ignore (let _g2 = let __iterator_receiver_49 = _g in HxIterator.next __iterator_receiver_49 in let name = (let __structural_receiver_50 = _g2 in Stdlib.fst __structural_receiver_50 : string) in let typeHint = (let __structural_receiver_51 = _g2 in Stdlib.snd __structural_receiver_51 : string) in HxMap.set_string (Obj.magic copy) (name : string) (typeHint : string)) done);
   copy
 )
 
 let fromCatalog = fun catalog normalizeName -> create (Obj.magic (Obj.magic (HxRuntime.hx_null))) normalizeName (Obj.magic catalog)
 
-let copyLocal = fun fact -> let __anon_51 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_51 "projectedName" (Obj.repr (Obj.obj (HxAnon.get fact "projectedName"))));
-  ignore (HxAnon.set __anon_51 "targetName" (Obj.repr (Obj.obj (HxAnon.get fact "targetName"))));
-  ignore (HxAnon.set __anon_51 "bindingIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "bindingIdentity"))));
-  ignore (HxAnon.set __anon_51 "sourceName" (Obj.repr (Obj.obj (HxAnon.get fact "sourceName"))));
-  ignore (HxAnon.set __anon_51 "semanticType" (Obj.repr (Obj.obj (HxAnon.get fact "semanticType"))));
-  ignore (HxAnon.set __anon_51 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "typeIdentity"))));
-  ignore (HxAnon.set __anon_51 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get fact "typeDisplay"))));
-  ignore (HxAnon.set __anon_51 "declarationKind" (HxEnum.box_if_needed "TyLocalDeclarationKind" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyLocalDeclarationKind" (HxAnon.get fact "declarationKind"))))));
-  __anon_51
+let copyLocal = fun fact -> let __anon_52 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_52 "projectedName" (Obj.repr (Obj.obj (HxAnon.get fact "projectedName"))));
+  ignore (HxAnon.set __anon_52 "targetName" (Obj.repr (Obj.obj (HxAnon.get fact "targetName"))));
+  ignore (HxAnon.set __anon_52 "bindingIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "bindingIdentity"))));
+  ignore (HxAnon.set __anon_52 "sourceName" (Obj.repr (Obj.obj (HxAnon.get fact "sourceName"))));
+  ignore (HxAnon.set __anon_52 "semanticType" (Obj.repr (Obj.obj (HxAnon.get fact "semanticType"))));
+  ignore (HxAnon.set __anon_52 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "typeIdentity"))));
+  ignore (HxAnon.set __anon_52 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get fact "typeDisplay"))));
+  ignore (HxAnon.set __anon_52 "declarationKind" (HxEnum.box_if_needed "TyLocalDeclarationKind" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyLocalDeclarationKind" (HxAnon.get fact "declarationKind"))))));
+  __anon_52
 )
 
-let copyLocals = fun self () -> let _g = Obj.magic (let __arr_40 = HxArray.create () in __arr_40) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).locals) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let fact = let __array_read_receiver_41 = _g2 in let __array_read_index_42 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42 in (
-    ignore (let __old_43 = !_g1 in let __new_44 = HxInt.add __old_43 1 in (
-      ignore (_g1 := __new_44);
-      __new_44
+let copyLocals = fun self () -> let _g = Obj.magic (let __arr_41 = HxArray.create () in __arr_41) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).locals) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let fact = let __array_read_receiver_42 = _g2 in let __array_read_index_43 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_42) __array_read_index_43 in (
+    ignore (let __old_44 = !_g1 in let __new_45 = HxInt.add __old_44 1 in (
+      ignore (_g1 := __new_45);
+      __new_45
     ));
-    let __array_receiver_45 = Obj.magic _g in let __array_arg_0_46 = copyLocal fact in HxArray.push __array_receiver_45 __array_arg_0_46
+    let __array_receiver_46 = Obj.magic _g in let __array_arg_0_47 = copyLocal fact in HxArray.push __array_receiver_46 __array_arg_0_47
   )) done);
   _g
 )

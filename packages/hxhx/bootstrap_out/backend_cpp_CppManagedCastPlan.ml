@@ -102,7 +102,7 @@ let rec storageType = fun self (hx_type : TyType.t) (visiting : bool HxMap.strin
         )
         | TypedBackendClassSemanticFacts.AbstractValue _p0 -> let _g2 = Obj.magic _p0 in let underlying = Obj.magic _g2 in (
           ignore (if HxMap.exists_string (Obj.magic visiting) (name : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed cast contains a cyclic abstract representation") ["Dynamic"] else ());
-          ignore (HxMap.set_string (Obj.magic visiting) (name : string) true);
+          ignore (HxMap.set_string (Obj.magic visiting) (name : string) (Obj.magic (HxRuntime.box_bool true)));
           let bindings = Obj.magic (TyTypeSubstitution.bind (Obj.magic (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ())) (Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ())) (name : string)) in let result = Obj.magic (storageType (Obj.magic self) (Obj.magic (TyTypeSubstitution.apply (Obj.magic underlying) (Obj.magic bindings))) (Obj.magic visiting)) in (
             ignore (HxMap.remove_string (Obj.magic visiting) (name : string));
             let __assign_54 = Obj.magic result in (

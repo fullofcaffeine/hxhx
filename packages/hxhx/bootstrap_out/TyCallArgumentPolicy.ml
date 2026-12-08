@@ -13,34 +13,34 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "TyCallA
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "TyCallArgumentPolicy" } : t)
 
-let isFillable = fun signature paramIndex -> Obj.obj (HxAnon.get signature "paramFillable") != Obj.magic (HxRuntime.hx_null) && paramIndex >= 0 && paramIndex < HxArray.length (Obj.obj (HxAnon.get signature "paramFillable")) && (let __array_read_receiver_19 = Obj.obj (HxAnon.get signature "paramFillable") in let __array_read_index_20 = paramIndex in HxArray.get (Obj.magic __array_read_receiver_19) __array_read_index_20)
+let isFillable = fun signature paramIndex -> Obj.obj (HxAnon.get signature "paramFillable") != Obj.magic (HxRuntime.hx_null) && paramIndex >= 0 && paramIndex < HxArray.length (Obj.obj (HxAnon.get signature "paramFillable")) && (let __array_read_receiver_27 = Obj.obj (HxAnon.get signature "paramFillable") in let __array_read_index_28 = paramIndex in HxArray.get_bool (Obj.magic __array_read_receiver_27) __array_read_index_28)
 
 let laterCompatibleParam = fun signature sourceIndex start compatibility -> (try let _g = ref start in let _g1 = Obj.obj (HxAnon.get signature "fixed") in (
-  ignore (while !_g < _g1 do ignore (let paramIndex = let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
-    ignore (_g := __new_15);
-    __old_14
+  ignore (while !_g < _g1 do ignore (let paramIndex = let __old_18 = !_g in let __new_19 = HxInt.add __old_18 1 in (
+    ignore (_g := __new_19);
+    __old_18
   ) in (
-    ignore (if let __enum_eq_left_16 = compatibility sourceIndex paramIndex in let __enum_eq_right_17 = TyCallArgumentCompatibility.Compatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_16) == HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_17) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr paramIndex)) else ());
+    ignore (if let __enum_eq_left_20 = let __typed_function_22 = compatibility in let __typed_argument_23 = sourceIndex in let __typed_argument_24 = paramIndex in (let __callable_raw_25 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_25 && (Obj.tag __callable_raw_25 = Obj.closure_tag || Obj.tag __callable_raw_25 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23 __typed_argument_24 in let __enum_eq_right_21 = TyCallArgumentCompatibility.Compatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_20) == HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_21) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr paramIndex)) else ());
     if not (isFillable signature paramIndex) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1))) else ()
   )) done);
   -1
 ) with
-  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : int) : int)
+  | HxRuntime.Hx_return __ret_26 -> (Obj.obj __ret_26 : int) : int)
 
 let paramName = fun signature paramIndex -> (try (
   ignore (if Obj.obj (HxAnon.get signature "paramNames") == Obj.magic (HxRuntime.hx_null) || paramIndex < 0 || paramIndex >= HxArray.length (Obj.obj (HxAnon.get signature "paramNames")) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "argument")) else ());
-  let name = let __call_arg_0_21 = let __array_read_receiver_22 = Obj.obj (HxAnon.get signature "paramNames") in let __array_read_index_23 = paramIndex in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23 in StringTools.trim __call_arg_0_21 in let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if (let __string_receiver_24 = name in HxString.length __string_receiver_24) = 0 then let __assign_25 = "argument" in (
-      tempResult := __assign_25;
-      __assign_25
-    ) else let __assign_26 = name in (
-      tempResult := __assign_26;
-      __assign_26
+  let name = let __call_arg_0_29 = let __array_read_receiver_30 = Obj.obj (HxAnon.get signature "paramNames") in let __array_read_index_31 = paramIndex in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31 in StringTools.trim __call_arg_0_29 in let tempResult = ref (HxString.hx_null_string : string) in (
+    ignore (if (let __string_receiver_32 = name in HxString.length __string_receiver_32) = 0 then let __assign_33 = "argument" in (
+      tempResult := __assign_33;
+      __assign_33
+    ) else let __assign_34 = name in (
+      tempResult := __assign_34;
+      __assign_34
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_27 -> (Obj.obj __ret_27 : string) : string)
+  | HxRuntime.Hx_return __ret_35 -> (Obj.obj __ret_35 : string) : string)
 
 let plan = fun signature suppliedCount preAppliedReceiverCount compatibility -> (try (
   ignore (if signature == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Stage3 call argument planning requires a declaration signature") ["Dynamic"] else ());
@@ -62,22 +62,22 @@ let plan = fun signature suppliedCount preAppliedReceiverCount compatibility -> 
           ignore (paramIndex := HxInt.add (!paramIndex) 1);
           Stdlib.raise (HxRuntime.Hx_continue)
         )) else ());
-        let current = Obj.magic (compatibility (!sourceIndex) (!paramIndex)) in (
-          ignore (if (let __enum_eq_left_8 = current in let __enum_eq_right_9 = TyCallArgumentCompatibility.Incompatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_8) == HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_9)) && isFillable signature (!paramIndex) then ignore (let later = laterCompatibleParam signature (!sourceIndex) (HxInt.add (!paramIndex) 1) compatibility in if later >= 0 then ignore ((
-            ignore (let __assign_10 = later in (
-              paramIndex := __assign_10;
-              __assign_10
+        let current = Obj.magic (let __typed_function_8 = compatibility in let __typed_argument_9 = !sourceIndex in let __typed_argument_10 = !paramIndex in (let __callable_raw_11 = Obj.repr __typed_function_8 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_8 else invalid_arg "Cannot call null") __typed_argument_9 __typed_argument_10) in (
+          ignore (if (let __enum_eq_left_12 = current in let __enum_eq_right_13 = TyCallArgumentCompatibility.Incompatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_12) == HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_13)) && isFillable signature (!paramIndex) then ignore (let later = laterCompatibleParam signature (!sourceIndex) (HxInt.add (!paramIndex) 1) compatibility in if later >= 0 then ignore ((
+            ignore (let __assign_14 = later in (
+              paramIndex := __assign_14;
+              __assign_14
             ));
             Stdlib.raise (HxRuntime.Hx_continue)
           )) else ()) else ());
-          ignore (let __assign_11 = Obj.repr (!sourceIndex) in HxArray.set (Obj.magic sourceIndices) (!paramIndex) __assign_11);
+          ignore (let __assign_15 = Obj.repr (!sourceIndex) in HxArray.set (Obj.magic sourceIndices) (!paramIndex) __assign_15);
           ignore (sourceIndex := HxInt.add (!sourceIndex) 1);
           paramIndex := HxInt.add (!paramIndex) 1
         )
       )) with
         | HxRuntime.Hx_continue -> () done);
-      let __enum_arg_12 = Obj.magic (TyCallArgumentPlan.create (Obj.magic sourceIndices) preAppliedReceiverCount (!sourceIndex)) in TyCallArgumentPlanResult.Planned (Stdlib.Sys.opaque_identity __enum_arg_12)
+      let __enum_arg_16 = Obj.magic (TyCallArgumentPlan.create (Obj.magic sourceIndices) preAppliedReceiverCount (!sourceIndex)) in TyCallArgumentPlanResult.Planned (Stdlib.Sys.opaque_identity __enum_arg_16)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_13 -> (Obj.obj __ret_13 : TyCallArgumentPlanResult.tycallargumentplanresult) : TyCallArgumentPlanResult.tycallargumentplanresult)
+  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : TyCallArgumentPlanResult.tycallargumentplanresult) : TyCallArgumentPlanResult.tycallargumentplanresult)

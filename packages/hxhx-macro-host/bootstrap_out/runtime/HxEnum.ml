@@ -14,7 +14,7 @@
    - Runtime code (typed catches, `Std.isOfType`, etc.) can then match on the
      box marker and recover the enum name safely. *)
 
-let enum_box_marker : Obj.t = Obj.repr (ref 0)
+let enum_box_marker : Obj.t = HxRuntime.enum_box_marker
 
 (* Intern table for boxed *constant* constructors.
 
@@ -116,9 +116,6 @@ let equal_variant (equal_argument : Obj.t -> Obj.t -> bool)
       in
       loop 0)
 
-let enum_eq (a : Obj.t) (b : Obj.t) : bool =
-  equal_variant HxRuntime.dynamic_equals a b
-
 (* The native compiler carries enums in named boxes, including nested payloads.
    Compare names before inspecting raw variants so equal native tags from
    different enum types cannot compare equal. Recurse only through recognized
@@ -135,3 +132,18 @@ let rec boxed_enum_eq (a : Obj.t) (b : Obj.t) : bool =
             else HxRuntime.dynamic_equals x y)
           (Obj.field a 2) (Obj.field b 2)
     | _ -> false
+
+(* Handles both raw OCaml variants (typed `Type.enumEq(A, B)`) and `HxEnum`-boxed
+   values (`Dynamic` / `Type.createEnum` / `EnumValue`). When both operands are
+   boxed, delegates to `boxed_enum_eq` so distinct enum types never compare equal;
+   when one operand is boxed and the other is a raw variant, compares the boxed
+   payload against the raw variant. *)
+let enum_eq (a : Obj.t) (b : Obj.t) : bool =
+  if is_box a && is_box b then
+    boxed_enum_eq a b
+  else if is_box a then
+    equal_variant HxRuntime.dynamic_equals (Obj.field a 2) b
+  else if is_box b then
+    equal_variant HxRuntime.dynamic_equals a (Obj.field b 2)
+  else
+    equal_variant HxRuntime.dynamic_equals a b

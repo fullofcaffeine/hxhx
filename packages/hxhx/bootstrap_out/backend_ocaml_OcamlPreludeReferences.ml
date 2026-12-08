@@ -36,13 +36,13 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.ocaml.Oca
 
 let isLocal = fun self (name : string) -> (Obj.magic self : t).locals != Obj.magic (HxRuntime.hx_null) && TypedBackendLocalCatalog.findByProjectedName (Obj.magic ((Obj.magic self : t).locals)) (name : string) != Obj.magic (HxRuntime.hx_null)
 
-let reference = fun self (name : string) -> ignore (ignore (if name != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_6 = name in HxString.length __string_receiver_6) > 0 then ignore (let this1 = (Obj.magic self : t).calls in HxMap.set_string this1 (name : string) true) else ()))
+let reference = fun self (name : string) -> ignore (ignore (if name != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_6 = name in HxString.length __string_receiver_6) > 0 then ignore (let this1 = (Obj.magic self : t).calls in HxMap.set_string this1 (name : string) (Obj.magic (HxRuntime.box_bool true))) else ()))
 
 let rec expression = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
   ignore (if node == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let enumCall = TypedExactEnumConstructorSource.decode (Obj.obj (HxEnum.unbox_or_obj "HxExpr" node)) in (
     ignore (if enumCall != Obj.magic (HxRuntime.hx_null) then let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get enumCall "arguments")) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_18 = _g1 in let __array_read_index_19 = !_g in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19) in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_18 = _g1 in let __array_read_index_19 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19)))) in (
         ignore (let __old_20 = !_g in let __new_21 = HxInt.add __old_20 1 in (
           ignore (_g := __new_21);
           __new_21
@@ -57,16 +57,16 @@ let rec expression = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
         ignore (expression (Obj.magic self) (Obj.repr (TypedExactStaticCallSource.ordinaryCall exactCall)));
         Stdlib.raise (HxRuntime.Hx_return_void)
       ) else ());
-      let methodValue = Obj.magic ((Obj.magic self : t).findMethodUse (Obj.obj (HxEnum.unbox_or_obj "HxExpr" node))) in (
-        ignore (if methodValue != Obj.magic (HxRuntime.hx_null) && (Obj.magic self : t).ownsMethod (Obj.magic methodValue) then ignore (reference (Obj.magic self) (TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic (TypedBackendMethodOccurrence.getDeclaration (Obj.magic methodValue) ())) ())) () : string)) else ());
-        ignore (if node == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (match let __enum_idx_30 = node in if __enum_idx_30 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_30 with
+      let methodValue = Obj.magic (let __typed_function_22 = (Obj.magic self : t).findMethodUse in let __typed_argument_23 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" node) in (let __callable_raw_24 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_24 && (Obj.tag __callable_raw_24 = Obj.closure_tag || Obj.tag __callable_raw_24 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23) in (
+        ignore (if methodValue != Obj.magic (HxRuntime.hx_null) && (let __typed_function_25 = (Obj.magic self : t).ownsMethod in let __typed_argument_26 = Obj.magic methodValue in (let __callable_raw_27 = Obj.repr __typed_function_25 in if Obj.is_block __callable_raw_27 && (Obj.tag __callable_raw_27 = Obj.closure_tag || Obj.tag __callable_raw_27 = Obj.infix_tag) then __typed_function_25 else invalid_arg "Cannot call null") __typed_argument_26) then ignore (reference (Obj.magic self) (TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic (TypedBackendMethodOccurrence.getDeclaration (Obj.magic methodValue) ())) ())) () : string)) else ());
+        ignore (if node == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (match let __enum_idx_36 = node in if __enum_idx_36 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_36 with
           | HxExpr.EParenthesized (_, _) -> 0
           | HxExpr.ESourceTry (_, _, _) -> 1
           | HxExpr.ESourceFor (_, _, _, _) -> 2
           | HxExpr.ELoweredControl (_, _, _, _) -> 3
           | HxExpr.ENull -> 4
           | HxExpr.EBool _ -> 5
-          | HxExpr.EString _ -> 6
+          | HxExpr.EString (_, _) -> 6
           | HxExpr.EInt _ -> 7
           | HxExpr.EFloat _ -> 8
           | HxExpr.EEnumValue _ -> 9
@@ -81,7 +81,7 @@ let rec expression = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
           | HxExpr.ELambda (_, _, _) -> 18
           | HxExpr.ETryCatchRaw _ -> 19
           | HxExpr.ESwitchRaw _ -> 20
-          | HxExpr.ESwitch (_, _, _) -> 21
+          | HxExpr.ESwitch (_, _, _, _) -> 21
           | HxExpr.ENew (_, _) -> 22
           | HxExpr.EUnop (_, _, _) -> 23
           | HxExpr.EBinop (_, _, _) -> 24
@@ -108,17 +108,17 @@ let rec expression = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
           | HxExpr.ESourceFunction (_, _, _, _) -> 45
           | HxExpr.EPrivateAccess (_, _) -> 46
           | HxExpr.ERegexLiteral (_, _) -> 47 with
-          | 12 -> ignore (let _g = (let __enum_param_23 = node in if __enum_param_23 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_23 with
-            | HxExpr.EIdent __enum_param_22 -> __enum_param_22
-            | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g : string) in if name != HxString.hx_null_string && (let __string_receiver_24 = name in HxString.length __string_receiver_24) > 0 && not (isLocal (Obj.magic self) (name : string)) then ignore (let this1 = (Obj.magic self : t).idents in (
-            ignore (HxMap.set_string this1 (name : string) true);
+          | 12 -> ignore (let _g = (let __enum_param_29 = node in if __enum_param_29 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_29 with
+            | HxExpr.EIdent __enum_param_28 -> __enum_param_28
+            | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g : string) in if name != HxString.hx_null_string && (let __string_receiver_30 = name in HxString.length __string_receiver_30) > 0 && not (isLocal (Obj.magic self) (name : string)) then ignore (let this1 = (Obj.magic self : t).idents in (
+            ignore (HxMap.set_string this1 (name : string) (Obj.magic (HxRuntime.box_bool true)));
             reference (Obj.magic self) (name : string)
           )) else ignore ())
-          | 15 -> ignore (let _g = Obj.magic (let __enum_param_26 = node in if __enum_param_26 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_26 with
-            | HxExpr.ECall (__enum_param_25, _) -> __enum_param_25
+          | 15 -> ignore (let _g = Obj.magic (let __enum_param_32 = node in if __enum_param_32 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_32 with
+            | HxExpr.ECall (__enum_param_31, _) -> __enum_param_31
             | _ -> failwith "Unexpected enum parameter") in (
-            ignore (let __enum_param_28 = node in if __enum_param_28 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_28 with
-              | HxExpr.ECall (_, __enum_param_27) -> __enum_param_27
+            ignore (let __enum_param_34 = node in if __enum_param_34 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_34 with
+              | HxExpr.ECall (_, __enum_param_33) -> __enum_param_33
               | _ -> failwith "Unexpected enum parameter");
             if (match _g with
               | HxExpr.EParenthesized (_, _) -> 0
@@ -127,7 +127,7 @@ let rec expression = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
               | HxExpr.ELoweredControl (_, _, _, _) -> 3
               | HxExpr.ENull -> 4
               | HxExpr.EBool _ -> 5
-              | HxExpr.EString _ -> 6
+              | HxExpr.EString (_, _) -> 6
               | HxExpr.EInt _ -> 7
               | HxExpr.EFloat _ -> 8
               | HxExpr.EEnumValue _ -> 9
@@ -142,7 +142,7 @@ let rec expression = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
               | HxExpr.ELambda (_, _, _) -> 18
               | HxExpr.ETryCatchRaw _ -> 19
               | HxExpr.ESwitchRaw _ -> 20
-              | HxExpr.ESwitch (_, _, _) -> 21
+              | HxExpr.ESwitch (_, _, _, _) -> 21
               | HxExpr.ENew (_, _) -> 22
               | HxExpr.EUnop (_, _, _) -> 23
               | HxExpr.EBinop (_, _, _) -> 24
@@ -169,7 +169,7 @@ let rec expression = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
               | HxExpr.ESourceFunction (_, _, _, _) -> 45
               | HxExpr.EPrivateAccess (_, _) -> 46
               | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then ignore (let _g2 = (match _g with
-              | HxExpr.EIdent __enum_param_29 -> __enum_param_29
+              | HxExpr.EIdent __enum_param_35 -> __enum_param_35
               | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g2 : string) in if isLocal (Obj.magic self) (name : string) then ignore () else ignore (reference (Obj.magic self) (Backend_ocaml_OcamlLocalCallDependency.calleeName (Obj.obj (HxEnum.unbox_or_obj "HxExpr" node)) : string))) else ignore (reference (Obj.magic self) (Backend_ocaml_OcamlLocalCallDependency.calleeName (Obj.obj (HxEnum.unbox_or_obj "HxExpr" node)) : string))
           ))
           | _ -> ignore ()));
@@ -228,20 +228,20 @@ let rec statement = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
   | HxRuntime.Hx_return_void -> ()))
 
 let ofFunction = fun projection ownsMethod2 -> let references = Obj.magic (create (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic projection) ())) (fun a0 -> TypedBackendFunctionProjection.findMethodUse projection a0) ownsMethod2) in let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic projection) ()) in let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic declaration)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_32 = _g1 in let __array_read_index_33 = !_g in HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33) in (
-    ignore (let __old_34 = !_g in let __new_35 = HxInt.add __old_34 1 in (
-      ignore (_g := __new_35);
-      __new_35
+  ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_38 = _g1 in let __array_read_index_39 = !_g in HxArray.get (Obj.magic __array_read_receiver_38) __array_read_index_39) in (
+    ignore (let __old_40 = !_g in let __new_41 = HxInt.add __old_40 1 in (
+      ignore (_g := __new_41);
+      __new_41
     ));
     let _g2 = Obj.magic (HxFunctionArg.getDefaultValue (Obj.magic argument)) in match _g2 with
       | HxDefaultValue.NoDefault -> ignore ()
       | HxDefaultValue.Default _p0 -> ignore (let _g3 = Obj.magic _p0 in let value = Obj.magic _g3 in expression (Obj.magic references) (Obj.repr value))
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getBody (Obj.magic declaration)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let statement__local = Obj.magic (let __array_read_receiver_36 = _g1 in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
-      ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
-        ignore (_g := __new_39);
-        __new_39
+    ignore (while !_g < HxArray.length _g1 do ignore (let statement__local = Obj.magic (let __array_read_receiver_42 = _g1 in let __array_read_index_43 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_42) __array_read_index_43)))) in (
+      ignore (let __old_44 = !_g in let __new_45 = HxInt.add __old_44 1 in (
+        ignore (_g := __new_45);
+        __new_45
       ));
       statement (Obj.magic references) (Obj.repr statement__local)
     )) done);
@@ -250,15 +250,15 @@ let ofFunction = fun projection ownsMethod2 -> let references = Obj.magic (creat
 )
 
 let ofInitializer = fun value hx_initializer ownsMethod2 -> let tempOcamlPreludeReferences = ref (Obj.magic (HxRuntime.hx_null) : t) in (
-  ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_40 = Obj.magic (create (Obj.magic (Obj.magic (HxRuntime.hx_null))) (fun _hx -> (
+  ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_46 = Obj.magic (create (Obj.magic (Obj.magic (HxRuntime.hx_null))) (fun _hx -> (
     ignore _hx;
     Obj.magic (HxRuntime.hx_null)
   )) ownsMethod2) in (
-    tempOcamlPreludeReferences := __assign_40;
-    __assign_40
-  ) else let __assign_41 = Obj.magic (create (Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic hx_initializer) ())) (fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse hx_initializer a0) ownsMethod2) in (
-    tempOcamlPreludeReferences := __assign_41;
-    __assign_41
+    tempOcamlPreludeReferences := __assign_46;
+    __assign_46
+  ) else let __assign_47 = Obj.magic (create (Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic hx_initializer) ())) (fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse hx_initializer a0) ownsMethod2) in (
+    tempOcamlPreludeReferences := __assign_47;
+    __assign_47
   ));
   let references = Obj.magic (!tempOcamlPreludeReferences) in (
     ignore (expression (Obj.magic references) value);

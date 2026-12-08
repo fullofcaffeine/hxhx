@@ -219,7 +219,7 @@ and writeObject = fun self (value : Obj.t) (fields : string HxArray.t) -> ignore
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
-let print = fun o replacer2 space -> let printer = Obj.magic (create (Obj.repr replacer2) (space : string)) in (
+let print = fun o replacer2 space -> let printer = Obj.magic (create replacer2 (space : string)) in (
   ignore (writeValue (Obj.magic printer) (Obj.repr "") o);
   StringBuf.toString (Obj.magic ((Obj.magic printer : t).buffer)) ()
 )

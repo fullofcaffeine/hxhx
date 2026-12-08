@@ -31,7 +31,7 @@ let boolTextType = fun hx_type underlying -> (try (
         ));
         ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in (
-          ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
+          ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
           let __assign_13 = Obj.magic (TyType.unwrapNull (Obj.magic backing) ()) in (
             current := __assign_13;
             __assign_13
@@ -67,8 +67,9 @@ let rec nonNullText = fun expr -> let tempResult = ref (false : bool) in (
         __assign_20
       )
     )
-    | HxExpr.EString _p0 -> (
+    | HxExpr.EString (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_21 = true in (
         tempResult := __assign_21;
         __assign_21

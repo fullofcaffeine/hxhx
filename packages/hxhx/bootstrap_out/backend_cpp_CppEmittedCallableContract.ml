@@ -353,7 +353,7 @@ let storageType = fun self () -> let _g = Obj.magic (let __represented_array_48 
       ));
       let __array_receiver_59 = Obj.magic types in let __array_arg_0_60 = ((Obj.magic parameter : cppcallabletrailingparameter_t).cppType : string) in HxArray.push __array_receiver_59 __array_arg_0_60
     )) done);
-    let __string_part_61 = "std::function<" in let __string_part_62 = HxString.toStdString ((Obj.magic self : t).returnType) in let __string_part_63 = "(" in let __string_part_64 = HxString.toStdString (HxArray.join types ", " (fun x -> x)) in let __string_part_65 = ")>" in (((__string_part_61 ^ __string_part_62) ^ __string_part_63) ^ __string_part_64) ^ __string_part_65
+    let __string_part_61 = "std::function<" in let __string_part_62 = HxString.toStdString ((Obj.magic self : t).returnType) in let __string_part_63 = "(" in let __string_part_64 = HxString.toStdString (HxArray.join types ", " (HxString.toStdString)) in let __string_part_65 = ")>" in (((__string_part_61 ^ __string_part_62) ^ __string_part_63) ^ __string_part_64) ^ __string_part_65
   )
 )
 

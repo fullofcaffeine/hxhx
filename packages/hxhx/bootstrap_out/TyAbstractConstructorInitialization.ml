@@ -26,10 +26,10 @@ let create = fun filePath2 -> let self = ({ __hx_type = HxType.instance_marker "
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "TyAbstractConstructorInitialization"; filePath = HxString.hx_null_string; nested = false; runtimeNames = Obj.magic HxRuntime.hx_null } : t)
 
-let scoped = fun self (walk : unit -> Obj.t) -> let this1 = (Obj.magic self : t).runtimeNames in let tempMap = HxMap.copy_string this1 in let result = walk () in (
-  ignore (let __assign_5 = tempMap in (
-    (Obj.magic self : t).runtimeNames <- __assign_5;
-    __assign_5
+let scoped = fun self (walk : unit -> Obj.t) -> let this1 = (Obj.magic self : t).runtimeNames in let tempMap = HxMap.copy_string this1 in let result = let __typed_function_5 = walk in let __typed_argument_6 = () in (let __callable_raw_7 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_7 && (Obj.tag __callable_raw_7 = Obj.closure_tag || Obj.tag __callable_raw_7 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6 in (
+  ignore (let __assign_8 = tempMap in (
+    (Obj.magic self : t).runtimeNames <- __assign_8;
+    __assign_8
   ));
   result
 )
@@ -38,15 +38,15 @@ let fail = fun self (pos : HxPos.t) -> (try (
   ignore (if (Obj.magic self : t).nested then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create ((Obj.magic self : t).filePath : string) (Obj.magic pos) ("Missing this = value" : string))) ["Dynamic"]
 ) with
-  | HxRuntime.Hx_return __ret_6 -> (Obj.obj __ret_6 : bool) : bool)
+  | HxRuntime.Hx_return __ret_9 -> (Obj.obj __ret_9 : bool) : bool)
 
 let ends = fun self (assigned : bool) -> let tempResult = ref (false : bool) in (
-  ignore (if (Obj.magic self : t).nested then let __assign_7 = assigned in (
-    tempResult := __assign_7;
-    __assign_7
-  ) else let __assign_8 = true in (
-    tempResult := __assign_8;
-    __assign_8
+  ignore (if (Obj.magic self : t).nested then let __assign_10 = assigned in (
+    tempResult := __assign_10;
+    __assign_10
+  ) else let __assign_11 = true in (
+    tempResult := __assign_11;
+    __assign_11
   ));
   !tempResult
 )
@@ -56,21 +56,21 @@ let notUnrolled = fun self (e : HxExpr.hxexpr) -> let tempResult = ref (false : 
     | HxExpr.EParenthesized (_p0, _p1) -> (
       ignore _p0;
       ignore _p1;
-      let __assign_68 = true in (
-        tempResult := __assign_68;
-        __assign_68
+      let __assign_71 = true in (
+        tempResult := __assign_71;
+        __assign_71
       )
     )
     | HxExpr.EInt _p0 -> (
       ignore _p0;
-      let __assign_69 = false in (
-        tempResult := __assign_69;
-        __assign_69
+      let __assign_72 = false in (
+        tempResult := __assign_72;
+        __assign_72
       )
     )
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let this1 = (Obj.magic self : t).runtimeNames in let __assign_70 = HxMap.exists_string this1 (name : string) in (
-      tempResult := __assign_70;
-      __assign_70
+    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let this1 = (Obj.magic self : t).runtimeNames in let __assign_73 = HxMap.exists_string this1 (name : string) in (
+      tempResult := __assign_73;
+      __assign_73
     )
     | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
       ignore _p1;
@@ -86,7 +86,7 @@ let notUnrolled = fun self (e : HxExpr.hxexpr) -> let tempResult = ref (false : 
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -101,7 +101,7 @@ let notUnrolled = fun self (e : HxExpr.hxexpr) -> let tempResult = ref (false : 
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -129,50 +129,50 @@ let notUnrolled = fun self (e : HxExpr.hxexpr) -> let tempResult = ref (false : 
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 7 then (
         ignore (match _g2 with
-          | HxExpr.EInt __enum_param_71 -> __enum_param_71
+          | HxExpr.EInt __enum_param_74 -> __enum_param_74
           | _ -> failwith "Unexpected enum parameter");
-        let __assign_72 = false in (
-          tempResult := __assign_72;
-          __assign_72
+        let __assign_75 = false in (
+          tempResult := __assign_75;
+          __assign_75
         )
-      ) else let __assign_73 = true in (
-        tempResult := __assign_73;
-        __assign_73
-      ) else let __assign_74 = true in (
-        tempResult := __assign_74;
-        __assign_74
+      ) else let __assign_76 = true in (
+        tempResult := __assign_76;
+        __assign_76
+      ) else let __assign_77 = true in (
+        tempResult := __assign_77;
+        __assign_77
       )
     )
     | HxExpr.EBinop (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
-      let __assign_75 = true in (
-        tempResult := __assign_75;
-        __assign_75
+      let __assign_78 = true in (
+        tempResult := __assign_78;
+        __assign_78
       )
     )
     | HxExpr.ETernary (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
-      let __assign_76 = true in (
-        tempResult := __assign_76;
-        __assign_76
+      let __assign_79 = true in (
+        tempResult := __assign_79;
+        __assign_79
       )
     )
-    | _ -> let __assign_67 = false in (
-      tempResult := __assign_67;
-      __assign_67
+    | _ -> let __assign_70 = false in (
+      tempResult := __assign_70;
+      __assign_70
     ));
   !tempResult
 )
 
 let literalBound = fun e -> let tempResult = ref (HxRuntime.hx_null : Obj.t) in (
   ignore (match e with
-    | HxExpr.EInt _p0 -> let _g = _p0 in let value = _g in let __assign_220 = Obj.magic (Obj.repr value) in (
-      tempResult := __assign_220;
-      __assign_220
+    | HxExpr.EInt _p0 -> let _g = _p0 in let value = _g in let __assign_223 = Obj.magic (Obj.repr value) in (
+      tempResult := __assign_223;
+      __assign_223
     )
     | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
       ignore _p1;
@@ -188,7 +188,7 @@ let literalBound = fun e -> let tempResult = ref (HxRuntime.hx_null : Obj.t) in 
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -203,7 +203,7 @@ let literalBound = fun e -> let tempResult = ref (HxRuntime.hx_null : Obj.t) in 
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -230,21 +230,21 @@ let literalBound = fun e -> let tempResult = ref (HxRuntime.hx_null : Obj.t) in 
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 7 then Obj.repr (let _g3 = match _g2 with
-        | HxExpr.EInt __enum_param_221 -> __enum_param_221
-        | _ -> failwith "Unexpected enum parameter" in let value = _g3 in let __assign_222 = Obj.magic (Obj.repr (HxInt.neg value)) in (
-        tempResult := __assign_222;
-        __assign_222
-      )) else let __assign_223 = Obj.magic (HxRuntime.hx_null) in (
-        tempResult := __assign_223;
-        __assign_223
-      ) else let __assign_224 = Obj.magic (HxRuntime.hx_null) in (
-        tempResult := __assign_224;
-        __assign_224
+        | HxExpr.EInt __enum_param_224 -> __enum_param_224
+        | _ -> failwith "Unexpected enum parameter" in let value = _g3 in let __assign_225 = Obj.magic (Obj.repr (HxInt.neg value)) in (
+        tempResult := __assign_225;
+        __assign_225
+      )) else let __assign_226 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_226;
+        __assign_226
+      ) else let __assign_227 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_227;
+        __assign_227
       )
     )
-    | _ -> let __assign_219 = Obj.magic (HxRuntime.hx_null) in (
-      tempResult := __assign_219;
-      __assign_219
+    | _ -> let __assign_222 = Obj.magic (HxRuntime.hx_null) in (
+      tempResult := __assign_222;
+      __assign_222
     ));
   Obj.magic (!tempResult)
 )
@@ -253,81 +253,82 @@ let rec runsAtLeastOnce = fun self (iterable : HxExpr.hxexpr) -> let tempResult 
   ignore (match iterable with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_61 = runsAtLeastOnce (Obj.magic self) (Obj.magic inner) in (
-        tempResult := __assign_61;
-        __assign_61
+      let inner = Obj.magic _g in let __assign_64 = runsAtLeastOnce (Obj.magic self) (Obj.magic inner) in (
+        tempResult := __assign_64;
+        __assign_64
       )
     )
-    | HxExpr.EArrayDecl _p0 -> let _g = Obj.magic _p0 in let values = Obj.magic _g in let __assign_62 = HxArray.length values > 0 in (
-      tempResult := __assign_62;
-      __assign_62
+    | HxExpr.EArrayDecl _p0 -> let _g = Obj.magic _p0 in let values = Obj.magic _g in let __assign_65 = HxArray.length values > 0 in (
+      tempResult := __assign_65;
+      __assign_65
     )
-    | HxExpr.ERange (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let first = literalBound (Obj.magic start) in let last = literalBound (Obj.magic hx_end) in if first != HxRuntime.hx_null && last != HxRuntime.hx_null then let __assign_63 = let __nullable_64 = last in let __nullable_65 = first in if __nullable_64 == HxRuntime.hx_null || __nullable_65 == HxRuntime.hx_null then false else Obj.obj __nullable_64 > Obj.obj __nullable_65 in (
-      tempResult := __assign_63;
-      __assign_63
-    ) else let __assign_66 = not (notUnrolled (Obj.magic self) (Obj.magic start) || notUnrolled (Obj.magic self) (Obj.magic hx_end)) in (
+    | HxExpr.ERange (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let first = literalBound (Obj.magic start) in let last = literalBound (Obj.magic hx_end) in if first != HxRuntime.hx_null && last != HxRuntime.hx_null then let __assign_66 = let __nullable_67 = last in let __nullable_68 = first in if __nullable_67 == HxRuntime.hx_null || __nullable_68 == HxRuntime.hx_null then false else Obj.obj __nullable_67 > Obj.obj __nullable_68 in (
       tempResult := __assign_66;
       __assign_66
+    ) else let __assign_69 = not (notUnrolled (Obj.magic self) (Obj.magic start) || notUnrolled (Obj.magic self) (Obj.magic hx_end)) in (
+      tempResult := __assign_69;
+      __assign_69
     )
-    | _ -> let __assign_60 = false in (
-      tempResult := __assign_60;
-      __assign_60
+    | _ -> let __assign_63 = false in (
+      tempResult := __assign_63;
+      __assign_63
     ));
   !tempResult
 )
 
 let covers = fun patterns exhaustive -> (try (
-  ignore (if let __nullable_225 = exhaustive in if __nullable_225 == HxRuntime.hx_null then false else Obj.obj __nullable_225 = true then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __nullable_228 = exhaustive in if __nullable_228 == HxRuntime.hx_null then false else Obj.obj __nullable_228 = true then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   let sawTrue = ref false in let sawFalse = ref false in let sawConstructor = ref false in let sawOther = ref false in let visit = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern -> unit) in (
-    ignore (let __assign_226 = Obj.magic (fun pattern -> ignore (match pattern with
+    ignore (let __assign_229 = Obj.magic (fun pattern -> ignore (match pattern with
       | HxSwitchPattern.PWildcard -> ignore ((
-        ignore (let __assign_228 = true in (
-          sawFalse := __assign_228;
-          __assign_228
+        ignore (let __assign_231 = true in (
+          sawFalse := __assign_231;
+          __assign_231
         ));
-        let __assign_229 = !sawFalse in (
-          sawTrue := __assign_229;
-          __assign_229
+        let __assign_232 = !sawFalse in (
+          sawTrue := __assign_232;
+          __assign_232
         )
       ))
       | HxSwitchPattern.PBool _p0 -> ignore (let _g = _p0 in if _g then ignore ((
-        ignore (let __assign_230 = true in (
-          sawTrue := __assign_230;
-          __assign_230
+        ignore (let __assign_233 = true in (
+          sawTrue := __assign_233;
+          __assign_233
         ));
-        let __assign_231 = true in (
-          sawOther := __assign_231;
-          __assign_231
+        let __assign_234 = true in (
+          sawOther := __assign_234;
+          __assign_234
         )
       )) else ignore ((
-        ignore (let __assign_232 = true in (
-          sawFalse := __assign_232;
-          __assign_232
+        ignore (let __assign_235 = true in (
+          sawFalse := __assign_235;
+          __assign_235
         ));
-        let __assign_233 = true in (
-          sawOther := __assign_233;
-          __assign_233
+        let __assign_236 = true in (
+          sawOther := __assign_236;
+          __assign_236
         )
       )))
-      | HxSwitchPattern.PEnumValue _p0 -> ignore ((
+      | HxSwitchPattern.PEnumValue (_p0, _p1) -> ignore ((
         ignore _p0;
-        let __assign_234 = true in (
-          sawConstructor := __assign_234;
-          __assign_234
+        ignore _p1;
+        let __assign_237 = true in (
+          sawConstructor := __assign_237;
+          __assign_237
         )
       ))
       | HxSwitchPattern.PEnumExtract (_p0, _p1, _p2) -> ignore ((
         ignore _p0;
         ignore _p1;
         ignore _p2;
-        let __assign_235 = true in (
-          sawConstructor := __assign_235;
-          __assign_235
+        let __assign_238 = true in (
+          sawConstructor := __assign_238;
+          __assign_238
         )
       ))
       | HxSwitchPattern.PCapture (_p0, _p1) -> ignore ((
         ignore _p0;
-        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in (!visit) (Obj.magic inner)
+        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __typed_function_239 = !visit in let __typed_argument_240 = Obj.magic inner in (let __callable_raw_241 = Obj.repr __typed_function_239 in if Obj.is_block __callable_raw_241 && (Obj.tag __callable_raw_241 = Obj.closure_tag || Obj.tag __callable_raw_241 = Obj.infix_tag) then __typed_function_239 else invalid_arg "Cannot call null") __typed_argument_240
       ))
       | HxSwitchPattern.PGuard (_p0, _p1) -> ignore ((
         ignore _p0;
@@ -336,173 +337,177 @@ let covers = fun patterns exhaustive -> (try (
       ))
       | HxSwitchPattern.PBind _p0 -> ignore ((
         ignore _p0;
-        ignore (let __assign_236 = true in (
-          sawFalse := __assign_236;
-          __assign_236
+        ignore (let __assign_242 = true in (
+          sawFalse := __assign_242;
+          __assign_242
         ));
-        let __assign_237 = !sawFalse in (
-          sawTrue := __assign_237;
-          __assign_237
+        let __assign_243 = !sawFalse in (
+          sawTrue := __assign_243;
+          __assign_243
         )
       ))
-      | HxSwitchPattern.POr _p0 -> ignore (let _g = Obj.magic _p0 in let items = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_238 = items in let __array_read_index_239 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_238) __array_read_index_239) in (
-        ignore (let __old_240 = !_g2 in let __new_241 = HxInt.add __old_240 1 in (
-          ignore (_g2 := __new_241);
-          __new_241
-        ));
-        (!visit) (Obj.magic item)
-      )) done)
-      | _ -> ignore (let __assign_227 = true in (
-        sawOther := __assign_227;
-        __assign_227
+      | HxSwitchPattern.POr (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
+        ignore _p1;
+        let items = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_244 = items in let __array_read_index_245 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_244) __array_read_index_245)))) in (
+          ignore (let __old_246 = !_g2 in let __new_247 = HxInt.add __old_246 1 in (
+            ignore (_g2 := __new_247);
+            __new_247
+          ));
+          let __typed_function_248 = !visit in let __typed_argument_249 = Obj.magic item in (let __callable_raw_250 = Obj.repr __typed_function_248 in if Obj.is_block __callable_raw_250 && (Obj.tag __callable_raw_250 = Obj.closure_tag || Obj.tag __callable_raw_250 = Obj.infix_tag) then __typed_function_248 else invalid_arg "Cannot call null") __typed_argument_249
+        )) done
+      ))
+      | _ -> ignore (let __assign_230 = true in (
+        sawOther := __assign_230;
+        __assign_230
       )))) in (
-      visit := __assign_226;
-      __assign_226
+      visit := __assign_229;
+      __assign_229
     ));
     let _g = ref 0 in (
-      ignore (while !_g < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_242 = patterns in let __array_read_index_243 = !_g in HxArray.get (Obj.magic __array_read_receiver_242) __array_read_index_243) in (
-        ignore (let __old_244 = !_g in let __new_245 = HxInt.add __old_244 1 in (
-          ignore (_g := __new_245);
-          __new_245
+      ignore (while !_g < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_251 = patterns in let __array_read_index_252 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_251) __array_read_index_252)))) in (
+        ignore (let __old_253 = !_g in let __new_254 = HxInt.add __old_253 1 in (
+          ignore (_g := __new_254);
+          __new_254
         ));
-        (!visit) (Obj.magic pattern)
+        let __typed_function_255 = !visit in let __typed_argument_256 = Obj.magic pattern in (let __callable_raw_257 = Obj.repr __typed_function_255 in if Obj.is_block __callable_raw_257 && (Obj.tag __callable_raw_257 = Obj.closure_tag || Obj.tag __callable_raw_257 = Obj.infix_tag) then __typed_function_255 else invalid_arg "Cannot call null") __typed_argument_256
       )) done);
       !sawTrue && !sawFalse || !sawConstructor && not (!sawOther)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_246 -> (Obj.obj __ret_246 : bool) : bool)
+  | HxRuntime.Hx_return __ret_258 -> (Obj.obj __ret_258 : bool) : bool)
 
 let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos.t) -> let _gthis = Obj.magic self in let tempResult = ref (false : bool) in (
   ignore (match e with
-    | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let position = Obj.magic _g1 in let __assign_78 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic position) in (
-      tempResult := __assign_78;
-      __assign_78
+    | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let position = Obj.magic _g1 in let __assign_81 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic position) in (
+      tempResult := __assign_81;
+      __assign_81
     )
     | HxExpr.ESourceTry (_p0, _p1, _p2) -> (
       ignore _p0;
       let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in let bodies = Obj.magic _g2 in let position = Obj.magic _g1 in let all = ref (HxArray.length bodies > 0) in let _g3 = ref 0 in (
-        ignore (while !_g3 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_79 = bodies in let __array_read_index_80 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80) in (
-          ignore (let __old_81 = !_g3 in let __new_82 = HxInt.add __old_81 1 in (
-            ignore (_g3 := __new_82);
-            __new_82
+        ignore (while !_g3 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_82 = bodies in let __array_read_index_83 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_82) __array_read_index_83)))) in (
+          ignore (let __old_84 = !_g3 in let __new_85 = HxInt.add __old_84 1 in (
+            ignore (_g3 := __new_85);
+            __new_85
           ));
-          let __assign_83 = expression (Obj.magic self) (Obj.magic body) assigned (Obj.magic position) && !all in (
-            all := __assign_83;
-            __assign_83
+          let __assign_86 = expression (Obj.magic self) (Obj.magic body) assigned (Obj.magic position) && !all in (
+            all := __assign_86;
+            __assign_86
           )
         )) done);
-        let __assign_84 = !all in (
-          tempResult := __assign_84;
-          __assign_84
+        let __assign_87 = !all in (
+          tempResult := __assign_87;
+          __assign_87
         )
       )
     )
     | HxExpr.ESourceFor (_p0, _p1, _p2, _p3) -> (
       ignore _p0;
-      let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let position = Obj.magic _g3 in let afterIterable = expression (Obj.magic self) (Obj.magic iterable) assigned (Obj.magic position) in let afterBody = expression (Obj.magic self) (Obj.magic body) afterIterable (Obj.magic position) in if runsAtLeastOnce (Obj.magic self) (Obj.magic iterable) then let __assign_85 = afterBody in (
-        tempResult := __assign_85;
-        __assign_85
-      ) else let __assign_86 = afterIterable in (
-        tempResult := __assign_86;
-        __assign_86
-      )
-    )
-    | HxExpr.EBool _p0 -> (
-      ignore _p0;
-      let __assign_87 = assigned in (
-        tempResult := __assign_87;
-        __assign_87
-      )
-    )
-    | HxExpr.EString _p0 -> (
-      ignore _p0;
-      let __assign_88 = assigned in (
+      let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let position = Obj.magic _g3 in let afterIterable = expression (Obj.magic self) (Obj.magic iterable) assigned (Obj.magic position) in let afterBody = expression (Obj.magic self) (Obj.magic body) afterIterable (Obj.magic position) in if runsAtLeastOnce (Obj.magic self) (Obj.magic iterable) then let __assign_88 = afterBody in (
         tempResult := __assign_88;
         __assign_88
-      )
-    )
-    | HxExpr.EInt _p0 -> (
-      ignore _p0;
-      let __assign_89 = assigned in (
+      ) else let __assign_89 = afterIterable in (
         tempResult := __assign_89;
         __assign_89
       )
     )
-    | HxExpr.EFloat _p0 -> (
+    | HxExpr.EBool _p0 -> (
       ignore _p0;
       let __assign_90 = assigned in (
         tempResult := __assign_90;
         __assign_90
       )
     )
-    | HxExpr.EEnumValue _p0 -> (
+    | HxExpr.EString (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_91 = assigned in (
         tempResult := __assign_91;
         __assign_91
       )
     )
-    | HxExpr.EThis -> if assigned then let __assign_92 = true in (
-      tempResult := __assign_92;
-      __assign_92
-    ) else let __assign_93 = fail (Obj.magic self) (Obj.magic pos) in (
-      tempResult := __assign_93;
-      __assign_93
+    | HxExpr.EInt _p0 -> (
+      ignore _p0;
+      let __assign_92 = assigned in (
+        tempResult := __assign_92;
+        __assign_92
+      )
     )
-    | HxExpr.ENull | HxExpr.ESuper -> let __assign_94 = assigned in (
-      tempResult := __assign_94;
-      __assign_94
+    | HxExpr.EFloat _p0 -> (
+      ignore _p0;
+      let __assign_93 = assigned in (
+        tempResult := __assign_93;
+        __assign_93
+      )
+    )
+    | HxExpr.EEnumValue _p0 -> (
+      ignore _p0;
+      let __assign_94 = assigned in (
+        tempResult := __assign_94;
+        __assign_94
+      )
+    )
+    | HxExpr.EThis -> if assigned then let __assign_95 = true in (
+      tempResult := __assign_95;
+      __assign_95
+    ) else let __assign_96 = fail (Obj.magic self) (Obj.magic pos) in (
+      tempResult := __assign_96;
+      __assign_96
+    )
+    | HxExpr.ENull | HxExpr.ESuper -> let __assign_97 = assigned in (
+      tempResult := __assign_97;
+      __assign_97
     )
     | HxExpr.EIdent _p0 -> (
       ignore _p0;
-      let __assign_95 = assigned in (
-        tempResult := __assign_95;
-        __assign_95
+      let __assign_98 = assigned in (
+        tempResult := __assign_98;
+        __assign_98
       )
     )
     | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let hx_object = Obj.magic _g in let __assign_96 = expression (Obj.magic self) (Obj.magic hx_object) assigned (Obj.magic pos) in (
-        tempResult := __assign_96;
-        __assign_96
+      let hx_object = Obj.magic _g in let __assign_99 = expression (Obj.magic self) (Obj.magic hx_object) assigned (Obj.magic pos) in (
+        tempResult := __assign_99;
+        __assign_99
       )
     )
     | HxExpr.ENullSafeField (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let hx_object = Obj.magic _g in let __assign_97 = expression (Obj.magic self) (Obj.magic hx_object) assigned (Obj.magic pos) in (
-        tempResult := __assign_97;
-        __assign_97
+      let hx_object = Obj.magic _g in let __assign_100 = expression (Obj.magic self) (Obj.magic hx_object) assigned (Obj.magic pos) in (
+        tempResult := __assign_100;
+        __assign_100
       )
     )
     | HxExpr.ECall (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let callee = Obj.magic _g in let arguments = Obj.magic _g1 in let state = ref (expression (Obj.magic self) (Obj.magic callee) assigned (Obj.magic pos)) in let _g2 = ref 0 in (
-      ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_98 = arguments in let __array_read_index_99 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99) in (
-        ignore (let __old_100 = !_g2 in let __new_101 = HxInt.add __old_100 1 in (
-          ignore (_g2 := __new_101);
-          __new_101
+      ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_101 = arguments in let __array_read_index_102 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_101) __array_read_index_102)))) in (
+        ignore (let __old_103 = !_g2 in let __new_104 = HxInt.add __old_103 1 in (
+          ignore (_g2 := __new_104);
+          __new_104
         ));
-        let __assign_102 = expression (Obj.magic self) (Obj.magic argument) (!state) (Obj.magic pos) in (
-          state := __assign_102;
-          __assign_102
+        let __assign_105 = expression (Obj.magic self) (Obj.magic argument) (!state) (Obj.magic pos) in (
+          state := __assign_105;
+          __assign_105
         )
       )) done);
-      let __assign_103 = !state in (
-        tempResult := __assign_103;
-        __assign_103
+      let __assign_106 = !state in (
+        tempResult := __assign_106;
+        __assign_106
       )
     )
     | HxExpr.EMacroExpr (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_104 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
-        tempResult := __assign_104;
-        __assign_104
+      let inner = Obj.magic _g in let __assign_107 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
+        tempResult := __assign_107;
+        __assign_107
       )
     )
     | HxExpr.EMacroType _p0 -> (
       ignore _p0;
-      let __assign_105 = assigned in (
-        tempResult := __assign_105;
-        __assign_105
+      let __assign_108 = assigned in (
+        tempResult := __assign_108;
+        __assign_108
       )
     )
     | HxExpr.ELambda (_p0, _p1, _p2) -> (
@@ -510,70 +515,73 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
       let _g2 = Obj.magic _p1 in (
         ignore _p2;
         let body = Obj.magic _g2 in let outer = (Obj.magic self : t).nested in (
-          ignore (let __place_receiver_106 = self in let __place_rhs_107 = true in (
-            (__place_receiver_106 : t).nested <- __place_rhs_107;
-            __place_rhs_107
+          ignore (let __place_receiver_109 = self in let __place_rhs_110 = true in (
+            (__place_receiver_109 : t).nested <- __place_rhs_110;
+            __place_rhs_110
           ));
           let afterBody = expression (Obj.magic self) (Obj.magic body) assigned (Obj.magic pos) in (
-            ignore (let __place_receiver_108 = self in let __place_rhs_109 = outer in (
-              (__place_receiver_108 : t).nested <- __place_rhs_109;
-              __place_rhs_109
+            ignore (let __place_receiver_111 = self in let __place_rhs_112 = outer in (
+              (__place_receiver_111 : t).nested <- __place_rhs_112;
+              __place_rhs_112
             ));
-            let __assign_110 = assigned || afterBody in (
-              tempResult := __assign_110;
-              __assign_110
+            let __assign_113 = assigned || afterBody in (
+              tempResult := __assign_113;
+              __assign_113
             )
           )
         )
       )
     )
-    | HxExpr.ESwitch (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let scrutinee = Obj.magic _g in let patterns = Obj.magic _g1 in let bodies = Obj.magic _g2 in let afterScrutinee = expression (Obj.magic self) (Obj.magic scrutinee) assigned (Obj.magic pos) in let all = ref true in let _g3 = ref 0 in (
-      ignore (while !_g3 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_111 = bodies in let __array_read_index_112 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112) in (
-        ignore (let __old_113 = !_g3 in let __new_114 = HxInt.add __old_113 1 in (
-          ignore (_g3 := __new_114);
-          __new_114
-        ));
-        let __assign_115 = expression (Obj.magic self) (Obj.magic body) afterScrutinee (Obj.magic pos) && !all in (
-          all := __assign_115;
-          __assign_115
+    | HxExpr.ESwitch (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let scrutinee = Obj.magic _g in let patterns = Obj.magic _g1 in let bodies = Obj.magic _g2 in let afterScrutinee = expression (Obj.magic self) (Obj.magic scrutinee) assigned (Obj.magic pos) in let all = ref true in let _g4 = ref 0 in (
+        ignore (while !_g4 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_114 = bodies in let __array_read_index_115 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115)))) in (
+          ignore (let __old_116 = !_g4 in let __new_117 = HxInt.add __old_116 1 in (
+            ignore (_g4 := __new_117);
+            __new_117
+          ));
+          let __assign_118 = expression (Obj.magic self) (Obj.magic body) afterScrutinee (Obj.magic pos) && !all in (
+            all := __assign_118;
+            __assign_118
+          )
+        )) done);
+        if covers (Obj.magic patterns) (HxRuntime.hx_null) then let __assign_119 = !all in (
+          tempResult := __assign_119;
+          __assign_119
+        ) else let __assign_120 = afterScrutinee in (
+          tempResult := __assign_120;
+          __assign_120
         )
-      )) done);
-      if covers (Obj.magic patterns) (HxRuntime.hx_null) then let __assign_116 = !all in (
-        tempResult := __assign_116;
-        __assign_116
-      ) else let __assign_117 = afterScrutinee in (
-        tempResult := __assign_117;
-        __assign_117
       )
     )
     | HxExpr.ENew (_p0, _p1) -> (
       ignore _p0;
       let _g2 = Obj.magic _p1 in let arguments = Obj.magic _g2 in let state = ref assigned in let _g3 = ref 0 in (
-        ignore (while !_g3 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_118 = arguments in let __array_read_index_119 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_118) __array_read_index_119) in (
-          ignore (let __old_120 = !_g3 in let __new_121 = HxInt.add __old_120 1 in (
-            ignore (_g3 := __new_121);
-            __new_121
+        ignore (while !_g3 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_121 = arguments in let __array_read_index_122 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122)))) in (
+          ignore (let __old_123 = !_g3 in let __new_124 = HxInt.add __old_123 1 in (
+            ignore (_g3 := __new_124);
+            __new_124
           ));
-          let __assign_122 = expression (Obj.magic self) (Obj.magic argument) (!state) (Obj.magic pos) in (
-            state := __assign_122;
-            __assign_122
+          let __assign_125 = expression (Obj.magic self) (Obj.magic argument) (!state) (Obj.magic pos) in (
+            state := __assign_125;
+            __assign_125
           )
         )) done);
-        let __assign_123 = !state in (
-          tempResult := __assign_123;
-          __assign_123
+        let __assign_126 = !state in (
+          tempResult := __assign_126;
+          __assign_126
         )
       )
     )
     | HxExpr.EUnop (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
-      let _g3 = Obj.magic _p2 in let operand = Obj.magic _g3 in let __assign_124 = expression (Obj.magic self) (Obj.magic operand) assigned (Obj.magic pos) in (
-        tempResult := __assign_124;
-        __assign_124
+      let _g3 = Obj.magic _p2 in let operand = Obj.magic _g3 in let __assign_127 = expression (Obj.magic self) (Obj.magic operand) assigned (Obj.magic pos) in (
+        tempResult := __assign_127;
+        __assign_127
       )
     )
-    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if let __string_eq_left_125 = _g in let __string_eq_right_126 = "=" in HxString.equals __string_eq_left_125 __string_eq_right_126 then match _g1 with
+    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if let __string_eq_left_128 = _g in let __string_eq_right_129 = "=" in HxString.equals __string_eq_left_128 __string_eq_right_129 then match _g1 with
       | HxExpr.EParenthesized (_p0, _p1) -> let _g3 = Obj.magic _p0 in (
         ignore _p1;
         if (match _g3 with
@@ -583,7 +591,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
           | HxExpr.ELoweredControl (_, _, _, _) -> 3
           | HxExpr.ENull -> 4
           | HxExpr.EBool _ -> 5
-          | HxExpr.EString _ -> 6
+          | HxExpr.EString (_, _) -> 6
           | HxExpr.EInt _ -> 7
           | HxExpr.EFloat _ -> 8
           | HxExpr.EEnumValue _ -> 9
@@ -598,7 +606,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
           | HxExpr.ELambda (_, _, _) -> 18
           | HxExpr.ETryCatchRaw _ -> 19
           | HxExpr.ESwitchRaw _ -> 20
-          | HxExpr.ESwitch (_, _, _) -> 21
+          | HxExpr.ESwitch (_, _, _, _) -> 21
           | HxExpr.ENew (_, _) -> 22
           | HxExpr.EUnop (_, _, _) -> 23
           | HxExpr.EBinop (_, _, _) -> 24
@@ -626,20 +634,20 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
           | HxExpr.EPrivateAccess (_, _) -> 46
           | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let value = Obj.magic _g2 in (
           ignore (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos));
-          let __assign_128 = true in (
-            tempResult := __assign_128;
-            __assign_128
+          let __assign_131 = true in (
+            tempResult := __assign_131;
+            __assign_131
           )
-        ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_129 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
-          tempResult := __assign_129;
-          __assign_129
+        ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_132 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
+          tempResult := __assign_132;
+          __assign_132
         )
       )
       | HxExpr.EThis -> let value = Obj.magic _g2 in (
         ignore (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos));
-        let __assign_130 = true in (
-          tempResult := __assign_130;
-          __assign_130
+        let __assign_133 = true in (
+          tempResult := __assign_133;
+          __assign_133
         )
       )
       | HxExpr.EUntyped _p0 -> let _g3 = Obj.magic _p0 in if (match _g3 with
@@ -649,7 +657,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -664,7 +672,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -692,17 +700,17 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let value = Obj.magic _g2 in (
         ignore (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos));
-        let __assign_131 = true in (
-          tempResult := __assign_131;
-          __assign_131
+        let __assign_134 = true in (
+          tempResult := __assign_134;
+          __assign_134
         )
-      ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_132 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
-        tempResult := __assign_132;
-        __assign_132
+      ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_135 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
+        tempResult := __assign_135;
+        __assign_135
       )
-      | _ -> let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_127 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
-        tempResult := __assign_127;
-        __assign_127
+      | _ -> let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_130 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
+        tempResult := __assign_130;
+        __assign_130
       ) else if (match _g1 with
       | HxExpr.EParenthesized (_, _) -> 0
       | HxExpr.ESourceTry (_, _, _) -> 1
@@ -710,7 +718,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -725,7 +733,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -751,133 +759,133 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let op = (_g : string) in let value = Obj.magic _g2 in if (let __call_arg_0_133 = op in let __call_arg_1_134 = "=" in StringTools.endsWith __call_arg_0_133 __call_arg_1_134) && (let __string_eq_left_135 = op in let __string_eq_right_136 = "==" in not (HxString.equals __string_eq_left_135 __string_eq_right_136)) && (let __string_eq_left_137 = op in let __string_eq_right_138 = "!=" in not (HxString.equals __string_eq_left_137 __string_eq_right_138)) && (let __string_eq_left_139 = op in let __string_eq_right_140 = "<=" in not (HxString.equals __string_eq_left_139 __string_eq_right_140)) && (let __string_eq_left_141 = op in let __string_eq_right_142 = ">=" in not (HxString.equals __string_eq_left_141 __string_eq_right_142)) then (
+      | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let op = (_g : string) in let value = Obj.magic _g2 in if (let __call_arg_0_136 = op in let __call_arg_1_137 = "=" in StringTools.endsWith __call_arg_0_136 __call_arg_1_137) && (let __string_eq_left_138 = op in let __string_eq_right_139 = "==" in not (HxString.equals __string_eq_left_138 __string_eq_right_139)) && (let __string_eq_left_140 = op in let __string_eq_right_141 = "!=" in not (HxString.equals __string_eq_left_140 __string_eq_right_141)) && (let __string_eq_left_142 = op in let __string_eq_right_143 = "<=" in not (HxString.equals __string_eq_left_142 __string_eq_right_143)) && (let __string_eq_left_144 = op in let __string_eq_right_145 = ">=" in not (HxString.equals __string_eq_left_144 __string_eq_right_145)) then (
       ignore (if not (assigned) then ignore (fail (Obj.magic self) (Obj.magic pos)) else ());
       ignore (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos));
-      let __assign_143 = true in (
-        tempResult := __assign_143;
-        __assign_143
+      let __assign_146 = true in (
+        tempResult := __assign_146;
+        __assign_146
       )
-    ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_144 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
-      tempResult := __assign_144;
-      __assign_144
-    ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_145 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
-      tempResult := __assign_145;
-      __assign_145
-    )
-    | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = Obj.magic _g2 in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic pos) in let trueState = expression (Obj.magic self) (Obj.magic whenTrue) afterCondition (Obj.magic pos) in let __assign_146 = expression (Obj.magic self) (Obj.magic whenFalse) afterCondition (Obj.magic pos) && trueState in (
-      tempResult := __assign_146;
-      __assign_146
-    )
-    | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let position = Obj.magic _g3 in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic position) in let trueState = expression (Obj.magic self) (Obj.magic whenTrue) afterCondition (Obj.magic position) in if whenFalse == Obj.magic (HxRuntime.hx_null) then let __assign_147 = afterCondition in (
+    ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_147 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
       tempResult := __assign_147;
       __assign_147
-    ) else let __assign_148 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" whenFalse)) afterCondition (Obj.magic position) && trueState in (
+    ) else let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_148 = expression (Obj.magic self) (Obj.magic right) (expression (Obj.magic self) (Obj.magic left) assigned (Obj.magic pos)) (Obj.magic pos) in (
       tempResult := __assign_148;
       __assign_148
     )
-    | HxExpr.EThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let position = Obj.magic _g1 in let __assign_149 = ends (Obj.magic self) (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic position)) in (
+    | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = Obj.magic _g2 in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic pos) in let trueState = expression (Obj.magic self) (Obj.magic whenTrue) afterCondition (Obj.magic pos) in let __assign_149 = expression (Obj.magic self) (Obj.magic whenFalse) afterCondition (Obj.magic pos) && trueState in (
       tempResult := __assign_149;
       __assign_149
+    )
+    | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let position = Obj.magic _g3 in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic position) in let trueState = expression (Obj.magic self) (Obj.magic whenTrue) afterCondition (Obj.magic position) in if whenFalse == Obj.magic (HxRuntime.hx_null) then let __assign_150 = afterCondition in (
+      tempResult := __assign_150;
+      __assign_150
+    ) else let __assign_151 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" whenFalse)) afterCondition (Obj.magic position) && trueState in (
+      tempResult := __assign_151;
+      __assign_151
+    )
+    | HxExpr.EThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let position = Obj.magic _g1 in let __assign_152 = ends (Obj.magic self) (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic position)) in (
+      tempResult := __assign_152;
+      __assign_152
     )
     | HxExpr.EAnon (_p0, _p1) -> (
       ignore _p0;
       let _g2 = Obj.magic _p1 in let values = Obj.magic _g2 in let state = ref assigned in let _g3 = ref 0 in (
-        ignore (while !_g3 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_150 = values in let __array_read_index_151 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151) in (
-          ignore (let __old_152 = !_g3 in let __new_153 = HxInt.add __old_152 1 in (
-            ignore (_g3 := __new_153);
-            __new_153
+        ignore (while !_g3 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_153 = values in let __array_read_index_154 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_153) __array_read_index_154)))) in (
+          ignore (let __old_155 = !_g3 in let __new_156 = HxInt.add __old_155 1 in (
+            ignore (_g3 := __new_156);
+            __new_156
           ));
-          let __assign_154 = expression (Obj.magic self) (Obj.magic value) (!state) (Obj.magic pos) in (
-            state := __assign_154;
-            __assign_154
+          let __assign_157 = expression (Obj.magic self) (Obj.magic value) (!state) (Obj.magic pos) in (
+            state := __assign_157;
+            __assign_157
           )
         )) done);
-        let __assign_155 = !state in (
-          tempResult := __assign_155;
-          __assign_155
+        let __assign_158 = !state in (
+          tempResult := __assign_158;
+          __assign_158
         )
       )
     )
     | HxExpr.EArrayDecl _p0 -> let _g = Obj.magic _p0 in let arguments = Obj.magic _g in let state = ref assigned in let _g2 = ref 0 in (
-      ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_156 = arguments in let __array_read_index_157 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_156) __array_read_index_157) in (
-        ignore (let __old_158 = !_g2 in let __new_159 = HxInt.add __old_158 1 in (
-          ignore (_g2 := __new_159);
-          __new_159
+      ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_159 = arguments in let __array_read_index_160 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_159) __array_read_index_160)))) in (
+        ignore (let __old_161 = !_g2 in let __new_162 = HxInt.add __old_161 1 in (
+          ignore (_g2 := __new_162);
+          __new_162
         ));
-        let __assign_160 = expression (Obj.magic self) (Obj.magic argument) (!state) (Obj.magic pos) in (
-          state := __assign_160;
-          __assign_160
+        let __assign_163 = expression (Obj.magic self) (Obj.magic argument) (!state) (Obj.magic pos) in (
+          state := __assign_163;
+          __assign_163
         )
       )) done);
-      let __assign_161 = !state in (
-        tempResult := __assign_161;
-        __assign_161
-      )
-    )
-    | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in let __assign_162 = expression (Obj.magic self) (Obj.magic index) (expression (Obj.magic self) (Obj.magic array) assigned (Obj.magic pos)) (Obj.magic pos) in (
-      tempResult := __assign_162;
-      __assign_162
-    )
-    | HxExpr.ERange (_p0, _p1) -> (
-      ignore _p0;
-      ignore _p1;
-      let __assign_163 = assigned in (
-        tempResult := __assign_163;
-        __assign_163
-      )
-    )
-    | HxExpr.ECast (_p0, _p1) -> let _g = Obj.magic _p0 in (
-      ignore _p1;
-      let inner = Obj.magic _g in let __assign_164 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
+      let __assign_164 = !state in (
         tempResult := __assign_164;
         __assign_164
       )
     )
-    | HxExpr.ECheckType (_p0, _p1) -> let _g = Obj.magic _p0 in (
+    | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in let __assign_165 = expression (Obj.magic self) (Obj.magic index) (expression (Obj.magic self) (Obj.magic array) assigned (Obj.magic pos)) (Obj.magic pos) in (
+      tempResult := __assign_165;
+      __assign_165
+    )
+    | HxExpr.ERange (_p0, _p1) -> (
+      ignore _p0;
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_165 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
-        tempResult := __assign_165;
-        __assign_165
+      let __assign_166 = assigned in (
+        tempResult := __assign_166;
+        __assign_166
       )
     )
-    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_166 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
-      tempResult := __assign_166;
-      __assign_166
+    | HxExpr.ECast (_p0, _p1) -> let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in let __assign_167 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
+        tempResult := __assign_167;
+        __assign_167
+      )
+    )
+    | HxExpr.ECheckType (_p0, _p1) -> let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in let __assign_168 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
+        tempResult := __assign_168;
+        __assign_168
+      )
+    )
+    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_169 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic pos) in (
+      tempResult := __assign_169;
+      __assign_169
     )
     | HxExpr.EReturn _p0 -> let _g = _p0 in let value = _g in let tempBool = ref (false : bool) in (
-      ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_167 = assigned in (
-        tempBool := __assign_167;
-        __assign_167
-      ) else let __assign_168 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" value)) assigned (Obj.magic pos) in (
-        tempBool := __assign_168;
-        __assign_168
-      ));
-      let state = !tempBool in if (Obj.magic self : t).nested then let __assign_169 = state in (
-        tempResult := __assign_169;
-        __assign_169
-      ) else if state then let __assign_170 = true in (
-        tempResult := __assign_170;
+      ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_170 = assigned in (
+        tempBool := __assign_170;
         __assign_170
-      ) else let __assign_171 = fail (Obj.magic self) (Obj.magic pos) in (
-        tempResult := __assign_171;
+      ) else let __assign_171 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" value)) assigned (Obj.magic pos) in (
+        tempBool := __assign_171;
         __assign_171
+      ));
+      let state = !tempBool in if (Obj.magic self : t).nested then let __assign_172 = state in (
+        tempResult := __assign_172;
+        __assign_172
+      ) else if state then let __assign_173 = true in (
+        tempResult := __assign_173;
+        __assign_173
+      ) else let __assign_174 = fail (Obj.magic self) (Obj.magic pos) in (
+        tempResult := __assign_174;
+        __assign_174
       )
     )
     | HxExpr.EVars _p0 -> let _g = Obj.magic _p0 in let declarations = Obj.magic _g in let state = ref assigned in let _g2 = ref 0 in (
-      ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_172 = declarations in let __array_read_index_173 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173) in (
-        ignore (let __old_174 = !_g2 in let __new_175 = HxInt.add __old_174 1 in (
-          ignore (_g2 := __new_175);
-          __new_175
+      ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_175 = declarations in let __array_read_index_176 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_175) __array_read_index_176)))) in (
+        ignore (let __old_177 = !_g2 in let __new_178 = HxInt.add __old_177 1 in (
+          ignore (_g2 := __new_178);
+          __new_178
         ));
-        let __assign_176 = expression (Obj.magic self) (Obj.magic declaration) (!state) (Obj.magic pos) in (
-          state := __assign_176;
-          __assign_176
+        let __assign_179 = expression (Obj.magic self) (Obj.magic declaration) (!state) (Obj.magic pos) in (
+          state := __assign_179;
+          __assign_179
         )
       )) done);
-      let __assign_177 = !state in (
-        tempResult := __assign_177;
-        __assign_177
+      let __assign_180 = !state in (
+        tempResult := __assign_180;
+        __assign_180
       )
     )
     | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> let _g = (_p0 : string) in (
@@ -886,18 +894,18 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
         ignore _p4;
         ignore _p5;
         let name = (_g : string) in let hx_initializer = _g2 in let position = Obj.magic _g3 in let tempBool1 = ref (false : bool) in (
-          ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_178 = assigned in (
-            tempBool1 := __assign_178;
-            __assign_178
-          ) else let __assign_179 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) assigned (Obj.magic position) in (
-            tempBool1 := __assign_179;
-            __assign_179
+          ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_181 = assigned in (
+            tempBool1 := __assign_181;
+            __assign_181
+          ) else let __assign_182 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) assigned (Obj.magic position) in (
+            tempBool1 := __assign_182;
+            __assign_182
           ));
           let state = !tempBool1 in let this1 = (Obj.magic self : t).runtimeNames in (
-            ignore (HxMap.set_string this1 (name : string) true);
-            let __assign_180 = state in (
-              tempResult := __assign_180;
-              __assign_180
+            ignore (HxMap.set_string this1 (name : string) (Obj.magic (HxRuntime.box_bool true)));
+            let __assign_183 = state in (
+              tempResult := __assign_183;
+              __assign_183
             )
           )
         )
@@ -907,64 +915,64 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
       ignore _p2;
       let _g3 = Obj.magic _p3 in let _g4 = Obj.magic _p4 in match _g4 with
         | HxWhileKind.Normal -> let position = Obj.magic _g3 in let body = Obj.magic _g1 in let condition = Obj.magic _g in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic position) in let _g5 = ref 0 in (
-          ignore (while !_g5 < HxArray.length body do ignore (let child = Obj.magic (let __array_read_receiver_181 = body in let __array_read_index_182 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_181) __array_read_index_182) in (
-            ignore (let __old_183 = !_g5 in let __new_184 = HxInt.add __old_183 1 in (
-              ignore (_g5 := __new_184);
-              __new_184
+          ignore (while !_g5 < HxArray.length body do ignore (let child = Obj.magic (let __array_read_receiver_184 = body in let __array_read_index_185 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_184) __array_read_index_185)))) in (
+            ignore (let __old_186 = !_g5 in let __new_187 = HxInt.add __old_186 1 in (
+              ignore (_g5 := __new_187);
+              __new_187
             ));
             expression (Obj.magic self) (Obj.magic child) afterCondition (Obj.magic position)
           )) done);
-          let __assign_185 = afterCondition in (
-            tempResult := __assign_185;
-            __assign_185
+          let __assign_188 = afterCondition in (
+            tempResult := __assign_188;
+            __assign_188
           )
         )
         | HxWhileKind.DoWhile -> let position = Obj.magic _g3 in let body = Obj.magic _g1 in let condition = Obj.magic _g in let state = ref assigned in let _g5 = ref 0 in (
-          ignore (while !_g5 < HxArray.length body do ignore (let child = Obj.magic (let __array_read_receiver_186 = body in let __array_read_index_187 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187) in (
-            ignore (let __old_188 = !_g5 in let __new_189 = HxInt.add __old_188 1 in (
-              ignore (_g5 := __new_189);
-              __new_189
+          ignore (while !_g5 < HxArray.length body do ignore (let child = Obj.magic (let __array_read_receiver_189 = body in let __array_read_index_190 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_189) __array_read_index_190)))) in (
+            ignore (let __old_191 = !_g5 in let __new_192 = HxInt.add __old_191 1 in (
+              ignore (_g5 := __new_192);
+              __new_192
             ));
-            let __assign_190 = expression (Obj.magic self) (Obj.magic child) (!state) (Obj.magic position) in (
-              state := __assign_190;
-              __assign_190
+            let __assign_193 = expression (Obj.magic self) (Obj.magic child) (!state) (Obj.magic position) in (
+              state := __assign_193;
+              __assign_193
             )
           )) done);
-          let __assign_191 = expression (Obj.magic self) (Obj.magic condition) (!state) (Obj.magic position) in (
-            tempResult := __assign_191;
-            __assign_191
+          let __assign_194 = expression (Obj.magic self) (Obj.magic condition) (!state) (Obj.magic position) in (
+            tempResult := __assign_194;
+            __assign_194
           )
         )
     )
     | HxExpr.EBreak _p0 -> (
       ignore _p0;
-      let __assign_192 = ends (Obj.magic self) assigned in (
-        tempResult := __assign_192;
-        __assign_192
+      let __assign_195 = ends (Obj.magic self) assigned in (
+        tempResult := __assign_195;
+        __assign_195
       )
     )
     | HxExpr.EContinue _p0 -> (
       ignore _p0;
-      let __assign_193 = ends (Obj.magic self) assigned in (
-        tempResult := __assign_193;
-        __assign_193
+      let __assign_196 = ends (Obj.magic self) assigned in (
+        tempResult := __assign_196;
+        __assign_196
       )
     )
-    | HxExpr.ESourceGroup (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let children = Obj.magic _g in let position = Obj.magic _g1 in let __assign_194 = let __generic_receiver_195 = self in let __generic_source_argument_196 = fun () -> let state = ref assigned in let _g2 = ref 0 in (
-      ignore (while !_g2 < HxArray.length children do ignore (let child = Obj.magic (let __array_read_receiver_197 = children in let __array_read_index_198 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_197) __array_read_index_198) in (
-        ignore (let __old_199 = !_g2 in let __new_200 = HxInt.add __old_199 1 in (
-          ignore (_g2 := __new_200);
-          __new_200
+    | HxExpr.ESourceGroup (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let children = Obj.magic _g in let position = Obj.magic _g1 in let __assign_197 = let __generic_receiver_198 = self in let __generic_source_argument_199 = fun () -> let state = ref assigned in let _g2 = ref 0 in (
+      ignore (while !_g2 < HxArray.length children do ignore (let child = Obj.magic (let __array_read_receiver_200 = children in let __array_read_index_201 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_200) __array_read_index_201)))) in (
+        ignore (let __old_202 = !_g2 in let __new_203 = HxInt.add __old_202 1 in (
+          ignore (_g2 := __new_203);
+          __new_203
         ));
-        let __assign_201 = expression (Obj.magic _gthis) (Obj.magic child) (!state) (Obj.magic position) in (
-          state := __assign_201;
-          __assign_201
+        let __assign_204 = expression (Obj.magic _gthis) (Obj.magic child) (!state) (Obj.magic position) in (
+          state := __assign_204;
+          __assign_204
         )
       )) done);
       let tempResult1 = !state in tempResult1
-    ) in let __generic_argument_202 = let __generic_callback_203 = __generic_source_argument_196 in fun () -> let __generic_callback_result_204 = __generic_callback_203 () in HxRuntime.box_bool __generic_callback_result_204 in let __generic_result_205 = scoped __generic_receiver_195 __generic_argument_202 in HxRuntime.unbox_bool_or_obj __generic_result_205 in (
-      tempResult := __assign_194;
-      __assign_194
+    ) in let __generic_argument_205 = let __generic_callback_206 = __generic_source_argument_199 in fun () -> let __generic_callback_result_207 = __generic_callback_206 () in HxRuntime.box_bool __generic_callback_result_207 in let __generic_result_208 = scoped __generic_receiver_198 __generic_argument_205 in HxRuntime.unbox_bool_or_obj __generic_result_208 in (
+      tempResult := __assign_197;
+      __assign_197
     )
     | HxExpr.ESourceFunction (_p0, _p1, _p2, _p3) -> (
       ignore _p0;
@@ -972,30 +980,30 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
         ignore _p2;
         ignore _p3;
         let body = Obj.magic _g2 in let outer = (Obj.magic self : t).nested in (
-          ignore (let __place_receiver_206 = self in let __place_rhs_207 = true in (
-            (__place_receiver_206 : t).nested <- __place_rhs_207;
-            __place_rhs_207
+          ignore (let __place_receiver_209 = self in let __place_rhs_210 = true in (
+            (__place_receiver_209 : t).nested <- __place_rhs_210;
+            __place_rhs_210
           ));
           let afterBody = expression (Obj.magic self) (Obj.magic body) assigned (Obj.magic pos) in (
-            ignore (let __place_receiver_208 = self in let __place_rhs_209 = outer in (
-              (__place_receiver_208 : t).nested <- __place_rhs_209;
-              __place_rhs_209
+            ignore (let __place_receiver_211 = self in let __place_rhs_212 = outer in (
+              (__place_receiver_211 : t).nested <- __place_rhs_212;
+              __place_rhs_212
             ));
-            let __assign_210 = assigned || afterBody in (
-              tempResult := __assign_210;
-              __assign_210
+            let __assign_213 = assigned || afterBody in (
+              tempResult := __assign_213;
+              __assign_213
             )
           )
         )
       )
     )
-    | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let position = Obj.magic _g1 in let __assign_211 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic position) in (
-      tempResult := __assign_211;
-      __assign_211
+    | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let position = Obj.magic _g1 in let __assign_214 = expression (Obj.magic self) (Obj.magic inner) assigned (Obj.magic position) in (
+      tempResult := __assign_214;
+      __assign_214
     )
-    | _ -> let __assign_77 = true in (
-      tempResult := __assign_77;
-      __assign_77
+    | _ -> let __assign_80 = true in (
+      tempResult := __assign_80;
+      __assign_80
     ));
   !tempResult
 )
@@ -1003,14 +1011,14 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
 let rec statements = fun self (body : HxStmt.hxstmt HxArray.t) (assigned : bool) (pos : HxPos.t) -> (
   ignore pos;
   let state = ref assigned in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length body do ignore (let child = Obj.magic (let __array_read_receiver_9 = body in let __array_read_index_10 = !_g in HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10) in (
-      ignore (let __old_11 = !_g in let __new_12 = HxInt.add __old_11 1 in (
-        ignore (_g := __new_12);
-        __new_12
+    ignore (while !_g < HxArray.length body do ignore (let child = Obj.magic (let __array_read_receiver_12 = body in let __array_read_index_13 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13)))) in (
+      ignore (let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
+        ignore (_g := __new_15);
+        __new_15
       ));
-      let __assign_13 = statement (Obj.magic self) (Obj.magic child) (!state) in (
-        state := __assign_13;
-        __assign_13
+      let __assign_16 = statement (Obj.magic self) (Obj.magic child) (!state) in (
+        state := __assign_16;
+        __assign_16
       )
     )) done);
     !state
@@ -1020,9 +1028,9 @@ and statement = fun self (s : HxStmt.hxstmt) (assigned : bool) -> let _gthis = O
   ignore (match s with
     | HxStmt.SBlock (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
       ignore _p2;
-      let body = Obj.magic _g in let pos = Obj.magic _g1 in let __assign_14 = let __generic_receiver_15 = self in let __generic_source_argument_16 = fun () -> statements (Obj.magic _gthis) (Obj.magic body) assigned (Obj.magic pos) in let __generic_argument_17 = let __generic_callback_18 = __generic_source_argument_16 in fun () -> let __generic_callback_result_19 = __generic_callback_18 () in HxRuntime.box_bool __generic_callback_result_19 in let __generic_result_20 = scoped __generic_receiver_15 __generic_argument_17 in HxRuntime.unbox_bool_or_obj __generic_result_20 in (
-        tempResult := __assign_14;
-        __assign_14
+      let body = Obj.magic _g in let pos = Obj.magic _g1 in let __assign_17 = let __generic_receiver_18 = self in let __generic_source_argument_19 = fun () -> statements (Obj.magic _gthis) (Obj.magic body) assigned (Obj.magic pos) in let __generic_argument_20 = let __generic_callback_21 = __generic_source_argument_19 in fun () -> let __generic_callback_result_22 = __generic_callback_21 () in HxRuntime.box_bool __generic_callback_result_22 in let __generic_result_23 = scoped __generic_receiver_18 __generic_argument_20 in HxRuntime.unbox_bool_or_obj __generic_result_23 in (
+        tempResult := __assign_17;
+        __assign_17
       )
     )
     | HxStmt.SVar (_p0, _p1, _p2, _p3, _p4) -> let _g = (_p0 : string) in (
@@ -1030,18 +1038,18 @@ and statement = fun self (s : HxStmt.hxstmt) (assigned : bool) -> let _gthis = O
       let _g2 = _p2 in let _g3 = Obj.magic _p3 in (
         ignore _p4;
         let name = (_g : string) in let init = _g2 in let pos = Obj.magic _g3 in let tempBool = ref (false : bool) in (
-          ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_21 = assigned in (
-            tempBool := __assign_21;
-            __assign_21
-          ) else let __assign_22 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" init)) assigned (Obj.magic pos) in (
-            tempBool := __assign_22;
-            __assign_22
+          ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_24 = assigned in (
+            tempBool := __assign_24;
+            __assign_24
+          ) else let __assign_25 = expression (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" init)) assigned (Obj.magic pos) in (
+            tempBool := __assign_25;
+            __assign_25
           ));
           let state = !tempBool in let this1 = (Obj.magic self : t).runtimeNames in (
-            ignore (HxMap.set_string this1 (name : string) true);
-            let __assign_23 = state in (
-              tempResult := __assign_23;
-              __assign_23
+            ignore (HxMap.set_string this1 (name : string) (Obj.magic (HxRuntime.box_bool true)));
+            let __assign_26 = state in (
+              tempResult := __assign_26;
+              __assign_26
             )
           )
         )
@@ -1049,22 +1057,22 @@ and statement = fun self (s : HxStmt.hxstmt) (assigned : bool) -> let _gthis = O
     )
     | HxStmt.SIf (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in (
       ignore _p4;
-      let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let pos = Obj.magic _g3 in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic pos) in let trueState = statement (Obj.magic self) (Obj.magic whenTrue) afterCondition in if whenFalse == Obj.magic (HxRuntime.hx_null) then let __assign_24 = afterCondition in (
-        tempResult := __assign_24;
-        __assign_24
-      ) else let __assign_25 = trueState && statement (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxStmt" whenFalse)) afterCondition in (
-        tempResult := __assign_25;
-        __assign_25
+      let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let pos = Obj.magic _g3 in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic pos) in let trueState = statement (Obj.magic self) (Obj.magic whenTrue) afterCondition in if whenFalse == Obj.magic (HxRuntime.hx_null) then let __assign_27 = afterCondition in (
+        tempResult := __assign_27;
+        __assign_27
+      ) else let __assign_28 = trueState && statement (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxStmt" whenFalse)) afterCondition in (
+        tempResult := __assign_28;
+        __assign_28
       )
     )
     | HxStmt.SForIn (_p0, _p1, _p2, _p3) -> (
       ignore _p0;
-      let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let pos = Obj.magic _g3 in let afterIterable = expression (Obj.magic self) (Obj.magic iterable) assigned (Obj.magic pos) in let afterBody = statement (Obj.magic self) (Obj.magic body) afterIterable in if runsAtLeastOnce (Obj.magic self) (Obj.magic iterable) then let __assign_26 = afterBody in (
-        tempResult := __assign_26;
-        __assign_26
-      ) else let __assign_27 = afterIterable in (
-        tempResult := __assign_27;
-        __assign_27
+      let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in let pos = Obj.magic _g3 in let afterIterable = expression (Obj.magic self) (Obj.magic iterable) assigned (Obj.magic pos) in let afterBody = statement (Obj.magic self) (Obj.magic body) afterIterable in if runsAtLeastOnce (Obj.magic self) (Obj.magic iterable) then let __assign_29 = afterBody in (
+        tempResult := __assign_29;
+        __assign_29
+      ) else let __assign_30 = afterIterable in (
+        tempResult := __assign_30;
+        __assign_30
       )
     )
     | HxStmt.SForKeyValue (_p0, _p1, _p2, _p3, _p4) -> (
@@ -1072,127 +1080,127 @@ and statement = fun self (s : HxStmt.hxstmt) (assigned : bool) -> let _gthis = O
       ignore _p1;
       let _g3 = Obj.magic _p2 in let _g1 = Obj.magic _p3 in let _g4 = Obj.magic _p4 in let iterable = Obj.magic _g3 in let body = Obj.magic _g1 in let pos = Obj.magic _g4 in let afterIterable = expression (Obj.magic self) (Obj.magic iterable) assigned (Obj.magic pos) in (
         ignore (statement (Obj.magic self) (Obj.magic body) afterIterable);
-        let __assign_28 = afterIterable in (
-          tempResult := __assign_28;
-          __assign_28
+        let __assign_31 = afterIterable in (
+          tempResult := __assign_31;
+          __assign_31
         )
       )
     )
     | HxStmt.SWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let body = Obj.magic _g1 in let pos = Obj.magic _g2 in let afterCondition = expression (Obj.magic self) (Obj.magic condition) assigned (Obj.magic pos) in (
       ignore (statement (Obj.magic self) (Obj.magic body) afterCondition);
-      let __assign_29 = afterCondition in (
-        tempResult := __assign_29;
-        __assign_29
+      let __assign_32 = afterCondition in (
+        tempResult := __assign_32;
+        __assign_32
       )
     )
-    | HxStmt.SDoWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let body = Obj.magic _g in let condition = Obj.magic _g1 in let pos = Obj.magic _g2 in let __assign_30 = expression (Obj.magic self) (Obj.magic condition) (statement (Obj.magic self) (Obj.magic body) assigned) (Obj.magic pos) in (
-      tempResult := __assign_30;
-      __assign_30
+    | HxStmt.SDoWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let body = Obj.magic _g in let condition = Obj.magic _g1 in let pos = Obj.magic _g2 in let __assign_33 = expression (Obj.magic self) (Obj.magic condition) (statement (Obj.magic self) (Obj.magic body) assigned) (Obj.magic pos) in (
+      tempResult := __assign_33;
+      __assign_33
     )
     | HxStmt.SSwitch (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let _g4 = _p4 in let scrutinee = Obj.magic _g in let patterns = Obj.magic _g1 in let bodies = Obj.magic _g2 in let pos = Obj.magic _g3 in let exhaustive = _g4 in let afterScrutinee = expression (Obj.magic self) (Obj.magic scrutinee) assigned (Obj.magic pos) in let all = ref true in let _g5 = ref 0 in (
-      ignore (while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_31 = bodies in let __array_read_index_32 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32) in (
-        ignore (let __old_33 = !_g5 in let __new_34 = HxInt.add __old_33 1 in (
-          ignore (_g5 := __new_34);
-          __new_34
+      ignore (while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_34 = bodies in let __array_read_index_35 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_34) __array_read_index_35)))) in (
+        ignore (let __old_36 = !_g5 in let __new_37 = HxInt.add __old_36 1 in (
+          ignore (_g5 := __new_37);
+          __new_37
         ));
-        let __assign_35 = statement (Obj.magic self) (Obj.magic body) afterScrutinee && !all in (
-          all := __assign_35;
-          __assign_35
+        let __assign_38 = statement (Obj.magic self) (Obj.magic body) afterScrutinee && !all in (
+          all := __assign_38;
+          __assign_38
         )
       )) done);
-      if covers (Obj.magic patterns) exhaustive then let __assign_36 = !all in (
-        tempResult := __assign_36;
-        __assign_36
-      ) else let __assign_37 = afterScrutinee in (
-        tempResult := __assign_37;
-        __assign_37
+      if covers (Obj.magic patterns) exhaustive then let __assign_39 = !all in (
+        tempResult := __assign_39;
+        __assign_39
+      ) else let __assign_40 = afterScrutinee in (
+        tempResult := __assign_40;
+        __assign_40
       )
     )
     | HxStmt.SGuardedSwitch (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in (
       ignore _p1;
       ignore _p2;
       let _g3 = Obj.magic _p3 in let _g4 = Obj.magic _p4 in let scrutinee = Obj.magic _g in let bodies = Obj.magic _g3 in let pos = Obj.magic _g4 in let afterScrutinee = expression (Obj.magic self) (Obj.magic scrutinee) assigned (Obj.magic pos) in let _g5 = ref 0 in (
-        ignore (while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_38 = bodies in let __array_read_index_39 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_38) __array_read_index_39) in (
-          ignore (let __old_40 = !_g5 in let __new_41 = HxInt.add __old_40 1 in (
-            ignore (_g5 := __new_41);
-            __new_41
+        ignore (while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_41 = bodies in let __array_read_index_42 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42)))) in (
+          ignore (let __old_43 = !_g5 in let __new_44 = HxInt.add __old_43 1 in (
+            ignore (_g5 := __new_44);
+            __new_44
           ));
           statement (Obj.magic self) (Obj.magic body) afterScrutinee
         )) done);
-        let __assign_42 = afterScrutinee in (
-          tempResult := __assign_42;
-          __assign_42
+        let __assign_45 = afterScrutinee in (
+          tempResult := __assign_45;
+          __assign_45
         )
       )
     )
     | HxStmt.STry (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
       ignore _p2;
       let body = Obj.magic _g in let catches = Obj.magic _g1 in let all = ref (statement (Obj.magic self) (Obj.magic body) assigned) in let _g3 = ref 0 in (
-        ignore (while !_g3 < HxArray.length catches do ignore (let handler = let __array_read_receiver_43 = catches in let __array_read_index_44 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_43) __array_read_index_44 in (
-          ignore (let __old_45 = !_g3 in let __new_46 = HxInt.add __old_45 1 in (
-            ignore (_g3 := __new_46);
-            __new_46
+        ignore (while !_g3 < HxArray.length catches do ignore (let handler = let __array_read_receiver_46 = catches in let __array_read_index_47 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47 in (
+          ignore (let __old_48 = !_g3 in let __new_49 = HxInt.add __old_48 1 in (
+            ignore (_g3 := __new_49);
+            __new_49
           ));
-          let __assign_47 = statement (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get handler "body")))) assigned && !all in (
-            all := __assign_47;
-            __assign_47
+          let __assign_50 = statement (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get handler "body")))) assigned && !all in (
+            all := __assign_50;
+            __assign_50
           )
         )) done);
-        let __assign_48 = !all in (
-          tempResult := __assign_48;
-          __assign_48
+        let __assign_51 = !all in (
+          tempResult := __assign_51;
+          __assign_51
         )
       )
     )
     | HxStmt.SBreak _p0 -> (
       ignore _p0;
-      let __assign_49 = ends (Obj.magic self) assigned in (
-        tempResult := __assign_49;
-        __assign_49
+      let __assign_52 = ends (Obj.magic self) assigned in (
+        tempResult := __assign_52;
+        __assign_52
       )
     )
     | HxStmt.SContinue _p0 -> (
       ignore _p0;
-      let __assign_50 = ends (Obj.magic self) assigned in (
-        tempResult := __assign_50;
-        __assign_50
+      let __assign_53 = ends (Obj.magic self) assigned in (
+        tempResult := __assign_53;
+        __assign_53
       )
     )
-    | HxStmt.SThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let pos = Obj.magic _g1 in let __assign_51 = ends (Obj.magic self) (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos)) in (
-      tempResult := __assign_51;
-      __assign_51
-    )
-    | HxStmt.SReturnVoid _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in if (Obj.magic self : t).nested then let __assign_52 = assigned in (
-      tempResult := __assign_52;
-      __assign_52
-    ) else if assigned then let __assign_53 = true in (
-      tempResult := __assign_53;
-      __assign_53
-    ) else let __assign_54 = fail (Obj.magic self) (Obj.magic pos) in (
+    | HxStmt.SThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let pos = Obj.magic _g1 in let __assign_54 = ends (Obj.magic self) (expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos)) in (
       tempResult := __assign_54;
       __assign_54
     )
-    | HxStmt.SReturn (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let pos = Obj.magic _g1 in let state = expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos) in if (Obj.magic self : t).nested then let __assign_55 = state in (
+    | HxStmt.SReturnVoid _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in if (Obj.magic self : t).nested then let __assign_55 = assigned in (
       tempResult := __assign_55;
       __assign_55
-    ) else if state then let __assign_56 = true in (
+    ) else if assigned then let __assign_56 = true in (
       tempResult := __assign_56;
       __assign_56
     ) else let __assign_57 = fail (Obj.magic self) (Obj.magic pos) in (
       tempResult := __assign_57;
       __assign_57
     )
-    | HxStmt.SExpr (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let pos = Obj.magic _g1 in let __assign_58 = expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos) in (
+    | HxStmt.SReturn (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let pos = Obj.magic _g1 in let state = expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos) in if (Obj.magic self : t).nested then let __assign_58 = state in (
       tempResult := __assign_58;
       __assign_58
+    ) else if state then let __assign_59 = true in (
+      tempResult := __assign_59;
+      __assign_59
+    ) else let __assign_60 = fail (Obj.magic self) (Obj.magic pos) in (
+      tempResult := __assign_60;
+      __assign_60
+    )
+    | HxStmt.SExpr (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let pos = Obj.magic _g1 in let __assign_61 = expression (Obj.magic self) (Obj.magic value) assigned (Obj.magic pos) in (
+      tempResult := __assign_61;
+      __assign_61
     )
     | HxStmt.STargetScope (_p0, _p1, _p2) -> (
       ignore _p0;
       let _g2 = Obj.magic _p1 in (
         ignore _p2;
-        let body = Obj.magic _g2 in let __assign_59 = statement (Obj.magic self) (Obj.magic body) assigned in (
-          tempResult := __assign_59;
-          __assign_59
+        let body = Obj.magic _g2 in let __assign_62 = statement (Obj.magic self) (Obj.magic body) assigned in (
+          tempResult := __assign_62;
+          __assign_62
         )
       )
     ));
@@ -1200,20 +1208,20 @@ and statement = fun self (s : HxStmt.hxstmt) (assigned : bool) -> let _gthis = O
 )
 
 let require = fun body filePath2 constructorPos parameterNames -> ignore (let checker = Obj.magic (create (filePath2 : string)) in let _g = ref 0 in let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-  ignore (if parameterNames == Obj.magic (HxRuntime.hx_null) then let __assign_212 = Obj.magic (Obj.magic (let __represented_array_213 = HxArray.create () in __represented_array_213)) in (
-    tempMaybeArray := __assign_212;
-    __assign_212
-  ) else let __assign_214 = Obj.magic (Obj.magic parameterNames) in (
-    tempMaybeArray := __assign_214;
-    __assign_214
+  ignore (if parameterNames == Obj.magic (HxRuntime.hx_null) then let __assign_215 = Obj.magic (Obj.magic (let __represented_array_216 = HxArray.create () in __represented_array_216)) in (
+    tempMaybeArray := __assign_215;
+    __assign_215
+  ) else let __assign_217 = Obj.magic (Obj.magic parameterNames) in (
+    tempMaybeArray := __assign_217;
+    __assign_217
   ));
   let _g1 = Obj.magic (!tempMaybeArray) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let name = (let __array_read_receiver_215 = _g1 in let __array_read_index_216 = !_g in HxArray.get (Obj.magic __array_read_receiver_215) __array_read_index_216 : string) in (
-      ignore (let __old_217 = !_g in let __new_218 = HxInt.add __old_217 1 in (
-        ignore (_g := __new_218);
-        __new_218
+    ignore (while !_g < HxArray.length _g1 do ignore (let name = (let __array_read_receiver_218 = _g1 in let __array_read_index_219 = !_g in HxArray.get (Obj.magic __array_read_receiver_218) __array_read_index_219 : string) in (
+      ignore (let __old_220 = !_g in let __new_221 = HxInt.add __old_220 1 in (
+        ignore (_g := __new_221);
+        __new_221
       ));
-      let this1 = (Obj.magic checker : t).runtimeNames in HxMap.set_string this1 (name : string) true
+      let this1 = (Obj.magic checker : t).runtimeNames in HxMap.set_string this1 (name : string) (Obj.magic (HxRuntime.box_bool true))
     )) done);
     if not (statements (Obj.magic checker) (Obj.magic body) false (Obj.magic constructorPos)) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (filePath2 : string) (Obj.magic constructorPos) ("Missing this = value" : string))) ["Dynamic"] else ()
   )

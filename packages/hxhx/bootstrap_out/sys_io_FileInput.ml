@@ -22,42 +22,42 @@ let readBytes__impl = fun (self : t) (buf : HxBytes.t) (pos : int) (len : int) -
   ignore (if len <= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ());
   let i = ref 0 in (
     ignore (try ignore (while !i < len do ignore ((
-      ignore (let __bytes_access_receiver_6 = buf in let __bytes_access_arg_0_7 = HxInt.add pos (!i) in let __bytes_access_arg_1_8 = (Obj.magic self : t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_6 __bytes_access_arg_0_7 __bytes_access_arg_1_8);
-      let __old_9 = !i in let __new_10 = HxInt.add __old_9 1 in (
-        ignore (i := __new_10);
-        __old_9
+      ignore (let __bytes_access_receiver_9 = buf in let __bytes_access_arg_0_10 = HxInt.add pos (!i) in let __bytes_access_arg_1_11 = (Obj.magic self : t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_9 __bytes_access_arg_0_10 __bytes_access_arg_1_11);
+      let __old_12 = !i in let __new_13 = HxInt.add __old_12 1 in (
+        ignore (i := __new_13);
+        __old_12
       )
     )) done) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_2 -> Stdlib.raise (HxRuntime.Hx_return __ret_2)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_3, __exn_tags_4) -> if HxRuntime.tags_has __exn_tags_4 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_3 : Haxe_io_Eof.t) in (
+      | HxRuntime.Hx_exception (__exn_v_3, __exn_tags_4) -> let __exn_is_value_exn_5 = HxRuntime.tags_has __exn_tags_4 "haxe.ValueException" in let __exn_unwrapped_v_6 = if __exn_is_value_exn_5 then (Obj.obj __exn_v_3 : Haxe_ValueException.t).value else __exn_v_3 in let __exn_unwrapped_tags_7 = if __exn_is_value_exn_5 then HxType.tags_for_value __exn_unwrapped_v_6 else __exn_tags_4 in if HxRuntime.tags_has __exn_unwrapped_tags_7 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_6 : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore (if !i = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ())
       ) else HxRuntime.hx_throw_typed __exn_v_3 __exn_tags_4
-      | __exn_5 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_5) : Haxe_io_Eof.t) in (
+      | __exn_8 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_8) : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore (if !i = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ())
-      ) else Stdlib.raise (__exn_5));
+      ) else Stdlib.raise (__exn_8));
     !i
   )
 ) with
-  | HxRuntime.Hx_return __ret_11 -> (Obj.obj __ret_11 : int) : int)
+  | HxRuntime.Hx_return __ret_14 -> (Obj.obj __ret_14 : int) : int)
 
 let seek__impl = fun (self : t) (p : int) (pos : Sys_io_FileSeek.fileseek) -> ignore (ignore (let tempNumber = ref (0 : int) in (
   ignore (match pos with
-    | Sys_io_FileSeek.SeekBegin -> let __assign_12 = 0 in (
-      tempNumber := __assign_12;
-      __assign_12
+    | Sys_io_FileSeek.SeekBegin -> let __assign_15 = 0 in (
+      tempNumber := __assign_15;
+      __assign_15
     )
-    | Sys_io_FileSeek.SeekCur -> let __assign_13 = 1 in (
-      tempNumber := __assign_13;
-      __assign_13
+    | Sys_io_FileSeek.SeekCur -> let __assign_16 = 1 in (
+      tempNumber := __assign_16;
+      __assign_16
     )
-    | Sys_io_FileSeek.SeekEnd -> let __assign_14 = 2 in (
-      tempNumber := __assign_14;
-      __assign_14
+    | Sys_io_FileSeek.SeekEnd -> let __assign_17 = 2 in (
+      tempNumber := __assign_17;
+      __assign_17
     ));
   HxFileStream.seek_in ((Obj.magic self : t).h) p (!tempNumber)
 )))
@@ -78,17 +78,17 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "sys.io.FileInput"
 
 let seekKind = fun pos -> let tempResult = ref (0 : int) in (
   ignore (match pos with
-    | Sys_io_FileSeek.SeekBegin -> let __assign_15 = 0 in (
-      tempResult := __assign_15;
-      __assign_15
+    | Sys_io_FileSeek.SeekBegin -> let __assign_18 = 0 in (
+      tempResult := __assign_18;
+      __assign_18
     )
-    | Sys_io_FileSeek.SeekCur -> let __assign_16 = 1 in (
-      tempResult := __assign_16;
-      __assign_16
+    | Sys_io_FileSeek.SeekCur -> let __assign_19 = 1 in (
+      tempResult := __assign_19;
+      __assign_19
     )
-    | Sys_io_FileSeek.SeekEnd -> let __assign_17 = 2 in (
-      tempResult := __assign_17;
-      __assign_17
+    | Sys_io_FileSeek.SeekEnd -> let __assign_20 = 2 in (
+      tempResult := __assign_20;
+      __assign_20
     ));
   !tempResult
 )

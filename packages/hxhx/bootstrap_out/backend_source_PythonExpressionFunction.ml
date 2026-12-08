@@ -5,7 +5,7 @@
 let __reflaxe_ocaml__ = ()
 
 let render = fun arguments body expression -> let statements = Obj.magic (TypedControlStatements.functionBody (Obj.magic body) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if HxArray.length statements = 1 then let _g = Obj.magic (let __array_read_receiver_1 = statements in let __array_read_index_2 = 0 in HxArray.get (Obj.magic __array_read_receiver_1) __array_read_index_2) in if (match _g with
+  ignore (if HxArray.length statements = 1 then let _g = Obj.magic (let __array_read_receiver_1 = statements in let __array_read_index_2 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1) __array_read_index_2)))) in if (match _g with
     | HxStmt.SBlock (_, _, _) -> 0
     | HxStmt.SVar (_, _, _, _, _) -> 1
     | HxStmt.SIf (_, _, _, _, _) -> 2
@@ -28,7 +28,7 @@ let render = fun arguments body expression -> let statements = Obj.magic (TypedC
     ignore (match _g with
       | HxStmt.SReturn (_, __enum_param_4) -> __enum_param_4
       | _ -> failwith "Unexpected enum parameter");
-    let value = Obj.magic _g1 in let __assign_5 = let __string_part_6 = "lambda " in let __string_part_7 = HxString.toStdString arguments in let __string_part_8 = ": " in let __string_part_9 = HxString.toStdString (expression (Obj.magic value)) in ((__string_part_6 ^ __string_part_7) ^ __string_part_8) ^ __string_part_9 in (
+    let value = Obj.magic _g1 in let __assign_5 = let __string_part_9 = "lambda " in let __string_part_10 = HxString.toStdString arguments in let __string_part_11 = ": " in let __string_part_12 = HxString.toStdString (let __typed_function_6 = expression in let __typed_argument_7 = Obj.magic value in (let __callable_raw_8 = Obj.repr __typed_function_6 in if Obj.is_block __callable_raw_8 && (Obj.tag __callable_raw_8 = Obj.closure_tag || Obj.tag __callable_raw_8 = Obj.infix_tag) then __typed_function_6 else invalid_arg "Cannot call null") __typed_argument_7) in ((__string_part_9 ^ __string_part_10) ^ __string_part_11) ^ __string_part_12 in (
       tempResult := __assign_5;
       __assign_5
     )

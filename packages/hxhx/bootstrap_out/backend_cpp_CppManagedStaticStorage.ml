@@ -328,7 +328,7 @@ let render = fun self () -> (
                 __old_171
               ) in let __array_receiver_173 = Obj.magic lines in let __array_arg_0_174 = (("    value.callable_" ^ string_of_int index) ^ ".trace(visitor);" : string) in HxArray.push __array_receiver_173 __array_arg_0_174) done);
               ignore (let __array_receiver_175 = Obj.magic lines in let __array_arg_0_176 = ("  }\n}; }" : string) in HxArray.push __array_receiver_175 __array_arg_0_176);
-              HxArray.join lines "\n" (fun x -> x)
+              HxArray.join lines "\n" (HxString.toStdString)
             )
           )
         )

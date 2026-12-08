@@ -92,20 +92,20 @@ let tryStatement = fun body catches names classes enums quote -> let value = (Ba
           let bound = (!tempString1 : string) in let selected = let __string_part_34 = "(let " in let __string_part_35 = HxString.toStdString (Obj.obj (HxAnon.get entry "targetName")) in let __string_part_36 = " = " in let __string_part_37 = HxString.toStdString bound in let __string_part_38 = " in ignore " in let __string_part_39 = HxString.toStdString (Obj.obj (HxAnon.get entry "targetName")) in let __string_part_40 = "; " in let __string_part_41 = HxString.toStdString (Obj.obj (HxAnon.get entry "body")) in let __string_part_42 = ")" in (((((((__string_part_34 ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42 in if TyType.isDynamic (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () || wrapper != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_43 = selected in (
             handlers := __assign_43;
             __assign_43
-          )) else ignore (if enumName != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_44 = let __string_part_47 = "(if HxEnum.name_opt " in let __string_part_48 = HxString.toStdString value in let __string_part_49 = " = Some " in let __string_part_50 = HxString.toStdString (let __call_callee_45 = quote in let __call_arg_0_46 = enumName in __call_callee_45 __call_arg_0_46) in let __string_part_51 = " then " in let __string_part_52 = HxString.toStdString selected in let __string_part_53 = " else " in let __string_part_54 = HxString.toStdString (!handlers) in let __string_part_55 = ")" in (((((((__string_part_47 ^ __string_part_48) ^ __string_part_49) ^ __string_part_50) ^ __string_part_51) ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55 in (
+          )) else ignore (if enumName != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_44 = let __string_part_48 = "(if HxEnum.name_opt " in let __string_part_49 = HxString.toStdString value in let __string_part_50 = " = Some " in let __string_part_51 = HxString.toStdString (let __call_callee_45 = quote in let __call_arg_0_47 = enumName in (let __callable_raw_46 = Obj.repr __call_callee_45 in if Obj.is_block __callable_raw_46 && (Obj.tag __callable_raw_46 = Obj.closure_tag || Obj.tag __callable_raw_46 = Obj.infix_tag) then __call_callee_45 else invalid_arg "Cannot call null") __call_arg_0_47) in let __string_part_52 = " then " in let __string_part_53 = HxString.toStdString selected in let __string_part_54 = " else " in let __string_part_55 = HxString.toStdString (!handlers) in let __string_part_56 = ")" in (((((((__string_part_48 ^ __string_part_49) ^ __string_part_50) ^ __string_part_51) ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55) ^ __string_part_56 in (
             handlers := __assign_44;
             __assign_44
           )) else ignore (let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-            ignore (if nominal == Obj.magic (HxRuntime.hx_null) then let __assign_56 = Obj.magic (TyType.getDisplay (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () : string) in (
-              tempMaybeString1 := __assign_56;
-              __assign_56
-            ) else let __assign_57 = Obj.magic (nominal : string) in (
+            ignore (if nominal == Obj.magic (HxRuntime.hx_null) then let __assign_57 = Obj.magic (TyType.getDisplay (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () : string) in (
               tempMaybeString1 := __assign_57;
               __assign_57
-            ));
-            let tag = (!tempMaybeString1 : string) in let __assign_58 = let __string_part_61 = "(if HxRuntime.tags_has " in let __string_part_62 = HxString.toStdString tags in let __string_part_63 = " " in let __string_part_64 = HxString.toStdString (let __call_callee_59 = quote in let __call_arg_0_60 = tag in __call_callee_59 __call_arg_0_60) in let __string_part_65 = " then " in let __string_part_66 = HxString.toStdString selected in let __string_part_67 = " else " in let __string_part_68 = HxString.toStdString (!handlers) in let __string_part_69 = ")" in (((((((__string_part_61 ^ __string_part_62) ^ __string_part_63) ^ __string_part_64) ^ __string_part_65) ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69 in (
-              handlers := __assign_58;
+            ) else let __assign_58 = Obj.magic (nominal : string) in (
+              tempMaybeString1 := __assign_58;
               __assign_58
+            ));
+            let tag = (!tempMaybeString1 : string) in let __assign_59 = let __string_part_63 = "(if HxRuntime.tags_has " in let __string_part_64 = HxString.toStdString tags in let __string_part_65 = " " in let __string_part_66 = HxString.toStdString (let __call_callee_60 = quote in let __call_arg_0_62 = tag in (let __callable_raw_61 = Obj.repr __call_callee_60 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __call_callee_60 else invalid_arg "Cannot call null") __call_arg_0_62) in let __string_part_67 = " then " in let __string_part_68 = HxString.toStdString selected in let __string_part_69 = " else " in let __string_part_70 = HxString.toStdString (!handlers) in let __string_part_71 = ")" in (((((((__string_part_63 ^ __string_part_64) ^ __string_part_65) ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70) ^ __string_part_71 in (
+              handlers := __assign_59;
+              __assign_59
             )
           )))
         )

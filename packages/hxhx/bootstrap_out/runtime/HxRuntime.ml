@@ -76,6 +76,15 @@ let identity_header, is_identity_header, identity_payload, identity_hash =
 
 let bool_box_marker : Obj.t = Obj.repr (ref 0)
 
+(* Shared marker for `HxEnum`-boxed Haxe enum values carried as `Obj.t`.
+   Kept in `HxRuntime` so `dynamic_equals` can compare two boxed enum values
+   by enum name and payload identity without creating a circular dependency
+   between `HxRuntime` and `HxEnum`. *)
+let enum_box_marker : Obj.t = Obj.repr (ref 0)
+
+let is_enum_box (v : Obj.t) : bool =
+  Obj.is_block v && Obj.tag v = 0 && Obj.size v = 3 && Obj.field v 0 == enum_box_marker
+
 let is_boxed_bool (v : Obj.t) : bool =
   (not (Obj.is_int v)) && Obj.size v = 2 && Obj.field v 0 == bool_box_marker
 
@@ -125,6 +134,10 @@ let dynamic_equals (a : Obj.t) (b : Obj.t) : bool =
     a_is_null && b_is_null
   else if is_boxed_bool a || is_boxed_bool b then
     (is_boxed_bool a && is_boxed_bool b) && unbox_bool_or_obj a = unbox_bool_or_obj b
+  else if is_enum_box a || is_enum_box b then
+    is_enum_box a && is_enum_box b
+    && (Obj.obj (Obj.field a 1) : string) = (Obj.obj (Obj.field b 1) : string)
+    && Obj.field a 2 == Obj.field b 2
   else if Obj.is_int a then
     if Obj.is_int b then
       (Obj.obj a : int) = (Obj.obj b : int)
@@ -230,12 +243,6 @@ let nullable_float_unwrap (v : Obj.t) : float =
     raise (Hx_exception (Obj.repr "Null Access", [ "String"; "Dynamic" ]))
   else
     Obj.obj v
-
-let nullable_bool_unwrap (v : Obj.t) : bool =
-  if is_null v then
-    failwith "Null<Bool> unwrap"
-  else
-    unbox_bool_or_obj v
 
 let tags_has (tags : string list) (tag : string) : bool =
   Stdlib.List.exists (fun t -> t = tag) tags

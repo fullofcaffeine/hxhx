@@ -79,9 +79,9 @@ let underlyingOf = fun self (identity : string) -> let this1 = (Obj.magic self :
 let add = fun self (input : Obj.t) -> ignore (ignore (let identity = (Obj.obj (HxAnon.get input "identity") : string) in let this1 = (Obj.magic self : t).modules in let tempBool = HxMap.exists_string this1 (identity : string) in (
   ignore (if tempBool then HxType.hx_throw_typed_rtti (Obj.repr ("native abstract constructor owner registered twice: " ^ HxString.toStdString identity)) ["Dynamic"] else ());
   let this1 = (Obj.magic self : t).modules in let value = (Obj.obj (HxAnon.get input "module") : string) in (
-    ignore (HxMap.set_string this1 (identity : string) value);
+    ignore (HxMap.set_string this1 (identity : string) (value : string));
     let this1 = (Obj.magic self : t).underlyings in let value = Obj.magic (Obj.obj (HxAnon.get input "underlying")) in (
-      ignore (HxMap.set_string this1 (identity : string) value);
+      ignore (HxMap.set_string this1 (identity : string) (Obj.magic value));
       let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get input "projection"))) ()) in while !_g < HxArray.length _g1 do try ignore (let fn = Obj.magic (let __array_read_receiver_4 = _g1 in let __array_read_index_5 = !_g in HxArray.get (Obj.magic __array_read_receiver_4) __array_read_index_5) in (
         ignore (let __old_6 = !_g in let __new_7 = HxInt.add __old_6 1 in (
           ignore (_g := __new_7);
@@ -95,7 +95,7 @@ let add = fun self (input : Obj.t) -> ignore (ignore (let identity = (Obj.obj (H
               __assign_10
             ));
             ignore (if !tempBool1 then HxType.hx_throw_typed_rtti (Obj.repr ("native abstract has more than one constructor body: " ^ HxString.toStdString identity)) ["Dynamic"] else ());
-            let this1 = (Obj.magic self : t).constructors in HxMap.set_string this1 (identity : string) fn
+            let this1 = (Obj.magic self : t).constructors in HxMap.set_string this1 (identity : string) (Obj.magic fn)
           )
         )
       )) with
@@ -161,7 +161,7 @@ let construct = fun self (input : Obj.t) -> (try let occurrence = Obj.magic (Obj
         ignore (if HxArray.length ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) = 0 then let __assign_26 = (" ()" : string) in (
           tempString1 := __assign_26;
           __assign_26
-        ) else let __assign_27 = (HxArray.join (let __array_receiver_28 = Obj.magic ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) in let __array_arg_0_29 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_28 __array_arg_0_29) "" (fun x -> x) : string) in (
+        ) else let __assign_27 = (HxArray.join (let __array_receiver_28 = Obj.magic ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) in let __array_arg_0_29 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_28 __array_arg_0_29) "" (HxString.toStdString) : string) in (
           tempString1 := __assign_27;
           __assign_27
         ));

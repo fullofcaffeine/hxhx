@@ -145,7 +145,7 @@ let rec assertComplete = fun hx_type -> ignore ((
 let create = fun signature2 hasEnvironment receiver -> let self = ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedClosureAbi"; signature = Obj.magic HxRuntime.hx_null; result = Obj.magic HxRuntime.hx_null; parameters = Obj.magic HxRuntime.hx_null; hiddenParameters = Obj.magic HxRuntime.hx_null } : t) in (
   ignore (let hasEnvironment = if Obj.repr hasEnvironment == HxRuntime.hx_null then true else hasEnvironment in ignore ((
     ignore (let __assign_1 = Obj.magic (let __arr_2 = HxArray.create () in (
-      ignore (HxArray.push __arr_2 HeapContext);
+      ignore (HxArray.push __arr_2 (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic HeapContext)))));
       __arr_2
     )) in (
       (Obj.magic self : t).hiddenParameters <- __assign_1;
@@ -163,8 +163,8 @@ let create = fun signature2 hasEnvironment receiver -> let self = ({ __hx_type =
     ));
     ignore (if receiver != Obj.magic (HxRuntime.hx_null) && (let __enum_eq_left_6 = receiver in let __enum_eq_right_7 = ReceiverValue in HxEnum.unbox_or_obj "backend.cpp.CppManagedHiddenParameter" (Obj.repr __enum_eq_left_6) != HxEnum.unbox_or_obj "backend.cpp.CppManagedHiddenParameter" (Obj.repr __enum_eq_right_7)) && (let __enum_eq_left_8 = receiver in let __enum_eq_right_9 = ReceiverCell in HxEnum.unbox_or_obj "backend.cpp.CppManagedHiddenParameter" (Obj.repr __enum_eq_left_8) != HxEnum.unbox_or_obj "backend.cpp.CppManagedHiddenParameter" (Obj.repr __enum_eq_right_9)) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver requires an explicit value or cell operand") ["Dynamic"] else ());
     ignore (if hasEnvironment && receiver != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed closure receiver must travel through its environment") ["Dynamic"] else ());
-    ignore (if hasEnvironment then ignore (let __array_receiver_10 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_11 = Obj.magic EnvironmentPointer in HxArray.push __array_receiver_10 __array_arg_0_11) else ());
-    ignore (if receiver != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_12 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_13 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedHiddenParameter" receiver) in HxArray.push __array_receiver_12 __array_arg_0_13) else ());
+    ignore (if hasEnvironment then ignore (let __array_receiver_10 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_11 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic EnvironmentPointer))) in HxArray.push __array_receiver_10 __array_arg_0_11) else ());
+    ignore (if receiver != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_12 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_13 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedHiddenParameter" receiver)))) in HxArray.push __array_receiver_12 __array_arg_0_13) else ());
     let returned = Obj.magic (TyType.getFunctionReturn (Obj.magic signature2) ()) in (
       ignore (if returned == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed closure ABI lacks its result type") ["Dynamic"] else ());
       let tempRight = ref (Obj.magic (HxRuntime.hx_null) : cppmanagedresultstorage) in (
@@ -182,7 +182,7 @@ let create = fun signature2 hasEnvironment receiver -> let self = ({ __hx_type =
           (Obj.magic self : t).result <- __assign_17;
           __assign_17
         ));
-        ignore (if let __enum_eq_left_18 = (Obj.magic self : t).result in let __enum_eq_right_19 = RootedResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_18) == HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_19) then ignore (let __array_receiver_20 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_21 = Obj.magic ResultRoot in HxArray.push __array_receiver_20 __array_arg_0_21) else ());
+        ignore (if let __enum_eq_left_18 = (Obj.magic self : t).result in let __enum_eq_right_19 = RootedResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_18) == HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_19) then ignore (let __array_receiver_20 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_21 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic ResultRoot))) in HxArray.push __array_receiver_20 __array_arg_0_21) else ());
         let args = Obj.magic (TyType.getFunctionArguments (Obj.magic signature2) ()) in let declared = Obj.magic (TyType.getFunctionParameters (Obj.magic signature2) ()) in let _g = ref 0 in let _g1 = HxArray.length args in while !_g < _g1 do ignore (let slot = let __old_22 = !_g in let __new_23 = HxInt.add __old_22 1 in (
           ignore (_g := __new_23);
           __old_22
@@ -224,7 +224,7 @@ let nativeReturnType = fun self () -> let tempResult = ref (HxString.hx_null_str
 )
 
 let nativeSignature = fun self () -> (
-  ignore (if (let __array_receiver_35 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_36 = Obj.magic ReceiverValue in HxArray.contains __array_receiver_35 __array_arg_0_36) || (let __array_receiver_37 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_38 = Obj.magic ReceiverCell in HxArray.contains __array_receiver_37 __array_arg_0_38) then HxType.hx_throw_typed_rtti (Obj.repr "managed instance entry is not a closure callable signature") ["Dynamic"] else ());
+  ignore (if (let __array_receiver_35 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_36 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic ReceiverValue))) in HxArray.contains __array_receiver_35 __array_arg_0_36) || (let __array_receiver_37 = Obj.magic ((Obj.magic self : t).hiddenParameters) in let __array_arg_0_38 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic ReceiverCell))) in HxArray.contains __array_receiver_37 __array_arg_0_38) then HxType.hx_throw_typed_rtti (Obj.repr "managed instance entry is not a closure callable signature") ["Dynamic"] else ());
   let args = Obj.magic (HxArray.create ()) in (
     ignore (if let __enum_eq_left_39 = (Obj.magic self : t).result in let __enum_eq_right_40 = RootedResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_39) == HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_40) then ignore (let __array_receiver_41 = Obj.magic args in let __array_arg_0_42 = ("hxhx::managed::Root<hxhx::managed::Value>&" : string) in HxArray.push __array_receiver_41 __array_arg_0_42) else ());
     let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).parameters) in (
@@ -244,7 +244,7 @@ let nativeSignature = fun self () -> (
           let __array_receiver_51 = Obj.magic args in let __array_arg_0_52 = (!tempString : string) in HxArray.push __array_receiver_51 __array_arg_0_52
         )
       )) done);
-      let __string_part_53 = HxString.toStdString (nativeReturnType (Obj.magic self) ()) in let __string_part_54 = "(" in let __string_part_55 = HxString.toStdString (HxArray.join args ", " (fun x -> x)) in let __string_part_56 = ")" in ((__string_part_53 ^ __string_part_54) ^ __string_part_55) ^ __string_part_56
+      let __string_part_53 = HxString.toStdString (nativeReturnType (Obj.magic self) ()) in let __string_part_54 = "(" in let __string_part_55 = HxString.toStdString (HxArray.join args ", " (HxString.toStdString)) in let __string_part_56 = ")" in ((__string_part_53 ^ __string_part_54) ^ __string_part_55) ^ __string_part_56
     )
   )
 )

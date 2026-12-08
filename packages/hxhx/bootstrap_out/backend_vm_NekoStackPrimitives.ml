@@ -12,7 +12,7 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -27,7 +27,7 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -91,7 +91,7 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
       ));
       HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_14 = "Neko primitive " in let __string_part_15 = HxString.toStdString (Obj.obj (HxAnon.get primitive "symbol")) in let __string_part_16 = " requires " in let __string_part_17 = string_of_int (Obj.obj (HxAnon.get primitive "arity")) in let __string_part_18 = HxString.toStdString (!tempString) in let __string_part_19 = ", got " in let __string_part_20 = string_of_int (HxArray.length arguments) in (((((__string_part_14 ^ __string_part_15) ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20)) ["Dynamic"]
     ) else ());
-    let __string_part_21 = HxString.toStdString (Obj.obj (HxAnon.get primitive "symbol")) in let __string_part_22 = "(" in let __string_part_23 = HxString.toStdString (HxArray.join arguments ", " (fun x -> x)) in let __string_part_24 = ")" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
+    let __string_part_21 = HxString.toStdString (Obj.obj (HxAnon.get primitive "symbol")) in let __string_part_22 = "(" in let __string_part_23 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_24 = ")" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
   )
 ) with
   | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : string) : string)

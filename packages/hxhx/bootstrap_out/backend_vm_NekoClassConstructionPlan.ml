@@ -45,7 +45,7 @@ let create = fun graph program identity -> let self = ({ __hx_type = HxType.inst
                 ignore (_g3 := __new_22);
                 __new_22
               ));
-              if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) then ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).instanceFields)) (Obj.obj (HxAnon.get field "name") : string) true) else ()
+              if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) then ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).instanceFields)) (Obj.obj (HxAnon.get field "name") : string) (Obj.magic (HxRuntime.box_bool true))) else ()
             )) done
           )
         )) done);
@@ -66,7 +66,7 @@ let create = fun graph program identity -> let self = ({ __hx_type = HxType.inst
             let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic body) ()) in let name = (HxFunctionDecl.getName (Obj.magic declaration) : string) in (
               ignore (if (let __string_eq_left_33 = name in let __string_eq_right_34 = "new" in HxString.equals __string_eq_left_33 __string_eq_right_34) || HxFunctionDecl.getIsStatic (Obj.magic declaration) || (let __array_receiver_35 = Obj.magic (HxFunctionDecl.getMetadata (Obj.magic declaration)) in let __array_arg_0_36 = ("macro" : string) in HxArray.indexOf_default __array_receiver_35 __array_arg_0_36) >= 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
               if not (HxMap.exists_string (Obj.magic ((Obj.magic self : t).instanceMethods)) (name : string)) then ignore ((
-                ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).instanceMethods)) (name : string) true);
+                ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).instanceMethods)) (name : string) (Obj.magic (HxRuntime.box_bool true)));
                 let __array_receiver_37 = Obj.magic ((Obj.magic self : t).methods) in let __array_arg_0_38 = let __anon_39 = HxAnon.create () in (
                   ignore (HxAnon.set __anon_39 "owner" (Obj.repr owner));
                   ignore (HxAnon.set __anon_39 "body" (Obj.repr body));

@@ -349,66 +349,66 @@ let buildProviderDefines = fun allDefines -> let providerDefines = Obj.magic (le
 )
 
 let retainNativeCall = fun selected -> let cpp = Backend_cpp_CppNativeCallPolicy.forBackend selected in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if cpp != Obj.magic (HxRuntime.hx_null) then let __assign_175 = Obj.magic (Obj.magic cpp) in (
-    tempResult := __assign_175;
-    __assign_175
-  ) else let __assign_176 = Obj.magic (Obj.magic (Backend_ocaml_Stage3OcamlNativeCallPolicy.forBackend selected)) in (
-    tempResult := __assign_176;
-    __assign_176
+  ignore (if cpp != Obj.magic (HxRuntime.hx_null) then let __assign_181 = Obj.magic (Obj.magic cpp) in (
+    tempResult := __assign_181;
+    __assign_181
+  ) else let __assign_182 = Obj.magic (Obj.magic (Backend_ocaml_Stage3OcamlNativeCallPolicy.forBackend selected)) in (
+    tempResult := __assign_182;
+    __assign_182
   ));
   Obj.magic (!tempResult)
 )
 
 let selectBackend = fun backendId providerDefines output -> (
   ignore (try ignore ((
-    ignore (if let __call_arg_0_162 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_162 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=before_load_dynamic_backend_providers" : string)) else ());
+    ignore (if let __call_arg_0_165 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_165 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=before_load_dynamic_backend_providers" : string)) else ());
     ignore (loadDynamicBackendProviders (Obj.magic providerDefines) (Obj.magic output));
-    if let __call_arg_0_163 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_163 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=after_load_dynamic_backend_providers" : string)) else ()
+    if let __call_arg_0_166 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_166 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=after_load_dynamic_backend_providers" : string)) else ()
   )) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
     | HxRuntime.Hx_return __ret_158 -> Stdlib.raise (HxRuntime.Hx_return __ret_158)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_159, __exn_tags_160) -> if HxRuntime.tags_has __exn_tags_160 "String" then let e = (Obj.obj __exn_v_159 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_159, __exn_tags_160) -> let __exn_is_value_exn_161 = HxRuntime.tags_has __exn_tags_160 "haxe.ValueException" in let __exn_unwrapped_v_162 = if __exn_is_value_exn_161 then (Obj.obj __exn_v_159 : Haxe_ValueException.t).value else __exn_v_159 in let __exn_unwrapped_tags_163 = if __exn_is_value_exn_161 then HxType.tags_for_value __exn_unwrapped_v_162 else __exn_tags_160 in if HxRuntime.tags_has __exn_unwrapped_tags_163 "String" then let e = (Obj.obj __exn_unwrapped_v_162 : string) in (
       ignore e;
       HxType.hx_throw_typed_rtti (Obj.repr ("backend provider setup failed: " ^ HxString.toStdString e)) ["Dynamic"]
     ) else HxRuntime.hx_throw_typed __exn_v_159 __exn_tags_160
-    | __exn_161 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_161) : string) in (
+    | __exn_164 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_164) : string) in (
       ignore e;
       HxType.hx_throw_typed_rtti (Obj.repr ("backend provider setup failed: " ^ HxString.toStdString e)) ["Dynamic"]
-    ) else Stdlib.raise (__exn_161));
+    ) else Stdlib.raise (__exn_164));
   let tempIBackend = ref (Obj.magic (HxRuntime.hx_null) : Backend_IBackend.t) in (
     ignore (try (
-      ignore (if let __call_arg_0_168 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_168 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=before_resolve_builtin_backend id=" ^ HxString.toStdString backendId : string)) else ());
-      let __assign_169 = Obj.magic (Backend_BackendRegistry.requireForTarget (backendId : string)) in (
-        tempIBackend := __assign_169;
-        __assign_169
+      ignore (if let __call_arg_0_174 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_174 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=before_resolve_builtin_backend id=" ^ HxString.toStdString backendId : string)) else ());
+      let __assign_175 = Obj.magic (Backend_BackendRegistry.requireForTarget (backendId : string)) in (
+        tempIBackend := __assign_175;
+        __assign_175
       )
     ) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_164 -> Stdlib.raise (HxRuntime.Hx_return __ret_164)
+      | HxRuntime.Hx_return __ret_167 -> Stdlib.raise (HxRuntime.Hx_return __ret_167)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_165, __exn_tags_166) -> if HxRuntime.tags_has __exn_tags_166 "String" then let e = (Obj.obj __exn_v_165 : string) in (
+      | HxRuntime.Hx_exception (__exn_v_168, __exn_tags_169) -> let __exn_is_value_exn_170 = HxRuntime.tags_has __exn_tags_169 "haxe.ValueException" in let __exn_unwrapped_v_171 = if __exn_is_value_exn_170 then (Obj.obj __exn_v_168 : Haxe_ValueException.t).value else __exn_v_168 in let __exn_unwrapped_tags_172 = if __exn_is_value_exn_170 then HxType.tags_for_value __exn_unwrapped_v_171 else __exn_tags_169 in if HxRuntime.tags_has __exn_unwrapped_tags_172 "String" then let e = (Obj.obj __exn_unwrapped_v_171 : string) in (
         ignore e;
         HxType.hx_throw_typed_rtti (Obj.repr ("backend setup failed: " ^ HxString.toStdString e)) ["Dynamic"]
-      ) else HxRuntime.hx_throw_typed __exn_v_165 __exn_tags_166
-      | __exn_167 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_167) : string) in (
+      ) else HxRuntime.hx_throw_typed __exn_v_168 __exn_tags_169
+      | __exn_173 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_173) : string) in (
         ignore e;
         HxType.hx_throw_typed_rtti (Obj.repr ("backend setup failed: " ^ HxString.toStdString e)) ["Dynamic"]
-      ) else Stdlib.raise (__exn_167));
+      ) else Stdlib.raise (__exn_173));
     let backend = Obj.magic (!tempIBackend) in (
-      ignore (if let __call_arg_0_170 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_170 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=after_resolve_builtin_backend" : string)) else ());
+      ignore (if let __call_arg_0_176 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_176 then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("stage3_driver=after_resolve_builtin_backend" : string)) else ());
       let selected = Backend_BackendRegistry.descriptorForTarget (backendId : string) in (
-        ignore (if let __call_arg_0_171 = "HXHX_TRACE_BACKEND_SELECTION" in isTrueEnv __call_arg_0_171 then ignore (if selected == Obj.magic (HxRuntime.hx_null) then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("backend_selected_impl=<unknown>" : string)) else ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) (let __string_part_172 = "backend_selected_impl=" in let __string_part_173 = HxString.toStdString (Obj.obj (HxAnon.get selected "implId")) in __string_part_172 ^ __string_part_173 : string))) else ());
+        ignore (if let __call_arg_0_177 = "HXHX_TRACE_BACKEND_SELECTION" in isTrueEnv __call_arg_0_177 then ignore (if selected == Obj.magic (HxRuntime.hx_null) then ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("backend_selected_impl=<unknown>" : string)) else ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) (let __string_part_178 = "backend_selected_impl=" in let __string_part_179 = HxString.toStdString (Obj.obj (HxAnon.get selected "implId")) in __string_part_178 ^ __string_part_179 : string))) else ());
         ignore (if selected == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("backend descriptor not found after selection: " ^ HxString.toStdString backendId)) ["Dynamic"] else ());
-        let backendCaps = Obj.obj (HxAnon.get selected "capabilities") in let __anon_174 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_174 "backend" (Obj.repr backend));
-          ignore (HxAnon.set __anon_174 "descriptor" selected);
-          ignore (HxAnon.set __anon_174 "retainNativeCall" (Obj.repr (retainNativeCall selected)));
-          ignore (HxAnon.set __anon_174 "supportsCustomOutputFile" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsCustomOutputFile") = true)));
-          ignore (HxAnon.set __anon_174 "supportsBuildExecutable" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsBuildExecutable") = true)));
-          __anon_174
+        let backendCaps = Obj.obj (HxAnon.get selected "capabilities") in let __anon_180 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_180 "backend" (Obj.repr backend));
+          ignore (HxAnon.set __anon_180 "descriptor" selected);
+          ignore (HxAnon.set __anon_180 "retainNativeCall" (retainNativeCall selected));
+          ignore (HxAnon.set __anon_180 "supportsCustomOutputFile" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsCustomOutputFile") = true)));
+          ignore (HxAnon.set __anon_180 "supportsBuildExecutable" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsBuildExecutable") = true)));
+          __anon_180
         )
       )
     )

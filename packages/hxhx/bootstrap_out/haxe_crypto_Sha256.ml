@@ -244,35 +244,35 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
       ));
       let i = ref 0 in (
         ignore (while !i < HxArray.length m do ignore ((
-          ignore (let __assign_83 = let __array_read_receiver_84 = hx_HASH in let __array_read_index_85 = 0 in HxArray.get __array_read_receiver_84 __array_read_index_85 in (
+          ignore (let __assign_83 = let __array_read_receiver_84 = hx_HASH in let __array_read_index_85 = 0 in HxArray.get_int __array_read_receiver_84 __array_read_index_85 in (
             a := __assign_83;
             __assign_83
           ));
-          ignore (let __assign_86 = let __array_read_receiver_87 = hx_HASH in let __array_read_index_88 = 1 in HxArray.get __array_read_receiver_87 __array_read_index_88 in (
+          ignore (let __assign_86 = let __array_read_receiver_87 = hx_HASH in let __array_read_index_88 = 1 in HxArray.get_int __array_read_receiver_87 __array_read_index_88 in (
             b := __assign_86;
             __assign_86
           ));
-          ignore (let __assign_89 = let __array_read_receiver_90 = hx_HASH in let __array_read_index_91 = 2 in HxArray.get __array_read_receiver_90 __array_read_index_91 in (
+          ignore (let __assign_89 = let __array_read_receiver_90 = hx_HASH in let __array_read_index_91 = 2 in HxArray.get_int __array_read_receiver_90 __array_read_index_91 in (
             c := __assign_89;
             __assign_89
           ));
-          ignore (let __assign_92 = let __array_read_receiver_93 = hx_HASH in let __array_read_index_94 = 3 in HxArray.get __array_read_receiver_93 __array_read_index_94 in (
+          ignore (let __assign_92 = let __array_read_receiver_93 = hx_HASH in let __array_read_index_94 = 3 in HxArray.get_int __array_read_receiver_93 __array_read_index_94 in (
             d := __assign_92;
             __assign_92
           ));
-          ignore (let __assign_95 = let __array_read_receiver_96 = hx_HASH in let __array_read_index_97 = 4 in HxArray.get __array_read_receiver_96 __array_read_index_97 in (
+          ignore (let __assign_95 = let __array_read_receiver_96 = hx_HASH in let __array_read_index_97 = 4 in HxArray.get_int __array_read_receiver_96 __array_read_index_97 in (
             e := __assign_95;
             __assign_95
           ));
-          ignore (let __assign_98 = let __array_read_receiver_99 = hx_HASH in let __array_read_index_100 = 5 in HxArray.get __array_read_receiver_99 __array_read_index_100 in (
+          ignore (let __assign_98 = let __array_read_receiver_99 = hx_HASH in let __array_read_index_100 = 5 in HxArray.get_int __array_read_receiver_99 __array_read_index_100 in (
             f := __assign_98;
             __assign_98
           ));
-          ignore (let __assign_101 = let __array_read_receiver_102 = hx_HASH in let __array_read_index_103 = 6 in HxArray.get __array_read_receiver_102 __array_read_index_103 in (
+          ignore (let __assign_101 = let __array_read_receiver_102 = hx_HASH in let __array_read_index_103 = 6 in HxArray.get_int __array_read_receiver_102 __array_read_index_103 in (
             g := __assign_101;
             __assign_101
           ));
-          ignore (let __assign_104 = let __array_read_receiver_105 = hx_HASH in let __array_read_index_106 = 7 in HxArray.get __array_read_receiver_105 __array_read_index_106 in (
+          ignore (let __assign_104 = let __array_read_receiver_105 = hx_HASH in let __array_read_index_106 = 7 in HxArray.get_int __array_read_receiver_105 __array_read_index_106 in (
             h := __assign_104;
             __assign_104
           ));
@@ -281,20 +281,20 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
               ignore (_g := __new_108);
               __old_107
             ) in (
-              ignore (if j < 16 then ignore (let __place_array_109 = hx_W in let __place_index_110 = j in let __place_rhs_111 = let __array_read_receiver_112 = m in let __array_read_index_113 = HxInt.add j (!i) in HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113 in (
+              ignore (if j < 16 then ignore (let __place_array_109 = hx_W in let __place_index_110 = j in let __place_rhs_111 = let __array_read_receiver_112 = m in let __array_read_index_113 = HxInt.add j (!i) in HxArray.get_int (Obj.magic __array_read_receiver_112) __array_read_index_113 in (
                 ignore (HxArray.set (__place_array_109 : int HxArray.t) (__place_index_110 : int) __place_rhs_111);
                 __place_rhs_111
-              )) else ignore (let tempRight = ref (0 : int) in let tempNumber = ref (0 : int) in let tempNumber1 = ref (0 : int) in let tempNumber2 = ref (0 : int) in let x = let __array_read_receiver_114 = hx_W in let __array_read_index_115 = HxInt.sub j 2 in HxArray.get __array_read_receiver_114 __array_read_index_115 in (
+              )) else ignore (let tempRight = ref (0 : int) in let tempNumber = ref (0 : int) in let tempNumber1 = ref (0 : int) in let tempNumber2 = ref (0 : int) in let x = let __array_read_receiver_114 = hx_W in let __array_read_index_115 = HxInt.sub j 2 in HxArray.get_int __array_read_receiver_114 __array_read_index_115 in (
                 ignore (let __assign_116 = HxInt.logxor (HxInt.logxor (HxInt.logor (HxInt.ushr x 17) (HxInt.shl x 15)) (HxInt.logor (HxInt.ushr x 19) (HxInt.shl x 13))) (HxInt.ushr x 10) in (
                   tempNumber2 := __assign_116;
                   __assign_116
                 ));
-                let x = !tempNumber2 in let y = let __array_read_receiver_117 = hx_W in let __array_read_index_118 = HxInt.sub j 7 in HxArray.get __array_read_receiver_117 __array_read_index_118 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                let x = !tempNumber2 in let y = let __array_read_receiver_117 = hx_W in let __array_read_index_118 = HxInt.sub j 7 in HxArray.get_int __array_read_receiver_117 __array_read_index_118 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                   ignore (let __assign_119 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                     tempNumber1 := __assign_119;
                     __assign_119
                   ));
-                  let x = !tempNumber1 in let tempNumber3 = ref (0 : int) in let x2 = let __array_read_receiver_120 = hx_W in let __array_read_index_121 = HxInt.sub j 15 in HxArray.get __array_read_receiver_120 __array_read_index_121 in (
+                  let x = !tempNumber1 in let tempNumber3 = ref (0 : int) in let x2 = let __array_read_receiver_120 = hx_W in let __array_read_index_121 = HxInt.sub j 15 in HxArray.get_int __array_read_receiver_120 __array_read_index_121 in (
                     ignore (let __assign_122 = HxInt.logxor (HxInt.logxor (HxInt.logor (HxInt.ushr x2 7) (HxInt.shl x2 25)) (HxInt.logor (HxInt.ushr x2 18) (HxInt.shl x2 14))) (HxInt.ushr x2 3) in (
                       tempNumber3 := __assign_122;
                       __assign_122
@@ -304,7 +304,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                         tempNumber := __assign_123;
                         __assign_123
                       ));
-                      let x = !tempNumber in let y = let __array_read_receiver_124 = hx_W in let __array_read_index_125 = HxInt.sub j 16 in HxArray.get __array_read_receiver_124 __array_read_index_125 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                      let x = !tempNumber in let y = let __array_read_receiver_124 = hx_W in let __array_read_index_125 = HxInt.sub j 16 in HxArray.get_int __array_read_receiver_124 __array_read_index_125 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                         ignore (let __assign_126 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                           tempRight := __assign_126;
                           __assign_126
@@ -328,12 +328,12 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                     tempNumber5 := __assign_131;
                     __assign_131
                   ));
-                  let x = !tempNumber5 in let y = let __array_read_receiver_132 = hx_K in let __array_read_index_133 = j in HxArray.get __array_read_receiver_132 __array_read_index_133 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                  let x = !tempNumber5 in let y = let __array_read_receiver_132 = hx_K in let __array_read_index_133 = j in HxArray.get_int __array_read_receiver_132 __array_read_index_133 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                     ignore (let __assign_134 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                       tempNumber4 := __assign_134;
                       __assign_134
                     ));
-                    let x = !tempNumber4 in let y = let __array_read_receiver_135 = hx_W in let __array_read_index_136 = j in HxArray.get __array_read_receiver_135 __array_read_index_136 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                    let x = !tempNumber4 in let y = let __array_read_receiver_135 = hx_W in let __array_read_index_136 = j in HxArray.get_int __array_read_receiver_135 __array_read_index_136 in let lsw = HxInt.add (HxInt.logand x 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr x 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                       ignore (let __assign_137 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                         tempRight1 := __assign_137;
                         __assign_137
@@ -401,7 +401,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                 )
               )
             )) done);
-            let tempRight5 = ref (0 : int) in let y = let __array_read_receiver_151 = hx_HASH in let __array_read_index_152 = 0 in HxArray.get __array_read_receiver_151 __array_read_index_152 in let lsw = HxInt.add (HxInt.logand (!a) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!a) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+            let tempRight5 = ref (0 : int) in let y = let __array_read_receiver_151 = hx_HASH in let __array_read_index_152 = 0 in HxArray.get_int __array_read_receiver_151 __array_read_index_152 in let lsw = HxInt.add (HxInt.logand (!a) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!a) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
               ignore (let __assign_153 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                 tempRight5 := __assign_153;
                 __assign_153
@@ -410,7 +410,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                 ignore (HxArray.set (__place_array_154 : int HxArray.t) (__place_index_155 : int) __place_rhs_156);
                 __place_rhs_156
               ));
-              let tempRight6 = ref (0 : int) in let y = let __array_read_receiver_157 = hx_HASH in let __array_read_index_158 = 1 in HxArray.get __array_read_receiver_157 __array_read_index_158 in let lsw = HxInt.add (HxInt.logand (!b) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!b) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+              let tempRight6 = ref (0 : int) in let y = let __array_read_receiver_157 = hx_HASH in let __array_read_index_158 = 1 in HxArray.get_int __array_read_receiver_157 __array_read_index_158 in let lsw = HxInt.add (HxInt.logand (!b) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!b) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                 ignore (let __assign_159 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                   tempRight6 := __assign_159;
                   __assign_159
@@ -419,7 +419,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                   ignore (HxArray.set (__place_array_160 : int HxArray.t) (__place_index_161 : int) __place_rhs_162);
                   __place_rhs_162
                 ));
-                let tempRight7 = ref (0 : int) in let y = let __array_read_receiver_163 = hx_HASH in let __array_read_index_164 = 2 in HxArray.get __array_read_receiver_163 __array_read_index_164 in let lsw = HxInt.add (HxInt.logand (!c) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!c) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                let tempRight7 = ref (0 : int) in let y = let __array_read_receiver_163 = hx_HASH in let __array_read_index_164 = 2 in HxArray.get_int __array_read_receiver_163 __array_read_index_164 in let lsw = HxInt.add (HxInt.logand (!c) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!c) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                   ignore (let __assign_165 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                     tempRight7 := __assign_165;
                     __assign_165
@@ -428,7 +428,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                     ignore (HxArray.set (__place_array_166 : int HxArray.t) (__place_index_167 : int) __place_rhs_168);
                     __place_rhs_168
                   ));
-                  let tempRight8 = ref (0 : int) in let y = let __array_read_receiver_169 = hx_HASH in let __array_read_index_170 = 3 in HxArray.get __array_read_receiver_169 __array_read_index_170 in let lsw = HxInt.add (HxInt.logand (!d) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!d) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                  let tempRight8 = ref (0 : int) in let y = let __array_read_receiver_169 = hx_HASH in let __array_read_index_170 = 3 in HxArray.get_int __array_read_receiver_169 __array_read_index_170 in let lsw = HxInt.add (HxInt.logand (!d) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!d) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                     ignore (let __assign_171 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                       tempRight8 := __assign_171;
                       __assign_171
@@ -437,7 +437,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                       ignore (HxArray.set (__place_array_172 : int HxArray.t) (__place_index_173 : int) __place_rhs_174);
                       __place_rhs_174
                     ));
-                    let tempRight9 = ref (0 : int) in let y = let __array_read_receiver_175 = hx_HASH in let __array_read_index_176 = 4 in HxArray.get __array_read_receiver_175 __array_read_index_176 in let lsw = HxInt.add (HxInt.logand (!e) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!e) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                    let tempRight9 = ref (0 : int) in let y = let __array_read_receiver_175 = hx_HASH in let __array_read_index_176 = 4 in HxArray.get_int __array_read_receiver_175 __array_read_index_176 in let lsw = HxInt.add (HxInt.logand (!e) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!e) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                       ignore (let __assign_177 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                         tempRight9 := __assign_177;
                         __assign_177
@@ -446,7 +446,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                         ignore (HxArray.set (__place_array_178 : int HxArray.t) (__place_index_179 : int) __place_rhs_180);
                         __place_rhs_180
                       ));
-                      let tempRight10 = ref (0 : int) in let y = let __array_read_receiver_181 = hx_HASH in let __array_read_index_182 = 5 in HxArray.get __array_read_receiver_181 __array_read_index_182 in let lsw = HxInt.add (HxInt.logand (!f) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!f) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                      let tempRight10 = ref (0 : int) in let y = let __array_read_receiver_181 = hx_HASH in let __array_read_index_182 = 5 in HxArray.get_int __array_read_receiver_181 __array_read_index_182 in let lsw = HxInt.add (HxInt.logand (!f) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!f) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                         ignore (let __assign_183 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                           tempRight10 := __assign_183;
                           __assign_183
@@ -455,7 +455,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                           ignore (HxArray.set (__place_array_184 : int HxArray.t) (__place_index_185 : int) __place_rhs_186);
                           __place_rhs_186
                         ));
-                        let tempRight11 = ref (0 : int) in let y = let __array_read_receiver_187 = hx_HASH in let __array_read_index_188 = 6 in HxArray.get __array_read_receiver_187 __array_read_index_188 in let lsw = HxInt.add (HxInt.logand (!g) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!g) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                        let tempRight11 = ref (0 : int) in let y = let __array_read_receiver_187 = hx_HASH in let __array_read_index_188 = 6 in HxArray.get_int __array_read_receiver_187 __array_read_index_188 in let lsw = HxInt.add (HxInt.logand (!g) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!g) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                           ignore (let __assign_189 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                             tempRight11 := __assign_189;
                             __assign_189
@@ -464,7 +464,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
                             ignore (HxArray.set (__place_array_190 : int HxArray.t) (__place_index_191 : int) __place_rhs_192);
                             __place_rhs_192
                           ));
-                          let tempRight12 = ref (0 : int) in let y = let __array_read_receiver_193 = hx_HASH in let __array_read_index_194 = 7 in HxArray.get __array_read_receiver_193 __array_read_index_194 in let lsw = HxInt.add (HxInt.logand (!h) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!h) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
+                          let tempRight12 = ref (0 : int) in let y = let __array_read_receiver_193 = hx_HASH in let __array_read_index_194 = 7 in HxArray.get_int __array_read_receiver_193 __array_read_index_194 in let lsw = HxInt.add (HxInt.logand (!h) 65535) (HxInt.logand y 65535) in let msw = HxInt.add (HxInt.add (HxInt.shr (!h) 16) (HxInt.shr y 16)) (HxInt.shr lsw 16) in (
                             ignore (let __assign_195 = HxInt.logor (HxInt.shl msw 16) (HxInt.logand lsw 65535) in (
                               tempRight12 := __assign_195;
                               __assign_195
@@ -493,7 +493,7 @@ let doEncode = fun self (m : int HxArray.t) (l : int) -> (
 let hex = fun self (a : int HxArray.t) -> (
   ignore self;
   let str = ref "" in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length a do ignore (let num = let __array_read_receiver_199 = a in let __array_read_index_200 = !_g in HxArray.get (Obj.magic __array_read_receiver_199) __array_read_index_200 in (
+    ignore (while !_g < HxArray.length a do ignore (let num = let __array_read_receiver_199 = a in let __array_read_index_200 = !_g in HxArray.get_int (Obj.magic __array_read_receiver_199) __array_read_index_200 in (
       ignore (let __old_201 = !_g in let __new_202 = HxInt.add __old_201 1 in (
         ignore (_g := __new_202);
         __new_202
@@ -562,19 +562,19 @@ let make = fun b -> let h = doEncode (Obj.magic (create ())) (Obj.magic (bytes2b
     ignore (let __bytes_access_receiver_213 = out in let __bytes_access_arg_0_214 = let __old_215 = !p in let __new_216 = HxInt.add __old_215 1 in (
       ignore (p := __new_216);
       __old_215
-    ) in let __bytes_access_arg_1_217 = HxInt.ushr (let __array_read_receiver_218 = h in let __array_read_index_219 = i in HxArray.get __array_read_receiver_218 __array_read_index_219) 24 in HxBytes.set __bytes_access_receiver_213 __bytes_access_arg_0_214 __bytes_access_arg_1_217);
+    ) in let __bytes_access_arg_1_217 = HxInt.ushr (let __array_read_receiver_218 = h in let __array_read_index_219 = i in HxArray.get_int __array_read_receiver_218 __array_read_index_219) 24 in HxBytes.set __bytes_access_receiver_213 __bytes_access_arg_0_214 __bytes_access_arg_1_217);
     ignore (let __bytes_access_receiver_220 = out in let __bytes_access_arg_0_221 = let __old_222 = !p in let __new_223 = HxInt.add __old_222 1 in (
       ignore (p := __new_223);
       __old_222
-    ) in let __bytes_access_arg_1_224 = HxInt.logand (HxInt.shr (let __array_read_receiver_225 = h in let __array_read_index_226 = i in HxArray.get __array_read_receiver_225 __array_read_index_226) 16) 255 in HxBytes.set __bytes_access_receiver_220 __bytes_access_arg_0_221 __bytes_access_arg_1_224);
+    ) in let __bytes_access_arg_1_224 = HxInt.logand (HxInt.shr (let __array_read_receiver_225 = h in let __array_read_index_226 = i in HxArray.get_int __array_read_receiver_225 __array_read_index_226) 16) 255 in HxBytes.set __bytes_access_receiver_220 __bytes_access_arg_0_221 __bytes_access_arg_1_224);
     ignore (let __bytes_access_receiver_227 = out in let __bytes_access_arg_0_228 = let __old_229 = !p in let __new_230 = HxInt.add __old_229 1 in (
       ignore (p := __new_230);
       __old_229
-    ) in let __bytes_access_arg_1_231 = HxInt.logand (HxInt.shr (let __array_read_receiver_232 = h in let __array_read_index_233 = i in HxArray.get __array_read_receiver_232 __array_read_index_233) 8) 255 in HxBytes.set __bytes_access_receiver_227 __bytes_access_arg_0_228 __bytes_access_arg_1_231);
+    ) in let __bytes_access_arg_1_231 = HxInt.logand (HxInt.shr (let __array_read_receiver_232 = h in let __array_read_index_233 = i in HxArray.get_int __array_read_receiver_232 __array_read_index_233) 8) 255 in HxBytes.set __bytes_access_receiver_227 __bytes_access_arg_0_228 __bytes_access_arg_1_231);
     let __bytes_access_receiver_234 = out in let __bytes_access_arg_0_235 = let __old_236 = !p in let __new_237 = HxInt.add __old_236 1 in (
       ignore (p := __new_237);
       __old_236
-    ) in let __bytes_access_arg_1_238 = HxInt.logand (let __array_read_receiver_239 = h in let __array_read_index_240 = i in HxArray.get __array_read_receiver_239 __array_read_index_240) 255 in HxBytes.set __bytes_access_receiver_234 __bytes_access_arg_0_235 __bytes_access_arg_1_238
+    ) in let __bytes_access_arg_1_238 = HxInt.logand (let __array_read_receiver_239 = h in let __array_read_index_240 = i in HxArray.get_int __array_read_receiver_239 __array_read_index_240) 255 in HxBytes.set __bytes_access_receiver_234 __bytes_access_arg_0_235 __bytes_access_arg_1_238
   )) done);
   out
 )

@@ -28,7 +28,7 @@ let identifier = fun (value : string) -> (value != Obj.magic (HxRuntime.hx_null)
 
 let renderAbi = fun abi operands -> (
   ignore (if abi == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed call requires an exact typed ABI") ["Dynamic"] else ());
-  ignore (if (let __array_receiver_3 = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic abi) ()) in let __array_arg_0_4 = Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverValue) in HxArray.contains __array_receiver_3 __array_arg_0_4) || (let __array_receiver_5 = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic abi) ()) in let __array_arg_0_6 = Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverCell) in HxArray.contains __array_receiver_5 __array_arg_0_6) then HxType.hx_throw_typed_rtti (Obj.repr "managed instance invocation requires explicit receiver operands") ["Dynamic"] else ());
+  ignore (if (let __array_receiver_3 = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic abi) ()) in let __array_arg_0_4 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverValue)))) in HxArray.contains __array_receiver_3 __array_arg_0_4) || (let __array_receiver_5 = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic abi) ()) in let __array_arg_0_6 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverCell)))) in HxArray.contains __array_receiver_5 __array_arg_0_6) then HxType.hx_throw_typed_rtti (Obj.repr "managed instance invocation requires explicit receiver operands") ["Dynamic"] else ());
   let parameters = Obj.magic (Backend_cpp_CppManagedClosureAbi.getParameters (Obj.magic abi) ()) in (
     ignore (if operands == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get operands "calleeSetup") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get operands "arguments") == Obj.magic (HxRuntime.hx_null) || HxArray.length (Obj.obj (HxAnon.get operands "arguments")) <> HxArray.length parameters then HxType.hx_throw_typed_rtti (Obj.repr "managed call requires every adapted source argument") ["Dynamic"] else ());
     ignore (if not (let __call_arg_0_7 = Obj.obj (HxAnon.get operands "heap") in identifier __call_arg_0_7) || not (let __call_arg_0_8 = Obj.obj (HxAnon.get operands "temporaryPrefix") in identifier __call_arg_0_8) || not (let __call_arg_0_9 = Obj.obj (HxAnon.get operands "temporaryPrefix") in let __call_arg_1_10 = "hxhx_call_" in StringTools.startsWith __call_arg_0_9 __call_arg_1_10) then HxType.hx_throw_typed_rtti (Obj.repr "managed call requires stable heap and allocated temporary names") ["Dynamic"] else ());
@@ -42,7 +42,7 @@ let renderAbi = fun abi operands -> (
       ));
       ignore (if !tempBool then HxType.hx_throw_typed_rtti (Obj.repr "managed call destination disagrees with its result storage") ["Dynamic"] else ());
       ignore (if Obj.obj (HxAnon.get operands "callee") == HxString.hx_null_string || (let __string_receiver_16 = Obj.obj (HxAnon.get operands "callee") in HxString.length __string_receiver_16) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "managed call requires a selected callable expression") ["Dynamic"] else ());
-      let hasEnvironment = let __array_receiver_17 = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic abi) ()) in let __array_arg_0_18 = Obj.magic (Backend_cpp_CppManagedClosureAbi.EnvironmentPointer) in HxArray.contains __array_receiver_17 __array_arg_0_18 in (
+      let hasEnvironment = let __array_receiver_17 = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic abi) ()) in let __array_arg_0_18 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic (Backend_cpp_CppManagedClosureAbi.EnvironmentPointer)))) in HxArray.contains __array_receiver_17 __array_arg_0_18 in (
         ignore (if not (hasEnvironment) && (not (let __call_arg_0_19 = Obj.obj (HxAnon.get operands "callee") in identifier __call_arg_0_19) || HxArray.length (Obj.obj (HxAnon.get operands "calleeSetup")) <> 0) then HxType.hx_throw_typed_rtti (Obj.repr "managed static invocation requires an allocated entry without runtime callee setup") ["Dynamic"] else ());
         let prefix = (Obj.obj (HxAnon.get operands "temporaryPrefix") : string) in let lines = Obj.magic (let __represented_array_20 = HxArray.create () in let __represented_array_element_0_21 = "{" in (
           ignore (HxArray.push __represented_array_20 __represented_array_element_0_21);
@@ -87,13 +87,13 @@ let renderAbi = fun abi operands -> (
               let __array_receiver_84 = Obj.magic arguments in let __array_arg_0_85 = (HxString.toStdString prefix ^ "result" : string) in HxArray.unshift __array_receiver_84 __array_arg_0_85
             )) else ());
             let tempString = ref (HxString.hx_null_string : string) in (
-              ignore (if hasEnvironment then let __assign_86 = let __string_part_87 = HxString.toStdString prefix in let __string_part_88 = "selected.invoke(" in let __string_part_89 = HxString.toStdString (HxArray.join arguments ", " (fun x -> x)) in let __string_part_90 = ")" in ((__string_part_87 ^ __string_part_88) ^ __string_part_89) ^ __string_part_90 in (
+              ignore (if hasEnvironment then let __assign_86 = let __string_part_87 = HxString.toStdString prefix in let __string_part_88 = "selected.invoke(" in let __string_part_89 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_90 = ")" in ((__string_part_87 ^ __string_part_88) ^ __string_part_89) ^ __string_part_90 in (
                 tempString := __assign_86;
                 __assign_86
               ) else let __assign_91 = let __string_part_96 = HxString.toStdString (Obj.obj (HxAnon.get operands "callee")) in let __string_part_97 = "(" in let __string_part_98 = HxString.toStdString (HxArray.join (let __array_receiver_92 = Obj.magic (let __represented_array_93 = HxArray.create () in let __represented_array_element_0_94 = Obj.obj (HxAnon.get operands "heap") in (
                 ignore (HxArray.push __represented_array_93 __represented_array_element_0_94);
                 __represented_array_93
-              )) in let __array_arg_0_95 = Obj.magic arguments in HxArray.concat __array_receiver_92 __array_arg_0_95) ", " (fun x -> x)) in let __string_part_99 = ")" in ((__string_part_96 ^ __string_part_97) ^ __string_part_98) ^ __string_part_99 in (
+              )) in let __array_arg_0_95 = Obj.magic arguments in HxArray.concat __array_receiver_92 __array_arg_0_95) ", " (HxString.toStdString)) in let __string_part_99 = ")" in ((__string_part_96 ^ __string_part_97) ^ __string_part_98) ^ __string_part_99 in (
                 tempString := __assign_91;
                 __assign_91
               ));
@@ -106,7 +106,7 @@ let renderAbi = fun abi operands -> (
                     let __array_receiver_111 = Obj.magic lines in let __array_arg_0_112 = (let __string_part_113 = "  " in let __string_part_114 = HxString.toStdString (Obj.obj (HxAnon.get operands "destination")) in let __string_part_115 = ".set(" in let __string_part_116 = HxString.toStdString prefix in let __string_part_117 = "result.get());" in (((__string_part_113 ^ __string_part_114) ^ __string_part_115) ^ __string_part_116) ^ __string_part_117 : string) in HxArray.push __array_receiver_111 __array_arg_0_112
                   )));
                 ignore (let __array_receiver_118 = Obj.magic lines in let __array_arg_0_119 = ("}" : string) in HxArray.push __array_receiver_118 __array_arg_0_119);
-                HxArray.join lines "\n" (fun x -> x)
+                HxArray.join lines "\n" (HxString.toStdString)
               )
             )
           )

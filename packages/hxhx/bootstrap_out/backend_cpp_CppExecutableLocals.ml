@@ -220,7 +220,7 @@ let create = fun owner2 fixedSymbols -> let self = ({ __hx_type = HxType.instanc
         __new_18
       ));
       ignore (if symbol__local == HxString.hx_null_string || (let __string_receiver_19 = symbol__local in HxString.length __string_receiver_19) = 0 || (let __string_eq_left_20 = let __call_arg_0_22 = symbol__local in candidate __call_arg_0_22 in let __string_eq_right_21 = symbol__local in not (HxString.equals __string_eq_left_20 __string_eq_right_21)) then HxType.hx_throw_typed_rtti (Obj.repr "C++ local plan requires a valid fixed environment symbol") ["Dynamic"] else ());
-      HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (symbol__local : string) true
+      HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (symbol__local : string) (Obj.magic (HxRuntime.box_bool true))
     )) done) else ());
     let entries = Obj.magic (TypedBackendLocalCatalog.getEntries (Obj.magic ((Obj.magic self : t).catalog)) ()) in let _g = ref 0 in (
       ignore (while !_g < HxArray.length entries do ignore (let local = Obj.magic (let __array_read_receiver_23 = entries in let __array_read_index_24 = !_g in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24) in (
@@ -229,8 +229,8 @@ let create = fun owner2 fixedSymbols -> let self = ({ __hx_type = HxType.instanc
           __new_26
         ));
         let name = (TypedBackendLocalProjection.getProjectedName (Obj.magic local) () : string) in if (let __string_eq_left_27 = let __call_arg_0_29 = name in candidate __call_arg_0_29 in let __string_eq_right_28 = name in HxString.equals __string_eq_left_27 __string_eq_right_28) && not (HxMap.exists_string (Obj.magic ((Obj.magic self : t).occupied)) (name : string)) then ignore ((
-          ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).symbols)) (name : string) name);
-          HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (name : string) true
+          ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).symbols)) (name : string) (name : string));
+          HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (name : string) (Obj.magic (HxRuntime.box_bool true))
         )) else ()
       )) done);
       let _g = ref 0 in while !_g < HxArray.length entries do try ignore (let local = Obj.magic (let __array_read_receiver_30 = entries in let __array_read_index_31 = !_g in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31) in (
@@ -251,8 +251,8 @@ let create = fun owner2 fixedSymbols -> let self = ({ __hx_type = HxType.instanc
                 __assign_37
               )
             )) done);
-            ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).symbols)) (name : string) (!symbol__local));
-            HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (!symbol__local : string) true
+            ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).symbols)) (name : string) (!symbol__local : string));
+            HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (!symbol__local : string) (Obj.magic (HxRuntime.box_bool true))
           )
         )
       )) with

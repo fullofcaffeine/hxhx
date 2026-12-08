@@ -4,7 +4,7 @@
 
 let __reflaxe_ocaml__ = ()
 
-let value = fun hx_type kindOf -> (try let seen = HxMap.create_string () in let current = ref (Obj.magic hx_type) in let rec __while_loop_8 = fun () -> (
+let value = fun hx_type kindOf -> (try let seen = HxMap.create_string () in let current = ref (Obj.magic hx_type) in let rec __while_loop_11 = fun () -> (
   ignore ((
     ignore (if !current == Obj.magic (HxRuntime.hx_null) || TyType.isUnknown (Obj.magic (!current)) () || TyType.isUnresolved (Obj.magic (!current)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(Obj.magic 0)")) else ());
     ignore (let __assign_1 = Obj.magic (Obj.magic (TyAliasExpansion.reveal (Obj.magic (!current)))) in (
@@ -28,22 +28,22 @@ let value = fun hx_type kindOf -> (try let seen = HxMap.create_string () in let 
       ));
       ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(Obj.magic 0)")) else ());
       let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in (
-        ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
-        let _g = kindOf (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in if _g == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(Obj.magic 0)")) else ignore (match let __enum_idx_7 = _g in if __enum_idx_7 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_7 with
+        ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
+        let _g = let __typed_function_4 = kindOf in let __typed_argument_5 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in (let __callable_raw_6 = Obj.repr __typed_function_4 in if Obj.is_block __callable_raw_6 && (Obj.tag __callable_raw_6 = Obj.closure_tag || Obj.tag __callable_raw_6 = Obj.infix_tag) then __typed_function_4 else invalid_arg "Cannot call null") __typed_argument_5 in if _g == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(Obj.magic 0)")) else ignore (match let __enum_idx_10 = _g in if __enum_idx_10 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_10 with
           | TypedBackendClassSemanticFacts.ClassInstance -> 0
           | TypedBackendClassSemanticFacts.EnumValue -> 1
           | TypedBackendClassSemanticFacts.AbstractValue _ -> 2 with
           | 0 | 1 -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(Obj.magic HxRuntime.hx_null)"))
-          | 2 -> ignore (let _g2 = Obj.magic (let __enum_param_5 = _g in if __enum_param_5 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_5 with
-            | TypedBackendClassSemanticFacts.AbstractValue __enum_param_4 -> __enum_param_4
-            | _ -> failwith "Unexpected enum parameter") in let underlying = Obj.magic _g2 in let __assign_6 = Obj.magic (Obj.magic underlying) in (
-            current := __assign_6;
-            __assign_6
+          | 2 -> ignore (let _g2 = Obj.magic (let __enum_param_8 = _g in if __enum_param_8 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_8 with
+            | TypedBackendClassSemanticFacts.AbstractValue __enum_param_7 -> __enum_param_7
+            | _ -> failwith "Unexpected enum parameter") in let underlying = Obj.magic _g2 in let __assign_9 = Obj.magic (Obj.magic underlying) in (
+            current := __assign_9;
+            __assign_9
           ))
           | _ -> ignore ())
       )
     )
   ));
-  __while_loop_8 ()
-) in __while_loop_8 () with
-  | HxRuntime.Hx_return __ret_9 -> (Obj.obj __ret_9 : string) : string)
+  __while_loop_11 ()
+) in __while_loop_11 () with
+  | HxRuntime.Hx_return __ret_12 -> (Obj.obj __ret_12 : string) : string)

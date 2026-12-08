@@ -11,7 +11,7 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.source.Lu
 let retain = fun self (identity : string) -> ignore (ignore (try ignore (let _this = Obj.magic ((Obj.magic self : t).selected) in let tempBool = HxMap.exists_string (Obj.magic _this) (identity : string) in (
   ignore (if tempBool then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let _this = Obj.magic ((Obj.magic self : t).functions) in let tempMaybeTypedBackendFunctionProjection = Obj.magic (HxMap.get_string (Obj.magic _this) (identity : string)) in let fn = Obj.magic tempMaybeTypedBackendFunctionProjection in if fn != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).selected) in (
-    ignore (HxMap.set_string (Obj.magic _this) (identity : string) true);
+    ignore (HxMap.set_string (Obj.magic _this) (identity : string) (Obj.magic (HxRuntime.box_bool true)));
     let __array_receiver_41 = Obj.magic ((Obj.magic self : t).queue) in let __array_arg_0_42 = Obj.magic fn in HxArray.push __array_receiver_41 __array_arg_0_42
   )) else ()
 )) with
@@ -56,7 +56,7 @@ let create = fun classes main -> let self = ({ __hx_type = HxType.instance_marke
             ignore (_g2 := __new_12);
             __new_12
           ));
-          HxMap.set_string (Obj.magic ((Obj.magic self : t).functions)) (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn) () : string) fn
+          HxMap.set_string (Obj.magic ((Obj.magic self : t).functions)) (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn) () : string) (Obj.magic fn)
         )) done
       )) done);
       let retainAll = let __callback_input_15 = fun () -> ignore (let fn = HxIterator.of_array (Obj.magic (HxMap.values_string (Obj.magic ((Obj.magic _gthis : t).functions)))) in while let __iterator_receiver_13 = fn in HxIterator.hasNext __iterator_receiver_13 do ignore (let fn2 = Obj.magic (let __iterator_receiver_14 = fn in HxIterator.next __iterator_receiver_14) in retain (Obj.magic _gthis) (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn2) () : string)) done) in let __callable_origin_16 = __callback_input_15 in (__callable_origin_16, Obj.repr (ref ())) in let _g = ref 0 in (

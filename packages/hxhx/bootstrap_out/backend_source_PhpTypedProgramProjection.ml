@@ -75,13 +75,13 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
               tempBool := __assign_27;
               __assign_27
             ));
-            ignore (if not (!tempBool) then ignore (let _this = Obj.magic ((Obj.magic self : t).classOwners) in HxMap.set_object (Obj.magic _this) projectedClassDeclaration classIdentity) else ());
+            ignore (if not (!tempBool) then ignore (let _this = Obj.magic ((Obj.magic self : t).classOwners) in HxMap.set_object (Obj.magic _this) projectedClassDeclaration (classIdentity : string)) else ());
             let tempBool1 = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).classModuleOwners) in (
               ignore (let __assign_28 = HxMap.exists_object (Obj.magic _this) projectedClassDeclaration in (
                 tempBool1 := __assign_28;
                 __assign_28
               ));
-              ignore (if not (!tempBool1) then ignore (let _this = Obj.magic ((Obj.magic self : t).classModuleOwners) in HxMap.set_object (Obj.magic _this) projectedClassDeclaration moduleIdentity) else ());
+              ignore (if not (!tempBool1) then ignore (let _this = Obj.magic ((Obj.magic self : t).classModuleOwners) in HxMap.set_object (Obj.magic _this) projectedClassDeclaration (moduleIdentity : string)) else ());
               let _g4 = ref 0 in let _g5 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic projectedClass) ()) in (
                 ignore (while !_g4 < HxArray.length _g5 do ignore (let projectedFunction = Obj.magic (let __array_read_receiver_29 = _g5 in let __array_read_index_30 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30) in (
                   ignore (let __old_31 = !_g4 in let __new_32 = HxInt.add __old_31 1 in (
@@ -102,7 +102,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                     ));
                     ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_36 = "PHP typed program projection contains a duplicate function projection " in let __string_part_37 = HxString.toStdString classIdentity in let __string_part_38 = "." in let __string_part_39 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in let __string_part_40 = " (" in let __string_part_41 = HxString.toStdString stableIdentity in let __string_part_42 = ")" in (((((__string_part_36 ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42)) ["Dynamic"] else ());
                     let _this = Obj.magic ((Obj.magic self : t).functions) in (
-                      ignore (HxMap.set_object (Obj.magic _this) declaration projectedFunction);
+                      ignore (HxMap.set_object (Obj.magic _this) declaration (Obj.magic projectedFunction));
                       let _this = Obj.magic ((Obj.magic self : t).functionOwners) in (
                         ignore (HxMap.set_object (Obj.magic _this) declaration (let __anon_43 = HxAnon.create () in (
                           ignore (HxAnon.set __anon_43 "projectedClass" (Obj.repr projectedClass));
@@ -117,14 +117,14 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                           let previousStableProjection = Obj.magic (!tempMaybeTypedBackendFunctionProjection) in (
                             ignore (if previousStableProjection != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection contains duplicate stable function identity " ^ HxString.toStdString stableIdentity)) ["Dynamic"] else ());
                             let _this = Obj.magic ((Obj.magic self : t).functionsByStableIdentity) in (
-                              ignore (HxMap.set_string (Obj.magic _this) (stableIdentity : string) projectedFunction);
+                              ignore (HxMap.set_string (Obj.magic _this) (stableIdentity : string) (Obj.magic projectedFunction));
                               let _this = Obj.magic ((Obj.magic self : t).ownersByStableIdentity) in (
                                 ignore (HxMap.set_string (Obj.magic _this) (stableIdentity : string) (let __anon_45 = HxAnon.create () in (
                                   ignore (HxAnon.set __anon_45 "projectedClass" (Obj.repr projectedClass));
                                   ignore (HxAnon.set __anon_45 "moduleIdentity" (Obj.repr moduleIdentity));
                                   __anon_45
                                 )));
-                                let _this = Obj.magic ((Obj.magic self : t).stableFunctions) in let value = let __string_part_46 = HxString.toStdString classIdentity in let __string_part_47 = "." in let __string_part_48 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in (__string_part_46 ^ __string_part_47) ^ __string_part_48 in HxMap.set_string (Obj.magic _this) (stableProgramIdentity : string) value
+                                let _this = Obj.magic ((Obj.magic self : t).stableFunctions) in let value = let __string_part_46 = HxString.toStdString classIdentity in let __string_part_47 = "." in let __string_part_48 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in (__string_part_46 ^ __string_part_47) ^ __string_part_48 in HxMap.set_string (Obj.magic _this) (stableProgramIdentity : string) (value : string)
                               )
                             )
                           )
@@ -145,7 +145,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                     ));
                     ignore (if !tempBool2 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_54 = "PHP typed program projection contains duplicate field initializer " in let __string_part_55 = HxString.toStdString (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic hx_initializer) ()) in __string_part_54 ^ __string_part_55)) ["Dynamic"] else ());
                     let _this = Obj.magic ((Obj.magic self : t).fieldInitializers) in (
-                      ignore (HxMap.set_object (Obj.magic _this) declaration hx_initializer);
+                      ignore (HxMap.set_object (Obj.magic _this) declaration (Obj.magic hx_initializer));
                       let _this = Obj.magic ((Obj.magic self : t).fieldInitializerOwners) in HxMap.set_object (Obj.magic _this) declaration (let __anon_56 = HxAnon.create () in (
                         ignore (HxAnon.set __anon_56 "projectedClass" (Obj.repr projectedClass));
                         ignore (HxAnon.set __anon_56 "moduleIdentity" (Obj.repr moduleIdentity));

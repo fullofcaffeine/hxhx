@@ -82,7 +82,7 @@ let rec abstractDisplay = fun hx_type index -> (try (
               ));
               let __array_receiver_65 = Obj.magic _g in let __array_arg_0_66 = (abstractDisplay (Obj.magic argument) (Obj.magic index) : string) in HxArray.push __array_receiver_65 __array_arg_0_66
             )) done);
-            let tempArray = Obj.magic _g in let __assign_67 = let __string_part_68 = "<" in let __string_part_69 = HxString.toStdString (HxArray.join tempArray ", " (fun x -> x)) in let __string_part_70 = ">" in (__string_part_68 ^ __string_part_69) ^ __string_part_70 in (
+            let tempArray = Obj.magic _g in let __assign_67 = let __string_part_68 = "<" in let __string_part_69 = HxString.toStdString (HxArray.join tempArray ", " (HxString.toStdString)) in let __string_part_70 = ">" in (__string_part_68 ^ __string_part_69) ^ __string_part_70 in (
               tempString1 := __assign_67;
               __assign_67
             )

@@ -16,54 +16,54 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppEx
 let cppType = fun expression scope services -> (try (
   ignore (if scope == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   let staticCall = TypedExactStaticCallSource.decode (Obj.magic expression) in (
-    ignore (if staticCall != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.obj (HxAnon.get services "cppTypeHint") : _ -> _ -> _ -> _) (Obj.obj (HxAnon.get staticCall "resultType") : string) scope ((Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) scope)))) else ());
+    ignore (if staticCall != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_4 = (Obj.obj (HxAnon.get services "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_5 = (Obj.obj (HxAnon.get staticCall "resultType") : string) in let __typed_argument_6 = scope in let __typed_argument_7 = let __typed_function_1 = (Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) in let __typed_argument_2 = scope in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2 in (let __callable_raw_8 = Obj.repr __typed_function_4 in if Obj.is_block __callable_raw_8 && (Obj.tag __callable_raw_8 = Obj.closure_tag || Obj.tag __callable_raw_8 = Obj.infix_tag) then __typed_function_4 else invalid_arg "Cannot call null") __typed_argument_5 __typed_argument_6 __typed_argument_7))) else ());
     let exact = TypedExactCallSource.decodeInstance (Obj.magic expression) in let tempResult = ref (HxString.hx_null_string : string) in (
-      ignore (if exact == Obj.magic (HxRuntime.hx_null) then let __assign_1 = ("" : string) in (
-        tempResult := __assign_1;
-        __assign_1
-      ) else let __assign_2 = ((Obj.obj (HxAnon.get services "cppTypeHint") : _ -> _ -> _ -> _) (Obj.obj (HxAnon.get exact "resultType") : string) scope ((Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) scope) : string) in (
-        tempResult := __assign_2;
-        __assign_2
+      ignore (if exact == Obj.magic (HxRuntime.hx_null) then let __assign_9 = ("" : string) in (
+        tempResult := __assign_9;
+        __assign_9
+      ) else let __assign_10 = (let __typed_function_14 = (Obj.obj (HxAnon.get services "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_15 = (Obj.obj (HxAnon.get exact "resultType") : string) in let __typed_argument_16 = scope in let __typed_argument_17 = let __typed_function_11 = (Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) in let __typed_argument_12 = scope in (let __callable_raw_13 = Obj.repr __typed_function_11 in if Obj.is_block __callable_raw_13 && (Obj.tag __callable_raw_13 = Obj.closure_tag || Obj.tag __callable_raw_13 = Obj.infix_tag) then __typed_function_11 else invalid_arg "Cannot call null") __typed_argument_12 in (let __callable_raw_18 = Obj.repr __typed_function_14 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __typed_function_14 else invalid_arg "Cannot call null") __typed_argument_15 __typed_argument_16 __typed_argument_17 : string) in (
+        tempResult := __assign_10;
+        __assign_10
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_3 -> (Obj.obj __ret_3 : string) : string)
+  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : string) : string)
 
 let render = fun expression scope services -> (try (
   ignore (if scope == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let staticCall = TypedExactStaticCallSource.decode (Obj.magic expression) in (
-    ignore (if staticCall != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.obj (HxAnon.get services "renderExpression") : _ -> _ -> _) (Obj.magic (TypedExactStaticCallSource.ordinaryCall staticCall)) scope))) else ());
+    ignore (if staticCall != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_20 = (Obj.obj (HxAnon.get services "renderExpression") : _ -> _ -> _) in let __typed_argument_21 = Obj.magic (TypedExactStaticCallSource.ordinaryCall staticCall) in let __typed_argument_22 = scope in (let __callable_raw_23 = Obj.repr __typed_function_20 in if Obj.is_block __callable_raw_23 && (Obj.tag __callable_raw_23 = Obj.closure_tag || Obj.tag __callable_raw_23 = Obj.infix_tag) then __typed_function_20 else invalid_arg "Cannot call null") __typed_argument_21 __typed_argument_22))) else ());
     let exact = TypedExactCallSource.decodeInstance (Obj.magic expression) in (
       ignore (if exact == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      ignore (if (let __string_receiver_4 = Obj.obj (HxAnon.get exact "declaration") in HxString.length __string_receiver_4) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "exact typed instance call is missing its canonical declaration identity") ["Dynamic"] else ());
-      let lookup = (Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) scope in let owner = Obj.magic ((Obj.obj (HxAnon.get services "ownerForType") : _ -> _ -> _ -> _) (Obj.obj (HxAnon.get exact "owner") : string) scope lookup) in let representation = Obj.magic ((Obj.obj (HxAnon.get services "representation") : _ -> _ -> _) (Obj.magic owner) lookup) in (
-        ignore (if representation == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.obj (HxAnon.get services "ordinaryCall") : _ -> _ -> _ -> _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "receiver")))) (Obj.obj (HxAnon.get exact "method") : string) (Obj.magic (Obj.obj (HxAnon.get exact "arguments"))) scope))) else ());
-        let helper = Obj.magic ((Obj.obj (HxAnon.get services "method") : _ -> _ -> _) (Obj.magic owner) (Obj.obj (HxAnon.get exact "method") : string)) in (
-          ignore (if helper != Obj.magic (HxRuntime.hx_null) && (Obj.obj (HxAnon.get services "isInline") : _ -> _) (Obj.magic helper) then ignore (let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-            ignore (if HxArray.length (Obj.obj (HxAnon.get exact "arguments")) = 0 then let __assign_5 = Obj.magic ((Obj.obj (HxAnon.get services "inlineBody") : _ -> _ -> _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "receiver")))) (Obj.magic helper) scope : string) in (
-              tempMaybeString := __assign_5;
-              __assign_5
-            ) else let __assign_6 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-              tempMaybeString := __assign_6;
-              __assign_6
+      ignore (if (let __string_receiver_24 = Obj.obj (HxAnon.get exact "declaration") in HxString.length __string_receiver_24) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "exact typed instance call is missing its canonical declaration identity") ["Dynamic"] else ());
+      let lookup = let __typed_function_25 = (Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) in let __typed_argument_26 = scope in (let __callable_raw_27 = Obj.repr __typed_function_25 in if Obj.is_block __callable_raw_27 && (Obj.tag __callable_raw_27 = Obj.closure_tag || Obj.tag __callable_raw_27 = Obj.infix_tag) then __typed_function_25 else invalid_arg "Cannot call null") __typed_argument_26 in let owner = Obj.magic (let __typed_function_28 = (Obj.obj (HxAnon.get services "ownerForType") : _ -> _ -> _ -> _) in let __typed_argument_29 = (Obj.obj (HxAnon.get exact "owner") : string) in let __typed_argument_30 = scope in let __typed_argument_31 = lookup in (let __callable_raw_32 = Obj.repr __typed_function_28 in if Obj.is_block __callable_raw_32 && (Obj.tag __callable_raw_32 = Obj.closure_tag || Obj.tag __callable_raw_32 = Obj.infix_tag) then __typed_function_28 else invalid_arg "Cannot call null") __typed_argument_29 __typed_argument_30 __typed_argument_31) in let representation = Obj.magic (let __typed_function_33 = (Obj.obj (HxAnon.get services "representation") : _ -> _ -> _) in let __typed_argument_34 = Obj.magic owner in let __typed_argument_35 = lookup in (let __callable_raw_36 = Obj.repr __typed_function_33 in if Obj.is_block __callable_raw_36 && (Obj.tag __callable_raw_36 = Obj.closure_tag || Obj.tag __callable_raw_36 = Obj.infix_tag) then __typed_function_33 else invalid_arg "Cannot call null") __typed_argument_34 __typed_argument_35) in (
+        ignore (if representation == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_37 = (Obj.obj (HxAnon.get services "ordinaryCall") : _ -> _ -> _ -> _ -> _) in let __typed_argument_38 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "receiver"))) in let __typed_argument_39 = (Obj.obj (HxAnon.get exact "method") : string) in let __typed_argument_40 = Obj.magic (Obj.obj (HxAnon.get exact "arguments")) in let __typed_argument_41 = scope in (let __callable_raw_42 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_42 && (Obj.tag __callable_raw_42 = Obj.closure_tag || Obj.tag __callable_raw_42 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38 __typed_argument_39 __typed_argument_40 __typed_argument_41))) else ());
+        let helper = Obj.magic (let __typed_function_43 = (Obj.obj (HxAnon.get services "method") : _ -> _ -> _) in let __typed_argument_44 = Obj.magic owner in let __typed_argument_45 = (Obj.obj (HxAnon.get exact "method") : string) in (let __callable_raw_46 = Obj.repr __typed_function_43 in if Obj.is_block __callable_raw_46 && (Obj.tag __callable_raw_46 = Obj.closure_tag || Obj.tag __callable_raw_46 = Obj.infix_tag) then __typed_function_43 else invalid_arg "Cannot call null") __typed_argument_44 __typed_argument_45) in (
+          ignore (if helper != Obj.magic (HxRuntime.hx_null) && (let __typed_function_47 = (Obj.obj (HxAnon.get services "isInline") : _ -> _) in let __typed_argument_48 = Obj.magic helper in (let __callable_raw_49 = Obj.repr __typed_function_47 in if Obj.is_block __callable_raw_49 && (Obj.tag __callable_raw_49 = Obj.closure_tag || Obj.tag __callable_raw_49 = Obj.infix_tag) then __typed_function_47 else invalid_arg "Cannot call null") __typed_argument_48) then ignore (let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+            ignore (if HxArray.length (Obj.obj (HxAnon.get exact "arguments")) = 0 then let __assign_50 = Obj.magic (let __typed_function_51 = (Obj.obj (HxAnon.get services "inlineBody") : _ -> _ -> _ -> _) in let __typed_argument_52 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "receiver"))) in let __typed_argument_53 = Obj.magic helper in let __typed_argument_54 = scope in (let __callable_raw_55 = Obj.repr __typed_function_51 in if Obj.is_block __callable_raw_55 && (Obj.tag __callable_raw_55 = Obj.closure_tag || Obj.tag __callable_raw_55 = Obj.infix_tag) then __typed_function_51 else invalid_arg "Cannot call null") __typed_argument_52 __typed_argument_53 __typed_argument_54 : string) in (
+              tempMaybeString := __assign_50;
+              __assign_50
+            ) else let __assign_56 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempMaybeString := __assign_56;
+              __assign_56
             ));
             let inlineBody = (!tempMaybeString : string) in if inlineBody != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr inlineBody)) else ()
           )) else ());
-          let receiver = ((Obj.obj (HxAnon.get services "valueForExpectedType") : _ -> _ -> _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "receiver")))) (Backend_cpp_CppAbstractRepresentation.getCarrierCppType (Obj.magic representation) () : string) scope : string) in let _g = Obj.magic (let __represented_array_7 = HxArray.create () in __represented_array_7) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get exact "arguments")) in (
-            ignore (while !_g1 < HxArray.length _g2 do ignore (let argument = Obj.magic (let __array_read_receiver_8 = _g2 in let __array_read_index_9 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_8) __array_read_index_9) in (
-              ignore (let __old_10 = !_g1 in let __new_11 = HxInt.add __old_10 1 in (
-                ignore (_g1 := __new_11);
-                __new_11
+          let receiver = (let __typed_function_57 = (Obj.obj (HxAnon.get services "valueForExpectedType") : _ -> _ -> _ -> _) in let __typed_argument_58 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "receiver"))) in let __typed_argument_59 = (Backend_cpp_CppAbstractRepresentation.getCarrierCppType (Obj.magic representation) () : string) in let __typed_argument_60 = scope in (let __callable_raw_61 = Obj.repr __typed_function_57 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __typed_function_57 else invalid_arg "Cannot call null") __typed_argument_58 __typed_argument_59 __typed_argument_60 : string) in let _g = Obj.magic (let __represented_array_62 = HxArray.create () in __represented_array_62) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get exact "arguments")) in (
+            ignore (while !_g1 < HxArray.length _g2 do ignore (let argument = Obj.magic (let __array_read_receiver_63 = _g2 in let __array_read_index_64 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64)))) in (
+              ignore (let __old_65 = !_g1 in let __new_66 = HxInt.add __old_65 1 in (
+                ignore (_g1 := __new_66);
+                __new_66
               ));
-              let __array_receiver_12 = Obj.magic _g in let __array_arg_0_13 = ((Obj.obj (HxAnon.get services "renderExpression") : _ -> _ -> _) (Obj.magic argument) scope : string) in HxArray.push __array_receiver_12 __array_arg_0_13
+              let __array_receiver_67 = Obj.magic _g in let __array_arg_0_68 = (let __typed_function_69 = (Obj.obj (HxAnon.get services "renderExpression") : _ -> _ -> _) in let __typed_argument_70 = Obj.magic argument in let __typed_argument_71 = scope in (let __callable_raw_72 = Obj.repr __typed_function_69 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_69 else invalid_arg "Cannot call null") __typed_argument_70 __typed_argument_71 : string) in HxArray.push __array_receiver_67 __array_arg_0_68
             )) done);
-            Backend_cpp_CppAbstractRepresentation.instanceHelperCall (Obj.magic representation) ((Obj.obj (HxAnon.get services "sanitizeIdentifier") : _ -> _) (Obj.obj (HxAnon.get exact "method") : string) : string) (receiver : string) (Obj.magic _g)
+            Backend_cpp_CppAbstractRepresentation.instanceHelperCall (Obj.magic representation) (let __typed_function_73 = (Obj.obj (HxAnon.get services "sanitizeIdentifier") : _ -> _) in let __typed_argument_74 = (Obj.obj (HxAnon.get exact "method") : string) in (let __callable_raw_75 = Obj.repr __typed_function_73 in if Obj.is_block __callable_raw_75 && (Obj.tag __callable_raw_75 = Obj.closure_tag || Obj.tag __callable_raw_75 = Obj.infix_tag) then __typed_function_73 else invalid_arg "Cannot call null") __typed_argument_74 : string) (receiver : string) (Obj.magic _g)
           )
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_14 -> (Obj.obj __ret_14 : string) : string)
+  | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : string) : string)

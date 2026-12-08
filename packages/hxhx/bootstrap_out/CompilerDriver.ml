@@ -117,65 +117,65 @@ let run = fun () -> ignore (let preferredFixtureRoot = "workloads/hih-compiler/f
                               | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
                               | HxRuntime.Hx_return __ret_48 -> Stdlib.raise (HxRuntime.Hx_return __ret_48)
                               | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                              | HxRuntime.Hx_exception (__exn_v_49, __exn_tags_50) -> if HxRuntime.tags_has __exn_tags_50 "String" then let _hx = (Obj.obj __exn_v_49 : string) in (
+                              | HxRuntime.Hx_exception (__exn_v_49, __exn_tags_50) -> let __exn_is_value_exn_51 = HxRuntime.tags_has __exn_tags_50 "haxe.ValueException" in let __exn_unwrapped_v_52 = if __exn_is_value_exn_51 then (Obj.obj __exn_v_49 : Haxe_ValueException.t).value else __exn_v_49 in let __exn_unwrapped_tags_53 = if __exn_is_value_exn_51 then HxType.tags_for_value __exn_unwrapped_v_52 else __exn_tags_50 in if HxRuntime.tags_has __exn_unwrapped_tags_53 "String" then let _hx = (Obj.obj __exn_unwrapped_v_52 : string) in (
                                 ignore _hx;
                                 ignore (let value = Obj.repr "missing_import=ok" in HxSys.printlnValue value)
                               ) else HxRuntime.hx_throw_typed __exn_v_49 __exn_tags_50
-                              | __exn_51 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_51) : string) in (
+                              | __exn_54 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_54) : string) in (
                                 ignore _hx;
                                 ignore (let value = Obj.repr "missing_import=ok" in HxSys.printlnValue value)
-                              ) else Stdlib.raise (__exn_51));
-                            let parserFixtures = Obj.magic (let __arr_52 = HxArray.create () in (
-                              ignore (HxArray.push __arr_52 (FrontendFixture.create ("fixtures/parser/pack/ParserCaseMod.hx" : string) (HxArray.join (let __arr_53 = HxArray.create () in (
-                                ignore (HxArray.push __arr_53 "package pack;");
-                                ignore (HxArray.push __arr_53 "@:build(Macro.build()) class ParserCaseMod {}");
-                                ignore (HxArray.push __arr_53 "@:build(Macro.build()) class ParserCaseModCompanion {}");
-                                __arr_53
-                              )) "\n" (fun x -> x) : string) ("pack" : string) ("ParserCaseMod" : string) false));
-                              ignore (HxArray.push __arr_52 (FrontendFixture.create ("fixtures/parser/pack/ParserCaseWithStatic.hx" : string) (HxArray.join (let __arr_54 = HxArray.create () in (
-                                ignore (HxArray.push __arr_54 "package pack;");
-                                ignore (HxArray.push __arr_54 "");
-                                ignore (HxArray.push __arr_54 "class ParserCaseWithStatic {");
-                                ignore (HxArray.push __arr_54 "  public static function localStatic() return \"pack.ParserCaseWithStatic.localStatic\";");
-                                ignore (HxArray.push __arr_54 "}");
-                                ignore (HxArray.push __arr_54 "");
-                                ignore (HxArray.push __arr_54 "@:build(Macro.build())");
-                                ignore (HxArray.push __arr_54 "class ParserCaseWithStaticMarker {}");
-                                __arr_54
-                              )) "\n" (fun x -> x) : string) ("pack" : string) ("ParserCaseWithStatic" : string) false));
-                              __arr_52
+                              ) else Stdlib.raise (__exn_54));
+                            let parserFixtures = Obj.magic (let __arr_55 = HxArray.create () in (
+                              ignore (HxArray.push __arr_55 (FrontendFixture.create ("fixtures/parser/pack/ParserCaseMod.hx" : string) (HxArray.join (let __arr_56 = HxArray.create () in (
+                                ignore (HxArray.push __arr_56 "package pack;");
+                                ignore (HxArray.push __arr_56 "@:build(Macro.build()) class ParserCaseMod {}");
+                                ignore (HxArray.push __arr_56 "@:build(Macro.build()) class ParserCaseModCompanion {}");
+                                __arr_56
+                              )) "\n" (HxString.toStdString) : string) ("pack" : string) ("ParserCaseMod" : string) false));
+                              ignore (HxArray.push __arr_55 (FrontendFixture.create ("fixtures/parser/pack/ParserCaseWithStatic.hx" : string) (HxArray.join (let __arr_57 = HxArray.create () in (
+                                ignore (HxArray.push __arr_57 "package pack;");
+                                ignore (HxArray.push __arr_57 "");
+                                ignore (HxArray.push __arr_57 "class ParserCaseWithStatic {");
+                                ignore (HxArray.push __arr_57 "  public static function localStatic() return \"pack.ParserCaseWithStatic.localStatic\";");
+                                ignore (HxArray.push __arr_57 "}");
+                                ignore (HxArray.push __arr_57 "");
+                                ignore (HxArray.push __arr_57 "@:build(Macro.build())");
+                                ignore (HxArray.push __arr_57 "class ParserCaseWithStaticMarker {}");
+                                __arr_57
+                              )) "\n" (HxString.toStdString) : string) ("pack" : string) ("ParserCaseWithStatic" : string) false));
+                              __arr_55
                             )) in let _g = ref 0 in (
-                              ignore (while !_g < HxArray.length parserFixtures do ignore (let case_ = Obj.magic (let __array_read_receiver_55 = parserFixtures in let __array_read_index_56 = !_g in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56) in (
-                                ignore (let __old_57 = !_g in let __new_58 = HxInt.add __old_57 1 in (
-                                  ignore (_g := __new_58);
-                                  __new_58
+                              ignore (while !_g < HxArray.length parserFixtures do ignore (let case_ = Obj.magic (let __array_read_receiver_58 = parserFixtures in let __array_read_index_59 = !_g in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) in (
+                                ignore (let __old_60 = !_g in let __new_61 = HxInt.add __old_60 1 in (
+                                  ignore (_g := __new_61);
+                                  __new_61
                                 ));
                                 let label = (FrontendFixture.getLabel (Obj.magic case_) () : string) in let src = (FrontendFixture.getSource (Obj.magic case_) () : string) in let parsed = Obj.magic (ParsedModule.getDecl (Obj.magic (ParserStage.parse (src : string) (label : string))) ()) in let parsedPkg = (HxModuleDecl.getPackagePath (Obj.magic parsed) : string) in let parsedMain = Obj.magic (HxModuleDecl.getMainClass (Obj.magic parsed)) in (
-                                  ignore (if let __string_eq_left_59 = parsedPkg in let __string_eq_right_60 = FrontendFixture.getExpectPackagePath (Obj.magic case_) () in not (HxString.equals __string_eq_left_59 __string_eq_right_60) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": package mismatch" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
-                                  ignore (if let __string_eq_left_61 = HxClassDecl.getName (Obj.magic parsedMain) in let __string_eq_right_62 = FrontendFixture.getExpectMainClassName (Obj.magic case_) () in not (HxString.equals __string_eq_left_61 __string_eq_right_62) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": class mismatch" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
+                                  ignore (if let __string_eq_left_62 = parsedPkg in let __string_eq_right_63 = FrontendFixture.getExpectPackagePath (Obj.magic case_) () in not (HxString.equals __string_eq_left_62 __string_eq_right_63) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": package mismatch" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
+                                  ignore (if let __string_eq_left_64 = HxClassDecl.getName (Obj.magic parsedMain) in let __string_eq_right_65 = FrontendFixture.getExpectMainClassName (Obj.magic case_) () in not (HxString.equals __string_eq_left_64 __string_eq_right_65) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": class mismatch" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
                                   ignore (if HxClassDecl.getHasStaticMain (Obj.magic parsedMain) <> FrontendFixture.getExpectHasStaticMain (Obj.magic case_) () then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": static main mismatch" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
-                                  ignore (if (let __string_receiver_63 = label in let __string_argument_0_64 = "ParserCaseWithStatic" in HxString.indexOf __string_receiver_63 __string_argument_0_64 0) >= 0 then ignore (let found = Obj.magic (let __array_receiver_65 = Obj.magic (HxClassDecl.getFunctions (Obj.magic parsedMain)) in let __array_arg_0_66 = fun f -> let __string_eq_left_67 = HxFunctionDecl.getName (Obj.magic f) in let __string_eq_right_68 = "localStatic" in HxString.equals __string_eq_left_67 __string_eq_right_68 in HxArray.filter __array_receiver_65 __array_arg_0_66) in (
+                                  ignore (if (let __string_receiver_66 = label in let __string_argument_0_67 = "ParserCaseWithStatic" in HxString.indexOf __string_receiver_66 __string_argument_0_67 0) >= 0 then ignore (let found = Obj.magic (let __array_receiver_68 = Obj.magic (HxClassDecl.getFunctions (Obj.magic parsedMain)) in let __array_arg_0_69 = fun f -> let __string_eq_left_70 = HxFunctionDecl.getName (Obj.magic f) in let __string_eq_right_71 = "localStatic" in HxString.equals __string_eq_left_70 __string_eq_right_71 in HxArray.filter __array_receiver_68 __array_arg_0_69) in (
                                     ignore (if HxArray.length found <> 1 then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": expected 1 localStatic function" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
-                                    let retStr = (HxFunctionDecl.getReturnStringLiteral (Obj.magic (let __array_read_receiver_69 = found in let __array_read_index_70 = 0 in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70)) : string) in if let __string_eq_left_71 = retStr in let __string_eq_right_72 = "pack.ParserCaseWithStatic.localStatic" in not (HxString.equals __string_eq_left_71 __string_eq_right_72) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": localStatic return differs" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ()
+                                    let retStr = (HxFunctionDecl.getReturnStringLiteral (Obj.magic (let __array_read_receiver_72 = found in let __array_read_index_73 = 0 in HxArray.get (Obj.magic __array_read_receiver_72) __array_read_index_73)) : string) in if let __string_eq_left_74 = retStr in let __string_eq_right_75 = "pack.ParserCaseWithStatic.localStatic" in not (HxString.equals __string_eq_left_74 __string_eq_right_75) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": localStatic return differs" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ()
                                   )) else ());
                                   let haxeDecl = Obj.magic (HxParser.parseModule (Obj.magic (HxParser.create (src : string) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
-                                    ignore (if let __string_eq_left_73 = HxModuleDecl.getPackagePath (Obj.magic haxeDecl) in let __string_eq_right_74 = parsedPkg in not (HxString.equals __string_eq_left_73 __string_eq_right_74) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": package differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
+                                    ignore (if let __string_eq_left_76 = HxModuleDecl.getPackagePath (Obj.magic haxeDecl) in let __string_eq_right_77 = parsedPkg in not (HxString.equals __string_eq_left_76 __string_eq_right_77) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": package differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
                                     let haxeDirectives = Obj.magic (HxModuleDecl.getDirectives (Obj.magic haxeDecl)) in let parsedDirectives = Obj.magic (HxModuleDecl.getDirectives (Obj.magic parsed)) in (
                                       ignore (if HxArray.length haxeDirectives <> HxArray.length parsedDirectives then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": module-directive count differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
                                       let _g2 = ref 0 in let _g1 = HxArray.length haxeDirectives in (
-                                        ignore (while !_g2 < _g1 do ignore (let i = let __old_75 = !_g2 in let __new_76 = HxInt.add __old_75 1 in (
-                                          ignore (_g2 := __new_76);
-                                          __old_75
-                                        ) in if let __string_eq_left_77 = HxModuleDirective.canonicalIdentity (Obj.magic (let __array_read_receiver_79 = haxeDirectives in let __array_read_index_80 = i in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80)) in let __string_eq_right_78 = HxModuleDirective.canonicalIdentity (Obj.magic (let __array_read_receiver_81 = parsedDirectives in let __array_read_index_82 = i in HxArray.get (Obj.magic __array_read_receiver_81) __array_read_index_82)) in not (HxString.equals __string_eq_left_77 __string_eq_right_78) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": module directive differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ()) done);
+                                        ignore (while !_g2 < _g1 do ignore (let i = let __old_78 = !_g2 in let __new_79 = HxInt.add __old_78 1 in (
+                                          ignore (_g2 := __new_79);
+                                          __old_78
+                                        ) in if let __string_eq_left_80 = HxModuleDirective.canonicalIdentity (Obj.magic (let __array_read_receiver_82 = haxeDirectives in let __array_read_index_83 = i in HxArray.get (Obj.magic __array_read_receiver_82) __array_read_index_83)) in let __string_eq_right_81 = HxModuleDirective.canonicalIdentity (Obj.magic (let __array_read_receiver_84 = parsedDirectives in let __array_read_index_85 = i in HxArray.get (Obj.magic __array_read_receiver_84) __array_read_index_85)) in not (HxString.equals __string_eq_left_80 __string_eq_right_81) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": module directive differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ()) done);
                                         let haxeMain = Obj.magic (HxModuleDecl.getMainClass (Obj.magic haxeDecl)) in (
-                                          ignore (if let __string_eq_left_83 = HxClassDecl.getName (Obj.magic haxeMain) in let __string_eq_right_84 = HxClassDecl.getName (Obj.magic parsedMain) in not (HxString.equals __string_eq_left_83 __string_eq_right_84) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": class differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
+                                          ignore (if let __string_eq_left_86 = HxClassDecl.getName (Obj.magic haxeMain) in let __string_eq_right_87 = HxClassDecl.getName (Obj.magic parsedMain) in not (HxString.equals __string_eq_left_86 __string_eq_right_87) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": class differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
                                           ignore (if HxClassDecl.getHasStaticMain (Obj.magic haxeMain) <> HxClassDecl.getHasStaticMain (Obj.magic parsedMain) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": static main differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
                                           let haxeFns = Obj.magic (HxClassDecl.getFunctions (Obj.magic haxeMain)) in let parsedFns = Obj.magic (HxClassDecl.getFunctions (Obj.magic parsedMain)) in (
                                             ignore (if HxArray.length haxeFns <> HxArray.length parsedFns then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": function count differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ());
-                                            let _g2 = ref 0 in let _g1 = HxArray.length haxeFns in while !_g2 < _g1 do ignore (let i = let __old_85 = !_g2 in let __new_86 = HxInt.add __old_85 1 in (
-                                              ignore (_g2 := __new_86);
-                                              __old_85
-                                            ) in if let __string_eq_left_87 = HxFunctionDecl.getName (Obj.magic (let __array_read_receiver_89 = haxeFns in let __array_read_index_90 = i in HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90)) in let __string_eq_right_88 = HxFunctionDecl.getName (Obj.magic (let __array_read_receiver_91 = parsedFns in let __array_read_index_92 = i in HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92)) in not (HxString.equals __string_eq_left_87 __string_eq_right_88) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": function name differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ()) done
+                                            let _g2 = ref 0 in let _g1 = HxArray.length haxeFns in while !_g2 < _g1 do ignore (let i = let __old_88 = !_g2 in let __new_89 = HxInt.add __old_88 1 in (
+                                              ignore (_g2 := __new_89);
+                                              __old_88
+                                            ) in if let __string_eq_left_90 = HxFunctionDecl.getName (Obj.magic (let __array_read_receiver_92 = haxeFns in let __array_read_index_93 = i in HxArray.get (Obj.magic __array_read_receiver_92) __array_read_index_93)) in let __string_eq_right_91 = HxFunctionDecl.getName (Obj.magic (let __array_read_receiver_94 = parsedFns in let __array_read_index_95 = i in HxArray.get (Obj.magic __array_read_receiver_94) __array_read_index_95)) in not (HxString.equals __string_eq_left_90 __string_eq_right_91) then HxType.hx_throw_typed_rtti (Obj.repr (HxParseError.create (("Fixture " ^ HxString.toStdString label) ^ ": function name differs (ParserStage vs HxParser)" : string) (Obj.magic (HxPos.create 0 0 0)))) ["Dynamic"] else ()) done
                                           )
                                         )
                                       )
@@ -185,17 +185,17 @@ let run = fun () -> ignore (let preferredFixtureRoot = "workloads/hih-compiler/f
                               )) done);
                               let typed = Obj.magic (TyperStage.typeModule (Obj.magic ast)) in let value = Obj.repr "typer=ok" in (
                                 ignore (HxSys.printlnValue value);
-                                let typedFns = Obj.magic (TyClassEnv.getFunctions (Obj.magic (TyModuleEnv.getMainClass (Obj.magic (TypedModule.getEnv (Obj.magic typed) ())) ())) ()) in let v = Obj.repr (let __string_part_93 = "typed_functions=" in let __string_part_94 = string_of_int (HxArray.length typedFns) in __string_part_93 ^ __string_part_94) in (
+                                let typedFns = Obj.magic (TyClassEnv.getFunctions (Obj.magic (TyModuleEnv.getMainClass (Obj.magic (TypedModule.getEnv (Obj.magic typed) ())) ())) ()) in let v = Obj.repr (let __string_part_96 = "typed_functions=" in let __string_part_97 = string_of_int (HxArray.length typedFns) in __string_part_96 ^ __string_part_97) in (
                                   ignore (HxSys.printlnValue v);
                                   let _g = ref 0 in (
-                                    ignore (while !_g < HxArray.length typedFns do ignore (let tf = Obj.magic (let __array_read_receiver_95 = typedFns in let __array_read_index_96 = !_g in HxArray.get (Obj.magic __array_read_receiver_95) __array_read_index_96) in (
-                                      ignore (let __old_97 = !_g in let __new_98 = HxInt.add __old_97 1 in (
-                                        ignore (_g := __new_98);
-                                        __new_98
+                                    ignore (while !_g < HxArray.length typedFns do ignore (let tf = Obj.magic (let __array_read_receiver_98 = typedFns in let __array_read_index_99 = !_g in HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99) in (
+                                      ignore (let __old_100 = !_g in let __new_101 = HxInt.add __old_100 1 in (
+                                        ignore (_g := __new_101);
+                                        __new_101
                                       ));
-                                      let v = Obj.repr (let __string_part_99 = "typed_fn=" in let __string_part_100 = HxString.toStdString (TyFunctionEnv.getName (Obj.magic tf) ()) in let __string_part_101 = " args=" in let __string_part_102 = string_of_int (HxArray.length (TyFunctionEnv.getParams (Obj.magic tf) ())) in let __string_part_103 = " locals=" in let __string_part_104 = string_of_int (HxArray.length (TyFunctionEnv.getLocals (Obj.magic tf) ())) in let __string_part_105 = " ret=" in let __string_part_106 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic tf) ())) ()) in let __string_part_107 = " retExpr=" in let __string_part_108 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnExprType (Obj.magic tf) ())) ()) in ((((((((__string_part_99 ^ __string_part_100) ^ __string_part_101) ^ __string_part_102) ^ __string_part_103) ^ __string_part_104) ^ __string_part_105) ^ __string_part_106) ^ __string_part_107) ^ __string_part_108) in let value = v in HxSys.printlnValue value
+                                      let v = Obj.repr (let __string_part_102 = "typed_fn=" in let __string_part_103 = HxString.toStdString (TyFunctionEnv.getName (Obj.magic tf) ()) in let __string_part_104 = " args=" in let __string_part_105 = string_of_int (HxArray.length (TyFunctionEnv.getParams (Obj.magic tf) ())) in let __string_part_106 = " locals=" in let __string_part_107 = string_of_int (HxArray.length (TyFunctionEnv.getLocals (Obj.magic tf) ())) in let __string_part_108 = " ret=" in let __string_part_109 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic tf) ())) ()) in let __string_part_110 = " retExpr=" in let __string_part_111 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnExprType (Obj.magic tf) ())) ()) in ((((((((__string_part_102 ^ __string_part_103) ^ __string_part_104) ^ __string_part_105) ^ __string_part_106) ^ __string_part_107) ^ __string_part_108) ^ __string_part_109) ^ __string_part_110) ^ __string_part_111) in let value = v in HxSys.printlnValue value
                                     )) done);
-                                    let expanded = Obj.magic (MacroStage.expand (Obj.magic typed) (Obj.magic (let __arr_109 = HxArray.create () in __arr_109))) in let value = Obj.repr "macros=stub" in (
+                                    let expanded = Obj.magic (MacroStage.expand (Obj.magic typed) (Obj.magic (let __arr_112 = HxArray.create () in __arr_112))) in let value = Obj.repr "macros=stub" in (
                                       ignore (HxSys.printlnValue value);
                                       ignore (EmitterStage.emit (Obj.magic expanded));
                                       let value = Obj.repr "emit=stub" in HxSys.printlnValue value

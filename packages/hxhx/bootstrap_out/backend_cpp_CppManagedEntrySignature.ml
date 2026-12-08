@@ -5,7 +5,7 @@
 let __reflaxe_ocaml__ = ()
 
 let render = fun abi symbol -> let _g = Obj.magic (let __represented_array_1 = HxArray.create () in __represented_array_1) in let _g1 = ref 0 in let _g2 = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic abi) ()) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let hidden = Obj.magic (let __array_read_receiver_2 = _g2 in let __array_read_index_3 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_2) __array_read_index_3) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let hidden = Obj.magic (let __array_read_receiver_2 = _g2 in let __array_read_index_3 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedHiddenParameter" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2) __array_read_index_3)))) in (
     ignore (let __old_4 = !_g1 in let __new_5 = HxInt.add __old_4 1 in (
       ignore (_g1 := __new_5);
       __new_5
@@ -52,6 +52,6 @@ let render = fun abi symbol -> let _g = Obj.magic (let __represented_array_1 = H
         let __array_receiver_21 = Obj.magic parameters in let __array_arg_0_22 = (let __string_part_23 = HxString.toStdString (!tempString1) in let __string_part_24 = " hxhx_arg" in let __string_part_25 = string_of_int (Obj.obj (HxAnon.get parameter "slot")) in (__string_part_23 ^ __string_part_24) ^ __string_part_25 : string) in HxArray.push __array_receiver_21 __array_arg_0_22
       )
     )) done);
-    let __string_part_26 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeReturnType (Obj.magic abi) ()) in let __string_part_27 = " " in let __string_part_28 = HxString.toStdString symbol in let __string_part_29 = "(" in let __string_part_30 = HxString.toStdString (HxArray.join parameters ", " (fun x -> x)) in let __string_part_31 = ")" in ((((__string_part_26 ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31
+    let __string_part_26 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeReturnType (Obj.magic abi) ()) in let __string_part_27 = " " in let __string_part_28 = HxString.toStdString symbol in let __string_part_29 = "(" in let __string_part_30 = HxString.toStdString (HxArray.join parameters ", " (HxString.toStdString)) in let __string_part_31 = ")" in ((((__string_part_26 ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31
   )
 )

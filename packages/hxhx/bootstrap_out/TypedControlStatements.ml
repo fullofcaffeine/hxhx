@@ -11,42 +11,42 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         tempHxStmt := __assign_35;
         __assign_35
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
-      | HxLoweredControlKind.TargetScope _p0 -> let _g4 = Obj.magic _p0 in if let __string_eq_left_39 = _g1 in let __string_eq_right_40 = "" in HxString.equals __string_eq_left_39 __string_eq_right_40 then if HxArray.length _g2 = 1 then let _g5 = Obj.magic (let __array_read_receiver_41 = _g2 in let __array_read_index_42 = 0 in HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42) in let body = Obj.magic _g5 in let kind = Obj.magic _g4 in let position = Obj.magic _g3 in let __assign_43 = Obj.magic (let __enum_arg_44 = Obj.magic kind in let __enum_arg_45 = Obj.magic (block (Obj.magic body) (target : string) (loop : string) onTry onArrayAppend onReturn) in let __enum_arg_46 = Obj.magic position in HxStmt.STargetScope (Stdlib.Sys.opaque_identity __enum_arg_44, __enum_arg_45, __enum_arg_46)) in (
+      | HxLoweredControlKind.TargetScope _p0 -> let _g4 = Obj.magic _p0 in if let __string_eq_left_39 = _g1 in let __string_eq_right_40 = "" in HxString.equals __string_eq_left_39 __string_eq_right_40 then if HxArray.length _g2 = 1 then let _g5 = Obj.magic (let __array_read_receiver_41 = _g2 in let __array_read_index_42 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42)))) in let body = Obj.magic _g5 in let kind = Obj.magic _g4 in let position = Obj.magic _g3 in let __assign_43 = Obj.magic (let __enum_arg_44 = Obj.magic kind in let __enum_arg_45 = Obj.magic (block (Obj.magic body) (target : string) (loop : string) onTry onArrayAppend onReturn) in let __enum_arg_46 = Obj.magic position in HxStmt.STargetScope (Stdlib.Sys.opaque_identity __enum_arg_44, __enum_arg_45, __enum_arg_46)) in (
         tempHxStmt := __assign_43;
         __assign_43
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
       | HxLoweredControlKind.Return -> let destination = (_g1 : string) in let values = Obj.magic _g2 in let position = Obj.magic _g3 in if (let __string_receiver_47 = target in HxString.length __string_receiver_47) > 0 && (let __string_eq_left_48 = destination in let __string_eq_right_49 = target in HxString.equals __string_eq_left_48 __string_eq_right_49) && HxArray.length values <= 1 then if HxArray.length values = 0 then let __assign_50 = Obj.magic (let __enum_arg_51 = Obj.magic position in HxStmt.SReturnVoid (Stdlib.Sys.opaque_identity __enum_arg_51)) in (
         tempHxStmt := __assign_50;
         __assign_50
-      ) else let __assign_52 = Obj.magic (let __enum_arg_55 = Obj.magic (let __array_read_receiver_53 = values in let __array_read_index_54 = 0 in HxArray.get (Obj.magic __array_read_receiver_53) __array_read_index_54) in let __enum_arg_56 = Obj.magic position in HxStmt.SReturn (Stdlib.Sys.opaque_identity __enum_arg_55, __enum_arg_56)) in (
+      ) else let __assign_52 = Obj.magic (let __enum_arg_55 = Obj.magic (let __array_read_receiver_53 = values in let __array_read_index_54 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_53) __array_read_index_54)))) in let __enum_arg_56 = Obj.magic position in HxStmt.SReturn (Stdlib.Sys.opaque_identity __enum_arg_55, __enum_arg_56)) in (
         tempHxStmt := __assign_52;
         __assign_52
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
       | HxLoweredControlKind.Branch -> if let __string_eq_left_57 = _g1 in let __string_eq_right_58 = "" in HxString.equals __string_eq_left_57 __string_eq_right_58 then let children = Obj.magic _g2 in let position = Obj.magic _g3 in if HxArray.length children = 2 || HxArray.length children = 3 then let tempMaybeHxStmt = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if HxArray.length children = 3 then let __assign_59 = Obj.magic (Obj.repr (block (Obj.magic (let __array_read_receiver_60 = children in let __array_read_index_61 = 2 in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61)) (target : string) (loop : string) onTry onArrayAppend onReturn)) in (
+        ignore (if HxArray.length children = 3 then let __assign_59 = Obj.magic (Obj.repr (block (Obj.magic (let __array_read_receiver_60 = children in let __array_read_index_61 = 2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61))))) (target : string) (loop : string) onTry onArrayAppend onReturn)) in (
           tempMaybeHxStmt := __assign_59;
           __assign_59
         ) else let __assign_62 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
           tempMaybeHxStmt := __assign_62;
           __assign_62
         ));
-        let __assign_63 = Obj.magic (let __enum_arg_68 = Obj.magic (let __array_read_receiver_64 = children in let __array_read_index_65 = 0 in HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65) in let __enum_arg_69 = Obj.magic (block (Obj.magic (let __array_read_receiver_66 = children in let __array_read_index_67 = 1 in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67)) (target : string) (loop : string) onTry onArrayAppend onReturn) in let __enum_arg_70 = Obj.magic (!tempMaybeHxStmt) in let __enum_arg_71 = Obj.magic position in let __enum_arg_72 = HxRuntime.hx_null in HxStmt.SIf (Stdlib.Sys.opaque_identity __enum_arg_68, __enum_arg_69, __enum_arg_70, __enum_arg_71, __enum_arg_72)) in (
+        let __assign_63 = Obj.magic (let __enum_arg_68 = Obj.magic (let __array_read_receiver_64 = children in let __array_read_index_65 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65)))) in let __enum_arg_69 = Obj.magic (block (Obj.magic (let __array_read_receiver_66 = children in let __array_read_index_67 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67))))) (target : string) (loop : string) onTry onArrayAppend onReturn) in let __enum_arg_70 = Obj.magic (!tempMaybeHxStmt) in let __enum_arg_71 = Obj.magic position in let __enum_arg_72 = HxRuntime.hx_null in HxStmt.SIf (Stdlib.Sys.opaque_identity __enum_arg_68, __enum_arg_69, __enum_arg_70, __enum_arg_71, __enum_arg_72)) in (
           tempHxStmt := __assign_63;
           __assign_63
         )
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
-      | HxLoweredControlKind.Throw -> if let __string_eq_left_73 = _g1 in let __string_eq_right_74 = "" in HxString.equals __string_eq_left_73 __string_eq_right_74 then if HxArray.length _g2 = 1 then let _g4 = Obj.magic (let __array_read_receiver_75 = _g2 in let __array_read_index_76 = 0 in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76) in let value = Obj.magic _g4 in let position = Obj.magic _g3 in let __assign_77 = Obj.magic (let __enum_arg_78 = Obj.magic value in let __enum_arg_79 = Obj.magic position in HxStmt.SThrow (Stdlib.Sys.opaque_identity __enum_arg_78, __enum_arg_79)) in (
+      | HxLoweredControlKind.Throw -> if let __string_eq_left_73 = _g1 in let __string_eq_right_74 = "" in HxString.equals __string_eq_left_73 __string_eq_right_74 then if HxArray.length _g2 = 1 then let _g4 = Obj.magic (let __array_read_receiver_75 = _g2 in let __array_read_index_76 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76)))) in let value = Obj.magic _g4 in let position = Obj.magic _g3 in let __assign_77 = Obj.magic (let __enum_arg_78 = Obj.magic value in let __enum_arg_79 = Obj.magic position in HxStmt.SThrow (Stdlib.Sys.opaque_identity __enum_arg_78, __enum_arg_79)) in (
         tempHxStmt := __assign_77;
         __assign_77
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
-      | HxLoweredControlKind.While _p0 -> let _g4 = Obj.magic _p0 in if HxArray.length _g2 = 2 then let _g5 = Obj.magic (let __array_read_receiver_80 = _g2 in let __array_read_index_81 = 0 in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81) in let _g6 = Obj.magic (let __array_read_receiver_82 = _g2 in let __array_read_index_83 = 1 in HxArray.get (Obj.magic __array_read_receiver_82) __array_read_index_83) in let condition = Obj.magic _g5 in let body = Obj.magic _g6 in let destination = (_g1 : string) in let kind = Obj.magic _g4 in let position = Obj.magic _g3 in if (let __string_receiver_84 = destination in HxString.length __string_receiver_84) > 0 then let nested = Obj.magic (block (Obj.magic body) (target : string) (destination : string) onTry onArrayAppend onReturn) in if let __enum_eq_left_85 = kind in let __enum_eq_right_86 = HxWhileKind.DoWhile in HxEnum.unbox_or_obj "HxWhileKind" (Obj.repr __enum_eq_left_85) == HxEnum.unbox_or_obj "HxWhileKind" (Obj.repr __enum_eq_right_86) then let __assign_87 = Obj.magic (let __enum_arg_88 = Obj.magic nested in let __enum_arg_89 = Obj.magic condition in let __enum_arg_90 = Obj.magic position in HxStmt.SDoWhile (Stdlib.Sys.opaque_identity __enum_arg_88, __enum_arg_89, __enum_arg_90)) in (
+      | HxLoweredControlKind.While _p0 -> let _g4 = Obj.magic _p0 in if HxArray.length _g2 = 2 then let _g5 = Obj.magic (let __array_read_receiver_80 = _g2 in let __array_read_index_81 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81)))) in let _g6 = Obj.magic (let __array_read_receiver_82 = _g2 in let __array_read_index_83 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_82) __array_read_index_83)))) in let condition = Obj.magic _g5 in let body = Obj.magic _g6 in let destination = (_g1 : string) in let kind = Obj.magic _g4 in let position = Obj.magic _g3 in if (let __string_receiver_84 = destination in HxString.length __string_receiver_84) > 0 then let nested = Obj.magic (block (Obj.magic body) (target : string) (destination : string) onTry onArrayAppend onReturn) in if let __enum_eq_left_85 = kind in let __enum_eq_right_86 = HxWhileKind.DoWhile in HxEnum.unbox_or_obj "HxWhileKind" (Obj.repr __enum_eq_left_85) == HxEnum.unbox_or_obj "HxWhileKind" (Obj.repr __enum_eq_right_86) then let __assign_87 = Obj.magic (let __enum_arg_88 = Obj.magic nested in let __enum_arg_89 = Obj.magic condition in let __enum_arg_90 = Obj.magic position in HxStmt.SDoWhile (Stdlib.Sys.opaque_identity __enum_arg_88, __enum_arg_89, __enum_arg_90)) in (
         tempHxStmt := __assign_87;
         __assign_87
       ) else let __assign_91 = Obj.magic (let __enum_arg_92 = Obj.magic condition in let __enum_arg_93 = Obj.magic nested in let __enum_arg_94 = Obj.magic position in HxStmt.SWhile (Stdlib.Sys.opaque_identity __enum_arg_92, __enum_arg_93, __enum_arg_94)) in (
         tempHxStmt := __assign_91;
         __assign_91
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
-      | HxLoweredControlKind.For _p0 -> let _g4 = Obj.magic _p0 in if HxArray.length _g2 = 2 then let _g5 = Obj.magic (let __array_read_receiver_95 = _g2 in let __array_read_index_96 = 0 in HxArray.get (Obj.magic __array_read_receiver_95) __array_read_index_96) in let _g6 = Obj.magic (let __array_read_receiver_97 = _g2 in let __array_read_index_98 = 1 in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98) in let iterable = Obj.magic _g5 in let body = Obj.magic _g6 in let destination = (_g1 : string) in let binding = Obj.magic _g4 in let position = Obj.magic _g3 in if (let __string_receiver_99 = destination in HxString.length __string_receiver_99) > 0 then let nested = Obj.magic (block (Obj.magic body) (target : string) (destination : string) onTry onArrayAppend onReturn) in match binding with
+      | HxLoweredControlKind.For _p0 -> let _g4 = Obj.magic _p0 in if HxArray.length _g2 = 2 then let _g5 = Obj.magic (let __array_read_receiver_95 = _g2 in let __array_read_index_96 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_95) __array_read_index_96)))) in let _g6 = Obj.magic (let __array_read_receiver_97 = _g2 in let __array_read_index_98 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98)))) in let iterable = Obj.magic _g5 in let body = Obj.magic _g6 in let destination = (_g1 : string) in let binding = Obj.magic _g4 in let position = Obj.magic _g3 in if (let __string_receiver_99 = destination in HxString.length __string_receiver_99) > 0 then let nested = Obj.magic (block (Obj.magic body) (target : string) (destination : string) onTry onArrayAppend onReturn) in match binding with
         | HxForBinding.Value _p0 -> let _g7 = (_p0 : string) in let name = (_g7 : string) in let __assign_100 = Obj.magic (let __enum_arg_101 = (name : string) in let __enum_arg_102 = Obj.magic iterable in let __enum_arg_103 = Obj.magic nested in let __enum_arg_104 = Obj.magic position in HxStmt.SForIn (Stdlib.Sys.opaque_identity __enum_arg_101, __enum_arg_102, __enum_arg_103, __enum_arg_104)) in (
           tempHxStmt := __assign_100;
           __assign_100
@@ -59,8 +59,8 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         ignore (while !_g7 < _g8 do ignore (let index = let __old_114 = !_g7 in let __new_115 = HxInt.add __old_114 1 in (
           ignore (_g7 := __new_115);
           __old_114
-        ) in let __array_receiver_116 = Obj.magic _g6 in let __array_arg_0_117 = Obj.magic (block (Obj.magic (let __array_read_receiver_118 = children in let __array_read_index_119 = index in HxArray.get (Obj.magic __array_read_receiver_118) __array_read_index_119)) (target : string) (loop : string) onTry onArrayAppend onReturn) in HxArray.push __array_receiver_116 __array_arg_0_117) done);
-        let tempArray = Obj.magic _g6 in let __assign_120 = Obj.magic (let __enum_arg_123 = Obj.magic (let __array_read_receiver_121 = children in let __array_read_index_122 = 0 in HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122) in let __enum_arg_124 = Obj.magic patterns in let __enum_arg_125 = Obj.magic tempArray in let __enum_arg_126 = Obj.magic position in let __enum_arg_127 = exhaustive in HxStmt.SSwitch (Stdlib.Sys.opaque_identity __enum_arg_123, __enum_arg_124, __enum_arg_125, __enum_arg_126, __enum_arg_127)) in (
+        ) in let __array_receiver_116 = Obj.magic _g6 in let __array_arg_0_117 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (block (Obj.magic (let __array_read_receiver_118 = children in let __array_read_index_119 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_118) __array_read_index_119))))) (target : string) (loop : string) onTry onArrayAppend onReturn)))) in HxArray.push __array_receiver_116 __array_arg_0_117) done);
+        let tempArray = Obj.magic _g6 in let __assign_120 = Obj.magic (let __enum_arg_123 = Obj.magic (let __array_read_receiver_121 = children in let __array_read_index_122 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122)))) in let __enum_arg_124 = Obj.magic patterns in let __enum_arg_125 = Obj.magic tempArray in let __enum_arg_126 = Obj.magic position in let __enum_arg_127 = exhaustive in HxStmt.SSwitch (Stdlib.Sys.opaque_identity __enum_arg_123, __enum_arg_124, __enum_arg_125, __enum_arg_126, __enum_arg_127)) in (
           tempHxStmt := __assign_120;
           __assign_120
         )
@@ -68,14 +68,14 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
       | HxLoweredControlKind.PatternAttempts _p0 -> let _g4 = Obj.magic _p0 in if let __string_eq_left_128 = _g1 in let __string_eq_right_129 = "" in HxString.equals __string_eq_left_128 __string_eq_right_129 then let plan = Obj.magic _g4 in let children = Obj.magic _g2 in let position = Obj.magic _g3 in (
         ignore (if HxArray.length children <> HxInt.add (HxArray.length (TypedGuardedPatternPlan.getPatterns (Obj.magic plan) ())) 2 then HxType.hx_throw_typed_rtti (Obj.repr "guarded switch requires one canonical body per case") ["Dynamic"] else ());
         let _g5 = Obj.magic (let __arr_130 = HxArray.create () in __arr_130) in let _g6 = ref 0 in let _g7 = Obj.magic (let __array_receiver_131 = Obj.magic children in let __array_arg_0_132 = 2 in HxArray.slice_default __array_receiver_131 __array_arg_0_132) in (
-          ignore (while !_g6 < HxArray.length _g7 do ignore (let body = Obj.magic (let __array_read_receiver_133 = _g7 in let __array_read_index_134 = !_g6 in HxArray.get (Obj.magic __array_read_receiver_133) __array_read_index_134) in (
+          ignore (while !_g6 < HxArray.length _g7 do ignore (let body = Obj.magic (let __array_read_receiver_133 = _g7 in let __array_read_index_134 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_133) __array_read_index_134)))) in (
             ignore (let __old_135 = !_g6 in let __new_136 = HxInt.add __old_135 1 in (
               ignore (_g6 := __new_136);
               __new_136
             ));
-            let __array_receiver_137 = Obj.magic _g5 in let __array_arg_0_138 = Obj.magic (block (Obj.magic body) (target : string) (loop : string) onTry onArrayAppend onReturn) in HxArray.push __array_receiver_137 __array_arg_0_138
+            let __array_receiver_137 = Obj.magic _g5 in let __array_arg_0_138 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (block (Obj.magic body) (target : string) (loop : string) onTry onArrayAppend onReturn)))) in HxArray.push __array_receiver_137 __array_arg_0_138
           )) done);
-          let tempArray1 = Obj.magic _g5 in let __assign_139 = Obj.magic (let __enum_arg_144 = Obj.magic (let __array_read_receiver_140 = children in let __array_read_index_141 = 0 in HxArray.get (Obj.magic __array_read_receiver_140) __array_read_index_141) in let __enum_arg_145 = Obj.magic (let __array_read_receiver_142 = children in let __array_read_index_143 = 1 in HxArray.get (Obj.magic __array_read_receiver_142) __array_read_index_143) in let __enum_arg_146 = Obj.magic plan in let __enum_arg_147 = Obj.magic tempArray1 in let __enum_arg_148 = Obj.magic position in HxStmt.SGuardedSwitch (Stdlib.Sys.opaque_identity __enum_arg_144, __enum_arg_145, __enum_arg_146, __enum_arg_147, __enum_arg_148)) in (
+          let tempArray1 = Obj.magic _g5 in let __assign_139 = Obj.magic (let __enum_arg_144 = Obj.magic (let __array_read_receiver_140 = children in let __array_read_index_141 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_140) __array_read_index_141)))) in let __enum_arg_145 = Obj.magic (let __array_read_receiver_142 = children in let __array_read_index_143 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_142) __array_read_index_143)))) in let __enum_arg_146 = Obj.magic plan in let __enum_arg_147 = Obj.magic tempArray1 in let __enum_arg_148 = Obj.magic position in HxStmt.SGuardedSwitch (Stdlib.Sys.opaque_identity __enum_arg_144, __enum_arg_145, __enum_arg_146, __enum_arg_147, __enum_arg_148)) in (
             tempHxStmt := __assign_139;
             __assign_139
           )
@@ -88,10 +88,10 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         ) in let __array_receiver_154 = Obj.magic _g5 in let __array_arg_0_155 = let __anon_156 = HxAnon.create () in (
           ignore (HxAnon.set __anon_156 "name" (Obj.repr (HxSourceCatch.getName (Obj.magic (let __array_read_receiver_157 = catches in let __array_read_index_158 = index in HxArray.get (Obj.magic __array_read_receiver_157) __array_read_index_158)) ())));
           ignore (HxAnon.set __anon_156 "typeHint" (Obj.repr (HxSourceCatch.getTypeHint (Obj.magic (let __array_read_receiver_159 = catches in let __array_read_index_160 = index in HxArray.get (Obj.magic __array_read_receiver_159) __array_read_index_160)) ())));
-          ignore (HxAnon.set __anon_156 "body" (HxEnum.box_if_needed "HxStmt" (Obj.repr (block (Obj.magic (let __array_read_receiver_161 = children in let __array_read_index_162 = HxInt.add index 1 in HxArray.get (Obj.magic __array_read_receiver_161) __array_read_index_162)) (target : string) (loop : string) onTry onArrayAppend onReturn))));
+          ignore (HxAnon.set __anon_156 "body" (HxEnum.box_if_needed "HxStmt" (Obj.repr (block (Obj.magic (let __array_read_receiver_161 = children in let __array_read_index_162 = HxInt.add index 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_161) __array_read_index_162))))) (target : string) (loop : string) onTry onArrayAppend onReturn))));
           __anon_156
         ) in HxArray.push __array_receiver_154 __array_arg_0_155) done);
-        let tempArray2 = Obj.magic _g5 in let __assign_163 = Obj.magic (let __enum_arg_166 = Obj.magic (block (Obj.magic (let __array_read_receiver_164 = children in let __array_read_index_165 = 0 in HxArray.get (Obj.magic __array_read_receiver_164) __array_read_index_165)) (target : string) (loop : string) onTry onArrayAppend onReturn) in let __enum_arg_167 = Obj.magic tempArray2 in let __enum_arg_168 = Obj.magic position in HxStmt.STry (Stdlib.Sys.opaque_identity __enum_arg_166, __enum_arg_167, __enum_arg_168)) in (
+        let tempArray2 = Obj.magic _g5 in let __assign_163 = Obj.magic (let __enum_arg_166 = Obj.magic (block (Obj.magic (let __array_read_receiver_164 = children in let __array_read_index_165 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_164) __array_read_index_165))))) (target : string) (loop : string) onTry onArrayAppend onReturn) in let __enum_arg_167 = Obj.magic tempArray2 in let __enum_arg_168 = Obj.magic position in HxStmt.STry (Stdlib.Sys.opaque_identity __enum_arg_166, __enum_arg_167, __enum_arg_168)) in (
           tempHxStmt := __assign_163;
           __assign_163
         )
@@ -105,8 +105,8 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         __assign_177
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
       | HxLoweredControlKind.ArrayAppend -> if let __string_eq_left_179 = _g1 in let __string_eq_right_180 = "" in HxString.equals __string_eq_left_179 __string_eq_right_180 then if HxArray.length _g2 = 2 then (
-        ignore (let __array_read_receiver_181 = _g2 in let __array_read_index_182 = 0 in HxArray.get (Obj.magic __array_read_receiver_181) __array_read_index_182);
-        ignore (let __array_read_receiver_183 = _g2 in let __array_read_index_184 = 1 in HxArray.get (Obj.magic __array_read_receiver_183) __array_read_index_184);
+        ignore (let __array_read_receiver_181 = _g2 in let __array_read_index_182 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_181) __array_read_index_182))));
+        ignore (let __array_read_receiver_183 = _g2 in let __array_read_index_184 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_183) __array_read_index_184))));
         let position = Obj.magic _g3 in if onArrayAppend != Obj.magic (HxRuntime.hx_null) then (
           ignore (let __nullable_function_185 = onArrayAppend in let __nullable_argument_186 = Obj.magic expression in (let __nullable_callee_187 = __nullable_function_185 in if Obj.is_block __nullable_callee_187 && (Obj.tag __nullable_callee_187 = Obj.closure_tag || Obj.tag __nullable_callee_187 = Obj.infix_tag) then (Obj.obj __nullable_callee_187 : HxExpr.hxexpr -> unit) else invalid_arg "Cannot call null") __nullable_argument_186);
           let __assign_188 = Obj.magic (let __enum_arg_189 = Obj.magic expression in let __enum_arg_190 = Obj.magic position in HxStmt.SExpr (Stdlib.Sys.opaque_identity __enum_arg_189, __enum_arg_190)) in (
@@ -117,13 +117,13 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
       | _ -> HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"])
     | HxExpr.EVars _p0 -> let _g = Obj.magic _p0 in let declarations = Obj.magic _g in let statements__local = Obj.magic (HxArray.create ()) in let _g2 = ref 0 in (
-      ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_191 = declarations in let __array_read_index_192 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_191) __array_read_index_192) in (
+      ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_191 = declarations in let __array_read_index_192 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_191) __array_read_index_192)))) in (
         ignore (let __old_193 = !_g2 in let __new_194 = HxInt.add __old_193 1 in (
           ignore (_g2 := __new_194);
           __new_194
         ));
         ignore (if HxExprVarDecl.getIsStatic (Obj.magic declaration) then HxType.hx_throw_typed_rtti (Obj.repr "source static locals require shared storage lowering") ["Dynamic"] else ());
-        let __array_receiver_195 = Obj.magic statements__local in let __array_arg_0_196 = Obj.magic (let __enum_arg_197 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __enum_arg_198 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in let __enum_arg_199 = HxExprVarDecl.getInitializer (Obj.magic declaration) in let __enum_arg_200 = Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)) in let __enum_arg_201 = Obj.magic (HxRuntime.hx_null) in HxStmt.SVar (Stdlib.Sys.opaque_identity __enum_arg_197, __enum_arg_198, __enum_arg_199, __enum_arg_200, __enum_arg_201)) in HxArray.push __array_receiver_195 __array_arg_0_196
+        let __array_receiver_195 = Obj.magic statements__local in let __array_arg_0_196 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (let __enum_arg_197 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __enum_arg_198 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in let __enum_arg_199 = HxExprVarDecl.getInitializer (Obj.magic declaration) in let __enum_arg_200 = Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)) in let __enum_arg_201 = Obj.magic (HxRuntime.hx_null) in HxStmt.SVar (Stdlib.Sys.opaque_identity __enum_arg_197, __enum_arg_198, __enum_arg_199, __enum_arg_200, __enum_arg_201))))) in HxArray.push __array_receiver_195 __array_arg_0_196
       )) done);
       let __assign_202 = Obj.magic (let __enum_arg_203 = Obj.magic statements__local in let __enum_arg_204 = Obj.magic (HxPos.unknown ()) in let __enum_arg_205 = HxRuntime.hx_null in HxStmt.SBlock (Stdlib.Sys.opaque_identity __enum_arg_203, __enum_arg_204, __enum_arg_205)) in (
         tempHxStmt := __assign_202;
@@ -142,7 +142,7 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -157,7 +157,7 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -239,7 +239,7 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -254,7 +254,7 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -335,7 +335,7 @@ and block = fun expression target loop onTry onArrayAppend onReturn -> let tempR
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -350,7 +350,7 @@ and block = fun expression target loop onTry onArrayAppend onReturn -> let tempR
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -411,7 +411,7 @@ and block = fun expression target loop onTry onArrayAppend onReturn -> let tempR
   !tempResult
 )
 and statements = fun entries target loop onTry onArrayAppend onReturn -> let result = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length entries do ignore (let entry = Obj.magic (let __array_read_receiver_238 = entries in let __array_read_index_239 = !_g in HxArray.get (Obj.magic __array_read_receiver_238) __array_read_index_239) in (
+  ignore (while !_g < HxArray.length entries do ignore (let entry = Obj.magic (let __array_read_receiver_238 = entries in let __array_read_index_239 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_238) __array_read_index_239)))) in (
     ignore (let __old_240 = !_g in let __new_241 = HxInt.add __old_240 1 in (
       ignore (_g := __new_241);
       __new_241
@@ -423,7 +423,7 @@ and statements = fun entries target loop onTry onArrayAppend onReturn -> let res
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -438,7 +438,7 @@ and statements = fun entries target loop onTry onArrayAppend onReturn -> let res
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -494,15 +494,15 @@ and statements = fun entries target loop onTry onArrayAppend onReturn -> let res
         ignore (match projected with
           | HxStmt.SBlock (_, _, __enum_param_245) -> __enum_param_245
           | _ -> failwith "Unexpected enum parameter");
-        let declarations = Obj.magic _g3 in let _g5 = ref 0 in while !_g5 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_246 = declarations in let __array_read_index_247 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_246) __array_read_index_247) in (
+        let declarations = Obj.magic _g3 in let _g5 = ref 0 in while !_g5 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_246 = declarations in let __array_read_index_247 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_246) __array_read_index_247)))) in (
           ignore (let __old_248 = !_g5 in let __new_249 = HxInt.add __old_248 1 in (
             ignore (_g5 := __new_249);
             __new_249
           ));
-          let __array_receiver_250 = Obj.magic result in let __array_arg_0_251 = Obj.magic declaration in HxArray.push __array_receiver_250 __array_arg_0_251
+          let __array_receiver_250 = Obj.magic result in let __array_arg_0_251 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic declaration))) in HxArray.push __array_receiver_250 __array_arg_0_251
         )) done
       )) else HxType.hx_throw_typed_rtti (Obj.repr "declaration projection lost its statement group") ["Dynamic"]
-    )) else ignore (let __array_receiver_252 = Obj.magic result in let __array_arg_0_253 = Obj.magic projected in HxArray.push __array_receiver_252 __array_arg_0_253)
+    )) else ignore (let __array_receiver_252 = Obj.magic result in let __array_arg_0_253 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic projected))) in HxArray.push __array_receiver_252 __array_arg_0_253)
   )) done);
   result
 )
@@ -515,7 +515,7 @@ let functionBody = fun body onTry onArrayAppend onReturn -> let tempResult = ref
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -530,7 +530,7 @@ let functionBody = fun body onTry onArrayAppend onReturn -> let tempResult = ref
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -600,7 +600,7 @@ let initializerBody = fun body owner onTry onArrayAppend onReturn -> (
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -615,7 +615,7 @@ let initializerBody = fun body owner onTry onArrayAppend onReturn -> (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -678,7 +678,7 @@ let initializerBody = fun body owner onTry onArrayAppend onReturn -> (
           __assign_16
         ));
         let count = HxInt.sub (HxArray.length entries) (!tempNumber) in let tempMaybeHxExpr = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-          ignore (if hasValue then let __assign_17 = Obj.magic (Obj.repr (let __array_read_receiver_18 = entries in let __array_read_index_19 = count in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19)) in (
+          ignore (if hasValue then let __assign_17 = Obj.magic (Obj.repr (let __array_read_receiver_18 = entries in let __array_read_index_19 = count in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19))))) in (
             tempMaybeHxExpr := __assign_17;
             __assign_17
           ) else let __assign_20 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (

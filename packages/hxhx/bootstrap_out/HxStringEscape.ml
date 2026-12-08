@@ -31,130 +31,130 @@ let read = fun input -> let cursor = ref (Obj.obj (HxAnon.get input "offset")) i
     __assign_11
   ));
   !tempResult1
-) in let hex = let __callback_input_18 = fun count -> let value = ref 0 in let _g = ref 0 in let _g1 = count in (
+) in let hex = let __callback_input_23 = fun count -> let value = ref 0 in let _g = ref 0 in let _g1 = count in (
   ignore (while !_g < _g1 do ignore ((
     ignore (let __old_12 = !_g in let __new_13 = HxInt.add __old_12 1 in (
       ignore (_g := __new_13);
       __old_12
     ));
-    let part = let __call_callee_14 = digit in let __call_arg_0_15 = let __call_callee_16 = take in __call_callee_16 () in __call_callee_14 __call_arg_0_15 in (
-      ignore (if part < 0 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ());
-      let __assign_17 = HxInt.logor (HxInt.shl (!value) 4) part in (
-        value := __assign_17;
-        __assign_17
+    let part = let __call_callee_14 = digit in let __call_arg_0_16 = let __call_callee_17 = take in (let __callable_raw_18 = Obj.repr __call_callee_17 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __call_callee_17 else invalid_arg "Cannot call null") () in (let __callable_raw_15 = Obj.repr __call_callee_14 in if Obj.is_block __callable_raw_15 && (Obj.tag __callable_raw_15 = Obj.closure_tag || Obj.tag __callable_raw_15 = Obj.infix_tag) then __call_callee_14 else invalid_arg "Cannot call null") __call_arg_0_16 in (
+      ignore (if part < 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_19 = invalid in let __typed_argument_20 = () in (let __callable_raw_21 = Obj.repr __typed_function_19 in if Obj.is_block __callable_raw_21 && (Obj.tag __callable_raw_21 = Obj.closure_tag || Obj.tag __callable_raw_21 = Obj.infix_tag) then __typed_function_19 else invalid_arg "Cannot call null") __typed_argument_20)) ["Dynamic"] else ());
+      let __assign_22 = HxInt.logor (HxInt.shl (!value) 4) part in (
+        value := __assign_22;
+        __assign_22
       )
     )
   )) done);
   !value
-) in let __callable_origin_19 = __callback_input_18 in (__callable_origin_19, Obj.repr (ref ())) in let kind = let __call_callee_20 = take in __call_callee_20 () in let tempNumber = ref (0 : int) in (
+) in let __callable_origin_24 = __callback_input_23 in (__callable_origin_24, Obj.repr (ref ())) in let kind = let __call_callee_25 = take in (let __callable_raw_26 = Obj.repr __call_callee_25 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __call_callee_25 else invalid_arg "Cannot call null") () in let tempNumber = ref (0 : int) in (
   ignore (match kind with
-    | 48 | 49 | 50 | 51 -> let code = HxInt.sub kind 48 in let part = HxInt.sub (let __call_callee_21 = take in __call_callee_21 ()) 48 in (
-      ignore (if part < 0 || part > 7 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ());
-      let code = HxInt.logor (HxInt.shl code 3) part in let part = HxInt.sub (let __call_callee_22 = take in __call_callee_22 ()) 48 in (
-        ignore (if part < 0 || part > 7 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ());
+    | 48 | 49 | 50 | 51 -> let code = HxInt.sub kind 48 in let part = HxInt.sub (let __call_callee_30 = take in (let __callable_raw_31 = Obj.repr __call_callee_30 in if Obj.is_block __callable_raw_31 && (Obj.tag __callable_raw_31 = Obj.closure_tag || Obj.tag __callable_raw_31 = Obj.infix_tag) then __call_callee_30 else invalid_arg "Cannot call null") ()) 48 in (
+      ignore (if part < 0 || part > 7 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_32 = invalid in let __typed_argument_33 = () in (let __callable_raw_34 = Obj.repr __typed_function_32 in if Obj.is_block __callable_raw_34 && (Obj.tag __callable_raw_34 = Obj.closure_tag || Obj.tag __callable_raw_34 = Obj.infix_tag) then __typed_function_32 else invalid_arg "Cannot call null") __typed_argument_33)) ["Dynamic"] else ());
+      let code = HxInt.logor (HxInt.shl code 3) part in let part = HxInt.sub (let __call_callee_35 = take in (let __callable_raw_36 = Obj.repr __call_callee_35 in if Obj.is_block __callable_raw_36 && (Obj.tag __callable_raw_36 = Obj.closure_tag || Obj.tag __callable_raw_36 = Obj.infix_tag) then __call_callee_35 else invalid_arg "Cannot call null") ()) 48 in (
+        ignore (if part < 0 || part > 7 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_37 = invalid in let __typed_argument_38 = () in (let __callable_raw_39 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_39 && (Obj.tag __callable_raw_39 = Obj.closure_tag || Obj.tag __callable_raw_39 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38)) ["Dynamic"] else ());
         let code = HxInt.logor (HxInt.shl code 3) part in (
-          ignore (if code > 127 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ());
-          let __assign_23 = code in (
-            tempNumber := __assign_23;
-            __assign_23
+          ignore (if code > 127 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_40 = invalid in let __typed_argument_41 = () in (let __callable_raw_42 = Obj.repr __typed_function_40 in if Obj.is_block __callable_raw_42 && (Obj.tag __callable_raw_42 = Obj.closure_tag || Obj.tag __callable_raw_42 = Obj.infix_tag) then __typed_function_40 else invalid_arg "Cannot call null") __typed_argument_41)) ["Dynamic"] else ());
+          let __assign_43 = code in (
+            tempNumber := __assign_43;
+            __assign_43
           )
         )
       )
     )
-    | 34 | 39 | 92 -> let __assign_24 = kind in (
-      tempNumber := __assign_24;
-      __assign_24
+    | 34 | 39 | 92 -> let __assign_44 = kind in (
+      tempNumber := __assign_44;
+      __assign_44
     )
-    | 110 -> let __assign_25 = 10 in (
-      tempNumber := __assign_25;
-      __assign_25
+    | 110 -> let __assign_45 = 10 in (
+      tempNumber := __assign_45;
+      __assign_45
     )
-    | 114 -> let __assign_26 = 13 in (
-      tempNumber := __assign_26;
-      __assign_26
+    | 114 -> let __assign_46 = 13 in (
+      tempNumber := __assign_46;
+      __assign_46
     )
-    | 116 -> let __assign_27 = 9 in (
-      tempNumber := __assign_27;
-      __assign_27
+    | 116 -> let __assign_47 = 9 in (
+      tempNumber := __assign_47;
+      __assign_47
     )
     | 117 -> let code = ref 0 in (
-      ignore (if let __nullable_30 = let __string_receiver_28 = Obj.obj (HxAnon.get input "source") in let __string_argument_0_29 = !cursor in HxString.charCodeAt __string_receiver_28 __string_argument_0_29 in if __nullable_30 == HxRuntime.hx_null then false else Obj.obj __nullable_30 = 123 then ignore ((
-        ignore (let __old_31 = !cursor in let __new_32 = HxInt.add __old_31 1 in (
-          ignore (cursor := __new_32);
-          __old_31
+      ignore (if let __nullable_50 = let __string_receiver_48 = Obj.obj (HxAnon.get input "source") in let __string_argument_0_49 = !cursor in HxString.charCodeAt __string_receiver_48 __string_argument_0_49 in if __nullable_50 == HxRuntime.hx_null then false else Obj.obj __nullable_50 = 123 then ignore ((
+        ignore (let __old_51 = !cursor in let __new_52 = HxInt.add __old_51 1 in (
+          ignore (cursor := __new_52);
+          __old_51
         ));
         let count = ref 0 in (
-          ignore (try while true do ignore (let character = let __call_callee_33 = take in __call_callee_33 () in (
+          ignore (try while true do ignore (let character = let __call_callee_53 = take in (let __callable_raw_54 = Obj.repr __call_callee_53 in if Obj.is_block __callable_raw_54 && (Obj.tag __callable_raw_54 = Obj.closure_tag || Obj.tag __callable_raw_54 = Obj.infix_tag) then __call_callee_53 else invalid_arg "Cannot call null") () in (
             ignore (if character = 125 then Stdlib.raise (HxRuntime.Hx_break) else ());
-            let part = let __call_callee_34 = digit in let __call_arg_0_35 = character in __call_callee_34 __call_arg_0_35 in (
-              ignore (if part < 0 || !code > 69631 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ());
-              ignore (let __assign_36 = HxInt.logor (HxInt.shl (!code) 4) part in (
-                code := __assign_36;
-                __assign_36
+            let part = let __call_callee_55 = digit in let __call_arg_0_57 = character in (let __callable_raw_56 = Obj.repr __call_callee_55 in if Obj.is_block __callable_raw_56 && (Obj.tag __callable_raw_56 = Obj.closure_tag || Obj.tag __callable_raw_56 = Obj.infix_tag) then __call_callee_55 else invalid_arg "Cannot call null") __call_arg_0_57 in (
+              ignore (if part < 0 || !code > 69631 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_58 = invalid in let __typed_argument_59 = () in (let __callable_raw_60 = Obj.repr __typed_function_58 in if Obj.is_block __callable_raw_60 && (Obj.tag __callable_raw_60 = Obj.closure_tag || Obj.tag __callable_raw_60 = Obj.infix_tag) then __typed_function_58 else invalid_arg "Cannot call null") __typed_argument_59)) ["Dynamic"] else ());
+              ignore (let __assign_61 = HxInt.logor (HxInt.shl (!code) 4) part in (
+                code := __assign_61;
+                __assign_61
               ));
-              let __old_37 = !count in let __new_38 = HxInt.add __old_37 1 in (
-                ignore (count := __new_38);
-                __old_37
+              let __old_62 = !count in let __new_63 = HxInt.add __old_62 1 in (
+                ignore (count := __new_63);
+                __old_62
               )
             )
           )) done with
             | HxRuntime.Hx_break -> ());
-          if !count = 0 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ()
+          if !count = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_64 = invalid in let __typed_argument_65 = () in (let __callable_raw_66 = Obj.repr __typed_function_64 in if Obj.is_block __callable_raw_66 && (Obj.tag __callable_raw_66 = Obj.closure_tag || Obj.tag __callable_raw_66 = Obj.infix_tag) then __typed_function_64 else invalid_arg "Cannot call null") __typed_argument_65)) ["Dynamic"] else ()
         )
-      )) else ignore (let __assign_39 = let __call_callee_40 = hex in let __call_arg_0_41 = 4 in Stdlib.fst __call_callee_40 __call_arg_0_41 in (
-        code := __assign_39;
-        __assign_39
+      )) else ignore (let __assign_67 = let __call_callee_68 = hex in let __call_arg_0_69 = 4 in Stdlib.fst __call_callee_68 __call_arg_0_69 in (
+        code := __assign_67;
+        __assign_67
       )));
-      ignore (if !code > 1114111 || !code >= 55296 && !code <= 57343 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ());
-      let __assign_42 = !code in (
-        tempNumber := __assign_42;
-        __assign_42
+      ignore (if !code > 1114111 || !code >= 55296 && !code <= 57343 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_70 = invalid in let __typed_argument_71 = () in (let __callable_raw_72 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71)) ["Dynamic"] else ());
+      let __assign_73 = !code in (
+        tempNumber := __assign_73;
+        __assign_73
       )
     )
-    | 120 -> let code = let __call_callee_43 = hex in let __call_arg_0_44 = 2 in Stdlib.fst __call_callee_43 __call_arg_0_44 in (
-      ignore (if code > 127 then HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"] else ());
-      let __assign_45 = code in (
-        tempNumber := __assign_45;
-        __assign_45
+    | 120 -> let code = let __call_callee_74 = hex in let __call_arg_0_75 = 2 in Stdlib.fst __call_callee_74 __call_arg_0_75 in (
+      ignore (if code > 127 then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_76 = invalid in let __typed_argument_77 = () in (let __callable_raw_78 = Obj.repr __typed_function_76 in if Obj.is_block __callable_raw_78 && (Obj.tag __callable_raw_78 = Obj.closure_tag || Obj.tag __callable_raw_78 = Obj.infix_tag) then __typed_function_76 else invalid_arg "Cannot call null") __typed_argument_77)) ["Dynamic"] else ());
+      let __assign_79 = code in (
+        tempNumber := __assign_79;
+        __assign_79
       )
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (invalid ())) ["Dynamic"]);
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_27 = invalid in let __typed_argument_28 = () in (let __callable_raw_29 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28)) ["Dynamic"]);
   let value = !tempNumber in let tempNumber1 = ref (0 : int) in (
-    ignore (if value < 128 then let __assign_46 = 1 in (
-      tempNumber1 := __assign_46;
-      __assign_46
-    ) else if value < 2048 then let __assign_47 = 2 in (
-      tempNumber1 := __assign_47;
-      __assign_47
-    ) else if value < 65536 then let __assign_48 = 3 in (
-      tempNumber1 := __assign_48;
-      __assign_48
-    ) else let __assign_49 = 4 in (
-      tempNumber1 := __assign_49;
-      __assign_49
+    ignore (if value < 128 then let __assign_80 = 1 in (
+      tempNumber1 := __assign_80;
+      __assign_80
+    ) else if value < 2048 then let __assign_81 = 2 in (
+      tempNumber1 := __assign_81;
+      __assign_81
+    ) else if value < 65536 then let __assign_82 = 3 in (
+      tempNumber1 := __assign_82;
+      __assign_82
+    ) else let __assign_83 = 4 in (
+      tempNumber1 := __assign_83;
+      __assign_83
     ));
-    let count = !tempNumber1 in let bytes = Obj.magic (let __bytes_producer_arg_0_50 = count in HxBytes.alloc __bytes_producer_arg_0_50) in (
-      ignore (if count = 1 then ignore (let __bytes_access_receiver_51 = bytes in let __bytes_access_arg_0_52 = 0 in let __bytes_access_arg_1_53 = value in HxBytes.set __bytes_access_receiver_51 __bytes_access_arg_0_52 __bytes_access_arg_1_53) else ignore (let tempNumber2 = ref (0 : int) in (
-        ignore (if count = 2 then let __assign_54 = 192 in (
-          tempNumber2 := __assign_54;
-          __assign_54
-        ) else if count = 3 then let __assign_55 = 224 in (
-          tempNumber2 := __assign_55;
-          __assign_55
-        ) else let __assign_56 = 240 in (
-          tempNumber2 := __assign_56;
-          __assign_56
+    let count = !tempNumber1 in let bytes = Obj.magic (let __bytes_producer_arg_0_84 = count in HxBytes.alloc __bytes_producer_arg_0_84) in (
+      ignore (if count = 1 then ignore (let __bytes_access_receiver_85 = bytes in let __bytes_access_arg_0_86 = 0 in let __bytes_access_arg_1_87 = value in HxBytes.set __bytes_access_receiver_85 __bytes_access_arg_0_86 __bytes_access_arg_1_87) else ignore (let tempNumber2 = ref (0 : int) in (
+        ignore (if count = 2 then let __assign_88 = 192 in (
+          tempNumber2 := __assign_88;
+          __assign_88
+        ) else if count = 3 then let __assign_89 = 224 in (
+          tempNumber2 := __assign_89;
+          __assign_89
+        ) else let __assign_90 = 240 in (
+          tempNumber2 := __assign_90;
+          __assign_90
         ));
-        ignore (let __bytes_access_receiver_57 = bytes in let __bytes_access_arg_0_58 = 0 in let __bytes_access_arg_1_59 = HxInt.logor (!tempNumber2) (HxInt.shr value (HxInt.mul 6 (HxInt.sub count 1))) in HxBytes.set __bytes_access_receiver_57 __bytes_access_arg_0_58 __bytes_access_arg_1_59);
-        let _g = ref 1 in let _g1 = count in while !_g < _g1 do ignore (let index = let __old_60 = !_g in let __new_61 = HxInt.add __old_60 1 in (
-          ignore (_g := __new_61);
-          __old_60
-        ) in let __bytes_access_receiver_62 = bytes in let __bytes_access_arg_0_63 = index in let __bytes_access_arg_1_64 = HxInt.logor 128 (HxInt.logand (HxInt.shr value (HxInt.mul 6 (HxInt.sub (HxInt.sub count index) 1))) 63) in HxBytes.set __bytes_access_receiver_62 __bytes_access_arg_0_63 __bytes_access_arg_1_64) done
+        ignore (let __bytes_access_receiver_91 = bytes in let __bytes_access_arg_0_92 = 0 in let __bytes_access_arg_1_93 = HxInt.logor (!tempNumber2) (HxInt.shr value (HxInt.mul 6 (HxInt.sub count 1))) in HxBytes.set __bytes_access_receiver_91 __bytes_access_arg_0_92 __bytes_access_arg_1_93);
+        let _g = ref 1 in let _g1 = count in while !_g < _g1 do ignore (let index = let __old_94 = !_g in let __new_95 = HxInt.add __old_94 1 in (
+          ignore (_g := __new_95);
+          __old_94
+        ) in let __bytes_access_receiver_96 = bytes in let __bytes_access_arg_0_97 = index in let __bytes_access_arg_1_98 = HxInt.logor 128 (HxInt.logand (HxInt.shr value (HxInt.mul 6 (HxInt.sub (HxInt.sub count index) 1))) 63) in HxBytes.set __bytes_access_receiver_96 __bytes_access_arg_0_97 __bytes_access_arg_1_98) done
       )));
-      let __anonymous_value_65 = HxAnon.create () in (
-        let __anonymous_field_value_66 = let __bytes_receiver_67 = bytes in HxBytes.toString __bytes_receiver_67 () in ignore (HxAnon.set __anonymous_value_65 "value" (Obj.repr __anonymous_field_value_66));
-        let __anonymous_field_value_68 = !cursor in ignore (HxAnon.set __anonymous_value_65 "nextIndex" (Obj.repr __anonymous_field_value_68));
-        __anonymous_value_65
+      let __anonymous_value_99 = HxAnon.create () in (
+        let __anonymous_field_value_100 = let __bytes_receiver_101 = bytes in HxBytes.toString __bytes_receiver_101 () in ignore (HxAnon.set __anonymous_value_99 "value" (Obj.repr __anonymous_field_value_100));
+        let __anonymous_field_value_102 = !cursor in ignore (HxAnon.set __anonymous_value_99 "nextIndex" (Obj.repr __anonymous_field_value_102));
+        __anonymous_value_99
       )
     )
   )

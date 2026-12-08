@@ -5,128 +5,128 @@
 let __reflaxe_ocaml__ = ()
 
 let isolate = fun (scope : Obj.t) (body : unit -> 'hx_result) -> (try (
-  ignore (if scope == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (body ()))) else ());
-  let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypes")) in let tempHxMap = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let types = Obj.magic tempHxMap in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypeHints")) in let tempHxMap1 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let hints = Obj.magic tempHxMap1 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localNames")) in let tempHxMap2 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let names = Obj.magic tempHxMap2 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localNameCounts")) in let tempHxMap3 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let counts = Obj.magic tempHxMap3 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "argTypeOverrides")) in let tempHxMap4 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let argumentOverrides = Obj.magic tempHxMap4 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypeOverrides")) in let tempHxMap5 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let localOverrides = Obj.magic tempHxMap5 in let restore = let __callback_input_7 = fun () -> ignore ((
-    ignore (let __assign_1 = Obj.magic types in (
-      HxAnon.set scope "localTypes" (Obj.repr __assign_1);
-      __assign_1
-    ));
-    ignore (let __assign_2 = Obj.magic hints in (
-      HxAnon.set scope "localTypeHints" (Obj.repr __assign_2);
-      __assign_2
-    ));
-    ignore (let __assign_3 = Obj.magic names in (
-      HxAnon.set scope "localNames" (Obj.repr __assign_3);
-      __assign_3
-    ));
-    ignore (let __assign_4 = Obj.magic counts in (
-      HxAnon.set scope "localNameCounts" (Obj.repr __assign_4);
+  ignore (if scope == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_1 = body in let __typed_argument_2 = () in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2))) else ());
+  let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypes")) in let tempHxMap = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let types = Obj.magic tempHxMap in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypeHints")) in let tempHxMap1 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let hints = Obj.magic tempHxMap1 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localNames")) in let tempHxMap2 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let names = Obj.magic tempHxMap2 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localNameCounts")) in let tempHxMap3 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let counts = Obj.magic tempHxMap3 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "argTypeOverrides")) in let tempHxMap4 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let argumentOverrides = Obj.magic tempHxMap4 in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypeOverrides")) in let tempHxMap5 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let localOverrides = Obj.magic tempHxMap5 in let restore = let __callback_input_10 = fun () -> ignore ((
+    ignore (let __assign_4 = Obj.magic types in (
+      HxAnon.set scope "localTypes" (Obj.repr __assign_4);
       __assign_4
     ));
-    ignore (let __assign_5 = Obj.magic argumentOverrides in (
-      HxAnon.set scope "argTypeOverrides" (Obj.repr __assign_5);
+    ignore (let __assign_5 = Obj.magic hints in (
+      HxAnon.set scope "localTypeHints" (Obj.repr __assign_5);
       __assign_5
     ));
-    let __assign_6 = Obj.magic localOverrides in (
-      HxAnon.set scope "localTypeOverrides" (Obj.repr __assign_6);
+    ignore (let __assign_6 = Obj.magic names in (
+      HxAnon.set scope "localNames" (Obj.repr __assign_6);
       __assign_6
+    ));
+    ignore (let __assign_7 = Obj.magic counts in (
+      HxAnon.set scope "localNameCounts" (Obj.repr __assign_7);
+      __assign_7
+    ));
+    ignore (let __assign_8 = Obj.magic argumentOverrides in (
+      HxAnon.set scope "argTypeOverrides" (Obj.repr __assign_8);
+      __assign_8
+    ));
+    let __assign_9 = Obj.magic localOverrides in (
+      HxAnon.set scope "localTypeOverrides" (Obj.repr __assign_9);
+      __assign_9
     )
-  )) in let __callable_origin_8 = __callback_input_7 in (__callable_origin_8, Obj.repr (ref ())) in try let result = body () in (
-    ignore (let __call_callee_14 = restore in Stdlib.fst __call_callee_14 ());
+  )) in let __callable_origin_11 = __callback_input_10 in (__callable_origin_11, Obj.repr (ref ())) in try let result = let __typed_function_17 = body in let __typed_argument_18 = () in (let __callable_raw_19 = Obj.repr __typed_function_17 in if Obj.is_block __callable_raw_19 && (Obj.tag __callable_raw_19 = Obj.closure_tag || Obj.tag __callable_raw_19 = Obj.infix_tag) then __typed_function_17 else invalid_arg "Cannot call null") __typed_argument_18 in (
+    ignore (let __call_callee_20 = restore in Stdlib.fst __call_callee_20 ());
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr result))
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_10 -> Stdlib.raise (HxRuntime.Hx_return __ret_10)
+    | HxRuntime.Hx_return __ret_13 -> Stdlib.raise (HxRuntime.Hx_return __ret_13)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_11, __exn_tags_12) -> if true then let error = (if HxRuntime.tags_has __exn_tags_12 "haxe.Exception" then Obj.obj __exn_v_11 else Obj.magic (Haxe_ValueException.create __exn_v_11 (Obj.magic (HxRuntime.hx_null)) __exn_v_11) : Haxe_Exception.t) in (
+    | HxRuntime.Hx_exception (__exn_v_14, __exn_tags_15) -> if true then let error = (if HxRuntime.tags_has __exn_tags_15 "haxe.Exception" then Obj.obj __exn_v_14 else Obj.magic (Haxe_ValueException.create __exn_v_14 (Obj.magic (HxRuntime.hx_null)) __exn_v_14) : Haxe_Exception.t) in (
       ignore error;
       (
-        ignore (let __call_callee_9 = restore in Stdlib.fst __call_callee_9 ());
+        ignore (let __call_callee_12 = restore in Stdlib.fst __call_callee_12 ());
         HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
       )
-    ) else HxRuntime.hx_throw_typed __exn_v_11 __exn_tags_12
-    | __exn_13 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_13) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_13) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_13)) : Haxe_Exception.t) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_14 __exn_tags_15
+    | __exn_16 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_16) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_16) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_16)) : Haxe_Exception.t) in (
       ignore error;
       (
-        ignore (let __call_callee_9 = restore in Stdlib.fst __call_callee_9 ());
+        ignore (let __call_callee_12 = restore in Stdlib.fst __call_callee_12 ());
         HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
       )
-    ) else Stdlib.raise (__exn_13)
+    ) else Stdlib.raise (__exn_16)
 ) with
-  | HxRuntime.Hx_return __ret_15 -> (Obj.obj __ret_15 : 'hx_result) : 'hx_result)
+  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : 'hx_result) : 'hx_result)
 
-let inferOverrides = fun scope body -> ignore (let result = let __transport_arg_16 = scope in let __transport_arg_19 = fun () -> (
-  ignore (let __call_callee_17 = body in __call_callee_17 ());
-  let _this = Obj.magic (Obj.obj (HxAnon.get scope "argTypeOverrides")) in let tempHxMap = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypeOverrides")) in let tempHxMap1 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let __anon_18 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_18 "arguments" (Obj.repr tempHxMap));
-    ignore (HxAnon.set __anon_18 "locals" (Obj.repr tempHxMap1));
-    __anon_18
+let inferOverrides = fun scope body -> ignore (let result = let __transport_arg_22 = scope in let __transport_arg_26 = fun () -> (
+  ignore (let __call_callee_23 = body in (let __callable_raw_24 = Obj.repr __call_callee_23 in if Obj.is_block __callable_raw_24 && (Obj.tag __callable_raw_24 = Obj.closure_tag || Obj.tag __callable_raw_24 = Obj.infix_tag) then __call_callee_23 else invalid_arg "Cannot call null") ());
+  let _this = Obj.magic (Obj.obj (HxAnon.get scope "argTypeOverrides")) in let tempHxMap = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypeOverrides")) in let tempHxMap1 = Obj.magic (HxMap.copy_string (Obj.magic _this)) in let __anon_25 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_25 "arguments" (Obj.repr tempHxMap));
+    ignore (HxAnon.set __anon_25 "locals" (Obj.repr tempHxMap1));
+    __anon_25
   )
-) in isolate __transport_arg_16 __transport_arg_19 in (
-  ignore (let __assign_20 = Obj.magic (Obj.obj (HxAnon.get result "arguments")) in (
-    HxAnon.set scope "argTypeOverrides" (Obj.repr __assign_20);
-    __assign_20
+) in isolate __transport_arg_22 __transport_arg_26 in (
+  ignore (let __assign_27 = Obj.magic (Obj.obj (HxAnon.get result "arguments")) in (
+    HxAnon.set scope "argTypeOverrides" (Obj.repr __assign_27);
+    __assign_27
   ));
-  let __assign_21 = Obj.magic (Obj.obj (HxAnon.get result "locals")) in (
-    HxAnon.set scope "localTypeOverrides" (Obj.repr __assign_21);
-    __assign_21
+  let __assign_28 = Obj.magic (Obj.obj (HxAnon.get result "locals")) in (
+    HxAnon.set scope "localTypeOverrides" (Obj.repr __assign_28);
+    __assign_28
   )
 ))
 
-let capture = fun map name -> let __anon_34 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_34 "present" (HxRuntime.box_bool (HxMap.exists_string (Obj.magic map) (name : string))));
-  ignore (HxAnon.set __anon_34 "value" (HxMap.get_string (Obj.magic map) (name : string)));
-  __anon_34
+let capture = fun map name -> let __anon_47 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_47 "present" (HxRuntime.box_bool (HxMap.exists_string (Obj.magic map) (name : string))));
+  ignore (HxAnon.set __anon_47 "value" (HxMap.get_string (Obj.magic map) (name : string)));
+  __anon_47
 )
 
-let restoreEntry = fun map name saved -> ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get saved "present") then ignore (let value = let __structural_receiver_35 = saved in Obj.obj (HxAnon.get __structural_receiver_35 "value") in HxMap.set_string (Obj.magic map) (name : string) value) else ignore (HxMap.remove_string (Obj.magic map) (name : string)))
+let restoreEntry = fun map name saved -> ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get saved "present") then ignore (let value = let __structural_receiver_48 = saved in Obj.obj (HxAnon.get __structural_receiver_48 "value") in HxMap.set_string (Obj.magic map) (name : string) value) else ignore (HxMap.remove_string (Obj.magic map) (name : string)))
 
 let withBinding = fun scope name typeName body -> (try (
-  ignore (if scope == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (body ()))) else ());
+  ignore (if scope == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_29 = body in let __typed_argument_30 = () in (let __callable_raw_31 = Obj.repr __typed_function_29 in if Obj.is_block __callable_raw_31 && (Obj.tag __callable_raw_31 = Obj.closure_tag || Obj.tag __callable_raw_31 = Obj.infix_tag) then __typed_function_29 else invalid_arg "Cannot call null") __typed_argument_30))) else ());
   let types = capture (Obj.magic (Obj.obj (HxAnon.get scope "localTypes"))) (name : string) in let hints = capture (Obj.magic (Obj.obj (HxAnon.get scope "localTypeHints"))) (name : string) in let names = capture (Obj.magic (Obj.obj (HxAnon.get scope "localNames"))) (name : string) in let counts = capture (Obj.magic (Obj.obj (HxAnon.get scope "localNameCounts"))) (name : string) in let argumentOverrides = capture (Obj.magic (Obj.obj (HxAnon.get scope "argTypeOverrides"))) (name : string) in let localOverrides = capture (Obj.magic (Obj.obj (HxAnon.get scope "localTypeOverrides"))) (name : string) in (
-    ignore (if typeName != HxString.hx_null_string && (let __string_receiver_22 = typeName in HxString.length __string_receiver_22) > 0 then ignore (let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypes")) in HxMap.set_string (Obj.magic _this) (name : string) typeName) else ());
+    ignore (if typeName != HxString.hx_null_string && (let __string_receiver_32 = typeName in HxString.length __string_receiver_32) > 0 then ignore (let _this = Obj.magic (Obj.obj (HxAnon.get scope "localTypes")) in HxMap.set_string (Obj.magic _this) (name : string) (typeName : string)) else ());
     let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if Obj.obj (HxAnon.get scope "executableLocals") != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppExecutableLocals.findLocal (Obj.magic (Obj.obj (HxAnon.get scope "executableLocals"))) (name : string) != Obj.magic (HxRuntime.hx_null) then let __assign_23 = (Backend_cpp_CppExecutableLocals.symbol (Obj.magic (Obj.obj (HxAnon.get scope "executableLocals"))) (name : string) : string) in (
-        tempString := __assign_23;
-        __assign_23
-      ) else let __assign_24 = (name : string) in (
-        tempString := __assign_24;
-        __assign_24
+      ignore (if Obj.obj (HxAnon.get scope "executableLocals") != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppExecutableLocals.findLocal (Obj.magic (Obj.obj (HxAnon.get scope "executableLocals"))) (name : string) != Obj.magic (HxRuntime.hx_null) then let __assign_33 = (Backend_cpp_CppExecutableLocals.symbol (Obj.magic (Obj.obj (HxAnon.get scope "executableLocals"))) (name : string) : string) in (
+        tempString := __assign_33;
+        __assign_33
+      ) else let __assign_34 = (name : string) in (
+        tempString := __assign_34;
+        __assign_34
       ));
       let symbol = (!tempString : string) in let _this = Obj.magic (Obj.obj (HxAnon.get scope "localNames")) in (
-        ignore (HxMap.set_string (Obj.magic _this) (name : string) symbol);
-        let restore = let __callback_input_25 = fun () -> ignore ((
+        ignore (HxMap.set_string (Obj.magic _this) (name : string) (symbol : string));
+        let restore = let __callback_input_35 = fun () -> ignore ((
           ignore (restoreEntry (Obj.magic (Obj.obj (HxAnon.get scope "localTypes"))) (name : string) types);
           ignore (restoreEntry (Obj.magic (Obj.obj (HxAnon.get scope "localTypeHints"))) (name : string) hints);
           ignore (restoreEntry (Obj.magic (Obj.obj (HxAnon.get scope "localNames"))) (name : string) names);
           ignore (restoreEntry (Obj.magic (Obj.obj (HxAnon.get scope "localNameCounts"))) (name : string) counts);
           ignore (restoreEntry (Obj.magic (Obj.obj (HxAnon.get scope "argTypeOverrides"))) (name : string) argumentOverrides);
           restoreEntry (Obj.magic (Obj.obj (HxAnon.get scope "localTypeOverrides"))) (name : string) localOverrides
-        )) in let __callable_origin_26 = __callback_input_25 in (__callable_origin_26, Obj.repr (ref ())) in try let result = body () in (
-          ignore (let __call_callee_32 = restore in Stdlib.fst __call_callee_32 ());
+        )) in let __callable_origin_36 = __callback_input_35 in (__callable_origin_36, Obj.repr (ref ())) in try let result = let __typed_function_42 = body in let __typed_argument_43 = () in (let __callable_raw_44 = Obj.repr __typed_function_42 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_42 else invalid_arg "Cannot call null") __typed_argument_43 in (
+          ignore (let __call_callee_45 = restore in Stdlib.fst __call_callee_45 ());
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr result))
         ) with
           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-          | HxRuntime.Hx_return __ret_28 -> Stdlib.raise (HxRuntime.Hx_return __ret_28)
+          | HxRuntime.Hx_return __ret_38 -> Stdlib.raise (HxRuntime.Hx_return __ret_38)
           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-          | HxRuntime.Hx_exception (__exn_v_29, __exn_tags_30) -> if true then let error = (if HxRuntime.tags_has __exn_tags_30 "haxe.Exception" then Obj.obj __exn_v_29 else Obj.magic (Haxe_ValueException.create __exn_v_29 (Obj.magic (HxRuntime.hx_null)) __exn_v_29) : Haxe_Exception.t) in (
+          | HxRuntime.Hx_exception (__exn_v_39, __exn_tags_40) -> if true then let error = (if HxRuntime.tags_has __exn_tags_40 "haxe.Exception" then Obj.obj __exn_v_39 else Obj.magic (Haxe_ValueException.create __exn_v_39 (Obj.magic (HxRuntime.hx_null)) __exn_v_39) : Haxe_Exception.t) in (
             ignore error;
             (
-              ignore (let __call_callee_27 = restore in Stdlib.fst __call_callee_27 ());
+              ignore (let __call_callee_37 = restore in Stdlib.fst __call_callee_37 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else HxRuntime.hx_throw_typed __exn_v_29 __exn_tags_30
-          | __exn_31 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_31) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_31) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_31)) : Haxe_Exception.t) in (
+          ) else HxRuntime.hx_throw_typed __exn_v_39 __exn_tags_40
+          | __exn_41 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_41) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_41) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_41)) : Haxe_Exception.t) in (
             ignore error;
             (
-              ignore (let __call_callee_27 = restore in Stdlib.fst __call_callee_27 ());
+              ignore (let __call_callee_37 = restore in Stdlib.fst __call_callee_37 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else Stdlib.raise (__exn_31)
+          ) else Stdlib.raise (__exn_41)
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_33 -> (Obj.obj __ret_33 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_46 -> (Obj.obj __ret_46 : Obj.t) : Obj.t)

@@ -79,7 +79,7 @@ let collect = fun index leftType rightType op -> let out = Obj.magic (HxArray.cr
               __new_22
             ));
             let key = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic candidate) ())) ())) () : string) in if not (HxMap.exists_string (Obj.magic seen) (key : string)) then ignore ((
-              ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
+              ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
               let __array_receiver_23 = Obj.magic out in let __array_arg_0_24 = Obj.magic candidate in HxArray.push __array_receiver_23 __array_arg_0_24
             )) else ()
           )) done
@@ -120,120 +120,245 @@ let hasAbstractOperand = fun index leftType rightType -> (try let tempMaybeTyNom
 
 let ensureNonGeneric = fun candidate filePath position -> ignore (let declaration = Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic candidate) ()) in let owner = Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ()) in if HxArray.length (TyDeclarationInfo.getTypeParameters (Obj.magic declaration) ()) > 0 || containsTypeParameter (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())) || containsTypeParameter (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())) || containsTypeParameter (Obj.magic (TyAbstractBinaryOperatorInfo.getResultType (Obj.magic candidate) ())) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (filePath : string) (Obj.magic position) (let __string_part_30 = "Generic abstract binary operator is not supported yet: " in let __string_part_31 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic owner) ()) in let __string_part_32 = " via " in let __string_part_33 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) ()) in ((__string_part_30 ^ __string_part_31) ^ __string_part_32) ^ __string_part_33 : string))) ["Dynamic"] else ())
 
+let instantiate = fun index candidate firstOperand secondOperand filePath position -> (try let declaration = Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic candidate) ()) in let parameters = Obj.magic (TyDeclarationInfo.getTypeParameterIds (Obj.magic declaration) ()) in (
+  ignore (if HxArray.length parameters = 0 then (
+    ignore (ensureNonGeneric (Obj.magic candidate) (filePath : string) (Obj.magic position));
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr candidate))
+  ) else ());
+  let bindings = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = Obj.magic (let __arr_34 = HxArray.create () in (
+    ignore (HxArray.push __arr_34 (let __anon_35 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_35 "declared" (Obj.repr (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())));
+      ignore (HxAnon.set __anon_35 "actual" (Obj.repr firstOperand));
+      __anon_35
+    )));
+    ignore (HxArray.push __arr_34 (let __anon_36 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_36 "declared" (Obj.repr (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())));
+      ignore (HxAnon.set __anon_36 "actual" (Obj.repr secondOperand));
+      __anon_36
+    )));
+    __arr_34
+  )) in (
+    ignore (while !_g < HxArray.length _g1 do try ignore (let pair = let __array_read_receiver_37 = _g1 in let __array_read_index_38 = !_g in HxArray.get (Obj.magic __array_read_receiver_37) __array_read_index_38 in (
+      ignore (let __old_39 = !_g in let __new_40 = HxInt.add __old_39 1 in (
+        ignore (_g := __new_40);
+        __new_40
+      ));
+      let parameter = Obj.magic (TyType.getTypeParameterIdentity (Obj.magic (Obj.obj (HxAnon.get pair "declared"))) ()) in let tempShortCircuit = ref (false : bool) in (
+        ignore (if parameter == Obj.magic (HxRuntime.hx_null) then let __assign_41 = true in (
+          tempShortCircuit := __assign_41;
+          __assign_41
+        ) else let __assign_42 = HxArray.length (let __array_receiver_43 = Obj.magic parameters in let __array_arg_0_44 = fun owned -> TyTypeParameterId.equals (Obj.magic owned) (Obj.magic parameter) in HxArray.filter __array_receiver_43 __array_arg_0_44) = 0 in (
+          tempShortCircuit := __assign_42;
+          __assign_42
+        ));
+        ignore (if !tempShortCircuit then ignore ((
+          ignore (if containsTypeParameter (Obj.magic (Obj.obj (HxAnon.get pair "declared"))) then ignore (ensureNonGeneric (Obj.magic candidate) (filePath : string) (Obj.magic position)) else ());
+          Stdlib.raise (HxRuntime.Hx_continue)
+        )) else ());
+        ignore (if Obj.obj (HxAnon.get pair "actual") == Obj.magic (HxRuntime.hx_null) || TyType.hasUnknownComponent (Obj.magic (Obj.obj (HxAnon.get pair "actual"))) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+        let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in if not (HxMap.exists_string (Obj.magic bindings) (key : string)) then ignore (let value = Obj.magic (Obj.obj (HxAnon.get pair "actual")) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic value)) else ()
+      )
+    )) with
+      | HxRuntime.Hx_continue -> () done);
+    let constraints = Obj.magic (TyDeclarationInfo.getResolvedTypeParameterConstraints (Obj.magic declaration) ()) in let _g = ref 0 in (
+      ignore (while !_g < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_45 = parameters in let __array_read_index_46 = !_g in HxArray.get (Obj.magic __array_read_receiver_45) __array_read_index_46) in (
+        ignore (let __old_47 = !_g in let __new_48 = HxInt.add __old_47 1 in (
+          ignore (_g := __new_48);
+          __new_48
+        ));
+        let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in (
+          ignore (if not (HxMap.exists_string (Obj.magic bindings) (key : string)) then ignore (ensureNonGeneric (Obj.magic candidate) (filePath : string) (Obj.magic position)) else ());
+          let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in (
+            ignore (if HxMap.exists_string (Obj.magic constraints) (key : string) then let __assign_49 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic constraints) (key : string))) in (
+              tempMaybeArray := __assign_49;
+              __assign_49
+            ) else let __assign_50 = Obj.magic (Obj.magic (let __arr_51 = HxArray.create () in __arr_51)) in (
+              tempMaybeArray := __assign_50;
+              __assign_50
+            ));
+            let bounds = Obj.magic (!tempMaybeArray) in let _g2 = ref 0 in while !_g2 < HxArray.length bounds do ignore (let bound = Obj.magic (let __array_read_receiver_52 = bounds in let __array_read_index_53 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
+              ignore (let __old_54 = !_g2 in let __new_55 = HxInt.add __old_54 1 in (
+                ignore (_g2 := __new_55);
+                __new_55
+              ));
+              if TyAbstractBinaryConversion.select (Obj.magic index) (Obj.magic bound) (Obj.magic (HxMap.get_string (Obj.magic bindings) (key : string))) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()
+            )) done
+          )
+        )
+      )) done);
+      let result = Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyAbstractBinaryOperatorInfo.getResultType (Obj.magic candidate) ())) (Obj.magic bindings)) in (
+        ignore (if containsTypeParameter (Obj.magic result) then ignore (ensureNonGeneric (Obj.magic candidate) (filePath : string) (Obj.magic position)) else ());
+        TyAbstractBinaryOperatorInfo.create (TyAbstractBinaryOperatorInfo.getOperator (Obj.magic candidate) () : string) (Obj.magic declaration) (Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())) (Obj.magic bindings))) (Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())) (Obj.magic bindings))) (Obj.magic result) (TyAbstractBinaryOperatorInfo.getIsCommutative (Obj.magic candidate) ())
+      )
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_56 -> (Obj.obj __ret_56 : TyAbstractBinaryOperatorInfo.t) : TyAbstractBinaryOperatorInfo.t)
+
 let argument = fun index expected actual operand -> (try let plan = Obj.magic (TyAbstractBinaryConversion.select (Obj.magic index) (Obj.magic expected) (Obj.magic actual)) in (
   ignore (if plan != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyAbstractBinaryArgument.converted (Obj.magic plan)))) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractBinaryArgument.t) in (
-    ignore (if operand != Obj.magic (HxRuntime.hx_null) && TyIndexedNullableAbstractOperand.admits (Obj.magic operand) (Obj.magic expected) (Obj.magic actual) then let __assign_45 = Obj.magic (Obj.magic (TyAbstractBinaryArgument.indexed (Obj.magic operand) (Obj.magic expected))) in (
-      tempResult := __assign_45;
-      __assign_45
-    ) else let __assign_46 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_46;
-      __assign_46
+    ignore (if operand != Obj.magic (HxRuntime.hx_null) && TyIndexedNullableAbstractOperand.admits (Obj.magic operand) (Obj.magic expected) (Obj.magic actual) then let __assign_76 = Obj.magic (Obj.magic (TyAbstractBinaryArgument.indexed (Obj.magic operand) (Obj.magic expected))) in (
+      tempResult := __assign_76;
+      __assign_76
+    ) else let __assign_77 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_77;
+      __assign_77
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_47 -> (Obj.obj __ret_47 : TyAbstractBinaryArgument.t) : TyAbstractBinaryArgument.t)
+  | HxRuntime.Hx_return __ret_78 -> (Obj.obj __ret_78 : TyAbstractBinaryArgument.t) : TyAbstractBinaryArgument.t)
 
 let firstMatch = fun index candidates leftType rightType filePath position indexedLeft -> (try let _g = ref 0 in (
-  ignore (while !_g < HxArray.length candidates do ignore (let candidate = Obj.magic (let __array_read_receiver_34 = candidates in let __array_read_index_35 = !_g in HxArray.get (Obj.magic __array_read_receiver_34) __array_read_index_35) in (
-    ignore (let __old_36 = !_g in let __new_37 = HxInt.add __old_36 1 in (
-      ignore (_g := __new_37);
-      __new_37
+  ignore (while !_g < HxArray.length candidates do ignore (let generic = Obj.magic (let __array_read_receiver_57 = candidates in let __array_read_index_58 = !_g in HxArray.get (Obj.magic __array_read_receiver_57) __array_read_index_58) in (
+    ignore (let __old_59 = !_g in let __new_60 = HxInt.add __old_59 1 in (
+      ignore (_g := __new_60);
+      __new_60
     ));
-    ignore (ensureNonGeneric (Obj.magic candidate) (filePath : string) (Obj.magic position));
-    let directLeft = Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())) (Obj.magic leftType) (Obj.magic indexedLeft)) in let directRight = Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())) (Obj.magic rightType) (Obj.magic (HxRuntime.hx_null))) in let tempNumber = ref (0 : int) in (
-      ignore (if directLeft == Obj.magic (HxRuntime.hx_null) || directRight == Obj.magic (HxRuntime.hx_null) then let __assign_38 = -1 in (
-        tempNumber := __assign_38;
-        __assign_38
-      ) else let __assign_39 = HxInt.add (TyAbstractBinaryArgument.getScore (Obj.magic directLeft) ()) (TyAbstractBinaryArgument.getScore (Obj.magic directRight) ()) in (
-        tempNumber := __assign_39;
-        __assign_39
+    let candidate = Obj.magic (instantiate (Obj.magic index) (Obj.magic generic) (Obj.magic leftType) (Obj.magic rightType) (filePath : string) (Obj.magic position)) in let tempMaybeTyAbstractBinaryArgument = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractBinaryArgument.t) in (
+      ignore (if candidate == Obj.magic (HxRuntime.hx_null) then let __assign_61 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeTyAbstractBinaryArgument := __assign_61;
+        __assign_61
+      ) else let __assign_62 = Obj.magic (Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())) (Obj.magic leftType) (Obj.magic indexedLeft))) in (
+        tempMaybeTyAbstractBinaryArgument := __assign_62;
+        __assign_62
       ));
-      let directScore = !tempNumber in (
-        ignore (if TyAbstractBinaryOperatorInfo.getIsCommutative (Obj.magic candidate) () then ignore (let reverseLeft = Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())) (Obj.magic leftType) (Obj.magic indexedLeft)) in let reverseRight = Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())) (Obj.magic rightType) (Obj.magic (HxRuntime.hx_null))) in let tempNumber1 = ref (0 : int) in (
-          ignore (if reverseLeft == Obj.magic (HxRuntime.hx_null) || reverseRight == Obj.magic (HxRuntime.hx_null) then let __assign_40 = -1 in (
-            tempNumber1 := __assign_40;
-            __assign_40
-          ) else let __assign_41 = HxInt.add (TyAbstractBinaryArgument.getScore (Obj.magic reverseLeft) ()) (TyAbstractBinaryArgument.getScore (Obj.magic reverseRight) ()) in (
-            tempNumber1 := __assign_41;
-            __assign_41
+      let directLeft = Obj.magic (!tempMaybeTyAbstractBinaryArgument) in let tempMaybeTyAbstractBinaryArgument1 = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractBinaryArgument.t) in (
+        ignore (if candidate == Obj.magic (HxRuntime.hx_null) then let __assign_63 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempMaybeTyAbstractBinaryArgument1 := __assign_63;
+          __assign_63
+        ) else let __assign_64 = Obj.magic (Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())) (Obj.magic rightType) (Obj.magic (HxRuntime.hx_null)))) in (
+          tempMaybeTyAbstractBinaryArgument1 := __assign_64;
+          __assign_64
+        ));
+        let directRight = Obj.magic (!tempMaybeTyAbstractBinaryArgument1) in let tempNumber = ref (0 : int) in (
+          ignore (if directLeft == Obj.magic (HxRuntime.hx_null) || directRight == Obj.magic (HxRuntime.hx_null) then let __assign_65 = -1 in (
+            tempNumber := __assign_65;
+            __assign_65
+          ) else let __assign_66 = HxInt.add (TyAbstractBinaryArgument.getScore (Obj.magic directLeft) ()) (TyAbstractBinaryArgument.getScore (Obj.magic directRight) ()) in (
+            tempNumber := __assign_66;
+            __assign_66
           ));
-          let reverseScore = !tempNumber1 in if reverseScore > directScore then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_42 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_42 "info" (Obj.repr candidate));
-            ignore (HxAnon.set __anon_42 "reverseArguments" (HxRuntime.box_bool true));
-            ignore (HxAnon.set __anon_42 "sourceLeftArgument" (Obj.repr reverseLeft));
-            ignore (HxAnon.set __anon_42 "sourceRightArgument" (Obj.repr reverseRight));
-            ignore (HxAnon.set __anon_42 "resultConversion" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
-            __anon_42
-          )))) else ()
-        )) else ());
-        if directScore >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_43 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_43 "info" (Obj.repr candidate));
-          ignore (HxAnon.set __anon_43 "reverseArguments" (HxRuntime.box_bool false));
-          ignore (HxAnon.set __anon_43 "sourceLeftArgument" (Obj.repr directLeft));
-          ignore (HxAnon.set __anon_43 "sourceRightArgument" (Obj.repr directRight));
-          ignore (HxAnon.set __anon_43 "resultConversion" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
-          __anon_43
-        )))) else ()
+          let directScore = !tempNumber in (
+            ignore (if TyAbstractBinaryOperatorInfo.getIsCommutative (Obj.magic generic) () then ignore (let reversed = Obj.magic (instantiate (Obj.magic index) (Obj.magic generic) (Obj.magic rightType) (Obj.magic leftType) (filePath : string) (Obj.magic position)) in let tempMaybeTyAbstractBinaryArgument2 = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractBinaryArgument.t) in (
+              ignore (if reversed == Obj.magic (HxRuntime.hx_null) then let __assign_67 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeTyAbstractBinaryArgument2 := __assign_67;
+                __assign_67
+              ) else let __assign_68 = Obj.magic (Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic reversed) ())) (Obj.magic leftType) (Obj.magic indexedLeft))) in (
+                tempMaybeTyAbstractBinaryArgument2 := __assign_68;
+                __assign_68
+              ));
+              let reverseLeft = Obj.magic (!tempMaybeTyAbstractBinaryArgument2) in let tempMaybeTyAbstractBinaryArgument3 = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractBinaryArgument.t) in (
+                ignore (if reversed == Obj.magic (HxRuntime.hx_null) then let __assign_69 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                  tempMaybeTyAbstractBinaryArgument3 := __assign_69;
+                  __assign_69
+                ) else let __assign_70 = Obj.magic (Obj.magic (argument (Obj.magic index) (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic reversed) ())) (Obj.magic rightType) (Obj.magic (HxRuntime.hx_null)))) in (
+                  tempMaybeTyAbstractBinaryArgument3 := __assign_70;
+                  __assign_70
+                ));
+                let reverseRight = Obj.magic (!tempMaybeTyAbstractBinaryArgument3) in let tempNumber1 = ref (0 : int) in (
+                  ignore (if reverseLeft == Obj.magic (HxRuntime.hx_null) || reverseRight == Obj.magic (HxRuntime.hx_null) then let __assign_71 = -1 in (
+                    tempNumber1 := __assign_71;
+                    __assign_71
+                  ) else let __assign_72 = HxInt.add (TyAbstractBinaryArgument.getScore (Obj.magic reverseLeft) ()) (TyAbstractBinaryArgument.getScore (Obj.magic reverseRight) ()) in (
+                    tempNumber1 := __assign_72;
+                    __assign_72
+                  ));
+                  let reverseScore = !tempNumber1 in if reverseScore > directScore then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_73 = HxAnon.create () in (
+                    ignore (HxAnon.set __anon_73 "info" (Obj.repr reversed));
+                    ignore (HxAnon.set __anon_73 "reverseArguments" (HxRuntime.box_bool true));
+                    ignore (HxAnon.set __anon_73 "sourceLeftArgument" (Obj.repr reverseLeft));
+                    ignore (HxAnon.set __anon_73 "sourceRightArgument" (Obj.repr reverseRight));
+                    ignore (HxAnon.set __anon_73 "resultConversion" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
+                    __anon_73
+                  )))) else ()
+                )
+              )
+            )) else ());
+            if directScore >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_74 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_74 "info" (Obj.repr candidate));
+              ignore (HxAnon.set __anon_74 "reverseArguments" (HxRuntime.box_bool false));
+              ignore (HxAnon.set __anon_74 "sourceLeftArgument" (Obj.repr directLeft));
+              ignore (HxAnon.set __anon_74 "sourceRightArgument" (Obj.repr directRight));
+              ignore (HxAnon.set __anon_74 "resultConversion" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
+              __anon_74
+            )))) else ()
+          )
+        )
       )
     )
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_44 -> (Obj.obj __ret_44 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_75 -> (Obj.obj __ret_75 : Obj.t) : Obj.t)
+
+let withEffectiveResult = fun index info -> (try (
+  ignore (if not (TyType.hasUnknownComponent (Obj.magic (TyAbstractBinaryOperatorInfo.getResultType (Obj.magic info) ())) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr info)) else ());
+  let effective = Obj.magic (TyFunSig.getReturnType (Obj.magic (TyMethodBodyResults.signature (Obj.magic (TyperIndex.getMethodBodyResults (Obj.magic index) ())) (Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic info) ())))) ()) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractBinaryOperatorInfo.t) in (
+    ignore (if TyType.hasUnknownComponent (Obj.magic effective) () then let __assign_79 = Obj.magic info in (
+      tempResult := __assign_79;
+      __assign_79
+    ) else let __assign_80 = Obj.magic (TyAbstractBinaryOperatorInfo.create (TyAbstractBinaryOperatorInfo.getOperator (Obj.magic info) () : string) (Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic info) ())) (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic info) ())) (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic info) ())) (Obj.magic effective) (TyAbstractBinaryOperatorInfo.getIsCommutative (Obj.magic info) ())) in (
+      tempResult := __assign_80;
+      __assign_80
+    ));
+    !tempResult
+  )
+) with
+  | HxRuntime.Hx_return __ret_81 -> (Obj.obj __ret_81 : TyAbstractBinaryOperatorInfo.t) : TyAbstractBinaryOperatorInfo.t)
 
 let bind = fun hx_match op requiresWriteback -> TyBoundAbstractBinaryOperator.create (op : string) (Obj.magic (Obj.obj (HxAnon.get hx_match "info"))) (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_match "reverseArguments")) requiresWriteback (Obj.magic (Obj.obj (HxAnon.get hx_match "sourceLeftArgument"))) (Obj.magic (Obj.obj (HxAnon.get hx_match "sourceRightArgument"))) (Obj.magic (Obj.obj (HxAnon.get hx_match "resultConversion")))
 
 let noApplicable = fun op leftType rightType candidates filePath position -> let detail = ref "" in (
-  ignore (if HxArray.length candidates = 1 then ignore (let candidate = Obj.magic (let __array_read_receiver_48 = candidates in let __array_read_index_49 = 0 in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49) in let __assign_50 = let __string_part_51 = "; candidate " in let __string_part_52 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic candidate) ())) ())) ()) in let __string_part_53 = " requires " in let __string_part_54 = HxString.toStdString (TyType.getDisplay (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())) ()) in let __string_part_55 = " and " in let __string_part_56 = HxString.toStdString (TyType.getDisplay (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())) ()) in ((((__string_part_51 ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55) ^ __string_part_56 in (
-    detail := __assign_50;
-    __assign_50
+  ignore (if HxArray.length candidates = 1 then ignore (let candidate = Obj.magic (let __array_read_receiver_82 = candidates in let __array_read_index_83 = 0 in HxArray.get (Obj.magic __array_read_receiver_82) __array_read_index_83) in let __assign_84 = let __string_part_85 = "; candidate " in let __string_part_86 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic candidate) ())) ())) ()) in let __string_part_87 = " requires " in let __string_part_88 = HxString.toStdString (TyType.getDisplay (Obj.magic (TyAbstractBinaryOperatorInfo.getLeftType (Obj.magic candidate) ())) ()) in let __string_part_89 = " and " in let __string_part_90 = HxString.toStdString (TyType.getDisplay (Obj.magic (TyAbstractBinaryOperatorInfo.getRightType (Obj.magic candidate) ())) ()) in ((((__string_part_85 ^ __string_part_86) ^ __string_part_87) ^ __string_part_88) ^ __string_part_89) ^ __string_part_90 in (
+    detail := __assign_84;
+    __assign_84
   )) else ());
-  TyperError.create (filePath : string) (Obj.magic position) (let __string_part_57 = "No applicable abstract binary operator " in let __string_part_58 = HxString.toStdString op in let __string_part_59 = " for " in let __string_part_60 = HxString.toStdString (TyType.getDisplay (Obj.magic leftType) ()) in let __string_part_61 = " and " in let __string_part_62 = HxString.toStdString (TyType.getDisplay (Obj.magic rightType) ()) in let __string_part_63 = HxString.toStdString (!detail) in (((((__string_part_57 ^ __string_part_58) ^ __string_part_59) ^ __string_part_60) ^ __string_part_61) ^ __string_part_62) ^ __string_part_63 : string)
+  TyperError.create (filePath : string) (Obj.magic position) (let __string_part_91 = "No applicable abstract binary operator " in let __string_part_92 = HxString.toStdString op in let __string_part_93 = " for " in let __string_part_94 = HxString.toStdString (TyType.getDisplay (Obj.magic leftType) ()) in let __string_part_95 = " and " in let __string_part_96 = HxString.toStdString (TyType.getDisplay (Obj.magic rightType) ()) in let __string_part_97 = HxString.toStdString (!detail) in (((((__string_part_91 ^ __string_part_92) ^ __string_part_93) ^ __string_part_94) ^ __string_part_95) ^ __string_part_96) ^ __string_part_97 : string)
 )
 
 let declaresOperator = fun index leftType rightType op -> (try (
   ignore (if index == Obj.magic (HxRuntime.hx_null) || leftType == Obj.magic (HxRuntime.hx_null) || rightType == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let baseOperator = (let __call_arg_0_64 = op in HxBinaryOperatorTools.baseOperator __call_arg_0_64 : string) in HxArray.length (collect (Obj.magic index) (Obj.magic leftType) (Obj.magic rightType) (op : string)) > 0 || baseOperator != Obj.magic (HxRuntime.hx_null) && HxArray.length (collect (Obj.magic index) (Obj.magic leftType) (Obj.magic rightType) (baseOperator : string)) > 0
+  let baseOperator = (let __call_arg_0_98 = op in HxBinaryOperatorTools.baseOperator __call_arg_0_98 : string) in HxArray.length (collect (Obj.magic index) (Obj.magic leftType) (Obj.magic rightType) (op : string)) > 0 || baseOperator != Obj.magic (HxRuntime.hx_null) && HxArray.length (collect (Obj.magic index) (Obj.magic leftType) (Obj.magic rightType) (baseOperator : string)) > 0
 ) with
-  | HxRuntime.Hx_return __ret_65 -> (Obj.obj __ret_65 : bool) : bool)
+  | HxRuntime.Hx_return __ret_99 -> (Obj.obj __ret_99 : bool) : bool)
 
 let permitsOrdinaryFallback = fun op leftType rightType -> (try (
-  ignore (if let __call_arg_0_66 = op in HxBinaryOperatorTools.permitsOrdinaryAbstractFallback __call_arg_0_66 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if (let __string_eq_left_67 = op in let __string_eq_right_68 = "+=" in HxString.equals __string_eq_left_67 __string_eq_right_68) && leftType != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_69 = TyType.getSemanticKey (Obj.magic leftType) () in let __string_eq_right_70 = "primitive:String" in HxString.equals __string_eq_left_69 __string_eq_right_70) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  (let __string_eq_left_71 = op in let __string_eq_right_72 = "+" in HxString.equals __string_eq_left_71 __string_eq_right_72) && (leftType != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_73 = TyType.getDisplay (Obj.magic leftType) () in let __string_eq_right_74 = "String" in HxString.equals __string_eq_left_73 __string_eq_right_74) || rightType != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_75 = TyType.getDisplay (Obj.magic rightType) () in let __string_eq_right_76 = "String" in HxString.equals __string_eq_left_75 __string_eq_right_76))
+  ignore (if let __call_arg_0_100 = op in HxBinaryOperatorTools.permitsOrdinaryAbstractFallback __call_arg_0_100 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if (let __string_eq_left_101 = op in let __string_eq_right_102 = "+=" in HxString.equals __string_eq_left_101 __string_eq_right_102) && leftType != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_103 = TyType.getSemanticKey (Obj.magic leftType) () in let __string_eq_right_104 = "primitive:String" in HxString.equals __string_eq_left_103 __string_eq_right_104) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  (let __string_eq_left_105 = op in let __string_eq_right_106 = "+" in HxString.equals __string_eq_left_105 __string_eq_right_106) && (leftType != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_107 = TyType.getDisplay (Obj.magic leftType) () in let __string_eq_right_108 = "String" in HxString.equals __string_eq_left_107 __string_eq_right_108) || rightType != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_109 = TyType.getDisplay (Obj.magic rightType) () in let __string_eq_right_110 = "String" in HxString.equals __string_eq_left_109 __string_eq_right_110))
 ) with
-  | HxRuntime.Hx_return __ret_77 -> (Obj.obj __ret_77 : bool) : bool)
+  | HxRuntime.Hx_return __ret_111 -> (Obj.obj __ret_111 : bool) : bool)
 
 let selectWithOperand = fun index leftType rightType op filePath position indexedLeft -> (try (
-  ignore (if index == Obj.magic (HxRuntime.hx_null) || leftType == Obj.magic (HxRuntime.hx_null) || rightType == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_80 = op in HxBinaryOperatorTools.isAbstractOverloadable __call_arg_0_80) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if index == Obj.magic (HxRuntime.hx_null) || leftType == Obj.magic (HxRuntime.hx_null) || rightType == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_114 = op in HxBinaryOperatorTools.isAbstractOverloadable __call_arg_0_114) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if indexedLeft == Obj.magic (HxRuntime.hx_null) then let __assign_81 = Obj.magic leftType in (
-      tempTyType := __assign_81;
-      __assign_81
-    ) else let __assign_82 = Obj.magic ((Obj.magic indexedLeft : TyIndexedNullableAbstractOperand.t).applied) in (
-      tempTyType := __assign_82;
-      __assign_82
+    ignore (if indexedLeft == Obj.magic (HxRuntime.hx_null) then let __assign_115 = Obj.magic leftType in (
+      tempTyType := __assign_115;
+      __assign_115
+    ) else let __assign_116 = Obj.magic ((Obj.magic indexedLeft : TyIndexedNullableAbstractOperand.t).applied) in (
+      tempTyType := __assign_116;
+      __assign_116
     ));
     let lookupLeft = Obj.magic (!tempTyType) in (
       ignore (if not (hasAbstractOperand (Obj.magic index) (Obj.magic lookupLeft) (Obj.magic rightType)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let explicitCandidates = Obj.magic (collect (Obj.magic index) (Obj.magic lookupLeft) (Obj.magic rightType) (op : string)) in let explicit = firstMatch (Obj.magic index) (Obj.magic explicitCandidates) (Obj.magic leftType) (Obj.magic rightType) (filePath : string) (Obj.magic position) (Obj.magic indexedLeft) in (
         ignore (if explicit != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (validateBodyless (Obj.magic index) (Obj.magic (bind explicit (op : string) false)) (filePath : string)))) else ());
-        let baseOperator = (let __call_arg_0_83 = op in HxBinaryOperatorTools.baseOperator __call_arg_0_83 : string) in (
+        let baseOperator = (let __call_arg_0_117 = op in HxBinaryOperatorTools.baseOperator __call_arg_0_117 : string) in (
           ignore (if baseOperator != Obj.magic (HxRuntime.hx_null) then ignore (let baseCandidates = Obj.magic (collect (Obj.magic index) (Obj.magic lookupLeft) (Obj.magic rightType) (baseOperator : string)) in let hx_match = firstMatch (Obj.magic index) (Obj.magic baseCandidates) (Obj.magic leftType) (Obj.magic rightType) (filePath : string) (Obj.magic position) (Obj.magic indexedLeft) in (
-            ignore (if hx_match != Obj.magic (HxRuntime.hx_null) then let resultConversion = Obj.magic (TyAbstractBinaryConversion.select (Obj.magic index) (Obj.magic leftType) (Obj.magic (TyAbstractBinaryOperatorInfo.getResultType (Obj.magic (Obj.obj (HxAnon.get hx_match "info"))) ()))) in (
-              ignore (if resultConversion == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (noApplicable (op : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (let __arr_84 = HxArray.create () in (
-                ignore (HxArray.push __arr_84 (Obj.obj (HxAnon.get hx_match "info")));
-                __arr_84
+            ignore (if hx_match != Obj.magic (HxRuntime.hx_null) then let info = Obj.magic (withEffectiveResult (Obj.magic index) (Obj.magic (Obj.obj (HxAnon.get hx_match "info")))) in let resultConversion = Obj.magic (TyAbstractBinaryConversion.select (Obj.magic index) (Obj.magic leftType) (Obj.magic (TyAbstractBinaryOperatorInfo.getResultType (Obj.magic info) ()))) in (
+              ignore (if resultConversion == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (noApplicable (op : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (let __arr_118 = HxArray.create () in (
+                ignore (HxArray.push __arr_118 info);
+                __arr_118
               ))) (filePath : string) (Obj.magic position))) ["Dynamic"] else ());
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (validateBodyless (Obj.magic index) (Obj.magic (bind (let __anon_85 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_85 "info" (Obj.repr (Obj.obj (HxAnon.get hx_match "info"))));
-                ignore (HxAnon.set __anon_85 "reverseArguments" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_match "reverseArguments"))));
-                ignore (HxAnon.set __anon_85 "sourceLeftArgument" (Obj.repr (Obj.obj (HxAnon.get hx_match "sourceLeftArgument"))));
-                ignore (HxAnon.set __anon_85 "sourceRightArgument" (Obj.repr (Obj.obj (HxAnon.get hx_match "sourceRightArgument"))));
-                ignore (HxAnon.set __anon_85 "resultConversion" (Obj.repr resultConversion));
-                __anon_85
+              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (validateBodyless (Obj.magic index) (Obj.magic (bind (let __anon_119 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_119 "info" (Obj.repr info));
+                ignore (HxAnon.set __anon_119 "reverseArguments" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_match "reverseArguments"))));
+                ignore (HxAnon.set __anon_119 "sourceLeftArgument" (Obj.repr (Obj.obj (HxAnon.get hx_match "sourceLeftArgument"))));
+                ignore (HxAnon.set __anon_119 "sourceRightArgument" (Obj.repr (Obj.obj (HxAnon.get hx_match "sourceRightArgument"))));
+                ignore (HxAnon.set __anon_119 "resultConversion" (Obj.repr resultConversion));
+                __anon_119
               )) (op : string) true)) (filePath : string))))
             ) else ());
             ignore (if permitsOrdinaryFallback (op : string) (Obj.magic leftType) (Obj.magic rightType) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
@@ -242,12 +367,12 @@ let selectWithOperand = fun index leftType rightType op filePath position indexe
           )) else ());
           ignore (if permitsOrdinaryFallback (op : string) (Obj.magic leftType) (Obj.magic rightType) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
           let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-            ignore (if baseOperator == Obj.magic (HxRuntime.hx_null) then let __assign_86 = Obj.magic (op : string) in (
-              tempMaybeString := __assign_86;
-              __assign_86
-            ) else let __assign_87 = Obj.magic (baseOperator : string) in (
-              tempMaybeString := __assign_87;
-              __assign_87
+            ignore (if baseOperator == Obj.magic (HxRuntime.hx_null) then let __assign_120 = Obj.magic (op : string) in (
+              tempMaybeString := __assign_120;
+              __assign_120
+            ) else let __assign_121 = Obj.magic (baseOperator : string) in (
+              tempMaybeString := __assign_121;
+              __assign_121
             ));
             let base = (!tempMaybeString : string) in let abstractPlace = baseOperator != Obj.magic (HxRuntime.hx_null) && TyAbstractPrimitiveOperation.view (Obj.magic index) (Obj.magic lookupLeft) != Obj.magic (HxRuntime.hx_null) in (
               ignore (if HxArray.length explicitCandidates = 0 && not (abstractPlace) && TyAbstractPrimitiveOperation.operation (Obj.magic index) (base : string) (Obj.magic lookupLeft) (Obj.magic rightType) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
@@ -259,11 +384,11 @@ let selectWithOperand = fun index leftType rightType op filePath position indexe
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_88 -> (Obj.obj __ret_88 : TyBoundAbstractBinaryOperator.t) : TyBoundAbstractBinaryOperator.t)
+  | HxRuntime.Hx_return __ret_122 -> (Obj.obj __ret_122 : TyBoundAbstractBinaryOperator.t) : TyBoundAbstractBinaryOperator.t)
 
 let select = fun index leftType rightType op filePath position -> selectWithOperand (Obj.magic index) (Obj.magic leftType) (Obj.magic rightType) (op : string) (filePath : string) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))
 
 let selectIndexed = fun index leftType rightType op filePath position operand -> (
-  ignore (if operand != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_78 = TyType.getSemanticKey (Obj.magic ((Obj.magic operand : TyIndexedNullableAbstractOperand.t).originalType)) () in let __string_eq_right_79 = TyType.getSemanticKey (Obj.magic leftType) () in not (HxString.equals __string_eq_left_78 __string_eq_right_79)) then HxType.hx_throw_typed_rtti (Obj.repr "indexed binary lookup has another original getter type") ["Dynamic"] else ());
+  ignore (if operand != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_112 = TyType.getSemanticKey (Obj.magic ((Obj.magic operand : TyIndexedNullableAbstractOperand.t).originalType)) () in let __string_eq_right_113 = TyType.getSemanticKey (Obj.magic leftType) () in not (HxString.equals __string_eq_left_112 __string_eq_right_113)) then HxType.hx_throw_typed_rtti (Obj.repr "indexed binary lookup has another original getter type") ["Dynamic"] else ());
   selectWithOperand (Obj.magic index) (Obj.magic leftType) (Obj.magic rightType) (op : string) (filePath : string) (Obj.magic position) (Obj.magic operand)
 )

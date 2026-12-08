@@ -46,10 +46,10 @@ let create = fun moduleContributions macroMode2 -> let self = ({ __hx_type = HxT
             tempMaybeArray := __assign_7;
             __assign_7
           ));
-          let existing = Obj.magic (!tempMaybeArray) in if existing == Obj.magic (HxRuntime.hx_null) then ignore (let key = ((Obj.magic contribution : CompilerTypedModuleRevision.t).modulePath : string) in HxMap.set_string (Obj.magic contributionsByModule) (key : string) (let __arr_8 = HxArray.create () in (
+          let existing = Obj.magic (!tempMaybeArray) in if existing == Obj.magic (HxRuntime.hx_null) then ignore (let key = ((Obj.magic contribution : CompilerTypedModuleRevision.t).modulePath : string) in HxMap.set_string (Obj.magic contributionsByModule) (key : string) (Obj.magic (let __arr_8 = HxArray.create () in (
             ignore (HxArray.push __arr_8 contribution);
             __arr_8
-          ))) else ignore (let __array_receiver_9 = Obj.magic existing in let __array_arg_0_10 = Obj.magic contribution in HxArray.push __array_receiver_9 __array_arg_0_10)
+          )))) else ignore (let __array_receiver_9 = Obj.magic existing in let __array_arg_0_10 = Obj.magic contribution in HxArray.push __array_receiver_9 __array_arg_0_10)
         )
       )) done) else ());
       let _g = Obj.magic (let __represented_array_11 = HxArray.create () in __represented_array_11) in let modulePath = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic contributionsByModule))) in (

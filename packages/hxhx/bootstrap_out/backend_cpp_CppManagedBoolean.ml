@@ -50,12 +50,12 @@ let conditionValue = fun hx_type value -> (
 
 let checkedDynamic = fun value hx_type checkedCondition -> (try (
   ignore (if not (TyType.isDynamic (Obj.magic hx_type) ()) || checkedCondition == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let checked = Obj.magic (let __nullable_function_23 = checkedCondition in let __nullable_argument_24 = Obj.magic value in (let __nullable_callee_25 = __nullable_function_23 in if Obj.is_block __nullable_callee_25 && (Obj.tag __nullable_callee_25 = Obj.closure_tag || Obj.tag __nullable_callee_25 = Obj.infix_tag) then (Obj.obj __nullable_callee_25 : HxExpr.hxexpr -> TyType.t) else invalid_arg "Cannot call null") __nullable_argument_24) in checked != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_26 = TyType.getSemanticKey (Obj.magic checked) () in let __string_eq_right_27 = TyType.getSemanticKey (Obj.magic hx_type) () in HxString.equals __string_eq_left_26 __string_eq_right_27)
+  let checked = Obj.magic (let __nullable_function_50 = checkedCondition in let __nullable_argument_51 = Obj.magic value in (let __nullable_callee_52 = __nullable_function_50 in if Obj.is_block __nullable_callee_52 && (Obj.tag __nullable_callee_52 = Obj.closure_tag || Obj.tag __nullable_callee_52 = Obj.infix_tag) then (Obj.obj __nullable_callee_52 : HxExpr.hxexpr -> TyType.t) else invalid_arg "Cannot call null") __nullable_argument_51) in checked != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_53 = TyType.getSemanticKey (Obj.magic checked) () in let __string_eq_right_54 = TyType.getSemanticKey (Obj.magic hx_type) () in HxString.equals __string_eq_left_53 __string_eq_right_54)
 ) with
-  | HxRuntime.Hx_return __ret_28 -> (Obj.obj __ret_28 : bool) : bool)
+  | HxRuntime.Hx_return __ret_55 -> (Obj.obj __ret_55 : bool) : bool)
 
 let rec requireCondition = fun value valueType requireExpression checkedCondition -> ignore ((
-  ignore (requireExpression (Obj.magic value));
+  ignore (let __typed_function_19 = requireExpression in let __typed_argument_20 = Obj.magic value in (let __callable_raw_21 = Obj.repr __typed_function_19 in if Obj.is_block __callable_raw_21 && (Obj.tag __callable_raw_21 = Obj.closure_tag || Obj.tag __callable_raw_21 = Obj.infix_tag) then __typed_function_19 else invalid_arg "Cannot call null") __typed_argument_20);
   match value with
     | HxExpr.EParenthesized (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
       ignore _p1;
@@ -68,11 +68,11 @@ let rec requireCondition = fun value valueType requireExpression checkedConditio
       | HxUnaryOperator.LogicalNot -> 3
       | HxUnaryOperator.BitwiseNot -> 4) = 3 then ignore (if (match _g1 with
       | HxUnaryFixity.Prefix -> 0
-      | HxUnaryFixity.Postfix -> 1) = 0 then ignore (let inner = Obj.magic _g2 in requireCondition (Obj.magic inner) valueType requireExpression checkedCondition) else ignore (if not (supportsCondition (Obj.magic (valueType (Obj.magic value)))) && not (checkedDynamic (Obj.magic value) (Obj.magic (valueType (Obj.magic value))) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ())) else ignore (if not (supportsCondition (Obj.magic (valueType (Obj.magic value)))) && not (checkedDynamic (Obj.magic value) (Obj.magic (valueType (Obj.magic value))) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ()))
-    | HxExpr.EBinop (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in if (let __string_eq_left_19 = op in let __string_eq_right_20 = "&&" in HxString.equals __string_eq_left_19 __string_eq_right_20) || (let __string_eq_left_21 = op in let __string_eq_right_22 = "||" in HxString.equals __string_eq_left_21 __string_eq_right_22) then ignore ((
+      | HxUnaryFixity.Postfix -> 1) = 0 then ignore (let inner = Obj.magic _g2 in requireCondition (Obj.magic inner) valueType requireExpression checkedCondition) else ignore (if not (supportsCondition (Obj.magic (let __typed_function_28 = valueType in let __typed_argument_29 = Obj.magic value in (let __callable_raw_30 = Obj.repr __typed_function_28 in if Obj.is_block __callable_raw_30 && (Obj.tag __callable_raw_30 = Obj.closure_tag || Obj.tag __callable_raw_30 = Obj.infix_tag) then __typed_function_28 else invalid_arg "Cannot call null") __typed_argument_29))) && not (checkedDynamic (Obj.magic value) (Obj.magic (let __typed_function_31 = valueType in let __typed_argument_32 = Obj.magic value in (let __callable_raw_33 = Obj.repr __typed_function_31 in if Obj.is_block __callable_raw_33 && (Obj.tag __callable_raw_33 = Obj.closure_tag || Obj.tag __callable_raw_33 = Obj.infix_tag) then __typed_function_31 else invalid_arg "Cannot call null") __typed_argument_32)) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ())) else ignore (if not (supportsCondition (Obj.magic (let __typed_function_34 = valueType in let __typed_argument_35 = Obj.magic value in (let __callable_raw_36 = Obj.repr __typed_function_34 in if Obj.is_block __callable_raw_36 && (Obj.tag __callable_raw_36 = Obj.closure_tag || Obj.tag __callable_raw_36 = Obj.infix_tag) then __typed_function_34 else invalid_arg "Cannot call null") __typed_argument_35))) && not (checkedDynamic (Obj.magic value) (Obj.magic (let __typed_function_37 = valueType in let __typed_argument_38 = Obj.magic value in (let __callable_raw_39 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_39 && (Obj.tag __callable_raw_39 = Obj.closure_tag || Obj.tag __callable_raw_39 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38)) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ()))
+    | HxExpr.EBinop (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in if (let __string_eq_left_40 = op in let __string_eq_right_41 = "&&" in HxString.equals __string_eq_left_40 __string_eq_right_41) || (let __string_eq_left_42 = op in let __string_eq_right_43 = "||" in HxString.equals __string_eq_left_42 __string_eq_right_43) then ignore ((
       ignore (requireCondition (Obj.magic left) valueType requireExpression checkedCondition);
       requireCondition (Obj.magic right) valueType requireExpression checkedCondition
-    )) else ignore (if not (supportsCondition (Obj.magic (valueType (Obj.magic value)))) && not (checkedDynamic (Obj.magic value) (Obj.magic (valueType (Obj.magic value))) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ()))
+    )) else ignore (if not (supportsCondition (Obj.magic (let __typed_function_44 = valueType in let __typed_argument_45 = Obj.magic value in (let __callable_raw_46 = Obj.repr __typed_function_44 in if Obj.is_block __callable_raw_46 && (Obj.tag __callable_raw_46 = Obj.closure_tag || Obj.tag __callable_raw_46 = Obj.infix_tag) then __typed_function_44 else invalid_arg "Cannot call null") __typed_argument_45))) && not (checkedDynamic (Obj.magic value) (Obj.magic (let __typed_function_47 = valueType in let __typed_argument_48 = Obj.magic value in (let __callable_raw_49 = Obj.repr __typed_function_47 in if Obj.is_block __callable_raw_49 && (Obj.tag __callable_raw_49 = Obj.closure_tag || Obj.tag __callable_raw_49 = Obj.infix_tag) then __typed_function_47 else invalid_arg "Cannot call null") __typed_argument_48)) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ()))
     | HxExpr.ETernary (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let yes = Obj.magic _g1 in let no = Obj.magic _g2 in let part = Obj.magic condition in (
       ignore (requireCondition (Obj.magic part) valueType requireExpression checkedCondition);
       let part = Obj.magic yes in (
@@ -81,18 +81,18 @@ let rec requireCondition = fun value valueType requireExpression checkedConditio
       )
     ))
     | HxExpr.EUntyped _p0 -> ignore (let _g = Obj.magic _p0 in let inner = Obj.magic _g in requireCondition (Obj.magic inner) valueType requireExpression checkedCondition)
-    | _ -> ignore (if not (supportsCondition (Obj.magic (valueType (Obj.magic value)))) && not (checkedDynamic (Obj.magic value) (Obj.magic (valueType (Obj.magic value))) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ())
+    | _ -> ignore (if not (supportsCondition (Obj.magic (let __typed_function_22 = valueType in let __typed_argument_23 = Obj.magic value in (let __callable_raw_24 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_24 && (Obj.tag __callable_raw_24 = Obj.closure_tag || Obj.tag __callable_raw_24 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23))) && not (checkedDynamic (Obj.magic value) (Obj.magic (let __typed_function_25 = valueType in let __typed_argument_26 = Obj.magic value in (let __callable_raw_27 = Obj.repr __typed_function_25 in if Obj.is_block __callable_raw_27 && (Obj.tag __callable_raw_27 = Obj.closure_tag || Obj.tag __callable_raw_27 = Obj.infix_tag) then __typed_function_25 else invalid_arg "Cannot call null") __typed_argument_26)) checkedCondition) then HxType.hx_throw_typed_rtti (Obj.repr "managed condition requires Bool or nullable Bool") ["Dynamic"] else ())
 ))
 
 let rec renderCondition = fun value input -> (
-  ignore ((Obj.obj (HxAnon.get input "requireExpression") : _ -> _) (Obj.magic value));
+  ignore (let __typed_function_56 = (Obj.obj (HxAnon.get input "requireExpression") : _ -> _) in let __typed_argument_57 = Obj.magic value in (let __callable_raw_58 = Obj.repr __typed_function_56 in if Obj.is_block __callable_raw_58 && (Obj.tag __callable_raw_58 = Obj.closure_tag || Obj.tag __callable_raw_58 = Obj.infix_tag) then __typed_function_56 else invalid_arg "Cannot call null") __typed_argument_57);
   let tempResult = ref (HxString.hx_null_string : string) in (
     ignore (match value with
       | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let inner = Obj.magic _g in let __assign_52 = (renderCondition (Obj.magic inner) input : string) in (
-          tempResult := __assign_52;
-          __assign_52
+        let inner = Obj.magic _g in let __assign_90 = (renderCondition (Obj.magic inner) input : string) in (
+          tempResult := __assign_90;
+          __assign_90
         )
       )
       | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if (match _g with
@@ -102,136 +102,136 @@ let rec renderCondition = fun value input -> (
         | HxUnaryOperator.LogicalNot -> 3
         | HxUnaryOperator.BitwiseNot -> 4) = 3 then if (match _g1 with
         | HxUnaryFixity.Prefix -> 0
-        | HxUnaryFixity.Postfix -> 1) = 0 then let inner = Obj.magic _g2 in let __assign_53 = (let __string_part_54 = "!(" in let __string_part_55 = HxString.toStdString (renderCondition (Obj.magic inner) input) in let __string_part_56 = ")" in (__string_part_54 ^ __string_part_55) ^ __string_part_56 : string) in (
-        tempResult := __assign_53;
-        __assign_53
-      ) else let hx_type = Obj.magic ((Obj.obj (HxAnon.get input "valueType") : _ -> _) (Obj.magic value)) in let root = let __string_part_57 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_58 = "condition" in __string_part_57 ^ __string_part_58 in let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_59 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString := __assign_59;
-          __assign_59
-        ) else let __assign_60 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString := __assign_60;
-          __assign_60
+        | HxUnaryFixity.Postfix -> 1) = 0 then let inner = Obj.magic _g2 in let __assign_91 = (let __string_part_92 = "!(" in let __string_part_93 = HxString.toStdString (renderCondition (Obj.magic inner) input) in let __string_part_94 = ")" in (__string_part_92 ^ __string_part_93) ^ __string_part_94 : string) in (
+        tempResult := __assign_91;
+        __assign_91
+      ) else let hx_type = Obj.magic (let __typed_function_95 = (Obj.obj (HxAnon.get input "valueType") : _ -> _) in let __typed_argument_96 = Obj.magic value in (let __callable_raw_97 = Obj.repr __typed_function_95 in if Obj.is_block __callable_raw_97 && (Obj.tag __callable_raw_97 = Obj.closure_tag || Obj.tag __callable_raw_97 = Obj.infix_tag) then __typed_function_95 else invalid_arg "Cannot call null") __typed_argument_96) in let root = let __string_part_98 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_99 = "condition" in __string_part_98 ^ __string_part_99 in let tempString = ref (HxString.hx_null_string : string) in (
+        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_100 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString := __assign_100;
+          __assign_100
+        ) else let __assign_101 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString := __assign_101;
+          __assign_101
         ));
-        let test = (!tempString : string) in let lines = Obj.magic (let __represented_array_61 = HxArray.create () in let __represented_array_element_0_62 = "([&]() -> bool {" in (
-          ignore (HxArray.push __represented_array_61 __represented_array_element_0_62);
-          let __represented_array_element_1_63 = let __string_part_64 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_65 = HxString.toStdString root in let __string_part_66 = "(" in let __string_part_67 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_68 = ");" in (((__string_part_64 ^ __string_part_65) ^ __string_part_66) ^ __string_part_67) ^ __string_part_68 in (
-            ignore (HxArray.push __represented_array_61 __represented_array_element_1_63);
-            __represented_array_61
+        let test = (!tempString : string) in let lines = Obj.magic (let __represented_array_102 = HxArray.create () in let __represented_array_element_0_103 = "([&]() -> bool {" in (
+          ignore (HxArray.push __represented_array_102 __represented_array_element_0_103);
+          let __represented_array_element_1_104 = let __string_part_105 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_106 = HxString.toStdString root in let __string_part_107 = "(" in let __string_part_108 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_109 = ");" in (((__string_part_105 ^ __string_part_106) ^ __string_part_107) ^ __string_part_108) ^ __string_part_109 in (
+            ignore (HxArray.push __represented_array_102 __represented_array_element_1_104);
+            __represented_array_102
           )
-        )) in let _g3 = ref 0 in let _g4 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic value) (root : string) ("  " : string)) in (
-          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_69 = _g4 in let __array_read_index_70 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70 : string) in (
-            ignore (let __old_71 = !_g3 in let __new_72 = HxInt.add __old_71 1 in (
-              ignore (_g3 := __new_72);
-              __new_72
+        )) in let _g3 = ref 0 in let _g4 = Obj.magic (let __typed_function_110 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_111 = Obj.magic value in let __typed_argument_112 = (root : string) in let __typed_argument_113 = ("  " : string) in (let __callable_raw_114 = Obj.repr __typed_function_110 in if Obj.is_block __callable_raw_114 && (Obj.tag __callable_raw_114 = Obj.closure_tag || Obj.tag __callable_raw_114 = Obj.infix_tag) then __typed_function_110 else invalid_arg "Cannot call null") __typed_argument_111 __typed_argument_112 __typed_argument_113) in (
+          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_115 = _g4 in let __array_read_index_116 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_115) __array_read_index_116 : string) in (
+            ignore (let __old_117 = !_g3 in let __new_118 = HxInt.add __old_117 1 in (
+              ignore (_g3 := __new_118);
+              __new_118
             ));
-            let __array_receiver_73 = Obj.magic lines in let __array_arg_0_74 = (line : string) in HxArray.push __array_receiver_73 __array_arg_0_74
+            let __array_receiver_119 = Obj.magic lines in let __array_arg_0_120 = (line : string) in HxArray.push __array_receiver_119 __array_arg_0_120
           )) done);
-          ignore (let __array_receiver_75 = Obj.magic lines in let __array_arg_0_76 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_75 __array_arg_0_76);
-          ignore (let __array_receiver_77 = Obj.magic lines in let __array_arg_0_78 = ("}())" : string) in HxArray.push __array_receiver_77 __array_arg_0_78);
-          let __assign_79 = (HxArray.join lines "\n" (fun x -> x) : string) in (
-            tempResult := __assign_79;
-            __assign_79
+          ignore (let __array_receiver_121 = Obj.magic lines in let __array_arg_0_122 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_121 __array_arg_0_122);
+          ignore (let __array_receiver_123 = Obj.magic lines in let __array_arg_0_124 = ("}())" : string) in HxArray.push __array_receiver_123 __array_arg_0_124);
+          let __assign_125 = (HxArray.join lines "\n" (HxString.toStdString) : string) in (
+            tempResult := __assign_125;
+            __assign_125
           )
         )
-      ) else let hx_type = Obj.magic ((Obj.obj (HxAnon.get input "valueType") : _ -> _) (Obj.magic value)) in let root = let __string_part_80 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_81 = "condition" in __string_part_80 ^ __string_part_81 in let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_82 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString1 := __assign_82;
-          __assign_82
-        ) else let __assign_83 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString1 := __assign_83;
-          __assign_83
+      ) else let hx_type = Obj.magic (let __typed_function_126 = (Obj.obj (HxAnon.get input "valueType") : _ -> _) in let __typed_argument_127 = Obj.magic value in (let __callable_raw_128 = Obj.repr __typed_function_126 in if Obj.is_block __callable_raw_128 && (Obj.tag __callable_raw_128 = Obj.closure_tag || Obj.tag __callable_raw_128 = Obj.infix_tag) then __typed_function_126 else invalid_arg "Cannot call null") __typed_argument_127) in let root = let __string_part_129 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_130 = "condition" in __string_part_129 ^ __string_part_130 in let tempString1 = ref (HxString.hx_null_string : string) in (
+        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_131 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString1 := __assign_131;
+          __assign_131
+        ) else let __assign_132 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString1 := __assign_132;
+          __assign_132
         ));
-        let test = (!tempString1 : string) in let lines = Obj.magic (let __represented_array_84 = HxArray.create () in let __represented_array_element_0_85 = "([&]() -> bool {" in (
-          ignore (HxArray.push __represented_array_84 __represented_array_element_0_85);
-          let __represented_array_element_1_86 = let __string_part_87 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_88 = HxString.toStdString root in let __string_part_89 = "(" in let __string_part_90 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_91 = ");" in (((__string_part_87 ^ __string_part_88) ^ __string_part_89) ^ __string_part_90) ^ __string_part_91 in (
-            ignore (HxArray.push __represented_array_84 __represented_array_element_1_86);
-            __represented_array_84
+        let test = (!tempString1 : string) in let lines = Obj.magic (let __represented_array_133 = HxArray.create () in let __represented_array_element_0_134 = "([&]() -> bool {" in (
+          ignore (HxArray.push __represented_array_133 __represented_array_element_0_134);
+          let __represented_array_element_1_135 = let __string_part_136 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_137 = HxString.toStdString root in let __string_part_138 = "(" in let __string_part_139 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_140 = ");" in (((__string_part_136 ^ __string_part_137) ^ __string_part_138) ^ __string_part_139) ^ __string_part_140 in (
+            ignore (HxArray.push __represented_array_133 __represented_array_element_1_135);
+            __represented_array_133
           )
-        )) in let _g3 = ref 0 in let _g4 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic value) (root : string) ("  " : string)) in (
-          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_92 = _g4 in let __array_read_index_93 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_92) __array_read_index_93 : string) in (
-            ignore (let __old_94 = !_g3 in let __new_95 = HxInt.add __old_94 1 in (
-              ignore (_g3 := __new_95);
-              __new_95
+        )) in let _g3 = ref 0 in let _g4 = Obj.magic (let __typed_function_141 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_142 = Obj.magic value in let __typed_argument_143 = (root : string) in let __typed_argument_144 = ("  " : string) in (let __callable_raw_145 = Obj.repr __typed_function_141 in if Obj.is_block __callable_raw_145 && (Obj.tag __callable_raw_145 = Obj.closure_tag || Obj.tag __callable_raw_145 = Obj.infix_tag) then __typed_function_141 else invalid_arg "Cannot call null") __typed_argument_142 __typed_argument_143 __typed_argument_144) in (
+          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_146 = _g4 in let __array_read_index_147 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_146) __array_read_index_147 : string) in (
+            ignore (let __old_148 = !_g3 in let __new_149 = HxInt.add __old_148 1 in (
+              ignore (_g3 := __new_149);
+              __new_149
             ));
-            let __array_receiver_96 = Obj.magic lines in let __array_arg_0_97 = (line : string) in HxArray.push __array_receiver_96 __array_arg_0_97
+            let __array_receiver_150 = Obj.magic lines in let __array_arg_0_151 = (line : string) in HxArray.push __array_receiver_150 __array_arg_0_151
           )) done);
-          ignore (let __array_receiver_98 = Obj.magic lines in let __array_arg_0_99 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_98 __array_arg_0_99);
-          ignore (let __array_receiver_100 = Obj.magic lines in let __array_arg_0_101 = ("}())" : string) in HxArray.push __array_receiver_100 __array_arg_0_101);
-          let __assign_102 = (HxArray.join lines "\n" (fun x -> x) : string) in (
-            tempResult := __assign_102;
-            __assign_102
-          )
-        )
-      )
-      | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in if (let __string_eq_left_103 = op in let __string_eq_right_104 = "&&" in HxString.equals __string_eq_left_103 __string_eq_right_104) || (let __string_eq_left_105 = op in let __string_eq_right_106 = "||" in HxString.equals __string_eq_left_105 __string_eq_right_106) then let __assign_107 = (let __string_part_108 = "(" in let __string_part_109 = HxString.toStdString (renderCondition (Obj.magic left) input) in let __string_part_110 = " " in let __string_part_111 = HxString.toStdString op in let __string_part_112 = " " in let __string_part_113 = HxString.toStdString (renderCondition (Obj.magic right) input) in let __string_part_114 = ")" in (((((__string_part_108 ^ __string_part_109) ^ __string_part_110) ^ __string_part_111) ^ __string_part_112) ^ __string_part_113) ^ __string_part_114 : string) in (
-        tempResult := __assign_107;
-        __assign_107
-      ) else let hx_type = Obj.magic ((Obj.obj (HxAnon.get input "valueType") : _ -> _) (Obj.magic value)) in let root = let __string_part_115 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_116 = "condition" in __string_part_115 ^ __string_part_116 in let tempString2 = ref (HxString.hx_null_string : string) in (
-        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_117 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString2 := __assign_117;
-          __assign_117
-        ) else let __assign_118 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString2 := __assign_118;
-          __assign_118
-        ));
-        let test = (!tempString2 : string) in let lines = Obj.magic (let __represented_array_119 = HxArray.create () in let __represented_array_element_0_120 = "([&]() -> bool {" in (
-          ignore (HxArray.push __represented_array_119 __represented_array_element_0_120);
-          let __represented_array_element_1_121 = let __string_part_122 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_123 = HxString.toStdString root in let __string_part_124 = "(" in let __string_part_125 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_126 = ");" in (((__string_part_122 ^ __string_part_123) ^ __string_part_124) ^ __string_part_125) ^ __string_part_126 in (
-            ignore (HxArray.push __represented_array_119 __represented_array_element_1_121);
-            __represented_array_119
-          )
-        )) in let _g3 = ref 0 in let _g4 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic value) (root : string) ("  " : string)) in (
-          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_127 = _g4 in let __array_read_index_128 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_127) __array_read_index_128 : string) in (
-            ignore (let __old_129 = !_g3 in let __new_130 = HxInt.add __old_129 1 in (
-              ignore (_g3 := __new_130);
-              __new_130
-            ));
-            let __array_receiver_131 = Obj.magic lines in let __array_arg_0_132 = (line : string) in HxArray.push __array_receiver_131 __array_arg_0_132
-          )) done);
-          ignore (let __array_receiver_133 = Obj.magic lines in let __array_arg_0_134 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_133 __array_arg_0_134);
-          ignore (let __array_receiver_135 = Obj.magic lines in let __array_arg_0_136 = ("}())" : string) in HxArray.push __array_receiver_135 __array_arg_0_136);
-          let __assign_137 = (HxArray.join lines "\n" (fun x -> x) : string) in (
-            tempResult := __assign_137;
-            __assign_137
+          ignore (let __array_receiver_152 = Obj.magic lines in let __array_arg_0_153 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_152 __array_arg_0_153);
+          ignore (let __array_receiver_154 = Obj.magic lines in let __array_arg_0_155 = ("}())" : string) in HxArray.push __array_receiver_154 __array_arg_0_155);
+          let __assign_156 = (HxArray.join lines "\n" (HxString.toStdString) : string) in (
+            tempResult := __assign_156;
+            __assign_156
           )
         )
       )
-      | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let yes = Obj.magic _g1 in let no = Obj.magic _g2 in let __assign_138 = (let __string_part_139 = "(" in let __string_part_140 = HxString.toStdString (renderCondition (Obj.magic condition) input) in let __string_part_141 = " ? " in let __string_part_142 = HxString.toStdString (renderCondition (Obj.magic yes) input) in let __string_part_143 = " : " in let __string_part_144 = HxString.toStdString (renderCondition (Obj.magic no) input) in let __string_part_145 = ")" in (((((__string_part_139 ^ __string_part_140) ^ __string_part_141) ^ __string_part_142) ^ __string_part_143) ^ __string_part_144) ^ __string_part_145 : string) in (
-        tempResult := __assign_138;
-        __assign_138
-      )
-      | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_146 = (renderCondition (Obj.magic inner) input : string) in (
-        tempResult := __assign_146;
-        __assign_146
-      )
-      | _ -> let hx_type = Obj.magic ((Obj.obj (HxAnon.get input "valueType") : _ -> _) (Obj.magic value)) in let root = let __string_part_29 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_30 = "condition" in __string_part_29 ^ __string_part_30 in let tempString3 = ref (HxString.hx_null_string : string) in (
-        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_31 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString3 := __assign_31;
-          __assign_31
-        ) else let __assign_32 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
-          tempString3 := __assign_32;
-          __assign_32
+      | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in if (let __string_eq_left_157 = op in let __string_eq_right_158 = "&&" in HxString.equals __string_eq_left_157 __string_eq_right_158) || (let __string_eq_left_159 = op in let __string_eq_right_160 = "||" in HxString.equals __string_eq_left_159 __string_eq_right_160) then let __assign_161 = (let __string_part_162 = "(" in let __string_part_163 = HxString.toStdString (renderCondition (Obj.magic left) input) in let __string_part_164 = " " in let __string_part_165 = HxString.toStdString op in let __string_part_166 = " " in let __string_part_167 = HxString.toStdString (renderCondition (Obj.magic right) input) in let __string_part_168 = ")" in (((((__string_part_162 ^ __string_part_163) ^ __string_part_164) ^ __string_part_165) ^ __string_part_166) ^ __string_part_167) ^ __string_part_168 : string) in (
+        tempResult := __assign_161;
+        __assign_161
+      ) else let hx_type = Obj.magic (let __typed_function_169 = (Obj.obj (HxAnon.get input "valueType") : _ -> _) in let __typed_argument_170 = Obj.magic value in (let __callable_raw_171 = Obj.repr __typed_function_169 in if Obj.is_block __callable_raw_171 && (Obj.tag __callable_raw_171 = Obj.closure_tag || Obj.tag __callable_raw_171 = Obj.infix_tag) then __typed_function_169 else invalid_arg "Cannot call null") __typed_argument_170) in let root = let __string_part_172 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_173 = "condition" in __string_part_172 ^ __string_part_173 in let tempString2 = ref (HxString.hx_null_string : string) in (
+        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_174 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString2 := __assign_174;
+          __assign_174
+        ) else let __assign_175 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString2 := __assign_175;
+          __assign_175
         ));
-        let test = (!tempString3 : string) in let lines = Obj.magic (let __represented_array_33 = HxArray.create () in let __represented_array_element_0_34 = "([&]() -> bool {" in (
-          ignore (HxArray.push __represented_array_33 __represented_array_element_0_34);
-          let __represented_array_element_1_35 = let __string_part_36 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_37 = HxString.toStdString root in let __string_part_38 = "(" in let __string_part_39 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_40 = ");" in (((__string_part_36 ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40 in (
-            ignore (HxArray.push __represented_array_33 __represented_array_element_1_35);
-            __represented_array_33
+        let test = (!tempString2 : string) in let lines = Obj.magic (let __represented_array_176 = HxArray.create () in let __represented_array_element_0_177 = "([&]() -> bool {" in (
+          ignore (HxArray.push __represented_array_176 __represented_array_element_0_177);
+          let __represented_array_element_1_178 = let __string_part_179 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_180 = HxString.toStdString root in let __string_part_181 = "(" in let __string_part_182 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_183 = ");" in (((__string_part_179 ^ __string_part_180) ^ __string_part_181) ^ __string_part_182) ^ __string_part_183 in (
+            ignore (HxArray.push __represented_array_176 __represented_array_element_1_178);
+            __represented_array_176
           )
-        )) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic value) (root : string) ("  " : string)) in (
-          ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_41 = _g1 in let __array_read_index_42 = !_g in HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42 : string) in (
-            ignore (let __old_43 = !_g in let __new_44 = HxInt.add __old_43 1 in (
-              ignore (_g := __new_44);
-              __new_44
+        )) in let _g3 = ref 0 in let _g4 = Obj.magic (let __typed_function_184 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_185 = Obj.magic value in let __typed_argument_186 = (root : string) in let __typed_argument_187 = ("  " : string) in (let __callable_raw_188 = Obj.repr __typed_function_184 in if Obj.is_block __callable_raw_188 && (Obj.tag __callable_raw_188 = Obj.closure_tag || Obj.tag __callable_raw_188 = Obj.infix_tag) then __typed_function_184 else invalid_arg "Cannot call null") __typed_argument_185 __typed_argument_186 __typed_argument_187) in (
+          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_189 = _g4 in let __array_read_index_190 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_189) __array_read_index_190 : string) in (
+            ignore (let __old_191 = !_g3 in let __new_192 = HxInt.add __old_191 1 in (
+              ignore (_g3 := __new_192);
+              __new_192
             ));
-            let __array_receiver_45 = Obj.magic lines in let __array_arg_0_46 = (line : string) in HxArray.push __array_receiver_45 __array_arg_0_46
+            let __array_receiver_193 = Obj.magic lines in let __array_arg_0_194 = (line : string) in HxArray.push __array_receiver_193 __array_arg_0_194
           )) done);
-          ignore (let __array_receiver_47 = Obj.magic lines in let __array_arg_0_48 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_47 __array_arg_0_48);
-          ignore (let __array_receiver_49 = Obj.magic lines in let __array_arg_0_50 = ("}())" : string) in HxArray.push __array_receiver_49 __array_arg_0_50);
-          let __assign_51 = (HxArray.join lines "\n" (fun x -> x) : string) in (
-            tempResult := __assign_51;
-            __assign_51
+          ignore (let __array_receiver_195 = Obj.magic lines in let __array_arg_0_196 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_195 __array_arg_0_196);
+          ignore (let __array_receiver_197 = Obj.magic lines in let __array_arg_0_198 = ("}())" : string) in HxArray.push __array_receiver_197 __array_arg_0_198);
+          let __assign_199 = (HxArray.join lines "\n" (HxString.toStdString) : string) in (
+            tempResult := __assign_199;
+            __assign_199
+          )
+        )
+      )
+      | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let yes = Obj.magic _g1 in let no = Obj.magic _g2 in let __assign_200 = (let __string_part_201 = "(" in let __string_part_202 = HxString.toStdString (renderCondition (Obj.magic condition) input) in let __string_part_203 = " ? " in let __string_part_204 = HxString.toStdString (renderCondition (Obj.magic yes) input) in let __string_part_205 = " : " in let __string_part_206 = HxString.toStdString (renderCondition (Obj.magic no) input) in let __string_part_207 = ")" in (((((__string_part_201 ^ __string_part_202) ^ __string_part_203) ^ __string_part_204) ^ __string_part_205) ^ __string_part_206) ^ __string_part_207 : string) in (
+        tempResult := __assign_200;
+        __assign_200
+      )
+      | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_208 = (renderCondition (Obj.magic inner) input : string) in (
+        tempResult := __assign_208;
+        __assign_208
+      )
+      | _ -> let hx_type = Obj.magic (let __typed_function_59 = (Obj.obj (HxAnon.get input "valueType") : _ -> _) in let __typed_argument_60 = Obj.magic value in (let __callable_raw_61 = Obj.repr __typed_function_59 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __typed_function_59 else invalid_arg "Cannot call null") __typed_argument_60) in let root = let __string_part_62 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_63 = "condition" in __string_part_62 ^ __string_part_63 in let tempString3 = ref (HxString.hx_null_string : string) in (
+        ignore (if checkedDynamic (Obj.magic value) (Obj.magic hx_type) (Obj.obj (HxAnon.get input "checkedCondition")) then let __assign_64 = (Backend_cpp_CppManagedDynamicCondition.read (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString3 := __assign_64;
+          __assign_64
+        ) else let __assign_65 = (conditionValue (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string) : string) in (
+          tempString3 := __assign_65;
+          __assign_65
+        ));
+        let test = (!tempString3 : string) in let lines = Obj.magic (let __represented_array_66 = HxArray.create () in let __represented_array_element_0_67 = "([&]() -> bool {" in (
+          ignore (HxArray.push __represented_array_66 __represented_array_element_0_67);
+          let __represented_array_element_1_68 = let __string_part_69 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_70 = HxString.toStdString root in let __string_part_71 = "(" in let __string_part_72 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_73 = ");" in (((__string_part_69 ^ __string_part_70) ^ __string_part_71) ^ __string_part_72) ^ __string_part_73 in (
+            ignore (HxArray.push __represented_array_66 __represented_array_element_1_68);
+            __represented_array_66
+          )
+        )) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_74 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_75 = Obj.magic value in let __typed_argument_76 = (root : string) in let __typed_argument_77 = ("  " : string) in (let __callable_raw_78 = Obj.repr __typed_function_74 in if Obj.is_block __callable_raw_78 && (Obj.tag __callable_raw_78 = Obj.closure_tag || Obj.tag __callable_raw_78 = Obj.infix_tag) then __typed_function_74 else invalid_arg "Cannot call null") __typed_argument_75 __typed_argument_76 __typed_argument_77) in (
+          ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_79 = _g1 in let __array_read_index_80 = !_g in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80 : string) in (
+            ignore (let __old_81 = !_g in let __new_82 = HxInt.add __old_81 1 in (
+              ignore (_g := __new_82);
+              __new_82
+            ));
+            let __array_receiver_83 = Obj.magic lines in let __array_arg_0_84 = (line : string) in HxArray.push __array_receiver_83 __array_arg_0_84
+          )) done);
+          ignore (let __array_receiver_85 = Obj.magic lines in let __array_arg_0_86 = (("  return " ^ HxString.toStdString test) ^ ";" : string) in HxArray.push __array_receiver_85 __array_arg_0_86);
+          ignore (let __array_receiver_87 = Obj.magic lines in let __array_arg_0_88 = ("}())" : string) in HxArray.push __array_receiver_87 __array_arg_0_88);
+          let __assign_89 = (HxArray.join lines "\n" (HxString.toStdString) : string) in (
+            tempResult := __assign_89;
+            __assign_89
           )
         )
       ));
@@ -240,45 +240,45 @@ let rec renderCondition = fun value input -> (
 )
 
 let resultType = fun op left right -> (
-  ignore (if (let __string_eq_left_147 = op in let __string_eq_right_148 = "&&" in not (HxString.equals __string_eq_left_147 __string_eq_right_148)) && (let __string_eq_left_149 = op in let __string_eq_right_150 = "||" in not (HxString.equals __string_eq_left_149 __string_eq_right_150)) || (let __string_eq_left_151 = TyType.getSemanticKey (Obj.magic left) () in let __string_eq_right_152 = "primitive:Bool" in not (HxString.equals __string_eq_left_151 __string_eq_right_152)) || (let __string_eq_left_153 = TyType.getSemanticKey (Obj.magic right) () in let __string_eq_right_154 = "primitive:Bool" in not (HxString.equals __string_eq_left_153 __string_eq_right_154)) then HxType.hx_throw_typed_rtti (Obj.repr "managed logical operation requires two exact Bool operands") ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_209 = op in let __string_eq_right_210 = "&&" in not (HxString.equals __string_eq_left_209 __string_eq_right_210)) && (let __string_eq_left_211 = op in let __string_eq_right_212 = "||" in not (HxString.equals __string_eq_left_211 __string_eq_right_212)) || (let __string_eq_left_213 = TyType.getSemanticKey (Obj.magic left) () in let __string_eq_right_214 = "primitive:Bool" in not (HxString.equals __string_eq_left_213 __string_eq_right_214)) || (let __string_eq_left_215 = TyType.getSemanticKey (Obj.magic right) () in let __string_eq_right_216 = "primitive:Bool" in not (HxString.equals __string_eq_left_215 __string_eq_right_216)) then HxType.hx_throw_typed_rtti (Obj.repr "managed logical operation requires two exact Bool operands") ["Dynamic"] else ());
   TyType.fromHintText ("Bool" : string)
 )
 
-let render = fun input indent -> let test = let __string_part_155 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_156 = "_logical_left" in __string_part_155 ^ __string_part_156 in let lines = Obj.magic (let __represented_array_157 = HxArray.create () in let __represented_array_element_0_158 = HxString.toStdString indent ^ "{" in (
-  ignore (HxArray.push __represented_array_157 __represented_array_element_0_158);
-  let __represented_array_element_1_159 = let __string_part_160 = HxString.toStdString indent in let __string_part_161 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_162 = HxString.toStdString test in let __string_part_163 = "(" in let __string_part_164 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_165 = ");" in ((((__string_part_160 ^ __string_part_161) ^ __string_part_162) ^ __string_part_163) ^ __string_part_164) ^ __string_part_165 in (
-    ignore (HxArray.push __represented_array_157 __represented_array_element_1_159);
-    __represented_array_157
+let render = fun input indent -> let test = let __string_part_217 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_218 = "_logical_left" in __string_part_217 ^ __string_part_218 in let lines = Obj.magic (let __represented_array_219 = HxArray.create () in let __represented_array_element_0_220 = HxString.toStdString indent ^ "{" in (
+  ignore (HxArray.push __represented_array_219 __represented_array_element_0_220);
+  let __represented_array_element_1_221 = let __string_part_222 = HxString.toStdString indent in let __string_part_223 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_224 = HxString.toStdString test in let __string_part_225 = "(" in let __string_part_226 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_227 = ");" in ((((__string_part_222 ^ __string_part_223) ^ __string_part_224) ^ __string_part_225) ^ __string_part_226) ^ __string_part_227 in (
+    ignore (HxArray.push __represented_array_219 __represented_array_element_1_221);
+    __represented_array_219
   )
-)) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (test : string) (HxString.toStdString indent ^ "  " : string)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_166 = _g1 in let __array_read_index_167 = !_g in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167 : string) in (
-    ignore (let __old_168 = !_g in let __new_169 = HxInt.add __old_168 1 in (
-      ignore (_g := __new_169);
-      __new_169
+)) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_228 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_229 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left"))) in let __typed_argument_230 = (test : string) in let __typed_argument_231 = (HxString.toStdString indent ^ "  " : string) in (let __callable_raw_232 = Obj.repr __typed_function_228 in if Obj.is_block __callable_raw_232 && (Obj.tag __callable_raw_232 = Obj.closure_tag || Obj.tag __callable_raw_232 = Obj.infix_tag) then __typed_function_228 else invalid_arg "Cannot call null") __typed_argument_229 __typed_argument_230 __typed_argument_231) in (
+  ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_233 = _g1 in let __array_read_index_234 = !_g in HxArray.get (Obj.magic __array_read_receiver_233) __array_read_index_234 : string) in (
+    ignore (let __old_235 = !_g in let __new_236 = HxInt.add __old_235 1 in (
+      ignore (_g := __new_236);
+      __new_236
     ));
-    let __array_receiver_170 = Obj.magic lines in let __array_arg_0_171 = (line : string) in HxArray.push __array_receiver_170 __array_arg_0_171
+    let __array_receiver_237 = Obj.magic lines in let __array_arg_0_238 = (line : string) in HxArray.push __array_receiver_237 __array_arg_0_238
   )) done);
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if let __string_eq_left_172 = Obj.obj (HxAnon.get input "op") in let __string_eq_right_173 = "&&" in HxString.equals __string_eq_left_172 __string_eq_right_173 then let __assign_174 = "" in (
-      tempString := __assign_174;
-      __assign_174
-    ) else let __assign_175 = "!" in (
-      tempString := __assign_175;
-      __assign_175
+    ignore (if let __string_eq_left_239 = Obj.obj (HxAnon.get input "op") in let __string_eq_right_240 = "&&" in HxString.equals __string_eq_left_239 __string_eq_right_240 then let __assign_241 = "" in (
+      tempString := __assign_241;
+      __assign_241
+    ) else let __assign_242 = "!" in (
+      tempString := __assign_242;
+      __assign_242
     ));
-    ignore (let __array_receiver_176 = Obj.magic lines in let __array_arg_0_177 = ((((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString (!tempString)) ^ HxString.toStdString test) ^ ".get().asBoolean()) {" : string) in HxArray.push __array_receiver_176 __array_arg_0_177);
-    let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.obj (HxAnon.get input "destination") : string) (HxString.toStdString indent ^ "    " : string)) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_178 = _g1 in let __array_read_index_179 = !_g in HxArray.get (Obj.magic __array_read_receiver_178) __array_read_index_179 : string) in (
-        ignore (let __old_180 = !_g in let __new_181 = HxInt.add __old_180 1 in (
-          ignore (_g := __new_181);
-          __new_181
+    ignore (let __array_receiver_243 = Obj.magic lines in let __array_arg_0_244 = ((((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString (!tempString)) ^ HxString.toStdString test) ^ ".get().asBoolean()) {" : string) in HxArray.push __array_receiver_243 __array_arg_0_244);
+    let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_245 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_246 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))) in let __typed_argument_247 = (Obj.obj (HxAnon.get input "destination") : string) in let __typed_argument_248 = (HxString.toStdString indent ^ "    " : string) in (let __callable_raw_249 = Obj.repr __typed_function_245 in if Obj.is_block __callable_raw_249 && (Obj.tag __callable_raw_249 = Obj.closure_tag || Obj.tag __callable_raw_249 = Obj.infix_tag) then __typed_function_245 else invalid_arg "Cannot call null") __typed_argument_246 __typed_argument_247 __typed_argument_248) in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_250 = _g1 in let __array_read_index_251 = !_g in HxArray.get (Obj.magic __array_read_receiver_250) __array_read_index_251 : string) in (
+        ignore (let __old_252 = !_g in let __new_253 = HxInt.add __old_252 1 in (
+          ignore (_g := __new_253);
+          __new_253
         ));
-        let __array_receiver_182 = Obj.magic lines in let __array_arg_0_183 = (line : string) in HxArray.push __array_receiver_182 __array_arg_0_183
+        let __array_receiver_254 = Obj.magic lines in let __array_arg_0_255 = (line : string) in HxArray.push __array_receiver_254 __array_arg_0_255
       )) done);
-      ignore (let __array_receiver_184 = Obj.magic lines in let __array_arg_0_185 = (HxString.toStdString indent ^ "  } else {" : string) in HxArray.push __array_receiver_184 __array_arg_0_185);
-      ignore (let __array_receiver_186 = Obj.magic lines in let __array_arg_0_187 = (let __string_part_188 = HxString.toStdString indent in let __string_part_189 = "    " in let __string_part_190 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_191 = ".set(" in let __string_part_192 = HxString.toStdString test in let __string_part_193 = ".get());" in ((((__string_part_188 ^ __string_part_189) ^ __string_part_190) ^ __string_part_191) ^ __string_part_192) ^ __string_part_193 : string) in HxArray.push __array_receiver_186 __array_arg_0_187);
-      ignore (let __array_receiver_194 = Obj.magic lines in let __array_arg_0_195 = (HxString.toStdString indent ^ "  }" : string) in HxArray.push __array_receiver_194 __array_arg_0_195);
-      ignore (let __array_receiver_196 = Obj.magic lines in let __array_arg_0_197 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_196 __array_arg_0_197);
+      ignore (let __array_receiver_256 = Obj.magic lines in let __array_arg_0_257 = (HxString.toStdString indent ^ "  } else {" : string) in HxArray.push __array_receiver_256 __array_arg_0_257);
+      ignore (let __array_receiver_258 = Obj.magic lines in let __array_arg_0_259 = (let __string_part_260 = HxString.toStdString indent in let __string_part_261 = "    " in let __string_part_262 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_263 = ".set(" in let __string_part_264 = HxString.toStdString test in let __string_part_265 = ".get());" in ((((__string_part_260 ^ __string_part_261) ^ __string_part_262) ^ __string_part_263) ^ __string_part_264) ^ __string_part_265 : string) in HxArray.push __array_receiver_258 __array_arg_0_259);
+      ignore (let __array_receiver_266 = Obj.magic lines in let __array_arg_0_267 = (HxString.toStdString indent ^ "  }" : string) in HxArray.push __array_receiver_266 __array_arg_0_267);
+      ignore (let __array_receiver_268 = Obj.magic lines in let __array_arg_0_269 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_268 __array_arg_0_269);
       lines
     )
   )

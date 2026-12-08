@@ -49,45 +49,45 @@ let remainder = fun input -> (
       )
     )
   )) in (
-    ignore (if TyType.isNullable (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) () || TyType.isNullable (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) () then ignore (let __array_receiver_74 = Obj.magic lines in let __array_arg_0_75 = (let __string_part_76 = HxString.toStdString at in let __string_part_77 = "  " in let __string_part_78 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_79 = ".set(hxhx::managed::Value::integer(0));" in ((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79 : string) in HxArray.push __array_receiver_74 __array_arg_0_75) else ignore (let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "throwZero") : _ -> _) (HxString.toStdString at ^ "  " : string)) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_80 = _g1 in let __array_read_index_81 = !_g in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 : string) in (
-      ignore (let __old_82 = !_g in let __new_83 = HxInt.add __old_82 1 in (
-        ignore (_g := __new_83);
-        __new_83
+    ignore (if TyType.isNullable (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) () || TyType.isNullable (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) () then ignore (let __array_receiver_74 = Obj.magic lines in let __array_arg_0_75 = (let __string_part_76 = HxString.toStdString at in let __string_part_77 = "  " in let __string_part_78 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_79 = ".set(hxhx::managed::Value::integer(0));" in ((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79 : string) in HxArray.push __array_receiver_74 __array_arg_0_75) else ignore (let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_80 = (Obj.obj (HxAnon.get input "throwZero") : _ -> _) in let __typed_argument_81 = (HxString.toStdString at ^ "  " : string) in (let __callable_raw_82 = Obj.repr __typed_function_80 in if Obj.is_block __callable_raw_82 && (Obj.tag __callable_raw_82 = Obj.closure_tag || Obj.tag __callable_raw_82 = Obj.infix_tag) then __typed_function_80 else invalid_arg "Cannot call null") __typed_argument_81) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_83 = _g1 in let __array_read_index_84 = !_g in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84 : string) in (
+      ignore (let __old_85 = !_g in let __new_86 = HxInt.add __old_85 1 in (
+        ignore (_g := __new_86);
+        __new_86
       ));
-      let __array_receiver_84 = Obj.magic lines in let __array_arg_0_85 = (line : string) in HxArray.push __array_receiver_84 __array_arg_0_85
+      let __array_receiver_87 = Obj.magic lines in let __array_arg_0_88 = (line : string) in HxArray.push __array_receiver_87 __array_arg_0_88
     )) done));
-    ignore (let __array_receiver_86 = Obj.magic lines in let __array_arg_0_87 = (HxString.toStdString at ^ "} else {" : string) in HxArray.push __array_receiver_86 __array_arg_0_87);
-    ignore (let __array_receiver_88 = Obj.magic lines in let __array_arg_0_89 = (let __string_part_90 = HxString.toStdString at in let __string_part_91 = "  " in let __string_part_92 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_93 = ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(" in let __string_part_94 = HxString.toStdString a in let __string_part_95 = " % " in let __string_part_96 = HxString.toStdString b in let __string_part_97 = ")));" in ((((((__string_part_90 ^ __string_part_91) ^ __string_part_92) ^ __string_part_93) ^ __string_part_94) ^ __string_part_95) ^ __string_part_96) ^ __string_part_97 : string) in HxArray.push __array_receiver_88 __array_arg_0_89);
-    ignore (let __array_receiver_98 = Obj.magic lines in let __array_arg_0_99 = (HxString.toStdString at ^ "}" : string) in HxArray.push __array_receiver_98 __array_arg_0_99);
+    ignore (let __array_receiver_89 = Obj.magic lines in let __array_arg_0_90 = (HxString.toStdString at ^ "} else {" : string) in HxArray.push __array_receiver_89 __array_arg_0_90);
+    ignore (let __array_receiver_91 = Obj.magic lines in let __array_arg_0_92 = (let __string_part_93 = HxString.toStdString at in let __string_part_94 = "  " in let __string_part_95 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_96 = ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(" in let __string_part_97 = HxString.toStdString a in let __string_part_98 = " % " in let __string_part_99 = HxString.toStdString b in let __string_part_100 = ")));" in ((((((__string_part_93 ^ __string_part_94) ^ __string_part_95) ^ __string_part_96) ^ __string_part_97) ^ __string_part_98) ^ __string_part_99) ^ __string_part_100 : string) in HxArray.push __array_receiver_91 __array_arg_0_92);
+    ignore (let __array_receiver_101 = Obj.magic lines in let __array_arg_0_102 = (HxString.toStdString at ^ "}" : string) in HxArray.push __array_receiver_101 __array_arg_0_102);
     lines
   )
 )
 
 let bitwiseValue = fun op left right -> let a = ("static_cast<std::uint32_t>(" ^ HxString.toStdString left) ^ ")" in let b = ("static_cast<std::uint32_t>(" ^ HxString.toStdString right) ^ ")" in let count = ("(" ^ HxString.toStdString b) ^ " & 31u)" in let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match op with
-    | "<<" -> let __assign_100 = ((("static_cast<std::uint32_t>(static_cast<std::uint64_t>(" ^ HxString.toStdString a) ^ ") << ") ^ HxString.toStdString count) ^ ")" in (
-      tempResult := __assign_100;
-      __assign_100
-    )
-    | ">>" -> let __assign_101 = ((((((((("(" ^ HxString.toStdString left) ^ " < 0 ? static_cast<std::uint32_t>(~(static_cast<std::uint32_t>(~") ^ HxString.toStdString a) ^ ") >> ") ^ HxString.toStdString count) ^ ")) : (") ^ HxString.toStdString a) ^ " >> ") ^ HxString.toStdString count) ^ "))" in (
-      tempResult := __assign_101;
-      __assign_101
-    )
-    | ">>>" -> let __assign_102 = ((("(" ^ HxString.toStdString a) ^ " >> ") ^ HxString.toStdString count) ^ ")" in (
-      tempResult := __assign_102;
-      __assign_102
-    )
-    | "&" | "^" | "|" -> let __assign_103 = ((((("(" ^ HxString.toStdString a) ^ " ") ^ HxString.toStdString op) ^ " ") ^ HxString.toStdString b) ^ ")" in (
+    | "<<" -> let __assign_103 = ((("static_cast<std::uint32_t>(static_cast<std::uint64_t>(" ^ HxString.toStdString a) ^ ") << ") ^ HxString.toStdString count) ^ ")" in (
       tempResult := __assign_103;
       __assign_103
+    )
+    | ">>" -> let __assign_104 = ((((((((("(" ^ HxString.toStdString left) ^ " < 0 ? static_cast<std::uint32_t>(~(static_cast<std::uint32_t>(~") ^ HxString.toStdString a) ^ ") >> ") ^ HxString.toStdString count) ^ ")) : (") ^ HxString.toStdString a) ^ " >> ") ^ HxString.toStdString count) ^ "))" in (
+      tempResult := __assign_104;
+      __assign_104
+    )
+    | ">>>" -> let __assign_105 = ((("(" ^ HxString.toStdString a) ^ " >> ") ^ HxString.toStdString count) ^ ")" in (
+      tempResult := __assign_105;
+      __assign_105
+    )
+    | "&" | "^" | "|" -> let __assign_106 = ((((("(" ^ HxString.toStdString a) ^ " ") ^ HxString.toStdString op) ^ " ") ^ HxString.toStdString b) ^ ")" in (
+      tempResult := __assign_106;
+      __assign_106
     )
     | _ -> HxType.hx_throw_typed_rtti (Obj.repr "managed bitwise operation requires an exact integer operator") ["Dynamic"]);
   !tempResult
 )
 
-let storeBits = fun bits destination indent -> let __represented_array_104 = HxArray.create () in let __represented_array_element_0_105 = (((((((HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(") ^ HxString.toStdString bits) ^ " > 2147483647LL ? static_cast<std::int64_t>(") ^ HxString.toStdString bits) ^ ") - 4294967296LL : static_cast<std::int64_t>(") ^ HxString.toStdString bits) ^ "))));" in (
-  ignore (HxArray.push __represented_array_104 __represented_array_element_0_105);
-  __represented_array_104
+let storeBits = fun bits destination indent -> let __represented_array_107 = HxArray.create () in let __represented_array_element_0_108 = (((((((HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(") ^ HxString.toStdString bits) ^ " > 2147483647LL ? static_cast<std::int64_t>(") ^ HxString.toStdString bits) ^ ") - 4294967296LL : static_cast<std::int64_t>(") ^ HxString.toStdString bits) ^ "))));" in (
+  ignore (HxArray.push __represented_array_107 __represented_array_element_0_108);
+  __represented_array_107
 )
 
 let compute = fun op leftType rightType left right destination prefix indent -> (try let hx_type = Obj.magic (resultType (op : string) (Obj.magic leftType) (Obj.magic rightType)) in (

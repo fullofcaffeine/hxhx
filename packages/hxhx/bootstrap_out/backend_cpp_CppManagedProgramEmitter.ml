@@ -8,7 +8,7 @@ let __reflaxe_ocaml__ = ()
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedProgramEmitter"; targets = Obj.magic HxRuntime.hx_null; functions = Obj.magic HxRuntime.hx_null; statics = Obj.magic HxRuntime.hx_null; casts = Obj.magic HxRuntime.hx_null; classes = Obj.magic HxRuntime.hx_null; enums = Obj.magic HxRuntime.hx_null; defaultValue = Obj.magic HxRuntime.hx_null; constructors = Obj.magic HxRuntime.hx_null; instanceMethods = Obj.magic HxRuntime.hx_null; boundCallables = Obj.magic HxRuntime.hx_null } : t)
 
-let resolve = fun self (identity : string) -> let _this = Obj.magic ((Obj.magic self : t).targets) in let tempMaybeCppManagedStaticTarget = HxMap.get_string (Obj.magic _this) (identity : string) in let selected = tempMaybeCppManagedStaticTarget in (
+let resolve = fun self (identity : string) -> let _this = Obj.magic ((Obj.magic self : t).targets) in let tempMaybeCppManagedStaticTarget = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (Obj.repr (HxMap.get_string (Obj.magic _this) (identity : string))))) in let selected = tempMaybeCppManagedStaticTarget in (
   ignore (if selected == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("managed program lacks the selected static declaration: " ^ HxString.toStdString identity)) ["Dynamic"] else ());
   ignore (Backend_cpp_CppManagedStaticTarget.validate (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" selected)));
   Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" selected)
@@ -24,41 +24,41 @@ let resolveInstance = fun self (call : TypedBackendInstanceCallOccurrence.t) (co
   let cases = Obj.magic (Backend_cpp_CppManagedMethods.instanceDispatch (Obj.magic ((Obj.magic ((Obj.magic self : t).classes) : Backend_cpp_CppManagedClassStorage.t).methods)) (Obj.magic call) context) in (
     ignore (if cases == Obj.magic (HxRuntime.hx_null) && target == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed bodyless contract requires reachable dispatch") ["Dynamic"] else ());
     let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-      ignore (if cases == Obj.magic (HxRuntime.hx_null) then let __assign_94 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeArray := __assign_94;
-        __assign_94
-      ) else let _g = Obj.magic (let __arr_95 = HxArray.create () in __arr_95) in let _g1 = ref 0 in (
-        ignore (while !_g1 < HxArray.length cases do ignore (let entry = let __array_read_receiver_96 = cases in let __array_read_index_97 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97 in (
-          ignore (let __old_98 = !_g1 in let __new_99 = HxInt.add __old_98 1 in (
-            ignore (_g1 := __new_99);
-            __new_99
+      ignore (if cases == Obj.magic (HxRuntime.hx_null) then let __assign_96 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeArray := __assign_96;
+        __assign_96
+      ) else let _g = Obj.magic (let __arr_97 = HxArray.create () in __arr_97) in let _g1 = ref 0 in (
+        ignore (while !_g1 < HxArray.length cases do ignore (let entry = let __array_read_receiver_98 = cases in let __array_read_index_99 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99 in (
+          ignore (let __old_100 = !_g1 in let __new_101 = HxInt.add __old_100 1 in (
+            ignore (_g1 := __new_101);
+            __new_101
           ));
           let tempMaybeCppManagedInstanceMethodEntry1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).instanceMethods) in let key = ((Obj.magic (Obj.obj (HxAnon.get entry "application")) : Backend_cpp_CppManagedFunctionApplication.t).identity : string) in (
-            ignore (let __assign_100 = Obj.magic (HxMap.get_string (Obj.magic _this) (key : string)) in (
-              tempMaybeCppManagedInstanceMethodEntry1 := __assign_100;
-              __assign_100
+            ignore (let __assign_102 = Obj.magic (HxMap.get_string (Obj.magic _this) (key : string)) in (
+              tempMaybeCppManagedInstanceMethodEntry1 := __assign_102;
+              __assign_102
             ));
             let selected = Obj.magic (!tempMaybeCppManagedInstanceMethodEntry1) in (
               ignore (if selected == Obj.magic (HxRuntime.hx_null) || Obj.repr (Obj.obj (HxAnon.get selected "projection")) != Obj.repr ((Obj.magic (Obj.obj (HxAnon.get entry "application")) : Backend_cpp_CppManagedFunctionApplication.t).projection) then HxType.hx_throw_typed_rtti (Obj.repr "managed program lacks a reachable virtual implementation") ["Dynamic"] else ());
-              let __array_receiver_101 = Obj.magic _g in let __array_arg_0_102 = let __anon_103 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_103 "descriptor" (Obj.repr (Obj.obj (HxAnon.get entry "descriptor"))));
-                ignore (HxAnon.set __anon_103 "target" selected);
-                __anon_103
-              ) in HxArray.push __array_receiver_101 __array_arg_0_102
+              let __array_receiver_103 = Obj.magic _g in let __array_arg_0_104 = let __anon_105 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_105 "descriptor" (Obj.repr (Obj.obj (HxAnon.get entry "descriptor"))));
+                ignore (HxAnon.set __anon_105 "target" selected);
+                __anon_105
+              ) in HxArray.push __array_receiver_103 __array_arg_0_104
             )
           )
         )) done);
-        let __assign_104 = Obj.magic (Obj.magic _g) in (
-          tempMaybeArray := __assign_104;
-          __assign_104
+        let __assign_106 = Obj.magic (Obj.magic _g) in (
+          tempMaybeArray := __assign_106;
+          __assign_106
         )
       ));
-      let dispatch = Obj.magic (!tempMaybeArray) in let __anon_105 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_105 "projection" (Obj.repr ((Obj.magic application : Backend_cpp_CppManagedFunctionApplication.t).projection)));
-        ignore (HxAnon.set __anon_105 "entry" target);
-        ignore (HxAnon.set __anon_105 "application" (Obj.repr application));
-        ignore (HxAnon.set __anon_105 "dispatch" (Obj.repr dispatch));
-        __anon_105
+      let dispatch = Obj.magic (!tempMaybeArray) in let __anon_107 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_107 "projection" (Obj.repr ((Obj.magic application : Backend_cpp_CppManagedFunctionApplication.t).projection)));
+        ignore (HxAnon.set __anon_107 "entry" target);
+        ignore (HxAnon.set __anon_107 "application" (Obj.repr application));
+        ignore (HxAnon.set __anon_107 "dispatch" (Obj.repr dispatch));
+        __anon_107
       )
     )
   )
@@ -144,7 +144,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                       ignore (if Obj.obj (HxAnon.get input "application") != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed static application requires an explicit method argument plan") ["Dynamic"] else ());
                       let target = let __enum_arg_20 = Obj.magic (Obj.obj (HxAnon.get input "projection")) in let __enum_arg_21 = (Obj.obj (HxAnon.get input "rootSymbol") : string) in Backend_cpp_CppManagedStaticTarget.Source (Stdlib.Sys.opaque_identity __enum_arg_20, __enum_arg_21) in (
                         ignore (Backend_cpp_CppManagedStaticTarget.abi (Obj.magic target));
-                        HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                        HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                       )
                     )) else ignore ((
                       ignore (if (Obj.magic self : t).classes == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed instance method requires an explicit callable binding") ["Dynamic"] else ());
@@ -186,7 +186,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                           __new_44
                         ));
                         ignore (if HxMap.exists_string (Obj.magic symbols) (name : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program native symbols collide") ["Dynamic"] else ());
-                        HxMap.set_string (Obj.magic symbols) (name : string) true
+                        HxMap.set_string (Obj.magic symbols) (name : string) (Obj.magic (HxRuntime.box_bool true))
                       )) done
                     )
                   )
@@ -201,7 +201,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let target = let __enum_arg_49 = Obj.magic declaration in Backend_cpp_CppManagedStaticTarget.Output (Stdlib.Sys.opaque_identity __enum_arg_49) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done);
               ignore (if Obj.obj (HxAnon.get program "runtimePredicates") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get program "runtimePredicates")) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_50 = _g1 in let __array_read_index_51 = !_g in HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51) in (
@@ -211,7 +211,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let target = let __enum_arg_54 = Obj.magic declaration in Backend_cpp_CppManagedStaticTarget.RuntimePredicate (Stdlib.Sys.opaque_identity __enum_arg_54) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done) else ());
               ignore (if Obj.obj (HxAnon.get program "standardStrings") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get program "standardStrings")) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_55 = _g1 in let __array_read_index_56 = !_g in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56) in (
@@ -221,7 +221,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let target = let __enum_arg_59 = Obj.magic declaration in Backend_cpp_CppManagedStaticTarget.StandardString (Stdlib.Sys.opaque_identity __enum_arg_59) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done) else ());
               ignore (if Obj.obj (HxAnon.get program "standardInts") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get program "standardInts")) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_60 = _g1 in let __array_read_index_61 = !_g in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61) in (
@@ -231,7 +231,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let target = let __enum_arg_64 = Obj.magic declaration in Backend_cpp_CppManagedStaticTarget.StandardInt (Stdlib.Sys.opaque_identity __enum_arg_64) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done) else ());
               ignore (if Obj.obj (HxAnon.get program "int64Boxes") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get program "int64Boxes")) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_65 = _g1 in let __array_read_index_66 = !_g in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66) in (
@@ -241,7 +241,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let target = let __enum_arg_69 = Obj.magic declaration in Backend_cpp_CppManagedStaticTarget.Int64Box (Stdlib.Sys.opaque_identity __enum_arg_69) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done) else ());
               ignore (if Obj.obj (HxAnon.get program "downcasts") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get program "downcasts")) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_70 = _g1 in let __array_read_index_71 = !_g in HxArray.get (Obj.magic __array_read_receiver_70) __array_read_index_71) in (
@@ -251,7 +251,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let target = let __enum_arg_74 = Obj.magic declaration in Backend_cpp_CppManagedStaticTarget.Downcast (Stdlib.Sys.opaque_identity __enum_arg_74) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done) else ());
               ignore (if Obj.obj (HxAnon.get program "reflections") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get program "reflections")) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_75 = _g1 in let __array_read_index_76 = !_g in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76) in (
@@ -262,7 +262,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ignore (if Obj.obj (HxAnon.get program "reflection") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed reflection requires program-owned descriptors") ["Dynamic"] else ());
                 let target = let __enum_arg_79 = Obj.magic declaration in let __enum_arg_80 = Obj.magic (Obj.obj (HxAnon.get program "reflection")) in Backend_cpp_CppManagedStaticTarget.Reflection (Stdlib.Sys.opaque_identity __enum_arg_79, __enum_arg_80) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done) else ());
               ignore (if Obj.obj (HxAnon.get program "nativeStacks") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get program "nativeStacks")) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_81 = _g1 in let __array_read_index_82 = !_g in HxArray.get (Obj.magic __array_read_receiver_81) __array_read_index_82) in (
@@ -273,7 +273,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ignore (if (Obj.magic self : t).statics == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed native stack requires program-owned storage") ["Dynamic"] else ());
                 let target = let __enum_arg_85 = Obj.magic declaration in let __enum_arg_86 = Obj.magic ((Obj.magic self : t).statics) in Backend_cpp_CppManagedStaticTarget.NativeStack (Stdlib.Sys.opaque_identity __enum_arg_85, __enum_arg_86) in let identity = (Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) : string) in (
                   ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed program repeats a declaration identity") ["Dynamic"] else ());
-                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) target
+                  HxMap.set_string (Obj.magic ((Obj.magic self : t).targets)) (identity : string) (Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr (Obj.magic target))))
                 )
               )) done) else ());
               let _g = ref 0 in while !_g < HxArray.length inputs do ignore (let input = let __array_read_receiver_87 = inputs in let __array_read_index_88 = !_g in HxArray.get (Obj.magic __array_read_receiver_87) __array_read_index_88 in (
@@ -289,11 +289,11 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                   ignore (HxAnon.set __anon_93 "resolveStatic" (Obj.repr (fun a0 -> resolve self a0)));
                   ignore (HxAnon.set __anon_93 "statics" (Obj.repr ((Obj.magic self : t).statics)));
                   ignore (HxAnon.set __anon_93 "boundCallables" (Obj.repr ((Obj.magic self : t).boundCallables)));
-                  ignore (HxAnon.set __anon_93 "recordStack" (Obj.obj (HxAnon.get program "recordStack")));
+                  ignore (HxAnon.set __anon_93 "recordStack" (let __nullable_bool_95 = let __nullable_bool_94 = HxAnon.get program "recordStack" in if __nullable_bool_94 == HxRuntime.hx_null then __nullable_bool_94 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_94) in if __nullable_bool_95 == HxRuntime.hx_null then __nullable_bool_95 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_95)));
                   ignore (HxAnon.set __anon_93 "casts" (Obj.repr ((Obj.magic self : t).casts)));
                   ignore (HxAnon.set __anon_93 "classes" (Obj.repr ((Obj.magic self : t).classes)));
                   ignore (HxAnon.set __anon_93 "enums" (Obj.repr ((Obj.magic self : t).enums)));
-                  ignore (HxAnon.set __anon_93 "defaultValue" (Obj.repr ((Obj.magic self : t).defaultValue)));
+                  ignore (HxAnon.set __anon_93 "defaultValue" ((Obj.magic self : t).defaultValue));
                   ignore (HxAnon.set __anon_93 "resolveConstructor" (Obj.repr (fun a0 -> resolveConstructor self a0)));
                   ignore (HxAnon.set __anon_93 "resolveInstance" (Obj.repr (fun a0 a1 -> resolveInstance self a0 (Obj.repr a1))));
                   __anon_93
@@ -311,84 +311,84 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
 let renderInitializer = fun self (projection : TypedBackendFieldInitializerProjection.t) (symbol : string) -> (
   ignore (if (Obj.magic self : t).statics == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed initializer requires program static storage") ["Dynamic"] else ());
   let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (try let __assign_114 = (Backend_cpp_CppManagedInitializerEmitter.render (let __anon_115 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_115 "projection" (Obj.repr projection));
-      ignore (HxAnon.set __anon_115 "statics" (Obj.repr ((Obj.magic self : t).statics)));
-      ignore (HxAnon.set __anon_115 "boundCallables" (Obj.repr ((Obj.magic self : t).boundCallables)));
-      ignore (HxAnon.set __anon_115 "symbol" (Obj.repr symbol));
-      ignore (HxAnon.set __anon_115 "resolveStatic" (Obj.repr (fun a0 -> resolve self a0)));
-      ignore (HxAnon.set __anon_115 "casts" (Obj.repr ((Obj.magic self : t).casts)));
-      ignore (HxAnon.set __anon_115 "classes" (Obj.repr ((Obj.magic self : t).classes)));
-      ignore (HxAnon.set __anon_115 "enums" (Obj.repr ((Obj.magic self : t).enums)));
-      ignore (HxAnon.set __anon_115 "defaultValue" (Obj.repr ((Obj.magic self : t).defaultValue)));
-      ignore (HxAnon.set __anon_115 "resolveConstructor" (Obj.repr (fun a0 -> resolveConstructor self a0)));
-      ignore (HxAnon.set __anon_115 "resolveInstance" (Obj.repr (fun a0 a1 -> resolveInstance self a0 (Obj.repr a1))));
-      __anon_115
+    ignore (try let __assign_116 = (Backend_cpp_CppManagedInitializerEmitter.render (let __anon_117 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_117 "projection" (Obj.repr projection));
+      ignore (HxAnon.set __anon_117 "statics" (Obj.repr ((Obj.magic self : t).statics)));
+      ignore (HxAnon.set __anon_117 "boundCallables" (Obj.repr ((Obj.magic self : t).boundCallables)));
+      ignore (HxAnon.set __anon_117 "symbol" (Obj.repr symbol));
+      ignore (HxAnon.set __anon_117 "resolveStatic" (Obj.repr (fun a0 -> resolve self a0)));
+      ignore (HxAnon.set __anon_117 "casts" (Obj.repr ((Obj.magic self : t).casts)));
+      ignore (HxAnon.set __anon_117 "classes" (Obj.repr ((Obj.magic self : t).classes)));
+      ignore (HxAnon.set __anon_117 "enums" (Obj.repr ((Obj.magic self : t).enums)));
+      ignore (HxAnon.set __anon_117 "defaultValue" ((Obj.magic self : t).defaultValue));
+      ignore (HxAnon.set __anon_117 "resolveConstructor" (Obj.repr (fun a0 -> resolveConstructor self a0)));
+      ignore (HxAnon.set __anon_117 "resolveInstance" (Obj.repr (fun a0 a1 -> resolveInstance self a0 (Obj.repr a1))));
+      __anon_117
     )) : string) in (
-      tempResult := __assign_114;
-      __assign_114
+      tempResult := __assign_116;
+      __assign_116
     ) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_110 -> Stdlib.raise (HxRuntime.Hx_return __ret_110)
+      | HxRuntime.Hx_return __ret_112 -> Stdlib.raise (HxRuntime.Hx_return __ret_112)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_111, __exn_tags_112) -> if true then let failure = (if HxRuntime.tags_has __exn_tags_112 "haxe.Exception" then Obj.obj __exn_v_111 else Obj.magic (Haxe_ValueException.create __exn_v_111 (Obj.magic (HxRuntime.hx_null)) __exn_v_111) : Haxe_Exception.t) in (
+      | HxRuntime.Hx_exception (__exn_v_113, __exn_tags_114) -> if true then let failure = (if HxRuntime.tags_has __exn_tags_114 "haxe.Exception" then Obj.obj __exn_v_113 else Obj.magic (Haxe_ValueException.create __exn_v_113 (Obj.magic (HxRuntime.hx_null)) __exn_v_113) : Haxe_Exception.t) in (
         ignore failure;
-        HxType.hx_throw_typed_rtti (Obj.repr (Haxe_Exception.create (let __string_part_106 = "managed initializer failed for " in let __string_part_107 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic projection) ())) ()) in let __string_part_108 = ": " in let __string_part_109 = HxString.toStdString ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) ()) in ((__string_part_106 ^ __string_part_107) ^ __string_part_108) ^ __string_part_109 : string) (Obj.magic failure) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-      ) else HxRuntime.hx_throw_typed __exn_v_111 __exn_tags_112
-      | __exn_113 -> if true then let failure = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_113) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_113) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_113)) : Haxe_Exception.t) in (
+        HxType.hx_throw_typed_rtti (Obj.repr (Haxe_Exception.create (let __string_part_108 = "managed initializer failed for " in let __string_part_109 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic projection) ())) ()) in let __string_part_110 = ": " in let __string_part_111 = HxString.toStdString ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) ()) in ((__string_part_108 ^ __string_part_109) ^ __string_part_110) ^ __string_part_111 : string) (Obj.magic failure) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
+      ) else HxRuntime.hx_throw_typed __exn_v_113 __exn_tags_114
+      | __exn_115 -> if true then let failure = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_115) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_115) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_115)) : Haxe_Exception.t) in (
         ignore failure;
-        HxType.hx_throw_typed_rtti (Obj.repr (Haxe_Exception.create (let __string_part_106 = "managed initializer failed for " in let __string_part_107 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic projection) ())) ()) in let __string_part_108 = ": " in let __string_part_109 = HxString.toStdString ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) ()) in ((__string_part_106 ^ __string_part_107) ^ __string_part_108) ^ __string_part_109 : string) (Obj.magic failure) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-      ) else Stdlib.raise (__exn_113));
+        HxType.hx_throw_typed_rtti (Obj.repr (Haxe_Exception.create (let __string_part_108 = "managed initializer failed for " in let __string_part_109 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic projection) ())) ()) in let __string_part_110 = ": " in let __string_part_111 = HxString.toStdString ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) ()) in ((__string_part_108 ^ __string_part_109) ^ __string_part_110) ^ __string_part_111 : string) (Obj.magic failure) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
+      ) else Stdlib.raise (__exn_115));
     !tempResult
   )
 )
 
-let render = fun self () -> let _gthis = Obj.magic self in let _g = Obj.magic (let __represented_array_116 = HxArray.create () in __represented_array_116) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).functions) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let fn = Obj.magic (let __array_read_receiver_117 = _g2 in let __array_read_index_118 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_117) __array_read_index_118) in (
-    ignore (let __old_119 = !_g1 in let __new_120 = HxInt.add __old_119 1 in (
-      ignore (_g1 := __new_120);
-      __new_120
+let render = fun self () -> let _gthis = Obj.magic self in let _g = Obj.magic (let __represented_array_118 = HxArray.create () in __represented_array_118) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).functions) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let fn = Obj.magic (let __array_read_receiver_119 = _g2 in let __array_read_index_120 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_119) __array_read_index_120) in (
+    ignore (let __old_121 = !_g1 in let __new_122 = HxInt.add __old_121 1 in (
+      ignore (_g1 := __new_122);
+      __new_122
     ));
-    let __array_receiver_121 = Obj.magic _g in let __array_arg_0_122 = (Backend_cpp_CppManagedFunctionEmitter.render (Obj.magic fn) () : string) in HxArray.push __array_receiver_121 __array_arg_0_122
+    let __array_receiver_123 = Obj.magic _g in let __array_arg_0_124 = (Backend_cpp_CppManagedFunctionEmitter.render (Obj.magic fn) () : string) in HxArray.push __array_receiver_123 __array_arg_0_124
   )) done);
   let tempArray = Obj.magic _g in let bodies = Obj.magic tempArray in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-    ignore (if (Obj.magic self : t).statics == Obj.magic (HxRuntime.hx_null) then let __assign_123 = Obj.magic (let __represented_array_124 = HxArray.create () in __represented_array_124) in (
-      tempArray1 := __assign_123;
-      __assign_123
-    ) else let __assign_125 = Obj.magic (let __represented_array_126 = HxArray.create () in let __represented_array_element_0_127 = Backend_cpp_CppManagedStaticStorage.render (Obj.magic ((Obj.magic self : t).statics)) () in (
-      ignore (HxArray.push __represented_array_126 __represented_array_element_0_127);
-      __represented_array_126
-    )) in (
+    ignore (if (Obj.magic self : t).statics == Obj.magic (HxRuntime.hx_null) then let __assign_125 = Obj.magic (let __represented_array_126 = HxArray.create () in __represented_array_126) in (
       tempArray1 := __assign_125;
       __assign_125
+    ) else let __assign_127 = Obj.magic (let __represented_array_128 = HxArray.create () in let __represented_array_element_0_129 = Backend_cpp_CppManagedStaticStorage.render (Obj.magic ((Obj.magic self : t).statics)) () in (
+      ignore (HxArray.push __represented_array_128 __represented_array_element_0_129);
+      __represented_array_128
+    )) in (
+      tempArray1 := __assign_127;
+      __assign_127
     ));
     let lines = Obj.magic (!tempArray1) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).functions) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_128 = _g1 in let __array_read_index_129 = !_g in HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129) in (
-        ignore (let __old_130 = !_g in let __new_131 = HxInt.add __old_130 1 in (
-          ignore (_g := __new_131);
-          __new_131
+      ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_130 = _g1 in let __array_read_index_131 = !_g in HxArray.get (Obj.magic __array_read_receiver_130) __array_read_index_131) in (
+        ignore (let __old_132 = !_g in let __new_133 = HxInt.add __old_132 1 in (
+          ignore (_g := __new_133);
+          __new_133
         ));
-        let __array_receiver_132 = Obj.magic lines in let __array_arg_0_133 = (Backend_cpp_CppManagedFunctionEmitter.rootDeclaration (Obj.magic fn) () : string) in HxArray.push __array_receiver_132 __array_arg_0_133
+        let __array_receiver_134 = Obj.magic lines in let __array_arg_0_135 = (Backend_cpp_CppManagedFunctionEmitter.rootDeclaration (Obj.magic fn) () : string) in HxArray.push __array_receiver_134 __array_arg_0_135
       )) done);
-      ignore (if (Obj.magic self : t).classes != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_134 = Obj.magic lines in let __array_arg_0_135 = (Backend_cpp_CppManagedStringMethods.render (Obj.magic ((Obj.magic ((Obj.magic self : t).classes) : Backend_cpp_CppManagedClassStorage.t).strings)) (fun application -> let _this = Obj.magic ((Obj.magic _gthis : t).instanceMethods) in let key = ((Obj.magic application : Backend_cpp_CppManagedFunctionApplication.t).identity : string) in let tempResult = HxMap.get_string (Obj.magic _this) (key : string) in tempResult) : string) in HxArray.push __array_receiver_134 __array_arg_0_135) else ());
-      ignore (if (Obj.magic self : t).boundCallables != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_136 = Obj.magic lines in let __array_arg_0_137 = (Backend_cpp_CppManagedBoundCallable.render (Obj.magic ((Obj.magic self : t).boundCallables)) () : string) in HxArray.push __array_receiver_136 __array_arg_0_137) else ());
-      ignore (if (Obj.magic self : t).statics != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedStaticStorage.getCallables (Obj.magic ((Obj.magic self : t).statics)) ()) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_138 = _g1 in let __array_read_index_139 = !_g in HxArray.get (Obj.magic __array_read_receiver_138) __array_read_index_139) in (
-        ignore (let __old_140 = !_g in let __new_141 = HxInt.add __old_140 1 in (
-          ignore (_g := __new_141);
-          __new_141
+      ignore (if (Obj.magic self : t).classes != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_136 = Obj.magic lines in let __array_arg_0_137 = (Backend_cpp_CppManagedStringMethods.render (Obj.magic ((Obj.magic ((Obj.magic self : t).classes) : Backend_cpp_CppManagedClassStorage.t).strings)) (fun application -> let _this = Obj.magic ((Obj.magic _gthis : t).instanceMethods) in let key = ((Obj.magic application : Backend_cpp_CppManagedFunctionApplication.t).identity : string) in let tempResult = HxMap.get_string (Obj.magic _this) (key : string) in tempResult) : string) in HxArray.push __array_receiver_136 __array_arg_0_137) else ());
+      ignore (if (Obj.magic self : t).boundCallables != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_138 = Obj.magic lines in let __array_arg_0_139 = (Backend_cpp_CppManagedBoundCallable.render (Obj.magic ((Obj.magic self : t).boundCallables)) () : string) in HxArray.push __array_receiver_138 __array_arg_0_139) else ());
+      ignore (if (Obj.magic self : t).statics != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedStaticStorage.getCallables (Obj.magic ((Obj.magic self : t).statics)) ()) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_140 = _g1 in let __array_read_index_141 = !_g in HxArray.get (Obj.magic __array_read_receiver_140) __array_read_index_141) in (
+        ignore (let __old_142 = !_g in let __new_143 = HxInt.add __old_142 1 in (
+          ignore (_g := __new_143);
+          __new_143
         ));
-        let __array_receiver_142 = Obj.magic lines in let __array_arg_0_143 = (Backend_cpp_CppManagedStaticCallable.renderEntry (Obj.magic (resolve (Obj.magic self) (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string))) (Obj.magic ((Obj.magic self : t).statics)) : string) in HxArray.push __array_receiver_142 __array_arg_0_143
+        let __array_receiver_144 = Obj.magic lines in let __array_arg_0_145 = (Backend_cpp_CppManagedStaticCallable.renderEntry (Obj.magic (resolve (Obj.magic self) (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string))) (Obj.magic ((Obj.magic self : t).statics)) : string) in HxArray.push __array_receiver_144 __array_arg_0_145
       )) done) else ());
       let _g = ref 0 in (
-        ignore (while !_g < HxArray.length bodies do ignore (let body = (let __array_read_receiver_144 = bodies in let __array_read_index_145 = !_g in HxArray.get (Obj.magic __array_read_receiver_144) __array_read_index_145 : string) in (
-          ignore (let __old_146 = !_g in let __new_147 = HxInt.add __old_146 1 in (
-            ignore (_g := __new_147);
-            __new_147
+        ignore (while !_g < HxArray.length bodies do ignore (let body = (let __array_read_receiver_146 = bodies in let __array_read_index_147 = !_g in HxArray.get (Obj.magic __array_read_receiver_146) __array_read_index_147 : string) in (
+          ignore (let __old_148 = !_g in let __new_149 = HxInt.add __old_148 1 in (
+            ignore (_g := __new_149);
+            __new_149
           ));
-          let __array_receiver_148 = Obj.magic lines in let __array_arg_0_149 = (body : string) in HxArray.push __array_receiver_148 __array_arg_0_149
+          let __array_receiver_150 = Obj.magic lines in let __array_arg_0_151 = (body : string) in HxArray.push __array_receiver_150 __array_arg_0_151
         )) done);
-        HxArray.join lines "\n" (fun x -> x)
+        HxArray.join lines "\n" (HxString.toStdString)
       )
     )
   )

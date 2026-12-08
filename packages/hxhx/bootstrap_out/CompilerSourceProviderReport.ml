@@ -162,7 +162,7 @@ let recordMissReason = fun self (reason : string) -> ignore (ignore (let tempStr
       tempMaybeNumber1 := __assign_81;
       __assign_81
     ));
-    HxMap.set_string (Obj.magic _this) (normalized : string) (HxInt.add (HxRuntime.nullable_int_unwrap (!tempMaybeNumber1)) 1)
+    HxMap.set_string (Obj.magic _this) (normalized : string) (HxInt.add (let __nullable_int_82 = !tempMaybeNumber1 in if __nullable_int_82 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_82) 1)
   )
 )))
 
@@ -191,15 +191,15 @@ let recordParserMiss = fun self (reason : string) -> ignore (ignore ((
 )))
 
 let compareStrings = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_82 = -1 in (
-    tempResult := __assign_82;
-    __assign_82
-  ) else if left > right then let __assign_83 = 1 in (
+  ignore (if left < right then let __assign_83 = -1 in (
     tempResult := __assign_83;
     __assign_83
-  ) else let __assign_84 = 0 in (
+  ) else if left > right then let __assign_84 = 1 in (
     tempResult := __assign_84;
     __assign_84
+  ) else let __assign_85 = 0 in (
+    tempResult := __assign_85;
+    __assign_85
   ));
   !tempResult
 ) : int)

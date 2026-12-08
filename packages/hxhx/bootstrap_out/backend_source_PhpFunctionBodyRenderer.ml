@@ -97,7 +97,7 @@ let copyLocalTypeHints = fun self () -> let out = Obj.magic (HxMap.create_string
       ignore (_g := __new_20);
       __new_20
     ));
-    let key = (Obj.obj (HxAnon.get local "targetName") : string) in let value = (Obj.obj (HxAnon.get local "targetTypeHint") : string) in HxMap.set_string (Obj.magic out) (key : string) value
+    let key = (Obj.obj (HxAnon.get local "targetName") : string) in let value = (Obj.obj (HxAnon.get local "targetTypeHint") : string) in HxMap.set_string (Obj.magic out) (key : string) (value : string)
   )) done);
   out
 )

@@ -40,7 +40,7 @@ let renderAppend = fun context expression emit -> (
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -55,7 +55,7 @@ let renderAppend = fun context expression emit -> (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -107,9 +107,9 @@ let renderAppend = fun context expression emit -> (
         | HxLoweredControlKind.Break -> 12
         | HxLoweredControlKind.Continue -> 13
         | HxLoweredControlKind.ArrayAppend -> 14
-        | HxLoweredControlKind.MapInsert -> 15) = 14 then if let __string_eq_left_20 = _g1 in let __string_eq_right_21 = "" in HxString.equals __string_eq_left_20 __string_eq_right_21 then if HxArray.length _g2 = 2 then let _g4 = Obj.magic (let __array_read_receiver_22 = _g2 in let __array_read_index_23 = 0 in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23) in let _g5 = Obj.magic (let __array_read_receiver_24 = _g2 in let __array_read_index_25 = 1 in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25) in let array = Obj.magic _g4 in let value = Obj.magic _g5 in let __assign_26 = (Backend_vm_NekoFieldCall.render (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (emit (Obj.magic array) : string) ("push" : string) (Obj.magic (let __represented_array_27 = HxArray.create () in let __represented_array_element_0_28 = emit (Obj.magic value) in (
-        ignore (HxArray.push __represented_array_27 __represented_array_element_0_28);
-        __represented_array_27
+        | HxLoweredControlKind.MapInsert -> 15) = 14 then if let __string_eq_left_20 = _g1 in let __string_eq_right_21 = "" in HxString.equals __string_eq_left_20 __string_eq_right_21 then if HxArray.length _g2 = 2 then let _g4 = Obj.magic (let __array_read_receiver_22 = _g2 in let __array_read_index_23 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23)))) in let _g5 = Obj.magic (let __array_read_receiver_24 = _g2 in let __array_read_index_25 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25)))) in let array = Obj.magic _g4 in let value = Obj.magic _g5 in let __assign_26 = (Backend_vm_NekoFieldCall.render (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (let __typed_function_27 = emit in let __typed_argument_28 = Obj.magic array in (let __callable_raw_29 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28 : string) ("push" : string) (Obj.magic (let __represented_array_30 = HxArray.create () in let __represented_array_element_0_31 = let __typed_function_32 = emit in let __typed_argument_33 = Obj.magic value in (let __callable_raw_34 = Obj.repr __typed_function_32 in if Obj.is_block __callable_raw_34 && (Obj.tag __callable_raw_34 = Obj.closure_tag || Obj.tag __callable_raw_34 = Obj.infix_tag) then __typed_function_32 else invalid_arg "Cannot call null") __typed_argument_33 in (
+        ignore (HxArray.push __represented_array_30 __represented_array_element_0_31);
+        __represented_array_30
       ))) : string) in (
         tempResult := __assign_26;
         __assign_26

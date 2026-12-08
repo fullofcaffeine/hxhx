@@ -18,7 +18,7 @@ let render = fun input application receiver prefix resolve -> (
         )) in (
           tempFunction := __assign_7;
           __assign_7
-        ) else let __assign_8 = Obj.magic resolve in (
+        ) else let __assign_8 = Obj.magic (Obj.obj resolve : HxExpr.hxexpr -> Obj.t) in (
           tempFunction := __assign_8;
           __assign_8
         ));
@@ -29,15 +29,15 @@ let render = fun input application receiver prefix resolve -> (
           ignore (HxAnon.set __anon_9 "heap" (Obj.repr "hxhx_heap"));
           ignore (HxAnon.set __anon_9 "temporaryPrefix" (Obj.repr ("hxhx_value_" ^ HxString.toStdString prefix)));
           ignore (HxAnon.set __anon_9 "resolve" (Obj.repr (!tempFunction)));
-          ignore (HxAnon.set __anon_9 "resolveStatic" (Obj.repr (Obj.obj (HxAnon.get input "resolveStatic"))));
+          ignore (HxAnon.set __anon_9 "resolveStatic" (Obj.obj (HxAnon.get input "resolveStatic")));
           ignore (HxAnon.set __anon_9 "statics" (Obj.repr (Obj.obj (HxAnon.get input "statics"))));
           ignore (HxAnon.set __anon_9 "boundCallables" (Obj.repr (Obj.obj (HxAnon.get input "boundCallables"))));
           ignore (HxAnon.set __anon_9 "casts" (Obj.repr (Obj.obj (HxAnon.get input "casts"))));
           ignore (HxAnon.set __anon_9 "classes" (Obj.repr (Obj.obj (HxAnon.get input "classes"))));
           ignore (HxAnon.set __anon_9 "enums" (Obj.repr (Obj.obj (HxAnon.get input "enums"))));
-          ignore (HxAnon.set __anon_9 "defaultValue" (Obj.repr (Obj.obj (HxAnon.get input "defaultValue"))));
-          ignore (HxAnon.set __anon_9 "resolveConstructor" (Obj.repr (Obj.obj (HxAnon.get input "resolveConstructor"))));
-          ignore (HxAnon.set __anon_9 "resolveInstance" (Obj.repr (Obj.obj (HxAnon.get input "resolveInstance"))));
+          ignore (HxAnon.set __anon_9 "defaultValue" (Obj.obj (HxAnon.get input "defaultValue")));
+          ignore (HxAnon.set __anon_9 "resolveConstructor" (Obj.obj (HxAnon.get input "resolveConstructor")));
+          ignore (HxAnon.set __anon_9 "resolveInstance" (Obj.obj (HxAnon.get input "resolveInstance")));
           __anon_9
         ))) in let result = HxString.toStdString prefix ^ "result" in let lines = Obj.magic (let __represented_array_11 = HxArray.create () in let __represented_array_element_0_12 = "  {" in (
           ignore (HxArray.push __represented_array_11 __represented_array_element_0_12);

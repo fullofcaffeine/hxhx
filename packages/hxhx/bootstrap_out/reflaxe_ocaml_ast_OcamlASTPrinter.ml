@@ -178,33 +178,33 @@ let exprPrec = fun self (e : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) -> (
 
 let escapeString = fun self (s : string) -> (
   ignore self;
-  let out = (s : string) in let out = (let __call_arg_0_289 = out in let __call_arg_1_290 = "\\" in let __call_arg_2_291 = "\\\\" in StringTools.replace __call_arg_0_289 __call_arg_1_290 __call_arg_2_291 : string) in let out = (let __call_arg_0_292 = out in let __call_arg_1_293 = "\"" in let __call_arg_2_294 = "\\\"" in StringTools.replace __call_arg_0_292 __call_arg_1_293 __call_arg_2_294 : string) in let out = (let __call_arg_0_295 = out in let __call_arg_1_296 = "\n" in let __call_arg_2_297 = "\\n" in StringTools.replace __call_arg_0_295 __call_arg_1_296 __call_arg_2_297 : string) in let out = (let __call_arg_0_298 = out in let __call_arg_1_299 = "\r" in let __call_arg_2_300 = "\\r" in StringTools.replace __call_arg_0_298 __call_arg_1_299 __call_arg_2_300 : string) in let out = (let __call_arg_0_301 = out in let __call_arg_1_302 = "\t" in let __call_arg_2_303 = "\\t" in StringTools.replace __call_arg_0_301 __call_arg_1_302 __call_arg_2_303 : string) in out
+  let out = (s : string) in let out = (let __call_arg_0_291 = out in let __call_arg_1_292 = "\\" in let __call_arg_2_293 = "\\\\" in StringTools.replace __call_arg_0_291 __call_arg_1_292 __call_arg_2_293 : string) in let out = (let __call_arg_0_294 = out in let __call_arg_1_295 = "\"" in let __call_arg_2_296 = "\\\"" in StringTools.replace __call_arg_0_294 __call_arg_1_295 __call_arg_2_296 : string) in let out = (let __call_arg_0_297 = out in let __call_arg_1_298 = "\n" in let __call_arg_2_299 = "\\n" in StringTools.replace __call_arg_0_297 __call_arg_1_298 __call_arg_2_299 : string) in let out = (let __call_arg_0_300 = out in let __call_arg_1_301 = "\r" in let __call_arg_2_302 = "\\r" in StringTools.replace __call_arg_0_300 __call_arg_1_301 __call_arg_2_302 : string) in let out = (let __call_arg_0_303 = out in let __call_arg_1_304 = "\t" in let __call_arg_2_305 = "\\t" in StringTools.replace __call_arg_0_303 __call_arg_1_304 __call_arg_2_305 : string) in out
 )
 
 let printConst = fun self (c : Reflaxe_ocaml_ast_OcamlConst.ocamlconst) -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match c with
-    | Reflaxe_ocaml_ast_OcamlConst.CInt _p0 -> let _g = _p0 in let v = _g in let __assign_280 = (string_of_int v : string) in (
-      tempResult := __assign_280;
-      __assign_280
-    )
-    | Reflaxe_ocaml_ast_OcamlConst.CFloat _p0 -> let _g = (_p0 : string) in let v = (_g : string) in let __assign_281 = (v : string) in (
-      tempResult := __assign_281;
-      __assign_281
-    )
-    | Reflaxe_ocaml_ast_OcamlConst.CString _p0 -> let _g = (_p0 : string) in let v = (_g : string) in let __assign_282 = (let __string_part_283 = "\"" in let __string_part_284 = HxString.toStdString (escapeString (Obj.magic self) (v : string)) in let __string_part_285 = "\"" in (__string_part_283 ^ __string_part_284) ^ __string_part_285 : string) in (
+    | Reflaxe_ocaml_ast_OcamlConst.CInt _p0 -> let _g = _p0 in let v = _g in let __assign_282 = (string_of_int v : string) in (
       tempResult := __assign_282;
       __assign_282
     )
-    | Reflaxe_ocaml_ast_OcamlConst.CBool _p0 -> let _g = _p0 in if _g then let __assign_286 = ("true" : string) in (
-      tempResult := __assign_286;
-      __assign_286
-    ) else let __assign_287 = ("false" : string) in (
-      tempResult := __assign_287;
-      __assign_287
+    | Reflaxe_ocaml_ast_OcamlConst.CFloat _p0 -> let _g = (_p0 : string) in let v = (_g : string) in let __assign_283 = (v : string) in (
+      tempResult := __assign_283;
+      __assign_283
     )
-    | Reflaxe_ocaml_ast_OcamlConst.CUnit -> let __assign_288 = ("()" : string) in (
+    | Reflaxe_ocaml_ast_OcamlConst.CString _p0 -> let _g = (_p0 : string) in let v = (_g : string) in let __assign_284 = (let __string_part_285 = "\"" in let __string_part_286 = HxString.toStdString (escapeString (Obj.magic self) (v : string)) in let __string_part_287 = "\"" in (__string_part_285 ^ __string_part_286) ^ __string_part_287 : string) in (
+      tempResult := __assign_284;
+      __assign_284
+    )
+    | Reflaxe_ocaml_ast_OcamlConst.CBool _p0 -> let _g = _p0 in if _g then let __assign_288 = ("true" : string) in (
       tempResult := __assign_288;
       __assign_288
+    ) else let __assign_289 = ("false" : string) in (
+      tempResult := __assign_289;
+      __assign_289
+    )
+    | Reflaxe_ocaml_ast_OcamlConst.CUnit -> let __assign_290 = ("()" : string) in (
+      tempResult := __assign_290;
+      __assign_290
     ));
   !tempResult
 )
@@ -212,37 +212,37 @@ let printConst = fun self (c : Reflaxe_ocaml_ast_OcamlConst.ocamlconst) -> let t
 let needsExprParensInApp = fun self (e : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) -> (
   ignore self;
   (try let current = ref (Obj.magic e) in (
-    ignore (let rec __while_loop_307 = fun () -> (
+    ignore (let rec __while_loop_309 = fun () -> (
       ignore (match !current with
         | Reflaxe_ocaml_ast_OcamlExpr.EConst _p0 -> (let _g = Obj.magic _p0 in match _g with
           | Reflaxe_ocaml_ast_OcamlConst.CInt _p0 -> let _g2 = _p0 in let value = _g2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (value < 0)))
-          | Reflaxe_ocaml_ast_OcamlConst.CFloat _p0 -> let _g2 = (_p0 : string) in let value = (_g2 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_304 = value in let __call_arg_1_305 = "-" in StringTools.startsWith __call_arg_0_304 __call_arg_1_305)))
+          | Reflaxe_ocaml_ast_OcamlConst.CFloat _p0 -> let _g2 = (_p0 : string) in let value = (_g2 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_306 = value in let __call_arg_1_307 = "-" in StringTools.startsWith __call_arg_0_306 __call_arg_1_307)))
           | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)))
         | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> ignore ((
           ignore _p0;
-          let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_306 = Obj.magic inner in (
-            current := __assign_306;
-            __assign_306
+          let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_308 = Obj.magic inner in (
+            current := __assign_308;
+            __assign_308
           )
         ))
         | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)));
-      __while_loop_307 ()
-    ) in __while_loop_307 ());
+      __while_loop_309 ()
+    ) in __while_loop_309 ());
     false
   ) with
-    | HxRuntime.Hx_return __ret_308 -> (Obj.obj __ret_308 : bool) : bool)
+    | HxRuntime.Hx_return __ret_310 -> (Obj.obj __ret_310 : bool) : bool)
 )
 
 let needsGroupingInMatchArmExpr = fun self (e : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) -> (
   ignore self;
   let endsWithBranchyTail = fun expr -> (try let cur = ref (Obj.magic expr) in (
-    ignore (let rec __while_loop_316 = fun () -> (
+    ignore (let rec __while_loop_318 = fun () -> (
       ignore (match !cur with
         | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> ignore ((
           ignore _p0;
-          let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_309 = Obj.magic inner in (
-            cur := __assign_309;
-            __assign_309
+          let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_311 = Obj.magic inner in (
+            cur := __assign_311;
+            __assign_311
           )
         ))
         | Reflaxe_ocaml_ast_OcamlExpr.ELet (_p0, _p1, _p2, _p3) -> ignore ((
@@ -250,25 +250,25 @@ let needsGroupingInMatchArmExpr = fun self (e : Reflaxe_ocaml_ast_OcamlExpr.ocam
           ignore _p1;
           let _g3 = Obj.magic _p2 in (
             ignore _p3;
-            let body = Obj.magic _g3 in let __assign_310 = Obj.magic body in (
-              cur := __assign_310;
-              __assign_310
+            let body = Obj.magic _g3 in let __assign_312 = Obj.magic body in (
+              cur := __assign_312;
+              __assign_312
             )
           )
         ))
         | Reflaxe_ocaml_ast_OcamlExpr.EFun (_p0, _p1) -> ignore ((
           ignore _p0;
-          let _g2 = Obj.magic _p1 in let body = Obj.magic _g2 in let __assign_311 = Obj.magic body in (
-            cur := __assign_311;
-            __assign_311
+          let _g2 = Obj.magic _p1 in let body = Obj.magic _g2 in let __assign_313 = Obj.magic body in (
+            cur := __assign_313;
+            __assign_313
           )
         ))
         | Reflaxe_ocaml_ast_OcamlExpr.EIf (_p0, _p1, _p2) -> ignore ((
           ignore _p0;
           ignore _p1;
-          let _g3 = Obj.magic _p2 in let elseExpr = Obj.magic _g3 in let __assign_312 = Obj.magic elseExpr in (
-            cur := __assign_312;
-            __assign_312
+          let _g3 = Obj.magic _p2 in let elseExpr = Obj.magic _g3 in let __assign_314 = Obj.magic elseExpr in (
+            cur := __assign_314;
+            __assign_314
           )
         ))
         | Reflaxe_ocaml_ast_OcamlExpr.EMatch (_p0, _p1) -> (
@@ -281,16 +281,16 @@ let needsGroupingInMatchArmExpr = fun self (e : Reflaxe_ocaml_ast_OcamlExpr.ocam
           ignore _p1;
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
         )
-        | Reflaxe_ocaml_ast_OcamlExpr.ESeq _p0 -> ignore (let _g = Obj.magic _p0 in let exprs = Obj.magic _g in if HxArray.length exprs = 1 then ignore (let __assign_313 = Obj.magic (let __array_read_receiver_314 = exprs in let __array_read_index_315 = 0 in HxArray.get (Obj.magic __array_read_receiver_314) __array_read_index_315) in (
-          cur := __assign_313;
-          __assign_313
+        | Reflaxe_ocaml_ast_OcamlExpr.ESeq _p0 -> ignore (let _g = Obj.magic _p0 in let exprs = Obj.magic _g in if HxArray.length exprs = 1 then ignore (let __assign_315 = Obj.magic (let __array_read_receiver_316 = exprs in let __array_read_index_317 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_316) __array_read_index_317)))) in (
+          cur := __assign_315;
+          __assign_315
         )) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)))
         | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)));
-      __while_loop_316 ()
-    ) in __while_loop_316 ());
+      __while_loop_318 ()
+    ) in __while_loop_318 ());
     false
   ) with
-    | HxRuntime.Hx_return __ret_317 -> (Obj.obj __ret_317 : bool) : bool) in endsWithBranchyTail (Obj.magic e)
+    | HxRuntime.Hx_return __ret_319 -> (Obj.obj __ret_319 : bool) : bool) in let __typed_function_320 = endsWithBranchyTail in let __typed_argument_321 = Obj.magic e in (let __callable_raw_322 = Obj.repr __typed_function_320 in if Obj.is_block __callable_raw_322 && (Obj.tag __callable_raw_322 = Obj.closure_tag || Obj.tag __callable_raw_322 = Obj.infix_tag) then __typed_function_320 else invalid_arg "Cannot call null") __typed_argument_321
 )
 
 let needsPatParensInApp = fun self (p : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) -> (
@@ -299,52 +299,52 @@ let needsPatParensInApp = fun self (p : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) -> 
     ignore (match p with
       | Reflaxe_ocaml_ast_OcamlPat.PTuple _p0 -> (
         ignore _p0;
-        let __assign_373 = true in (
-          tempResult := __assign_373;
-          __assign_373
+        let __assign_384 = true in (
+          tempResult := __assign_384;
+          __assign_384
         )
       )
       | Reflaxe_ocaml_ast_OcamlPat.POr _p0 -> (
         ignore _p0;
-        let __assign_374 = true in (
-          tempResult := __assign_374;
-          __assign_374
+        let __assign_385 = true in (
+          tempResult := __assign_385;
+          __assign_385
         )
       )
       | Reflaxe_ocaml_ast_OcamlPat.PConstructor (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_375 = true in (
-          tempResult := __assign_375;
-          __assign_375
+        let __assign_386 = true in (
+          tempResult := __assign_386;
+          __assign_386
         )
       )
       | Reflaxe_ocaml_ast_OcamlPat.PRuntimeConstructor (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_376 = true in (
-          tempResult := __assign_376;
-          __assign_376
+        let __assign_387 = true in (
+          tempResult := __assign_387;
+          __assign_387
         )
       )
       | Reflaxe_ocaml_ast_OcamlPat.PRecord _p0 -> (
         ignore _p0;
-        let __assign_377 = true in (
-          tempResult := __assign_377;
-          __assign_377
+        let __assign_388 = true in (
+          tempResult := __assign_388;
+          __assign_388
         )
       )
       | Reflaxe_ocaml_ast_OcamlPat.PAnnot (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_378 = true in (
-          tempResult := __assign_378;
-          __assign_378
+        let __assign_389 = true in (
+          tempResult := __assign_389;
+          __assign_389
         )
       )
-      | _ -> let __assign_372 = false in (
-        tempResult := __assign_372;
-        __assign_372
+      | _ -> let __assign_383 = false in (
+        tempResult := __assign_383;
+        __assign_383
       ));
     !tempResult
   )
@@ -356,61 +356,61 @@ let typePrec = fun self (t : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) -> (
     ignore (match t with
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent _p0 -> (
         ignore _p0;
-        let __assign_379 = 4 in (
-          tempResult := __assign_379;
-          __assign_379
+        let __assign_390 = 4 in (
+          tempResult := __assign_390;
+          __assign_390
         )
       )
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeIdent _p0 -> (
         ignore _p0;
-        let __assign_380 = 4 in (
-          tempResult := __assign_380;
-          __assign_380
+        let __assign_391 = 4 in (
+          tempResult := __assign_391;
+          __assign_391
         )
       )
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeApp (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_381 = 3 in (
-          tempResult := __assign_381;
-          __assign_381
+        let __assign_392 = 3 in (
+          tempResult := __assign_392;
+          __assign_392
         )
       )
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TApp (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_382 = 3 in (
-          tempResult := __assign_382;
-          __assign_382
+        let __assign_393 = 3 in (
+          tempResult := __assign_393;
+          __assign_393
         )
       )
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_383 = 1 in (
-          tempResult := __assign_383;
-          __assign_383
+        let __assign_394 = 1 in (
+          tempResult := __assign_394;
+          __assign_394
         )
       )
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple _p0 -> (
         ignore _p0;
-        let __assign_384 = 2 in (
-          tempResult := __assign_384;
-          __assign_384
+        let __assign_395 = 2 in (
+          tempResult := __assign_395;
+          __assign_395
         )
       )
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TVar _p0 -> (
         ignore _p0;
-        let __assign_385 = 4 in (
-          tempResult := __assign_385;
-          __assign_385
+        let __assign_396 = 4 in (
+          tempResult := __assign_396;
+          __assign_396
         )
       )
       | Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord _p0 -> (
         ignore _p0;
-        let __assign_386 = 4 in (
-          tempResult := __assign_386;
-          __assign_386
+        let __assign_397 = 4 in (
+          tempResult := __assign_397;
+          __assign_397
         )
       ));
     !tempResult
@@ -419,66 +419,66 @@ let typePrec = fun self (t : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) -> (
 
 let rec printTypeCtx = fun self (t : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) (ctxPrec : int) -> let _gthis = Obj.magic self in let p = typePrec (Obj.magic self) (Obj.magic t) in let tempString = ref (HxString.hx_null_string : string) in (
   ignore (match t with
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_387 = (name : string) in (
-      tempString := __assign_387;
-      __assign_387
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_398 = (name : string) in (
+      tempString := __assign_398;
+      __assign_398
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeIdent _p0 -> let _g = Obj.magic _p0 in let reference = Obj.magic _g in let __assign_388 = ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) in (
-      tempString := __assign_388;
-      __assign_388
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeIdent _p0 -> let _g = Obj.magic _p0 in let reference = Obj.magic _g in let __assign_399 = ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) in (
+      tempString := __assign_399;
+      __assign_399
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeApp (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let params = Obj.magic _g1 in if HxArray.length params = 0 then let __assign_389 = ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) in (
-      tempString := __assign_389;
-      __assign_389
-    ) else if HxArray.length params = 1 then let __assign_390 = (let __string_part_393 = HxString.toStdString (printTypeCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_391 = params in let __array_read_index_392 = 0 in HxArray.get (Obj.magic __array_read_receiver_391) __array_read_index_392)) 3) in let __string_part_394 = " " in let __string_part_395 = HxString.toStdString ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol) in (__string_part_393 ^ __string_part_394) ^ __string_part_395 : string) in (
-      tempString := __assign_390;
-      __assign_390
-    ) else let __assign_396 = (let __string_part_399 = "(" in let __string_part_400 = HxString.toStdString (HxArray.join (let __array_receiver_397 = Obj.magic params in let __array_arg_0_398 = fun p -> printTypeCtx (Obj.magic _gthis) (Obj.magic p) 0 in HxArray.map __array_receiver_397 __array_arg_0_398) ", " (fun x -> x)) in let __string_part_401 = ") " in let __string_part_402 = HxString.toStdString ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol) in ((__string_part_399 ^ __string_part_400) ^ __string_part_401) ^ __string_part_402 : string) in (
-      tempString := __assign_396;
-      __assign_396
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeApp (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let params = Obj.magic _g1 in if HxArray.length params = 0 then let __assign_400 = ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) in (
+      tempString := __assign_400;
+      __assign_400
+    ) else if HxArray.length params = 1 then let __assign_401 = (let __string_part_404 = HxString.toStdString (printTypeCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_402 = params in let __array_read_index_403 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_402) __array_read_index_403))))) 3) in let __string_part_405 = " " in let __string_part_406 = HxString.toStdString ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol) in (__string_part_404 ^ __string_part_405) ^ __string_part_406 : string) in (
+      tempString := __assign_401;
+      __assign_401
+    ) else let __assign_407 = (let __string_part_412 = "(" in let __string_part_413 = HxString.toStdString (HxArray.join (let __array_receiver_408 = Obj.magic params in let __array_arg_0_409 = fun p -> printTypeCtx (Obj.magic _gthis) (Obj.magic p) 0 in HxArray.map __array_receiver_408 (fun __arr_map_x_410 -> let __arr_map_arg_411 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __arr_map_x_410)) in __array_arg_0_409 __arr_map_arg_411)) ", " (HxString.toStdString)) in let __string_part_414 = ") " in let __string_part_415 = HxString.toStdString ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol) in ((__string_part_412 ^ __string_part_413) ^ __string_part_414) ^ __string_part_415 : string) in (
+      tempString := __assign_407;
+      __assign_407
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TApp (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let params = Obj.magic _g1 in if HxArray.length params = 0 then let __assign_403 = (name : string) in (
-      tempString := __assign_403;
-      __assign_403
-    ) else if HxArray.length params = 1 then let __assign_404 = (let __string_part_407 = HxString.toStdString (printTypeCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_405 = params in let __array_read_index_406 = 0 in HxArray.get (Obj.magic __array_read_receiver_405) __array_read_index_406)) 3) in let __string_part_408 = " " in let __string_part_409 = HxString.toStdString name in (__string_part_407 ^ __string_part_408) ^ __string_part_409 : string) in (
-      tempString := __assign_404;
-      __assign_404
-    ) else let __assign_410 = (let __string_part_413 = "(" in let __string_part_414 = HxString.toStdString (HxArray.join (let __array_receiver_411 = Obj.magic params in let __array_arg_0_412 = fun p -> printTypeCtx (Obj.magic _gthis) (Obj.magic p) 0 in HxArray.map __array_receiver_411 __array_arg_0_412) ", " (fun x -> x)) in let __string_part_415 = ") " in let __string_part_416 = HxString.toStdString name in ((__string_part_413 ^ __string_part_414) ^ __string_part_415) ^ __string_part_416 : string) in (
-      tempString := __assign_410;
-      __assign_410
-    )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let from = Obj.magic _g in let hx_to = Obj.magic _g1 in let left = (printTypeCtx (Obj.magic self) (Obj.magic from) 2 : string) in let right = (printTypeCtx (Obj.magic self) (Obj.magic hx_to) 1 : string) in let __assign_417 = ((HxString.toStdString left ^ " -> ") ^ HxString.toStdString right : string) in (
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TApp (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let params = Obj.magic _g1 in if HxArray.length params = 0 then let __assign_416 = (name : string) in (
+      tempString := __assign_416;
+      __assign_416
+    ) else if HxArray.length params = 1 then let __assign_417 = (let __string_part_420 = HxString.toStdString (printTypeCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_418 = params in let __array_read_index_419 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_418) __array_read_index_419))))) 3) in let __string_part_421 = " " in let __string_part_422 = HxString.toStdString name in (__string_part_420 ^ __string_part_421) ^ __string_part_422 : string) in (
       tempString := __assign_417;
       __assign_417
+    ) else let __assign_423 = (let __string_part_428 = "(" in let __string_part_429 = HxString.toStdString (HxArray.join (let __array_receiver_424 = Obj.magic params in let __array_arg_0_425 = fun p -> printTypeCtx (Obj.magic _gthis) (Obj.magic p) 0 in HxArray.map __array_receiver_424 (fun __arr_map_x_426 -> let __arr_map_arg_427 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __arr_map_x_426)) in __array_arg_0_425 __arr_map_arg_427)) ", " (HxString.toStdString)) in let __string_part_430 = ") " in let __string_part_431 = HxString.toStdString name in ((__string_part_428 ^ __string_part_429) ^ __string_part_430) ^ __string_part_431 : string) in (
+      tempString := __assign_423;
+      __assign_423
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let __assign_418 = (HxArray.join (let __array_receiver_419 = Obj.magic items in let __array_arg_0_420 = fun i -> printTypeCtx (Obj.magic _gthis) (Obj.magic i) 2 in HxArray.map __array_receiver_419 __array_arg_0_420) " * " (fun x -> x) : string) in (
-      tempString := __assign_418;
-      __assign_418
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let from = Obj.magic _g in let hx_to = Obj.magic _g1 in let left = (printTypeCtx (Obj.magic self) (Obj.magic from) 2 : string) in let right = (printTypeCtx (Obj.magic self) (Obj.magic hx_to) 1 : string) in let __assign_432 = ((HxString.toStdString left ^ " -> ") ^ HxString.toStdString right : string) in (
+      tempString := __assign_432;
+      __assign_432
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TVar _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_421 = ("'" ^ HxString.toStdString name : string) in (
-      tempString := __assign_421;
-      __assign_421
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let __assign_433 = (HxArray.join (let __array_receiver_434 = Obj.magic items in let __array_arg_0_435 = fun i -> printTypeCtx (Obj.magic _gthis) (Obj.magic i) 2 in HxArray.map __array_receiver_434 (fun __arr_map_x_436 -> let __arr_map_arg_437 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __arr_map_x_436)) in __array_arg_0_435 __arr_map_arg_437)) " * " (HxString.toStdString) : string) in (
+      tempString := __assign_433;
+      __assign_433
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let __assign_422 = (let __string_part_431 = "{ " in let __string_part_432 = HxString.toStdString (HxArray.join (let __array_receiver_423 = Obj.magic fields in let __array_arg_0_424 = fun f -> let tempString1 = ref (HxString.hx_null_string : string) in (
-      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get f "isMutable") then let __assign_425 = "mutable " in (
-        tempString1 := __assign_425;
-        __assign_425
-      ) else let __assign_426 = "" in (
-        tempString1 := __assign_426;
-        __assign_426
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TVar _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_438 = ("'" ^ HxString.toStdString name : string) in (
+      tempString := __assign_438;
+      __assign_438
+    )
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let __assign_439 = (let __string_part_448 = "{ " in let __string_part_449 = HxString.toStdString (HxArray.join (let __array_receiver_440 = Obj.magic fields in let __array_arg_0_441 = fun f -> let tempString1 = ref (HxString.hx_null_string : string) in (
+      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get f "isMutable") then let __assign_442 = "mutable " in (
+        tempString1 := __assign_442;
+        __assign_442
+      ) else let __assign_443 = "" in (
+        tempString1 := __assign_443;
+        __assign_443
       ));
-      let mut = !tempString1 in let __string_part_427 = HxString.toStdString mut in let __string_part_428 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_429 = " : " in let __string_part_430 = HxString.toStdString (printTypeCtx (Obj.magic _gthis) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (HxAnon.get f "typ")))) 0) in ((__string_part_427 ^ __string_part_428) ^ __string_part_429) ^ __string_part_430
-    ) in HxArray.map __array_receiver_423 __array_arg_0_424) "; " (fun x -> x)) in let __string_part_433 = " }" in (__string_part_431 ^ __string_part_432) ^ __string_part_433 : string) in (
-      tempString := __assign_422;
-      __assign_422
+      let mut = !tempString1 in let __string_part_444 = HxString.toStdString mut in let __string_part_445 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_446 = " : " in let __string_part_447 = HxString.toStdString (printTypeCtx (Obj.magic _gthis) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (HxAnon.get f "typ")))) 0) in ((__string_part_444 ^ __string_part_445) ^ __string_part_446) ^ __string_part_447
+    ) in HxArray.map __array_receiver_440 __array_arg_0_441) "; " (HxString.toStdString)) in let __string_part_450 = " }" in (__string_part_448 ^ __string_part_449) ^ __string_part_450 : string) in (
+      tempString := __assign_439;
+      __assign_439
     ));
   let s = (!tempString : string) in let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if p < ctxPrec then let __assign_434 = (("(" ^ HxString.toStdString s) ^ ")" : string) in (
-      tempResult := __assign_434;
-      __assign_434
-    ) else let __assign_435 = (s : string) in (
-      tempResult := __assign_435;
-      __assign_435
+    ignore (if p < ctxPrec then let __assign_451 = (("(" ^ HxString.toStdString s) ^ ")" : string) in (
+      tempResult := __assign_451;
+      __assign_451
+    ) else let __assign_452 = (s : string) in (
+      tempResult := __assign_452;
+      __assign_452
     ));
     !tempResult
   )
@@ -488,214 +488,214 @@ let printType = fun self (t : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) -> 
 
 let rec printPat = fun self (p : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) -> let _gthis = Obj.magic self in let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match p with
-    | Reflaxe_ocaml_ast_OcamlPat.PAny -> let __assign_318 = ("_" : string) in (
-      tempResult := __assign_318;
-      __assign_318
+    | Reflaxe_ocaml_ast_OcamlPat.PAny -> let __assign_323 = ("_" : string) in (
+      tempResult := __assign_323;
+      __assign_323
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PVar _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_319 = (name : string) in (
-      tempResult := __assign_319;
-      __assign_319
+    | Reflaxe_ocaml_ast_OcamlPat.PVar _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_324 = (name : string) in (
+      tempResult := __assign_324;
+      __assign_324
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PConst _p0 -> let _g = Obj.magic _p0 in let c = Obj.magic _g in let __assign_320 = (printConst (Obj.magic self) (Obj.magic c) : string) in (
-      tempResult := __assign_320;
-      __assign_320
+    | Reflaxe_ocaml_ast_OcamlPat.PConst _p0 -> let _g = Obj.magic _p0 in let c = Obj.magic _g in let __assign_325 = (printConst (Obj.magic self) (Obj.magic c) : string) in (
+      tempResult := __assign_325;
+      __assign_325
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let __assign_321 = (let __string_part_324 = "(" in let __string_part_325 = HxString.toStdString (HxArray.join (let __array_receiver_322 = Obj.magic items in let __array_arg_0_323 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_322 __array_arg_0_323) ", " (fun x -> x)) in let __string_part_326 = ")" in (__string_part_324 ^ __string_part_325) ^ __string_part_326 : string) in (
-      tempResult := __assign_321;
-      __assign_321
+    | Reflaxe_ocaml_ast_OcamlPat.PTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let __assign_326 = (let __string_part_331 = "(" in let __string_part_332 = HxString.toStdString (HxArray.join (let __array_receiver_327 = Obj.magic items in let __array_arg_0_328 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_327 (fun __arr_map_x_329 -> let __arr_map_arg_330 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __arr_map_x_329)) in __array_arg_0_328 __arr_map_arg_330)) ", " (HxString.toStdString)) in let __string_part_333 = ")" in (__string_part_331 ^ __string_part_332) ^ __string_part_333 : string) in (
+      tempResult := __assign_326;
+      __assign_326
     )
-    | Reflaxe_ocaml_ast_OcamlPat.POr _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let __assign_327 = (HxArray.join (let __array_receiver_328 = Obj.magic items in let __array_arg_0_329 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_328 __array_arg_0_329) " | " (fun x -> x) : string) in (
-      tempResult := __assign_327;
-      __assign_327
+    | Reflaxe_ocaml_ast_OcamlPat.POr _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let __assign_334 = (HxArray.join (let __array_receiver_335 = Obj.magic items in let __array_arg_0_336 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_335 (fun __arr_map_x_337 -> let __arr_map_arg_338 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __arr_map_x_337)) in __array_arg_0_336 __arr_map_arg_338)) " | " (HxString.toStdString) : string) in (
+      tempResult := __assign_334;
+      __assign_334
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PConstructor (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let args = Obj.magic _g1 in let __assign_330 = (printConstructorPattern (Obj.magic self) (name : string) (Obj.magic args) : string) in (
-      tempResult := __assign_330;
-      __assign_330
+    | Reflaxe_ocaml_ast_OcamlPat.PConstructor (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let args = Obj.magic _g1 in let __assign_339 = (printConstructorPattern (Obj.magic self) (name : string) (Obj.magic args) : string) in (
+      tempResult := __assign_339;
+      __assign_339
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PRuntimeConstructor (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let args = Obj.magic _g1 in let __assign_331 = (printConstructorPattern (Obj.magic self) ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) (Obj.magic args) : string) in (
-      tempResult := __assign_331;
-      __assign_331
+    | Reflaxe_ocaml_ast_OcamlPat.PRuntimeConstructor (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let args = Obj.magic _g1 in let __assign_340 = (printConstructorPattern (Obj.magic self) ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) (Obj.magic args) : string) in (
+      tempResult := __assign_340;
+      __assign_340
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let __assign_332 = (let __string_part_338 = "{ " in let __string_part_339 = HxString.toStdString (HxArray.join (let __array_receiver_333 = Obj.magic fields in let __array_arg_0_334 = fun f -> let __string_part_335 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_336 = " = " in let __string_part_337 = HxString.toStdString (printPat (Obj.magic _gthis) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get f "pat"))))) in (__string_part_335 ^ __string_part_336) ^ __string_part_337 in HxArray.map __array_receiver_333 __array_arg_0_334) "; " (fun x -> x)) in let __string_part_340 = " }" in (__string_part_338 ^ __string_part_339) ^ __string_part_340 : string) in (
-      tempResult := __assign_332;
-      __assign_332
-    )
-    | Reflaxe_ocaml_ast_OcamlPat.PAnnot (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let pat = Obj.magic _g in let typ = Obj.magic _g1 in let __assign_341 = (let __string_part_342 = "(" in let __string_part_343 = HxString.toStdString (printPat (Obj.magic self) (Obj.magic pat)) in let __string_part_344 = " : " in let __string_part_345 = HxString.toStdString (printType (Obj.magic self) (Obj.magic typ)) in let __string_part_346 = ")" in (((__string_part_342 ^ __string_part_343) ^ __string_part_344) ^ __string_part_345) ^ __string_part_346 : string) in (
+    | Reflaxe_ocaml_ast_OcamlPat.PRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let __assign_341 = (let __string_part_347 = "{ " in let __string_part_348 = HxString.toStdString (HxArray.join (let __array_receiver_342 = Obj.magic fields in let __array_arg_0_343 = fun f -> let __string_part_344 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_345 = " = " in let __string_part_346 = HxString.toStdString (printPat (Obj.magic _gthis) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get f "pat"))))) in (__string_part_344 ^ __string_part_345) ^ __string_part_346 in HxArray.map __array_receiver_342 __array_arg_0_343) "; " (HxString.toStdString)) in let __string_part_349 = " }" in (__string_part_347 ^ __string_part_348) ^ __string_part_349 : string) in (
       tempResult := __assign_341;
       __assign_341
+    )
+    | Reflaxe_ocaml_ast_OcamlPat.PAnnot (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let pat = Obj.magic _g in let typ = Obj.magic _g1 in let __assign_350 = (let __string_part_351 = "(" in let __string_part_352 = HxString.toStdString (printPat (Obj.magic self) (Obj.magic pat)) in let __string_part_353 = " : " in let __string_part_354 = HxString.toStdString (printType (Obj.magic self) (Obj.magic typ)) in let __string_part_355 = ")" in (((__string_part_351 ^ __string_part_352) ^ __string_part_353) ^ __string_part_354) ^ __string_part_355 : string) in (
+      tempResult := __assign_350;
+      __assign_350
     ));
   !tempResult
 )
 and printConstructorPattern = fun self (name : string) (args : Reflaxe_ocaml_ast_OcamlPat.ocamlpat HxArray.t) -> (try (
-  ignore (if (let __string_eq_left_347 = name in let __string_eq_right_348 = "[]" in HxString.equals __string_eq_left_347 __string_eq_right_348) && HxArray.length args = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "[]")) else ());
-  ignore (if (let __string_eq_left_349 = name in let __string_eq_right_350 = "::" in HxString.equals __string_eq_left_349 __string_eq_right_350) && HxArray.length args = 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_355 = HxString.toStdString (printPatCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_351 = args in let __array_read_index_352 = 0 in HxArray.get (Obj.magic __array_read_receiver_351) __array_read_index_352)) true) in let __string_part_356 = " :: " in let __string_part_357 = HxString.toStdString (printPatCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_353 = args in let __array_read_index_354 = 1 in HxArray.get (Obj.magic __array_read_receiver_353) __array_read_index_354)) true) in (__string_part_355 ^ __string_part_356) ^ __string_part_357))) else ());
+  ignore (if (let __string_eq_left_356 = name in let __string_eq_right_357 = "[]" in HxString.equals __string_eq_left_356 __string_eq_right_357) && HxArray.length args = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "[]")) else ());
+  ignore (if (let __string_eq_left_358 = name in let __string_eq_right_359 = "::" in HxString.equals __string_eq_left_358 __string_eq_right_359) && HxArray.length args = 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_364 = HxString.toStdString (printPatCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_360 = args in let __array_read_index_361 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_360) __array_read_index_361))))) true) in let __string_part_365 = " :: " in let __string_part_366 = HxString.toStdString (printPatCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_362 = args in let __array_read_index_363 = 1 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_362) __array_read_index_363))))) true) in (__string_part_364 ^ __string_part_365) ^ __string_part_366))) else ());
   ignore (if HxArray.length args = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr name)) else ());
-  ignore (if HxArray.length args = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_360 = HxString.toStdString name in let __string_part_361 = " " in let __string_part_362 = HxString.toStdString (printPatCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_358 = args in let __array_read_index_359 = 0 in HxArray.get (Obj.magic __array_read_receiver_358) __array_read_index_359)) true) in (__string_part_360 ^ __string_part_361) ^ __string_part_362))) else ());
-  let __string_part_365 = HxString.toStdString name in let __string_part_366 = " (" in let __string_part_367 = HxString.toStdString (HxArray.join (let __array_receiver_363 = Obj.magic args in let __array_arg_0_364 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_363 __array_arg_0_364) ", " (fun x -> x)) in let __string_part_368 = ")" in ((__string_part_365 ^ __string_part_366) ^ __string_part_367) ^ __string_part_368
+  ignore (if HxArray.length args = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_369 = HxString.toStdString name in let __string_part_370 = " " in let __string_part_371 = HxString.toStdString (printPatCtx (Obj.magic self) (Obj.magic (let __array_read_receiver_367 = args in let __array_read_index_368 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_367) __array_read_index_368))))) true) in (__string_part_369 ^ __string_part_370) ^ __string_part_371))) else ());
+  let __string_part_376 = HxString.toStdString name in let __string_part_377 = " (" in let __string_part_378 = HxString.toStdString (HxArray.join (let __array_receiver_372 = Obj.magic args in let __array_arg_0_373 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_372 (fun __arr_map_x_374 -> let __arr_map_arg_375 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __arr_map_x_374)) in __array_arg_0_373 __arr_map_arg_375)) ", " (HxString.toStdString)) in let __string_part_379 = ")" in ((__string_part_376 ^ __string_part_377) ^ __string_part_378) ^ __string_part_379
 ) with
-  | HxRuntime.Hx_return __ret_369 -> (Obj.obj __ret_369 : string) : string)
+  | HxRuntime.Hx_return __ret_380 -> (Obj.obj __ret_380 : string) : string)
 and printPatCtx = fun self (p : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) (inApp : bool) -> let rendered = (printPat (Obj.magic self) (Obj.magic p) : string) in let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if inApp && needsPatParensInApp (Obj.magic self) (Obj.magic p) then let __assign_370 = (("(" ^ HxString.toStdString rendered) ^ ")" : string) in (
-    tempResult := __assign_370;
-    __assign_370
-  ) else let __assign_371 = (rendered : string) in (
-    tempResult := __assign_371;
-    __assign_371
+  ignore (if inApp && needsPatParensInApp (Obj.magic self) (Obj.magic p) then let __assign_381 = (("(" ^ HxString.toStdString rendered) ^ ")" : string) in (
+    tempResult := __assign_381;
+    __assign_381
+  ) else let __assign_382 = (rendered : string) in (
+    tempResult := __assign_382;
+    __assign_382
   ));
   !tempResult
 )
 
 let escapeLineDirectiveFile = fun (file : string) -> (try (
   ignore (if file == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let __call_arg_0_520 = let __call_arg_0_521 = file in let __call_arg_1_522 = "\\" in let __call_arg_2_523 = "\\\\" in StringTools.replace __call_arg_0_521 __call_arg_1_522 __call_arg_2_523 in let __call_arg_1_524 = "\"" in let __call_arg_2_525 = "\\\"" in StringTools.replace __call_arg_0_520 __call_arg_1_524 __call_arg_2_525
+  let __call_arg_0_539 = let __call_arg_0_540 = file in let __call_arg_1_541 = "\\" in let __call_arg_2_542 = "\\\\" in StringTools.replace __call_arg_0_540 __call_arg_1_541 __call_arg_2_542 in let __call_arg_1_543 = "\"" in let __call_arg_2_544 = "\\\"" in StringTools.replace __call_arg_0_539 __call_arg_1_543 __call_arg_2_544
 ) with
-  | HxRuntime.Hx_return __ret_526 -> (Obj.obj __ret_526 : string) : string)
+  | HxRuntime.Hx_return __ret_545 -> (Obj.obj __ret_545 : string) : string)
 
 let pushExpression = fun work expression contextPrecedence indentation explicitParens -> let explicitParens = if Obj.repr explicitParens == HxRuntime.hx_null then false else explicitParens in ignore ((
-  ignore (if explicitParens then ignore (let __array_receiver_527 = Obj.magic work in let __array_arg_0_528 = Obj.magic (let __enum_arg_529 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_529)) in HxArray.push __array_receiver_527 __array_arg_0_528) else ());
-  ignore (let __array_receiver_530 = Obj.magic work in let __array_arg_0_531 = Obj.magic (let __enum_arg_532 = Obj.magic expression in let __enum_arg_533 = contextPrecedence in let __enum_arg_534 = indentation in EmitExpression (Stdlib.Sys.opaque_identity __enum_arg_532, __enum_arg_533, __enum_arg_534)) in HxArray.push __array_receiver_530 __array_arg_0_531);
-  if explicitParens then ignore (let __array_receiver_535 = Obj.magic work in let __array_arg_0_536 = Obj.magic (let __enum_arg_537 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_537)) in HxArray.push __array_receiver_535 __array_arg_0_536) else ()
+  ignore (if explicitParens then ignore (let __array_receiver_546 = Obj.magic work in let __array_arg_0_547 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_548 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_548))))) in HxArray.push __array_receiver_546 __array_arg_0_547) else ());
+  ignore (let __array_receiver_549 = Obj.magic work in let __array_arg_0_550 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_551 = Obj.magic expression in let __enum_arg_552 = contextPrecedence in let __enum_arg_553 = indentation in EmitExpression (Stdlib.Sys.opaque_identity __enum_arg_551, __enum_arg_552, __enum_arg_553))))) in HxArray.push __array_receiver_549 __array_arg_0_550);
+  if explicitParens then ignore (let __array_receiver_554 = Obj.magic work in let __array_arg_0_555 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_556 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_556))))) in HxArray.push __array_receiver_554 __array_arg_0_555) else ()
 ))
 
 let pushExpressionArray = fun work expressions separator contextPrecedence indentation needsExplicitParens -> ignore (let index = ref (HxArray.length expressions) in while !index > 0 do ignore ((
-  ignore (let __old_538 = !index in let __new_539 = HxInt.add __old_538 (-1) in (
-    ignore (index := __new_539);
-    __old_538
+  ignore (let __old_557 = !index in let __new_558 = HxInt.add __old_557 (-1) in (
+    ignore (index := __new_558);
+    __old_557
   ));
-  ignore (if !index < HxInt.sub (HxArray.length expressions) 1 then ignore (let __array_receiver_540 = Obj.magic work in let __array_arg_0_541 = Obj.magic (let __enum_arg_542 = (separator : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_542)) in HxArray.push __array_receiver_540 __array_arg_0_541) else ());
-  let expression = Obj.magic (let __array_read_receiver_543 = expressions in let __array_read_index_544 = !index in HxArray.get (Obj.magic __array_read_receiver_543) __array_read_index_544) in pushExpression (Obj.magic work) (Obj.magic expression) contextPrecedence indentation (needsExplicitParens (Obj.magic expression))
+  ignore (if !index < HxInt.sub (HxArray.length expressions) 1 then ignore (let __array_receiver_559 = Obj.magic work in let __array_arg_0_560 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_561 = (separator : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_561))))) in HxArray.push __array_receiver_559 __array_arg_0_560) else ());
+  let expression = Obj.magic (let __array_read_receiver_562 = expressions in let __array_read_index_563 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_562) __array_read_index_563)))) in pushExpression (Obj.magic work) (Obj.magic expression) contextPrecedence indentation (let __typed_function_564 = needsExplicitParens in let __typed_argument_565 = Obj.magic expression in (let __callable_raw_566 = Obj.repr __typed_function_564 in if Obj.is_block __callable_raw_566 && (Obj.tag __callable_raw_566 = Obj.closure_tag || Obj.tag __callable_raw_566 = Obj.infix_tag) then __typed_function_564 else invalid_arg "Cannot call null") __typed_argument_565)
 )) done)
 
 let binaryPrecedence = fun op -> let tempResult = ref (0 : int) in (
   ignore (match op with
-    | Reflaxe_ocaml_ast_OcamlExpr.Concat -> let __assign_545 = 29 in (
-      tempResult := __assign_545;
-      __assign_545
+    | Reflaxe_ocaml_ast_OcamlExpr.Concat -> let __assign_567 = 29 in (
+      tempResult := __assign_567;
+      __assign_567
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Add | Reflaxe_ocaml_ast_OcamlExpr.AddF | Reflaxe_ocaml_ast_OcamlExpr.Sub | Reflaxe_ocaml_ast_OcamlExpr.SubF -> let __assign_546 = 30 in (
-      tempResult := __assign_546;
-      __assign_546
+    | Reflaxe_ocaml_ast_OcamlExpr.Add | Reflaxe_ocaml_ast_OcamlExpr.AddF | Reflaxe_ocaml_ast_OcamlExpr.Sub | Reflaxe_ocaml_ast_OcamlExpr.SubF -> let __assign_568 = 30 in (
+      tempResult := __assign_568;
+      __assign_568
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Mul | Reflaxe_ocaml_ast_OcamlExpr.MulF | Reflaxe_ocaml_ast_OcamlExpr.Div | Reflaxe_ocaml_ast_OcamlExpr.DivF | Reflaxe_ocaml_ast_OcamlExpr.Mod -> let __assign_547 = 40 in (
-      tempResult := __assign_547;
-      __assign_547
+    | Reflaxe_ocaml_ast_OcamlExpr.Mul | Reflaxe_ocaml_ast_OcamlExpr.MulF | Reflaxe_ocaml_ast_OcamlExpr.Div | Reflaxe_ocaml_ast_OcamlExpr.DivF | Reflaxe_ocaml_ast_OcamlExpr.Mod -> let __assign_569 = 40 in (
+      tempResult := __assign_569;
+      __assign_569
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Cons -> let __assign_548 = 25 in (
-      tempResult := __assign_548;
-      __assign_548
+    | Reflaxe_ocaml_ast_OcamlExpr.Cons -> let __assign_570 = 25 in (
+      tempResult := __assign_570;
+      __assign_570
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Eq | Reflaxe_ocaml_ast_OcamlExpr.Neq | Reflaxe_ocaml_ast_OcamlExpr.PhysEq | Reflaxe_ocaml_ast_OcamlExpr.PhysNeq | Reflaxe_ocaml_ast_OcamlExpr.Lt | Reflaxe_ocaml_ast_OcamlExpr.Lte | Reflaxe_ocaml_ast_OcamlExpr.Gt | Reflaxe_ocaml_ast_OcamlExpr.Gte -> let __assign_549 = 20 in (
-      tempResult := __assign_549;
-      __assign_549
+    | Reflaxe_ocaml_ast_OcamlExpr.Eq | Reflaxe_ocaml_ast_OcamlExpr.Neq | Reflaxe_ocaml_ast_OcamlExpr.PhysEq | Reflaxe_ocaml_ast_OcamlExpr.PhysNeq | Reflaxe_ocaml_ast_OcamlExpr.Lt | Reflaxe_ocaml_ast_OcamlExpr.Lte | Reflaxe_ocaml_ast_OcamlExpr.Gt | Reflaxe_ocaml_ast_OcamlExpr.Gte -> let __assign_571 = 20 in (
+      tempResult := __assign_571;
+      __assign_571
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.And -> let __assign_550 = 11 in (
-      tempResult := __assign_550;
-      __assign_550
+    | Reflaxe_ocaml_ast_OcamlExpr.And -> let __assign_572 = 11 in (
+      tempResult := __assign_572;
+      __assign_572
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Or -> let __assign_551 = 10 in (
-      tempResult := __assign_551;
-      __assign_551
+    | Reflaxe_ocaml_ast_OcamlExpr.Or -> let __assign_573 = 10 in (
+      tempResult := __assign_573;
+      __assign_573
     ));
   !tempResult
 )
 
 let binaryOperatorText = fun op -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match op with
-    | Reflaxe_ocaml_ast_OcamlExpr.Add -> let __assign_552 = "+" in (
-      tempResult := __assign_552;
-      __assign_552
+    | Reflaxe_ocaml_ast_OcamlExpr.Add -> let __assign_574 = "+" in (
+      tempResult := __assign_574;
+      __assign_574
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.AddF -> let __assign_553 = "+." in (
-      tempResult := __assign_553;
-      __assign_553
+    | Reflaxe_ocaml_ast_OcamlExpr.AddF -> let __assign_575 = "+." in (
+      tempResult := __assign_575;
+      __assign_575
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Concat -> let __assign_554 = "^" in (
-      tempResult := __assign_554;
-      __assign_554
+    | Reflaxe_ocaml_ast_OcamlExpr.Concat -> let __assign_576 = "^" in (
+      tempResult := __assign_576;
+      __assign_576
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Sub -> let __assign_555 = "-" in (
-      tempResult := __assign_555;
-      __assign_555
+    | Reflaxe_ocaml_ast_OcamlExpr.Sub -> let __assign_577 = "-" in (
+      tempResult := __assign_577;
+      __assign_577
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.SubF -> let __assign_556 = "-." in (
-      tempResult := __assign_556;
-      __assign_556
+    | Reflaxe_ocaml_ast_OcamlExpr.SubF -> let __assign_578 = "-." in (
+      tempResult := __assign_578;
+      __assign_578
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Mul -> let __assign_557 = "*" in (
-      tempResult := __assign_557;
-      __assign_557
+    | Reflaxe_ocaml_ast_OcamlExpr.Mul -> let __assign_579 = "*" in (
+      tempResult := __assign_579;
+      __assign_579
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.MulF -> let __assign_558 = "*." in (
-      tempResult := __assign_558;
-      __assign_558
+    | Reflaxe_ocaml_ast_OcamlExpr.MulF -> let __assign_580 = "*." in (
+      tempResult := __assign_580;
+      __assign_580
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Div -> let __assign_559 = "/" in (
-      tempResult := __assign_559;
-      __assign_559
+    | Reflaxe_ocaml_ast_OcamlExpr.Div -> let __assign_581 = "/" in (
+      tempResult := __assign_581;
+      __assign_581
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.DivF -> let __assign_560 = "/." in (
-      tempResult := __assign_560;
-      __assign_560
+    | Reflaxe_ocaml_ast_OcamlExpr.DivF -> let __assign_582 = "/." in (
+      tempResult := __assign_582;
+      __assign_582
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Mod -> let __assign_561 = "mod" in (
-      tempResult := __assign_561;
-      __assign_561
+    | Reflaxe_ocaml_ast_OcamlExpr.Mod -> let __assign_583 = "mod" in (
+      tempResult := __assign_583;
+      __assign_583
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Cons -> let __assign_562 = "::" in (
-      tempResult := __assign_562;
-      __assign_562
+    | Reflaxe_ocaml_ast_OcamlExpr.Cons -> let __assign_584 = "::" in (
+      tempResult := __assign_584;
+      __assign_584
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Eq -> let __assign_563 = "=" in (
-      tempResult := __assign_563;
-      __assign_563
+    | Reflaxe_ocaml_ast_OcamlExpr.Eq -> let __assign_585 = "=" in (
+      tempResult := __assign_585;
+      __assign_585
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Neq -> let __assign_564 = "<>" in (
-      tempResult := __assign_564;
-      __assign_564
+    | Reflaxe_ocaml_ast_OcamlExpr.Neq -> let __assign_586 = "<>" in (
+      tempResult := __assign_586;
+      __assign_586
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.PhysEq -> let __assign_565 = "==" in (
-      tempResult := __assign_565;
-      __assign_565
+    | Reflaxe_ocaml_ast_OcamlExpr.PhysEq -> let __assign_587 = "==" in (
+      tempResult := __assign_587;
+      __assign_587
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.PhysNeq -> let __assign_566 = "!=" in (
-      tempResult := __assign_566;
-      __assign_566
+    | Reflaxe_ocaml_ast_OcamlExpr.PhysNeq -> let __assign_588 = "!=" in (
+      tempResult := __assign_588;
+      __assign_588
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Lt -> let __assign_567 = "<" in (
-      tempResult := __assign_567;
-      __assign_567
+    | Reflaxe_ocaml_ast_OcamlExpr.Lt -> let __assign_589 = "<" in (
+      tempResult := __assign_589;
+      __assign_589
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Lte -> let __assign_568 = "<=" in (
-      tempResult := __assign_568;
-      __assign_568
+    | Reflaxe_ocaml_ast_OcamlExpr.Lte -> let __assign_590 = "<=" in (
+      tempResult := __assign_590;
+      __assign_590
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Gt -> let __assign_569 = ">" in (
-      tempResult := __assign_569;
-      __assign_569
+    | Reflaxe_ocaml_ast_OcamlExpr.Gt -> let __assign_591 = ">" in (
+      tempResult := __assign_591;
+      __assign_591
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Gte -> let __assign_570 = ">=" in (
-      tempResult := __assign_570;
-      __assign_570
+    | Reflaxe_ocaml_ast_OcamlExpr.Gte -> let __assign_592 = ">=" in (
+      tempResult := __assign_592;
+      __assign_592
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.And -> let __assign_571 = "&&" in (
-      tempResult := __assign_571;
-      __assign_571
+    | Reflaxe_ocaml_ast_OcamlExpr.And -> let __assign_593 = "&&" in (
+      tempResult := __assign_593;
+      __assign_593
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.Or -> let __assign_572 = "||" in (
-      tempResult := __assign_572;
-      __assign_572
+    | Reflaxe_ocaml_ast_OcamlExpr.Or -> let __assign_594 = "||" in (
+      tempResult := __assign_594;
+      __assign_594
     ));
   !tempResult
 )
 
 let needsDelimitedElementParens = fun expression -> (try let current = ref (Obj.magic expression) in (
-  ignore (let rec __while_loop_574 = fun () -> (
+  ignore (let rec __while_loop_596 = fun () -> (
     ignore (match !current with
       | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> ignore ((
         ignore _p0;
-        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_573 = Obj.magic inner in (
-          current := __assign_573;
-          __assign_573
+        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_595 = Obj.magic inner in (
+          current := __assign_595;
+          __assign_595
         )
       ))
       | Reflaxe_ocaml_ast_OcamlExpr.ERaise _p0 -> (
@@ -746,26 +746,26 @@ let needsDelimitedElementParens = fun expression -> (try let current = ref (Obj.
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
       )
       | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)));
-    __while_loop_574 ()
-  ) in __while_loop_574 ());
+    __while_loop_596 ()
+  ) in __while_loop_596 ());
   false
 ) with
-  | HxRuntime.Hx_return __ret_575 -> (Obj.obj __ret_575 : bool) : bool)
+  | HxRuntime.Hx_return __ret_597 -> (Obj.obj __ret_597 : bool) : bool)
 
 let labelledArgumentNeedsParens = fun expression -> let tempResult = ref (false : bool) in (
   ignore (match expression with
     | Reflaxe_ocaml_ast_OcamlExpr.EConst _p0 -> (
       ignore _p0;
-      let __assign_577 = false in (
-        tempResult := __assign_577;
-        __assign_577
+      let __assign_599 = false in (
+        tempResult := __assign_599;
+        __assign_599
       )
     )
     | Reflaxe_ocaml_ast_OcamlExpr.EIdent _p0 -> (
       ignore _p0;
-      let __assign_578 = false in (
-        tempResult := __assign_578;
-        __assign_578
+      let __assign_600 = false in (
+        tempResult := __assign_600;
+        __assign_600
       )
     )
     | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> (
@@ -773,90 +773,90 @@ let labelledArgumentNeedsParens = fun expression -> let tempResult = ref (false 
       let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in match inner with
         | Reflaxe_ocaml_ast_OcamlExpr.EConst _p0 -> (
           ignore _p0;
-          let __assign_580 = false in (
-            tempResult := __assign_580;
-            __assign_580
+          let __assign_602 = false in (
+            tempResult := __assign_602;
+            __assign_602
           )
         )
         | Reflaxe_ocaml_ast_OcamlExpr.EIdent _p0 -> (
           ignore _p0;
-          let __assign_581 = false in (
-            tempResult := __assign_581;
-            __assign_581
+          let __assign_603 = false in (
+            tempResult := __assign_603;
+            __assign_603
           )
         )
         | Reflaxe_ocaml_ast_OcamlExpr.EList _p0 -> (
           ignore _p0;
-          let __assign_582 = false in (
-            tempResult := __assign_582;
-            __assign_582
+          let __assign_604 = false in (
+            tempResult := __assign_604;
+            __assign_604
           )
         )
         | Reflaxe_ocaml_ast_OcamlExpr.ERecord _p0 -> (
           ignore _p0;
-          let __assign_583 = false in (
-            tempResult := __assign_583;
-            __assign_583
+          let __assign_605 = false in (
+            tempResult := __assign_605;
+            __assign_605
           )
         )
         | Reflaxe_ocaml_ast_OcamlExpr.EField (_p0, _p1) -> (
           ignore _p0;
           ignore _p1;
-          let __assign_584 = false in (
-            tempResult := __assign_584;
-            __assign_584
+          let __assign_606 = false in (
+            tempResult := __assign_606;
+            __assign_606
           )
         )
         | Reflaxe_ocaml_ast_OcamlExpr.ETuple _p0 -> (
           ignore _p0;
-          let __assign_585 = false in (
-            tempResult := __assign_585;
-            __assign_585
+          let __assign_607 = false in (
+            tempResult := __assign_607;
+            __assign_607
           )
         )
-        | _ -> let __assign_579 = true in (
-          tempResult := __assign_579;
-          __assign_579
+        | _ -> let __assign_601 = true in (
+          tempResult := __assign_601;
+          __assign_601
         )
     )
     | Reflaxe_ocaml_ast_OcamlExpr.EList _p0 -> (
       ignore _p0;
-      let __assign_586 = false in (
-        tempResult := __assign_586;
-        __assign_586
+      let __assign_608 = false in (
+        tempResult := __assign_608;
+        __assign_608
       )
     )
     | Reflaxe_ocaml_ast_OcamlExpr.ERecord _p0 -> (
       ignore _p0;
-      let __assign_587 = false in (
-        tempResult := __assign_587;
-        __assign_587
+      let __assign_609 = false in (
+        tempResult := __assign_609;
+        __assign_609
       )
     )
     | Reflaxe_ocaml_ast_OcamlExpr.EField (_p0, _p1) -> (
       ignore _p0;
       ignore _p1;
-      let __assign_588 = false in (
-        tempResult := __assign_588;
-        __assign_588
+      let __assign_610 = false in (
+        tempResult := __assign_610;
+        __assign_610
       )
     )
     | Reflaxe_ocaml_ast_OcamlExpr.ETuple _p0 -> (
       ignore _p0;
-      let __assign_589 = false in (
-        tempResult := __assign_589;
-        __assign_589
+      let __assign_611 = false in (
+        tempResult := __assign_611;
+        __assign_611
       )
     )
-    | _ -> let __assign_576 = true in (
-      tempResult := __assign_576;
-      __assign_576
+    | _ -> let __assign_598 = true in (
+      tempResult := __assign_598;
+      __assign_598
     ));
   !tempResult
 )
 
 let needsParensAfterPrefix = fun expression -> (try let current = ref (Obj.magic expression) in (
-  ignore (let rec __while_loop_591 = fun () -> (
+  ignore (let rec __while_loop_613 = fun () -> (
     ignore (match !current with
       | Reflaxe_ocaml_ast_OcamlExpr.EConst _p0 -> (
         ignore _p0;
@@ -868,9 +868,9 @@ let needsParensAfterPrefix = fun expression -> (try let current = ref (Obj.magic
       )
       | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> ignore ((
         ignore _p0;
-        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_590 = Obj.magic inner in (
-          current := __assign_590;
-          __assign_590
+        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_612 = Obj.magic inner in (
+          current := __assign_612;
+          __assign_612
         )
       ))
       | Reflaxe_ocaml_ast_OcamlExpr.EField (_p0, _p1) -> (
@@ -879,66 +879,66 @@ let needsParensAfterPrefix = fun expression -> (try let current = ref (Obj.magic
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr false))
       )
       | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)));
-    __while_loop_591 ()
-  ) in __while_loop_591 ());
+    __while_loop_613 ()
+  ) in __while_loop_613 ());
   true
 ) with
-  | HxRuntime.Hx_return __ret_592 -> (Obj.obj __ret_592 : bool) : bool)
+  | HxRuntime.Hx_return __ret_614 -> (Obj.obj __ret_614 : bool) : bool)
 
-let indentCache = Obj.magic (let __arr_593 = HxArray.create () in (
-  ignore (HxArray.push __arr_593 "");
-  __arr_593
+let indentCache = Obj.magic (let __arr_615 = HxArray.create () in (
+  ignore (HxArray.push __arr_615 "");
+  __arr_615
 ))
 
 let indent = fun (level : int) -> (try (
   ignore (if level <= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  ignore (while HxArray.length indentCache <= level do ignore (let __array_receiver_511 = Obj.magic indentCache in let __array_arg_0_512 = (let __string_part_515 = HxString.toStdString (let __array_read_receiver_513 = indentCache in let __array_read_index_514 = HxInt.sub (HxArray.length indentCache) 1 in HxArray.get (Obj.magic __array_read_receiver_513) __array_read_index_514) in let __string_part_516 = "  " in __string_part_515 ^ __string_part_516 : string) in HxArray.push __array_receiver_511 __array_arg_0_512) done);
-  let __array_read_receiver_517 = indentCache in let __array_read_index_518 = level in HxArray.get (Obj.magic __array_read_receiver_517) __array_read_index_518
+  ignore (while HxArray.length indentCache <= level do ignore (let __array_receiver_530 = Obj.magic indentCache in let __array_arg_0_531 = (let __string_part_534 = HxString.toStdString (let __array_read_receiver_532 = indentCache in let __array_read_index_533 = HxInt.sub (HxArray.length indentCache) 1 in HxArray.get (Obj.magic __array_read_receiver_532) __array_read_index_533) in let __string_part_535 = "  " in __string_part_534 ^ __string_part_535 : string) in HxArray.push __array_receiver_530 __array_arg_0_531) done);
+  let __array_read_receiver_536 = indentCache in let __array_read_index_537 = level in HxArray.get (Obj.magic __array_read_receiver_536) __array_read_index_537
 ) with
-  | HxRuntime.Hx_return __ret_519 -> (Obj.obj __ret_519 : string) : string)
+  | HxRuntime.Hx_return __ret_538 -> (Obj.obj __ret_538 : string) : string)
 
 let pushMatchCases = fun self (work : ocamlexpressionprintwork HxArray.t) (cases : Obj.t HxArray.t) (indentation : int) -> ignore (ignore (let index = ref (HxArray.length cases) in while !index > 0 do ignore ((
-  ignore (let __old_260 = !index in let __new_261 = HxInt.add __old_260 (-1) in (
-    ignore (index := __new_261);
-    __old_260
+  ignore (let __old_262 = !index in let __new_263 = HxInt.add __old_262 (-1) in (
+    ignore (index := __new_263);
+    __old_262
   ));
-  let matchCase = let __array_read_receiver_262 = cases in let __array_read_index_263 = !index in HxArray.get (Obj.magic __array_read_receiver_262) __array_read_index_263 in (
+  let matchCase = let __array_read_receiver_264 = cases in let __array_read_index_265 = !index in HxArray.get (Obj.magic __array_read_receiver_264) __array_read_index_265 in (
     ignore (pushExpression (Obj.magic work) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "expr")))) 0 (HxInt.add indentation 1) (needsGroupingInMatchArmExpr (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "expr"))))));
-    ignore (let __array_receiver_264 = Obj.magic work in let __array_arg_0_265 = Obj.magic (let __enum_arg_266 = (" -> " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_266)) in HxArray.push __array_receiver_264 __array_arg_0_265);
+    ignore (let __array_receiver_266 = Obj.magic work in let __array_arg_0_267 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_268 = (" -> " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_268))))) in HxArray.push __array_receiver_266 __array_arg_0_267);
     ignore (if Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard")) != Obj.magic (HxRuntime.hx_null) then ignore ((
       ignore (pushExpression (Obj.magic work) (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard"))))) 0 (HxInt.add indentation 1) (Obj.magic (HxRuntime.hx_null)));
-      let __array_receiver_267 = Obj.magic work in let __array_arg_0_268 = Obj.magic (let __enum_arg_269 = (" when " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_269)) in HxArray.push __array_receiver_267 __array_arg_0_268
+      let __array_receiver_269 = Obj.magic work in let __array_arg_0_270 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_271 = (" when " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_271))))) in HxArray.push __array_receiver_269 __array_arg_0_270
     )) else ());
-    ignore (let __array_receiver_270 = Obj.magic work in let __array_arg_0_271 = Obj.magic (let __enum_arg_276 = (let __string_part_273 = HxString.toStdString (let __call_arg_0_272 = HxInt.add indentation 1 in indent __call_arg_0_272) in let __string_part_274 = "| " in let __string_part_275 = HxString.toStdString (printPat (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get matchCase "pat"))))) in (__string_part_273 ^ __string_part_274) ^ __string_part_275 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_276)) in HxArray.push __array_receiver_270 __array_arg_0_271);
-    if !index > 0 then ignore (let __array_receiver_277 = Obj.magic work in let __array_arg_0_278 = Obj.magic (let __enum_arg_279 = ("\n" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_279)) in HxArray.push __array_receiver_277 __array_arg_0_278) else ()
+    ignore (let __array_receiver_272 = Obj.magic work in let __array_arg_0_273 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_278 = (let __string_part_275 = HxString.toStdString (let __call_arg_0_274 = HxInt.add indentation 1 in indent __call_arg_0_274) in let __string_part_276 = "| " in let __string_part_277 = HxString.toStdString (printPat (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get matchCase "pat"))))) in (__string_part_275 ^ __string_part_276) ^ __string_part_277 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_278))))) in HxArray.push __array_receiver_272 __array_arg_0_273);
+    if !index > 0 then ignore (let __array_receiver_279 = Obj.magic work in let __array_arg_0_280 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_281 = ("\n" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_281))))) in HxArray.push __array_receiver_279 __array_arg_0_280) else ()
   )
 )) done))
 
 let pushExpressionContent = fun self (work : ocamlexpressionprintwork HxArray.t) (expression : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) (contextPrecedence : int) (indentation : int) -> ignore (ignore (match expression with
-  | Reflaxe_ocaml_ast_OcamlExpr.EConst _p0 -> ignore (let _g = Obj.magic _p0 in let constant = Obj.magic _g in let __array_receiver_40 = Obj.magic work in let __array_arg_0_41 = Obj.magic (let __enum_arg_42 = (printConst (Obj.magic self) (Obj.magic constant) : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_42)) in HxArray.push __array_receiver_40 __array_arg_0_41)
-  | Reflaxe_ocaml_ast_OcamlExpr.EIdent _p0 -> ignore (let _g = (_p0 : string) in let name = (_g : string) in let __array_receiver_43 = Obj.magic work in let __array_arg_0_44 = Obj.magic (let __enum_arg_45 = (name : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_45)) in HxArray.push __array_receiver_43 __array_arg_0_44)
-  | Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent _p0 -> ignore (let _g = Obj.magic _p0 in let reference = Obj.magic _g in let __array_receiver_46 = Obj.magic work in let __array_arg_0_47 = Obj.magic (let __enum_arg_48 = ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_48)) in HxArray.push __array_receiver_46 __array_arg_0_47)
+  | Reflaxe_ocaml_ast_OcamlExpr.EConst _p0 -> ignore (let _g = Obj.magic _p0 in let constant = Obj.magic _g in let __array_receiver_40 = Obj.magic work in let __array_arg_0_41 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_42 = (printConst (Obj.magic self) (Obj.magic constant) : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_42))))) in HxArray.push __array_receiver_40 __array_arg_0_41)
+  | Reflaxe_ocaml_ast_OcamlExpr.EIdent _p0 -> ignore (let _g = (_p0 : string) in let name = (_g : string) in let __array_receiver_43 = Obj.magic work in let __array_arg_0_44 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_45 = (name : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_45))))) in HxArray.push __array_receiver_43 __array_arg_0_44)
+  | Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent _p0 -> ignore (let _g = Obj.magic _p0 in let reference = Obj.magic _g in let __array_receiver_46 = Obj.magic work in let __array_arg_0_47 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_48 = ((Obj.magic reference : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_48))))) in HxArray.push __array_receiver_46 __array_arg_0_47)
   | Reflaxe_ocaml_ast_OcamlExpr.ERawInjection _p0 -> ignore (let _g = Obj.magic _p0 in let injection = Obj.magic _g in let parts = Obj.magic (Reflaxe_ocaml_ast_OcamlRawInjection.segments (Obj.magic injection) ()) in let index = ref (HxArray.length parts) in while !index > 0 do ignore ((
     ignore (let __old_49 = !index in let __new_50 = HxInt.add __old_49 (-1) in (
       ignore (index := __new_50);
       __old_49
     ));
-    let _g2 = Obj.magic (let __array_read_receiver_51 = parts in let __array_read_index_52 = !index in HxArray.get (Obj.magic __array_read_receiver_51) __array_read_index_52) in match _g2 with
-      | Reflaxe_ocaml_ast_OcamlRawInjection.RawText _p0 -> ignore (let _g3 = (_p0 : string) in let value = (_g3 : string) in let __array_receiver_53 = Obj.magic work in let __array_arg_0_54 = Obj.magic (let __enum_arg_55 = (value : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_55)) in HxArray.push __array_receiver_53 __array_arg_0_54)
-      | Reflaxe_ocaml_ast_OcamlRawInjection.RawExpression _p0 -> ignore (let _g3 = Obj.magic _p0 in let child = Obj.magic _g3 in let __array_receiver_56 = Obj.magic work in let __array_arg_0_57 = Obj.magic (let __enum_arg_58 = Obj.magic child in let __enum_arg_59 = 0 in let __enum_arg_60 = indentation in EmitExpression (Stdlib.Sys.opaque_identity __enum_arg_58, __enum_arg_59, __enum_arg_60)) in HxArray.push __array_receiver_56 __array_arg_0_57)
+    let _g2 = Obj.magic (let __array_read_receiver_51 = parts in let __array_read_index_52 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlRawPart" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_51) __array_read_index_52)))) in match _g2 with
+      | Reflaxe_ocaml_ast_OcamlRawInjection.RawText _p0 -> ignore (let _g3 = (_p0 : string) in let value = (_g3 : string) in let __array_receiver_53 = Obj.magic work in let __array_arg_0_54 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_55 = (value : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_55))))) in HxArray.push __array_receiver_53 __array_arg_0_54)
+      | Reflaxe_ocaml_ast_OcamlRawInjection.RawExpression _p0 -> ignore (let _g3 = Obj.magic _p0 in let child = Obj.magic _g3 in let __array_receiver_56 = Obj.magic work in let __array_arg_0_57 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_58 = Obj.magic child in let __enum_arg_59 = 0 in let __enum_arg_60 = indentation in EmitExpression (Stdlib.Sys.opaque_identity __enum_arg_58, __enum_arg_59, __enum_arg_60))))) in HxArray.push __array_receiver_56 __array_arg_0_57)
   )) done)
   | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> ignore (let _g = _p0 in let _g1 = Obj.magic _p1 in let position = _g in let inner = Obj.magic _g1 in (
     ignore (pushExpression (Obj.magic work) (Obj.magic inner) contextPrecedence indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_61 = Obj.magic work in let __array_arg_0_62 = Obj.magic (let __enum_arg_71 = (let __string_part_65 = "\n# " in let __string_part_66 = HxString.toStdString (string_of_int (Obj.obj (HxAnon.get position "line"))) in let __string_part_67 = " \"" in let __string_part_68 = HxString.toStdString (let __call_arg_0_63 = Obj.obj (HxAnon.get position "file") in escapeLineDirectiveFile __call_arg_0_63) in let __string_part_69 = "\"\n" in let __string_part_70 = HxString.toStdString (let __call_arg_0_64 = indentation in indent __call_arg_0_64) in ((((__string_part_65 ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_71)) in HxArray.push __array_receiver_61 __array_arg_0_62
+    let __array_receiver_61 = Obj.magic work in let __array_arg_0_62 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_71 = (let __string_part_65 = "\n# " in let __string_part_66 = HxString.toStdString (string_of_int (Obj.obj (HxAnon.get position "line"))) in let __string_part_67 = " \"" in let __string_part_68 = HxString.toStdString (let __call_arg_0_63 = Obj.obj (HxAnon.get position "file") in escapeLineDirectiveFile __call_arg_0_63) in let __string_part_69 = "\"\n" in let __string_part_70 = HxString.toStdString (let __call_arg_0_64 = indentation in indent __call_arg_0_64) in ((((__string_part_65 ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_71))))) in HxArray.push __array_receiver_61 __array_arg_0_62
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.ERaise _p0 -> ignore (let _g = Obj.magic _p0 in let hx_exception = Obj.magic _g in (
-    ignore (let __array_receiver_72 = Obj.magic work in let __array_arg_0_73 = Obj.magic (let __enum_arg_74 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_74)) in HxArray.push __array_receiver_72 __array_arg_0_73);
+    ignore (let __array_receiver_72 = Obj.magic work in let __array_arg_0_73 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_74 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_74))))) in HxArray.push __array_receiver_72 __array_arg_0_73);
     ignore (pushExpression (Obj.magic work) (Obj.magic hx_exception) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_75 = Obj.magic work in let __array_arg_0_76 = Obj.magic (let __enum_arg_77 = ("Stdlib.raise (" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_77)) in HxArray.push __array_receiver_75 __array_arg_0_76
+    let __array_receiver_75 = Obj.magic work in let __array_arg_0_76 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_77 = ("Stdlib.raise (" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_77))))) in HxArray.push __array_receiver_75 __array_arg_0_76
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.ELet (_p0, _p1, _p2, _p3) -> ignore (let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = _p3 in let name = (_g : string) in let value = Obj.magic _g1 in let body = Obj.magic _g2 in let isRecursive = _g3 in (
     ignore (pushExpression (Obj.magic work) (Obj.magic body) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    ignore (let __array_receiver_78 = Obj.magic work in let __array_arg_0_79 = Obj.magic (let __enum_arg_80 = (" in " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_80)) in HxArray.push __array_receiver_78 __array_arg_0_79);
+    ignore (let __array_receiver_78 = Obj.magic work in let __array_arg_0_79 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_80 = (" in " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_80))))) in HxArray.push __array_receiver_78 __array_arg_0_79);
     ignore (pushExpression (Obj.magic work) (Obj.magic value) 0 indentation (Obj.magic (HxRuntime.hx_null)));
     let tempString = ref (HxString.hx_null_string : string) in (
       ignore (if isRecursive then let __assign_81 = " rec" in (
@@ -948,221 +948,221 @@ let pushExpressionContent = fun self (work : ocamlexpressionprintwork HxArray.t)
         tempString := __assign_82;
         __assign_82
       ));
-      let __array_receiver_83 = Obj.magic work in let __array_arg_0_84 = Obj.magic (let __enum_arg_85 = (((("let" ^ HxString.toStdString (!tempString)) ^ " ") ^ HxString.toStdString name) ^ " = " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_85)) in HxArray.push __array_receiver_83 __array_arg_0_84
+      let __array_receiver_83 = Obj.magic work in let __array_arg_0_84 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_85 = (((("let" ^ HxString.toStdString (!tempString)) ^ " ") ^ HxString.toStdString name) ^ " = " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_85))))) in HxArray.push __array_receiver_83 __array_arg_0_84
     )
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EFun (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let parameters = Obj.magic _g in let body = Obj.magic _g1 in (
     ignore (pushExpression (Obj.magic work) (Obj.magic body) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_86 = Obj.magic work in let __array_arg_0_87 = Obj.magic (let __enum_arg_93 = (let __string_part_90 = "fun " in let __string_part_91 = HxString.toStdString (HxArray.join (let __array_receiver_88 = Obj.magic parameters in let __array_arg_0_89 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_88 __array_arg_0_89) " " (fun x -> x)) in let __string_part_92 = " -> " in (__string_part_90 ^ __string_part_91) ^ __string_part_92 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_93)) in HxArray.push __array_receiver_86 __array_arg_0_87
+    let __array_receiver_86 = Obj.magic work in let __array_arg_0_87 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_95 = (let __string_part_92 = "fun " in let __string_part_93 = HxString.toStdString (HxArray.join (let __array_receiver_88 = Obj.magic parameters in let __array_arg_0_89 = fun a0 -> printPat self a0 in HxArray.map __array_receiver_88 (fun __arr_map_x_90 -> let __arr_map_arg_91 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __arr_map_x_90)) in __array_arg_0_89 __arr_map_arg_91)) " " (HxString.toStdString)) in let __string_part_94 = " -> " in (__string_part_92 ^ __string_part_93) ^ __string_part_94 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_95))))) in HxArray.push __array_receiver_86 __array_arg_0_87
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EApp (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let functionExpression = Obj.magic _g in let arguments = Obj.magic _g1 in let index = ref (HxArray.length arguments) in (
     ignore (while !index > 0 do ignore ((
-      ignore (let __old_94 = !index in let __new_95 = HxInt.add __old_94 (-1) in (
-        ignore (index := __new_95);
-        __old_94
+      ignore (let __old_96 = !index in let __new_97 = HxInt.add __old_96 (-1) in (
+        ignore (index := __new_97);
+        __old_96
       ));
-      let argument = Obj.magic (let __array_read_receiver_96 = arguments in let __array_read_index_97 = !index in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97) in (
+      let argument = Obj.magic (let __array_read_receiver_98 = arguments in let __array_read_index_99 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99)))) in (
         ignore (pushExpression (Obj.magic work) (Obj.magic argument) 100 indentation (needsExprParensInApp (Obj.magic self) (Obj.magic argument)));
-        let __array_receiver_98 = Obj.magic work in let __array_arg_0_99 = Obj.magic (let __enum_arg_100 = (" " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_100)) in HxArray.push __array_receiver_98 __array_arg_0_99
+        let __array_receiver_100 = Obj.magic work in let __array_arg_0_101 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_102 = (" " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_102))))) in HxArray.push __array_receiver_100 __array_arg_0_101
       )
     )) done);
     pushExpression (Obj.magic work) (Obj.magic functionExpression) 80 indentation (Obj.magic (HxRuntime.hx_null))
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EAppArgs (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let functionExpression = Obj.magic _g in let arguments = Obj.magic _g1 in let index = ref (HxArray.length arguments) in (
     ignore (while !index > 0 do ignore ((
-      ignore (let __old_101 = !index in let __new_102 = HxInt.add __old_101 (-1) in (
-        ignore (index := __new_102);
-        __old_101
+      ignore (let __old_103 = !index in let __new_104 = HxInt.add __old_103 (-1) in (
+        ignore (index := __new_104);
+        __old_103
       ));
-      let argument = let __array_read_receiver_103 = arguments in let __array_read_index_104 = !index in HxArray.get (Obj.magic __array_read_receiver_103) __array_read_index_104 in (
+      let argument = let __array_read_receiver_105 = arguments in let __array_read_index_106 = !index in HxArray.get (Obj.magic __array_read_receiver_105) __array_read_index_106 in (
         ignore (if Obj.obj (HxAnon.get argument "label") == Obj.magic (HxRuntime.hx_null) then ignore (pushExpression (Obj.magic work) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr")))) 100 indentation (needsExprParensInApp (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr")))))) else ignore ((
           ignore (pushExpression (Obj.magic work) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr")))) 0 indentation (labelledArgumentNeedsParens (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr"))))));
           let tempString1 = ref (HxString.hx_null_string : string) in (
-            ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional") then let __assign_105 = "?" in (
-              tempString1 := __assign_105;
-              __assign_105
-            ) else let __assign_106 = "~" in (
-              tempString1 := __assign_106;
-              __assign_106
+            ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional") then let __assign_107 = "?" in (
+              tempString1 := __assign_107;
+              __assign_107
+            ) else let __assign_108 = "~" in (
+              tempString1 := __assign_108;
+              __assign_108
             ));
-            let __array_receiver_107 = Obj.magic work in let __array_arg_0_108 = Obj.magic (let __enum_arg_112 = (let __string_part_109 = HxString.toStdString (!tempString1) in let __string_part_110 = HxString.toStdString (Obj.obj (HxAnon.get argument "label")) in let __string_part_111 = ":" in (__string_part_109 ^ __string_part_110) ^ __string_part_111 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_112)) in HxArray.push __array_receiver_107 __array_arg_0_108
+            let __array_receiver_109 = Obj.magic work in let __array_arg_0_110 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_114 = (let __string_part_111 = HxString.toStdString (!tempString1) in let __string_part_112 = HxString.toStdString (Obj.obj (HxAnon.get argument "label")) in let __string_part_113 = ":" in (__string_part_111 ^ __string_part_112) ^ __string_part_113 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_114))))) in HxArray.push __array_receiver_109 __array_arg_0_110
           )
         )));
-        let __array_receiver_113 = Obj.magic work in let __array_arg_0_114 = Obj.magic (let __enum_arg_115 = (" " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_115)) in HxArray.push __array_receiver_113 __array_arg_0_114
+        let __array_receiver_115 = Obj.magic work in let __array_arg_0_116 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_117 = (" " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_117))))) in HxArray.push __array_receiver_115 __array_arg_0_116
       )
     )) done);
     pushExpression (Obj.magic work) (Obj.magic functionExpression) 80 indentation (Obj.magic (HxRuntime.hx_null))
   ))
-  | Reflaxe_ocaml_ast_OcamlExpr.EBinop (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let precedence = binaryPrecedence (Obj.magic op) in let isRightAssociative = (let __enum_eq_left_116 = op in let __enum_eq_right_117 = Reflaxe_ocaml_ast_OcamlExpr.Cons in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_left_116) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_right_117)) || (let __enum_eq_left_118 = op in let __enum_eq_right_119 = Reflaxe_ocaml_ast_OcamlExpr.Concat in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_left_118) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_right_119)) in let tempNumber = ref (0 : int) in (
-    ignore (if isRightAssociative then let __assign_120 = precedence in (
-      tempNumber := __assign_120;
-      __assign_120
-    ) else let __assign_121 = HxInt.add precedence 1 in (
-      tempNumber := __assign_121;
-      __assign_121
+  | Reflaxe_ocaml_ast_OcamlExpr.EBinop (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let precedence = binaryPrecedence (Obj.magic op) in let isRightAssociative = (let __enum_eq_left_118 = op in let __enum_eq_right_119 = Reflaxe_ocaml_ast_OcamlExpr.Cons in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_left_118) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_right_119)) || (let __enum_eq_left_120 = op in let __enum_eq_right_121 = Reflaxe_ocaml_ast_OcamlExpr.Concat in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_left_120) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlBinop" (Obj.repr __enum_eq_right_121)) in let tempNumber = ref (0 : int) in (
+    ignore (if isRightAssociative then let __assign_122 = precedence in (
+      tempNumber := __assign_122;
+      __assign_122
+    ) else let __assign_123 = HxInt.add precedence 1 in (
+      tempNumber := __assign_123;
+      __assign_123
     ));
     ignore (pushExpression (Obj.magic work) (Obj.magic right) (!tempNumber) indentation (Obj.magic (HxRuntime.hx_null)));
-    ignore (let __array_receiver_122 = Obj.magic work in let __array_arg_0_123 = Obj.magic (let __enum_arg_127 = (let __string_part_124 = " " in let __string_part_125 = HxString.toStdString (binaryOperatorText (Obj.magic op)) in let __string_part_126 = " " in (__string_part_124 ^ __string_part_125) ^ __string_part_126 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_127)) in HxArray.push __array_receiver_122 __array_arg_0_123);
+    ignore (let __array_receiver_124 = Obj.magic work in let __array_arg_0_125 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_129 = (let __string_part_126 = " " in let __string_part_127 = HxString.toStdString (binaryOperatorText (Obj.magic op)) in let __string_part_128 = " " in (__string_part_126 ^ __string_part_127) ^ __string_part_128 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_129))))) in HxArray.push __array_receiver_124 __array_arg_0_125);
     let tempNumber1 = ref (0 : int) in (
-      ignore (if isRightAssociative then let __assign_128 = HxInt.add precedence 1 in (
-        tempNumber1 := __assign_128;
-        __assign_128
-      ) else let __assign_129 = precedence in (
-        tempNumber1 := __assign_129;
-        __assign_129
+      ignore (if isRightAssociative then let __assign_130 = HxInt.add precedence 1 in (
+        tempNumber1 := __assign_130;
+        __assign_130
+      ) else let __assign_131 = precedence in (
+        tempNumber1 := __assign_131;
+        __assign_131
       ));
       pushExpression (Obj.magic work) (Obj.magic left) (!tempNumber1) indentation (Obj.magic (HxRuntime.hx_null))
     )
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EUnop (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let op = Obj.magic _g in let inner = Obj.magic _g1 in match op with
     | Reflaxe_ocaml_ast_OcamlExpr.Not -> ignore ((
-      ignore (let __array_receiver_130 = Obj.magic work in let __array_arg_0_131 = Obj.magic (let __enum_arg_132 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_132)) in HxArray.push __array_receiver_130 __array_arg_0_131);
+      ignore (let __array_receiver_132 = Obj.magic work in let __array_arg_0_133 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_134 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_134))))) in HxArray.push __array_receiver_132 __array_arg_0_133);
       ignore (pushExpression (Obj.magic work) (Obj.magic inner) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-      let __array_receiver_133 = Obj.magic work in let __array_arg_0_134 = Obj.magic (let __enum_arg_135 = ("not (" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_135)) in HxArray.push __array_receiver_133 __array_arg_0_134
+      let __array_receiver_135 = Obj.magic work in let __array_arg_0_136 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_137 = ("not (" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_137))))) in HxArray.push __array_receiver_135 __array_arg_0_136
     ))
     | Reflaxe_ocaml_ast_OcamlExpr.Neg | Reflaxe_ocaml_ast_OcamlExpr.NegF | Reflaxe_ocaml_ast_OcamlExpr.Deref -> ignore (let tempString2 = ref (HxString.hx_null_string : string) in (
       ignore (match op with
-        | Reflaxe_ocaml_ast_OcamlExpr.Not -> let __assign_136 = "not " in (
-          tempString2 := __assign_136;
-          __assign_136
-        )
-        | Reflaxe_ocaml_ast_OcamlExpr.Neg -> let __assign_137 = "-" in (
-          tempString2 := __assign_137;
-          __assign_137
-        )
-        | Reflaxe_ocaml_ast_OcamlExpr.NegF -> let __assign_138 = "-." in (
+        | Reflaxe_ocaml_ast_OcamlExpr.Not -> let __assign_138 = "not " in (
           tempString2 := __assign_138;
           __assign_138
         )
-        | Reflaxe_ocaml_ast_OcamlExpr.Deref -> let __assign_139 = "!" in (
+        | Reflaxe_ocaml_ast_OcamlExpr.Neg -> let __assign_139 = "-" in (
           tempString2 := __assign_139;
           __assign_139
+        )
+        | Reflaxe_ocaml_ast_OcamlExpr.NegF -> let __assign_140 = "-." in (
+          tempString2 := __assign_140;
+          __assign_140
+        )
+        | Reflaxe_ocaml_ast_OcamlExpr.Deref -> let __assign_141 = "!" in (
+          tempString2 := __assign_141;
+          __assign_141
         ));
       let prefix = !tempString2 in let needsParens = needsParensAfterPrefix (Obj.magic inner) in let tempNumber2 = ref (0 : int) in (
-        ignore (if needsParens then let __assign_140 = 0 in (
-          tempNumber2 := __assign_140;
-          __assign_140
-        ) else if let __enum_eq_left_141 = op in let __enum_eq_right_142 = Reflaxe_ocaml_ast_OcamlExpr.Deref in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlUnop" (Obj.repr __enum_eq_left_141) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlUnop" (Obj.repr __enum_eq_right_142) then let __assign_143 = 90 in (
-          tempNumber2 := __assign_143;
-          __assign_143
-        ) else let __assign_144 = 40 in (
-          tempNumber2 := __assign_144;
-          __assign_144
+        ignore (if needsParens then let __assign_142 = 0 in (
+          tempNumber2 := __assign_142;
+          __assign_142
+        ) else if let __enum_eq_left_143 = op in let __enum_eq_right_144 = Reflaxe_ocaml_ast_OcamlExpr.Deref in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlUnop" (Obj.repr __enum_eq_left_143) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlUnop" (Obj.repr __enum_eq_right_144) then let __assign_145 = 90 in (
+          tempNumber2 := __assign_145;
+          __assign_145
+        ) else let __assign_146 = 40 in (
+          tempNumber2 := __assign_146;
+          __assign_146
         ));
         ignore (pushExpression (Obj.magic work) (Obj.magic inner) (!tempNumber2) indentation needsParens);
-        let __array_receiver_145 = Obj.magic work in let __array_arg_0_146 = Obj.magic (let __enum_arg_147 = (prefix : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_147)) in HxArray.push __array_receiver_145 __array_arg_0_146
+        let __array_receiver_147 = Obj.magic work in let __array_arg_0_148 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_149 = (prefix : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_149))))) in HxArray.push __array_receiver_147 __array_arg_0_148
       )
     )))
   | Reflaxe_ocaml_ast_OcamlExpr.EIf (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let thenExpression = Obj.magic _g1 in let elseExpression = Obj.magic _g2 in (
     ignore (pushExpression (Obj.magic work) (Obj.magic elseExpression) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    ignore (let __array_receiver_148 = Obj.magic work in let __array_arg_0_149 = Obj.magic (let __enum_arg_150 = (" else " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_150)) in HxArray.push __array_receiver_148 __array_arg_0_149);
+    ignore (let __array_receiver_150 = Obj.magic work in let __array_arg_0_151 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_152 = (" else " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_152))))) in HxArray.push __array_receiver_150 __array_arg_0_151);
     ignore (pushExpression (Obj.magic work) (Obj.magic thenExpression) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    ignore (let __array_receiver_151 = Obj.magic work in let __array_arg_0_152 = Obj.magic (let __enum_arg_153 = (" then " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_153)) in HxArray.push __array_receiver_151 __array_arg_0_152);
+    ignore (let __array_receiver_153 = Obj.magic work in let __array_arg_0_154 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_155 = (" then " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_155))))) in HxArray.push __array_receiver_153 __array_arg_0_154);
     ignore (pushExpression (Obj.magic work) (Obj.magic condition) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_154 = Obj.magic work in let __array_arg_0_155 = Obj.magic (let __enum_arg_156 = ("if " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_156)) in HxArray.push __array_receiver_154 __array_arg_0_155
+    let __array_receiver_156 = Obj.magic work in let __array_arg_0_157 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_158 = ("if " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_158))))) in HxArray.push __array_receiver_156 __array_arg_0_157
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EMatch (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let scrutinee = Obj.magic _g in let cases = Obj.magic _g1 in (
     ignore (pushMatchCases (Obj.magic self) (Obj.magic work) (Obj.magic cases) indentation);
-    ignore (let __array_receiver_157 = Obj.magic work in let __array_arg_0_158 = Obj.magic (let __enum_arg_159 = (" with\n" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_159)) in HxArray.push __array_receiver_157 __array_arg_0_158);
+    ignore (let __array_receiver_159 = Obj.magic work in let __array_arg_0_160 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_161 = (" with\n" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_161))))) in HxArray.push __array_receiver_159 __array_arg_0_160);
     ignore (pushExpression (Obj.magic work) (Obj.magic scrutinee) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_160 = Obj.magic work in let __array_arg_0_161 = Obj.magic (let __enum_arg_162 = ("match " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_162)) in HxArray.push __array_receiver_160 __array_arg_0_161
+    let __array_receiver_162 = Obj.magic work in let __array_arg_0_163 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_164 = ("match " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_164))))) in HxArray.push __array_receiver_162 __array_arg_0_163
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.ETry (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let body = Obj.magic _g in let cases = Obj.magic _g1 in (
     ignore (pushMatchCases (Obj.magic self) (Obj.magic work) (Obj.magic cases) indentation);
-    ignore (let __array_receiver_163 = Obj.magic work in let __array_arg_0_164 = Obj.magic (let __enum_arg_165 = (" with\n" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_165)) in HxArray.push __array_receiver_163 __array_arg_0_164);
+    ignore (let __array_receiver_165 = Obj.magic work in let __array_arg_0_166 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_167 = (" with\n" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_167))))) in HxArray.push __array_receiver_165 __array_arg_0_166);
     ignore (pushExpression (Obj.magic work) (Obj.magic body) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_166 = Obj.magic work in let __array_arg_0_167 = Obj.magic (let __enum_arg_168 = ("try " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_168)) in HxArray.push __array_receiver_166 __array_arg_0_167
+    let __array_receiver_168 = Obj.magic work in let __array_arg_0_169 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_170 = ("try " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_170))))) in HxArray.push __array_receiver_168 __array_arg_0_169
   ))
-  | Reflaxe_ocaml_ast_OcamlExpr.ESeq _p0 -> ignore (let _g = Obj.magic _p0 in let expressions = Obj.magic _g in if HxArray.length expressions = 0 then ignore (let __array_receiver_169 = Obj.magic work in let __array_arg_0_170 = Obj.magic (let __enum_arg_171 = ("()" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_171)) in HxArray.push __array_receiver_169 __array_arg_0_170) else ignore (if HxArray.length expressions = 1 then ignore (pushExpression (Obj.magic work) (Obj.magic (let __array_read_receiver_172 = expressions in let __array_read_index_173 = 0 in HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173)) 0 indentation (Obj.magic (HxRuntime.hx_null))) else ignore ((
-    ignore (let __array_receiver_174 = Obj.magic work in let __array_arg_0_175 = Obj.magic (let __enum_arg_180 = (let __string_part_177 = "\n" in let __string_part_178 = HxString.toStdString (let __call_arg_0_176 = indentation in indent __call_arg_0_176) in let __string_part_179 = ")" in (__string_part_177 ^ __string_part_178) ^ __string_part_179 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_180)) in HxArray.push __array_receiver_174 __array_arg_0_175);
+  | Reflaxe_ocaml_ast_OcamlExpr.ESeq _p0 -> ignore (let _g = Obj.magic _p0 in let expressions = Obj.magic _g in if HxArray.length expressions = 0 then ignore (let __array_receiver_171 = Obj.magic work in let __array_arg_0_172 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_173 = ("()" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_173))))) in HxArray.push __array_receiver_171 __array_arg_0_172) else ignore (if HxArray.length expressions = 1 then ignore (pushExpression (Obj.magic work) (Obj.magic (let __array_read_receiver_174 = expressions in let __array_read_index_175 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_174) __array_read_index_175))))) 0 indentation (Obj.magic (HxRuntime.hx_null))) else ignore ((
+    ignore (let __array_receiver_176 = Obj.magic work in let __array_arg_0_177 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_182 = (let __string_part_179 = "\n" in let __string_part_180 = HxString.toStdString (let __call_arg_0_178 = indentation in indent __call_arg_0_178) in let __string_part_181 = ")" in (__string_part_179 ^ __string_part_180) ^ __string_part_181 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_182))))) in HxArray.push __array_receiver_176 __array_arg_0_177);
     let index = ref (HxArray.length expressions) in while !index > 0 do ignore ((
-      ignore (let __old_181 = !index in let __new_182 = HxInt.add __old_181 (-1) in (
-        ignore (index := __new_182);
-        __old_181
+      ignore (let __old_183 = !index in let __new_184 = HxInt.add __old_183 (-1) in (
+        ignore (index := __new_184);
+        __old_183
       ));
-      ignore (pushExpression (Obj.magic work) (Obj.magic (let __array_read_receiver_183 = expressions in let __array_read_index_184 = !index in HxArray.get (Obj.magic __array_read_receiver_183) __array_read_index_184)) 0 (HxInt.add indentation 1) (Obj.magic (HxRuntime.hx_null)));
+      ignore (pushExpression (Obj.magic work) (Obj.magic (let __array_read_receiver_185 = expressions in let __array_read_index_186 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_185) __array_read_index_186))))) 0 (HxInt.add indentation 1) (Obj.magic (HxRuntime.hx_null)));
       let tempString3 = ref (HxString.hx_null_string : string) in (
-        ignore (if !index = 0 then let __assign_185 = let __string_part_187 = "(\n" in let __string_part_188 = HxString.toStdString (let __call_arg_0_186 = HxInt.add indentation 1 in indent __call_arg_0_186) in __string_part_187 ^ __string_part_188 in (
-          tempString3 := __assign_185;
-          __assign_185
-        ) else let __assign_189 = let __string_part_191 = ";\n" in let __string_part_192 = HxString.toStdString (let __call_arg_0_190 = HxInt.add indentation 1 in indent __call_arg_0_190) in __string_part_191 ^ __string_part_192 in (
-          tempString3 := __assign_189;
-          __assign_189
+        ignore (if !index = 0 then let __assign_187 = let __string_part_189 = "(\n" in let __string_part_190 = HxString.toStdString (let __call_arg_0_188 = HxInt.add indentation 1 in indent __call_arg_0_188) in __string_part_189 ^ __string_part_190 in (
+          tempString3 := __assign_187;
+          __assign_187
+        ) else let __assign_191 = let __string_part_193 = ";\n" in let __string_part_194 = HxString.toStdString (let __call_arg_0_192 = HxInt.add indentation 1 in indent __call_arg_0_192) in __string_part_193 ^ __string_part_194 in (
+          tempString3 := __assign_191;
+          __assign_191
         ));
-        let __array_receiver_193 = Obj.magic work in let __array_arg_0_194 = Obj.magic (let __enum_arg_195 = (!tempString3 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_195)) in HxArray.push __array_receiver_193 __array_arg_0_194
+        let __array_receiver_195 = Obj.magic work in let __array_arg_0_196 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_197 = (!tempString3 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_197))))) in HxArray.push __array_receiver_195 __array_arg_0_196
       )
     )) done
   ))))
   | Reflaxe_ocaml_ast_OcamlExpr.EWhile (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let condition = Obj.magic _g in let body = Obj.magic _g1 in (
-    ignore (let __array_receiver_196 = Obj.magic work in let __array_arg_0_197 = Obj.magic (let __enum_arg_198 = (" done" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_198)) in HxArray.push __array_receiver_196 __array_arg_0_197);
+    ignore (let __array_receiver_198 = Obj.magic work in let __array_arg_0_199 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_200 = (" done" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_200))))) in HxArray.push __array_receiver_198 __array_arg_0_199);
     ignore (pushExpression (Obj.magic work) (Obj.magic body) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    ignore (let __array_receiver_199 = Obj.magic work in let __array_arg_0_200 = Obj.magic (let __enum_arg_201 = (" do " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_201)) in HxArray.push __array_receiver_199 __array_arg_0_200);
+    ignore (let __array_receiver_201 = Obj.magic work in let __array_arg_0_202 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_203 = (" do " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_203))))) in HxArray.push __array_receiver_201 __array_arg_0_202);
     ignore (pushExpression (Obj.magic work) (Obj.magic condition) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_202 = Obj.magic work in let __array_arg_0_203 = Obj.magic (let __enum_arg_204 = ("while " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_204)) in HxArray.push __array_receiver_202 __array_arg_0_203
+    let __array_receiver_204 = Obj.magic work in let __array_arg_0_205 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_206 = ("while " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_206))))) in HxArray.push __array_receiver_204 __array_arg_0_205
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EList _p0 -> ignore (let _g = Obj.magic _p0 in let items = Obj.magic _g in (
-    ignore (let __array_receiver_205 = Obj.magic work in let __array_arg_0_206 = Obj.magic (let __enum_arg_207 = ("]" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_207)) in HxArray.push __array_receiver_205 __array_arg_0_206);
+    ignore (let __array_receiver_207 = Obj.magic work in let __array_arg_0_208 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_209 = ("]" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_209))))) in HxArray.push __array_receiver_207 __array_arg_0_208);
     ignore (pushExpressionArray (Obj.magic work) (Obj.magic items) ("; " : string) 0 indentation (fun _hx -> (
       ignore _hx;
       false
     )));
-    let __array_receiver_208 = Obj.magic work in let __array_arg_0_209 = Obj.magic (let __enum_arg_210 = ("[" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_210)) in HxArray.push __array_receiver_208 __array_arg_0_209
+    let __array_receiver_210 = Obj.magic work in let __array_arg_0_211 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_212 = ("[" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_212))))) in HxArray.push __array_receiver_210 __array_arg_0_211
   ))
-  | Reflaxe_ocaml_ast_OcamlExpr.ERecord _p0 -> ignore (let _g = Obj.magic _p0 in let fields = Obj.magic _g in if HxArray.length fields = 0 then ignore (let __array_receiver_211 = Obj.magic work in let __array_arg_0_212 = Obj.magic (let __enum_arg_213 = ("{}" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_213)) in HxArray.push __array_receiver_211 __array_arg_0_212) else ignore ((
-    ignore (let __array_receiver_214 = Obj.magic work in let __array_arg_0_215 = Obj.magic (let __enum_arg_216 = (" }" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_216)) in HxArray.push __array_receiver_214 __array_arg_0_215);
+  | Reflaxe_ocaml_ast_OcamlExpr.ERecord _p0 -> ignore (let _g = Obj.magic _p0 in let fields = Obj.magic _g in if HxArray.length fields = 0 then ignore (let __array_receiver_213 = Obj.magic work in let __array_arg_0_214 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_215 = ("{}" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_215))))) in HxArray.push __array_receiver_213 __array_arg_0_214) else ignore ((
+    ignore (let __array_receiver_216 = Obj.magic work in let __array_arg_0_217 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_218 = (" }" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_218))))) in HxArray.push __array_receiver_216 __array_arg_0_217);
     let index = ref (HxArray.length fields) in (
       ignore (while !index > 0 do ignore ((
-        ignore (let __old_217 = !index in let __new_218 = HxInt.add __old_217 (-1) in (
-          ignore (index := __new_218);
-          __old_217
+        ignore (let __old_219 = !index in let __new_220 = HxInt.add __old_219 (-1) in (
+          ignore (index := __new_220);
+          __old_219
         ));
-        ignore (if !index < HxInt.sub (HxArray.length fields) 1 then ignore (let __array_receiver_219 = Obj.magic work in let __array_arg_0_220 = Obj.magic (let __enum_arg_221 = ("; " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_221)) in HxArray.push __array_receiver_219 __array_arg_0_220) else ());
-        let field = let __array_read_receiver_222 = fields in let __array_read_index_223 = !index in HxArray.get (Obj.magic __array_read_receiver_222) __array_read_index_223 in (
-          ignore (pushExpression (Obj.magic work) (Obj.magic (let __structural_receiver_224 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_224 "value")))) 0 indentation (needsDelimitedElementParens (Obj.magic (let __structural_receiver_225 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_225 "value"))))));
-          let __array_receiver_226 = Obj.magic work in let __array_arg_0_227 = Obj.magic (let __enum_arg_230 = (let __string_part_228 = HxString.toStdString (Obj.obj (HxAnon.get field "name")) in let __string_part_229 = " = " in __string_part_228 ^ __string_part_229 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_230)) in HxArray.push __array_receiver_226 __array_arg_0_227
+        ignore (if !index < HxInt.sub (HxArray.length fields) 1 then ignore (let __array_receiver_221 = Obj.magic work in let __array_arg_0_222 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_223 = ("; " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_223))))) in HxArray.push __array_receiver_221 __array_arg_0_222) else ());
+        let field = let __array_read_receiver_224 = fields in let __array_read_index_225 = !index in HxArray.get (Obj.magic __array_read_receiver_224) __array_read_index_225 in (
+          ignore (pushExpression (Obj.magic work) (Obj.magic (let __structural_receiver_226 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_226 "value")))) 0 indentation (needsDelimitedElementParens (Obj.magic (let __structural_receiver_227 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_227 "value"))))));
+          let __array_receiver_228 = Obj.magic work in let __array_arg_0_229 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_232 = (let __string_part_230 = HxString.toStdString (Obj.obj (HxAnon.get field "name")) in let __string_part_231 = " = " in __string_part_230 ^ __string_part_231 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_232))))) in HxArray.push __array_receiver_228 __array_arg_0_229
         )
       )) done);
-      let __array_receiver_231 = Obj.magic work in let __array_arg_0_232 = Obj.magic (let __enum_arg_233 = ("{ " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_233)) in HxArray.push __array_receiver_231 __array_arg_0_232
+      let __array_receiver_233 = Obj.magic work in let __array_arg_0_234 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_235 = ("{ " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_235))))) in HxArray.push __array_receiver_233 __array_arg_0_234
     )
   )))
   | Reflaxe_ocaml_ast_OcamlExpr.EField (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let owner = Obj.magic _g in let field = (_g1 : string) in (
-    ignore (let __array_receiver_234 = Obj.magic work in let __array_arg_0_235 = Obj.magic (let __enum_arg_236 = ("." ^ HxString.toStdString field : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_236)) in HxArray.push __array_receiver_234 __array_arg_0_235);
+    ignore (let __array_receiver_236 = Obj.magic work in let __array_arg_0_237 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_238 = ("." ^ HxString.toStdString field : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_238))))) in HxArray.push __array_receiver_236 __array_arg_0_237);
     pushExpression (Obj.magic work) (Obj.magic owner) 90 indentation (Obj.magic (HxRuntime.hx_null))
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EAssign (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let left = Obj.magic _g1 in let right = Obj.magic _g2 in (
     ignore (pushExpression (Obj.magic work) (Obj.magic right) 6 indentation (Obj.magic (HxRuntime.hx_null)));
     let tempString4 = ref (HxString.hx_null_string : string) in (
       ignore (match op with
-        | Reflaxe_ocaml_ast_OcamlAssignOp.RefSet -> let __assign_237 = " := " in (
-          tempString4 := __assign_237;
-          __assign_237
+        | Reflaxe_ocaml_ast_OcamlAssignOp.RefSet -> let __assign_239 = " := " in (
+          tempString4 := __assign_239;
+          __assign_239
         )
-        | Reflaxe_ocaml_ast_OcamlAssignOp.FieldSet -> let __assign_238 = " <- " in (
-          tempString4 := __assign_238;
-          __assign_238
+        | Reflaxe_ocaml_ast_OcamlAssignOp.FieldSet -> let __assign_240 = " <- " in (
+          tempString4 := __assign_240;
+          __assign_240
         ));
-      ignore (let __array_receiver_239 = Obj.magic work in let __array_arg_0_240 = Obj.magic (let __enum_arg_241 = (!tempString4 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_241)) in HxArray.push __array_receiver_239 __array_arg_0_240);
+      ignore (let __array_receiver_241 = Obj.magic work in let __array_arg_0_242 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_243 = (!tempString4 : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_243))))) in HxArray.push __array_receiver_241 __array_arg_0_242);
       pushExpression (Obj.magic work) (Obj.magic left) 6 indentation (Obj.magic (HxRuntime.hx_null))
     )
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.ETuple _p0 -> ignore (let _g = Obj.magic _p0 in let items = Obj.magic _g in (
-    ignore (let __array_receiver_242 = Obj.magic work in let __array_arg_0_243 = Obj.magic (let __enum_arg_244 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_244)) in HxArray.push __array_receiver_242 __array_arg_0_243);
+    ignore (let __array_receiver_244 = Obj.magic work in let __array_arg_0_245 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_246 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_246))))) in HxArray.push __array_receiver_244 __array_arg_0_245);
     ignore (pushExpressionArray (Obj.magic work) (Obj.magic items) (", " : string) 0 indentation needsDelimitedElementParens);
-    let __array_receiver_245 = Obj.magic work in let __array_arg_0_246 = Obj.magic (let __enum_arg_247 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_247)) in HxArray.push __array_receiver_245 __array_arg_0_246
+    let __array_receiver_247 = Obj.magic work in let __array_arg_0_248 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_249 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_249))))) in HxArray.push __array_receiver_247 __array_arg_0_248
   ))
   | Reflaxe_ocaml_ast_OcamlExpr.EAnnot (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let hx_type = Obj.magic _g1 in (
-    ignore (let __array_receiver_248 = Obj.magic work in let __array_arg_0_249 = Obj.magic (let __enum_arg_250 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_250)) in HxArray.push __array_receiver_248 __array_arg_0_249);
-    ignore (let __array_receiver_251 = Obj.magic work in let __array_arg_0_252 = Obj.magic (let __enum_arg_253 = (printType (Obj.magic self) (Obj.magic hx_type) : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_253)) in HxArray.push __array_receiver_251 __array_arg_0_252);
-    ignore (let __array_receiver_254 = Obj.magic work in let __array_arg_0_255 = Obj.magic (let __enum_arg_256 = (" : " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_256)) in HxArray.push __array_receiver_254 __array_arg_0_255);
+    ignore (let __array_receiver_250 = Obj.magic work in let __array_arg_0_251 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_252 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_252))))) in HxArray.push __array_receiver_250 __array_arg_0_251);
+    ignore (let __array_receiver_253 = Obj.magic work in let __array_arg_0_254 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_255 = (printType (Obj.magic self) (Obj.magic hx_type) : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_255))))) in HxArray.push __array_receiver_253 __array_arg_0_254);
+    ignore (let __array_receiver_256 = Obj.magic work in let __array_arg_0_257 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_258 = (" : " : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_258))))) in HxArray.push __array_receiver_256 __array_arg_0_257);
     ignore (pushExpression (Obj.magic work) (Obj.magic inner) 0 indentation (Obj.magic (HxRuntime.hx_null)));
-    let __array_receiver_257 = Obj.magic work in let __array_arg_0_258 = Obj.magic (let __enum_arg_259 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_259)) in HxArray.push __array_receiver_257 __array_arg_0_258
+    let __array_receiver_259 = Obj.magic work in let __array_arg_0_260 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_261 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_261))))) in HxArray.push __array_receiver_259 __array_arg_0_260
   ))))
 
 let printExprCtx = fun self (e : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) (ctxPrec : int) (indentLevel : int) -> let buffer = Obj.magic (StringBuf.create ()) in let work = Obj.magic (let __arr_20 = HxArray.create () in (
-  ignore (HxArray.push __arr_20 (let __enum_arg_21 = Obj.magic e in let __enum_arg_22 = ctxPrec in let __enum_arg_23 = indentLevel in EmitExpression (Stdlib.Sys.opaque_identity __enum_arg_21, __enum_arg_22, __enum_arg_23)));
+  ignore (HxArray.push __arr_20 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_21 = Obj.magic e in let __enum_arg_22 = ctxPrec in let __enum_arg_23 = indentLevel in EmitExpression (Stdlib.Sys.opaque_identity __enum_arg_21, __enum_arg_22, __enum_arg_23)))))));
   __arr_20
 )) in (
-  ignore (while HxArray.length work > 0 do ignore (let next = let __array_receiver_24 = Obj.magic work in HxArray.pop __array_receiver_24 () in (
+  ignore (while HxArray.length work > 0 do ignore (let next = let __array_receiver_24 = Obj.magic work in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (HxArray.pop __array_receiver_24 ())))) in (
     ignore (if next == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST printer lost a queued expression") ["Dynamic"] else ());
     match let __enum_idx_39 = next in if __enum_idx_39 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_39 with
       | EmitText _ -> 0
@@ -1177,9 +1177,9 @@ let printExprCtx = fun self (e : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) (ctxPrec
         | _ -> failwith "Unexpected enum parameter" in let _g2 = let __enum_param_32 = next in if __enum_param_32 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_32 with
         | EmitExpression (_, _, __enum_param_31) -> __enum_param_31
         | _ -> failwith "Unexpected enum parameter" in let expression = Obj.magic _g in let contextPrecedence = _g1 in let indentation = _g2 in let needsContextParens = exprPrec (Obj.magic self) (Obj.magic expression) < contextPrecedence in (
-        ignore (if needsContextParens then ignore (let __array_receiver_33 = Obj.magic work in let __array_arg_0_34 = Obj.magic (let __enum_arg_35 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_35)) in HxArray.push __array_receiver_33 __array_arg_0_34) else ());
+        ignore (if needsContextParens then ignore (let __array_receiver_33 = Obj.magic work in let __array_arg_0_34 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_35 = (")" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_35))))) in HxArray.push __array_receiver_33 __array_arg_0_34) else ());
         ignore (pushExpressionContent (Obj.magic self) (Obj.magic work) (Obj.magic expression) contextPrecedence indentation);
-        if needsContextParens then ignore (let __array_receiver_36 = Obj.magic work in let __array_arg_0_37 = Obj.magic (let __enum_arg_38 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_38)) in HxArray.push __array_receiver_36 __array_arg_0_37) else ()
+        if needsContextParens then ignore (let __array_receiver_36 = Obj.magic work in let __array_arg_0_37 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast._OcamlASTPrinter.OcamlExpressionPrintWork" (Obj.repr (Obj.magic (let __enum_arg_38 = ("(" : string) in EmitText (Stdlib.Sys.opaque_identity __enum_arg_38))))) in HxArray.push __array_receiver_36 __array_arg_0_37) else ()
       ))
       | _ -> ignore ()
   )) done);
@@ -1190,111 +1190,111 @@ let printExpr = fun self (expr : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) -> print
 
 let printVariantConstructors = fun self (constructors : Obj.t HxArray.t) (indentLevel : int) -> (try let _gthis = Obj.magic self in (
   ignore (if HxArray.length constructors = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "|")) else ());
-  let indent0 = let __call_arg_0_474 = indentLevel in indent __call_arg_0_474 in let parts = Obj.magic (let __array_receiver_475 = Obj.magic constructors in let __array_arg_0_476 = fun c -> (try (
-    ignore (if HxArray.length (Obj.obj (HxAnon.get c "args")) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_477 = HxString.toStdString indent0 in let __string_part_478 = "| " in let __string_part_479 = HxString.toStdString (Obj.obj (HxAnon.get c "name")) in (__string_part_477 ^ __string_part_478) ^ __string_part_479))) else ());
+  let indent0 = let __call_arg_0_491 = indentLevel in indent __call_arg_0_491 in let parts = Obj.magic (let __array_receiver_492 = Obj.magic constructors in let __array_arg_0_493 = fun c -> (try (
+    ignore (if HxArray.length (Obj.obj (HxAnon.get c "args")) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_494 = HxString.toStdString indent0 in let __string_part_495 = "| " in let __string_part_496 = HxString.toStdString (Obj.obj (HxAnon.get c "name")) in (__string_part_494 ^ __string_part_495) ^ __string_part_496))) else ());
     let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if HxArray.length (Obj.obj (HxAnon.get c "args")) = 1 then let __assign_480 = (printTypeCtx (Obj.magic _gthis) (Obj.magic (let __array_read_receiver_481 = Obj.obj (HxAnon.get c "args") in let __array_read_index_482 = 0 in HxArray.get (Obj.magic __array_read_receiver_481) __array_read_index_482)) 2 : string) in (
-        tempString := __assign_480;
-        __assign_480
-      ) else let __assign_483 = (HxArray.join (let __array_receiver_484 = Obj.magic (Obj.obj (HxAnon.get c "args")) in let __array_arg_0_485 = fun a -> printTypeCtx (Obj.magic _gthis) (Obj.magic a) 2 in HxArray.map __array_receiver_484 __array_arg_0_485) " * " (fun x -> x) : string) in (
-        tempString := __assign_483;
-        __assign_483
+      ignore (if HxArray.length (Obj.obj (HxAnon.get c "args")) = 1 then let __assign_497 = (printTypeCtx (Obj.magic _gthis) (Obj.magic (let __array_read_receiver_498 = Obj.obj (HxAnon.get c "args") in let __array_read_index_499 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_498) __array_read_index_499))))) 2 : string) in (
+        tempString := __assign_497;
+        __assign_497
+      ) else let __assign_500 = (HxArray.join (let __array_receiver_501 = Obj.magic (Obj.obj (HxAnon.get c "args")) in let __array_arg_0_502 = fun a -> printTypeCtx (Obj.magic _gthis) (Obj.magic a) 2 in HxArray.map __array_receiver_501 (fun __arr_map_x_503 -> let __arr_map_arg_504 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __arr_map_x_503)) in __array_arg_0_502 __arr_map_arg_504)) " * " (HxString.toStdString) : string) in (
+        tempString := __assign_500;
+        __assign_500
       ));
-      let args = (!tempString : string) in let __string_part_486 = HxString.toStdString indent0 in let __string_part_487 = "| " in let __string_part_488 = HxString.toStdString (Obj.obj (HxAnon.get c "name")) in let __string_part_489 = " of " in let __string_part_490 = HxString.toStdString args in (((__string_part_486 ^ __string_part_487) ^ __string_part_488) ^ __string_part_489) ^ __string_part_490
+      let args = (!tempString : string) in let __string_part_505 = HxString.toStdString indent0 in let __string_part_506 = "| " in let __string_part_507 = HxString.toStdString (Obj.obj (HxAnon.get c "name")) in let __string_part_508 = " of " in let __string_part_509 = HxString.toStdString args in (((__string_part_505 ^ __string_part_506) ^ __string_part_507) ^ __string_part_508) ^ __string_part_509
     )
   ) with
-    | HxRuntime.Hx_return __ret_491 -> (Obj.obj __ret_491 : string) : string) in HxArray.map __array_receiver_475 __array_arg_0_476) in let __string_part_492 = "\n" in let __string_part_493 = HxString.toStdString (HxArray.join parts "\n" (fun x -> x)) in __string_part_492 ^ __string_part_493
+    | HxRuntime.Hx_return __ret_510 -> (Obj.obj __ret_510 : string) : string) in HxArray.map __array_receiver_492 __array_arg_0_493) in let __string_part_511 = "\n" in let __string_part_512 = HxString.toStdString (HxArray.join parts "\n" (HxString.toStdString)) in __string_part_511 ^ __string_part_512
 ) with
-  | HxRuntime.Hx_return __ret_494 -> (Obj.obj __ret_494 : string) : string)
+  | HxRuntime.Hx_return __ret_513 -> (Obj.obj __ret_513 : string) : string)
 
 let printTypeDecls = fun self (decls : Obj.t HxArray.t) (isRec : bool) -> let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if isRec then let __assign_436 = " rec" in (
-    tempString := __assign_436;
-    __assign_436
-  ) else let __assign_437 = "" in (
-    tempString := __assign_437;
-    __assign_437
+  ignore (if isRec then let __assign_453 = " rec" in (
+    tempString := __assign_453;
+    __assign_453
+  ) else let __assign_454 = "" in (
+    tempString := __assign_454;
+    __assign_454
   ));
-  let recStr = !tempString in let parts = Obj.magic (let __represented_array_438 = HxArray.create () in __represented_array_438) in let _g = ref 0 in let _g1 = HxArray.length decls in (
-    ignore (while !_g < _g1 do ignore (let i = let __old_439 = !_g in let __new_440 = HxInt.add __old_439 1 in (
-      ignore (_g := __new_440);
-      __old_439
-    ) in let d = let __array_read_receiver_441 = decls in let __array_read_index_442 = i in HxArray.get (Obj.magic __array_read_receiver_441) __array_read_index_442 in let tempString1 = ref (HxString.hx_null_string : string) in (
-      ignore (if i = 0 then let __assign_443 = "type" ^ HxString.toStdString recStr in (
-        tempString1 := __assign_443;
-        __assign_443
-      ) else let __assign_444 = "and" in (
-        tempString1 := __assign_444;
-        __assign_444
+  let recStr = !tempString in let parts = Obj.magic (let __represented_array_455 = HxArray.create () in __represented_array_455) in let _g = ref 0 in let _g1 = HxArray.length decls in (
+    ignore (while !_g < _g1 do ignore (let i = let __old_456 = !_g in let __new_457 = HxInt.add __old_456 1 in (
+      ignore (_g := __new_457);
+      __old_456
+    ) in let d = let __array_read_receiver_458 = decls in let __array_read_index_459 = i in HxArray.get (Obj.magic __array_read_receiver_458) __array_read_index_459 in let tempString1 = ref (HxString.hx_null_string : string) in (
+      ignore (if i = 0 then let __assign_460 = "type" ^ HxString.toStdString recStr in (
+        tempString1 := __assign_460;
+        __assign_460
+      ) else let __assign_461 = "and" in (
+        tempString1 := __assign_461;
+        __assign_461
       ));
       let headKw = !tempString1 in let tempString2 = ref (HxString.hx_null_string : string) in (
         ignore (let _g2 = HxArray.length (Obj.obj (HxAnon.get d "params")) in match _g2 with
-          | 0 -> let __assign_451 = "" in (
-            tempString2 := __assign_451;
-            __assign_451
+          | 0 -> let __assign_468 = "" in (
+            tempString2 := __assign_468;
+            __assign_468
           )
-          | 1 -> let __assign_452 = let __string_part_455 = "'" in let __string_part_456 = HxString.toStdString (let __array_read_receiver_453 = Obj.obj (HxAnon.get d "params") in let __array_read_index_454 = 0 in HxArray.get (Obj.magic __array_read_receiver_453) __array_read_index_454) in let __string_part_457 = " " in (__string_part_455 ^ __string_part_456) ^ __string_part_457 in (
-            tempString2 := __assign_452;
-            __assign_452
+          | 1 -> let __assign_469 = let __string_part_472 = "'" in let __string_part_473 = HxString.toStdString (let __array_read_receiver_470 = Obj.obj (HxAnon.get d "params") in let __array_read_index_471 = 0 in HxArray.get (Obj.magic __array_read_receiver_470) __array_read_index_471) in let __string_part_474 = " " in (__string_part_472 ^ __string_part_473) ^ __string_part_474 in (
+            tempString2 := __assign_469;
+            __assign_469
           )
-          | _ -> let __assign_445 = let __string_part_448 = "(" in let __string_part_449 = HxString.toStdString (HxArray.join (let __array_receiver_446 = Obj.magic (Obj.obj (HxAnon.get d "params")) in let __array_arg_0_447 = fun p -> "'" ^ HxString.toStdString p in HxArray.map __array_receiver_446 __array_arg_0_447) ", " (fun x -> x)) in let __string_part_450 = ") " in (__string_part_448 ^ __string_part_449) ^ __string_part_450 in (
-            tempString2 := __assign_445;
-            __assign_445
+          | _ -> let __assign_462 = let __string_part_465 = "(" in let __string_part_466 = HxString.toStdString (HxArray.join (let __array_receiver_463 = Obj.magic (Obj.obj (HxAnon.get d "params")) in let __array_arg_0_464 = fun p -> "'" ^ HxString.toStdString p in HxArray.map __array_receiver_463 __array_arg_0_464) ", " (HxString.toStdString)) in let __string_part_467 = ") " in (__string_part_465 ^ __string_part_466) ^ __string_part_467 in (
+            tempString2 := __assign_462;
+            __assign_462
           ));
         let params = !tempString2 in let tempString3 = ref (HxString.hx_null_string : string) in (
           ignore (let _g2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeDeclKind" (HxAnon.get d "kind"))) in match _g2 with
-            | Reflaxe_ocaml_ast_OcamlTypeDeclKind.Alias _p0 -> let _g3 = Obj.magic _p0 in let t = Obj.magic _g3 in let __assign_458 = (printType (Obj.magic self) (Obj.magic t) : string) in (
-              tempString3 := __assign_458;
-              __assign_458
+            | Reflaxe_ocaml_ast_OcamlTypeDeclKind.Alias _p0 -> let _g3 = Obj.magic _p0 in let t = Obj.magic _g3 in let __assign_475 = (printType (Obj.magic self) (Obj.magic t) : string) in (
+              tempString3 := __assign_475;
+              __assign_475
             )
-            | Reflaxe_ocaml_ast_OcamlTypeDeclKind.Record _p0 -> let _g3 = Obj.magic _p0 in let fields = Obj.magic _g3 in let __assign_459 = (printType (Obj.magic self) (Obj.magic (let __enum_arg_460 = Obj.magic fields in Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord (Stdlib.Sys.opaque_identity __enum_arg_460))) : string) in (
-              tempString3 := __assign_459;
-              __assign_459
+            | Reflaxe_ocaml_ast_OcamlTypeDeclKind.Record _p0 -> let _g3 = Obj.magic _p0 in let fields = Obj.magic _g3 in let __assign_476 = (printType (Obj.magic self) (Obj.magic (let __enum_arg_477 = Obj.magic fields in Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord (Stdlib.Sys.opaque_identity __enum_arg_477))) : string) in (
+              tempString3 := __assign_476;
+              __assign_476
             )
-            | Reflaxe_ocaml_ast_OcamlTypeDeclKind.Variant _p0 -> let _g3 = Obj.magic _p0 in let constructors = Obj.magic _g3 in let __assign_461 = (printVariantConstructors (Obj.magic self) (Obj.magic constructors) 0 : string) in (
-              tempString3 := __assign_461;
-              __assign_461
+            | Reflaxe_ocaml_ast_OcamlTypeDeclKind.Variant _p0 -> let _g3 = Obj.magic _p0 in let constructors = Obj.magic _g3 in let __assign_478 = (printVariantConstructors (Obj.magic self) (Obj.magic constructors) 0 : string) in (
+              tempString3 := __assign_478;
+              __assign_478
             ));
           let rhs = (!tempString3 : string) in let tempString4 = ref (HxString.hx_null_string : string) in (
-            ignore (if let __call_arg_0_462 = rhs in let __call_arg_1_463 = "\n" in StringTools.startsWith __call_arg_0_462 __call_arg_1_463 then let __assign_464 = " =" in (
-              tempString4 := __assign_464;
-              __assign_464
-            ) else let __assign_465 = " = " in (
-              tempString4 := __assign_465;
-              __assign_465
+            ignore (if let __call_arg_0_479 = rhs in let __call_arg_1_480 = "\n" in StringTools.startsWith __call_arg_0_479 __call_arg_1_480 then let __assign_481 = " =" in (
+              tempString4 := __assign_481;
+              __assign_481
+            ) else let __assign_482 = " = " in (
+              tempString4 := __assign_482;
+              __assign_482
             ));
-            let eqSep = !tempString4 in let __array_receiver_466 = Obj.magic parts in let __array_arg_0_467 = (let __string_part_468 = HxString.toStdString headKw in let __string_part_469 = " " in let __string_part_470 = HxString.toStdString params in let __string_part_471 = HxString.toStdString (Obj.obj (HxAnon.get d "name")) in let __string_part_472 = HxString.toStdString eqSep in let __string_part_473 = HxString.toStdString rhs in ((((__string_part_468 ^ __string_part_469) ^ __string_part_470) ^ __string_part_471) ^ __string_part_472) ^ __string_part_473 : string) in HxArray.push __array_receiver_466 __array_arg_0_467
+            let eqSep = !tempString4 in let __array_receiver_483 = Obj.magic parts in let __array_arg_0_484 = (let __string_part_485 = HxString.toStdString headKw in let __string_part_486 = " " in let __string_part_487 = HxString.toStdString params in let __string_part_488 = HxString.toStdString (Obj.obj (HxAnon.get d "name")) in let __string_part_489 = HxString.toStdString eqSep in let __string_part_490 = HxString.toStdString rhs in ((((__string_part_485 ^ __string_part_486) ^ __string_part_487) ^ __string_part_488) ^ __string_part_489) ^ __string_part_490 : string) in HxArray.push __array_receiver_483 __array_arg_0_484
           )
         )
       )
     )) done);
-    HxArray.join parts "\n" (fun x -> x)
+    HxArray.join parts "\n" (HxString.toStdString)
   )
 )
 
 let printLetBindings = fun self (bindings : Obj.t HxArray.t) (isRec : bool) -> let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if isRec then let __assign_495 = " rec" in (
-    tempString := __assign_495;
-    __assign_495
-  ) else let __assign_496 = "" in (
-    tempString := __assign_496;
-    __assign_496
+  ignore (if isRec then let __assign_514 = " rec" in (
+    tempString := __assign_514;
+    __assign_514
+  ) else let __assign_515 = "" in (
+    tempString := __assign_515;
+    __assign_515
   ));
-  let recStr = !tempString in let parts = Obj.magic (let __represented_array_497 = HxArray.create () in __represented_array_497) in let _g = ref 0 in let _g1 = HxArray.length bindings in (
-    ignore (while !_g < _g1 do ignore (let i = let __old_498 = !_g in let __new_499 = HxInt.add __old_498 1 in (
-      ignore (_g := __new_499);
-      __old_498
-    ) in let b = let __array_read_receiver_500 = bindings in let __array_read_index_501 = i in HxArray.get (Obj.magic __array_read_receiver_500) __array_read_index_501 in let tempString1 = ref (HxString.hx_null_string : string) in (
-      ignore (if i = 0 then let __assign_502 = "let" ^ HxString.toStdString recStr in (
-        tempString1 := __assign_502;
-        __assign_502
-      ) else let __assign_503 = "and" in (
-        tempString1 := __assign_503;
-        __assign_503
+  let recStr = !tempString in let parts = Obj.magic (let __represented_array_516 = HxArray.create () in __represented_array_516) in let _g = ref 0 in let _g1 = HxArray.length bindings in (
+    ignore (while !_g < _g1 do ignore (let i = let __old_517 = !_g in let __new_518 = HxInt.add __old_517 1 in (
+      ignore (_g := __new_518);
+      __old_517
+    ) in let b = let __array_read_receiver_519 = bindings in let __array_read_index_520 = i in HxArray.get (Obj.magic __array_read_receiver_519) __array_read_index_520 in let tempString1 = ref (HxString.hx_null_string : string) in (
+      ignore (if i = 0 then let __assign_521 = "let" ^ HxString.toStdString recStr in (
+        tempString1 := __assign_521;
+        __assign_521
+      ) else let __assign_522 = "and" in (
+        tempString1 := __assign_522;
+        __assign_522
       ));
-      let headKw = !tempString1 in let __array_receiver_504 = Obj.magic parts in let __array_arg_0_505 = (let __string_part_506 = HxString.toStdString headKw in let __string_part_507 = " " in let __string_part_508 = HxString.toStdString (Obj.obj (HxAnon.get b "name")) in let __string_part_509 = " = " in let __string_part_510 = HxString.toStdString (printExprCtx (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get b "expr")))) 0 0) in (((__string_part_506 ^ __string_part_507) ^ __string_part_508) ^ __string_part_509) ^ __string_part_510 : string) in HxArray.push __array_receiver_504 __array_arg_0_505
+      let headKw = !tempString1 in let __array_receiver_523 = Obj.magic parts in let __array_arg_0_524 = (let __string_part_525 = HxString.toStdString headKw in let __string_part_526 = " " in let __string_part_527 = HxString.toStdString (Obj.obj (HxAnon.get b "name")) in let __string_part_528 = " = " in let __string_part_529 = HxString.toStdString (printExprCtx (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get b "expr")))) 0 0) in (((__string_part_525 ^ __string_part_526) ^ __string_part_527) ^ __string_part_528) ^ __string_part_529 : string) in HxArray.push __array_receiver_523 __array_arg_0_524
     )) done);
-    HxArray.join parts "\n" (fun x -> x)
+    HxArray.join parts "\n" (HxString.toStdString)
   )
 )
 
@@ -1313,14 +1313,14 @@ let printItem = fun self (item : Reflaxe_ocaml_ast_OcamlModuleItem.ocamlmoduleit
 
 let printModule = fun self (items : Reflaxe_ocaml_ast_OcamlModuleItem.ocamlmoduleitem HxArray.t) -> (try (
   ignore (if HxArray.length items = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  ignore (if HxArray.length items = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (printItem (Obj.magic self) (Obj.magic (let __array_read_receiver_1 = items in let __array_read_index_2 = 0 in HxArray.get (Obj.magic __array_read_receiver_1) __array_read_index_2))))) else ());
+  ignore (if HxArray.length items = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (printItem (Obj.magic self) (Obj.magic (let __array_read_receiver_1 = items in let __array_read_index_2 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlModuleItem" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1) __array_read_index_2)))))))) else ());
   let buf = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = HxArray.length items in (
     ignore (while !_g < _g1 do ignore (let i = let __old_3 = !_g in let __new_4 = HxInt.add __old_3 1 in (
       ignore (_g := __new_4);
       __old_3
     ) in (
       ignore (if i <> 0 then ignore (StringBuf.add (Obj.magic buf) (Obj.repr "\n\n")) else ());
-      StringBuf.add (Obj.magic buf) (Obj.repr (printItem (Obj.magic self) (Obj.magic (let __array_read_receiver_5 = items in let __array_read_index_6 = i in HxArray.get (Obj.magic __array_read_receiver_5) __array_read_index_6))))
+      StringBuf.add (Obj.magic buf) (Obj.repr (printItem (Obj.magic self) (Obj.magic (let __array_read_receiver_5 = items in let __array_read_index_6 = i in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlModuleItem" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_5) __array_read_index_6)))))))
     )) done);
     StringBuf.toString (Obj.magic buf) ()
   )

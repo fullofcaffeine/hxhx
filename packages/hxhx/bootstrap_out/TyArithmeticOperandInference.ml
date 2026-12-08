@@ -5,24 +5,24 @@
 let __reflaxe_ocaml__ = ()
 
 let constrain = fun input -> let inference = Obj.magic (TyFunctionEnv.getInference (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ()) in let leftUnknown = TyType.isOpenValue (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) () && TyFunctionInference.canReceiveContext (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) in let rightUnknown = TyType.isOpenValue (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) () && TyFunctionInference.canReceiveContext (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) in let acceptsIntPeer = fun hx_type -> let concrete = Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ()) in TyType.isOpenValue (Obj.magic hx_type) () || TyType.isDynamic (Obj.magic concrete) () || TyType.isNumeric (Obj.magic concrete) () in let sources = Obj.magic (HxArray.create ()) in (
-  ignore (if leftUnknown && acceptsIntPeer (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) then ignore (let __array_receiver_1 = Obj.magic sources in let __array_arg_0_2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left"))) in HxArray.push __array_receiver_1 __array_arg_0_2) else ());
-  ignore (if rightUnknown && acceptsIntPeer (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) then ignore (let __array_receiver_3 = Obj.magic sources in let __array_arg_0_4 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))) in HxArray.push __array_receiver_3 __array_arg_0_4) else ());
+  ignore (if leftUnknown && (let __typed_function_1 = acceptsIntPeer in let __typed_argument_2 = Obj.magic (Obj.obj (HxAnon.get input "rightType")) in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2) then ignore (let __array_receiver_4 = Obj.magic sources in let __array_arg_0_5 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))))) in HxArray.push __array_receiver_4 __array_arg_0_5) else ());
+  ignore (if rightUnknown && (let __typed_function_6 = acceptsIntPeer in let __typed_argument_7 = Obj.magic (Obj.obj (HxAnon.get input "leftType")) in (let __callable_raw_8 = Obj.repr __typed_function_6 in if Obj.is_block __callable_raw_8 && (Obj.tag __callable_raw_8 = Obj.closure_tag || Obj.tag __callable_raw_8 = Obj.infix_tag) then __typed_function_6 else invalid_arg "Cannot call null") __typed_argument_7) then ignore (let __array_receiver_9 = Obj.magic sources in let __array_arg_0_10 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))) in HxArray.push __array_receiver_9 __array_arg_0_10) else ());
   let tempShortCircuit = ref (false : bool) in (
-    ignore (if HxArray.length sources <> 0 then let __assign_5 = not (TyFunctionInference.constrain (Obj.magic inference) (Obj.magic sources) (Obj.magic (let __array_receiver_6 = Obj.magic sources in let __array_arg_0_7 = fun _hx -> (
+    ignore (if HxArray.length sources <> 0 then let __assign_11 = not (TyFunctionInference.constrain (Obj.magic inference) (Obj.magic sources) (Obj.magic (let __array_receiver_12 = Obj.magic sources in let __array_arg_0_13 = fun _hx -> (
       ignore _hx;
       TyType.fromHintText ("Int" : string)
-    ) in HxArray.map __array_receiver_6 __array_arg_0_7)) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) (Obj.magic (Obj.obj (HxAnon.get input "index")))) in (
-      tempShortCircuit := __assign_5;
-      __assign_5
-    ) else let __assign_8 = false in (
-      tempShortCircuit := __assign_8;
-      __assign_8
+    ) in HxArray.map __array_receiver_12 (fun __arr_map_x_14 -> let __arr_map_arg_15 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_map_x_14)) in __array_arg_0_13 __arr_map_arg_15))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) (Obj.magic (Obj.obj (HxAnon.get input "index")))) in (
+      tempShortCircuit := __assign_11;
+      __assign_11
+    ) else let __assign_16 = false in (
+      tempShortCircuit := __assign_16;
+      __assign_16
     ));
     ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) ("arithmetic operands conflict with their inferred Int inputs" : string))) ["Dynamic"] else ());
-    let __anon_9 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_9 "left" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
-      ignore (HxAnon.set __anon_9 "right" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
-      __anon_9
+    let __anon_17 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_17 "left" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
+      ignore (HxAnon.set __anon_17 "right" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
+      __anon_17
     )
   )
 )

@@ -73,7 +73,7 @@ let encodeReply = fun reply -> let out = Obj.magic (StringBuf.create ()) in let 
     ));
     if (Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).isErrorStream then ignore (StringBuf.add (Obj.magic out) (Obj.repr ((Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).text))) else ignore ((
       ignore (StringBuf.addChar (Obj.magic out) 1);
-      ignore (StringBuf.add (Obj.magic out) (Obj.repr (HxArray.join (let __string_receiver_46 = (Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).text in let __string_argument_0_47 = "\n" in HxString.split __string_receiver_46 __string_argument_0_47) "" (fun x -> x))));
+      ignore (StringBuf.add (Obj.magic out) (Obj.repr (HxArray.join (let __string_receiver_46 = (Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).text in let __string_argument_0_47 = "\n" in HxString.split __string_receiver_46 __string_argument_0_47) "" (HxString.toStdString))));
       StringBuf.add (Obj.magic out) (Obj.repr "\n")
     ))
   )) done);

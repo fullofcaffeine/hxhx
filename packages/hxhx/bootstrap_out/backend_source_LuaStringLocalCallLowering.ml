@@ -91,7 +91,7 @@ let rec dependsOnExactStringValue = fun expression locals fields -> let tempResu
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -106,7 +106,7 @@ let rec dependsOnExactStringValue = fun expression locals fields -> let tempResu
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -195,7 +195,7 @@ let body = fun projection -> (
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -210,7 +210,7 @@ let body = fun projection -> (
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -241,7 +241,7 @@ let body = fun projection -> (
         | _ -> failwith "Unexpected enum parameter") in let _g3 = (match _g with
         | HxExpr.EField (_, __enum_param_3) -> __enum_param_3
         | _ -> failwith "Unexpected enum parameter" : string) in let receiver = Obj.magic _g2 in let field = (_g3 : string) in let arguments = Obj.magic _g1 in let helper = (let __call_arg_0_4 = field in let __call_arg_1_5 = HxArray.length arguments in stringHelper __call_arg_0_4 __call_arg_1_5 : string) in if helper != Obj.magic (HxRuntime.hx_null) && dependsOnExactStringValue (Obj.magic receiver) (Obj.magic locals) (Obj.magic fields) then let __assign_6 = Obj.magic (let __enum_arg_11 = Obj.magic (let __enum_arg_7 = (helper : string) in HxExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_7)) in let __enum_arg_12 = Obj.magic (let __array_receiver_8 = Obj.magic (let __arr_9 = HxArray.create () in (
-        ignore (HxArray.push __arr_9 receiver);
+        ignore (HxArray.push __arr_9 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic receiver)))));
         __arr_9
       )) in let __array_arg_0_10 = Obj.magic arguments in HxArray.concat __array_receiver_8 __array_arg_0_10) in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_11, __enum_arg_12)) in (
         tempResult := __assign_6;
@@ -254,8 +254,8 @@ let body = fun projection -> (
         __assign_14
       )
       | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if let __string_eq_left_15 = _g in let __string_eq_right_16 = "+" in HxString.equals __string_eq_left_15 __string_eq_right_16 then let left = Obj.magic _g1 in let right = Obj.magic _g2 in if dependsOnExactStringValue (Obj.magic left) (Obj.magic locals) (Obj.magic fields) || dependsOnExactStringValue (Obj.magic right) (Obj.magic locals) (Obj.magic fields) then let __assign_17 = Obj.magic (let __enum_arg_20 = Obj.magic (let __enum_arg_18 = ("__hxhx_lua_string_concat" : string) in HxExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_18)) in let __enum_arg_21 = Obj.magic (let __arr_19 = HxArray.create () in (
-        ignore (HxArray.push __arr_19 left);
-        ignore (HxArray.push __arr_19 right);
+        ignore (HxArray.push __arr_19 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic left)))));
+        ignore (HxArray.push __arr_19 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic right)))));
         __arr_19
       )) in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_20, __enum_arg_21)) in (
         tempResult := __assign_17;

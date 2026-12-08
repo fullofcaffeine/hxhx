@@ -214,7 +214,7 @@ let currentScope = fun scopes -> let current = ref (HxRuntime.hx_null : Obj.t) i
     )
   )) done);
   ignore (if let __map_eq_left_263 = Obj.magic (!current) in let __map_eq_right_264 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_263 == Obj.repr __map_eq_right_264 then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration requires a lexical block") ["Dynamic"] else ());
-  Obj.magic (!current)
+  Obj.obj (Obj.magic (!current))
 )
 
 let invalidShape = fun (label : string) -> ignore (HxType.hx_throw_typed_rtti (Obj.repr (("OCaml target expression has an invalid " ^ HxString.toStdString label) ^ " shape")) ["Dynamic"])
@@ -366,8 +366,8 @@ let rec validateNode = fun node scopes identities -> ignore (let _g = Obj.magic 
       ignore (if local == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration lost its binding") ["Dynamic"] else ());
       let identity = (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic local) () : string) in (
         ignore (if HxMap.exists_string (Obj.magic identities) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression contains a duplicate source binding") ["Dynamic"] else ());
-        ignore (HxMap.set_string (Obj.magic identities) (identity : string) true);
-        let this1 = currentScope (Obj.magic scopes) in HxMap.set_string this1 (identity : string) true
+        ignore (HxMap.set_string (Obj.magic identities) (identity : string) (Obj.magic (HxRuntime.box_bool true)));
+        let this1 = currentScope (Obj.magic scopes) in HxMap.set_string this1 (identity : string) (Obj.magic (HxRuntime.box_bool true))
       )
     )
   ))
@@ -767,7 +767,7 @@ let create = fun signature body2 parameters2 -> let self = ({ __hx_type = HxType
               __assign_55
             ));
             ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target function has inconsistent parameter facts") ["Dynamic"] else ());
-            let key = ((Obj.magic parameter : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).sourceName : string) in HxMap.set_string (Obj.magic names) (key : string) true
+            let key = ((Obj.magic parameter : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).sourceName : string) in HxMap.set_string (Obj.magic names) (key : string) (Obj.magic (HxRuntime.box_bool true))
           )) done);
           ignore (Reflaxe_ocaml_target_OcamlTargetStatementFact.validateBindings (Obj.magic body2) ((Obj.magic self : t).targetIdentity : string) (Obj.magic ((Obj.magic self : t).parameters)));
           let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStatementFact.copyStaticCalls (Obj.magic body2) ()) in (
@@ -1047,8 +1047,8 @@ let validateBindings = fun self (ownerIdentity : string) (parameters : Reflaxe_o
     ));
     let identity = (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic parameter) () : string) in (
       ignore (if HxMap.exists_string (Obj.magic identities) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target function contains a duplicate parameter binding") ["Dynamic"] else ());
-      ignore (HxMap.set_string (Obj.magic scope) (identity : string) true);
-      HxMap.set_string (Obj.magic identities) (identity : string) true
+      ignore (HxMap.set_string (Obj.magic scope) (identity : string) (Obj.magic (HxRuntime.box_bool true)));
+      HxMap.set_string (Obj.magic identities) (identity : string) (Obj.magic (HxRuntime.box_bool true))
     )
   )) done);
   validateNode (Obj.magic self) (ownerIdentity : string) (Obj.magic (let __arr_66 = HxArray.create () in (

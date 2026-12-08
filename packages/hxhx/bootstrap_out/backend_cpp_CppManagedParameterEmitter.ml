@@ -77,7 +77,7 @@ let create = fun plan2 owner2 inputs2 prefix2 -> let self = ({ __hx_type = HxTyp
             __new_10
           ));
           ignore (if not (let __call_arg_0_11 = input in identifier __call_arg_0_11) || HxMap.exists_string (Obj.magic seen) (input : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed parameters require distinct stable input symbols") ["Dynamic"] else ());
-          HxMap.set_string (Obj.magic seen) (input : string) true
+          HxMap.set_string (Obj.magic seen) (input : string) (Obj.magic (HxRuntime.box_bool true))
         )) done);
         ignore (let __assign_12 = Obj.magic plan2 in (
           (Obj.magic self : t).plan <- __assign_12;
@@ -152,7 +152,7 @@ let render = fun self (heap : string) (initialize : Obj.t) -> let closure = Obj.
           )
         )) with
           | HxRuntime.Hx_continue -> () done);
-        HxArray.join lines "\n" (fun x -> x)
+        HxArray.join lines "\n" (HxString.toStdString)
       )
     )
   )

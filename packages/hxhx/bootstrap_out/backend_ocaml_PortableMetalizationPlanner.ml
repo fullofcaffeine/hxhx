@@ -183,7 +183,7 @@ let buildPlan = fun program profile -> (try let regionSeeds = Obj.magic (collect
               exclusions := __assign_12;
               __assign_12
             ));
-            HxMap.set_string (Obj.magic exclusionsByRegionKey) (regionKey : string) (!exclusions)
+            HxMap.set_string (Obj.magic exclusionsByRegionKey) (regionKey : string) (Obj.magic (!exclusions))
           )) else ());
           appendExclusion (Obj.magic (!exclusions)) (Obj.obj (HxAnon.get summary "code") : string) (Obj.obj (HxAnon.get summary "reason") : string)
         )
@@ -201,7 +201,7 @@ let buildPlan = fun program profile -> (try let regionSeeds = Obj.magic (collect
             tempBool1 := __assign_18;
             __assign_18
           ));
-          if not (!tempBool1) then ignore (let key = (Obj.obj (HxAnon.get seed "regionKey") : string) in HxMap.set_string (Obj.magic autoMetalizedRegionKeys) (key : string) true) else ()
+          if not (!tempBool1) then ignore (let key = (Obj.obj (HxAnon.get seed "regionKey") : string) in HxMap.set_string (Obj.magic autoMetalizedRegionKeys) (key : string) (Obj.magic (HxRuntime.box_bool true))) else ()
         )
       )) done);
       Backend_ocaml_PortableMetalizationPlan.create (profile : string) true (Obj.magic regionSeeds) (Obj.magic autoMetalizedRegionKeys) (Obj.magic exclusionsByRegionKey)

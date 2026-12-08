@@ -71,14 +71,14 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "backend
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.ocaml.Stage3OcamlClassStorage"; ancestry = Obj.magic HxRuntime.hx_null; nominalKinds = Obj.magic HxRuntime.hx_null; nominals = Obj.magic HxRuntime.hx_null; owners = Obj.magic HxRuntime.hx_null; projections = Obj.magic HxRuntime.hx_null; modules = Obj.magic HxRuntime.hx_null; initializers = Obj.magic HxRuntime.hx_null; interfaces = Obj.magic HxRuntime.hx_null; stringifiers = Obj.magic HxRuntime.hx_null; adaptedFunctionArguments = Obj.magic HxRuntime.hx_null; abstracts = Obj.magic HxRuntime.hx_null; virtuals = Obj.magic HxRuntime.hx_null; statics = Obj.magic HxRuntime.hx_null; abstractBackings = Obj.magic HxRuntime.hx_null } : t)
 
 let add = fun self (projection : TypedBackendClassProjection.t) (runtimeProvided : bool) (outputModule__local : string) -> ignore (ignore (try ignore (let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ()) in let this1 = (Obj.magic self : t).nominalKinds in let key = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string) in let value = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in (
-  ignore (HxMap.set_string this1 (key : string) value);
+  ignore (HxMap.set_string this1 (key : string) (Obj.magic (HxEnum.box_if_needed "TypedBackendNominalKind" (Obj.repr (Obj.magic value)))));
   ignore (let _g = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in if (match _g with
     | TypedBackendClassSemanticFacts.ClassInstance -> 0
     | TypedBackendClassSemanticFacts.EnumValue -> 1
     | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 2 then let _g2 = Obj.magic (match _g with
     | TypedBackendClassSemanticFacts.AbstractValue __enum_param_15 -> __enum_param_15
     | _ -> failwith "Unexpected enum parameter") in let underlying = Obj.magic _g2 in (
-    ignore (if (let __array_receiver_16 = Obj.magic (HxClassDecl.getMetadata (Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic projection) ()))) in let __array_arg_0_17 = ("__hxhx_enum_abstract" : string) in HxArray.indexOf_default __array_receiver_16 __array_arg_0_17) < 0 then ignore (let this1 = (Obj.magic self : t).abstractBackings in let key = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string) in HxMap.set_string this1 (key : string) underlying) else ());
+    ignore (if (let __array_receiver_16 = Obj.magic (HxClassDecl.getMetadata (Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic projection) ()))) in let __array_arg_0_17 = ("__hxhx_enum_abstract" : string) in HxArray.indexOf_default __array_receiver_16 __array_arg_0_17) < 0 then ignore (let this1 = (Obj.magic self : t).abstractBackings in let key = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string) in HxMap.set_string this1 (key : string) (Obj.magic underlying)) else ());
     ignore (if not (runtimeProvided) && not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) && outputModule__local != Obj.magic (HxRuntime.hx_null) then ignore (Backend_ocaml_Stage3OcamlAbstractConstructors.add (Obj.magic ((Obj.magic self : t).abstracts)) (let __anon_18 = HxAnon.create () in (
       ignore (HxAnon.set __anon_18 "projection" (Obj.repr projection));
       ignore (HxAnon.set __anon_18 "identity" (Obj.repr (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) ())));
@@ -103,7 +103,7 @@ let add = fun self (projection : TypedBackendClassProjection.t) (runtimeProvided
     let identity = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string) in let this1 = (Obj.magic self : t).ancestry in let tempBool1 = HxMap.exists_string this1 (identity : string) in (
       ignore (if tempBool1 then HxType.hx_throw_typed_rtti (Obj.repr ("native class storage owner registered twice: " ^ HxString.toStdString identity)) ["Dynamic"] else ());
       let this1 = (Obj.magic self : t).ancestry in (
-        ignore (HxMap.set_string this1 (identity : string) facts);
+        ignore (HxMap.set_string this1 (identity : string) (Obj.magic facts));
         ignore (if outputModule__local != Obj.magic (HxRuntime.hx_null) then ignore ((
           ignore (Backend_ocaml_Stage3OcamlStaticStorage.add (Obj.magic ((Obj.magic self : t).statics)) (Obj.magic facts) runtimeProvided (outputModule__local : string));
           ignore (Backend_ocaml_Stage3OcamlInterfaceDispatch.add (Obj.magic ((Obj.magic self : t).interfaces)) (Obj.magic facts) (not (runtimeProvided)) (outputModule__local : string));
@@ -112,7 +112,7 @@ let add = fun self (projection : TypedBackendClassProjection.t) (runtimeProvided
         )) else ());
         ignore (if runtimeProvided || TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) () then Stdlib.raise (HxRuntime.Hx_return_void) else ());
         ignore (if TypedBackendClassSemanticFacts.getIsInterface (Obj.magic facts) () then let this1 = (Obj.magic self : t).nominals in (
-          ignore (HxMap.set_string this1 (identity : string) facts);
+          ignore (HxMap.set_string this1 (identity : string) (Obj.magic facts));
           Stdlib.raise (HxRuntime.Hx_return_void)
         ) else ());
         let fields = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic projection) ()))) in (
@@ -132,14 +132,14 @@ let add = fun self (projection : TypedBackendClassProjection.t) (runtimeProvided
             ignore (HxAnon.set __anon_33 "fields" (Obj.repr fields));
             __anon_33
           ))) in let this1 = (Obj.magic self : t).nominals in (
-            ignore (HxMap.set_string this1 (identity : string) facts);
+            ignore (HxMap.set_string this1 (identity : string) (Obj.magic facts));
             let this1 = (Obj.magic self : t).owners in (
-              ignore (HxMap.set_string this1 (identity : string) facts);
+              ignore (HxMap.set_string this1 (identity : string) (Obj.magic facts));
               let this1 = (Obj.magic self : t).projections in (
-                ignore (HxMap.set_string this1 (identity : string) projection);
+                ignore (HxMap.set_string this1 (identity : string) (Obj.magic projection));
                 let this1 = (Obj.magic self : t).initializers in (
-                  ignore (HxMap.set_string this1 (identity : string) hx_initializer);
-                  if outputModule__local != Obj.magic (HxRuntime.hx_null) then ignore (let this1 = (Obj.magic self : t).modules in HxMap.set_string this1 (identity : string) outputModule__local) else ()
+                  ignore (HxMap.set_string this1 (identity : string) (Obj.magic hx_initializer));
+                  if outputModule__local != Obj.magic (HxRuntime.hx_null) then ignore (let this1 = (Obj.magic self : t).modules in HxMap.set_string this1 (identity : string) (outputModule__local : string)) else ()
                 )
               )
             )
@@ -188,7 +188,7 @@ let backingType = fun self (hx_type : TyType.t) -> (try let seen = HxMap.create_
         )
       ));
       ignore (if !tempShortCircuit || HxMap.exists_string (Obj.magic seen) (name : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!current))) else ());
-      ignore (HxMap.set_string (Obj.magic seen) (name : string) true);
+      ignore (HxMap.set_string (Obj.magic seen) (name : string) (Obj.magic (HxRuntime.box_bool true)));
       let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in let this1 = (Obj.magic self : t).abstractBackings in (
         ignore (let __assign_42 = Obj.magic (Obj.magic (HxMap.get_string this1 (name : string))) in (
           tempMaybeTyType := __assign_42;
@@ -228,80 +228,80 @@ let nominalName = fun self (hx_type : TyType.t) -> let identity = Obj.magic (TyT
 let reflectionRegistration = fun self (identity : string) (quote : string -> string) -> let fields = Obj.magic (HxArray.create ()) in let seen = HxMap.create_string () in let visited = HxMap.create_string () in let owner = ref (identity : string) in (
   ignore (while !owner != Obj.magic (HxRuntime.hx_null) do ignore ((
     ignore (if HxMap.exists_string (Obj.magic visited) (!owner : string) then HxType.hx_throw_typed_rtti (Obj.repr ("native class registration has cyclic ancestry: " ^ HxString.toStdString (!owner))) ["Dynamic"] else ());
-    ignore (HxMap.set_string (Obj.magic visited) (!owner : string) true);
+    ignore (HxMap.set_string (Obj.magic visited) (!owner : string) (Obj.magic (HxRuntime.box_bool true)));
     let tempMaybeTypedBackendClassSemanticFacts = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendClassSemanticFacts.t) in let this1 = (Obj.magic self : t).ancestry in (
-      ignore (let __assign_80 = Obj.magic (Obj.magic (HxMap.get_string this1 (!owner : string))) in (
-        tempMaybeTypedBackendClassSemanticFacts := __assign_80;
-        __assign_80
+      ignore (let __assign_84 = Obj.magic (Obj.magic (HxMap.get_string this1 (!owner : string))) in (
+        tempMaybeTypedBackendClassSemanticFacts := __assign_84;
+        __assign_84
       ));
       let facts = Obj.magic (!tempMaybeTypedBackendClassSemanticFacts) in (
         ignore (if facts == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("native class registration lacks exact ancestor facts: " ^ HxString.toStdString (!owner))) ["Dynamic"] else ());
         let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassSemanticFacts.copyFields (Obj.magic facts) ()) in (
-          ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_81 = _g1 in let __array_read_index_82 = !_g in HxArray.get (Obj.magic __array_read_receiver_81) __array_read_index_82 in (
-            ignore (let __old_83 = !_g in let __new_84 = HxInt.add __old_83 1 in (
-              ignore (_g := __new_84);
-              __new_84
+          ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_85 = _g1 in let __array_read_index_86 = !_g in HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86 in (
+            ignore (let __old_87 = !_g in let __new_88 = HxInt.add __old_87 1 in (
+              ignore (_g := __new_88);
+              __new_88
             ));
             let tempShortCircuit = ref (false : bool) in (
               ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) && HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasStorage") then let tempBool = ref (false : bool) in let key = (Obj.obj (HxAnon.get field "name") : string) in (
-                ignore (let __assign_85 = HxMap.exists_string (Obj.magic seen) (key : string) in (
-                  tempBool := __assign_85;
-                  __assign_85
+                ignore (let __assign_89 = HxMap.exists_string (Obj.magic seen) (key : string) in (
+                  tempBool := __assign_89;
+                  __assign_89
                 ));
-                let __assign_86 = not (!tempBool) in (
-                  tempShortCircuit := __assign_86;
-                  __assign_86
+                let __assign_90 = not (!tempBool) in (
+                  tempShortCircuit := __assign_90;
+                  __assign_90
                 )
-              ) else let __assign_87 = false in (
-                tempShortCircuit := __assign_87;
-                __assign_87
+              ) else let __assign_91 = false in (
+                tempShortCircuit := __assign_91;
+                __assign_91
               ));
               if !tempShortCircuit then ignore (let key = (Obj.obj (HxAnon.get field "name") : string) in (
-                ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
-                let __array_receiver_88 = Obj.magic fields in let __array_arg_0_89 = (Obj.obj (HxAnon.get field "name") : string) in HxArray.push __array_receiver_88 __array_arg_0_89
+                ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
+                let __array_receiver_92 = Obj.magic fields in let __array_arg_0_93 = (Obj.obj (HxAnon.get field "name") : string) in HxArray.push __array_receiver_92 __array_arg_0_93
               )) else ()
             )
           )) done);
           let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassSemanticFacts.copyMethods (Obj.magic facts) ()) in (
-            ignore (while !_g < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_90 = _g1 in let __array_read_index_91 = !_g in HxArray.get (Obj.magic __array_read_receiver_90) __array_read_index_91 in (
-              ignore (let __old_92 = !_g in let __new_93 = HxInt.add __old_92 1 in (
-                ignore (_g := __new_93);
-                __new_93
+            ignore (while !_g < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_94 = _g1 in let __array_read_index_95 = !_g in HxArray.get (Obj.magic __array_read_receiver_94) __array_read_index_95 in (
+              ignore (let __old_96 = !_g in let __new_97 = HxInt.add __old_96 1 in (
+                ignore (_g := __new_97);
+                __new_97
               ));
               let tempShortCircuit1 = ref (false : bool) in (
-                ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && (let __string_eq_left_94 = Obj.obj (HxAnon.get hx_method "name") in let __string_eq_right_95 = "new" in not (HxString.equals __string_eq_left_94 __string_eq_right_95)) then let tempBool1 = ref (false : bool) in let key = (Obj.obj (HxAnon.get hx_method "name") : string) in (
-                  ignore (let __assign_96 = HxMap.exists_string (Obj.magic seen) (key : string) in (
-                    tempBool1 := __assign_96;
-                    __assign_96
+                ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && (let __string_eq_left_98 = Obj.obj (HxAnon.get hx_method "name") in let __string_eq_right_99 = "new" in not (HxString.equals __string_eq_left_98 __string_eq_right_99)) then let tempBool1 = ref (false : bool) in let key = (Obj.obj (HxAnon.get hx_method "name") : string) in (
+                  ignore (let __assign_100 = HxMap.exists_string (Obj.magic seen) (key : string) in (
+                    tempBool1 := __assign_100;
+                    __assign_100
                   ));
-                  let __assign_97 = not (!tempBool1) in (
-                    tempShortCircuit1 := __assign_97;
-                    __assign_97
+                  let __assign_101 = not (!tempBool1) in (
+                    tempShortCircuit1 := __assign_101;
+                    __assign_101
                   )
-                ) else let __assign_98 = false in (
-                  tempShortCircuit1 := __assign_98;
-                  __assign_98
+                ) else let __assign_102 = false in (
+                  tempShortCircuit1 := __assign_102;
+                  __assign_102
                 ));
                 if !tempShortCircuit1 then ignore (let key = (Obj.obj (HxAnon.get hx_method "name") : string) in (
-                  ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
-                  let __array_receiver_99 = Obj.magic fields in let __array_arg_0_100 = (Obj.obj (HxAnon.get hx_method "name") : string) in HxArray.push __array_receiver_99 __array_arg_0_100
+                  ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
+                  let __array_receiver_103 = Obj.magic fields in let __array_arg_0_104 = (Obj.obj (HxAnon.get hx_method "name") : string) in HxArray.push __array_receiver_103 __array_arg_0_104
                 )) else ()
               )
             )) done);
-            let __assign_101 = Obj.magic (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
-              owner := __assign_101;
-              __assign_101
+            let __assign_105 = Obj.magic (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
+              owner := __assign_105;
+              __assign_105
             )
           )
         )
       )
     )
   )) done);
-  let this1 = (Obj.magic self : t).ancestry in let tempMaybeTypedBackendClassSemanticFacts1 = Obj.magic (HxMap.get_string this1 (identity : string)) in let facts = Obj.magic tempMaybeTypedBackendClassSemanticFacts1 in let name = let __call_callee_102 = quote in let __call_arg_0_103 = TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic facts) () in __call_callee_102 __call_arg_0_103 in let list = fun values -> let __string_part_106 = "[" in let __string_part_107 = HxString.toStdString (HxArray.join (let __array_receiver_104 = Obj.magic values in let __array_arg_0_105 = quote in HxArray.map __array_receiver_104 __array_arg_0_105) "; " (fun x -> x)) in let __string_part_108 = "]" in (__string_part_106 ^ __string_part_107) ^ __string_part_108 in let result = Obj.magic (let __represented_array_109 = HxArray.create () in let __represented_array_element_0_110 = let __string_part_111 = "let () = HxType.register_class_instance_fields " in let __string_part_112 = HxString.toStdString name in let __string_part_113 = " " in let __string_part_114 = HxString.toStdString (list (Obj.magic fields)) in ((__string_part_111 ^ __string_part_112) ^ __string_part_113) ^ __string_part_114 in (
-    ignore (HxArray.push __represented_array_109 __represented_array_element_0_110);
-    __represented_array_109
+  let this1 = (Obj.magic self : t).ancestry in let tempMaybeTypedBackendClassSemanticFacts1 = Obj.magic (HxMap.get_string this1 (identity : string)) in let facts = Obj.magic tempMaybeTypedBackendClassSemanticFacts1 in let name = let __call_callee_106 = quote in let __call_arg_0_108 = TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic facts) () in (let __callable_raw_107 = Obj.repr __call_callee_106 in if Obj.is_block __callable_raw_107 && (Obj.tag __callable_raw_107 = Obj.closure_tag || Obj.tag __callable_raw_107 = Obj.infix_tag) then __call_callee_106 else invalid_arg "Cannot call null") __call_arg_0_108 in let list = fun values -> let __string_part_111 = "[" in let __string_part_112 = HxString.toStdString (HxArray.join (let __array_receiver_109 = Obj.magic values in let __array_arg_0_110 = quote in HxArray.map __array_receiver_109 __array_arg_0_110) "; " (HxString.toStdString)) in let __string_part_113 = "]" in (__string_part_111 ^ __string_part_112) ^ __string_part_113 in let result = Obj.magic (let __represented_array_114 = HxArray.create () in let __represented_array_element_0_115 = let __string_part_119 = "let () = HxType.register_class_instance_fields " in let __string_part_120 = HxString.toStdString name in let __string_part_121 = " " in let __string_part_122 = HxString.toStdString (let __typed_function_116 = list in let __typed_argument_117 = Obj.magic fields in (let __callable_raw_118 = Obj.repr __typed_function_116 in if Obj.is_block __callable_raw_118 && (Obj.tag __callable_raw_118 = Obj.closure_tag || Obj.tag __callable_raw_118 = Obj.infix_tag) then __typed_function_116 else invalid_arg "Cannot call null") __typed_argument_117) in ((__string_part_119 ^ __string_part_120) ^ __string_part_121) ^ __string_part_122 in (
+    ignore (HxArray.push __represented_array_114 __represented_array_element_0_115);
+    __represented_array_114
   )) in let parent = (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
-    ignore (if parent != Obj.magic (HxRuntime.hx_null) then ignore (let this1 = (Obj.magic self : t).ancestry in let tempMaybeTypedBackendClassSemanticFacts2 = Obj.magic (HxMap.get_string this1 (parent : string)) in let __array_receiver_115 = Obj.magic result in let __array_arg_0_116 = (let __string_part_119 = "let () = HxType.register_class_super " in let __string_part_120 = HxString.toStdString name in let __string_part_121 = " (HxType.class_ " in let __string_part_122 = HxString.toStdString (let __call_callee_117 = quote in let __call_arg_0_118 = TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic tempMaybeTypedBackendClassSemanticFacts2) () in __call_callee_117 __call_arg_0_118) in let __string_part_123 = ")" in (((__string_part_119 ^ __string_part_120) ^ __string_part_121) ^ __string_part_122) ^ __string_part_123 : string) in HxArray.push __array_receiver_115 __array_arg_0_116) else ());
+    ignore (if parent != Obj.magic (HxRuntime.hx_null) then ignore (let this1 = (Obj.magic self : t).ancestry in let tempMaybeTypedBackendClassSemanticFacts2 = Obj.magic (HxMap.get_string this1 (parent : string)) in let __array_receiver_123 = Obj.magic result in let __array_arg_0_124 = (let __string_part_128 = "let () = HxType.register_class_super " in let __string_part_129 = HxString.toStdString name in let __string_part_130 = " (HxType.class_ " in let __string_part_131 = HxString.toStdString (let __call_callee_125 = quote in let __call_arg_0_127 = TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic tempMaybeTypedBackendClassSemanticFacts2) () in (let __callable_raw_126 = Obj.repr __call_callee_125 in if Obj.is_block __callable_raw_126 && (Obj.tag __callable_raw_126 = Obj.closure_tag || Obj.tag __callable_raw_126 = Obj.infix_tag) then __call_callee_125 else invalid_arg "Cannot call null") __call_arg_0_127) in let __string_part_132 = ")" in (((__string_part_128 ^ __string_part_129) ^ __string_part_130) ^ __string_part_131) ^ __string_part_132 : string) in HxArray.push __array_receiver_123 __array_arg_0_124) else ());
     result
   )
 )
@@ -316,20 +316,20 @@ let classRegistration = fun self (projection : TypedBackendClassProjection.t) (q
         ignore (if HxMap.exists_string (Obj.magic visited) (owner : string) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
         let this1 = (Obj.magic _gthis : t).ancestry in let tempMaybeTypedBackendClassSemanticFacts = Obj.magic (HxMap.get_string this1 (owner : string)) in let facts = Obj.magic tempMaybeTypedBackendClassSemanticFacts in (
           ignore (if facts == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("native class registration lacks exact ancestor facts: " ^ HxString.toStdString owner)) ["Dynamic"] else ());
-          ignore (HxMap.set_string (Obj.magic visiting) (owner : string) true);
+          ignore (HxMap.set_string (Obj.magic visiting) (owner : string) (Obj.magic (HxRuntime.box_bool true)));
           ignore (let __array_receiver_51 = Obj.magic names in let __array_arg_0_52 = (TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic facts) () : string) in HxArray.push __array_receiver_51 __array_arg_0_52);
           let parent = (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
-            ignore (if parent != Obj.magic (HxRuntime.hx_null) then ignore (let __call_callee_53 = !visit in let __call_arg_0_54 = parent in __call_callee_53 __call_arg_0_54) else ());
+            ignore (if parent != Obj.magic (HxRuntime.hx_null) then ignore (let __call_callee_53 = !visit in let __call_arg_0_55 = parent in (let __callable_raw_54 = Obj.repr __call_callee_53 in if Obj.is_block __callable_raw_54 && (Obj.tag __callable_raw_54 = Obj.closure_tag || Obj.tag __callable_raw_54 = Obj.infix_tag) then __call_callee_53 else invalid_arg "Cannot call null") __call_arg_0_55) else ());
             let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassSemanticFacts.getInterfaceTypes (Obj.magic facts) ()) in (
-              ignore (while !_g < HxArray.length _g1 do ignore (let hx_type = Obj.magic (let __array_read_receiver_55 = _g1 in let __array_read_index_56 = !_g in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56) in (
-                ignore (let __old_57 = !_g in let __new_58 = HxInt.add __old_57 1 in (
-                  ignore (_g := __new_58);
-                  __new_58
+              ignore (while !_g < HxArray.length _g1 do ignore (let hx_type = Obj.magic (let __array_read_receiver_56 = _g1 in let __array_read_index_57 = !_g in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57) in (
+                ignore (let __old_58 = !_g in let __new_59 = HxInt.add __old_58 1 in (
+                  ignore (_g := __new_59);
+                  __new_59
                 ));
-                let __call_callee_59 = !visit in let __call_arg_0_60 = TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ())) () in __call_callee_59 __call_arg_0_60
+                let __call_callee_60 = !visit in let __call_arg_0_62 = TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ())) () in (let __callable_raw_61 = Obj.repr __call_callee_60 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __call_callee_60 else invalid_arg "Cannot call null") __call_arg_0_62
               )) done);
               ignore (HxMap.remove_string (Obj.magic visiting) (owner : string));
-              HxMap.set_string (Obj.magic visited) (owner : string) true
+              HxMap.set_string (Obj.magic visited) (owner : string) (Obj.magic (HxRuntime.box_bool true))
             )
           )
         )
@@ -338,83 +338,83 @@ let classRegistration = fun self (projection : TypedBackendClassProjection.t) (q
         visit := __assign_50;
         __assign_50
       ));
-      ignore (let __call_callee_62 = !visit in let __call_arg_0_63 = identity in __call_callee_62 __call_arg_0_63);
-      let registration = Obj.magic (let __represented_array_64 = HxArray.create () in let __represented_array_element_0_65 = let __string_part_72 = "let () = HxType.register_class_tags " in let __string_part_73 = HxString.toStdString (let __call_callee_66 = quote in let __call_arg_0_67 = let __array_read_receiver_68 = names in let __array_read_index_69 = 0 in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69 in __call_callee_66 __call_arg_0_67) in let __string_part_74 = " [" in let __string_part_75 = HxString.toStdString (HxArray.join (let __array_receiver_70 = Obj.magic names in let __array_arg_0_71 = quote in HxArray.map __array_receiver_70 __array_arg_0_71) "; " (fun x -> x)) in let __string_part_76 = "]" in (((__string_part_72 ^ __string_part_73) ^ __string_part_74) ^ __string_part_75) ^ __string_part_76 in (
-        ignore (HxArray.push __represented_array_64 __represented_array_element_0_65);
-        __represented_array_64
-      )) in HxArray.join (let __array_receiver_77 = Obj.magic registration in let __array_arg_0_78 = Obj.magic (reflectionRegistration (Obj.magic self) (identity : string) quote) in HxArray.concat __array_receiver_77 __array_arg_0_78) "\n" (fun x -> x)
+      ignore (let __call_callee_64 = !visit in let __call_arg_0_66 = identity in (let __callable_raw_65 = Obj.repr __call_callee_64 in if Obj.is_block __callable_raw_65 && (Obj.tag __callable_raw_65 = Obj.closure_tag || Obj.tag __callable_raw_65 = Obj.infix_tag) then __call_callee_64 else invalid_arg "Cannot call null") __call_arg_0_66);
+      let registration = Obj.magic (let __represented_array_67 = HxArray.create () in let __represented_array_element_0_68 = let __string_part_76 = "let () = HxType.register_class_tags " in let __string_part_77 = HxString.toStdString (let __call_callee_69 = quote in let __call_arg_0_71 = let __array_read_receiver_72 = names in let __array_read_index_73 = 0 in HxArray.get (Obj.magic __array_read_receiver_72) __array_read_index_73 in (let __callable_raw_70 = Obj.repr __call_callee_69 in if Obj.is_block __callable_raw_70 && (Obj.tag __callable_raw_70 = Obj.closure_tag || Obj.tag __callable_raw_70 = Obj.infix_tag) then __call_callee_69 else invalid_arg "Cannot call null") __call_arg_0_71) in let __string_part_78 = " [" in let __string_part_79 = HxString.toStdString (HxArray.join (let __array_receiver_74 = Obj.magic names in let __array_arg_0_75 = quote in HxArray.map __array_receiver_74 __array_arg_0_75) "; " (HxString.toStdString)) in let __string_part_80 = "]" in (((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80 in (
+        ignore (HxArray.push __represented_array_67 __represented_array_element_0_68);
+        __represented_array_67
+      )) in HxArray.join (let __array_receiver_81 = Obj.magic registration in let __array_arg_0_82 = Obj.magic (reflectionRegistration (Obj.magic self) (identity : string) quote) in HxArray.concat __array_receiver_81 __array_arg_0_82) "\n" (HxString.toStdString)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_79 -> (Obj.obj __ret_79 : string) : string)
+  | HxRuntime.Hx_return __ret_83 -> (Obj.obj __ret_83 : string) : string)
 
 let reflectionMethodTable = fun self (projection : TypedBackendClassProjection.t) (currentModule : string) (ident : string -> string -> string) (quote : string -> string) -> (try let identity = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ())) () : string) in let this1 = (Obj.magic self : t).owners in let tempBool = HxMap.exists_string this1 (identity : string) in (
   ignore (if not (tempBool) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let binders = Obj.magic (HxArray.create ()) in let seen = HxMap.create_string () in let visited = HxMap.create_string () in let owner = ref (identity : string) in (
     ignore (while !owner != Obj.magic (HxRuntime.hx_null) do ignore ((
       ignore (if HxMap.exists_string (Obj.magic visited) (!owner : string) then HxType.hx_throw_typed_rtti (Obj.repr ("native class registration has cyclic ancestry: " ^ HxString.toStdString (!owner))) ["Dynamic"] else ());
-      ignore (HxMap.set_string (Obj.magic visited) (!owner : string) true);
+      ignore (HxMap.set_string (Obj.magic visited) (!owner : string) (Obj.magic (HxRuntime.box_bool true)));
       let tempMaybeTypedBackendClassSemanticFacts = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendClassSemanticFacts.t) in let this1 = (Obj.magic self : t).ancestry in (
-        ignore (let __assign_124 = Obj.magic (Obj.magic (HxMap.get_string this1 (!owner : string))) in (
-          tempMaybeTypedBackendClassSemanticFacts := __assign_124;
-          __assign_124
+        ignore (let __assign_133 = Obj.magic (Obj.magic (HxMap.get_string this1 (!owner : string))) in (
+          tempMaybeTypedBackendClassSemanticFacts := __assign_133;
+          __assign_133
         ));
         let facts = Obj.magic (!tempMaybeTypedBackendClassSemanticFacts) in (
           ignore (if facts == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("native class registration lacks exact ancestor facts: " ^ HxString.toStdString (!owner))) ["Dynamic"] else ());
           let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in let this1 = (Obj.magic self : t).modules in (
-            ignore (let __assign_125 = Obj.magic (HxMap.get_string this1 (!owner : string) : string) in (
-              tempMaybeString := __assign_125;
-              __assign_125
+            ignore (let __assign_134 = Obj.magic (HxMap.get_string this1 (!owner : string) : string) in (
+              tempMaybeString := __assign_134;
+              __assign_134
             ));
             let hx_module = (!tempMaybeString : string) in let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassSemanticFacts.copyMethods (Obj.magic facts) ()) in (
-              ignore (while !_g < HxArray.length _g1 do try ignore (let hx_method = let __array_read_receiver_126 = _g1 in let __array_read_index_127 = !_g in HxArray.get (Obj.magic __array_read_receiver_126) __array_read_index_127 in (
-                ignore (let __old_128 = !_g in let __new_129 = HxInt.add __old_128 1 in (
-                  ignore (_g := __new_129);
-                  __new_129
+              ignore (while !_g < HxArray.length _g1 do try ignore (let hx_method = let __array_read_receiver_135 = _g1 in let __array_read_index_136 = !_g in HxArray.get (Obj.magic __array_read_receiver_135) __array_read_index_136 in (
+                ignore (let __old_137 = !_g in let __new_138 = HxInt.add __old_137 1 in (
+                  ignore (_g := __new_138);
+                  __new_138
                 ));
                 let tempShortCircuit = ref (false : bool) in (
-                  ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic") || (let __string_eq_left_130 = Obj.obj (HxAnon.get hx_method "name") in let __string_eq_right_131 = "new" in HxString.equals __string_eq_left_130 __string_eq_right_131) then let __assign_132 = true in (
-                    tempShortCircuit := __assign_132;
-                    __assign_132
-                  ) else let key = (Obj.obj (HxAnon.get hx_method "name") : string) in let __assign_133 = HxMap.exists_string (Obj.magic seen) (key : string) in (
-                    tempShortCircuit := __assign_133;
-                    __assign_133
+                  ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic") || (let __string_eq_left_139 = Obj.obj (HxAnon.get hx_method "name") in let __string_eq_right_140 = "new" in HxString.equals __string_eq_left_139 __string_eq_right_140) then let __assign_141 = true in (
+                    tempShortCircuit := __assign_141;
+                    __assign_141
+                  ) else let key = (Obj.obj (HxAnon.get hx_method "name") : string) in let __assign_142 = HxMap.exists_string (Obj.magic seen) (key : string) in (
+                    tempShortCircuit := __assign_142;
+                    __assign_142
                   ));
                   ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   let key = (Obj.obj (HxAnon.get hx_method "name") : string) in (
-                    ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
+                    ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
                     let tempShortCircuit1 = ref (false : bool) in (
-                      ignore (if hx_module == Obj.magic (HxRuntime.hx_null) then let __assign_134 = true in (
-                        tempShortCircuit1 := __assign_134;
-                        __assign_134
+                      ignore (if hx_module == Obj.magic (HxRuntime.hx_null) then let __assign_143 = true in (
+                        tempShortCircuit1 := __assign_143;
+                        __assign_143
                       ) else let tempBool1 = ref (false : bool) in let this1 = (Obj.magic self : t).owners in (
-                        ignore (let __assign_135 = HxMap.exists_string this1 (!owner : string) in (
-                          tempBool1 := __assign_135;
-                          __assign_135
+                        ignore (let __assign_144 = HxMap.exists_string this1 (!owner : string) in (
+                          tempBool1 := __assign_144;
+                          __assign_144
                         ));
-                        let __assign_136 = not (!tempBool1) in (
-                          tempShortCircuit1 := __assign_136;
-                          __assign_136
+                        let __assign_145 = not (!tempBool1) in (
+                          tempShortCircuit1 := __assign_145;
+                          __assign_145
                         )
                       ));
                       ignore (if !tempShortCircuit1 || HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isDynamic") || not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "hasBody")) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                      let name = let __call_callee_137 = ident in let __call_arg_0_138 = hx_module in let __call_arg_1_139 = Obj.obj (HxAnon.get hx_method "name") in __call_callee_137 __call_arg_0_138 __call_arg_1_139 in let tempString = ref (HxString.hx_null_string : string) in (
-                        ignore (if let __string_eq_left_140 = hx_module in let __string_eq_right_141 = currentModule in HxString.equals __string_eq_left_140 __string_eq_right_141 then let __assign_142 = name in (
-                          tempString := __assign_142;
-                          __assign_142
-                        ) else let __assign_143 = (HxString.toStdString hx_module ^ ".") ^ HxString.toStdString name in (
-                          tempString := __assign_143;
-                          __assign_143
+                      let name = let __call_callee_146 = ident in let __call_arg_0_148 = hx_module in let __call_arg_1_149 = Obj.obj (HxAnon.get hx_method "name") in (let __callable_raw_147 = Obj.repr __call_callee_146 in if Obj.is_block __callable_raw_147 && (Obj.tag __callable_raw_147 = Obj.closure_tag || Obj.tag __callable_raw_147 = Obj.infix_tag) then __call_callee_146 else invalid_arg "Cannot call null") __call_arg_0_148 __call_arg_1_149 in let tempString = ref (HxString.hx_null_string : string) in (
+                        ignore (if let __string_eq_left_150 = hx_module in let __string_eq_right_151 = currentModule in HxString.equals __string_eq_left_150 __string_eq_right_151 then let __assign_152 = name in (
+                          tempString := __assign_152;
+                          __assign_152
+                        ) else let __assign_153 = (HxString.toStdString hx_module ^ ".") ^ HxString.toStdString name in (
+                          tempString := __assign_153;
+                          __assign_153
                         ));
                         let reference = !tempString in let receiver = "(Obj.obj __hx_reflect_receiver)" in let tempString1 = ref (HxString.hx_null_string : string) in (
-                          ignore (if HxArray.length (Obj.obj (HxAnon.get hx_method "arguments")) = 0 then let __assign_144 = (("fun () -> " ^ HxString.toStdString reference) ^ " ") ^ HxString.toStdString receiver in (
-                            tempString1 := __assign_144;
-                            __assign_144
-                          ) else let __assign_145 = (HxString.toStdString reference ^ " ") ^ HxString.toStdString receiver in (
-                            tempString1 := __assign_145;
-                            __assign_145
+                          ignore (if HxArray.length (Obj.obj (HxAnon.get hx_method "arguments")) = 0 then let __assign_154 = (("fun () -> " ^ HxString.toStdString reference) ^ " ") ^ HxString.toStdString receiver in (
+                            tempString1 := __assign_154;
+                            __assign_154
+                          ) else let __assign_155 = (HxString.toStdString reference ^ " ") ^ HxString.toStdString receiver in (
+                            tempString1 := __assign_155;
+                            __assign_155
                           ));
-                          let bound = !tempString1 in let __array_receiver_146 = Obj.magic binders in let __array_arg_0_147 = (let __string_part_150 = "(" in let __string_part_151 = HxString.toStdString (let __call_callee_148 = quote in let __call_arg_0_149 = Obj.obj (HxAnon.get hx_method "name") in __call_callee_148 __call_arg_0_149) in let __string_part_152 = ", fun __hx_reflect_receiver -> Obj.repr (" in let __string_part_153 = HxString.toStdString bound in let __string_part_154 = "))" in (((__string_part_150 ^ __string_part_151) ^ __string_part_152) ^ __string_part_153) ^ __string_part_154 : string) in HxArray.push __array_receiver_146 __array_arg_0_147
+                          let bound = !tempString1 in let __array_receiver_156 = Obj.magic binders in let __array_arg_0_157 = (let __string_part_161 = "(" in let __string_part_162 = HxString.toStdString (let __call_callee_158 = quote in let __call_arg_0_160 = Obj.obj (HxAnon.get hx_method "name") in (let __callable_raw_159 = Obj.repr __call_callee_158 in if Obj.is_block __callable_raw_159 && (Obj.tag __callable_raw_159 = Obj.closure_tag || Obj.tag __callable_raw_159 = Obj.infix_tag) then __call_callee_158 else invalid_arg "Cannot call null") __call_arg_0_160) in let __string_part_163 = ", fun __hx_reflect_receiver -> Obj.repr (" in let __string_part_164 = HxString.toStdString bound in let __string_part_165 = "))" in (((__string_part_161 ^ __string_part_162) ^ __string_part_163) ^ __string_part_164) ^ __string_part_165 : string) in HxArray.push __array_receiver_156 __array_arg_0_157
                         )
                       )
                     )
@@ -422,9 +422,9 @@ let reflectionMethodTable = fun self (projection : TypedBackendClassProjection.t
                 )
               )) with
                 | HxRuntime.Hx_continue -> () done);
-              let __assign_155 = Obj.magic (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
-                owner := __assign_155;
-                __assign_155
+              let __assign_166 = Obj.magic (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
+                owner := __assign_166;
+                __assign_166
               )
             )
           )
@@ -432,45 +432,45 @@ let reflectionMethodTable = fun self (projection : TypedBackendClassProjection.t
       )
     )) done);
     ignore (if HxArray.length binders = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    let this1 = (Obj.magic self : t).owners in let tempMaybeTypedBackendClassSemanticFacts1 = Obj.magic (HxMap.get_string this1 (identity : string)) in let __string_part_158 = "let () = HxReflect.register_instance_methods " in let __string_part_159 = HxString.toStdString (let __call_callee_156 = quote in let __call_arg_0_157 = TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic tempMaybeTypedBackendClassSemanticFacts1) () in __call_callee_156 __call_arg_0_157) in let __string_part_160 = " [" in let __string_part_161 = HxString.toStdString (HxArray.join binders "; " (fun x -> x)) in let __string_part_162 = "]" in (((__string_part_158 ^ __string_part_159) ^ __string_part_160) ^ __string_part_161) ^ __string_part_162
+    let this1 = (Obj.magic self : t).owners in let tempMaybeTypedBackendClassSemanticFacts1 = Obj.magic (HxMap.get_string this1 (identity : string)) in let __string_part_170 = "let () = HxReflect.register_instance_methods " in let __string_part_171 = HxString.toStdString (let __call_callee_167 = quote in let __call_arg_0_169 = TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic tempMaybeTypedBackendClassSemanticFacts1) () in (let __callable_raw_168 = Obj.repr __call_callee_167 in if Obj.is_block __callable_raw_168 && (Obj.tag __callable_raw_168 = Obj.closure_tag || Obj.tag __callable_raw_168 = Obj.infix_tag) then __call_callee_167 else invalid_arg "Cannot call null") __call_arg_0_169) in let __string_part_172 = " [" in let __string_part_173 = HxString.toStdString (HxArray.join binders "; " (HxString.toStdString)) in let __string_part_174 = "]" in (((__string_part_170 ^ __string_part_171) ^ __string_part_172) ^ __string_part_173) ^ __string_part_174
   )
 ) with
-  | HxRuntime.Hx_return __ret_163 -> (Obj.obj __ret_163 : string) : string)
+  | HxRuntime.Hx_return __ret_175 -> (Obj.obj __ret_175 : string) : string)
 
 let dispatchesInterfaceMethods = fun self (projection : TypedBackendClassProjection.t) -> TypedBackendClassProjection.hasSemanticFacts (Obj.magic projection) () && Backend_ocaml_Stage3OcamlInterfaceDispatch.ownsInterfaceMethod (Obj.magic ((Obj.magic self : t).interfaces)) (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ())) () : string)
 
 let virtualDispatcher = fun self (projection : TypedBackendClassProjection.t) (hx_method : string) (input : Obj.t) -> (try (
   ignore (if not (TypedBackendClassProjection.hasSemanticFacts (Obj.magic projection) ()) || not (Backend_ocaml_Stage3OcamlVirtualDispatch.dispatches (Obj.magic ((Obj.magic self : t).virtuals)) (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ())) () : string) (hx_method : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let __string_part_164 = "and " in let __string_part_165 = HxString.toStdString (Obj.obj (HxAnon.get input "name")) in let __string_part_166 = " " in let __string_part_167 = HxString.toStdString (Obj.obj (HxAnon.get input "head")) in let __string_part_168 = " : " in let __string_part_169 = HxString.toStdString (Obj.obj (HxAnon.get input "resultType")) in let __string_part_170 = " = " in let __string_part_171 = HxString.toStdString (Backend_ocaml_Stage3OcamlInterfaceDispatch.dispatcherBody (Obj.magic ((Obj.magic self : t).interfaces)) (hx_method : string) (Obj.magic (Obj.obj (HxAnon.get input "arguments"))) (Obj.obj (HxAnon.get input "resultType") : string) (Obj.obj (HxAnon.get input "quote") : _ -> _)) in ((((((__string_part_164 ^ __string_part_165) ^ __string_part_166) ^ __string_part_167) ^ __string_part_168) ^ __string_part_169) ^ __string_part_170) ^ __string_part_171
+  let __string_part_176 = "and " in let __string_part_177 = HxString.toStdString (Obj.obj (HxAnon.get input "name")) in let __string_part_178 = " " in let __string_part_179 = HxString.toStdString (Obj.obj (HxAnon.get input "head")) in let __string_part_180 = " : " in let __string_part_181 = HxString.toStdString (Obj.obj (HxAnon.get input "resultType")) in let __string_part_182 = " = " in let __string_part_183 = HxString.toStdString (Backend_ocaml_Stage3OcamlInterfaceDispatch.dispatcherBody (Obj.magic ((Obj.magic self : t).interfaces)) (hx_method : string) (Obj.magic (Obj.obj (HxAnon.get input "arguments"))) (Obj.obj (HxAnon.get input "resultType") : string) (Obj.obj (HxAnon.get input "quote") : _ -> _)) in ((((((__string_part_176 ^ __string_part_177) ^ __string_part_178) ^ __string_part_179) ^ __string_part_180) ^ __string_part_181) ^ __string_part_182) ^ __string_part_183
 ) with
-  | HxRuntime.Hx_return __ret_172 -> (Obj.obj __ret_172 : string) : string)
+  | HxRuntime.Hx_return __ret_184 -> (Obj.obj __ret_184 : string) : string)
 
 let methodTable = fun self (projection : TypedBackendClassProjection.t) (currentModule : string) (ident : string -> string -> string) (quote : string -> string) -> (try (
   ignore (if not (TypedBackendClassProjection.hasSemanticFacts (Obj.magic projection) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ()) in let tables = Obj.magic (let __array_receiver_173 = Obj.magic (let __arr_174 = HxArray.create () in (
-    ignore (HxArray.push __arr_174 (Backend_ocaml_Stage3OcamlVirtualDispatch.registration (Obj.magic ((Obj.magic self : t).virtuals)) (Obj.magic facts) (Obj.magic (Backend_ocaml_Stage3OcamlInterfaceDispatch.entries (Obj.magic ((Obj.magic self : t).interfaces)) (Obj.magic facts))) (currentModule : string) ident quote));
-    ignore (HxArray.push __arr_174 (Backend_ocaml_Stage3OcamlDynamicMethods.registration (Obj.magic facts) (Obj.magic ((Obj.magic self : t).virtuals)) (fun a0 -> backingType self a0) (currentModule : string) ident quote));
-    __arr_174
-  )) in let __array_arg_0_175 = fun table -> table != Obj.magic (HxRuntime.hx_null) in HxArray.filter __array_receiver_173 __array_arg_0_175) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if HxArray.length tables = 0 then let __assign_176 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_176;
-      __assign_176
-    ) else let __assign_177 = Obj.magic (HxArray.join tables "\n" (fun x -> x) : string) in (
-      tempResult := __assign_177;
-      __assign_177
+  let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ()) in let tables = Obj.magic (let __array_receiver_185 = Obj.magic (let __arr_186 = HxArray.create () in (
+    ignore (HxArray.push __arr_186 (Backend_ocaml_Stage3OcamlVirtualDispatch.registration (Obj.magic ((Obj.magic self : t).virtuals)) (Obj.magic facts) (Obj.magic (Backend_ocaml_Stage3OcamlInterfaceDispatch.entries (Obj.magic ((Obj.magic self : t).interfaces)) (Obj.magic facts))) (currentModule : string) ident quote));
+    ignore (HxArray.push __arr_186 (Backend_ocaml_Stage3OcamlDynamicMethods.registration (Obj.magic facts) (Obj.magic ((Obj.magic self : t).virtuals)) (fun a0 -> backingType self a0) (currentModule : string) ident quote));
+    __arr_186
+  )) in let __array_arg_0_187 = fun table -> table != Obj.magic (HxRuntime.hx_null) in HxArray.filter __array_receiver_185 __array_arg_0_187) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+    ignore (if HxArray.length tables = 0 then let __assign_188 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_188;
+      __assign_188
+    ) else let __assign_189 = Obj.magic (HxArray.join tables "\n" (HxString.toStdString) : string) in (
+      tempResult := __assign_189;
+      __assign_189
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_178 -> (Obj.obj __ret_178 : string) : string)
+  | HxRuntime.Hx_return __ret_190 -> (Obj.obj __ret_190 : string) : string)
 
 let stringifierRegistration = fun self (projection : TypedBackendClassProjection.t) (currentModule : string) (ident : string -> string -> string) (quote : string -> string) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if TypedBackendClassProjection.hasSemanticFacts (Obj.magic projection) () then let __assign_179 = Obj.magic (Backend_ocaml_Stage3OcamlClassStringifiers.registration (Obj.magic ((Obj.magic self : t).stringifiers)) (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ())) (currentModule : string) ident quote : string) in (
-    tempResult := __assign_179;
-    __assign_179
-  ) else let __assign_180 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_180;
-    __assign_180
+  ignore (if TypedBackendClassProjection.hasSemanticFacts (Obj.magic projection) () then let __assign_191 = Obj.magic (Backend_ocaml_Stage3OcamlClassStringifiers.registration (Obj.magic ((Obj.magic self : t).stringifiers)) (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ())) (currentModule : string) ident quote : string) in (
+    tempResult := __assign_191;
+    __assign_191
+  ) else let __assign_192 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_192;
+    __assign_192
   ));
   !tempResult
 )
@@ -480,30 +480,30 @@ let staticFieldType = fun self (projection : TypedBackendClassProjection.t) (nam
   (try (
     ignore (if projection == Obj.magic (HxRuntime.hx_null) || not (TypedBackendClassProjection.hasSemanticFacts (Obj.magic projection) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassSemanticFacts.copyFields (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ())) ()) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_181 = _g1 in let __array_read_index_182 = !_g in HxArray.get (Obj.magic __array_read_receiver_181) __array_read_index_182 in (
-        ignore (let __old_183 = !_g in let __new_184 = HxInt.add __old_183 1 in (
-          ignore (_g := __new_184);
-          __new_184
+      ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_193 = _g1 in let __array_read_index_194 = !_g in HxArray.get (Obj.magic __array_read_receiver_193) __array_read_index_194 in (
+        ignore (let __old_195 = !_g in let __new_196 = HxInt.add __old_195 1 in (
+          ignore (_g := __new_196);
+          __new_196
         ));
-        if HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") && (let __string_eq_left_185 = Obj.obj (HxAnon.get field "name") in let __string_eq_right_186 = name in HxString.equals __string_eq_left_185 __string_eq_right_186) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxAnon.get field "semanticType")))) else ()
+        if HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") && (let __string_eq_left_197 = Obj.obj (HxAnon.get field "name") in let __string_eq_right_198 = name in HxString.equals __string_eq_left_197 __string_eq_right_198) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxAnon.get field "semanticType")))) else ()
       )) done);
       Obj.magic (HxRuntime.hx_null)
     )
   ) with
-    | HxRuntime.Hx_return __ret_187 -> (Obj.obj __ret_187 : TyType.t) : TyType.t)
+    | HxRuntime.Hx_return __ret_199 -> (Obj.obj __ret_199 : TyType.t) : TyType.t)
 )
 
-let staticDefault = fun self (projection : TypedBackendClassProjection.t) (name : string) -> let _gthis = Obj.magic self in Backend_ocaml_Stage3OcamlStaticDefault.value (Obj.magic (staticFieldType (Obj.magic self) (Obj.magic projection) (name : string))) (fun identity -> let this1 = (Obj.magic _gthis : t).nominalKinds in let tempResult = HxMap.get_string this1 (identity : string) in tempResult)
+let staticDefault = fun self (projection : TypedBackendClassProjection.t) (name : string) -> let _gthis = Obj.magic self in Backend_ocaml_Stage3OcamlStaticDefault.value (Obj.magic (staticFieldType (Obj.magic self) (Obj.magic projection) (name : string))) (fun identity -> let this1 = (Obj.magic _gthis : t).nominalKinds in let tempResult = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TypedBackendNominalKind" (Obj.repr (HxMap.get_string this1 (identity : string))))) in tempResult)
 
 let instanceInitializers = fun self (projection : TypedBackendClassProjection.t) -> let this1 = (Obj.magic self : t).initializers in let key = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projection) ())) () : string) in let tempMaybeStage3OcamlInstanceInitializers = Obj.magic (HxMap.get_string this1 (key : string)) in let plan = Obj.magic tempMaybeStage3OcamlInstanceInitializers in (
   ignore (if plan != Obj.magic (HxRuntime.hx_null) then ignore (Backend_ocaml_Stage3OcamlInstanceInitializers.assertOwner (Obj.magic plan) (Obj.magic projection)) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Backend_ocaml_Stage3OcamlInstanceInitializers.t) in (
-    ignore (if plan != Obj.magic (HxRuntime.hx_null) && Backend_ocaml_Stage3OcamlInstanceInitializers.hasFields (Obj.magic plan) () then let __assign_188 = Obj.magic (Obj.magic plan) in (
-      tempResult := __assign_188;
-      __assign_188
-    ) else let __assign_189 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_189;
-      __assign_189
+    ignore (if plan != Obj.magic (HxRuntime.hx_null) && Backend_ocaml_Stage3OcamlInstanceInitializers.hasFields (Obj.magic plan) () then let __assign_200 = Obj.magic (Obj.magic plan) in (
+      tempResult := __assign_200;
+      __assign_200
+    ) else let __assign_201 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_201;
+      __assign_201
     ));
     !tempResult
   )
@@ -511,16 +511,16 @@ let instanceInitializers = fun self (projection : TypedBackendClassProjection.t)
 
 let initializerOwners = fun self (application : TypedConstructorApplication.t) -> (
   ignore self;
-  let _g = Obj.magic (let __represented_array_190 = HxArray.create () in __represented_array_190) in let _g1 = ref 0 in let _g2 = Obj.magic (let __array_receiver_191 = Obj.magic (TypedConstructorApplication.getForwardedTypes (Obj.magic application) ()) in let __array_arg_0_192 = Obj.magic (let __arr_193 = HxArray.create () in (
-    ignore (HxArray.push __arr_193 (TypedConstructorApplication.getOwnerType (Obj.magic application) ()));
-    __arr_193
-  )) in HxArray.concat __array_receiver_191 __array_arg_0_192) in (
-    ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_type = Obj.magic (let __array_read_receiver_194 = _g2 in let __array_read_index_195 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_194) __array_read_index_195) in (
-      ignore (let __old_196 = !_g1 in let __new_197 = HxInt.add __old_196 1 in (
-        ignore (_g1 := __new_197);
-        __new_197
+  let _g = Obj.magic (let __represented_array_202 = HxArray.create () in __represented_array_202) in let _g1 = ref 0 in let _g2 = Obj.magic (let __array_receiver_203 = Obj.magic (TypedConstructorApplication.getForwardedTypes (Obj.magic application) ()) in let __array_arg_0_204 = Obj.magic (let __arr_205 = HxArray.create () in (
+    ignore (HxArray.push __arr_205 (TypedConstructorApplication.getOwnerType (Obj.magic application) ()));
+    __arr_205
+  )) in HxArray.concat __array_receiver_203 __array_arg_0_204) in (
+    ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_type = Obj.magic (let __array_read_receiver_206 = _g2 in let __array_read_index_207 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_206) __array_read_index_207) in (
+      ignore (let __old_208 = !_g1 in let __new_209 = HxInt.add __old_208 1 in (
+        ignore (_g1 := __new_209);
+        __new_209
       ));
-      let __array_receiver_198 = Obj.magic _g in let __array_arg_0_199 = (TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ())) () : string) in HxArray.push __array_receiver_198 __array_arg_0_199
+      let __array_receiver_210 = Obj.magic _g in let __array_arg_0_211 = (TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ())) () : string) in HxArray.push __array_receiver_210 __array_arg_0_211
     )) done);
     _g
   )
@@ -529,55 +529,55 @@ let initializerOwners = fun self (application : TypedConstructorApplication.t) -
 let ownsConstruction = fun self (occurrence : TypedBackendConstructorOccurrence.t) -> (
   ignore (TypedBackendConstructorOccurrence.assertCurrent (Obj.magic occurrence) ());
   let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic occurrence) ())) ()) in let tempShortCircuit = ref (false : bool) in (
-    ignore (if identity != Obj.magic (HxRuntime.hx_null) then let this1 = (Obj.magic self : t).owners in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let __assign_225 = HxMap.exists_string this1 (key : string) in (
-      tempShortCircuit := __assign_225;
-      __assign_225
-    ) else let __assign_226 = false in (
-      tempShortCircuit := __assign_226;
-      __assign_226
+    ignore (if identity != Obj.magic (HxRuntime.hx_null) then let this1 = (Obj.magic self : t).owners in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let __assign_237 = HxMap.exists_string this1 (key : string) in (
+      tempShortCircuit := __assign_237;
+      __assign_237
+    ) else let __assign_238 = false in (
+      tempShortCircuit := __assign_238;
+      __assign_238
     ));
     !tempShortCircuit
   )
 )
 
 let constructorDependencies = fun self (catalog : TypedBackendConstructorCatalog.t) (currentModule : string) -> let result = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (TypedBackendConstructorCatalog.getEntries (Obj.magic catalog) ()) in (
-  ignore (while !_g < HxArray.length _g1 do try ignore (let occurrence = Obj.magic (let __array_read_receiver_200 = _g1 in let __array_read_index_201 = !_g in HxArray.get (Obj.magic __array_read_receiver_200) __array_read_index_201) in (
-    ignore (let __old_202 = !_g in let __new_203 = HxInt.add __old_202 1 in (
-      ignore (_g := __new_203);
-      __new_203
+  ignore (while !_g < HxArray.length _g1 do try ignore (let occurrence = Obj.magic (let __array_read_receiver_212 = _g1 in let __array_read_index_213 = !_g in HxArray.get (Obj.magic __array_read_receiver_212) __array_read_index_213) in (
+    ignore (let __old_214 = !_g in let __new_215 = HxInt.add __old_214 1 in (
+      ignore (_g := __new_215);
+      __new_215
     ));
     ignore (if not (ownsConstruction (Obj.magic self) (Obj.magic occurrence)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
     let application = Obj.magic (TypedBackendConstructorOccurrence.requireApplication (Obj.magic occurrence) ()) in let tempLeft = ref (Obj.magic (HxRuntime.hx_null) : string) in let this1 = (Obj.magic self : t).modules in let key = (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic (TypedConstructorApplication.getDeclaration (Obj.magic application) ())) ())) () : string) in (
-      ignore (let __assign_204 = Obj.magic (HxMap.get_string this1 (key : string) : string) in (
-        tempLeft := __assign_204;
-        __assign_204
+      ignore (let __assign_216 = Obj.magic (HxMap.get_string this1 (key : string) : string) in (
+        tempLeft := __assign_216;
+        __assign_216
       ));
-      ignore (if (let __string_eq_left_205 = !tempLeft in let __string_eq_right_206 = currentModule in HxString.equals __string_eq_left_205 __string_eq_right_206) && (let __array_receiver_207 = Obj.magic result in let __array_arg_0_208 = ("new" : string) in HxArray.indexOf_default __array_receiver_207 __array_arg_0_208) < 0 then ignore (let __array_receiver_209 = Obj.magic result in let __array_arg_0_210 = ("new" : string) in HxArray.push __array_receiver_209 __array_arg_0_210) else ());
-      let _g2 = ref 0 in let _g3 = Obj.magic (initializerOwners (Obj.magic self) (Obj.magic application)) in while !_g2 < HxArray.length _g3 do ignore (let owner = (let __array_read_receiver_211 = _g3 in let __array_read_index_212 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_211) __array_read_index_212 : string) in (
-        ignore (let __old_213 = !_g2 in let __new_214 = HxInt.add __old_213 1 in (
-          ignore (_g2 := __new_214);
-          __new_214
+      ignore (if (let __string_eq_left_217 = !tempLeft in let __string_eq_right_218 = currentModule in HxString.equals __string_eq_left_217 __string_eq_right_218) && (let __array_receiver_219 = Obj.magic result in let __array_arg_0_220 = ("new" : string) in HxArray.indexOf_default __array_receiver_219 __array_arg_0_220) < 0 then ignore (let __array_receiver_221 = Obj.magic result in let __array_arg_0_222 = ("new" : string) in HxArray.push __array_receiver_221 __array_arg_0_222) else ());
+      let _g2 = ref 0 in let _g3 = Obj.magic (initializerOwners (Obj.magic self) (Obj.magic application)) in while !_g2 < HxArray.length _g3 do ignore (let owner = (let __array_read_receiver_223 = _g3 in let __array_read_index_224 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_223) __array_read_index_224 : string) in (
+        ignore (let __old_225 = !_g2 in let __new_226 = HxInt.add __old_225 1 in (
+          ignore (_g2 := __new_226);
+          __new_226
         ));
         let tempMaybeStage3OcamlInstanceInitializers = ref (Obj.magic (HxRuntime.hx_null) : Backend_ocaml_Stage3OcamlInstanceInitializers.t) in let this1 = (Obj.magic self : t).initializers in (
-          ignore (let __assign_215 = Obj.magic (Obj.magic (HxMap.get_string this1 (owner : string))) in (
-            tempMaybeStage3OcamlInstanceInitializers := __assign_215;
-            __assign_215
+          ignore (let __assign_227 = Obj.magic (Obj.magic (HxMap.get_string this1 (owner : string))) in (
+            tempMaybeStage3OcamlInstanceInitializers := __assign_227;
+            __assign_227
           ));
           let plan = Obj.magic (!tempMaybeStage3OcamlInstanceInitializers) in let tempShortCircuit = ref (false : bool) in (
             ignore (if plan != Obj.magic (HxRuntime.hx_null) && Backend_ocaml_Stage3OcamlInstanceInitializers.hasFields (Obj.magic plan) () then let tempLeft1 = ref (Obj.magic (HxRuntime.hx_null) : string) in let this1 = (Obj.magic self : t).modules in (
-              ignore (let __assign_216 = Obj.magic (HxMap.get_string this1 (owner : string) : string) in (
-                tempLeft1 := __assign_216;
-                __assign_216
+              ignore (let __assign_228 = Obj.magic (HxMap.get_string this1 (owner : string) : string) in (
+                tempLeft1 := __assign_228;
+                __assign_228
               ));
-              let __assign_217 = let __string_eq_left_218 = !tempLeft1 in let __string_eq_right_219 = currentModule in HxString.equals __string_eq_left_218 __string_eq_right_219 in (
-                tempShortCircuit := __assign_217;
-                __assign_217
+              let __assign_229 = let __string_eq_left_230 = !tempLeft1 in let __string_eq_right_231 = currentModule in HxString.equals __string_eq_left_230 __string_eq_right_231 in (
+                tempShortCircuit := __assign_229;
+                __assign_229
               )
-            ) else let __assign_220 = false in (
-              tempShortCircuit := __assign_220;
-              __assign_220
+            ) else let __assign_232 = false in (
+              tempShortCircuit := __assign_232;
+              __assign_232
             ));
-            if !tempShortCircuit && (let __array_receiver_221 = Obj.magic result in let __array_arg_0_222 = (Backend_ocaml_Stage3OcamlInstanceInitializers.getName (Obj.magic plan) () : string) in HxArray.indexOf_default __array_receiver_221 __array_arg_0_222) < 0 then ignore (let __array_receiver_223 = Obj.magic result in let __array_arg_0_224 = (Backend_ocaml_Stage3OcamlInstanceInitializers.getName (Obj.magic plan) () : string) in HxArray.push __array_receiver_223 __array_arg_0_224) else ()
+            if !tempShortCircuit && (let __array_receiver_233 = Obj.magic result in let __array_arg_0_234 = (Backend_ocaml_Stage3OcamlInstanceInitializers.getName (Obj.magic plan) () : string) in HxArray.indexOf_default __array_receiver_233 __array_arg_0_234) < 0 then ignore (let __array_receiver_235 = Obj.magic result in let __array_arg_0_236 = (Backend_ocaml_Stage3OcamlInstanceInitializers.getName (Obj.magic plan) () : string) in HxArray.push __array_receiver_235 __array_arg_0_236) else ()
           )
         )
       )) done
@@ -597,108 +597,108 @@ let construct = fun self (input : Obj.t) -> (try let occurrence = Obj.magic (Obj
   ignore (if Obj.obj (HxAnon.get input "names") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "native construction requires its exact local naming owner") ["Dynamic"] else ());
   let application = Obj.magic (TypedBackendConstructorOccurrence.requireApplication (Obj.magic occurrence) ()) in let declaration = Obj.magic (TypedConstructorApplication.getDeclaration (Obj.magic application) ()) in let owner = (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () : string) in let this1 = (Obj.magic self : t).projections in let tempMaybeTypedBackendClassProjection = Obj.magic (HxMap.get_string this1 (owner : string)) in let projection = Obj.magic tempMaybeTypedBackendClassProjection in let this1 = (Obj.magic self : t).modules in let tempMaybeString = (HxMap.get_string this1 (owner : string) : string) in let hx_module = (tempMaybeString : string) in (
     ignore (if projection == Obj.magic (HxRuntime.hx_null) || hx_module == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("native constructor provider was not emitted: " ^ HxString.toStdString owner)) ["Dynamic"] else ());
-    let methods = Obj.magic (let __array_receiver_227 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic projection) ()) in let __array_arg_0_228 = fun fn -> Obj.repr (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic fn) ()) == Obj.repr declaration in HxArray.filter __array_receiver_227 __array_arg_0_228) in (
+    let methods = Obj.magic (let __array_receiver_239 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic projection) ()) in let __array_arg_0_240 = fun fn -> Obj.repr (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic fn) ()) == Obj.repr declaration in HxArray.filter __array_receiver_239 __array_arg_0_240) in (
       ignore (if HxArray.length methods <> 1 then HxType.hx_throw_typed_rtti (Obj.repr "native constructor requires its exact declaration") ["Dynamic"] else ());
-      let arguments = Obj.magic (Backend_ocaml_Stage3OcamlConstructorArguments.create (let __anon_229 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_229 "occurrence" (Obj.repr occurrence));
-        ignore (HxAnon.set __anon_229 "constructor" (Obj.repr (let __array_read_receiver_230 = methods in let __array_read_index_231 = 0 in HxArray.get (Obj.magic __array_read_receiver_230) __array_read_index_231)));
-        ignore (HxAnon.set __anon_229 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
-        ignore (HxAnon.set __anon_229 "emitArgument" (Obj.repr (Obj.obj (HxAnon.get input "emitArgument") : _ -> _ -> _ -> _ -> _)));
-        __anon_229
+      let arguments = Obj.magic (Backend_ocaml_Stage3OcamlConstructorArguments.create (let __anon_241 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_241 "occurrence" (Obj.repr occurrence));
+        ignore (HxAnon.set __anon_241 "constructor" (Obj.repr (let __array_read_receiver_242 = methods in let __array_read_index_243 = 0 in HxArray.get (Obj.magic __array_read_receiver_242) __array_read_index_243)));
+        ignore (HxAnon.set __anon_241 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
+        ignore (HxAnon.set __anon_241 "emitArgument" (Obj.repr (Obj.obj (HxAnon.get input "emitArgument") : _ -> _ -> _ -> _ -> _)));
+        __anon_241
       ))) in let parameters = Obj.magic ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) in let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if TypedBackendConstructorOccurrence.getIsSuperCall (Obj.magic occurrence) () then let __assign_232 = ("this_" : string) in (
-          tempString := __assign_232;
-          __assign_232
-        ) else let __assign_233 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_obj" : string) : string) in (
-          tempString := __assign_233;
-          __assign_233
+        ignore (if TypedBackendConstructorOccurrence.getIsSuperCall (Obj.magic occurrence) () then let __assign_244 = ("this_" : string) in (
+          tempString := __assign_244;
+          __assign_244
+        ) else let __assign_245 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_obj" : string) : string) in (
+          tempString := __assign_245;
+          __assign_245
         ));
         let hx_object = (!tempString : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if let __string_eq_left_234 = hx_module in let __string_eq_right_235 = Obj.obj (HxAnon.get input "currentModule") in HxString.equals __string_eq_left_234 __string_eq_right_235 then let __assign_236 = "new_" in (
-            tempString1 := __assign_236;
-            __assign_236
-          ) else let __assign_237 = HxString.toStdString hx_module ^ ".new_" in (
-            tempString1 := __assign_237;
-            __assign_237
+          ignore (if let __string_eq_left_246 = hx_module in let __string_eq_right_247 = Obj.obj (HxAnon.get input "currentModule") in HxString.equals __string_eq_left_246 __string_eq_right_247 then let __assign_248 = "new_" in (
+            tempString1 := __assign_248;
+            __assign_248
+          ) else let __assign_249 = HxString.toStdString hx_module ^ ".new_" in (
+            tempString1 := __assign_249;
+            __assign_249
           ));
-          let callee = !tempString1 in let call = let __string_part_240 = HxString.toStdString callee in let __string_part_241 = " (" in let __string_part_242 = HxString.toStdString hx_object in let __string_part_243 = ")" in let __string_part_244 = HxString.toStdString (HxArray.join (let __array_receiver_238 = Obj.magic parameters in let __array_arg_0_239 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_238 __array_arg_0_239) "" (fun x -> x)) in (((__string_part_240 ^ __string_part_241) ^ __string_part_242) ^ __string_part_243) ^ __string_part_244 in let tempString2 = ref (HxString.hx_null_string : string) in (
-            ignore (if TypedBackendConstructorOccurrence.getIsSuperCall (Obj.magic occurrence) () then let __assign_245 = call in (
-              tempString2 := __assign_245;
-              __assign_245
-            ) else let __assign_246 = (("ignore (" ^ HxString.toStdString call) ^ "); ") ^ HxString.toStdString hx_object in (
-              tempString2 := __assign_246;
-              __assign_246
+          let callee = !tempString1 in let call = let __string_part_252 = HxString.toStdString callee in let __string_part_253 = " (" in let __string_part_254 = HxString.toStdString hx_object in let __string_part_255 = ")" in let __string_part_256 = HxString.toStdString (HxArray.join (let __array_receiver_250 = Obj.magic parameters in let __array_arg_0_251 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_250 __array_arg_0_251) "" (HxString.toStdString)) in (((__string_part_252 ^ __string_part_253) ^ __string_part_254) ^ __string_part_255) ^ __string_part_256 in let tempString2 = ref (HxString.hx_null_string : string) in (
+            ignore (if TypedBackendConstructorOccurrence.getIsSuperCall (Obj.magic occurrence) () then let __assign_257 = call in (
+              tempString2 := __assign_257;
+              __assign_257
+            ) else let __assign_258 = (("ignore (" ^ HxString.toStdString call) ^ "); ") ^ HxString.toStdString hx_object in (
+              tempString2 := __assign_258;
+              __assign_258
             ));
             let result = ref (!tempString2 : string) in let initialize = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (initializerOwners (Obj.magic self) (Obj.magic application)) in (
-              ignore (while !_g < HxArray.length _g1 do ignore (let owner2 = (let __array_read_receiver_247 = _g1 in let __array_read_index_248 = !_g in HxArray.get (Obj.magic __array_read_receiver_247) __array_read_index_248 : string) in (
-                ignore (let __old_249 = !_g in let __new_250 = HxInt.add __old_249 1 in (
-                  ignore (_g := __new_250);
-                  __new_250
+              ignore (while !_g < HxArray.length _g1 do ignore (let owner2 = (let __array_read_receiver_259 = _g1 in let __array_read_index_260 = !_g in HxArray.get (Obj.magic __array_read_receiver_259) __array_read_index_260 : string) in (
+                ignore (let __old_261 = !_g in let __new_262 = HxInt.add __old_261 1 in (
+                  ignore (_g := __new_262);
+                  __new_262
                 ));
                 let tempMaybeStage3OcamlInstanceInitializers = ref (Obj.magic (HxRuntime.hx_null) : Backend_ocaml_Stage3OcamlInstanceInitializers.t) in let this1 = (Obj.magic self : t).initializers in (
-                  ignore (let __assign_251 = Obj.magic (Obj.magic (HxMap.get_string this1 (owner2 : string))) in (
-                    tempMaybeStage3OcamlInstanceInitializers := __assign_251;
-                    __assign_251
+                  ignore (let __assign_263 = Obj.magic (Obj.magic (HxMap.get_string this1 (owner2 : string))) in (
+                    tempMaybeStage3OcamlInstanceInitializers := __assign_263;
+                    __assign_263
                   ));
                   let plan = Obj.magic (!tempMaybeStage3OcamlInstanceInitializers) in (
                     ignore (if plan == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("native construction lacks initializer owner: " ^ HxString.toStdString owner2)) ["Dynamic"] else ());
                     if Backend_ocaml_Stage3OcamlInstanceInitializers.hasFields (Obj.magic plan) () then ignore (let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in let this1 = (Obj.magic self : t).modules in (
-                      ignore (let __assign_252 = Obj.magic (HxMap.get_string this1 (owner2 : string) : string) in (
-                        tempMaybeString1 := __assign_252;
-                        __assign_252
+                      ignore (let __assign_264 = Obj.magic (HxMap.get_string this1 (owner2 : string) : string) in (
+                        tempMaybeString1 := __assign_264;
+                        __assign_264
                       ));
                       let module2 = (!tempMaybeString1 : string) in (
                         ignore (if module2 == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("native initializer provider was not emitted: " ^ HxString.toStdString owner2)) ["Dynamic"] else ());
                         let tempString3 = ref (HxString.hx_null_string : string) in (
-                          ignore (if let __string_eq_left_253 = module2 in let __string_eq_right_254 = Obj.obj (HxAnon.get input "currentModule") in HxString.equals __string_eq_left_253 __string_eq_right_254 then let __assign_255 = "" in (
-                            tempString3 := __assign_255;
-                            __assign_255
-                          ) else let __assign_256 = HxString.toStdString module2 ^ "." in (
-                            tempString3 := __assign_256;
-                            __assign_256
+                          ignore (if let __string_eq_left_265 = module2 in let __string_eq_right_266 = Obj.obj (HxAnon.get input "currentModule") in HxString.equals __string_eq_left_265 __string_eq_right_266 then let __assign_267 = "" in (
+                            tempString3 := __assign_267;
+                            __assign_267
+                          ) else let __assign_268 = HxString.toStdString module2 ^ "." in (
+                            tempString3 := __assign_268;
+                            __assign_268
                           ));
-                          let __array_receiver_257 = Obj.magic initialize in let __array_arg_0_258 = (let __string_part_259 = HxString.toStdString (!tempString3) in let __string_part_260 = HxString.toStdString (Backend_ocaml_Stage3OcamlInstanceInitializers.getName (Obj.magic plan) ()) in let __string_part_261 = " (" in let __string_part_262 = HxString.toStdString hx_object in let __string_part_263 = "); " in (((__string_part_259 ^ __string_part_260) ^ __string_part_261) ^ __string_part_262) ^ __string_part_263 : string) in HxArray.push __array_receiver_257 __array_arg_0_258
+                          let __array_receiver_269 = Obj.magic initialize in let __array_arg_0_270 = (let __string_part_271 = HxString.toStdString (!tempString3) in let __string_part_272 = HxString.toStdString (Backend_ocaml_Stage3OcamlInstanceInitializers.getName (Obj.magic plan) ()) in let __string_part_273 = " (" in let __string_part_274 = HxString.toStdString hx_object in let __string_part_275 = "); " in (((__string_part_271 ^ __string_part_272) ^ __string_part_273) ^ __string_part_274) ^ __string_part_275 : string) in HxArray.push __array_receiver_269 __array_arg_0_270
                         )
                       )
                     )) else ()
                   )
                 )
               )) done);
-              ignore (let __assign_264 = (Backend_ocaml_Stage3OcamlConstructorArguments.evaluateBefore (Obj.magic arguments) (let __string_part_265 = HxString.toStdString (HxArray.join initialize "" (fun x -> x)) in let __string_part_266 = HxString.toStdString (!result) in __string_part_265 ^ __string_part_266 : string) : string) in (
-                result := __assign_264;
-                __assign_264
+              ignore (let __assign_276 = (Backend_ocaml_Stage3OcamlConstructorArguments.evaluateBefore (Obj.magic arguments) (let __string_part_277 = HxString.toStdString (HxArray.join initialize "" (HxString.toStdString)) in let __string_part_278 = HxString.toStdString (!result) in __string_part_277 ^ __string_part_278 : string) : string) in (
+                result := __assign_276;
+                __assign_276
               ));
               ignore (if not (TypedBackendConstructorOccurrence.getIsSuperCall (Obj.magic occurrence) ()) then ignore (let fields = Obj.magic (HxArray.create ()) in let identity = ref (TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic occurrence) ())) ())) () : string) in let visited = HxMap.create_string () in (
                 ignore (while !identity != Obj.magic (HxRuntime.hx_null) do ignore ((
                   ignore (if HxMap.exists_string (Obj.magic visited) (!identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "native construction has cyclic class storage") ["Dynamic"] else ());
-                  ignore (HxMap.set_string (Obj.magic visited) (!identity : string) true);
+                  ignore (HxMap.set_string (Obj.magic visited) (!identity : string) (Obj.magic (HxRuntime.box_bool true)));
                   let tempMaybeTypedBackendClassSemanticFacts = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendClassSemanticFacts.t) in let this1 = (Obj.magic self : t).owners in (
-                    ignore (let __assign_267 = Obj.magic (Obj.magic (HxMap.get_string this1 (!identity : string))) in (
-                      tempMaybeTypedBackendClassSemanticFacts := __assign_267;
-                      __assign_267
+                    ignore (let __assign_279 = Obj.magic (Obj.magic (HxMap.get_string this1 (!identity : string))) in (
+                      tempMaybeTypedBackendClassSemanticFacts := __assign_279;
+                      __assign_279
                     ));
                     let facts = Obj.magic (!tempMaybeTypedBackendClassSemanticFacts) in (
-                      ignore (if facts == Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_268 = !identity in let __string_eq_right_269 = "EReg" in HxString.equals __string_eq_left_268 __string_eq_right_269) then HxType.hx_throw_typed_rtti (Obj.repr "stage3 emitter: EReg is an extern runtime class and cannot be extended natively yet") ["Dynamic"] else ());
+                      ignore (if facts == Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_280 = !identity in let __string_eq_right_281 = "EReg" in HxString.equals __string_eq_left_280 __string_eq_right_281) then HxType.hx_throw_typed_rtti (Obj.repr "stage3 emitter: EReg is an extern runtime class and cannot be extended natively yet") ["Dynamic"] else ());
                       ignore (if facts == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("native construction lacks inherited storage: " ^ HxString.toStdString (!identity))) ["Dynamic"] else ());
                       let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassSemanticFacts.copyFields (Obj.magic facts) ()) in (
-                        ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_270 = _g1 in let __array_read_index_271 = !_g in HxArray.get (Obj.magic __array_read_receiver_270) __array_read_index_271 in (
-                          ignore (let __old_272 = !_g in let __new_273 = HxInt.add __old_272 1 in (
-                            ignore (_g := __new_273);
-                            __new_273
+                        ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_282 = _g1 in let __array_read_index_283 = !_g in HxArray.get (Obj.magic __array_read_receiver_282) __array_read_index_283 in (
+                          ignore (let __old_284 = !_g in let __new_285 = HxInt.add __old_284 1 in (
+                            ignore (_g := __new_285);
+                            __new_285
                           ));
-                          if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) && HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasStorage") then ignore (let __array_receiver_274 = Obj.magic fields in let __array_arg_0_275 = (let __string_part_276 = "HxAnon.set (Obj.repr " in let __string_part_277 = HxString.toStdString hx_object in let __string_part_278 = ") " in let __string_part_279 = HxString.toStdString ((Obj.obj (HxAnon.get input "quote") : _ -> _) (Obj.obj (HxAnon.get field "name") : string)) in let __string_part_280 = " HxRuntime.hx_null; " in (((__string_part_276 ^ __string_part_277) ^ __string_part_278) ^ __string_part_279) ^ __string_part_280 : string) in HxArray.push __array_receiver_274 __array_arg_0_275) else ()
+                          if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) && HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasStorage") then ignore (let __array_receiver_286 = Obj.magic fields in let __array_arg_0_287 = (let __string_part_291 = "HxAnon.set (Obj.repr " in let __string_part_292 = HxString.toStdString hx_object in let __string_part_293 = ") " in let __string_part_294 = HxString.toStdString (let __typed_function_288 = (Obj.obj (HxAnon.get input "quote") : _ -> _) in let __typed_argument_289 = (Obj.obj (HxAnon.get field "name") : string) in (let __callable_raw_290 = Obj.repr __typed_function_288 in if Obj.is_block __callable_raw_290 && (Obj.tag __callable_raw_290 = Obj.closure_tag || Obj.tag __callable_raw_290 = Obj.infix_tag) then __typed_function_288 else invalid_arg "Cannot call null") __typed_argument_289) in let __string_part_295 = " HxRuntime.hx_null; " in (((__string_part_291 ^ __string_part_292) ^ __string_part_293) ^ __string_part_294) ^ __string_part_295 : string) in HxArray.push __array_receiver_286 __array_arg_0_287) else ()
                         )) done);
-                        let __assign_281 = Obj.magic (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
-                          identity := __assign_281;
-                          __assign_281
+                        let __assign_296 = Obj.magic (TypedBackendClassSemanticFacts.getSuperClassIdentity (Obj.magic facts) () : string) in (
+                          identity := __assign_296;
+                          __assign_296
                         )
                       )
                     )
                   )
                 )) done);
-                let this1 = (Obj.magic self : t).owners in let key = (TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic occurrence) ())) ())) () : string) in let tempMaybeTypedBackendClassSemanticFacts1 = Obj.magic (HxMap.get_string this1 (key : string)) in let constructed = Obj.magic tempMaybeTypedBackendClassSemanticFacts1 in let __assign_282 = (let __string_part_283 = "let " in let __string_part_284 = HxString.toStdString hx_object in let __string_part_285 = " = HxAnon.create_with_class (HxType.class_ " in let __string_part_286 = HxString.toStdString ((Obj.obj (HxAnon.get input "quote") : _ -> _) (TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic constructed) () : string)) in let __string_part_287 = ") in " in let __string_part_288 = HxString.toStdString (HxArray.join fields "" (fun x -> x)) in let __string_part_289 = HxString.toStdString (!result) in (((((__string_part_283 ^ __string_part_284) ^ __string_part_285) ^ __string_part_286) ^ __string_part_287) ^ __string_part_288) ^ __string_part_289 : string) in (
-                  result := __assign_282;
-                  __assign_282
+                let this1 = (Obj.magic self : t).owners in let key = (TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic occurrence) ())) ())) () : string) in let tempMaybeTypedBackendClassSemanticFacts1 = Obj.magic (HxMap.get_string this1 (key : string)) in let constructed = Obj.magic tempMaybeTypedBackendClassSemanticFacts1 in let __assign_297 = (let __string_part_301 = "let " in let __string_part_302 = HxString.toStdString hx_object in let __string_part_303 = " = HxAnon.create_with_class (HxType.class_ " in let __string_part_304 = HxString.toStdString (let __typed_function_298 = (Obj.obj (HxAnon.get input "quote") : _ -> _) in let __typed_argument_299 = (TypedBackendClassSemanticFacts.requirePublicReflectionName (Obj.magic constructed) () : string) in (let __callable_raw_300 = Obj.repr __typed_function_298 in if Obj.is_block __callable_raw_300 && (Obj.tag __callable_raw_300 = Obj.closure_tag || Obj.tag __callable_raw_300 = Obj.infix_tag) then __typed_function_298 else invalid_arg "Cannot call null") __typed_argument_299) in let __string_part_305 = ") in " in let __string_part_306 = HxString.toStdString (HxArray.join fields "" (HxString.toStdString)) in let __string_part_307 = HxString.toStdString (!result) in (((((__string_part_301 ^ __string_part_302) ^ __string_part_303) ^ __string_part_304) ^ __string_part_305) ^ __string_part_306) ^ __string_part_307 : string) in (
+                  result := __assign_297;
+                  __assign_297
                 )
               )) else ());
               ("(" ^ HxString.toStdString (!result)) ^ ")"
@@ -709,23 +709,23 @@ let construct = fun self (input : Obj.t) -> (try let occurrence = Obj.magic (Obj
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_290 -> (Obj.obj __ret_290 : string) : string)
+  | HxRuntime.Hx_return __ret_308 -> (Obj.obj __ret_308 : string) : string)
 
 let usesIdentity = fun self (hx_type : TyType.t) -> let value = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic hx_type)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic value) ()) in let tempShortCircuit = ref (false : bool) in (
-  ignore (if TyType.isAnonymous (Obj.magic value) () || TyType.isFunction (Obj.magic value) () then let __assign_291 = true in (
-    tempShortCircuit := __assign_291;
-    __assign_291
+  ignore (if TyType.isAnonymous (Obj.magic value) () || TyType.isFunction (Obj.magic value) () then let __assign_309 = true in (
+    tempShortCircuit := __assign_309;
+    __assign_309
   ) else let tempShortCircuit1 = ref (false : bool) in (
-    ignore (if identity != Obj.magic (HxRuntime.hx_null) then let this1 = (Obj.magic self : t).owners in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let __assign_292 = HxMap.exists_string this1 (key : string) in (
-      tempShortCircuit1 := __assign_292;
-      __assign_292
-    ) else let __assign_293 = false in (
-      tempShortCircuit1 := __assign_293;
-      __assign_293
+    ignore (if identity != Obj.magic (HxRuntime.hx_null) then let this1 = (Obj.magic self : t).owners in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let __assign_310 = HxMap.exists_string this1 (key : string) in (
+      tempShortCircuit1 := __assign_310;
+      __assign_310
+    ) else let __assign_311 = false in (
+      tempShortCircuit1 := __assign_311;
+      __assign_311
     ));
-    let __assign_294 = !tempShortCircuit1 in (
-      tempShortCircuit := __assign_294;
-      __assign_294
+    let __assign_312 = !tempShortCircuit1 in (
+      tempShortCircuit := __assign_312;
+      __assign_312
     )
   ));
   !tempShortCircuit
@@ -736,27 +736,27 @@ let read = fun self (occurrence : TypedBackendFieldOccurrence.t) (emit : HxExpr.
   let this1 = (Obj.magic self : t).owners in let key = (TyNominalTypeId.getCanonicalName (Obj.magic (TyFieldInfo.getOwner (Obj.magic field) ())) () : string) in let tempMaybeTypedBackendClassSemanticFacts = Obj.magic (HxMap.get_string this1 (key : string)) in let facts = Obj.magic tempMaybeTypedBackendClassSemanticFacts in (
     ignore (if facts == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let selected = TypedBackendClassSemanticFacts.requireField (Obj.magic facts) (Obj.magic field) in (
-      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get selected "hasStorage")) || (let __string_eq_left_295 = Obj.obj (HxAnon.get selected "propertyGet") in let __string_eq_right_296 = "get" in HxString.equals __string_eq_left_295 __string_eq_right_296) && not (TypedBackendFieldOccurrence.getHasPropertyStorageAccess (Obj.magic occurrence) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_297 = "native class field read requires lowered stored access: " in let __string_part_298 = HxString.toStdString (Obj.obj (HxAnon.get selected "canonicalIdentity")) in __string_part_297 ^ __string_part_298)) ["Dynamic"] else ());
+      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get selected "hasStorage")) || (let __string_eq_left_313 = Obj.obj (HxAnon.get selected "propertyGet") in let __string_eq_right_314 = "get" in HxString.equals __string_eq_left_313 __string_eq_right_314) && not (TypedBackendFieldOccurrence.getHasPropertyStorageAccess (Obj.magic occurrence) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_315 = "native class field read requires lowered stored access: " in let __string_part_316 = HxString.toStdString (Obj.obj (HxAnon.get selected "canonicalIdentity")) in __string_part_315 ^ __string_part_316)) ["Dynamic"] else ());
       let tempString = ref (HxString.hx_null_string : string) in (
         ignore (let _g = Obj.magic (TypedBackendFieldOccurrence.getExpression (Obj.magic occurrence) ()) in match _g with
           | HxExpr.EIdent _p0 -> (
             ignore _p0;
-            if let __enum_eq_left_299 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_300 = TypedBackendFieldOccurrence.ImplicitOwner in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_299) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_300) then let __assign_301 = (receiver : string) in (
-              tempString := __assign_301;
-              __assign_301
+            if let __enum_eq_left_317 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_318 = TypedBackendFieldOccurrence.ImplicitOwner in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_317) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_318) then let __assign_319 = (receiver : string) in (
+              tempString := __assign_319;
+              __assign_319
             ) else HxType.hx_throw_typed_rtti (Obj.repr "native instance field read lost its receiver") ["Dynamic"]
           )
           | HxExpr.EField (_p0, _p1) -> let _g1 = Obj.magic _p0 in (
             ignore _p1;
-            let value = Obj.magic _g1 in if let __enum_eq_left_302 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_303 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_302) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_303) then let __assign_304 = (emit (Obj.magic value) : string) in (
-              tempString := __assign_304;
-              __assign_304
+            let value = Obj.magic _g1 in if let __enum_eq_left_320 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_321 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_320) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_321) then let __assign_322 = (let __typed_function_323 = emit in let __typed_argument_324 = Obj.magic value in (let __callable_raw_325 = Obj.repr __typed_function_323 in if Obj.is_block __callable_raw_325 && (Obj.tag __callable_raw_325 = Obj.closure_tag || Obj.tag __callable_raw_325 = Obj.infix_tag) then __typed_function_323 else invalid_arg "Cannot call null") __typed_argument_324 : string) in (
+              tempString := __assign_322;
+              __assign_322
             ) else HxType.hx_throw_typed_rtti (Obj.repr "native instance field read lost its receiver") ["Dynamic"]
           )
           | _ -> HxType.hx_throw_typed_rtti (Obj.repr "native instance field read lost its receiver") ["Dynamic"]);
-        let hx_object = (!tempString : string) in Backend_ocaml_Stage3OcamlObjects.read (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) (let __string_part_307 = "HxAnon.get (Obj.repr (" in let __string_part_308 = HxString.toStdString hx_object in let __string_part_309 = ")) " in let __string_part_310 = HxString.toStdString (let __call_callee_305 = quote in let __call_arg_0_306 = Obj.obj (HxAnon.get selected "name") in __call_callee_305 __call_arg_0_306) in ((__string_part_307 ^ __string_part_308) ^ __string_part_309) ^ __string_part_310 : string)
+        let hx_object = (!tempString : string) in Backend_ocaml_Stage3OcamlObjects.read (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) (let __string_part_329 = "HxAnon.get (Obj.repr (" in let __string_part_330 = HxString.toStdString hx_object in let __string_part_331 = ")) " in let __string_part_332 = HxString.toStdString (let __call_callee_326 = quote in let __call_arg_0_328 = Obj.obj (HxAnon.get selected "name") in (let __callable_raw_327 = Obj.repr __call_callee_326 in if Obj.is_block __callable_raw_327 && (Obj.tag __callable_raw_327 = Obj.closure_tag || Obj.tag __callable_raw_327 = Obj.infix_tag) then __call_callee_326 else invalid_arg "Cannot call null") __call_arg_0_328) in ((__string_part_329 ^ __string_part_330) ^ __string_part_331) ^ __string_part_332 : string)
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_311 -> (Obj.obj __ret_311 : string) : string)
+  | HxRuntime.Hx_return __ret_333 -> (Obj.obj __ret_333 : string) : string)

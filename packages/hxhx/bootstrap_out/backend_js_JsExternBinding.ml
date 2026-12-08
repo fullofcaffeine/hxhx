@@ -240,7 +240,7 @@ let reference = fun declaration -> (try (
                       tempArray := __assign_76;
                       __assign_76
                     ));
-                    let expression = let __string_part_79 = HxString.toStdString (let __array_read_receiver_77 = parts in let __array_read_index_78 = 0 in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78) in let __string_part_80 = HxString.toStdString (HxArray.join (!tempArray) "" (fun x -> x)) in __string_part_79 ^ __string_part_80 in (
+                    let expression = let __string_part_79 = HxString.toStdString (let __array_read_receiver_77 = parts in let __array_read_index_78 = 0 in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78) in let __string_part_80 = HxString.toStdString (HxArray.join (!tempArray) "" (HxString.toStdString)) in __string_part_79 ^ __string_part_80 in (
                       ignore (if !result != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_81 = !result in let __string_eq_right_82 = expression in not (HxString.equals __string_eq_left_81 __string_eq_right_82)) then HxType.hx_throw_typed_rtti (Obj.repr "Conflicting JavaScript extern native paths") ["Dynamic"] else ());
                       let __assign_83 = Obj.magic (expression : string) in (
                         result := __assign_83;
@@ -268,7 +268,7 @@ let defaultReference = fun declaration fullName -> (try (
       ignore (_g1 := __new_5);
       __old_4
     ) in let __array_receiver_6 = Obj.magic _g in let __array_arg_0_7 = (let __call_arg_0_8 = let __array_read_receiver_9 = parts in let __array_read_index_10 = index in HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10 in Backend_js_JsNameMangler.propertySuffix __call_arg_0_8 : string) in HxArray.push __array_receiver_6 __array_arg_0_7) done);
-    let __string_part_13 = HxString.toStdString (let __array_read_receiver_11 = parts in let __array_read_index_12 = 0 in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12) in let __string_part_14 = HxString.toStdString (HxArray.join _g "" (fun x -> x)) in __string_part_13 ^ __string_part_14
+    let __string_part_13 = HxString.toStdString (let __array_read_receiver_11 = parts in let __array_read_index_12 = 0 in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12) in let __string_part_14 = HxString.toStdString (HxArray.join _g "" (HxString.toStdString)) in __string_part_13 ^ __string_part_14
   )
 ) with
   | HxRuntime.Hx_return __ret_15 -> (Obj.obj __ret_15 : string) : string)

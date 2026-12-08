@@ -59,9 +59,9 @@ let typesMacroBodies = fun self (modulePath : string) (filePath : string) -> let
 let definesFor = fun self (modulePath : string) (filePath : string) (base : string HxMap.string_map) -> (try (
   ignore (if not (isMacroModule (Obj.magic self) (modulePath : string) (filePath : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr base)) else ());
   let out = Obj.magic (HxMap.create_string ()) in (
-    ignore (if let __map_eq_left_27 = base in let __map_eq_right_28 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_27 != Obj.repr __map_eq_right_28 then ignore (let name = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic base))) in while let __iterator_receiver_29 = name in HxIterator.hasNext __iterator_receiver_29 do ignore (let name2 = (let __iterator_receiver_30 = name in HxIterator.next __iterator_receiver_30 : string) in let value = (HxMap.get_string (Obj.magic base) (name2 : string) : string) in HxMap.set_string (Obj.magic out) (name2 : string) value) done) else ());
-    ignore (if not (HxMap.exists_string (Obj.magic out) ("macro" : string)) then ignore (HxMap.set_string (Obj.magic out) ("macro" : string) "1") else ());
-    ignore (if not (HxMap.exists_string (Obj.magic out) ("eval" : string)) then ignore (HxMap.set_string (Obj.magic out) ("eval" : string) "1") else ());
+    ignore (if let __map_eq_left_27 = base in let __map_eq_right_28 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_27 != Obj.repr __map_eq_right_28 then ignore (let name = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic base))) in while let __iterator_receiver_29 = name in HxIterator.hasNext __iterator_receiver_29 do ignore (let name2 = (let __iterator_receiver_30 = name in HxIterator.next __iterator_receiver_30 : string) in let value = (HxMap.get_string (Obj.magic base) (name2 : string) : string) in HxMap.set_string (Obj.magic out) (name2 : string) (value : string)) done) else ());
+    ignore (if not (HxMap.exists_string (Obj.magic out) ("macro" : string)) then ignore (HxMap.set_string (Obj.magic out) ("macro" : string) ("1" : string)) else ());
+    ignore (if not (HxMap.exists_string (Obj.magic out) ("eval" : string)) then ignore (HxMap.set_string (Obj.magic out) ("eval" : string) ("1" : string)) else ());
     out
   )
 ) with

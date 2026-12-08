@@ -42,7 +42,7 @@ let isKnown = fun position -> position != Obj.magic (HxRuntime.hx_null) && HxPos
 let export = fun self (position : HxPos.t) -> (
   ignore (if not (isKnown (Obj.magic position)) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax export: a source position was requested for syntax whose start is unknown") ["Dynamic"] else ());
   let index = HxPos.getIndex (Obj.magic position) () in let this1 = (Obj.magic self : t).exported in let tempBool = HxMap.exists_int this1 index in (
-    ignore (if not (tempBool) then ignore (let this1 = (Obj.magic self : t).exported in HxMap.set_int this1 index position) else ());
+    ignore (if not (tempBool) then ignore (let this1 = (Obj.magic self : t).exported in HxMap.set_int this1 index (Obj.magic position)) else ());
     ignore (if (Obj.magic self : t).first == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_5 = Obj.magic position in (
       (Obj.magic self : t).first <- __assign_5;
       __assign_5

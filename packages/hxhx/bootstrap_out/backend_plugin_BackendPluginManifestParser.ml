@@ -120,7 +120,7 @@ let requireField = fun hx_object fieldName fieldPath sourceLabel -> (
       HxType.hx_throw_typed_rtti (Obj.repr ((((("invalid backend plugin manifest (" ^ HxString.toStdString (!tempRight)) ^ "): ") ^ "missing required field `") ^ HxString.toStdString fieldPath) ^ "`")) ["Dynamic"]
     )
   ) else ());
-  Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (HxMap.get_string (Obj.magic hx_object) (fieldName : string)))
+  Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxMap.get_string (Obj.magic hx_object) (fieldName : string)))))))
 )
 
 let requireString = fun value fieldPath sourceLabel -> let tempString = ref (HxString.hx_null_string : string) in (
@@ -239,7 +239,7 @@ let requireStringArray = fun value fieldPath sourceLabel -> let tempArray = ref 
     )
   ));
   let raw = Obj.magic (!tempArray) in let out = Obj.magic (HxArray.create ()) in let index = ref 0 in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length raw do ignore (let entry = Obj.magic (let __array_read_receiver_63 = raw in let __array_read_index_64 = !_g in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64) in (
+    ignore (while !_g < HxArray.length raw do ignore (let entry = Obj.magic (let __array_read_receiver_63 = raw in let __array_read_index_64 = !_g in Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64)))) in (
       ignore (let __old_65 = !_g in let __new_66 = HxInt.add __old_65 1 in (
         ignore (_g := __new_66);
         __new_66
@@ -340,7 +340,7 @@ let validate = fun manifest -> (try (
                     let normalized = !tempString3 in (
                       ignore (if (let __string_receiver_102 = normalized in HxString.length __string_receiver_102) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("backend.targetIds[" ^ string_of_int (!targetIndex)) ^ "] must be a non-empty string"))) else ());
                       ignore (if HxMap.exists_string (Obj.magic seenTargetIds) (normalized : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("backend.targetIds contains duplicate value `" ^ HxString.toStdString normalized) ^ "`"))) else ());
-                      ignore (HxMap.set_string (Obj.magic seenTargetIds) (normalized : string) true);
+                      ignore (HxMap.set_string (Obj.magic seenTargetIds) (normalized : string) (Obj.magic (HxRuntime.box_bool true)));
                       let __old_103 = !targetIndex in let __new_104 = HxInt.add __old_103 1 in (
                         ignore (targetIndex := __new_104);
                         __old_103

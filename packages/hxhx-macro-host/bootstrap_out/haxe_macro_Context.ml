@@ -150,8 +150,8 @@ let getMessages = fun () -> let snapshots = Obj.magic (Hxhxmacrohost_api_Context
       __new_20
     ));
     let _g2 = (Obj.obj (HxAnon.get snapshot "kind") : string) in match _g2 with
-      | "info" -> ignore (let __array_receiver_21 = Obj.magic out in let __array_arg_0_22 = Obj.magic (let __enum_arg_23 = (Obj.obj (HxAnon.get snapshot "msg") : string) in let __enum_arg_24 = Obj.obj (HxAnon.get snapshot "pos") in Info (Stdlib.Sys.opaque_identity __enum_arg_23, __enum_arg_24)) in HxArray.push __array_receiver_21 __array_arg_0_22)
-      | "warning" -> ignore (let __array_receiver_25 = Obj.magic out in let __array_arg_0_26 = Obj.magic (let __enum_arg_27 = (Obj.obj (HxAnon.get snapshot "msg") : string) in let __enum_arg_28 = Obj.obj (HxAnon.get snapshot "pos") in Warning (Stdlib.Sys.opaque_identity __enum_arg_27, __enum_arg_28)) in HxArray.push __array_receiver_25 __array_arg_0_26)
+      | "info" -> ignore (let __array_receiver_21 = Obj.magic out in let __array_arg_0_22 = Obj.magic (HxEnum.box_if_needed "haxe.macro.Message" (Obj.repr (Obj.magic (let __enum_arg_23 = (Obj.obj (HxAnon.get snapshot "msg") : string) in let __enum_arg_24 = Obj.obj (HxAnon.get snapshot "pos") in Info (Stdlib.Sys.opaque_identity __enum_arg_23, __enum_arg_24))))) in HxArray.push __array_receiver_21 __array_arg_0_22)
+      | "warning" -> ignore (let __array_receiver_25 = Obj.magic out in let __array_arg_0_26 = Obj.magic (HxEnum.box_if_needed "haxe.macro.Message" (Obj.repr (Obj.magic (let __enum_arg_27 = (Obj.obj (HxAnon.get snapshot "msg") : string) in let __enum_arg_28 = Obj.obj (HxAnon.get snapshot "pos") in Warning (Stdlib.Sys.opaque_identity __enum_arg_27, __enum_arg_28))))) in HxArray.push __array_receiver_25 __array_arg_0_26)
       | _ -> ignore ()
   )) done);
   out
@@ -167,7 +167,7 @@ let filterMessages = fun predicate -> ignore (try ignore ((
       tempMessage := __assign_34;
       __assign_34
     ));
-    let message = Obj.magic (!tempMessage) in predicate (Obj.magic message)
+    let message = Obj.magic (!tempMessage) in let __typed_function_37 = predicate in let __typed_argument_38 = Obj.magic message in (let __callable_raw_39 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_39 && (Obj.tag __callable_raw_39 = Obj.closure_tag || Obj.tag __callable_raw_39 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38
   ))
 )) with
   | HxRuntime.Hx_return_void -> ())
