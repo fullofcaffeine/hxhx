@@ -55,132 +55,132 @@ let needsBoundary = fun shape -> let callback = fun value -> let tempResult = re
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (__enum_param_7, _) -> __enum_param_7
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_10 = shape in if __enum_param_10 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_10 with
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, __enum_param_9) -> __enum_param_9
-    | _ -> failwith "Unexpected enum parameter") in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_11 = callback (Obj.magic result) || Lambda.exists (let __struct_obj_12 = arguments in let __struct_anon_13 = HxAnon.create () in (
-    ignore (HxAnon.set __struct_anon_13 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_12)));
-    __struct_anon_13
+    | _ -> failwith "Unexpected enum parameter") in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_11 = (let __typed_function_12 = callback in let __typed_argument_13 = Obj.magic result in (let __callable_raw_14 = Obj.repr __typed_function_12 in if Obj.is_block __callable_raw_14 && (Obj.tag __callable_raw_14 = Obj.closure_tag || Obj.tag __callable_raw_14 = Obj.infix_tag) then __typed_function_12 else invalid_arg "Cannot call null") __typed_argument_13) || Lambda.exists (let __struct_obj_15 = arguments in let __struct_anon_16 = HxAnon.create () in (
+    ignore (HxAnon.set __struct_anon_16 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_15)));
+    __struct_anon_16
   )) callback in (
     tempResult1 := __assign_11;
     __assign_11
-  ) else let __assign_14 = false in (
-    tempResult1 := __assign_14;
-    __assign_14
+  ) else let __assign_17 = false in (
+    tempResult1 := __assign_17;
+    __assign_17
   ));
   !tempResult1
 )
 
 let select = fun input hasUnresolvedClassValue -> let hasUnresolvedClassValue = if Obj.repr hasUnresolvedClassValue == HxRuntime.hx_null then false else hasUnresolvedClassValue in let candidates = HxMap.create_string () in let edges = HxMap.create_string () in let rejected = HxMap.create_string () in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length input do ignore (let candidate = let __array_read_receiver_15 = input in let __array_read_index_16 = !_g in HxArray.get (Obj.magic __array_read_receiver_15) __array_read_index_16 in (
-    ignore (let __old_17 = !_g in let __new_18 = HxInt.add __old_17 1 in (
-      ignore (_g := __new_18);
-      __new_18
+  ignore (while !_g < HxArray.length input do ignore (let candidate = let __array_read_receiver_18 = input in let __array_read_index_19 = !_g in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19 in (
+    ignore (let __old_20 = !_g in let __new_21 = HxInt.add __old_20 1 in (
+      ignore (_g := __new_21);
+      __new_21
     ));
     let tempBool = ref (false : bool) in let key = (Obj.obj (HxAnon.get candidate "id") : string) in (
-      ignore (let __assign_19 = HxMap.exists_string (Obj.magic candidates) (key : string) in (
-        tempBool := __assign_19;
-        __assign_19
+      ignore (let __assign_22 = HxMap.exists_string (Obj.magic candidates) (key : string) in (
+        tempBool := __assign_22;
+        __assign_22
       ));
       ignore (if !tempBool then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [callback-program:duplicate-method]: typed declaration occurs twice") ["Dynamic"] else ());
       let key = (Obj.obj (HxAnon.get candidate "id") : string) in (
         ignore (HxMap.set_string (Obj.magic candidates) (key : string) candidate);
         let key = (Obj.obj (HxAnon.get candidate "id") : string) in (
-          ignore (HxMap.set_string (Obj.magic edges) (key : string) (let __represented_array_20 = HxArray.create () in __represented_array_20));
+          ignore (HxMap.set_string (Obj.magic edges) (key : string) (let __represented_array_23 = HxArray.create () in __represented_array_23));
           if HxRuntime.unbox_bool_or_obj (HxAnon.get candidate "rejected") || HxRuntime.unbox_bool_or_obj (HxAnon.get candidate "usesViews") && Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get candidate "signature")) == Obj.magic (HxRuntime.hx_null) || hasUnresolvedClassValue && needsBoundary (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get candidate "signature"))) then ignore (let key = (Obj.obj (HxAnon.get candidate "id") : string) in HxMap.set_string (Obj.magic rejected) (key : string) true) else ()
         )
       )
     )
   )) done);
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length input do ignore (let candidate = let __array_read_receiver_21 = input in let __array_read_index_22 = !_g in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22 in (
-      ignore (let __old_23 = !_g in let __new_24 = HxInt.add __old_23 1 in (
-        ignore (_g := __new_24);
-        __new_24
+    ignore (while !_g < HxArray.length input do ignore (let candidate = let __array_read_receiver_24 = input in let __array_read_index_25 = !_g in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25 in (
+      ignore (let __old_26 = !_g in let __new_27 = HxInt.add __old_26 1 in (
+        ignore (_g := __new_27);
+        __new_27
       ));
-      let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get candidate "dependencies")) in while !_g2 < HxArray.length _g1 do try ignore (let dependency = (let __array_read_receiver_25 = _g1 in let __array_read_index_26 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26 : string) in (
-        ignore (let __old_27 = !_g2 in let __new_28 = HxInt.add __old_27 1 in (
-          ignore (_g2 := __new_28);
-          __new_28
+      let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get candidate "dependencies")) in while !_g2 < HxArray.length _g1 do try ignore (let dependency = (let __array_read_receiver_28 = _g1 in let __array_read_index_29 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29 : string) in (
+        ignore (let __old_30 = !_g2 in let __new_31 = HxInt.add __old_30 1 in (
+          ignore (_g2 := __new_31);
+          __new_31
         ));
         ignore (if not (HxMap.exists_string (Obj.magic candidates) (dependency : string)) then ignore (let key = (Obj.obj (HxAnon.get candidate "id") : string) in (
           ignore (HxMap.set_string (Obj.magic rejected) (key : string) true);
           Stdlib.raise (HxRuntime.Hx_continue)
         )) else ());
         let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in let key = (Obj.obj (HxAnon.get candidate "id") : string) in (
-          ignore (let __assign_29 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic edges) (key : string))) in (
-            tempMaybeArray := __assign_29;
-            __assign_29
+          ignore (let __assign_32 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic edges) (key : string))) in (
+            tempMaybeArray := __assign_32;
+            __assign_32
           ));
           let forward = Obj.magic (!tempMaybeArray) in let reverse = Obj.magic (HxMap.get_string (Obj.magic edges) (dependency : string)) in (
             ignore (if forward == Obj.magic (HxRuntime.hx_null) || reverse == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [callback-program:missing-method]: a connected method has no graph entry") ["Dynamic"] else ());
-            ignore (if not (let __array_receiver_30 = Obj.magic forward in let __array_arg_0_31 = (dependency : string) in HxArray.contains __array_receiver_30 __array_arg_0_31) then ignore (let __array_receiver_32 = Obj.magic forward in let __array_arg_0_33 = (dependency : string) in HxArray.push __array_receiver_32 __array_arg_0_33) else ());
-            if not (let __array_receiver_34 = Obj.magic reverse in let __array_arg_0_35 = (Obj.obj (HxAnon.get candidate "id") : string) in HxArray.contains __array_receiver_34 __array_arg_0_35) then ignore (let __array_receiver_36 = Obj.magic reverse in let __array_arg_0_37 = (Obj.obj (HxAnon.get candidate "id") : string) in HxArray.push __array_receiver_36 __array_arg_0_37) else ()
+            ignore (if not (let __array_receiver_33 = Obj.magic forward in let __array_arg_0_34 = (dependency : string) in HxArray.contains __array_receiver_33 __array_arg_0_34) then ignore (let __array_receiver_35 = Obj.magic forward in let __array_arg_0_36 = (dependency : string) in HxArray.push __array_receiver_35 __array_arg_0_36) else ());
+            if not (let __array_receiver_37 = Obj.magic reverse in let __array_arg_0_38 = (Obj.obj (HxAnon.get candidate "id") : string) in HxArray.contains __array_receiver_37 __array_arg_0_38) then ignore (let __array_receiver_39 = Obj.magic reverse in let __array_arg_0_40 = (Obj.obj (HxAnon.get candidate "id") : string) in HxArray.push __array_receiver_39 __array_arg_0_40) else ()
           )
         )
       )) with
         | HxRuntime.Hx_continue -> () done
     )) done);
-    let _g = Obj.magic (let __represented_array_38 = HxArray.create () in __represented_array_38) in let id = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic rejected))) in (
-      ignore (while let __iterator_receiver_39 = id in HxIterator.hasNext __iterator_receiver_39 do ignore (let id2 = (let __iterator_receiver_40 = id in HxIterator.next __iterator_receiver_40 : string) in let __array_receiver_41 = Obj.magic _g in let __array_arg_0_42 = (id2 : string) in HxArray.push __array_receiver_41 __array_arg_0_42) done);
+    let _g = Obj.magic (let __represented_array_41 = HxArray.create () in __represented_array_41) in let id = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic rejected))) in (
+      ignore (while let __iterator_receiver_42 = id in HxIterator.hasNext __iterator_receiver_42 do ignore (let id2 = (let __iterator_receiver_43 = id in HxIterator.next __iterator_receiver_43 : string) in let __array_receiver_44 = Obj.magic _g in let __array_arg_0_45 = (id2 : string) in HxArray.push __array_receiver_44 __array_arg_0_45) done);
       let tempArray = Obj.magic _g in let pending = Obj.magic tempArray in (
-        ignore (try while HxArray.length pending > 0 do ignore (let id = (let __array_receiver_43 = Obj.magic pending in HxArray.pop __array_receiver_43 () : string) in (
+        ignore (try while HxArray.length pending > 0 do ignore (let id = (let __array_receiver_46 = Obj.magic pending in HxArray.pop __array_receiver_46 () : string) in (
           ignore (if id == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_break) else ());
           let dependencies = Obj.magic (HxMap.get_string (Obj.magic edges) (id : string)) in (
             ignore (if dependencies == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [callback-program:missing-method]: rejection lost its typed declaration") ["Dynamic"] else ());
-            let _g = ref 0 in while !_g < HxArray.length dependencies do ignore (let dependency = (let __array_read_receiver_44 = dependencies in let __array_read_index_45 = !_g in HxArray.get (Obj.magic __array_read_receiver_44) __array_read_index_45 : string) in (
-              ignore (let __old_46 = !_g in let __new_47 = HxInt.add __old_46 1 in (
-                ignore (_g := __new_47);
-                __new_47
+            let _g = ref 0 in while !_g < HxArray.length dependencies do ignore (let dependency = (let __array_read_receiver_47 = dependencies in let __array_read_index_48 = !_g in HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48 : string) in (
+              ignore (let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
+                ignore (_g := __new_50);
+                __new_50
               ));
               if not (HxMap.exists_string (Obj.magic rejected) (dependency : string)) then ignore ((
                 ignore (HxMap.set_string (Obj.magic rejected) (dependency : string) true);
-                let __array_receiver_48 = Obj.magic pending in let __array_arg_0_49 = (dependency : string) in HxArray.push __array_receiver_48 __array_arg_0_49
+                let __array_receiver_51 = Obj.magic pending in let __array_arg_0_52 = (dependency : string) in HxArray.push __array_receiver_51 __array_arg_0_52
               )) else ()
             )) done
           )
         )) done with
           | HxRuntime.Hx_break -> ());
-        let selected = Obj.magic (let __arr_50 = HxArray.create () in __arr_50) in let _g = ref 0 in (
-          ignore (while !_g < HxArray.length input do try ignore (let candidate = let __array_read_receiver_51 = input in let __array_read_index_52 = !_g in HxArray.get (Obj.magic __array_read_receiver_51) __array_read_index_52 in (
-            ignore (let __old_53 = !_g in let __new_54 = HxInt.add __old_53 1 in (
-              ignore (_g := __new_54);
-              __new_54
+        let selected = Obj.magic (let __arr_53 = HxArray.create () in __arr_53) in let _g = ref 0 in (
+          ignore (while !_g < HxArray.length input do try ignore (let candidate = let __array_read_receiver_54 = input in let __array_read_index_55 = !_g in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55 in (
+            ignore (let __old_56 = !_g in let __new_57 = HxInt.add __old_56 1 in (
+              ignore (_g := __new_57);
+              __new_57
             ));
             let tempShortCircuit = ref (false : bool) in (
-              ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get candidate "usesViews")) then let __assign_55 = true in (
-                tempShortCircuit := __assign_55;
-                __assign_55
-              ) else let key = (Obj.obj (HxAnon.get candidate "id") : string) in let __assign_56 = HxMap.exists_string (Obj.magic rejected) (key : string) in (
-                tempShortCircuit := __assign_56;
-                __assign_56
+              ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get candidate "usesViews")) then let __assign_58 = true in (
+                tempShortCircuit := __assign_58;
+                __assign_58
+              ) else let key = (Obj.obj (HxAnon.get candidate "id") : string) in let __assign_59 = HxMap.exists_string (Obj.magic rejected) (key : string) in (
+                tempShortCircuit := __assign_59;
+                __assign_59
               ));
               ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_continue) else ());
               let tempOcamlGenericValueShape = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ocamlgenericvalueshape) in (
-                ignore (let tmp = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get candidate "signature")) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_57 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" tmp) in (
-                  tempOcamlGenericValueShape := __assign_57;
-                  __assign_57
+                ignore (let tmp = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get candidate "signature")) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_60 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" tmp) in (
+                  tempOcamlGenericValueShape := __assign_60;
+                  __assign_60
                 ) else HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [callback-program:missing-signature]: selected method has no checked signature") ["Dynamic"]);
-                let signature = Obj.magic (!tempOcamlGenericValueShape) in let __array_receiver_58 = Obj.magic selected in let __array_arg_0_59 = let __anon_60 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_60 "calleeId" (Obj.repr (Obj.obj (HxAnon.get candidate "id"))));
-                  ignore (HxAnon.set __anon_60 "fieldName" (Obj.repr (Obj.obj (HxAnon.get candidate "fieldName"))));
-                  ignore (HxAnon.set __anon_60 "signature" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr signature)));
-                  __anon_60
-                ) in HxArray.push __array_receiver_58 __array_arg_0_59
+                let signature = Obj.magic (!tempOcamlGenericValueShape) in let __array_receiver_61 = Obj.magic selected in let __array_arg_0_62 = let __anon_63 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_63 "calleeId" (Obj.repr (Obj.obj (HxAnon.get candidate "id"))));
+                  ignore (HxAnon.set __anon_63 "fieldName" (Obj.repr (Obj.obj (HxAnon.get candidate "fieldName"))));
+                  ignore (HxAnon.set __anon_63 "signature" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr signature)));
+                  __anon_63
+                ) in HxArray.push __array_receiver_61 __array_arg_0_62
               )
             )
           )) with
             | HxRuntime.Hx_continue -> () done);
-          ignore (let __array_receiver_61 = Obj.magic selected in let __array_arg_0_62 = fun left right -> let tempResult = ref (0 : int) in (
-            ignore (if Obj.obj (HxAnon.get left "calleeId") < Obj.obj (HxAnon.get right "calleeId") then let __assign_63 = -1 in (
-              tempResult := __assign_63;
-              __assign_63
-            ) else if Obj.obj (HxAnon.get left "calleeId") > Obj.obj (HxAnon.get right "calleeId") then let __assign_64 = 1 in (
-              tempResult := __assign_64;
-              __assign_64
-            ) else let __assign_65 = 0 in (
-              tempResult := __assign_65;
-              __assign_65
+          ignore (let __array_receiver_64 = Obj.magic selected in let __array_arg_0_65 = fun left right -> let tempResult = ref (0 : int) in (
+            ignore (if Obj.obj (HxAnon.get left "calleeId") < Obj.obj (HxAnon.get right "calleeId") then let __assign_66 = -1 in (
+              tempResult := __assign_66;
+              __assign_66
+            ) else if Obj.obj (HxAnon.get left "calleeId") > Obj.obj (HxAnon.get right "calleeId") then let __assign_67 = 1 in (
+              tempResult := __assign_67;
+              __assign_67
+            ) else let __assign_68 = 0 in (
+              tempResult := __assign_68;
+              __assign_68
             ));
             !tempResult
-          ) in HxArray.sort __array_receiver_61 __array_arg_0_62);
+          ) in HxArray.sort __array_receiver_64 __array_arg_0_65);
           selected
         )
       )

@@ -16,33 +16,33 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.Stage3MacroF
 let observe = fun (modulePath : string) (resolvedPath : string) -> (try try (
   ignore (if not (HxFileSystem.exists (resolvedPath : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (CompilerMacroFileDependencyInput.fromObservedPath (resolvedPath : string) ("missing" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null)))))) else ());
   ignore (if HxFileSystem.isDirectory (resolvedPath : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (CompilerMacroFileDependencyInput.fromObservedPath (resolvedPath : string) ("not-file" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null)))))) else ());
-  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (CompilerMacroFileDependencyInput.fromObservedPath (resolvedPath : string) ("file" : string) (Obj.magic (let __bytes_producer_arg_0_26 = HxFile.getBytes (resolvedPath : string) in HxBytes.ofData __bytes_producer_arg_0_26 ())))))
+  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (CompilerMacroFileDependencyInput.fromObservedPath (resolvedPath : string) ("file" : string) (Obj.magic (let __bytes_producer_arg_0_29 = HxFile.getBytes (resolvedPath : string) in HxBytes.ofData __bytes_producer_arg_0_29 ())))))
 ) with
   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
   | HxRuntime.Hx_return __ret_22 -> Stdlib.raise (HxRuntime.Hx_return __ret_22)
   | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-  | HxRuntime.Hx_exception (__exn_v_23, __exn_tags_24) -> if HxRuntime.tags_has __exn_tags_24 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_23) : Haxe_io_Error.error) in (
+  | HxRuntime.Hx_exception (__exn_v_23, __exn_tags_24) -> let __exn_is_value_exn_25 = HxRuntime.tags_has __exn_tags_24 "haxe.ValueException" in let __exn_unwrapped_v_26 = if __exn_is_value_exn_25 then (Obj.obj __exn_v_23 : Haxe_ValueException.t).value else __exn_v_23 in let __exn_unwrapped_tags_27 = if __exn_is_value_exn_25 then HxType.tags_for_value __exn_unwrapped_v_26 else __exn_tags_24 in if HxRuntime.tags_has __exn_unwrapped_tags_27 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_26) : Haxe_io_Error.error) in (
     ignore _hx;
     HxType.hx_throw_typed_rtti (Obj.repr ("could not observe a macro-registered file dependency for module: " ^ HxString.toStdString modulePath)) ["Dynamic"]
   ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_24 "haxe.Exception" then Obj.obj __exn_v_23 else Obj.magic (Haxe_ValueException.create __exn_v_23 (Obj.magic (HxRuntime.hx_null)) __exn_v_23) : Haxe_Exception.t) in (
     ignore _hx;
     HxType.hx_throw_typed_rtti (Obj.repr ("could not observe a macro-registered file dependency for module: " ^ HxString.toStdString modulePath)) ["Dynamic"]
-  ) else if HxRuntime.tags_has __exn_tags_24 "String" then let _hx = (Obj.obj __exn_v_23 : string) in (
+  ) else if HxRuntime.tags_has __exn_unwrapped_tags_27 "String" then let _hx = (Obj.obj __exn_unwrapped_v_26 : string) in (
     ignore _hx;
     HxType.hx_throw_typed_rtti (Obj.repr ("could not observe a macro-registered file dependency for module: " ^ HxString.toStdString modulePath)) ["Dynamic"]
   ) else HxRuntime.hx_throw_typed __exn_v_23 __exn_tags_24
-  | __exn_25 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_25)) : Haxe_io_Error.error) in (
+  | __exn_28 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_28)) : Haxe_io_Error.error) in (
     ignore _hx;
     HxType.hx_throw_typed_rtti (Obj.repr ("could not observe a macro-registered file dependency for module: " ^ HxString.toStdString modulePath)) ["Dynamic"]
-  ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_25) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_25) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_25)) : Haxe_Exception.t) in (
+  ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_28) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_28) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_28)) : Haxe_Exception.t) in (
     ignore _hx;
     HxType.hx_throw_typed_rtti (Obj.repr ("could not observe a macro-registered file dependency for module: " ^ HxString.toStdString modulePath)) ["Dynamic"]
-  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_25) : string) in (
+  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_28) : string) in (
     ignore _hx;
     HxType.hx_throw_typed_rtti (Obj.repr ("could not observe a macro-registered file dependency for module: " ^ HxString.toStdString modulePath)) ["Dynamic"]
-  ) else Stdlib.raise (__exn_25) with
-  | HxRuntime.Hx_return __ret_27 -> (Obj.obj __ret_27 : CompilerMacroFileDependencyInput.t) : CompilerMacroFileDependencyInput.t)
+  ) else Stdlib.raise (__exn_28) with
+  | HxRuntime.Hx_return __ret_30 -> (Obj.obj __ret_30 : CompilerMacroFileDependencyInput.t) : CompilerMacroFileDependencyInput.t)
 
 let collect = fun cwd -> let inputsByModule = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = Obj.magic (Hxhx_macro_MacroState.listModuleDependencies ()) in (
   ignore (while !_g < HxArray.length _g1 do try ignore (let registration = let __array_read_receiver_1 = _g1 in let __array_read_index_2 = !_g in HxArray.get (Obj.magic __array_read_receiver_1) __array_read_index_2 in (

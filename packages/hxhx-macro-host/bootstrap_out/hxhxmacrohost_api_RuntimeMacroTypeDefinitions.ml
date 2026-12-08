@@ -15,7 +15,7 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhxmacrohost.api
 
 let escapeHaxeString = fun (s : string) -> (try (
   ignore (if s == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  HxArray.join (let __string_receiver_11 = HxArray.join (let __string_receiver_13 = HxArray.join (let __string_receiver_15 = HxArray.join (let __string_receiver_17 = HxArray.join (let __string_receiver_19 = s in let __string_argument_0_20 = "\\" in HxString.split __string_receiver_19 __string_argument_0_20) "\\\\" (fun x -> x) in let __string_argument_0_18 = "\"" in HxString.split __string_receiver_17 __string_argument_0_18) "\\\"" (fun x -> x) in let __string_argument_0_16 = "\n" in HxString.split __string_receiver_15 __string_argument_0_16) "\\n" (fun x -> x) in let __string_argument_0_14 = "\r" in HxString.split __string_receiver_13 __string_argument_0_14) "\\r" (fun x -> x) in let __string_argument_0_12 = "\t" in HxString.split __string_receiver_11 __string_argument_0_12) "\\t" (fun x -> x)
+  HxArray.join (let __string_receiver_11 = HxArray.join (let __string_receiver_13 = HxArray.join (let __string_receiver_15 = HxArray.join (let __string_receiver_17 = HxArray.join (let __string_receiver_19 = s in let __string_argument_0_20 = "\\" in HxString.split __string_receiver_19 __string_argument_0_20) "\\\\" (HxString.toStdString) in let __string_argument_0_18 = "\"" in HxString.split __string_receiver_17 __string_argument_0_18) "\\\"" (HxString.toStdString) in let __string_argument_0_16 = "\n" in HxString.split __string_receiver_15 __string_argument_0_16) "\\n" (HxString.toStdString) in let __string_argument_0_14 = "\r" in HxString.split __string_receiver_13 __string_argument_0_14) "\\r" (HxString.toStdString) in let __string_argument_0_12 = "\t" in HxString.split __string_receiver_11 __string_argument_0_12) "\\t" (HxString.toStdString)
 ) with
   | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : string) : string)
 
@@ -113,7 +113,7 @@ let printTypePath = fun tp -> (try (
       ignore (if not (let __call_arg_0_59 = sub in isValidIdent __call_arg_0_59) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let __array_receiver_60 = Obj.magic parts in let __array_arg_0_61 = (sub : string) in HxArray.push __array_receiver_60 __array_arg_0_61
     )) else ());
-    HxArray.join parts "." (fun x -> x)
+    HxArray.join parts "." (HxString.toStdString)
   )
 ) with
   | HxRuntime.Hx_return __ret_62 -> (Obj.obj __ret_62 : string) : string)
@@ -132,18 +132,18 @@ let printImportExpr = fun expr -> (try (
     ignore (if HxArray.length parts = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
       ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ImportMode" (HxAnon.get expr "mode"))) in match _g with
-        | Haxe_macro_Expr.INormal -> let __assign_70 = Obj.magic (let __string_part_71 = "import " in let __string_part_72 = HxString.toStdString (HxArray.join parts "." (fun x -> x)) in let __string_part_73 = ";" in (__string_part_71 ^ __string_part_72) ^ __string_part_73 : string) in (
+        | Haxe_macro_Expr.INormal -> let __assign_70 = Obj.magic (let __string_part_71 = "import " in let __string_part_72 = HxString.toStdString (HxArray.join parts "." (HxString.toStdString)) in let __string_part_73 = ";" in (__string_part_71 ^ __string_part_72) ^ __string_part_73 : string) in (
           tempResult := __assign_70;
           __assign_70
         )
         | Haxe_macro_Expr.IAsName _p0 -> let _g2 = (_p0 : string) in let alias = (_g2 : string) in (
           ignore (if not (let __call_arg_0_74 = alias in isValidIdent __call_arg_0_74) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-          let __assign_75 = Obj.magic (let __string_part_76 = "import " in let __string_part_77 = HxString.toStdString (HxArray.join parts "." (fun x -> x)) in let __string_part_78 = " as " in let __string_part_79 = HxString.toStdString alias in let __string_part_80 = ";" in (((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80 : string) in (
+          let __assign_75 = Obj.magic (let __string_part_76 = "import " in let __string_part_77 = HxString.toStdString (HxArray.join parts "." (HxString.toStdString)) in let __string_part_78 = " as " in let __string_part_79 = HxString.toStdString alias in let __string_part_80 = ";" in (((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80 : string) in (
             tempResult := __assign_75;
             __assign_75
           )
         )
-        | Haxe_macro_Expr.IAll -> let __assign_81 = Obj.magic (let __string_part_82 = "import " in let __string_part_83 = HxString.toStdString (HxArray.join parts "." (fun x -> x)) in let __string_part_84 = ".*;" in (__string_part_82 ^ __string_part_83) ^ __string_part_84 : string) in (
+        | Haxe_macro_Expr.IAll -> let __assign_81 = Obj.magic (let __string_part_82 = "import " in let __string_part_83 = HxString.toStdString (HxArray.join parts "." (HxString.toStdString)) in let __string_part_84 = ".*;" in (__string_part_82 ^ __string_part_83) ^ __string_part_84 : string) in (
           tempResult := __assign_81;
           __assign_81
         ));
@@ -586,11 +586,11 @@ let printFieldMinimal = fun f -> (try (
                 let __array_receiver_199 = Obj.magic argNames in let __array_arg_0_200 = (Obj.obj (HxAnon.get a "name") : string) in HxArray.push __array_receiver_199 __array_arg_0_200
               )) done) else ());
               let msg = (tryExtractTraceString (Obj.obj (HxAnon.get fn "expr")) : string) in (
-                ignore (if msg != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_202 = HxString.toStdString vis in let __string_part_203 = HxString.toStdString stat in let __string_part_204 = " function " in let __string_part_205 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_206 = "(" in let __string_part_207 = HxString.toStdString (HxArray.join argNames ", " (fun x -> x)) in let __string_part_208 = ") { trace(\"" in let __string_part_209 = HxString.toStdString (let __call_arg_0_201 = msg in escapeHaxeString __call_arg_0_201) in let __string_part_210 = "\"); }" in (((((((__string_part_202 ^ __string_part_203) ^ __string_part_204) ^ __string_part_205) ^ __string_part_206) ^ __string_part_207) ^ __string_part_208) ^ __string_part_209) ^ __string_part_210))) else ());
+                ignore (if msg != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_202 = HxString.toStdString vis in let __string_part_203 = HxString.toStdString stat in let __string_part_204 = " function " in let __string_part_205 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_206 = "(" in let __string_part_207 = HxString.toStdString (HxArray.join argNames ", " (HxString.toStdString)) in let __string_part_208 = ") { trace(\"" in let __string_part_209 = HxString.toStdString (let __call_arg_0_201 = msg in escapeHaxeString __call_arg_0_201) in let __string_part_210 = "\"); }" in (((((((__string_part_202 ^ __string_part_203) ^ __string_part_204) ^ __string_part_205) ^ __string_part_206) ^ __string_part_207) ^ __string_part_208) ^ __string_part_209) ^ __string_part_210))) else ());
                 let retStr = (tryExtractReturnString (Obj.obj (HxAnon.get fn "expr")) : string) in (
-                  ignore (if retStr != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_212 = HxString.toStdString vis in let __string_part_213 = HxString.toStdString stat in let __string_part_214 = " function " in let __string_part_215 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_216 = "(" in let __string_part_217 = HxString.toStdString (HxArray.join argNames ", " (fun x -> x)) in let __string_part_218 = ") { return \"" in let __string_part_219 = HxString.toStdString (let __call_arg_0_211 = retStr in escapeHaxeString __call_arg_0_211) in let __string_part_220 = "\"; }" in (((((((__string_part_212 ^ __string_part_213) ^ __string_part_214) ^ __string_part_215) ^ __string_part_216) ^ __string_part_217) ^ __string_part_218) ^ __string_part_219) ^ __string_part_220))) else ());
+                  ignore (if retStr != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_212 = HxString.toStdString vis in let __string_part_213 = HxString.toStdString stat in let __string_part_214 = " function " in let __string_part_215 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_216 = "(" in let __string_part_217 = HxString.toStdString (HxArray.join argNames ", " (HxString.toStdString)) in let __string_part_218 = ") { return \"" in let __string_part_219 = HxString.toStdString (let __call_arg_0_211 = retStr in escapeHaxeString __call_arg_0_211) in let __string_part_220 = "\"; }" in (((((((__string_part_212 ^ __string_part_213) ^ __string_part_214) ^ __string_part_215) ^ __string_part_216) ^ __string_part_217) ^ __string_part_218) ^ __string_part_219) ^ __string_part_220))) else ());
                   let retInt = tryExtractReturnInt (Obj.obj (HxAnon.get fn "expr")) in (
-                    ignore (if retInt != HxRuntime.hx_null then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_221 = HxString.toStdString vis in let __string_part_222 = HxString.toStdString stat in let __string_part_223 = " function " in let __string_part_224 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_225 = "(" in let __string_part_226 = HxString.toStdString (HxArray.join argNames ", " (fun x -> x)) in let __string_part_227 = ") { return " in let __string_part_228 = HxString.toStdString (HxRuntime.nullable_int_toStdString retInt) in let __string_part_229 = "; }" in (((((((__string_part_221 ^ __string_part_222) ^ __string_part_223) ^ __string_part_224) ^ __string_part_225) ^ __string_part_226) ^ __string_part_227) ^ __string_part_228) ^ __string_part_229))) else ());
+                    ignore (if retInt != HxRuntime.hx_null then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_221 = HxString.toStdString vis in let __string_part_222 = HxString.toStdString stat in let __string_part_223 = " function " in let __string_part_224 = HxString.toStdString (Obj.obj (HxAnon.get f "name")) in let __string_part_225 = "(" in let __string_part_226 = HxString.toStdString (HxArray.join argNames ", " (HxString.toStdString)) in let __string_part_227 = ") { return " in let __string_part_228 = HxString.toStdString (HxRuntime.nullable_int_toStdString retInt) in let __string_part_229 = "; }" in (((((((__string_part_221 ^ __string_part_222) ^ __string_part_223) ^ __string_part_224) ^ __string_part_225) ^ __string_part_226) ^ __string_part_227) ^ __string_part_228) ^ __string_part_229))) else ());
                     let __assign_230 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
                       tempResult := __assign_230;
                       __assign_230
@@ -679,10 +679,10 @@ let renderTypeBody = fun t -> (try (
               let __array_receiver_270 = Obj.magic fieldLines in let __array_arg_0_271 = ("  " ^ HxString.toStdString printed : string) in HxArray.push __array_receiver_270 __array_arg_0_271
             )
           )) done) else ());
-          if HxArray.length fieldLines = 0 then let __assign_272 = Obj.magic (let __string_part_273 = HxString.toStdString (HxArray.join head " " (fun x -> x)) in let __string_part_274 = " {\n}" in __string_part_273 ^ __string_part_274 : string) in (
+          if HxArray.length fieldLines = 0 then let __assign_272 = Obj.magic (let __string_part_273 = HxString.toStdString (HxArray.join head " " (HxString.toStdString)) in let __string_part_274 = " {\n}" in __string_part_273 ^ __string_part_274 : string) in (
             tempResult := __assign_272;
             __assign_272
-          ) else let __assign_275 = Obj.magic (let __string_part_276 = HxString.toStdString (HxArray.join head " " (fun x -> x)) in let __string_part_277 = " {\n" in let __string_part_278 = HxString.toStdString (HxArray.join fieldLines "\n" (fun x -> x)) in let __string_part_279 = "\n}" in ((__string_part_276 ^ __string_part_277) ^ __string_part_278) ^ __string_part_279 : string) in (
+          ) else let __assign_275 = Obj.magic (let __string_part_276 = HxString.toStdString (HxArray.join head " " (HxString.toStdString)) in let __string_part_277 = " {\n" in let __string_part_278 = HxString.toStdString (HxArray.join fieldLines "\n" (HxString.toStdString)) in let __string_part_279 = "\n}" in ((__string_part_276 ^ __string_part_277) ^ __string_part_278) ^ __string_part_279 : string) in (
             tempResult := __assign_275;
             __assign_275
           )
@@ -700,7 +700,7 @@ let renderSingleTypeSource = fun typePath t -> (try let body = (renderTypeBody t
     ignore (if HxArray.length metadata = 0 then let __assign_113 = Obj.magic (body : string) in (
       tempResult := __assign_113;
       __assign_113
-    ) else let __assign_114 = Obj.magic (let __string_part_115 = HxString.toStdString (HxArray.join metadata "\n" (fun x -> x)) in let __string_part_116 = "\n" in let __string_part_117 = HxString.toStdString body in (__string_part_115 ^ __string_part_116) ^ __string_part_117 : string) in (
+    ) else let __assign_114 = Obj.magic (let __string_part_115 = HxString.toStdString (HxArray.join metadata "\n" (HxString.toStdString)) in let __string_part_116 = "\n" in let __string_part_117 = HxString.toStdString body in (__string_part_115 ^ __string_part_116) ^ __string_part_117 : string) in (
       tempResult := __assign_114;
       __assign_114
     ));
@@ -723,18 +723,18 @@ let renderTypeDefinition = fun t -> (try (
       ignore (if HxArray.length pack = 0 then let __assign_287 = "" in (
         tempString := __assign_287;
         __assign_287
-      ) else let __assign_288 = let __string_part_289 = HxString.toStdString (HxArray.join pack "." (fun x -> x)) in let __string_part_290 = "." in __string_part_289 ^ __string_part_290 in (
+      ) else let __assign_288 = let __string_part_289 = HxString.toStdString (HxArray.join pack "." (HxString.toStdString)) in let __string_part_290 = "." in __string_part_289 ^ __string_part_290 in (
         tempString := __assign_288;
         __assign_288
       ));
       let modulePath = let __string_part_291 = HxString.toStdString (!tempString) in let __string_part_292 = HxString.toStdString (Obj.obj (HxAnon.get t "name")) in __string_part_291 ^ __string_part_292 in let header = Obj.magic (HxArray.create ()) in (
-        ignore (if HxArray.length pack > 0 then ignore (let __array_receiver_293 = Obj.magic header in let __array_arg_0_294 = (let __string_part_295 = "package " in let __string_part_296 = HxString.toStdString (HxArray.join pack "." (fun x -> x)) in let __string_part_297 = ";" in (__string_part_295 ^ __string_part_296) ^ __string_part_297 : string) in HxArray.push __array_receiver_293 __array_arg_0_294) else ());
+        ignore (if HxArray.length pack > 0 then ignore (let __array_receiver_293 = Obj.magic header in let __array_arg_0_294 = (let __string_part_295 = "package " in let __string_part_296 = HxString.toStdString (HxArray.join pack "." (HxString.toStdString)) in let __string_part_297 = ";" in (__string_part_295 ^ __string_part_296) ^ __string_part_297 : string) in HxArray.push __array_receiver_293 __array_arg_0_294) else ());
         let body = (renderSingleTypeSource (modulePath : string) t : string) in (
           ignore (if body == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
           ignore (let __array_receiver_298 = Obj.magic header in let __array_arg_0_299 = (body : string) in HxArray.push __array_receiver_298 __array_arg_0_299);
           let __anonymous_value_300 = HxAnon.create () in (
             let __anonymous_field_value_301 = modulePath in ignore (HxAnon.set __anonymous_value_300 "modulePath" (Obj.repr __anonymous_field_value_301));
-            let __anonymous_field_value_302 = HxArray.join header "\n\n" (fun x -> x) in ignore (HxAnon.set __anonymous_value_300 "source" (Obj.repr __anonymous_field_value_302));
+            let __anonymous_field_value_302 = HxArray.join header "\n\n" (HxString.toStdString) in ignore (HxAnon.set __anonymous_value_300 "source" (Obj.repr __anonymous_field_value_302));
             __anonymous_value_300
           )
         )
@@ -761,7 +761,7 @@ let renderModuleDefinition = fun modulePath types imports usings -> (try let seg
       ));
       ignore (if typeDef == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
       let typePack = Obj.magic (trimNonEmptySegments (Obj.magic (Obj.obj (HxAnon.get typeDef "pack")))) in (
-        ignore (if let __string_eq_left_316 = HxArray.join typePack "." (fun x -> x) in let __string_eq_right_317 = HxArray.join pack "." (fun x -> x) in not (HxString.equals __string_eq_left_316 __string_eq_right_317) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
+        ignore (if let __string_eq_left_316 = HxArray.join typePack "." (HxString.toStdString) in let __string_eq_right_317 = HxArray.join pack "." (HxString.toStdString) in not (HxString.equals __string_eq_left_316 __string_eq_right_317) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
         ignore (if let __string_eq_left_318 = Obj.obj (HxAnon.get typeDef "name") in let __string_eq_right_319 = moduleName in HxString.equals __string_eq_left_318 __string_eq_right_319 then ignore (let __assign_320 = true in (
           hasPrimary := __assign_320;
           __assign_320
@@ -783,7 +783,7 @@ let renderModuleDefinition = fun modulePath types imports usings -> (try let seg
     )) done);
     ignore (if not (!hasPrimary) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
     let header = Obj.magic (HxArray.create ()) in (
-      ignore (if HxArray.length pack > 0 then ignore (let __array_receiver_330 = Obj.magic header in let __array_arg_0_331 = (let __string_part_332 = "package " in let __string_part_333 = HxString.toStdString (HxArray.join pack "." (fun x -> x)) in let __string_part_334 = ";" in (__string_part_332 ^ __string_part_333) ^ __string_part_334 : string) in HxArray.push __array_receiver_330 __array_arg_0_331) else ());
+      ignore (if HxArray.length pack > 0 then ignore (let __array_receiver_330 = Obj.magic header in let __array_arg_0_331 = (let __string_part_332 = "package " in let __string_part_333 = HxString.toStdString (HxArray.join pack "." (HxString.toStdString)) in let __string_part_334 = ";" in (__string_part_332 ^ __string_part_333) ^ __string_part_334 : string) in HxArray.push __array_receiver_330 __array_arg_0_331) else ());
       ignore (if imports != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length imports do ignore (let expr = let __array_read_receiver_335 = imports in let __array_read_index_336 = !_g in HxArray.get (Obj.magic __array_read_receiver_335) __array_read_index_336 in (
         ignore (let __old_337 = !_g in let __new_338 = HxInt.add __old_337 1 in (
           ignore (_g := __new_338);
@@ -804,10 +804,10 @@ let renderModuleDefinition = fun modulePath types imports usings -> (try let seg
           let __array_receiver_345 = Obj.magic header in let __array_arg_0_346 = (line : string) in HxArray.push __array_receiver_345 __array_arg_0_346
         )
       )) done) else ());
-      ignore (let __array_receiver_347 = Obj.magic header in let __array_arg_0_348 = (HxArray.join typeBodies "\n\n" (fun x -> x) : string) in HxArray.push __array_receiver_347 __array_arg_0_348);
+      ignore (let __array_receiver_347 = Obj.magic header in let __array_arg_0_348 = (HxArray.join typeBodies "\n\n" (HxString.toStdString) : string) in HxArray.push __array_receiver_347 __array_arg_0_348);
       let __anonymous_value_349 = HxAnon.create () in (
-        let __anonymous_field_value_350 = HxArray.join segments "." (fun x -> Std.string (Obj.repr x)) in ignore (HxAnon.set __anonymous_value_349 "modulePath" (Obj.repr __anonymous_field_value_350));
-        let __anonymous_field_value_351 = HxArray.join header "\n\n" (fun x -> x) in ignore (HxAnon.set __anonymous_value_349 "source" (Obj.repr __anonymous_field_value_351));
+        let __anonymous_field_value_350 = HxArray.join segments "." (HxString.toStdString) in ignore (HxAnon.set __anonymous_value_349 "modulePath" (Obj.repr __anonymous_field_value_350));
+        let __anonymous_field_value_351 = HxArray.join header "\n\n" (HxString.toStdString) in ignore (HxAnon.set __anonymous_value_349 "source" (Obj.repr __anonymous_field_value_351));
         __anonymous_value_349
       )
     )

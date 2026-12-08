@@ -20,25 +20,25 @@ let selects = fun target source casts -> (try let represented = fun hx_type -> l
   !selected
 ) in (
   ignore (if not (TyType.isDynamic (Obj.magic target) ()) && TyType.getNominalIdentity (Obj.magic target) () == Obj.magic (HxRuntime.hx_null) && TyType.getNullableInner (Obj.magic target) () == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  TyType.isDynamic (Obj.magic (represented (Obj.magic target))) () && (let __string_eq_left_4 = TyType.getSemanticKey (Obj.magic (represented (Obj.magic source))) () in let __string_eq_right_5 = "primitive:Float" in HxString.equals __string_eq_left_4 __string_eq_right_5)
+  TyType.isDynamic (Obj.magic (let __typed_function_4 = represented in let __typed_argument_5 = Obj.magic target in (let __callable_raw_6 = Obj.repr __typed_function_4 in if Obj.is_block __callable_raw_6 && (Obj.tag __callable_raw_6 = Obj.closure_tag || Obj.tag __callable_raw_6 = Obj.infix_tag) then __typed_function_4 else invalid_arg "Cannot call null") __typed_argument_5)) () && (let __string_eq_left_7 = TyType.getSemanticKey (Obj.magic (let __typed_function_9 = represented in let __typed_argument_10 = Obj.magic source in (let __callable_raw_11 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10)) () in let __string_eq_right_8 = "primitive:Float" in HxString.equals __string_eq_left_7 __string_eq_right_8)
 ) with
-  | HxRuntime.Hx_return __ret_6 -> (Obj.obj __ret_6 : bool) : bool)
+  | HxRuntime.Hx_return __ret_12 -> (Obj.obj __ret_12 : bool) : bool)
 
-let render = fun root indent -> let number = HxString.toStdString root ^ "_opaque_number" in let integer = HxString.toStdString root ^ "_opaque_integer" in let __represented_array_7 = HxArray.create () in let __represented_array_element_0_8 = ((HxString.toStdString indent ^ "if (") ^ HxString.toStdString root) ^ ".get().kind() != hxhx::managed::ValueKind::Null) {" in (
-  ignore (HxArray.push __represented_array_7 __represented_array_element_0_8);
-  let __represented_array_element_1_9 = ((((HxString.toStdString indent ^ "  const double ") ^ HxString.toStdString number) ^ " = ") ^ HxString.toStdString root) ^ ".get().asFloat();" in (
-    ignore (HxArray.push __represented_array_7 __represented_array_element_1_9);
-    let __represented_array_element_2_10 = ((((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString number) ^ " >= -1.0 && ") ^ HxString.toStdString number) ^ " <= 255.0) {" in (
-      ignore (HxArray.push __represented_array_7 __represented_array_element_2_10);
-      let __represented_array_element_3_11 = ((((HxString.toStdString indent ^ "    const auto ") ^ HxString.toStdString integer) ^ " = static_cast<std::int32_t>(") ^ HxString.toStdString number) ^ ");" in (
-        ignore (HxArray.push __represented_array_7 __represented_array_element_3_11);
-        let __represented_array_element_4_12 = ((((((((HxString.toStdString indent ^ "    if (static_cast<double>(") ^ HxString.toStdString integer) ^ ") == ") ^ HxString.toStdString number) ^ ") ") ^ HxString.toStdString root) ^ ".set(hxhx::managed::Value::integer(") ^ HxString.toStdString integer) ^ "));" in (
-          ignore (HxArray.push __represented_array_7 __represented_array_element_4_12);
-          let __represented_array_element_5_13 = HxString.toStdString indent ^ "  }" in (
-            ignore (HxArray.push __represented_array_7 __represented_array_element_5_13);
-            let __represented_array_element_6_14 = HxString.toStdString indent ^ "}" in (
-              ignore (HxArray.push __represented_array_7 __represented_array_element_6_14);
-              __represented_array_7
+let render = fun root indent -> let number = HxString.toStdString root ^ "_opaque_number" in let integer = HxString.toStdString root ^ "_opaque_integer" in let __represented_array_13 = HxArray.create () in let __represented_array_element_0_14 = ((HxString.toStdString indent ^ "if (") ^ HxString.toStdString root) ^ ".get().kind() != hxhx::managed::ValueKind::Null) {" in (
+  ignore (HxArray.push __represented_array_13 __represented_array_element_0_14);
+  let __represented_array_element_1_15 = ((((HxString.toStdString indent ^ "  const double ") ^ HxString.toStdString number) ^ " = ") ^ HxString.toStdString root) ^ ".get().asFloat();" in (
+    ignore (HxArray.push __represented_array_13 __represented_array_element_1_15);
+    let __represented_array_element_2_16 = ((((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString number) ^ " >= -1.0 && ") ^ HxString.toStdString number) ^ " <= 255.0) {" in (
+      ignore (HxArray.push __represented_array_13 __represented_array_element_2_16);
+      let __represented_array_element_3_17 = ((((HxString.toStdString indent ^ "    const auto ") ^ HxString.toStdString integer) ^ " = static_cast<std::int32_t>(") ^ HxString.toStdString number) ^ ");" in (
+        ignore (HxArray.push __represented_array_13 __represented_array_element_3_17);
+        let __represented_array_element_4_18 = ((((((((HxString.toStdString indent ^ "    if (static_cast<double>(") ^ HxString.toStdString integer) ^ ") == ") ^ HxString.toStdString number) ^ ") ") ^ HxString.toStdString root) ^ ".set(hxhx::managed::Value::integer(") ^ HxString.toStdString integer) ^ "));" in (
+          ignore (HxArray.push __represented_array_13 __represented_array_element_4_18);
+          let __represented_array_element_5_19 = HxString.toStdString indent ^ "  }" in (
+            ignore (HxArray.push __represented_array_13 __represented_array_element_5_19);
+            let __represented_array_element_6_20 = HxString.toStdString indent ^ "}" in (
+              ignore (HxArray.push __represented_array_13 __represented_array_element_6_20);
+              __represented_array_13
             )
           )
         )

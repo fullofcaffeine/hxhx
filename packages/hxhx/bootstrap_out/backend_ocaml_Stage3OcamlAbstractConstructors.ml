@@ -161,7 +161,7 @@ let construct = fun self (input : Obj.t) -> (try let occurrence = Obj.magic (Obj
         ignore (if HxArray.length ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) = 0 then let __assign_26 = (" ()" : string) in (
           tempString1 := __assign_26;
           __assign_26
-        ) else let __assign_27 = (HxArray.join (let __array_receiver_28 = Obj.magic ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) in let __array_arg_0_29 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_28 __array_arg_0_29) "" (fun x -> x) : string) in (
+        ) else let __assign_27 = (HxArray.join (let __array_receiver_28 = Obj.magic ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) in let __array_arg_0_29 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_28 __array_arg_0_29) "" (HxString.toStdString) : string) in (
           tempString1 := __assign_27;
           __assign_27
         ));

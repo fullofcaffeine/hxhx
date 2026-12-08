@@ -13,15 +13,15 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "backend
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.reflaxe.ReflaxeTargetAdapter" } : t)
 
-let backend = fun descriptor coreEmitFactory -> Backend_TargetCoreBackend.create descriptor (coreEmitFactory ())
+let backend = fun descriptor coreEmitFactory -> Backend_TargetCoreBackend.create descriptor (let __typed_function_1 = coreEmitFactory in let __typed_argument_2 = () in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2)
 
-let registration = fun descriptor coreEmitFactory -> let __anon_1 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_1 "descriptor" descriptor);
-  ignore (HxAnon.set __anon_1 "create" (Obj.repr (fun () -> backend descriptor coreEmitFactory)));
-  __anon_1
+let registration = fun descriptor coreEmitFactory -> let __anon_4 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_4 "descriptor" descriptor);
+  ignore (HxAnon.set __anon_4 "create" (Obj.repr (fun () -> backend descriptor coreEmitFactory)));
+  __anon_4
 )
 
-let registrations = fun descriptor coreEmitFactory -> let __arr_2 = HxArray.create () in (
-  ignore (HxArray.push __arr_2 (registration descriptor coreEmitFactory));
-  __arr_2
+let registrations = fun descriptor coreEmitFactory -> let __arr_5 = HxArray.create () in (
+  ignore (HxArray.push __arr_5 (registration descriptor coreEmitFactory));
+  __arr_5
 )

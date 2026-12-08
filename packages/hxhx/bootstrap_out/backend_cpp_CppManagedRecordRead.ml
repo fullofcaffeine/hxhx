@@ -20,17 +20,17 @@ let render = fun input indent -> (
       ignore (HxArray.push __represented_array_7 __represented_array_element_1_9);
       __represented_array_7
     )
-  )) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "receiver")))) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_16 = _g1 in let __array_read_index_17 = !_g in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17 : string) in (
-      ignore (let __old_18 = !_g in let __new_19 = HxInt.add __old_18 1 in (
-        ignore (_g := __new_19);
-        __new_19
+  )) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_16 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_17 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "receiver"))) in let __typed_argument_18 = (root : string) in let __typed_argument_19 = (HxString.toStdString indent ^ "  " : string) in (let __callable_raw_20 = Obj.repr __typed_function_16 in if Obj.is_block __callable_raw_20 && (Obj.tag __callable_raw_20 = Obj.closure_tag || Obj.tag __callable_raw_20 = Obj.infix_tag) then __typed_function_16 else invalid_arg "Cannot call null") __typed_argument_17 __typed_argument_18 __typed_argument_19) in (
+    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_21 = _g1 in let __array_read_index_22 = !_g in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22 : string) in (
+      ignore (let __old_23 = !_g in let __new_24 = HxInt.add __old_23 1 in (
+        ignore (_g := __new_24);
+        __new_24
       ));
-      let __array_receiver_20 = Obj.magic lines in let __array_arg_0_21 = (line : string) in HxArray.push __array_receiver_20 __array_arg_0_21
+      let __array_receiver_25 = Obj.magic lines in let __array_arg_0_26 = (line : string) in HxArray.push __array_receiver_25 __array_arg_0_26
     )) done);
-    ignore (let __array_receiver_22 = Obj.magic lines in let __array_arg_0_23 = (((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString root) ^ ".get().kind() == hxhx::managed::ValueKind::Null) throw std::invalid_argument(\"field read has no record\");" : string) in HxArray.push __array_receiver_22 __array_arg_0_23);
-    ignore (let __array_receiver_24 = Obj.magic lines in let __array_arg_0_25 = (let __string_part_26 = HxString.toStdString indent in let __string_part_27 = "  " in let __string_part_28 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_29 = ".set(" in let __string_part_30 = HxString.toStdString root in let __string_part_31 = ".get().asManaged().as<hxhx::managed::RecordPayload>()->read(" in let __string_part_32 = HxString.toStdString (Backend_cpp_CppManagedText.literal (Obj.obj (HxAnon.get input "name") : string)) in let __string_part_33 = "));" in ((((((__string_part_26 ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33 : string) in HxArray.push __array_receiver_24 __array_arg_0_25);
-    ignore (let __array_receiver_34 = Obj.magic lines in let __array_arg_0_35 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_34 __array_arg_0_35);
+    ignore (let __array_receiver_27 = Obj.magic lines in let __array_arg_0_28 = (((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString root) ^ ".get().kind() == hxhx::managed::ValueKind::Null) throw std::invalid_argument(\"field read has no record\");" : string) in HxArray.push __array_receiver_27 __array_arg_0_28);
+    ignore (let __array_receiver_29 = Obj.magic lines in let __array_arg_0_30 = (let __string_part_31 = HxString.toStdString indent in let __string_part_32 = "  " in let __string_part_33 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_34 = ".set(" in let __string_part_35 = HxString.toStdString root in let __string_part_36 = ".get().asManaged().as<hxhx::managed::RecordPayload>()->read(" in let __string_part_37 = HxString.toStdString (Backend_cpp_CppManagedText.literal (Obj.obj (HxAnon.get input "name") : string)) in let __string_part_38 = "));" in ((((((__string_part_31 ^ __string_part_32) ^ __string_part_33) ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38 : string) in HxArray.push __array_receiver_29 __array_arg_0_30);
+    ignore (let __array_receiver_39 = Obj.magic lines in let __array_arg_0_40 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_39 __array_arg_0_40);
     lines
   )
 )

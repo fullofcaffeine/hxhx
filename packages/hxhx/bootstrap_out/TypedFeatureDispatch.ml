@@ -23,7 +23,7 @@ let implementsReference = fun candidate reference providers -> (try let hx_metho
               ));
               let ancestor = Obj.magic (TyType.getNominalIdentity (Obj.magic parent) ()) in (
                 ignore (if ancestor == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "feature dispatch requires resolved nominal ancestors") ["Dynamic"] else ());
-                if (!visit) (Obj.magic ancestor) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+                if let __typed_function_16 = !visit in let __typed_argument_17 = Obj.magic ancestor in (let __callable_raw_18 = Obj.repr __typed_function_16 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __typed_function_16 else invalid_arg "Cannot call null") __typed_argument_17 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
               )
             )) done);
             false
@@ -31,11 +31,11 @@ let implementsReference = fun candidate reference providers -> (try let hx_metho
         )
       )
     ) with
-      | HxRuntime.Hx_return __ret_16 -> (Obj.obj __ret_16 : bool) : bool)) in (
+      | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : bool) : bool)) in (
       visit := __assign_5;
       __assign_5
     ));
-    (!visit) (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic hx_method) ()))
+    let __typed_function_20 = !visit in let __typed_argument_21 = Obj.magic (TyDeclarationInfo.getOwner (Obj.magic hx_method) ()) in (let __callable_raw_22 = Obj.repr __typed_function_20 in if Obj.is_block __callable_raw_22 && (Obj.tag __callable_raw_22 = Obj.closure_tag || Obj.tag __callable_raw_22 = Obj.infix_tag) then __typed_function_20 else invalid_arg "Cannot call null") __typed_argument_21
   )
 ) with
-  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : bool) : bool)
+  | HxRuntime.Hx_return __ret_23 -> (Obj.obj __ret_23 : bool) : bool)

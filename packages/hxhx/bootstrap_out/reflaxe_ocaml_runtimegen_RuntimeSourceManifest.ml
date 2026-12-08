@@ -14,104 +14,104 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "reflaxe
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.runtimegen.RuntimeSourceManifest" } : t)
 
 let moduleNameFromFile = fun (path : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if let __call_arg_0_135 = path in let __call_arg_1_136 = ".mli" in StringTools.endsWith __call_arg_0_135 __call_arg_1_136 then let __assign_137 = (let __string_receiver_138 = path in let __string_argument_0_139 = 0 in let __string_argument_1_140 = HxInt.sub (let __string_receiver_141 = path in HxString.length __string_receiver_141) 4 in HxString.substr __string_receiver_138 __string_argument_0_139 __string_argument_1_140 : string) in (
-    tempResult := __assign_137;
-    __assign_137
-  ) else let __assign_142 = (let __string_receiver_143 = path in let __string_argument_0_144 = 0 in let __string_argument_1_145 = HxInt.sub (let __string_receiver_146 = path in HxString.length __string_receiver_146) 3 in HxString.substr __string_receiver_143 __string_argument_0_144 __string_argument_1_145 : string) in (
-    tempResult := __assign_142;
-    __assign_142
+  ignore (if let __call_arg_0_137 = path in let __call_arg_1_138 = ".mli" in StringTools.endsWith __call_arg_0_137 __call_arg_1_138 then let __assign_139 = (let __string_receiver_140 = path in let __string_argument_0_141 = 0 in let __string_argument_1_142 = HxInt.sub (let __string_receiver_143 = path in HxString.length __string_receiver_143) 4 in HxString.substr __string_receiver_140 __string_argument_0_141 __string_argument_1_142 : string) in (
+    tempResult := __assign_139;
+    __assign_139
+  ) else let __assign_144 = (let __string_receiver_145 = path in let __string_argument_0_146 = 0 in let __string_argument_1_147 = HxInt.sub (let __string_receiver_148 = path in HxString.length __string_receiver_148) 3 in HxString.substr __string_receiver_145 __string_argument_0_146 __string_argument_1_147 : string) in (
+    tempResult := __assign_144;
+    __assign_144
   ));
   !tempResult
 ) : string)
 
 let validateDependencies = fun modules -> ignore (let _g = HxMap.create_string () in let _g1 = ref 0 in (
-  ignore (while !_g1 < HxArray.length modules do ignore (let entry = let __array_read_receiver_147 = modules in let __array_read_index_148 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_147) __array_read_index_148 in (
-    ignore (let __old_149 = !_g1 in let __new_150 = HxInt.add __old_149 1 in (
-      ignore (_g1 := __new_150);
-      __new_150
+  ignore (while !_g1 < HxArray.length modules do ignore (let entry = let __array_read_receiver_149 = modules in let __array_read_index_150 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_149) __array_read_index_150 in (
+    ignore (let __old_151 = !_g1 in let __new_152 = HxInt.add __old_151 1 in (
+      ignore (_g1 := __new_152);
+      __new_152
     ));
     let key = (Obj.obj (HxAnon.get entry "module") : string) in HxMap.set_string (Obj.magic _g) (key : string) true
   )) done);
-  let tempMap = _g in let known = tempMap in let _g = ref 0 in while !_g < HxArray.length modules do ignore (let entry = let __array_read_receiver_151 = modules in let __array_read_index_152 = !_g in HxArray.get (Obj.magic __array_read_receiver_151) __array_read_index_152 in (
-    ignore (let __old_153 = !_g in let __new_154 = HxInt.add __old_153 1 in (
-      ignore (_g := __new_154);
-      __new_154
+  let tempMap = _g in let known = tempMap in let _g = ref 0 in while !_g < HxArray.length modules do ignore (let entry = let __array_read_receiver_153 = modules in let __array_read_index_154 = !_g in HxArray.get (Obj.magic __array_read_receiver_153) __array_read_index_154 in (
+    ignore (let __old_155 = !_g in let __new_156 = HxInt.add __old_155 1 in (
+      ignore (_g := __new_156);
+      __new_156
     ));
-    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get entry "dependencies")) in while !_g2 < HxArray.length _g1 do ignore (let dependency = (let __array_read_receiver_155 = _g1 in let __array_read_index_156 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_155) __array_read_index_156 : string) in (
-      ignore (let __old_157 = !_g2 in let __new_158 = HxInt.add __old_157 1 in (
-        ignore (_g2 := __new_158);
-        __new_158
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get entry "dependencies")) in while !_g2 < HxArray.length _g1 do ignore (let dependency = (let __array_read_receiver_157 = _g1 in let __array_read_index_158 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_157) __array_read_index_158 : string) in (
+      ignore (let __old_159 = !_g2 in let __new_160 = HxInt.add __old_159 1 in (
+        ignore (_g2 := __new_160);
+        __new_160
       ));
-      if not (HxMap.exists_string (Obj.magic known) (dependency : string)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_159 = "OCaml runtime module \"" in let __string_part_160 = HxString.toStdString (Obj.obj (HxAnon.get entry "module")) in let __string_part_161 = "\" names unknown dependency \"" in let __string_part_162 = HxString.toStdString dependency in let __string_part_163 = "\"." in (((__string_part_159 ^ __string_part_160) ^ __string_part_161) ^ __string_part_162) ^ __string_part_163)) ["Dynamic"] else ()
+      if not (HxMap.exists_string (Obj.magic known) (dependency : string)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_161 = "OCaml runtime module \"" in let __string_part_162 = HxString.toStdString (Obj.obj (HxAnon.get entry "module")) in let __string_part_163 = "\" names unknown dependency \"" in let __string_part_164 = HxString.toStdString dependency in let __string_part_165 = "\"." in (((__string_part_161 ^ __string_part_162) ^ __string_part_163) ^ __string_part_164) ^ __string_part_165)) ["Dynamic"] else ()
     )) done
   )) done
 ))
 
-let calculateRevision = fun runtimeVersion modules -> let _g = Obj.magic (let __arr_194 = HxArray.create () in __arr_194) in let _g1 = ref 0 in (
-  ignore (while !_g1 < HxArray.length modules do ignore (let entry = let __array_read_receiver_195 = modules in let __array_read_index_196 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_195) __array_read_index_196 in (
-    ignore (let __old_197 = !_g1 in let __new_198 = HxInt.add __old_197 1 in (
-      ignore (_g1 := __new_198);
-      __new_198
+let calculateRevision = fun runtimeVersion modules -> let _g = Obj.magic (let __arr_196 = HxArray.create () in __arr_196) in let _g1 = ref 0 in (
+  ignore (while !_g1 < HxArray.length modules do ignore (let entry = let __array_read_receiver_197 = modules in let __array_read_index_198 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_197) __array_read_index_198 in (
+    ignore (let __old_199 = !_g1 in let __new_200 = HxInt.add __old_199 1 in (
+      ignore (_g1 := __new_200);
+      __new_200
     ));
-    let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in let _g2 = Obj.magic (let __arr_199 = HxArray.create () in __arr_199) in let _g3 = ref 0 in let _g4 = Obj.magic (Obj.obj (HxAnon.get entry "files")) in (
-      ignore (while !_g3 < HxArray.length _g4 do ignore (let file = let __array_read_receiver_200 = _g4 in let __array_read_index_201 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_200) __array_read_index_201 in (
-        ignore (let __old_202 = !_g3 in let __new_203 = HxInt.add __old_202 1 in (
-          ignore (_g3 := __new_203);
-          __new_203
+    let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in let _g2 = Obj.magic (let __arr_201 = HxArray.create () in __arr_201) in let _g3 = ref 0 in let _g4 = Obj.magic (Obj.obj (HxAnon.get entry "files")) in (
+      ignore (while !_g3 < HxArray.length _g4 do ignore (let file = let __array_read_receiver_202 = _g4 in let __array_read_index_203 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_202) __array_read_index_203 in (
+        ignore (let __old_204 = !_g3 in let __new_205 = HxInt.add __old_204 1 in (
+          ignore (_g3 := __new_205);
+          __new_205
         ));
-        let __array_receiver_204 = Obj.magic _g2 in let __array_arg_0_205 = Obj.repr (let __arr_206 = HxArray.create () in (
-          ignore (HxArray.push __arr_206 (Obj.obj (HxAnon.get file "path")));
-          ignore (HxArray.push __arr_206 (Obj.obj (HxAnon.get file "sha256")));
-          ignore (HxArray.push __arr_206 (Obj.obj (HxAnon.get file "bytes")));
-          __arr_206
-        )) in HxArray.push __array_receiver_204 __array_arg_0_205
+        let __array_receiver_206 = Obj.magic _g2 in let __array_arg_0_207 = Obj.repr (let __arr_208 = HxArray.create () in (
+          ignore (HxArray.push __arr_208 (Obj.obj (HxAnon.get file "path")));
+          ignore (HxArray.push __arr_208 (Obj.obj (HxAnon.get file "sha256")));
+          ignore (HxArray.push __arr_208 (Obj.obj (HxAnon.get file "bytes")));
+          __arr_208
+        )) in HxArray.push __array_receiver_206 __array_arg_0_207
       )) done);
-      ignore (let __assign_207 = Obj.magic _g2 in (
-        tempArray1 := __assign_207;
-        __assign_207
+      ignore (let __assign_209 = Obj.magic _g2 in (
+        tempArray1 := __assign_209;
+        __assign_209
       ));
-      let __array_receiver_208 = Obj.magic _g in let __array_arg_0_209 = Obj.repr (let __arr_210 = HxArray.create () in (
-        ignore (HxArray.push __arr_210 (Obj.obj (HxAnon.get entry "module")));
-        ignore (HxArray.push __arr_210 (Obj.obj (HxAnon.get entry "scope")));
-        ignore (HxArray.push __arr_210 (!tempArray1));
-        ignore (HxArray.push __arr_210 (Obj.obj (HxAnon.get entry "dependencies")));
-        ignore (HxArray.push __arr_210 (Obj.obj (HxAnon.get entry "duneLibraries")));
-        ignore (HxArray.push __arr_210 (Obj.obj (HxAnon.get entry "profiles")));
-        ignore (HxArray.push __arr_210 (Obj.obj (HxAnon.get entry "license")));
-        __arr_210
-      )) in HxArray.push __array_receiver_208 __array_arg_0_209
+      let __array_receiver_210 = Obj.magic _g in let __array_arg_0_211 = Obj.repr (let __arr_212 = HxArray.create () in (
+        ignore (HxArray.push __arr_212 (Obj.obj (HxAnon.get entry "module")));
+        ignore (HxArray.push __arr_212 (Obj.obj (HxAnon.get entry "scope")));
+        ignore (HxArray.push __arr_212 (!tempArray1));
+        ignore (HxArray.push __arr_212 (Obj.obj (HxAnon.get entry "dependencies")));
+        ignore (HxArray.push __arr_212 (Obj.obj (HxAnon.get entry "duneLibraries")));
+        ignore (HxArray.push __arr_212 (Obj.obj (HxAnon.get entry "profiles")));
+        ignore (HxArray.push __arr_212 (Obj.obj (HxAnon.get entry "license")));
+        __arr_212
+      )) in HxArray.push __array_receiver_210 __array_arg_0_211
     )
   )) done);
-  let canonical = Obj.magic (let __arr_211 = HxArray.create () in (
-    ignore (HxArray.push __arr_211 "reflaxe-ocaml-runtime-sources");
-    ignore (HxArray.push __arr_211 1);
-    ignore (HxArray.push __arr_211 runtimeVersion);
-    ignore (HxArray.push __arr_211 _g);
-    __arr_211
-  )) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempString = (Haxe_format_JsonPrinter.print (Obj.repr canonical) replacer (space : string) : string) in let __string_part_213 = "sha256:" in let __string_part_214 = HxString.toStdString (let __call_arg_0_212 = tempString in Haxe_crypto_Sha256.encode __call_arg_0_212) in __string_part_213 ^ __string_part_214
+  let canonical = Obj.magic (let __arr_213 = HxArray.create () in (
+    ignore (HxArray.push __arr_213 "reflaxe-ocaml-runtime-sources");
+    ignore (HxArray.push __arr_213 1);
+    ignore (HxArray.push __arr_213 runtimeVersion);
+    ignore (HxArray.push __arr_213 _g);
+    __arr_213
+  )) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempString = (Haxe_format_JsonPrinter.print (Obj.repr canonical) replacer (space : string) : string) in let __string_part_215 = "sha256:" in let __string_part_216 = HxString.toStdString (let __call_arg_0_214 = tempString in Haxe_crypto_Sha256.encode __call_arg_0_214) in __string_part_215 ^ __string_part_216
 )
 
 let normalizeFileName = fun (value : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value == HxString.hx_null_string then let __assign_215 = "" in (
-    tempString := __assign_215;
-    __assign_215
-  ) else let __assign_216 = let __call_arg_0_217 = value in let __call_arg_1_218 = "\\" in let __call_arg_2_219 = "/" in StringTools.replace __call_arg_0_217 __call_arg_1_218 __call_arg_2_219 in (
-    tempString := __assign_216;
-    __assign_216
+  ignore (if value == HxString.hx_null_string then let __assign_217 = "" in (
+    tempString := __assign_217;
+    __assign_217
+  ) else let __assign_218 = let __call_arg_0_219 = value in let __call_arg_1_220 = "\\" in let __call_arg_2_221 = "/" in StringTools.replace __call_arg_0_219 __call_arg_1_220 __call_arg_2_221 in (
+    tempString := __assign_218;
+    __assign_218
   ));
   let path = !tempString in (
-    ignore (if (let __string_receiver_220 = path in HxString.length __string_receiver_220) = 0 || (let __call_arg_0_221 = path in Haxe_io_Path.isAbsolute __call_arg_0_221) || (let __string_receiver_222 = path in let __string_argument_0_223 = "/" in HxString.indexOf __string_receiver_222 __string_argument_0_223 0) <> -1 || (let __string_eq_left_224 = path in let __string_eq_right_225 = "." in HxString.equals __string_eq_left_224 __string_eq_right_225) || (let __string_eq_left_226 = path in let __string_eq_right_227 = ".." in HxString.equals __string_eq_left_226 __string_eq_right_227) || not (let __call_arg_0_228 = path in let __call_arg_1_229 = ".ml" in StringTools.endsWith __call_arg_0_228 __call_arg_1_229) && not (let __call_arg_0_230 = path in let __call_arg_1_231 = ".mli" in StringTools.endsWith __call_arg_0_230 __call_arg_1_231) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source path \"" ^ HxString.toStdString value) ^ "\" must be one top-level .ml or .mli file.")) ["Dynamic"] else ());
+    ignore (if (let __string_receiver_222 = path in HxString.length __string_receiver_222) = 0 || (let __call_arg_0_223 = path in Haxe_io_Path.isAbsolute __call_arg_0_223) || (let __string_receiver_224 = path in let __string_argument_0_225 = "/" in HxString.indexOf __string_receiver_224 __string_argument_0_225 0) <> -1 || (let __string_eq_left_226 = path in let __string_eq_right_227 = "." in HxString.equals __string_eq_left_226 __string_eq_right_227) || (let __string_eq_left_228 = path in let __string_eq_right_229 = ".." in HxString.equals __string_eq_left_228 __string_eq_right_229) || not (let __call_arg_0_230 = path in let __call_arg_1_231 = ".ml" in StringTools.endsWith __call_arg_0_230 __call_arg_1_231) && not (let __call_arg_0_232 = path in let __call_arg_1_233 = ".mli" in StringTools.endsWith __call_arg_0_232 __call_arg_1_233) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source path \"" ^ HxString.toStdString value) ^ "\" must be one top-level .ml or .mli file.")) ["Dynamic"] else ());
     path
   )
 ) : string)
 
 let normalizedSha256 = fun (value : string) (path : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value == HxString.hx_null_string then let __assign_232 = ("" : string) in (
-    tempString := __assign_232;
-    __assign_232
-  ) else let __assign_233 = (let __string_receiver_234 = let __call_arg_0_235 = value in StringTools.trim __call_arg_0_235 in HxString.toLowerCase __string_receiver_234 () : string) in (
-    tempString := __assign_233;
-    __assign_233
+  ignore (if value == HxString.hx_null_string then let __assign_234 = ("" : string) in (
+    tempString := __assign_234;
+    __assign_234
+  ) else let __assign_235 = (let __string_receiver_236 = let __call_arg_0_237 = value in StringTools.trim __call_arg_0_237 in HxString.toLowerCase __string_receiver_236 () : string) in (
+    tempString := __assign_235;
+    __assign_235
   ));
   let normalized = (!tempString : string) in (
     ignore (if not (EReg.hx_match (Obj.magic (EReg.create ("^[0-9a-f]{64}$" : string) ("" : string))) (normalized : string)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" has an invalid SHA-256 digest.")) ["Dynamic"] else ());
@@ -120,98 +120,98 @@ let normalizedSha256 = fun (value : string) (path : string) -> (let tempString =
 ) : string)
 
 let validatedProfile = fun (value : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value == HxString.hx_null_string then let __assign_248 = ("" : string) in (
-    tempString := __assign_248;
-    __assign_248
-  ) else let __assign_249 = (let __string_receiver_250 = let __call_arg_0_251 = value in StringTools.trim __call_arg_0_251 in HxString.toLowerCase __string_receiver_250 () : string) in (
-    tempString := __assign_249;
-    __assign_249
+  ignore (if value == HxString.hx_null_string then let __assign_250 = ("" : string) in (
+    tempString := __assign_250;
+    __assign_250
+  ) else let __assign_251 = (let __string_receiver_252 = let __call_arg_0_253 = value in StringTools.trim __call_arg_0_253 in HxString.toLowerCase __string_receiver_252 () : string) in (
+    tempString := __assign_251;
+    __assign_251
   ));
   let profile = (!tempString : string) in (
-    ignore (if (let __string_eq_left_252 = profile in let __string_eq_right_253 = "portable" in not (HxString.equals __string_eq_left_252 __string_eq_right_253)) && (let __string_eq_left_254 = profile in let __string_eq_right_255 = "metal" in not (HxString.equals __string_eq_left_254 __string_eq_right_255)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime profile \"" ^ HxString.toStdString value) ^ "\" must be portable or metal.")) ["Dynamic"] else ());
+    ignore (if (let __string_eq_left_254 = profile in let __string_eq_right_255 = "portable" in not (HxString.equals __string_eq_left_254 __string_eq_right_255)) && (let __string_eq_left_256 = profile in let __string_eq_right_257 = "metal" in not (HxString.equals __string_eq_left_256 __string_eq_right_257)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime profile \"" ^ HxString.toStdString value) ^ "\" must be portable or metal.")) ["Dynamic"] else ());
     profile
   )
 ) : string)
 
-let fullRoots = fun snapshot profile allowTooling -> let normalizedProfile = let __call_arg_0_54 = profile in validatedProfile __call_arg_0_54 in let _g = Obj.magic (let __represented_array_55 = HxArray.create () in __represented_array_55) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get snapshot "modules")) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let entry = let __array_read_receiver_56 = _g2 in let __array_read_index_57 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57 in (
-    ignore (let __old_58 = !_g1 in let __new_59 = HxInt.add __old_58 1 in (
-      ignore (_g1 := __new_59);
-      __new_59
+let fullRoots = fun snapshot profile allowTooling -> let normalizedProfile = let __call_arg_0_56 = profile in validatedProfile __call_arg_0_56 in let _g = Obj.magic (let __represented_array_57 = HxArray.create () in __represented_array_57) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get snapshot "modules")) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let entry = let __array_read_receiver_58 = _g2 in let __array_read_index_59 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59 in (
+    ignore (let __old_60 = !_g1 in let __new_61 = HxInt.add __old_60 1 in (
+      ignore (_g1 := __new_61);
+      __new_61
     ));
-    if (let __array_receiver_60 = Obj.magic (Obj.obj (HxAnon.get entry "profiles")) in let __array_arg_0_61 = (normalizedProfile : string) in HxArray.contains __array_receiver_60 __array_arg_0_61) && (allowTooling || (let __string_eq_left_62 = Obj.obj (HxAnon.get entry "scope") in let __string_eq_right_63 = "tooling" in not (HxString.equals __string_eq_left_62 __string_eq_right_63))) then ignore (let __array_receiver_64 = Obj.magic _g in let __array_arg_0_65 = (Obj.obj (HxAnon.get entry "module") : string) in HxArray.push __array_receiver_64 __array_arg_0_65) else ()
+    if (let __array_receiver_62 = Obj.magic (Obj.obj (HxAnon.get entry "profiles")) in let __array_arg_0_63 = (normalizedProfile : string) in HxArray.contains __array_receiver_62 __array_arg_0_63) && (allowTooling || (let __string_eq_left_64 = Obj.obj (HxAnon.get entry "scope") in let __string_eq_right_65 = "tooling" in not (HxString.equals __string_eq_left_64 __string_eq_right_65))) then ignore (let __array_receiver_66 = Obj.magic _g in let __array_arg_0_67 = (Obj.obj (HxAnon.get entry "module") : string) in HxArray.push __array_receiver_66 __array_arg_0_67) else ()
   )) done);
   _g
 )
 
-let requiredArray = fun value field -> let raw = let __reflect_arg_0_264 = value in let __reflect_arg_1_265 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_264 __reflect_arg_1_265) in (
-  ignore (if not (let __isOfTypeValue_266 = raw in HxType.isOfType __isOfTypeValue_266 (HxType.class_ "Array")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an array.")) ["Dynamic"] else ());
+let requiredArray = fun value field -> let raw = let __reflect_arg_0_266 = value in let __reflect_arg_1_267 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_266 __reflect_arg_1_267) in (
+  ignore (if not (let __isOfTypeValue_268 = raw in HxType.isOfType __isOfTypeValue_268 (HxType.class_ "Array")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an array.")) ["Dynamic"] else ());
   Obj.obj raw
 )
 
 let requiredStringArray = fun value field -> let raw = Obj.magic (requiredArray value (field : string)) in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length raw do ignore (let item = let __array_read_receiver_267 = raw in let __array_read_index_268 = !_g in HxArray.get (Obj.magic __array_read_receiver_267) __array_read_index_268 in (
-    ignore (let __old_269 = !_g in let __new_270 = HxInt.add __old_269 1 in (
-      ignore (_g := __new_270);
-      __new_270
+  ignore (while !_g < HxArray.length raw do ignore (let item = let __array_read_receiver_269 = raw in let __array_read_index_270 = !_g in HxArray.get (Obj.magic __array_read_receiver_269) __array_read_index_270 in (
+    ignore (let __old_271 = !_g in let __new_272 = HxInt.add __old_271 1 in (
+      ignore (_g := __new_272);
+      __new_272
     ));
-    ignore (if not (let __isOfTypeValue_271 = item in HxType.isOfType __isOfTypeValue_271 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must contain only strings.")) ["Dynamic"] else ());
-    let __array_receiver_272 = Obj.magic out in let __array_arg_0_273 = (Obj.obj item : string) in HxArray.push __array_receiver_272 __array_arg_0_273
+    ignore (if not (let __isOfTypeValue_273 = item in HxType.isOfType __isOfTypeValue_273 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must contain only strings.")) ["Dynamic"] else ());
+    let __array_receiver_274 = Obj.magic out in let __array_arg_0_275 = (Obj.obj item : string) in HxArray.push __array_receiver_274 __array_arg_0_275
   )) done);
   out
 )
 
-let requiredString = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_274 = value in let __reflect_arg_1_275 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_274 __reflect_arg_1_275) in (
-  ignore (if not (let __isOfTypeValue_276 = raw in HxType.isOfType __isOfTypeValue_276 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be a string.")) ["Dynamic"] else ());
+let requiredString = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_276 = value in let __reflect_arg_1_277 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_276 __reflect_arg_1_277) in (
+  ignore (if not (let __isOfTypeValue_278 = raw in HxType.isOfType __isOfTypeValue_278 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be a string.")) ["Dynamic"] else ());
   Obj.obj raw
 ) : string)
 
-let requiredToken = fun (value : Obj.t) (field : string) -> (let token = let __call_arg_0_277 = let __call_arg_0_278 = value in let __call_arg_1_279 = field in requiredString __call_arg_0_278 __call_arg_1_279 in StringTools.trim __call_arg_0_277 in (
-  ignore (if (let __string_receiver_280 = token in HxString.length __string_receiver_280) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must not be empty.")) ["Dynamic"] else ());
+let requiredToken = fun (value : Obj.t) (field : string) -> (let token = let __call_arg_0_279 = let __call_arg_0_280 = value in let __call_arg_1_281 = field in requiredString __call_arg_0_280 __call_arg_1_281 in StringTools.trim __call_arg_0_279 in (
+  ignore (if (let __string_receiver_282 = token in HxString.length __string_receiver_282) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must not be empty.")) ["Dynamic"] else ());
   token
 ) : string)
 
-let requiredInt = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_281 = value in let __reflect_arg_1_282 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_281 __reflect_arg_1_282) in (
-  ignore (if not (let __isOfTypeValue_283 = raw in if __isOfTypeValue_283 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_283 && not (HxRuntime.is_boxed_bool __isOfTypeValue_283)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an integer.")) ["Dynamic"] else ());
-  let __nullable_int_284 = raw in if __nullable_int_284 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_284
+let requiredInt = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_283 = value in let __reflect_arg_1_284 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_283 __reflect_arg_1_284) in (
+  ignore (if not (let __isOfTypeValue_285 = raw in if __isOfTypeValue_285 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_285 && not (HxRuntime.is_boxed_bool __isOfTypeValue_285)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an integer.")) ["Dynamic"] else ());
+  let __nullable_int_286 = raw in if __nullable_int_286 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_286
 ) : int)
 
 let compareStrings = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_285 = -1 in (
-    tempResult := __assign_285;
-    __assign_285
-  ) else if left > right then let __assign_286 = 1 in (
-    tempResult := __assign_286;
-    __assign_286
-  ) else let __assign_287 = 0 in (
+  ignore (if left < right then let __assign_287 = -1 in (
     tempResult := __assign_287;
     __assign_287
+  ) else if left > right then let __assign_288 = 1 in (
+    tempResult := __assign_288;
+    __assign_288
+  ) else let __assign_289 = 0 in (
+    tempResult := __assign_289;
+    __assign_289
   ));
   !tempResult
 ) : int)
 
 let validateSourceCoverage = fun root modules -> ignore (let declared = HxMap.create_string () in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length modules do ignore (let entry = let __array_read_receiver_176 = modules in let __array_read_index_177 = !_g in HxArray.get (Obj.magic __array_read_receiver_176) __array_read_index_177 in (
-    ignore (let __old_178 = !_g in let __new_179 = HxInt.add __old_178 1 in (
-      ignore (_g := __new_179);
-      __new_179
+  ignore (while !_g < HxArray.length modules do ignore (let entry = let __array_read_receiver_178 = modules in let __array_read_index_179 = !_g in HxArray.get (Obj.magic __array_read_receiver_178) __array_read_index_179 in (
+    ignore (let __old_180 = !_g in let __new_181 = HxInt.add __old_180 1 in (
+      ignore (_g := __new_181);
+      __new_181
     ));
-    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get entry "files")) in while !_g2 < HxArray.length _g1 do ignore (let file = let __array_read_receiver_180 = _g1 in let __array_read_index_181 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_180) __array_read_index_181 in (
-      ignore (let __old_182 = !_g2 in let __new_183 = HxInt.add __old_182 1 in (
-        ignore (_g2 := __new_183);
-        __new_183
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get entry "files")) in while !_g2 < HxArray.length _g1 do ignore (let file = let __array_read_receiver_182 = _g1 in let __array_read_index_183 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_182) __array_read_index_183 in (
+      ignore (let __old_184 = !_g2 in let __new_185 = HxInt.add __old_184 1 in (
+        ignore (_g2 := __new_185);
+        __new_185
       ));
       let key = (Obj.obj (HxAnon.get file "path") : string) in HxMap.set_string (Obj.magic declared) (key : string) true
     )) done
   )) done);
   let names = Obj.magic (HxFileSystem.readDirectory (root : string)) in (
-    ignore (let __array_receiver_184 = Obj.magic names in let __array_arg_0_185 = compareStrings in HxArray.sort __array_receiver_184 __array_arg_0_185);
-    let _g = ref 0 in while !_g < HxArray.length names do try ignore (let name = (let __array_read_receiver_186 = names in let __array_read_index_187 = !_g in HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187 : string) in (
-      ignore (let __old_188 = !_g in let __new_189 = HxInt.add __old_188 1 in (
-        ignore (_g := __new_189);
-        __new_189
+    ignore (let __array_receiver_186 = Obj.magic names in let __array_arg_0_187 = compareStrings in HxArray.sort __array_receiver_186 __array_arg_0_187);
+    let _g = ref 0 in while !_g < HxArray.length names do try ignore (let name = (let __array_read_receiver_188 = names in let __array_read_index_189 = !_g in HxArray.get (Obj.magic __array_read_receiver_188) __array_read_index_189 : string) in (
+      ignore (let __old_190 = !_g in let __new_191 = HxInt.add __old_190 1 in (
+        ignore (_g := __new_191);
+        __new_191
       ));
-      ignore (if not (let __call_arg_0_190 = name in let __call_arg_1_191 = ".ml" in StringTools.endsWith __call_arg_0_190 __call_arg_1_191) && not (let __call_arg_0_192 = name in let __call_arg_1_193 = ".mli" in StringTools.endsWith __call_arg_0_192 __call_arg_1_193) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      ignore (if not (let __call_arg_0_192 = name in let __call_arg_1_193 = ".ml" in StringTools.endsWith __call_arg_0_192 __call_arg_1_193) && not (let __call_arg_0_194 = name in let __call_arg_1_195 = ".mli" in StringTools.endsWith __call_arg_0_194 __call_arg_1_195) then Stdlib.raise (HxRuntime.Hx_continue) else ());
       if not (HxMap.exists_string (Obj.magic declared) (name : string)) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime source \"" ^ HxString.toStdString name) ^ "\" is not declared by ") ^ "runtime-manifest.json") ^ ".")) ["Dynamic"] else ()
     )) with
       | HxRuntime.Hx_continue -> () done
@@ -219,28 +219,28 @@ let validateSourceCoverage = fun root modules -> ignore (let declared = HxMap.cr
 ))
 
 let normalizedTokens = fun values label -> let out = Obj.magic (HxArray.create ()) in let seen = HxMap.create_string () in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length values do ignore (let raw = (let __array_read_receiver_236 = values in let __array_read_index_237 = !_g in HxArray.get (Obj.magic __array_read_receiver_236) __array_read_index_237 : string) in (
-    ignore (let __old_238 = !_g in let __new_239 = HxInt.add __old_238 1 in (
-      ignore (_g := __new_239);
-      __new_239
+  ignore (while !_g < HxArray.length values do ignore (let raw = (let __array_read_receiver_238 = values in let __array_read_index_239 = !_g in HxArray.get (Obj.magic __array_read_receiver_238) __array_read_index_239 : string) in (
+    ignore (let __old_240 = !_g in let __new_241 = HxInt.add __old_240 1 in (
+      ignore (_g := __new_241);
+      __new_241
     ));
     let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if raw == HxString.hx_null_string then let __assign_240 = "" in (
-        tempString := __assign_240;
-        __assign_240
-      ) else let __assign_241 = let __call_arg_0_242 = raw in StringTools.trim __call_arg_0_242 in (
-        tempString := __assign_241;
-        __assign_241
+      ignore (if raw == HxString.hx_null_string then let __assign_242 = "" in (
+        tempString := __assign_242;
+        __assign_242
+      ) else let __assign_243 = let __call_arg_0_244 = raw in StringTools.trim __call_arg_0_244 in (
+        tempString := __assign_243;
+        __assign_243
       ));
       let value = !tempString in (
-        ignore (if (let __string_receiver_243 = value in HxString.length __string_receiver_243) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " contains an empty value.")) ["Dynamic"] else ());
+        ignore (if (let __string_receiver_245 = value in HxString.length __string_receiver_245) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " contains an empty value.")) ["Dynamic"] else ());
         ignore (if HxMap.exists_string (Obj.magic seen) (value : string) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime " ^ HxString.toStdString label) ^ " repeats \"") ^ HxString.toStdString value) ^ "\".")) ["Dynamic"] else ());
         ignore (HxMap.set_string (Obj.magic seen) (value : string) true);
-        let __array_receiver_244 = Obj.magic out in let __array_arg_0_245 = (value : string) in HxArray.push __array_receiver_244 __array_arg_0_245
+        let __array_receiver_246 = Obj.magic out in let __array_arg_0_247 = (value : string) in HxArray.push __array_receiver_246 __array_arg_0_247
       )
     )
   )) done);
-  ignore (let __array_receiver_246 = Obj.magic out in let __array_arg_0_247 = compareStrings in HxArray.sort __array_receiver_246 __array_arg_0_247);
+  ignore (let __array_receiver_248 = Obj.magic out in let __array_arg_0_249 = compareStrings in HxArray.sort __array_receiver_248 __array_arg_0_249);
   out
 )
 
@@ -266,7 +266,7 @@ let resolveClosure = fun snapshot roots profile allowTooling -> let normalizedPr
             ignore (_g := __new_40);
             __new_40
           ));
-          let __call_callee_41 = !visit in let __call_arg_0_42 = dependency in let __call_arg_1_43 = ("runtime module \"" ^ HxString.toStdString moduleName) ^ "\"" in __call_callee_41 __call_arg_0_42 __call_arg_1_43
+          let __call_callee_41 = !visit in let __call_arg_0_43 = dependency in let __call_arg_1_44 = ("runtime module \"" ^ HxString.toStdString moduleName) ^ "\"" in (let __callable_raw_42 = Obj.repr __call_callee_41 in if Obj.is_block __callable_raw_42 && (Obj.tag __callable_raw_42 = Obj.closure_tag || Obj.tag __callable_raw_42 = Obj.infix_tag) then __call_callee_41 else invalid_arg "Cannot call null") __call_arg_0_43 __call_arg_1_44
         )) done);
         ignore (HxMap.remove_string (Obj.magic visiting) (moduleName : string));
         HxMap.set_string (Obj.magic selected) (moduleName : string) true
@@ -277,83 +277,83 @@ let resolveClosure = fun snapshot roots profile allowTooling -> let normalizedPr
       __assign_32
     ));
     let normalizedRoots = Obj.magic (normalizedTokens (Obj.magic roots) ("runtime roots" : string)) in let _g = ref 0 in (
-      ignore (while !_g < HxArray.length normalizedRoots do ignore (let root = (let __array_read_receiver_45 = normalizedRoots in let __array_read_index_46 = !_g in HxArray.get (Obj.magic __array_read_receiver_45) __array_read_index_46 : string) in (
-        ignore (let __old_47 = !_g in let __new_48 = HxInt.add __old_47 1 in (
-          ignore (_g := __new_48);
-          __new_48
+      ignore (while !_g < HxArray.length normalizedRoots do ignore (let root = (let __array_read_receiver_46 = normalizedRoots in let __array_read_index_47 = !_g in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47 : string) in (
+        ignore (let __old_48 = !_g in let __new_49 = HxInt.add __old_48 1 in (
+          ignore (_g := __new_49);
+          __new_49
         ));
-        let __call_callee_49 = !visit in let __call_arg_0_50 = root in let __call_arg_1_51 = "the compiler runtime plan" in __call_callee_49 __call_arg_0_50 __call_arg_1_51
+        let __call_callee_50 = !visit in let __call_arg_0_52 = root in let __call_arg_1_53 = "the compiler runtime plan" in (let __callable_raw_51 = Obj.repr __call_callee_50 in if Obj.is_block __callable_raw_51 && (Obj.tag __callable_raw_51 = Obj.closure_tag || Obj.tag __callable_raw_51 = Obj.infix_tag) then __call_callee_50 else invalid_arg "Cannot call null") __call_arg_0_52 __call_arg_1_53
       )) done);
-      let __array_receiver_52 = Obj.magic (Obj.obj (HxAnon.get snapshot "modules")) in let __array_arg_0_53 = fun entry -> let key = (Obj.obj (HxAnon.get entry "module") : string) in let tempResult = HxMap.exists_string (Obj.magic selected) (key : string) in tempResult in HxArray.filter __array_receiver_52 __array_arg_0_53
+      let __array_receiver_54 = Obj.magic (Obj.obj (HxAnon.get snapshot "modules")) in let __array_arg_0_55 = fun entry -> let key = (Obj.obj (HxAnon.get entry "module") : string) in let tempResult = HxMap.exists_string (Obj.magic selected) (key : string) in tempResult in HxArray.filter __array_receiver_54 __array_arg_0_55
     )
   )
 )
 
-let validateDependencyEligibility = fun snapshot -> ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get snapshot "modules")) in while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_164 = _g1 in let __array_read_index_165 = !_g in HxArray.get (Obj.magic __array_read_receiver_164) __array_read_index_165 in (
-  ignore (let __old_166 = !_g in let __new_167 = HxInt.add __old_166 1 in (
-    ignore (_g := __new_167);
-    __new_167
+let validateDependencyEligibility = fun snapshot -> ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get snapshot "modules")) in while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_166 = _g1 in let __array_read_index_167 = !_g in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167 in (
+  ignore (let __old_168 = !_g in let __new_169 = HxInt.add __old_168 1 in (
+    ignore (_g := __new_169);
+    __new_169
   ));
-  let _g2 = ref 0 in let _g3 = Obj.magic (Obj.obj (HxAnon.get entry "profiles")) in while !_g2 < HxArray.length _g3 do ignore (let profile = (let __array_read_receiver_168 = _g3 in let __array_read_index_169 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_168) __array_read_index_169 : string) in (
-    ignore (let __old_170 = !_g2 in let __new_171 = HxInt.add __old_170 1 in (
-      ignore (_g2 := __new_171);
-      __new_171
+  let _g2 = ref 0 in let _g3 = Obj.magic (Obj.obj (HxAnon.get entry "profiles")) in while !_g2 < HxArray.length _g3 do ignore (let profile = (let __array_read_receiver_170 = _g3 in let __array_read_index_171 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_170) __array_read_index_171 : string) in (
+    ignore (let __old_172 = !_g2 in let __new_173 = HxInt.add __old_172 1 in (
+      ignore (_g2 := __new_173);
+      __new_173
     ));
-    resolveClosure snapshot (Obj.magic (let __represented_array_172 = HxArray.create () in let __represented_array_element_0_173 = Obj.obj (HxAnon.get entry "module") in (
-      ignore (HxArray.push __represented_array_172 __represented_array_element_0_173);
-      __represented_array_172
-    ))) (profile : string) (let __string_eq_left_174 = Obj.obj (HxAnon.get entry "scope") in let __string_eq_right_175 = "tooling" in HxString.equals __string_eq_left_174 __string_eq_right_175)
+    resolveClosure snapshot (Obj.magic (let __represented_array_174 = HxArray.create () in let __represented_array_element_0_175 = Obj.obj (HxAnon.get entry "module") in (
+      ignore (HxArray.push __represented_array_174 __represented_array_element_0_175);
+      __represented_array_174
+    ))) (profile : string) (let __string_eq_left_176 = Obj.obj (HxAnon.get entry "scope") in let __string_eq_right_177 = "tooling" in HxString.equals __string_eq_left_176 __string_eq_right_177)
   )) done
 )) done)
 
-let assertFields = fun value allowed label -> ignore (let expected = Obj.magic (let __array_receiver_256 = Obj.magic allowed in HxArray.copy __array_receiver_256) in (
-  ignore (let __array_receiver_257 = Obj.magic expected in let __array_arg_0_258 = compareStrings in HxArray.sort __array_receiver_257 __array_arg_0_258);
-  let actual = Obj.magic (let __reflect_arg_0_259 = value in HxAnon.fields __reflect_arg_0_259) in (
-    ignore (let __array_receiver_260 = Obj.magic actual in let __array_arg_0_261 = compareStrings in HxArray.sort __array_receiver_260 __array_arg_0_261);
-    let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempLeft = (Haxe_format_JsonPrinter.print (Obj.repr actual) replacer (space : string) : string) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempRight = (Haxe_format_JsonPrinter.print (Obj.repr expected) replacer (space : string) : string) in if let __string_eq_left_262 = tempLeft in let __string_eq_right_263 = tempRight in not (HxString.equals __string_eq_left_262 __string_eq_right_263) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " fields do not match the schema.")) ["Dynamic"] else ()
+let assertFields = fun value allowed label -> ignore (let expected = Obj.magic (let __array_receiver_258 = Obj.magic allowed in HxArray.copy __array_receiver_258) in (
+  ignore (let __array_receiver_259 = Obj.magic expected in let __array_arg_0_260 = compareStrings in HxArray.sort __array_receiver_259 __array_arg_0_260);
+  let actual = Obj.magic (let __reflect_arg_0_261 = value in HxAnon.fields __reflect_arg_0_261) in (
+    ignore (let __array_receiver_262 = Obj.magic actual in let __array_arg_0_263 = compareStrings in HxArray.sort __array_receiver_262 __array_arg_0_263);
+    let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempLeft = (Haxe_format_JsonPrinter.print (Obj.repr actual) replacer (space : string) : string) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempRight = (Haxe_format_JsonPrinter.print (Obj.repr expected) replacer (space : string) : string) in if let __string_eq_left_264 = tempLeft in let __string_eq_right_265 = tempRight in not (HxString.equals __string_eq_left_264 __string_eq_right_265) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " fields do not match the schema.")) ["Dynamic"] else ()
   )
 ))
 
 let parseFiles = fun rawFiles root moduleName seen -> (
   ignore (if HxArray.length rawFiles = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime module \"" ^ HxString.toStdString moduleName) ^ "\" contains no source files.")) ["Dynamic"] else ());
   let files = Obj.magic (HxArray.create ()) in let previousPath = ref (Obj.magic (HxRuntime.hx_null) : string) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length rawFiles do ignore (let raw = let __array_read_receiver_101 = rawFiles in let __array_read_index_102 = !_g in HxArray.get (Obj.magic __array_read_receiver_101) __array_read_index_102 in (
-      ignore (let __old_103 = !_g in let __new_104 = HxInt.add __old_103 1 in (
-        ignore (_g := __new_104);
-        __new_104
+    ignore (while !_g < HxArray.length rawFiles do ignore (let raw = let __array_read_receiver_103 = rawFiles in let __array_read_index_104 = !_g in HxArray.get (Obj.magic __array_read_receiver_103) __array_read_index_104 in (
+      ignore (let __old_105 = !_g in let __new_106 = HxInt.add __old_105 1 in (
+        ignore (_g := __new_106);
+        __new_106
       ));
-      ignore (assertFields raw (Obj.magic (let __represented_array_105 = HxArray.create () in let __represented_array_element_0_106 = "path" in (
-        ignore (HxArray.push __represented_array_105 __represented_array_element_0_106);
-        let __represented_array_element_1_107 = "sha256" in (
-          ignore (HxArray.push __represented_array_105 __represented_array_element_1_107);
-          __represented_array_105
+      ignore (assertFields raw (Obj.magic (let __represented_array_107 = HxArray.create () in let __represented_array_element_0_108 = "path" in (
+        ignore (HxArray.push __represented_array_107 __represented_array_element_0_108);
+        let __represented_array_element_1_109 = "sha256" in (
+          ignore (HxArray.push __represented_array_107 __represented_array_element_1_109);
+          __represented_array_107
         )
       ))) (("source file for \"" ^ HxString.toStdString moduleName) ^ "\"" : string));
-      let path = let __call_arg_0_108 = let __call_arg_0_109 = raw in let __call_arg_1_110 = "path" in requiredString __call_arg_0_109 __call_arg_1_110 in normalizeFileName __call_arg_0_108 in (
-        ignore (if let __string_eq_left_111 = let __call_arg_0_113 = path in moduleNameFromFile __call_arg_0_113 in let __string_eq_right_112 = moduleName in not (HxString.equals __string_eq_left_111 __string_eq_right_112) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" does not define the declared module \"") ^ HxString.toStdString moduleName) ^ "\".")) ["Dynamic"] else ());
+      let path = let __call_arg_0_110 = let __call_arg_0_111 = raw in let __call_arg_1_112 = "path" in requiredString __call_arg_0_111 __call_arg_1_112 in normalizeFileName __call_arg_0_110 in (
+        ignore (if let __string_eq_left_113 = let __call_arg_0_115 = path in moduleNameFromFile __call_arg_0_115 in let __string_eq_right_114 = moduleName in not (HxString.equals __string_eq_left_113 __string_eq_right_114) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" does not define the declared module \"") ^ HxString.toStdString moduleName) ^ "\".")) ["Dynamic"] else ());
         ignore (if HxMap.exists_string (Obj.magic seen) (path : string) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" belongs to more than one module.")) ["Dynamic"] else ());
-        ignore (if !previousPath != Obj.magic (HxRuntime.hx_null) && (let __call_arg_0_114 = !previousPath in let __call_arg_1_115 = path in compareStrings __call_arg_0_114 __call_arg_1_115) >= 0 then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime files for \"" ^ HxString.toStdString moduleName) ^ "\" are not in deterministic order at \"") ^ HxString.toStdString path) ^ "\".")) ["Dynamic"] else ());
+        ignore (if !previousPath != Obj.magic (HxRuntime.hx_null) && (let __call_arg_0_116 = !previousPath in let __call_arg_1_117 = path in compareStrings __call_arg_0_116 __call_arg_1_117) >= 0 then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime files for \"" ^ HxString.toStdString moduleName) ^ "\" are not in deterministic order at \"") ^ HxString.toStdString path) ^ "\".")) ["Dynamic"] else ());
         ignore (HxMap.set_string (Obj.magic seen) (path : string) true);
-        ignore (let __assign_116 = Obj.magic (path : string) in (
-          previousPath := __assign_116;
-          __assign_116
+        ignore (let __assign_118 = Obj.magic (path : string) in (
+          previousPath := __assign_118;
+          __assign_118
         ));
-        let expected = let __call_arg_0_117 = let __call_arg_0_118 = raw in let __call_arg_1_119 = "sha256" in requiredString __call_arg_0_118 __call_arg_1_119 in let __call_arg_1_120 = path in normalizedSha256 __call_arg_0_117 __call_arg_1_120 in let absolute = (Haxe_io_Path.join (Obj.magic (let __represented_array_121 = HxArray.create () in let __represented_array_element_0_122 = root in (
-          ignore (HxArray.push __represented_array_121 __represented_array_element_0_122);
-          let __represented_array_element_1_123 = path in (
-            ignore (HxArray.push __represented_array_121 __represented_array_element_1_123);
-            __represented_array_121
+        let expected = let __call_arg_0_119 = let __call_arg_0_120 = raw in let __call_arg_1_121 = "sha256" in requiredString __call_arg_0_120 __call_arg_1_121 in let __call_arg_1_122 = path in normalizedSha256 __call_arg_0_119 __call_arg_1_122 in let absolute = (Haxe_io_Path.join (Obj.magic (let __represented_array_123 = HxArray.create () in let __represented_array_element_0_124 = root in (
+          ignore (HxArray.push __represented_array_123 __represented_array_element_0_124);
+          let __represented_array_element_1_125 = path in (
+            ignore (HxArray.push __represented_array_123 __represented_array_element_1_125);
+            __represented_array_123
           )
         ))) : string) in (
           ignore (if not (HxFileSystem.exists (absolute : string)) || HxFileSystem.isDirectory (absolute : string) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" is missing.")) ["Dynamic"] else ());
-          let bytes = Obj.magic (let __bytes_producer_arg_0_124 = HxFile.getBytes (absolute : string) in HxBytes.ofData __bytes_producer_arg_0_124 ()) in let actual = (let __bytes_receiver_125 = Haxe_crypto_Sha256.make (Obj.magic bytes) in HxBytes.toHex __bytes_receiver_125 () : string) in (
-            ignore (if let __string_eq_left_126 = actual in let __string_eq_right_127 = expected in not (HxString.equals __string_eq_left_126 __string_eq_right_127) then HxType.hx_throw_typed_rtti (Obj.repr (((((("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" changed: expected ") ^ HxString.toStdString expected) ^ ", found ") ^ HxString.toStdString actual) ^ ".")) ["Dynamic"] else ());
-            let __array_receiver_128 = Obj.magic files in let __array_arg_0_129 = let __anonymous_value_130 = HxAnon.create () in (
-              let __anonymous_field_value_131 = path in ignore (HxAnon.set __anonymous_value_130 "path" (Obj.repr __anonymous_field_value_131));
-              let __anonymous_field_value_132 = "sha256:" ^ HxString.toStdString actual in ignore (HxAnon.set __anonymous_value_130 "sha256" (Obj.repr __anonymous_field_value_132));
-              let __anonymous_field_value_133 = let __bytes_receiver_134 = bytes in HxBytes.length __bytes_receiver_134 in ignore (HxAnon.set __anonymous_value_130 "bytes" (Obj.repr __anonymous_field_value_133));
-              __anonymous_value_130
-            ) in HxArray.push __array_receiver_128 __array_arg_0_129
+          let bytes = Obj.magic (let __bytes_producer_arg_0_126 = HxFile.getBytes (absolute : string) in HxBytes.ofData __bytes_producer_arg_0_126 ()) in let actual = (let __bytes_receiver_127 = Haxe_crypto_Sha256.make (Obj.magic bytes) in HxBytes.toHex __bytes_receiver_127 () : string) in (
+            ignore (if let __string_eq_left_128 = actual in let __string_eq_right_129 = expected in not (HxString.equals __string_eq_left_128 __string_eq_right_129) then HxType.hx_throw_typed_rtti (Obj.repr (((((("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" changed: expected ") ^ HxString.toStdString expected) ^ ", found ") ^ HxString.toStdString actual) ^ ".")) ["Dynamic"] else ());
+            let __array_receiver_130 = Obj.magic files in let __array_arg_0_131 = let __anonymous_value_132 = HxAnon.create () in (
+              let __anonymous_field_value_133 = path in ignore (HxAnon.set __anonymous_value_132 "path" (Obj.repr __anonymous_field_value_133));
+              let __anonymous_field_value_134 = "sha256:" ^ HxString.toStdString actual in ignore (HxAnon.set __anonymous_value_132 "sha256" (Obj.repr __anonymous_field_value_134));
+              let __anonymous_field_value_135 = let __bytes_receiver_136 = bytes in HxBytes.length __bytes_receiver_136 in ignore (HxAnon.set __anonymous_value_132 "bytes" (Obj.repr __anonymous_field_value_135));
+              __anonymous_value_132
+            ) in HxArray.push __array_receiver_130 __array_arg_0_131
           )
         )
       )
@@ -363,26 +363,26 @@ let parseFiles = fun rawFiles root moduleName seen -> (
 )
 
 let parseModules = fun rawEntries root -> let modules = Obj.magic (HxArray.create ()) in let seenModules = HxMap.create_string () in let seenFiles = HxMap.create_string () in let previousModule = ref (Obj.magic (HxRuntime.hx_null) : string) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length rawEntries do ignore (let raw = let __array_read_receiver_66 = rawEntries in let __array_read_index_67 = !_g in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67 in (
-    ignore (let __old_68 = !_g in let __new_69 = HxInt.add __old_68 1 in (
-      ignore (_g := __new_69);
-      __new_69
+  ignore (while !_g < HxArray.length rawEntries do ignore (let raw = let __array_read_receiver_68 = rawEntries in let __array_read_index_69 = !_g in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69 in (
+    ignore (let __old_70 = !_g in let __new_71 = HxInt.add __old_70 1 in (
+      ignore (_g := __new_71);
+      __new_71
     ));
-    ignore (assertFields raw (Obj.magic (let __represented_array_70 = HxArray.create () in let __represented_array_element_0_71 = "dependencies" in (
-      ignore (HxArray.push __represented_array_70 __represented_array_element_0_71);
-      let __represented_array_element_1_72 = "duneLibraries" in (
-        ignore (HxArray.push __represented_array_70 __represented_array_element_1_72);
-        let __represented_array_element_2_73 = "files" in (
-          ignore (HxArray.push __represented_array_70 __represented_array_element_2_73);
-          let __represented_array_element_3_74 = "license" in (
-            ignore (HxArray.push __represented_array_70 __represented_array_element_3_74);
-            let __represented_array_element_4_75 = "module" in (
-              ignore (HxArray.push __represented_array_70 __represented_array_element_4_75);
-              let __represented_array_element_5_76 = "profiles" in (
-                ignore (HxArray.push __represented_array_70 __represented_array_element_5_76);
-                let __represented_array_element_6_77 = "scope" in (
-                  ignore (HxArray.push __represented_array_70 __represented_array_element_6_77);
-                  __represented_array_70
+    ignore (assertFields raw (Obj.magic (let __represented_array_72 = HxArray.create () in let __represented_array_element_0_73 = "dependencies" in (
+      ignore (HxArray.push __represented_array_72 __represented_array_element_0_73);
+      let __represented_array_element_1_74 = "duneLibraries" in (
+        ignore (HxArray.push __represented_array_72 __represented_array_element_1_74);
+        let __represented_array_element_2_75 = "files" in (
+          ignore (HxArray.push __represented_array_72 __represented_array_element_2_75);
+          let __represented_array_element_3_76 = "license" in (
+            ignore (HxArray.push __represented_array_72 __represented_array_element_3_76);
+            let __represented_array_element_4_77 = "module" in (
+              ignore (HxArray.push __represented_array_72 __represented_array_element_4_77);
+              let __represented_array_element_5_78 = "profiles" in (
+                ignore (HxArray.push __represented_array_72 __represented_array_element_5_78);
+                let __represented_array_element_6_79 = "scope" in (
+                  ignore (HxArray.push __represented_array_72 __represented_array_element_6_79);
+                  __represented_array_72
                 )
               )
             )
@@ -390,37 +390,37 @@ let parseModules = fun rawEntries root -> let modules = Obj.magic (HxArray.creat
         )
       )
     ))) ("runtime module entry" : string));
-    let moduleName = let __call_arg_0_78 = raw in let __call_arg_1_79 = "module" in requiredToken __call_arg_0_78 __call_arg_1_79 in (
+    let moduleName = let __call_arg_0_80 = raw in let __call_arg_1_81 = "module" in requiredToken __call_arg_0_80 __call_arg_1_81 in (
       ignore (if not (EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z][A-Za-z0-9_]*$" : string) ("" : string))) (moduleName : string)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime module \"" ^ HxString.toStdString moduleName) ^ "\" is not a valid module token.")) ["Dynamic"] else ());
       ignore (if HxMap.exists_string (Obj.magic seenModules) (moduleName : string) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest repeats module \"" ^ HxString.toStdString moduleName) ^ "\".")) ["Dynamic"] else ());
-      ignore (if !previousModule != Obj.magic (HxRuntime.hx_null) && (let __call_arg_0_80 = !previousModule in let __call_arg_1_81 = moduleName in compareStrings __call_arg_0_80 __call_arg_1_81) >= 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source modules are not in deterministic order at \"" ^ HxString.toStdString moduleName) ^ "\".")) ["Dynamic"] else ());
+      ignore (if !previousModule != Obj.magic (HxRuntime.hx_null) && (let __call_arg_0_82 = !previousModule in let __call_arg_1_83 = moduleName in compareStrings __call_arg_0_82 __call_arg_1_83) >= 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source modules are not in deterministic order at \"" ^ HxString.toStdString moduleName) ^ "\".")) ["Dynamic"] else ());
       ignore (HxMap.set_string (Obj.magic seenModules) (moduleName : string) true);
-      ignore (let __assign_82 = Obj.magic (moduleName : string) in (
-        previousModule := __assign_82;
-        __assign_82
+      ignore (let __assign_84 = Obj.magic (moduleName : string) in (
+        previousModule := __assign_84;
+        __assign_84
       ));
-      let scope = let __call_arg_0_83 = raw in let __call_arg_1_84 = "scope" in requiredToken __call_arg_0_83 __call_arg_1_84 in (
-        ignore (if (let __string_eq_left_85 = scope in let __string_eq_right_86 = "application" in not (HxString.equals __string_eq_left_85 __string_eq_right_86)) && (let __string_eq_left_87 = scope in let __string_eq_right_88 = "tooling" in not (HxString.equals __string_eq_left_87 __string_eq_right_88)) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime module \"" ^ HxString.toStdString moduleName) ^ "\" has unsupported scope \"") ^ HxString.toStdString scope) ^ "\".")) ["Dynamic"] else ());
+      let scope = let __call_arg_0_85 = raw in let __call_arg_1_86 = "scope" in requiredToken __call_arg_0_85 __call_arg_1_86 in (
+        ignore (if (let __string_eq_left_87 = scope in let __string_eq_right_88 = "application" in not (HxString.equals __string_eq_left_87 __string_eq_right_88)) && (let __string_eq_left_89 = scope in let __string_eq_right_90 = "tooling" in not (HxString.equals __string_eq_left_89 __string_eq_right_90)) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime module \"" ^ HxString.toStdString moduleName) ^ "\" has unsupported scope \"") ^ HxString.toStdString scope) ^ "\".")) ["Dynamic"] else ());
         let profiles = Obj.magic (normalizedTokens (Obj.magic (requiredStringArray raw ("profiles" : string))) (("profiles for \"" ^ HxString.toStdString moduleName) ^ "\"" : string)) in let _g2 = ref 0 in (
-          ignore (while !_g2 < HxArray.length profiles do ignore (let profile = (let __array_read_receiver_89 = profiles in let __array_read_index_90 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90 : string) in (
-            ignore (let __old_91 = !_g2 in let __new_92 = HxInt.add __old_91 1 in (
-              ignore (_g2 := __new_92);
-              __new_92
+          ignore (while !_g2 < HxArray.length profiles do ignore (let profile = (let __array_read_receiver_91 = profiles in let __array_read_index_92 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92 : string) in (
+            ignore (let __old_93 = !_g2 in let __new_94 = HxInt.add __old_93 1 in (
+              ignore (_g2 := __new_94);
+              __new_94
             ));
-            let __call_arg_0_93 = profile in validatedProfile __call_arg_0_93
+            let __call_arg_0_95 = profile in validatedProfile __call_arg_0_95
           )) done);
-          let files = Obj.magic (parseFiles (Obj.magic (requiredArray raw ("files" : string))) (root : string) (moduleName : string) seenFiles) in let license = let __call_arg_0_94 = raw in let __call_arg_1_95 = "license" in requiredToken __call_arg_0_94 __call_arg_1_95 in (
-            ignore (if let __string_eq_left_96 = license in let __string_eq_right_97 = "MIT" in not (HxString.equals __string_eq_left_96 __string_eq_right_97) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime module \"" ^ HxString.toStdString moduleName) ^ "\" has unsupported license \"") ^ HxString.toStdString license) ^ "\".")) ["Dynamic"] else ());
-            let __array_receiver_98 = Obj.magic modules in let __array_arg_0_99 = let __anon_100 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_100 "module" (Obj.repr moduleName));
-              ignore (HxAnon.set __anon_100 "scope" (Obj.repr scope));
-              ignore (HxAnon.set __anon_100 "files" (Obj.repr files));
-              ignore (HxAnon.set __anon_100 "dependencies" (Obj.repr (normalizedTokens (Obj.magic (requiredStringArray raw ("dependencies" : string))) (("dependencies for \"" ^ HxString.toStdString moduleName) ^ "\"" : string))));
-              ignore (HxAnon.set __anon_100 "duneLibraries" (Obj.repr (normalizedTokens (Obj.magic (requiredStringArray raw ("duneLibraries" : string))) (("Dune libraries for \"" ^ HxString.toStdString moduleName) ^ "\"" : string))));
-              ignore (HxAnon.set __anon_100 "profiles" (Obj.repr profiles));
-              ignore (HxAnon.set __anon_100 "license" (Obj.repr license));
-              __anon_100
-            ) in HxArray.push __array_receiver_98 __array_arg_0_99
+          let files = Obj.magic (parseFiles (Obj.magic (requiredArray raw ("files" : string))) (root : string) (moduleName : string) seenFiles) in let license = let __call_arg_0_96 = raw in let __call_arg_1_97 = "license" in requiredToken __call_arg_0_96 __call_arg_1_97 in (
+            ignore (if let __string_eq_left_98 = license in let __string_eq_right_99 = "MIT" in not (HxString.equals __string_eq_left_98 __string_eq_right_99) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime module \"" ^ HxString.toStdString moduleName) ^ "\" has unsupported license \"") ^ HxString.toStdString license) ^ "\".")) ["Dynamic"] else ());
+            let __array_receiver_100 = Obj.magic modules in let __array_arg_0_101 = let __anon_102 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_102 "module" (Obj.repr moduleName));
+              ignore (HxAnon.set __anon_102 "scope" (Obj.repr scope));
+              ignore (HxAnon.set __anon_102 "files" (Obj.repr files));
+              ignore (HxAnon.set __anon_102 "dependencies" (Obj.repr (normalizedTokens (Obj.magic (requiredStringArray raw ("dependencies" : string))) (("dependencies for \"" ^ HxString.toStdString moduleName) ^ "\"" : string))));
+              ignore (HxAnon.set __anon_102 "duneLibraries" (Obj.repr (normalizedTokens (Obj.magic (requiredStringArray raw ("duneLibraries" : string))) (("Dune libraries for \"" ^ HxString.toStdString moduleName) ^ "\"" : string))));
+              ignore (HxAnon.set __anon_102 "profiles" (Obj.repr profiles));
+              ignore (HxAnon.set __anon_102 "license" (Obj.repr license));
+              __anon_102
+            ) in HxArray.push __array_receiver_100 __array_arg_0_101
           )
         )
       )

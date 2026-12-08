@@ -93,7 +93,7 @@ let validateRequirement = fun self (occurrence : Obj.t) -> ignore (ignore (let t
       tempString := __assign_122;
       __assign_122
     ));
-    let directRoot = (!tempString : string) in if not (let __array_receiver_126 = Obj.magic (Obj.obj (HxAnon.get requirement "rootModules")) in let __array_arg_0_127 = (directRoot : string) in HxArray.contains __array_receiver_126 __array_arg_0_127) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_128 = "Runtime use " in let __string_part_129 = HxString.toStdString (Obj.obj (HxAnon.get occurrence "id")) in let __string_part_130 = " requires direct runtime root " in let __string_part_131 = HxString.toStdString directRoot in let __string_part_132 = ", but " in let __string_part_133 = HxString.toStdString (Obj.obj (HxAnon.get requirement "id")) in let __string_part_134 = " declares " in let __string_part_135 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get requirement "rootModules")) "," (fun x -> x)) in let __string_part_136 = "." in (((((((__string_part_128 ^ __string_part_129) ^ __string_part_130) ^ __string_part_131) ^ __string_part_132) ^ __string_part_133) ^ __string_part_134) ^ __string_part_135) ^ __string_part_136)) ["Dynamic"] else ()
+    let directRoot = (!tempString : string) in if not (let __array_receiver_126 = Obj.magic (Obj.obj (HxAnon.get requirement "rootModules")) in let __array_arg_0_127 = (directRoot : string) in HxArray.contains __array_receiver_126 __array_arg_0_127) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_128 = "Runtime use " in let __string_part_129 = HxString.toStdString (Obj.obj (HxAnon.get occurrence "id")) in let __string_part_130 = " requires direct runtime root " in let __string_part_131 = HxString.toStdString directRoot in let __string_part_132 = ", but " in let __string_part_133 = HxString.toStdString (Obj.obj (HxAnon.get requirement "id")) in let __string_part_134 = " declares " in let __string_part_135 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get requirement "rootModules")) "," (HxString.toStdString)) in let __string_part_136 = "." in (((((((__string_part_128 ^ __string_part_129) ^ __string_part_130) ^ __string_part_131) ^ __string_part_132) ^ __string_part_133) ^ __string_part_134) ^ __string_part_135) ^ __string_part_136)) ["Dynamic"] else ()
   )
 )))
 
@@ -169,54 +169,54 @@ let beginReconciliation = fun self () -> ignore (ignore ((
 )))
 
 let finishReconciliation = fun self (observedIds : string HxArray.t) (counts : int HxMap.string_map) (errors : string HxArray.t) -> ignore (ignore (let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).occurrencesInOrder) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let occurrence = let __array_read_receiver_226 = _g1 in let __array_read_index_227 = !_g in HxArray.get (Obj.magic __array_read_receiver_226) __array_read_index_227 in (
-    ignore (let __old_228 = !_g in let __new_229 = HxInt.add __old_228 1 in (
-      ignore (_g := __new_229);
-      __new_229
+  ignore (while !_g < HxArray.length _g1 do ignore (let occurrence = let __array_read_receiver_227 = _g1 in let __array_read_index_228 = !_g in HxArray.get (Obj.magic __array_read_receiver_227) __array_read_index_228 in (
+    ignore (let __old_229 = !_g in let __new_230 = HxInt.add __old_229 1 in (
+      ignore (_g := __new_230);
+      __new_230
     ));
     let tempMaybeNumber = ref (HxRuntime.hx_null : Obj.t) in let key = (Obj.obj (HxAnon.get occurrence "id") : string) in (
-      ignore (let __assign_230 = HxMap.get_string (Obj.magic counts) (key : string) in (
-        tempMaybeNumber := __assign_230;
-        __assign_230
+      ignore (let __assign_231 = HxMap.get_string (Obj.magic counts) (key : string) in (
+        tempMaybeNumber := __assign_231;
+        __assign_231
       ));
       let observedCount = !tempMaybeNumber in let tempMaybeNumber1 = ref (HxRuntime.hx_null : Obj.t) in (
-        ignore (if observedCount == HxRuntime.hx_null then let __assign_231 = Obj.repr 0 in (
-          tempMaybeNumber1 := __assign_231;
-          __assign_231
-        ) else let __assign_232 = observedCount in (
+        ignore (if observedCount == HxRuntime.hx_null then let __assign_232 = Obj.repr 0 in (
           tempMaybeNumber1 := __assign_232;
           __assign_232
+        ) else let __assign_233 = observedCount in (
+          tempMaybeNumber1 := __assign_233;
+          __assign_233
         ));
-        let count = !tempMaybeNumber1 in if let __nullable_233 = count in let __nullable_234 = Obj.obj (HxAnon.get occurrence "cardinality") in if __nullable_233 == HxRuntime.hx_null then false else Obj.obj __nullable_233 > __nullable_234 then ignore (let __array_receiver_235 = Obj.magic errors in let __array_arg_0_236 = (let __string_part_237 = "duplicate runtime use " in let __string_part_238 = HxString.toStdString (Obj.obj (HxAnon.get occurrence "id")) in __string_part_237 ^ __string_part_238 : string) in HxArray.push __array_receiver_235 __array_arg_0_236) else ()
+        let count = !tempMaybeNumber1 in if let __nullable_234 = count in let __nullable_235 = Obj.obj (HxAnon.get occurrence "cardinality") in if __nullable_234 == HxRuntime.hx_null then false else Obj.obj __nullable_234 > __nullable_235 then ignore (let __array_receiver_236 = Obj.magic errors in let __array_arg_0_237 = (let __string_part_238 = "duplicate runtime use " in let __string_part_239 = HxString.toStdString (Obj.obj (HxAnon.get occurrence "id")) in __string_part_238 ^ __string_part_239 : string) in HxArray.push __array_receiver_236 __array_arg_0_237) else ()
       )
     )
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).occurrencesInOrder) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let occurrence = let __array_read_receiver_239 = _g1 in let __array_read_index_240 = !_g in HxArray.get (Obj.magic __array_read_receiver_239) __array_read_index_240 in (
-      ignore (let __old_241 = !_g in let __new_242 = HxInt.add __old_241 1 in (
-        ignore (_g := __new_242);
-        __new_242
+    ignore (while !_g < HxArray.length _g1 do ignore (let occurrence = let __array_read_receiver_240 = _g1 in let __array_read_index_241 = !_g in HxArray.get (Obj.magic __array_read_receiver_240) __array_read_index_241 in (
+      ignore (let __old_242 = !_g in let __new_243 = HxInt.add __old_242 1 in (
+        ignore (_g := __new_243);
+        __new_243
       ));
       let tempMaybeNumber2 = ref (HxRuntime.hx_null : Obj.t) in let key = (Obj.obj (HxAnon.get occurrence "id") : string) in (
-        ignore (let __assign_243 = HxMap.get_string (Obj.magic counts) (key : string) in (
-          tempMaybeNumber2 := __assign_243;
-          __assign_243
+        ignore (let __assign_244 = HxMap.get_string (Obj.magic counts) (key : string) in (
+          tempMaybeNumber2 := __assign_244;
+          __assign_244
         ));
         let observedCount = !tempMaybeNumber2 in let tempMaybeNumber3 = ref (HxRuntime.hx_null : Obj.t) in (
-          ignore (if observedCount == HxRuntime.hx_null then let __assign_244 = Obj.repr 0 in (
-            tempMaybeNumber3 := __assign_244;
-            __assign_244
-          ) else let __assign_245 = observedCount in (
+          ignore (if observedCount == HxRuntime.hx_null then let __assign_245 = Obj.repr 0 in (
             tempMaybeNumber3 := __assign_245;
             __assign_245
+          ) else let __assign_246 = observedCount in (
+            tempMaybeNumber3 := __assign_246;
+            __assign_246
           ));
-          let count = !tempMaybeNumber3 in if let __nullable_246 = count in let __nullable_247 = Obj.obj (HxAnon.get occurrence "cardinality") in if __nullable_246 == HxRuntime.hx_null then false else Obj.obj __nullable_246 < __nullable_247 then ignore (let __array_receiver_248 = Obj.magic errors in let __array_arg_0_249 = (let __string_part_250 = "missing runtime use " in let __string_part_251 = HxString.toStdString (Obj.obj (HxAnon.get occurrence "id")) in __string_part_250 ^ __string_part_251 : string) in HxArray.push __array_receiver_248 __array_arg_0_249) else ()
+          let count = !tempMaybeNumber3 in if let __nullable_247 = count in let __nullable_248 = Obj.obj (HxAnon.get occurrence "cardinality") in if __nullable_247 == HxRuntime.hx_null then false else Obj.obj __nullable_247 < __nullable_248 then ignore (let __array_receiver_249 = Obj.magic errors in let __array_arg_0_250 = (let __string_part_251 = "missing runtime use " in let __string_part_252 = HxString.toStdString (Obj.obj (HxAnon.get occurrence "id")) in __string_part_251 ^ __string_part_252 : string) in HxArray.push __array_receiver_249 __array_arg_0_250) else ()
         )
       )
     )) done);
-    let expectedIds = Obj.magic (let __array_receiver_252 = Obj.magic ((Obj.magic self : t).occurrencesInOrder) in let __array_arg_0_253 = fun occurrence -> Obj.obj (HxAnon.get occurrence "id") in HxArray.map __array_receiver_252 __array_arg_0_253) in (
-      ignore (if let __string_eq_left_254 = HxArray.join observedIds "|" (fun x -> x) in let __string_eq_right_255 = HxArray.join expectedIds "|" (fun x -> x) in not (HxString.equals __string_eq_left_254 __string_eq_right_255) then ignore (let __array_receiver_256 = Obj.magic errors in let __array_arg_0_257 = (let __string_part_258 = "runtime use order " in let __string_part_259 = HxString.toStdString (HxArray.join observedIds "," (fun x -> x)) in let __string_part_260 = " does not match planned owner-local order " in let __string_part_261 = HxString.toStdString (HxArray.join expectedIds "," (fun x -> x)) in ((__string_part_258 ^ __string_part_259) ^ __string_part_260) ^ __string_part_261 : string) in HxArray.push __array_receiver_256 __array_arg_0_257) else ());
-      ignore (if HxArray.length errors > 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_262 = "OCaml runtime-use reconciliation failed: " in let __string_part_263 = HxString.toStdString (HxArray.join errors "; " (fun x -> x)) in let __string_part_264 = "." in (__string_part_262 ^ __string_part_263) ^ __string_part_264)) ["Dynamic"] else ());
+    let expectedIds = Obj.magic (let __array_receiver_253 = Obj.magic ((Obj.magic self : t).occurrencesInOrder) in let __array_arg_0_254 = fun occurrence -> Obj.obj (HxAnon.get occurrence "id") in HxArray.map __array_receiver_253 __array_arg_0_254) in (
+      ignore (if let __string_eq_left_255 = HxArray.join observedIds "|" (HxString.toStdString) in let __string_eq_right_256 = HxArray.join expectedIds "|" (HxString.toStdString) in not (HxString.equals __string_eq_left_255 __string_eq_right_256) then ignore (let __array_receiver_257 = Obj.magic errors in let __array_arg_0_258 = (let __string_part_259 = "runtime use order " in let __string_part_260 = HxString.toStdString (HxArray.join observedIds "," (HxString.toStdString)) in let __string_part_261 = " does not match planned owner-local order " in let __string_part_262 = HxString.toStdString (HxArray.join expectedIds "," (HxString.toStdString)) in ((__string_part_259 ^ __string_part_260) ^ __string_part_261) ^ __string_part_262 : string) in HxArray.push __array_receiver_257 __array_arg_0_258) else ());
+      ignore (if HxArray.length errors > 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_263 = "OCaml runtime-use reconciliation failed: " in let __string_part_264 = HxString.toStdString (HxArray.join errors "; " (HxString.toStdString)) in let __string_part_265 = "." in (__string_part_263 ^ __string_part_264) ^ __string_part_265)) ["Dynamic"] else ());
       if (Obj.magic self : t).finalOutputAuthority != Obj.magic (HxRuntime.hx_null) then ignore (Reflaxe_ocaml_runtimegen_OcamlFinalRuntimeUseAuthority.acceptReconciledPlan (Obj.magic ((Obj.magic self : t).finalOutputAuthority)) ((Obj.magic self : t).planRevision : string) ((Obj.magic self : t).activeProfile : string) (Obj.magic ((Obj.magic self : t).occurrencesInOrder))) else ()
     )
   )
@@ -225,16 +225,16 @@ let finishReconciliation = fun self (observedIds : string HxArray.t) (counts : i
 let validateRequirementForReconciliation = fun self (occurrence : Obj.t) (errors : string HxArray.t) -> ignore (ignore (try ignore (validateRequirement (Obj.magic self) occurrence) with
   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-  | HxRuntime.Hx_return __ret_267 -> Stdlib.raise (HxRuntime.Hx_return __ret_267)
+  | HxRuntime.Hx_return __ret_268 -> Stdlib.raise (HxRuntime.Hx_return __ret_268)
   | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-  | HxRuntime.Hx_exception (__exn_v_268, __exn_tags_269) -> if true then let error = (__exn_v_268 : Obj.t) in (
+  | HxRuntime.Hx_exception (__exn_v_269, __exn_tags_270) -> if true then let error = (__exn_v_269 : Obj.t) in (
     ignore error;
-    ignore (let __array_receiver_265 = Obj.magic errors in let __array_arg_0_266 = (HxDynamic.toStdString error : string) in HxArray.push __array_receiver_265 __array_arg_0_266)
-  ) else HxRuntime.hx_throw_typed __exn_v_268 __exn_tags_269
-  | __exn_270 -> if true then let error = (Obj.repr __exn_270 : Obj.t) in (
+    ignore (let __array_receiver_266 = Obj.magic errors in let __array_arg_0_267 = (HxDynamic.toStdString error : string) in HxArray.push __array_receiver_266 __array_arg_0_267)
+  ) else HxRuntime.hx_throw_typed __exn_v_269 __exn_tags_270
+  | __exn_271 -> if true then let error = (Obj.repr __exn_271 : Obj.t) in (
     ignore error;
-    ignore (let __array_receiver_265 = Obj.magic errors in let __array_arg_0_266 = (HxDynamic.toStdString error : string) in HxArray.push __array_receiver_265 __array_arg_0_266)
-  ) else Stdlib.raise (__exn_270)))
+    ignore (let __array_receiver_266 = Obj.magic errors in let __array_arg_0_267 = (HxDynamic.toStdString error : string) in HxArray.push __array_receiver_266 __array_arg_0_267)
+  ) else Stdlib.raise (__exn_271)))
 
 let observeReference = fun self (reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t) (observedIds : string HxArray.t) (counts : int HxMap.string_map) (errors : string HxArray.t) -> ignore (ignore (let this1 = (Obj.magic self : t).occurrencesById in let key = ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).id : string) in let tempMaybeOcamlRuntimeUseOccurrence = HxMap.get_string this1 (key : string) in let occurrence = tempMaybeOcamlRuntimeUseOccurrence in if occurrence == Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_183 = Obj.magic errors in let __array_arg_0_184 = (let __string_part_185 = "unknown runtime use " in let __string_part_186 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).id) in __string_part_185 ^ __string_part_186 : string) in HxArray.push __array_receiver_183 __array_arg_0_184) else ignore (if let __string_eq_left_187 = (Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).planRevision in let __string_eq_right_188 = (Obj.magic self : t).planRevision in not (HxString.equals __string_eq_left_187 __string_eq_right_188) then ignore (let __array_receiver_189 = Obj.magic errors in let __array_arg_0_190 = (let __string_part_191 = "stale runtime use " in let __string_part_192 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).id) in let __string_part_193 = ": expected plan " in let __string_part_194 = HxString.toStdString ((Obj.magic self : t).planRevision) in let __string_part_195 = ", received " in let __string_part_196 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).planRevision) in ((((__string_part_191 ^ __string_part_192) ^ __string_part_193) ^ __string_part_194) ^ __string_part_195) ^ __string_part_196 : string) in HxArray.push __array_receiver_189 __array_arg_0_190) else ignore (if let __string_eq_left_197 = (Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).ownerId in let __string_eq_right_198 = Obj.obj (HxAnon.get occurrence "ownerId") in not (HxString.equals __string_eq_left_197 __string_eq_right_198) then ignore (let __array_receiver_199 = Obj.magic errors in let __array_arg_0_200 = (let __string_part_201 = "runtime use " in let __string_part_202 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).id) in let __string_part_203 = " has the wrong owner " in let __string_part_204 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).ownerId) in let __string_part_205 = "; expected " in let __string_part_206 = HxString.toStdString (Obj.obj (HxAnon.get occurrence "ownerId")) in ((((__string_part_201 ^ __string_part_202) ^ __string_part_203) ^ __string_part_204) ^ __string_part_205) ^ __string_part_206 : string) in HxArray.push __array_receiver_199 __array_arg_0_200) else ignore (if let __string_eq_left_207 = (Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).domain in let __string_eq_right_208 = Obj.obj (HxAnon.get occurrence "domain") in not (HxString.equals __string_eq_left_207 __string_eq_right_208) then ignore (let __array_receiver_209 = Obj.magic errors in let __array_arg_0_210 = (let __string_part_211 = "runtime use " in let __string_part_212 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).id) in let __string_part_213 = " has the wrong target domain" in (__string_part_211 ^ __string_part_212) ^ __string_part_213 : string) in HxArray.push __array_receiver_209 __array_arg_0_210) else ignore (if let __string_eq_left_214 = (Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol in let __string_eq_right_215 = Obj.obj (HxAnon.get occurrence "exactSymbol") in not (HxString.equals __string_eq_left_214 __string_eq_right_215) then ignore (let __array_receiver_216 = Obj.magic errors in let __array_arg_0_217 = (let __string_part_218 = "runtime use " in let __string_part_219 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).id) in let __string_part_220 = " has the wrong target symbol " in let __string_part_221 = HxString.toStdString ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).exactSymbol) in ((__string_part_218 ^ __string_part_219) ^ __string_part_220) ^ __string_part_221 : string) in HxArray.push __array_receiver_216 __array_arg_0_217) else ignore ((
   ignore (let __array_receiver_222 = Obj.magic observedIds in let __array_arg_0_223 = ((Obj.magic reference__local : Reflaxe_ocaml_runtimegen_OcamlRuntimeUseModel.ocamlruntimereference_t).id : string) in HxArray.push __array_receiver_222 __array_arg_0_223);
@@ -246,7 +246,7 @@ let observeReference = fun self (reference__local : Reflaxe_ocaml_runtimegen_Oca
       tempMaybeNumber1 := __assign_225;
       __assign_225
     ));
-    ignore (HxMap.set_string (Obj.magic counts) (key : string) (HxInt.add (HxRuntime.nullable_int_unwrap (!tempMaybeNumber1)) 1));
+    ignore (HxMap.set_string (Obj.magic counts) (key : string) (HxInt.add (let __nullable_int_226 = !tempMaybeNumber1 in if __nullable_int_226 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_226) 1));
     validateRequirementForReconciliation (Obj.magic self) occurrence (Obj.magic errors)
   )
 ))))))))
@@ -266,26 +266,26 @@ let reconcileGeneratedText = fun self (references : Reflaxe_ocaml_runtimegen_Oca
 )))
 
 let isPlannedExactReference = fun self (name : string) -> (try let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).occurrencesInOrder) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let occurrence = let __array_read_receiver_271 = _g1 in let __array_read_index_272 = !_g in HxArray.get (Obj.magic __array_read_receiver_271) __array_read_index_272 in (
-    ignore (let __old_273 = !_g in let __new_274 = HxInt.add __old_273 1 in (
-      ignore (_g := __new_274);
-      __new_274
+  ignore (while !_g < HxArray.length _g1 do ignore (let occurrence = let __array_read_receiver_272 = _g1 in let __array_read_index_273 = !_g in HxArray.get (Obj.magic __array_read_receiver_272) __array_read_index_273 in (
+    ignore (let __old_274 = !_g in let __new_275 = HxInt.add __old_274 1 in (
+      ignore (_g := __new_275);
+      __new_275
     ));
-    if let __string_eq_left_275 = Obj.obj (HxAnon.get occurrence "exactSymbol") in let __string_eq_right_276 = name in HxString.equals __string_eq_left_275 __string_eq_right_276 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+    if let __string_eq_left_276 = Obj.obj (HxAnon.get occurrence "exactSymbol") in let __string_eq_right_277 = name in HxString.equals __string_eq_left_276 __string_eq_right_277 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_277 -> (Obj.obj __ret_277 : bool) : bool)
+  | HxRuntime.Hx_return __ret_278 -> (Obj.obj __ret_278 : bool) : bool)
 
 let isPlainPrivateReference = fun (name : string) -> (let tempResult = ref (false : bool) in (
   ignore (match name with
-    | "HxAnon.get" | "HxAnon.set" | "HxArray.create" | "HxArray.push" | "HxArray.set" | "HxBytes.alloc" | "HxBytes.blit" | "HxBytes.compare" | "HxBytes.create" | "HxBytes.fastGet" | "HxBytes.fill" | "HxBytes.get" | "HxBytes.getData" | "HxBytes.getDouble" | "HxBytes.getFloat" | "HxBytes.getInt32" | "HxBytes.getInt64" | "HxBytes.getString" | "HxBytes.getUInt16" | "HxBytes.length" | "HxBytes.ofData" | "HxBytes.ofHex" | "HxBytes.ofString" | "HxBytes.requireMultiByteInt" | "HxBytes.set" | "HxBytes.setDouble" | "HxBytes.setFloat" | "HxBytes.setInt32" | "HxBytes.setInt64" | "HxBytes.setUInt16" | "HxBytes.sub" | "HxBytes.toHex" | "HxBytes.toString" | "HxInt.add" | "HxIterator.hasNext" | "HxIterator.next" | "HxRuntime.Hx_break" | "HxRuntime.Hx_continue" | "HxRuntime.box_bool" | "HxRuntime.hx_throw_typed" | "HxRuntime.is_null" | "HxRuntime.nullable_int_unwrap" | "HxRuntime.tags_has" | "HxRuntime.unbox_bool_or_obj" | "HxString.hx_null_string" -> let __assign_279 = true in (
+    | "HxAnon.get" | "HxAnon.set" | "HxArray.create" | "HxArray.push" | "HxArray.set" | "HxBytes.alloc" | "HxBytes.blit" | "HxBytes.compare" | "HxBytes.create" | "HxBytes.fastGet" | "HxBytes.fill" | "HxBytes.get" | "HxBytes.getData" | "HxBytes.getDouble" | "HxBytes.getFloat" | "HxBytes.getInt32" | "HxBytes.getInt64" | "HxBytes.getString" | "HxBytes.getUInt16" | "HxBytes.length" | "HxBytes.ofData" | "HxBytes.ofHex" | "HxBytes.ofString" | "HxBytes.requireMultiByteInt" | "HxBytes.set" | "HxBytes.setDouble" | "HxBytes.setFloat" | "HxBytes.setInt32" | "HxBytes.setInt64" | "HxBytes.setUInt16" | "HxBytes.sub" | "HxBytes.toHex" | "HxBytes.toString" | "HxInt.add" | "HxIterator.hasNext" | "HxIterator.next" | "HxRuntime.Hx_break" | "HxRuntime.Hx_continue" | "HxRuntime.box_bool" | "HxRuntime.hx_throw_typed" | "HxRuntime.is_null" | "HxRuntime.nullable_int_unwrap" | "HxRuntime.tags_has" | "HxRuntime.unbox_bool_or_obj" | "HxString.hx_null_string" | "HxType.tags_for_value" -> let __assign_280 = true in (
+      tempResult := __assign_280;
+      __assign_280
+    )
+    | _ -> let __assign_279 = false in (
       tempResult := __assign_279;
       __assign_279
-    )
-    | _ -> let __assign_278 = false in (
-      tempResult := __assign_278;
-      __assign_278
     ));
   !tempResult
 ) : bool)

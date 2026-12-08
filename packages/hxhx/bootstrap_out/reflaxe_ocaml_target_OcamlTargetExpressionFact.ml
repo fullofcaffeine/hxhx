@@ -214,7 +214,7 @@ let currentScope = fun scopes -> let current = ref (HxRuntime.hx_null : Obj.t) i
     )
   )) done);
   ignore (if let __map_eq_left_263 = Obj.magic (!current) in let __map_eq_right_264 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_263 == Obj.repr __map_eq_right_264 then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration requires a lexical block") ["Dynamic"] else ());
-  Obj.magic (!current)
+  Obj.obj (Obj.magic (!current))
 )
 
 let invalidShape = fun (label : string) -> ignore (HxType.hx_throw_typed_rtti (Obj.repr (("OCaml target expression has an invalid " ^ HxString.toStdString label) ^ " shape")) ["Dynamic"])

@@ -11,7 +11,7 @@ let qualifiedTypePaths = fun source defines -> (try (
       ignore (_g := __new_7);
       __old_6
     ) in if let __call_arg_0_8 = let __call_arg_0_9 = let __array_read_receiver_10 = lines in let __array_read_index_11 = i in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11 in StringTools.trim __call_arg_0_9 in let __call_arg_1_12 = "@:" in StringTools.startsWith __call_arg_0_8 __call_arg_1_12 then ignore (let __assign_13 = (";" : string) in HxArray.set (Obj.magic lines) i __assign_13) else ()) done);
-    let text = (HxArray.join lines "\n" (fun x -> x) : string) in let candidates = Obj.magic (HxMap.create_string ()) in let paths = Obj.magic (EReg.create ("\\b(([A-Za-z_][A-Za-z0-9_]*\\s*\\.\\s*)+[A-Z][A-Za-z0-9_]*)\\b" : string) ("g" : string)) in let whitespace = Obj.magic (EReg.create ("\\s+" : string) ("g" : string)) in (
+    let text = (HxArray.join lines "\n" (HxString.toStdString) : string) in let candidates = Obj.magic (HxMap.create_string ()) in let paths = Obj.magic (EReg.create ("\\b(([A-Za-z_][A-Za-z0-9_]*\\s*\\.\\s*)+[A-Z][A-Za-z0-9_]*)\\b" : string) ("g" : string)) in let whitespace = Obj.magic (EReg.create ("\\s+" : string) ("g" : string)) in (
       ignore (EReg.map (Obj.magic paths) (text : string) (fun matched -> let dep = (EReg.replace (Obj.magic whitespace) (EReg.matched (Obj.magic matched) 1 : string) ("" : string) : string) in (
         ignore (if not (HxConditionalCompilation.isInactiveTargetQualifiedTypePath (dep : string) (Obj.obj defines)) then ignore (HxMap.set_string (Obj.magic candidates) (dep : string) true) else ());
         EReg.matched (Obj.magic matched) 0

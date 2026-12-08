@@ -38,7 +38,7 @@ let render = fun out entries symbols rootField -> ignore (let descriptors = Obj.
             __old_17
           ) in (
             ignore (if (let __string_receiver_19 = let __array_read_receiver_20 = parts in let __array_read_index_21 = index in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21 in HxString.length __string_receiver_19) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "Neko named type registry has an empty namespace component") ["Dynamic"] else ());
-            let prefix = Obj.magic (let __array_receiver_22 = Obj.magic parts in let __array_arg_0_23 = 0 in let __array_arg_1_24 = HxInt.add index 1 in HxArray.slice __array_receiver_22 __array_arg_0_23 __array_arg_1_24) in let key = (HxArray.join prefix "." (fun x -> x) : string) in HxMap.set_string (Obj.magic paths) (key : string) prefix
+            let prefix = Obj.magic (let __array_receiver_22 = Obj.magic parts in let __array_arg_0_23 = 0 in let __array_arg_1_24 = HxInt.add index 1 in HxArray.slice __array_receiver_22 __array_arg_0_23 __array_arg_1_24) in let key = (HxArray.join prefix "." (HxString.toStdString) : string) in HxMap.set_string (Obj.magic paths) (key : string) prefix
           )) done);
           if let __string_eq_left_25 = Obj.obj (HxAnon.get entry "identity") in let __string_eq_right_26 = "nominal:neko.Boot" in HxString.equals __string_eq_left_25 __string_eq_right_26 then ignore (let __assign_27 = Obj.magic (Obj.obj (HxAnon.get entry "identity") : string) in (
             bootIdentity := __assign_27;
@@ -71,7 +71,7 @@ let render = fun out entries symbols rootField -> ignore (let descriptors = Obj.
     let tempArray = Obj.magic _g in let ordered = Obj.magic tempArray in (
       ignore (let __array_receiver_41 = Obj.magic ordered in let __array_arg_0_42 = fun left right -> (try (
         ignore (if HxArray.length left <> HxArray.length right then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxInt.sub (HxArray.length left) (HxArray.length right)))) else ());
-        let leftName = (HxArray.join left "." (fun x -> x) : string) in let rightName = (HxArray.join right "." (fun x -> x) : string) in let tempResult = ref (0 : int) in (
+        let leftName = (HxArray.join left "." (HxString.toStdString) : string) in let rightName = (HxArray.join right "." (HxString.toStdString) : string) in let tempResult = ref (0 : int) in (
           ignore (if leftName < rightName then let __assign_43 = -1 in (
             tempResult := __assign_43;
             __assign_43
@@ -93,7 +93,7 @@ let render = fun out entries symbols rootField -> ignore (let descriptors = Obj.
             ignore (_g := __new_54);
             __new_54
           ));
-          let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in let key = (HxArray.join parts "." (fun x -> x) : string) in (
+          let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in let key = (HxArray.join parts "." (HxString.toStdString) : string) in (
             ignore (let __assign_55 = Obj.magic (HxMap.get_string (Obj.magic descriptors) (key : string) : string) in (
               tempMaybeString := __assign_55;
               __assign_55
@@ -111,12 +111,12 @@ let render = fun out entries symbols rootField -> ignore (let descriptors = Obj.
                   tempString := __assign_60;
                   __assign_60
                 ));
-                let __array_receiver_63 = Obj.magic out in let __array_arg_0_64 = (let __string_part_68 = "$objset(" in let __string_part_69 = HxString.toStdString (namespace (Obj.magic (let __array_receiver_65 = Obj.magic parts in let __array_arg_0_66 = 0 in let __array_arg_1_67 = HxInt.sub (HxArray.length parts) 1 in HxArray.slice __array_receiver_65 __array_arg_0_66 __array_arg_1_67))) in let __string_part_70 = ", $hash(" in let __string_part_71 = HxString.toStdString (!tempRight2) in let __string_part_72 = "), " in let __string_part_73 = HxString.toStdString (!tempString) in let __string_part_74 = ");" in (((((__string_part_68 ^ __string_part_69) ^ __string_part_70) ^ __string_part_71) ^ __string_part_72) ^ __string_part_73) ^ __string_part_74 : string) in HxArray.push __array_receiver_63 __array_arg_0_64
+                let __array_receiver_63 = Obj.magic out in let __array_arg_0_64 = (let __string_part_71 = "$objset(" in let __string_part_72 = HxString.toStdString (let __typed_function_68 = namespace in let __typed_argument_69 = Obj.magic (let __array_receiver_65 = Obj.magic parts in let __array_arg_0_66 = 0 in let __array_arg_1_67 = HxInt.sub (HxArray.length parts) 1 in HxArray.slice __array_receiver_65 __array_arg_0_66 __array_arg_1_67) in (let __callable_raw_70 = Obj.repr __typed_function_68 in if Obj.is_block __callable_raw_70 && (Obj.tag __callable_raw_70 = Obj.closure_tag || Obj.tag __callable_raw_70 = Obj.infix_tag) then __typed_function_68 else invalid_arg "Cannot call null") __typed_argument_69) in let __string_part_73 = ", $hash(" in let __string_part_74 = HxString.toStdString (!tempRight2) in let __string_part_75 = "), " in let __string_part_76 = HxString.toStdString (!tempString) in let __string_part_77 = ");" in (((((__string_part_71 ^ __string_part_72) ^ __string_part_73) ^ __string_part_74) ^ __string_part_75) ^ __string_part_76) ^ __string_part_77 : string) in HxArray.push __array_receiver_63 __array_arg_0_64
               )
             )
           )
         )) done);
-        if !bootIdentity != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_75 = Obj.magic out in let __array_arg_0_76 = (let __string_part_79 = HxString.toStdString (let __call_callee_77 = descriptor in let __call_arg_0_78 = !bootIdentity in Stdlib.fst __call_callee_77 __call_arg_0_78) in let __string_part_80 = ".__classes = " in let __string_part_81 = HxString.toStdString root in let __string_part_82 = ";" in ((__string_part_79 ^ __string_part_80) ^ __string_part_81) ^ __string_part_82 : string) in HxArray.push __array_receiver_75 __array_arg_0_76) else ()
+        if !bootIdentity != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_78 = Obj.magic out in let __array_arg_0_79 = (let __string_part_82 = HxString.toStdString (let __call_callee_80 = descriptor in let __call_arg_0_81 = !bootIdentity in Stdlib.fst __call_callee_80 __call_arg_0_81) in let __string_part_83 = ".__classes = " in let __string_part_84 = HxString.toStdString root in let __string_part_85 = ";" in ((__string_part_82 ^ __string_part_83) ^ __string_part_84) ^ __string_part_85 : string) in HxArray.push __array_receiver_78 __array_arg_0_79) else ()
       )
     )
   )

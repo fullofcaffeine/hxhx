@@ -39,4 +39,4 @@ let create = fun modulePath2 reasonPath2 -> let self = ({ __hx_type = HxType.ins
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "CompilerDependencyInvalidation"; modulePath = HxString.hx_null_string; reasonPath = Obj.magic HxRuntime.hx_null } : t)
 
-let describe = fun self () -> let __string_part_11 = HxString.toStdString ((Obj.magic self : t).modulePath) in let __string_part_12 = ": " in let __string_part_13 = HxString.toStdString (HxArray.join ((Obj.magic self : t).reasonPath) " -> " (fun x -> x)) in (__string_part_11 ^ __string_part_12) ^ __string_part_13
+let describe = fun self () -> let __string_part_11 = HxString.toStdString ((Obj.magic self : t).modulePath) in let __string_part_12 = ": " in let __string_part_13 = HxString.toStdString (HxArray.join ((Obj.magic self : t).reasonPath) " -> " (HxString.toStdString)) in (__string_part_11 ^ __string_part_12) ^ __string_part_13

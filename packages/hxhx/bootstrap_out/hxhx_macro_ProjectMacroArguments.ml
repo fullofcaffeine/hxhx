@@ -55,9 +55,12 @@ let rec constantOf = fun expression -> let tempResult = ref (Obj.magic (HxRuntim
         __assign_90
       )
     )
-    | HxExpr.EString _p0 -> let _g = (_p0 : string) in let value = (_g : string) in let __assign_95 = Obj.magic (Obj.repr (let __enum_arg_99 = ("String" : string) in let __enum_arg_100 = Obj.magic (let __enum_arg_98 = Obj.magic (let __enum_arg_96 = (value : string) in let __enum_arg_97 = Obj.repr (Haxe_macro_Expr.DoubleQuotes) in Haxe_macro_Expr.CString (Stdlib.Sys.opaque_identity __enum_arg_96, __enum_arg_97)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_98)) in Value (Stdlib.Sys.opaque_identity __enum_arg_99, __enum_arg_100))) in (
-      tempResult := __assign_95;
-      __assign_95
+    | HxExpr.EString (_p0, _p1) -> let _g = (_p0 : string) in (
+      ignore _p1;
+      let value = (_g : string) in let __assign_95 = Obj.magic (Obj.repr (let __enum_arg_99 = ("String" : string) in let __enum_arg_100 = Obj.magic (let __enum_arg_98 = Obj.magic (let __enum_arg_96 = (value : string) in let __enum_arg_97 = Obj.repr (Haxe_macro_Expr.DoubleQuotes) in Haxe_macro_Expr.CString (Stdlib.Sys.opaque_identity __enum_arg_96, __enum_arg_97)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_98)) in Value (Stdlib.Sys.opaque_identity __enum_arg_99, __enum_arg_100))) in (
+        tempResult := __assign_95;
+        __assign_95
+      )
     )
     | HxExpr.EInt _p0 -> let _g = _p0 in let value = _g in let __assign_101 = Obj.magic (Obj.repr (let __enum_arg_105 = ("Int" : string) in let __enum_arg_106 = Obj.magic (let __enum_arg_104 = Obj.magic (let __enum_arg_102 = (string_of_int value : string) in let __enum_arg_103 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_102, __enum_arg_103)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_104)) in Value (Stdlib.Sys.opaque_identity __enum_arg_105, __enum_arg_106))) in (
       tempResult := __assign_101;
@@ -150,7 +153,7 @@ let bind = fun key declaration authored filePath -> let parameters = Obj.magic (
           ignore (_g1 := __new_19);
           __old_18
         ) in let __array_receiver_20 = Obj.magic _g in let __array_arg_0_21 = (let __string_part_26 = HxString.toStdString (let __array_read_receiver_22 = names in let __array_read_index_23 = index in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23) in let __string_part_27 = ":" in let __string_part_28 = HxString.toStdString (let __array_read_receiver_24 = types in let __array_read_index_25 = index in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25) in (__string_part_26 ^ __string_part_27) ^ __string_part_28 : string) in HxArray.push __array_receiver_20 __array_arg_0_21) done);
-        let tempArray2 = Obj.magic _g in let missing = Obj.magic tempArray2 in HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_29 = HxString.toStdString prefix in let __string_part_30 = "Not enough arguments, expected " in let __string_part_31 = HxString.toStdString (HxArray.join missing ", " (fun x -> x)) in (__string_part_29 ^ __string_part_30) ^ __string_part_31)) ["Dynamic"]
+        let tempArray2 = Obj.magic _g in let missing = Obj.magic tempArray2 in HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_29 = HxString.toStdString prefix in let __string_part_30 = "Not enough arguments, expected " in let __string_part_31 = HxString.toStdString (HxArray.join missing ", " (HxString.toStdString)) in (__string_part_29 ^ __string_part_30) ^ __string_part_31)) ["Dynamic"]
       ) else ());
       ignore (if HxArray.length authored > HxArray.length parameters then HxType.hx_throw_typed_rtti (Obj.repr (HxString.toStdString prefix ^ "Too many arguments")) ["Dynamic"] else ());
       let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = HxArray.length parameters in (

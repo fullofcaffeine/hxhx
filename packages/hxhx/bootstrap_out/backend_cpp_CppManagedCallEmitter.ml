@@ -87,13 +87,13 @@ let renderAbi = fun abi operands -> (
               let __array_receiver_84 = Obj.magic arguments in let __array_arg_0_85 = (HxString.toStdString prefix ^ "result" : string) in HxArray.unshift __array_receiver_84 __array_arg_0_85
             )) else ());
             let tempString = ref (HxString.hx_null_string : string) in (
-              ignore (if hasEnvironment then let __assign_86 = let __string_part_87 = HxString.toStdString prefix in let __string_part_88 = "selected.invoke(" in let __string_part_89 = HxString.toStdString (HxArray.join arguments ", " (fun x -> x)) in let __string_part_90 = ")" in ((__string_part_87 ^ __string_part_88) ^ __string_part_89) ^ __string_part_90 in (
+              ignore (if hasEnvironment then let __assign_86 = let __string_part_87 = HxString.toStdString prefix in let __string_part_88 = "selected.invoke(" in let __string_part_89 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_90 = ")" in ((__string_part_87 ^ __string_part_88) ^ __string_part_89) ^ __string_part_90 in (
                 tempString := __assign_86;
                 __assign_86
               ) else let __assign_91 = let __string_part_96 = HxString.toStdString (Obj.obj (HxAnon.get operands "callee")) in let __string_part_97 = "(" in let __string_part_98 = HxString.toStdString (HxArray.join (let __array_receiver_92 = Obj.magic (let __represented_array_93 = HxArray.create () in let __represented_array_element_0_94 = Obj.obj (HxAnon.get operands "heap") in (
                 ignore (HxArray.push __represented_array_93 __represented_array_element_0_94);
                 __represented_array_93
-              )) in let __array_arg_0_95 = Obj.magic arguments in HxArray.concat __array_receiver_92 __array_arg_0_95) ", " (fun x -> x)) in let __string_part_99 = ")" in ((__string_part_96 ^ __string_part_97) ^ __string_part_98) ^ __string_part_99 in (
+              )) in let __array_arg_0_95 = Obj.magic arguments in HxArray.concat __array_receiver_92 __array_arg_0_95) ", " (HxString.toStdString)) in let __string_part_99 = ")" in ((__string_part_96 ^ __string_part_97) ^ __string_part_98) ^ __string_part_99 in (
                 tempString := __assign_91;
                 __assign_91
               ));
@@ -106,7 +106,7 @@ let renderAbi = fun abi operands -> (
                     let __array_receiver_111 = Obj.magic lines in let __array_arg_0_112 = (let __string_part_113 = "  " in let __string_part_114 = HxString.toStdString (Obj.obj (HxAnon.get operands "destination")) in let __string_part_115 = ".set(" in let __string_part_116 = HxString.toStdString prefix in let __string_part_117 = "result.get());" in (((__string_part_113 ^ __string_part_114) ^ __string_part_115) ^ __string_part_116) ^ __string_part_117 : string) in HxArray.push __array_receiver_111 __array_arg_0_112
                   )));
                 ignore (let __array_receiver_118 = Obj.magic lines in let __array_arg_0_119 = ("}" : string) in HxArray.push __array_receiver_118 __array_arg_0_119);
-                HxArray.join lines "\n" (fun x -> x)
+                HxArray.join lines "\n" (HxString.toStdString)
               )
             )
           )

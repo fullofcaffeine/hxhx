@@ -244,7 +244,7 @@ let nativeSignature = fun self () -> (
           let __array_receiver_51 = Obj.magic args in let __array_arg_0_52 = (!tempString : string) in HxArray.push __array_receiver_51 __array_arg_0_52
         )
       )) done);
-      let __string_part_53 = HxString.toStdString (nativeReturnType (Obj.magic self) ()) in let __string_part_54 = "(" in let __string_part_55 = HxString.toStdString (HxArray.join args ", " (fun x -> x)) in let __string_part_56 = ")" in ((__string_part_53 ^ __string_part_54) ^ __string_part_55) ^ __string_part_56
+      let __string_part_53 = HxString.toStdString (nativeReturnType (Obj.magic self) ()) in let __string_part_54 = "(" in let __string_part_55 = HxString.toStdString (HxArray.join args ", " (HxString.toStdString)) in let __string_part_56 = ")" in ((__string_part_53 ^ __string_part_54) ^ __string_part_55) ^ __string_part_56
     )
   )
 )

@@ -24,22 +24,22 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "back
       (Obj.magic self : t).validate <- __assign_4;
       __assign_4
     ));
-    ignore ((Obj.magic self : t).validate ());
-    ignore (let __assign_5 = Obj.magic (TyTypeSubstitution.bind (Obj.magic (Obj.obj (HxAnon.get input "parameters"))) (Obj.magic (TyType.getTypeArguments (Obj.magic ((Obj.magic self : t).ownerType)) ())) (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic ((Obj.magic self : t).projection)) () : string)) in (
-      (Obj.magic self : t).bindings <- __assign_5;
-      __assign_5
+    ignore (let __typed_function_5 = (Obj.magic self : t).validate in let __typed_argument_6 = () in (let __callable_raw_7 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_7 && (Obj.tag __callable_raw_7 = Obj.closure_tag || Obj.tag __callable_raw_7 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6);
+    ignore (let __assign_8 = Obj.magic (TyTypeSubstitution.bind (Obj.magic (Obj.obj (HxAnon.get input "parameters"))) (Obj.magic (TyType.getTypeArguments (Obj.magic ((Obj.magic self : t).ownerType)) ())) (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic ((Obj.magic self : t).projection)) () : string)) in (
+      (Obj.magic self : t).bindings <- __assign_8;
+      __assign_8
     ));
     ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic ((Obj.magic self : t).ownerType)));
     ignore (if HxArray.length (TyTypeSubstitution.parameterIdentities (Obj.magic ((Obj.magic self : t).ownerType))) <> 0 then HxType.hx_throw_typed_rtti (Obj.repr "managed initializer application requires concrete owner arguments") ["Dynamic"] else ());
-    let __assign_6 = (CompilerCacheIdentity.encode (Obj.magic (let __arr_7 = HxArray.create () in (
-      ignore (HxArray.push __arr_7 "managed-initializer-application-v1");
-      ignore (HxArray.push __arr_7 (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic ((Obj.magic self : t).projection)) ()));
-      ignore (HxArray.push __arr_7 (TypedBackendFieldInitializerProjection.getBodyRevision (Obj.magic ((Obj.magic self : t).projection)) ()));
-      ignore (HxArray.push __arr_7 (TyType.getSemanticKey (Obj.magic ((Obj.magic self : t).ownerType)) ()));
-      __arr_7
+    let __assign_9 = (CompilerCacheIdentity.encode (Obj.magic (let __arr_10 = HxArray.create () in (
+      ignore (HxArray.push __arr_10 "managed-initializer-application-v1");
+      ignore (HxArray.push __arr_10 (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic ((Obj.magic self : t).projection)) ()));
+      ignore (HxArray.push __arr_10 (TypedBackendFieldInitializerProjection.getBodyRevision (Obj.magic ((Obj.magic self : t).projection)) ()));
+      ignore (HxArray.push __arr_10 (TyType.getSemanticKey (Obj.magic ((Obj.magic self : t).ownerType)) ()));
+      __arr_10
     ))) : string) in (
-      (Obj.magic self : t).identity <- __assign_6;
-      __assign_6
+      (Obj.magic self : t).identity <- __assign_9;
+      __assign_9
     )
   )));
   self
@@ -48,7 +48,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "back
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedInitializerApplication"; projection = Obj.magic HxRuntime.hx_null; ownerType = Obj.magic HxRuntime.hx_null; identity = HxString.hx_null_string; bindings = Obj.magic HxRuntime.hx_null; validate = Obj.magic HxRuntime.hx_null; casts = Obj.magic HxRuntime.hx_null } : t)
 
 let assertCurrent = fun self () -> ignore (ignore ((
-  ignore ((Obj.magic self : t).validate ());
+  ignore (let __typed_function_11 = (Obj.magic self : t).validate in let __typed_argument_12 = () in (let __callable_raw_13 = Obj.repr __typed_function_11 in if Obj.is_block __callable_raw_13 && (Obj.tag __callable_raw_13 = Obj.closure_tag || Obj.tag __callable_raw_13 = Obj.infix_tag) then __typed_function_11 else invalid_arg "Cannot call null") __typed_argument_12);
   TypedBackendCaptureCatalog.assertCurrent (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic ((Obj.magic self : t).projection)) ())) ()
 )))
 

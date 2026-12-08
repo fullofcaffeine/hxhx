@@ -4,38 +4,38 @@
 
 let __reflaxe_ocaml__ = ()
 
-let emit = fun input -> ignore (let writer = Obj.magic (Obj.obj (HxAnon.get input "writer")) in let array = ((Obj.obj (HxAnon.get input "fresh") : _ -> _) ("__array" : string) : string) in let keys = ((Obj.obj (HxAnon.get input "fresh") : _ -> _) ("__keys" : string) : string) in let index = ((Obj.obj (HxAnon.get input "fresh") : _ -> _) ("__i" : string) : string) in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1 = "var " in let __string_part_2 = HxString.toStdString array in let __string_part_3 = " = Array.isArray(" in let __string_part_4 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_5 = ");" in (((__string_part_1 ^ __string_part_2) ^ __string_part_3) ^ __string_part_4) ^ __string_part_5 : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_6 = "var " in let __string_part_7 = HxString.toStdString keys in let __string_part_8 = " = " in let __string_part_9 = HxString.toStdString array in let __string_part_10 = " ? null : Object.keys(" in let __string_part_11 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_12 = ");" in (((((__string_part_6 ^ __string_part_7) ^ __string_part_8) ^ __string_part_9) ^ __string_part_10) ^ __string_part_11) ^ __string_part_12 : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_13 = "for (var " in let __string_part_14 = HxString.toStdString index in let __string_part_15 = " = 0; " in let __string_part_16 = HxString.toStdString index in let __string_part_17 = " < (" in let __string_part_18 = HxString.toStdString array in let __string_part_19 = " ? " in let __string_part_20 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_21 = ".length : " in let __string_part_22 = HxString.toStdString keys in let __string_part_23 = ".length); " in let __string_part_24 = HxString.toStdString index in let __string_part_25 = "++) {" in (((((((((((__string_part_13 ^ __string_part_14) ^ __string_part_15) ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23) ^ __string_part_24) ^ __string_part_25 : string));
+let emit = fun input -> ignore (let writer = Obj.magic (Obj.obj (HxAnon.get input "writer")) in let array = (let __typed_function_1 = (Obj.obj (HxAnon.get input "fresh") : _ -> _) in let __typed_argument_2 = ("__array" : string) in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2 : string) in let keys = (let __typed_function_4 = (Obj.obj (HxAnon.get input "fresh") : _ -> _) in let __typed_argument_5 = ("__keys" : string) in (let __callable_raw_6 = Obj.repr __typed_function_4 in if Obj.is_block __callable_raw_6 && (Obj.tag __callable_raw_6 = Obj.closure_tag || Obj.tag __callable_raw_6 = Obj.infix_tag) then __typed_function_4 else invalid_arg "Cannot call null") __typed_argument_5 : string) in let index = (let __typed_function_7 = (Obj.obj (HxAnon.get input "fresh") : _ -> _) in let __typed_argument_8 = ("__i" : string) in (let __callable_raw_9 = Obj.repr __typed_function_7 in if Obj.is_block __callable_raw_9 && (Obj.tag __callable_raw_9 = Obj.closure_tag || Obj.tag __callable_raw_9 = Obj.infix_tag) then __typed_function_7 else invalid_arg "Cannot call null") __typed_argument_8 : string) in (
+  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_10 = "var " in let __string_part_11 = HxString.toStdString array in let __string_part_12 = " = Array.isArray(" in let __string_part_13 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_14 = ");" in (((__string_part_10 ^ __string_part_11) ^ __string_part_12) ^ __string_part_13) ^ __string_part_14 : string));
+  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_15 = "var " in let __string_part_16 = HxString.toStdString keys in let __string_part_17 = " = " in let __string_part_18 = HxString.toStdString array in let __string_part_19 = " ? null : Object.keys(" in let __string_part_20 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_21 = ");" in (((((__string_part_15 ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21 : string));
+  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_22 = "for (var " in let __string_part_23 = HxString.toStdString index in let __string_part_24 = " = 0; " in let __string_part_25 = HxString.toStdString index in let __string_part_26 = " < (" in let __string_part_27 = HxString.toStdString array in let __string_part_28 = " ? " in let __string_part_29 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_30 = ".length : " in let __string_part_31 = HxString.toStdString keys in let __string_part_32 = ".length); " in let __string_part_33 = HxString.toStdString index in let __string_part_34 = "++) {" in (((((((((((__string_part_22 ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34 : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   let key = ((((((HxString.toStdString array ^ " ? ") ^ HxString.toStdString index) ^ " : ") ^ HxString.toStdString keys) ^ "[") ^ HxString.toStdString index) ^ "]" in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "keyCell") then let __assign_26 = ("{value: " ^ HxString.toStdString key) ^ "}" in (
-      tempString := __assign_26;
-      __assign_26
-    ) else let __assign_27 = key in (
-      tempString := __assign_27;
-      __assign_27
+    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "keyCell") then let __assign_35 = ("{value: " ^ HxString.toStdString key) ^ "}" in (
+      tempString := __assign_35;
+      __assign_35
+    ) else let __assign_36 = key in (
+      tempString := __assign_36;
+      __assign_36
     ));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_29 = "var " in let __string_part_30 = HxString.toStdString (let __structural_receiver_28 = input in Obj.obj (HxAnon.get __structural_receiver_28 "key")) in let __string_part_31 = " = " in let __string_part_32 = HxString.toStdString (!tempString) in let __string_part_33 = ";" in (((__string_part_29 ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33 : string));
+    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_38 = "var " in let __string_part_39 = HxString.toStdString (let __structural_receiver_37 = input in Obj.obj (HxAnon.get __structural_receiver_37 "key")) in let __string_part_40 = " = " in let __string_part_41 = HxString.toStdString (!tempString) in let __string_part_42 = ";" in (((__string_part_38 ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42 : string));
     let tempString1 = ref (HxString.hx_null_string : string) in (
-      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "keyCell") then let __assign_34 = ".value" in (
-        tempString1 := __assign_34;
-        __assign_34
-      ) else let __assign_35 = "" in (
-        tempString1 := __assign_35;
-        __assign_35
+      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "keyCell") then let __assign_43 = ".value" in (
+        tempString1 := __assign_43;
+        __assign_43
+      ) else let __assign_44 = "" in (
+        tempString1 := __assign_44;
+        __assign_44
       ));
-      let value = let __string_part_37 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_38 = "[" in let __string_part_39 = HxString.toStdString (let __structural_receiver_36 = input in Obj.obj (HxAnon.get __structural_receiver_36 "key")) in let __string_part_40 = HxString.toStdString (!tempString1) in let __string_part_41 = "]" in (((__string_part_37 ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41 in let tempString2 = ref (HxString.hx_null_string : string) in (
-        ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "valueCell") then let __assign_42 = ("{value: " ^ HxString.toStdString value) ^ "}" in (
-          tempString2 := __assign_42;
-          __assign_42
-        ) else let __assign_43 = value in (
-          tempString2 := __assign_43;
-          __assign_43
+      let value = let __string_part_46 = HxString.toStdString (Obj.obj (HxAnon.get input "source")) in let __string_part_47 = "[" in let __string_part_48 = HxString.toStdString (let __structural_receiver_45 = input in Obj.obj (HxAnon.get __structural_receiver_45 "key")) in let __string_part_49 = HxString.toStdString (!tempString1) in let __string_part_50 = "]" in (((__string_part_46 ^ __string_part_47) ^ __string_part_48) ^ __string_part_49) ^ __string_part_50 in let tempString2 = ref (HxString.hx_null_string : string) in (
+        ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "valueCell") then let __assign_51 = ("{value: " ^ HxString.toStdString value) ^ "}" in (
+          tempString2 := __assign_51;
+          __assign_51
+        ) else let __assign_52 = value in (
+          tempString2 := __assign_52;
+          __assign_52
         ));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_45 = "var " in let __string_part_46 = HxString.toStdString (let __structural_receiver_44 = input in Obj.obj (HxAnon.get __structural_receiver_44 "value")) in let __string_part_47 = " = " in let __string_part_48 = HxString.toStdString (!tempString2) in let __string_part_49 = ";" in (((__string_part_45 ^ __string_part_46) ^ __string_part_47) ^ __string_part_48) ^ __string_part_49 : string));
-        ignore ((Obj.obj (HxAnon.get input "body") : unit -> _) ());
+        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_54 = "var " in let __string_part_55 = HxString.toStdString (let __structural_receiver_53 = input in Obj.obj (HxAnon.get __structural_receiver_53 "value")) in let __string_part_56 = " = " in let __string_part_57 = HxString.toStdString (!tempString2) in let __string_part_58 = ";" in (((__string_part_54 ^ __string_part_55) ^ __string_part_56) ^ __string_part_57) ^ __string_part_58 : string));
+        ignore (let __typed_function_59 = (Obj.obj (HxAnon.get input "body") : unit -> _) in let __typed_argument_60 = () in (let __callable_raw_61 = Obj.repr __typed_function_59 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __typed_function_59 else invalid_arg "Cannot call null") __typed_argument_60);
         ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
         Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string)
       )

@@ -107,22 +107,22 @@ let render = fun input -> (try let occurrence = Obj.magic (Obj.obj (HxAnon.get i
           ignore (_g1 := __new_55);
           __new_55
         ));
-        let __array_receiver_56 = Obj.magic _g in let __array_arg_0_57 = ((Obj.obj (HxAnon.get input "emit") : _ -> _) (Obj.magic argument) : string) in HxArray.push __array_receiver_56 __array_arg_0_57
+        let __array_receiver_56 = Obj.magic _g in let __array_arg_0_57 = (let __typed_function_58 = (Obj.obj (HxAnon.get input "emit") : _ -> _) in let __typed_argument_59 = Obj.magic argument in (let __callable_raw_60 = Obj.repr __typed_function_58 in if Obj.is_block __callable_raw_60 && (Obj.tag __callable_raw_60 = Obj.closure_tag || Obj.tag __callable_raw_60 = Obj.infix_tag) then __typed_function_58 else invalid_arg "Cannot call null") __typed_argument_59 : string) in HxArray.push __array_receiver_56 __array_arg_0_57
       )) done);
-      let arguments = Obj.magic (let __array_receiver_58 = Obj.magic (let __represented_array_59 = HxArray.create () in let __represented_array_element_0_60 = (Obj.obj (HxAnon.get input "emit") : _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "receiver")))) in (
-        ignore (HxArray.push __represented_array_59 __represented_array_element_0_60);
-        __represented_array_59
-      )) in let __array_arg_0_61 = Obj.magic _g in HxArray.concat __array_receiver_58 __array_arg_0_61) in (
-        ignore (if Obj.obj (HxAnon.get range "max") = 0 then ignore (let __array_receiver_62 = Obj.magic arguments in let __array_arg_0_63 = ("()" : string) in HxArray.push __array_receiver_62 __array_arg_0_63) else ());
-        ignore (if (let __string_eq_left_64 = Obj.obj (HxAnon.get call "method") in let __string_eq_right_65 = "matchSub" in HxString.equals __string_eq_left_64 __string_eq_right_65) && HxArray.length (Obj.obj (HxAnon.get call "arguments")) = 2 then ignore (let __array_receiver_66 = Obj.magic arguments in let __array_arg_0_67 = ("(Obj.magic HxRuntime.hx_null)" : string) in HxArray.push __array_receiver_66 __array_arg_0_67) else ());
-        Backend_ocaml_Stage3OcamlCallOrder.render (let __anon_68 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_68 "callee" (Obj.repr (let __string_part_69 = "EReg." in let __string_part_70 = HxString.toStdString (Obj.obj (HxAnon.get range "export")) in __string_part_69 ^ __string_part_70)));
-          ignore (HxAnon.set __anon_68 "arguments" (Obj.repr arguments));
-          ignore (HxAnon.set __anon_68 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
-          __anon_68
+      let arguments = Obj.magic (let __array_receiver_61 = Obj.magic (let __represented_array_62 = HxArray.create () in let __represented_array_element_0_63 = let __typed_function_64 = (Obj.obj (HxAnon.get input "emit") : _ -> _) in let __typed_argument_65 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "receiver"))) in (let __callable_raw_66 = Obj.repr __typed_function_64 in if Obj.is_block __callable_raw_66 && (Obj.tag __callable_raw_66 = Obj.closure_tag || Obj.tag __callable_raw_66 = Obj.infix_tag) then __typed_function_64 else invalid_arg "Cannot call null") __typed_argument_65 in (
+        ignore (HxArray.push __represented_array_62 __represented_array_element_0_63);
+        __represented_array_62
+      )) in let __array_arg_0_67 = Obj.magic _g in HxArray.concat __array_receiver_61 __array_arg_0_67) in (
+        ignore (if Obj.obj (HxAnon.get range "max") = 0 then ignore (let __array_receiver_68 = Obj.magic arguments in let __array_arg_0_69 = ("()" : string) in HxArray.push __array_receiver_68 __array_arg_0_69) else ());
+        ignore (if (let __string_eq_left_70 = Obj.obj (HxAnon.get call "method") in let __string_eq_right_71 = "matchSub" in HxString.equals __string_eq_left_70 __string_eq_right_71) && HxArray.length (Obj.obj (HxAnon.get call "arguments")) = 2 then ignore (let __array_receiver_72 = Obj.magic arguments in let __array_arg_0_73 = ("(Obj.magic HxRuntime.hx_null)" : string) in HxArray.push __array_receiver_72 __array_arg_0_73) else ());
+        Backend_ocaml_Stage3OcamlCallOrder.render (let __anon_74 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_74 "callee" (Obj.repr (let __string_part_75 = "EReg." in let __string_part_76 = HxString.toStdString (Obj.obj (HxAnon.get range "export")) in __string_part_75 ^ __string_part_76)));
+          ignore (HxAnon.set __anon_74 "arguments" (Obj.repr arguments));
+          ignore (HxAnon.set __anon_74 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
+          __anon_74
         ))
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_71 -> (Obj.obj __ret_71 : string) : string)
+  | HxRuntime.Hx_return __ret_77 -> (Obj.obj __ret_77 : string) : string)

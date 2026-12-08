@@ -103,11 +103,11 @@ let select = fun self (roots : string HxArray.t) (profile : string) -> let modul
       ignore (if HxArray.length libraries = 0 then let __assign_69 = "" in (
         tempString := __assign_69;
         __assign_69
-      ) else let __assign_70 = let __string_part_71 = " (libraries " in let __string_part_72 = HxString.toStdString (HxArray.join libraries " " (fun x -> x)) in let __string_part_73 = ")\n" in (__string_part_71 ^ __string_part_72) ^ __string_part_73 in (
+      ) else let __assign_70 = let __string_part_71 = " (libraries " in let __string_part_72 = HxString.toStdString (HxArray.join libraries " " (HxString.toStdString)) in let __string_part_73 = ")\n" in (__string_part_71 ^ __string_part_72) ^ __string_part_73 in (
         tempString := __assign_70;
         __assign_70
       ));
-      let dune = let __string_part_76 = "(library\n (name hx_runtime)\n (wrapped false)\n (modules " in let __string_part_77 = HxString.toStdString (HxArray.join (let __array_receiver_74 = Obj.magic modules in let __array_arg_0_75 = fun entry -> Obj.obj (HxAnon.get entry "module") in HxArray.map __array_receiver_74 __array_arg_0_75) " " (fun x -> x)) in let __string_part_78 = ")\n" in let __string_part_79 = HxString.toStdString (!tempString) in let __string_part_80 = ")\n" in (((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80 in let __array_receiver_81 = Obj.magic files in let __array_arg_0_82 = let __anonymous_value_83 = HxAnon.create () in (
+      let dune = let __string_part_76 = "(library\n (name hx_runtime)\n (wrapped false)\n (modules " in let __string_part_77 = HxString.toStdString (HxArray.join (let __array_receiver_74 = Obj.magic modules in let __array_arg_0_75 = fun entry -> Obj.obj (HxAnon.get entry "module") in HxArray.map __array_receiver_74 __array_arg_0_75) " " (HxString.toStdString)) in let __string_part_78 = ")\n" in let __string_part_79 = HxString.toStdString (!tempString) in let __string_part_80 = ")\n" in (((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80 in let __array_receiver_81 = Obj.magic files in let __array_arg_0_82 = let __anonymous_value_83 = HxAnon.create () in (
         let __anonymous_field_value_84 = "runtime/dune" in ignore (HxAnon.set __anonymous_value_83 "path" (Obj.repr __anonymous_field_value_84));
         let __anonymous_field_value_85 = "runtime-dune" in ignore (HxAnon.set __anonymous_value_83 "kind" (Obj.repr __anonymous_field_value_85));
         let __anonymous_field_value_86 = dune in ignore (HxAnon.set __anonymous_value_83 "contents" (Obj.repr __anonymous_field_value_86));

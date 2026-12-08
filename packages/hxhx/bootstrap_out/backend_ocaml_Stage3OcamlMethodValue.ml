@@ -4,7 +4,7 @@
 
 let __reflaxe_ocaml__ = ()
 
-let captureReceiver = fun input -> let captured = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_method_receiver" : string) : string) in let __string_part_15 = "(let " in let __string_part_16 = HxString.toStdString captured in let __string_part_17 = " = (" in let __string_part_18 = HxString.toStdString ((Obj.obj (HxAnon.get input "emit") : _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "receiver"))))) in let __string_part_19 = ") in if HxRuntime.is_null (Obj.repr " in let __string_part_20 = HxString.toStdString captured in let __string_part_21 = ") then HxRuntime.hx_throw_typed (Obj.repr \"Capturing a method from a null receiver is not supported\") [\"String\"; \"Dynamic\"] else " in let __string_part_22 = HxString.toStdString ((Obj.obj (HxAnon.get input "bind") : _ -> _) (captured : string)) in let __string_part_23 = ")" in (((((((__string_part_15 ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23
+let captureReceiver = fun input -> let captured = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_method_receiver" : string) : string) in let __string_part_21 = "(let " in let __string_part_22 = HxString.toStdString captured in let __string_part_23 = " = (" in let __string_part_24 = HxString.toStdString (let __typed_function_15 = (Obj.obj (HxAnon.get input "emit") : _ -> _) in let __typed_argument_16 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "receiver"))) in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16) in let __string_part_25 = ") in if HxRuntime.is_null (Obj.repr " in let __string_part_26 = HxString.toStdString captured in let __string_part_27 = ") then HxRuntime.hx_throw_typed (Obj.repr \"Capturing a method from a null receiver is not supported\") [\"String\"; \"Dynamic\"] else " in let __string_part_28 = HxString.toStdString (let __typed_function_18 = (Obj.obj (HxAnon.get input "bind") : _ -> _) in let __typed_argument_19 = (captured : string) in (let __callable_raw_20 = Obj.repr __typed_function_18 in if Obj.is_block __callable_raw_20 && (Obj.tag __callable_raw_20 = Obj.closure_tag || Obj.tag __callable_raw_20 = Obj.infix_tag) then __typed_function_18 else invalid_arg "Cannot call null") __typed_argument_19) in let __string_part_29 = ")" in (((((((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29
 
 let render = fun input -> let occurrence = Obj.magic (Obj.obj (HxAnon.get input "occurrence")) in (
   ignore (if occurrence == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_1 = TypedBackendMethodOccurrence.getUse (Obj.magic occurrence) () in let __enum_eq_right_2 = TypedBackendMethodOccurrence.ValueRead in HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_left_1) != HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_right_2)) || Obj.obj (HxAnon.get input "names") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml method value requires its exact capture and local naming owner") ["Dynamic"] else ());
@@ -21,7 +21,7 @@ let render = fun input -> let occurrence = Obj.magic (Obj.obj (HxAnon.get input 
           | HxExpr.ELoweredControl (_, _, _, _) -> 3
           | HxExpr.ENull -> 4
           | HxExpr.EBool _ -> 5
-          | HxExpr.EString _ -> 6
+          | HxExpr.EString (_, _) -> 6
           | HxExpr.EInt _ -> 7
           | HxExpr.EFloat _ -> 8
           | HxExpr.EEnumValue _ -> 9
@@ -36,7 +36,7 @@ let render = fun input -> let occurrence = Obj.magic (Obj.obj (HxAnon.get input 
           | HxExpr.ELambda (_, _, _) -> 18
           | HxExpr.ETryCatchRaw _ -> 19
           | HxExpr.ESwitchRaw _ -> 20
-          | HxExpr.ESwitch (_, _, _) -> 21
+          | HxExpr.ESwitch (_, _, _, _) -> 21
           | HxExpr.ENew (_, _) -> 22
           | HxExpr.EUnop (_, _, _) -> 23
           | HxExpr.EBinop (_, _, _) -> 24

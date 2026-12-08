@@ -12,7 +12,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -27,7 +27,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -56,7 +56,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g = (match callee with
     | HxExpr.EIdent __enum_param_1 -> __enum_param_1
     | _ -> failwith "Unexpected enum parameter" : string) in match _g with
-    | "$print" | "__dollar__print" -> let __assign_3 = Obj.magic (let __string_part_4 = "$print(" in let __string_part_5 = HxString.toStdString (HxArray.join arguments ", " (fun x -> x)) in let __string_part_6 = ")" in (__string_part_4 ^ __string_part_5) ^ __string_part_6 : string) in (
+    | "$print" | "__dollar__print" -> let __assign_3 = Obj.magic (let __string_part_4 = "$print(" in let __string_part_5 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_6 = ")" in (__string_part_4 ^ __string_part_5) ^ __string_part_6 : string) in (
       tempResult := __assign_3;
       __assign_3
     )

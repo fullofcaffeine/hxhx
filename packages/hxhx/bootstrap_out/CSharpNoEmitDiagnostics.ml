@@ -202,7 +202,7 @@ let diagnosticForResolved = fun resolved -> (try (
         ignore (if HxArray.length diagnostics = 0 then let __assign_9 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
           tempResult := __assign_9;
           __assign_9
-        ) else let __assign_10 = Obj.magic (HxArray.join diagnostics "\n" (fun x -> x) : string) in (
+        ) else let __assign_10 = Obj.magic (HxArray.join diagnostics "\n" (HxString.toStdString) : string) in (
           tempResult := __assign_10;
           __assign_10
         ));
@@ -221,7 +221,7 @@ let diagnosticForParsed = fun parsed -> let diagnostics = Obj.magic (HxArray.cre
     ignore (if HxArray.length diagnostics = 0 then let __assign_12 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
       tempResult := __assign_12;
       __assign_12
-    ) else let __assign_13 = Obj.magic (HxArray.join diagnostics "\n" (fun x -> x) : string) in (
+    ) else let __assign_13 = Obj.magic (HxArray.join diagnostics "\n" (HxString.toStdString) : string) in (
       tempResult := __assign_13;
       __assign_13
     ));

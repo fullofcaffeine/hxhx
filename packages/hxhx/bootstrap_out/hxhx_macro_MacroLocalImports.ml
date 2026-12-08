@@ -20,33 +20,33 @@ let readScope = fun sourceFile -> (try let imports = Obj.magic (HxArray.create (
     __anon_58
   )))) else ());
   let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (try let __assign_64 = Obj.magic (HxFile.getContent (sourceFile : string) : string) in (
-      tempMaybeString := __assign_64;
-      __assign_64
+    ignore (try let __assign_67 = Obj.magic (HxFile.getContent (sourceFile : string) : string) in (
+      tempMaybeString := __assign_67;
+      __assign_67
     ) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_60 -> Stdlib.raise (HxRuntime.Hx_return __ret_60)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_61, __exn_tags_62) -> if HxRuntime.tags_has __exn_tags_62 "String" then let _hx = (Obj.obj __exn_v_61 : string) in (
+      | HxRuntime.Hx_exception (__exn_v_61, __exn_tags_62) -> let __exn_is_value_exn_63 = HxRuntime.tags_has __exn_tags_62 "haxe.ValueException" in let __exn_unwrapped_v_64 = if __exn_is_value_exn_63 then (Obj.obj __exn_v_61 : Haxe_ValueException.t).value else __exn_v_61 in let __exn_unwrapped_tags_65 = if __exn_is_value_exn_63 then HxType.tags_for_value __exn_unwrapped_v_64 else __exn_tags_62 in if HxRuntime.tags_has __exn_unwrapped_tags_65 "String" then let _hx = (Obj.obj __exn_unwrapped_v_64 : string) in (
         ignore _hx;
         let __assign_59 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
           tempMaybeString := __assign_59;
           __assign_59
         )
       ) else HxRuntime.hx_throw_typed __exn_v_61 __exn_tags_62
-      | __exn_63 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_63) : string) in (
+      | __exn_66 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_66) : string) in (
         ignore _hx;
         let __assign_59 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
           tempMaybeString := __assign_59;
           __assign_59
         )
-      ) else Stdlib.raise (__exn_63));
+      ) else Stdlib.raise (__exn_66));
     let source = (!tempMaybeString : string) in (
-      ignore (if source == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_65 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_65 "imports" (Obj.repr imports));
-        ignore (HxAnon.set __anon_65 "usings" (Obj.repr usings));
-        __anon_65
+      ignore (if source == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_68 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_68 "imports" (Obj.repr imports));
+        ignore (HxAnon.set __anon_68 "usings" (Obj.repr usings));
+        __anon_68
       )))) else ());
       let lexer = HxLexer.create (source : string) in let cur = ref (Obj.magic (HxLexer.next (Obj.magic lexer) ())) in let acceptKeyword = fun expected -> let tempResult = ref (false : bool) in (
         ignore (let _g = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in if (match _g with
@@ -66,22 +66,22 @@ let readScope = fun sourceFile -> (try let imports = Obj.magic (HxArray.create (
           | HxTokenKind.TDot -> 13
           | HxTokenKind.TComma -> 14
           | HxTokenKind.TOther _ -> 15) = 6 then let _g2 = Obj.magic (match _g with
-          | HxTokenKind.TKeyword __enum_param_66 -> __enum_param_66
-          | _ -> failwith "Unexpected enum parameter") in let actual = Obj.magic _g2 in if let __enum_eq_left_67 = actual in let __enum_eq_right_68 = expected in HxEnum.unbox_or_obj "HxKeyword" (Obj.repr __enum_eq_left_67) == HxEnum.unbox_or_obj "HxKeyword" (Obj.repr __enum_eq_right_68) then (
-          ignore (let __assign_69 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-            cur := __assign_69;
-            __assign_69
+          | HxTokenKind.TKeyword __enum_param_69 -> __enum_param_69
+          | _ -> failwith "Unexpected enum parameter") in let actual = Obj.magic _g2 in if let __enum_eq_left_70 = actual in let __enum_eq_right_71 = expected in HxEnum.unbox_or_obj "HxKeyword" (Obj.repr __enum_eq_left_70) == HxEnum.unbox_or_obj "HxKeyword" (Obj.repr __enum_eq_right_71) then (
+          ignore (let __assign_72 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+            cur := __assign_72;
+            __assign_72
           ));
-          let __assign_70 = true in (
-            tempResult := __assign_70;
-            __assign_70
+          let __assign_73 = true in (
+            tempResult := __assign_73;
+            __assign_73
           )
-        ) else let __assign_71 = false in (
-          tempResult := __assign_71;
-          __assign_71
-        ) else let __assign_72 = false in (
-          tempResult := __assign_72;
-          __assign_72
+        ) else let __assign_74 = false in (
+          tempResult := __assign_74;
+          __assign_74
+        ) else let __assign_75 = false in (
+          tempResult := __assign_75;
+          __assign_75
         ));
         !tempResult
       ) in let readIdentToken = fun () -> let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
@@ -102,49 +102,49 @@ let readScope = fun sourceFile -> (try let imports = Obj.magic (HxArray.create (
           | HxTokenKind.TDot -> 13
           | HxTokenKind.TComma -> 14
           | HxTokenKind.TOther _ -> 15) = 1 then let _g2 = (match _g with
-          | HxTokenKind.TIdent __enum_param_73 -> __enum_param_73
-          | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g2 : string) in let token = let __anon_74 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_74 "name" (Obj.repr name));
-          ignore (HxAnon.set __anon_74 "pos" (Obj.repr ((Obj.magic (!cur) : HxToken.t).pos)));
-          __anon_74
+          | HxTokenKind.TIdent __enum_param_76 -> __enum_param_76
+          | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g2 : string) in let token = let __anon_77 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_77 "name" (Obj.repr name));
+          ignore (HxAnon.set __anon_77 "pos" (Obj.repr ((Obj.magic (!cur) : HxToken.t).pos)));
+          __anon_77
         ) in (
-          ignore (let __assign_75 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-            cur := __assign_75;
-            __assign_75
+          ignore (let __assign_78 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+            cur := __assign_78;
+            __assign_78
           ));
-          let __assign_76 = Obj.magic token in (
-            tempResult1 := __assign_76;
-            __assign_76
+          let __assign_79 = Obj.magic token in (
+            tempResult1 := __assign_79;
+            __assign_79
           )
-        ) else let __assign_77 = Obj.magic (HxRuntime.hx_null) in (
-          tempResult1 := __assign_77;
-          __assign_77
+        ) else let __assign_80 = Obj.magic (HxRuntime.hx_null) in (
+          tempResult1 := __assign_80;
+          __assign_80
         ));
         Obj.magic (!tempResult1)
-      ) in let skipToSemicolon = fun () -> ignore (try ignore (let rec __while_loop_80 = fun () -> (
+      ) in let skipToSemicolon = fun () -> ignore (try ignore (let rec __while_loop_83 = fun () -> (
         ignore (let _g = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in match _g with
           | HxTokenKind.TEof -> Stdlib.raise (HxRuntime.Hx_return_void)
           | HxTokenKind.TSemicolon -> (
-            ignore (let __assign_79 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-              cur := __assign_79;
-              __assign_79
+            ignore (let __assign_82 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+              cur := __assign_82;
+              __assign_82
             ));
             Stdlib.raise (HxRuntime.Hx_return_void)
           )
-          | _ -> ignore (let __assign_78 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-            cur := __assign_78;
-            __assign_78
+          | _ -> ignore (let __assign_81 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+            cur := __assign_81;
+            __assign_81
           )));
-        __while_loop_80 ()
-      ) in __while_loop_80 ()) with
-        | HxRuntime.Hx_return_void -> ()) in let consumeImportEntry = let __callback_input_132 = fun isUsing -> ignore (try ignore (let first = readIdentToken () in (
+        __while_loop_83 ()
+      ) in __while_loop_83 ()) with
+        | HxRuntime.Hx_return_void -> ()) in let consumeImportEntry = let __callback_input_151 = fun isUsing -> ignore (try ignore (let first = let __typed_function_85 = readIdentToken in let __typed_argument_86 = () in (let __callable_raw_87 = Obj.repr __typed_function_85 in if Obj.is_block __callable_raw_87 && (Obj.tag __callable_raw_87 = Obj.closure_tag || Obj.tag __callable_raw_87 = Obj.infix_tag) then __typed_function_85 else invalid_arg "Cannot call null") __typed_argument_86 in (
         ignore (if first == Obj.magic (HxRuntime.hx_null) then (
-          ignore (let __call_callee_82 = skipToSemicolon in __call_callee_82 ());
+          ignore (let __call_callee_88 = skipToSemicolon in (let __callable_raw_89 = Obj.repr __call_callee_88 in if Obj.is_block __callable_raw_89 && (Obj.tag __callable_raw_89 = Obj.closure_tag || Obj.tag __callable_raw_89 = Obj.infix_tag) then __call_callee_88 else invalid_arg "Cannot call null") ());
           Stdlib.raise (HxRuntime.Hx_return_void)
         ) else ());
         let names = Obj.magic (HxArray.create ()) in (
-          ignore (let __array_receiver_83 = Obj.magic names in let __array_arg_0_84 = (Obj.obj (HxAnon.get first "name") : string) in HxArray.push __array_receiver_83 __array_arg_0_84);
-          let wildcard = ref false in let alias = ref (Obj.magic (HxRuntime.hx_null) : string) in let min = (Obj.magic (Obj.obj (HxAnon.get first "pos")) : HxPos.t).index in let max = ref (HxInt.add ((Obj.magic (Obj.obj (HxAnon.get first "pos")) : HxPos.t).index) (let __string_receiver_85 = Obj.obj (HxAnon.get first "name") in HxString.length __string_receiver_85)) in let scanningPath = ref true in (
+          ignore (let __array_receiver_90 = Obj.magic names in let __array_arg_0_91 = (Obj.obj (HxAnon.get first "name") : string) in HxArray.push __array_receiver_90 __array_arg_0_91);
+          let wildcard = ref false in let alias = ref (Obj.magic (HxRuntime.hx_null) : string) in let min = (Obj.magic (Obj.obj (HxAnon.get first "pos")) : HxPos.t).index in let max = ref (HxInt.add ((Obj.magic (Obj.obj (HxAnon.get first "pos")) : HxPos.t).index) (let __string_receiver_92 = Obj.obj (HxAnon.get first "name") in HxString.length __string_receiver_92)) in let scanningPath = ref true in (
             ignore (while !scanningPath do ignore (let _g = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in if (match _g with
               | HxTokenKind.TEof -> 0
               | HxTokenKind.TIdent _ -> 1
@@ -162,59 +162,59 @@ let readScope = fun sourceFile -> (try let imports = Obj.magic (HxArray.create (
               | HxTokenKind.TDot -> 13
               | HxTokenKind.TComma -> 14
               | HxTokenKind.TOther _ -> 15) = 13 then ignore ((
-              ignore (let __assign_86 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-                cur := __assign_86;
-                __assign_86
+              ignore (let __assign_93 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+                cur := __assign_93;
+                __assign_93
               ));
               let _g2 = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in match _g2 with
                 | HxTokenKind.TIdent _p0 -> ignore (let _g3 = (_p0 : string) in let name = (_g3 : string) in (
-                  ignore (let __array_receiver_88 = Obj.magic names in let __array_arg_0_89 = (name : string) in HxArray.push __array_receiver_88 __array_arg_0_89);
-                  ignore (let __assign_90 = HxInt.add ((Obj.magic ((Obj.magic (!cur) : HxToken.t).pos) : HxPos.t).index) (let __string_receiver_91 = name in HxString.length __string_receiver_91) in (
-                    max := __assign_90;
-                    __assign_90
+                  ignore (let __array_receiver_96 = Obj.magic names in let __array_arg_0_97 = (name : string) in HxArray.push __array_receiver_96 __array_arg_0_97);
+                  ignore (let __assign_98 = HxInt.add ((Obj.magic ((Obj.magic (!cur) : HxToken.t).pos) : HxPos.t).index) (let __string_receiver_99 = name in HxString.length __string_receiver_99) in (
+                    max := __assign_98;
+                    __assign_98
                   ));
-                  let __assign_92 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-                    cur := __assign_92;
-                    __assign_92
+                  let __assign_100 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+                    cur := __assign_100;
+                    __assign_100
                   )
                 ))
                 | HxTokenKind.TOther _p0 -> ignore (let _g3 = _p0 in let code = _g3 in if code = 42 then ignore ((
-                  ignore (let __assign_93 = true in (
-                    wildcard := __assign_93;
-                    __assign_93
+                  ignore (let __assign_101 = true in (
+                    wildcard := __assign_101;
+                    __assign_101
                   ));
-                  ignore (let __assign_94 = HxInt.add ((Obj.magic ((Obj.magic (!cur) : HxToken.t).pos) : HxPos.t).index) 1 in (
-                    max := __assign_94;
-                    __assign_94
+                  ignore (let __assign_102 = HxInt.add ((Obj.magic ((Obj.magic (!cur) : HxToken.t).pos) : HxPos.t).index) 1 in (
+                    max := __assign_102;
+                    __assign_102
                   ));
-                  ignore (let __assign_95 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-                    cur := __assign_95;
-                    __assign_95
+                  ignore (let __assign_103 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+                    cur := __assign_103;
+                    __assign_103
                   ));
-                  let __assign_96 = false in (
-                    scanningPath := __assign_96;
-                    __assign_96
+                  let __assign_104 = false in (
+                    scanningPath := __assign_104;
+                    __assign_104
                   )
                 )) else (
-                  ignore (let __call_callee_97 = skipToSemicolon in __call_callee_97 ());
+                  ignore (let __call_callee_105 = skipToSemicolon in (let __callable_raw_106 = Obj.repr __call_callee_105 in if Obj.is_block __callable_raw_106 && (Obj.tag __callable_raw_106 = Obj.closure_tag || Obj.tag __callable_raw_106 = Obj.infix_tag) then __call_callee_105 else invalid_arg "Cannot call null") ());
                   Stdlib.raise (HxRuntime.Hx_return_void)
                 ))
                 | _ -> (
-                  ignore (let __call_callee_87 = skipToSemicolon in __call_callee_87 ());
+                  ignore (let __call_callee_94 = skipToSemicolon in (let __callable_raw_95 = Obj.repr __call_callee_94 in if Obj.is_block __callable_raw_95 && (Obj.tag __callable_raw_95 = Obj.closure_tag || Obj.tag __callable_raw_95 = Obj.infix_tag) then __call_callee_94 else invalid_arg "Cannot call null") ());
                   Stdlib.raise (HxRuntime.Hx_return_void)
                 )
-            )) else ignore (let __assign_98 = false in (
-              scanningPath := __assign_98;
-              __assign_98
+            )) else ignore (let __assign_107 = false in (
+              scanningPath := __assign_107;
+              __assign_107
             ))) done);
-            ignore (if not (isUsing) && (acceptKeyword (Obj.magic (HxKeyword.KAs)) || acceptKeyword (Obj.magic (HxKeyword.KIn))) then ignore (let aliasToken = readIdentToken () in if aliasToken != Obj.magic (HxRuntime.hx_null) then ignore ((
-              ignore (let __assign_99 = Obj.magic (Obj.obj (HxAnon.get aliasToken "name") : string) in (
-                alias := __assign_99;
-                __assign_99
+            ignore (if not (isUsing) && ((let __typed_function_108 = acceptKeyword in let __typed_argument_109 = Obj.magic (HxKeyword.KAs) in (let __callable_raw_110 = Obj.repr __typed_function_108 in if Obj.is_block __callable_raw_110 && (Obj.tag __callable_raw_110 = Obj.closure_tag || Obj.tag __callable_raw_110 = Obj.infix_tag) then __typed_function_108 else invalid_arg "Cannot call null") __typed_argument_109) || (let __typed_function_111 = acceptKeyword in let __typed_argument_112 = Obj.magic (HxKeyword.KIn) in (let __callable_raw_113 = Obj.repr __typed_function_111 in if Obj.is_block __callable_raw_113 && (Obj.tag __callable_raw_113 = Obj.closure_tag || Obj.tag __callable_raw_113 = Obj.infix_tag) then __typed_function_111 else invalid_arg "Cannot call null") __typed_argument_112)) then ignore (let aliasToken = let __typed_function_114 = readIdentToken in let __typed_argument_115 = () in (let __callable_raw_116 = Obj.repr __typed_function_114 in if Obj.is_block __callable_raw_116 && (Obj.tag __callable_raw_116 = Obj.closure_tag || Obj.tag __callable_raw_116 = Obj.infix_tag) then __typed_function_114 else invalid_arg "Cannot call null") __typed_argument_115 in if aliasToken != Obj.magic (HxRuntime.hx_null) then ignore ((
+              ignore (let __assign_117 = Obj.magic (Obj.obj (HxAnon.get aliasToken "name") : string) in (
+                alias := __assign_117;
+                __assign_117
               ));
-              let __assign_100 = HxInt.add ((Obj.magic (Obj.obj (HxAnon.get aliasToken "pos")) : HxPos.t).index) (let __string_receiver_101 = Obj.obj (HxAnon.get aliasToken "name") in HxString.length __string_receiver_101) in (
-                max := __assign_100;
-                __assign_100
+              let __assign_118 = HxInt.add ((Obj.magic (Obj.obj (HxAnon.get aliasToken "pos")) : HxPos.t).index) (let __string_receiver_119 = Obj.obj (HxAnon.get aliasToken "name") in HxString.length __string_receiver_119) in (
+                max := __assign_118;
+                __assign_118
               )
             )) else ()) else ());
             ignore (let _g = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in if (match _g with
@@ -233,98 +233,98 @@ let readScope = fun sourceFile -> (try let imports = Obj.magic (HxArray.create (
               | HxTokenKind.TColon -> 12
               | HxTokenKind.TDot -> 13
               | HxTokenKind.TComma -> 14
-              | HxTokenKind.TOther _ -> 15) = 11 then ignore (let __assign_102 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-              cur := __assign_102;
-              __assign_102
-            )) else ignore (let __call_callee_103 = skipToSemicolon in __call_callee_103 ()));
+              | HxTokenKind.TOther _ -> 15) = 11 then ignore (let __assign_120 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+              cur := __assign_120;
+              __assign_120
+            )) else ignore (let __call_callee_121 = skipToSemicolon in (let __callable_raw_122 = Obj.repr __call_callee_121 in if Obj.is_block __callable_raw_122 && (Obj.tag __callable_raw_122 = Obj.closure_tag || Obj.tag __callable_raw_122 = Obj.infix_tag) then __call_callee_121 else invalid_arg "Cannot call null") ()));
             if isUsing then ignore (let tempNumber = ref (0 : int) in (
-              ignore (if min < 0 then let __assign_104 = 0 in (
-                tempNumber := __assign_104;
-                __assign_104
-              ) else let __assign_105 = min in (
-                tempNumber := __assign_105;
-                __assign_105
+              ignore (if min < 0 then let __assign_123 = 0 in (
+                tempNumber := __assign_123;
+                __assign_123
+              ) else let __assign_124 = min in (
+                tempNumber := __assign_124;
+                __assign_124
               ));
               let tempNumber1 = ref (0 : int) in (
-                ignore (if !max < min then let __assign_106 = min in (
-                  tempNumber1 := __assign_106;
-                  __assign_106
-                ) else let __assign_107 = !max in (
-                  tempNumber1 := __assign_107;
-                  __assign_107
+                ignore (if !max < min then let __assign_125 = min in (
+                  tempNumber1 := __assign_125;
+                  __assign_125
+                ) else let __assign_126 = !max in (
+                  tempNumber1 := __assign_126;
+                  __assign_126
                 ));
-                let __array_receiver_108 = Obj.magic usings in let __array_arg_0_109 = let __anonymous_value_110 = HxAnon.create () in (
-                  let __anonymous_field_value_111 = HxArray.join names "." (fun x -> x) in ignore (HxAnon.set __anonymous_value_110 "path" (Obj.repr __anonymous_field_value_111));
-                  let __anonymous_field_value_112 = sourceFile in ignore (HxAnon.set __anonymous_value_110 "file" (Obj.repr __anonymous_field_value_112));
-                  let __anonymous_field_value_113 = !tempNumber in ignore (HxAnon.set __anonymous_value_110 "min" (Obj.repr __anonymous_field_value_113));
-                  let __anonymous_field_value_114 = !tempNumber1 in ignore (HxAnon.set __anonymous_value_110 "max" (Obj.repr __anonymous_field_value_114));
-                  __anonymous_value_110
-                ) in HxArray.push __array_receiver_108 __array_arg_0_109
+                let __array_receiver_127 = Obj.magic usings in let __array_arg_0_128 = let __anonymous_value_129 = HxAnon.create () in (
+                  let __anonymous_field_value_130 = HxArray.join names "." (HxString.toStdString) in ignore (HxAnon.set __anonymous_value_129 "path" (Obj.repr __anonymous_field_value_130));
+                  let __anonymous_field_value_131 = sourceFile in ignore (HxAnon.set __anonymous_value_129 "file" (Obj.repr __anonymous_field_value_131));
+                  let __anonymous_field_value_132 = !tempNumber in ignore (HxAnon.set __anonymous_value_129 "min" (Obj.repr __anonymous_field_value_132));
+                  let __anonymous_field_value_133 = !tempNumber1 in ignore (HxAnon.set __anonymous_value_129 "max" (Obj.repr __anonymous_field_value_133));
+                  __anonymous_value_129
+                ) in HxArray.push __array_receiver_127 __array_arg_0_128
               )
             )) else ignore (let tempString = ref (HxString.hx_null_string : string) in (
-              ignore (if !wildcard then let __assign_115 = "all" in (
-                tempString := __assign_115;
-                __assign_115
-              ) else if !alias == Obj.magic (HxRuntime.hx_null) then let __assign_116 = "normal" in (
-                tempString := __assign_116;
-                __assign_116
-              ) else let __assign_117 = "alias" in (
-                tempString := __assign_117;
-                __assign_117
+              ignore (if !wildcard then let __assign_134 = "all" in (
+                tempString := __assign_134;
+                __assign_134
+              ) else if !alias == Obj.magic (HxRuntime.hx_null) then let __assign_135 = "normal" in (
+                tempString := __assign_135;
+                __assign_135
+              ) else let __assign_136 = "alias" in (
+                tempString := __assign_136;
+                __assign_136
               ));
               let tempNumber2 = ref (0 : int) in (
-                ignore (if min < 0 then let __assign_118 = 0 in (
-                  tempNumber2 := __assign_118;
-                  __assign_118
-                ) else let __assign_119 = min in (
-                  tempNumber2 := __assign_119;
-                  __assign_119
+                ignore (if min < 0 then let __assign_137 = 0 in (
+                  tempNumber2 := __assign_137;
+                  __assign_137
+                ) else let __assign_138 = min in (
+                  tempNumber2 := __assign_138;
+                  __assign_138
                 ));
                 let tempNumber3 = ref (0 : int) in (
-                  ignore (if !max < min then let __assign_120 = min in (
-                    tempNumber3 := __assign_120;
-                    __assign_120
-                  ) else let __assign_121 = !max in (
-                    tempNumber3 := __assign_121;
-                    __assign_121
+                  ignore (if !max < min then let __assign_139 = min in (
+                    tempNumber3 := __assign_139;
+                    __assign_139
+                  ) else let __assign_140 = !max in (
+                    tempNumber3 := __assign_140;
+                    __assign_140
                   ));
-                  let __array_receiver_122 = Obj.magic imports in let __array_arg_0_123 = let __anonymous_value_124 = HxAnon.create () in (
-                    let __anonymous_field_value_125 = HxArray.join names "." (fun x -> x) in ignore (HxAnon.set __anonymous_value_124 "path" (Obj.repr __anonymous_field_value_125));
-                    let __anonymous_field_value_126 = !tempString in ignore (HxAnon.set __anonymous_value_124 "mode" (Obj.repr __anonymous_field_value_126));
-                    let __anonymous_field_value_127 = !alias in ignore (HxAnon.set __anonymous_value_124 "alias" (Obj.repr __anonymous_field_value_127));
-                    let __anonymous_field_value_128 = sourceFile in ignore (HxAnon.set __anonymous_value_124 "file" (Obj.repr __anonymous_field_value_128));
-                    let __anonymous_field_value_129 = !tempNumber2 in ignore (HxAnon.set __anonymous_value_124 "min" (Obj.repr __anonymous_field_value_129));
-                    let __anonymous_field_value_130 = !tempNumber3 in ignore (HxAnon.set __anonymous_value_124 "max" (Obj.repr __anonymous_field_value_130));
-                    __anonymous_value_124
-                  ) in HxArray.push __array_receiver_122 __array_arg_0_123
+                  let __array_receiver_141 = Obj.magic imports in let __array_arg_0_142 = let __anonymous_value_143 = HxAnon.create () in (
+                    let __anonymous_field_value_144 = HxArray.join names "." (HxString.toStdString) in ignore (HxAnon.set __anonymous_value_143 "path" (Obj.repr __anonymous_field_value_144));
+                    let __anonymous_field_value_145 = !tempString in ignore (HxAnon.set __anonymous_value_143 "mode" (Obj.repr __anonymous_field_value_145));
+                    let __anonymous_field_value_146 = !alias in ignore (HxAnon.set __anonymous_value_143 "alias" (Obj.repr __anonymous_field_value_146));
+                    let __anonymous_field_value_147 = sourceFile in ignore (HxAnon.set __anonymous_value_143 "file" (Obj.repr __anonymous_field_value_147));
+                    let __anonymous_field_value_148 = !tempNumber2 in ignore (HxAnon.set __anonymous_value_143 "min" (Obj.repr __anonymous_field_value_148));
+                    let __anonymous_field_value_149 = !tempNumber3 in ignore (HxAnon.set __anonymous_value_143 "max" (Obj.repr __anonymous_field_value_149));
+                    __anonymous_value_143
+                  ) in HxArray.push __array_receiver_141 __array_arg_0_142
                 )
               )
             ))
           )
         )
       )) with
-        | HxRuntime.Hx_return_void -> ()) in let __callable_origin_133 = __callback_input_132 in (__callable_origin_133, Obj.repr (ref ())) in (
-        ignore (if acceptKeyword (Obj.magic (HxKeyword.KPackage)) then ignore (let packageDone = ref false in while not (!packageDone) do ignore (let _g = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in match _g with
-          | HxTokenKind.TEof -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_135 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_135 "imports" (Obj.repr imports));
-            ignore (HxAnon.set __anon_135 "usings" (Obj.repr usings));
-            __anon_135
+        | HxRuntime.Hx_return_void -> ()) in let __callable_origin_152 = __callback_input_151 in (__callable_origin_152, Obj.repr (ref ())) in (
+        ignore (if let __typed_function_153 = acceptKeyword in let __typed_argument_154 = Obj.magic (HxKeyword.KPackage) in (let __callable_raw_155 = Obj.repr __typed_function_153 in if Obj.is_block __callable_raw_155 && (Obj.tag __callable_raw_155 = Obj.closure_tag || Obj.tag __callable_raw_155 = Obj.infix_tag) then __typed_function_153 else invalid_arg "Cannot call null") __typed_argument_154 then ignore (let packageDone = ref false in while not (!packageDone) do ignore (let _g = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in match _g with
+          | HxTokenKind.TEof -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_157 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_157 "imports" (Obj.repr imports));
+            ignore (HxAnon.set __anon_157 "usings" (Obj.repr usings));
+            __anon_157
           ))))
           | HxTokenKind.TSemicolon -> ignore ((
-            ignore (let __assign_136 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-              cur := __assign_136;
-              __assign_136
+            ignore (let __assign_158 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+              cur := __assign_158;
+              __assign_158
             ));
-            let __assign_137 = true in (
-              packageDone := __assign_137;
-              __assign_137
+            let __assign_159 = true in (
+              packageDone := __assign_159;
+              __assign_159
             )
           ))
-          | _ -> ignore (let __assign_134 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-            cur := __assign_134;
-            __assign_134
+          | _ -> ignore (let __assign_156 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+            cur := __assign_156;
+            __assign_156
           ))) done) else ());
-        let rec __while_loop_147 = fun () -> (
+        let rec __while_loop_169 = fun () -> (
           ignore (let _g = Obj.magic ((Obj.magic (!cur) : HxToken.t).kind) in if (match _g with
             | HxTokenKind.TEof -> 0
             | HxTokenKind.TIdent _ -> 1
@@ -342,38 +342,38 @@ let readScope = fun sourceFile -> (try let imports = Obj.magic (HxArray.create (
             | HxTokenKind.TDot -> 13
             | HxTokenKind.TComma -> 14
             | HxTokenKind.TOther _ -> 15) = 6 then ignore (let _g2 = Obj.magic (match _g with
-            | HxTokenKind.TKeyword __enum_param_138 -> __enum_param_138
+            | HxTokenKind.TKeyword __enum_param_160 -> __enum_param_160
             | _ -> failwith "Unexpected enum parameter") in match _g2 with
             | HxKeyword.KImport -> ignore ((
-              ignore (let __assign_140 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-                cur := __assign_140;
-                __assign_140
+              ignore (let __assign_162 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+                cur := __assign_162;
+                __assign_162
               ));
-              let __call_callee_141 = consumeImportEntry in let __call_arg_0_142 = false in Stdlib.fst __call_callee_141 __call_arg_0_142
+              let __call_callee_163 = consumeImportEntry in let __call_arg_0_164 = false in Stdlib.fst __call_callee_163 __call_arg_0_164
             ))
             | HxKeyword.KUsing -> ignore ((
-              ignore (let __assign_143 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
-                cur := __assign_143;
-                __assign_143
+              ignore (let __assign_165 = Obj.magic (HxLexer.next (Obj.magic lexer) ()) in (
+                cur := __assign_165;
+                __assign_165
               ));
-              let __call_callee_144 = consumeImportEntry in let __call_arg_0_145 = true in Stdlib.fst __call_callee_144 __call_arg_0_145
+              let __call_callee_166 = consumeImportEntry in let __call_arg_0_167 = true in Stdlib.fst __call_callee_166 __call_arg_0_167
             ))
-            | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_139 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_139 "imports" (Obj.repr imports));
-              ignore (HxAnon.set __anon_139 "usings" (Obj.repr usings));
-              __anon_139
-            ))))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_146 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_146 "imports" (Obj.repr imports));
-            ignore (HxAnon.set __anon_146 "usings" (Obj.repr usings));
-            __anon_146
+            | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_161 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_161 "imports" (Obj.repr imports));
+              ignore (HxAnon.set __anon_161 "usings" (Obj.repr usings));
+              __anon_161
+            ))))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_168 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_168 "imports" (Obj.repr imports));
+            ignore (HxAnon.set __anon_168 "usings" (Obj.repr usings));
+            __anon_168
           )))));
-          __while_loop_147 ()
-        ) in __while_loop_147 ()
+          __while_loop_169 ()
+        ) in __while_loop_169 ()
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_148 -> (Obj.obj __ret_148 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_170 -> (Obj.obj __ret_170 : Obj.t) : Obj.t)
 
 let encodePayloadFromSourceFile = fun (sourceFile : string) -> (let scope = readScope (sourceFile : string) in let imports = Obj.magic (Obj.obj (HxAnon.get scope "imports")) in let parts = Obj.magic (HxArray.create ()) in (
   ignore (let __array_receiver_1 = Obj.magic parts in let __array_arg_0_2 = (let __call_arg_0_3 = "c" in let __call_arg_1_4 = string_of_int (HxArray.length imports) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_3 __call_arg_1_4 : string) in HxArray.push __array_receiver_1 __array_arg_0_2);
@@ -389,7 +389,7 @@ let encodePayloadFromSourceFile = fun (sourceFile : string) -> (let scope = read
       ignore (let __array_receiver_25 = Obj.magic parts in let __array_arg_0_26 = (let __call_arg_0_27 = "ma" ^ string_of_int i in let __call_arg_1_28 = string_of_int (Obj.obj (HxAnon.get entry "max")) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_27 __call_arg_1_28 : string) in HxArray.push __array_receiver_25 __array_arg_0_26);
       if Obj.obj (HxAnon.get entry "alias") != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_29 = Obj.magic parts in let __array_arg_0_30 = (let __call_arg_0_31 = "a" ^ string_of_int i in let __call_arg_1_32 = Obj.obj (HxAnon.get entry "alias") in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_31 __call_arg_1_32 : string) in HxArray.push __array_receiver_29 __array_arg_0_30) else ()
     )) done);
-    HxArray.join parts " " (fun x -> x)
+    HxArray.join parts " " (HxString.toStdString)
   )
 ) : string)
 
@@ -405,6 +405,6 @@ let encodeUsingsPayloadFromSourceFile = fun (sourceFile : string) -> (let scope 
       ignore (let __array_receiver_49 = Obj.magic parts in let __array_arg_0_50 = (let __call_arg_0_51 = "mi" ^ string_of_int i in let __call_arg_1_52 = string_of_int (Obj.obj (HxAnon.get entry "min")) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_51 __call_arg_1_52 : string) in HxArray.push __array_receiver_49 __array_arg_0_50);
       let __array_receiver_53 = Obj.magic parts in let __array_arg_0_54 = (let __call_arg_0_55 = "ma" ^ string_of_int i in let __call_arg_1_56 = string_of_int (Obj.obj (HxAnon.get entry "max")) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_55 __call_arg_1_56 : string) in HxArray.push __array_receiver_53 __array_arg_0_54
     )) done);
-    HxArray.join parts " " (fun x -> x)
+    HxArray.join parts " " (HxString.toStdString)
   )
 ) : string)

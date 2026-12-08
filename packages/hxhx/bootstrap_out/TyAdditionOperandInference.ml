@@ -19,29 +19,29 @@ let constrain = fun input -> let inference = Obj.magic (TyFunctionEnv.getInferen
   ignore (if leftUnknown && rightUnknown then let __assign_3 = Obj.magic (Obj.magic (TyType.fromHintText ("Int" : string))) in (
     tempMaybeMaybeTyType := __assign_3;
     __assign_3
-  ) else if leftUnknown then let __assign_4 = Obj.magic (Obj.magic (primitivePeer (Obj.magic (Obj.obj (HxAnon.get input "rightType"))))) in (
+  ) else if leftUnknown then let __assign_4 = Obj.magic (Obj.magic (let __typed_function_5 = primitivePeer in let __typed_argument_6 = Obj.magic (Obj.obj (HxAnon.get input "rightType")) in (let __callable_raw_7 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_7 && (Obj.tag __callable_raw_7 = Obj.closure_tag || Obj.tag __callable_raw_7 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6)) in (
     tempMaybeMaybeTyType := __assign_4;
     __assign_4
-  ) else if rightUnknown then let __assign_5 = Obj.magic (Obj.magic (primitivePeer (Obj.magic (Obj.obj (HxAnon.get input "leftType"))))) in (
-    tempMaybeMaybeTyType := __assign_5;
-    __assign_5
-  ) else let __assign_6 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempMaybeMaybeTyType := __assign_6;
-    __assign_6
+  ) else if rightUnknown then let __assign_8 = Obj.magic (Obj.magic (let __typed_function_9 = primitivePeer in let __typed_argument_10 = Obj.magic (Obj.obj (HxAnon.get input "leftType")) in (let __callable_raw_11 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10)) in (
+    tempMaybeMaybeTyType := __assign_8;
+    __assign_8
+  ) else let __assign_12 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempMaybeMaybeTyType := __assign_12;
+    __assign_12
   ));
   let expected = Obj.magic (!tempMaybeMaybeTyType) in (
     ignore (if expected != Obj.magic (HxRuntime.hx_null) then ignore (let sources = Obj.magic (HxArray.create ()) in (
-      ignore (if leftUnknown then ignore (let __array_receiver_7 = Obj.magic sources in let __array_arg_0_8 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left"))) in HxArray.push __array_receiver_7 __array_arg_0_8) else ());
-      ignore (if rightUnknown then ignore (let __array_receiver_9 = Obj.magic sources in let __array_arg_0_10 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))) in HxArray.push __array_receiver_9 __array_arg_0_10) else ());
-      if not (TyFunctionInference.constrain (Obj.magic inference) (Obj.magic sources) (Obj.magic (let __array_receiver_11 = Obj.magic sources in let __array_arg_0_12 = fun _hx -> (
+      ignore (if leftUnknown then ignore (let __array_receiver_13 = Obj.magic sources in let __array_arg_0_14 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left"))) in HxArray.push __array_receiver_13 __array_arg_0_14) else ());
+      ignore (if rightUnknown then ignore (let __array_receiver_15 = Obj.magic sources in let __array_arg_0_16 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))) in HxArray.push __array_receiver_15 __array_arg_0_16) else ());
+      if not (TyFunctionInference.constrain (Obj.magic inference) (Obj.magic sources) (Obj.magic (let __array_receiver_17 = Obj.magic sources in let __array_arg_0_18 = fun _hx -> (
         ignore _hx;
         expected
-      ) in HxArray.map __array_receiver_11 __array_arg_0_12)) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) (Obj.magic (Obj.obj (HxAnon.get input "index")))) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) ("addition operands conflict with their inferred types" : string))) ["Dynamic"] else ()
+      ) in HxArray.map __array_receiver_17 __array_arg_0_18)) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) (Obj.magic (Obj.obj (HxAnon.get input "index")))) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) ("addition operands conflict with their inferred types" : string))) ["Dynamic"] else ()
     )) else ());
-    let __anon_13 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_13 "left" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
-      ignore (HxAnon.set __anon_13 "right" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
-      __anon_13
+    let __anon_19 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_19 "left" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
+      ignore (HxAnon.set __anon_19 "right" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
+      __anon_19
     )
   )
 )

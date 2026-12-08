@@ -85,15 +85,15 @@ let finish = fun self (requestSucceeded : bool) -> ignore (ignore (try ignore ((
   ignore (if (Obj.magic self : t).finished then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   ignore (if requestSucceeded then ignore ((
     ignore (prepareFinish (Obj.magic self) true);
-    if (Obj.magic self : t).stagedSnapshot != Obj.magic (HxRuntime.hx_null) then ignore ((Obj.magic self : t).publishCallback ((Obj.magic self : t).invocationIdentity : string) (Obj.magic ((Obj.magic self : t).stagedSnapshot))) else ()
+    if (Obj.magic self : t).stagedSnapshot != Obj.magic (HxRuntime.hx_null) then ignore (let __typed_function_19 = (Obj.magic self : t).publishCallback in let __typed_argument_20 = ((Obj.magic self : t).invocationIdentity : string) in let __typed_argument_21 = Obj.magic ((Obj.magic self : t).stagedSnapshot) in (let __callable_raw_22 = Obj.repr __typed_function_19 in if Obj.is_block __callable_raw_22 && (Obj.tag __callable_raw_22 = Obj.closure_tag || Obj.tag __callable_raw_22 = Obj.infix_tag) then __typed_function_19 else invalid_arg "Cannot call null") __typed_argument_20 __typed_argument_21) else ()
   )) else ());
-  ignore (let __assign_19 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    (Obj.magic self : t).stagedSnapshot <- __assign_19;
-    __assign_19
+  ignore (let __assign_23 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    (Obj.magic self : t).stagedSnapshot <- __assign_23;
+    __assign_23
   ));
-  let __place_receiver_20 = self in let __place_rhs_21 = true in (
-    (__place_receiver_20 : t).finished <- __place_rhs_21;
-    __place_rhs_21
+  let __place_receiver_24 = self in let __place_rhs_25 = true in (
+    (__place_receiver_24 : t).finished <- __place_rhs_25;
+    __place_rhs_25
   )
 )) with
   | HxRuntime.Hx_return_void -> ()))

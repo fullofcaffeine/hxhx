@@ -42,7 +42,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
         ignore (if (Obj.magic origin : CompilerModuleOrigin.t).selectedClassPathIndex >= HxArray.length roots then HxType.hx_throw_typed_rtti (Obj.repr "feature source classification has no selected classpath slot") ["Dynamic"] else ());
         let selected = let __call_arg_0_10 = Haxe_io_Path.join (Obj.magic (let __represented_array_11 = HxArray.create () in let __represented_array_element_0_12 = let __array_read_receiver_13 = roots in let __array_read_index_14 = (Obj.magic origin : CompilerModuleOrigin.t).selectedClassPathIndex in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14 in (
           ignore (HxArray.push __represented_array_11 __represented_array_element_0_12);
-          let __represented_array_element_1_15 = let __string_part_18 = HxString.toStdString (HxArray.join (let __string_receiver_16 = (Obj.magic origin : CompilerModuleOrigin.t).sourceModulePath in let __string_argument_0_17 = "." in HxString.split __string_receiver_16 __string_argument_0_17) "/" (fun x -> x)) in let __string_part_19 = ".hx" in __string_part_18 ^ __string_part_19 in (
+          let __represented_array_element_1_15 = let __string_part_18 = HxString.toStdString (HxArray.join (let __string_receiver_16 = (Obj.magic origin : CompilerModuleOrigin.t).sourceModulePath in let __string_argument_0_17 = "." in HxString.split __string_receiver_16 __string_argument_0_17) "/" (HxString.toStdString)) in let __string_part_19 = ".hx" in __string_part_18 ^ __string_part_19 in (
             ignore (HxArray.push __represented_array_11 __represented_array_element_1_15);
             __represented_array_11
           )

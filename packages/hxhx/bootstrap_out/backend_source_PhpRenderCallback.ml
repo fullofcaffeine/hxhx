@@ -6,5 +6,5 @@ let __reflaxe_ocaml__ = ()
 
 let withPhpPreferredEnum = fun (enumName : string) (f : unit -> 'hx_result) -> (
   ignore enumName;
-  f ()
+  let __typed_function_1 = f in let __typed_argument_2 = () in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2
 )

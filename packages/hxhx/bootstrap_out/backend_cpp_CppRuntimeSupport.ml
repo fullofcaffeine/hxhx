@@ -58,7 +58,7 @@ let byteVectorLiteral = fun data -> (try (
       ignore (_g := __new_13);
       __old_12
     ) in let __array_receiver_14 = Obj.magic values in let __array_arg_0_15 = (string_of_int (let __bytes_access_receiver_16 = data in let __bytes_access_arg_0_17 = i in HxBytes.get __bytes_access_receiver_16 __bytes_access_arg_0_17) : string) in HxArray.push __array_receiver_14 __array_arg_0_15) done);
-    let __string_part_18 = "std::vector<int>{" in let __string_part_19 = HxString.toStdString (HxArray.join values ", " (fun x -> x)) in let __string_part_20 = "}" in (__string_part_18 ^ __string_part_19) ^ __string_part_20
+    let __string_part_18 = "std::vector<int>{" in let __string_part_19 = HxString.toStdString (HxArray.join values ", " (HxString.toStdString)) in let __string_part_20 = "}" in (__string_part_18 ^ __string_part_19) ^ __string_part_20
   )
 ) with
   | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : string) : string)
@@ -6476,8 +6476,8 @@ let eRegSupportLines = fun includeMatchedPosStruct -> let includeMatchedPosStruc
         )
       )
     )
-  )) "\n" (fun x -> x) : string) in HxArray.push __array_receiver_2096 __array_arg_0_2097);
-  let __string_receiver_2232 = HxArray.join lines "\n" (fun x -> x) in let __string_argument_0_2233 = "\n" in HxString.split __string_receiver_2232 __string_argument_0_2233
+  )) "\n" (HxString.toStdString) : string) in HxArray.push __array_receiver_2096 __array_arg_0_2097);
+  let __string_receiver_2232 = HxArray.join lines "\n" (HxString.toStdString) in let __string_argument_0_2233 = "\n" in HxString.split __string_receiver_2232 __string_argument_0_2233
 )
 
 let compareLines = fun () -> let __represented_array_2234 = HxArray.create () in let __represented_array_element_0_2235 = "template<typename L, typename R>" in (

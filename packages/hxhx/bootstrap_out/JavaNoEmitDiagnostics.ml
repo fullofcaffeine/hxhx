@@ -60,7 +60,7 @@ let javaRawOverloadSignature = fun fn -> let parts = Obj.magic (HxArray.create (
     ));
     let __array_receiver_178 = Obj.magic parts in let __array_arg_0_179 = (let __call_arg_0_180 = HxFunctionArg.getTypeHint (Obj.magic arg) in StringTools.trim __call_arg_0_180 : string) in HxArray.push __array_receiver_178 __array_arg_0_179
   )) done);
-  HxArray.join parts "," (fun x -> x)
+  HxArray.join parts "," (HxString.toStdString)
 )
 
 let javaErasedOverloadArg = fun (typeHint : string) -> (try let tempString = ref (HxString.hx_null_string : string) in (
@@ -87,7 +87,7 @@ let javaErasedOverloadSignature = fun fn -> let parts = Obj.magic (HxArray.creat
     ));
     let __array_receiver_185 = Obj.magic parts in let __array_arg_0_186 = (let __call_arg_0_187 = let __call_arg_0_188 = HxFunctionArg.getTypeHint (Obj.magic arg) in StringTools.trim __call_arg_0_188 in javaErasedOverloadArg __call_arg_0_187 : string) in HxArray.push __array_receiver_185 __array_arg_0_186
   )) done);
-  HxArray.join parts "," (fun x -> x)
+  HxArray.join parts "," (HxString.toStdString)
 )
 
 let hasEarlierDifferentRawSignature = fun seen rawSig -> (try let _g = ref 0 in (
@@ -120,7 +120,7 @@ let renderOverloadCollisions = fun filePath collisions -> let file = let __call_
       let __array_receiver_223 = Obj.magic lines in let __array_arg_0_224 = (let __string_part_225 = HxString.toStdString (renderOverloadSpan (file : string) (Obj.obj (HxAnon.get collision "secondary"))) in let __string_part_226 = " : ... The second field is declared here" in __string_part_225 ^ __string_part_226 : string) in HxArray.push __array_receiver_223 __array_arg_0_224
     )
   )) done);
-  HxArray.join lines "\n" (fun x -> x)
+  HxArray.join lines "\n" (HxString.toStdString)
 )
 
 let cleanJavaNoEmitWord = fun (word : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
@@ -252,7 +252,7 @@ let compactArgs = fun (args : string) -> (try let tempString = ref (HxString.hx_
         ));
         let __array_receiver_374 = Obj.magic parts in let __array_arg_0_375 = (let __call_arg_0_376 = let __call_arg_0_377 = part in StringTools.trim __call_arg_0_377 in let __call_arg_1_378 = " " in let __call_arg_2_379 = "" in StringTools.replace __call_arg_0_376 __call_arg_1_378 __call_arg_2_379 : string) in HxArray.push __array_receiver_374 __array_arg_0_375
       )) done);
-      HxArray.join parts "," (fun x -> x)
+      HxArray.join parts "," (HxString.toStdString)
     )
   )
 ) with
@@ -642,7 +642,7 @@ let renderMissingAbstractOverloads = fun filePath cls superName missing -> let f
         ));
         let __array_receiver_460 = Obj.magic lines in let __array_arg_0_461 = (let __string_part_462 = HxString.toStdString file in let __string_part_463 = ":" in let __string_part_464 = HxString.toStdString (string_of_int (Obj.obj (HxAnon.get req "line"))) in let __string_part_465 = ": characters " in let __string_part_466 = HxString.toStdString (string_of_int (Obj.obj (HxAnon.get req "column"))) in let __string_part_467 = "-" in let __string_part_468 = HxString.toStdString (string_of_int (Obj.obj (HxAnon.get req "endColumn"))) in let __string_part_469 = " : ... " in let __string_part_470 = HxString.toStdString (Obj.obj (HxAnon.get req "signature")) in (((((((__string_part_462 ^ __string_part_463) ^ __string_part_464) ^ __string_part_465) ^ __string_part_466) ^ __string_part_467) ^ __string_part_468) ^ __string_part_469) ^ __string_part_470 : string) in HxArray.push __array_receiver_460 __array_arg_0_461
       )) done);
-      HxArray.join lines "\n" (fun x -> x)
+      HxArray.join lines "\n" (HxString.toStdString)
     )
   )
 )

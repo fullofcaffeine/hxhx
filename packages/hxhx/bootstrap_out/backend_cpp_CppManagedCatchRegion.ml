@@ -27,37 +27,37 @@ let requireSource = fun owner source -> ignore (match source with
       | Backend_cpp_CppManagedRootedExpression.FieldInitializer _ -> 1) = 0 then let _g2 = Obj.magic (match owner with
       | Backend_cpp_CppManagedRootedExpression.CallableBody __enum_param_1 -> __enum_param_1
       | _ -> failwith "Unexpected enum parameter") in let access = Obj.magic _g2 in (
-      ignore ((Obj.obj (HxAnon.get ((Obj.magic access : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) (Obj.magic ((Obj.magic access : Backend_cpp_CppManagedLocalAccess.t).owner)));
+      ignore (let __typed_function_2 = (Obj.obj (HxAnon.get ((Obj.magic access : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) in let __typed_argument_3 = Obj.magic ((Obj.magic access : Backend_cpp_CppManagedLocalAccess.t).owner) in (let __callable_raw_4 = Obj.repr __typed_function_2 in if Obj.is_block __callable_raw_4 && (Obj.tag __callable_raw_4 = Obj.closure_tag || Obj.tag __callable_raw_4 = Obj.infix_tag) then __typed_function_2 else invalid_arg "Cannot call null") __typed_argument_3);
       let _g3 = Obj.magic ((Obj.magic access : Backend_cpp_CppManagedLocalAccess.t).owner) in if (match _g3 with
         | Backend_cpp_CppManagedFunctionOwner.Root _ -> 0
         | Backend_cpp_CppManagedFunctionOwner.Closure _ -> 1) = 0 then let _g4 = Obj.magic (match _g3 with
-        | Backend_cpp_CppManagedFunctionOwner.Root __enum_param_2 -> __enum_param_2
-        | _ -> failwith "Unexpected enum parameter") in let projection = Obj.magic _g4 in let __assign_3 = Obj.magic projection in (
-        tempTypedBackendFunctionProjection := __assign_3;
-        __assign_3
+        | Backend_cpp_CppManagedFunctionOwner.Root __enum_param_5 -> __enum_param_5
+        | _ -> failwith "Unexpected enum parameter") in let projection = Obj.magic _g4 in let __assign_6 = Obj.magic projection in (
+        tempTypedBackendFunctionProjection := __assign_6;
+        __assign_6
       ) else HxType.hx_throw_typed_rtti (Obj.repr "managed statement catch requires its root function") ["Dynamic"]
     ) else HxType.hx_throw_typed_rtti (Obj.repr "managed statement catch requires its root function") ["Dynamic"]);
     let projection = Obj.magic (!tempTypedBackendFunctionProjection) in let found = ref false in let visit = ref (Obj.magic (HxRuntime.hx_null) : HxStmt.hxstmt -> unit) in (
-      ignore (let __assign_4 = Obj.magic (fun candidate -> ignore ((
-        ignore (if let __enum_eq_left_5 = candidate in let __enum_eq_right_6 = node in HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_left_5) == HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_right_6) then ignore (let __assign_7 = true in (
-          found := __assign_7;
-          __assign_7
+      ignore (let __assign_7 = Obj.magic (fun candidate -> ignore ((
+        ignore (if let __enum_eq_left_8 = candidate in let __enum_eq_right_9 = node in HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_left_8) == HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_right_9) then ignore (let __assign_10 = true in (
+          found := __assign_10;
+          __assign_10
         )) else ());
         TypedBackendSourceWalk.statementChildren (Obj.magic candidate) (fun _hx -> (
           ignore _hx;
           ignore ()
         )) (!visit)
       ))) in (
-        visit := __assign_4;
-        __assign_4
+        visit := __assign_7;
+        __assign_7
       ));
       let _g2 = ref 0 in let _g1 = Obj.magic (TypedBackendFunctionProjection.getBody (Obj.magic projection) ()) in (
-        ignore (while !_g2 < HxArray.length _g1 do ignore (let candidate = Obj.magic (let __array_read_receiver_8 = _g1 in let __array_read_index_9 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_8) __array_read_index_9) in (
-          ignore (let __old_10 = !_g2 in let __new_11 = HxInt.add __old_10 1 in (
-            ignore (_g2 := __new_11);
-            __new_11
+        ignore (while !_g2 < HxArray.length _g1 do ignore (let candidate = Obj.magic (let __array_read_receiver_11 = _g1 in let __array_read_index_12 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12) in (
+          ignore (let __old_13 = !_g2 in let __new_14 = HxInt.add __old_13 1 in (
+            ignore (_g2 := __new_14);
+            __new_14
           ));
-          (!visit) (Obj.magic candidate)
+          let __typed_function_15 = !visit in let __typed_argument_16 = Obj.magic candidate in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16
         )) done);
         if not (!found) then HxType.hx_throw_typed_rtti (Obj.repr "managed catch is not an exact statement in its projection") ["Dynamic"] else ()
       )
@@ -68,10 +68,10 @@ let requireSource = fun owner source -> ignore (match source with
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> ignore (let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in (
       ignore (TypedBackendFieldInitializerProjection.assertCurrent (Obj.magic projection) ());
       let found = ref false in let visit = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr -> unit) in (
-        ignore (let __assign_12 = Obj.magic (fun candidate -> ignore ((
-          ignore (if let __enum_eq_left_13 = candidate in let __enum_eq_right_14 = node in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_13) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_14) then ignore (let __assign_15 = true in (
-            found := __assign_15;
-            __assign_15
+        ignore (let __assign_18 = Obj.magic (fun candidate -> ignore ((
+          ignore (if let __enum_eq_left_19 = candidate in let __enum_eq_right_20 = node in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_19) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_20) then ignore (let __assign_21 = true in (
+            found := __assign_21;
+            __assign_21
           )) else ());
           let tempBool = ref (false : bool) in (
             ignore (if (match candidate with
@@ -81,7 +81,7 @@ let requireSource = fun owner source -> ignore (match source with
               | HxExpr.ELoweredControl (_, _, _, _) -> 3
               | HxExpr.ENull -> 4
               | HxExpr.EBool _ -> 5
-              | HxExpr.EString _ -> 6
+              | HxExpr.EString (_, _) -> 6
               | HxExpr.EInt _ -> 7
               | HxExpr.EFloat _ -> 8
               | HxExpr.EEnumValue _ -> 9
@@ -96,7 +96,7 @@ let requireSource = fun owner source -> ignore (match source with
               | HxExpr.ELambda (_, _, _) -> 18
               | HxExpr.ETryCatchRaw _ -> 19
               | HxExpr.ESwitchRaw _ -> 20
-              | HxExpr.ESwitch (_, _, _) -> 21
+              | HxExpr.ESwitch (_, _, _, _) -> 21
               | HxExpr.ENew (_, _) -> 22
               | HxExpr.EUnop (_, _, _) -> 23
               | HxExpr.EBinop (_, _, _) -> 24
@@ -124,50 +124,50 @@ let requireSource = fun owner source -> ignore (match source with
               | HxExpr.EPrivateAccess (_, _) -> 46
               | HxExpr.ERegexLiteral (_, _) -> 47) = 18 then (
               ignore (match candidate with
-                | HxExpr.ELambda (__enum_param_16, _, _) -> __enum_param_16
+                | HxExpr.ELambda (__enum_param_22, _, _) -> __enum_param_22
                 | _ -> failwith "Unexpected enum parameter");
               ignore (match candidate with
-                | HxExpr.ELambda (_, __enum_param_17, _) -> __enum_param_17
+                | HxExpr.ELambda (_, __enum_param_23, _) -> __enum_param_23
                 | _ -> failwith "Unexpected enum parameter");
               ignore (match candidate with
-                | HxExpr.ELambda (_, _, __enum_param_18) -> __enum_param_18
+                | HxExpr.ELambda (_, _, __enum_param_24) -> __enum_param_24
                 | _ -> failwith "Unexpected enum parameter");
-              let __assign_19 = true in (
-                tempBool := __assign_19;
-                __assign_19
+              let __assign_25 = true in (
+                tempBool := __assign_25;
+                __assign_25
               )
-            ) else let __assign_20 = false in (
-              tempBool := __assign_20;
-              __assign_20
+            ) else let __assign_26 = false in (
+              tempBool := __assign_26;
+              __assign_26
             ));
             if not (!tempBool) then ignore (TypedBackendSourceWalk.expressionChildren (Obj.magic candidate) (!visit)) else ()
           )
         ))) in (
-          visit := __assign_12;
-          __assign_12
+          visit := __assign_18;
+          __assign_18
         ));
-        ignore ((!visit) (Obj.magic (TypedBackendFieldInitializerProjection.getExpression (Obj.magic projection) ())));
+        ignore (let __typed_function_27 = !visit in let __typed_argument_28 = Obj.magic (TypedBackendFieldInitializerProjection.getExpression (Obj.magic projection) ()) in (let __callable_raw_29 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28);
         if not (!found) then HxType.hx_throw_typed_rtti (Obj.repr "managed catch is not an exact expression in its initializer") ["Dynamic"] else ()
       )
     ))))
 
 let ordinaryKind = fun use -> (try (
-  ignore (if (let __enum_eq_left_21 = (Obj.magic use : TypedCatchUse.t).view in let __enum_eq_right_22 = TypedCatchUse.OrdinaryValue in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_21) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_22)) && (Obj.magic use : TypedCatchUse.t).target != Obj.magic (HxRuntime.hx_null) then let tempResult = ref (HxString.hx_null_string : string) in (
+  ignore (if (let __enum_eq_left_30 = (Obj.magic use : TypedCatchUse.t).view in let __enum_eq_right_31 = TypedCatchUse.OrdinaryValue in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_30) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_31)) && (Obj.magic use : TypedCatchUse.t).target != Obj.magic (HxRuntime.hx_null) then let tempResult = ref (HxString.hx_null_string : string) in (
     ignore (let _g = Obj.magic (TypedRuntimeTypeTarget.getKind (Obj.magic ((Obj.magic use : TypedCatchUse.t).target)) ()) in match _g with
-      | TypedRuntimeTypeKind.StringCore -> let __assign_26 = "String" in (
-        tempResult := __assign_26;
-        __assign_26
+      | TypedRuntimeTypeKind.StringCore -> let __assign_35 = "String" in (
+        tempResult := __assign_35;
+        __assign_35
       )
-      | TypedRuntimeTypeKind.BoolCore -> let __assign_27 = "Boolean" in (
-        tempResult := __assign_27;
-        __assign_27
+      | TypedRuntimeTypeKind.BoolCore -> let __assign_36 = "Boolean" in (
+        tempResult := __assign_36;
+        __assign_36
       )
-      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_23 = "managed catch requires typed handler selection for " in let __string_part_24 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic use : TypedCatchUse.t).binding)) ())) ()) in let __string_part_25 = " (haxe_ocaml-qrk0u)" in (__string_part_23 ^ __string_part_24) ^ __string_part_25)) ["Dynamic"]);
+      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_32 = "managed catch requires typed handler selection for " in let __string_part_33 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic use : TypedCatchUse.t).binding)) ())) ()) in let __string_part_34 = " (haxe_ocaml-qrk0u)" in (__string_part_32 ^ __string_part_33) ^ __string_part_34)) ["Dynamic"]);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
-  HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_28 = "managed catch requires typed handler selection for " in let __string_part_29 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic use : TypedCatchUse.t).binding)) ())) ()) in let __string_part_30 = " (haxe_ocaml-qrk0u)" in (__string_part_28 ^ __string_part_29) ^ __string_part_30)) ["Dynamic"]
+  HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_37 = "managed catch requires typed handler selection for " in let __string_part_38 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic use : TypedCatchUse.t).binding)) ())) ()) in let __string_part_39 = " (haxe_ocaml-qrk0u)" in (__string_part_37 ^ __string_part_38) ^ __string_part_39)) ["Dynamic"]
 ) with
-  | HxRuntime.Hx_return __ret_31 -> (Obj.obj __ret_31 : string) : string)
+  | HxRuntime.Hx_return __ret_40 -> (Obj.obj __ret_40 : string) : string)
 
 let render = fun input -> (
   ignore (requireSource (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get input "owner")))) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedTrySource" (HxAnon.get input "source")))));
@@ -192,25 +192,25 @@ let render = fun input -> (
         | HxStmt.SExpr (_, _) -> 15
         | HxStmt.STargetScope (_, _, _) -> 16) = 9 then (
         ignore (match _g2 with
-          | HxStmt.STry (__enum_param_32, _, _) -> __enum_param_32
+          | HxStmt.STry (__enum_param_41, _, _) -> __enum_param_41
           | _ -> failwith "Unexpected enum parameter");
         let _g3 = Obj.magic (match _g2 with
-          | HxStmt.STry (_, __enum_param_33, _) -> __enum_param_33
+          | HxStmt.STry (_, __enum_param_42, _) -> __enum_param_42
           | _ -> failwith "Unexpected enum parameter") in (
           ignore (match _g2 with
-            | HxStmt.STry (_, _, __enum_param_34) -> __enum_param_34
+            | HxStmt.STry (_, _, __enum_param_43) -> __enum_param_43
             | _ -> failwith "Unexpected enum parameter");
-          let clauses = Obj.magic _g3 in let _g5 = Obj.magic (let __represented_array_35 = HxArray.create () in __represented_array_35) in let _g6 = ref 0 in (
-            ignore (while !_g6 < HxArray.length clauses do ignore (let clause = let __array_read_receiver_36 = clauses in let __array_read_index_37 = !_g6 in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37 in (
-              ignore (let __old_38 = !_g6 in let __new_39 = HxInt.add __old_38 1 in (
-                ignore (_g6 := __new_39);
-                __new_39
+          let clauses = Obj.magic _g3 in let _g5 = Obj.magic (let __represented_array_44 = HxArray.create () in __represented_array_44) in let _g6 = ref 0 in (
+            ignore (while !_g6 < HxArray.length clauses do ignore (let clause = let __array_read_receiver_45 = clauses in let __array_read_index_46 = !_g6 in HxArray.get (Obj.magic __array_read_receiver_45) __array_read_index_46 in (
+              ignore (let __old_47 = !_g6 in let __new_48 = HxInt.add __old_47 1 in (
+                ignore (_g6 := __new_48);
+                __new_48
               ));
-              let __array_receiver_40 = Obj.magic _g5 in let __array_arg_0_41 = (Obj.obj (HxAnon.get clause "name") : string) in HxArray.push __array_receiver_40 __array_arg_0_41
+              let __array_receiver_49 = Obj.magic _g5 in let __array_arg_0_50 = (Obj.obj (HxAnon.get clause "name") : string) in HxArray.push __array_receiver_49 __array_arg_0_50
             )) done);
-            let __assign_42 = Obj.magic _g5 in (
-              tempArray := __assign_42;
-              __assign_42
+            let __assign_51 = Obj.magic _g5 in (
+              tempArray := __assign_51;
+              __assign_51
             )
           )
         )
@@ -222,7 +222,7 @@ let render = fun input -> (
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -237,7 +237,7 @@ let render = fun input -> (
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -264,14 +264,14 @@ let render = fun input -> (
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g1 = Obj.magic (match _g2 with
-        | HxExpr.ELoweredControl (__enum_param_43, _, _, _) -> __enum_param_43
+        | HxExpr.ELoweredControl (__enum_param_52, _, _, _) -> __enum_param_52
         | _ -> failwith "Unexpected enum parameter") in let _g3 = (match _g2 with
-        | HxExpr.ELoweredControl (_, __enum_param_44, _, _) -> __enum_param_44
+        | HxExpr.ELoweredControl (_, __enum_param_53, _, _) -> __enum_param_53
         | _ -> failwith "Unexpected enum parameter" : string) in let _g4 = Obj.magic (match _g2 with
-        | HxExpr.ELoweredControl (_, _, __enum_param_45, _) -> __enum_param_45
+        | HxExpr.ELoweredControl (_, _, __enum_param_54, _) -> __enum_param_54
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match _g2 with
-          | HxExpr.ELoweredControl (_, _, _, __enum_param_46) -> __enum_param_46
+          | HxExpr.ELoweredControl (_, _, _, __enum_param_55) -> __enum_param_55
           | _ -> failwith "Unexpected enum parameter");
         if (match _g1 with
           | HxLoweredControlKind.FunctionBody -> 0
@@ -290,159 +290,159 @@ let render = fun input -> (
           | HxLoweredControlKind.Continue -> 13
           | HxLoweredControlKind.ArrayAppend -> 14
           | HxLoweredControlKind.MapInsert -> 15) = 11 then let _g6 = Obj.magic (match _g1 with
-          | HxLoweredControlKind.Try __enum_param_47 -> __enum_param_47
-          | _ -> failwith "Unexpected enum parameter") in if let __string_eq_left_48 = _g3 in let __string_eq_right_49 = "" in HxString.equals __string_eq_left_48 __string_eq_right_49 then let clauses = Obj.magic _g6 in let children = Obj.magic _g4 in if HxArray.length children = HxInt.add (HxArray.length clauses) 1 then let _g7 = Obj.magic (let __represented_array_50 = HxArray.create () in __represented_array_50) in let _g8 = ref 0 in (
-          ignore (while !_g8 < HxArray.length clauses do ignore (let clause = Obj.magic (let __array_read_receiver_51 = clauses in let __array_read_index_52 = !_g8 in HxArray.get (Obj.magic __array_read_receiver_51) __array_read_index_52) in (
-            ignore (let __old_53 = !_g8 in let __new_54 = HxInt.add __old_53 1 in (
-              ignore (_g8 := __new_54);
-              __new_54
+          | HxLoweredControlKind.Try __enum_param_56 -> __enum_param_56
+          | _ -> failwith "Unexpected enum parameter") in if let __string_eq_left_57 = _g3 in let __string_eq_right_58 = "" in HxString.equals __string_eq_left_57 __string_eq_right_58 then let clauses = Obj.magic _g6 in let children = Obj.magic _g4 in if HxArray.length children = HxInt.add (HxArray.length clauses) 1 then let _g7 = Obj.magic (let __represented_array_59 = HxArray.create () in __represented_array_59) in let _g8 = ref 0 in (
+          ignore (while !_g8 < HxArray.length clauses do ignore (let clause = Obj.magic (let __array_read_receiver_60 = clauses in let __array_read_index_61 = !_g8 in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61) in (
+            ignore (let __old_62 = !_g8 in let __new_63 = HxInt.add __old_62 1 in (
+              ignore (_g8 := __new_63);
+              __new_63
             ));
-            let __array_receiver_55 = Obj.magic _g7 in let __array_arg_0_56 = (HxSourceCatch.getName (Obj.magic clause) () : string) in HxArray.push __array_receiver_55 __array_arg_0_56
+            let __array_receiver_64 = Obj.magic _g7 in let __array_arg_0_65 = (HxSourceCatch.getName (Obj.magic clause) () : string) in HxArray.push __array_receiver_64 __array_arg_0_65
           )) done);
-          let __assign_57 = Obj.magic _g7 in (
-            tempArray := __assign_57;
-            __assign_57
+          let __assign_66 = Obj.magic _g7 in (
+            tempArray := __assign_66;
+            __assign_66
           )
         ) else HxType.hx_throw_typed_rtti (Obj.repr "managed catch requires a well-formed projected try") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "managed catch requires a well-formed projected try") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "managed catch requires a well-formed projected try") ["Dynamic"]
       ) else HxType.hx_throw_typed_rtti (Obj.repr "managed catch requires a well-formed projected try") ["Dynamic"]);
     let names = Obj.magic (!tempArray) in (
       ignore (if HxArray.length names = 0 then HxType.hx_throw_typed_rtti (Obj.repr "managed try requires at least one handler") ["Dynamic"] else ());
-      let _g = Obj.magic (let __arr_58 = HxArray.create () in __arr_58) in let _g1 = ref 0 in (
-        ignore (while !_g1 < HxArray.length names do ignore (let name = (let __array_read_receiver_59 = names in let __array_read_index_60 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_59) __array_read_index_60 : string) in (
-          ignore (let __old_61 = !_g1 in let __new_62 = HxInt.add __old_61 1 in (
-            ignore (_g1 := __new_62);
-            __new_62
+      let _g = Obj.magic (let __arr_67 = HxArray.create () in __arr_67) in let _g1 = ref 0 in (
+        ignore (while !_g1 < HxArray.length names do ignore (let name = (let __array_read_receiver_68 = names in let __array_read_index_69 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69 : string) in (
+          ignore (let __old_70 = !_g1 in let __new_71 = HxInt.add __old_70 1 in (
+            ignore (_g1 := __new_71);
+            __new_71
           ));
           let tempMaybeTypedCatchUse = ref (Obj.magic (HxRuntime.hx_null) : TypedCatchUse.t) in (
             ignore (let _g2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get input "owner"))) in match _g2 with
-              | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g3 = Obj.magic _p0 in let access = Obj.magic _g3 in let __assign_63 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.requireCatchUse (Obj.magic access) (name : string))) in (
-                tempMaybeTypedCatchUse := __assign_63;
-                __assign_63
+              | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g3 = Obj.magic _p0 in let access = Obj.magic _g3 in let __assign_72 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.requireCatchUse (Obj.magic access) (name : string))) in (
+                tempMaybeTypedCatchUse := __assign_72;
+                __assign_72
               )
               | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> let _g3 = Obj.magic _p0 in let projection = Obj.magic _g3 in let binding = Obj.magic (Backend_cpp_CppManagedExpressionLocals.binding (Obj.magic (Obj.obj (HxAnon.get input "locals"))) (name : string)) in let use = Obj.magic (TypedBackendLocalCatalog.findCatchUse (Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ())) (TyLocalId.getCanonicalKey (Obj.magic (TyLocalBinding.getIdentity (Obj.magic binding) ())) () : string)) in (
                 ignore (if use == Obj.magic (HxRuntime.hx_null) || Obj.repr ((Obj.magic use : TypedCatchUse.t).binding) != Obj.repr binding then HxType.hx_throw_typed_rtti (Obj.repr "managed catch requires its exact typed implicit use") ["Dynamic"] else ());
-                let __assign_64 = Obj.magic (Obj.magic use) in (
-                  tempMaybeTypedCatchUse := __assign_64;
-                  __assign_64
+                let __assign_73 = Obj.magic (Obj.magic use) in (
+                  tempMaybeTypedCatchUse := __assign_73;
+                  __assign_73
                 )
               ));
-            let __array_receiver_65 = Obj.magic _g in let __array_arg_0_66 = Obj.magic (!tempMaybeTypedCatchUse) in HxArray.push __array_receiver_65 __array_arg_0_66
+            let __array_receiver_74 = Obj.magic _g in let __array_arg_0_75 = Obj.magic (!tempMaybeTypedCatchUse) in HxArray.push __array_receiver_74 __array_arg_0_75
           )
         )) done);
-        let tempArray1 = Obj.magic _g in let uses = Obj.magic tempArray1 in let _g = Obj.magic (let __arr_67 = HxArray.create () in __arr_67) in let _g1 = ref 0 in (
-          ignore (while !_g1 < HxArray.length uses do ignore (let use = Obj.magic (let __array_read_receiver_68 = uses in let __array_read_index_69 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69) in (
-            ignore (let __old_70 = !_g1 in let __new_71 = HxInt.add __old_70 1 in (
-              ignore (_g1 := __new_71);
-              __new_71
+        let tempArray1 = Obj.magic _g in let uses = Obj.magic tempArray1 in let _g = Obj.magic (let __arr_76 = HxArray.create () in __arr_76) in let _g1 = ref 0 in (
+          ignore (while !_g1 < HxArray.length uses do ignore (let use = Obj.magic (let __array_read_receiver_77 = uses in let __array_read_index_78 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78) in (
+            ignore (let __old_79 = !_g1 in let __new_80 = HxInt.add __old_79 1 in (
+              ignore (_g1 := __new_80);
+              __new_80
             ));
             let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-              ignore (if let __enum_eq_left_72 = (Obj.magic use : TypedCatchUse.t).view in let __enum_eq_right_73 = TypedCatchUse.Carrier in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_72) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_73) then let __assign_74 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                tempMaybeString := __assign_74;
-                __assign_74
-              ) else let __assign_75 = Obj.magic (ordinaryKind (Obj.magic use) : string) in (
-                tempMaybeString := __assign_75;
-                __assign_75
+              ignore (if let __enum_eq_left_81 = (Obj.magic use : TypedCatchUse.t).view in let __enum_eq_right_82 = TypedCatchUse.Carrier in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_81) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_82) then let __assign_83 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                tempMaybeString := __assign_83;
+                __assign_83
+              ) else let __assign_84 = Obj.magic (ordinaryKind (Obj.magic use) : string) in (
+                tempMaybeString := __assign_84;
+                __assign_84
               ));
-              let __array_receiver_76 = Obj.magic _g in let __array_arg_0_77 = (!tempMaybeString : string) in HxArray.push __array_receiver_76 __array_arg_0_77
+              let __array_receiver_85 = Obj.magic _g in let __array_arg_0_86 = (!tempMaybeString : string) in HxArray.push __array_receiver_85 __array_arg_0_86
             )
           )) done);
           let tempArray2 = Obj.magic _g in let kinds = Obj.magic tempArray2 in let payload = ref (HxRuntime.hx_null : Obj.t) in let _g = ref 0 in (
-            ignore (while !_g < HxArray.length uses do ignore (let use = Obj.magic (let __array_read_receiver_78 = uses in let __array_read_index_79 = !_g in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) in (
-              ignore (let __old_80 = !_g in let __new_81 = HxInt.add __old_80 1 in (
-                ignore (_g := __new_81);
-                __new_81
+            ignore (while !_g < HxArray.length uses do ignore (let use = Obj.magic (let __array_read_receiver_87 = uses in let __array_read_index_88 = !_g in HxArray.get (Obj.magic __array_read_receiver_87) __array_read_index_88) in (
+              ignore (let __old_89 = !_g in let __new_90 = HxInt.add __old_89 1 in (
+                ignore (_g := __new_90);
+                __new_90
               ));
-              if let __enum_eq_left_82 = (Obj.magic use : TypedCatchUse.t).view in let __enum_eq_right_83 = TypedCatchUse.OrdinaryValue in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_82) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_83) then ignore ((
+              if let __enum_eq_left_91 = (Obj.magic use : TypedCatchUse.t).view in let __enum_eq_right_92 = TypedCatchUse.OrdinaryValue in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_91) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_92) then ignore ((
                 ignore (if Obj.obj (HxAnon.get input "classes") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed typed catch requires its program class storage") ["Dynamic"] else ());
                 let selectedPayload = Backend_cpp_CppManagedClassStorage.catchPayload (Obj.magic (Obj.obj (HxAnon.get input "classes"))) (Obj.magic use) in (
-                  ignore (if Obj.magic (!payload) != Obj.magic (HxRuntime.hx_null) && ((let __string_eq_left_84 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get (Obj.magic (!payload)) "layout")) "symbol") in let __string_eq_right_85 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selectedPayload "layout")) "symbol") in not (HxString.equals __string_eq_left_84 __string_eq_right_85)) || Obj.obj (HxAnon.get (Obj.magic (!payload)) "slot") <> Obj.obj (HxAnon.get selectedPayload "slot")) then HxType.hx_throw_typed_rtti (Obj.repr "managed catch views disagree on their payload provider") ["Dynamic"] else ());
-                  let __assign_86 = Obj.magic selectedPayload in (
-                    payload := __assign_86;
-                    __assign_86
+                  ignore (if Obj.magic (!payload) != Obj.magic (HxRuntime.hx_null) && ((let __string_eq_left_93 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get (Obj.magic (!payload)) "layout")) "symbol") in let __string_eq_right_94 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selectedPayload "layout")) "symbol") in not (HxString.equals __string_eq_left_93 __string_eq_right_94)) || Obj.obj (HxAnon.get (Obj.magic (!payload)) "slot") <> Obj.obj (HxAnon.get selectedPayload "slot")) then HxType.hx_throw_typed_rtti (Obj.repr "managed catch views disagree on their payload provider") ["Dynamic"] else ());
+                  let __assign_95 = Obj.magic selectedPayload in (
+                    payload := __assign_95;
+                    __assign_95
                   )
                 )
               )) else ()
             )) done);
-            let carrier = let __string_part_87 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_88 = "carrier" in __string_part_87 ^ __string_part_88 in let selected = let __string_part_89 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_90 = "selected" in __string_part_89 ^ __string_part_90 in let ordinary = let __string_part_91 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_92 = "ordinary" in __string_part_91 ^ __string_part_92 in let wrapped = let __string_part_93 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_94 = "wrapped" in __string_part_93 ^ __string_part_94 in let at = (Obj.obj (HxAnon.get input "indent") : string) in let lines = Obj.magic (let __represented_array_95 = HxArray.create () in let __represented_array_element_0_96 = HxString.toStdString at ^ "try {" in (
-              ignore (HxArray.push __represented_array_95 __represented_array_element_0_96);
-              __represented_array_95
-            )) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "body") : _ -> _) (HxString.toStdString at ^ "  " : string)) in (
-              ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_97 = _g1 in let __array_read_index_98 = !_g in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98 : string) in (
-                ignore (let __old_99 = !_g in let __new_100 = HxInt.add __old_99 1 in (
-                  ignore (_g := __new_100);
-                  __new_100
+            let carrier = let __string_part_96 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_97 = "carrier" in __string_part_96 ^ __string_part_97 in let selected = let __string_part_98 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_99 = "selected" in __string_part_98 ^ __string_part_99 in let ordinary = let __string_part_100 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_101 = "ordinary" in __string_part_100 ^ __string_part_101 in let wrapped = let __string_part_102 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_103 = "wrapped" in __string_part_102 ^ __string_part_103 in let at = (Obj.obj (HxAnon.get input "indent") : string) in let lines = Obj.magic (let __represented_array_104 = HxArray.create () in let __represented_array_element_0_105 = HxString.toStdString at ^ "try {" in (
+              ignore (HxArray.push __represented_array_104 __represented_array_element_0_105);
+              __represented_array_104
+            )) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_106 = (Obj.obj (HxAnon.get input "body") : _ -> _) in let __typed_argument_107 = (HxString.toStdString at ^ "  " : string) in (let __callable_raw_108 = Obj.repr __typed_function_106 in if Obj.is_block __callable_raw_108 && (Obj.tag __callable_raw_108 = Obj.closure_tag || Obj.tag __callable_raw_108 = Obj.infix_tag) then __typed_function_106 else invalid_arg "Cannot call null") __typed_argument_107) in (
+              ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_109 = _g1 in let __array_read_index_110 = !_g in HxArray.get (Obj.magic __array_read_receiver_109) __array_read_index_110 : string) in (
+                ignore (let __old_111 = !_g in let __new_112 = HxInt.add __old_111 1 in (
+                  ignore (_g := __new_112);
+                  __new_112
                 ));
-                let __array_receiver_101 = Obj.magic lines in let __array_arg_0_102 = (line : string) in HxArray.push __array_receiver_101 __array_arg_0_102
+                let __array_receiver_113 = Obj.magic lines in let __array_arg_0_114 = (line : string) in HxArray.push __array_receiver_113 __array_arg_0_114
               )) done);
-              ignore (let __array_receiver_103 = Obj.magic lines in let __array_arg_0_104 = (((HxString.toStdString at ^ "} catch (const hxhx::managed::ThrownValue& ") ^ HxString.toStdString carrier) ^ ") {" : string) in HxArray.push __array_receiver_103 __array_arg_0_104);
-              ignore (let __array_receiver_105 = Obj.magic lines in let __array_arg_0_106 = (let __string_part_107 = HxString.toStdString at in let __string_part_108 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_109 = HxString.toStdString selected in let __string_part_110 = "(" in let __string_part_111 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_112 = ", " in let __string_part_113 = HxString.toStdString carrier in let __string_part_114 = ".value());" in ((((((__string_part_107 ^ __string_part_108) ^ __string_part_109) ^ __string_part_110) ^ __string_part_111) ^ __string_part_112) ^ __string_part_113) ^ __string_part_114 : string) in HxArray.push __array_receiver_105 __array_arg_0_106);
+              ignore (let __array_receiver_115 = Obj.magic lines in let __array_arg_0_116 = (((HxString.toStdString at ^ "} catch (const hxhx::managed::ThrownValue& ") ^ HxString.toStdString carrier) ^ ") {" : string) in HxArray.push __array_receiver_115 __array_arg_0_116);
+              ignore (let __array_receiver_117 = Obj.magic lines in let __array_arg_0_118 = (let __string_part_119 = HxString.toStdString at in let __string_part_120 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_121 = HxString.toStdString selected in let __string_part_122 = "(" in let __string_part_123 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_124 = ", " in let __string_part_125 = HxString.toStdString carrier in let __string_part_126 = ".value());" in ((((((__string_part_119 ^ __string_part_120) ^ __string_part_121) ^ __string_part_122) ^ __string_part_123) ^ __string_part_124) ^ __string_part_125) ^ __string_part_126 : string) in HxArray.push __array_receiver_117 __array_arg_0_118);
               ignore (if Obj.magic (!payload) != Obj.magic (HxRuntime.hx_null) then ignore ((
-                ignore (let __array_receiver_115 = Obj.magic lines in let __array_arg_0_116 = (let __string_part_117 = HxString.toStdString at in let __string_part_118 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_119 = HxString.toStdString ordinary in let __string_part_120 = "(" in let __string_part_121 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_122 = ", " in let __string_part_123 = HxString.toStdString selected in let __string_part_124 = ".get());" in ((((((__string_part_117 ^ __string_part_118) ^ __string_part_119) ^ __string_part_120) ^ __string_part_121) ^ __string_part_122) ^ __string_part_123) ^ __string_part_124 : string) in HxArray.push __array_receiver_115 __array_arg_0_116);
-                ignore (let __array_receiver_125 = Obj.magic lines in let __array_arg_0_126 = (let __string_part_127 = HxString.toStdString at in let __string_part_128 = "  const bool " in let __string_part_129 = HxString.toStdString wrapped in let __string_part_130 = " = hxhx_runtime_is_of_type(" in let __string_part_131 = HxString.toStdString selected in let __string_part_132 = ".get(), hxhx::managed::Value::descriptor(&" in let __string_part_133 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get (Obj.magic (!payload)) "layout")) "symbol")) in let __string_part_134 = "));\n" in ((((((__string_part_127 ^ __string_part_128) ^ __string_part_129) ^ __string_part_130) ^ __string_part_131) ^ __string_part_132) ^ __string_part_133) ^ __string_part_134 : string) in HxArray.push __array_receiver_125 __array_arg_0_126);
-                ignore (let __array_receiver_135 = Obj.magic lines in let __array_arg_0_136 = (((HxString.toStdString at ^ "  if (") ^ HxString.toStdString wrapped) ^ ") {" : string) in HxArray.push __array_receiver_135 __array_arg_0_136);
-                ignore (let __array_receiver_137 = Obj.magic lines in let __array_arg_0_138 = (let __string_part_139 = HxString.toStdString at in let __string_part_140 = "    " in let __string_part_141 = HxString.toStdString ordinary in let __string_part_142 = ".set(" in let __string_part_143 = HxString.toStdString selected in let __string_part_144 = ".get().asManaged().as<hxhx::managed::InstancePayload>()->read(" in let __string_part_145 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get (Obj.magic (!payload)) "layout")) "symbol")) in let __string_part_146 = ", " in let __string_part_147 = string_of_int (Obj.obj (HxAnon.get (Obj.magic (!payload)) "slot")) in let __string_part_148 = "));" in ((((((((__string_part_139 ^ __string_part_140) ^ __string_part_141) ^ __string_part_142) ^ __string_part_143) ^ __string_part_144) ^ __string_part_145) ^ __string_part_146) ^ __string_part_147) ^ __string_part_148 : string) in HxArray.push __array_receiver_137 __array_arg_0_138);
-                let __array_receiver_149 = Obj.magic lines in let __array_arg_0_150 = (HxString.toStdString at ^ "  }" : string) in HxArray.push __array_receiver_149 __array_arg_0_150
+                ignore (let __array_receiver_127 = Obj.magic lines in let __array_arg_0_128 = (let __string_part_129 = HxString.toStdString at in let __string_part_130 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_131 = HxString.toStdString ordinary in let __string_part_132 = "(" in let __string_part_133 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_134 = ", " in let __string_part_135 = HxString.toStdString selected in let __string_part_136 = ".get());" in ((((((__string_part_129 ^ __string_part_130) ^ __string_part_131) ^ __string_part_132) ^ __string_part_133) ^ __string_part_134) ^ __string_part_135) ^ __string_part_136 : string) in HxArray.push __array_receiver_127 __array_arg_0_128);
+                ignore (let __array_receiver_137 = Obj.magic lines in let __array_arg_0_138 = (let __string_part_139 = HxString.toStdString at in let __string_part_140 = "  const bool " in let __string_part_141 = HxString.toStdString wrapped in let __string_part_142 = " = hxhx_runtime_is_of_type(" in let __string_part_143 = HxString.toStdString selected in let __string_part_144 = ".get(), hxhx::managed::Value::descriptor(&" in let __string_part_145 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get (Obj.magic (!payload)) "layout")) "symbol")) in let __string_part_146 = "));\n" in ((((((__string_part_139 ^ __string_part_140) ^ __string_part_141) ^ __string_part_142) ^ __string_part_143) ^ __string_part_144) ^ __string_part_145) ^ __string_part_146 : string) in HxArray.push __array_receiver_137 __array_arg_0_138);
+                ignore (let __array_receiver_147 = Obj.magic lines in let __array_arg_0_148 = (((HxString.toStdString at ^ "  if (") ^ HxString.toStdString wrapped) ^ ") {" : string) in HxArray.push __array_receiver_147 __array_arg_0_148);
+                ignore (let __array_receiver_149 = Obj.magic lines in let __array_arg_0_150 = (let __string_part_151 = HxString.toStdString at in let __string_part_152 = "    " in let __string_part_153 = HxString.toStdString ordinary in let __string_part_154 = ".set(" in let __string_part_155 = HxString.toStdString selected in let __string_part_156 = ".get().asManaged().as<hxhx::managed::InstancePayload>()->read(" in let __string_part_157 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get (Obj.magic (!payload)) "layout")) "symbol")) in let __string_part_158 = ", " in let __string_part_159 = string_of_int (Obj.obj (HxAnon.get (Obj.magic (!payload)) "slot")) in let __string_part_160 = "));" in ((((((((__string_part_151 ^ __string_part_152) ^ __string_part_153) ^ __string_part_154) ^ __string_part_155) ^ __string_part_156) ^ __string_part_157) ^ __string_part_158) ^ __string_part_159) ^ __string_part_160 : string) in HxArray.push __array_receiver_149 __array_arg_0_150);
+                let __array_receiver_161 = Obj.magic lines in let __array_arg_0_162 = (HxString.toStdString at ^ "  }" : string) in HxArray.push __array_receiver_161 __array_arg_0_162
               )) else ());
               let sawOrdinaryHandler = ref false in let _g = ref 0 in let _g1 = HxArray.length uses in (
-                ignore (while !_g < _g1 do ignore (let index = let __old_151 = !_g in let __new_152 = HxInt.add __old_151 1 in (
-                  ignore (_g := __new_152);
-                  __old_151
-                ) in let isCarrier = let __enum_eq_left_153 = (Obj.magic (let __array_read_receiver_155 = uses in let __array_read_index_156 = index in HxArray.get (Obj.magic __array_read_receiver_155) __array_read_index_156) : TypedCatchUse.t).view in let __enum_eq_right_154 = TypedCatchUse.Carrier in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_153) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_154) in let tempString = ref (HxString.hx_null_string : string) in (
-                  ignore (if isCarrier then if !sawOrdinaryHandler then let __assign_157 = "!" ^ HxString.toStdString wrapped in (
-                    tempString := __assign_157;
-                    __assign_157
-                  ) else let __assign_158 = "true" in (
-                    tempString := __assign_158;
-                    __assign_158
-                  ) else let __assign_159 = let __string_part_162 = HxString.toStdString ordinary in let __string_part_163 = ".get().kind() == hxhx::managed::ValueKind::" in let __string_part_164 = HxString.toStdString (let __array_read_receiver_160 = kinds in let __array_read_index_161 = index in HxArray.get (Obj.magic __array_read_receiver_160) __array_read_index_161) in (__string_part_162 ^ __string_part_163) ^ __string_part_164 in (
-                    tempString := __assign_159;
-                    __assign_159
+                ignore (while !_g < _g1 do ignore (let index = let __old_163 = !_g in let __new_164 = HxInt.add __old_163 1 in (
+                  ignore (_g := __new_164);
+                  __old_163
+                ) in let isCarrier = let __enum_eq_left_165 = (Obj.magic (let __array_read_receiver_167 = uses in let __array_read_index_168 = index in HxArray.get (Obj.magic __array_read_receiver_167) __array_read_index_168) : TypedCatchUse.t).view in let __enum_eq_right_166 = TypedCatchUse.Carrier in HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_left_165) == HxEnum.unbox_or_obj "TypedCatchView" (Obj.repr __enum_eq_right_166) in let tempString = ref (HxString.hx_null_string : string) in (
+                  ignore (if isCarrier then if !sawOrdinaryHandler then let __assign_169 = "!" ^ HxString.toStdString wrapped in (
+                    tempString := __assign_169;
+                    __assign_169
+                  ) else let __assign_170 = "true" in (
+                    tempString := __assign_170;
+                    __assign_170
+                  ) else let __assign_171 = let __string_part_174 = HxString.toStdString ordinary in let __string_part_175 = ".get().kind() == hxhx::managed::ValueKind::" in let __string_part_176 = HxString.toStdString (let __array_read_receiver_172 = kinds in let __array_read_index_173 = index in HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173) in (__string_part_174 ^ __string_part_175) ^ __string_part_176 in (
+                    tempString := __assign_171;
+                    __assign_171
                   ));
                   let condition = !tempString in let tempString1 = ref (HxString.hx_null_string : string) in (
-                    ignore (if index = 0 then let __assign_165 = "  if (" in (
-                      tempString1 := __assign_165;
-                      __assign_165
-                    ) else let __assign_166 = "  else if (" in (
-                      tempString1 := __assign_166;
-                      __assign_166
+                    ignore (if index = 0 then let __assign_177 = "  if (" in (
+                      tempString1 := __assign_177;
+                      __assign_177
+                    ) else let __assign_178 = "  else if (" in (
+                      tempString1 := __assign_178;
+                      __assign_178
                     ));
-                    ignore (let __array_receiver_167 = Obj.magic lines in let __array_arg_0_168 = (((HxString.toStdString at ^ HxString.toStdString (!tempString1)) ^ HxString.toStdString condition) ^ ") {" : string) in HxArray.push __array_receiver_167 __array_arg_0_168);
-                    ignore (if not (isCarrier) then ignore (let __assign_169 = true in (
-                      sawOrdinaryHandler := __assign_169;
-                      __assign_169
+                    ignore (let __array_receiver_179 = Obj.magic lines in let __array_arg_0_180 = (((HxString.toStdString at ^ HxString.toStdString (!tempString1)) ^ HxString.toStdString condition) ^ ") {" : string) in HxArray.push __array_receiver_179 __array_arg_0_180);
+                    ignore (if not (isCarrier) then ignore (let __assign_181 = true in (
+                      sawOrdinaryHandler := __assign_181;
+                      __assign_181
                     )) else ());
                     let _g2 = ref 0 in let tempString2 = ref (HxString.hx_null_string : string) in (
-                      ignore (if isCarrier then let __assign_170 = selected in (
-                        tempString2 := __assign_170;
-                        __assign_170
-                      ) else let __assign_171 = ordinary in (
-                        tempString2 := __assign_171;
-                        __assign_171
+                      ignore (if isCarrier then let __assign_182 = selected in (
+                        tempString2 := __assign_182;
+                        __assign_182
+                      ) else let __assign_183 = ordinary in (
+                        tempString2 := __assign_183;
+                        __assign_183
                       ));
-                      let _g3 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.renderCatch (Obj.magic (Obj.obj (HxAnon.get input "locals"))) (Obj.magic ((Obj.magic (let __array_read_receiver_172 = uses in let __array_read_index_173 = index in HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173) : TypedCatchUse.t).binding)) (!tempString2 : string) (Obj.obj (HxAnon.get input "heap") : string) (HxString.toStdString at ^ "    " : string)) in (
-                        ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_174 = _g3 in let __array_read_index_175 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_174) __array_read_index_175 : string) in (
-                          ignore (let __old_176 = !_g2 in let __new_177 = HxInt.add __old_176 1 in (
-                            ignore (_g2 := __new_177);
-                            __new_177
+                      let _g3 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.renderCatch (Obj.magic (Obj.obj (HxAnon.get input "locals"))) (Obj.magic ((Obj.magic (let __array_read_receiver_184 = uses in let __array_read_index_185 = index in HxArray.get (Obj.magic __array_read_receiver_184) __array_read_index_185) : TypedCatchUse.t).binding)) (!tempString2 : string) (Obj.obj (HxAnon.get input "heap") : string) (HxString.toStdString at ^ "    " : string)) in (
+                        ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_186 = _g3 in let __array_read_index_187 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187 : string) in (
+                          ignore (let __old_188 = !_g2 in let __new_189 = HxInt.add __old_188 1 in (
+                            ignore (_g2 := __new_189);
+                            __new_189
                           ));
-                          let __array_receiver_178 = Obj.magic lines in let __array_arg_0_179 = (line : string) in HxArray.push __array_receiver_178 __array_arg_0_179
+                          let __array_receiver_190 = Obj.magic lines in let __array_arg_0_191 = (line : string) in HxArray.push __array_receiver_190 __array_arg_0_191
                         )) done);
-                        let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.obj (HxAnon.get input "handler") : _ -> _ -> _) index (HxString.toStdString at ^ "    " : string)) in (
-                          ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_180 = _g3 in let __array_read_index_181 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_180) __array_read_index_181 : string) in (
-                            ignore (let __old_182 = !_g2 in let __new_183 = HxInt.add __old_182 1 in (
-                              ignore (_g2 := __new_183);
-                              __new_183
+                        let _g2 = ref 0 in let _g3 = Obj.magic (let __typed_function_192 = (Obj.obj (HxAnon.get input "handler") : _ -> _ -> _) in let __typed_argument_193 = index in let __typed_argument_194 = (HxString.toStdString at ^ "    " : string) in (let __callable_raw_195 = Obj.repr __typed_function_192 in if Obj.is_block __callable_raw_195 && (Obj.tag __callable_raw_195 = Obj.closure_tag || Obj.tag __callable_raw_195 = Obj.infix_tag) then __typed_function_192 else invalid_arg "Cannot call null") __typed_argument_193 __typed_argument_194) in (
+                          ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_196 = _g3 in let __array_read_index_197 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_196) __array_read_index_197 : string) in (
+                            ignore (let __old_198 = !_g2 in let __new_199 = HxInt.add __old_198 1 in (
+                              ignore (_g2 := __new_199);
+                              __new_199
                             ));
-                            let __array_receiver_184 = Obj.magic lines in let __array_arg_0_185 = (line : string) in HxArray.push __array_receiver_184 __array_arg_0_185
+                            let __array_receiver_200 = Obj.magic lines in let __array_arg_0_201 = (line : string) in HxArray.push __array_receiver_200 __array_arg_0_201
                           )) done);
-                          let __array_receiver_186 = Obj.magic lines in let __array_arg_0_187 = (HxString.toStdString at ^ "  }" : string) in HxArray.push __array_receiver_186 __array_arg_0_187
+                          let __array_receiver_202 = Obj.magic lines in let __array_arg_0_203 = (HxString.toStdString at ^ "  }" : string) in HxArray.push __array_receiver_202 __array_arg_0_203
                         )
                       )
                     )
                   )
                 )) done);
-                ignore (let __array_receiver_188 = Obj.magic lines in let __array_arg_0_189 = (HxString.toStdString at ^ "  else { throw; }" : string) in HxArray.push __array_receiver_188 __array_arg_0_189);
-                ignore (let __array_receiver_190 = Obj.magic lines in let __array_arg_0_191 = (HxString.toStdString at ^ "}" : string) in HxArray.push __array_receiver_190 __array_arg_0_191);
+                ignore (let __array_receiver_204 = Obj.magic lines in let __array_arg_0_205 = (HxString.toStdString at ^ "  else { throw; }" : string) in HxArray.push __array_receiver_204 __array_arg_0_205);
+                ignore (let __array_receiver_206 = Obj.magic lines in let __array_arg_0_207 = (HxString.toStdString at ^ "}" : string) in HxArray.push __array_receiver_206 __array_arg_0_207);
                 ignore (requireSource (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get input "owner")))) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedTrySource" (HxAnon.get input "source")))));
                 lines
               )
@@ -548,7 +548,7 @@ let value = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (HxStr
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -563,7 +563,7 @@ let value = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (HxStr
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -617,29 +617,13 @@ let place = fun self (binding__local : TyLocalBinding.t) -> let tempResult = ref
 
 let requireClosure = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_16 = Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireClosure") : _ -> _) (Obj.magic expression)) in (
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_16 = Obj.magic (let __typed_function_17 = (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireClosure") : _ -> _) in let __typed_argument_18 = Obj.magic expression in (let __callable_raw_19 = Obj.repr __typed_function_17 in if Obj.is_block __callable_raw_19 && (Obj.tag __callable_raw_19 = Obj.closure_tag || Obj.tag __callable_raw_19 = Obj.infix_tag) then __typed_function_17 else invalid_arg "Cannot call null") __typed_argument_18) in (
       tempResult := __assign_16;
       __assign_16
     )
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
       ignore _p0;
-      let __assign_17 = Obj.magic (let __obj_18 = (Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures in (Obj.magic __obj_18 : Backend_cpp_CppManagedCaptureStorage.t).requireClosure (Obj.magic __obj_18) (Obj.magic expression)) in (
-        tempResult := __assign_17;
-        __assign_17
-      )
-    ));
-  !tempResult
-)
-
-let requireAscribedClosure = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr) in (
-  ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_19 = Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireAscribedClosure") : _ -> _) (Obj.magic expression)) in (
-      tempResult := __assign_19;
-      __assign_19
-    )
-    | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
-      ignore _p0;
-      let __assign_20 = Obj.magic (let __obj_21 = (Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures in (Obj.magic __obj_21 : Backend_cpp_CppManagedInitializerStorage.t).requireAscribedClosure (Obj.magic __obj_21) (Obj.magic expression)) in (
+      let __assign_20 = Obj.magic (let __obj_21 = (Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures in (Obj.magic __obj_21 : Backend_cpp_CppManagedCaptureStorage.t).requireClosure (Obj.magic __obj_21) (Obj.magic expression)) in (
         tempResult := __assign_20;
         __assign_20
       )
@@ -647,30 +631,46 @@ let requireAscribedClosure = fun self (expression : HxExpr.hxexpr) -> let tempRe
   !tempResult
 )
 
-let assertChild = fun self (expression : HxExpr.hxexpr) -> ignore (ignore (let tempString = ref (HxString.hx_null_string : string) in (
+let requireAscribedClosure = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_22 = ((Obj.magic ((Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) (Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).owner))) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).identity : string) in (
-      tempString := __assign_22;
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_22 = Obj.magic (let __typed_function_23 = (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireAscribedClosure") : _ -> _) in let __typed_argument_24 = Obj.magic expression in (let __callable_raw_25 = Obj.repr __typed_function_23 in if Obj.is_block __callable_raw_25 && (Obj.tag __callable_raw_25 = Obj.closure_tag || Obj.tag __callable_raw_25 = Obj.infix_tag) then __typed_function_23 else invalid_arg "Cannot call null") __typed_argument_24) in (
+      tempResult := __assign_22;
       __assign_22
     )
-    | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_23 = ((Obj.magic (let __array_read_receiver_24 = TypedCapturePlan.getFunctions (Obj.magic (TypedBackendCaptureCatalog.getPlan (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) ())) () in let __array_read_index_25 = 0 in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25) : TypedCaptureFunction.t).identity : string) in (
-      tempString := __assign_23;
-      __assign_23
+    | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
+      ignore _p0;
+      let __assign_26 = Obj.magic (let __obj_27 = (Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures in (Obj.magic __obj_27 : Backend_cpp_CppManagedInitializerStorage.t).requireAscribedClosure (Obj.magic __obj_27) (Obj.magic expression)) in (
+        tempResult := __assign_26;
+        __assign_26
+      )
     ));
-  let parent = (!tempString : string) in if let __string_eq_left_26 = (Obj.magic ((Obj.magic (requireClosure (Obj.magic self) (Obj.magic expression)) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).parentIdentity in let __string_eq_right_27 = parent in not (HxString.equals __string_eq_left_26 __string_eq_right_27) then HxType.hx_throw_typed_rtti (Obj.repr "managed function literal belongs to another lexical parent") ["Dynamic"] else ()
+  !tempResult
+)
+
+let assertChild = fun self (expression : HxExpr.hxexpr) -> ignore (ignore (let tempString = ref (HxString.hx_null_string : string) in (
+  ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_28 = ((Obj.magic ((Obj.magic (let __typed_function_29 = (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) in let __typed_argument_30 = Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).owner) in (let __callable_raw_31 = Obj.repr __typed_function_29 in if Obj.is_block __callable_raw_31 && (Obj.tag __callable_raw_31 = Obj.closure_tag || Obj.tag __callable_raw_31 = Obj.infix_tag) then __typed_function_29 else invalid_arg "Cannot call null") __typed_argument_30) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).identity : string) in (
+      tempString := __assign_28;
+      __assign_28
+    )
+    | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_32 = ((Obj.magic (let __array_read_receiver_33 = TypedCapturePlan.getFunctions (Obj.magic (TypedBackendCaptureCatalog.getPlan (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) ())) () in let __array_read_index_34 = 0 in HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34) : TypedCaptureFunction.t).identity : string) in (
+      tempString := __assign_32;
+      __assign_32
+    ));
+  let parent = (!tempString : string) in if let __string_eq_left_35 = (Obj.magic ((Obj.magic (requireClosure (Obj.magic self) (Obj.magic expression)) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).parentIdentity in let __string_eq_right_36 = parent in not (HxString.equals __string_eq_left_35 __string_eq_right_36) then HxType.hx_throw_typed_rtti (Obj.repr "managed function literal belongs to another lexical parent") ["Dynamic"] else ()
 )))
 
 let environment = fun self (expression : HxExpr.hxexpr) (name : string) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Backend_cpp_CppManagedEnvironmentEmitter.t) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_28 = Obj.magic (Backend_cpp_CppManagedEnvironmentEmitter.create ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) (Obj.magic expression) (name : string)) in (
-      tempResult := __assign_28;
-      __assign_28
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_37 = Obj.magic (Backend_cpp_CppManagedEnvironmentEmitter.create ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) (Obj.magic expression) (name : string)) in (
+      tempResult := __assign_37;
+      __assign_37
     )
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
       ignore _p0;
-      let __assign_29 = Obj.magic (Backend_cpp_CppManagedEnvironmentEmitter.create (Obj.repr ((Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures)) (Obj.magic expression) (name : string)) in (
-        tempResult := __assign_29;
-        __assign_29
+      let __assign_38 = Obj.magic (Backend_cpp_CppManagedEnvironmentEmitter.create (Obj.repr ((Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures)) (Obj.magic expression) (name : string)) in (
+        tempResult := __assign_38;
+        __assign_38
       )
     ));
   !tempResult
@@ -678,15 +678,15 @@ let environment = fun self (expression : HxExpr.hxexpr) (name : string) -> let t
 
 let cellReference = fun self (binding__local : TyLocalBinding.t) -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_30 = (Backend_cpp_CppManagedLocalAccess.cellReference (Obj.magic selected) (Obj.magic binding__local) : string) in (
-      tempResult := __assign_30;
-      __assign_30
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_39 = (Backend_cpp_CppManagedLocalAccess.cellReference (Obj.magic selected) (Obj.magic binding__local) : string) in (
+      tempResult := __assign_39;
+      __assign_39
     )
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
       ignore _p0;
-      let __assign_31 = (Backend_cpp_CppManagedInitializerLocals.cellReference (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic binding__local) : string) in (
-        tempResult := __assign_31;
-        __assign_31
+      let __assign_40 = (Backend_cpp_CppManagedInitializerLocals.cellReference (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic binding__local) : string) in (
+        tempResult := __assign_40;
+        __assign_40
       )
     ));
   !tempResult
@@ -694,15 +694,15 @@ let cellReference = fun self (binding__local : TyLocalBinding.t) -> let tempResu
 
 let renderCatch = fun self (binding__local : TyLocalBinding.t) (selectedRoot : string) (heap : string) (indent : string) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_32 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderCatch (Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
-      tempResult := __assign_32;
-      __assign_32
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_41 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderCatch (Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
+      tempResult := __assign_41;
+      __assign_41
     )
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
       ignore _p0;
-      let __assign_33 = Obj.magic (Backend_cpp_CppManagedInitializerLocals.renderCatch (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
-        tempResult := __assign_33;
-        __assign_33
+      let __assign_42 = Obj.magic (Backend_cpp_CppManagedInitializerLocals.renderCatch (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
+        tempResult := __assign_42;
+        __assign_42
       )
     ));
   !tempResult
@@ -710,15 +710,15 @@ let renderCatch = fun self (binding__local : TyLocalBinding.t) (selectedRoot : s
 
 let renderPattern = fun self (binding__local : TyLocalBinding.t) (selectedRoot : string) (heap : string) (indent : string) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_34 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderPattern (Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
-      tempResult := __assign_34;
-      __assign_34
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_43 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderPattern (Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
+      tempResult := __assign_43;
+      __assign_43
     )
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
       ignore _p0;
-      let __assign_35 = Obj.magic (Backend_cpp_CppManagedInitializerLocals.renderPattern (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
-        tempResult := __assign_35;
-        __assign_35
+      let __assign_44 = Obj.magic (Backend_cpp_CppManagedInitializerLocals.renderPattern (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic binding__local) (selectedRoot : string) (heap : string) (indent : string)) in (
+        tempResult := __assign_44;
+        __assign_44
       )
     ));
   !tempResult
@@ -726,34 +726,34 @@ let renderPattern = fun self (binding__local : TyLocalBinding.t) (selectedRoot :
 
 let resolveType = fun self (hx_type : TyType.t) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
-    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_36 = Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) (Obj.magic hx_type)) in (
-      tempResult := __assign_36;
-      __assign_36
+    | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_45 = Obj.magic (let __typed_function_46 = (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) in let __typed_argument_47 = Obj.magic hx_type in (let __callable_raw_48 = Obj.repr __typed_function_46 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __typed_function_46 else invalid_arg "Cannot call null") __typed_argument_47) in (
+      tempResult := __assign_45;
+      __assign_45
     )
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
       ignore _p0;
-      let __assign_37 = Obj.magic (let __obj_38 = (Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures in (Obj.magic __obj_38 : Backend_cpp_CppManagedInitializerStorage.t).resolveType (Obj.magic __obj_38) (Obj.magic hx_type)) in (
-        tempResult := __assign_37;
-        __assign_37
+      let __assign_49 = Obj.magic (let __obj_50 = (Obj.magic (fieldLocals (Obj.magic self) ()) : Backend_cpp_CppManagedInitializerLocals.t).captures in (Obj.magic __obj_50 : Backend_cpp_CppManagedInitializerStorage.t).resolveType (Obj.magic __obj_50) (Obj.magic hx_type)) in (
+        tempResult := __assign_49;
+        __assign_49
       )
     ));
   !tempResult
 )
 
-let declare = fun self (input : Obj.t) -> let selected = Obj.magic (binding (Obj.magic self) (Obj.obj (HxAnon.get input "name") : string)) in let hx_type = Obj.magic (resolveType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic selected) ()))) in let render = fun value__local root indent -> (Obj.obj (HxAnon.get input "render") : _ -> _ -> _ -> _ -> _) (Obj.magic value__local) (Obj.magic hx_type) (root : string) (indent : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+let declare = fun self (input : Obj.t) -> let selected = Obj.magic (binding (Obj.magic self) (Obj.obj (HxAnon.get input "name") : string)) in let hx_type = Obj.magic (resolveType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic selected) ()))) in let render = fun value__local root indent -> let __typed_function_51 = (Obj.obj (HxAnon.get input "render") : _ -> _ -> _ -> _ -> _) in let __typed_argument_52 = Obj.magic value__local in let __typed_argument_53 = Obj.magic hx_type in let __typed_argument_54 = (root : string) in let __typed_argument_55 = (indent : string) in (let __callable_raw_56 = Obj.repr __typed_function_51 in if Obj.is_block __callable_raw_56 && (Obj.tag __callable_raw_56 = Obj.closure_tag || Obj.tag __callable_raw_56 = Obj.infix_tag) then __typed_function_51 else invalid_arg "Cannot call null") __typed_argument_52 __typed_argument_53 __typed_argument_54 __typed_argument_55 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).owner) in match _g with
     | Backend_cpp_CppManagedRootedExpression.CallableBody _p0 -> let _g2 = Obj.magic _p0 in let access = Obj.magic _g2 in (
-      ignore (if Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer")) != Obj.magic (HxRuntime.hx_null) then ignore (let source = Obj.magic ((Obj.obj (HxAnon.get input "valueType") : _ -> _) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer")))))) in if not ((Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer"))))) (Obj.magic hx_type)) && not (Backend_cpp_CppManagedValueTransfer.needsConversion (Obj.magic hx_type) (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get input "casts")))) && not (Backend_cpp_CppManagedArrayRecovery.selects (Obj.magic hx_type) (Obj.magic source)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_39 = "managed local initialization requires an explicit typed conversion: " in let __string_part_40 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_41 = " -> " in let __string_part_42 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in ((__string_part_39 ^ __string_part_40) ^ __string_part_41) ^ __string_part_42)) ["Dynamic"] else ()) else ());
-      let __assign_43 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderDeclaration (Obj.magic ((Obj.magic access : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic selected) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer"))) (Obj.obj (HxAnon.get input "heap") : string) (Obj.obj (HxAnon.get input "indent") : string) render) in (
-        tempResult := __assign_43;
-        __assign_43
+      ignore (if Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer")) != Obj.magic (HxRuntime.hx_null) then ignore (let source = Obj.magic (let __typed_function_57 = (Obj.obj (HxAnon.get input "valueType") : _ -> _) in let __typed_argument_58 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer")))) in (let __callable_raw_59 = Obj.repr __typed_function_57 in if Obj.is_block __callable_raw_59 && (Obj.tag __callable_raw_59 = Obj.closure_tag || Obj.tag __callable_raw_59 = Obj.infix_tag) then __typed_function_57 else invalid_arg "Cannot call null") __typed_argument_58) in if not (let __typed_function_60 = (Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _) in let __typed_argument_61 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer")))) in let __typed_argument_62 = Obj.magic hx_type in (let __callable_raw_63 = Obj.repr __typed_function_60 in if Obj.is_block __callable_raw_63 && (Obj.tag __callable_raw_63 = Obj.closure_tag || Obj.tag __callable_raw_63 = Obj.infix_tag) then __typed_function_60 else invalid_arg "Cannot call null") __typed_argument_61 __typed_argument_62) && not (Backend_cpp_CppManagedValueTransfer.needsConversion (Obj.magic hx_type) (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get input "casts")))) && not (Backend_cpp_CppManagedArrayRecovery.selects (Obj.magic hx_type) (Obj.magic source)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_64 = "managed local initialization requires an explicit typed conversion: " in let __string_part_65 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_66 = " -> " in let __string_part_67 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in ((__string_part_64 ^ __string_part_65) ^ __string_part_66) ^ __string_part_67)) ["Dynamic"] else ()) else ());
+      let __assign_68 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderDeclaration (Obj.magic ((Obj.magic access : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic selected) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer"))) (Obj.obj (HxAnon.get input "heap") : string) (Obj.obj (HxAnon.get input "indent") : string) render) in (
+        tempResult := __assign_68;
+        __assign_68
       )
     )
     | Backend_cpp_CppManagedRootedExpression.FieldInitializer _p0 -> (
       ignore _p0;
-      let __assign_44 = Obj.magic (Backend_cpp_CppManagedInitializerLocals.declare (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic selected) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer"))) (Obj.obj (HxAnon.get input "heap") : string) (Obj.obj (HxAnon.get input "indent") : string) render) in (
-        tempResult := __assign_44;
-        __assign_44
+      let __assign_69 = Obj.magic (Backend_cpp_CppManagedInitializerLocals.declare (Obj.magic (fieldLocals (Obj.magic self) ())) (Obj.magic selected) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "initializer"))) (Obj.obj (HxAnon.get input "heap") : string) (Obj.obj (HxAnon.get input "indent") : string) render) in (
+        tempResult := __assign_69;
+        __assign_69
       )
     ));
   !tempResult
@@ -768,19 +768,19 @@ end = struct
 
 let __reflaxe_ocaml__ = ()
 
-let nested = fun source -> let _g = Obj.magic (let __represented_array_96 = HxArray.create () in __represented_array_96) in let _g1 = ref 0 in let _g2 = Obj.magic (let __string_receiver_97 = source in let __string_argument_0_98 = "\n" in HxString.split __string_receiver_97 __string_argument_0_98) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let line = (let __array_read_receiver_99 = _g2 in let __array_read_index_100 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_99) __array_read_index_100 : string) in (
-    ignore (let __old_101 = !_g1 in let __new_102 = HxInt.add __old_101 1 in (
-      ignore (_g1 := __new_102);
-      __new_102
+let nested = fun source -> let _g = Obj.magic (let __represented_array_117 = HxArray.create () in __represented_array_117) in let _g1 = ref 0 in let _g2 = Obj.magic (let __string_receiver_118 = source in let __string_argument_0_119 = "\n" in HxString.split __string_receiver_118 __string_argument_0_119) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let line = (let __array_read_receiver_120 = _g2 in let __array_read_index_121 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121 : string) in (
+    ignore (let __old_122 = !_g1 in let __new_123 = HxInt.add __old_122 1 in (
+      ignore (_g1 := __new_123);
+      __new_123
     ));
-    let __array_receiver_103 = Obj.magic _g in let __array_arg_0_104 = ("  " ^ HxString.toStdString line : string) in HxArray.push __array_receiver_103 __array_arg_0_104
+    let __array_receiver_124 = Obj.magic _g in let __array_arg_0_125 = ("  " ^ HxString.toStdString line : string) in HxArray.push __array_receiver_124 __array_arg_0_125
   )) done);
-  HxArray.join _g "\n" (fun x -> x)
+  HxArray.join _g "\n" (HxString.toStdString)
 )
 
 let render = fun input indent -> (
-  ignore ((Obj.obj (HxAnon.get input "requireExpression") : _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "source")))));
+  ignore (let __typed_function_1 = (Obj.obj (HxAnon.get input "requireExpression") : _ -> _) in let __typed_argument_2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "source"))) in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2);
   let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "source"))) in if (match _g with
       | HxExpr.EParenthesized (_, _) -> 0
@@ -789,7 +789,7 @@ let render = fun input indent -> (
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -804,7 +804,7 @@ let render = fun input indent -> (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -831,14 +831,14 @@ let render = fun input indent -> (
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g1 = Obj.magic (match _g with
-      | HxExpr.ELoweredControl (__enum_param_1, _, _, _) -> __enum_param_1
+      | HxExpr.ELoweredControl (__enum_param_4, _, _, _) -> __enum_param_4
       | _ -> failwith "Unexpected enum parameter") in let _g2 = (match _g with
-      | HxExpr.ELoweredControl (_, __enum_param_2, _, _) -> __enum_param_2
+      | HxExpr.ELoweredControl (_, __enum_param_5, _, _) -> __enum_param_5
       | _ -> failwith "Unexpected enum parameter" : string) in let _g3 = Obj.magic (match _g with
-      | HxExpr.ELoweredControl (_, _, __enum_param_3, _) -> __enum_param_3
+      | HxExpr.ELoweredControl (_, _, __enum_param_6, _) -> __enum_param_6
       | _ -> failwith "Unexpected enum parameter") in (
       ignore (match _g with
-        | HxExpr.ELoweredControl (_, _, _, __enum_param_4) -> __enum_param_4
+        | HxExpr.ELoweredControl (_, _, _, __enum_param_7) -> __enum_param_7
         | _ -> failwith "Unexpected enum parameter");
       if (match _g1 with
         | HxLoweredControlKind.FunctionBody -> 0
@@ -857,101 +857,101 @@ let render = fun input indent -> (
         | HxLoweredControlKind.Continue -> 13
         | HxLoweredControlKind.ArrayAppend -> 14
         | HxLoweredControlKind.MapInsert -> 15) = 10 then let _g5 = Obj.magic (match _g1 with
-        | HxLoweredControlKind.PatternAttempts __enum_param_5 -> __enum_param_5
-        | _ -> failwith "Unexpected enum parameter") in if let __string_eq_left_6 = _g2 in let __string_eq_right_7 = "" in HxString.equals __string_eq_left_6 __string_eq_right_7 then let plan = Obj.magic _g5 in let children = Obj.magic _g3 in if HxArray.length children = HxInt.add (HxArray.length (TypedGuardedPatternPlan.getPatterns (Obj.magic plan) ())) 2 then let __assign_8 = Obj.magic (let __anon_9 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_9 "plan" (Obj.repr plan));
-        ignore (HxAnon.set __anon_9 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr (let __array_read_receiver_10 = children in let __array_read_index_11 = 0 in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11))));
-        ignore (HxAnon.set __anon_9 "enabled" (HxEnum.box_if_needed "HxExpr" (Obj.repr (let __array_read_receiver_12 = children in let __array_read_index_13 = 1 in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13))));
-        __anon_9
+        | HxLoweredControlKind.PatternAttempts __enum_param_8 -> __enum_param_8
+        | _ -> failwith "Unexpected enum parameter") in if let __string_eq_left_9 = _g2 in let __string_eq_right_10 = "" in HxString.equals __string_eq_left_9 __string_eq_right_10 then let plan = Obj.magic _g5 in let children = Obj.magic _g3 in if HxArray.length children = HxInt.add (HxArray.length (TypedGuardedPatternPlan.getPatterns (Obj.magic plan) ())) 2 then let __assign_11 = Obj.magic (let __anon_12 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_12 "plan" (Obj.repr plan));
+        ignore (HxAnon.set __anon_12 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr (let __array_read_receiver_13 = children in let __array_read_index_14 = 0 in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14))));
+        ignore (HxAnon.set __anon_12 "enabled" (HxEnum.box_if_needed "HxExpr" (Obj.repr (let __array_read_receiver_15 = children in let __array_read_index_16 = 1 in HxArray.get (Obj.magic __array_read_receiver_15) __array_read_index_16))));
+        __anon_12
       )) in (
-        tempStruct := __assign_8;
-        __assign_8
+        tempStruct := __assign_11;
+        __assign_11
       ) else HxType.hx_throw_typed_rtti (Obj.repr "managed guarded switch requires its exact lowered plan and case layout") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "managed guarded switch requires its exact lowered plan and case layout") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "managed guarded switch requires its exact lowered plan and case layout") ["Dynamic"]
     ) else HxType.hx_throw_typed_rtti (Obj.repr "managed guarded switch requires its exact lowered plan and case layout") ["Dynamic"]);
-    let selected = Obj.magic (!tempStruct) in let root = let __string_part_14 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_15 = "input" in __string_part_14 ^ __string_part_15 in let observations = Obj.magic (Backend_cpp_CppManagedPatternObservations.create (let __anon_16 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_16 "plan" (Obj.repr (Obj.obj (HxAnon.get selected "plan"))));
-      ignore (HxAnon.set __anon_16 "type" (Obj.repr ((Obj.obj (HxAnon.get input "valueType") : _ -> _) (Obj.magic (let __structural_receiver_17 = selected in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_17 "value")))))));
-      ignore (HxAnon.set __anon_16 "named" (Obj.repr (Obj.obj (HxAnon.get input "namedPattern") : _ -> _)));
-      ignore (HxAnon.set __anon_16 "casts" (Obj.repr (Obj.obj (HxAnon.get input "casts"))));
-      ignore (HxAnon.set __anon_16 "enums" (Obj.repr (Obj.obj (HxAnon.get input "enums"))));
-      __anon_16
-    ))) in let next = ref 0 in let rendered = (GuardedPatternRenderer.render (Obj.magic (Obj.obj (HxAnon.get selected "plan"))) (HxString.toStdString root ^ ".get()" : string) (let __anon_18 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_18 "fresh" (Obj.repr (fun () -> let __string_part_21 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_22 = "observed_" in let __string_part_23 = string_of_int (let __old_19 = !next in let __new_20 = HxInt.add __old_19 1 in (
-        ignore (next := __new_20);
-        __old_19
-      )) in (__string_part_21 ^ __string_part_22) ^ __string_part_23)));
-      ignore (HxAnon.set __anon_18 "empty" (Obj.repr ""));
-      ignore (HxAnon.set __anon_18 "nullAccess" (Obj.repr (let __string_part_24 = "throw hxhx::managed::ThrownValue(" in let __string_part_25 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_26 = ", hxhx::managed::Value::string(\"Null Access\"));" in (__string_part_24 ^ __string_part_25) ^ __string_part_26)));
-      ignore (HxAnon.set __anon_18 "test" (Obj.repr (fun a0 a1 -> Backend_cpp_CppManagedPatternObservations.test observations a0 a1)));
-      ignore (HxAnon.set __anon_18 "read" (Obj.repr (fun a0 a1 -> Backend_cpp_CppManagedPatternObservations.read observations a0 a1)));
-      ignore (HxAnon.set __anon_18 "observe" (Obj.repr (fun name value after -> let __string_part_27 = "hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_28 = HxString.toStdString name in let __string_part_29 = "(" in let __string_part_30 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_31 = ", " in let __string_part_32 = HxString.toStdString value in let __string_part_33 = ");\n" in let __string_part_34 = HxString.toStdString after in ((((((__string_part_27 ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34)));
-      ignore (HxAnon.set __anon_18 "branch" (Obj.repr (fun condition yes no -> let __string_part_35 = "if (" in let __string_part_36 = HxString.toStdString condition in let __string_part_37 = ") {\n" in let __string_part_38 = HxString.toStdString (nested (yes : string)) in let __string_part_39 = "\n} else {\n" in let __string_part_40 = HxString.toStdString (nested (no : string)) in let __string_part_41 = "\n}" in (((((__string_part_35 ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41)));
-      ignore (HxAnon.set __anon_18 "attempt" (Obj.repr (fun index captures rejected -> let lines = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-        ignore (while !_g < HxArray.length captures do ignore (let capture = let __array_read_receiver_42 = captures in let __array_read_index_43 = !_g in HxArray.get (Obj.magic __array_read_receiver_42) __array_read_index_43 in (
-          ignore (let __old_44 = !_g in let __new_45 = HxInt.add __old_44 1 in (
-            ignore (_g := __new_45);
-            __new_45
+    let selected = Obj.magic (!tempStruct) in let root = let __string_part_17 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_18 = "input" in __string_part_17 ^ __string_part_18 in let observations = Obj.magic (Backend_cpp_CppManagedPatternObservations.create (let __anon_19 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_19 "plan" (Obj.repr (Obj.obj (HxAnon.get selected "plan"))));
+      ignore (HxAnon.set __anon_19 "type" (Obj.repr (let __typed_function_21 = (Obj.obj (HxAnon.get input "valueType") : _ -> _) in let __typed_argument_22 = Obj.magic (let __structural_receiver_20 = selected in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_20 "value"))) in (let __callable_raw_23 = Obj.repr __typed_function_21 in if Obj.is_block __callable_raw_23 && (Obj.tag __callable_raw_23 = Obj.closure_tag || Obj.tag __callable_raw_23 = Obj.infix_tag) then __typed_function_21 else invalid_arg "Cannot call null") __typed_argument_22)));
+      ignore (HxAnon.set __anon_19 "named" (Obj.repr (Obj.obj (HxAnon.get input "namedPattern") : _ -> _)));
+      ignore (HxAnon.set __anon_19 "casts" (Obj.repr (Obj.obj (HxAnon.get input "casts"))));
+      ignore (HxAnon.set __anon_19 "enums" (Obj.repr (Obj.obj (HxAnon.get input "enums"))));
+      __anon_19
+    ))) in let next = ref 0 in let rendered = (GuardedPatternRenderer.render (Obj.magic (Obj.obj (HxAnon.get selected "plan"))) (HxString.toStdString root ^ ".get()" : string) (let __anon_24 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_24 "fresh" (Obj.repr (fun () -> let __string_part_27 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_28 = "observed_" in let __string_part_29 = string_of_int (let __old_25 = !next in let __new_26 = HxInt.add __old_25 1 in (
+        ignore (next := __new_26);
+        __old_25
+      )) in (__string_part_27 ^ __string_part_28) ^ __string_part_29)));
+      ignore (HxAnon.set __anon_24 "empty" (Obj.repr ""));
+      ignore (HxAnon.set __anon_24 "nullAccess" (Obj.repr (let __string_part_30 = "throw hxhx::managed::ThrownValue(" in let __string_part_31 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_32 = ", hxhx::managed::Value::string(\"Null Access\"));" in (__string_part_30 ^ __string_part_31) ^ __string_part_32)));
+      ignore (HxAnon.set __anon_24 "test" (Obj.repr (fun a0 a1 -> Backend_cpp_CppManagedPatternObservations.test observations a0 a1)));
+      ignore (HxAnon.set __anon_24 "read" (Obj.repr (fun a0 a1 -> Backend_cpp_CppManagedPatternObservations.read observations a0 a1)));
+      ignore (HxAnon.set __anon_24 "observe" (Obj.repr (fun name value after -> let __string_part_33 = "hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_34 = HxString.toStdString name in let __string_part_35 = "(" in let __string_part_36 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_37 = ", " in let __string_part_38 = HxString.toStdString value in let __string_part_39 = ");\n" in let __string_part_40 = HxString.toStdString after in ((((((__string_part_33 ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40)));
+      ignore (HxAnon.set __anon_24 "branch" (Obj.repr (fun condition yes no -> let __string_part_41 = "if (" in let __string_part_42 = HxString.toStdString condition in let __string_part_43 = ") {\n" in let __string_part_44 = HxString.toStdString (nested (yes : string)) in let __string_part_45 = "\n} else {\n" in let __string_part_46 = HxString.toStdString (nested (no : string)) in let __string_part_47 = "\n}" in (((((__string_part_41 ^ __string_part_42) ^ __string_part_43) ^ __string_part_44) ^ __string_part_45) ^ __string_part_46) ^ __string_part_47)));
+      ignore (HxAnon.set __anon_24 "attempt" (Obj.repr (fun index captures rejected -> let lines = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
+        ignore (while !_g < HxArray.length captures do ignore (let capture = let __array_read_receiver_48 = captures in let __array_read_index_49 = !_g in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49 in (
+          ignore (let __old_50 = !_g in let __new_51 = HxInt.add __old_50 1 in (
+            ignore (_g := __new_51);
+            __new_51
           ));
           let tempString = ref (HxString.hx_null_string : string) in (
             ignore (let _g2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (HxAnon.get capture "source"))) in match _g2 with
               | HxSwitchPattern.PCapture (_p0, _p1) -> let _g1 = (_p0 : string) in (
                 ignore _p1;
-                let name = (_g1 : string) in let __assign_46 = (name : string) in (
-                  tempString := __assign_46;
-                  __assign_46
+                let name = (_g1 : string) in let __assign_52 = (name : string) in (
+                  tempString := __assign_52;
+                  __assign_52
                 )
               )
-              | HxSwitchPattern.PBind _p0 -> let _g3 = (_p0 : string) in let name = (_g3 : string) in let __assign_47 = (name : string) in (
-                tempString := __assign_47;
-                __assign_47
+              | HxSwitchPattern.PBind _p0 -> let _g3 = (_p0 : string) in let name = (_g3 : string) in let __assign_53 = (name : string) in (
+                tempString := __assign_53;
+                __assign_53
               )
               | _ -> HxType.hx_throw_typed_rtti (Obj.repr "managed guarded capture lost its exact pattern binding") ["Dynamic"]);
-            let name = (!tempString : string) in let _g2 = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.renderPattern (Obj.magic (Obj.obj (HxAnon.get input "locals"))) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.binding (Obj.magic (Obj.obj (HxAnon.get input "locals"))) (name : string))) (let __structural_receiver_48 = capture in Obj.obj (HxAnon.get __structural_receiver_48 "value") : string) (Obj.obj (HxAnon.get input "heap") : string) ("  " : string)) in while !_g2 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_49 = _g1 in let __array_read_index_50 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_49) __array_read_index_50 : string) in (
-              ignore (let __old_51 = !_g2 in let __new_52 = HxInt.add __old_51 1 in (
-                ignore (_g2 := __new_52);
-                __new_52
+            let name = (!tempString : string) in let _g2 = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.renderPattern (Obj.magic (Obj.obj (HxAnon.get input "locals"))) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.binding (Obj.magic (Obj.obj (HxAnon.get input "locals"))) (name : string))) (let __structural_receiver_54 = capture in Obj.obj (HxAnon.get __structural_receiver_54 "value") : string) (Obj.obj (HxAnon.get input "heap") : string) ("  " : string)) in while !_g2 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_55 = _g1 in let __array_read_index_56 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56 : string) in (
+              ignore (let __old_57 = !_g2 in let __new_58 = HxInt.add __old_57 1 in (
+                ignore (_g2 := __new_58);
+                __new_58
               ));
-              let __array_receiver_53 = Obj.magic lines in let __array_arg_0_54 = (line : string) in HxArray.push __array_receiver_53 __array_arg_0_54
+              let __array_receiver_59 = Obj.magic lines in let __array_arg_0_60 = (line : string) in HxArray.push __array_receiver_59 __array_arg_0_60
             )) done
           )
         )) done);
-        let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "body") : _ -> _ -> _) index ("  " : string)) in (
-          ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_55 = _g1 in let __array_read_index_56 = !_g in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56 : string) in (
-            ignore (let __old_57 = !_g in let __new_58 = HxInt.add __old_57 1 in (
-              ignore (_g := __new_58);
-              __new_58
+        let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_61 = (Obj.obj (HxAnon.get input "body") : _ -> _ -> _) in let __typed_argument_62 = index in let __typed_argument_63 = ("  " : string) in (let __callable_raw_64 = Obj.repr __typed_function_61 in if Obj.is_block __callable_raw_64 && (Obj.tag __callable_raw_64 = Obj.closure_tag || Obj.tag __callable_raw_64 = Obj.infix_tag) then __typed_function_61 else invalid_arg "Cannot call null") __typed_argument_62 __typed_argument_63) in (
+          ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_65 = _g1 in let __array_read_index_66 = !_g in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66 : string) in (
+            ignore (let __old_67 = !_g in let __new_68 = HxInt.add __old_67 1 in (
+              ignore (_g := __new_68);
+              __new_68
             ));
-            let __array_receiver_59 = Obj.magic lines in let __array_arg_0_60 = (line : string) in HxArray.push __array_receiver_59 __array_arg_0_60
+            let __array_receiver_69 = Obj.magic lines in let __array_arg_0_70 = (line : string) in HxArray.push __array_receiver_69 __array_arg_0_70
           )) done);
-          let __string_part_61 = "{\n" in let __string_part_62 = HxString.toStdString (HxArray.join lines "\n" (fun x -> x)) in let __string_part_63 = "\n}\nif (" in let __string_part_64 = HxString.toStdString ((Obj.obj (HxAnon.get input "condition") : _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get selected "enabled"))))) in let __string_part_65 = ") {\n" in let __string_part_66 = HxString.toStdString (nested (rejected : string)) in let __string_part_67 = "\n}" in (((((__string_part_61 ^ __string_part_62) ^ __string_part_63) ^ __string_part_64) ^ __string_part_65) ^ __string_part_66) ^ __string_part_67
+          let __string_part_74 = "{\n" in let __string_part_75 = HxString.toStdString (HxArray.join lines "\n" (HxString.toStdString)) in let __string_part_76 = "\n}\nif (" in let __string_part_77 = HxString.toStdString (let __typed_function_71 = (Obj.obj (HxAnon.get input "condition") : _ -> _) in let __typed_argument_72 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get selected "enabled"))) in (let __callable_raw_73 = Obj.repr __typed_function_71 in if Obj.is_block __callable_raw_73 && (Obj.tag __callable_raw_73 = Obj.closure_tag || Obj.tag __callable_raw_73 = Obj.infix_tag) then __typed_function_71 else invalid_arg "Cannot call null") __typed_argument_72) in let __string_part_78 = ") {\n" in let __string_part_79 = HxString.toStdString (nested (rejected : string)) in let __string_part_80 = "\n}" in (((((__string_part_74 ^ __string_part_75) ^ __string_part_76) ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80
         )
       ))));
-      __anon_18
-    )) : string) in let lines = Obj.magic (let __represented_array_68 = HxArray.create () in let __represented_array_element_0_69 = HxString.toStdString indent ^ "{" in (
-      ignore (HxArray.push __represented_array_68 __represented_array_element_0_69);
-      let __represented_array_element_1_70 = let __string_part_71 = HxString.toStdString indent in let __string_part_72 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_73 = HxString.toStdString root in let __string_part_74 = "(" in let __string_part_75 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_76 = ");" in ((((__string_part_71 ^ __string_part_72) ^ __string_part_73) ^ __string_part_74) ^ __string_part_75) ^ __string_part_76 in (
-        ignore (HxArray.push __represented_array_68 __represented_array_element_1_70);
-        __represented_array_68
+      __anon_24
+    )) : string) in let lines = Obj.magic (let __represented_array_81 = HxArray.create () in let __represented_array_element_0_82 = HxString.toStdString indent ^ "{" in (
+      ignore (HxArray.push __represented_array_81 __represented_array_element_0_82);
+      let __represented_array_element_1_83 = let __string_part_84 = HxString.toStdString indent in let __string_part_85 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_86 = HxString.toStdString root in let __string_part_87 = "(" in let __string_part_88 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_89 = ");" in ((((__string_part_84 ^ __string_part_85) ^ __string_part_86) ^ __string_part_87) ^ __string_part_88) ^ __string_part_89 in (
+        ignore (HxArray.push __represented_array_81 __represented_array_element_1_83);
+        __represented_array_81
       )
-    )) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic (let __structural_receiver_77 = selected in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_77 "value")))) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_78 = _g1 in let __array_read_index_79 = !_g in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79 : string) in (
-        ignore (let __old_80 = !_g in let __new_81 = HxInt.add __old_80 1 in (
-          ignore (_g := __new_81);
-          __new_81
+    )) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_91 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_92 = Obj.magic (let __structural_receiver_90 = selected in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_90 "value"))) in let __typed_argument_93 = (root : string) in let __typed_argument_94 = (HxString.toStdString indent ^ "  " : string) in (let __callable_raw_95 = Obj.repr __typed_function_91 in if Obj.is_block __callable_raw_95 && (Obj.tag __callable_raw_95 = Obj.closure_tag || Obj.tag __callable_raw_95 = Obj.infix_tag) then __typed_function_91 else invalid_arg "Cannot call null") __typed_argument_92 __typed_argument_93 __typed_argument_94) in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_96 = _g1 in let __array_read_index_97 = !_g in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97 : string) in (
+        ignore (let __old_98 = !_g in let __new_99 = HxInt.add __old_98 1 in (
+          ignore (_g := __new_99);
+          __new_99
         ));
-        let __array_receiver_82 = Obj.magic lines in let __array_arg_0_83 = (line : string) in HxArray.push __array_receiver_82 __array_arg_0_83
+        let __array_receiver_100 = Obj.magic lines in let __array_arg_0_101 = (line : string) in HxArray.push __array_receiver_100 __array_arg_0_101
       )) done);
-      let _g = ref 0 in let _g1 = Obj.magic (let __string_receiver_84 = rendered in let __string_argument_0_85 = "\n" in HxString.split __string_receiver_84 __string_argument_0_85) in (
-        ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_86 = _g1 in let __array_read_index_87 = !_g in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87 : string) in (
-          ignore (let __old_88 = !_g in let __new_89 = HxInt.add __old_88 1 in (
-            ignore (_g := __new_89);
-            __new_89
+      let _g = ref 0 in let _g1 = Obj.magic (let __string_receiver_102 = rendered in let __string_argument_0_103 = "\n" in HxString.split __string_receiver_102 __string_argument_0_103) in (
+        ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_104 = _g1 in let __array_read_index_105 = !_g in HxArray.get (Obj.magic __array_read_receiver_104) __array_read_index_105 : string) in (
+          ignore (let __old_106 = !_g in let __new_107 = HxInt.add __old_106 1 in (
+            ignore (_g := __new_107);
+            __new_107
           ));
-          let __array_receiver_90 = Obj.magic lines in let __array_arg_0_91 = ((HxString.toStdString indent ^ "  ") ^ HxString.toStdString line : string) in HxArray.push __array_receiver_90 __array_arg_0_91
+          let __array_receiver_108 = Obj.magic lines in let __array_arg_0_109 = ((HxString.toStdString indent ^ "  ") ^ HxString.toStdString line : string) in HxArray.push __array_receiver_108 __array_arg_0_109
         )) done);
-        ignore (if not (TypedGuardedPatternPlan.getCanCompleteNormally (Obj.magic (Obj.obj (HxAnon.get selected "plan"))) ()) then ignore (let __array_receiver_92 = Obj.magic lines in let __array_arg_0_93 = (HxString.toStdString indent ^ "  throw std::logic_error(\"guarded switch reached a path excluded by typed control flow\");" : string) in HxArray.push __array_receiver_92 __array_arg_0_93) else ());
-        ignore (let __array_receiver_94 = Obj.magic lines in let __array_arg_0_95 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_94 __array_arg_0_95);
-        ignore ((Obj.obj (HxAnon.get input "requireExpression") : _ -> _) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "source")))));
+        ignore (if not (TypedGuardedPatternPlan.getCanCompleteNormally (Obj.magic (Obj.obj (HxAnon.get selected "plan"))) ()) then ignore (let __array_receiver_110 = Obj.magic lines in let __array_arg_0_111 = (HxString.toStdString indent ^ "  throw std::logic_error(\"guarded switch reached a path excluded by typed control flow\");" : string) in HxArray.push __array_receiver_110 __array_arg_0_111) else ());
+        ignore (let __array_receiver_112 = Obj.magic lines in let __array_arg_0_113 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_112 __array_arg_0_113);
+        ignore (let __typed_function_114 = (Obj.obj (HxAnon.get input "requireExpression") : _ -> _) in let __typed_argument_115 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "source"))) in (let __callable_raw_116 = Obj.repr __typed_function_114 in if Obj.is_block __callable_raw_116 && (Obj.tag __callable_raw_116 = Obj.closure_tag || Obj.tag __callable_raw_116 = Obj.infix_tag) then __typed_function_114 else invalid_arg "Cannot call null") __typed_argument_115);
         lines
       )
     )
@@ -983,14 +983,14 @@ let render = fun input occurrence destination indent -> (
         ignore (HxAnon.set __anon_6 "heap" (Obj.repr (Obj.obj (HxAnon.get input "heap"))));
         ignore (HxAnon.set __anon_6 "temporaryPrefix" (Obj.repr (let __string_part_8 = HxString.toStdString (Obj.obj (HxAnon.get input "temporaryPrefix")) in let __string_part_9 = "inline_" in __string_part_8 ^ __string_part_9)));
         ignore (HxAnon.set __anon_6 "resolve" (Obj.repr (Obj.obj (HxAnon.get input "resolve") : _ -> _)));
-        ignore (HxAnon.set __anon_6 "resolveStatic" (Obj.repr (Obj.obj (HxAnon.get input "resolveStatic"))));
+        ignore (HxAnon.set __anon_6 "resolveStatic" (Obj.obj (HxAnon.get input "resolveStatic")));
         ignore (HxAnon.set __anon_6 "statics" (Obj.repr (Obj.obj (HxAnon.get input "statics"))));
         ignore (HxAnon.set __anon_6 "casts" (Obj.repr (Obj.obj (HxAnon.get input "casts"))));
         ignore (HxAnon.set __anon_6 "classes" (Obj.repr (Obj.obj (HxAnon.get input "classes"))));
         ignore (HxAnon.set __anon_6 "enums" (Obj.repr (Obj.obj (HxAnon.get input "enums"))));
-        ignore (HxAnon.set __anon_6 "defaultValue" (Obj.repr (Obj.obj (HxAnon.get input "defaultValue"))));
-        ignore (HxAnon.set __anon_6 "resolveConstructor" (Obj.repr (Obj.obj (HxAnon.get input "resolveConstructor"))));
-        ignore (HxAnon.set __anon_6 "resolveInstance" (Obj.repr (Obj.obj (HxAnon.get input "resolveInstance"))));
+        ignore (HxAnon.set __anon_6 "defaultValue" (Obj.obj (HxAnon.get input "defaultValue")));
+        ignore (HxAnon.set __anon_6 "resolveConstructor" (Obj.obj (HxAnon.get input "resolveConstructor")));
+        ignore (HxAnon.set __anon_6 "resolveInstance" (Obj.obj (HxAnon.get input "resolveInstance")));
         ignore (HxAnon.set __anon_6 "inlineFields" (Obj.repr (let __array_receiver_10 = Obj.magic path in let __array_arg_0_11 = Obj.magic (let __represented_array_12 = HxArray.create () in let __represented_array_element_0_13 = identity in (
           ignore (HxArray.push __represented_array_12 __represented_array_element_0_13);
           __represented_array_12
@@ -1075,9 +1075,9 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppMa
 
 let get_access = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Backend_cpp_CppManagedLocalAccess.t) in (
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_8 = Obj.magic selected in (
-      tempResult := __assign_8;
-      __assign_8
+    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_11 = Obj.magic selected in (
+      tempResult := __assign_11;
+      __assign_11
     )
     | FieldInitializer _p0 -> (
       ignore _p0;
@@ -1099,13 +1099,13 @@ let requireClassOperation = fun self (expression : HxExpr.hxexpr) -> ignore (ign
 
 let aggregate = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendAggregateOccurrence.t) in (
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_9 = Obj.magic (Backend_cpp_CppManagedLocalAccess.aggregate (Obj.magic selected) (Obj.magic expression)) in (
-      tempResult := __assign_9;
-      __assign_9
+    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_12 = Obj.magic (Backend_cpp_CppManagedLocalAccess.aggregate (Obj.magic selected) (Obj.magic expression)) in (
+      tempResult := __assign_12;
+      __assign_12
     )
-    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_10 = Obj.magic (TypedBackendFieldInitializerProjection.requireAggregate (Obj.magic projection) (Obj.magic expression)) in (
-      tempResult := __assign_10;
-      __assign_10
+    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_13 = Obj.magic (TypedBackendFieldInitializerProjection.requireAggregate (Obj.magic projection) (Obj.magic expression)) in (
+      tempResult := __assign_13;
+      __assign_13
     ));
   !tempResult
 )
@@ -1114,28 +1114,28 @@ let runtimeType = fun self (expression : HxExpr.hxexpr) -> (try (
   ignore (if not (TypedRuntimeTypeSource.isMarker (Obj.magic expression)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendRuntimeTypeOccurrence.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_11 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.runtimeType (Obj.magic selected) (Obj.magic expression))) in (
-        tempResult := __assign_11;
-        __assign_11
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_14 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.runtimeType (Obj.magic selected) (Obj.magic expression))) in (
+        tempResult := __assign_14;
+        __assign_14
       )
-      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_12 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.requireRuntimeType (Obj.magic projection) (Obj.magic expression))) in (
-        tempResult := __assign_12;
-        __assign_12
+      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_15 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.requireRuntimeType (Obj.magic projection) (Obj.magic expression))) in (
+        tempResult := __assign_15;
+        __assign_15
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_13 -> (Obj.obj __ret_13 : TypedBackendRuntimeTypeOccurrence.t) : TypedBackendRuntimeTypeOccurrence.t)
+  | HxRuntime.Hx_return __ret_16 -> (Obj.obj __ret_16 : TypedBackendRuntimeTypeOccurrence.t) : TypedBackendRuntimeTypeOccurrence.t)
 
 let instanceCall = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendInstanceCallOccurrence.t) in (
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_14 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.instanceCall (Obj.magic selected) (Obj.magic expression))) in (
-      tempResult := __assign_14;
-      __assign_14
+    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_17 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.instanceCall (Obj.magic selected) (Obj.magic expression))) in (
+      tempResult := __assign_17;
+      __assign_17
     )
-    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_15 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findInstanceCall (Obj.magic projection) (Obj.magic expression))) in (
-      tempResult := __assign_15;
-      __assign_15
+    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_18 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findInstanceCall (Obj.magic projection) (Obj.magic expression))) in (
+      tempResult := __assign_18;
+      __assign_18
     ));
   !tempResult
 )
@@ -1148,7 +1148,7 @@ let methodValue = fun self (expression : HxExpr.hxexpr) -> (try let tempBool = r
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -1163,7 +1163,7 @@ let methodValue = fun self (expression : HxExpr.hxexpr) -> (try let tempBool = r
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -1191,80 +1191,80 @@ let methodValue = fun self (expression : HxExpr.hxexpr) -> (try let tempBool = r
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then (
     ignore (match expression with
-      | HxExpr.EField (__enum_param_19, _) -> __enum_param_19
+      | HxExpr.EField (__enum_param_22, _) -> __enum_param_22
       | _ -> failwith "Unexpected enum parameter");
     ignore (match expression with
-      | HxExpr.EField (_, __enum_param_20) -> __enum_param_20
+      | HxExpr.EField (_, __enum_param_23) -> __enum_param_23
       | _ -> failwith "Unexpected enum parameter");
-    let __assign_21 = true in (
-      tempBool := __assign_21;
-      __assign_21
+    let __assign_24 = true in (
+      tempBool := __assign_24;
+      __assign_24
     )
-  ) else let __assign_22 = false in (
-    tempBool := __assign_22;
-    __assign_22
+  ) else let __assign_25 = false in (
+    tempBool := __assign_25;
+    __assign_25
   ));
   ignore (if not (!tempBool) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempMaybeTypedBackendMethodOccurrence = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendMethodOccurrence.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_23 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.methodValue (Obj.magic selected) (Obj.magic expression))) in (
-        tempMaybeTypedBackendMethodOccurrence := __assign_23;
-        __assign_23
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_26 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.methodValue (Obj.magic selected) (Obj.magic expression))) in (
+        tempMaybeTypedBackendMethodOccurrence := __assign_26;
+        __assign_26
       )
-      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_24 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findMethodUse (Obj.magic projection) (Obj.magic expression))) in (
-        tempMaybeTypedBackendMethodOccurrence := __assign_24;
-        __assign_24
+      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_27 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findMethodUse (Obj.magic projection) (Obj.magic expression))) in (
+        tempMaybeTypedBackendMethodOccurrence := __assign_27;
+        __assign_27
       ));
     let occurrence = Obj.magic (!tempMaybeTypedBackendMethodOccurrence) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendMethodOccurrence.t) in (
-      ignore (if occurrence != Obj.magic (HxRuntime.hx_null) && (let __enum_eq_left_25 = TypedBackendMethodOccurrence.getUse (Obj.magic occurrence) () in let __enum_eq_right_26 = TypedBackendMethodOccurrence.ValueRead in HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_left_25) == HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_right_26)) then let __assign_27 = Obj.magic (Obj.magic occurrence) in (
-        tempResult := __assign_27;
-        __assign_27
-      ) else let __assign_28 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_28;
-        __assign_28
+      ignore (if occurrence != Obj.magic (HxRuntime.hx_null) && (let __enum_eq_left_28 = TypedBackendMethodOccurrence.getUse (Obj.magic occurrence) () in let __enum_eq_right_29 = TypedBackendMethodOccurrence.ValueRead in HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_left_28) == HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_right_29)) then let __assign_30 = Obj.magic (Obj.magic occurrence) in (
+        tempResult := __assign_30;
+        __assign_30
+      ) else let __assign_31 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_31;
+        __assign_31
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_29 -> (Obj.obj __ret_29 : TypedBackendMethodOccurrence.t) : TypedBackendMethodOccurrence.t)
+  | HxRuntime.Hx_return __ret_32 -> (Obj.obj __ret_32 : TypedBackendMethodOccurrence.t) : TypedBackendMethodOccurrence.t)
 
-let renderTry = fun self (source : Backend_cpp_CppManagedCatchRegion.cppmanagedtrysource) (indent : string) (renderBody : string -> string HxArray.t) (renderHandler : int -> string -> string HxArray.t) -> Backend_cpp_CppManagedCatchRegion.render (let __anon_51 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_51 "owner" (HxEnum.box_if_needed "backend.cpp.CppManagedExpressionOwner" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))))));
-  ignore (HxAnon.set __anon_51 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-  ignore (HxAnon.set __anon_51 "source" (HxEnum.box_if_needed "backend.cpp.CppManagedTrySource" (Obj.repr source)));
-  ignore (HxAnon.set __anon_51 "locals" (Obj.repr ((Obj.magic self : t).locals)));
-  ignore (HxAnon.set __anon_51 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-  ignore (HxAnon.set __anon_51 "prefix" (Obj.repr (let __string_part_52 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_53 = "try_" in __string_part_52 ^ __string_part_53)));
-  ignore (HxAnon.set __anon_51 "indent" (Obj.repr indent));
-  ignore (HxAnon.set __anon_51 "body" (Obj.repr renderBody));
-  ignore (HxAnon.set __anon_51 "handler" (Obj.repr renderHandler));
-  __anon_51
+let renderTry = fun self (source : Backend_cpp_CppManagedCatchRegion.cppmanagedtrysource) (indent : string) (renderBody : string -> string HxArray.t) (renderHandler : int -> string -> string HxArray.t) -> Backend_cpp_CppManagedCatchRegion.render (let __anon_54 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_54 "owner" (HxEnum.box_if_needed "backend.cpp.CppManagedExpressionOwner" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))))));
+  ignore (HxAnon.set __anon_54 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+  ignore (HxAnon.set __anon_54 "source" (HxEnum.box_if_needed "backend.cpp.CppManagedTrySource" (Obj.repr source)));
+  ignore (HxAnon.set __anon_54 "locals" (Obj.repr ((Obj.magic self : t).locals)));
+  ignore (HxAnon.set __anon_54 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+  ignore (HxAnon.set __anon_54 "prefix" (Obj.repr (let __string_part_55 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_56 = "try_" in __string_part_55 ^ __string_part_56)));
+  ignore (HxAnon.set __anon_54 "indent" (Obj.repr indent));
+  ignore (HxAnon.set __anon_54 "body" (Obj.repr renderBody));
+  ignore (HxAnon.set __anon_54 "handler" (Obj.repr renderHandler));
+  __anon_54
 ))
 
-let renderThrownRoot = fun self (root : string) (indent : string) -> let carrier = HxString.toStdString root ^ "_carrier" in let lines = Obj.magic (let __represented_array_120 = HxArray.create () in let __represented_array_element_0_121 = let __string_part_122 = HxString.toStdString indent in let __string_part_123 = "auto " in let __string_part_124 = HxString.toStdString carrier in let __string_part_125 = " = hxhx::managed::ThrownValue(" in let __string_part_126 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_127 = ", " in let __string_part_128 = HxString.toStdString root in let __string_part_129 = ".get());" in ((((((__string_part_122 ^ __string_part_123) ^ __string_part_124) ^ __string_part_125) ^ __string_part_126) ^ __string_part_127) ^ __string_part_128) ^ __string_part_129 in (
-  ignore (HxArray.push __represented_array_120 __represented_array_element_0_121);
-  __represented_array_120
+let renderThrownRoot = fun self (root : string) (indent : string) -> let carrier = HxString.toStdString root ^ "_carrier" in let lines = Obj.magic (let __represented_array_129 = HxArray.create () in let __represented_array_element_0_130 = let __string_part_131 = HxString.toStdString indent in let __string_part_132 = "auto " in let __string_part_133 = HxString.toStdString carrier in let __string_part_134 = " = hxhx::managed::ThrownValue(" in let __string_part_135 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_136 = ", " in let __string_part_137 = HxString.toStdString root in let __string_part_138 = ".get());" in ((((((__string_part_131 ^ __string_part_132) ^ __string_part_133) ^ __string_part_134) ^ __string_part_135) ^ __string_part_136) ^ __string_part_137) ^ __string_part_138 in (
+  ignore (HxArray.push __represented_array_129 __represented_array_element_0_130);
+  __represented_array_129
 )) in (
-  ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics") != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedStaticStorage.hasStackContext (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) () then ignore (let stack = (Backend_cpp_CppManagedStaticStorage.stackAccess (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap") : string) : string) in let __array_receiver_130 = Obj.magic lines in let __array_arg_0_131 = ((((HxString.toStdString indent ^ HxString.toStdString stack) ^ ".replaceException(") ^ HxString.toStdString stack) ^ ".capture());" : string) in HxArray.push __array_receiver_130 __array_arg_0_131) else ());
-  ignore (let __array_receiver_132 = Obj.magic lines in let __array_arg_0_133 = (((HxString.toStdString indent ^ "throw ") ^ HxString.toStdString carrier) ^ ";" : string) in HxArray.push __array_receiver_132 __array_arg_0_133);
+  ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics") != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedStaticStorage.hasStackContext (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) () then ignore (let stack = (Backend_cpp_CppManagedStaticStorage.stackAccess (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap") : string) : string) in let __array_receiver_139 = Obj.magic lines in let __array_arg_0_140 = ((((HxString.toStdString indent ^ HxString.toStdString stack) ^ ".replaceException(") ^ HxString.toStdString stack) ^ ".capture());" : string) in HxArray.push __array_receiver_139 __array_arg_0_140) else ());
+  ignore (let __array_receiver_141 = Obj.magic lines in let __array_arg_0_142 = (((HxString.toStdString indent ^ "throw ") ^ HxString.toStdString carrier) ^ ";" : string) in HxArray.push __array_receiver_141 __array_arg_0_142);
   lines
 )
 
 let applicationType = fun self (hx_type : TyType.t) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_215 = Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) (Obj.magic hx_type)) in (
-      tempResult := __assign_215;
-      __assign_215
+    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_224 = Obj.magic (let __typed_function_225 = (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) in let __typed_argument_226 = Obj.magic hx_type in (let __callable_raw_227 = Obj.repr __typed_function_225 in if Obj.is_block __callable_raw_227 && (Obj.tag __callable_raw_227 = Obj.closure_tag || Obj.tag __callable_raw_227 = Obj.infix_tag) then __typed_function_225 else invalid_arg "Cannot call null") __typed_argument_226) in (
+      tempResult := __assign_224;
+      __assign_224
     )
     | FieldInitializer _p0 -> (
       ignore _p0;
-      if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication") == Obj.magic (HxRuntime.hx_null) then let __assign_216 = Obj.magic hx_type in (
-        tempResult := __assign_216;
-        __assign_216
-      ) else let __assign_217 = Obj.magic (Backend_cpp_CppManagedInitializerApplication.resolveStorageType (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication"))) (Obj.magic hx_type)) in (
-        tempResult := __assign_217;
-        __assign_217
+      if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication") == Obj.magic (HxRuntime.hx_null) then let __assign_228 = Obj.magic hx_type in (
+        tempResult := __assign_228;
+        __assign_228
+      ) else let __assign_229 = Obj.magic (Backend_cpp_CppManagedInitializerApplication.resolveStorageType (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication"))) (Obj.magic hx_type)) in (
+        tempResult := __assign_229;
+        __assign_229
       )
     ));
   !tempResult
@@ -1275,119 +1275,119 @@ let enumConstruction = fun self (expression : HxExpr.hxexpr) -> (try (
   ignore (requireClassOperation (Obj.magic self) (Obj.magic expression));
   let tempMaybeTypedExpr = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_16 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.callableExpression (Obj.magic selected) (Obj.magic expression))) in (
-        tempMaybeTypedExpr := __assign_16;
-        __assign_16
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_19 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.callableExpression (Obj.magic selected) (Obj.magic expression))) in (
+        tempMaybeTypedExpr := __assign_19;
+        __assign_19
       )
-      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_17 = Obj.magic (Obj.magic (TypedBackendCaptureCatalog.findCallableExpression (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) (Obj.magic expression))) in (
-        tempMaybeTypedExpr := __assign_17;
-        __assign_17
+      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_20 = Obj.magic (Obj.magic (TypedBackendCaptureCatalog.findCallableExpression (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) (Obj.magic expression))) in (
+        tempMaybeTypedExpr := __assign_20;
+        __assign_20
       ));
     let source = Obj.magic (!tempMaybeTypedExpr) in Backend_cpp_CppManagedEnumConstructor.create (Obj.magic expression) (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))) (fun a0 -> applicationType self a0) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))
   )
 ) with
-  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : Backend_cpp_CppManagedEnumConstructor.t) : Backend_cpp_CppManagedEnumConstructor.t)
+  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : Backend_cpp_CppManagedEnumConstructor.t) : Backend_cpp_CppManagedEnumConstructor.t)
 
 let checkedCondition = fun self (value : HxExpr.hxexpr) -> let tempMaybeTypedBackendCondition = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendCondition.t) in (
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_39 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.condition (Obj.magic selected) (Obj.magic value))) in (
-      tempMaybeTypedBackendCondition := __assign_39;
-      __assign_39
+    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_42 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.condition (Obj.magic selected) (Obj.magic value))) in (
+      tempMaybeTypedBackendCondition := __assign_42;
+      __assign_42
     )
-    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_40 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCondition (Obj.magic projection) (Obj.magic value))) in (
-      tempMaybeTypedBackendCondition := __assign_40;
-      __assign_40
+    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_43 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCondition (Obj.magic projection) (Obj.magic value))) in (
+      tempMaybeTypedBackendCondition := __assign_43;
+      __assign_43
     ));
   let fact = Obj.magic (!tempMaybeTypedBackendCondition) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if fact == Obj.magic (HxRuntime.hx_null) then let __assign_41 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_41;
-      __assign_41
-    ) else let __assign_42 = Obj.magic (Obj.magic (applicationType (Obj.magic self) (Obj.magic ((Obj.magic fact : TypedBackendCondition.t).hx_type)))) in (
-      tempResult := __assign_42;
-      __assign_42
+    ignore (if fact == Obj.magic (HxRuntime.hx_null) then let __assign_44 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_44;
+      __assign_44
+    ) else let __assign_45 = Obj.magic (Obj.magic (applicationType (Obj.magic self) (Obj.magic ((Obj.magic fact : TypedBackendCondition.t).hx_type)))) in (
+      tempResult := __assign_45;
+      __assign_45
     ));
     !tempResult
   )
 )
 
 let renderUpdate = fun self (binding : TyLocalBinding.t) (op : HxUnaryOperator.hxunaryoperator) (fixity : HxUnaryFixity.hxunaryfixity) (destination : string) (indent : string) -> (
-  ignore (Backend_cpp_CppManagedInteger.resultType ("+" : string) (Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic (TyType.fromHintText ("Int" : string))));
+  ignore (Backend_cpp_CppManagedInteger.resultType ("+" : string) (Obj.magic (let __typed_function_592 = (Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) in let __typed_argument_593 = Obj.magic (TyLocalBinding.getType (Obj.magic binding) ()) in (let __callable_raw_594 = Obj.repr __typed_function_592 in if Obj.is_block __callable_raw_594 && (Obj.tag __callable_raw_594 = Obj.closure_tag || Obj.tag __callable_raw_594 = Obj.infix_tag) then __typed_function_592 else invalid_arg "Cannot call null") __typed_argument_593)) (Obj.magic (TyType.fromHintText ("Int" : string))));
   let place = Obj.magic (Backend_cpp_CppManagedLocalAccess.place (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic binding)) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_577 = Obj.magic ("discarded" : string) in (
-      tempMaybeString := __assign_577;
-      __assign_577
-    ) else let __assign_578 = Obj.magic (destination : string) in (
-      tempMaybeString := __assign_578;
-      __assign_578
+    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_595 = Obj.magic ("discarded" : string) in (
+      tempMaybeString := __assign_595;
+      __assign_595
+    ) else let __assign_596 = Obj.magic (destination : string) in (
+      tempMaybeString := __assign_596;
+      __assign_596
     ));
-    let prefix = let __string_part_579 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_580 = HxString.toStdString (!tempMaybeString) in let __string_part_581 = "_update_" in (__string_part_579 ^ __string_part_580) ^ __string_part_581 in let selected = HxString.toStdString prefix ^ "selected" in let before = HxString.toStdString prefix ^ "before" in let after = HxString.toStdString prefix ^ "after" in let lines = Obj.magic (let __represented_array_582 = HxArray.create () in let __represented_array_element_0_583 = HxString.toStdString indent ^ "{" in (
-      ignore (HxArray.push __represented_array_582 __represented_array_element_0_583);
-      __represented_array_582
+    let prefix = let __string_part_597 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_598 = HxString.toStdString (!tempMaybeString) in let __string_part_599 = "_update_" in (__string_part_597 ^ __string_part_598) ^ __string_part_599 in let selected = HxString.toStdString prefix ^ "selected" in let before = HxString.toStdString prefix ^ "before" in let after = HxString.toStdString prefix ^ "after" in let lines = Obj.magic (let __represented_array_600 = HxArray.create () in let __represented_array_element_0_601 = HxString.toStdString indent ^ "{" in (
+      ignore (HxArray.push __represented_array_600 __represented_array_element_0_601);
+      __represented_array_600
     )) in let tempString = ref (HxString.hx_null_string : string) in (
       ignore (match place with
         | Backend_cpp_CppManagedPlace.Cell _p0 -> let _g = (_p0 : string) in let reference = (_g : string) in (
-          ignore (let __array_receiver_584 = Obj.magic lines in let __array_arg_0_585 = (let __string_part_586 = HxString.toStdString indent in let __string_part_587 = "  hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_588 = HxString.toStdString selected in let __string_part_589 = "(" in let __string_part_590 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_591 = ", " in let __string_part_592 = HxString.toStdString reference in let __string_part_593 = ");" in ((((((__string_part_586 ^ __string_part_587) ^ __string_part_588) ^ __string_part_589) ^ __string_part_590) ^ __string_part_591) ^ __string_part_592) ^ __string_part_593 : string) in HxArray.push __array_receiver_584 __array_arg_0_585);
-          let __assign_594 = (HxString.toStdString selected ^ ".get()->read()" : string) in (
-            tempString := __assign_594;
-            __assign_594
+          ignore (let __array_receiver_602 = Obj.magic lines in let __array_arg_0_603 = (let __string_part_604 = HxString.toStdString indent in let __string_part_605 = "  hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_606 = HxString.toStdString selected in let __string_part_607 = "(" in let __string_part_608 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_609 = ", " in let __string_part_610 = HxString.toStdString reference in let __string_part_611 = ");" in ((((((__string_part_604 ^ __string_part_605) ^ __string_part_606) ^ __string_part_607) ^ __string_part_608) ^ __string_part_609) ^ __string_part_610) ^ __string_part_611 : string) in HxArray.push __array_receiver_602 __array_arg_0_603);
+          let __assign_612 = (HxString.toStdString selected ^ ".get()->read()" : string) in (
+            tempString := __assign_612;
+            __assign_612
           )
         )
-        | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_595 = (HxString.toStdString root ^ ".get()" : string) in (
-          tempString := __assign_595;
-          __assign_595
+        | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_613 = (HxString.toStdString root ^ ".get()" : string) in (
+          tempString := __assign_613;
+          __assign_613
         )
-        | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_596 = (Backend_cpp_CppManagedLeaf.box (Obj.magic hx_type) (symbol : string) : string) in (
-          tempString := __assign_596;
-          __assign_596
+        | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_614 = (Backend_cpp_CppManagedLeaf.box (Obj.magic hx_type) (symbol : string) : string) in (
+          tempString := __assign_614;
+          __assign_614
         ));
       let read = (!tempString : string) in (
-        ignore (let __array_receiver_597 = Obj.magic lines in let __array_arg_0_598 = (let __string_part_599 = HxString.toStdString indent in let __string_part_600 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_601 = HxString.toStdString before in let __string_part_602 = "(" in let __string_part_603 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_604 = ", " in let __string_part_605 = HxString.toStdString read in let __string_part_606 = ");" in ((((((__string_part_599 ^ __string_part_600) ^ __string_part_601) ^ __string_part_602) ^ __string_part_603) ^ __string_part_604) ^ __string_part_605) ^ __string_part_606 : string) in HxArray.push __array_receiver_597 __array_arg_0_598);
-        ignore (let __array_receiver_607 = Obj.magic lines in let __array_arg_0_608 = (let __string_part_609 = HxString.toStdString indent in let __string_part_610 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_611 = HxString.toStdString after in let __string_part_612 = "(" in let __string_part_613 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_614 = ");" in ((((__string_part_609 ^ __string_part_610) ^ __string_part_611) ^ __string_part_612) ^ __string_part_613) ^ __string_part_614 : string) in HxArray.push __array_receiver_607 __array_arg_0_608);
+        ignore (let __array_receiver_615 = Obj.magic lines in let __array_arg_0_616 = (let __string_part_617 = HxString.toStdString indent in let __string_part_618 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_619 = HxString.toStdString before in let __string_part_620 = "(" in let __string_part_621 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_622 = ", " in let __string_part_623 = HxString.toStdString read in let __string_part_624 = ");" in ((((((__string_part_617 ^ __string_part_618) ^ __string_part_619) ^ __string_part_620) ^ __string_part_621) ^ __string_part_622) ^ __string_part_623) ^ __string_part_624 : string) in HxArray.push __array_receiver_615 __array_arg_0_616);
+        ignore (let __array_receiver_625 = Obj.magic lines in let __array_arg_0_626 = (let __string_part_627 = HxString.toStdString indent in let __string_part_628 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_629 = HxString.toStdString after in let __string_part_630 = "(" in let __string_part_631 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_632 = ");" in ((((__string_part_627 ^ __string_part_628) ^ __string_part_629) ^ __string_part_630) ^ __string_part_631) ^ __string_part_632 : string) in HxArray.push __array_receiver_625 __array_arg_0_626);
         let _g = ref 0 in let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if let __enum_eq_left_615 = op in let __enum_eq_right_616 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_615) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_616) then let __assign_617 = "+" in (
-            tempString1 := __assign_617;
-            __assign_617
-          ) else let __assign_618 = "-" in (
-            tempString1 := __assign_618;
-            __assign_618
+          ignore (if let __enum_eq_left_633 = op in let __enum_eq_right_634 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_633) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_634) then let __assign_635 = "+" in (
+            tempString1 := __assign_635;
+            __assign_635
+          ) else let __assign_636 = "-" in (
+            tempString1 := __assign_636;
+            __assign_636
           ));
-          let _g1 = Obj.magic (Backend_cpp_CppManagedInteger.compute (!tempString1 : string) (Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic (TyType.fromHintText ("Int" : string))) (HxString.toStdString before ^ ".get()" : string) ("hxhx::managed::Value::integer(1)" : string) (after : string) (prefix : string) (HxString.toStdString indent ^ "  " : string)) in (
-            ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_619 = _g1 in let __array_read_index_620 = !_g in HxArray.get (Obj.magic __array_read_receiver_619) __array_read_index_620 : string) in (
-              ignore (let __old_621 = !_g in let __new_622 = HxInt.add __old_621 1 in (
-                ignore (_g := __new_622);
-                __new_622
+          let _g1 = Obj.magic (Backend_cpp_CppManagedInteger.compute (!tempString1 : string) (Obj.magic (let __typed_function_637 = (Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) in let __typed_argument_638 = Obj.magic (TyLocalBinding.getType (Obj.magic binding) ()) in (let __callable_raw_639 = Obj.repr __typed_function_637 in if Obj.is_block __callable_raw_639 && (Obj.tag __callable_raw_639 = Obj.closure_tag || Obj.tag __callable_raw_639 = Obj.infix_tag) then __typed_function_637 else invalid_arg "Cannot call null") __typed_argument_638)) (Obj.magic (TyType.fromHintText ("Int" : string))) (HxString.toStdString before ^ ".get()" : string) ("hxhx::managed::Value::integer(1)" : string) (after : string) (prefix : string) (HxString.toStdString indent ^ "  " : string)) in (
+            ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_640 = _g1 in let __array_read_index_641 = !_g in HxArray.get (Obj.magic __array_read_receiver_640) __array_read_index_641 : string) in (
+              ignore (let __old_642 = !_g in let __new_643 = HxInt.add __old_642 1 in (
+                ignore (_g := __new_643);
+                __new_643
               ));
-              let __array_receiver_623 = Obj.magic lines in let __array_arg_0_624 = (line : string) in HxArray.push __array_receiver_623 __array_arg_0_624
+              let __array_receiver_644 = Obj.magic lines in let __array_arg_0_645 = (line : string) in HxArray.push __array_receiver_644 __array_arg_0_645
             )) done);
             let tempRight = ref (HxString.hx_null_string : string) in (
               ignore (match place with
                 | Backend_cpp_CppManagedPlace.Cell _p0 -> (
                   ignore _p0;
-                  let __assign_625 = ((HxString.toStdString selected ^ ".get()->write(") ^ HxString.toStdString after) ^ ".get());" in (
-                    tempRight := __assign_625;
-                    __assign_625
+                  let __assign_646 = ((HxString.toStdString selected ^ ".get()->write(") ^ HxString.toStdString after) ^ ".get());" in (
+                    tempRight := __assign_646;
+                    __assign_646
                   )
                 )
-                | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_626 = ((HxString.toStdString root ^ ".set(") ^ HxString.toStdString after) ^ ".get());" in (
-                  tempRight := __assign_626;
-                  __assign_626
+                | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_647 = ((HxString.toStdString root ^ ".set(") ^ HxString.toStdString after) ^ ".get());" in (
+                  tempRight := __assign_647;
+                  __assign_647
                 )
-                | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_627 = let __string_part_628 = HxString.toStdString symbol in let __string_part_629 = " = " in let __string_part_630 = HxString.toStdString (Backend_cpp_CppManagedLeaf.read (Obj.magic hx_type) (HxString.toStdString after ^ ".get()" : string)) in let __string_part_631 = ";" in ((__string_part_628 ^ __string_part_629) ^ __string_part_630) ^ __string_part_631 in (
-                  tempRight := __assign_627;
-                  __assign_627
+                | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_648 = let __string_part_649 = HxString.toStdString symbol in let __string_part_650 = " = " in let __string_part_651 = HxString.toStdString (Backend_cpp_CppManagedLeaf.read (Obj.magic hx_type) (HxString.toStdString after ^ ".get()" : string)) in let __string_part_652 = ";" in ((__string_part_649 ^ __string_part_650) ^ __string_part_651) ^ __string_part_652 in (
+                  tempRight := __assign_648;
+                  __assign_648
                 ));
-              ignore (let __array_receiver_632 = Obj.magic lines in let __array_arg_0_633 = ((HxString.toStdString indent ^ "  ") ^ HxString.toStdString (!tempRight) : string) in HxArray.push __array_receiver_632 __array_arg_0_633);
+              ignore (let __array_receiver_653 = Obj.magic lines in let __array_arg_0_654 = ((HxString.toStdString indent ^ "  ") ^ HxString.toStdString (!tempRight) : string) in HxArray.push __array_receiver_653 __array_arg_0_654);
               ignore (if destination != Obj.magic (HxRuntime.hx_null) then ignore (let tempString2 = ref (HxString.hx_null_string : string) in (
-                ignore (if let __enum_eq_left_634 = fixity in let __enum_eq_right_635 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_634) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_635) then let __assign_636 = let __string_part_637 = "hxhx::managed::Value::integer(" in let __string_part_638 = HxString.toStdString (Backend_cpp_CppManagedInteger.numericValue (Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (HxString.toStdString before ^ ".get()" : string)) in let __string_part_639 = ")" in (__string_part_637 ^ __string_part_638) ^ __string_part_639 in (
-                  tempString2 := __assign_636;
-                  __assign_636
-                ) else let __assign_640 = HxString.toStdString after ^ ".get()" in (
-                  tempString2 := __assign_640;
-                  __assign_640
+                ignore (if let __enum_eq_left_655 = fixity in let __enum_eq_right_656 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_655) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_656) then let __assign_657 = let __string_part_661 = "hxhx::managed::Value::integer(" in let __string_part_662 = HxString.toStdString (Backend_cpp_CppManagedInteger.numericValue (Obj.magic (let __typed_function_658 = (Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveType") : _ -> _) in let __typed_argument_659 = Obj.magic (TyLocalBinding.getType (Obj.magic binding) ()) in (let __callable_raw_660 = Obj.repr __typed_function_658 in if Obj.is_block __callable_raw_660 && (Obj.tag __callable_raw_660 = Obj.closure_tag || Obj.tag __callable_raw_660 = Obj.infix_tag) then __typed_function_658 else invalid_arg "Cannot call null") __typed_argument_659)) (HxString.toStdString before ^ ".get()" : string)) in let __string_part_663 = ")" in (__string_part_661 ^ __string_part_662) ^ __string_part_663 in (
+                  tempString2 := __assign_657;
+                  __assign_657
+                ) else let __assign_664 = HxString.toStdString after ^ ".get()" in (
+                  tempString2 := __assign_664;
+                  __assign_664
                 ));
-                let __array_receiver_641 = Obj.magic lines in let __array_arg_0_642 = (((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString destination) ^ ".set(") ^ HxString.toStdString (!tempString2)) ^ ");" : string) in HxArray.push __array_receiver_641 __array_arg_0_642
+                let __array_receiver_665 = Obj.magic lines in let __array_arg_0_666 = (((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString destination) ^ ".set(") ^ HxString.toStdString (!tempString2)) ^ ");" : string) in HxArray.push __array_receiver_665 __array_arg_0_666
               )) else ());
-              ignore (let __array_receiver_643 = Obj.magic lines in let __array_arg_0_644 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_643 __array_arg_0_644);
+              ignore (let __array_receiver_667 = Obj.magic lines in let __array_arg_0_668 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_667 __array_arg_0_668);
               lines
             )
           )
@@ -1402,7 +1402,7 @@ let requireInstanceTarget = fun self (call : TypedBackendInstanceCallOccurrence.
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
     | CallableBody _p0 -> ignore (let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in Backend_cpp_CppManagedLocalAccess.assertClassStorage (Obj.magic selected) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))))
     | FieldInitializer _p0 -> ignore (let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in Backend_cpp_CppManagedClassStorage.assertInitializer (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic projection)));
-  let target = let __nullable_function_712 = Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveInstance") in let __nullable_argument_713 = Obj.magic call in let __nullable_argument_714 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")) in (let __nullable_callee_715 = __nullable_function_712 in if Obj.is_block __nullable_callee_715 && (Obj.tag __nullable_callee_715 = Obj.closure_tag || Obj.tag __nullable_callee_715 = Obj.infix_tag) then (Obj.obj __nullable_callee_715 : TypedBackendInstanceCallOccurrence.t -> Obj.t -> Obj.t) else invalid_arg "Cannot call null") __nullable_argument_713 __nullable_argument_714 in (
+  let target = let __nullable_function_736 = Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveInstance") in let __nullable_argument_737 = Obj.magic call in let __nullable_argument_738 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")) in (let __nullable_callee_739 = __nullable_function_736 in if Obj.is_block __nullable_callee_739 && (Obj.tag __nullable_callee_739 = Obj.closure_tag || Obj.tag __nullable_callee_739 = Obj.infix_tag) then (Obj.obj __nullable_callee_739 : TypedBackendInstanceCallOccurrence.t -> Obj.t -> Obj.t) else invalid_arg "Cannot call null") __nullable_argument_737 __nullable_argument_738 in (
     ignore (if Obj.repr (Obj.obj (HxAnon.get target "projection")) != Obj.repr (Backend_cpp_CppManagedMethods.requireInstanceMethod (Obj.magic ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")) : Backend_cpp_CppManagedClassStorage.t).methods)) (Obj.magic call) (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))) then HxType.hx_throw_typed_rtti (Obj.repr "managed instance call selected another program entry") ["Dynamic"] else ());
     target
   )
@@ -1422,41 +1422,41 @@ let staticCallable = fun self (expression : HxExpr.hxexpr) -> (try (
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
   let tempMaybeTypedExpr = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_716 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.callableExpression (Obj.magic selected) (Obj.magic expression))) in (
-        tempMaybeTypedExpr := __assign_716;
-        __assign_716
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_740 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.callableExpression (Obj.magic selected) (Obj.magic expression))) in (
+        tempMaybeTypedExpr := __assign_740;
+        __assign_740
       )
-      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_717 = Obj.magic (Obj.magic (TypedBackendCaptureCatalog.findCallableExpression (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) (Obj.magic expression))) in (
-        tempMaybeTypedExpr := __assign_717;
-        __assign_717
+      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_741 = Obj.magic (Obj.magic (TypedBackendCaptureCatalog.findCallableExpression (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) (Obj.magic expression))) in (
+        tempMaybeTypedExpr := __assign_741;
+        __assign_741
       ));
     let source = Obj.magic (!tempMaybeTypedExpr) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-      ignore (if Backend_cpp_CppManagedStaticCallable.declaration (Obj.magic source) == Obj.magic (HxRuntime.hx_null) then let __assign_718 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_718;
-        __assign_718
-      ) else let __assign_719 = Obj.magic (Obj.magic source) in (
-        tempResult := __assign_719;
-        __assign_719
+      ignore (if Backend_cpp_CppManagedStaticCallable.declaration (Obj.magic source) == Obj.magic (HxRuntime.hx_null) then let __assign_742 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_742;
+        __assign_742
+      ) else let __assign_743 = Obj.magic (Obj.magic source) in (
+        tempResult := __assign_743;
+        __assign_743
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_720 -> (Obj.obj __ret_720 : TypedExpr.t) : TypedExpr.t)
+  | HxRuntime.Hx_return __ret_744 -> (Obj.obj __ret_744 : TypedExpr.t) : TypedExpr.t)
 
 let constructor = fun self (expression : HxExpr.hxexpr) -> (
   ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed construction requires program-owned class storage") ["Dynamic"] else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendConstructorOccurrence.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_732 = Obj.magic (Backend_cpp_CppManagedLocalAccess.constructor (Obj.magic selected) (Obj.magic expression) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")))) in (
-        tempResult := __assign_732;
-        __assign_732
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_756 = Obj.magic (Backend_cpp_CppManagedLocalAccess.constructor (Obj.magic selected) (Obj.magic expression) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")))) in (
+        tempResult := __assign_756;
+        __assign_756
       )
       | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in (
         ignore (Backend_cpp_CppManagedClassStorage.assertInitializer (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic projection));
-        let __assign_733 = Obj.magic (TypedBackendFieldInitializerProjection.requireConstructor (Obj.magic projection) (Obj.magic expression)) in (
-          tempResult := __assign_733;
-          __assign_733
+        let __assign_757 = Obj.magic (TypedBackendFieldInitializerProjection.requireConstructor (Obj.magic projection) (Obj.magic expression)) in (
+          tempResult := __assign_757;
+          __assign_757
         )
       ));
     !tempResult
@@ -1477,13 +1477,13 @@ let field = fun self (expression : HxExpr.hxexpr) -> (try (
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendFieldOccurrence.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_762 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.field (Obj.magic selected) (Obj.magic expression) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))))) in (
-        tempResult := __assign_762;
-        __assign_762
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_786 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.field (Obj.magic selected) (Obj.magic expression) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))))) in (
+        tempResult := __assign_786;
+        __assign_786
       )
-      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let occurrence = Obj.magic (TypedBackendFieldInitializerProjection.findField (Obj.magic projection) (Obj.magic expression)) in if occurrence == Obj.magic (HxRuntime.hx_null) then let __assign_763 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_763;
-        __assign_763
+      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let occurrence = Obj.magic (TypedBackendFieldInitializerProjection.findField (Obj.magic projection) (Obj.magic expression)) in if occurrence == Obj.magic (HxRuntime.hx_null) then let __assign_787 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_787;
+        __assign_787
       ) else (
         ignore (TypedBackendFieldInitializerProjection.requireExpression (Obj.magic projection) (Obj.magic expression));
         ignore (if TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic occurrence) ())) () then ignore ((
@@ -1496,23 +1496,23 @@ let field = fun self (expression : HxExpr.hxexpr) -> (try (
           ignore (if Backend_cpp_CppManagedArrayLength.selects (Obj.magic occurrence) then ignore (Backend_cpp_CppManagedArrayLength.require (Obj.magic occurrence)) else ());
           if Backend_cpp_CppManagedStringLength.selects (Obj.magic occurrence) then ignore (Backend_cpp_CppManagedStringLength.require (Obj.magic occurrence)) else ()
         )));
-        let __assign_764 = Obj.magic (Obj.magic occurrence) in (
-          tempResult := __assign_764;
-          __assign_764
+        let __assign_788 = Obj.magic (Obj.magic occurrence) in (
+          tempResult := __assign_788;
+          __assign_788
         )
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_765 -> (Obj.obj __ret_765 : TypedBackendFieldOccurrence.t) : TypedBackendFieldOccurrence.t)
+  | HxRuntime.Hx_return __ret_789 -> (Obj.obj __ret_789 : TypedBackendFieldOccurrence.t) : TypedBackendFieldOccurrence.t)
 
 let staticRead = fun self (field__local : TypedBackendFieldOccurrence.t) -> let constant = (Backend_cpp_CppManagedStaticStorage.constantValue (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.magic field__local) : string) in let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if constant == Obj.magic (HxRuntime.hx_null) then let __assign_766 = (let __string_part_767 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_768 = ".requireStatic<" in let __string_part_769 = HxString.toStdString ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics")) : Backend_cpp_CppManagedStaticStorage.t).nativeName) in let __string_part_770 = ">()->" in let __string_part_771 = HxString.toStdString (Backend_cpp_CppManagedStaticStorage.member (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.magic field__local) (Obj.magic (HxRuntime.hx_null))) in let __string_part_772 = ".read()" in ((((__string_part_767 ^ __string_part_768) ^ __string_part_769) ^ __string_part_770) ^ __string_part_771) ^ __string_part_772 : string) in (
-    tempResult := __assign_766;
-    __assign_766
-  ) else let __assign_773 = (constant : string) in (
-    tempResult := __assign_773;
-    __assign_773
+  ignore (if constant == Obj.magic (HxRuntime.hx_null) then let __assign_790 = (let __string_part_791 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_792 = ".requireStatic<" in let __string_part_793 = HxString.toStdString ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics")) : Backend_cpp_CppManagedStaticStorage.t).nativeName) in let __string_part_794 = ">()->" in let __string_part_795 = HxString.toStdString (Backend_cpp_CppManagedStaticStorage.member (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.magic field__local) (Obj.magic (HxRuntime.hx_null))) in let __string_part_796 = ".read()" in ((((__string_part_791 ^ __string_part_792) ^ __string_part_793) ^ __string_part_794) ^ __string_part_795) ^ __string_part_796 : string) in (
+    tempResult := __assign_790;
+    __assign_790
+  ) else let __assign_797 = (constant : string) in (
+    tempResult := __assign_797;
+    __assign_797
   ));
   !tempResult
 )
@@ -1521,28 +1521,28 @@ let rec staticQualifier = fun expression -> let tempResult = ref (false : bool) 
   ignore (match expression with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_938 = staticQualifier (Obj.magic inner) in (
-        tempResult := __assign_938;
-        __assign_938
+      let inner = Obj.magic _g in let __assign_965 = staticQualifier (Obj.magic inner) in (
+        tempResult := __assign_965;
+        __assign_965
       )
     )
     | HxExpr.EIdent _p0 -> (
       ignore _p0;
-      let __assign_939 = true in (
-        tempResult := __assign_939;
-        __assign_939
+      let __assign_966 = true in (
+        tempResult := __assign_966;
+        __assign_966
       )
     )
     | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let owner = Obj.magic _g in let __assign_940 = staticQualifier (Obj.magic owner) in (
-        tempResult := __assign_940;
-        __assign_940
+      let owner = Obj.magic _g in let __assign_967 = staticQualifier (Obj.magic owner) in (
+        tempResult := __assign_967;
+        __assign_967
       )
     )
-    | _ -> let __assign_937 = false in (
-      tempResult := __assign_937;
-      __assign_937
+    | _ -> let __assign_964 = false in (
+      tempResult := __assign_964;
+      __assign_964
     ));
   !tempResult
 )
@@ -1551,8 +1551,8 @@ let invocation = fun self (expression : HxExpr.hxexpr) -> (try let exact = Typed
   ignore (if exact != Obj.magic (HxRuntime.hx_null) then (
     ignore (requireExpression (Obj.magic self) (Obj.magic expression));
     ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveStatic") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed static call requires its program declaration inventory") ["Dynamic"] else ());
-    let target = Obj.magic (let __nullable_function_721 = Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveStatic") in let __nullable_argument_722 = (Obj.obj (HxAnon.get exact "declaration") : string) in (let __nullable_callee_723 = __nullable_function_721 in if Obj.is_block __nullable_callee_723 && (Obj.tag __nullable_callee_723 = Obj.closure_tag || Obj.tag __nullable_callee_723 = Obj.infix_tag) then (Obj.obj __nullable_callee_723 : string -> Backend_cpp_CppManagedStaticTarget.cppmanagedstatictarget) else invalid_arg "Cannot call null") __nullable_argument_722) in (
-      ignore (if target == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_724 = Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) in let __string_eq_right_725 = Obj.obj (HxAnon.get exact "declaration") in not (HxString.equals __string_eq_left_724 __string_eq_right_725)) then HxType.hx_throw_typed_rtti (Obj.repr "managed static call resolved another declaration") ["Dynamic"] else ());
+    let target = Obj.magic (let __nullable_function_745 = Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveStatic") in let __nullable_argument_746 = (Obj.obj (HxAnon.get exact "declaration") : string) in (let __nullable_callee_747 = __nullable_function_745 in if Obj.is_block __nullable_callee_747 && (Obj.tag __nullable_callee_747 = Obj.closure_tag || Obj.tag __nullable_callee_747 = Obj.infix_tag) then (Obj.obj __nullable_callee_747 : string -> Backend_cpp_CppManagedStaticTarget.cppmanagedstatictarget) else invalid_arg "Cannot call null") __nullable_argument_746) in (
+      ignore (if target == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_748 = Backend_cpp_CppManagedStaticTarget.identity (Obj.magic target) in let __string_eq_right_749 = Obj.obj (HxAnon.get exact "declaration") in not (HxString.equals __string_eq_left_748 __string_eq_right_749)) then HxType.hx_throw_typed_rtti (Obj.repr "managed static call resolved another declaration") ["Dynamic"] else ());
       ignore (if not (staticQualifier (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "callee"))))) then HxType.hx_throw_typed_rtti (Obj.repr "managed static callee requires explicit receiver-effect lowering") ["Dynamic"] else ());
       ignore (Backend_cpp_CppManagedStaticTarget.validate (Obj.magic target));
       ignore (match target with
@@ -1566,11 +1566,11 @@ let invocation = fun self (expression : HxExpr.hxexpr) -> (try let exact = Typed
           requireClassOperation (Obj.magic self) (Obj.magic expression)
         ))
         | _ -> ignore ());
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_726 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_726 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "callee"))))));
-        ignore (HxAnon.set __anon_726 "arguments" (Obj.repr (Obj.obj (HxAnon.get exact "arguments"))));
-        ignore (HxAnon.set __anon_726 "staticTarget" (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr target)));
-        __anon_726
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_750 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_750 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "callee"))))));
+        ignore (HxAnon.set __anon_750 "arguments" (Obj.repr (Obj.obj (HxAnon.get exact "arguments"))));
+        ignore (HxAnon.set __anon_750 "staticTarget" (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.repr target)));
+        __anon_750
       ))))
     )
   ) else ());
@@ -1582,7 +1582,7 @@ let invocation = fun self (expression : HxExpr.hxexpr) -> (try let exact = Typed
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -1597,7 +1597,7 @@ let invocation = fun self (expression : HxExpr.hxexpr) -> (try let exact = Typed
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -1624,37 +1624,37 @@ let invocation = fun self (expression : HxExpr.hxexpr) -> (try let exact = Typed
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then let _g = Obj.magic (match expression with
-      | HxExpr.ECall (__enum_param_727, _) -> __enum_param_727
+      | HxExpr.ECall (__enum_param_751, _) -> __enum_param_751
       | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match expression with
-      | HxExpr.ECall (_, __enum_param_728) -> __enum_param_728
+      | HxExpr.ECall (_, __enum_param_752) -> __enum_param_752
       | _ -> failwith "Unexpected enum parameter") in let callee = Obj.magic _g in let arguments = Obj.magic _g1 in (
       ignore (let _g2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g2 with
         | CallableBody _p0 -> ignore (let _g3 = Obj.magic _p0 in let selected = Obj.magic _g3 in Backend_cpp_CppManagedLocalAccess.requireLexicalExpression (Obj.magic selected) (Obj.magic expression))
         | FieldInitializer _p0 -> ignore (let _g3 = Obj.magic _p0 in let projection = Obj.magic _g3 in TypedBackendFieldInitializerProjection.requireExpression (Obj.magic projection) (Obj.magic expression)));
-      let __assign_729 = Obj.magic (let __anon_730 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_730 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr callee)));
-        ignore (HxAnon.set __anon_730 "arguments" (Obj.repr arguments));
-        ignore (HxAnon.set __anon_730 "staticTarget" (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.magic (HxRuntime.hx_null))));
-        __anon_730
+      let __assign_753 = Obj.magic (let __anon_754 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_754 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr callee)));
+        ignore (HxAnon.set __anon_754 "arguments" (Obj.repr arguments));
+        ignore (HxAnon.set __anon_754 "staticTarget" (HxEnum.box_if_needed "backend.cpp.CppManagedStaticTarget" (Obj.magic (HxRuntime.hx_null))));
+        __anon_754
       )) in (
-        tempResult := __assign_729;
-        __assign_729
+        tempResult := __assign_753;
+        __assign_753
       )
     ) else HxType.hx_throw_typed_rtti (Obj.repr "managed invocation requires a call expression") ["Dynamic"]);
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_731 -> (Obj.obj __ret_731 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_755 -> (Obj.obj __ret_755 : Obj.t) : Obj.t)
 
 let rec converted = fun self (expression : HxExpr.hxexpr) -> (try let tempMaybeTypedBackendCastOccurrence = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendCastOccurrence.t) in (
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_30 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.findCast (Obj.magic selected) (Obj.magic expression))) in (
-      tempMaybeTypedBackendCastOccurrence := __assign_30;
-      __assign_30
+    | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_33 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.findCast (Obj.magic selected) (Obj.magic expression))) in (
+      tempMaybeTypedBackendCastOccurrence := __assign_33;
+      __assign_33
     )
-    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_31 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCast (Obj.magic projection) (Obj.magic expression))) in (
-      tempMaybeTypedBackendCastOccurrence := __assign_31;
-      __assign_31
+    | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_34 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCast (Obj.magic projection) (Obj.magic expression))) in (
+      tempMaybeTypedBackendCastOccurrence := __assign_34;
+      __assign_34
     ));
   let occurrence = Obj.magic (!tempMaybeTypedBackendCastOccurrence) in (
     ignore (if occurrence == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
@@ -1664,11 +1664,11 @@ let rec converted = fun self (expression : HxExpr.hxexpr) -> (try let tempMaybeT
     )) else ());
     ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic occurrence) ())));
     ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic occurrence) ())));
-    ignore (if let __string_eq_left_32 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic occurrence) ())))) () in let __string_eq_right_33 = TyType.getSemanticKey (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic occurrence) ())) () in not (HxString.equals __string_eq_left_32 __string_eq_right_33) then HxType.hx_throw_typed_rtti (Obj.repr "managed cast operand differs from its retained source type") ["Dynamic"] else ());
+    ignore (if let __string_eq_left_35 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic occurrence) ())))) () in let __string_eq_right_36 = TyType.getSemanticKey (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic occurrence) ())) () in not (HxString.equals __string_eq_left_35 __string_eq_right_36) then HxType.hx_throw_typed_rtti (Obj.repr "managed cast operand differs from its retained source type") ["Dynamic"] else ());
     occurrence
   )
 ) with
-  | HxRuntime.Hx_return __ret_34 -> (Obj.obj __ret_34 : TypedBackendCastOccurrence.t) : TypedBackendCastOccurrence.t)
+  | HxRuntime.Hx_return __ret_37 -> (Obj.obj __ret_37 : TypedBackendCastOccurrence.t) : TypedBackendCastOccurrence.t)
 and valueType = fun self (value : HxExpr.hxexpr) -> applicationType (Obj.magic self) (Obj.magic (declaredValueType (Obj.magic self) (Obj.magic value)))
 and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
   ignore (if Backend_cpp_CppManagedFloatLiteral.value (Obj.magic value) != HxRuntime.hx_null then (
@@ -1685,7 +1685,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
       ) else ());
       let hx_method = Obj.magic (staticCallable (Obj.magic self) (Obj.magic value)) in (
         ignore (if hx_method != Obj.magic (HxRuntime.hx_null) then (
-          ignore (Backend_cpp_CppManagedStaticCallable.requireTarget (Obj.magic hx_method) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveStatic")));
+          ignore (Backend_cpp_CppManagedStaticCallable.requireTarget (Obj.magic hx_method) (Obj.obj (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveStatic")) : string -> Backend_cpp_CppManagedStaticTarget.cppmanagedstatictarget));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedExpr.getType (Obj.magic hx_method) ())))
         ) else ());
         let call = Obj.magic (instanceCall (Obj.magic self) (Obj.magic value)) in (
@@ -1718,12 +1718,12 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
             ignore (if runtime != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedRuntimeType.valueType (Obj.magic runtime) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))) (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))))) else ());
             let field__local = Obj.magic (field (Obj.magic self) (Obj.magic value)) in (
               ignore (if field__local != Obj.magic (HxRuntime.hx_null) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                ignore (if TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic field__local) ())) () || Backend_cpp_CppManagedArrayLength.selects (Obj.magic field__local) || Backend_cpp_CppManagedStringLength.selects (Obj.magic field__local) then let __assign_218 = Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()) in (
-                  tempResult := __assign_218;
-                  __assign_218
-                ) else let __assign_219 = Obj.magic (Backend_cpp_CppManagedInstanceField.transportType (instanceMember (Obj.magic self) (Obj.magic field__local))) in (
-                  tempResult := __assign_219;
-                  __assign_219
+                ignore (if TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic field__local) ())) () || Backend_cpp_CppManagedArrayLength.selects (Obj.magic field__local) || Backend_cpp_CppManagedStringLength.selects (Obj.magic field__local) then let __assign_230 = Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()) in (
+                  tempResult := __assign_230;
+                  __assign_230
+                ) else let __assign_231 = Obj.magic (Backend_cpp_CppManagedInstanceField.transportType (instanceMember (Obj.magic self) (Obj.magic field__local))) in (
+                  tempResult := __assign_231;
+                  __assign_231
                 ));
                 Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
               ) else ());
@@ -1733,57 +1733,58 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                     ignore _p1;
                     let inner = Obj.magic _g in (
                       ignore (requireExpression (Obj.magic self) (Obj.magic value));
-                      let __assign_223 = Obj.magic (valueType (Obj.magic self) (Obj.magic inner)) in (
-                        tempResult1 := __assign_223;
-                        __assign_223
+                      let __assign_235 = Obj.magic (valueType (Obj.magic self) (Obj.magic inner)) in (
+                        tempResult1 := __assign_235;
+                        __assign_235
                       )
                     )
                   )
-                  | HxExpr.ENull -> let __assign_224 = Obj.magic (TyType.fromHintText ("Null" : string)) in (
-                    tempResult1 := __assign_224;
-                    __assign_224
+                  | HxExpr.ENull -> let __assign_236 = Obj.magic (TyType.fromHintText ("Null" : string)) in (
+                    tempResult1 := __assign_236;
+                    __assign_236
                   )
                   | HxExpr.EBool _p0 -> (
                     ignore _p0;
-                    let __assign_225 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
-                      tempResult1 := __assign_225;
-                      __assign_225
+                    let __assign_237 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
+                      tempResult1 := __assign_237;
+                      __assign_237
                     )
                   )
-                  | HxExpr.EString _p0 -> (
+                  | HxExpr.EString (_p0, _p1) -> (
                     ignore _p0;
-                    let __assign_226 = Obj.magic (TyType.fromHintText ("String" : string)) in (
-                      tempResult1 := __assign_226;
-                      __assign_226
+                    ignore _p1;
+                    let __assign_238 = Obj.magic (TyType.fromHintText ("String" : string)) in (
+                      tempResult1 := __assign_238;
+                      __assign_238
                     )
                   )
                   | HxExpr.EInt _p0 -> (
                     ignore _p0;
-                    let __assign_227 = Obj.magic (TyType.fromHintText ("Int" : string)) in (
-                      tempResult1 := __assign_227;
-                      __assign_227
+                    let __assign_239 = Obj.magic (TyType.fromHintText ("Int" : string)) in (
+                      tempResult1 := __assign_239;
+                      __assign_239
                     )
                   )
-                  | HxExpr.EThis -> let __assign_228 = Obj.magic (Backend_cpp_CppManagedLocalAccess.receiverType (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic value)) in (
-                    tempResult1 := __assign_228;
-                    __assign_228
+                  | HxExpr.EThis -> let __assign_240 = Obj.magic (Backend_cpp_CppManagedLocalAccess.receiverType (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic value)) in (
+                    tempResult1 := __assign_240;
+                    __assign_240
                   )
-                  | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_229 = Obj.magic (TyLocalBinding.getType (Obj.magic (Backend_cpp_CppManagedExpressionLocals.binding (Obj.magic ((Obj.magic self : t).locals)) (name : string))) ()) in (
-                    tempResult1 := __assign_229;
-                    __assign_229
+                  | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_241 = Obj.magic (TyLocalBinding.getType (Obj.magic (Backend_cpp_CppManagedExpressionLocals.binding (Obj.magic ((Obj.magic self : t).locals)) (name : string))) ()) in (
+                    tempResult1 := __assign_241;
+                    __assign_241
                   )
                   | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in (
                     ignore (requireExpression (Obj.magic self) (Obj.magic value));
-                    let __assign_230 = Obj.magic (Backend_cpp_CppManagedRecordRead.fieldType (Obj.magic (valueType (Obj.magic self) (Obj.magic receiver))) (name : string)) in (
-                      tempResult1 := __assign_230;
-                      __assign_230
+                    let __assign_242 = Obj.magic (Backend_cpp_CppManagedRecordRead.fieldType (Obj.magic (valueType (Obj.magic self) (Obj.magic receiver))) (name : string)) in (
+                      tempResult1 := __assign_242;
+                      __assign_242
                     )
                   )
                   | HxExpr.ECall (_p0, _p1) -> (
                     ignore _p0;
                     ignore _p1;
                     let call2 = invocation (Obj.magic self) (Obj.magic value) in (
-                      ignore (let _g3 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")) in if _g3 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (match let __enum_idx_237 = _g3 in if __enum_idx_237 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_237 with
+                      ignore (let _g3 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")) in if _g3 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (match let __enum_idx_249 = _g3 in if __enum_idx_249 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_249 with
                         | Backend_cpp_CppManagedStaticTarget.Source (_, _) -> 0
                         | Backend_cpp_CppManagedStaticTarget.Output _ -> 1
                         | Backend_cpp_CppManagedStaticTarget.RuntimePredicate _ -> 2
@@ -1793,29 +1794,29 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                         | Backend_cpp_CppManagedStaticTarget.Downcast _ -> 6
                         | Backend_cpp_CppManagedStaticTarget.Reflection (_, _) -> 7
                         | Backend_cpp_CppManagedStaticTarget.NativeStack (_, _) -> 8 with
-                        | 6 -> let _g4 = Obj.magic (let __enum_param_232 = _g3 in if __enum_param_232 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_232 with
-                          | Backend_cpp_CppManagedStaticTarget.Downcast __enum_param_231 -> __enum_param_231
+                        | 6 -> let _g4 = Obj.magic (let __enum_param_244 = _g3 in if __enum_param_244 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_244 with
+                          | Backend_cpp_CppManagedStaticTarget.Downcast __enum_param_243 -> __enum_param_243
                           | _ -> failwith "Unexpected enum parameter") in let declaration = Obj.magic _g4 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedDowncast.resultType (Obj.magic declaration) (Obj.magic (Obj.obj (HxAnon.get call2 "arguments"))) (fun a0 -> valueType self a0) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))))))
-                        | 7 -> let _g1 = Obj.magic (let __enum_param_234 = _g3 in if __enum_param_234 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_234 with
-                          | Backend_cpp_CppManagedStaticTarget.Reflection (__enum_param_233, _) -> __enum_param_233
-                          | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (let __enum_param_236 = _g3 in if __enum_param_236 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_236 with
-                          | Backend_cpp_CppManagedStaticTarget.Reflection (_, __enum_param_235) -> __enum_param_235
+                        | 7 -> let _g1 = Obj.magic (let __enum_param_246 = _g3 in if __enum_param_246 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_246 with
+                          | Backend_cpp_CppManagedStaticTarget.Reflection (__enum_param_245, _) -> __enum_param_245
+                          | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (let __enum_param_248 = _g3 in if __enum_param_248 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_248 with
+                          | Backend_cpp_CppManagedStaticTarget.Reflection (_, __enum_param_247) -> __enum_param_247
                           | _ -> failwith "Unexpected enum parameter") in let declaration = Obj.magic _g1 in let plan = Obj.magic _g4 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedReflection.resultType (Obj.magic plan) (Obj.magic declaration) (Obj.magic (Obj.obj (HxAnon.get call2 "arguments"))) (fun a0 -> valueType self a0) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))))))
                         | _ -> ignore ()));
                       let tempCppManagedClosureAbi = ref (Obj.magic (HxRuntime.hx_null) : Backend_cpp_CppManagedClosureAbi.t) in (
-                        ignore (if Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")) == Obj.magic (HxRuntime.hx_null) then let __assign_238 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (valueType (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call2 "callee")))))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
-                          tempCppManagedClosureAbi := __assign_238;
-                          __assign_238
-                        ) else let __assign_239 = Obj.magic (Backend_cpp_CppManagedStaticTarget.abi (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")))))) in (
-                          tempCppManagedClosureAbi := __assign_239;
-                          __assign_239
+                        ignore (if Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")) == Obj.magic (HxRuntime.hx_null) then let __assign_250 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (valueType (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call2 "callee")))))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
+                          tempCppManagedClosureAbi := __assign_250;
+                          __assign_250
+                        ) else let __assign_251 = Obj.magic (Backend_cpp_CppManagedStaticTarget.abi (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")))))) in (
+                          tempCppManagedClosureAbi := __assign_251;
+                          __assign_251
                         ));
-                        let returned = Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic (!tempCppManagedClosureAbi) : Backend_cpp_CppManagedClosureAbi.t).signature)) ()) in if Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")) == Obj.magic (HxRuntime.hx_null) then let __assign_240 = Obj.magic (Backend_cpp_CppManagedCallableRepresentation.resultStorage (Obj.magic returned)) in (
-                          tempResult1 := __assign_240;
-                          __assign_240
-                        ) else let __assign_241 = Obj.magic returned in (
-                          tempResult1 := __assign_241;
-                          __assign_241
+                        let returned = Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic (!tempCppManagedClosureAbi) : Backend_cpp_CppManagedClosureAbi.t).signature)) ()) in if Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call2 "staticTarget")) == Obj.magic (HxRuntime.hx_null) then let __assign_252 = Obj.magic (Backend_cpp_CppManagedCallableRepresentation.resultStorage (Obj.magic returned)) in (
+                          tempResult1 := __assign_252;
+                          __assign_252
+                        ) else let __assign_253 = Obj.magic returned in (
+                          tempResult1 := __assign_253;
+                          __assign_253
                         )
                       )
                     )
@@ -1824,9 +1825,9 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                     ignore _p0;
                     ignore _p1;
                     ignore _p2;
-                    let __assign_242 = Obj.magic ((Obj.magic ((Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi) : Backend_cpp_CppManagedClosureAbi.t).signature) in (
-                      tempResult1 := __assign_242;
-                      __assign_242
+                    let __assign_254 = Obj.magic ((Obj.magic ((Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi) : Backend_cpp_CppManagedClosureAbi.t).signature) in (
+                      tempResult1 := __assign_254;
+                      __assign_254
                     )
                   )
                   | HxExpr.ENew (_p0, _p1) -> (
@@ -1834,29 +1835,29 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                     ignore _p1;
                     let selected = Obj.magic (constructor (Obj.magic self) (Obj.magic value)) in (
                       ignore (if Backend_cpp_CppManagedArrayConstructor.selects (Obj.magic selected) then ignore (Backend_cpp_CppManagedArrayConstructor.require (Obj.magic selected) (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")))) else ignore (Backend_cpp_CppManagedClassStorage.requireConstructor (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic selected) (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-                      let __assign_243 = Obj.magic (Backend_cpp_CppManagedCastPlan.appliedAbstractStorage (Obj.magic ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")) : Backend_cpp_CppManagedClassStorage.t).casts)) (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic selected) ())) (Obj.magic (Backend_cpp_CppManagedCallContext.resolveType (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext"))) (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic selected) ()))))) in (
-                        tempResult1 := __assign_243;
-                        __assign_243
+                      let __assign_255 = Obj.magic (Backend_cpp_CppManagedCastPlan.appliedAbstractStorage (Obj.magic ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")) : Backend_cpp_CppManagedClassStorage.t).casts)) (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic selected) ())) (Obj.magic (Backend_cpp_CppManagedCallContext.resolveType (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext"))) (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic selected) ()))))) in (
+                        tempResult1 := __assign_255;
+                        __assign_255
                       )
                     )
                   )
-                  | HxExpr.EUnop (_p0, _p1, _p2) -> (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let target = Obj.magic _g2 in if (let __enum_eq_left_244 = op in let __enum_eq_right_245 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_244) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_245)) || (let __enum_eq_left_246 = op in let __enum_eq_right_247 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_246) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_247)) then let __assign_248 = Obj.magic (Backend_cpp_CppManagedInteger.resultType ("+" : string) (Obj.magic (valueType (Obj.magic self) (Obj.magic target))) (Obj.magic (TyType.fromHintText ("Int" : string)))) in (
-                    tempResult1 := __assign_248;
-                    __assign_248
+                  | HxExpr.EUnop (_p0, _p1, _p2) -> (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let target = Obj.magic _g2 in if (let __enum_eq_left_256 = op in let __enum_eq_right_257 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_256) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_257)) || (let __enum_eq_left_258 = op in let __enum_eq_right_259 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_258) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_259)) then let __assign_260 = Obj.magic (Backend_cpp_CppManagedInteger.resultType ("+" : string) (Obj.magic (valueType (Obj.magic self) (Obj.magic target))) (Obj.magic (TyType.fromHintText ("Int" : string)))) in (
+                    tempResult1 := __assign_260;
+                    __assign_260
                   ) else match _g with
                     | HxUnaryOperator.Negate -> if (match _g1 with
                       | HxUnaryFixity.Prefix -> 0
-                      | HxUnaryFixity.Postfix -> 1) = 0 then let operand = Obj.magic _g2 in let __assign_252 = Obj.magic (Backend_cpp_CppManagedInteger.resultType ("-" : string) (Obj.magic (TyType.fromHintText ("Int" : string))) (Obj.magic (valueType (Obj.magic self) (Obj.magic operand)))) in (
-                      tempResult1 := __assign_252;
-                      __assign_252
-                    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_254 = "managed value requires explicit typed expression lowering for " in let __string_part_255 = HxString.toStdString (let __enum_ctor_253 = Obj.repr value in if __enum_ctor_253 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_253 with
+                      | HxUnaryFixity.Postfix -> 1) = 0 then let operand = Obj.magic _g2 in let __assign_264 = Obj.magic (Backend_cpp_CppManagedInteger.resultType ("-" : string) (Obj.magic (TyType.fromHintText ("Int" : string))) (Obj.magic (valueType (Obj.magic self) (Obj.magic operand)))) in (
+                      tempResult1 := __assign_264;
+                      __assign_264
+                    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_266 = "managed value requires explicit typed expression lowering for " in let __string_part_267 = HxString.toStdString (let __enum_ctor_265 = Obj.repr value in if __enum_ctor_265 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_265 with
                       | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                       | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                       | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                       | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                       | HxExpr.ENull -> "ENull"
                       | HxExpr.EBool _ -> "EBool"
-                      | HxExpr.EString _ -> "EString"
+                      | HxExpr.EString (_, _) -> "EString"
                       | HxExpr.EInt _ -> "EInt"
                       | HxExpr.EFloat _ -> "EFloat"
                       | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -1871,7 +1872,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ELambda (_, _, _) -> "ELambda"
                       | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                       | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                      | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                      | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                       | HxExpr.ENew (_, _) -> "ENew"
                       | HxExpr.EUnop (_, _, _) -> "EUnop"
                       | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -1897,24 +1898,24 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                       | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                       | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_254 ^ __string_part_255)) ["Dynamic"]
+                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_266 ^ __string_part_267)) ["Dynamic"]
                     | HxUnaryOperator.LogicalNot -> if (match _g1 with
                       | HxUnaryFixity.Prefix -> 0
                       | HxUnaryFixity.Postfix -> 1) = 0 then let operand = Obj.magic _g2 in (
                       ignore (requireExpression (Obj.magic self) (Obj.magic value));
                       ignore (Backend_cpp_CppManagedBoolean.requireCondition (Obj.magic operand) (fun a0 -> valueType self a0) (fun a0 -> requireExpression self a0) (Obj.repr (fun a0 -> checkedCondition self a0)));
-                      let __assign_256 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
-                        tempResult1 := __assign_256;
-                        __assign_256
+                      let __assign_268 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
+                        tempResult1 := __assign_268;
+                        __assign_268
                       )
-                    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_258 = "managed value requires explicit typed expression lowering for " in let __string_part_259 = HxString.toStdString (let __enum_ctor_257 = Obj.repr value in if __enum_ctor_257 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_257 with
+                    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_270 = "managed value requires explicit typed expression lowering for " in let __string_part_271 = HxString.toStdString (let __enum_ctor_269 = Obj.repr value in if __enum_ctor_269 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_269 with
                       | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                       | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                       | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                       | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                       | HxExpr.ENull -> "ENull"
                       | HxExpr.EBool _ -> "EBool"
-                      | HxExpr.EString _ -> "EString"
+                      | HxExpr.EString (_, _) -> "EString"
                       | HxExpr.EInt _ -> "EInt"
                       | HxExpr.EFloat _ -> "EFloat"
                       | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -1929,7 +1930,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ELambda (_, _, _) -> "ELambda"
                       | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                       | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                      | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                      | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                       | HxExpr.ENew (_, _) -> "ENew"
                       | HxExpr.EUnop (_, _, _) -> "EUnop"
                       | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -1955,23 +1956,23 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                       | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                       | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_258 ^ __string_part_259)) ["Dynamic"]
+                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_270 ^ __string_part_271)) ["Dynamic"]
                     | HxUnaryOperator.BitwiseNot -> if (match _g1 with
                       | HxUnaryFixity.Prefix -> 0
                       | HxUnaryFixity.Postfix -> 1) = 0 then let operand = Obj.magic _g2 in (
-                      ignore (if let __string_eq_left_260 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic operand))) () in let __string_eq_right_261 = "primitive:Int" in not (HxString.equals __string_eq_left_260 __string_eq_right_261) then HxType.hx_throw_typed_rtti (Obj.repr "managed integer complement requires an exact Int operand") ["Dynamic"] else ());
-                      let __assign_262 = Obj.magic (TyType.fromHintText ("Int" : string)) in (
-                        tempResult1 := __assign_262;
-                        __assign_262
+                      ignore (if let __string_eq_left_272 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic operand))) () in let __string_eq_right_273 = "primitive:Int" in not (HxString.equals __string_eq_left_272 __string_eq_right_273) then HxType.hx_throw_typed_rtti (Obj.repr "managed integer complement requires an exact Int operand") ["Dynamic"] else ());
+                      let __assign_274 = Obj.magic (TyType.fromHintText ("Int" : string)) in (
+                        tempResult1 := __assign_274;
+                        __assign_274
                       )
-                    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_264 = "managed value requires explicit typed expression lowering for " in let __string_part_265 = HxString.toStdString (let __enum_ctor_263 = Obj.repr value in if __enum_ctor_263 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_263 with
+                    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_276 = "managed value requires explicit typed expression lowering for " in let __string_part_277 = HxString.toStdString (let __enum_ctor_275 = Obj.repr value in if __enum_ctor_275 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_275 with
                       | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                       | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                       | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                       | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                       | HxExpr.ENull -> "ENull"
                       | HxExpr.EBool _ -> "EBool"
-                      | HxExpr.EString _ -> "EString"
+                      | HxExpr.EString (_, _) -> "EString"
                       | HxExpr.EInt _ -> "EInt"
                       | HxExpr.EFloat _ -> "EFloat"
                       | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -1986,7 +1987,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ELambda (_, _, _) -> "ELambda"
                       | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                       | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                      | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                      | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                       | HxExpr.ENew (_, _) -> "ENew"
                       | HxExpr.EUnop (_, _, _) -> "EUnop"
                       | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -2012,15 +2013,15 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                       | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                       | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_264 ^ __string_part_265)) ["Dynamic"]
-                    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_250 = "managed value requires explicit typed expression lowering for " in let __string_part_251 = HxString.toStdString (let __enum_ctor_249 = Obj.repr value in if __enum_ctor_249 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_249 with
+                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_276 ^ __string_part_277)) ["Dynamic"]
+                    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_262 = "managed value requires explicit typed expression lowering for " in let __string_part_263 = HxString.toStdString (let __enum_ctor_261 = Obj.repr value in if __enum_ctor_261 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_261 with
                       | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                       | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                       | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                       | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                       | HxExpr.ENull -> "ENull"
                       | HxExpr.EBool _ -> "EBool"
-                      | HxExpr.EString _ -> "EString"
+                      | HxExpr.EString (_, _) -> "EString"
                       | HxExpr.EInt _ -> "EInt"
                       | HxExpr.EFloat _ -> "EFloat"
                       | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -2035,7 +2036,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ELambda (_, _, _) -> "ELambda"
                       | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                       | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                      | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                      | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                       | HxExpr.ENew (_, _) -> "ENew"
                       | HxExpr.EUnop (_, _, _) -> "EUnop"
                       | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -2061,113 +2062,113 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                       | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                       | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                       | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_250 ^ __string_part_251)) ["Dynamic"])
-                  | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if let __string_eq_left_266 = _g in let __string_eq_right_267 = "=" in HxString.equals __string_eq_left_266 __string_eq_right_267 then let target = Obj.magic _g1 in let __assign_268 = Obj.magic (valueType (Obj.magic self) (Obj.magic target)) in (
-                    tempResult1 := __assign_268;
-                    __assign_268
+                      | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_262 ^ __string_part_263)) ["Dynamic"])
+                  | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if let __string_eq_left_278 = _g in let __string_eq_right_279 = "=" in HxString.equals __string_eq_left_278 __string_eq_right_279 then let target = Obj.magic _g1 in let __assign_280 = Obj.magic (valueType (Obj.magic self) (Obj.magic target)) in (
+                    tempResult1 := __assign_280;
+                    __assign_280
                   ) else let op = (_g : string) in let target = Obj.magic _g1 in let right = Obj.magic _g2 in if Backend_cpp_CppManagedCompound.selectsAssignment (op : string) then let hx_type = Obj.magic (valueType (Obj.magic self) (Obj.magic target)) in (
                     ignore (Backend_cpp_CppManagedCompound.requireType (Backend_cpp_CppManagedCompound.binaryOperator (op : string) : string) (Obj.magic hx_type) (Obj.magic (valueType (Obj.magic self) (Obj.magic right))));
-                    let __assign_269 = Obj.magic hx_type in (
-                      tempResult1 := __assign_269;
-                      __assign_269
+                    let __assign_281 = Obj.magic hx_type in (
+                      tempResult1 := __assign_281;
+                      __assign_281
                     )
                   ) else let op2 = (_g : string) in let left = Obj.magic _g1 in let right2 = Obj.magic _g2 in let leftType = Obj.magic (valueType (Obj.magic self) (Obj.magic left)) in let rightType = Obj.magic (valueType (Obj.magic self) (Obj.magic right2)) in if Backend_cpp_CppManagedNullCompare.selects (op2 : string) (Obj.magic leftType) (Obj.magic rightType) then (
                     ignore (Backend_cpp_CppManagedNullCompare.requireTypes (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-                    let __assign_270 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
-                      tempResult1 := __assign_270;
-                      __assign_270
+                    let __assign_282 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
+                      tempResult1 := __assign_282;
+                      __assign_282
                     )
-                  ) else if Backend_cpp_CppManagedStringConcat.selects (op2 : string) (Obj.magic leftType) (Obj.magic rightType) then let __assign_271 = Obj.magic (Backend_cpp_CppManagedStringConcat.resultType (Obj.magic leftType) (Obj.magic rightType)) in (
-                    tempResult1 := __assign_271;
-                    __assign_271
+                  ) else if Backend_cpp_CppManagedStringConcat.selects (op2 : string) (Obj.magic leftType) (Obj.magic rightType) then let __assign_283 = Obj.magic (Backend_cpp_CppManagedStringConcat.resultType (Obj.magic leftType) (Obj.magic rightType)) in (
+                    tempResult1 := __assign_283;
+                    __assign_283
                   ) else if Backend_cpp_CppManagedClassEquality.selects (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) then (
                     ignore (requireClassOperation (Obj.magic self) (Obj.magic value));
-                    let __assign_272 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
-                      tempResult1 := __assign_272;
-                      __assign_272
+                    let __assign_284 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
+                      tempResult1 := __assign_284;
+                      __assign_284
                     )
-                  ) else if Backend_cpp_CppManagedDynamicEquality.selects (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) || Backend_cpp_CppManagedCallableRepresentation.selectsEquality (op2 : string) (Obj.magic leftType) (Obj.magic rightType) || Backend_cpp_CppManagedClassEquality.selectsInstances (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) || Backend_cpp_CppManagedClassEquality.selectsOpaqueInstances (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then let __assign_273 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
-                    tempResult1 := __assign_273;
-                    __assign_273
-                  ) else if Backend_cpp_CppManagedBoolean.supportsEquality (op2 : string) (Obj.magic leftType) (Obj.magic rightType) then let __assign_274 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
-                    tempResult1 := __assign_274;
-                    __assign_274
-                  ) else if (let __string_eq_left_275 = op2 in let __string_eq_right_276 = "&&" in HxString.equals __string_eq_left_275 __string_eq_right_276) || (let __string_eq_left_277 = op2 in let __string_eq_right_278 = "||" in HxString.equals __string_eq_left_277 __string_eq_right_278) then let __assign_279 = Obj.magic (Backend_cpp_CppManagedBoolean.resultType (op2 : string) (Obj.magic leftType) (Obj.magic rightType)) in (
-                    tempResult1 := __assign_279;
-                    __assign_279
-                  ) else if Backend_cpp_CppManagedStringEquality.supports (op2 : string) (Obj.magic leftType) (Obj.magic rightType) then let __assign_280 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
-                    tempResult1 := __assign_280;
-                    __assign_280
-                  ) else let __assign_281 = Obj.magic (Backend_cpp_CppManagedInteger.resultType (op2 : string) (Obj.magic leftType) (Obj.magic rightType)) in (
-                    tempResult1 := __assign_281;
-                    __assign_281
+                  ) else if Backend_cpp_CppManagedDynamicEquality.selects (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) || Backend_cpp_CppManagedCallableRepresentation.selectsEquality (op2 : string) (Obj.magic leftType) (Obj.magic rightType) || Backend_cpp_CppManagedClassEquality.selectsInstances (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) || Backend_cpp_CppManagedClassEquality.selectsOpaqueInstances (op2 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then let __assign_285 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
+                    tempResult1 := __assign_285;
+                    __assign_285
+                  ) else if Backend_cpp_CppManagedBoolean.supportsEquality (op2 : string) (Obj.magic leftType) (Obj.magic rightType) then let __assign_286 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
+                    tempResult1 := __assign_286;
+                    __assign_286
+                  ) else if (let __string_eq_left_287 = op2 in let __string_eq_right_288 = "&&" in HxString.equals __string_eq_left_287 __string_eq_right_288) || (let __string_eq_left_289 = op2 in let __string_eq_right_290 = "||" in HxString.equals __string_eq_left_289 __string_eq_right_290) then let __assign_291 = Obj.magic (Backend_cpp_CppManagedBoolean.resultType (op2 : string) (Obj.magic leftType) (Obj.magic rightType)) in (
+                    tempResult1 := __assign_291;
+                    __assign_291
+                  ) else if Backend_cpp_CppManagedStringEquality.supports (op2 : string) (Obj.magic leftType) (Obj.magic rightType) then let __assign_292 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (
+                    tempResult1 := __assign_292;
+                    __assign_292
+                  ) else let __assign_293 = Obj.magic (Backend_cpp_CppManagedInteger.resultType (op2 : string) (Obj.magic leftType) (Obj.magic rightType)) in (
+                    tempResult1 := __assign_293;
+                    __assign_293
                   )
                   | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let yes = Obj.magic _g1 in let no = Obj.magic _g2 in (
                     ignore (Backend_cpp_CppManagedBoolean.requireCondition (Obj.magic condition) (fun a0 -> valueType self a0) (fun a0 -> requireExpression self a0) (Obj.repr (fun a0 -> checkedCondition self a0)));
-                    let __assign_282 = Obj.magic (Backend_cpp_CppManagedValueTransfer.conditionalStorage (Obj.magic (valueType (Obj.magic self) (Obj.magic yes))) (Obj.magic (valueType (Obj.magic self) (Obj.magic no)))) in (
-                      tempResult1 := __assign_282;
-                      __assign_282
+                    let __assign_294 = Obj.magic (Backend_cpp_CppManagedValueTransfer.conditionalStorage (Obj.magic (valueType (Obj.magic self) (Obj.magic yes))) (Obj.magic (valueType (Obj.magic self) (Obj.magic no)))) in (
+                      tempResult1 := __assign_294;
+                      __assign_294
                     )
                   )
                   | HxExpr.EAnon (_p0, _p1) -> (
                     ignore _p0;
                     ignore _p1;
-                    let __assign_283 = Obj.magic (TypedBackendAggregateOccurrence.getType (Obj.magic (aggregate (Obj.magic self) (Obj.magic value))) ()) in (
-                      tempResult1 := __assign_283;
-                      __assign_283
+                    let __assign_295 = Obj.magic (TypedBackendAggregateOccurrence.getType (Obj.magic (aggregate (Obj.magic self) (Obj.magic value))) ()) in (
+                      tempResult1 := __assign_295;
+                      __assign_295
                     )
                   )
                   | HxExpr.EArrayDecl _p0 -> (
                     ignore _p0;
-                    let __assign_284 = Obj.magic (TypedBackendAggregateOccurrence.getType (Obj.magic (aggregate (Obj.magic self) (Obj.magic value))) ()) in (
-                      tempResult1 := __assign_284;
-                      __assign_284
+                    let __assign_296 = Obj.magic (TypedBackendAggregateOccurrence.getType (Obj.magic (aggregate (Obj.magic self) (Obj.magic value))) ()) in (
+                      tempResult1 := __assign_296;
+                      __assign_296
                     )
                   )
                   | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in (
                     ignore (requireExpression (Obj.magic self) (Obj.magic value));
-                    let __assign_285 = Obj.magic (Backend_cpp_CppManagedArrayRead.elementType (Obj.magic (valueType (Obj.magic self) (Obj.magic array))) (Obj.magic (valueType (Obj.magic self) (Obj.magic index)))) in (
-                      tempResult1 := __assign_285;
-                      __assign_285
+                    let __assign_297 = Obj.magic (Backend_cpp_CppManagedArrayRead.elementType (Obj.magic (valueType (Obj.magic self) (Obj.magic array))) (Obj.magic (valueType (Obj.magic self) (Obj.magic index)))) in (
+                      tempResult1 := __assign_297;
+                      __assign_297
                     )
                   )
                   | HxExpr.ECast (_p0, _p1) -> (
                     ignore _p0;
                     ignore _p1;
-                    let conversion = Obj.magic (converted (Obj.magic self) (Obj.magic value)) in if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_286 = Obj.magic (valueType (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)))) in (
-                      tempResult1 := __assign_286;
-                      __assign_286
-                    ) else let __assign_287 = Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ()) in (
-                      tempResult1 := __assign_287;
-                      __assign_287
+                    let conversion = Obj.magic (converted (Obj.magic self) (Obj.magic value)) in if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_298 = Obj.magic (valueType (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)))) in (
+                      tempResult1 := __assign_298;
+                      __assign_298
+                    ) else let __assign_299 = Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ()) in (
+                      tempResult1 := __assign_299;
+                      __assign_299
                     )
                   )
                   | HxExpr.ECheckType (_p0, _p1) -> (
                     ignore _p0;
                     ignore _p1;
-                    let conversion = Obj.magic (converted (Obj.magic self) (Obj.magic value)) in if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_288 = Obj.magic (valueType (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)))) in (
-                      tempResult1 := __assign_288;
-                      __assign_288
-                    ) else let __assign_289 = Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ()) in (
-                      tempResult1 := __assign_289;
-                      __assign_289
+                    let conversion = Obj.magic (converted (Obj.magic self) (Obj.magic value)) in if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_300 = Obj.magic (valueType (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)))) in (
+                      tempResult1 := __assign_300;
+                      __assign_300
+                    ) else let __assign_301 = Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ()) in (
+                      tempResult1 := __assign_301;
+                      __assign_301
                     )
                   )
                   | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in (
                     ignore (requireExpression (Obj.magic self) (Obj.magic value));
-                    let __assign_290 = Obj.magic (valueType (Obj.magic self) (Obj.magic inner)) in (
-                      tempResult1 := __assign_290;
-                      __assign_290
+                    let __assign_302 = Obj.magic (valueType (Obj.magic self) (Obj.magic inner)) in (
+                      tempResult1 := __assign_302;
+                      __assign_302
                     )
                   )
-                  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_221 = "managed value requires explicit typed expression lowering for " in let __string_part_222 = HxString.toStdString (let __enum_ctor_220 = Obj.repr value in if __enum_ctor_220 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_220 with
+                  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_233 = "managed value requires explicit typed expression lowering for " in let __string_part_234 = HxString.toStdString (let __enum_ctor_232 = Obj.repr value in if __enum_ctor_232 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_232 with
                     | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                     | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                     | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                     | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                     | HxExpr.ENull -> "ENull"
                     | HxExpr.EBool _ -> "EBool"
-                    | HxExpr.EString _ -> "EString"
+                    | HxExpr.EString (_, _) -> "EString"
                     | HxExpr.EInt _ -> "EInt"
                     | HxExpr.EFloat _ -> "EFloat"
                     | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -2182,7 +2183,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                     | HxExpr.ELambda (_, _, _) -> "ELambda"
                     | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                     | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                    | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                    | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                     | HxExpr.ENew (_, _) -> "ENew"
                     | HxExpr.EUnop (_, _, _) -> "EUnop"
                     | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -2208,7 +2209,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                     | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                     | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                     | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_221 ^ __string_part_222)) ["Dynamic"]);
+                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_233 ^ __string_part_234)) ["Dynamic"]);
                 !tempResult1
               )
             )
@@ -2218,12 +2219,12 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_291 -> (Obj.obj __ret_291 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_303 -> (Obj.obj __ret_303 : TyType.t) : TyType.t)
 and instanceMember = fun self (field__local : TypedBackendFieldOccurrence.t) -> let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
   ignore (let _g = Obj.magic (TypedBackendFieldOccurrence.getReceiver (Obj.magic field__local) ()) in match _g with
-    | TypedBackendFieldOccurrence.ImplicitOwner -> let __assign_774 = Obj.magic (Backend_cpp_CppManagedLocalAccess.implicitReceiverType (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic field__local) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")))) in (
-      tempTyType := __assign_774;
-      __assign_774
+    | TypedBackendFieldOccurrence.ImplicitOwner -> let __assign_798 = Obj.magic (Backend_cpp_CppManagedLocalAccess.implicitReceiverType (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic field__local) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")))) in (
+      tempTyType := __assign_798;
+      __assign_798
     )
     | TypedBackendFieldOccurrence.TypeQualifier -> HxType.hx_throw_typed_rtti (Obj.repr "managed instance field cannot use a type qualifier") ["Dynamic"]
     | TypedBackendFieldOccurrence.ValueReceiver -> let _g2 = Obj.magic (TypedBackendFieldOccurrence.getExpression (Obj.magic field__local) ()) in if (match _g2 with
@@ -2233,7 +2234,7 @@ and instanceMember = fun self (field__local : TypedBackendFieldOccurrence.t) -> 
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -2248,7 +2249,7 @@ and instanceMember = fun self (field__local : TypedBackendFieldOccurrence.t) -> 
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -2275,30 +2276,30 @@ and instanceMember = fun self (field__local : TypedBackendFieldOccurrence.t) -> 
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then let _g1 = Obj.magic (match _g2 with
-      | HxExpr.EField (__enum_param_775, _) -> __enum_param_775
+      | HxExpr.EField (__enum_param_799, _) -> __enum_param_799
       | _ -> failwith "Unexpected enum parameter") in (
       ignore (match _g2 with
-        | HxExpr.EField (_, __enum_param_776) -> __enum_param_776
+        | HxExpr.EField (_, __enum_param_800) -> __enum_param_800
         | _ -> failwith "Unexpected enum parameter");
-      let value = Obj.magic _g1 in let __assign_777 = Obj.magic (valueType (Obj.magic self) (Obj.magic value)) in (
-        tempTyType := __assign_777;
-        __assign_777
+      let value = Obj.magic _g1 in let __assign_801 = Obj.magic (valueType (Obj.magic self) (Obj.magic value)) in (
+        tempTyType := __assign_801;
+        __assign_801
       )
     ) else HxType.hx_throw_typed_rtti (Obj.repr "managed instance field lost its exact receiver expression") ["Dynamic"]);
   let receiver = Obj.magic (!tempTyType) in let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_778 = Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveSemanticType") : _ -> _) (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()))) in (
-        tempTyType1 := __assign_778;
-        __assign_778
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_802 = Obj.magic (let __typed_function_803 = (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "resolveSemanticType") : _ -> _) in let __typed_argument_804 = Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()) in (let __callable_raw_805 = Obj.repr __typed_function_803 in if Obj.is_block __callable_raw_805 && (Obj.tag __callable_raw_805 = Obj.closure_tag || Obj.tag __callable_raw_805 = Obj.infix_tag) then __typed_function_803 else invalid_arg "Cannot call null") __typed_argument_804) in (
+        tempTyType1 := __assign_802;
+        __assign_802
       )
       | FieldInitializer _p0 -> (
         ignore _p0;
-        if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication") == Obj.magic (HxRuntime.hx_null) then let __assign_779 = Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()) in (
-          tempTyType1 := __assign_779;
-          __assign_779
-        ) else let __assign_780 = Obj.magic (Backend_cpp_CppManagedInitializerApplication.resolveType (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication"))) (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()))) in (
-          tempTyType1 := __assign_780;
-          __assign_780
+        if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication") == Obj.magic (HxRuntime.hx_null) then let __assign_806 = Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()) in (
+          tempTyType1 := __assign_806;
+          __assign_806
+        ) else let __assign_807 = Obj.magic (Backend_cpp_CppManagedInitializerApplication.resolveType (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "initializerApplication"))) (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ()))) in (
+          tempTyType1 := __assign_807;
+          __assign_807
         )
       ));
     let semanticType = Obj.magic (!tempTyType1) in Backend_cpp_CppManagedClassStorage.member (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic field__local) (Obj.magic receiver) (Obj.magic semanticType)
@@ -2308,30 +2309,30 @@ and instanceMember = fun self (field__local : TypedBackendFieldOccurrence.t) -> 
 let acceptsStoredTransfer = fun self (value : HxExpr.hxexpr) (target : TyType.t) -> (try (
   ignore (if Backend_cpp_CppManagedValueTransfer.accepts (Obj.magic target) (Obj.magic (valueType (Obj.magic self) (Obj.magic value))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes") == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let selected = ref (Obj.magic value) in let rec __while_loop_71 = fun () -> (
+  let selected = ref (Obj.magic value) in let rec __while_loop_77 = fun () -> (
     ignore (match !selected with
       | HxExpr.EParenthesized (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
         ignore _p1;
         let inner = Obj.magic _g in (
           ignore (requireExpression (Obj.magic self) (Obj.magic (!selected)));
-          let __assign_69 = Obj.magic inner in (
-            selected := __assign_69;
-            __assign_69
+          let __assign_75 = Obj.magic inner in (
+            selected := __assign_75;
+            __assign_75
           )
         )
       ))
       | HxExpr.EUntyped _p0 -> ignore (let _g = Obj.magic _p0 in let inner = Obj.magic _g in (
         ignore (requireExpression (Obj.magic self) (Obj.magic (!selected)));
-        let __assign_70 = Obj.magic inner in (
-          selected := __assign_70;
-          __assign_70
+        let __assign_76 = Obj.magic inner in (
+          selected := __assign_76;
+          __assign_76
         )
       ))
       | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedClassStorage.acceptsClassLiteral (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (runtimeType (Obj.magic self) (Obj.magic (!selected)))) (Obj.magic target)))));
-    __while_loop_71 ()
-  ) in __while_loop_71 ()
+    __while_loop_77 ()
+  ) in __while_loop_77 ()
 ) with
-  | HxRuntime.Hx_return __ret_72 -> (Obj.obj __ret_72 : bool) : bool)
+  | HxRuntime.Hx_return __ret_78 -> (Obj.obj __ret_78 : bool) : bool)
 
 let identifier = fun (value : string) -> (value != Obj.magic (HxRuntime.hx_null) && EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string))) (value : string) : bool)
 
@@ -2355,33 +2356,33 @@ let create = fun input2 -> let self = ({ __hx_type = HxType.instance_marker "bac
       __assign_7
     ));
     let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get input2 "owner"))) in match _g with
-      | CallableBody _p0 -> ignore (let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) (Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).owner)))
+      | CallableBody _p0 -> ignore (let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __typed_function_8 = (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) in let __typed_argument_9 = Obj.magic ((Obj.magic selected : Backend_cpp_CppManagedLocalAccess.t).owner) in (let __callable_raw_10 = Obj.repr __typed_function_8 in if Obj.is_block __callable_raw_10 && (Obj.tag __callable_raw_10 = Obj.closure_tag || Obj.tag __callable_raw_10 = Obj.infix_tag) then __typed_function_8 else invalid_arg "Cannot call null") __typed_argument_9)
       | FieldInitializer _p0 -> ignore (let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in TypedBackendFieldInitializerProjection.assertCurrent (Obj.magic projection) ())
   )));
   self
 )
 
 let rec renderControlValue = fun self (value : HxExpr.hxexpr) (nativeType : string) -> (try (
-  ignore (if let __string_eq_left_35 = nativeType in let __string_eq_right_36 = "bool" in not (HxString.equals __string_eq_left_35 __string_eq_right_36) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedLocalAccess.render (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic value) (nativeType : string)))) else ());
-  Backend_cpp_CppManagedBoolean.renderCondition (Obj.magic value) (let __anon_37 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_37 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-    ignore (HxAnon.set __anon_37 "prefix" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix"))));
-    ignore (HxAnon.set __anon_37 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
-    ignore (HxAnon.set __anon_37 "requireExpression" (Obj.repr (fun a0 -> requireExpression self a0)));
-    ignore (HxAnon.set __anon_37 "checkedCondition" (Obj.repr (fun a0 -> checkedCondition self a0)));
-    ignore (HxAnon.set __anon_37 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-    __anon_37
+  ignore (if let __string_eq_left_38 = nativeType in let __string_eq_right_39 = "bool" in not (HxString.equals __string_eq_left_38 __string_eq_right_39) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedLocalAccess.render (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic value) (nativeType : string)))) else ());
+  Backend_cpp_CppManagedBoolean.renderCondition (Obj.magic value) (let __anon_40 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_40 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+    ignore (HxAnon.set __anon_40 "prefix" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix"))));
+    ignore (HxAnon.set __anon_40 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
+    ignore (HxAnon.set __anon_40 "requireExpression" (Obj.repr (fun a0 -> requireExpression self a0)));
+    ignore (HxAnon.set __anon_40 "checkedCondition" (Obj.repr (fun a0 -> checkedCondition self a0)));
+    ignore (HxAnon.set __anon_40 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+    __anon_40
   ))
 ) with
-  | HxRuntime.Hx_return __ret_38 -> (Obj.obj __ret_38 : string) : string)
+  | HxRuntime.Hx_return __ret_41 -> (Obj.obj __ret_41 : string) : string)
 and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : string) -> (try let _gthis = Obj.magic self in (
-  ignore (if not (let __call_arg_0_292 = destination in identifier __call_arg_0_292) then HxType.hx_throw_typed_rtti (Obj.repr "managed value emission requires a stable destination root") ["Dynamic"] else ());
+  ignore (if not (let __call_arg_0_304 = destination in identifier __call_arg_0_304) then HxType.hx_throw_typed_rtti (Obj.repr "managed value emission requires a stable destination root") ["Dynamic"] else ());
   let floating = Backend_cpp_CppManagedFloatLiteral.value (Obj.magic value) in (
     ignore (if floating != HxRuntime.hx_null then (
       ignore (requireExpression (Obj.magic self) (Obj.magic value));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_293 = HxArray.create () in let __represented_array_element_0_294 = let __string_part_296 = HxString.toStdString indent in let __string_part_297 = HxString.toStdString destination in let __string_part_298 = ".set(" in let __string_part_299 = HxString.toStdString (Backend_cpp_CppManagedFloatLiteral.boxed (let __nullable_float_295 = floating in if __nullable_float_295 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_295 then float_of_int (Obj.obj __nullable_float_295) else Obj.obj __nullable_float_295)) in let __string_part_300 = ");" in (((__string_part_296 ^ __string_part_297) ^ __string_part_298) ^ __string_part_299) ^ __string_part_300 in (
-        ignore (HxArray.push __represented_array_293 __represented_array_element_0_294);
-        __represented_array_293
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_305 = HxArray.create () in let __represented_array_element_0_306 = let __string_part_308 = HxString.toStdString indent in let __string_part_309 = HxString.toStdString destination in let __string_part_310 = ".set(" in let __string_part_311 = HxString.toStdString (Backend_cpp_CppManagedFloatLiteral.boxed (let __nullable_float_307 = floating in if __nullable_float_307 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_307 then float_of_int (Obj.obj __nullable_float_307) else Obj.obj __nullable_float_307)) in let __string_part_312 = ");" in (((__string_part_308 ^ __string_part_309) ^ __string_part_310) ^ __string_part_311) ^ __string_part_312 in (
+        ignore (HxArray.push __represented_array_305 __represented_array_element_0_306);
+        __represented_array_305
       ))))
     ) else ());
     let enumCall = Obj.magic (enumConstruction (Obj.magic self) (Obj.magic value)) in (
@@ -2390,72 +2391,72 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
         ignore (if bound != Obj.magic (HxRuntime.hx_null) then (
           ignore (requireClassOperation (Obj.magic self) (Obj.magic value));
           ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "boundCallables") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed method value requires its program callable inventory") ["Dynamic"] else ());
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedBoundCallable.renderValue (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "boundCallables"))) (let __anon_301 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_301 "occurrence" (Obj.repr bound));
-            ignore (HxAnon.set __anon_301 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-            ignore (HxAnon.set __anon_301 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-            ignore (HxAnon.set __anon_301 "destination" (Obj.repr destination));
-            ignore (HxAnon.set __anon_301 "prefix" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix"))));
-            ignore (HxAnon.set __anon_301 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-            __anon_301
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedBoundCallable.renderValue (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "boundCallables"))) (let __anon_313 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_313 "occurrence" (Obj.repr bound));
+            ignore (HxAnon.set __anon_313 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+            ignore (HxAnon.set __anon_313 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+            ignore (HxAnon.set __anon_313 "destination" (Obj.repr destination));
+            ignore (HxAnon.set __anon_313 "prefix" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix"))));
+            ignore (HxAnon.set __anon_313 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+            __anon_313
           )) (indent : string))))
         ) else ());
         let hx_method = Obj.magic (staticCallable (Obj.magic self) (Obj.magic value)) in (
-          ignore (if hx_method != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStaticCallable.renderValue (Obj.magic hx_method) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveStatic")) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap") : string) (destination : string) (indent : string)))) else ());
+          ignore (if hx_method != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStaticCallable.renderValue (Obj.magic hx_method) (Obj.obj (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveStatic")) : string -> Backend_cpp_CppManagedStaticTarget.cppmanagedstatictarget) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap") : string) (destination : string) (indent : string)))) else ());
           let call = Obj.magic (instanceCall (Obj.magic self) (Obj.magic value)) in (
-            ignore (if Backend_cpp_CppManagedMapGet.selects (Obj.magic call) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedMapGet.render (let __anon_302 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_302 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-              ignore (HxAnon.set __anon_302 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-              ignore (HxAnon.set __anon_302 "call" (Obj.repr call));
-              ignore (HxAnon.set __anon_302 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-              ignore (HxAnon.set __anon_302 "destination" (Obj.repr destination));
-              ignore (HxAnon.set __anon_302 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-              __anon_302
+            ignore (if Backend_cpp_CppManagedMapGet.selects (Obj.magic call) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedMapGet.render (let __anon_314 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_314 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+              ignore (HxAnon.set __anon_314 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+              ignore (HxAnon.set __anon_314 "call" (Obj.repr call));
+              ignore (HxAnon.set __anon_314 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+              ignore (HxAnon.set __anon_314 "destination" (Obj.repr destination));
+              ignore (HxAnon.set __anon_314 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+              __anon_314
             )) (indent : string)))) else ());
             let runtime = Obj.magic (runtimeType (Obj.magic self) (Obj.magic value)) in (
-              ignore (if runtime != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedRuntimeType.render (let __anon_303 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_303 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-                ignore (HxAnon.set __anon_303 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-                ignore (HxAnon.set __anon_303 "occurrence" (Obj.repr runtime));
-                ignore (HxAnon.set __anon_303 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-                ignore (HxAnon.set __anon_303 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                ignore (HxAnon.set __anon_303 "destination" (Obj.repr destination));
-                ignore (HxAnon.set __anon_303 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-                __anon_303
+              ignore (if runtime != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedRuntimeType.render (let __anon_315 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_315 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+                ignore (HxAnon.set __anon_315 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+                ignore (HxAnon.set __anon_315 "occurrence" (Obj.repr runtime));
+                ignore (HxAnon.set __anon_315 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+                ignore (HxAnon.set __anon_315 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                ignore (HxAnon.set __anon_315 "destination" (Obj.repr destination));
+                ignore (HxAnon.set __anon_315 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+                __anon_315
               )) (indent : string)))) else ());
               let field__local = Obj.magic (field (Obj.magic self) (Obj.magic value)) in (
                 ignore (if field__local != Obj.magic (HxRuntime.hx_null) && TyFieldInfo.getIsInline (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic field__local) ())) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedInlineField.render ((Obj.magic self : t).input) (Obj.magic field__local) (destination : string) (indent : string)))) else ());
-                ignore (if field__local != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedArrayLength.selects (Obj.magic field__local) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayLength.read (let __anon_304 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_304 "occurrence" (Obj.repr field__local));
-                  ignore (HxAnon.set __anon_304 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                  ignore (HxAnon.set __anon_304 "destination" (Obj.repr destination));
-                  ignore (HxAnon.set __anon_304 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
-                  __anon_304
+                ignore (if field__local != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedArrayLength.selects (Obj.magic field__local) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayLength.read (let __anon_316 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_316 "occurrence" (Obj.repr field__local));
+                  ignore (HxAnon.set __anon_316 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                  ignore (HxAnon.set __anon_316 "destination" (Obj.repr destination));
+                  ignore (HxAnon.set __anon_316 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
+                  __anon_316
                 )) (indent : string)))) else ());
-                ignore (if field__local != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedStringLength.selects (Obj.magic field__local) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStringLength.read (let __anon_305 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_305 "occurrence" (Obj.repr field__local));
-                  ignore (HxAnon.set __anon_305 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                  ignore (HxAnon.set __anon_305 "destination" (Obj.repr destination));
-                  ignore (HxAnon.set __anon_305 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
-                  __anon_305
+                ignore (if field__local != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedStringLength.selects (Obj.magic field__local) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStringLength.read (let __anon_317 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_317 "occurrence" (Obj.repr field__local));
+                  ignore (HxAnon.set __anon_317 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                  ignore (HxAnon.set __anon_317 "destination" (Obj.repr destination));
+                  ignore (HxAnon.set __anon_317 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
+                  __anon_317
                 )) (indent : string)))) else ());
                 ignore (if field__local != Obj.magic (HxRuntime.hx_null) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                  ignore (if TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic field__local) ())) () then let __assign_306 = Obj.magic (let __represented_array_307 = HxArray.create () in let __represented_array_element_0_308 = let __string_part_309 = HxString.toStdString indent in let __string_part_310 = HxString.toStdString destination in let __string_part_311 = ".set(" in let __string_part_312 = HxString.toStdString (staticRead (Obj.magic self) (Obj.magic field__local)) in let __string_part_313 = ");" in (((__string_part_309 ^ __string_part_310) ^ __string_part_311) ^ __string_part_312) ^ __string_part_313 in (
-                    ignore (HxArray.push __represented_array_307 __represented_array_element_0_308);
-                    __represented_array_307
+                  ignore (if TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic field__local) ())) () then let __assign_318 = Obj.magic (let __represented_array_319 = HxArray.create () in let __represented_array_element_0_320 = let __string_part_321 = HxString.toStdString indent in let __string_part_322 = HxString.toStdString destination in let __string_part_323 = ".set(" in let __string_part_324 = HxString.toStdString (staticRead (Obj.magic self) (Obj.magic field__local)) in let __string_part_325 = ");" in (((__string_part_321 ^ __string_part_322) ^ __string_part_323) ^ __string_part_324) ^ __string_part_325 in (
+                    ignore (HxArray.push __represented_array_319 __represented_array_element_0_320);
+                    __represented_array_319
                   )) in (
-                    tempResult := __assign_306;
-                    __assign_306
-                  ) else let __assign_314 = Obj.magic (Backend_cpp_CppManagedInstanceField.read (let __anon_315 = HxAnon.create () in (
-                    ignore (HxAnon.set __anon_315 "occurrence" (Obj.repr field__local));
-                    ignore (HxAnon.set __anon_315 "member" (instanceMember (Obj.magic self) (Obj.magic field__local)));
-                    ignore (HxAnon.set __anon_315 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                    ignore (HxAnon.set __anon_315 "destination" (Obj.repr destination));
-                    ignore (HxAnon.set __anon_315 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
-                    __anon_315
+                    tempResult := __assign_318;
+                    __assign_318
+                  ) else let __assign_326 = Obj.magic (Backend_cpp_CppManagedInstanceField.read (let __anon_327 = HxAnon.create () in (
+                    ignore (HxAnon.set __anon_327 "occurrence" (Obj.repr field__local));
+                    ignore (HxAnon.set __anon_327 "member" (instanceMember (Obj.magic self) (Obj.magic field__local)));
+                    ignore (HxAnon.set __anon_327 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                    ignore (HxAnon.set __anon_327 "destination" (Obj.repr destination));
+                    ignore (HxAnon.set __anon_327 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
+                    __anon_327
                   )) (indent : string)) in (
-                    tempResult := __assign_314;
-                    __assign_314
+                    tempResult := __assign_326;
+                    __assign_326
                   ));
                   Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
                 ) else ());
@@ -2467,43 +2468,46 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (render (Obj.magic self) (Obj.magic inner) (destination : string) (indent : string))))
                     )
                   )
-                  | HxExpr.ENull -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_319 = HxArray.create () in let __represented_array_element_0_320 = (HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value{});" in (
-                    ignore (HxArray.push __represented_array_319 __represented_array_element_0_320);
-                    __represented_array_319
+                  | HxExpr.ENull -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_331 = HxArray.create () in let __represented_array_element_0_332 = (HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value{});" in (
+                    ignore (HxArray.push __represented_array_331 __represented_array_element_0_332);
+                    __represented_array_331
                   ))))
-                  | HxExpr.EBool _p0 -> let _g = _p0 in let flag = _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_321 = HxArray.create () in let __represented_array_element_0_322 = let __string_part_323 = HxString.toStdString indent in let __string_part_324 = HxString.toStdString destination in let __string_part_325 = ".set(hxhx::managed::Value::boolean(" in let __string_part_326 = HxString.toStdString (string_of_bool flag) in let __string_part_327 = "));" in (((__string_part_323 ^ __string_part_324) ^ __string_part_325) ^ __string_part_326) ^ __string_part_327 in (
-                    ignore (HxArray.push __represented_array_321 __represented_array_element_0_322);
-                    __represented_array_321
+                  | HxExpr.EBool _p0 -> let _g = _p0 in let flag = _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_333 = HxArray.create () in let __represented_array_element_0_334 = let __string_part_335 = HxString.toStdString indent in let __string_part_336 = HxString.toStdString destination in let __string_part_337 = ".set(hxhx::managed::Value::boolean(" in let __string_part_338 = HxString.toStdString (string_of_bool flag) in let __string_part_339 = "));" in (((__string_part_335 ^ __string_part_336) ^ __string_part_337) ^ __string_part_338) ^ __string_part_339 in (
+                    ignore (HxArray.push __represented_array_333 __represented_array_element_0_334);
+                    __represented_array_333
                   ))))
-                  | HxExpr.EString _p0 -> let _g = (_p0 : string) in let text = (_g : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_328 = HxArray.create () in let __represented_array_element_0_329 = let __string_part_330 = HxString.toStdString indent in let __string_part_331 = HxString.toStdString destination in let __string_part_332 = ".set(hxhx::managed::Value::string(" in let __string_part_333 = HxString.toStdString (Backend_cpp_CppManagedText.literal (text : string)) in let __string_part_334 = "));" in (((__string_part_330 ^ __string_part_331) ^ __string_part_332) ^ __string_part_333) ^ __string_part_334 in (
-                    ignore (HxArray.push __represented_array_328 __represented_array_element_0_329);
-                    __represented_array_328
+                  | HxExpr.EString (_p0, _p1) -> let _g = (_p0 : string) in (
+                    ignore _p1;
+                    let text = (_g : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_340 = HxArray.create () in let __represented_array_element_0_341 = let __string_part_342 = HxString.toStdString indent in let __string_part_343 = HxString.toStdString destination in let __string_part_344 = ".set(hxhx::managed::Value::string(" in let __string_part_345 = HxString.toStdString (Backend_cpp_CppManagedText.literal (text : string)) in let __string_part_346 = "));" in (((__string_part_342 ^ __string_part_343) ^ __string_part_344) ^ __string_part_345) ^ __string_part_346 in (
+                      ignore (HxArray.push __represented_array_340 __represented_array_element_0_341);
+                      __represented_array_340
+                    ))))
+                  )
+                  | HxExpr.EInt _p0 -> let _g = _p0 in let number = _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_347 = HxArray.create () in let __represented_array_element_0_348 = (((HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(") ^ string_of_int number) ^ "LL)));" in (
+                    ignore (HxArray.push __represented_array_347 __represented_array_element_0_348);
+                    __represented_array_347
                   ))))
-                  | HxExpr.EInt _p0 -> let _g = _p0 in let number = _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_335 = HxArray.create () in let __represented_array_element_0_336 = (((HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(") ^ string_of_int number) ^ "LL)));" in (
-                    ignore (HxArray.push __represented_array_335 __represented_array_element_0_336);
-                    __represented_array_335
-                  ))))
-                  | HxExpr.EThis -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_337 = HxArray.create () in let __represented_array_element_0_338 = let __string_part_339 = HxString.toStdString indent in let __string_part_340 = HxString.toStdString destination in let __string_part_341 = ".set(" in let __string_part_342 = HxString.toStdString (Backend_cpp_CppManagedLocalAccess.receiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic value)) in let __string_part_343 = ");" in (((__string_part_339 ^ __string_part_340) ^ __string_part_341) ^ __string_part_342) ^ __string_part_343 in (
-                    ignore (HxArray.push __represented_array_337 __represented_array_element_0_338);
-                    __represented_array_337
+                  | HxExpr.EThis -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_349 = HxArray.create () in let __represented_array_element_0_350 = let __string_part_351 = HxString.toStdString indent in let __string_part_352 = HxString.toStdString destination in let __string_part_353 = ".set(" in let __string_part_354 = HxString.toStdString (Backend_cpp_CppManagedLocalAccess.receiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic value)) in let __string_part_355 = ");" in (((__string_part_351 ^ __string_part_352) ^ __string_part_353) ^ __string_part_354) ^ __string_part_355 in (
+                    ignore (HxArray.push __represented_array_349 __represented_array_element_0_350);
+                    __represented_array_349
                   ))))
                   | HxExpr.EIdent _p0 -> (
                     ignore _p0;
-                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_344 = HxArray.create () in let __represented_array_element_0_345 = let __string_part_346 = HxString.toStdString indent in let __string_part_347 = HxString.toStdString destination in let __string_part_348 = ".set(" in let __string_part_349 = HxString.toStdString (Backend_cpp_CppManagedExpressionLocals.value (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in let __string_part_350 = ");" in (((__string_part_346 ^ __string_part_347) ^ __string_part_348) ^ __string_part_349) ^ __string_part_350 in (
-                      ignore (HxArray.push __represented_array_344 __represented_array_element_0_345);
-                      __represented_array_344
+                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_356 = HxArray.create () in let __represented_array_element_0_357 = let __string_part_358 = HxString.toStdString indent in let __string_part_359 = HxString.toStdString destination in let __string_part_360 = ".set(" in let __string_part_361 = HxString.toStdString (Backend_cpp_CppManagedExpressionLocals.value (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in let __string_part_362 = ");" in (((__string_part_358 ^ __string_part_359) ^ __string_part_360) ^ __string_part_361) ^ __string_part_362 in (
+                      ignore (HxArray.push __represented_array_356 __represented_array_element_0_357);
+                      __represented_array_356
                     ))))
                   )
                   | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in (
                     ignore (requireExpression (Obj.magic self) (Obj.magic value));
-                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedRecordRead.render (let __anon_351 = HxAnon.create () in (
-                      ignore (HxAnon.set __anon_351 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr receiver)));
-                      ignore (HxAnon.set __anon_351 "type" (Obj.repr (valueType (Obj.magic self) (Obj.magic receiver))));
-                      ignore (HxAnon.set __anon_351 "name" (Obj.repr name));
-                      ignore (HxAnon.set __anon_351 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                      ignore (HxAnon.set __anon_351 "destination" (Obj.repr destination));
-                      ignore (HxAnon.set __anon_351 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-                      __anon_351
+                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedRecordRead.render (let __anon_363 = HxAnon.create () in (
+                      ignore (HxAnon.set __anon_363 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr receiver)));
+                      ignore (HxAnon.set __anon_363 "type" (Obj.repr (valueType (Obj.magic self) (Obj.magic receiver))));
+                      ignore (HxAnon.set __anon_363 "name" (Obj.repr name));
+                      ignore (HxAnon.set __anon_363 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                      ignore (HxAnon.set __anon_363 "destination" (Obj.repr destination));
+                      ignore (HxAnon.set __anon_363 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+                      __anon_363
                     )) (indent : string))))
                   )
                   | HxExpr.ECall (_p0, _p1) -> (
@@ -2516,62 +2520,62 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     ignore _p1;
                     ignore _p2;
                     ignore (Backend_cpp_CppManagedExpressionLocals.assertChild (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value));
-                    let child = Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in let link = (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolve") : _ -> _) (Obj.magic value) in (
-                      ignore (if link == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_352 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get link "expression")) in let __enum_eq_right_353 = value in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_352) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_353)) || not (let __call_arg_0_354 = Obj.obj (HxAnon.get link "entrySymbol") in identifier __call_arg_0_354) then HxType.hx_throw_typed_rtti (Obj.repr "managed function literal requires its exact emitted entry link") ["Dynamic"] else ());
-                      let environment = Obj.magic (Backend_cpp_CppManagedExpressionLocals.environment (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value) (Obj.obj (HxAnon.get link "environmentName") : string)) in let callable = let __string_part_355 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_356 = "callable" in __string_part_355 ^ __string_part_356 in let entry = let __string_part_357 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_358 = "entry" in __string_part_357 ^ __string_part_358 in let lines = Obj.magic (let __represented_array_359 = HxArray.create () in let __represented_array_element_0_360 = "{" in (
-                        ignore (HxArray.push __represented_array_359 __represented_array_element_0_360);
-                        let __represented_array_element_1_361 = let __string_part_362 = "  hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CallablePayload<" in let __string_part_363 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeSignature (Obj.magic ((Obj.magic child : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi)) ()) in let __string_part_364 = ">>> " in let __string_part_365 = HxString.toStdString callable in let __string_part_366 = "(" in let __string_part_367 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_368 = ");" in (((((__string_part_362 ^ __string_part_363) ^ __string_part_364) ^ __string_part_365) ^ __string_part_366) ^ __string_part_367) ^ __string_part_368 in (
-                          ignore (HxArray.push __represented_array_359 __represented_array_element_1_361);
-                          let __represented_array_element_2_369 = let __string_part_370 = "  const auto " in let __string_part_371 = HxString.toStdString entry in let __string_part_372 = " = &" in let __string_part_373 = HxString.toStdString (Obj.obj (HxAnon.get link "entrySymbol")) in let __string_part_374 = ";" in (((__string_part_370 ^ __string_part_371) ^ __string_part_372) ^ __string_part_373) ^ __string_part_374 in (
-                            ignore (HxArray.push __represented_array_359 __represented_array_element_2_369);
-                            __represented_array_359
+                    let child = Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in let link = let __typed_function_364 = (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolve") : _ -> _) in let __typed_argument_365 = Obj.magic value in (let __callable_raw_366 = Obj.repr __typed_function_364 in if Obj.is_block __callable_raw_366 && (Obj.tag __callable_raw_366 = Obj.closure_tag || Obj.tag __callable_raw_366 = Obj.infix_tag) then __typed_function_364 else invalid_arg "Cannot call null") __typed_argument_365 in (
+                      ignore (if link == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_367 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get link "expression")) in let __enum_eq_right_368 = value in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_367) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_368)) || not (let __call_arg_0_369 = Obj.obj (HxAnon.get link "entrySymbol") in identifier __call_arg_0_369) then HxType.hx_throw_typed_rtti (Obj.repr "managed function literal requires its exact emitted entry link") ["Dynamic"] else ());
+                      let environment = Obj.magic (Backend_cpp_CppManagedExpressionLocals.environment (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value) (Obj.obj (HxAnon.get link "environmentName") : string)) in let callable = let __string_part_370 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_371 = "callable" in __string_part_370 ^ __string_part_371 in let entry = let __string_part_372 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_373 = "entry" in __string_part_372 ^ __string_part_373 in let lines = Obj.magic (let __represented_array_374 = HxArray.create () in let __represented_array_element_0_375 = "{" in (
+                        ignore (HxArray.push __represented_array_374 __represented_array_element_0_375);
+                        let __represented_array_element_1_376 = let __string_part_377 = "  hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CallablePayload<" in let __string_part_378 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeSignature (Obj.magic ((Obj.magic child : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi)) ()) in let __string_part_379 = ">>> " in let __string_part_380 = HxString.toStdString callable in let __string_part_381 = "(" in let __string_part_382 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_383 = ");" in (((((__string_part_377 ^ __string_part_378) ^ __string_part_379) ^ __string_part_380) ^ __string_part_381) ^ __string_part_382) ^ __string_part_383 in (
+                          ignore (HxArray.push __represented_array_374 __represented_array_element_1_376);
+                          let __represented_array_element_2_384 = let __string_part_385 = "  const auto " in let __string_part_386 = HxString.toStdString entry in let __string_part_387 = " = &" in let __string_part_388 = HxString.toStdString (Obj.obj (HxAnon.get link "entrySymbol")) in let __string_part_389 = ";" in (((__string_part_385 ^ __string_part_386) ^ __string_part_387) ^ __string_part_388) ^ __string_part_389 in (
+                            ignore (HxArray.push __represented_array_374 __represented_array_element_2_384);
+                            __represented_array_374
                           )
                         )
-                      )) in let _g4 = Obj.magic (let __arr_375 = HxArray.create () in __arr_375) in let _g1 = ref 0 in let _g5 = Obj.magic (Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_getCells (Obj.magic child) ()) in (
-                        ignore (while !_g1 < HxArray.length _g5 do ignore (let cell = Obj.magic (let __array_read_receiver_376 = _g5 in let __array_read_index_377 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_376) __array_read_index_377) in (
-                          ignore (let __old_378 = !_g1 in let __new_379 = HxInt.add __old_378 1 in (
-                            ignore (_g1 := __new_379);
-                            __new_379
+                      )) in let _g4 = Obj.magic (let __arr_390 = HxArray.create () in __arr_390) in let _g1 = ref 0 in let _g5 = Obj.magic (Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_getCells (Obj.magic child) ()) in (
+                        ignore (while !_g1 < HxArray.length _g5 do ignore (let cell = Obj.magic (let __array_read_receiver_391 = _g5 in let __array_read_index_392 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_391) __array_read_index_392) in (
+                          ignore (let __old_393 = !_g1 in let __new_394 = HxInt.add __old_393 1 in (
+                            ignore (_g1 := __new_394);
+                            __new_394
                           ));
-                          let __array_receiver_380 = Obj.magic _g4 in let __array_arg_0_381 = let __anon_382 = HxAnon.create () in (
-                            ignore (HxAnon.set __anon_382 "binding" (Obj.repr ((Obj.magic ((Obj.magic cell : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t).source) : TypedCaptureBinding.t).binding)));
-                            ignore (HxAnon.set __anon_382 "reference" (Obj.repr (Backend_cpp_CppManagedExpressionLocals.cellReference (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic ((Obj.magic ((Obj.magic cell : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t).source) : TypedCaptureBinding.t).binding)))));
-                            __anon_382
-                          ) in HxArray.push __array_receiver_380 __array_arg_0_381
+                          let __array_receiver_395 = Obj.magic _g4 in let __array_arg_0_396 = let __anon_397 = HxAnon.create () in (
+                            ignore (HxAnon.set __anon_397 "binding" (Obj.repr ((Obj.magic ((Obj.magic cell : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t).source) : TypedCaptureBinding.t).binding)));
+                            ignore (HxAnon.set __anon_397 "reference" (Obj.repr (Backend_cpp_CppManagedExpressionLocals.cellReference (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic ((Obj.magic ((Obj.magic cell : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t).source) : TypedCaptureBinding.t).binding)))));
+                            __anon_397
+                          ) in HxArray.push __array_receiver_395 __array_arg_0_396
                         )) done);
                         let tempArray = Obj.magic _g4 in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-                          ignore (if (Obj.magic ((Obj.magic child : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).capturesReceiver then let __assign_383 = Obj.magic (Backend_cpp_CppManagedLocalAccess.receiverReference (Obj.magic (get_access (Obj.magic self) ())) () : string) in (
-                            tempMaybeString := __assign_383;
-                            __assign_383
-                          ) else let __assign_384 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                            tempMaybeString := __assign_384;
-                            __assign_384
+                          ignore (if (Obj.magic ((Obj.magic child : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).capturesReceiver then let __assign_398 = Obj.magic (Backend_cpp_CppManagedLocalAccess.receiverReference (Obj.magic (get_access (Obj.magic self) ())) () : string) in (
+                            tempMaybeString := __assign_398;
+                            __assign_398
+                          ) else let __assign_399 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                            tempMaybeString := __assign_399;
+                            __assign_399
                           ));
-                          let construction = (Backend_cpp_CppManagedEnvironmentEmitter.renderConstruction (Obj.magic environment) (let __anon_385 = HxAnon.create () in (
-                            ignore (HxAnon.set __anon_385 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                            ignore (HxAnon.set __anon_385 "destination" (Obj.repr callable));
-                            ignore (HxAnon.set __anon_385 "entry" (Obj.repr entry));
-                            ignore (HxAnon.set __anon_385 "captures" (Obj.repr tempArray));
-                            ignore (HxAnon.set __anon_385 "receiver" (Obj.repr (!tempMaybeString)));
-                            ignore (HxAnon.set __anon_385 "temporaryPrefix" (Obj.repr (let __string_part_386 = "hxhx_construct_" in let __string_part_387 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in __string_part_386 ^ __string_part_387)));
-                            __anon_385
-                          )) : string) in let _g4 = ref 0 in let _g1 = Obj.magic (let __string_receiver_388 = construction in let __string_argument_0_389 = "\n" in HxString.split __string_receiver_388 __string_argument_0_389) in (
-                            ignore (while !_g4 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_390 = _g1 in let __array_read_index_391 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_390) __array_read_index_391 : string) in (
-                              ignore (let __old_392 = !_g4 in let __new_393 = HxInt.add __old_392 1 in (
-                                ignore (_g4 := __new_393);
-                                __new_393
+                          let construction = (Backend_cpp_CppManagedEnvironmentEmitter.renderConstruction (Obj.magic environment) (let __anon_400 = HxAnon.create () in (
+                            ignore (HxAnon.set __anon_400 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                            ignore (HxAnon.set __anon_400 "destination" (Obj.repr callable));
+                            ignore (HxAnon.set __anon_400 "entry" (Obj.repr entry));
+                            ignore (HxAnon.set __anon_400 "captures" (Obj.repr tempArray));
+                            ignore (HxAnon.set __anon_400 "receiver" (Obj.repr (!tempMaybeString)));
+                            ignore (HxAnon.set __anon_400 "temporaryPrefix" (Obj.repr (let __string_part_401 = "hxhx_construct_" in let __string_part_402 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in __string_part_401 ^ __string_part_402)));
+                            __anon_400
+                          )) : string) in let _g4 = ref 0 in let _g1 = Obj.magic (let __string_receiver_403 = construction in let __string_argument_0_404 = "\n" in HxString.split __string_receiver_403 __string_argument_0_404) in (
+                            ignore (while !_g4 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_405 = _g1 in let __array_read_index_406 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_405) __array_read_index_406 : string) in (
+                              ignore (let __old_407 = !_g4 in let __new_408 = HxInt.add __old_407 1 in (
+                                ignore (_g4 := __new_408);
+                                __new_408
                               ));
-                              let __array_receiver_394 = Obj.magic lines in let __array_arg_0_395 = ("  " ^ HxString.toStdString line : string) in HxArray.push __array_receiver_394 __array_arg_0_395
+                              let __array_receiver_409 = Obj.magic lines in let __array_arg_0_410 = ("  " ^ HxString.toStdString line : string) in HxArray.push __array_receiver_409 __array_arg_0_410
                             )) done);
-                            ignore (let __array_receiver_396 = Obj.magic lines in let __array_arg_0_397 = (((("  " ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::managed(") ^ HxString.toStdString callable) ^ ".get()));" : string) in HxArray.push __array_receiver_396 __array_arg_0_397);
-                            ignore (let __array_receiver_398 = Obj.magic lines in let __array_arg_0_399 = ("}" : string) in HxArray.push __array_receiver_398 __array_arg_0_399);
-                            let _g4 = Obj.magic (let __represented_array_400 = HxArray.create () in __represented_array_400) in let _g1 = ref 0 in (
-                              ignore (while !_g1 < HxArray.length lines do ignore (let line = (let __array_read_receiver_401 = lines in let __array_read_index_402 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_401) __array_read_index_402 : string) in (
-                                ignore (let __old_403 = !_g1 in let __new_404 = HxInt.add __old_403 1 in (
-                                  ignore (_g1 := __new_404);
-                                  __new_404
+                            ignore (let __array_receiver_411 = Obj.magic lines in let __array_arg_0_412 = (((("  " ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::managed(") ^ HxString.toStdString callable) ^ ".get()));" : string) in HxArray.push __array_receiver_411 __array_arg_0_412);
+                            ignore (let __array_receiver_413 = Obj.magic lines in let __array_arg_0_414 = ("}" : string) in HxArray.push __array_receiver_413 __array_arg_0_414);
+                            let _g4 = Obj.magic (let __represented_array_415 = HxArray.create () in __represented_array_415) in let _g1 = ref 0 in (
+                              ignore (while !_g1 < HxArray.length lines do ignore (let line = (let __array_read_receiver_416 = lines in let __array_read_index_417 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_416) __array_read_index_417 : string) in (
+                                ignore (let __old_418 = !_g1 in let __new_419 = HxInt.add __old_418 1 in (
+                                  ignore (_g1 := __new_419);
+                                  __new_419
                                 ));
-                                let __array_receiver_405 = Obj.magic _g4 in let __array_arg_0_406 = (HxString.toStdString indent ^ HxString.toStdString line : string) in HxArray.push __array_receiver_405 __array_arg_0_406
+                                let __array_receiver_420 = Obj.magic _g4 in let __array_arg_0_421 = (HxString.toStdString indent ^ HxString.toStdString line : string) in HxArray.push __array_receiver_420 __array_arg_0_421
                               )) done);
                               let tempResult1 = Obj.magic _g4 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult1))
                             )
@@ -2585,55 +2589,55 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     ignore _p1;
                     let selected = Obj.magic (constructor (Obj.magic self) (Obj.magic value)) in (
                       ignore (if Backend_cpp_CppManagedArrayConstructor.selects (Obj.magic selected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayConstructor.render (Obj.magic selected) (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap") : string) (destination : string) (indent : string)))) else ());
-                      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedConstructor.render (let __anon_407 = HxAnon.create () in (
-                        ignore (HxAnon.set __anon_407 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-                        ignore (HxAnon.set __anon_407 "occurrence" (Obj.repr (constructor (Obj.magic self) (Obj.magic value))));
-                        ignore (HxAnon.set __anon_407 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-                        ignore (HxAnon.set __anon_407 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-                        ignore (HxAnon.set __anon_407 "resolve" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveConstructor"))));
-                        ignore (HxAnon.set __anon_407 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                        ignore (HxAnon.set __anon_407 "destination" (Obj.repr destination));
-                        ignore (HxAnon.set __anon_407 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
-                        ignore (HxAnon.set __anon_407 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-                        __anon_407
+                      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedConstructor.render (let __anon_422 = HxAnon.create () in (
+                        ignore (HxAnon.set __anon_422 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+                        ignore (HxAnon.set __anon_422 "occurrence" (Obj.repr (constructor (Obj.magic self) (Obj.magic value))));
+                        ignore (HxAnon.set __anon_422 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+                        ignore (HxAnon.set __anon_422 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+                        ignore (HxAnon.set __anon_422 "resolve" (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveConstructor")));
+                        ignore (HxAnon.set __anon_422 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                        ignore (HxAnon.set __anon_422 "destination" (Obj.repr destination));
+                        ignore (HxAnon.set __anon_422 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
+                        ignore (HxAnon.set __anon_422 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+                        __anon_422
                       )) (indent : string))))
                     )
                   )
-                  | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let fixity = Obj.magic _g1 in let target = Obj.magic _g2 in if (let __enum_eq_left_408 = op in let __enum_eq_right_409 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_408) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_409)) || (let __enum_eq_left_410 = op in let __enum_eq_right_411 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_410) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_411)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (renderSelectedUpdate (Obj.magic self) (Obj.magic target) (Obj.magic op) (Obj.magic fixity) (destination : string) (indent : string)))) else if (match _g1 with
+                  | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let fixity = Obj.magic _g1 in let target = Obj.magic _g2 in if (let __enum_eq_left_423 = op in let __enum_eq_right_424 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_423) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_424)) || (let __enum_eq_left_425 = op in let __enum_eq_right_426 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_425) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_426)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (renderSelectedUpdate (Obj.magic self) (Obj.magic target) (Obj.magic op) (Obj.magic fixity) (destination : string) (indent : string)))) else if (match _g1 with
                     | HxUnaryFixity.Prefix -> 0
-                    | HxUnaryFixity.Postfix -> 1) = 0 then let op2 = Obj.magic _g in let operand = Obj.magic _g2 in if (let __enum_eq_left_412 = op2 in let __enum_eq_right_413 = HxUnaryOperator.Negate in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_412) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_413)) || (let __enum_eq_left_414 = op2 in let __enum_eq_right_415 = HxUnaryOperator.BitwiseNot in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_414) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_415)) then (
+                    | HxUnaryFixity.Postfix -> 1) = 0 then let op2 = Obj.magic _g in let operand = Obj.magic _g2 in if (let __enum_eq_left_427 = op2 in let __enum_eq_right_428 = HxUnaryOperator.Negate in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_427) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_428)) || (let __enum_eq_left_429 = op2 in let __enum_eq_right_430 = HxUnaryOperator.BitwiseNot in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_429) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_430)) then (
                     ignore (valueType (Obj.magic self) (Obj.magic value));
-                    let root = HxString.toStdString destination ^ "_negated" in let lines = Obj.magic (let __represented_array_416 = HxArray.create () in let __represented_array_element_0_417 = HxString.toStdString indent ^ "{" in (
-                      ignore (HxArray.push __represented_array_416 __represented_array_element_0_417);
-                      let __represented_array_element_1_418 = let __string_part_419 = HxString.toStdString indent in let __string_part_420 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_421 = HxString.toStdString root in let __string_part_422 = "(" in let __string_part_423 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_424 = ");" in ((((__string_part_419 ^ __string_part_420) ^ __string_part_421) ^ __string_part_422) ^ __string_part_423) ^ __string_part_424 in (
-                        ignore (HxArray.push __represented_array_416 __represented_array_element_1_418);
-                        __represented_array_416
+                    let root = HxString.toStdString destination ^ "_negated" in let lines = Obj.magic (let __represented_array_431 = HxArray.create () in let __represented_array_element_0_432 = HxString.toStdString indent ^ "{" in (
+                      ignore (HxArray.push __represented_array_431 __represented_array_element_0_432);
+                      let __represented_array_element_1_433 = let __string_part_434 = HxString.toStdString indent in let __string_part_435 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_436 = HxString.toStdString root in let __string_part_437 = "(" in let __string_part_438 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_439 = ");" in ((((__string_part_434 ^ __string_part_435) ^ __string_part_436) ^ __string_part_437) ^ __string_part_438) ^ __string_part_439 in (
+                        ignore (HxArray.push __represented_array_431 __represented_array_element_1_433);
+                        __represented_array_431
                       )
                     )) in let _g3 = ref 0 in let _g4 = Obj.magic (render (Obj.magic self) (Obj.magic operand) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-                      ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_425 = _g4 in let __array_read_index_426 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_425) __array_read_index_426 : string) in (
-                        ignore (let __old_427 = !_g3 in let __new_428 = HxInt.add __old_427 1 in (
-                          ignore (_g3 := __new_428);
-                          __new_428
+                      ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_440 = _g4 in let __array_read_index_441 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_440) __array_read_index_441 : string) in (
+                        ignore (let __old_442 = !_g3 in let __new_443 = HxInt.add __old_442 1 in (
+                          ignore (_g3 := __new_443);
+                          __new_443
                         ));
-                        let __array_receiver_429 = Obj.magic lines in let __array_arg_0_430 = (line : string) in HxArray.push __array_receiver_429 __array_arg_0_430
+                        let __array_receiver_444 = Obj.magic lines in let __array_arg_0_445 = (line : string) in HxArray.push __array_receiver_444 __array_arg_0_445
                       )) done);
                       let tempString = ref (HxString.hx_null_string : string) in (
-                        ignore (if let __enum_eq_left_431 = op2 in let __enum_eq_right_432 = HxUnaryOperator.BitwiseNot in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_431) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_432) then let __assign_433 = "-1" in (
-                          tempString := __assign_433;
-                          __assign_433
-                        ) else let __assign_434 = "0" in (
-                          tempString := __assign_434;
-                          __assign_434
+                        ignore (if let __enum_eq_left_446 = op2 in let __enum_eq_right_447 = HxUnaryOperator.BitwiseNot in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_446) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_447) then let __assign_448 = "-1" in (
+                          tempString := __assign_448;
+                          __assign_448
+                        ) else let __assign_449 = "0" in (
+                          tempString := __assign_449;
+                          __assign_449
                         ));
                         let initial = !tempString in let _g3 = ref 0 in let _g4 = Obj.magic (Backend_cpp_CppManagedInteger.compute ("-" : string) (Obj.magic (TyType.fromHintText ("Int" : string))) (Obj.magic (valueType (Obj.magic self) (Obj.magic operand))) (("hxhx::managed::Value::integer(" ^ HxString.toStdString initial) ^ ")" : string) (HxString.toStdString root ^ ".get()" : string) (destination : string) (HxString.toStdString root ^ "_" : string) (HxString.toStdString indent ^ "  " : string)) in (
-                          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_435 = _g4 in let __array_read_index_436 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_435) __array_read_index_436 : string) in (
-                            ignore (let __old_437 = !_g3 in let __new_438 = HxInt.add __old_437 1 in (
-                              ignore (_g3 := __new_438);
-                              __new_438
+                          ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_450 = _g4 in let __array_read_index_451 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_450) __array_read_index_451 : string) in (
+                            ignore (let __old_452 = !_g3 in let __new_453 = HxInt.add __old_452 1 in (
+                              ignore (_g3 := __new_453);
+                              __new_453
                             ));
-                            let __array_receiver_439 = Obj.magic lines in let __array_arg_0_440 = (line : string) in HxArray.push __array_receiver_439 __array_arg_0_440
+                            let __array_receiver_454 = Obj.magic lines in let __array_arg_0_455 = (line : string) in HxArray.push __array_receiver_454 __array_arg_0_455
                           )) done);
-                          ignore (let __array_receiver_441 = Obj.magic lines in let __array_arg_0_442 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_441 __array_arg_0_442);
+                          ignore (let __array_receiver_456 = Obj.magic lines in let __array_arg_0_457 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_456 __array_arg_0_457);
                           Stdlib.raise (HxRuntime.Hx_return (Obj.repr lines))
                         )
                       )
@@ -2645,18 +2649,18 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxUnaryOperator.LogicalNot -> 3
                     | HxUnaryOperator.BitwiseNot -> 4) = 3 then let operand2 = Obj.magic _g2 in (
                     ignore (valueType (Obj.magic self) (Obj.magic value));
-                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_443 = HxArray.create () in let __represented_array_element_0_444 = let __string_part_445 = HxString.toStdString indent in let __string_part_446 = HxString.toStdString destination in let __string_part_447 = ".set(hxhx::managed::Value::boolean(!(" in let __string_part_448 = HxString.toStdString (renderControlValue (Obj.magic self) (Obj.magic operand2) ("bool" : string)) in let __string_part_449 = ")));" in (((__string_part_445 ^ __string_part_446) ^ __string_part_447) ^ __string_part_448) ^ __string_part_449 in (
-                      ignore (HxArray.push __represented_array_443 __represented_array_element_0_444);
-                      __represented_array_443
+                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_458 = HxArray.create () in let __represented_array_element_0_459 = let __string_part_460 = HxString.toStdString indent in let __string_part_461 = HxString.toStdString destination in let __string_part_462 = ".set(hxhx::managed::Value::boolean(!(" in let __string_part_463 = HxString.toStdString (renderControlValue (Obj.magic self) (Obj.magic operand2) ("bool" : string)) in let __string_part_464 = ")));" in (((__string_part_460 ^ __string_part_461) ^ __string_part_462) ^ __string_part_463) ^ __string_part_464 in (
+                      ignore (HxArray.push __represented_array_458 __represented_array_element_0_459);
+                      __represented_array_458
                     ))))
-                  ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_451 = "managed rooted expression requires explicit lowering for " in let __string_part_452 = HxString.toStdString (let __enum_ctor_450 = Obj.repr value in if __enum_ctor_450 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_450 with
+                  ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_466 = "managed rooted expression requires explicit lowering for " in let __string_part_467 = HxString.toStdString (let __enum_ctor_465 = Obj.repr value in if __enum_ctor_465 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_465 with
                     | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                     | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                     | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                     | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                     | HxExpr.ENull -> "ENull"
                     | HxExpr.EBool _ -> "EBool"
-                    | HxExpr.EString _ -> "EString"
+                    | HxExpr.EString (_, _) -> "EString"
                     | HxExpr.EInt _ -> "EInt"
                     | HxExpr.EFloat _ -> "EFloat"
                     | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -2671,7 +2675,7 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxExpr.ELambda (_, _, _) -> "ELambda"
                     | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                     | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                    | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                    | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                     | HxExpr.ENew (_, _) -> "ENew"
                     | HxExpr.EUnop (_, _, _) -> "EUnop"
                     | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -2697,14 +2701,14 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                     | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                     | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_451 ^ __string_part_452)) ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_454 = "managed rooted expression requires explicit lowering for " in let __string_part_455 = HxString.toStdString (let __enum_ctor_453 = Obj.repr value in if __enum_ctor_453 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_453 with
+                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_466 ^ __string_part_467)) ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_469 = "managed rooted expression requires explicit lowering for " in let __string_part_470 = HxString.toStdString (let __enum_ctor_468 = Obj.repr value in if __enum_ctor_468 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_468 with
                     | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                     | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                     | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                     | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                     | HxExpr.ENull -> "ENull"
                     | HxExpr.EBool _ -> "EBool"
-                    | HxExpr.EString _ -> "EString"
+                    | HxExpr.EString (_, _) -> "EString"
                     | HxExpr.EInt _ -> "EInt"
                     | HxExpr.EFloat _ -> "EFloat"
                     | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -2719,7 +2723,7 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxExpr.ELambda (_, _, _) -> "ELambda"
                     | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                     | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                    | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                    | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                     | HxExpr.ENew (_, _) -> "ENew"
                     | HxExpr.EUnop (_, _, _) -> "EUnop"
                     | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -2745,107 +2749,107 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                     | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                     | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_454 ^ __string_part_455)) ["Dynamic"]
-                  | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let target = Obj.magic _g1 in let assigned = Obj.magic _g2 in if Backend_cpp_CppManagedCompound.selectsAssignment (op : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (renderSelectedAssignment (Obj.magic self) (Obj.magic target) (Obj.magic assigned) (destination : string) (indent : string) (Backend_cpp_CppManagedCompound.binaryOperator (op : string) : string)))) else if let __string_eq_left_456 = _g in let __string_eq_right_457 = "=" in HxString.equals __string_eq_left_456 __string_eq_right_457 then let target2 = Obj.magic _g1 in let assigned2 = Obj.magic _g2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (renderSelectedAssignment (Obj.magic self) (Obj.magic target2) (Obj.magic assigned2) (destination : string) (indent : string) (Obj.magic (HxRuntime.hx_null))))) else let op2 = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in if (let __string_eq_left_458 = op2 in let __string_eq_right_459 = "&&" in HxString.equals __string_eq_left_458 __string_eq_right_459) || (let __string_eq_left_460 = op2 in let __string_eq_right_461 = "||" in HxString.equals __string_eq_left_460 __string_eq_right_461) then (
+                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_469 ^ __string_part_470)) ["Dynamic"]
+                  | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let target = Obj.magic _g1 in let assigned = Obj.magic _g2 in if Backend_cpp_CppManagedCompound.selectsAssignment (op : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (renderSelectedAssignment (Obj.magic self) (Obj.magic target) (Obj.magic assigned) (destination : string) (indent : string) (Backend_cpp_CppManagedCompound.binaryOperator (op : string) : string)))) else if let __string_eq_left_471 = _g in let __string_eq_right_472 = "=" in HxString.equals __string_eq_left_471 __string_eq_right_472 then let target2 = Obj.magic _g1 in let assigned2 = Obj.magic _g2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (renderSelectedAssignment (Obj.magic self) (Obj.magic target2) (Obj.magic assigned2) (destination : string) (indent : string) (Obj.magic (HxRuntime.hx_null))))) else let op2 = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in if (let __string_eq_left_473 = op2 in let __string_eq_right_474 = "&&" in HxString.equals __string_eq_left_473 __string_eq_right_474) || (let __string_eq_left_475 = op2 in let __string_eq_right_476 = "||" in HxString.equals __string_eq_left_475 __string_eq_right_476) then (
                     ignore (Backend_cpp_CppManagedBoolean.resultType (op2 : string) (Obj.magic (valueType (Obj.magic self) (Obj.magic left))) (Obj.magic (valueType (Obj.magic self) (Obj.magic right))));
-                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedBoolean.render (let __anon_462 = HxAnon.create () in (
-                      ignore (HxAnon.set __anon_462 "op" (Obj.repr op2));
-                      ignore (HxAnon.set __anon_462 "left" (HxEnum.box_if_needed "HxExpr" (Obj.repr left)));
-                      ignore (HxAnon.set __anon_462 "right" (HxEnum.box_if_needed "HxExpr" (Obj.repr right)));
-                      ignore (HxAnon.set __anon_462 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                      ignore (HxAnon.set __anon_462 "destination" (Obj.repr destination));
-                      ignore (HxAnon.set __anon_462 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-                      __anon_462
+                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedBoolean.render (let __anon_477 = HxAnon.create () in (
+                      ignore (HxAnon.set __anon_477 "op" (Obj.repr op2));
+                      ignore (HxAnon.set __anon_477 "left" (HxEnum.box_if_needed "HxExpr" (Obj.repr left)));
+                      ignore (HxAnon.set __anon_477 "right" (HxEnum.box_if_needed "HxExpr" (Obj.repr right)));
+                      ignore (HxAnon.set __anon_477 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                      ignore (HxAnon.set __anon_477 "destination" (Obj.repr destination));
+                      ignore (HxAnon.set __anon_477 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+                      __anon_477
                     )) (indent : string))))
                   ) else let op3 = (_g : string) in let left2 = Obj.magic _g1 in let right2 = Obj.magic _g2 in let leftType = Obj.magic (valueType (Obj.magic self) (Obj.magic left2)) in let rightType = Obj.magic (valueType (Obj.magic self) (Obj.magic right2)) in let concatenation = Backend_cpp_CppManagedStringConcat.selects (op3 : string) (Obj.magic leftType) (Obj.magic rightType) in let strings = Backend_cpp_CppManagedStringEquality.supports (op3 : string) (Obj.magic leftType) (Obj.magic rightType) in let nulls = Backend_cpp_CppManagedNullCompare.selects (op3 : string) (Obj.magic leftType) (Obj.magic rightType) in let classes = Backend_cpp_CppManagedClassEquality.selects (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) in let callables = Backend_cpp_CppManagedCallableRepresentation.selectsEquality (op3 : string) (Obj.magic leftType) (Obj.magic rightType) in let instances = not (classes) && Backend_cpp_CppManagedClassEquality.selectsInstances (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) in let opaqueInstances = not (classes) && not (instances) && Backend_cpp_CppManagedClassEquality.selectsOpaqueInstances (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) in let booleans = Backend_cpp_CppManagedBoolean.supportsEquality (op3 : string) (Obj.magic leftType) (Obj.magic rightType) in let erased = Backend_cpp_CppManagedDynamicEquality.selects (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) in (
                     ignore (if classes then ignore (requireClassOperation (Obj.magic self) (Obj.magic value)) else ());
                     ignore (if nulls then ignore (Backend_cpp_CppManagedNullCompare.requireTypes (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) else ignore (if concatenation then ignore (Backend_cpp_CppManagedStringConcat.resultType (Obj.magic leftType) (Obj.magic rightType)) else ignore (if not (strings) && not (classes) && not (booleans) && not (callables) && not (instances) && not (opaqueInstances) && not (erased) then ignore (Backend_cpp_CppManagedInteger.resultType (op3 : string) (Obj.magic (valueType (Obj.magic self) (Obj.magic left2))) (Obj.magic (valueType (Obj.magic self) (Obj.magic right2)))) else ())));
-                    let prefix = HxString.toStdString destination ^ "_binary_" in let a = HxString.toStdString prefix ^ "left" in let b = HxString.toStdString prefix ^ "right" in let lines = Obj.magic (let __represented_array_463 = HxArray.create () in let __represented_array_element_0_464 = HxString.toStdString indent ^ "{" in (
-                      ignore (HxArray.push __represented_array_463 __represented_array_element_0_464);
-                      let __represented_array_element_1_465 = let __string_part_466 = HxString.toStdString indent in let __string_part_467 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_468 = HxString.toStdString a in let __string_part_469 = "(" in let __string_part_470 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_471 = "), " in let __string_part_472 = HxString.toStdString b in let __string_part_473 = "(" in let __string_part_474 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_475 = ");" in ((((((((__string_part_466 ^ __string_part_467) ^ __string_part_468) ^ __string_part_469) ^ __string_part_470) ^ __string_part_471) ^ __string_part_472) ^ __string_part_473) ^ __string_part_474) ^ __string_part_475 in (
-                        ignore (HxArray.push __represented_array_463 __represented_array_element_1_465);
-                        __represented_array_463
+                    let prefix = HxString.toStdString destination ^ "_binary_" in let a = HxString.toStdString prefix ^ "left" in let b = HxString.toStdString prefix ^ "right" in let lines = Obj.magic (let __represented_array_478 = HxArray.create () in let __represented_array_element_0_479 = HxString.toStdString indent ^ "{" in (
+                      ignore (HxArray.push __represented_array_478 __represented_array_element_0_479);
+                      let __represented_array_element_1_480 = let __string_part_481 = HxString.toStdString indent in let __string_part_482 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_483 = HxString.toStdString a in let __string_part_484 = "(" in let __string_part_485 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_486 = "), " in let __string_part_487 = HxString.toStdString b in let __string_part_488 = "(" in let __string_part_489 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_490 = ");" in ((((((((__string_part_481 ^ __string_part_482) ^ __string_part_483) ^ __string_part_484) ^ __string_part_485) ^ __string_part_486) ^ __string_part_487) ^ __string_part_488) ^ __string_part_489) ^ __string_part_490 in (
+                        ignore (HxArray.push __represented_array_478 __represented_array_element_1_480);
+                        __represented_array_478
                       )
                     )) in let _g3 = ref 0 in let _g4 = Obj.magic (render (Obj.magic self) (Obj.magic left2) (a : string) (HxString.toStdString indent ^ "  " : string)) in (
-                      ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_476 = _g4 in let __array_read_index_477 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_476) __array_read_index_477 : string) in (
-                        ignore (let __old_478 = !_g3 in let __new_479 = HxInt.add __old_478 1 in (
-                          ignore (_g3 := __new_479);
-                          __new_479
+                      ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_491 = _g4 in let __array_read_index_492 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_491) __array_read_index_492 : string) in (
+                        ignore (let __old_493 = !_g3 in let __new_494 = HxInt.add __old_493 1 in (
+                          ignore (_g3 := __new_494);
+                          __new_494
                         ));
-                        let __array_receiver_480 = Obj.magic lines in let __array_arg_0_481 = (line : string) in HxArray.push __array_receiver_480 __array_arg_0_481
+                        let __array_receiver_495 = Obj.magic lines in let __array_arg_0_496 = (line : string) in HxArray.push __array_receiver_495 __array_arg_0_496
                       )) done);
                       let _g3 = ref 0 in let _g4 = Obj.magic (render (Obj.magic self) (Obj.magic right2) (b : string) (HxString.toStdString indent ^ "  " : string)) in (
-                        ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_482 = _g4 in let __array_read_index_483 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_482) __array_read_index_483 : string) in (
-                          ignore (let __old_484 = !_g3 in let __new_485 = HxInt.add __old_484 1 in (
-                            ignore (_g3 := __new_485);
-                            __new_485
+                        ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_497 = _g4 in let __array_read_index_498 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_497) __array_read_index_498 : string) in (
+                          ignore (let __old_499 = !_g3 in let __new_500 = HxInt.add __old_499 1 in (
+                            ignore (_g3 := __new_500);
+                            __new_500
                           ));
-                          let __array_receiver_486 = Obj.magic lines in let __array_arg_0_487 = (line : string) in HxArray.push __array_receiver_486 __array_arg_0_487
+                          let __array_receiver_501 = Obj.magic lines in let __array_arg_0_502 = (line : string) in HxArray.push __array_receiver_501 __array_arg_0_502
                         )) done);
                         let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
                           ignore (if erased then let tempString1 = ref (HxString.hx_null_string : string) in (
-                            ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes") != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedStringMethods.isEnabled (Obj.magic ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")) : Backend_cpp_CppManagedClassStorage.t).strings)) () then let __assign_488 = "&hxhx_standard_string" in (
-                              tempString1 := __assign_488;
-                              __assign_488
-                            ) else let __assign_489 = "nullptr" in (
-                              tempString1 := __assign_489;
-                              __assign_489
+                            ignore (if Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes") != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedStringMethods.isEnabled (Obj.magic ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")) : Backend_cpp_CppManagedClassStorage.t).strings)) () then let __assign_503 = "&hxhx_standard_string" in (
+                              tempString1 := __assign_503;
+                              __assign_503
+                            ) else let __assign_504 = "nullptr" in (
+                              tempString1 := __assign_504;
+                              __assign_504
                             ));
-                            let __assign_490 = Obj.magic (Backend_cpp_CppManagedDynamicEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap") : string) (!tempString1 : string)) in (
-                              tempArray1 := __assign_490;
-                              __assign_490
+                            let __assign_505 = Obj.magic (Backend_cpp_CppManagedDynamicEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string) (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap") : string) (!tempString1 : string)) in (
+                              tempArray1 := __assign_505;
+                              __assign_505
                             )
-                          ) else if opaqueInstances then let __assign_491 = Obj.magic (Backend_cpp_CppManagedReferenceEquality.computeOpaqueInstance (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
-                            tempArray1 := __assign_491;
-                            __assign_491
-                          ) else if callables || instances then let __assign_492 = Obj.magic (Backend_cpp_CppManagedReferenceEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
-                            tempArray1 := __assign_492;
-                            __assign_492
-                          ) else if booleans then let __assign_493 = Obj.magic (Backend_cpp_CppManagedBoolean.compare (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
-                            tempArray1 := __assign_493;
-                            __assign_493
-                          ) else if classes then let __assign_494 = Obj.magic (Backend_cpp_CppManagedClassEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string) (Backend_cpp_CppManagedClassStorage.isEnumHandle (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic leftType))) in (
-                            tempArray1 := __assign_494;
-                            __assign_494
-                          ) else if nulls then let __assign_495 = Obj.magic (Backend_cpp_CppManagedNullCompare.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
-                            tempArray1 := __assign_495;
-                            __assign_495
-                          ) else if concatenation then let __assign_496 = Obj.magic (Backend_cpp_CppManagedStringConcat.compute (Obj.magic leftType) (Obj.magic rightType) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
-                            tempArray1 := __assign_496;
-                            __assign_496
-                          ) else if strings then let __assign_497 = Obj.magic (Backend_cpp_CppManagedStringEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
-                            tempArray1 := __assign_497;
-                            __assign_497
-                          ) else if let __string_eq_left_498 = op3 in let __string_eq_right_499 = "%" in HxString.equals __string_eq_left_498 __string_eq_right_499 then let __assign_500 = Obj.magic (Backend_cpp_CppManagedInteger.remainder (let __anon_501 = HxAnon.create () in (
-                            ignore (HxAnon.set __anon_501 "leftType" (Obj.repr leftType));
-                            ignore (HxAnon.set __anon_501 "rightType" (Obj.repr rightType));
-                            ignore (HxAnon.set __anon_501 "left" (Obj.repr (HxString.toStdString a ^ ".get()")));
-                            ignore (HxAnon.set __anon_501 "right" (Obj.repr (HxString.toStdString b ^ ".get()")));
-                            ignore (HxAnon.set __anon_501 "destination" (Obj.repr destination));
-                            ignore (HxAnon.set __anon_501 "prefix" (Obj.repr prefix));
-                            ignore (HxAnon.set __anon_501 "indent" (Obj.repr (HxString.toStdString indent ^ "  ")));
-                            ignore (HxAnon.set __anon_501 "throwZero" (Obj.repr (fun at -> let root = HxString.toStdString prefix ^ "zero_error" in let failed = Obj.magic (let __arr_502 = HxArray.create () in (
-                              ignore (HxArray.push __arr_502 (let __string_part_503 = HxString.toStdString at in let __string_part_504 = "hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_505 = HxString.toStdString root in let __string_part_506 = "(" in let __string_part_507 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic _gthis : t).input) "heap")) in let __string_part_508 = ");" in ((((__string_part_503 ^ __string_part_504) ^ __string_part_505) ^ __string_part_506) ^ __string_part_507) ^ __string_part_508));
-                              ignore (HxArray.push __arr_502 (let __string_part_509 = HxString.toStdString at in let __string_part_510 = HxString.toStdString root in let __string_part_511 = ".set(hxhx::managed::Value::string(" in let __string_part_512 = HxString.toStdString (Backend_cpp_CppManagedText.literal ("Mod by 0 Error." : string)) in let __string_part_513 = "));" in (((__string_part_509 ^ __string_part_510) ^ __string_part_511) ^ __string_part_512) ^ __string_part_513));
-                              __arr_502
-                            )) in let __array_receiver_514 = Obj.magic failed in let __array_arg_0_515 = Obj.magic (renderThrownRoot (Obj.magic _gthis) (root : string) (at : string)) in HxArray.concat __array_receiver_514 __array_arg_0_515)));
-                            __anon_501
+                          ) else if opaqueInstances then let __assign_506 = Obj.magic (Backend_cpp_CppManagedReferenceEquality.computeOpaqueInstance (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
+                            tempArray1 := __assign_506;
+                            __assign_506
+                          ) else if callables || instances then let __assign_507 = Obj.magic (Backend_cpp_CppManagedReferenceEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
+                            tempArray1 := __assign_507;
+                            __assign_507
+                          ) else if booleans then let __assign_508 = Obj.magic (Backend_cpp_CppManagedBoolean.compare (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
+                            tempArray1 := __assign_508;
+                            __assign_508
+                          ) else if classes then let __assign_509 = Obj.magic (Backend_cpp_CppManagedClassEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string) (Backend_cpp_CppManagedClassStorage.isEnumHandle (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) (Obj.magic leftType))) in (
+                            tempArray1 := __assign_509;
+                            __assign_509
+                          ) else if nulls then let __assign_510 = Obj.magic (Backend_cpp_CppManagedNullCompare.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
+                            tempArray1 := __assign_510;
+                            __assign_510
+                          ) else if concatenation then let __assign_511 = Obj.magic (Backend_cpp_CppManagedStringConcat.compute (Obj.magic leftType) (Obj.magic rightType) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
+                            tempArray1 := __assign_511;
+                            __assign_511
+                          ) else if strings then let __assign_512 = Obj.magic (Backend_cpp_CppManagedStringEquality.compute (op3 : string) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (HxString.toStdString indent ^ "  " : string)) in (
+                            tempArray1 := __assign_512;
+                            __assign_512
+                          ) else if let __string_eq_left_513 = op3 in let __string_eq_right_514 = "%" in HxString.equals __string_eq_left_513 __string_eq_right_514 then let __assign_515 = Obj.magic (Backend_cpp_CppManagedInteger.remainder (let __anon_516 = HxAnon.create () in (
+                            ignore (HxAnon.set __anon_516 "leftType" (Obj.repr leftType));
+                            ignore (HxAnon.set __anon_516 "rightType" (Obj.repr rightType));
+                            ignore (HxAnon.set __anon_516 "left" (Obj.repr (HxString.toStdString a ^ ".get()")));
+                            ignore (HxAnon.set __anon_516 "right" (Obj.repr (HxString.toStdString b ^ ".get()")));
+                            ignore (HxAnon.set __anon_516 "destination" (Obj.repr destination));
+                            ignore (HxAnon.set __anon_516 "prefix" (Obj.repr prefix));
+                            ignore (HxAnon.set __anon_516 "indent" (Obj.repr (HxString.toStdString indent ^ "  ")));
+                            ignore (HxAnon.set __anon_516 "throwZero" (Obj.repr (fun at -> let root = HxString.toStdString prefix ^ "zero_error" in let failed = Obj.magic (let __arr_517 = HxArray.create () in (
+                              ignore (HxArray.push __arr_517 (let __string_part_518 = HxString.toStdString at in let __string_part_519 = "hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_520 = HxString.toStdString root in let __string_part_521 = "(" in let __string_part_522 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic _gthis : t).input) "heap")) in let __string_part_523 = ");" in ((((__string_part_518 ^ __string_part_519) ^ __string_part_520) ^ __string_part_521) ^ __string_part_522) ^ __string_part_523));
+                              ignore (HxArray.push __arr_517 (let __string_part_524 = HxString.toStdString at in let __string_part_525 = HxString.toStdString root in let __string_part_526 = ".set(hxhx::managed::Value::string(" in let __string_part_527 = HxString.toStdString (Backend_cpp_CppManagedText.literal ("Mod by 0 Error." : string)) in let __string_part_528 = "));" in (((__string_part_524 ^ __string_part_525) ^ __string_part_526) ^ __string_part_527) ^ __string_part_528));
+                              __arr_517
+                            )) in let __array_receiver_529 = Obj.magic failed in let __array_arg_0_530 = Obj.magic (renderThrownRoot (Obj.magic _gthis) (root : string) (at : string)) in HxArray.concat __array_receiver_529 __array_arg_0_530)));
+                            __anon_516
                           ))) in (
-                            tempArray1 := __assign_500;
-                            __assign_500
-                          ) else let __assign_516 = Obj.magic (Backend_cpp_CppManagedInteger.compute (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (prefix : string) (HxString.toStdString indent ^ "  " : string)) in (
-                            tempArray1 := __assign_516;
-                            __assign_516
+                            tempArray1 := __assign_515;
+                            __assign_515
+                          ) else let __assign_531 = Obj.magic (Backend_cpp_CppManagedInteger.compute (op3 : string) (Obj.magic leftType) (Obj.magic rightType) (HxString.toStdString a ^ ".get()" : string) (HxString.toStdString b ^ ".get()" : string) (destination : string) (prefix : string) (HxString.toStdString indent ^ "  " : string)) in (
+                            tempArray1 := __assign_531;
+                            __assign_531
                           ));
                           let operation = Obj.magic (!tempArray1) in let _g3 = ref 0 in (
-                            ignore (while !_g3 < HxArray.length operation do ignore (let line = (let __array_read_receiver_517 = operation in let __array_read_index_518 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_517) __array_read_index_518 : string) in (
-                              ignore (let __old_519 = !_g3 in let __new_520 = HxInt.add __old_519 1 in (
-                                ignore (_g3 := __new_520);
-                                __new_520
+                            ignore (while !_g3 < HxArray.length operation do ignore (let line = (let __array_read_receiver_532 = operation in let __array_read_index_533 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_532) __array_read_index_533 : string) in (
+                              ignore (let __old_534 = !_g3 in let __new_535 = HxInt.add __old_534 1 in (
+                                ignore (_g3 := __new_535);
+                                __new_535
                               ));
-                              let __array_receiver_521 = Obj.magic lines in let __array_arg_0_522 = (line : string) in HxArray.push __array_receiver_521 __array_arg_0_522
+                              let __array_receiver_536 = Obj.magic lines in let __array_arg_0_537 = (line : string) in HxArray.push __array_receiver_536 __array_arg_0_537
                             )) done);
-                            ignore (let __array_receiver_523 = Obj.magic lines in let __array_arg_0_524 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_523 __array_arg_0_524);
+                            ignore (let __array_receiver_538 = Obj.magic lines in let __array_arg_0_539 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_538 __array_arg_0_539);
                             Stdlib.raise (HxRuntime.Hx_return (Obj.repr lines))
                           )
                         )
@@ -2854,31 +2858,31 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                   )
                   | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let yes = Obj.magic _g1 in let no = Obj.magic _g2 in (
                     ignore (valueType (Obj.magic self) (Obj.magic value));
-                    let lines = Obj.magic (let __represented_array_525 = HxArray.create () in let __represented_array_element_0_526 = HxString.toStdString indent ^ "{" in (
-                      ignore (HxArray.push __represented_array_525 __represented_array_element_0_526);
-                      let __represented_array_element_1_527 = let __string_part_528 = HxString.toStdString indent in let __string_part_529 = "  if (" in let __string_part_530 = HxString.toStdString (renderControlValue (Obj.magic self) (Obj.magic condition) ("bool" : string)) in let __string_part_531 = ") {" in ((__string_part_528 ^ __string_part_529) ^ __string_part_530) ^ __string_part_531 in (
-                        ignore (HxArray.push __represented_array_525 __represented_array_element_1_527);
-                        __represented_array_525
+                    let lines = Obj.magic (let __represented_array_540 = HxArray.create () in let __represented_array_element_0_541 = HxString.toStdString indent ^ "{" in (
+                      ignore (HxArray.push __represented_array_540 __represented_array_element_0_541);
+                      let __represented_array_element_1_542 = let __string_part_543 = HxString.toStdString indent in let __string_part_544 = "  if (" in let __string_part_545 = HxString.toStdString (renderControlValue (Obj.magic self) (Obj.magic condition) ("bool" : string)) in let __string_part_546 = ") {" in ((__string_part_543 ^ __string_part_544) ^ __string_part_545) ^ __string_part_546 in (
+                        ignore (HxArray.push __represented_array_540 __represented_array_element_1_542);
+                        __represented_array_540
                       )
                     )) in let _g3 = ref 0 in let _g4 = Obj.magic (render (Obj.magic self) (Obj.magic yes) (destination : string) (HxString.toStdString indent ^ "    " : string)) in (
-                      ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_532 = _g4 in let __array_read_index_533 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_532) __array_read_index_533 : string) in (
-                        ignore (let __old_534 = !_g3 in let __new_535 = HxInt.add __old_534 1 in (
-                          ignore (_g3 := __new_535);
-                          __new_535
+                      ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_547 = _g4 in let __array_read_index_548 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_547) __array_read_index_548 : string) in (
+                        ignore (let __old_549 = !_g3 in let __new_550 = HxInt.add __old_549 1 in (
+                          ignore (_g3 := __new_550);
+                          __new_550
                         ));
-                        let __array_receiver_536 = Obj.magic lines in let __array_arg_0_537 = (line : string) in HxArray.push __array_receiver_536 __array_arg_0_537
+                        let __array_receiver_551 = Obj.magic lines in let __array_arg_0_552 = (line : string) in HxArray.push __array_receiver_551 __array_arg_0_552
                       )) done);
-                      ignore (let __array_receiver_538 = Obj.magic lines in let __array_arg_0_539 = (HxString.toStdString indent ^ "  } else {" : string) in HxArray.push __array_receiver_538 __array_arg_0_539);
+                      ignore (let __array_receiver_553 = Obj.magic lines in let __array_arg_0_554 = (HxString.toStdString indent ^ "  } else {" : string) in HxArray.push __array_receiver_553 __array_arg_0_554);
                       let _g3 = ref 0 in let _g4 = Obj.magic (render (Obj.magic self) (Obj.magic no) (destination : string) (HxString.toStdString indent ^ "    " : string)) in (
-                        ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_540 = _g4 in let __array_read_index_541 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_540) __array_read_index_541 : string) in (
-                          ignore (let __old_542 = !_g3 in let __new_543 = HxInt.add __old_542 1 in (
-                            ignore (_g3 := __new_543);
-                            __new_543
+                        ignore (while !_g3 < HxArray.length _g4 do ignore (let line = (let __array_read_receiver_555 = _g4 in let __array_read_index_556 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_555) __array_read_index_556 : string) in (
+                          ignore (let __old_557 = !_g3 in let __new_558 = HxInt.add __old_557 1 in (
+                            ignore (_g3 := __new_558);
+                            __new_558
                           ));
-                          let __array_receiver_544 = Obj.magic lines in let __array_arg_0_545 = (line : string) in HxArray.push __array_receiver_544 __array_arg_0_545
+                          let __array_receiver_559 = Obj.magic lines in let __array_arg_0_560 = (line : string) in HxArray.push __array_receiver_559 __array_arg_0_560
                         )) done);
-                        ignore (let __array_receiver_546 = Obj.magic lines in let __array_arg_0_547 = (HxString.toStdString indent ^ "  }" : string) in HxArray.push __array_receiver_546 __array_arg_0_547);
-                        ignore (let __array_receiver_548 = Obj.magic lines in let __array_arg_0_549 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_548 __array_arg_0_549);
+                        ignore (let __array_receiver_561 = Obj.magic lines in let __array_arg_0_562 = (HxString.toStdString indent ^ "  }" : string) in HxArray.push __array_receiver_561 __array_arg_0_562);
+                        ignore (let __array_receiver_563 = Obj.magic lines in let __array_arg_0_564 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_563 __array_arg_0_564);
                         Stdlib.raise (HxRuntime.Hx_return (Obj.repr lines))
                       )
                     )
@@ -2886,59 +2890,59 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                   | HxExpr.EAnon (_p0, _p1) -> (
                     ignore _p0;
                     ignore _p1;
-                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedAggregate.render (let __anon_550 = HxAnon.create () in (
-                      ignore (HxAnon.set __anon_550 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-                      ignore (HxAnon.set __anon_550 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-                      ignore (HxAnon.set __anon_550 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-                      ignore (HxAnon.set __anon_550 "occurrence" (Obj.repr (aggregate (Obj.magic self) (Obj.magic value))));
-                      ignore (HxAnon.set __anon_550 "applicationType" (Obj.repr (fun a0 -> applicationType self a0)));
-                      ignore (HxAnon.set __anon_550 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                      ignore (HxAnon.set __anon_550 "destination" (Obj.repr destination));
-                      ignore (HxAnon.set __anon_550 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-                      __anon_550
+                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedAggregate.render (let __anon_565 = HxAnon.create () in (
+                      ignore (HxAnon.set __anon_565 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+                      ignore (HxAnon.set __anon_565 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+                      ignore (HxAnon.set __anon_565 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+                      ignore (HxAnon.set __anon_565 "occurrence" (Obj.repr (aggregate (Obj.magic self) (Obj.magic value))));
+                      ignore (HxAnon.set __anon_565 "applicationType" (Obj.repr (fun a0 -> applicationType self a0)));
+                      ignore (HxAnon.set __anon_565 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                      ignore (HxAnon.set __anon_565 "destination" (Obj.repr destination));
+                      ignore (HxAnon.set __anon_565 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+                      __anon_565
                     )) (indent : string))))
                   )
                   | HxExpr.EArrayDecl _p0 -> (
                     ignore _p0;
-                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedAggregate.render (let __anon_551 = HxAnon.create () in (
-                      ignore (HxAnon.set __anon_551 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-                      ignore (HxAnon.set __anon_551 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-                      ignore (HxAnon.set __anon_551 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-                      ignore (HxAnon.set __anon_551 "occurrence" (Obj.repr (aggregate (Obj.magic self) (Obj.magic value))));
-                      ignore (HxAnon.set __anon_551 "applicationType" (Obj.repr (fun a0 -> applicationType self a0)));
-                      ignore (HxAnon.set __anon_551 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                      ignore (HxAnon.set __anon_551 "destination" (Obj.repr destination));
-                      ignore (HxAnon.set __anon_551 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-                      __anon_551
+                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedAggregate.render (let __anon_566 = HxAnon.create () in (
+                      ignore (HxAnon.set __anon_566 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+                      ignore (HxAnon.set __anon_566 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+                      ignore (HxAnon.set __anon_566 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+                      ignore (HxAnon.set __anon_566 "occurrence" (Obj.repr (aggregate (Obj.magic self) (Obj.magic value))));
+                      ignore (HxAnon.set __anon_566 "applicationType" (Obj.repr (fun a0 -> applicationType self a0)));
+                      ignore (HxAnon.set __anon_566 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                      ignore (HxAnon.set __anon_566 "destination" (Obj.repr destination));
+                      ignore (HxAnon.set __anon_566 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+                      __anon_566
                     )) (indent : string))))
                   )
                   | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in (
                     ignore (requireExpression (Obj.magic self) (Obj.magic value));
-                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayRead.render (let __anon_552 = HxAnon.create () in (
-                      ignore (HxAnon.set __anon_552 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr array)));
-                      ignore (HxAnon.set __anon_552 "index" (HxEnum.box_if_needed "HxExpr" (Obj.repr index)));
-                      ignore (HxAnon.set __anon_552 "receiverType" (Obj.repr (valueType (Obj.magic self) (Obj.magic array))));
-                      ignore (HxAnon.set __anon_552 "indexType" (Obj.repr (valueType (Obj.magic self) (Obj.magic index))));
-                      ignore (HxAnon.set __anon_552 "defaultValue" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "defaultValue"))));
-                      ignore (HxAnon.set __anon_552 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-                      ignore (HxAnon.set __anon_552 "destination" (Obj.repr destination));
-                      ignore (HxAnon.set __anon_552 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-                      __anon_552
+                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayRead.render (let __anon_567 = HxAnon.create () in (
+                      ignore (HxAnon.set __anon_567 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr array)));
+                      ignore (HxAnon.set __anon_567 "index" (HxEnum.box_if_needed "HxExpr" (Obj.repr index)));
+                      ignore (HxAnon.set __anon_567 "receiverType" (Obj.repr (valueType (Obj.magic self) (Obj.magic array))));
+                      ignore (HxAnon.set __anon_567 "indexType" (Obj.repr (valueType (Obj.magic self) (Obj.magic index))));
+                      ignore (HxAnon.set __anon_567 "defaultValue" (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "defaultValue")));
+                      ignore (HxAnon.set __anon_567 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+                      ignore (HxAnon.set __anon_567 "destination" (Obj.repr destination));
+                      ignore (HxAnon.set __anon_567 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+                      __anon_567
                     )) (indent : string))))
                   )
                   | HxExpr.ECast (_p0, _p1) -> (
                     ignore _p0;
                     ignore _p1;
                     let conversion = Obj.magic (converted (Obj.magic self) (Obj.magic value)) in let tempHxExpr = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr) in (
-                      ignore (if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_553 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in (
-                        tempHxExpr := __assign_553;
-                        __assign_553
-                      ) else let __assign_554 = Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic conversion) ()) in (
-                        tempHxExpr := __assign_554;
-                        __assign_554
+                      ignore (if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_568 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in (
+                        tempHxExpr := __assign_568;
+                        __assign_568
+                      ) else let __assign_569 = Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic conversion) ()) in (
+                        tempHxExpr := __assign_569;
+                        __assign_569
                       ));
                       let lines = Obj.magic (render (Obj.magic self) (Obj.magic (!tempHxExpr)) (destination : string) (indent : string)) in (
-                        ignore (if conversion != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedNumericErasure.selects (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ())) (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic conversion) ())) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_555 = Obj.magic lines in let __array_arg_0_556 = Obj.magic (Backend_cpp_CppManagedNumericErasure.render (destination : string) (indent : string)) in HxArray.concat __array_receiver_555 __array_arg_0_556))) else ());
+                        ignore (if conversion != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedNumericErasure.selects (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ())) (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic conversion) ())) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_570 = Obj.magic lines in let __array_arg_0_571 = Obj.magic (Backend_cpp_CppManagedNumericErasure.render (destination : string) (indent : string)) in HxArray.concat __array_receiver_570 __array_arg_0_571))) else ());
                         Stdlib.raise (HxRuntime.Hx_return (Obj.repr lines))
                       )
                     )
@@ -2947,15 +2951,15 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     ignore _p0;
                     ignore _p1;
                     let conversion = Obj.magic (converted (Obj.magic self) (Obj.magic value)) in let tempHxExpr1 = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr) in (
-                      ignore (if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_557 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in (
-                        tempHxExpr1 := __assign_557;
-                        __assign_557
-                      ) else let __assign_558 = Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic conversion) ()) in (
-                        tempHxExpr1 := __assign_558;
-                        __assign_558
+                      ignore (if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_572 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.requireAscribedClosure (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value)) in (
+                        tempHxExpr1 := __assign_572;
+                        __assign_572
+                      ) else let __assign_573 = Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic conversion) ()) in (
+                        tempHxExpr1 := __assign_573;
+                        __assign_573
                       ));
                       let lines = Obj.magic (render (Obj.magic self) (Obj.magic (!tempHxExpr1)) (destination : string) (indent : string)) in (
-                        ignore (if conversion != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedNumericErasure.selects (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ())) (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic conversion) ())) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_559 = Obj.magic lines in let __array_arg_0_560 = Obj.magic (Backend_cpp_CppManagedNumericErasure.render (destination : string) (indent : string)) in HxArray.concat __array_receiver_559 __array_arg_0_560))) else ());
+                        ignore (if conversion != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedNumericErasure.selects (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ())) (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic conversion) ())) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_574 = Obj.magic lines in let __array_arg_0_575 = Obj.magic (Backend_cpp_CppManagedNumericErasure.render (destination : string) (indent : string)) in HxArray.concat __array_receiver_574 __array_arg_0_575))) else ());
                         Stdlib.raise (HxRuntime.Hx_return (Obj.repr lines))
                       )
                     )
@@ -2964,14 +2968,14 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     ignore (requireExpression (Obj.magic self) (Obj.magic value));
                     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (render (Obj.magic self) (Obj.magic inner) (destination : string) (indent : string))))
                   )
-                  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_317 = "managed rooted expression requires explicit lowering for " in let __string_part_318 = HxString.toStdString (let __enum_ctor_316 = Obj.repr value in if __enum_ctor_316 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_316 with
+                  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_329 = "managed rooted expression requires explicit lowering for " in let __string_part_330 = HxString.toStdString (let __enum_ctor_328 = Obj.repr value in if __enum_ctor_328 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_328 with
                     | HxExpr.EParenthesized (_, _) -> "EParenthesized"
                     | HxExpr.ESourceTry (_, _, _) -> "ESourceTry"
                     | HxExpr.ESourceFor (_, _, _, _) -> "ESourceFor"
                     | HxExpr.ELoweredControl (_, _, _, _) -> "ELoweredControl"
                     | HxExpr.ENull -> "ENull"
                     | HxExpr.EBool _ -> "EBool"
-                    | HxExpr.EString _ -> "EString"
+                    | HxExpr.EString (_, _) -> "EString"
                     | HxExpr.EInt _ -> "EInt"
                     | HxExpr.EFloat _ -> "EFloat"
                     | HxExpr.EEnumValue _ -> "EEnumValue"
@@ -2986,7 +2990,7 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxExpr.ELambda (_, _, _) -> "ELambda"
                     | HxExpr.ETryCatchRaw _ -> "ETryCatchRaw"
                     | HxExpr.ESwitchRaw _ -> "ESwitchRaw"
-                    | HxExpr.ESwitch (_, _, _) -> "ESwitch"
+                    | HxExpr.ESwitch (_, _, _, _) -> "ESwitch"
                     | HxExpr.ENew (_, _) -> "ENew"
                     | HxExpr.EUnop (_, _, _) -> "EUnop"
                     | HxExpr.EBinop (_, _, _) -> "EBinop"
@@ -3012,7 +3016,7 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxExpr.ESourceGroup (_, _) -> "ESourceGroup"
                     | HxExpr.ESourceFunction (_, _, _, _) -> "ESourceFunction"
                     | HxExpr.EPrivateAccess (_, _) -> "EPrivateAccess"
-                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_317 ^ __string_part_318)) ["Dynamic"]
+                    | HxExpr.ERegexLiteral (_, _) -> "ERegexLiteral") in __string_part_329 ^ __string_part_330)) ["Dynamic"]
               )
             )
           )
@@ -3021,45 +3025,45 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_561 -> (Obj.obj __ret_561 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_576 -> (Obj.obj __ret_576 : string HxArray.t) : string HxArray.t)
 and renderSelectedUpdate = fun self (target : HxExpr.hxexpr) (op : HxUnaryOperator.hxunaryoperator) (fixity : HxUnaryFixity.hxunaryfixity) (destination : string) (indent : string) -> (try let selected = Obj.magic (field (Obj.magic self) (Obj.magic target)) in (
   ignore (if selected != Obj.magic (HxRuntime.hx_null) && not (TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic selected) ())) ()) then let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_562 = Obj.magic ("discarded" : string) in (
-      tempMaybeString := __assign_562;
-      __assign_562
-    ) else let __assign_563 = Obj.magic (destination : string) in (
-      tempMaybeString := __assign_563;
-      __assign_563
+    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_577 = Obj.magic ("discarded" : string) in (
+      tempMaybeString := __assign_577;
+      __assign_577
+    ) else let __assign_578 = Obj.magic (destination : string) in (
+      tempMaybeString := __assign_578;
+      __assign_578
     ));
-    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedInstanceField.update (let __anon_564 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_564 "occurrence" (Obj.repr selected));
-      ignore (HxAnon.set __anon_564 "member" (instanceMember (Obj.magic self) (Obj.magic selected)));
-      ignore (HxAnon.set __anon_564 "op" (HxEnum.box_if_needed "HxUnaryOperator" (Obj.repr op)));
-      ignore (HxAnon.set __anon_564 "fixity" (HxEnum.box_if_needed "HxUnaryFixity" (Obj.repr fixity)));
-      ignore (HxAnon.set __anon_564 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-      ignore (HxAnon.set __anon_564 "prefix" (Obj.repr (let __string_part_565 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_566 = HxString.toStdString (!tempMaybeString) in let __string_part_567 = "_instance_update_" in (__string_part_565 ^ __string_part_566) ^ __string_part_567)));
-      ignore (HxAnon.set __anon_564 "destination" (Obj.repr destination));
-      ignore (HxAnon.set __anon_564 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
-      __anon_564
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedInstanceField.update (let __anon_579 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_579 "occurrence" (Obj.repr selected));
+      ignore (HxAnon.set __anon_579 "member" (instanceMember (Obj.magic self) (Obj.magic selected)));
+      ignore (HxAnon.set __anon_579 "op" (HxEnum.box_if_needed "HxUnaryOperator" (Obj.repr op)));
+      ignore (HxAnon.set __anon_579 "fixity" (HxEnum.box_if_needed "HxUnaryFixity" (Obj.repr fixity)));
+      ignore (HxAnon.set __anon_579 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+      ignore (HxAnon.set __anon_579 "prefix" (Obj.repr (let __string_part_580 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_581 = HxString.toStdString (!tempMaybeString) in let __string_part_582 = "_instance_update_" in (__string_part_580 ^ __string_part_581) ^ __string_part_582)));
+      ignore (HxAnon.set __anon_579 "destination" (Obj.repr destination));
+      ignore (HxAnon.set __anon_579 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
+      __anon_579
     )) (indent : string))))
   ) else ());
   ignore (if selected != Obj.magic (HxRuntime.hx_null) then let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_568 = Obj.magic ("discarded" : string) in (
-      tempMaybeString1 := __assign_568;
-      __assign_568
-    ) else let __assign_569 = Obj.magic (destination : string) in (
-      tempMaybeString1 := __assign_569;
-      __assign_569
+    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_583 = Obj.magic ("discarded" : string) in (
+      tempMaybeString1 := __assign_583;
+      __assign_583
+    ) else let __assign_584 = Obj.magic (destination : string) in (
+      tempMaybeString1 := __assign_584;
+      __assign_584
     ));
-    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStaticUpdate.render (let __anon_570 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_570 "field" (Obj.repr selected));
-      ignore (HxAnon.set __anon_570 "storage" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))));
-      ignore (HxAnon.set __anon_570 "op" (HxEnum.box_if_needed "HxUnaryOperator" (Obj.repr op)));
-      ignore (HxAnon.set __anon_570 "fixity" (HxEnum.box_if_needed "HxUnaryFixity" (Obj.repr fixity)));
-      ignore (HxAnon.set __anon_570 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-      ignore (HxAnon.set __anon_570 "prefix" (Obj.repr (let __string_part_571 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_572 = HxString.toStdString (!tempMaybeString1) in let __string_part_573 = "_static_update_" in (__string_part_571 ^ __string_part_572) ^ __string_part_573)));
-      ignore (HxAnon.set __anon_570 "destination" (Obj.repr destination));
-      __anon_570
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStaticUpdate.render (let __anon_585 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_585 "field" (Obj.repr selected));
+      ignore (HxAnon.set __anon_585 "storage" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))));
+      ignore (HxAnon.set __anon_585 "op" (HxEnum.box_if_needed "HxUnaryOperator" (Obj.repr op)));
+      ignore (HxAnon.set __anon_585 "fixity" (HxEnum.box_if_needed "HxUnaryFixity" (Obj.repr fixity)));
+      ignore (HxAnon.set __anon_585 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+      ignore (HxAnon.set __anon_585 "prefix" (Obj.repr (let __string_part_586 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_587 = HxString.toStdString (!tempMaybeString1) in let __string_part_588 = "_static_update_" in (__string_part_586 ^ __string_part_587) ^ __string_part_588)));
+      ignore (HxAnon.set __anon_585 "destination" (Obj.repr destination));
+      __anon_585
     )) (indent : string))))
   ) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
@@ -3070,7 +3074,7 @@ and renderSelectedUpdate = fun self (target : HxExpr.hxexpr) (op : HxUnaryOperat
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -3085,7 +3089,7 @@ and renderSelectedUpdate = fun self (target : HxExpr.hxexpr) (op : HxUnaryOperat
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -3112,15 +3116,15 @@ and renderSelectedUpdate = fun self (target : HxExpr.hxexpr) (op : HxUnaryOperat
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g = (match target with
-      | HxExpr.EIdent __enum_param_574 -> __enum_param_574
-      | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g : string) in let __assign_575 = Obj.magic (renderUpdate (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedLocalAccess.binding (Obj.magic (get_access (Obj.magic self) ())) (name : string))) (Obj.magic op) (Obj.magic fixity) (destination : string) (indent : string)) in (
-      tempResult := __assign_575;
-      __assign_575
+      | HxExpr.EIdent __enum_param_589 -> __enum_param_589
+      | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g : string) in let __assign_590 = Obj.magic (renderUpdate (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedLocalAccess.binding (Obj.magic (get_access (Obj.magic self) ())) (name : string))) (Obj.magic op) (Obj.magic fixity) (destination : string) (indent : string)) in (
+      tempResult := __assign_590;
+      __assign_590
     ) else HxType.hx_throw_typed_rtti (Obj.repr "managed update requires an exact mutable local or static field") ["Dynamic"]);
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_576 -> (Obj.obj __ret_576 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_591 -> (Obj.obj __ret_591 : string HxArray.t) : string HxArray.t)
 and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (indent : string) -> (try (
   ignore (if (match expression with
     | HxExpr.EParenthesized (_, _) -> 0
@@ -3129,7 +3133,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -3144,7 +3148,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -3171,10 +3175,10 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then ignore (let _g = Obj.magic (match expression with
-    | HxExpr.ECall (__enum_param_645, _) -> __enum_param_645
+    | HxExpr.ECall (__enum_param_669, _) -> __enum_param_669
     | _ -> failwith "Unexpected enum parameter") in (
     ignore (match expression with
-      | HxExpr.ECall (_, __enum_param_646) -> __enum_param_646
+      | HxExpr.ECall (_, __enum_param_670) -> __enum_param_670
       | _ -> failwith "Unexpected enum parameter");
     if (match _g with
       | HxExpr.EParenthesized (_, _) -> 0
@@ -3183,7 +3187,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -3198,7 +3202,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -3226,133 +3230,133 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47) = 11 then (
       ignore (if destination != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Void parent constructor call cannot publish a value") ["Dynamic"] else ());
-      let occurrence = Obj.magic (constructor (Obj.magic self) (Obj.magic expression)) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedConstructor.render (let __anon_647 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_647 "occurrence" (Obj.repr occurrence));
-        ignore (HxAnon.set __anon_647 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-        ignore (HxAnon.set __anon_647 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-        ignore (HxAnon.set __anon_647 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-        ignore (HxAnon.set __anon_647 "resolve" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveConstructor"))));
-        ignore (HxAnon.set __anon_647 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_647 "destination" (Obj.repr (let __string_part_648 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_649 = "super" in __string_part_648 ^ __string_part_649)));
-        ignore (HxAnon.set __anon_647 "receiver" (Obj.repr (Backend_cpp_CppManagedLocalAccess.superReceiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic occurrence) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))))));
-        ignore (HxAnon.set __anon_647 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
-        ignore (HxAnon.set __anon_647 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_647
+      let occurrence = Obj.magic (constructor (Obj.magic self) (Obj.magic expression)) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedConstructor.render (let __anon_671 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_671 "occurrence" (Obj.repr occurrence));
+        ignore (HxAnon.set __anon_671 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+        ignore (HxAnon.set __anon_671 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+        ignore (HxAnon.set __anon_671 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+        ignore (HxAnon.set __anon_671 "resolve" (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "resolveConstructor")));
+        ignore (HxAnon.set __anon_671 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_671 "destination" (Obj.repr (let __string_part_672 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_673 = "super" in __string_part_672 ^ __string_part_673)));
+        ignore (HxAnon.set __anon_671 "receiver" (Obj.repr (Backend_cpp_CppManagedLocalAccess.superReceiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic occurrence) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))))));
+        ignore (HxAnon.set __anon_671 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
+        ignore (HxAnon.set __anon_671 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_671
       )) (indent : string))))
     ) else ignore ()
   )) else ignore ());
   let instance = Obj.magic (instanceCall (Obj.magic self) (Obj.magic expression)) in (
-    ignore (if Backend_cpp_CppManagedMapSet.selects (Obj.magic instance) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedMapSet.render (let __anon_650 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_650 "call" (Obj.repr instance));
-      ignore (HxAnon.set __anon_650 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-      ignore (HxAnon.set __anon_650 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-      ignore (HxAnon.set __anon_650 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-      ignore (HxAnon.set __anon_650 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-      ignore (HxAnon.set __anon_650 "prefix" (Obj.repr (let __string_part_651 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_652 = "map_set_" in __string_part_651 ^ __string_part_652)));
-      ignore (HxAnon.set __anon_650 "destination" (Obj.repr destination));
-      ignore (HxAnon.set __anon_650 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-      __anon_650
+    ignore (if Backend_cpp_CppManagedMapSet.selects (Obj.magic instance) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedMapSet.render (let __anon_674 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_674 "call" (Obj.repr instance));
+      ignore (HxAnon.set __anon_674 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+      ignore (HxAnon.set __anon_674 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+      ignore (HxAnon.set __anon_674 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+      ignore (HxAnon.set __anon_674 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+      ignore (HxAnon.set __anon_674 "prefix" (Obj.repr (let __string_part_675 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_676 = "map_set_" in __string_part_675 ^ __string_part_676)));
+      ignore (HxAnon.set __anon_674 "destination" (Obj.repr destination));
+      ignore (HxAnon.set __anon_674 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+      __anon_674
     )) (indent : string)))) else ());
     ignore (if Backend_cpp_CppManagedArrayPush.selects (Obj.magic instance) then let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_653 = Obj.magic ("discarded" : string) in (
-        tempMaybeString := __assign_653;
-        __assign_653
-      ) else let __assign_654 = Obj.magic (destination : string) in (
-        tempMaybeString := __assign_654;
-        __assign_654
+      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_677 = Obj.magic ("discarded" : string) in (
+        tempMaybeString := __assign_677;
+        __assign_677
+      ) else let __assign_678 = Obj.magic (destination : string) in (
+        tempMaybeString := __assign_678;
+        __assign_678
       ));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayPush.render (let __anon_655 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_655 "call" (Obj.repr instance));
-        ignore (HxAnon.set __anon_655 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-        ignore (HxAnon.set __anon_655 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_655 "prefix" (Obj.repr (let __string_part_656 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_657 = HxString.toStdString (!tempMaybeString) in let __string_part_658 = "_push_" in (__string_part_656 ^ __string_part_657) ^ __string_part_658)));
-        ignore (HxAnon.set __anon_655 "destination" (Obj.repr destination));
-        ignore (HxAnon.set __anon_655 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_655
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayPush.render (let __anon_679 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_679 "call" (Obj.repr instance));
+        ignore (HxAnon.set __anon_679 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+        ignore (HxAnon.set __anon_679 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_679 "prefix" (Obj.repr (let __string_part_680 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_681 = HxString.toStdString (!tempMaybeString) in let __string_part_682 = "_push_" in (__string_part_680 ^ __string_part_681) ^ __string_part_682)));
+        ignore (HxAnon.set __anon_679 "destination" (Obj.repr destination));
+        ignore (HxAnon.set __anon_679 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_679
       )) (indent : string))))
     ) else ());
     ignore (if Backend_cpp_CppManagedStringSubstr.selects (Obj.magic instance) then let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_659 = Obj.magic ("discarded" : string) in (
-        tempMaybeString1 := __assign_659;
-        __assign_659
-      ) else let __assign_660 = Obj.magic (destination : string) in (
-        tempMaybeString1 := __assign_660;
-        __assign_660
+      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_683 = Obj.magic ("discarded" : string) in (
+        tempMaybeString1 := __assign_683;
+        __assign_683
+      ) else let __assign_684 = Obj.magic (destination : string) in (
+        tempMaybeString1 := __assign_684;
+        __assign_684
       ));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStringSubstr.render (let __anon_661 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_661 "call" (Obj.repr instance));
-        ignore (HxAnon.set __anon_661 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-        ignore (HxAnon.set __anon_661 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_661 "prefix" (Obj.repr (let __string_part_662 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_663 = HxString.toStdString (!tempMaybeString1) in let __string_part_664 = "_substr_" in (__string_part_662 ^ __string_part_663) ^ __string_part_664)));
-        ignore (HxAnon.set __anon_661 "destination" (Obj.repr destination));
-        ignore (HxAnon.set __anon_661 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_661
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStringSubstr.render (let __anon_685 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_685 "call" (Obj.repr instance));
+        ignore (HxAnon.set __anon_685 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+        ignore (HxAnon.set __anon_685 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_685 "prefix" (Obj.repr (let __string_part_686 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_687 = HxString.toStdString (!tempMaybeString1) in let __string_part_688 = "_substr_" in (__string_part_686 ^ __string_part_687) ^ __string_part_688)));
+        ignore (HxAnon.set __anon_685 "destination" (Obj.repr destination));
+        ignore (HxAnon.set __anon_685 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_685
       )) (indent : string))))
     ) else ());
     ignore (if Backend_cpp_CppManagedStringIndexOf.selects (Obj.magic instance) then let tempMaybeString2 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_665 = Obj.magic ("discarded" : string) in (
-        tempMaybeString2 := __assign_665;
-        __assign_665
-      ) else let __assign_666 = Obj.magic (destination : string) in (
-        tempMaybeString2 := __assign_666;
-        __assign_666
+      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_689 = Obj.magic ("discarded" : string) in (
+        tempMaybeString2 := __assign_689;
+        __assign_689
+      ) else let __assign_690 = Obj.magic (destination : string) in (
+        tempMaybeString2 := __assign_690;
+        __assign_690
       ));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStringIndexOf.render (let __anon_667 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_667 "call" (Obj.repr instance));
-        ignore (HxAnon.set __anon_667 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-        ignore (HxAnon.set __anon_667 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_667 "prefix" (Obj.repr (let __string_part_668 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_669 = HxString.toStdString (!tempMaybeString2) in let __string_part_670 = "_index_of_" in (__string_part_668 ^ __string_part_669) ^ __string_part_670)));
-        ignore (HxAnon.set __anon_667 "destination" (Obj.repr destination));
-        ignore (HxAnon.set __anon_667 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_667
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedStringIndexOf.render (let __anon_691 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_691 "call" (Obj.repr instance));
+        ignore (HxAnon.set __anon_691 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+        ignore (HxAnon.set __anon_691 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_691 "prefix" (Obj.repr (let __string_part_692 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_693 = HxString.toStdString (!tempMaybeString2) in let __string_part_694 = "_index_of_" in (__string_part_692 ^ __string_part_693) ^ __string_part_694)));
+        ignore (HxAnon.set __anon_691 "destination" (Obj.repr destination));
+        ignore (HxAnon.set __anon_691 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_691
       )) (indent : string))))
     ) else ());
     ignore (if Backend_cpp_CppManagedArrayJoin.selects (Obj.magic instance) then let tempMaybeString3 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_671 = Obj.magic ("discarded" : string) in (
-        tempMaybeString3 := __assign_671;
-        __assign_671
-      ) else let __assign_672 = Obj.magic (destination : string) in (
-        tempMaybeString3 := __assign_672;
-        __assign_672
+      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_695 = Obj.magic ("discarded" : string) in (
+        tempMaybeString3 := __assign_695;
+        __assign_695
+      ) else let __assign_696 = Obj.magic (destination : string) in (
+        tempMaybeString3 := __assign_696;
+        __assign_696
       ));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayJoin.render (let __anon_673 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_673 "call" (Obj.repr instance));
-        ignore (HxAnon.set __anon_673 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-        ignore (HxAnon.set __anon_673 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_673 "prefix" (Obj.repr (let __string_part_674 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_675 = HxString.toStdString (!tempMaybeString3) in let __string_part_676 = "_join_" in (__string_part_674 ^ __string_part_675) ^ __string_part_676)));
-        ignore (HxAnon.set __anon_673 "destination" (Obj.repr destination));
-        ignore (HxAnon.set __anon_673 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_673
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayJoin.render (let __anon_697 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_697 "call" (Obj.repr instance));
+        ignore (HxAnon.set __anon_697 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+        ignore (HxAnon.set __anon_697 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_697 "prefix" (Obj.repr (let __string_part_698 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_699 = HxString.toStdString (!tempMaybeString3) in let __string_part_700 = "_join_" in (__string_part_698 ^ __string_part_699) ^ __string_part_700)));
+        ignore (HxAnon.set __anon_697 "destination" (Obj.repr destination));
+        ignore (HxAnon.set __anon_697 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_697
       )) (indent : string))))
     ) else ());
     ignore (if Backend_cpp_CppManagedMapGet.selects (Obj.magic instance) then (
-      ignore (if destination != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedMapGet.render (let __anon_677 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_677 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-        ignore (HxAnon.set __anon_677 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-        ignore (HxAnon.set __anon_677 "call" (Obj.repr instance));
-        ignore (HxAnon.set __anon_677 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_677 "destination" (Obj.repr destination));
-        ignore (HxAnon.set __anon_677 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_677
+      ignore (if destination != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedMapGet.render (let __anon_701 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_701 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+        ignore (HxAnon.set __anon_701 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+        ignore (HxAnon.set __anon_701 "call" (Obj.repr instance));
+        ignore (HxAnon.set __anon_701 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_701 "destination" (Obj.repr destination));
+        ignore (HxAnon.set __anon_701 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_701
       )) (indent : string)))) else ());
-      let discarded = let __string_part_678 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_679 = "map_discarded" in __string_part_678 ^ __string_part_679 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_680 = Obj.magic (let __array_receiver_681 = Obj.magic (let __represented_array_682 = HxArray.create () in let __represented_array_element_0_683 = HxString.toStdString indent ^ "{" in (
-        ignore (HxArray.push __represented_array_682 __represented_array_element_0_683);
-        let __represented_array_element_1_684 = let __string_part_685 = HxString.toStdString indent in let __string_part_686 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_687 = HxString.toStdString discarded in let __string_part_688 = "(" in let __string_part_689 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_690 = ");" in ((((__string_part_685 ^ __string_part_686) ^ __string_part_687) ^ __string_part_688) ^ __string_part_689) ^ __string_part_690 in (
-          ignore (HxArray.push __represented_array_682 __represented_array_element_1_684);
-          __represented_array_682
+      let discarded = let __string_part_702 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_703 = "map_discarded" in __string_part_702 ^ __string_part_703 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_704 = Obj.magic (let __array_receiver_705 = Obj.magic (let __represented_array_706 = HxArray.create () in let __represented_array_element_0_707 = HxString.toStdString indent ^ "{" in (
+        ignore (HxArray.push __represented_array_706 __represented_array_element_0_707);
+        let __represented_array_element_1_708 = let __string_part_709 = HxString.toStdString indent in let __string_part_710 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_711 = HxString.toStdString discarded in let __string_part_712 = "(" in let __string_part_713 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_714 = ");" in ((((__string_part_709 ^ __string_part_710) ^ __string_part_711) ^ __string_part_712) ^ __string_part_713) ^ __string_part_714 in (
+          ignore (HxArray.push __represented_array_706 __represented_array_element_1_708);
+          __represented_array_706
         )
-      )) in let __array_arg_0_691 = Obj.magic (Backend_cpp_CppManagedMapGet.render (let __anon_692 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_692 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-        ignore (HxAnon.set __anon_692 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-        ignore (HxAnon.set __anon_692 "call" (Obj.repr instance));
-        ignore (HxAnon.set __anon_692 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_692 "destination" (Obj.repr discarded));
-        ignore (HxAnon.set __anon_692 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_692
-      )) (HxString.toStdString indent ^ "  " : string)) in HxArray.concat __array_receiver_681 __array_arg_0_691) in let __array_arg_0_693 = Obj.magic (let __represented_array_694 = HxArray.create () in let __represented_array_element_0_695 = HxString.toStdString indent ^ "}" in (
-        ignore (HxArray.push __represented_array_694 __represented_array_element_0_695);
-        __represented_array_694
-      )) in HxArray.concat __array_receiver_680 __array_arg_0_693)))
+      )) in let __array_arg_0_715 = Obj.magic (Backend_cpp_CppManagedMapGet.render (let __anon_716 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_716 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+        ignore (HxAnon.set __anon_716 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+        ignore (HxAnon.set __anon_716 "call" (Obj.repr instance));
+        ignore (HxAnon.set __anon_716 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_716 "destination" (Obj.repr discarded));
+        ignore (HxAnon.set __anon_716 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_716
+      )) (HxString.toStdString indent ^ "  " : string)) in HxArray.concat __array_receiver_705 __array_arg_0_715) in let __array_arg_0_717 = Obj.magic (let __represented_array_718 = HxArray.create () in let __represented_array_element_0_719 = HxString.toStdString indent ^ "}" in (
+        ignore (HxArray.push __represented_array_718 __represented_array_element_0_719);
+        __represented_array_718
+      )) in HxArray.concat __array_receiver_704 __array_arg_0_717)))
     ) else ());
     ignore (if instance != Obj.magic (HxRuntime.hx_null) then let tempMaybeString4 = ref (Obj.magic (HxRuntime.hx_null) : string) in let tempBool = ref (false : bool) in let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (TypedBackendInstanceCallOccurrence.getCall (Obj.magic instance) ()) "receiver"))) in (
       ignore (if (match _g with
@@ -3362,7 +3366,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -3377,7 +3381,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -3403,86 +3407,86 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 11 then let __assign_696 = true in (
-        tempBool := __assign_696;
-        __assign_696
-      ) else let __assign_697 = false in (
-        tempBool := __assign_697;
-        __assign_697
+        | HxExpr.ERegexLiteral (_, _) -> 47) = 11 then let __assign_720 = true in (
+        tempBool := __assign_720;
+        __assign_720
+      ) else let __assign_721 = false in (
+        tempBool := __assign_721;
+        __assign_721
       ));
-      ignore (if !tempBool then let __assign_698 = Obj.magic (Backend_cpp_CppManagedLocalAccess.superMethodReceiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic instance) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) : string) in (
-        tempMaybeString4 := __assign_698;
-        __assign_698
-      ) else let __assign_699 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempMaybeString4 := __assign_699;
-        __assign_699
+      ignore (if !tempBool then let __assign_722 = Obj.magic (Backend_cpp_CppManagedLocalAccess.superMethodReceiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic instance) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))) : string) in (
+        tempMaybeString4 := __assign_722;
+        __assign_722
+      ) else let __assign_723 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempMaybeString4 := __assign_723;
+        __assign_723
       ));
       let tempMaybeString5 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_700 = Obj.magic ("discarded" : string) in (
-          tempMaybeString5 := __assign_700;
-          __assign_700
-        ) else let __assign_701 = Obj.magic (destination : string) in (
-          tempMaybeString5 := __assign_701;
-          __assign_701
+        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_724 = Obj.magic ("discarded" : string) in (
+          tempMaybeString5 := __assign_724;
+          __assign_724
+        ) else let __assign_725 = Obj.magic (destination : string) in (
+          tempMaybeString5 := __assign_725;
+          __assign_725
         ));
-        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedInstanceCall.render (let __anon_702 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_702 "call" (Obj.repr instance));
-          ignore (HxAnon.set __anon_702 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
-          ignore (HxAnon.set __anon_702 "target" (requireInstanceTarget (Obj.magic self) (Obj.magic instance)));
-          ignore (HxAnon.set __anon_702 "superReceiver" (Obj.repr (!tempMaybeString4)));
-          ignore (HxAnon.set __anon_702 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-          ignore (HxAnon.set __anon_702 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-          ignore (HxAnon.set __anon_702 "prefix" (Obj.repr (let __string_part_703 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_704 = HxString.toStdString (!tempMaybeString5) in let __string_part_705 = "_method_" in (__string_part_703 ^ __string_part_704) ^ __string_part_705)));
-          ignore (HxAnon.set __anon_702 "destination" (Obj.repr destination));
-          ignore (HxAnon.set __anon_702 "acceptsStoredTransfer" (Obj.repr (fun a0 a1 -> acceptsStoredTransfer self a0 a1)));
-          ignore (HxAnon.set __anon_702 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
-          ignore (HxAnon.set __anon_702 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-          __anon_702
+        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedInstanceCall.render (let __anon_726 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_726 "call" (Obj.repr instance));
+          ignore (HxAnon.set __anon_726 "context" (HxEnum.box_if_needed "backend.cpp.CppManagedEnclosingApplication" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedEnclosingApplication" (HxAnon.get ((Obj.magic self : t).input) "callContext")))));
+          ignore (HxAnon.set __anon_726 "target" (requireInstanceTarget (Obj.magic self) (Obj.magic instance)));
+          ignore (HxAnon.set __anon_726 "superReceiver" (Obj.repr (!tempMaybeString4)));
+          ignore (HxAnon.set __anon_726 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+          ignore (HxAnon.set __anon_726 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+          ignore (HxAnon.set __anon_726 "prefix" (Obj.repr (let __string_part_727 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_728 = HxString.toStdString (!tempMaybeString5) in let __string_part_729 = "_method_" in (__string_part_727 ^ __string_part_728) ^ __string_part_729)));
+          ignore (HxAnon.set __anon_726 "destination" (Obj.repr destination));
+          ignore (HxAnon.set __anon_726 "acceptsStoredTransfer" (Obj.repr (fun a0 a1 -> acceptsStoredTransfer self a0 a1)));
+          ignore (HxAnon.set __anon_726 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
+          ignore (HxAnon.set __anon_726 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+          __anon_726
         )) (indent : string))))
       )
     ) else ());
     let call = invocation (Obj.magic self) (Obj.magic expression) in let tempCppManagedSourceCallee = ref (Obj.magic (HxRuntime.hx_null) : Backend_cpp_CppManagedSourceCall.cppmanagedsourcecallee) in (
-      ignore (if Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call "staticTarget")) == Obj.magic (HxRuntime.hx_null) then let __assign_706 = Obj.magic (let __enum_arg_707 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "callee"))) in Backend_cpp_CppManagedSourceCall.Value (Stdlib.Sys.opaque_identity __enum_arg_707)) in (
-        tempCppManagedSourceCallee := __assign_706;
-        __assign_706
-      ) else let __assign_708 = Obj.magic (let __enum_arg_709 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call "staticTarget")))) in Backend_cpp_CppManagedSourceCall.Static (Stdlib.Sys.opaque_identity __enum_arg_709)) in (
-        tempCppManagedSourceCallee := __assign_708;
-        __assign_708
+      ignore (if Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call "staticTarget")) == Obj.magic (HxRuntime.hx_null) then let __assign_730 = Obj.magic (let __enum_arg_731 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "callee"))) in Backend_cpp_CppManagedSourceCall.Value (Stdlib.Sys.opaque_identity __enum_arg_731)) in (
+        tempCppManagedSourceCallee := __assign_730;
+        __assign_730
+      ) else let __assign_732 = Obj.magic (let __enum_arg_733 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedStaticTarget" (HxAnon.get call "staticTarget")))) in Backend_cpp_CppManagedSourceCall.Static (Stdlib.Sys.opaque_identity __enum_arg_733)) in (
+        tempCppManagedSourceCallee := __assign_732;
+        __assign_732
       ));
-      Backend_cpp_CppManagedSourceCall.render (let __anon_710 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_710 "acceptsStoredTransfer" (Obj.repr (fun a0 a1 -> acceptsStoredTransfer self a0 a1)));
-        ignore (HxAnon.set __anon_710 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-        ignore (HxAnon.set __anon_710 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-        ignore (HxAnon.set __anon_710 "callee" (HxEnum.box_if_needed "backend.cpp.CppManagedSourceCallee" (Obj.repr (!tempCppManagedSourceCallee))));
-        ignore (HxAnon.set __anon_710 "arguments" (Obj.repr (Obj.obj (HxAnon.get call "arguments"))));
-        ignore (HxAnon.set __anon_710 "destination" (Obj.repr destination));
-        ignore (HxAnon.set __anon_710 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_710 "prefix" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix"))));
-        ignore (HxAnon.set __anon_710 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        ignore (HxAnon.set __anon_710 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
-        __anon_710
+      Backend_cpp_CppManagedSourceCall.render (let __anon_734 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_734 "acceptsStoredTransfer" (Obj.repr (fun a0 a1 -> acceptsStoredTransfer self a0 a1)));
+        ignore (HxAnon.set __anon_734 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+        ignore (HxAnon.set __anon_734 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+        ignore (HxAnon.set __anon_734 "callee" (HxEnum.box_if_needed "backend.cpp.CppManagedSourceCallee" (Obj.repr (!tempCppManagedSourceCallee))));
+        ignore (HxAnon.set __anon_734 "arguments" (Obj.repr (Obj.obj (HxAnon.get call "arguments"))));
+        ignore (HxAnon.set __anon_734 "destination" (Obj.repr destination));
+        ignore (HxAnon.set __anon_734 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_734 "prefix" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix"))));
+        ignore (HxAnon.set __anon_734 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        ignore (HxAnon.set __anon_734 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
+        __anon_734
       )) (indent : string)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_711 -> (Obj.obj __ret_711 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_735 -> (Obj.obj __ret_735 : string HxArray.t) : string HxArray.t)
 and renderInstanceReceiver = fun self (occurrence : TypedBackendFieldOccurrence.t) (destination : string) (indent : string) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
   ignore (let _g = Obj.magic (TypedBackendFieldOccurrence.getExpression (Obj.magic occurrence) ()) in match _g with
     | HxExpr.EIdent _p0 -> (
       ignore _p0;
-      let __assign_734 = Obj.magic (let __represented_array_735 = HxArray.create () in let __represented_array_element_0_736 = let __string_part_737 = HxString.toStdString indent in let __string_part_738 = HxString.toStdString destination in let __string_part_739 = ".set(" in let __string_part_740 = HxString.toStdString (Backend_cpp_CppManagedLocalAccess.implicitReceiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic occurrence) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")))) in let __string_part_741 = ");" in (((__string_part_737 ^ __string_part_738) ^ __string_part_739) ^ __string_part_740) ^ __string_part_741 in (
-        ignore (HxArray.push __represented_array_735 __represented_array_element_0_736);
-        __represented_array_735
+      let __assign_758 = Obj.magic (let __represented_array_759 = HxArray.create () in let __represented_array_element_0_760 = let __string_part_761 = HxString.toStdString indent in let __string_part_762 = HxString.toStdString destination in let __string_part_763 = ".set(" in let __string_part_764 = HxString.toStdString (Backend_cpp_CppManagedLocalAccess.implicitReceiverValue (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic occurrence) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes")))) in let __string_part_765 = ");" in (((__string_part_761 ^ __string_part_762) ^ __string_part_763) ^ __string_part_764) ^ __string_part_765 in (
+        ignore (HxArray.push __represented_array_759 __represented_array_element_0_760);
+        __represented_array_759
       )) in (
-        tempResult := __assign_734;
-        __assign_734
+        tempResult := __assign_758;
+        __assign_758
       )
     )
     | HxExpr.EField (_p0, _p1) -> let _g1 = Obj.magic _p0 in (
       ignore _p1;
-      let receiver = Obj.magic _g1 in let __assign_742 = Obj.magic (render (Obj.magic self) (Obj.magic receiver) (destination : string) (indent : string)) in (
-        tempResult := __assign_742;
-        __assign_742
+      let receiver = Obj.magic _g1 in let __assign_766 = Obj.magic (render (Obj.magic self) (Obj.magic receiver) (destination : string) (indent : string)) in (
+        tempResult := __assign_766;
+        __assign_766
       )
     )
     | _ -> HxType.hx_throw_typed_rtti (Obj.repr "managed instance field lacks its selected receiver") ["Dynamic"]);
@@ -3491,52 +3495,52 @@ and renderInstanceReceiver = fun self (occurrence : TypedBackendFieldOccurrence.
 and renderSelectedAssignment = fun self (target : HxExpr.hxexpr) (value : HxExpr.hxexpr) (destination : string) (indent : string) (compoundOp : string) -> (try (
   ignore (match target with
     | HxExpr.EThis -> let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_781 = Obj.magic ("discarded" : string) in (
-        tempMaybeString := __assign_781;
-        __assign_781
-      ) else let __assign_782 = Obj.magic (destination : string) in (
-        tempMaybeString := __assign_782;
-        __assign_782
+      ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_808 = Obj.magic ("discarded" : string) in (
+        tempMaybeString := __assign_808;
+        __assign_808
+      ) else let __assign_809 = Obj.magic (destination : string) in (
+        tempMaybeString := __assign_809;
+        __assign_809
       ));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedReceiverWrite.render (let __anon_783 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_783 "reference" (Obj.repr (Backend_cpp_CppManagedLocalAccess.writableReceiver (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic target))));
-        ignore (HxAnon.set __anon_783 "type" (Obj.repr (Backend_cpp_CppManagedLocalAccess.receiverType (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic target))));
-        ignore (HxAnon.set __anon_783 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-        ignore (HxAnon.set __anon_783 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
-        ignore (HxAnon.set __anon_783 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-        ignore (HxAnon.set __anon_783 "compoundOp" (Obj.repr compoundOp));
-        ignore (HxAnon.set __anon_783 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-        ignore (HxAnon.set __anon_783 "prefix" (Obj.repr (let __string_part_784 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_785 = HxString.toStdString (!tempMaybeString) in let __string_part_786 = "_receiver_write_" in (__string_part_784 ^ __string_part_785) ^ __string_part_786)));
-        ignore (HxAnon.set __anon_783 "destination" (Obj.repr destination));
-        ignore (HxAnon.set __anon_783 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-        __anon_783
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedReceiverWrite.render (let __anon_810 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_810 "reference" (Obj.repr (Backend_cpp_CppManagedLocalAccess.writableReceiver (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic target))));
+        ignore (HxAnon.set __anon_810 "type" (Obj.repr (Backend_cpp_CppManagedLocalAccess.receiverType (Obj.magic (get_access (Obj.magic self) ())) (Obj.magic target))));
+        ignore (HxAnon.set __anon_810 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+        ignore (HxAnon.set __anon_810 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
+        ignore (HxAnon.set __anon_810 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+        ignore (HxAnon.set __anon_810 "compoundOp" (Obj.repr compoundOp));
+        ignore (HxAnon.set __anon_810 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+        ignore (HxAnon.set __anon_810 "prefix" (Obj.repr (let __string_part_811 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_812 = HxString.toStdString (!tempMaybeString) in let __string_part_813 = "_receiver_write_" in (__string_part_811 ^ __string_part_812) ^ __string_part_813)));
+        ignore (HxAnon.set __anon_810 "destination" (Obj.repr destination));
+        ignore (HxAnon.set __anon_810 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+        __anon_810
       )) (indent : string))))
     )
     | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in (
       ignore (requireExpression (Obj.magic self) (Obj.magic target));
       ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed array compound assignment requires explicit read-modify-write lowering") ["Dynamic"] else ());
       let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_787 = Obj.magic ("discarded" : string) in (
-          tempMaybeString1 := __assign_787;
-          __assign_787
-        ) else let __assign_788 = Obj.magic (destination : string) in (
-          tempMaybeString1 := __assign_788;
-          __assign_788
+        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_814 = Obj.magic ("discarded" : string) in (
+          tempMaybeString1 := __assign_814;
+          __assign_814
+        ) else let __assign_815 = Obj.magic (destination : string) in (
+          tempMaybeString1 := __assign_815;
+          __assign_815
         ));
-        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayWrite.render (let __anon_789 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_789 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr array)));
-          ignore (HxAnon.set __anon_789 "index" (HxEnum.box_if_needed "HxExpr" (Obj.repr index)));
-          ignore (HxAnon.set __anon_789 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-          ignore (HxAnon.set __anon_789 "receiverType" (Obj.repr (valueType (Obj.magic self) (Obj.magic array))));
-          ignore (HxAnon.set __anon_789 "indexType" (Obj.repr (valueType (Obj.magic self) (Obj.magic index))));
-          ignore (HxAnon.set __anon_789 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
-          ignore (HxAnon.set __anon_789 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-          ignore (HxAnon.set __anon_789 "defaultValue" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "defaultValue"))));
-          ignore (HxAnon.set __anon_789 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-          ignore (HxAnon.set __anon_789 "prefix" (Obj.repr (let __string_part_790 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_791 = HxString.toStdString (!tempMaybeString1) in let __string_part_792 = "_array_write_" in (__string_part_790 ^ __string_part_791) ^ __string_part_792)));
-          ignore (HxAnon.set __anon_789 "destination" (Obj.repr destination));
-          ignore (HxAnon.set __anon_789 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-          __anon_789
+        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayWrite.render (let __anon_816 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_816 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr array)));
+          ignore (HxAnon.set __anon_816 "index" (HxEnum.box_if_needed "HxExpr" (Obj.repr index)));
+          ignore (HxAnon.set __anon_816 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+          ignore (HxAnon.set __anon_816 "receiverType" (Obj.repr (valueType (Obj.magic self) (Obj.magic array))));
+          ignore (HxAnon.set __anon_816 "indexType" (Obj.repr (valueType (Obj.magic self) (Obj.magic index))));
+          ignore (HxAnon.set __anon_816 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
+          ignore (HxAnon.set __anon_816 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+          ignore (HxAnon.set __anon_816 "defaultValue" (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "defaultValue")));
+          ignore (HxAnon.set __anon_816 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+          ignore (HxAnon.set __anon_816 "prefix" (Obj.repr (let __string_part_817 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_818 = HxString.toStdString (!tempMaybeString1) in let __string_part_819 = "_array_write_" in (__string_part_817 ^ __string_part_818) ^ __string_part_819)));
+          ignore (HxAnon.set __anon_816 "destination" (Obj.repr destination));
+          ignore (HxAnon.set __anon_816 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+          __anon_816
         )) (indent : string))))
       )
     )
@@ -3544,36 +3548,36 @@ and renderSelectedAssignment = fun self (target : HxExpr.hxexpr) (value : HxExpr
   let field__local = Obj.magic (field (Obj.magic self) (Obj.magic target)) in (
     ignore (if field__local == Obj.magic (HxRuntime.hx_null) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
       ignore (match target with
-        | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_793 = Obj.magic (renderAssignment (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.binding (Obj.magic ((Obj.magic self : t).locals)) (name : string))) (Obj.magic value) (destination : string) (indent : string) (compoundOp : string)) in (
-          tempResult := __assign_793;
-          __assign_793
+        | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_820 = Obj.magic (renderAssignment (Obj.magic self) (Obj.magic (Backend_cpp_CppManagedExpressionLocals.binding (Obj.magic ((Obj.magic self : t).locals)) (name : string))) (Obj.magic value) (destination : string) (indent : string) (compoundOp : string)) in (
+          tempResult := __assign_820;
+          __assign_820
         )
         | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in (
           ignore (requireExpression (Obj.magic self) (Obj.magic target));
           ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed record compound assignment requires explicit read-modify-write lowering") ["Dynamic"] else ());
           let tempMaybeString2 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-            ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_794 = Obj.magic ("discarded" : string) in (
-              tempMaybeString2 := __assign_794;
-              __assign_794
-            ) else let __assign_795 = Obj.magic (destination : string) in (
-              tempMaybeString2 := __assign_795;
-              __assign_795
+            ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_821 = Obj.magic ("discarded" : string) in (
+              tempMaybeString2 := __assign_821;
+              __assign_821
+            ) else let __assign_822 = Obj.magic (destination : string) in (
+              tempMaybeString2 := __assign_822;
+              __assign_822
             ));
-            let __assign_796 = Obj.magic (Backend_cpp_CppManagedRecordWrite.render (let __anon_797 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_797 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr receiver)));
-              ignore (HxAnon.set __anon_797 "receiverType" (Obj.repr (valueType (Obj.magic self) (Obj.magic receiver))));
-              ignore (HxAnon.set __anon_797 "name" (Obj.repr name));
-              ignore (HxAnon.set __anon_797 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-              ignore (HxAnon.set __anon_797 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
-              ignore (HxAnon.set __anon_797 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-              ignore (HxAnon.set __anon_797 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-              ignore (HxAnon.set __anon_797 "prefix" (Obj.repr (let __string_part_798 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_799 = HxString.toStdString (!tempMaybeString2) in let __string_part_800 = "_record_write_" in (__string_part_798 ^ __string_part_799) ^ __string_part_800)));
-              ignore (HxAnon.set __anon_797 "destination" (Obj.repr destination));
-              ignore (HxAnon.set __anon_797 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-              __anon_797
+            let __assign_823 = Obj.magic (Backend_cpp_CppManagedRecordWrite.render (let __anon_824 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_824 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr receiver)));
+              ignore (HxAnon.set __anon_824 "receiverType" (Obj.repr (valueType (Obj.magic self) (Obj.magic receiver))));
+              ignore (HxAnon.set __anon_824 "name" (Obj.repr name));
+              ignore (HxAnon.set __anon_824 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+              ignore (HxAnon.set __anon_824 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
+              ignore (HxAnon.set __anon_824 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+              ignore (HxAnon.set __anon_824 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+              ignore (HxAnon.set __anon_824 "prefix" (Obj.repr (let __string_part_825 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_826 = HxString.toStdString (!tempMaybeString2) in let __string_part_827 = "_record_write_" in (__string_part_825 ^ __string_part_826) ^ __string_part_827)));
+              ignore (HxAnon.set __anon_824 "destination" (Obj.repr destination));
+              ignore (HxAnon.set __anon_824 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+              __anon_824
             )) (indent : string)) in (
-              tempResult := __assign_796;
-              __assign_796
+              tempResult := __assign_823;
+              __assign_823
             )
           )
         )
@@ -3584,36 +3588,36 @@ and renderSelectedAssignment = fun self (target : HxExpr.hxexpr) (value : HxExpr
       ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic self : t).input) "owner"))) in if (match _g with
         | CallableBody _ -> 0
         | FieldInitializer _ -> 1) = 0 then let _g2 = Obj.magic (match _g with
-        | CallableBody __enum_param_801 -> __enum_param_801
-        | _ -> failwith "Unexpected enum parameter") in let selected = Obj.magic _g2 in let __assign_802 = Backend_cpp_CppManagedLocalAccess.allowsFinalFieldWrite (Obj.magic selected) (Obj.magic field__local) in (
-        tempBool := __assign_802;
-        __assign_802
-      ) else let __assign_803 = false in (
-        tempBool := __assign_803;
-        __assign_803
+        | CallableBody __enum_param_828 -> __enum_param_828
+        | _ -> failwith "Unexpected enum parameter") in let selected = Obj.magic _g2 in let __assign_829 = Backend_cpp_CppManagedLocalAccess.allowsFinalFieldWrite (Obj.magic selected) (Obj.magic field__local) in (
+        tempBool := __assign_829;
+        __assign_829
+      ) else let __assign_830 = false in (
+        tempBool := __assign_830;
+        __assign_830
       ));
       let tempMaybeString3 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_804 = Obj.magic ("discarded" : string) in (
-          tempMaybeString3 := __assign_804;
-          __assign_804
-        ) else let __assign_805 = Obj.magic (destination : string) in (
-          tempMaybeString3 := __assign_805;
-          __assign_805
+        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_831 = Obj.magic ("discarded" : string) in (
+          tempMaybeString3 := __assign_831;
+          __assign_831
+        ) else let __assign_832 = Obj.magic (destination : string) in (
+          tempMaybeString3 := __assign_832;
+          __assign_832
         ));
-        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedInstanceField.write (let __anon_806 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_806 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-          ignore (HxAnon.set __anon_806 "occurrence" (Obj.repr field__local));
-          ignore (HxAnon.set __anon_806 "member" (instanceMember (Obj.magic self) (Obj.magic field__local)));
-          ignore (HxAnon.set __anon_806 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-          ignore (HxAnon.set __anon_806 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
-          ignore (HxAnon.set __anon_806 "allowFinal" (HxRuntime.box_bool (!tempBool)));
-          ignore (HxAnon.set __anon_806 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-          ignore (HxAnon.set __anon_806 "prefix" (Obj.repr (let __string_part_807 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_808 = HxString.toStdString (!tempMaybeString3) in let __string_part_809 = "_field_" in (__string_part_807 ^ __string_part_808) ^ __string_part_809)));
-          ignore (HxAnon.set __anon_806 "destination" (Obj.repr destination));
-          ignore (HxAnon.set __anon_806 "compoundOp" (Obj.repr compoundOp));
-          ignore (HxAnon.set __anon_806 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
-          ignore (HxAnon.set __anon_806 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-          __anon_806
+        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedInstanceField.write (let __anon_833 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_833 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+          ignore (HxAnon.set __anon_833 "occurrence" (Obj.repr field__local));
+          ignore (HxAnon.set __anon_833 "member" (instanceMember (Obj.magic self) (Obj.magic field__local)));
+          ignore (HxAnon.set __anon_833 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+          ignore (HxAnon.set __anon_833 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
+          ignore (HxAnon.set __anon_833 "allowFinal" (HxRuntime.box_bool (!tempBool)));
+          ignore (HxAnon.set __anon_833 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+          ignore (HxAnon.set __anon_833 "prefix" (Obj.repr (let __string_part_834 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_835 = HxString.toStdString (!tempMaybeString3) in let __string_part_836 = "_field_" in (__string_part_834 ^ __string_part_835) ^ __string_part_836)));
+          ignore (HxAnon.set __anon_833 "destination" (Obj.repr destination));
+          ignore (HxAnon.set __anon_833 "compoundOp" (Obj.repr compoundOp));
+          ignore (HxAnon.set __anon_833 "renderReceiver" (Obj.repr (fun a0 a1 a2 -> renderInstanceReceiver self a0 a1 a2)));
+          ignore (HxAnon.set __anon_833 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+          __anon_833
         )) (indent : string))))
       )
     ) else ());
@@ -3621,49 +3625,49 @@ and renderSelectedAssignment = fun self (target : HxExpr.hxexpr) (value : HxExpr
       ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (Backend_cpp_CppManagedCompound.requireType (compoundOp : string) (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ())) (Obj.magic hx_type)) else ());
       ignore (if compoundOp == Obj.magic (HxRuntime.hx_null) && not (Backend_cpp_CppManagedValueTransfer.supports (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ())) (Obj.magic hx_type) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) then HxType.hx_throw_typed_rtti (Obj.repr "managed static assignment requires an explicit typed conversion") ["Dynamic"] else ());
       let member = (Backend_cpp_CppManagedStaticStorage.member (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics"))) (Obj.magic field__local) true : string) in let tempMaybeString4 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_810 = Obj.magic ("discarded" : string) in (
-          tempMaybeString4 := __assign_810;
-          __assign_810
-        ) else let __assign_811 = Obj.magic (destination : string) in (
-          tempMaybeString4 := __assign_811;
-          __assign_811
+        ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_837 = Obj.magic ("discarded" : string) in (
+          tempMaybeString4 := __assign_837;
+          __assign_837
+        ) else let __assign_838 = Obj.magic (destination : string) in (
+          tempMaybeString4 := __assign_838;
+          __assign_838
         ));
-        let prefix = let __string_part_812 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_813 = HxString.toStdString (!tempMaybeString4) in let __string_part_814 = "_static_" in (__string_part_812 ^ __string_part_813) ^ __string_part_814 in let selected = HxString.toStdString prefix ^ "selected" in let assigned = HxString.toStdString prefix ^ "assigned" in let lines = Obj.magic (let __represented_array_815 = HxArray.create () in let __represented_array_element_0_816 = HxString.toStdString indent ^ "{" in (
-          ignore (HxArray.push __represented_array_815 __represented_array_element_0_816);
-          let __represented_array_element_1_817 = let __string_part_818 = HxString.toStdString indent in let __string_part_819 = "  const auto " in let __string_part_820 = HxString.toStdString selected in let __string_part_821 = " = " in let __string_part_822 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_823 = ".requireStatic<" in let __string_part_824 = HxString.toStdString ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics")) : Backend_cpp_CppManagedStaticStorage.t).nativeName) in let __string_part_825 = ">();" in ((((((__string_part_818 ^ __string_part_819) ^ __string_part_820) ^ __string_part_821) ^ __string_part_822) ^ __string_part_823) ^ __string_part_824) ^ __string_part_825 in (
-            ignore (HxArray.push __represented_array_815 __represented_array_element_1_817);
-            let __represented_array_element_2_826 = let __string_part_827 = HxString.toStdString indent in let __string_part_828 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_829 = HxString.toStdString assigned in let __string_part_830 = "(" in let __string_part_831 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_832 = ");" in ((((__string_part_827 ^ __string_part_828) ^ __string_part_829) ^ __string_part_830) ^ __string_part_831) ^ __string_part_832 in (
-              ignore (HxArray.push __represented_array_815 __represented_array_element_2_826);
-              __represented_array_815
+        let prefix = let __string_part_839 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_840 = HxString.toStdString (!tempMaybeString4) in let __string_part_841 = "_static_" in (__string_part_839 ^ __string_part_840) ^ __string_part_841 in let selected = HxString.toStdString prefix ^ "selected" in let assigned = HxString.toStdString prefix ^ "assigned" in let lines = Obj.magic (let __represented_array_842 = HxArray.create () in let __represented_array_element_0_843 = HxString.toStdString indent ^ "{" in (
+          ignore (HxArray.push __represented_array_842 __represented_array_element_0_843);
+          let __represented_array_element_1_844 = let __string_part_845 = HxString.toStdString indent in let __string_part_846 = "  const auto " in let __string_part_847 = HxString.toStdString selected in let __string_part_848 = " = " in let __string_part_849 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_850 = ".requireStatic<" in let __string_part_851 = HxString.toStdString ((Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "statics")) : Backend_cpp_CppManagedStaticStorage.t).nativeName) in let __string_part_852 = ">();" in ((((((__string_part_845 ^ __string_part_846) ^ __string_part_847) ^ __string_part_848) ^ __string_part_849) ^ __string_part_850) ^ __string_part_851) ^ __string_part_852 in (
+            ignore (HxArray.push __represented_array_842 __represented_array_element_1_844);
+            let __represented_array_element_2_853 = let __string_part_854 = HxString.toStdString indent in let __string_part_855 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_856 = HxString.toStdString assigned in let __string_part_857 = "(" in let __string_part_858 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_859 = ");" in ((((__string_part_854 ^ __string_part_855) ^ __string_part_856) ^ __string_part_857) ^ __string_part_858) ^ __string_part_859 in (
+              ignore (HxArray.push __represented_array_842 __represented_array_element_2_853);
+              __represented_array_842
             )
           )
         )) in let before = HxString.toStdString prefix ^ "before" in (
-          ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (let read = ((HxString.toStdString selected ^ "->") ^ HxString.toStdString member) ^ ".read()" in let __array_receiver_833 = Obj.magic lines in let __array_arg_0_834 = (let __string_part_835 = HxString.toStdString indent in let __string_part_836 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_837 = HxString.toStdString before in let __string_part_838 = "(" in let __string_part_839 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_840 = ", " in let __string_part_841 = HxString.toStdString read in let __string_part_842 = ");" in ((((((__string_part_835 ^ __string_part_836) ^ __string_part_837) ^ __string_part_838) ^ __string_part_839) ^ __string_part_840) ^ __string_part_841) ^ __string_part_842 : string) in HxArray.push __array_receiver_833 __array_arg_0_834) else ());
+          ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (let read = ((HxString.toStdString selected ^ "->") ^ HxString.toStdString member) ^ ".read()" in let __array_receiver_860 = Obj.magic lines in let __array_arg_0_861 = (let __string_part_862 = HxString.toStdString indent in let __string_part_863 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_864 = HxString.toStdString before in let __string_part_865 = "(" in let __string_part_866 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_867 = ", " in let __string_part_868 = HxString.toStdString read in let __string_part_869 = ");" in ((((((__string_part_862 ^ __string_part_863) ^ __string_part_864) ^ __string_part_865) ^ __string_part_866) ^ __string_part_867) ^ __string_part_868) ^ __string_part_869 : string) in HxArray.push __array_receiver_860 __array_arg_0_861) else ());
           let _g = ref 0 in let _g1 = Obj.magic (render (Obj.magic self) (Obj.magic value) (assigned : string) (HxString.toStdString indent ^ "  " : string)) in (
-            ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_843 = _g1 in let __array_read_index_844 = !_g in HxArray.get (Obj.magic __array_read_receiver_843) __array_read_index_844 : string) in (
-              ignore (let __old_845 = !_g in let __new_846 = HxInt.add __old_845 1 in (
-                ignore (_g := __new_846);
-                __new_846
+            ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_870 = _g1 in let __array_read_index_871 = !_g in HxArray.get (Obj.magic __array_read_receiver_870) __array_read_index_871 : string) in (
+              ignore (let __old_872 = !_g in let __new_873 = HxInt.add __old_872 1 in (
+                ignore (_g := __new_873);
+                __new_873
               ));
-              let __array_receiver_847 = Obj.magic lines in let __array_arg_0_848 = (line : string) in HxArray.push __array_receiver_847 __array_arg_0_848
+              let __array_receiver_874 = Obj.magic lines in let __array_arg_0_875 = (line : string) in HxArray.push __array_receiver_874 __array_arg_0_875
             )) done);
-            ignore (if compoundOp == Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ())) (Obj.magic hx_type) (assigned : string) (HxString.toStdString indent ^ "  " : string) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_849 = _g1 in let __array_read_index_850 = !_g in HxArray.get (Obj.magic __array_read_receiver_849) __array_read_index_850 : string) in (
-              ignore (let __old_851 = !_g in let __new_852 = HxInt.add __old_851 1 in (
-                ignore (_g := __new_852);
-                __new_852
+            ignore (if compoundOp == Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ())) (Obj.magic hx_type) (assigned : string) (HxString.toStdString indent ^ "  " : string) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_876 = _g1 in let __array_read_index_877 = !_g in HxArray.get (Obj.magic __array_read_receiver_876) __array_read_index_877 : string) in (
+              ignore (let __old_878 = !_g in let __new_879 = HxInt.add __old_878 1 in (
+                ignore (_g := __new_879);
+                __new_879
               ));
-              let __array_receiver_853 = Obj.magic lines in let __array_arg_0_854 = (line : string) in HxArray.push __array_receiver_853 __array_arg_0_854
+              let __array_receiver_880 = Obj.magic lines in let __array_arg_0_881 = (line : string) in HxArray.push __array_receiver_880 __array_arg_0_881
             )) done) else ());
-            ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedCompound.compute (compoundOp : string) (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ())) (Obj.magic hx_type) (HxString.toStdString before ^ ".get()" : string) (HxString.toStdString assigned ^ ".get()" : string) (assigned : string) (HxString.toStdString prefix ^ "compound_" : string) (HxString.toStdString indent ^ "  " : string)) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_855 = _g1 in let __array_read_index_856 = !_g in HxArray.get (Obj.magic __array_read_receiver_855) __array_read_index_856 : string) in (
-              ignore (let __old_857 = !_g in let __new_858 = HxInt.add __old_857 1 in (
-                ignore (_g := __new_858);
-                __new_858
+            ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedCompound.compute (compoundOp : string) (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic field__local) ())) (Obj.magic hx_type) (HxString.toStdString before ^ ".get()" : string) (HxString.toStdString assigned ^ ".get()" : string) (assigned : string) (HxString.toStdString prefix ^ "compound_" : string) (HxString.toStdString indent ^ "  " : string)) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_882 = _g1 in let __array_read_index_883 = !_g in HxArray.get (Obj.magic __array_read_receiver_882) __array_read_index_883 : string) in (
+              ignore (let __old_884 = !_g in let __new_885 = HxInt.add __old_884 1 in (
+                ignore (_g := __new_885);
+                __new_885
               ));
-              let __array_receiver_859 = Obj.magic lines in let __array_arg_0_860 = (line : string) in HxArray.push __array_receiver_859 __array_arg_0_860
+              let __array_receiver_886 = Obj.magic lines in let __array_arg_0_887 = (line : string) in HxArray.push __array_receiver_886 __array_arg_0_887
             )) done) else ());
-            ignore (let __array_receiver_861 = Obj.magic lines in let __array_arg_0_862 = (((((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString selected) ^ "->") ^ HxString.toStdString member) ^ ".write(") ^ HxString.toStdString assigned) ^ ".get());" : string) in HxArray.push __array_receiver_861 __array_arg_0_862);
-            ignore (if destination != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_863 = Obj.magic lines in let __array_arg_0_864 = (((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString destination) ^ ".set(") ^ HxString.toStdString assigned) ^ ".get());" : string) in HxArray.push __array_receiver_863 __array_arg_0_864) else ());
-            ignore (let __array_receiver_865 = Obj.magic lines in let __array_arg_0_866 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_865 __array_arg_0_866);
+            ignore (let __array_receiver_888 = Obj.magic lines in let __array_arg_0_889 = (((((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString selected) ^ "->") ^ HxString.toStdString member) ^ ".write(") ^ HxString.toStdString assigned) ^ ".get());" : string) in HxArray.push __array_receiver_888 __array_arg_0_889);
+            ignore (if destination != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_890 = Obj.magic lines in let __array_arg_0_891 = (((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString destination) ^ ".set(") ^ HxString.toStdString assigned) ^ ".get());" : string) in HxArray.push __array_receiver_890 __array_arg_0_891) else ());
+            ignore (let __array_receiver_892 = Obj.magic lines in let __array_arg_0_893 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_892 __array_arg_0_893);
             lines
           )
         )
@@ -3671,24 +3675,24 @@ and renderSelectedAssignment = fun self (target : HxExpr.hxexpr) (value : HxExpr
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_867 -> (Obj.obj __ret_867 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_894 -> (Obj.obj __ret_894 : string HxArray.t) : string HxArray.t)
 and renderAssignment = fun self (binding : TyLocalBinding.t) (value : HxExpr.hxexpr) (destination : string) (indent : string) (compoundOp : string) -> let sourceType = Obj.magic (valueType (Obj.magic self) (Obj.magic value)) in (
   ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (Backend_cpp_CppManagedCompound.requireType (compoundOp : string) (Obj.magic (applicationType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic sourceType)) else ());
   ignore (if compoundOp == Obj.magic (HxRuntime.hx_null) && not (Backend_cpp_CppManagedValueTransfer.supports (Obj.magic (applicationType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic sourceType) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) then HxType.hx_throw_typed_rtti (Obj.repr "managed assignment requires an explicit typed conversion") ["Dynamic"] else ());
   let place = Obj.magic (Backend_cpp_CppManagedExpressionLocals.place (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic binding)) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_868 = Obj.magic ("discarded" : string) in (
-      tempMaybeString := __assign_868;
-      __assign_868
-    ) else let __assign_869 = Obj.magic (destination : string) in (
-      tempMaybeString := __assign_869;
-      __assign_869
+    ignore (if destination == Obj.magic (HxRuntime.hx_null) then let __assign_895 = Obj.magic ("discarded" : string) in (
+      tempMaybeString := __assign_895;
+      __assign_895
+    ) else let __assign_896 = Obj.magic (destination : string) in (
+      tempMaybeString := __assign_896;
+      __assign_896
     ));
-    let prefix = let __string_part_870 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_871 = HxString.toStdString (!tempMaybeString) in let __string_part_872 = "_" in (__string_part_870 ^ __string_part_871) ^ __string_part_872 in let selected = HxString.toStdString prefix ^ "selected" in let assigned = HxString.toStdString prefix ^ "assigned" in let lines = Obj.magic (let __represented_array_873 = HxArray.create () in let __represented_array_element_0_874 = HxString.toStdString indent ^ "{" in (
-      ignore (HxArray.push __represented_array_873 __represented_array_element_0_874);
-      __represented_array_873
+    let prefix = let __string_part_897 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_898 = HxString.toStdString (!tempMaybeString) in let __string_part_899 = "_" in (__string_part_897 ^ __string_part_898) ^ __string_part_899 in let selected = HxString.toStdString prefix ^ "selected" in let assigned = HxString.toStdString prefix ^ "assigned" in let lines = Obj.magic (let __represented_array_900 = HxArray.create () in let __represented_array_element_0_901 = HxString.toStdString indent ^ "{" in (
+      ignore (HxArray.push __represented_array_900 __represented_array_element_0_901);
+      __represented_array_900
     )) in (
       ignore (match place with
-        | Backend_cpp_CppManagedPlace.Cell _p0 -> ignore (let _g = (_p0 : string) in let reference = (_g : string) in let __array_receiver_875 = Obj.magic lines in let __array_arg_0_876 = (let __string_part_877 = HxString.toStdString indent in let __string_part_878 = "  hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_879 = HxString.toStdString selected in let __string_part_880 = "(" in let __string_part_881 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_882 = ", " in let __string_part_883 = HxString.toStdString reference in let __string_part_884 = ");" in ((((((__string_part_877 ^ __string_part_878) ^ __string_part_879) ^ __string_part_880) ^ __string_part_881) ^ __string_part_882) ^ __string_part_883) ^ __string_part_884 : string) in HxArray.push __array_receiver_875 __array_arg_0_876)
+        | Backend_cpp_CppManagedPlace.Cell _p0 -> ignore (let _g = (_p0 : string) in let reference = (_g : string) in let __array_receiver_902 = Obj.magic lines in let __array_arg_0_903 = (let __string_part_904 = HxString.toStdString indent in let __string_part_905 = "  hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_906 = HxString.toStdString selected in let __string_part_907 = "(" in let __string_part_908 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_909 = ", " in let __string_part_910 = HxString.toStdString reference in let __string_part_911 = ");" in ((((((__string_part_904 ^ __string_part_905) ^ __string_part_906) ^ __string_part_907) ^ __string_part_908) ^ __string_part_909) ^ __string_part_910) ^ __string_part_911 : string) in HxArray.push __array_receiver_902 __array_arg_0_903)
         | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> ignore ((
           ignore _p0;
           ()
@@ -3698,69 +3702,69 @@ and renderAssignment = fun self (binding : TyLocalBinding.t) (value : HxExpr.hxe
           ignore _p1;
           ()
         )));
-      ignore (let __array_receiver_885 = Obj.magic lines in let __array_arg_0_886 = (let __string_part_887 = HxString.toStdString indent in let __string_part_888 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_889 = HxString.toStdString assigned in let __string_part_890 = "(" in let __string_part_891 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_892 = ");" in ((((__string_part_887 ^ __string_part_888) ^ __string_part_889) ^ __string_part_890) ^ __string_part_891) ^ __string_part_892 : string) in HxArray.push __array_receiver_885 __array_arg_0_886);
+      ignore (let __array_receiver_912 = Obj.magic lines in let __array_arg_0_913 = (let __string_part_914 = HxString.toStdString indent in let __string_part_915 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_916 = HxString.toStdString assigned in let __string_part_917 = "(" in let __string_part_918 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_919 = ");" in ((((__string_part_914 ^ __string_part_915) ^ __string_part_916) ^ __string_part_917) ^ __string_part_918) ^ __string_part_919 : string) in HxArray.push __array_receiver_912 __array_arg_0_913);
       let before = HxString.toStdString prefix ^ "before" in (
         ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (let tempString = ref (HxString.hx_null_string : string) in (
           ignore (match place with
             | Backend_cpp_CppManagedPlace.Cell _p0 -> (
               ignore _p0;
-              let __assign_893 = (HxString.toStdString selected ^ ".get()->read()" : string) in (
-                tempString := __assign_893;
-                __assign_893
+              let __assign_920 = (HxString.toStdString selected ^ ".get()->read()" : string) in (
+                tempString := __assign_920;
+                __assign_920
               )
             )
-            | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_894 = (HxString.toStdString root ^ ".get()" : string) in (
-              tempString := __assign_894;
-              __assign_894
+            | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_921 = (HxString.toStdString root ^ ".get()" : string) in (
+              tempString := __assign_921;
+              __assign_921
             )
-            | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_895 = (Backend_cpp_CppManagedLeaf.box (Obj.magic hx_type) (symbol : string) : string) in (
-              tempString := __assign_895;
-              __assign_895
+            | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_922 = (Backend_cpp_CppManagedLeaf.box (Obj.magic hx_type) (symbol : string) : string) in (
+              tempString := __assign_922;
+              __assign_922
             ));
-          let read = (!tempString : string) in let __array_receiver_896 = Obj.magic lines in let __array_arg_0_897 = (let __string_part_898 = HxString.toStdString indent in let __string_part_899 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_900 = HxString.toStdString before in let __string_part_901 = "(" in let __string_part_902 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_903 = ", " in let __string_part_904 = HxString.toStdString read in let __string_part_905 = ");" in ((((((__string_part_898 ^ __string_part_899) ^ __string_part_900) ^ __string_part_901) ^ __string_part_902) ^ __string_part_903) ^ __string_part_904) ^ __string_part_905 : string) in HxArray.push __array_receiver_896 __array_arg_0_897
+          let read = (!tempString : string) in let __array_receiver_923 = Obj.magic lines in let __array_arg_0_924 = (let __string_part_925 = HxString.toStdString indent in let __string_part_926 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_927 = HxString.toStdString before in let __string_part_928 = "(" in let __string_part_929 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_930 = ", " in let __string_part_931 = HxString.toStdString read in let __string_part_932 = ");" in ((((((__string_part_925 ^ __string_part_926) ^ __string_part_927) ^ __string_part_928) ^ __string_part_929) ^ __string_part_930) ^ __string_part_931) ^ __string_part_932 : string) in HxArray.push __array_receiver_923 __array_arg_0_924
         )) else ());
         let _g = ref 0 in let _g1 = Obj.magic (render (Obj.magic self) (Obj.magic value) (assigned : string) (HxString.toStdString indent ^ "  " : string)) in (
-          ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_906 = _g1 in let __array_read_index_907 = !_g in HxArray.get (Obj.magic __array_read_receiver_906) __array_read_index_907 : string) in (
-            ignore (let __old_908 = !_g in let __new_909 = HxInt.add __old_908 1 in (
-              ignore (_g := __new_909);
-              __new_909
+          ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_933 = _g1 in let __array_read_index_934 = !_g in HxArray.get (Obj.magic __array_read_receiver_933) __array_read_index_934 : string) in (
+            ignore (let __old_935 = !_g in let __new_936 = HxInt.add __old_935 1 in (
+              ignore (_g := __new_936);
+              __new_936
             ));
-            let __array_receiver_910 = Obj.magic lines in let __array_arg_0_911 = (line : string) in HxArray.push __array_receiver_910 __array_arg_0_911
+            let __array_receiver_937 = Obj.magic lines in let __array_arg_0_938 = (line : string) in HxArray.push __array_receiver_937 __array_arg_0_938
           )) done);
-          ignore (if compoundOp == Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic (applicationType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic sourceType) (assigned : string) (HxString.toStdString indent ^ "  " : string) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_912 = _g1 in let __array_read_index_913 = !_g in HxArray.get (Obj.magic __array_read_receiver_912) __array_read_index_913 : string) in (
-            ignore (let __old_914 = !_g in let __new_915 = HxInt.add __old_914 1 in (
-              ignore (_g := __new_915);
-              __new_915
+          ignore (if compoundOp == Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic (applicationType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic sourceType) (assigned : string) (HxString.toStdString indent ^ "  " : string) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_939 = _g1 in let __array_read_index_940 = !_g in HxArray.get (Obj.magic __array_read_receiver_939) __array_read_index_940 : string) in (
+            ignore (let __old_941 = !_g in let __new_942 = HxInt.add __old_941 1 in (
+              ignore (_g := __new_942);
+              __new_942
             ));
-            let __array_receiver_916 = Obj.magic lines in let __array_arg_0_917 = (line : string) in HxArray.push __array_receiver_916 __array_arg_0_917
+            let __array_receiver_943 = Obj.magic lines in let __array_arg_0_944 = (line : string) in HxArray.push __array_receiver_943 __array_arg_0_944
           )) done) else ());
-          ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedCompound.compute (compoundOp : string) (Obj.magic (applicationType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic sourceType) (HxString.toStdString before ^ ".get()" : string) (HxString.toStdString assigned ^ ".get()" : string) (assigned : string) (HxString.toStdString prefix ^ "compound_" : string) (HxString.toStdString indent ^ "  " : string)) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_918 = _g1 in let __array_read_index_919 = !_g in HxArray.get (Obj.magic __array_read_receiver_918) __array_read_index_919 : string) in (
-            ignore (let __old_920 = !_g in let __new_921 = HxInt.add __old_920 1 in (
-              ignore (_g := __new_921);
-              __new_921
+          ignore (if compoundOp != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedCompound.compute (compoundOp : string) (Obj.magic (applicationType (Obj.magic self) (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())))) (Obj.magic sourceType) (HxString.toStdString before ^ ".get()" : string) (HxString.toStdString assigned ^ ".get()" : string) (assigned : string) (HxString.toStdString prefix ^ "compound_" : string) (HxString.toStdString indent ^ "  " : string)) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_945 = _g1 in let __array_read_index_946 = !_g in HxArray.get (Obj.magic __array_read_receiver_945) __array_read_index_946 : string) in (
+            ignore (let __old_947 = !_g in let __new_948 = HxInt.add __old_947 1 in (
+              ignore (_g := __new_948);
+              __new_948
             ));
-            let __array_receiver_922 = Obj.magic lines in let __array_arg_0_923 = (line : string) in HxArray.push __array_receiver_922 __array_arg_0_923
+            let __array_receiver_949 = Obj.magic lines in let __array_arg_0_950 = (line : string) in HxArray.push __array_receiver_949 __array_arg_0_950
           )) done) else ());
           let tempRight = ref (HxString.hx_null_string : string) in (
             ignore (match place with
               | Backend_cpp_CppManagedPlace.Cell _p0 -> (
                 ignore _p0;
-                let __assign_924 = ((HxString.toStdString selected ^ ".get()->write(") ^ HxString.toStdString assigned) ^ ".get());" in (
-                  tempRight := __assign_924;
-                  __assign_924
+                let __assign_951 = ((HxString.toStdString selected ^ ".get()->write(") ^ HxString.toStdString assigned) ^ ".get());" in (
+                  tempRight := __assign_951;
+                  __assign_951
                 )
               )
-              | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_925 = ((HxString.toStdString root ^ ".set(") ^ HxString.toStdString assigned) ^ ".get());" in (
-                tempRight := __assign_925;
-                __assign_925
+              | Backend_cpp_CppManagedPlace.LocalRoot _p0 -> let _g = (_p0 : string) in let root = (_g : string) in let __assign_952 = ((HxString.toStdString root ^ ".set(") ^ HxString.toStdString assigned) ^ ".get());" in (
+                tempRight := __assign_952;
+                __assign_952
               )
-              | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_926 = let __string_part_927 = HxString.toStdString symbol in let __string_part_928 = " = " in let __string_part_929 = HxString.toStdString (Backend_cpp_CppManagedLeaf.read (Obj.magic hx_type) (HxString.toStdString assigned ^ ".get()" : string)) in let __string_part_930 = ";" in ((__string_part_927 ^ __string_part_928) ^ __string_part_929) ^ __string_part_930 in (
-                tempRight := __assign_926;
-                __assign_926
+              | Backend_cpp_CppManagedPlace.DirectLeaf (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let symbol = (_g : string) in let hx_type = Obj.magic _g1 in let __assign_953 = let __string_part_954 = HxString.toStdString symbol in let __string_part_955 = " = " in let __string_part_956 = HxString.toStdString (Backend_cpp_CppManagedLeaf.read (Obj.magic hx_type) (HxString.toStdString assigned ^ ".get()" : string)) in let __string_part_957 = ";" in ((__string_part_954 ^ __string_part_955) ^ __string_part_956) ^ __string_part_957 in (
+                tempRight := __assign_953;
+                __assign_953
               ));
-            ignore (let __array_receiver_931 = Obj.magic lines in let __array_arg_0_932 = ((HxString.toStdString indent ^ "  ") ^ HxString.toStdString (!tempRight) : string) in HxArray.push __array_receiver_931 __array_arg_0_932);
-            ignore (if destination != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_933 = Obj.magic lines in let __array_arg_0_934 = (((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString destination) ^ ".set(") ^ HxString.toStdString assigned) ^ ".get());" : string) in HxArray.push __array_receiver_933 __array_arg_0_934) else ());
-            ignore (let __array_receiver_935 = Obj.magic lines in let __array_arg_0_936 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_935 __array_arg_0_936);
+            ignore (let __array_receiver_958 = Obj.magic lines in let __array_arg_0_959 = ((HxString.toStdString indent ^ "  ") ^ HxString.toStdString (!tempRight) : string) in HxArray.push __array_receiver_958 __array_arg_0_959);
+            ignore (if destination != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_960 = Obj.magic lines in let __array_arg_0_961 = (((((HxString.toStdString indent ^ "  ") ^ HxString.toStdString destination) ^ ".set(") ^ HxString.toStdString assigned) ^ ".get());" : string) in HxArray.push __array_receiver_960 __array_arg_0_961) else ());
+            ignore (let __array_receiver_962 = Obj.magic lines in let __array_arg_0_963 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_962 __array_arg_0_963);
             lines
           )
         )
@@ -3769,43 +3773,43 @@ and renderAssignment = fun self (binding : TyLocalBinding.t) (value : HxExpr.hxe
   )
 )
 
-let renderSwitch = fun self (value : HxExpr.hxexpr) (patterns : HxSwitchPattern.hxswitchpattern HxArray.t) (indent : string) (renderBody : int -> string -> string HxArray.t) -> Backend_cpp_CppManagedSwitch.render (let __anon_43 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_43 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-  ignore (HxAnon.set __anon_43 "type" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
-  ignore (HxAnon.set __anon_43 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-  ignore (HxAnon.set __anon_43 "patterns" (Obj.repr patterns));
-  ignore (HxAnon.set __anon_43 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-  ignore (HxAnon.set __anon_43 "prefix" (Obj.repr (let __string_part_44 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_45 = "switch_" in __string_part_44 ^ __string_part_45)));
-  ignore (HxAnon.set __anon_43 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-  ignore (HxAnon.set __anon_43 "renderBody" (Obj.repr renderBody));
-  __anon_43
+let renderSwitch = fun self (value : HxExpr.hxexpr) (patterns : HxSwitchPattern.hxswitchpattern HxArray.t) (indent : string) (renderBody : int -> string -> string HxArray.t) -> Backend_cpp_CppManagedSwitch.render (let __anon_46 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_46 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+  ignore (HxAnon.set __anon_46 "type" (Obj.repr (valueType (Obj.magic self) (Obj.magic value))));
+  ignore (HxAnon.set __anon_46 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+  ignore (HxAnon.set __anon_46 "patterns" (Obj.repr patterns));
+  ignore (HxAnon.set __anon_46 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+  ignore (HxAnon.set __anon_46 "prefix" (Obj.repr (let __string_part_47 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_48 = "switch_" in __string_part_47 ^ __string_part_48)));
+  ignore (HxAnon.set __anon_46 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+  ignore (HxAnon.set __anon_46 "renderBody" (Obj.repr renderBody));
+  __anon_46
 )) (indent : string)
 
-let renderPatternAttempts = fun self (source : HxExpr.hxexpr) (indent : string) (body : int -> string -> string HxArray.t) -> let _gthis = Obj.magic self in Backend_cpp_CppManagedGuardedSwitch.render (let __anon_46 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_46 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr source)));
-  ignore (HxAnon.set __anon_46 "locals" (Obj.repr ((Obj.magic self : t).locals)));
-  ignore (HxAnon.set __anon_46 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-  ignore (HxAnon.set __anon_46 "prefix" (Obj.repr (let __string_part_47 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_48 = "pattern_" in __string_part_47 ^ __string_part_48)));
-  ignore (HxAnon.set __anon_46 "requireExpression" (Obj.repr (fun a0 -> requireExpression self a0)));
-  ignore (HxAnon.set __anon_46 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-  ignore (HxAnon.set __anon_46 "condition" (Obj.repr (fun value -> renderControlValue (Obj.magic _gthis) (Obj.magic value) ("bool" : string))));
-  ignore (HxAnon.set __anon_46 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
-  ignore (HxAnon.set __anon_46 "namedPattern" (Obj.repr (fun pattern -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedNamedPattern.t) in (
+let renderPatternAttempts = fun self (source : HxExpr.hxexpr) (indent : string) (body : int -> string -> string HxArray.t) -> let _gthis = Obj.magic self in Backend_cpp_CppManagedGuardedSwitch.render (let __anon_49 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_49 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr source)));
+  ignore (HxAnon.set __anon_49 "locals" (Obj.repr ((Obj.magic self : t).locals)));
+  ignore (HxAnon.set __anon_49 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+  ignore (HxAnon.set __anon_49 "prefix" (Obj.repr (let __string_part_50 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_51 = "pattern_" in __string_part_50 ^ __string_part_51)));
+  ignore (HxAnon.set __anon_49 "requireExpression" (Obj.repr (fun a0 -> requireExpression self a0)));
+  ignore (HxAnon.set __anon_49 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+  ignore (HxAnon.set __anon_49 "condition" (Obj.repr (fun value -> renderControlValue (Obj.magic _gthis) (Obj.magic value) ("bool" : string))));
+  ignore (HxAnon.set __anon_49 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
+  ignore (HxAnon.set __anon_49 "namedPattern" (Obj.repr (fun pattern -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedNamedPattern.t) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedExpressionOwner" (HxAnon.get ((Obj.magic _gthis : t).input) "owner"))) in match _g with
-      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let access2 = Obj.magic _g2 in let __assign_49 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.namedPattern (Obj.magic access2) (Obj.magic pattern))) in (
-        tempResult := __assign_49;
-        __assign_49
+      | CallableBody _p0 -> let _g2 = Obj.magic _p0 in let access2 = Obj.magic _g2 in let __assign_52 = Obj.magic (Obj.magic (Backend_cpp_CppManagedLocalAccess.namedPattern (Obj.magic access2) (Obj.magic pattern))) in (
+        tempResult := __assign_52;
+        __assign_52
       )
-      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_50 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findNamedPattern (Obj.magic projection) (Obj.magic pattern))) in (
-        tempResult := __assign_50;
-        __assign_50
+      | FieldInitializer _p0 -> let _g2 = Obj.magic _p0 in let projection = Obj.magic _g2 in let __assign_53 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findNamedPattern (Obj.magic projection) (Obj.magic pattern))) in (
+        tempResult := __assign_53;
+        __assign_53
       ));
     !tempResult
   ))));
-  ignore (HxAnon.set __anon_46 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-  ignore (HxAnon.set __anon_46 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-  ignore (HxAnon.set __anon_46 "body" (Obj.repr body));
-  __anon_46
+  ignore (HxAnon.set __anon_49 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+  ignore (HxAnon.set __anon_49 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+  ignore (HxAnon.set __anon_49 "body" (Obj.repr body));
+  __anon_49
 )) (indent : string)
 
 let renderFor = fun self (binding : HxForBinding.hxforbinding) (iterable : HxExpr.hxexpr) (indent : string) (renderBody : string -> string HxArray.t) -> (try (
@@ -3816,7 +3820,7 @@ let renderFor = fun self (binding : HxForBinding.hxforbinding) (iterable : HxExp
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -3831,7 +3835,7 @@ let renderFor = fun self (binding : HxForBinding.hxforbinding) (iterable : HxExp
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -3858,100 +3862,100 @@ let renderFor = fun self (binding : HxForBinding.hxforbinding) (iterable : HxExp
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 32 then let _g = Obj.magic (match iterable with
-    | HxExpr.ERange (__enum_param_54, _) -> __enum_param_54
+    | HxExpr.ERange (__enum_param_57, _) -> __enum_param_57
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match iterable with
-    | HxExpr.ERange (_, __enum_param_55) -> __enum_param_55
+    | HxExpr.ERange (_, __enum_param_58) -> __enum_param_58
     | _ -> failwith "Unexpected enum parameter") in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in (
-    ignore (if (let __string_eq_left_56 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic start))) () in let __string_eq_right_57 = "primitive:Int" in not (HxString.equals __string_eq_left_56 __string_eq_right_57)) || (let __string_eq_left_58 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic hx_end))) () in let __string_eq_right_59 = "primitive:Int" in not (HxString.equals __string_eq_left_58 __string_eq_right_59)) then HxType.hx_throw_typed_rtti (Obj.repr "managed range requires complete integer bounds") ["Dynamic"] else ());
-    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedRangeIteration.render (let __anon_60 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_60 "access" (Obj.repr (get_access (Obj.magic self) ())));
-      ignore (HxAnon.set __anon_60 "binding" (HxEnum.box_if_needed "HxForBinding" (Obj.repr binding)));
-      ignore (HxAnon.set __anon_60 "iterable" (HxEnum.box_if_needed "HxExpr" (Obj.repr iterable)));
-      ignore (HxAnon.set __anon_60 "start" (HxEnum.box_if_needed "HxExpr" (Obj.repr start)));
-      ignore (HxAnon.set __anon_60 "end" (HxEnum.box_if_needed "HxExpr" (Obj.repr hx_end)));
-      ignore (HxAnon.set __anon_60 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-      ignore (HxAnon.set __anon_60 "prefix" (Obj.repr (let __string_part_61 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_62 = "range_" in __string_part_61 ^ __string_part_62)));
-      ignore (HxAnon.set __anon_60 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-      ignore (HxAnon.set __anon_60 "renderBody" (Obj.repr renderBody));
-      __anon_60
+    ignore (if (let __string_eq_left_59 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic start))) () in let __string_eq_right_60 = "primitive:Int" in not (HxString.equals __string_eq_left_59 __string_eq_right_60)) || (let __string_eq_left_61 = TyType.getSemanticKey (Obj.magic (valueType (Obj.magic self) (Obj.magic hx_end))) () in let __string_eq_right_62 = "primitive:Int" in not (HxString.equals __string_eq_left_61 __string_eq_right_62)) then HxType.hx_throw_typed_rtti (Obj.repr "managed range requires complete integer bounds") ["Dynamic"] else ());
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedRangeIteration.render (let __anon_63 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_63 "access" (Obj.repr (get_access (Obj.magic self) ())));
+      ignore (HxAnon.set __anon_63 "binding" (HxEnum.box_if_needed "HxForBinding" (Obj.repr binding)));
+      ignore (HxAnon.set __anon_63 "iterable" (HxEnum.box_if_needed "HxExpr" (Obj.repr iterable)));
+      ignore (HxAnon.set __anon_63 "start" (HxEnum.box_if_needed "HxExpr" (Obj.repr start)));
+      ignore (HxAnon.set __anon_63 "end" (HxEnum.box_if_needed "HxExpr" (Obj.repr hx_end)));
+      ignore (HxAnon.set __anon_63 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+      ignore (HxAnon.set __anon_63 "prefix" (Obj.repr (let __string_part_64 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_65 = "range_" in __string_part_64 ^ __string_part_65)));
+      ignore (HxAnon.set __anon_63 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+      ignore (HxAnon.set __anon_63 "renderBody" (Obj.repr renderBody));
+      __anon_63
     )) (indent : string))))
   ) else ignore ());
-  Backend_cpp_CppManagedArrayIteration.render (let __anon_63 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_63 "access" (Obj.repr (get_access (Obj.magic self) ())));
-    ignore (HxAnon.set __anon_63 "binding" (HxEnum.box_if_needed "HxForBinding" (Obj.repr binding)));
-    ignore (HxAnon.set __anon_63 "iterable" (HxEnum.box_if_needed "HxExpr" (Obj.repr iterable)));
-    ignore (HxAnon.set __anon_63 "type" (Obj.repr (valueType (Obj.magic self) (Obj.magic iterable))));
-    ignore (HxAnon.set __anon_63 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-    ignore (HxAnon.set __anon_63 "prefix" (Obj.repr (let __string_part_64 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_65 = "loop_" in __string_part_64 ^ __string_part_65)));
-    ignore (HxAnon.set __anon_63 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-    ignore (HxAnon.set __anon_63 "renderBody" (Obj.repr renderBody));
-    __anon_63
+  Backend_cpp_CppManagedArrayIteration.render (let __anon_66 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_66 "access" (Obj.repr (get_access (Obj.magic self) ())));
+    ignore (HxAnon.set __anon_66 "binding" (HxEnum.box_if_needed "HxForBinding" (Obj.repr binding)));
+    ignore (HxAnon.set __anon_66 "iterable" (HxEnum.box_if_needed "HxExpr" (Obj.repr iterable)));
+    ignore (HxAnon.set __anon_66 "type" (Obj.repr (valueType (Obj.magic self) (Obj.magic iterable))));
+    ignore (HxAnon.set __anon_66 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+    ignore (HxAnon.set __anon_66 "prefix" (Obj.repr (let __string_part_67 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_68 = "loop_" in __string_part_67 ^ __string_part_68)));
+    ignore (HxAnon.set __anon_66 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+    ignore (HxAnon.set __anon_66 "renderBody" (Obj.repr renderBody));
+    __anon_66
   )) (indent : string)
 ) with
-  | HxRuntime.Hx_return __ret_66 -> (Obj.obj __ret_66 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_69 -> (Obj.obj __ret_69 : string HxArray.t) : string HxArray.t)
 
 let renderTransfer = fun self (value : HxExpr.hxexpr) (target : TyType.t) (destination : string) (indent : string) -> (try (
   ignore (if acceptsStoredTransfer (Obj.magic self) (Obj.magic value) (Obj.magic target) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (render (Obj.magic self) (Obj.magic value) (destination : string) (indent : string)))) else ());
   let source = Obj.magic (valueType (Obj.magic self) (Obj.magic value)) in (
-    ignore (if Backend_cpp_CppManagedValueTransfer.needsConversion (Obj.magic target) (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_73 = Obj.magic (render (Obj.magic self) (Obj.magic value) (destination : string) (indent : string)) in let __array_arg_0_74 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic target) (Obj.magic source) (destination : string) (indent : string) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) in HxArray.concat __array_receiver_73 __array_arg_0_74))) else ());
-    ignore (if Backend_cpp_CppManagedArrayRecovery.selects (Obj.magic target) (Obj.magic source) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayRecovery.render (let __anon_75 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_75 "target" (Obj.repr target));
-      ignore (HxAnon.set __anon_75 "source" (Obj.repr source));
-      ignore (HxAnon.set __anon_75 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-      ignore (HxAnon.set __anon_75 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-      ignore (HxAnon.set __anon_75 "destination" (Obj.repr destination));
-      ignore (HxAnon.set __anon_75 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-      __anon_75
+    ignore (if Backend_cpp_CppManagedValueTransfer.needsConversion (Obj.magic target) (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_79 = Obj.magic (render (Obj.magic self) (Obj.magic value) (destination : string) (indent : string)) in let __array_arg_0_80 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic target) (Obj.magic source) (destination : string) (indent : string) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) in HxArray.concat __array_receiver_79 __array_arg_0_80))) else ());
+    ignore (if Backend_cpp_CppManagedArrayRecovery.selects (Obj.magic target) (Obj.magic source) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedArrayRecovery.render (let __anon_81 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_81 "target" (Obj.repr target));
+      ignore (HxAnon.set __anon_81 "source" (Obj.repr source));
+      ignore (HxAnon.set __anon_81 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+      ignore (HxAnon.set __anon_81 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+      ignore (HxAnon.set __anon_81 "destination" (Obj.repr destination));
+      ignore (HxAnon.set __anon_81 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+      __anon_81
     )) (indent : string)))) else ());
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_76 = "managed value requires an explicit typed conversion: " in let __string_part_77 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_78 = " -> " in let __string_part_79 = HxString.toStdString (TyType.getSemanticKey (Obj.magic target) ()) in ((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79)) ["Dynamic"]
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_82 = "managed value requires an explicit typed conversion: " in let __string_part_83 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_84 = " -> " in let __string_part_85 = HxString.toStdString (TyType.getSemanticKey (Obj.magic target) ()) in ((__string_part_82 ^ __string_part_83) ^ __string_part_84) ^ __string_part_85)) ["Dynamic"]
   )
 ) with
-  | HxRuntime.Hx_return __ret_80 -> (Obj.obj __ret_80 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_86 -> (Obj.obj __ret_86 : string HxArray.t) : string HxArray.t)
 
-let renderRootedReturn = fun self (value : HxExpr.hxexpr) (destination : string) (indent : string) -> let abi = Obj.magic ((Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) (Obj.magic ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).owner))) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi) in (
-  ignore (if let __enum_eq_left_67 = (Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).result in let __enum_eq_right_68 = Backend_cpp_CppManagedClosureAbi.RootedResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_67) != HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_68) then HxType.hx_throw_typed_rtti (Obj.repr "managed rooted return requires an explicit typed conversion") ["Dynamic"] else ());
+let renderRootedReturn = fun self (value : HxExpr.hxexpr) (destination : string) (indent : string) -> let abi = Obj.magic ((Obj.magic (let __typed_function_70 = (Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) in let __typed_argument_71 = Obj.magic ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).owner) in (let __callable_raw_72 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi) in (
+  ignore (if let __enum_eq_left_73 = (Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).result in let __enum_eq_right_74 = Backend_cpp_CppManagedClosureAbi.RootedResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_73) != HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_74) then HxType.hx_throw_typed_rtti (Obj.repr "managed rooted return requires an explicit typed conversion") ["Dynamic"] else ());
   renderTransfer (Obj.magic self) (Obj.magic value) (Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).signature)) ())) (destination : string) (indent : string)
 )
 
-let renderDirectReturn = fun self (value : HxExpr.hxexpr) (nativeType : string) (indent : string) -> let functionPlan = Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) (Obj.magic ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).owner))) in let abi = Obj.magic ((Obj.magic functionPlan : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi) in let hx_type = Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).signature)) ()) in let source = Obj.magic (valueType (Obj.magic self) (Obj.magic value)) in (
-  ignore (if (let __enum_eq_left_81 = (Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).result in let __enum_eq_right_82 = Backend_cpp_CppManagedClosureAbi.DirectResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_81) != HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_82)) || (let __string_eq_left_83 = nativeType in let __string_eq_right_84 = Backend_cpp_CppManagedClosureAbi.nativeReturnType (Obj.magic abi) () in not (HxString.equals __string_eq_left_83 __string_eq_right_84)) || not (Backend_cpp_CppManagedValueTransfer.supports (Obj.magic hx_type) (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_85 = "managed direct return requires its exact typed transport: owner=" in let __string_part_86 = HxString.toStdString ((Obj.magic ((Obj.magic functionPlan : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).identity) in let __string_part_87 = " source=" in let __string_part_88 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_89 = " target=" in let __string_part_90 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in let __string_part_91 = " native=" in let __string_part_92 = HxString.toStdString nativeType in let __string_part_93 = " expectedNative=" in let __string_part_94 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeReturnType (Obj.magic abi) ()) in ((((((((__string_part_85 ^ __string_part_86) ^ __string_part_87) ^ __string_part_88) ^ __string_part_89) ^ __string_part_90) ^ __string_part_91) ^ __string_part_92) ^ __string_part_93) ^ __string_part_94)) ["Dynamic"] else ());
-  let root = let __string_part_95 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_96 = "returned" in __string_part_95 ^ __string_part_96 in let lines = Obj.magic (let __represented_array_97 = HxArray.create () in let __represented_array_element_0_98 = HxString.toStdString indent ^ "{" in (
-    ignore (HxArray.push __represented_array_97 __represented_array_element_0_98);
-    let __represented_array_element_1_99 = let __string_part_100 = HxString.toStdString indent in let __string_part_101 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_102 = HxString.toStdString root in let __string_part_103 = "(" in let __string_part_104 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_105 = ");" in ((((__string_part_100 ^ __string_part_101) ^ __string_part_102) ^ __string_part_103) ^ __string_part_104) ^ __string_part_105 in (
-      ignore (HxArray.push __represented_array_97 __represented_array_element_1_99);
-      __represented_array_97
+let renderDirectReturn = fun self (value : HxExpr.hxexpr) (nativeType : string) (indent : string) -> let functionPlan = Obj.magic (let __typed_function_87 = (Obj.obj (HxAnon.get ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).plan) "requireFunction") : _ -> _) in let __typed_argument_88 = Obj.magic ((Obj.magic (get_access (Obj.magic self) ()) : Backend_cpp_CppManagedLocalAccess.t).owner) in (let __callable_raw_89 = Obj.repr __typed_function_87 in if Obj.is_block __callable_raw_89 && (Obj.tag __callable_raw_89 = Obj.closure_tag || Obj.tag __callable_raw_89 = Obj.infix_tag) then __typed_function_87 else invalid_arg "Cannot call null") __typed_argument_88) in let abi = Obj.magic ((Obj.magic functionPlan : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi) in let hx_type = Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).signature)) ()) in let source = Obj.magic (valueType (Obj.magic self) (Obj.magic value)) in (
+  ignore (if (let __enum_eq_left_90 = (Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).result in let __enum_eq_right_91 = Backend_cpp_CppManagedClosureAbi.DirectResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_90) != HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_91)) || (let __string_eq_left_92 = nativeType in let __string_eq_right_93 = Backend_cpp_CppManagedClosureAbi.nativeReturnType (Obj.magic abi) () in not (HxString.equals __string_eq_left_92 __string_eq_right_93)) || not (Backend_cpp_CppManagedValueTransfer.supports (Obj.magic hx_type) (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts")))) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_94 = "managed direct return requires its exact typed transport: owner=" in let __string_part_95 = HxString.toStdString ((Obj.magic ((Obj.magic functionPlan : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).identity) in let __string_part_96 = " source=" in let __string_part_97 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_98 = " target=" in let __string_part_99 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in let __string_part_100 = " native=" in let __string_part_101 = HxString.toStdString nativeType in let __string_part_102 = " expectedNative=" in let __string_part_103 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeReturnType (Obj.magic abi) ()) in ((((((((__string_part_94 ^ __string_part_95) ^ __string_part_96) ^ __string_part_97) ^ __string_part_98) ^ __string_part_99) ^ __string_part_100) ^ __string_part_101) ^ __string_part_102) ^ __string_part_103)) ["Dynamic"] else ());
+  let root = let __string_part_104 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_105 = "returned" in __string_part_104 ^ __string_part_105 in let lines = Obj.magic (let __represented_array_106 = HxArray.create () in let __represented_array_element_0_107 = HxString.toStdString indent ^ "{" in (
+    ignore (HxArray.push __represented_array_106 __represented_array_element_0_107);
+    let __represented_array_element_1_108 = let __string_part_109 = HxString.toStdString indent in let __string_part_110 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_111 = HxString.toStdString root in let __string_part_112 = "(" in let __string_part_113 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_114 = ");" in ((((__string_part_109 ^ __string_part_110) ^ __string_part_111) ^ __string_part_112) ^ __string_part_113) ^ __string_part_114 in (
+      ignore (HxArray.push __represented_array_106 __represented_array_element_1_108);
+      __represented_array_106
     )
   )) in let _g = ref 0 in let _g1 = Obj.magic (renderTransfer (Obj.magic self) (Obj.magic value) (Obj.magic hx_type) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_106 = _g1 in let __array_read_index_107 = !_g in HxArray.get (Obj.magic __array_read_receiver_106) __array_read_index_107 : string) in (
-      ignore (let __old_108 = !_g in let __new_109 = HxInt.add __old_108 1 in (
-        ignore (_g := __new_109);
-        __new_109
+    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_115 = _g1 in let __array_read_index_116 = !_g in HxArray.get (Obj.magic __array_read_receiver_115) __array_read_index_116 : string) in (
+      ignore (let __old_117 = !_g in let __new_118 = HxInt.add __old_117 1 in (
+        ignore (_g := __new_118);
+        __new_118
       ));
-      let __array_receiver_110 = Obj.magic lines in let __array_arg_0_111 = (line : string) in HxArray.push __array_receiver_110 __array_arg_0_111
+      let __array_receiver_119 = Obj.magic lines in let __array_arg_0_120 = (line : string) in HxArray.push __array_receiver_119 __array_arg_0_120
     )) done);
-    ignore (let __array_receiver_112 = Obj.magic lines in let __array_arg_0_113 = (let __string_part_114 = HxString.toStdString indent in let __string_part_115 = "  return " in let __string_part_116 = HxString.toStdString (Backend_cpp_CppManagedLeaf.read (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string)) in let __string_part_117 = ";" in ((__string_part_114 ^ __string_part_115) ^ __string_part_116) ^ __string_part_117 : string) in HxArray.push __array_receiver_112 __array_arg_0_113);
-    ignore (let __array_receiver_118 = Obj.magic lines in let __array_arg_0_119 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_118 __array_arg_0_119);
+    ignore (let __array_receiver_121 = Obj.magic lines in let __array_arg_0_122 = (let __string_part_123 = HxString.toStdString indent in let __string_part_124 = "  return " in let __string_part_125 = HxString.toStdString (Backend_cpp_CppManagedLeaf.read (Obj.magic hx_type) (HxString.toStdString root ^ ".get()" : string)) in let __string_part_126 = ";" in ((__string_part_123 ^ __string_part_124) ^ __string_part_125) ^ __string_part_126 : string) in HxArray.push __array_receiver_121 __array_arg_0_122);
+    ignore (let __array_receiver_127 = Obj.magic lines in let __array_arg_0_128 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_127 __array_arg_0_128);
     lines
   )
 )
 
 let renderDiscard = fun self (value : HxExpr.hxexpr) (indent : string) -> (
   ignore (requireExpression (Obj.magic self) (Obj.magic value));
-  let root = let __string_part_743 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_744 = "discarded_value" in __string_part_743 ^ __string_part_744 in let lines = Obj.magic (let __represented_array_745 = HxArray.create () in let __represented_array_element_0_746 = HxString.toStdString indent ^ "{" in (
-    ignore (HxArray.push __represented_array_745 __represented_array_element_0_746);
-    let __represented_array_element_1_747 = let __string_part_748 = HxString.toStdString indent in let __string_part_749 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_750 = HxString.toStdString root in let __string_part_751 = "(" in let __string_part_752 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_753 = ");" in ((((__string_part_748 ^ __string_part_749) ^ __string_part_750) ^ __string_part_751) ^ __string_part_752) ^ __string_part_753 in (
-      ignore (HxArray.push __represented_array_745 __represented_array_element_1_747);
-      __represented_array_745
+  let root = let __string_part_767 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_768 = "discarded_value" in __string_part_767 ^ __string_part_768 in let lines = Obj.magic (let __represented_array_769 = HxArray.create () in let __represented_array_element_0_770 = HxString.toStdString indent ^ "{" in (
+    ignore (HxArray.push __represented_array_769 __represented_array_element_0_770);
+    let __represented_array_element_1_771 = let __string_part_772 = HxString.toStdString indent in let __string_part_773 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_774 = HxString.toStdString root in let __string_part_775 = "(" in let __string_part_776 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_777 = ");" in ((((__string_part_772 ^ __string_part_773) ^ __string_part_774) ^ __string_part_775) ^ __string_part_776) ^ __string_part_777 in (
+      ignore (HxArray.push __represented_array_769 __represented_array_element_1_771);
+      __represented_array_769
     )
   )) in let _g = ref 0 in let _g1 = Obj.magic (render (Obj.magic self) (Obj.magic value) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_754 = _g1 in let __array_read_index_755 = !_g in HxArray.get (Obj.magic __array_read_receiver_754) __array_read_index_755 : string) in (
-      ignore (let __old_756 = !_g in let __new_757 = HxInt.add __old_756 1 in (
-        ignore (_g := __new_757);
-        __new_757
+    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_778 = _g1 in let __array_read_index_779 = !_g in HxArray.get (Obj.magic __array_read_receiver_778) __array_read_index_779 : string) in (
+      ignore (let __old_780 = !_g in let __new_781 = HxInt.add __old_780 1 in (
+        ignore (_g := __new_781);
+        __new_781
       ));
-      let __array_receiver_758 = Obj.magic lines in let __array_arg_0_759 = (line : string) in HxArray.push __array_receiver_758 __array_arg_0_759
+      let __array_receiver_782 = Obj.magic lines in let __array_arg_0_783 = (line : string) in HxArray.push __array_receiver_782 __array_arg_0_783
     )) done);
-    ignore (let __array_receiver_760 = Obj.magic lines in let __array_arg_0_761 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_760 __array_arg_0_761);
+    ignore (let __array_receiver_784 = Obj.magic lines in let __array_arg_0_785 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_784 __array_arg_0_785);
     lines
   )
 )
@@ -3963,175 +3967,175 @@ let rec renderStatement = fun self (statement : HxStmt.hxstmt) (indent : string)
       let _g2 = _p2 in (
         ignore _p3;
         ignore _p4;
-        let name = (_g : string) in let hx_initializer = _g2 in let __assign_137 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.declare (Obj.magic ((Obj.magic self : t).locals)) (let __anon_138 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_138 "name" (Obj.repr name));
-          ignore (HxAnon.set __anon_138 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-          ignore (HxAnon.set __anon_138 "initializer" (HxEnum.box_if_needed "HxExpr" hx_initializer));
-          ignore (HxAnon.set __anon_138 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-          ignore (HxAnon.set __anon_138 "indent" (Obj.repr indent));
-          ignore (HxAnon.set __anon_138 "accepts" (Obj.repr (fun a0 a1 -> acceptsStoredTransfer self a0 a1)));
-          ignore (HxAnon.set __anon_138 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
-          ignore (HxAnon.set __anon_138 "render" (Obj.repr (fun a0 a1 a2 a3 -> renderTransfer self a0 a1 a2 a3)));
-          __anon_138
+        let name = (_g : string) in let hx_initializer = _g2 in let __assign_146 = Obj.magic (Backend_cpp_CppManagedExpressionLocals.declare (Obj.magic ((Obj.magic self : t).locals)) (let __anon_147 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_147 "name" (Obj.repr name));
+          ignore (HxAnon.set __anon_147 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+          ignore (HxAnon.set __anon_147 "initializer" (HxEnum.box_if_needed "HxExpr" hx_initializer));
+          ignore (HxAnon.set __anon_147 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+          ignore (HxAnon.set __anon_147 "indent" (Obj.repr indent));
+          ignore (HxAnon.set __anon_147 "accepts" (Obj.repr (fun a0 a1 -> acceptsStoredTransfer self a0 a1)));
+          ignore (HxAnon.set __anon_147 "valueType" (Obj.repr (fun a0 -> valueType self a0)));
+          ignore (HxAnon.set __anon_147 "render" (Obj.repr (fun a0 a1 a2 a3 -> renderTransfer self a0 a1 a2 a3)));
+          __anon_147
         ))) in (
-          tempResult := __assign_137;
-          __assign_137
+          tempResult := __assign_146;
+          __assign_146
         )
       )
     )
     | HxStmt.SThrow (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let value = Obj.magic _g in let root = let __string_part_139 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_140 = "thrown" in __string_part_139 ^ __string_part_140 in let lines = Obj.magic (let __represented_array_141 = HxArray.create () in let __represented_array_element_0_142 = HxString.toStdString indent ^ "{" in (
-        ignore (HxArray.push __represented_array_141 __represented_array_element_0_142);
-        let __represented_array_element_1_143 = let __string_part_144 = HxString.toStdString indent in let __string_part_145 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_146 = HxString.toStdString root in let __string_part_147 = "(" in let __string_part_148 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_149 = ");" in ((((__string_part_144 ^ __string_part_145) ^ __string_part_146) ^ __string_part_147) ^ __string_part_148) ^ __string_part_149 in (
-          ignore (HxArray.push __represented_array_141 __represented_array_element_1_143);
-          __represented_array_141
+      let value = Obj.magic _g in let root = let __string_part_148 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_149 = "thrown" in __string_part_148 ^ __string_part_149 in let lines = Obj.magic (let __represented_array_150 = HxArray.create () in let __represented_array_element_0_151 = HxString.toStdString indent ^ "{" in (
+        ignore (HxArray.push __represented_array_150 __represented_array_element_0_151);
+        let __represented_array_element_1_152 = let __string_part_153 = HxString.toStdString indent in let __string_part_154 = "  hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_155 = HxString.toStdString root in let __string_part_156 = "(" in let __string_part_157 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap")) in let __string_part_158 = ");" in ((((__string_part_153 ^ __string_part_154) ^ __string_part_155) ^ __string_part_156) ^ __string_part_157) ^ __string_part_158 in (
+          ignore (HxArray.push __represented_array_150 __represented_array_element_1_152);
+          __represented_array_150
         )
       )) in let _g2 = ref 0 in let _g3 = Obj.magic (renderTransfer (Obj.magic self) (Obj.magic value) (Obj.magic (TyType.fromHintText ("Dynamic" : string))) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-        ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_150 = _g3 in let __array_read_index_151 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151 : string) in (
-          ignore (let __old_152 = !_g2 in let __new_153 = HxInt.add __old_152 1 in (
-            ignore (_g2 := __new_153);
-            __new_153
+        ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_159 = _g3 in let __array_read_index_160 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_159) __array_read_index_160 : string) in (
+          ignore (let __old_161 = !_g2 in let __new_162 = HxInt.add __old_161 1 in (
+            ignore (_g2 := __new_162);
+            __new_162
           ));
-          let __array_receiver_154 = Obj.magic lines in let __array_arg_0_155 = (line : string) in HxArray.push __array_receiver_154 __array_arg_0_155
+          let __array_receiver_163 = Obj.magic lines in let __array_arg_0_164 = (line : string) in HxArray.push __array_receiver_163 __array_arg_0_164
         )) done);
         let _g2 = ref 0 in let _g3 = Obj.magic (renderThrownRoot (Obj.magic self) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-          ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_156 = _g3 in let __array_read_index_157 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_156) __array_read_index_157 : string) in (
-            ignore (let __old_158 = !_g2 in let __new_159 = HxInt.add __old_158 1 in (
-              ignore (_g2 := __new_159);
-              __new_159
+          ignore (while !_g2 < HxArray.length _g3 do ignore (let line = (let __array_read_receiver_165 = _g3 in let __array_read_index_166 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166 : string) in (
+            ignore (let __old_167 = !_g2 in let __new_168 = HxInt.add __old_167 1 in (
+              ignore (_g2 := __new_168);
+              __new_168
             ));
-            let __array_receiver_160 = Obj.magic lines in let __array_arg_0_161 = (line : string) in HxArray.push __array_receiver_160 __array_arg_0_161
+            let __array_receiver_169 = Obj.magic lines in let __array_arg_0_170 = (line : string) in HxArray.push __array_receiver_169 __array_arg_0_170
           )) done);
-          ignore (let __array_receiver_162 = Obj.magic lines in let __array_arg_0_163 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_162 __array_arg_0_163);
-          let __assign_164 = Obj.magic lines in (
-            tempResult := __assign_164;
-            __assign_164
+          ignore (let __array_receiver_171 = Obj.magic lines in let __array_arg_0_172 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_171 __array_arg_0_172);
+          let __assign_173 = Obj.magic lines in (
+            tempResult := __assign_173;
+            __assign_173
           )
         )
       )
     )
-    | HxStmt.SExpr (_p0, _p1) -> (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in if TypedRuntimeTypeSource.isMarker (Obj.magic value) then let __assign_165 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value) (indent : string)) in (
-      tempResult := __assign_165;
-      __assign_165
+    | HxStmt.SExpr (_p0, _p1) -> (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in if TypedRuntimeTypeSource.isMarker (Obj.magic value) then let __assign_174 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value) (indent : string)) in (
+      tempResult := __assign_174;
+      __assign_174
     ) else match _g with
       | HxExpr.ELoweredControl (_p0, _p1, _p2, _p3) -> let _g2 = Obj.magic _p0 in let _g3 = (_p1 : string) in let _g4 = Obj.magic _p2 in (
         ignore _p3;
         match _g2 with
-          | HxLoweredControlKind.ArrayAppend -> if let __string_eq_left_168 = _g3 in let __string_eq_right_169 = "" in HxString.equals __string_eq_left_168 __string_eq_right_169 then if HxArray.length _g4 = 2 then let _g6 = Obj.magic (let __array_read_receiver_170 = _g4 in let __array_read_index_171 = 0 in HxArray.get (Obj.magic __array_read_receiver_170) __array_read_index_171) in let _g7 = Obj.magic (let __array_read_receiver_172 = _g4 in let __array_read_index_173 = 1 in HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173) in let expression = Obj.magic _g in let array = Obj.magic _g6 in let value2 = Obj.magic _g7 in (
+          | HxLoweredControlKind.ArrayAppend -> if let __string_eq_left_177 = _g3 in let __string_eq_right_178 = "" in HxString.equals __string_eq_left_177 __string_eq_right_178 then if HxArray.length _g4 = 2 then let _g6 = Obj.magic (let __array_read_receiver_179 = _g4 in let __array_read_index_180 = 0 in HxArray.get (Obj.magic __array_read_receiver_179) __array_read_index_180) in let _g7 = Obj.magic (let __array_read_receiver_181 = _g4 in let __array_read_index_182 = 1 in HxArray.get (Obj.magic __array_read_receiver_181) __array_read_index_182) in let expression = Obj.magic _g in let array = Obj.magic _g6 in let value2 = Obj.magic _g7 in (
             ignore (requireExpression (Obj.magic self) (Obj.magic expression));
-            let __assign_174 = Obj.magic (Backend_cpp_CppManagedArrayAppend.render (let __anon_175 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_175 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-              ignore (HxAnon.set __anon_175 "array" (HxEnum.box_if_needed "HxExpr" (Obj.repr array)));
-              ignore (HxAnon.set __anon_175 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value2)));
-              ignore (HxAnon.set __anon_175 "arrayType" (Obj.repr (valueType (Obj.magic self) (Obj.magic array))));
-              ignore (HxAnon.set __anon_175 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value2))));
-              ignore (HxAnon.set __anon_175 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-              ignore (HxAnon.set __anon_175 "prefix" (Obj.repr (let __string_part_176 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_177 = "append_" in __string_part_176 ^ __string_part_177)));
-              ignore (HxAnon.set __anon_175 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-              __anon_175
+            let __assign_183 = Obj.magic (Backend_cpp_CppManagedArrayAppend.render (let __anon_184 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_184 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+              ignore (HxAnon.set __anon_184 "array" (HxEnum.box_if_needed "HxExpr" (Obj.repr array)));
+              ignore (HxAnon.set __anon_184 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value2)));
+              ignore (HxAnon.set __anon_184 "arrayType" (Obj.repr (valueType (Obj.magic self) (Obj.magic array))));
+              ignore (HxAnon.set __anon_184 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value2))));
+              ignore (HxAnon.set __anon_184 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+              ignore (HxAnon.set __anon_184 "prefix" (Obj.repr (let __string_part_185 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_186 = "append_" in __string_part_185 ^ __string_part_186)));
+              ignore (HxAnon.set __anon_184 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+              __anon_184
             )) (indent : string)) in (
-              tempResult := __assign_174;
-              __assign_174
+              tempResult := __assign_183;
+              __assign_183
             )
-          ) else let value2 = Obj.magic _g in let __assign_178 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-            tempResult := __assign_178;
-            __assign_178
-          ) else let value2 = Obj.magic _g in let __assign_179 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-            tempResult := __assign_179;
-            __assign_179
+          ) else let value2 = Obj.magic _g in let __assign_187 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+            tempResult := __assign_187;
+            __assign_187
+          ) else let value2 = Obj.magic _g in let __assign_188 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+            tempResult := __assign_188;
+            __assign_188
           )
-          | HxLoweredControlKind.MapInsert -> if let __string_eq_left_180 = _g3 in let __string_eq_right_181 = "" in HxString.equals __string_eq_left_180 __string_eq_right_181 then if HxArray.length _g4 = 3 then let _g6 = Obj.magic (let __array_read_receiver_182 = _g4 in let __array_read_index_183 = 0 in HxArray.get (Obj.magic __array_read_receiver_182) __array_read_index_183) in let _g7 = Obj.magic (let __array_read_receiver_184 = _g4 in let __array_read_index_185 = 1 in HxArray.get (Obj.magic __array_read_receiver_184) __array_read_index_185) in let _g8 = Obj.magic (let __array_read_receiver_186 = _g4 in let __array_read_index_187 = 2 in HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187) in let expression = Obj.magic _g in let map = Obj.magic _g6 in let key = Obj.magic _g7 in let value2 = Obj.magic _g8 in (
+          | HxLoweredControlKind.MapInsert -> if let __string_eq_left_189 = _g3 in let __string_eq_right_190 = "" in HxString.equals __string_eq_left_189 __string_eq_right_190 then if HxArray.length _g4 = 3 then let _g6 = Obj.magic (let __array_read_receiver_191 = _g4 in let __array_read_index_192 = 0 in HxArray.get (Obj.magic __array_read_receiver_191) __array_read_index_192) in let _g7 = Obj.magic (let __array_read_receiver_193 = _g4 in let __array_read_index_194 = 1 in HxArray.get (Obj.magic __array_read_receiver_193) __array_read_index_194) in let _g8 = Obj.magic (let __array_read_receiver_195 = _g4 in let __array_read_index_196 = 2 in HxArray.get (Obj.magic __array_read_receiver_195) __array_read_index_196) in let expression = Obj.magic _g in let map = Obj.magic _g6 in let key = Obj.magic _g7 in let value2 = Obj.magic _g8 in (
             ignore (requireExpression (Obj.magic self) (Obj.magic expression));
-            let __assign_188 = Obj.magic (Backend_cpp_CppManagedMapInsert.render (let __anon_189 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_189 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
-              ignore (HxAnon.set __anon_189 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
-              ignore (HxAnon.set __anon_189 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
-              ignore (HxAnon.set __anon_189 "map" (HxEnum.box_if_needed "HxExpr" (Obj.repr map)));
-              ignore (HxAnon.set __anon_189 "key" (HxEnum.box_if_needed "HxExpr" (Obj.repr key)));
-              ignore (HxAnon.set __anon_189 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value2)));
-              ignore (HxAnon.set __anon_189 "mapType" (Obj.repr (valueType (Obj.magic self) (Obj.magic map))));
-              ignore (HxAnon.set __anon_189 "keyType" (Obj.repr (valueType (Obj.magic self) (Obj.magic key))));
-              ignore (HxAnon.set __anon_189 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value2))));
-              ignore (HxAnon.set __anon_189 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
-              ignore (HxAnon.set __anon_189 "prefix" (Obj.repr (let __string_part_190 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_191 = "insert_" in __string_part_190 ^ __string_part_191)));
-              ignore (HxAnon.set __anon_189 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
-              __anon_189
+            let __assign_197 = Obj.magic (Backend_cpp_CppManagedMapInsert.render (let __anon_198 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_198 "enums" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "enums"))));
+              ignore (HxAnon.set __anon_198 "casts" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "casts"))));
+              ignore (HxAnon.set __anon_198 "classes" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "classes"))));
+              ignore (HxAnon.set __anon_198 "map" (HxEnum.box_if_needed "HxExpr" (Obj.repr map)));
+              ignore (HxAnon.set __anon_198 "key" (HxEnum.box_if_needed "HxExpr" (Obj.repr key)));
+              ignore (HxAnon.set __anon_198 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value2)));
+              ignore (HxAnon.set __anon_198 "mapType" (Obj.repr (valueType (Obj.magic self) (Obj.magic map))));
+              ignore (HxAnon.set __anon_198 "keyType" (Obj.repr (valueType (Obj.magic self) (Obj.magic key))));
+              ignore (HxAnon.set __anon_198 "valueType" (Obj.repr (valueType (Obj.magic self) (Obj.magic value2))));
+              ignore (HxAnon.set __anon_198 "heap" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "heap"))));
+              ignore (HxAnon.set __anon_198 "prefix" (Obj.repr (let __string_part_199 = HxString.toStdString (Obj.obj (HxAnon.get ((Obj.magic self : t).input) "temporaryPrefix")) in let __string_part_200 = "insert_" in __string_part_199 ^ __string_part_200)));
+              ignore (HxAnon.set __anon_198 "renderValue" (Obj.repr (fun a0 a1 a2 -> render self a0 a1 a2)));
+              __anon_198
             )) (indent : string)) in (
-              tempResult := __assign_188;
-              __assign_188
+              tempResult := __assign_197;
+              __assign_197
             )
-          ) else let value2 = Obj.magic _g in let __assign_192 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-            tempResult := __assign_192;
-            __assign_192
-          ) else let value2 = Obj.magic _g in let __assign_193 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-            tempResult := __assign_193;
-            __assign_193
+          ) else let value2 = Obj.magic _g in let __assign_201 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+            tempResult := __assign_201;
+            __assign_201
+          ) else let value2 = Obj.magic _g in let __assign_202 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+            tempResult := __assign_202;
+            __assign_202
           )
-          | _ -> let value2 = Obj.magic _g in let __assign_167 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-            tempResult := __assign_167;
-            __assign_167
+          | _ -> let value2 = Obj.magic _g in let __assign_176 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+            tempResult := __assign_176;
+            __assign_176
           )
       )
       | HxExpr.EIdent _p0 -> (
         ignore _p0;
-        let value2 = Obj.magic _g in let selected = Obj.magic (field (Obj.magic self) (Obj.magic value2)) in if selected != Obj.magic (HxRuntime.hx_null) && not (TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic selected) ())) ()) then let __assign_194 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-          tempResult := __assign_194;
-          __assign_194
+        let value2 = Obj.magic _g in let selected = Obj.magic (field (Obj.magic self) (Obj.magic value2)) in if selected != Obj.magic (HxRuntime.hx_null) && not (TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic selected) ())) ()) then let __assign_203 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+          tempResult := __assign_203;
+          __assign_203
         ) else let tempString = ref (HxString.hx_null_string : string) in (
-          ignore (if selected == Obj.magic (HxRuntime.hx_null) then let __assign_195 = (Backend_cpp_CppManagedExpressionLocals.value (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value2) : string) in (
-            tempString := __assign_195;
-            __assign_195
-          ) else let __assign_196 = (staticRead (Obj.magic self) (Obj.magic selected) : string) in (
-            tempString := __assign_196;
-            __assign_196
+          ignore (if selected == Obj.magic (HxRuntime.hx_null) then let __assign_204 = (Backend_cpp_CppManagedExpressionLocals.value (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic value2) : string) in (
+            tempString := __assign_204;
+            __assign_204
+          ) else let __assign_205 = (staticRead (Obj.magic self) (Obj.magic selected) : string) in (
+            tempString := __assign_205;
+            __assign_205
           ));
-          let __assign_197 = Obj.magic (let __represented_array_198 = HxArray.create () in let __represented_array_element_0_199 = ((HxString.toStdString indent ^ "static_cast<void>(") ^ HxString.toStdString (!tempString)) ^ ");" in (
-            ignore (HxArray.push __represented_array_198 __represented_array_element_0_199);
-            __represented_array_198
+          let __assign_206 = Obj.magic (let __represented_array_207 = HxArray.create () in let __represented_array_element_0_208 = ((HxString.toStdString indent ^ "static_cast<void>(") ^ HxString.toStdString (!tempString)) ^ ");" in (
+            ignore (HxArray.push __represented_array_207 __represented_array_element_0_208);
+            __represented_array_207
           )) in (
-            tempResult := __assign_197;
-            __assign_197
+            tempResult := __assign_206;
+            __assign_206
           )
         )
       )
       | HxExpr.ECall (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let value2 = Obj.magic _g in let __assign_200 = Obj.magic (renderCall (Obj.magic self) (Obj.magic value2) (Obj.magic (HxRuntime.hx_null)) (indent : string)) in (
-          tempResult := __assign_200;
-          __assign_200
+        let value2 = Obj.magic _g in let __assign_209 = Obj.magic (renderCall (Obj.magic self) (Obj.magic value2) (Obj.magic (HxRuntime.hx_null)) (indent : string)) in (
+          tempResult := __assign_209;
+          __assign_209
         )
       )
-      | HxExpr.EUnop (_p0, _p1, _p2) -> let _g2 = Obj.magic _p0 in let _g3 = Obj.magic _p1 in let _g4 = Obj.magic _p2 in let op = Obj.magic _g2 in let fixity = Obj.magic _g3 in let target = Obj.magic _g4 in if (let __enum_eq_left_201 = op in let __enum_eq_right_202 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_201) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_202)) || (let __enum_eq_left_203 = op in let __enum_eq_right_204 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_203) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_204)) then let __assign_205 = Obj.magic (renderSelectedUpdate (Obj.magic self) (Obj.magic target) (Obj.magic op) (Obj.magic fixity) (Obj.magic (HxRuntime.hx_null)) (indent : string)) in (
-        tempResult := __assign_205;
-        __assign_205
-      ) else let value2 = Obj.magic _g in let __assign_206 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-        tempResult := __assign_206;
-        __assign_206
+      | HxExpr.EUnop (_p0, _p1, _p2) -> let _g2 = Obj.magic _p0 in let _g3 = Obj.magic _p1 in let _g4 = Obj.magic _p2 in let op = Obj.magic _g2 in let fixity = Obj.magic _g3 in let target = Obj.magic _g4 in if (let __enum_eq_left_210 = op in let __enum_eq_right_211 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_210) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_211)) || (let __enum_eq_left_212 = op in let __enum_eq_right_213 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_212) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_213)) then let __assign_214 = Obj.magic (renderSelectedUpdate (Obj.magic self) (Obj.magic target) (Obj.magic op) (Obj.magic fixity) (Obj.magic (HxRuntime.hx_null)) (indent : string)) in (
+        tempResult := __assign_214;
+        __assign_214
+      ) else let value2 = Obj.magic _g in let __assign_215 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+        tempResult := __assign_215;
+        __assign_215
       )
-      | HxExpr.EBinop (_p0, _p1, _p2) -> let _g2 = (_p0 : string) in let _g3 = Obj.magic _p1 in let _g4 = Obj.magic _p2 in let op = (_g2 : string) in let target = Obj.magic _g3 in let value2 = Obj.magic _g4 in if Backend_cpp_CppManagedCompound.selectsAssignment (op : string) then let __assign_207 = Obj.magic (renderSelectedAssignment (Obj.magic self) (Obj.magic target) (Obj.magic value2) (Obj.magic (HxRuntime.hx_null)) (indent : string) (Backend_cpp_CppManagedCompound.binaryOperator (op : string) : string)) in (
-        tempResult := __assign_207;
-        __assign_207
-      ) else if let __string_eq_left_208 = _g2 in let __string_eq_right_209 = "=" in HxString.equals __string_eq_left_208 __string_eq_right_209 then let target2 = Obj.magic _g3 in let value3 = Obj.magic _g4 in let __assign_210 = Obj.magic (renderSelectedAssignment (Obj.magic self) (Obj.magic target2) (Obj.magic value3) (Obj.magic (HxRuntime.hx_null)) (indent : string) (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_210;
-        __assign_210
-      ) else let value3 = Obj.magic _g in let __assign_211 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value3) (indent : string)) in (
-        tempResult := __assign_211;
-        __assign_211
+      | HxExpr.EBinop (_p0, _p1, _p2) -> let _g2 = (_p0 : string) in let _g3 = Obj.magic _p1 in let _g4 = Obj.magic _p2 in let op = (_g2 : string) in let target = Obj.magic _g3 in let value2 = Obj.magic _g4 in if Backend_cpp_CppManagedCompound.selectsAssignment (op : string) then let __assign_216 = Obj.magic (renderSelectedAssignment (Obj.magic self) (Obj.magic target) (Obj.magic value2) (Obj.magic (HxRuntime.hx_null)) (indent : string) (Backend_cpp_CppManagedCompound.binaryOperator (op : string) : string)) in (
+        tempResult := __assign_216;
+        __assign_216
+      ) else if let __string_eq_left_217 = _g2 in let __string_eq_right_218 = "=" in HxString.equals __string_eq_left_217 __string_eq_right_218 then let target2 = Obj.magic _g3 in let value3 = Obj.magic _g4 in let __assign_219 = Obj.magic (renderSelectedAssignment (Obj.magic self) (Obj.magic target2) (Obj.magic value3) (Obj.magic (HxRuntime.hx_null)) (indent : string) (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_219;
+        __assign_219
+      ) else let value3 = Obj.magic _g in let __assign_220 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value3) (indent : string)) in (
+        tempResult := __assign_220;
+        __assign_220
       )
       | HxExpr.EUntyped _p0 -> let _g2 = Obj.magic _p0 in let wrapper = Obj.magic _g in let inner = Obj.magic _g2 in let position = Obj.magic _g1 in (
         ignore (requireExpression (Obj.magic self) (Obj.magic wrapper));
-        let __assign_212 = Obj.magic (renderStatement (Obj.magic self) (Obj.magic (let __enum_arg_213 = Obj.magic inner in let __enum_arg_214 = Obj.magic position in HxStmt.SExpr (Stdlib.Sys.opaque_identity __enum_arg_213, __enum_arg_214))) (indent : string)) in (
-          tempResult := __assign_212;
-          __assign_212
+        let __assign_221 = Obj.magic (renderStatement (Obj.magic self) (Obj.magic (let __enum_arg_222 = Obj.magic inner in let __enum_arg_223 = Obj.magic position in HxStmt.SExpr (Stdlib.Sys.opaque_identity __enum_arg_222, __enum_arg_223))) (indent : string)) in (
+          tempResult := __assign_221;
+          __assign_221
         )
       )
-      | _ -> let value2 = Obj.magic _g in let __assign_166 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
-        tempResult := __assign_166;
-        __assign_166
+      | _ -> let value2 = Obj.magic _g in let __assign_175 = Obj.magic (renderDiscard (Obj.magic self) (Obj.magic value2) (indent : string)) in (
+        tempResult := __assign_175;
+        __assign_175
       ))
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_135 = "managed statement requires explicit lowering for " in let __string_part_136 = HxString.toStdString (let __enum_ctor_134 = Obj.repr statement in if __enum_ctor_134 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_134 with
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_144 = "managed statement requires explicit lowering for " in let __string_part_145 = HxString.toStdString (let __enum_ctor_143 = Obj.repr statement in if __enum_ctor_143 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else match Obj.obj __enum_ctor_143 with
       | HxStmt.SBlock (_, _, _) -> "SBlock"
       | HxStmt.SVar (_, _, _, _, _) -> "SVar"
       | HxStmt.SIf (_, _, _, _, _) -> "SIf"
@@ -4148,7 +4152,7 @@ let rec renderStatement = fun self (statement : HxStmt.hxstmt) (indent : string)
       | HxStmt.SReturnVoid _ -> "SReturnVoid"
       | HxStmt.SReturn (_, _) -> "SReturn"
       | HxStmt.SExpr (_, _) -> "SExpr"
-      | HxStmt.STargetScope (_, _, _) -> "STargetScope") in __string_part_135 ^ __string_part_136)) ["Dynamic"]);
+      | HxStmt.STargetScope (_, _, _) -> "STargetScope") in __string_part_144 ^ __string_part_145)) ["Dynamic"]);
   !tempResult
 )
 end

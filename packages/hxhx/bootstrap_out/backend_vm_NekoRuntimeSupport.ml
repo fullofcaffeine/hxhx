@@ -23,7 +23,7 @@ let renderStringArray = fun values -> let _g = Obj.magic (let __represented_arra
     ));
     let __array_receiver_752 = Obj.magic _g in let __array_arg_0_753 = (let __call_arg_0_754 = value in quote __call_arg_0_754 : string) in HxArray.push __array_receiver_752 __array_arg_0_753
   )) done);
-  let __string_part_755 = "$array(" in let __string_part_756 = HxString.toStdString (HxArray.join _g ", " (fun x -> x)) in let __string_part_757 = ")" in (__string_part_755 ^ __string_part_756) ^ __string_part_757
+  let __string_part_755 = "$array(" in let __string_part_756 = HxString.toStdString (HxArray.join _g ", " (HxString.toStdString)) in let __string_part_757 = ")" in (__string_part_755 ^ __string_part_756) ^ __string_part_757
 )
 
 let renderPrelude = fun out classes symbolTable program arrayFactory -> ignore ((

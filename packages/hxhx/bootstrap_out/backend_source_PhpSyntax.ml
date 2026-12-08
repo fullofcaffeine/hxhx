@@ -43,7 +43,7 @@ let sortedAssocEntries = fun entries -> let sorted = Obj.magic (let __array_rece
   sorted
 )
 
-let assocArrayExpr = fun entries -> let __string_part_31 = "[" in let __string_part_32 = HxString.toStdString (HxArray.join (sortedAssocEntries (Obj.magic entries)) ", " (fun x -> x)) in let __string_part_33 = "]" in (__string_part_31 ^ __string_part_32) ^ __string_part_33
+let assocArrayExpr = fun entries -> let __string_part_31 = "[" in let __string_part_32 = HxString.toStdString (HxArray.join (sortedAssocEntries (Obj.magic entries)) ", " (HxString.toStdString)) in let __string_part_33 = "]" in (__string_part_31 ^ __string_part_32) ^ __string_part_33
 
 let appendStaticAssocMap = fun lines indent variableName entries -> ignore ((
   ignore (let __array_receiver_34 = Obj.magic lines in let __array_arg_0_35 = (((HxString.toStdString indent ^ "static $") ^ HxString.toStdString variableName) ^ " = [" : string) in HxArray.push __array_receiver_34 __array_arg_0_35);

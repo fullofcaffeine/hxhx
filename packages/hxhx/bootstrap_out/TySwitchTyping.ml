@@ -42,22 +42,22 @@ let analyze = fun scrutinee patterns ctx requireNullCoverage -> (try Obj.repr (l
           ignore (_g := __new_55);
           __new_55
         ));
-        if matches (Obj.magic (TyFieldConstant.getKind (Obj.magic (TyFieldInfo.getConstant (Obj.magic (Obj.obj (HxAnon.get member "field"))) ())) ())) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_56 = Obj.magic (Obj.obj (HxAnon.get member "field")) in TySwitchAnalysis.Member (Stdlib.Sys.opaque_identity __enum_arg_56)))) else ()
+        if let __typed_function_56 = matches in let __typed_argument_57 = Obj.magic (TyFieldConstant.getKind (Obj.magic (TyFieldInfo.getConstant (Obj.magic (Obj.obj (HxAnon.get member "field"))) ())) ()) in (let __callable_raw_58 = Obj.repr __typed_function_56 in if Obj.is_block __callable_raw_58 && (Obj.tag __callable_raw_58 = Obj.closure_tag || Obj.tag __callable_raw_58 = Obj.infix_tag) then __typed_function_56 else invalid_arg "Cannot call null") __typed_argument_57 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_59 = Obj.magic (Obj.obj (HxAnon.get member "field")) in TySwitchAnalysis.Member (Stdlib.Sys.opaque_identity __enum_arg_59)))) else ()
       )) done);
       TySwitchAnalysis.UnmatchedConstant
     ) with
-      | HxRuntime.Hx_return __ret_57 -> (Obj.obj __ret_57 : TySwitchAnalysis.tyswitchcasecoverage) : TySwitchAnalysis.tyswitchcasecoverage) in let resolve = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern -> TySwitchAnalysis.tyswitchcasecoverage) in (
-      ignore (let __assign_58 = Obj.magic (fun pattern -> let tempResult2 = ref (Obj.magic (HxRuntime.hx_null) : TySwitchAnalysis.tyswitchcasecoverage) in (
+      | HxRuntime.Hx_return __ret_60 -> (Obj.obj __ret_60 : TySwitchAnalysis.tyswitchcasecoverage) : TySwitchAnalysis.tyswitchcasecoverage) in let resolve = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern -> TySwitchAnalysis.tyswitchcasecoverage) in (
+      ignore (let __assign_61 = Obj.magic (fun pattern -> let tempResult2 = ref (Obj.magic (HxRuntime.hx_null) : TySwitchAnalysis.tyswitchcasecoverage) in (
         ignore (match pattern with
-          | HxSwitchPattern.PNull -> let __assign_61 = Obj.magic (TySwitchAnalysis.NullOnly) in (
-            tempResult2 := __assign_61;
-            __assign_61
+          | HxSwitchPattern.PNull -> let __assign_64 = Obj.magic (TySwitchAnalysis.NullOnly) in (
+            tempResult2 := __assign_64;
+            __assign_64
           )
-          | HxSwitchPattern.PWildcard -> let __assign_62 = Obj.magic (TySwitchAnalysis.CatchAll) in (
-            tempResult2 := __assign_62;
-            __assign_62
+          | HxSwitchPattern.PWildcard -> let __assign_65 = Obj.magic (TySwitchAnalysis.CatchAll) in (
+            tempResult2 := __assign_65;
+            __assign_65
           )
-          | HxSwitchPattern.PBool _p0 -> let _g = _p0 in let value = _g in let __assign_63 = Obj.magic (constantMember (fun kind -> let tempResult3 = ref (false : bool) in (
+          | HxSwitchPattern.PBool _p0 -> let _g = _p0 in let value = _g in let __assign_66 = Obj.magic (let __typed_function_70 = constantMember in let __typed_argument_71 = fun kind -> let tempResult3 = ref (false : bool) in (
             ignore (if (match kind with
               | TyFieldConstant.Ordinary -> 0
               | TyFieldConstant.Unresolved _ -> 1
@@ -65,20 +65,20 @@ let analyze = fun scrutinee patterns ctx requireNullCoverage -> (try Obj.repr (l
               | TyFieldConstant.IntValue _ -> 3
               | TyFieldConstant.StringValue _ -> 4
               | TyFieldConstant.BoolValue _ -> 5) = 5 then let _g2 = match kind with
-              | TyFieldConstant.BoolValue __enum_param_64 -> __enum_param_64
-              | _ -> failwith "Unexpected enum parameter" in let other = _g2 in let __assign_65 = other = value in (
-              tempResult3 := __assign_65;
-              __assign_65
-            ) else let __assign_66 = false in (
-              tempResult3 := __assign_66;
-              __assign_66
+              | TyFieldConstant.BoolValue __enum_param_67 -> __enum_param_67
+              | _ -> failwith "Unexpected enum parameter" in let other = _g2 in let __assign_68 = other = value in (
+              tempResult3 := __assign_68;
+              __assign_68
+            ) else let __assign_69 = false in (
+              tempResult3 := __assign_69;
+              __assign_69
             ));
             !tempResult3
-          ))) in (
-            tempResult2 := __assign_63;
-            __assign_63
+          ) in (let __callable_raw_72 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71) in (
+            tempResult2 := __assign_66;
+            __assign_66
           )
-          | HxSwitchPattern.PString _p0 -> let _g = (_p0 : string) in let value = (_g : string) in let __assign_67 = Obj.magic (constantMember (fun kind -> let tempResult4 = ref (false : bool) in (
+          | HxSwitchPattern.PString _p0 -> let _g = (_p0 : string) in let value = (_g : string) in let __assign_73 = Obj.magic (let __typed_function_79 = constantMember in let __typed_argument_80 = fun kind -> let tempResult4 = ref (false : bool) in (
             ignore (if (match kind with
               | TyFieldConstant.Ordinary -> 0
               | TyFieldConstant.Unresolved _ -> 1
@@ -86,115 +86,124 @@ let analyze = fun scrutinee patterns ctx requireNullCoverage -> (try Obj.repr (l
               | TyFieldConstant.IntValue _ -> 3
               | TyFieldConstant.StringValue _ -> 4
               | TyFieldConstant.BoolValue _ -> 5) = 4 then let _g2 = (match kind with
-              | TyFieldConstant.StringValue __enum_param_68 -> __enum_param_68
-              | _ -> failwith "Unexpected enum parameter" : string) in let other = (_g2 : string) in let __assign_69 = let __string_eq_left_70 = other in let __string_eq_right_71 = value in HxString.equals __string_eq_left_70 __string_eq_right_71 in (
-              tempResult4 := __assign_69;
-              __assign_69
-            ) else let __assign_72 = false in (
-              tempResult4 := __assign_72;
-              __assign_72
+              | TyFieldConstant.StringValue __enum_param_74 -> __enum_param_74
+              | _ -> failwith "Unexpected enum parameter" : string) in let other = (_g2 : string) in let __assign_75 = let __string_eq_left_76 = other in let __string_eq_right_77 = value in HxString.equals __string_eq_left_76 __string_eq_right_77 in (
+              tempResult4 := __assign_75;
+              __assign_75
+            ) else let __assign_78 = false in (
+              tempResult4 := __assign_78;
+              __assign_78
             ));
             !tempResult4
-          ))) in (
-            tempResult2 := __assign_67;
-            __assign_67
-          )
-          | HxSwitchPattern.PInt _p0 -> let _g = _p0 in let value = _g in let __assign_73 = Obj.magic (constantMember (fun kind -> let tempResult5 = ref (false : bool) in (
-            ignore (if (match kind with
-              | TyFieldConstant.Ordinary -> 0
-              | TyFieldConstant.Unresolved _ -> 1
-              | TyFieldConstant.NullValue -> 2
-              | TyFieldConstant.IntValue _ -> 3
-              | TyFieldConstant.StringValue _ -> 4
-              | TyFieldConstant.BoolValue _ -> 5) = 3 then let _g2 = match kind with
-              | TyFieldConstant.IntValue __enum_param_74 -> __enum_param_74
-              | _ -> failwith "Unexpected enum parameter" in let other = _g2 in let __assign_75 = other = value in (
-              tempResult5 := __assign_75;
-              __assign_75
-            ) else let __assign_76 = false in (
-              tempResult5 := __assign_76;
-              __assign_76
-            ));
-            !tempResult5
-          ))) in (
+          ) in (let __callable_raw_81 = Obj.repr __typed_function_79 in if Obj.is_block __callable_raw_81 && (Obj.tag __callable_raw_81 = Obj.closure_tag || Obj.tag __callable_raw_81 = Obj.infix_tag) then __typed_function_79 else invalid_arg "Cannot call null") __typed_argument_80) in (
             tempResult2 := __assign_73;
             __assign_73
           )
-          | HxSwitchPattern.PFloat _p0 -> (
-            ignore _p0;
-            let __assign_77 = Obj.magic (TySwitchAnalysis.UnmatchedConstant) in (
-              tempResult2 := __assign_77;
-              __assign_77
-            )
-          )
-          | HxSwitchPattern.PEnumValue _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let field = Obj.magic (resolveMember (name : string)) in if field == Obj.magic (HxRuntime.hx_null) then let __assign_78 = Obj.magic (let __enum_arg_79 = ("unresolved enum pattern " ^ HxString.toStdString name : string) in TySwitchAnalysis.Unsupported (Stdlib.Sys.opaque_identity __enum_arg_79)) in (
-            tempResult2 := __assign_78;
-            __assign_78
-          ) else let __assign_80 = Obj.magic (let __enum_arg_81 = Obj.magic field in TySwitchAnalysis.Member (Stdlib.Sys.opaque_identity __enum_arg_81)) in (
-            tempResult2 := __assign_80;
-            __assign_80
-          )
-          | HxSwitchPattern.PCapture (_p0, _p1) -> (
-            ignore _p0;
-            let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_82 = Obj.magic ((!resolve) (Obj.magic inner)) in (
+          | HxSwitchPattern.PInt (_p0, _p1) -> let _g = _p0 in (
+            ignore _p1;
+            let value = _g in let __assign_82 = Obj.magic (let __typed_function_86 = constantMember in let __typed_argument_87 = fun kind -> let tempResult5 = ref (false : bool) in (
+              ignore (if (match kind with
+                | TyFieldConstant.Ordinary -> 0
+                | TyFieldConstant.Unresolved _ -> 1
+                | TyFieldConstant.NullValue -> 2
+                | TyFieldConstant.IntValue _ -> 3
+                | TyFieldConstant.StringValue _ -> 4
+                | TyFieldConstant.BoolValue _ -> 5) = 3 then let _g2 = match kind with
+                | TyFieldConstant.IntValue __enum_param_83 -> __enum_param_83
+                | _ -> failwith "Unexpected enum parameter" in let other = _g2 in let __assign_84 = other = value in (
+                tempResult5 := __assign_84;
+                __assign_84
+              ) else let __assign_85 = false in (
+                tempResult5 := __assign_85;
+                __assign_85
+              ));
+              !tempResult5
+            ) in (let __callable_raw_88 = Obj.repr __typed_function_86 in if Obj.is_block __callable_raw_88 && (Obj.tag __callable_raw_88 = Obj.closure_tag || Obj.tag __callable_raw_88 = Obj.infix_tag) then __typed_function_86 else invalid_arg "Cannot call null") __typed_argument_87) in (
               tempResult2 := __assign_82;
               __assign_82
             )
           )
-          | HxSwitchPattern.PGuard (_p0, _p1) -> let _g = Obj.magic _p0 in (
-            ignore _p1;
-            let inner = Obj.magic _g in let __assign_83 = Obj.magic (let __enum_arg_84 = Obj.magic ((!resolve) (Obj.magic inner)) in TySwitchAnalysis.Guarded (Stdlib.Sys.opaque_identity __enum_arg_84)) in (
-              tempResult2 := __assign_83;
-              __assign_83
+          | HxSwitchPattern.PFloat _p0 -> (
+            ignore _p0;
+            let __assign_89 = Obj.magic (TySwitchAnalysis.UnmatchedConstant) in (
+              tempResult2 := __assign_89;
+              __assign_89
             )
           )
-          | HxSwitchPattern.PUnsupportedPattern _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_85 = Obj.magic (let __enum_arg_86 = Obj.magic ((!resolve) (Obj.magic inner)) in TySwitchAnalysis.Guarded (Stdlib.Sys.opaque_identity __enum_arg_86)) in (
-            tempResult2 := __assign_85;
-            __assign_85
+          | HxSwitchPattern.PEnumValue (_p0, _p1) -> let _g = (_p0 : string) in (
+            ignore _p1;
+            let name = (_g : string) in let field = Obj.magic (let __typed_function_90 = resolveMember in let __typed_argument_91 = (name : string) in (let __callable_raw_92 = Obj.repr __typed_function_90 in if Obj.is_block __callable_raw_92 && (Obj.tag __callable_raw_92 = Obj.closure_tag || Obj.tag __callable_raw_92 = Obj.infix_tag) then __typed_function_90 else invalid_arg "Cannot call null") __typed_argument_91) in if field == Obj.magic (HxRuntime.hx_null) then let __assign_93 = Obj.magic (let __enum_arg_94 = ("unresolved enum pattern " ^ HxString.toStdString name : string) in TySwitchAnalysis.Unsupported (Stdlib.Sys.opaque_identity __enum_arg_94)) in (
+              tempResult2 := __assign_93;
+              __assign_93
+            ) else let __assign_95 = Obj.magic (let __enum_arg_96 = Obj.magic field in TySwitchAnalysis.Member (Stdlib.Sys.opaque_identity __enum_arg_96)) in (
+              tempResult2 := __assign_95;
+              __assign_95
+            )
           )
-          | HxSwitchPattern.PBind _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let field = Obj.magic (resolveMember (name : string)) in if field == Obj.magic (HxRuntime.hx_null) then let __assign_87 = Obj.magic (TySwitchAnalysis.CatchAll) in (
-            tempResult2 := __assign_87;
-            __assign_87
-          ) else let __assign_88 = Obj.magic (let __enum_arg_89 = Obj.magic field in TySwitchAnalysis.Member (Stdlib.Sys.opaque_identity __enum_arg_89)) in (
-            tempResult2 := __assign_88;
-            __assign_88
-          )
-          | HxSwitchPattern.POr _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let _g2 = Obj.magic (let __arr_90 = HxArray.create () in __arr_90) in let _g1 = ref 0 in (
-            ignore (while !_g1 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_91 = items in let __array_read_index_92 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92) in (
-              ignore (let __old_93 = !_g1 in let __new_94 = HxInt.add __old_93 1 in (
-                ignore (_g1 := __new_94);
-                __new_94
-              ));
-              let __array_receiver_95 = Obj.magic _g2 in let __array_arg_0_96 = Obj.magic ((!resolve) (Obj.magic item)) in HxArray.push __array_receiver_95 __array_arg_0_96
-            )) done);
-            let tempArray = Obj.magic _g2 in let __assign_97 = Obj.magic (let __enum_arg_98 = Obj.magic tempArray in TySwitchAnalysis.Alternatives (Stdlib.Sys.opaque_identity __enum_arg_98)) in (
+          | HxSwitchPattern.PCapture (_p0, _p1) -> (
+            ignore _p0;
+            let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __assign_97 = Obj.magic (let __typed_function_98 = !resolve in let __typed_argument_99 = Obj.magic inner in (let __callable_raw_100 = Obj.repr __typed_function_98 in if Obj.is_block __callable_raw_100 && (Obj.tag __callable_raw_100 = Obj.closure_tag || Obj.tag __callable_raw_100 = Obj.infix_tag) then __typed_function_98 else invalid_arg "Cannot call null") __typed_argument_99) in (
               tempResult2 := __assign_97;
               __assign_97
             )
           )
-          | _ -> let __assign_59 = Obj.magic (let __enum_arg_60 = ("pattern form requires enum-abstract coverage support" : string) in TySwitchAnalysis.Unsupported (Stdlib.Sys.opaque_identity __enum_arg_60)) in (
-            tempResult2 := __assign_59;
-            __assign_59
+          | HxSwitchPattern.PGuard (_p0, _p1) -> let _g = Obj.magic _p0 in (
+            ignore _p1;
+            let inner = Obj.magic _g in let __assign_101 = Obj.magic (let __enum_arg_105 = Obj.magic (let __typed_function_102 = !resolve in let __typed_argument_103 = Obj.magic inner in (let __callable_raw_104 = Obj.repr __typed_function_102 in if Obj.is_block __callable_raw_104 && (Obj.tag __callable_raw_104 = Obj.closure_tag || Obj.tag __callable_raw_104 = Obj.infix_tag) then __typed_function_102 else invalid_arg "Cannot call null") __typed_argument_103) in TySwitchAnalysis.Guarded (Stdlib.Sys.opaque_identity __enum_arg_105)) in (
+              tempResult2 := __assign_101;
+              __assign_101
+            )
+          )
+          | HxSwitchPattern.PUnsupportedPattern _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_106 = Obj.magic (let __enum_arg_110 = Obj.magic (let __typed_function_107 = !resolve in let __typed_argument_108 = Obj.magic inner in (let __callable_raw_109 = Obj.repr __typed_function_107 in if Obj.is_block __callable_raw_109 && (Obj.tag __callable_raw_109 = Obj.closure_tag || Obj.tag __callable_raw_109 = Obj.infix_tag) then __typed_function_107 else invalid_arg "Cannot call null") __typed_argument_108) in TySwitchAnalysis.Guarded (Stdlib.Sys.opaque_identity __enum_arg_110)) in (
+            tempResult2 := __assign_106;
+            __assign_106
+          )
+          | HxSwitchPattern.PBind _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let field = Obj.magic (let __typed_function_111 = resolveMember in let __typed_argument_112 = (name : string) in (let __callable_raw_113 = Obj.repr __typed_function_111 in if Obj.is_block __callable_raw_113 && (Obj.tag __callable_raw_113 = Obj.closure_tag || Obj.tag __callable_raw_113 = Obj.infix_tag) then __typed_function_111 else invalid_arg "Cannot call null") __typed_argument_112) in if field == Obj.magic (HxRuntime.hx_null) then let __assign_114 = Obj.magic (TySwitchAnalysis.CatchAll) in (
+            tempResult2 := __assign_114;
+            __assign_114
+          ) else let __assign_115 = Obj.magic (let __enum_arg_116 = Obj.magic field in TySwitchAnalysis.Member (Stdlib.Sys.opaque_identity __enum_arg_116)) in (
+            tempResult2 := __assign_115;
+            __assign_115
+          )
+          | HxSwitchPattern.POr (_p0, _p1) -> let _g = Obj.magic _p0 in (
+            ignore _p1;
+            let items = Obj.magic _g in let _g2 = Obj.magic (let __arr_117 = HxArray.create () in __arr_117) in let _g3 = ref 0 in (
+              ignore (while !_g3 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_118 = items in let __array_read_index_119 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_118) __array_read_index_119) in (
+                ignore (let __old_120 = !_g3 in let __new_121 = HxInt.add __old_120 1 in (
+                  ignore (_g3 := __new_121);
+                  __new_121
+                ));
+                let __array_receiver_122 = Obj.magic _g2 in let __array_arg_0_123 = Obj.magic (let __typed_function_124 = !resolve in let __typed_argument_125 = Obj.magic item in (let __callable_raw_126 = Obj.repr __typed_function_124 in if Obj.is_block __callable_raw_126 && (Obj.tag __callable_raw_126 = Obj.closure_tag || Obj.tag __callable_raw_126 = Obj.infix_tag) then __typed_function_124 else invalid_arg "Cannot call null") __typed_argument_125) in HxArray.push __array_receiver_122 __array_arg_0_123
+              )) done);
+              let tempArray = Obj.magic _g2 in let __assign_127 = Obj.magic (let __enum_arg_128 = Obj.magic tempArray in TySwitchAnalysis.Alternatives (Stdlib.Sys.opaque_identity __enum_arg_128)) in (
+                tempResult2 := __assign_127;
+                __assign_127
+              )
+            )
+          )
+          | _ -> let __assign_62 = Obj.magic (let __enum_arg_63 = ("pattern form requires enum-abstract coverage support" : string) in TySwitchAnalysis.Unsupported (Stdlib.Sys.opaque_identity __enum_arg_63)) in (
+            tempResult2 := __assign_62;
+            __assign_62
           ));
         !tempResult2
       )) in (
-        resolve := __assign_58;
-        __assign_58
+        resolve := __assign_61;
+        __assign_61
       ));
-      let _g = Obj.magic (let __arr_99 = HxArray.create () in __arr_99) in let _g1 = ref 0 in (
-        ignore (while !_g1 < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_100 = patterns in let __array_read_index_101 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101) in (
-          ignore (let __old_102 = !_g1 in let __new_103 = HxInt.add __old_102 1 in (
-            ignore (_g1 := __new_103);
-            __new_103
+      let _g = Obj.magic (let __arr_129 = HxArray.create () in __arr_129) in let _g1 = ref 0 in (
+        ignore (while !_g1 < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_130 = patterns in let __array_read_index_131 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_130) __array_read_index_131) in (
+          ignore (let __old_132 = !_g1 in let __new_133 = HxInt.add __old_132 1 in (
+            ignore (_g1 := __new_133);
+            __new_133
           ));
-          let __array_receiver_104 = Obj.magic _g in let __array_arg_0_105 = Obj.magic ((!resolve) (Obj.magic pattern)) in HxArray.push __array_receiver_104 __array_arg_0_105
+          let __array_receiver_134 = Obj.magic _g in let __array_arg_0_135 = Obj.magic (let __typed_function_136 = !resolve in let __typed_argument_137 = Obj.magic pattern in (let __callable_raw_138 = Obj.repr __typed_function_136 in if Obj.is_block __callable_raw_138 && (Obj.tag __callable_raw_138 = Obj.closure_tag || Obj.tag __callable_raw_138 = Obj.infix_tag) then __typed_function_136 else invalid_arg "Cannot call null") __typed_argument_137) in HxArray.push __array_receiver_134 __array_arg_0_135
         )) done);
         let tempArray1 = Obj.magic _g in TySwitchAnalysis.analyze (Obj.magic (TySwitchAnalysis.create (Obj.magic domain))) (Obj.magic tempArray1) requireNullCoverage
       )
     )
   )
 )) with
-  | HxRuntime.Hx_return __ret_106 -> (__ret_106 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_139 -> (__ret_139 : Obj.t) : Obj.t)
 
 let check = fun scrutinee patterns bodyCount ctx pos untypedContext -> let untypedContext = if Obj.repr untypedContext == HxRuntime.hx_null then false else untypedContext in ignore (try ignore ((
   ignore (if patterns == Obj.magic (HxRuntime.hx_null) || HxArray.length patterns <> bodyCount then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (TyperContext.getFilePath (Obj.magic ctx) () : string) (Obj.magic pos) ("switch pattern/body count differs" : string))) ["Dynamic"] else ());
@@ -231,7 +240,7 @@ let check = fun scrutinee patterns bodyCount ctx pos untypedContext -> let untyp
             ));
             !tempResult
           ) in HxArray.sort __array_receiver_10 __array_arg_0_11);
-          HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (TyperContext.getFilePath (Obj.magic ctx) () : string) (Obj.magic pos) (let __string_part_15 = "Unmatched patterns: " in let __string_part_16 = HxString.toStdString (HxArray.join names " | " (fun x -> x)) in __string_part_15 ^ __string_part_16 : string))) ["Dynamic"]
+          HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (TyperContext.getFilePath (Obj.magic ctx) () : string) (Obj.magic pos) (let __string_part_15 = "Unmatched patterns: " in let __string_part_16 = HxString.toStdString (HxArray.join names " | " (HxString.toStdString)) in __string_part_15 ^ __string_part_16 : string))) ["Dynamic"]
         )
       )
       | 2 -> HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (TyperContext.getFilePath (Obj.magic ctx) () : string) (Obj.magic pos) ("Unmatched patterns: _" : string))) ["Dynamic"]

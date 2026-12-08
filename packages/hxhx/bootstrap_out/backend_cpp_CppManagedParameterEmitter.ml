@@ -152,7 +152,7 @@ let render = fun self (heap : string) (initialize : Obj.t) -> let closure = Obj.
           )
         )) with
           | HxRuntime.Hx_continue -> () done);
-        HxArray.join lines "\n" (fun x -> x)
+        HxArray.join lines "\n" (HxString.toStdString)
       )
     )
   )

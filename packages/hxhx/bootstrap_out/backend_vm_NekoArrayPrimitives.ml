@@ -15,7 +15,7 @@ let renderPrimitive = fun symbol arity arguments -> (
     ));
     HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_14 = "Neko primitive " in let __string_part_15 = HxString.toStdString symbol in let __string_part_16 = " requires " in let __string_part_17 = string_of_int arity in let __string_part_18 = HxString.toStdString (!tempString) in let __string_part_19 = ", got " in let __string_part_20 = string_of_int (HxArray.length arguments) in (((((__string_part_14 ^ __string_part_15) ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20)) ["Dynamic"]
   ) else ());
-  let __string_part_21 = HxString.toStdString symbol in let __string_part_22 = "(" in let __string_part_23 = HxString.toStdString (HxArray.join arguments ", " (fun x -> x)) in let __string_part_24 = ")" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
+  let __string_part_21 = HxString.toStdString symbol in let __string_part_22 = "(" in let __string_part_23 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_24 = ")" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
 )
 
 let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
@@ -26,7 +26,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -41,7 +41,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -78,7 +78,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
       tempResult := __assign_4;
       __assign_4
     )
-    | "$array" | "__dollar__array" -> let __assign_5 = Obj.magic (let __string_part_6 = "$array(" in let __string_part_7 = HxString.toStdString (HxArray.join arguments ", " (fun x -> x)) in let __string_part_8 = ")" in (__string_part_6 ^ __string_part_7) ^ __string_part_8 : string) in (
+    | "$array" | "__dollar__array" -> let __assign_5 = Obj.magic (let __string_part_6 = "$array(" in let __string_part_7 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_8 = ")" in (__string_part_6 ^ __string_part_7) ^ __string_part_8 : string) in (
       tempResult := __assign_5;
       __assign_5
     )

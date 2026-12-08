@@ -58,57 +58,57 @@ let recordDependencySnapshot = fun requestContext modules typerIndex backendId d
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
     | HxRuntime.Hx_return __ret_13 -> Stdlib.raise (HxRuntime.Hx_return __ret_13)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_14, __exn_tags_15) -> if HxRuntime.tags_has __exn_tags_15 "String" then let e = (Obj.obj __exn_v_14 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_14, __exn_tags_15) -> let __exn_is_value_exn_16 = HxRuntime.tags_has __exn_tags_15 "haxe.ValueException" in let __exn_unwrapped_v_17 = if __exn_is_value_exn_16 then (Obj.obj __exn_v_14 : Haxe_ValueException.t).value else __exn_v_14 in let __exn_unwrapped_tags_18 = if __exn_is_value_exn_16 then HxType.tags_for_value __exn_unwrapped_v_17 else __exn_tags_15 in if HxRuntime.tags_has __exn_unwrapped_tags_18 "String" then let e = (Obj.obj __exn_unwrapped_v_17 : string) in (
       ignore e;
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr e))
     ) else if true then let e = (if HxRuntime.tags_has __exn_tags_15 "haxe.Exception" then Obj.obj __exn_v_14 else Obj.magic (Haxe_ValueException.create __exn_v_14 (Obj.magic (HxRuntime.hx_null)) __exn_v_14) : Haxe_Exception.t) in (
       ignore e;
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.magic e : Haxe_Exception.t).get_message (Obj.magic e) ())))
     ) else HxRuntime.hx_throw_typed __exn_v_14 __exn_tags_15
-    | __exn_16 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_16) : string) in (
+    | __exn_19 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_19) : string) in (
       ignore e;
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr e))
-    ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_16) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_16) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_16)) : Haxe_Exception.t) in (
+    ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_19) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_19) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_19)) : Haxe_Exception.t) in (
       ignore e;
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.magic e : Haxe_Exception.t).get_message (Obj.magic e) ())))
-    ) else Stdlib.raise (__exn_16)
+    ) else Stdlib.raise (__exn_19)
 ) with
-  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : string) : string)
+  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : string) : string)
 
-let absFromCwd = fun (cwd : string) (path : string) -> (let __call_arg_0_18 = cwd in let __call_arg_1_19 = path in Hxhx_Stage3PathSupport.absFromCwd __call_arg_0_18 __call_arg_1_19 : string)
+let absFromCwd = fun (cwd : string) (path : string) -> (let __call_arg_0_21 = cwd in let __call_arg_1_22 = path in Hxhx_Stage3PathSupport.absFromCwd __call_arg_0_21 __call_arg_1_22 : string)
 
 let collectBackendResources = fun specs cwd -> let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length specs do try ignore (let spec = (let __array_read_receiver_20 = specs in let __array_read_index_21 = !_g in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21 : string) in (
-    ignore (let __old_22 = !_g in let __new_23 = HxInt.add __old_22 1 in (
-      ignore (_g := __new_23);
-      __new_23
+  ignore (while !_g < HxArray.length specs do try ignore (let spec = (let __array_read_receiver_23 = specs in let __array_read_index_24 = !_g in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24 : string) in (
+    ignore (let __old_25 = !_g in let __new_26 = HxInt.add __old_25 1 in (
+      ignore (_g := __new_26);
+      __new_26
     ));
-    ignore (if spec == HxString.hx_null_string || (let __string_receiver_24 = spec in HxString.length __string_receiver_24) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-    let separator = let __string_receiver_25 = spec in let __string_argument_0_26 = "@" in HxString.lastIndexOf __string_receiver_25 __string_argument_0_26 (HxString.length __string_receiver_25) in let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if separator >= 0 then let __assign_27 = (let __string_receiver_28 = spec in let __string_argument_0_29 = 0 in let __string_argument_1_30 = separator in HxString.substr __string_receiver_28 __string_argument_0_29 __string_argument_1_30 : string) in (
-        tempString := __assign_27;
-        __assign_27
-      ) else let __assign_31 = (spec : string) in (
-        tempString := __assign_31;
-        __assign_31
+    ignore (if spec == HxString.hx_null_string || (let __string_receiver_27 = spec in HxString.length __string_receiver_27) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+    let separator = let __string_receiver_28 = spec in let __string_argument_0_29 = "@" in HxString.lastIndexOf __string_receiver_28 __string_argument_0_29 (HxString.length __string_receiver_28) in let tempString = ref (HxString.hx_null_string : string) in (
+      ignore (if separator >= 0 then let __assign_30 = (let __string_receiver_31 = spec in let __string_argument_0_32 = 0 in let __string_argument_1_33 = separator in HxString.substr __string_receiver_31 __string_argument_0_32 __string_argument_1_33 : string) in (
+        tempString := __assign_30;
+        __assign_30
+      ) else let __assign_34 = (spec : string) in (
+        tempString := __assign_34;
+        __assign_34
       ));
       let filePart = (!tempString : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if separator >= 0 then let __assign_32 = (let __string_receiver_33 = spec in let __string_argument_0_34 = HxInt.add separator 1 in HxString.substr __string_receiver_33 __string_argument_0_34 (-1) : string) in (
-          tempString1 := __assign_32;
-          __assign_32
-        ) else let __assign_35 = (let __call_arg_0_36 = filePart in Haxe_io_Path.withoutDirectory __call_arg_0_36 : string) in (
+        ignore (if separator >= 0 then let __assign_35 = (let __string_receiver_36 = spec in let __string_argument_0_37 = HxInt.add separator 1 in HxString.substr __string_receiver_36 __string_argument_0_37 (-1) : string) in (
           tempString1 := __assign_35;
           __assign_35
+        ) else let __assign_38 = (let __call_arg_0_39 = filePart in Haxe_io_Path.withoutDirectory __call_arg_0_39 : string) in (
+          tempString1 := __assign_38;
+          __assign_38
         ));
         let namePart = (!tempString1 : string) in (
-          ignore (if (let __string_receiver_37 = filePart in HxString.length __string_receiver_37) = 0 || (let __string_receiver_38 = namePart in HxString.length __string_receiver_38) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ("invalid --resource spec: " ^ HxString.toStdString spec)) ["Dynamic"] else ());
-          let path = let __call_arg_0_39 = cwd in let __call_arg_1_40 = filePart in absFromCwd __call_arg_0_39 __call_arg_1_40 in (
+          ignore (if (let __string_receiver_40 = filePart in HxString.length __string_receiver_40) = 0 || (let __string_receiver_41 = namePart in HxString.length __string_receiver_41) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ("invalid --resource spec: " ^ HxString.toStdString spec)) ["Dynamic"] else ());
+          let path = let __call_arg_0_42 = cwd in let __call_arg_1_43 = filePart in absFromCwd __call_arg_0_42 __call_arg_1_43 in (
             ignore (if not (HxFileSystem.exists (path : string)) then HxType.hx_throw_typed_rtti (Obj.repr ("resource file not found: " ^ HxString.toStdString path)) ["Dynamic"] else ());
-            let __array_receiver_41 = Obj.magic out in let __array_arg_0_42 = let __anon_43 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_43 "name" (Obj.repr namePart));
-              ignore (HxAnon.set __anon_43 "data" (Obj.repr (let __bytes_producer_arg_0_44 = HxFile.getBytes (path : string) in HxBytes.ofData __bytes_producer_arg_0_44 ())));
-              __anon_43
-            ) in HxArray.push __array_receiver_41 __array_arg_0_42
+            let __array_receiver_44 = Obj.magic out in let __array_arg_0_45 = let __anon_46 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_46 "name" (Obj.repr namePart));
+              ignore (HxAnon.set __anon_46 "data" (Obj.repr (let __bytes_producer_arg_0_47 = HxFile.getBytes (path : string) in HxBytes.ofData __bytes_producer_arg_0_47 ())));
+              __anon_46
+            ) in HxArray.push __array_receiver_44 __array_arg_0_45
           )
         )
       )
@@ -121,23 +121,23 @@ let collectBackendResources = fun specs cwd -> let out = Obj.magic (HxArray.crea
 let inferMainFromDisplayRequest = fun displayRequest classPaths cwd -> Hxhx_Stage3PathSupport.inferMainFromDisplayRequest (displayRequest : string) (Obj.magic classPaths) (cwd : string)
 
 let trim = fun (s : string) -> (let tempResult = ref (HxString.hx_null_string : string) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if s == Obj.magic (HxRuntime.hx_null) then let __assign_45 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempMaybeString := __assign_45;
-    __assign_45
-  ) else if HxString.isNull (s : string) then let __assign_46 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempMaybeString := __assign_46;
-    __assign_46
-  ) else let __assign_47 = Obj.magic (s : string) in (
-    tempMaybeString := __assign_47;
-    __assign_47
+  ignore (if s == Obj.magic (HxRuntime.hx_null) then let __assign_48 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempMaybeString := __assign_48;
+    __assign_48
+  ) else if HxString.isNull (s : string) then let __assign_49 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempMaybeString := __assign_49;
+    __assign_49
+  ) else let __assign_50 = Obj.magic (s : string) in (
+    tempMaybeString := __assign_50;
+    __assign_50
   ));
   let normalized = (!tempMaybeString : string) in (
-    ignore (if normalized == Obj.magic (HxRuntime.hx_null) then let __assign_48 = "" in (
-      tempResult := __assign_48;
-      __assign_48
-    ) else let __assign_49 = let __call_arg_0_50 = normalized in StringTools.trim __call_arg_0_50 in (
-      tempResult := __assign_49;
-      __assign_49
+    ignore (if normalized == Obj.magic (HxRuntime.hx_null) then let __assign_51 = "" in (
+      tempResult := __assign_51;
+      __assign_51
+    ) else let __assign_52 = let __call_arg_0_53 = normalized in StringTools.trim __call_arg_0_53 in (
+      tempResult := __assign_52;
+      __assign_52
     ));
     !tempResult
   )
@@ -157,88 +157,88 @@ let runOne = fun args requestContext -> (try let requestOutput = Obj.magic ((Obj
   ignore (Hxhx_CompilationRequestContext.registerCleanup (Obj.magic requestContext) ("backend-plugin-state" : string) (Hxhx_Stage3BackendPluginSupport.resetRequestState));
   ignore (Hxhx_Stage3BackendPluginSupport.resetRequestState ());
   let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (try let __assign_55 = Obj.magic (parseGlobalStage3Flags (Obj.magic args)) in (
-      tempStruct := __assign_55;
-      __assign_55
+    ignore (try let __assign_61 = Obj.magic (parseGlobalStage3Flags (Obj.magic args)) in (
+      tempStruct := __assign_61;
+      __assign_61
     ) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_51 -> Stdlib.raise (HxRuntime.Hx_return __ret_51)
+      | HxRuntime.Hx_return __ret_54 -> Stdlib.raise (HxRuntime.Hx_return __ret_54)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_52, __exn_tags_53) -> if HxRuntime.tags_has __exn_tags_53 "String" then let e = (Obj.obj __exn_v_52 : string) in (
+      | HxRuntime.Hx_exception (__exn_v_55, __exn_tags_56) -> let __exn_is_value_exn_57 = HxRuntime.tags_has __exn_tags_56 "haxe.ValueException" in let __exn_unwrapped_v_58 = if __exn_is_value_exn_57 then (Obj.obj __exn_v_55 : Haxe_ValueException.t).value else __exn_v_55 in let __exn_unwrapped_tags_59 = if __exn_is_value_exn_57 then HxType.tags_for_value __exn_unwrapped_v_58 else __exn_tags_56 in if HxRuntime.tags_has __exn_unwrapped_tags_59 "String" then let e = (Obj.obj __exn_unwrapped_v_58 : string) in (
         ignore e;
         (
           ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
           let tempResult = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult))
         )
-      ) else HxRuntime.hx_throw_typed __exn_v_52 __exn_tags_53
-      | __exn_54 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_54) : string) in (
+      ) else HxRuntime.hx_throw_typed __exn_v_55 __exn_tags_56
+      | __exn_60 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_60) : string) in (
         ignore e;
         (
           ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
           let tempResult = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult))
         )
-      ) else Stdlib.raise (__exn_54));
+      ) else Stdlib.raise (__exn_60));
     let g = Obj.magic (!tempStruct) in let outDir = (Obj.obj (HxAnon.get g "outDir") : string) in let backendId = (Obj.obj (HxAnon.get g "backendId") : string) in let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (try let __assign_60 = let __call_arg_0_61 = Obj.obj (HxAnon.get g "macroRuntimeMode") in Hxhx_macro_MacroRuntimeMode.resolve __call_arg_0_61 in (
-        tempString := __assign_60;
-        __assign_60
+      ignore (try let __assign_69 = let __call_arg_0_70 = Obj.obj (HxAnon.get g "macroRuntimeMode") in Hxhx_macro_MacroRuntimeMode.resolve __call_arg_0_70 in (
+        tempString := __assign_69;
+        __assign_69
       ) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_56 -> Stdlib.raise (HxRuntime.Hx_return __ret_56)
+        | HxRuntime.Hx_return __ret_62 -> Stdlib.raise (HxRuntime.Hx_return __ret_62)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_57, __exn_tags_58) -> if HxRuntime.tags_has __exn_tags_58 "String" then let e = (Obj.obj __exn_v_57 : string) in (
+        | HxRuntime.Hx_exception (__exn_v_63, __exn_tags_64) -> let __exn_is_value_exn_65 = HxRuntime.tags_has __exn_tags_64 "haxe.ValueException" in let __exn_unwrapped_v_66 = if __exn_is_value_exn_65 then (Obj.obj __exn_v_63 : Haxe_ValueException.t).value else __exn_v_63 in let __exn_unwrapped_tags_67 = if __exn_is_value_exn_65 then HxType.tags_for_value __exn_unwrapped_v_66 else __exn_tags_64 in if HxRuntime.tags_has __exn_unwrapped_tags_67 "String" then let e = (Obj.obj __exn_unwrapped_v_66 : string) in (
           ignore e;
           (
             ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
             let tempResult1 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult1))
           )
-        ) else HxRuntime.hx_throw_typed __exn_v_57 __exn_tags_58
-        | __exn_59 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_59) : string) in (
+        ) else HxRuntime.hx_throw_typed __exn_v_63 __exn_tags_64
+        | __exn_68 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_68) : string) in (
           ignore e;
           (
             ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
             let tempResult1 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult1))
           )
-        ) else Stdlib.raise (__exn_59));
+        ) else Stdlib.raise (__exn_68));
       let macroRuntimeMode = !tempString in let typeOnly = HxRuntime.unbox_bool_or_obj (HxAnon.get g "typeOnly") in let noEmit = ref (HxRuntime.unbox_bool_or_obj (HxAnon.get g "noEmit")) in let noRun = HxRuntime.unbox_bool_or_obj (HxAnon.get g "noRun") in (
         ignore (if (Obj.magic requestContext : Hxhx_CompilationRequestContext.t).isServerRequest && not (noRun) then (
           ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ "server compile requests must currently include --hxhx-no-run so target program output cannot escape the client response" : string));
           let tempResult2 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult2))
         ) else ());
         let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-          ignore (try let __assign_66 = Obj.magic (Hxhx_Stage3CustomizationSupport.normalize (Obj.magic (Obj.obj (HxAnon.get g "customizations")))) in (
-            tempArray := __assign_66;
-            __assign_66
+          ignore (try let __assign_78 = Obj.magic (Hxhx_Stage3CustomizationSupport.normalize (Obj.magic (Obj.obj (HxAnon.get g "customizations")))) in (
+            tempArray := __assign_78;
+            __assign_78
           ) with
             | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
             | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-            | HxRuntime.Hx_return __ret_62 -> Stdlib.raise (HxRuntime.Hx_return __ret_62)
+            | HxRuntime.Hx_return __ret_71 -> Stdlib.raise (HxRuntime.Hx_return __ret_71)
             | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-            | HxRuntime.Hx_exception (__exn_v_63, __exn_tags_64) -> if HxRuntime.tags_has __exn_tags_64 "String" then let e = (Obj.obj __exn_v_63 : string) in (
+            | HxRuntime.Hx_exception (__exn_v_72, __exn_tags_73) -> let __exn_is_value_exn_74 = HxRuntime.tags_has __exn_tags_73 "haxe.ValueException" in let __exn_unwrapped_v_75 = if __exn_is_value_exn_74 then (Obj.obj __exn_v_72 : Haxe_ValueException.t).value else __exn_v_72 in let __exn_unwrapped_tags_76 = if __exn_is_value_exn_74 then HxType.tags_for_value __exn_unwrapped_v_75 else __exn_tags_73 in if HxRuntime.tags_has __exn_unwrapped_tags_76 "String" then let e = (Obj.obj __exn_unwrapped_v_75 : string) in (
               ignore e;
               (
                 ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
                 let tempResult3 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult3))
               )
-            ) else HxRuntime.hx_throw_typed __exn_v_63 __exn_tags_64
-            | __exn_65 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_65) : string) in (
+            ) else HxRuntime.hx_throw_typed __exn_v_72 __exn_tags_73
+            | __exn_77 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_77) : string) in (
               ignore e;
               (
                 ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
                 let tempResult3 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult3))
               )
-            ) else Stdlib.raise (__exn_65));
+            ) else Stdlib.raise (__exn_77));
           let customizations = Obj.magic (!tempArray) in let rest = Obj.magic (Obj.obj (HxAnon.get g "rest")) in (
             ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("setup" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
             ignore (Hxhx_macro_MacroRuntimeMode.emitMarker (macroRuntimeMode : string) (Obj.magic requestOutput));
             let targetOutputHintRaw = (findTargetOutputFileHint (Obj.magic rest) (backendId : string) : string) in let targetOutputDirHintRaw = (findTargetOutputDirectoryHint (Obj.magic rest) (backendId : string) : string) in let parsed = Obj.magic (Hxhx_Stage1Compiler.stage1args_parse (Obj.magic rest) true) in (
               ignore (if parsed == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 2)) else ());
               let parsedDefines = Obj.magic (Hxhx_Stage1Compiler.stage1args_getDefines (Obj.magic parsed)) in let parsedNoOutput = Hxhx_Stage1Compiler.stage1args_getNoOutput (Obj.magic parsed) in let parsedMain = (Hxhx_Stage1Compiler.stage1args_getMain (Obj.magic parsed) : string) in let parsedRoots = Obj.magic (Hxhx_Stage1Compiler.stage1args_getRoots (Obj.magic parsed)) in let parsedMacros = Obj.magic (Hxhx_Stage1Compiler.stage1args_getMacros (Obj.magic parsed)) in let parsedResourceSpecs = Obj.magic (Hxhx_Stage1Compiler.stage1args_getResourceSpecs (Obj.magic parsed)) in let parsedCwd = (Hxhx_Stage1Compiler.stage1args_getCwd (Obj.magic parsed) : string) in let parsedClassPaths = Obj.magic (Hxhx_Stage1Compiler.stage1args_getClassPaths (Obj.magic parsed)) in let parsedLibs = Obj.magic (Hxhx_Stage1Compiler.stage1args_getLibs (Obj.magic parsed)) in let parsedHadCmd = Hxhx_Stage1Compiler.stage1args_getHadCmd (Obj.magic parsed) in let parsedCmdCommands = Obj.magic (Hxhx_Stage1Compiler.stage1args_getCmdCommands (Obj.magic parsed)) in let parsedHadRun = Hxhx_Stage1Compiler.stage1args_getHadRun (Obj.magic parsed) in let parsedRunArgs = Obj.magic (Hxhx_Stage1Compiler.stage1args_getRunArgs (Obj.magic parsed)) in (
-                ignore (if (let __string_receiver_67 = outDir in HxString.length __string_receiver_67) = 0 then ignore (let __assign_68 = !noEmit || parsedNoOutput in (
-                  noEmit := __assign_68;
-                  __assign_68
+                ignore (if (let __string_receiver_79 = outDir in HxString.length __string_receiver_79) = 0 then ignore (let __assign_80 = !noEmit || parsedNoOutput in (
+                  noEmit := __assign_80;
+                  __assign_80
                 )) else ());
                 let initialRoots = Hxhx_Stage3Args.initialRoots (parsedMain : string) (Obj.magic parsedRoots) (Obj.magic parsedMacros) in (
                   ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get initialRoots "missingMainFromMacro") then (
@@ -246,39 +246,39 @@ let runOne = fun args requestContext -> (try let requestOutput = Obj.magic ((Obj
                     let tempResult4 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult4))
                   ) else ());
                   let roots0 = Obj.magic (Obj.obj (HxAnon.get initialRoots "roots")) in let displayRequest = (Hxhx_Stage1Compiler.stage1args_getDisplayRequest (Obj.magic parsed) : string) in (
-                    ignore (if typeOnly && HxArray.length parsedMacros > 0 then ignore (let _g = ref 0 in let _g1 = HxArray.length parsedMacros in while !_g < _g1 do ignore (let i = let __old_69 = !_g in let __new_70 = HxInt.add __old_69 1 in (
-                      ignore (_g := __new_70);
-                      __old_69
-                    ) in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_73 = "macro_skipped[" in let __string_part_74 = string_of_int i in let __string_part_75 = "]=" in let __string_part_76 = HxString.toStdString (let __array_read_receiver_71 = parsedMacros in let __array_read_index_72 = i in HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72) in ((__string_part_73 ^ __string_part_74) ^ __string_part_75) ^ __string_part_76 : string)) done) else ());
+                    ignore (if typeOnly && HxArray.length parsedMacros > 0 then ignore (let _g = ref 0 in let _g1 = HxArray.length parsedMacros in while !_g < _g1 do ignore (let i = let __old_81 = !_g in let __new_82 = HxInt.add __old_81 1 in (
+                      ignore (_g := __new_82);
+                      __old_81
+                    ) in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_85 = "macro_skipped[" in let __string_part_86 = string_of_int i in let __string_part_87 = "]=" in let __string_part_88 = HxString.toStdString (let __array_read_receiver_83 = parsedMacros in let __array_read_index_84 = i in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84) in ((__string_part_85 ^ __string_part_86) ^ __string_part_87) ^ __string_part_88 : string)) done) else ());
                     let exprMacros = Obj.magic (Hxhx_Stage3MacroHostSupport.exprMacroAllowlistFromEnv ()) in let tempString1 = ref (HxString.hx_null_string : string) in (
-                      ignore (try let __assign_82 = (HxSys.getCwd () : string) in (
-                        tempString1 := __assign_82;
-                        __assign_82
+                      ignore (try let __assign_97 = (HxSys.getCwd () : string) in (
+                        tempString1 := __assign_97;
+                        __assign_97
                       ) with
                         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                        | HxRuntime.Hx_return __ret_78 -> Stdlib.raise (HxRuntime.Hx_return __ret_78)
+                        | HxRuntime.Hx_return __ret_90 -> Stdlib.raise (HxRuntime.Hx_return __ret_90)
                         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                        | HxRuntime.Hx_exception (__exn_v_79, __exn_tags_80) -> if HxRuntime.tags_has __exn_tags_80 "String" then let _hx = (Obj.obj __exn_v_79 : string) in (
+                        | HxRuntime.Hx_exception (__exn_v_91, __exn_tags_92) -> let __exn_is_value_exn_93 = HxRuntime.tags_has __exn_tags_92 "haxe.ValueException" in let __exn_unwrapped_v_94 = if __exn_is_value_exn_93 then (Obj.obj __exn_v_91 : Haxe_ValueException.t).value else __exn_v_91 in let __exn_unwrapped_tags_95 = if __exn_is_value_exn_93 then HxType.tags_for_value __exn_unwrapped_v_94 else __exn_tags_92 in if HxRuntime.tags_has __exn_unwrapped_tags_95 "String" then let _hx = (Obj.obj __exn_unwrapped_v_94 : string) in (
                           ignore _hx;
-                          let __assign_77 = ("." : string) in (
-                            tempString1 := __assign_77;
-                            __assign_77
+                          let __assign_89 = ("." : string) in (
+                            tempString1 := __assign_89;
+                            __assign_89
                           )
-                        ) else HxRuntime.hx_throw_typed __exn_v_79 __exn_tags_80
-                        | __exn_81 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_81) : string) in (
+                        ) else HxRuntime.hx_throw_typed __exn_v_91 __exn_tags_92
+                        | __exn_96 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_96) : string) in (
                           ignore _hx;
-                          let __assign_77 = ("." : string) in (
-                            tempString1 := __assign_77;
-                            __assign_77
+                          let __assign_89 = ("." : string) in (
+                            tempString1 := __assign_89;
+                            __assign_89
                           )
-                        ) else Stdlib.raise (__exn_81));
-                      let hostCwd = (!tempString1 : string) in let cwd = let __call_arg_0_83 = hostCwd in let __call_arg_1_84 = parsedCwd in absFromCwd __call_arg_0_83 __call_arg_1_84 in (
+                        ) else Stdlib.raise (__exn_96));
+                      let hostCwd = (!tempString1 : string) in let cwd = let __call_arg_0_98 = hostCwd in let __call_arg_1_99 = parsedCwd in absFromCwd __call_arg_0_98 __call_arg_1_99 in (
                         ignore (if not (HxFileSystem.exists (cwd : string)) || not (HxFileSystem.isDirectory (cwd : string)) then (
                           ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "cwd is not a directory: ") ^ HxString.toStdString cwd : string));
                           let tempResult5 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult5))
                         ) else ());
-                        ignore (if HxArray.length roots0 = 0 && displayRequest != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_85 = displayRequest in HxString.length __string_receiver_85) > 0 then ignore (let inferred = (inferMainFromDisplayRequest (displayRequest : string) (Obj.magic parsedClassPaths) (cwd : string) : string) in if (let __string_receiver_86 = inferred in HxString.length __string_receiver_86) > 0 then ignore (let __array_receiver_87 = Obj.magic roots0 in let __array_arg_0_88 = (inferred : string) in HxArray.push __array_receiver_87 __array_arg_0_88) else ()) else ());
+                        ignore (if HxArray.length roots0 = 0 && displayRequest != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_100 = displayRequest in HxString.length __string_receiver_100) > 0 then ignore (let inferred = (inferMainFromDisplayRequest (displayRequest : string) (Obj.magic parsedClassPaths) (cwd : string) : string) in if (let __string_receiver_101 = inferred in HxString.length __string_receiver_101) > 0 then ignore (let __array_receiver_102 = Obj.magic roots0 in let __array_arg_0_103 = (inferred : string) in HxArray.push __array_receiver_102 __array_arg_0_103) else ()) else ());
                         ignore (if HxArray.length roots0 = 0 then let commandOnlyError = (Hxhx_Stage3RunSupport.runCommandOnlyUnit parsedHadCmd (Obj.magic parsedCmdCommands) (cwd : string) (Obj.magic requestOutput) : string) in (
                           ignore (if commandOnlyError != Obj.magic (HxRuntime.hx_null) then (
                             ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString commandOnlyError : string));
@@ -288,1290 +288,1441 @@ let runOne = fun args requestContext -> (try let requestOutput = Obj.magic ((Obj
                         ) else ());
                         ignore (Hxhx_CompilationRequestContext.requireDependencySnapshot (Obj.magic requestContext) ());
                         let tempString2 = ref (HxString.hx_null_string : string) in (
-                          ignore (if (let __string_receiver_89 = outDir in HxString.length __string_receiver_89) > 0 then let __assign_90 = (outDir : string) in (
-                            tempString2 := __assign_90;
-                            __assign_90
-                          ) else let __assign_91 = ("out_stage3" : string) in (
-                            tempString2 := __assign_91;
-                            __assign_91
+                          ignore (if (let __string_receiver_104 = outDir in HxString.length __string_receiver_104) > 0 then let __assign_105 = (outDir : string) in (
+                            tempString2 := __assign_105;
+                            __assign_105
+                          ) else let __assign_106 = ("out_stage3" : string) in (
+                            tempString2 := __assign_106;
+                            __assign_106
                           ));
-                          let outAbs = let __call_arg_0_92 = cwd in let __call_arg_1_93 = !tempString2 in absFromCwd __call_arg_0_92 __call_arg_1_93 in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-                            ignore (if targetOutputHintRaw != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_94 = targetOutputHintRaw in HxString.length __string_receiver_94) > 0 then if let __call_arg_0_95 = targetOutputHintRaw in Haxe_io_Path.isAbsolute __call_arg_0_95 then let __assign_96 = Obj.magic (let __call_arg_0_97 = targetOutputHintRaw in Haxe_io_Path.normalize __call_arg_0_97 : string) in (
-                              tempMaybeString := __assign_96;
-                              __assign_96
-                            ) else let __assign_98 = Obj.magic (let __call_arg_0_99 = cwd in let __call_arg_1_100 = targetOutputHintRaw in absFromCwd __call_arg_0_99 __call_arg_1_100 : string) in (
-                              tempMaybeString := __assign_98;
-                              __assign_98
-                            ) else let __assign_101 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                              tempMaybeString := __assign_101;
-                              __assign_101
+                          let outAbs = let __call_arg_0_107 = cwd in let __call_arg_1_108 = !tempString2 in absFromCwd __call_arg_0_107 __call_arg_1_108 in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+                            ignore (if targetOutputHintRaw != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_109 = targetOutputHintRaw in HxString.length __string_receiver_109) > 0 then if let __call_arg_0_110 = targetOutputHintRaw in Haxe_io_Path.isAbsolute __call_arg_0_110 then let __assign_111 = Obj.magic (let __call_arg_0_112 = targetOutputHintRaw in Haxe_io_Path.normalize __call_arg_0_112 : string) in (
+                              tempMaybeString := __assign_111;
+                              __assign_111
+                            ) else let __assign_113 = Obj.magic (let __call_arg_0_114 = cwd in let __call_arg_1_115 = targetOutputHintRaw in absFromCwd __call_arg_0_114 __call_arg_1_115 : string) in (
+                              tempMaybeString := __assign_113;
+                              __assign_113
+                            ) else let __assign_116 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                              tempMaybeString := __assign_116;
+                              __assign_116
                             ));
                             let finalOutputFileHint = (!tempMaybeString : string) in let tempString3 = ref (HxString.hx_null_string : string) in (
-                              ignore (if targetOutputDirHintRaw != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_102 = targetOutputDirHintRaw in HxString.length __string_receiver_102) > 0 then if let __call_arg_0_103 = targetOutputDirHintRaw in Haxe_io_Path.isAbsolute __call_arg_0_103 then let __assign_104 = let __call_arg_0_105 = targetOutputDirHintRaw in Haxe_io_Path.normalize __call_arg_0_105 in (
-                                tempString3 := __assign_104;
-                                __assign_104
-                              ) else let __assign_106 = let __call_arg_0_107 = cwd in let __call_arg_1_108 = targetOutputDirHintRaw in absFromCwd __call_arg_0_107 __call_arg_1_108 in (
-                                tempString3 := __assign_106;
-                                __assign_106
-                              ) else let __assign_109 = outAbs in (
-                                tempString3 := __assign_109;
-                                __assign_109
+                              ignore (if targetOutputDirHintRaw != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_117 = targetOutputDirHintRaw in HxString.length __string_receiver_117) > 0 then if let __call_arg_0_118 = targetOutputDirHintRaw in Haxe_io_Path.isAbsolute __call_arg_0_118 then let __assign_119 = let __call_arg_0_120 = targetOutputDirHintRaw in Haxe_io_Path.normalize __call_arg_0_120 in (
+                                tempString3 := __assign_119;
+                                __assign_119
+                              ) else let __assign_121 = let __call_arg_0_122 = cwd in let __call_arg_1_123 = targetOutputDirHintRaw in absFromCwd __call_arg_0_122 __call_arg_1_123 in (
+                                tempString3 := __assign_121;
+                                __assign_121
+                              ) else let __assign_124 = outAbs in (
+                                tempString3 := __assign_124;
+                                __assign_124
                               ));
                               let finalBackendOutputDir = !tempString3 in let tempCompilationRequestOutputPaths = ref (Obj.magic (HxRuntime.hx_null) : Hxhx_CompilationRequestOutputPaths.t) in (
-                                ignore (try let __assign_118 = Obj.magic (Hxhx_CompilationRequestContext.prepareOutput (Obj.magic requestContext) (outAbs : string) (finalBackendOutputDir : string) (finalOutputFileHint : string)) in (
-                                  tempCompilationRequestOutputPaths := __assign_118;
-                                  __assign_118
+                                ignore (try let __assign_136 = Obj.magic (Hxhx_CompilationRequestContext.prepareOutput (Obj.magic requestContext) (outAbs : string) (finalBackendOutputDir : string) (finalOutputFileHint : string)) in (
+                                  tempCompilationRequestOutputPaths := __assign_136;
+                                  __assign_136
                                 ) with
                                   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                                   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                  | HxRuntime.Hx_return __ret_114 -> Stdlib.raise (HxRuntime.Hx_return __ret_114)
+                                  | HxRuntime.Hx_return __ret_129 -> Stdlib.raise (HxRuntime.Hx_return __ret_129)
                                   | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                  | HxRuntime.Hx_exception (__exn_v_115, __exn_tags_116) -> if HxRuntime.tags_has __exn_tags_116 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_115) : Haxe_io_Error.error) in (
+                                  | HxRuntime.Hx_exception (__exn_v_130, __exn_tags_131) -> let __exn_is_value_exn_132 = HxRuntime.tags_has __exn_tags_131 "haxe.ValueException" in let __exn_unwrapped_v_133 = if __exn_is_value_exn_132 then (Obj.obj __exn_v_130 : Haxe_ValueException.t).value else __exn_v_130 in let __exn_unwrapped_tags_134 = if __exn_is_value_exn_132 then HxType.tags_for_value __exn_unwrapped_v_133 else __exn_tags_131 in if HxRuntime.tags_has __exn_unwrapped_tags_134 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_133) : Haxe_io_Error.error) in (
                                     ignore e;
-                                    let msg = let __string_part_110 = "could not prepare request output: " in let __string_part_111 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_110 ^ __string_part_111 in (
+                                    let msg = let __string_part_125 = "could not prepare request output: " in let __string_part_126 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_125 ^ __string_part_126 in (
                                       ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
                                       let tempResult7 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult7))
                                     )
-                                  ) else if HxRuntime.tags_has __exn_tags_116 "String" then let e = (Obj.obj __exn_v_115 : string) in (
+                                  ) else if HxRuntime.tags_has __exn_unwrapped_tags_134 "String" then let e = (Obj.obj __exn_unwrapped_v_133 : string) in (
                                     ignore e;
                                     (
                                       ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "could not prepare request output: ") ^ HxString.toStdString e : string));
                                       let tempResult8 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult8))
                                     )
-                                  ) else if true then let e = (if HxRuntime.tags_has __exn_tags_116 "haxe.Exception" then Obj.obj __exn_v_115 else Obj.magic (Haxe_ValueException.create __exn_v_115 (Obj.magic (HxRuntime.hx_null)) __exn_v_115) : Haxe_Exception.t) in (
+                                  ) else if true then let e = (if HxRuntime.tags_has __exn_tags_131 "haxe.Exception" then Obj.obj __exn_v_130 else Obj.magic (Haxe_ValueException.create __exn_v_130 (Obj.magic (HxRuntime.hx_null)) __exn_v_130) : Haxe_Exception.t) in (
                                     ignore e;
-                                    let msg = let __string_part_112 = "could not prepare request output: " in let __string_part_113 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_112 ^ __string_part_113 in (
+                                    let msg = let __string_part_127 = "could not prepare request output: " in let __string_part_128 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_127 ^ __string_part_128 in (
                                       ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
                                       let tempResult9 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult9))
                                     )
-                                  ) else HxRuntime.hx_throw_typed __exn_v_115 __exn_tags_116
-                                  | __exn_117 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_117)) : Haxe_io_Error.error) in (
+                                  ) else HxRuntime.hx_throw_typed __exn_v_130 __exn_tags_131
+                                  | __exn_135 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_135)) : Haxe_io_Error.error) in (
                                     ignore e;
-                                    let msg = let __string_part_110 = "could not prepare request output: " in let __string_part_111 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_110 ^ __string_part_111 in (
+                                    let msg = let __string_part_125 = "could not prepare request output: " in let __string_part_126 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_125 ^ __string_part_126 in (
                                       ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
                                       let tempResult7 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult7))
                                     )
-                                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_117) : string) in (
+                                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_135) : string) in (
                                     ignore e;
                                     (
                                       ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "could not prepare request output: ") ^ HxString.toStdString e : string));
                                       let tempResult8 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult8))
                                     )
-                                  ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_117) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_117) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_117)) : Haxe_Exception.t) in (
+                                  ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_135) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_135) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_135)) : Haxe_Exception.t) in (
                                     ignore e;
-                                    let msg = let __string_part_112 = "could not prepare request output: " in let __string_part_113 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_112 ^ __string_part_113 in (
+                                    let msg = let __string_part_127 = "could not prepare request output: " in let __string_part_128 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_127 ^ __string_part_128 in (
                                       ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
                                       let tempResult9 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult9))
                                     )
-                                  ) else Stdlib.raise (__exn_117));
+                                  ) else Stdlib.raise (__exn_135));
                                 let outputPaths = Obj.magic (!tempCompilationRequestOutputPaths) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-                                  ignore (try let __assign_123 = Obj.magic (collectBackendResources (Obj.magic parsedResourceSpecs) (cwd : string)) in (
-                                    tempArray1 := __assign_123;
-                                    __assign_123
+                                  ignore (try let __assign_144 = Obj.magic (collectBackendResources (Obj.magic parsedResourceSpecs) (cwd : string)) in (
+                                    tempArray1 := __assign_144;
+                                    __assign_144
                                   ) with
                                     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                                     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                    | HxRuntime.Hx_return __ret_119 -> Stdlib.raise (HxRuntime.Hx_return __ret_119)
+                                    | HxRuntime.Hx_return __ret_137 -> Stdlib.raise (HxRuntime.Hx_return __ret_137)
                                     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                    | HxRuntime.Hx_exception (__exn_v_120, __exn_tags_121) -> if HxRuntime.tags_has __exn_tags_121 "String" then let e = (Obj.obj __exn_v_120 : string) in (
+                                    | HxRuntime.Hx_exception (__exn_v_138, __exn_tags_139) -> let __exn_is_value_exn_140 = HxRuntime.tags_has __exn_tags_139 "haxe.ValueException" in let __exn_unwrapped_v_141 = if __exn_is_value_exn_140 then (Obj.obj __exn_v_138 : Haxe_ValueException.t).value else __exn_v_138 in let __exn_unwrapped_tags_142 = if __exn_is_value_exn_140 then HxType.tags_for_value __exn_unwrapped_v_141 else __exn_tags_139 in if HxRuntime.tags_has __exn_unwrapped_tags_142 "String" then let e = (Obj.obj __exn_unwrapped_v_141 : string) in (
                                       ignore e;
                                       (
                                         ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
                                         let tempResult10 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult10))
                                       )
-                                    ) else HxRuntime.hx_throw_typed __exn_v_120 __exn_tags_121
-                                    | __exn_122 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_122) : string) in (
+                                    ) else HxRuntime.hx_throw_typed __exn_v_138 __exn_tags_139
+                                    | __exn_143 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_143) : string) in (
                                       ignore e;
                                       (
                                         ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
                                         let tempResult10 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult10))
                                       )
-                                    ) else Stdlib.raise (__exn_122));
+                                    ) else Stdlib.raise (__exn_143));
                                   let backendResources = Obj.magic (!tempArray1) in let libsResolved = Obj.magic (Hxhx_Stage3SetupSupport.resolveLibraries (Obj.magic parsedLibs) (cwd : string)) in (
-                                    ignore (if let __call_arg_0_124 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_124 then ignore ((
-                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_125 = "stage3_driver=libs_resolved count=" in let __string_part_126 = string_of_int (HxArray.length libsResolved) in __string_part_125 ^ __string_part_126 : string));
-                                      let _g = ref 0 in let _g1 = HxArray.length libsResolved in while !_g < _g1 do ignore (let i = let __old_127 = !_g in let __new_128 = HxInt.add __old_127 1 in (
-                                        ignore (_g := __new_128);
-                                        __old_127
-                                      ) in let spec = let __array_read_receiver_129 = libsResolved in let __array_read_index_130 = i in HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130 in (
-                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_131 = "stage3_driver=lib[" in let __string_part_132 = string_of_int i in let __string_part_133 = "].class_paths=" in let __string_part_134 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get spec "classPaths")) "|" (fun x -> x)) in ((__string_part_131 ^ __string_part_132) ^ __string_part_133) ^ __string_part_134 : string));
-                                        Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_135 = "stage3_driver=lib[" in let __string_part_136 = string_of_int i in let __string_part_137 = "].unknown_args=" in let __string_part_138 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get spec "unknownArgs")) "|" (fun x -> x)) in ((__string_part_135 ^ __string_part_136) ^ __string_part_137) ^ __string_part_138 : string)
+                                    ignore (if let __call_arg_0_145 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_145 then ignore ((
+                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_146 = "stage3_driver=libs_resolved count=" in let __string_part_147 = string_of_int (HxArray.length libsResolved) in __string_part_146 ^ __string_part_147 : string));
+                                      let _g = ref 0 in let _g1 = HxArray.length libsResolved in while !_g < _g1 do ignore (let i = let __old_148 = !_g in let __new_149 = HxInt.add __old_148 1 in (
+                                        ignore (_g := __new_149);
+                                        __old_148
+                                      ) in let spec = let __array_read_receiver_150 = libsResolved in let __array_read_index_151 = i in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151 in (
+                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_152 = "stage3_driver=lib[" in let __string_part_153 = string_of_int i in let __string_part_154 = "].class_paths=" in let __string_part_155 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get spec "classPaths")) "|" (HxString.toStdString)) in ((__string_part_152 ^ __string_part_153) ^ __string_part_154) ^ __string_part_155 : string));
+                                        Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_156 = "stage3_driver=lib[" in let __string_part_157 = string_of_int i in let __string_part_158 = "].unknown_args=" in let __string_part_159 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get spec "unknownArgs")) "|" (HxString.toStdString)) in ((__string_part_156 ^ __string_part_157) ^ __string_part_158) ^ __string_part_159 : string)
                                       )) done
                                     )) else ());
-                                    let libDefines = Obj.magic (Hxhx_Stage3SetupSupport.collectLibraryDefines (Obj.magic libsResolved)) in let allDefines = Obj.magic (let __array_receiver_139 = Obj.magic parsedDefines in let __array_arg_0_140 = Obj.magic libDefines in HxArray.concat __array_receiver_139 __array_arg_0_140) in (
+                                    let libDefines = Obj.magic (Hxhx_Stage3SetupSupport.collectLibraryDefines (Obj.magic libsResolved)) in let allDefines = Obj.magic (let __array_receiver_160 = Obj.magic parsedDefines in let __array_arg_0_161 = Obj.magic libDefines in HxArray.concat __array_receiver_160 __array_arg_0_161) in (
                                       ignore (Hxhx_macro_MacroState.seedFromCliDefines (Obj.magic allDefines));
-                                      let macroStdPaths = Obj.magic (Hxhx_Stage3SetupSupport.collectMacroStdPaths (cwd : string)) in let backendTargetDefine = let __call_arg_0_141 = backendId in targetDefineForBackend __call_arg_0_141 in (
+                                      let macroStdPaths = Obj.magic (Hxhx_Stage3SetupSupport.collectMacroStdPaths (cwd : string)) in let backendTargetDefine = let __call_arg_0_162 = backendId in targetDefineForBackend __call_arg_0_162 in (
                                         ignore (Hxhx_macro_MacroState.seedCompilerConfiguration (Obj.magic args) (Obj.magic macroStdPaths) (backendTargetDefine : string));
-                                        ignore (let __call_arg_0_142 = Haxe_io_Path.join (Obj.magic (let __represented_array_143 = HxArray.create () in let __represented_array_element_0_144 = (Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).workingOutDir in (
-                                          ignore (HxArray.push __represented_array_143 __represented_array_element_0_144);
-                                          let __represented_array_element_1_145 = "_gen_hx" in (
-                                            ignore (HxArray.push __represented_array_143 __represented_array_element_1_145);
-                                            __represented_array_143
+                                        ignore (let __call_arg_0_163 = Haxe_io_Path.join (Obj.magic (let __represented_array_164 = HxArray.create () in let __represented_array_element_0_165 = (Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).workingOutDir in (
+                                          ignore (HxArray.push __represented_array_164 __represented_array_element_0_165);
+                                          let __represented_array_element_1_166 = "_gen_hx" in (
+                                            ignore (HxArray.push __represented_array_164 __represented_array_element_1_166);
+                                            __represented_array_164
                                           )
-                                        ))) in Hxhx_macro_MacroState.setGeneratedHxDir __call_arg_0_142);
-                                        let libMacros = Obj.magic (Hxhx_Stage3SetupSupport.collectLibraryMacros (Obj.magic libsResolved)) in let runHaxelibMacros = let __call_arg_0_146 = "HXHX_RUN_HAXELIB_MACROS" in isTrueEnv __call_arg_0_146 in let macroHostClassPaths = Obj.magic (Hxhx_Stage3SetupSupport.macroHostClassPaths (Obj.magic parsedClassPaths) (Obj.magic libsResolved) (cwd : string)) in (
-                                          ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("macros" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                          let hadConfiguredExternalMacroHost = (let __string_receiver_147 = Hxhx_macro_MacroHostClient.resolveMacroHostExePath () in HxString.length __string_receiver_147) > 0 in let cliMacroRun = Hxhx_Stage3MacroHostSupport.runCliMacrosIfNeeded (macroRuntimeMode : string) typeOnly hadConfiguredExternalMacroHost (Obj.magic parsedMacros) (Obj.magic exprMacros) runHaxelibMacros (Obj.magic libMacros) (Obj.magic macroHostClassPaths) (Obj.magic requestOutput) in (
-                                            ignore (if Obj.obj (HxAnon.get cliMacroRun "error") != Obj.magic (HxRuntime.hx_null) then let msg = (Obj.obj (HxAnon.get cliMacroRun "error") : string) in (
-                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                              let tempResult11 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult11))
-                                            ) else ());
-                                            let macroSession = ref (Obj.obj (HxAnon.get cliMacroRun "session")) in let buildMacroPreparer = Obj.magic (Hxhx_Stage3BuildMacroPreparer.create (macroRuntimeMode : string) typeOnly hadConfiguredExternalMacroHost (Obj.magic macroHostClassPaths) (Obj.magic requestContext) (Obj.magic (!macroSession))) in let closeMacroSession = fun () -> ignore ((
-                                              ignore (Hxhx_Stage3BuildMacroPreparer.close (Obj.magic buildMacroPreparer) ());
-                                              let __assign_148 = Obj.magic (HxRuntime.hx_null) in (
-                                                macroSession := __assign_148;
-                                                __assign_148
-                                              )
-                                            )) in (
-                                              ignore (Hxhx_CompilationRequestContext.registerCleanup (Obj.magic requestContext) ("macro-session" : string) closeMacroSession);
-                                              let classPaths = Obj.magic (Hxhx_Stage3SetupSupport.projectClassPaths (let __anon_149 = HxAnon.create () in (
-                                                ignore (HxAnon.set __anon_149 "explicitPaths" (Obj.repr (Hxhx_Stage1Compiler.stage1args_getExplicitClassPaths (Obj.magic parsed))));
-                                                ignore (HxAnon.set __anon_149 "libraries" (Obj.repr libsResolved));
-                                                ignore (HxAnon.set __anon_149 "cwd" (Obj.repr cwd));
-                                                ignore (HxAnon.set __anon_149 "standardRoot" (Obj.repr (Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed))));
-                                                ignore (HxAnon.set __anon_149 "targetDefine" (Obj.repr backendTargetDefine));
-                                                __anon_149
-                                              ))) in let tempMacroCompilationContext = ref (Obj.magic (HxRuntime.hx_null) : MacroCompilationContext.t) in (
-                                                ignore (if HxArray.length (Obj.obj (HxAnon.get g "macroClassPaths")) = 0 then let __assign_150 = Obj.magic (MacroCompilationContext.standardMacroModulesOnly ()) in (
-                                                  tempMacroCompilationContext := __assign_150;
-                                                  __assign_150
-                                                ) else let _g = Obj.magic (let __represented_array_151 = HxArray.create () in __represented_array_151) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get g "macroClassPaths")) in (
-                                                  ignore (while !_g1 < HxArray.length _g2 do ignore (let path = (let __array_read_receiver_152 = _g2 in let __array_read_index_153 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_152) __array_read_index_153 : string) in (
-                                                    ignore (let __old_154 = !_g1 in let __new_155 = HxInt.add __old_154 1 in (
-                                                      ignore (_g1 := __new_155);
-                                                      __new_155
-                                                    ));
-                                                    let __array_receiver_156 = Obj.magic _g in let __array_arg_0_157 = (let __call_arg_0_158 = cwd in let __call_arg_1_159 = path in absFromCwd __call_arg_0_158 __call_arg_1_159 : string) in HxArray.push __array_receiver_156 __array_arg_0_157
-                                                  )) done);
-                                                  let tempArray2 = Obj.magic _g in let __assign_160 = Obj.magic (MacroCompilationContext.forMacroClassPaths (Obj.magic tempArray2) (Obj.magic classPaths)) in (
-                                                    tempMacroCompilationContext := __assign_160;
-                                                    __assign_160
+                                        ))) in Hxhx_macro_MacroState.setGeneratedHxDir __call_arg_0_163);
+                                        let libMacros = Obj.magic (Hxhx_Stage3SetupSupport.collectLibraryMacros (Obj.magic libsResolved)) in let runHaxelibMacros = let __call_arg_0_167 = "HXHX_RUN_HAXELIB_MACROS" in isTrueEnv __call_arg_0_167 in let macroHostClassPaths = Obj.magic (Hxhx_Stage3SetupSupport.macroHostClassPaths (Obj.magic parsedClassPaths) (Obj.magic libsResolved) (cwd : string)) in let tempString4 = ref (HxString.hx_null_string : string) in (
+                                          ignore (if (let __string_receiver_168 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in HxString.length __string_receiver_168) = 0 then let __assign_169 = "" in (
+                                            tempString4 := __assign_169;
+                                            __assign_169
+                                          ) else let __assign_170 = let __call_arg_0_171 = cwd in let __call_arg_1_172 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in absFromCwd __call_arg_0_171 __call_arg_1_172 in (
+                                            tempString4 := __assign_170;
+                                            __assign_170
+                                          ));
+                                          let macroStandardRoot = !tempString4 in (
+                                            ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("macros" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                            let hadConfiguredExternalMacroHost = (let __string_receiver_173 = Hxhx_macro_MacroHostClient.resolveMacroHostExePath () in HxString.length __string_receiver_173) > 0 in let preMacroClassPaths = Obj.magic (Hxhx_Stage3SetupSupport.projectClassPaths (let __anon_174 = HxAnon.create () in (
+                                              ignore (HxAnon.set __anon_174 "explicitPaths" (Obj.repr (Hxhx_Stage1Compiler.stage1args_getExplicitClassPaths (Obj.magic parsed))));
+                                              ignore (HxAnon.set __anon_174 "libraries" (Obj.repr libsResolved));
+                                              ignore (HxAnon.set __anon_174 "cwd" (Obj.repr cwd));
+                                              ignore (HxAnon.set __anon_174 "standardRoot" (Obj.repr (Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed))));
+                                              ignore (HxAnon.set __anon_174 "targetDefine" (Obj.repr backendTargetDefine));
+                                              __anon_174
+                                            ))) in let tempHxMap = ref (Obj.magic (HxRuntime.hx_null) : string HxMap.string_map) in (
+                                              ignore (try let __assign_182 = Obj.magic (Hxhx_Stage3SetupSupport.buildDefinesMap (Obj.magic allDefines) (backendTargetDefine : string) (backendId : string)) in (
+                                                tempHxMap := __assign_182;
+                                                __assign_182
+                                              ) with
+                                                | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                | HxRuntime.Hx_return __ret_175 -> Stdlib.raise (HxRuntime.Hx_return __ret_175)
+                                                | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                | HxRuntime.Hx_exception (__exn_v_176, __exn_tags_177) -> let __exn_is_value_exn_178 = HxRuntime.tags_has __exn_tags_177 "haxe.ValueException" in let __exn_unwrapped_v_179 = if __exn_is_value_exn_178 then (Obj.obj __exn_v_176 : Haxe_ValueException.t).value else __exn_v_176 in let __exn_unwrapped_tags_180 = if __exn_is_value_exn_178 then HxType.tags_for_value __exn_unwrapped_v_179 else __exn_tags_177 in if HxRuntime.tags_has __exn_unwrapped_tags_180 "String" then let e = (Obj.obj __exn_unwrapped_v_179 : string) in (
+                                                  ignore e;
+                                                  (
+                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
+                                                    let tempResult11 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult11))
                                                   )
-                                                ));
-                                                let macroContext = Obj.magic (!tempMacroCompilationContext) in let tempHxMap = ref (Obj.magic (HxRuntime.hx_null) : string HxMap.string_map) in (
-                                                  ignore (try let __assign_166 = Obj.magic (Hxhx_Stage3SetupSupport.buildDefinesMap (Obj.magic allDefines) (backendTargetDefine : string) (backendId : string)) in (
-                                                    tempHxMap := __assign_166;
-                                                    __assign_166
-                                                  ) with
-                                                    | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                    | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                    | HxRuntime.Hx_return __ret_162 -> Stdlib.raise (HxRuntime.Hx_return __ret_162)
-                                                    | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                    | HxRuntime.Hx_exception (__exn_v_163, __exn_tags_164) -> if HxRuntime.tags_has __exn_tags_164 "String" then let e = (Obj.obj __exn_v_163 : string) in (
-                                                      ignore e;
-                                                      (
-                                                        ignore (let __call_callee_161 = closeMacroSession in __call_callee_161 ());
-                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
-                                                        let tempResult12 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult12))
+                                                ) else HxRuntime.hx_throw_typed __exn_v_176 __exn_tags_177
+                                                | __exn_181 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_181) : string) in (
+                                                  ignore e;
+                                                  (
+                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
+                                                    let tempResult11 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult11))
+                                                  )
+                                                ) else Stdlib.raise (__exn_181));
+                                              let preMacroDefines = Obj.magic (!tempHxMap) in (
+                                                ignore (Hxhx_macro_MacroState.setCompilationDefines (Obj.magic preMacroDefines));
+                                                let preMacroClassPathLists = Hxhx_Stage3ProjectMacroPlugins.classPathsFor (Obj.magic preMacroClassPaths) (Hxhx_macro_MacroState.getGeneratedHxDir () : string) (macroStandardRoot : string) in let tempString5 = ref (HxString.hx_null_string : string) in (
+                                                  ignore (if (let __string_receiver_183 = Obj.obj (HxAnon.get g "macroCacheRoot") in HxString.length __string_receiver_183) = 0 then let __assign_184 = "" in (
+                                                    tempString5 := __assign_184;
+                                                    __assign_184
+                                                  ) else let __assign_185 = let __call_arg_0_186 = cwd in let __call_arg_1_187 = Obj.obj (HxAnon.get g "macroCacheRoot") in absFromCwd __call_arg_0_186 __call_arg_1_187 in (
+                                                    tempString5 := __assign_185;
+                                                    __assign_185
+                                                  ));
+                                                  let initMacroInputs = let __anon_188 = HxAnon.create () in (
+                                                    ignore (HxAnon.set __anon_188 "macroClassPaths" (Obj.repr (Obj.obj (HxAnon.get preMacroClassPathLists "macroClassPaths"))));
+                                                    ignore (HxAnon.set __anon_188 "classPaths" (Obj.repr (Obj.obj (HxAnon.get preMacroClassPathLists "keyClassPaths"))));
+                                                    ignore (HxAnon.set __anon_188 "defines" (Obj.repr allDefines));
+                                                    ignore (HxAnon.set __anon_188 "cwd" (Obj.repr cwd));
+                                                    ignore (HxAnon.set __anon_188 "cacheRoot" (Obj.repr (!tempString5)));
+                                                    ignore (HxAnon.set __anon_188 "standardRoot" (Obj.repr macroStandardRoot));
+                                                    __anon_188
+                                                  ) in let cliMacroRun = Hxhx_Stage3InitMacroPlugins.runCliMacrosIfNeeded (macroRuntimeMode : string) typeOnly hadConfiguredExternalMacroHost ((Obj.magic requestContext : Hxhx_CompilationRequestContext.t).isServerRequest) (HxArray.length (Obj.obj (HxAnon.get g "macroClassPaths")) > 0) (Obj.magic parsedMacros) (Obj.magic exprMacros) runHaxelibMacros (Obj.magic libMacros) (Obj.magic macroHostClassPaths) initMacroInputs (Obj.magic requestOutput) in (
+                                                    ignore (if Obj.obj (HxAnon.get cliMacroRun "error") != Obj.magic (HxRuntime.hx_null) then let msg = (Obj.obj (HxAnon.get cliMacroRun "error") : string) in (
+                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                      let tempResult12 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult12))
+                                                    ) else ());
+                                                    let macroSession = ref (Obj.obj (HxAnon.get cliMacroRun "session")) in let buildMacroPreparer = Obj.magic (Hxhx_Stage3BuildMacroPreparer.create (macroRuntimeMode : string) typeOnly hadConfiguredExternalMacroHost (Obj.magic macroHostClassPaths) (Obj.magic requestContext) (Obj.magic (!macroSession))) in let closeMacroSession = fun () -> ignore ((
+                                                      ignore (Hxhx_Stage3BuildMacroPreparer.close (Obj.magic buildMacroPreparer) ());
+                                                      let __assign_189 = Obj.magic (HxRuntime.hx_null) in (
+                                                        macroSession := __assign_189;
+                                                        __assign_189
                                                       )
-                                                    ) else HxRuntime.hx_throw_typed __exn_v_163 __exn_tags_164
-                                                    | __exn_165 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_165) : string) in (
-                                                      ignore e;
-                                                      (
-                                                        ignore (let __call_callee_161 = closeMacroSession in __call_callee_161 ());
-                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
-                                                        let tempResult12 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult12))
-                                                      )
-                                                    ) else Stdlib.raise (__exn_165));
-                                                  let definesMap = Obj.magic (!tempHxMap) in let roots = Obj.magic (let __array_receiver_167 = Obj.magic (let __array_receiver_168 = Obj.magic roots0 in let __array_arg_0_169 = Obj.magic (Hxhx_macro_MacroState.listIncludedModules ()) in HxArray.concat __array_receiver_168 __array_arg_0_169) in let __array_arg_0_170 = Obj.magic (Backend_ocaml_Stage3OcamlMacroPluginEntry.ownerTypePaths (HxMap.get_string (Obj.magic definesMap) ("ocaml_plugin_macro_declarations" : string) : string)) in HxArray.concat __array_receiver_167 __array_arg_0_170) in (
-                                                    ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("resolution" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                    let tempArray3 = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in (
-                                                      ignore (try if !noEmit && not (typeOnly) then let __assign_179 = Obj.magic (ResolverStage.parseProjectRootsShallow (Obj.magic classPaths) (Obj.magic roots) (Obj.magic definesMap) (Obj.magic ((Obj.magic requestContext : Hxhx_CompilationRequestContext.t).sourceProvider)) (Obj.magic macroContext)) in (
-                                                        tempArray3 := __assign_179;
-                                                        __assign_179
-                                                      ) else let __assign_180 = Obj.magic (ResolverStage.parseProjectRoots (Obj.magic classPaths) (Obj.magic roots) (Obj.magic definesMap) (Obj.magic ((Obj.magic requestContext : Hxhx_CompilationRequestContext.t).sourceProvider)) (Obj.magic macroContext)) in (
-                                                        tempArray3 := __assign_180;
-                                                        __assign_180
-                                                      ) with
-                                                        | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                        | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                        | HxRuntime.Hx_return __ret_175 -> Stdlib.raise (HxRuntime.Hx_return __ret_175)
-                                                        | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                        | HxRuntime.Hx_exception (__exn_v_176, __exn_tags_177) -> if HxRuntime.tags_has __exn_tags_177 "TyperError" then let e = (Obj.obj __exn_v_176 : TyperError.t) in (
-                                                          ignore e;
-                                                          (
-                                                            ignore (let __call_callee_171 = closeMacroSession in __call_callee_171 ());
-                                                            let msg = let __string_part_172 = "resolve failed: " in let __string_part_173 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_172 ^ __string_part_173 in (
-                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                              let tempResult13 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult13))
-                                                            )
+                                                    )) in (
+                                                      ignore (Hxhx_CompilationRequestContext.registerCleanup (Obj.magic requestContext) ("macro-session" : string) closeMacroSession);
+                                                      let classPaths = Obj.magic (Hxhx_Stage3SetupSupport.projectClassPaths (let __anon_190 = HxAnon.create () in (
+                                                        ignore (HxAnon.set __anon_190 "explicitPaths" (Obj.repr (Hxhx_Stage1Compiler.stage1args_getExplicitClassPaths (Obj.magic parsed))));
+                                                        ignore (HxAnon.set __anon_190 "libraries" (Obj.repr libsResolved));
+                                                        ignore (HxAnon.set __anon_190 "cwd" (Obj.repr cwd));
+                                                        ignore (HxAnon.set __anon_190 "standardRoot" (Obj.repr (Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed))));
+                                                        ignore (HxAnon.set __anon_190 "targetDefine" (Obj.repr backendTargetDefine));
+                                                        __anon_190
+                                                      ))) in let tempMacroCompilationContext = ref (Obj.magic (HxRuntime.hx_null) : MacroCompilationContext.t) in (
+                                                        ignore (if HxArray.length (Obj.obj (HxAnon.get g "macroClassPaths")) = 0 then let __assign_191 = Obj.magic (MacroCompilationContext.standardMacroModulesOnly ()) in (
+                                                          tempMacroCompilationContext := __assign_191;
+                                                          __assign_191
+                                                        ) else let _g = Obj.magic (let __represented_array_192 = HxArray.create () in __represented_array_192) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get g "macroClassPaths")) in (
+                                                          ignore (while !_g1 < HxArray.length _g2 do ignore (let path = (let __array_read_receiver_193 = _g2 in let __array_read_index_194 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_193) __array_read_index_194 : string) in (
+                                                            ignore (let __old_195 = !_g1 in let __new_196 = HxInt.add __old_195 1 in (
+                                                              ignore (_g1 := __new_196);
+                                                              __new_196
+                                                            ));
+                                                            let __array_receiver_197 = Obj.magic _g in let __array_arg_0_198 = (let __call_arg_0_199 = cwd in let __call_arg_1_200 = path in absFromCwd __call_arg_0_199 __call_arg_1_200 : string) in HxArray.push __array_receiver_197 __array_arg_0_198
+                                                          )) done);
+                                                          let tempArray2 = Obj.magic _g in let __assign_201 = Obj.magic (MacroCompilationContext.forMacroClassPaths (Obj.magic tempArray2) (Obj.magic classPaths)) in (
+                                                            tempMacroCompilationContext := __assign_201;
+                                                            __assign_201
                                                           )
-                                                        ) else if HxRuntime.tags_has __exn_tags_177 "String" then let e = (Obj.obj __exn_v_176 : string) in (
-                                                          ignore e;
-                                                          (
-                                                            ignore (let __call_callee_174 = closeMacroSession in __call_callee_174 ());
-                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "resolve failed: ") ^ HxString.toStdString e : string));
-                                                            let tempResult14 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult14))
-                                                          )
-                                                        ) else HxRuntime.hx_throw_typed __exn_v_176 __exn_tags_177
-                                                        | __exn_178 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_178) : TyperError.t) in (
-                                                          ignore e;
-                                                          (
-                                                            ignore (let __call_callee_171 = closeMacroSession in __call_callee_171 ());
-                                                            let msg = let __string_part_172 = "resolve failed: " in let __string_part_173 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_172 ^ __string_part_173 in (
-                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                              let tempResult13 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult13))
-                                                            )
-                                                          )
-                                                        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_178) : string) in (
-                                                          ignore e;
-                                                          (
-                                                            ignore (let __call_callee_174 = closeMacroSession in __call_callee_174 ());
-                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "resolve failed: ") ^ HxString.toStdString e : string));
-                                                            let tempResult14 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult14))
-                                                          )
-                                                        ) else Stdlib.raise (__exn_178));
-                                                      let resolved = Obj.magic (!tempArray3) in (
-                                                        ignore (if HxArray.length resolved = 0 then (
-                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ "resolver returned an empty module graph" : string));
-                                                          let tempResult15 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult15))
-                                                        ) else ());
-                                                        ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_181 = "resolved_modules=" in let __string_part_182 = string_of_int (HxArray.length resolved) in __string_part_181 ^ __string_part_182 : string));
-                                                        ignore (if let __string_eq_left_183 = backendId in let __string_eq_right_184 = "java-native" in HxString.equals __string_eq_left_183 __string_eq_right_184 then ignore (let overloadDiagnostic = (JavaNoEmitDiagnostics.overloadCollisionDiagnosticForResolved (Obj.magic resolved) : string) in if overloadDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                          ignore (let __call_callee_185 = closeMacroSession in __call_callee_185 ());
-                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (overloadDiagnostic : string));
-                                                          let tempResult16 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult16))
-                                                        ) else ()) else ());
-                                                        ignore (if let __string_eq_left_186 = backendId in let __string_eq_right_187 = "cs-native" in HxString.equals __string_eq_left_186 __string_eq_right_187 then ignore (let csDiagnostic = (CSharpNoEmitDiagnostics.diagnosticForResolved (Obj.magic resolved) : string) in if csDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                          ignore (let __call_callee_188 = closeMacroSession in __call_callee_188 ());
-                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (csDiagnostic : string));
-                                                          let tempResult17 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult17))
-                                                        ) else ()) else ());
-                                                        let resolvedForTyping = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in (
-                                                          ignore (try ignore (let __assign_194 = Obj.magic (Hxhx_Stage3BuildMacroPreparer.prepareAll (Obj.magic buildMacroPreparer) (Obj.magic resolved)) in (
-                                                            resolvedForTyping := __assign_194;
-                                                            __assign_194
-                                                          )) with
+                                                        ));
+                                                        let macroContext = Obj.magic (!tempMacroCompilationContext) in let tempHxMap1 = ref (Obj.magic (HxRuntime.hx_null) : string HxMap.string_map) in (
+                                                          ignore (try let __assign_211 = Obj.magic (Hxhx_Stage3SetupSupport.buildDefinesMap (Obj.magic allDefines) (backendTargetDefine : string) (backendId : string)) in (
+                                                            tempHxMap1 := __assign_211;
+                                                            __assign_211
+                                                          ) with
                                                             | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                                                             | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                            | HxRuntime.Hx_return __ret_190 -> Stdlib.raise (HxRuntime.Hx_return __ret_190)
+                                                            | HxRuntime.Hx_return __ret_204 -> Stdlib.raise (HxRuntime.Hx_return __ret_204)
                                                             | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                            | HxRuntime.Hx_exception (__exn_v_191, __exn_tags_192) -> if HxRuntime.tags_has __exn_tags_192 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_191 : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                              ignore failure;
+                                                            | HxRuntime.Hx_exception (__exn_v_205, __exn_tags_206) -> let __exn_is_value_exn_207 = HxRuntime.tags_has __exn_tags_206 "haxe.ValueException" in let __exn_unwrapped_v_208 = if __exn_is_value_exn_207 then (Obj.obj __exn_v_205 : Haxe_ValueException.t).value else __exn_v_205 in let __exn_unwrapped_tags_209 = if __exn_is_value_exn_207 then HxType.tags_for_value __exn_unwrapped_v_208 else __exn_tags_206 in if HxRuntime.tags_has __exn_unwrapped_tags_209 "String" then let e = (Obj.obj __exn_unwrapped_v_208 : string) in (
+                                                              ignore e;
                                                               (
-                                                                ignore (let __call_callee_189 = closeMacroSession in __call_callee_189 ());
-                                                                ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                  let tempResult18 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult18))
-                                                                )
+                                                                ignore (let __call_callee_202 = closeMacroSession in (let __callable_raw_203 = Obj.repr __call_callee_202 in if Obj.is_block __callable_raw_203 && (Obj.tag __callable_raw_203 = Obj.closure_tag || Obj.tag __callable_raw_203 = Obj.infix_tag) then __call_callee_202 else invalid_arg "Cannot call null") ());
+                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
+                                                                let tempResult13 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult13))
                                                               )
-                                                            ) else HxRuntime.hx_throw_typed __exn_v_191 __exn_tags_192
-                                                            | __exn_193 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_193) : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                              ignore failure;
+                                                            ) else HxRuntime.hx_throw_typed __exn_v_205 __exn_tags_206
+                                                            | __exn_210 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_210) : string) in (
+                                                              ignore e;
                                                               (
-                                                                ignore (let __call_callee_189 = closeMacroSession in __call_callee_189 ());
-                                                                ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                  let tempResult18 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult18))
-                                                                )
+                                                                ignore (let __call_callee_202 = closeMacroSession in (let __callable_raw_203 = Obj.repr __call_callee_202 in if Obj.is_block __callable_raw_203 && (Obj.tag __callable_raw_203 = Obj.closure_tag || Obj.tag __callable_raw_203 = Obj.infix_tag) then __call_callee_202 else invalid_arg "Cannot call null") ());
+                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
+                                                                let tempResult13 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult13))
                                                               )
-                                                            ) else Stdlib.raise (__exn_193));
-                                                          let openModuleLoader = fun index -> let loader = Obj.magic (ModuleLoader.create (Obj.magic classPaths) (Obj.magic definesMap) (Obj.magic index) (Obj.repr (fun typePath -> dispatchOnTypeNotFoundHooks (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) (typePath : string) (Obj.magic requestOutput))) (Obj.repr (not (!noEmit))) (Obj.magic ((Obj.magic requestContext : Hxhx_CompilationRequestContext.t).sourceProvider)) (Obj.repr (fun a0 -> Hxhx_Stage3BuildMacroPreparer.prepare buildMacroPreparer a0)) (Obj.magic macroContext)) in (
-                                                            ignore (if HxArray.length parsedMacros > 0 || HxArray.length libMacros > 0 then ignore ((Obj.magic loader : ModuleLoader.t).noteInitializationMacros (Obj.magic loader) ()) else ());
-                                                            loader
-                                                          ) in let expansionRequested = not (typeOnly) && HxArray.length exprMacros > 0 in let tempMaybeStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                                                            ignore (if expansionRequested then let __assign_195 = Obj.magic (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) in (
-                                                              tempMaybeStruct := __assign_195;
-                                                              __assign_195
-                                                            ) else let __assign_196 = Obj.magic (HxRuntime.hx_null) in (
-                                                              tempMaybeStruct := __assign_196;
-                                                              __assign_196
-                                                            ));
-                                                            let expressionMacroSession = Obj.magic (!tempMaybeStruct) in (
-                                                              ignore (if expansionRequested && expressionMacroSession == Obj.magic (HxRuntime.hx_null) then (
-                                                                ignore (let __call_callee_197 = closeMacroSession in __call_callee_197 ());
-                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ "expression macro expansion requested (HXHX_EXPR_MACROS), but no macro host session is available" : string));
-                                                                let tempResult19 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult19))
-                                                              ) else ());
-                                                              let tempString4 = ref (HxString.hx_null_string : string) in (
-                                                                ignore (if (let __string_receiver_198 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in HxString.length __string_receiver_198) = 0 then let __assign_199 = "" in (
-                                                                  tempString4 := __assign_199;
-                                                                  __assign_199
-                                                                ) else let __assign_200 = let __call_arg_0_201 = cwd in let __call_arg_1_202 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in absFromCwd __call_arg_0_201 __call_arg_1_202 in (
-                                                                  tempString4 := __assign_200;
-                                                                  __assign_200
-                                                                ));
-                                                                let macroStandardRoot = !tempString4 in let macroSetup = Hxhx_Stage3ExprMacroPass.prepare (Obj.magic (!resolvedForTyping)) openModuleLoader in let projectMacroClassPathLists = Hxhx_Stage3ProjectMacroPlugins.classPathsFor (Obj.magic classPaths) (Hxhx_macro_MacroState.getGeneratedHxDir () : string) (macroStandardRoot : string) in let tempString5 = ref (HxString.hx_null_string : string) in (
-                                                                  ignore (if (let __string_receiver_203 = Obj.obj (HxAnon.get g "macroCacheRoot") in HxString.length __string_receiver_203) = 0 then let __assign_204 = "" in (
-                                                                    tempString5 := __assign_204;
-                                                                    __assign_204
-                                                                  ) else let __assign_205 = let __call_arg_0_206 = cwd in let __call_arg_1_207 = Obj.obj (HxAnon.get g "macroCacheRoot") in absFromCwd __call_arg_0_206 __call_arg_1_207 in (
-                                                                    tempString5 := __assign_205;
-                                                                    __assign_205
-                                                                  ));
-                                                                  let projectMacroInputs = let __anon_208 = HxAnon.create () in (
-                                                                    ignore (HxAnon.set __anon_208 "macroClassPaths" (Obj.repr (Obj.obj (HxAnon.get projectMacroClassPathLists "macroClassPaths"))));
-                                                                    ignore (HxAnon.set __anon_208 "classPaths" (Obj.repr (Obj.obj (HxAnon.get projectMacroClassPathLists "keyClassPaths"))));
-                                                                    ignore (HxAnon.set __anon_208 "defines" (Obj.repr allDefines));
-                                                                    ignore (HxAnon.set __anon_208 "cwd" (Obj.repr cwd));
-                                                                    ignore (HxAnon.set __anon_208 "cacheRoot" (Obj.repr (!tempString5)));
-                                                                    ignore (HxAnon.set __anon_208 "standardRoot" (Obj.repr macroStandardRoot));
-                                                                    __anon_208
-                                                                  ) in let projectMacroPluginsUnavailable = (let __call_arg_0_209 = macroRuntimeMode in let __call_arg_1_210 = (Obj.magic requestContext : Hxhx_CompilationRequestContext.t).isServerRequest in let __call_arg_2_211 = HxArray.length (Obj.obj (HxAnon.get g "macroClassPaths")) > 0 in Hxhx_Stage3ProjectMacroPlugins.unavailableReason __call_arg_0_209 __call_arg_1_210 __call_arg_2_211 : string) in let tempStage3ExprMacroPassResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                                                                    ignore (try let __assign_220 = Obj.magic (Hxhx_Stage3ProjectMacroPlugins.expand (Obj.magic (!resolvedForTyping)) macroSetup (Obj.repr expressionMacroSession) (Obj.magic exprMacros) openModuleLoader (projectMacroPluginsUnavailable : string) projectMacroInputs (Obj.magic requestOutput)) in (
-                                                                      tempStage3ExprMacroPassResult := __assign_220;
-                                                                      __assign_220
-                                                                    ) with
+                                                            ) else Stdlib.raise (__exn_210));
+                                                          let definesMap = Obj.magic (!tempHxMap1) in (
+                                                            ignore (Hxhx_macro_MacroState.setCompilationDefines (Obj.magic definesMap));
+                                                            let roots = Obj.magic (let __array_receiver_212 = Obj.magic (let __array_receiver_213 = Obj.magic roots0 in let __array_arg_0_214 = Obj.magic (Hxhx_macro_MacroState.listIncludedModules ()) in HxArray.concat __array_receiver_213 __array_arg_0_214) in let __array_arg_0_215 = Obj.magic (Backend_ocaml_Stage3OcamlMacroPluginEntry.ownerTypePathsFor (HxMap.get_string (Obj.magic definesMap) ("ocaml_plugin_macro_declarations" : string) : string) (HxMap.get_string (Obj.magic definesMap) ("ocaml_plugin_init_macros" : string) : string) (let __call_arg_0_216 = HxMap.get_string (Obj.magic definesMap) ("ocaml_plugin_hook_runner" : string) in Backend_ocaml_Stage3OcamlMacroPluginEntry.hookRunnerEnabled __call_arg_0_216)) in HxArray.concat __array_receiver_212 __array_arg_0_215) in (
+                                                              ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("resolution" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                              let initDefinedModules = Obj.magic (Hxhx_macro_MacroState.drainDefinedModules ()) in let tempArray3 = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in (
+                                                                ignore (try if !noEmit && not (typeOnly) then let __assign_230 = Obj.magic (ResolverStage.parseProjectRootsShallow (Obj.magic classPaths) (Obj.magic roots) (Obj.magic definesMap) (Obj.magic ((Obj.magic requestContext : Hxhx_CompilationRequestContext.t).sourceProvider)) (Obj.magic macroContext) (Obj.magic initDefinedModules)) in (
+                                                                  tempArray3 := __assign_230;
+                                                                  __assign_230
+                                                                ) else let __assign_231 = Obj.magic (ResolverStage.parseProjectRoots (Obj.magic classPaths) (Obj.magic roots) (Obj.magic definesMap) (Obj.magic ((Obj.magic requestContext : Hxhx_CompilationRequestContext.t).sourceProvider)) (Obj.magic macroContext) (Obj.magic initDefinedModules)) in (
+                                                                  tempArray3 := __assign_231;
+                                                                  __assign_231
+                                                                ) with
+                                                                  | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                  | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                  | HxRuntime.Hx_return __ret_223 -> Stdlib.raise (HxRuntime.Hx_return __ret_223)
+                                                                  | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                  | HxRuntime.Hx_exception (__exn_v_224, __exn_tags_225) -> let __exn_is_value_exn_226 = HxRuntime.tags_has __exn_tags_225 "haxe.ValueException" in let __exn_unwrapped_v_227 = if __exn_is_value_exn_226 then (Obj.obj __exn_v_224 : Haxe_ValueException.t).value else __exn_v_224 in let __exn_unwrapped_tags_228 = if __exn_is_value_exn_226 then HxType.tags_for_value __exn_unwrapped_v_227 else __exn_tags_225 in if HxRuntime.tags_has __exn_unwrapped_tags_228 "TyperError" then let e = (Obj.obj __exn_unwrapped_v_227 : TyperError.t) in (
+                                                                    ignore e;
+                                                                    (
+                                                                      ignore (let __call_callee_217 = closeMacroSession in (let __callable_raw_218 = Obj.repr __call_callee_217 in if Obj.is_block __callable_raw_218 && (Obj.tag __callable_raw_218 = Obj.closure_tag || Obj.tag __callable_raw_218 = Obj.infix_tag) then __call_callee_217 else invalid_arg "Cannot call null") ());
+                                                                      let msg = let __string_part_219 = "resolve failed: " in let __string_part_220 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_219 ^ __string_part_220 in (
+                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                        let tempResult14 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult14))
+                                                                      )
+                                                                    )
+                                                                  ) else if HxRuntime.tags_has __exn_unwrapped_tags_228 "String" then let e = (Obj.obj __exn_unwrapped_v_227 : string) in (
+                                                                    ignore e;
+                                                                    (
+                                                                      ignore (let __call_callee_221 = closeMacroSession in (let __callable_raw_222 = Obj.repr __call_callee_221 in if Obj.is_block __callable_raw_222 && (Obj.tag __callable_raw_222 = Obj.closure_tag || Obj.tag __callable_raw_222 = Obj.infix_tag) then __call_callee_221 else invalid_arg "Cannot call null") ());
+                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "resolve failed: ") ^ HxString.toStdString e : string));
+                                                                      let tempResult15 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult15))
+                                                                    )
+                                                                  ) else HxRuntime.hx_throw_typed __exn_v_224 __exn_tags_225
+                                                                  | __exn_229 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_229) : TyperError.t) in (
+                                                                    ignore e;
+                                                                    (
+                                                                      ignore (let __call_callee_217 = closeMacroSession in (let __callable_raw_218 = Obj.repr __call_callee_217 in if Obj.is_block __callable_raw_218 && (Obj.tag __callable_raw_218 = Obj.closure_tag || Obj.tag __callable_raw_218 = Obj.infix_tag) then __call_callee_217 else invalid_arg "Cannot call null") ());
+                                                                      let msg = let __string_part_219 = "resolve failed: " in let __string_part_220 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_219 ^ __string_part_220 in (
+                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                        let tempResult14 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult14))
+                                                                      )
+                                                                    )
+                                                                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_229) : string) in (
+                                                                    ignore e;
+                                                                    (
+                                                                      ignore (let __call_callee_221 = closeMacroSession in (let __callable_raw_222 = Obj.repr __call_callee_221 in if Obj.is_block __callable_raw_222 && (Obj.tag __callable_raw_222 = Obj.closure_tag || Obj.tag __callable_raw_222 = Obj.infix_tag) then __call_callee_221 else invalid_arg "Cannot call null") ());
+                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "resolve failed: ") ^ HxString.toStdString e : string));
+                                                                      let tempResult15 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult15))
+                                                                    )
+                                                                  ) else Stdlib.raise (__exn_229));
+                                                                let resolved = Obj.magic (!tempArray3) in (
+                                                                  ignore (if HxArray.length resolved = 0 then (
+                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ "resolver returned an empty module graph" : string));
+                                                                    let tempResult16 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult16))
+                                                                  ) else ());
+                                                                  ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_232 = "resolved_modules=" in let __string_part_233 = string_of_int (HxArray.length resolved) in __string_part_232 ^ __string_part_233 : string));
+                                                                  ignore (if let __string_eq_left_234 = backendId in let __string_eq_right_235 = "java-native" in HxString.equals __string_eq_left_234 __string_eq_right_235 then ignore (let overloadDiagnostic = (JavaNoEmitDiagnostics.overloadCollisionDiagnosticForResolved (Obj.magic resolved) : string) in if overloadDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                    ignore (let __call_callee_236 = closeMacroSession in (let __callable_raw_237 = Obj.repr __call_callee_236 in if Obj.is_block __callable_raw_237 && (Obj.tag __callable_raw_237 = Obj.closure_tag || Obj.tag __callable_raw_237 = Obj.infix_tag) then __call_callee_236 else invalid_arg "Cannot call null") ());
+                                                                    ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (overloadDiagnostic : string));
+                                                                    let tempResult17 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult17))
+                                                                  ) else ()) else ());
+                                                                  ignore (if let __string_eq_left_238 = backendId in let __string_eq_right_239 = "cs-native" in HxString.equals __string_eq_left_238 __string_eq_right_239 then ignore (let csDiagnostic = (CSharpNoEmitDiagnostics.diagnosticForResolved (Obj.magic resolved) : string) in if csDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                    ignore (let __call_callee_240 = closeMacroSession in (let __callable_raw_241 = Obj.repr __call_callee_240 in if Obj.is_block __callable_raw_241 && (Obj.tag __callable_raw_241 = Obj.closure_tag || Obj.tag __callable_raw_241 = Obj.infix_tag) then __call_callee_240 else invalid_arg "Cannot call null") ());
+                                                                    ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (csDiagnostic : string));
+                                                                    let tempResult18 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult18))
+                                                                  ) else ()) else ());
+                                                                  let resolvedForTyping = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in (
+                                                                    ignore (try ignore (let __assign_248 = Obj.magic (Hxhx_Stage3BuildMacroPreparer.prepareAll (Obj.magic buildMacroPreparer) (Obj.magic resolved)) in (
+                                                                      resolvedForTyping := __assign_248;
+                                                                      __assign_248
+                                                                    )) with
                                                                       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                                                                       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                      | HxRuntime.Hx_return __ret_216 -> Stdlib.raise (HxRuntime.Hx_return __ret_216)
+                                                                      | HxRuntime.Hx_return __ret_244 -> Stdlib.raise (HxRuntime.Hx_return __ret_244)
                                                                       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                      | HxRuntime.Hx_exception (__exn_v_217, __exn_tags_218) -> if HxRuntime.tags_has __exn_tags_218 "TyperError" then let e = (Obj.obj __exn_v_217 : TyperError.t) in (
-                                                                        ignore e;
+                                                                      | HxRuntime.Hx_exception (__exn_v_245, __exn_tags_246) -> if HxRuntime.tags_has __exn_tags_246 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_245 : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                        ignore failure;
                                                                         (
-                                                                          ignore (let __call_callee_212 = closeMacroSession in __call_callee_212 ());
-                                                                          let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                            ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                              ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                              let tempResult20 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult20))
-                                                                            ) else ());
-                                                                            let msg = let __string_part_213 = "expression macro expansion failed: " in let __string_part_214 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_213 ^ __string_part_214 in (
-                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                              let tempResult21 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult21))
-                                                                            )
+                                                                          ignore (let __call_callee_242 = closeMacroSession in (let __callable_raw_243 = Obj.repr __call_callee_242 in if Obj.is_block __callable_raw_243 && (Obj.tag __callable_raw_243 = Obj.closure_tag || Obj.tag __callable_raw_243 = Obj.infix_tag) then __call_callee_242 else invalid_arg "Cannot call null") ());
+                                                                          ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                          let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                            let tempResult19 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult19))
                                                                           )
                                                                         )
-                                                                      ) else if HxRuntime.tags_has __exn_tags_218 "String" then let e = (Obj.obj __exn_v_217 : string) in (
-                                                                        ignore e;
+                                                                      ) else HxRuntime.hx_throw_typed __exn_v_245 __exn_tags_246
+                                                                      | __exn_247 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_247) : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                        ignore failure;
                                                                         (
-                                                                          ignore (let __call_callee_215 = closeMacroSession in __call_callee_215 ());
-                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "expression macro expansion failed: ") ^ HxString.toStdString e : string));
-                                                                          let tempResult22 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult22))
-                                                                        )
-                                                                      ) else HxRuntime.hx_throw_typed __exn_v_217 __exn_tags_218
-                                                                      | __exn_219 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_219) : TyperError.t) in (
-                                                                        ignore e;
-                                                                        (
-                                                                          ignore (let __call_callee_212 = closeMacroSession in __call_callee_212 ());
-                                                                          let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                            ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                              ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                              let tempResult20 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult20))
-                                                                            ) else ());
-                                                                            let msg = let __string_part_213 = "expression macro expansion failed: " in let __string_part_214 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_213 ^ __string_part_214 in (
-                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                              let tempResult21 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult21))
-                                                                            )
+                                                                          ignore (let __call_callee_242 = closeMacroSession in (let __callable_raw_243 = Obj.repr __call_callee_242 in if Obj.is_block __callable_raw_243 && (Obj.tag __callable_raw_243 = Obj.closure_tag || Obj.tag __callable_raw_243 = Obj.infix_tag) then __call_callee_242 else invalid_arg "Cannot call null") ());
+                                                                          ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                          let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                            let tempResult19 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult19))
                                                                           )
                                                                         )
-                                                                      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_219) : string) in (
-                                                                        ignore e;
-                                                                        (
-                                                                          ignore (let __call_callee_215 = closeMacroSession in __call_callee_215 ());
-                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "expression macro expansion failed: ") ^ HxString.toStdString e : string));
-                                                                          let tempResult22 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult22))
-                                                                        )
-                                                                      ) else Stdlib.raise (__exn_219));
-                                                                    let macroPass = Obj.magic (!tempStage3ExprMacroPassResult) in (
-                                                                      ignore (let __assign_221 = Obj.magic (Obj.obj (HxAnon.get macroPass "modules")) in (
-                                                                        resolvedForTyping := __assign_221;
-                                                                        __assign_221
+                                                                      ) else Stdlib.raise (__exn_247));
+                                                                    let openModuleLoader = fun index -> let loader = Obj.magic (ModuleLoader.create (Obj.magic classPaths) (Obj.magic definesMap) (Obj.magic index) (Obj.repr (fun typePath -> dispatchOnTypeNotFoundHooks (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) (typePath : string) (Obj.magic requestOutput))) (Obj.repr (not (!noEmit))) (Obj.magic ((Obj.magic requestContext : Hxhx_CompilationRequestContext.t).sourceProvider)) (Obj.repr (fun a0 -> Hxhx_Stage3BuildMacroPreparer.prepare buildMacroPreparer a0)) (Obj.magic macroContext)) in (
+                                                                      ignore (if HxArray.length parsedMacros > 0 || HxArray.length libMacros > 0 then ignore ((Obj.magic loader : ModuleLoader.t).noteInitializationMacros (Obj.magic loader) ()) else ());
+                                                                      loader
+                                                                    ) in let expansionRequested = not (typeOnly) && HxArray.length exprMacros > 0 in let tempMaybeStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+                                                                      ignore (if expansionRequested then let __assign_249 = Obj.magic (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) in (
+                                                                        tempMaybeStruct := __assign_249;
+                                                                        __assign_249
+                                                                      ) else let __assign_250 = Obj.magic (HxRuntime.hx_null) in (
+                                                                        tempMaybeStruct := __assign_250;
+                                                                        __assign_250
                                                                       ));
-                                                                      let typerIndex = Obj.magic (Obj.obj (HxAnon.get macroPass "index")) in let moduleLoader = Obj.magic (Obj.obj (HxAnon.get macroPass "loader")) in (
-                                                                        ignore (if moduleLoader == Obj.magic (HxRuntime.hx_null) then (
-                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ "internal: Stage3 typing requires the request's module loader" : string));
-                                                                          let tempResult23 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult23))
+                                                                      let expressionMacroSession = Obj.magic (!tempMaybeStruct) in (
+                                                                        ignore (if expansionRequested && expressionMacroSession == Obj.magic (HxRuntime.hx_null) then (
+                                                                          ignore (let __call_callee_251 = closeMacroSession in (let __callable_raw_252 = Obj.repr __call_callee_251 in if Obj.is_block __callable_raw_252 && (Obj.tag __callable_raw_252 = Obj.closure_tag || Obj.tag __callable_raw_252 = Obj.infix_tag) then __call_callee_251 else invalid_arg "Cannot call null") ());
+                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ "expression macro expansion requested (HXHX_EXPR_MACROS), but no macro host session is available" : string));
+                                                                          let tempResult20 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult20))
                                                                         ) else ());
-                                                                        ignore (if expressionMacroSession != Obj.magic (HxRuntime.hx_null) then ignore ((
-                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_222 = "expr_macros_expanded=" in let __string_part_223 = string_of_int (Obj.obj (HxAnon.get macroPass "expandedCount")) in __string_part_222 ^ __string_part_223 : string));
-                                                                          ignore (if HxArray.length (Obj.obj (HxAnon.get macroPass "unexecuted")) > 0 then ignore ((
-                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_224 = "expr_macros_unexecuted=" in let __string_part_225 = string_of_int (HxArray.length (Obj.obj (HxAnon.get macroPass "unexecuted"))) in __string_part_224 ^ __string_part_225 : string));
-                                                                            let _g = ref 0 in let _g1 = HxArray.length (Obj.obj (HxAnon.get macroPass "unexecuted")) in while !_g < _g1 do ignore (let position = let __old_226 = !_g in let __new_227 = HxInt.add __old_226 1 in (
-                                                                              ignore (_g := __new_227);
-                                                                              __old_226
-                                                                            ) in let entry = let __array_read_receiver_228 = Obj.obj (HxAnon.get macroPass "unexecuted") in let __array_read_index_229 = position in HxArray.get (Obj.magic __array_read_receiver_228) __array_read_index_229 in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_230 = "expr_macro_unexecuted[" in let __string_part_231 = string_of_int position in let __string_part_232 = "]=" in let __string_part_233 = HxString.toStdString (Obj.obj (HxAnon.get entry "filePath")) in let __string_part_234 = ": " in let __string_part_235 = HxString.toStdString (Obj.obj (HxAnon.get entry "declaration")) in let __string_part_236 = ": " in let __string_part_237 = HxString.toStdString (Obj.obj (HxAnon.get entry "reason")) in ((((((__string_part_230 ^ __string_part_231) ^ __string_part_232) ^ __string_part_233) ^ __string_part_234) ^ __string_part_235) ^ __string_part_236) ^ __string_part_237 : string)) done
-                                                                          )) else ());
-                                                                          if HxArray.length (Obj.obj (HxAnon.get macroPass "lexicalGaps")) > 0 && (let __call_arg_0_238 = "HXHX_TRACE_EXPR_MACROS" in isTrueEnv __call_arg_0_238) then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_239 = "expr_macro_scope_gaps=" in let __string_part_240 = string_of_int (HxArray.length (Obj.obj (HxAnon.get macroPass "lexicalGaps"))) in __string_part_239 ^ __string_part_240 : string)) else ()
-                                                                        )) else ());
-                                                                        let unexecutedError = (Hxhx_Stage3ProjectMacroPlugins.unexecutedError (Obj.magic (Obj.obj (HxAnon.get macroPass "unexecuted"))) (macroStandardRoot : string) : string) in (
-                                                                          ignore (if unexecutedError != Obj.magic (HxRuntime.hx_null) then (
-                                                                            ignore (let __call_callee_241 = closeMacroSession in __call_callee_241 ());
-                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString unexecutedError : string));
-                                                                            let tempResult24 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult24))
-                                                                          ) else ());
-                                                                          ignore (if typeOnly then let typedCount = ref 0 in let typedModulesForProgram = Obj.magic (HxArray.create ()) in let headerOnlyCount = ref 0 in let parsedMethodsTotal = ref 0 in let unsupportedExprsTotal = ref 0 in let unsupportedFilesCount = ref 0 in let traceUnsupported = let __call_arg_0_242 = "HXHX_TRACE_UNSUPPORTED" in isTrueEnv __call_arg_0_242 in let unsupportedTraceCounters = Hxhx_Stage3DiagnosticsSupport.newUnsupportedTraceCounters () in let rootFilePath = (ResolvedModule.getFilePath (Obj.magic (ResolverStage.requestedRoot (Obj.magic resolved) (Obj.magic roots))) : string) in let rootTyped = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TypedModule.t) in let toType = Obj.magic (let __array_receiver_243 = Obj.magic (!resolvedForTyping) in HxArray.copy __array_receiver_243) in let cursor = ref 0 in (
-                                                                            ignore (while !cursor < HxArray.length toType do ignore ((
-                                                                              ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                              let m = Obj.magic (let __array_read_receiver_244 = toType in let __array_read_index_245 = !cursor in HxArray.get (Obj.magic __array_read_receiver_244) __array_read_index_245) in (
-                                                                                ignore (cursor := HxInt.add (!cursor) 1);
-                                                                                ignore (try ignore (let pm = Obj.magic (ResolvedModule.getParsed (Obj.magic m)) in let unsupportedInFile = Hxhx_Stage3DiagnosticsSupport.reportUnsupportedForParsedModule (Obj.magic pm) (ResolvedModule.getFilePath (Obj.magic m) : string) (!unsupportedFilesCount) traceUnsupported unsupportedTraceCounters (Obj.magic requestOutput) in (
-                                                                                  ignore (unsupportedExprsTotal := HxInt.add (!unsupportedExprsTotal) unsupportedInFile);
-                                                                                  ignore (if unsupportedInFile > 0 then ignore (unsupportedFilesCount := HxInt.add (!unsupportedFilesCount) 1) else ());
-                                                                                  ignore (if HxModuleDecl.getHeaderOnly (Obj.magic (ParsedModule.getDecl (Obj.magic pm) ())) then ignore ((
-                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_265 = "header_only_file[" in let __string_part_266 = string_of_int (!headerOnlyCount) in let __string_part_267 = "]=" in let __string_part_268 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in ((__string_part_265 ^ __string_part_266) ^ __string_part_267) ^ __string_part_268 : string));
-                                                                                    headerOnlyCount := HxInt.add (!headerOnlyCount) 1
+                                                                        let macroSetup = Hxhx_Stage3ExprMacroPass.prepare (Obj.magic (!resolvedForTyping)) openModuleLoader in let projectMacroClassPathLists = Hxhx_Stage3ProjectMacroPlugins.classPathsFor (Obj.magic classPaths) (Hxhx_macro_MacroState.getGeneratedHxDir () : string) (macroStandardRoot : string) in let tempString6 = ref (HxString.hx_null_string : string) in (
+                                                                          ignore (if (let __string_receiver_253 = Obj.obj (HxAnon.get g "macroCacheRoot") in HxString.length __string_receiver_253) = 0 then let __assign_254 = "" in (
+                                                                            tempString6 := __assign_254;
+                                                                            __assign_254
+                                                                          ) else let __assign_255 = let __call_arg_0_256 = cwd in let __call_arg_1_257 = Obj.obj (HxAnon.get g "macroCacheRoot") in absFromCwd __call_arg_0_256 __call_arg_1_257 in (
+                                                                            tempString6 := __assign_255;
+                                                                            __assign_255
+                                                                          ));
+                                                                          let projectMacroInputs = let __anon_258 = HxAnon.create () in (
+                                                                            ignore (HxAnon.set __anon_258 "macroClassPaths" (Obj.repr (Obj.obj (HxAnon.get projectMacroClassPathLists "macroClassPaths"))));
+                                                                            ignore (HxAnon.set __anon_258 "classPaths" (Obj.repr (Obj.obj (HxAnon.get projectMacroClassPathLists "keyClassPaths"))));
+                                                                            ignore (HxAnon.set __anon_258 "defines" (Obj.repr (Hxhx_macro_ProjectMacroPluginCache.pluginDefines (Obj.magic allDefines))));
+                                                                            ignore (HxAnon.set __anon_258 "cwd" (Obj.repr cwd));
+                                                                            ignore (HxAnon.set __anon_258 "cacheRoot" (Obj.repr (!tempString6)));
+                                                                            ignore (HxAnon.set __anon_258 "standardRoot" (Obj.repr macroStandardRoot));
+                                                                            __anon_258
+                                                                          ) in let projectMacroPluginsUnavailable = (let __call_arg_0_259 = macroRuntimeMode in let __call_arg_1_260 = (Obj.magic requestContext : Hxhx_CompilationRequestContext.t).isServerRequest in let __call_arg_2_261 = HxArray.length (Obj.obj (HxAnon.get g "macroClassPaths")) > 0 in Hxhx_Stage3ProjectMacroPlugins.unavailableReason __call_arg_0_259 __call_arg_1_260 __call_arg_2_261 : string) in let preparedAfterRecording = ref (Obj.magic (let __represented_array_262 = HxArray.create () in __represented_array_262)) in let macroRerunCheckpoint = let __anon_263 = HxAnon.create () in (
+                                                                            ignore (HxAnon.set __anon_263 "capture" (Obj.repr (fun () -> ignore (let __assign_264 = Obj.magic (Hxhx_Stage3BuildMacroPreparer.snapshotPreparedModules (Obj.magic buildMacroPreparer) ()) in (
+                                                                              preparedAfterRecording := __assign_264;
+                                                                              __assign_264
+                                                                            )))));
+                                                                            ignore (HxAnon.set __anon_263 "restore" (Obj.repr (fun () -> ignore (Hxhx_Stage3BuildMacroPreparer.restorePreparedModules (Obj.magic buildMacroPreparer) (Obj.magic (!preparedAfterRecording))))));
+                                                                            __anon_263
+                                                                          ) in let tempStage3ExprMacroPassResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+                                                                            ignore (try let __assign_278 = Obj.magic (Hxhx_Stage3ProjectMacroPlugins.expand (Obj.magic (!resolvedForTyping)) macroSetup (Obj.repr expressionMacroSession) (Obj.magic exprMacros) openModuleLoader (projectMacroPluginsUnavailable : string) projectMacroInputs (Obj.magic requestOutput) macroRerunCheckpoint) in (
+                                                                              tempStage3ExprMacroPassResult := __assign_278;
+                                                                              __assign_278
+                                                                            ) with
+                                                                              | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                              | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                              | HxRuntime.Hx_return __ret_271 -> Stdlib.raise (HxRuntime.Hx_return __ret_271)
+                                                                              | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                              | HxRuntime.Hx_exception (__exn_v_272, __exn_tags_273) -> let __exn_is_value_exn_274 = HxRuntime.tags_has __exn_tags_273 "haxe.ValueException" in let __exn_unwrapped_v_275 = if __exn_is_value_exn_274 then (Obj.obj __exn_v_272 : Haxe_ValueException.t).value else __exn_v_272 in let __exn_unwrapped_tags_276 = if __exn_is_value_exn_274 then HxType.tags_for_value __exn_unwrapped_v_275 else __exn_tags_273 in if HxRuntime.tags_has __exn_unwrapped_tags_276 "TyperError" then let e = (Obj.obj __exn_unwrapped_v_275 : TyperError.t) in (
+                                                                                ignore e;
+                                                                                (
+                                                                                  ignore (let __call_callee_265 = closeMacroSession in (let __callable_raw_266 = Obj.repr __call_callee_265 in if Obj.is_block __callable_raw_266 && (Obj.tag __callable_raw_266 = Obj.closure_tag || Obj.tag __callable_raw_266 = Obj.infix_tag) then __call_callee_265 else invalid_arg "Cannot call null") ());
+                                                                                  let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                    ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                      ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                      let tempResult21 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult21))
+                                                                                    ) else ());
+                                                                                    let msg = let __string_part_267 = "expression macro expansion failed: " in let __string_part_268 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_267 ^ __string_part_268 in (
+                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                      let tempResult22 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult22))
+                                                                                    )
+                                                                                  )
+                                                                                )
+                                                                              ) else if HxRuntime.tags_has __exn_unwrapped_tags_276 "String" then let e = (Obj.obj __exn_unwrapped_v_275 : string) in (
+                                                                                ignore e;
+                                                                                (
+                                                                                  ignore (let __call_callee_269 = closeMacroSession in (let __callable_raw_270 = Obj.repr __call_callee_269 in if Obj.is_block __callable_raw_270 && (Obj.tag __callable_raw_270 = Obj.closure_tag || Obj.tag __callable_raw_270 = Obj.infix_tag) then __call_callee_269 else invalid_arg "Cannot call null") ());
+                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "expression macro expansion failed: ") ^ HxString.toStdString e : string));
+                                                                                  let tempResult23 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult23))
+                                                                                )
+                                                                              ) else HxRuntime.hx_throw_typed __exn_v_272 __exn_tags_273
+                                                                              | __exn_277 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_277) : TyperError.t) in (
+                                                                                ignore e;
+                                                                                (
+                                                                                  ignore (let __call_callee_265 = closeMacroSession in (let __callable_raw_266 = Obj.repr __call_callee_265 in if Obj.is_block __callable_raw_266 && (Obj.tag __callable_raw_266 = Obj.closure_tag || Obj.tag __callable_raw_266 = Obj.infix_tag) then __call_callee_265 else invalid_arg "Cannot call null") ());
+                                                                                  let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                    ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                      ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                      let tempResult21 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult21))
+                                                                                    ) else ());
+                                                                                    let msg = let __string_part_267 = "expression macro expansion failed: " in let __string_part_268 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_267 ^ __string_part_268 in (
+                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                      let tempResult22 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult22))
+                                                                                    )
+                                                                                  )
+                                                                                )
+                                                                              ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_277) : string) in (
+                                                                                ignore e;
+                                                                                (
+                                                                                  ignore (let __call_callee_269 = closeMacroSession in (let __callable_raw_270 = Obj.repr __call_callee_269 in if Obj.is_block __callable_raw_270 && (Obj.tag __callable_raw_270 = Obj.closure_tag || Obj.tag __callable_raw_270 = Obj.infix_tag) then __call_callee_269 else invalid_arg "Cannot call null") ());
+                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "expression macro expansion failed: ") ^ HxString.toStdString e : string));
+                                                                                  let tempResult23 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult23))
+                                                                                )
+                                                                              ) else Stdlib.raise (__exn_277));
+                                                                            let macroPass = Obj.magic (!tempStage3ExprMacroPassResult) in (
+                                                                              ignore (let __assign_279 = Obj.magic (Obj.obj (HxAnon.get macroPass "modules")) in (
+                                                                                resolvedForTyping := __assign_279;
+                                                                                __assign_279
+                                                                              ));
+                                                                              let typerIndex = Obj.magic (Obj.obj (HxAnon.get macroPass "index")) in let moduleLoader = Obj.magic (Obj.obj (HxAnon.get macroPass "loader")) in (
+                                                                                ignore (if moduleLoader == Obj.magic (HxRuntime.hx_null) then (
+                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ "internal: Stage3 typing requires the request's module loader" : string));
+                                                                                  let tempResult24 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult24))
+                                                                                ) else ());
+                                                                                ignore (if expressionMacroSession != Obj.magic (HxRuntime.hx_null) then ignore ((
+                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_280 = "expr_macros_expanded=" in let __string_part_281 = string_of_int (Obj.obj (HxAnon.get macroPass "expandedCount")) in __string_part_280 ^ __string_part_281 : string));
+                                                                                  ignore (if Hxhx_macro_MacroState.getContextUnsupported () > 0 then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_282 = "macro_context_unsupported=" in let __string_part_283 = string_of_int (Hxhx_macro_MacroState.getContextUnsupported ()) in __string_part_282 ^ __string_part_283 : string)) else ());
+                                                                                  ignore (if Hxhx_macro_MacroState.getTypedExprBodyPlaceholders () > 0 then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_284 = "macro_typed_expr_body_placeholder=" in let __string_part_285 = string_of_int (Hxhx_macro_MacroState.getTypedExprBodyPlaceholders ()) in __string_part_284 ^ __string_part_285 : string)) else ());
+                                                                                  ignore (if HxArray.length (Obj.obj (HxAnon.get macroPass "unexecuted")) > 0 then ignore ((
+                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_286 = "expr_macros_unexecuted=" in let __string_part_287 = string_of_int (HxArray.length (Obj.obj (HxAnon.get macroPass "unexecuted"))) in __string_part_286 ^ __string_part_287 : string));
+                                                                                    let _g = ref 0 in let _g1 = HxArray.length (Obj.obj (HxAnon.get macroPass "unexecuted")) in while !_g < _g1 do ignore (let position = let __old_288 = !_g in let __new_289 = HxInt.add __old_288 1 in (
+                                                                                      ignore (_g := __new_289);
+                                                                                      __old_288
+                                                                                    ) in let entry = let __array_read_receiver_290 = Obj.obj (HxAnon.get macroPass "unexecuted") in let __array_read_index_291 = position in HxArray.get (Obj.magic __array_read_receiver_290) __array_read_index_291 in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_292 = "expr_macro_unexecuted[" in let __string_part_293 = string_of_int position in let __string_part_294 = "]=" in let __string_part_295 = HxString.toStdString (Obj.obj (HxAnon.get entry "filePath")) in let __string_part_296 = ": " in let __string_part_297 = HxString.toStdString (Obj.obj (HxAnon.get entry "declaration")) in let __string_part_298 = ": " in let __string_part_299 = HxString.toStdString (Obj.obj (HxAnon.get entry "reason")) in ((((((__string_part_292 ^ __string_part_293) ^ __string_part_294) ^ __string_part_295) ^ __string_part_296) ^ __string_part_297) ^ __string_part_298) ^ __string_part_299 : string)) done
                                                                                   )) else ());
-                                                                                  ignore (parsedMethodsTotal := HxInt.add (!parsedMethodsTotal) (Hxhx_Stage3DiagnosticsSupport.parsedMethodCount (Obj.magic pm)));
-                                                                                  let typed = Obj.magic (TyperStage.typeResolvedModule (Obj.magic m) (Obj.magic typerIndex) (Obj.magic moduleLoader) true) in (
-                                                                                    ignore (let __array_receiver_269 = Obj.magic typedModulesForProgram in let __array_arg_0_270 = Obj.magic typed in HxArray.push __array_receiver_269 __array_arg_0_270);
-                                                                                    ignore (if let __string_eq_left_271 = ResolvedModule.getFilePath (Obj.magic m) in let __string_eq_right_272 = rootFilePath in HxString.equals __string_eq_left_271 __string_eq_right_272 then ignore (let __assign_273 = Obj.magic (Obj.magic typed) in (
-                                                                                      rootTyped := __assign_273;
-                                                                                      __assign_273
-                                                                                    )) else ());
-                                                                                    typedCount := HxInt.add (!typedCount) 1
-                                                                                  )
-                                                                                )) with
-                                                                                  | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                                                  | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                  | HxRuntime.Hx_return __ret_261 -> Stdlib.raise (HxRuntime.Hx_return __ret_261)
-                                                                                  | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                  | HxRuntime.Hx_exception (__exn_v_262, __exn_tags_263) -> if HxRuntime.tags_has __exn_tags_263 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_262 : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                    ignore failure;
-                                                                                    (
-                                                                                      ignore (let __call_callee_246 = closeMacroSession in __call_callee_246 ());
-                                                                                      ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                      let tempResult25 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        ignore (let __assign_247 = 2 in (
-                                                                                          tempResult25 := __assign_247;
-                                                                                          __assign_247
-                                                                                        ));
-                                                                                        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult25)))
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has __exn_tags_263 "TyperError" then let e = (Obj.obj __exn_v_262 : TyperError.t) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_248 = closeMacroSession in __call_callee_248 ());
-                                                                                      let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                        ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult26 = ref (0 : int) in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                          ignore (let __assign_249 = 1 in (
-                                                                                            tempResult26 := __assign_249;
-                                                                                            __assign_249
-                                                                                          ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult26)))
-                                                                                        ) else ());
-                                                                                        let tempResult27 = ref (0 : int) in let msg = let __string_part_250 = "type failed: " in let __string_part_251 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_252 = ": " in let __string_part_253 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_250 ^ __string_part_251) ^ __string_part_252) ^ __string_part_253 in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          ignore (let __assign_254 = 2 in (
-                                                                                            tempResult27 := __assign_254;
-                                                                                            __assign_254
-                                                                                          ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult27)))
-                                                                                        )
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has __exn_tags_263 "String" then let e = (Obj.obj __exn_v_262 : string) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_255 = closeMacroSession in __call_callee_255 ());
-                                                                                      let tempResult28 = ref (0 : int) in let msg = let __string_part_256 = "type failed: " in let __string_part_257 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_258 = ": " in let __string_part_259 = HxString.toStdString e in ((__string_part_256 ^ __string_part_257) ^ __string_part_258) ^ __string_part_259 in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        ignore (let __assign_260 = 2 in (
-                                                                                          tempResult28 := __assign_260;
-                                                                                          __assign_260
-                                                                                        ));
-                                                                                        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult28)))
-                                                                                      )
-                                                                                    )
-                                                                                  ) else HxRuntime.hx_throw_typed __exn_v_262 __exn_tags_263
-                                                                                  | __exn_264 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_264) : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                    ignore failure;
-                                                                                    (
-                                                                                      ignore (let __call_callee_246 = closeMacroSession in __call_callee_246 ());
-                                                                                      ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                      let tempResult25 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        ignore (let __assign_247 = 2 in (
-                                                                                          tempResult25 := __assign_247;
-                                                                                          __assign_247
-                                                                                        ));
-                                                                                        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult25)))
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_264) : TyperError.t) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_248 = closeMacroSession in __call_callee_248 ());
-                                                                                      let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                        ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult26 = ref (0 : int) in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                          ignore (let __assign_249 = 1 in (
-                                                                                            tempResult26 := __assign_249;
-                                                                                            __assign_249
-                                                                                          ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult26)))
-                                                                                        ) else ());
-                                                                                        let tempResult27 = ref (0 : int) in let msg = let __string_part_250 = "type failed: " in let __string_part_251 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_252 = ": " in let __string_part_253 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_250 ^ __string_part_251) ^ __string_part_252) ^ __string_part_253 in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          ignore (let __assign_254 = 2 in (
-                                                                                            tempResult27 := __assign_254;
-                                                                                            __assign_254
-                                                                                          ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult27)))
-                                                                                        )
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_264) : string) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_255 = closeMacroSession in __call_callee_255 ());
-                                                                                      let tempResult28 = ref (0 : int) in let msg = let __string_part_256 = "type failed: " in let __string_part_257 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_258 = ": " in let __string_part_259 = HxString.toStdString e in ((__string_part_256 ^ __string_part_257) ^ __string_part_258) ^ __string_part_259 in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        ignore (let __assign_260 = 2 in (
-                                                                                          tempResult28 := __assign_260;
-                                                                                          __assign_260
-                                                                                        ));
-                                                                                        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult28)))
-                                                                                      )
-                                                                                    )
-                                                                                  ) else Stdlib.raise (__exn_264));
-                                                                                let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic moduleLoader : ModuleLoader.t).drainNewModules (Obj.magic moduleLoader) ()) in while !_g < HxArray.length _g1 do ignore (let nm = Obj.magic (let __array_read_receiver_274 = _g1 in let __array_read_index_275 = !_g in HxArray.get (Obj.magic __array_read_receiver_274) __array_read_index_275) in (
-                                                                                  ignore (let __old_276 = !_g in let __new_277 = HxInt.add __old_276 1 in (
-                                                                                    ignore (_g := __new_277);
-                                                                                    __new_277
-                                                                                  ));
-                                                                                  ignore (let __array_receiver_278 = Obj.magic (!resolvedForTyping) in let __array_arg_0_279 = Obj.magic nm in HxArray.push __array_receiver_278 __array_arg_0_279);
-                                                                                  let __array_receiver_280 = Obj.magic toType in let __array_arg_0_281 = Obj.magic nm in HxArray.push __array_receiver_280 __array_arg_0_281
-                                                                                )) done
-                                                                              )
-                                                                            )) done);
-                                                                            let tempArray4 = ref (Obj.magic (HxRuntime.hx_null) : TypedModule.t HxArray.t) in (
-                                                                              ignore (try let finalized = Obj.magic (TyMethodInputPublication.finish (let __anon_291 = HxAnon.create () in (
-                                                                                ignore (HxAnon.set __anon_291 "modules" (Obj.repr typedModulesForProgram));
-                                                                                ignore (HxAnon.set __anon_291 "index" (Obj.repr typerIndex));
-                                                                                ignore (HxAnon.set __anon_291 "loader" (Obj.repr moduleLoader));
-                                                                                ignore (HxAnon.set __anon_291 "beforeModule" (Obj.repr (fun () -> ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("typing cancelled" : string) true)) ["Dynamic"] else ()))));
-                                                                                ignore (HxAnon.set __anon_291 "onDiscovered" (Obj.repr (fun source -> ignore ((
-                                                                                  ignore (let __array_receiver_292 = Obj.magic (!resolvedForTyping) in let __array_arg_0_293 = Obj.magic source in HxArray.push __array_receiver_292 __array_arg_0_293);
-                                                                                  let parsed2 = Obj.magic (ResolvedModule.getParsed (Obj.magic source)) in (
-                                                                                    ignore (parsedMethodsTotal := HxInt.add (!parsedMethodsTotal) (Hxhx_Stage3DiagnosticsSupport.parsedMethodCount (Obj.magic parsed2)));
-                                                                                    ignore (if HxModuleDecl.getHeaderOnly (Obj.magic (ParsedModule.getDecl (Obj.magic parsed2) ())) then ignore (let __old_294 = !headerOnlyCount in let __new_295 = HxInt.add __old_294 1 in (
-                                                                                      ignore (headerOnlyCount := __new_295);
-                                                                                      __old_294
-                                                                                    )) else ());
-                                                                                    let unsupported = Hxhx_Stage3DiagnosticsSupport.reportUnsupportedForParsedModule (Obj.magic parsed2) (ResolvedModule.getFilePath (Obj.magic source) : string) (!unsupportedFilesCount) traceUnsupported unsupportedTraceCounters (Obj.magic requestOutput) in (
-                                                                                      ignore (unsupportedExprsTotal := HxInt.add (!unsupportedExprsTotal) unsupported);
-                                                                                      if unsupported > 0 then ignore (let __old_296 = !unsupportedFilesCount in let __new_297 = HxInt.add __old_296 1 in (
-                                                                                        ignore (unsupportedFilesCount := __new_297);
-                                                                                        __old_296
-                                                                                      )) else ()
-                                                                                    )
-                                                                                  )
-                                                                                )))));
-                                                                                __anon_291
-                                                                              ))) in (
-                                                                                ignore (let __assign_298 = HxArray.length finalized in (
-                                                                                  typedCount := __assign_298;
-                                                                                  __assign_298
-                                                                                ));
-                                                                                let __assign_299 = Obj.magic (TypedAbstractOperatorLowering.lowerModules (Obj.magic finalized) (Obj.magic typerIndex) (Obj.magic (HxRuntime.hx_null))) in (
-                                                                                  tempArray4 := __assign_299;
-                                                                                  __assign_299
-                                                                                )
-                                                                              ) with
-                                                                                | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                                                | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                | HxRuntime.Hx_return __ret_287 -> Stdlib.raise (HxRuntime.Hx_return __ret_287)
-                                                                                | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                | HxRuntime.Hx_exception (__exn_v_288, __exn_tags_289) -> if HxRuntime.tags_has __exn_tags_289 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_288 : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                  ignore failure;
-                                                                                  (
-                                                                                    ignore (let __call_callee_282 = closeMacroSession in __call_callee_282 ());
-                                                                                    ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                    let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                      let tempResult29 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult29))
-                                                                                    )
-                                                                                  )
-                                                                                ) else if HxRuntime.tags_has __exn_tags_289 "TyperError" then let e = (Obj.obj __exn_v_288 : TyperError.t) in (
-                                                                                  ignore e;
-                                                                                  (
-                                                                                    ignore (let __call_callee_283 = closeMacroSession in __call_callee_283 ());
-                                                                                    let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                      ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                        let tempResult30 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult30))
-                                                                                      ) else ());
-                                                                                      let msg = let __string_part_284 = "type failed during shared operator lowering: " in let __string_part_285 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_284 ^ __string_part_285 in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        let tempResult31 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult31))
-                                                                                      )
-                                                                                    )
-                                                                                  )
-                                                                                ) else if HxRuntime.tags_has __exn_tags_289 "String" then let e = (Obj.obj __exn_v_288 : string) in (
-                                                                                  ignore e;
-                                                                                  (
-                                                                                    ignore (let __call_callee_286 = closeMacroSession in __call_callee_286 ());
-                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
-                                                                                    let tempResult32 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult32))
-                                                                                  )
-                                                                                ) else HxRuntime.hx_throw_typed __exn_v_288 __exn_tags_289
-                                                                                | __exn_290 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_290) : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                  ignore failure;
-                                                                                  (
-                                                                                    ignore (let __call_callee_282 = closeMacroSession in __call_callee_282 ());
-                                                                                    ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                    let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                      let tempResult29 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult29))
-                                                                                    )
-                                                                                  )
-                                                                                ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_290) : TyperError.t) in (
-                                                                                  ignore e;
-                                                                                  (
-                                                                                    ignore (let __call_callee_283 = closeMacroSession in __call_callee_283 ());
-                                                                                    let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                      ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                        let tempResult30 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult30))
-                                                                                      ) else ());
-                                                                                      let msg = let __string_part_284 = "type failed during shared operator lowering: " in let __string_part_285 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_284 ^ __string_part_285 in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        let tempResult31 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult31))
-                                                                                      )
-                                                                                    )
-                                                                                  )
-                                                                                ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_290) : string) in (
-                                                                                  ignore e;
-                                                                                  (
-                                                                                    ignore (let __call_callee_286 = closeMacroSession in __call_callee_286 ());
-                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
-                                                                                    let tempResult32 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult32))
-                                                                                  )
-                                                                                ) else Stdlib.raise (__exn_290));
-                                                                              let sealedTypedModules = Obj.magic (!tempArray4) in (
-                                                                                ignore (let __assign_300 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                                                                                  rootTyped := __assign_300;
-                                                                                  __assign_300
-                                                                                ));
-                                                                                let _g = ref 0 in (
-                                                                                  ignore (try while !_g < HxArray.length sealedTypedModules do ignore (let typed = Obj.magic (let __array_read_receiver_301 = sealedTypedModules in let __array_read_index_302 = !_g in HxArray.get (Obj.magic __array_read_receiver_301) __array_read_index_302) in (
-                                                                                    ignore (let __old_303 = !_g in let __new_304 = HxInt.add __old_303 1 in (
-                                                                                      ignore (_g := __new_304);
-                                                                                      __new_304
-                                                                                    ));
-                                                                                    if let __string_eq_left_305 = ParsedModule.getFilePath (Obj.magic (TypedModule.getParsed (Obj.magic typed) ())) () in let __string_eq_right_306 = rootFilePath in HxString.equals __string_eq_left_305 __string_eq_right_306 then ignore ((
-                                                                                      ignore (let __assign_307 = Obj.magic (Obj.magic typed) in (
-                                                                                        rootTyped := __assign_307;
-                                                                                        __assign_307
-                                                                                      ));
-                                                                                      Stdlib.raise (HxRuntime.Hx_break)
-                                                                                    )) else ()
-                                                                                  )) done with
-                                                                                    | HxRuntime.Hx_break -> ());
-                                                                                  ignore (if !rootTyped != Obj.magic (HxRuntime.hx_null) then ignore (Hxhx_Stage3DiagnosticsSupport.printTypedFunctionSummary (Obj.magic (!rootTyped)) (Obj.magic requestOutput)) else ());
-                                                                                  ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("hooks" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                  let typeOnlyHookError = (Hxhx_Stage3HookSupport.runStandardMacroHooks (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) (Obj.magic requestOutput) : string) in (
-                                                                                    ignore (if typeOnlyHookError != Obj.magic (HxRuntime.hx_null) then (
-                                                                                      ignore (let __call_callee_308 = closeMacroSession in __call_callee_308 ());
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString typeOnlyHookError : string));
-                                                                                      let tempResult33 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult33))
-                                                                                    ) else ());
-                                                                                    let typeOnlyDependencyError = (recordDependencySnapshot (Obj.magic requestContext) (Obj.magic sealedTypedModules) (Obj.magic typerIndex) (backendId : string) (Obj.magic definesMap) (cwd : string) : string) in (
-                                                                                      ignore (if typeOnlyDependencyError != Obj.magic (HxRuntime.hx_null) then (
-                                                                                        ignore (let __call_callee_309 = closeMacroSession in __call_callee_309 ());
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "dependency observation failed: ") ^ HxString.toStdString typeOnlyDependencyError : string));
-                                                                                        let tempResult34 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult34))
-                                                                                      ) else ());
-                                                                                      ignore (let __call_callee_310 = closeMacroSession in __call_callee_310 ());
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("typed_modules=" ^ string_of_int (!typedCount) : string));
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("header_only_modules=" ^ string_of_int (!headerOnlyCount) : string));
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("parsed_methods_total=" ^ string_of_int (!parsedMethodsTotal) : string));
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_exprs_total=" ^ string_of_int (!unsupportedExprsTotal) : string));
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_files=" ^ string_of_int (!unsupportedFilesCount) : string));
-                                                                                      ignore (Hxhx_Stage3CustomizationSupport.emitTypedSummaryReport (Obj.magic customizations) ("type_only" : string) (backendId : string) (!typedCount) (!headerOnlyCount) (!unsupportedExprsTotal) (!unsupportedFilesCount) (Obj.magic requestOutput));
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3=type_only_ok" : string));
-                                                                                      Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
-                                                                                    )
-                                                                                  )
-                                                                                )
-                                                                              )
-                                                                            )
-                                                                          ) else ());
-                                                                          let tempArray5 = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in (
-                                                                            ignore (if !noEmit then let rootSet = HxMap.create_string () in let _g = ref 0 in (
-                                                                              ignore (while !_g < HxArray.length roots do ignore (let root = (let __array_read_receiver_311 = roots in let __array_read_index_312 = !_g in HxArray.get (Obj.magic __array_read_receiver_311) __array_read_index_312 : string) in (
-                                                                                ignore (let __old_313 = !_g in let __new_314 = HxInt.add __old_313 1 in (
-                                                                                  ignore (_g := __new_314);
-                                                                                  __new_314
-                                                                                ));
-                                                                                if root != HxString.hx_null_string && (let __string_receiver_315 = root in HxString.length __string_receiver_315) > 0 then ignore (HxMap.set_string (Obj.magic rootSet) (root : string) true) else ()
-                                                                              )) done);
-                                                                              let rootModules = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-                                                                                ignore (while !_g < HxArray.length (!resolvedForTyping) do ignore (let m = Obj.magic (let __array_read_receiver_316 = !resolvedForTyping in let __array_read_index_317 = !_g in HxArray.get (Obj.magic __array_read_receiver_316) __array_read_index_317) in (
-                                                                                  ignore (let __old_318 = !_g in let __new_319 = HxInt.add __old_318 1 in (
-                                                                                    ignore (_g := __new_319);
-                                                                                    __new_319
-                                                                                  ));
-                                                                                  let modulePath = (ResolvedModule.getModulePath (Obj.magic m) : string) in if HxMap.exists_string (Obj.magic rootSet) (modulePath : string) then ignore (let __array_receiver_320 = Obj.magic rootModules in let __array_arg_0_321 = Obj.magic m in HxArray.push __array_receiver_320 __array_arg_0_321) else ()
-                                                                                )) done);
-                                                                                ignore (if HxArray.length rootModules = 0 then ignore (let __array_receiver_322 = Obj.magic rootModules in let __array_arg_0_323 = Obj.magic (let __array_read_receiver_324 = !resolvedForTyping in let __array_read_index_325 = 0 in HxArray.get (Obj.magic __array_read_receiver_324) __array_read_index_325) in HxArray.push __array_receiver_322 __array_arg_0_323) else ());
-                                                                                let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get macroPass "discovered")) in (
-                                                                                  ignore (while !_g < HxArray.length _g1 do ignore (let m = Obj.magic (let __array_read_receiver_326 = _g1 in let __array_read_index_327 = !_g in HxArray.get (Obj.magic __array_read_receiver_326) __array_read_index_327) in (
-                                                                                    ignore (let __old_328 = !_g in let __new_329 = HxInt.add __old_328 1 in (
-                                                                                      ignore (_g := __new_329);
-                                                                                      __new_329
-                                                                                    ));
-                                                                                    if (let __array_receiver_330 = Obj.magic rootModules in let __array_arg_0_331 = Obj.magic m in HxArray.indexOf_default __array_receiver_330 __array_arg_0_331) = -1 then ignore (let __array_receiver_332 = Obj.magic rootModules in let __array_arg_0_333 = Obj.magic m in HxArray.push __array_receiver_332 __array_arg_0_333) else ()
-                                                                                  )) done);
-                                                                                  let __assign_334 = Obj.magic rootModules in (
-                                                                                    tempArray5 := __assign_334;
-                                                                                    __assign_334
-                                                                                  )
-                                                                                )
-                                                                              )
-                                                                            ) else let __assign_335 = Obj.magic (let __array_receiver_336 = Obj.magic (!resolvedForTyping) in HxArray.copy __array_receiver_336) in (
-                                                                              tempArray5 := __assign_335;
-                                                                              __assign_335
-                                                                            ));
-                                                                            let initialModulesToType = Obj.magic (!tempArray5) in let typedModules = Obj.magic (HxArray.create ()) in let toType = Obj.magic (let __array_receiver_337 = Obj.magic initialModulesToType in HxArray.copy __array_receiver_337) in let cursor = ref 0 in (
-                                                                              ignore (while !cursor < HxArray.length toType do ignore ((
-                                                                                ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                let m = Obj.magic (let __array_read_receiver_338 = toType in let __array_read_index_339 = !cursor in HxArray.get (Obj.magic __array_read_receiver_338) __array_read_index_339) in (
-                                                                                  ignore (cursor := HxInt.add (!cursor) 1);
-                                                                                  ignore (try ignore (let __array_receiver_359 = Obj.magic typedModules in let __array_arg_0_360 = Obj.magic (TyperStage.typeResolvedModule (Obj.magic m) (Obj.magic typerIndex) (Obj.magic moduleLoader) true) in HxArray.push __array_receiver_359 __array_arg_0_360) with
-                                                                                    | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                                                    | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                    | HxRuntime.Hx_return __ret_355 -> Stdlib.raise (HxRuntime.Hx_return __ret_355)
-                                                                                    | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                    | HxRuntime.Hx_exception (__exn_v_356, __exn_tags_357) -> if HxRuntime.tags_has __exn_tags_357 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_356 : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                      ignore failure;
-                                                                                      (
-                                                                                        ignore (let __call_callee_340 = closeMacroSession in __call_callee_340 ());
-                                                                                        ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                        let tempResult35 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          ignore (let __assign_341 = 2 in (
-                                                                                            tempResult35 := __assign_341;
-                                                                                            __assign_341
-                                                                                          ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult35)))
-                                                                                        )
-                                                                                      )
-                                                                                    ) else if HxRuntime.tags_has __exn_tags_357 "TyperError" then let e = (Obj.obj __exn_v_356 : TyperError.t) in (
-                                                                                      ignore e;
-                                                                                      (
-                                                                                        ignore (let __call_callee_342 = closeMacroSession in __call_callee_342 ());
-                                                                                        let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                          ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult36 = ref (0 : int) in (
-                                                                                            ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                            ignore (let __assign_343 = 1 in (
-                                                                                              tempResult36 := __assign_343;
-                                                                                              __assign_343
-                                                                                            ));
-                                                                                            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult36)))
-                                                                                          ) else ());
-                                                                                          let tempResult37 = ref (0 : int) in let msg = let __string_part_344 = "type failed: " in let __string_part_345 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_346 = ": " in let __string_part_347 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_344 ^ __string_part_345) ^ __string_part_346) ^ __string_part_347 in (
-                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                            ignore (let __assign_348 = 2 in (
-                                                                                              tempResult37 := __assign_348;
-                                                                                              __assign_348
-                                                                                            ));
-                                                                                            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult37)))
+                                                                                  if HxArray.length (Obj.obj (HxAnon.get macroPass "lexicalGaps")) > 0 && (let __call_arg_0_300 = "HXHX_TRACE_EXPR_MACROS" in isTrueEnv __call_arg_0_300) then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_301 = "expr_macro_scope_gaps=" in let __string_part_302 = string_of_int (HxArray.length (Obj.obj (HxAnon.get macroPass "lexicalGaps"))) in __string_part_301 ^ __string_part_302 : string)) else ()
+                                                                                )) else ());
+                                                                                let unexecutedError = (Hxhx_Stage3ProjectMacroPlugins.unexecutedError (Obj.magic (Obj.obj (HxAnon.get macroPass "unexecuted"))) (macroStandardRoot : string) : string) in (
+                                                                                  ignore (if unexecutedError != Obj.magic (HxRuntime.hx_null) then (
+                                                                                    ignore (let __call_callee_303 = closeMacroSession in (let __callable_raw_304 = Obj.repr __call_callee_303 in if Obj.is_block __callable_raw_304 && (Obj.tag __callable_raw_304 = Obj.closure_tag || Obj.tag __callable_raw_304 = Obj.infix_tag) then __call_callee_303 else invalid_arg "Cannot call null") ());
+                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString unexecutedError : string));
+                                                                                    let tempResult25 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult25))
+                                                                                  ) else ());
+                                                                                  ignore (if typeOnly then let typedCount = ref 0 in let typedModulesForProgram = Obj.magic (HxArray.create ()) in let headerOnlyCount = ref 0 in let parsedMethodsTotal = ref 0 in let unsupportedExprsTotal = ref 0 in let unsupportedFilesCount = ref 0 in let traceUnsupported = let __call_arg_0_305 = "HXHX_TRACE_UNSUPPORTED" in isTrueEnv __call_arg_0_305 in let unsupportedTraceCounters = Hxhx_Stage3DiagnosticsSupport.newUnsupportedTraceCounters () in let rootFilePath = (ResolvedModule.getFilePath (Obj.magic (ResolverStage.requestedRoot (Obj.magic resolved) (Obj.magic roots))) : string) in let rootTyped = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TypedModule.t) in let toType = Obj.magic (let __array_receiver_306 = Obj.magic (!resolvedForTyping) in HxArray.copy __array_receiver_306) in let cursor = ref 0 in (
+                                                                                    ignore (while !cursor < HxArray.length toType do ignore ((
+                                                                                      ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                      let m = Obj.magic (let __array_read_receiver_307 = toType in let __array_read_index_308 = !cursor in HxArray.get (Obj.magic __array_read_receiver_307) __array_read_index_308) in (
+                                                                                        ignore (cursor := HxInt.add (!cursor) 1);
+                                                                                        ignore (try ignore (let pm = Obj.magic (ResolvedModule.getParsed (Obj.magic m)) in let unsupportedInFile = Hxhx_Stage3DiagnosticsSupport.reportUnsupportedForParsedModule (Obj.magic pm) (ResolvedModule.getFilePath (Obj.magic m) : string) (!unsupportedFilesCount) traceUnsupported unsupportedTraceCounters (Obj.magic requestOutput) in (
+                                                                                          ignore (unsupportedExprsTotal := HxInt.add (!unsupportedExprsTotal) unsupportedInFile);
+                                                                                          ignore (if unsupportedInFile > 0 then ignore (unsupportedFilesCount := HxInt.add (!unsupportedFilesCount) 1) else ());
+                                                                                          ignore (if HxModuleDecl.getHeaderOnly (Obj.magic (ParsedModule.getDecl (Obj.magic pm) ())) then ignore ((
+                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_341 = "header_only_file[" in let __string_part_342 = string_of_int (!headerOnlyCount) in let __string_part_343 = "]=" in let __string_part_344 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in ((__string_part_341 ^ __string_part_342) ^ __string_part_343) ^ __string_part_344 : string));
+                                                                                            headerOnlyCount := HxInt.add (!headerOnlyCount) 1
+                                                                                          )) else ());
+                                                                                          ignore (parsedMethodsTotal := HxInt.add (!parsedMethodsTotal) (Hxhx_Stage3DiagnosticsSupport.parsedMethodCount (Obj.magic pm)));
+                                                                                          let typed = Obj.magic (TyperStage.typeResolvedModule (Obj.magic m) (Obj.magic typerIndex) (Obj.magic moduleLoader) true) in (
+                                                                                            ignore (let __array_receiver_345 = Obj.magic typedModulesForProgram in let __array_arg_0_346 = Obj.magic typed in HxArray.push __array_receiver_345 __array_arg_0_346);
+                                                                                            ignore (if let __string_eq_left_347 = ResolvedModule.getFilePath (Obj.magic m) in let __string_eq_right_348 = rootFilePath in HxString.equals __string_eq_left_347 __string_eq_right_348 then ignore (let __assign_349 = Obj.magic (Obj.magic typed) in (
+                                                                                              rootTyped := __assign_349;
+                                                                                              __assign_349
+                                                                                            )) else ());
+                                                                                            typedCount := HxInt.add (!typedCount) 1
                                                                                           )
-                                                                                        )
-                                                                                      )
-                                                                                    ) else if HxRuntime.tags_has __exn_tags_357 "String" then let e = (Obj.obj __exn_v_356 : string) in (
-                                                                                      ignore e;
-                                                                                      (
-                                                                                        ignore (let __call_callee_349 = closeMacroSession in __call_callee_349 ());
-                                                                                        let tempResult38 = ref (0 : int) in let msg = let __string_part_350 = "type failed: " in let __string_part_351 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_352 = ": " in let __string_part_353 = HxString.toStdString e in ((__string_part_350 ^ __string_part_351) ^ __string_part_352) ^ __string_part_353 in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          ignore (let __assign_354 = 2 in (
-                                                                                            tempResult38 := __assign_354;
-                                                                                            __assign_354
+                                                                                        )) with
+                                                                                          | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                                          | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                                          | HxRuntime.Hx_return __ret_334 -> Stdlib.raise (HxRuntime.Hx_return __ret_334)
+                                                                                          | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                                          | HxRuntime.Hx_exception (__exn_v_335, __exn_tags_336) -> let __exn_is_value_exn_337 = HxRuntime.tags_has __exn_tags_336 "haxe.ValueException" in let __exn_unwrapped_v_338 = if __exn_is_value_exn_337 then (Obj.obj __exn_v_335 : Haxe_ValueException.t).value else __exn_v_335 in let __exn_unwrapped_tags_339 = if __exn_is_value_exn_337 then HxType.tags_for_value __exn_unwrapped_v_338 else __exn_tags_336 in if HxRuntime.tags_has __exn_tags_336 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_335 : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                            ignore failure;
+                                                                                            (
+                                                                                              ignore (let __call_callee_309 = closeMacroSession in (let __callable_raw_310 = Obj.repr __call_callee_309 in if Obj.is_block __callable_raw_310 && (Obj.tag __callable_raw_310 = Obj.closure_tag || Obj.tag __callable_raw_310 = Obj.infix_tag) then __call_callee_309 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                              let tempResult26 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                ignore (let __assign_311 = 2 in (
+                                                                                                  tempResult26 := __assign_311;
+                                                                                                  __assign_311
+                                                                                                ));
+                                                                                                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult26)))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if HxRuntime.tags_has __exn_unwrapped_tags_339 "TyperError" then let e = (Obj.obj __exn_unwrapped_v_338 : TyperError.t) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_312 = closeMacroSession in (let __callable_raw_313 = Obj.repr __call_callee_312 in if Obj.is_block __callable_raw_313 && (Obj.tag __callable_raw_313 = Obj.closure_tag || Obj.tag __callable_raw_313 = Obj.infix_tag) then __call_callee_312 else invalid_arg "Cannot call null") ());
+                                                                                              let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                                ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult27 = ref (0 : int) in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                  ignore (let __assign_314 = 1 in (
+                                                                                                    tempResult27 := __assign_314;
+                                                                                                    __assign_314
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult27)))
+                                                                                                ) else ());
+                                                                                                let tempResult28 = ref (0 : int) in let msg = let __string_part_315 = "type failed: " in let __string_part_316 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_317 = ": " in let __string_part_318 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_315 ^ __string_part_316) ^ __string_part_317) ^ __string_part_318 in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_319 = 2 in (
+                                                                                                    tempResult28 := __assign_319;
+                                                                                                    __assign_319
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult28)))
+                                                                                                )
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if HxRuntime.tags_has __exn_unwrapped_tags_339 "String" then let e = (Obj.obj __exn_unwrapped_v_338 : string) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_320 = closeMacroSession in (let __callable_raw_321 = Obj.repr __call_callee_320 in if Obj.is_block __callable_raw_321 && (Obj.tag __callable_raw_321 = Obj.closure_tag || Obj.tag __callable_raw_321 = Obj.infix_tag) then __call_callee_320 else invalid_arg "Cannot call null") ());
+                                                                                              let tempResult29 = ref (0 : int) in let msg = let __string_part_322 = "type failed: " in let __string_part_323 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_324 = ": " in let __string_part_325 = HxString.toStdString e in ((__string_part_322 ^ __string_part_323) ^ __string_part_324) ^ __string_part_325 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                ignore (let __assign_326 = 2 in (
+                                                                                                  tempResult29 := __assign_326;
+                                                                                                  __assign_326
+                                                                                                ));
+                                                                                                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult29)))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if true then let e = (if HxRuntime.tags_has __exn_tags_336 "haxe.Exception" then Obj.obj __exn_v_335 else Obj.magic (Haxe_ValueException.create __exn_v_335 (Obj.magic (HxRuntime.hx_null)) __exn_v_335) : Haxe_Exception.t) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_327 = closeMacroSession in (let __callable_raw_328 = Obj.repr __call_callee_327 in if Obj.is_block __callable_raw_328 && (Obj.tag __callable_raw_328 = Obj.closure_tag || Obj.tag __callable_raw_328 = Obj.infix_tag) then __call_callee_327 else invalid_arg "Cannot call null") ());
+                                                                                              let tempResult30 = ref (0 : int) in let msg = let __string_part_329 = "type failed: " in let __string_part_330 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_331 = ": " in let __string_part_332 = HxString.toStdString (formatDynamicException (Obj.repr e)) in ((__string_part_329 ^ __string_part_330) ^ __string_part_331) ^ __string_part_332 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                ignore (let __assign_333 = 2 in (
+                                                                                                  tempResult30 := __assign_333;
+                                                                                                  __assign_333
+                                                                                                ));
+                                                                                                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult30)))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else HxRuntime.hx_throw_typed __exn_v_335 __exn_tags_336
+                                                                                          | __exn_340 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_340) : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                            ignore failure;
+                                                                                            (
+                                                                                              ignore (let __call_callee_309 = closeMacroSession in (let __callable_raw_310 = Obj.repr __call_callee_309 in if Obj.is_block __callable_raw_310 && (Obj.tag __callable_raw_310 = Obj.closure_tag || Obj.tag __callable_raw_310 = Obj.infix_tag) then __call_callee_309 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                              let tempResult26 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                ignore (let __assign_311 = 2 in (
+                                                                                                  tempResult26 := __assign_311;
+                                                                                                  __assign_311
+                                                                                                ));
+                                                                                                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult26)))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_340) : TyperError.t) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_312 = closeMacroSession in (let __callable_raw_313 = Obj.repr __call_callee_312 in if Obj.is_block __callable_raw_313 && (Obj.tag __callable_raw_313 = Obj.closure_tag || Obj.tag __callable_raw_313 = Obj.infix_tag) then __call_callee_312 else invalid_arg "Cannot call null") ());
+                                                                                              let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                                ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult27 = ref (0 : int) in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                  ignore (let __assign_314 = 1 in (
+                                                                                                    tempResult27 := __assign_314;
+                                                                                                    __assign_314
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult27)))
+                                                                                                ) else ());
+                                                                                                let tempResult28 = ref (0 : int) in let msg = let __string_part_315 = "type failed: " in let __string_part_316 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_317 = ": " in let __string_part_318 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_315 ^ __string_part_316) ^ __string_part_317) ^ __string_part_318 in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_319 = 2 in (
+                                                                                                    tempResult28 := __assign_319;
+                                                                                                    __assign_319
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult28)))
+                                                                                                )
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_340) : string) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_320 = closeMacroSession in (let __callable_raw_321 = Obj.repr __call_callee_320 in if Obj.is_block __callable_raw_321 && (Obj.tag __callable_raw_321 = Obj.closure_tag || Obj.tag __callable_raw_321 = Obj.infix_tag) then __call_callee_320 else invalid_arg "Cannot call null") ());
+                                                                                              let tempResult29 = ref (0 : int) in let msg = let __string_part_322 = "type failed: " in let __string_part_323 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_324 = ": " in let __string_part_325 = HxString.toStdString e in ((__string_part_322 ^ __string_part_323) ^ __string_part_324) ^ __string_part_325 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                ignore (let __assign_326 = 2 in (
+                                                                                                  tempResult29 := __assign_326;
+                                                                                                  __assign_326
+                                                                                                ));
+                                                                                                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult29)))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_340) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_340) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_340)) : Haxe_Exception.t) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_327 = closeMacroSession in (let __callable_raw_328 = Obj.repr __call_callee_327 in if Obj.is_block __callable_raw_328 && (Obj.tag __callable_raw_328 = Obj.closure_tag || Obj.tag __callable_raw_328 = Obj.infix_tag) then __call_callee_327 else invalid_arg "Cannot call null") ());
+                                                                                              let tempResult30 = ref (0 : int) in let msg = let __string_part_329 = "type failed: " in let __string_part_330 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_331 = ": " in let __string_part_332 = HxString.toStdString (formatDynamicException (Obj.repr e)) in ((__string_part_329 ^ __string_part_330) ^ __string_part_331) ^ __string_part_332 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                ignore (let __assign_333 = 2 in (
+                                                                                                  tempResult30 := __assign_333;
+                                                                                                  __assign_333
+                                                                                                ));
+                                                                                                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult30)))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else Stdlib.raise (__exn_340));
+                                                                                        let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic moduleLoader : ModuleLoader.t).drainNewModules (Obj.magic moduleLoader) ()) in while !_g < HxArray.length _g1 do ignore (let nm = Obj.magic (let __array_read_receiver_350 = _g1 in let __array_read_index_351 = !_g in HxArray.get (Obj.magic __array_read_receiver_350) __array_read_index_351) in (
+                                                                                          ignore (let __old_352 = !_g in let __new_353 = HxInt.add __old_352 1 in (
+                                                                                            ignore (_g := __new_353);
+                                                                                            __new_353
                                                                                           ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult38)))
-                                                                                        )
+                                                                                          ignore (let __array_receiver_354 = Obj.magic (!resolvedForTyping) in let __array_arg_0_355 = Obj.magic nm in HxArray.push __array_receiver_354 __array_arg_0_355);
+                                                                                          let __array_receiver_356 = Obj.magic toType in let __array_arg_0_357 = Obj.magic nm in HxArray.push __array_receiver_356 __array_arg_0_357
+                                                                                        )) done
                                                                                       )
-                                                                                    ) else HxRuntime.hx_throw_typed __exn_v_356 __exn_tags_357
-                                                                                    | __exn_358 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_358) : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                      ignore failure;
-                                                                                      (
-                                                                                        ignore (let __call_callee_340 = closeMacroSession in __call_callee_340 ());
-                                                                                        ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                        let tempResult35 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          ignore (let __assign_341 = 2 in (
-                                                                                            tempResult35 := __assign_341;
-                                                                                            __assign_341
-                                                                                          ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult35)))
-                                                                                        )
-                                                                                      )
-                                                                                    ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_358) : TyperError.t) in (
-                                                                                      ignore e;
-                                                                                      (
-                                                                                        ignore (let __call_callee_342 = closeMacroSession in __call_callee_342 ());
-                                                                                        let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                          ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult36 = ref (0 : int) in (
-                                                                                            ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                            ignore (let __assign_343 = 1 in (
-                                                                                              tempResult36 := __assign_343;
-                                                                                              __assign_343
-                                                                                            ));
-                                                                                            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult36)))
-                                                                                          ) else ());
-                                                                                          let tempResult37 = ref (0 : int) in let msg = let __string_part_344 = "type failed: " in let __string_part_345 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_346 = ": " in let __string_part_347 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_344 ^ __string_part_345) ^ __string_part_346) ^ __string_part_347 in (
-                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                            ignore (let __assign_348 = 2 in (
-                                                                                              tempResult37 := __assign_348;
-                                                                                              __assign_348
-                                                                                            ));
-                                                                                            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult37)))
+                                                                                    )) done);
+                                                                                    let tempArray4 = ref (Obj.magic (HxRuntime.hx_null) : TypedModule.t HxArray.t) in (
+                                                                                      ignore (try let finalized = Obj.magic (TyMethodInputPublication.finish (let __anon_377 = HxAnon.create () in (
+                                                                                        ignore (HxAnon.set __anon_377 "modules" (Obj.repr typedModulesForProgram));
+                                                                                        ignore (HxAnon.set __anon_377 "index" (Obj.repr typerIndex));
+                                                                                        ignore (HxAnon.set __anon_377 "loader" (Obj.repr moduleLoader));
+                                                                                        ignore (HxAnon.set __anon_377 "beforeModule" (Obj.repr (fun () -> ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("typing cancelled" : string) true)) ["Dynamic"] else ()))));
+                                                                                        ignore (HxAnon.set __anon_377 "onDiscovered" (Obj.repr (fun source -> ignore ((
+                                                                                          ignore (let __array_receiver_378 = Obj.magic (!resolvedForTyping) in let __array_arg_0_379 = Obj.magic source in HxArray.push __array_receiver_378 __array_arg_0_379);
+                                                                                          let parsed2 = Obj.magic (ResolvedModule.getParsed (Obj.magic source)) in (
+                                                                                            ignore (parsedMethodsTotal := HxInt.add (!parsedMethodsTotal) (Hxhx_Stage3DiagnosticsSupport.parsedMethodCount (Obj.magic parsed2)));
+                                                                                            ignore (if HxModuleDecl.getHeaderOnly (Obj.magic (ParsedModule.getDecl (Obj.magic parsed2) ())) then ignore (let __old_380 = !headerOnlyCount in let __new_381 = HxInt.add __old_380 1 in (
+                                                                                              ignore (headerOnlyCount := __new_381);
+                                                                                              __old_380
+                                                                                            )) else ());
+                                                                                            let unsupported = Hxhx_Stage3DiagnosticsSupport.reportUnsupportedForParsedModule (Obj.magic parsed2) (ResolvedModule.getFilePath (Obj.magic source) : string) (!unsupportedFilesCount) traceUnsupported unsupportedTraceCounters (Obj.magic requestOutput) in (
+                                                                                              ignore (unsupportedExprsTotal := HxInt.add (!unsupportedExprsTotal) unsupported);
+                                                                                              if unsupported > 0 then ignore (let __old_382 = !unsupportedFilesCount in let __new_383 = HxInt.add __old_382 1 in (
+                                                                                                ignore (unsupportedFilesCount := __new_383);
+                                                                                                __old_382
+                                                                                              )) else ()
+                                                                                            )
                                                                                           )
+                                                                                        )))));
+                                                                                        __anon_377
+                                                                                      ))) in (
+                                                                                        ignore (let __assign_384 = HxArray.length finalized in (
+                                                                                          typedCount := __assign_384;
+                                                                                          __assign_384
+                                                                                        ));
+                                                                                        let __assign_385 = Obj.magic (TypedAbstractOperatorLowering.lowerModules (Obj.magic finalized) (Obj.magic typerIndex) (Obj.magic (HxRuntime.hx_null))) in (
+                                                                                          tempArray4 := __assign_385;
+                                                                                          __assign_385
                                                                                         )
-                                                                                      )
-                                                                                    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_358) : string) in (
-                                                                                      ignore e;
-                                                                                      (
-                                                                                        ignore (let __call_callee_349 = closeMacroSession in __call_callee_349 ());
-                                                                                        let tempResult38 = ref (0 : int) in let msg = let __string_part_350 = "type failed: " in let __string_part_351 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_352 = ": " in let __string_part_353 = HxString.toStdString e in ((__string_part_350 ^ __string_part_351) ^ __string_part_352) ^ __string_part_353 in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          ignore (let __assign_354 = 2 in (
-                                                                                            tempResult38 := __assign_354;
-                                                                                            __assign_354
-                                                                                          ));
-                                                                                          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult38)))
-                                                                                        )
-                                                                                      )
-                                                                                    ) else Stdlib.raise (__exn_358));
-                                                                                  let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic moduleLoader : ModuleLoader.t).drainNewModules (Obj.magic moduleLoader) ()) in while !_g < HxArray.length _g1 do ignore (let nm = Obj.magic (let __array_read_receiver_361 = _g1 in let __array_read_index_362 = !_g in HxArray.get (Obj.magic __array_read_receiver_361) __array_read_index_362) in (
-                                                                                    ignore (let __old_363 = !_g in let __new_364 = HxInt.add __old_363 1 in (
-                                                                                      ignore (_g := __new_364);
-                                                                                      __new_364
-                                                                                    ));
-                                                                                    ignore (let __array_receiver_365 = Obj.magic (!resolvedForTyping) in let __array_arg_0_366 = Obj.magic nm in HxArray.push __array_receiver_365 __array_arg_0_366);
-                                                                                    let __array_receiver_367 = Obj.magic toType in let __array_arg_0_368 = Obj.magic nm in HxArray.push __array_receiver_367 __array_arg_0_368
-                                                                                  )) done
-                                                                                )
-                                                                              )) done);
-                                                                              let tempRight = ref (Obj.magic (HxRuntime.hx_null) : TypedModule.t HxArray.t) in (
-                                                                                ignore (try let __assign_378 = Obj.magic (TyMethodInputPublication.finish (let __anon_379 = HxAnon.create () in (
-                                                                                  ignore (HxAnon.set __anon_379 "modules" (Obj.repr typedModules));
-                                                                                  ignore (HxAnon.set __anon_379 "index" (Obj.repr typerIndex));
-                                                                                  ignore (HxAnon.set __anon_379 "loader" (Obj.repr moduleLoader));
-                                                                                  ignore (HxAnon.set __anon_379 "beforeModule" (Obj.repr (fun () -> ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("typing cancelled" : string) true)) ["Dynamic"] else ()))));
-                                                                                  ignore (HxAnon.set __anon_379 "onDiscovered" (Obj.repr (fun source -> ignore (let __assign_380 = Obj.magic (let __array_receiver_381 = Obj.magic (!resolvedForTyping) in let __array_arg_0_382 = Obj.magic source in HxArray.push __array_receiver_381 __array_arg_0_382) in (
-                                                                                    tempRight := __assign_380;
-                                                                                    __assign_380
-                                                                                  )))));
-                                                                                  __anon_379
-                                                                                ))) in (
-                                                                                  tempRight := __assign_378;
-                                                                                  __assign_378
-                                                                                ) with
-                                                                                  | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                                                  | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                  | HxRuntime.Hx_return __ret_374 -> Stdlib.raise (HxRuntime.Hx_return __ret_374)
-                                                                                  | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                  | HxRuntime.Hx_exception (__exn_v_375, __exn_tags_376) -> if HxRuntime.tags_has __exn_tags_376 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_375 : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                    ignore failure;
-                                                                                    (
-                                                                                      ignore (let __call_callee_369 = closeMacroSession in __call_callee_369 ());
-                                                                                      ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                      let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        let tempResult39 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult39))
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has __exn_tags_376 "TyperError" then let e = (Obj.obj __exn_v_375 : TyperError.t) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_370 = closeMacroSession in __call_callee_370 ());
-                                                                                      let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                        ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                          let tempResult40 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult40))
-                                                                                        ) else ());
-                                                                                        let msg = let __string_part_371 = "type failed during method input finalization: " in let __string_part_372 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_371 ^ __string_part_372 in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          let tempResult41 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult41))
-                                                                                        )
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has __exn_tags_376 "String" then let e = (Obj.obj __exn_v_375 : string) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_373 = closeMacroSession in __call_callee_373 ());
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during method input finalization: ") ^ HxString.toStdString e : string));
-                                                                                      let tempResult42 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult42))
-                                                                                    )
-                                                                                  ) else HxRuntime.hx_throw_typed __exn_v_375 __exn_tags_376
-                                                                                  | __exn_377 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_377) : Hxhx_Stage3BuildMacroPreparationError.t) in (
-                                                                                    ignore failure;
-                                                                                    (
-                                                                                      ignore (let __call_callee_369 = closeMacroSession in __call_callee_369 ());
-                                                                                      ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                      let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
-                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                        let tempResult39 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult39))
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_377) : TyperError.t) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_370 = closeMacroSession in __call_callee_370 ());
-                                                                                      let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
-                                                                                        ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                          let tempResult40 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult40))
-                                                                                        ) else ());
-                                                                                        let msg = let __string_part_371 = "type failed during method input finalization: " in let __string_part_372 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_371 ^ __string_part_372 in (
-                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                          let tempResult41 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult41))
-                                                                                        )
-                                                                                      )
-                                                                                    )
-                                                                                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_377) : string) in (
-                                                                                    ignore e;
-                                                                                    (
-                                                                                      ignore (let __call_callee_373 = closeMacroSession in __call_callee_373 ());
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during method input finalization: ") ^ HxString.toStdString e : string));
-                                                                                      let tempResult42 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult42))
-                                                                                    )
-                                                                                  ) else Stdlib.raise (__exn_377));
-                                                                                let typedModules = Obj.magic (!tempRight) in (
-                                                                                  ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("hooks" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                  let hookError = (Hxhx_Stage3HookSupport.runStandardMacroHooks (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) (Obj.magic requestOutput) : string) in (
-                                                                                    ignore (if hookError != Obj.magic (HxRuntime.hx_null) then (
-                                                                                      ignore (let __call_callee_383 = closeMacroSession in __call_callee_383 ());
-                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString hookError : string));
-                                                                                      let tempResult43 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult43))
-                                                                                    ) else ());
-                                                                                    let providerDefines = Obj.magic (Hxhx_Stage3BackendPluginSupport.buildProviderDefines (Obj.magic allDefines)) in let tempStage3BackendSelection = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                                                                                      ignore (try let __assign_389 = Obj.magic (Hxhx_Stage3BackendPluginSupport.selectBackend (backendId : string) (Obj.magic providerDefines) (Obj.magic requestOutput)) in (
-                                                                                        tempStage3BackendSelection := __assign_389;
-                                                                                        __assign_389
                                                                                       ) with
                                                                                         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                                                                                         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                        | HxRuntime.Hx_return __ret_385 -> Stdlib.raise (HxRuntime.Hx_return __ret_385)
+                                                                                        | HxRuntime.Hx_return __ret_370 -> Stdlib.raise (HxRuntime.Hx_return __ret_370)
                                                                                         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                        | HxRuntime.Hx_exception (__exn_v_386, __exn_tags_387) -> if HxRuntime.tags_has __exn_tags_387 "String" then let e = (Obj.obj __exn_v_386 : string) in (
+                                                                                        | HxRuntime.Hx_exception (__exn_v_371, __exn_tags_372) -> let __exn_is_value_exn_373 = HxRuntime.tags_has __exn_tags_372 "haxe.ValueException" in let __exn_unwrapped_v_374 = if __exn_is_value_exn_373 then (Obj.obj __exn_v_371 : Haxe_ValueException.t).value else __exn_v_371 in let __exn_unwrapped_tags_375 = if __exn_is_value_exn_373 then HxType.tags_for_value __exn_unwrapped_v_374 else __exn_tags_372 in if HxRuntime.tags_has __exn_tags_372 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_371 : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                          ignore failure;
+                                                                                          (
+                                                                                            ignore (let __call_callee_358 = closeMacroSession in (let __callable_raw_359 = Obj.repr __call_callee_358 in if Obj.is_block __callable_raw_359 && (Obj.tag __callable_raw_359 = Obj.closure_tag || Obj.tag __callable_raw_359 = Obj.infix_tag) then __call_callee_358 else invalid_arg "Cannot call null") ());
+                                                                                            ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                            let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                              let tempResult31 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult31))
+                                                                                            )
+                                                                                          )
+                                                                                        ) else if HxRuntime.tags_has __exn_unwrapped_tags_375 "TyperError" then let e = (Obj.obj __exn_unwrapped_v_374 : TyperError.t) in (
                                                                                           ignore e;
                                                                                           (
-                                                                                            ignore (let __call_callee_384 = closeMacroSession in __call_callee_384 ());
-                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
-                                                                                            let tempResult44 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult44))
+                                                                                            ignore (let __call_callee_360 = closeMacroSession in (let __callable_raw_361 = Obj.repr __call_callee_360 in if Obj.is_block __callable_raw_361 && (Obj.tag __callable_raw_361 = Obj.closure_tag || Obj.tag __callable_raw_361 = Obj.infix_tag) then __call_callee_360 else invalid_arg "Cannot call null") ());
+                                                                                            let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                              ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                let tempResult32 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult32))
+                                                                                              ) else ());
+                                                                                              let msg = let __string_part_362 = "type failed during shared operator lowering: " in let __string_part_363 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_362 ^ __string_part_363 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                let tempResult33 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult33))
+                                                                                              )
+                                                                                            )
                                                                                           )
-                                                                                        ) else HxRuntime.hx_throw_typed __exn_v_386 __exn_tags_387
-                                                                                        | __exn_388 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_388) : string) in (
+                                                                                        ) else if HxRuntime.tags_has __exn_unwrapped_tags_375 "String" then let e = (Obj.obj __exn_unwrapped_v_374 : string) in (
                                                                                           ignore e;
                                                                                           (
-                                                                                            ignore (let __call_callee_384 = closeMacroSession in __call_callee_384 ());
-                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
-                                                                                            let tempResult44 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult44))
+                                                                                            ignore (let __call_callee_364 = closeMacroSession in (let __callable_raw_365 = Obj.repr __call_callee_364 in if Obj.is_block __callable_raw_365 && (Obj.tag __callable_raw_365 = Obj.closure_tag || Obj.tag __callable_raw_365 = Obj.infix_tag) then __call_callee_364 else invalid_arg "Cannot call null") ());
+                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
+                                                                                            let tempResult34 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult34))
                                                                                           )
-                                                                                        ) else Stdlib.raise (__exn_388));
-                                                                                      let backendSelection = Obj.magic (!tempStage3BackendSelection) in let backend = Obj.magic (Obj.obj (HxAnon.get backendSelection "backend")) in let backendCaps = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get backendSelection "descriptor")) "capabilities") in let supportsCustomOutputFile = HxRuntime.unbox_bool_or_obj (HxAnon.get backendSelection "supportsCustomOutputFile") in let supportsBuildExecutable = HxRuntime.unbox_bool_or_obj (HxAnon.get backendSelection "supportsBuildExecutable") in let tempRight1 = ref (Obj.magic (HxRuntime.hx_null) : TypedModule.t HxArray.t) in (
-                                                                                        ignore (try let __assign_398 = Obj.magic (TypedAbstractOperatorLowering.lowerModules (Obj.magic typedModules) (Obj.magic typerIndex) (Obj.obj (HxAnon.get backendSelection "retainNativeCall"))) in (
-                                                                                          tempRight1 := __assign_398;
-                                                                                          __assign_398
+                                                                                        ) else if true then let e = (if HxRuntime.tags_has __exn_tags_372 "haxe.Exception" then Obj.obj __exn_v_371 else Obj.magic (Haxe_ValueException.create __exn_v_371 (Obj.magic (HxRuntime.hx_null)) __exn_v_371) : Haxe_Exception.t) in (
+                                                                                          ignore e;
+                                                                                          (
+                                                                                            ignore (let __call_callee_366 = closeMacroSession in (let __callable_raw_367 = Obj.repr __call_callee_366 in if Obj.is_block __callable_raw_367 && (Obj.tag __callable_raw_367 = Obj.closure_tag || Obj.tag __callable_raw_367 = Obj.infix_tag) then __call_callee_366 else invalid_arg "Cannot call null") ());
+                                                                                            let msg = let __string_part_368 = "type failed during shared operator lowering: " in let __string_part_369 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_368 ^ __string_part_369 in (
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                              let tempResult35 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult35))
+                                                                                            )
+                                                                                          )
+                                                                                        ) else HxRuntime.hx_throw_typed __exn_v_371 __exn_tags_372
+                                                                                        | __exn_376 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_376) : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                          ignore failure;
+                                                                                          (
+                                                                                            ignore (let __call_callee_358 = closeMacroSession in (let __callable_raw_359 = Obj.repr __call_callee_358 in if Obj.is_block __callable_raw_359 && (Obj.tag __callable_raw_359 = Obj.closure_tag || Obj.tag __callable_raw_359 = Obj.infix_tag) then __call_callee_358 else invalid_arg "Cannot call null") ());
+                                                                                            ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                            let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                              let tempResult31 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult31))
+                                                                                            )
+                                                                                          )
+                                                                                        ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_376) : TyperError.t) in (
+                                                                                          ignore e;
+                                                                                          (
+                                                                                            ignore (let __call_callee_360 = closeMacroSession in (let __callable_raw_361 = Obj.repr __call_callee_360 in if Obj.is_block __callable_raw_361 && (Obj.tag __callable_raw_361 = Obj.closure_tag || Obj.tag __callable_raw_361 = Obj.infix_tag) then __call_callee_360 else invalid_arg "Cannot call null") ());
+                                                                                            let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                              ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                let tempResult32 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult32))
+                                                                                              ) else ());
+                                                                                              let msg = let __string_part_362 = "type failed during shared operator lowering: " in let __string_part_363 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_362 ^ __string_part_363 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                let tempResult33 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult33))
+                                                                                              )
+                                                                                            )
+                                                                                          )
+                                                                                        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_376) : string) in (
+                                                                                          ignore e;
+                                                                                          (
+                                                                                            ignore (let __call_callee_364 = closeMacroSession in (let __callable_raw_365 = Obj.repr __call_callee_364 in if Obj.is_block __callable_raw_365 && (Obj.tag __callable_raw_365 = Obj.closure_tag || Obj.tag __callable_raw_365 = Obj.infix_tag) then __call_callee_364 else invalid_arg "Cannot call null") ());
+                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
+                                                                                            let tempResult34 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult34))
+                                                                                          )
+                                                                                        ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_376) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_376) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_376)) : Haxe_Exception.t) in (
+                                                                                          ignore e;
+                                                                                          (
+                                                                                            ignore (let __call_callee_366 = closeMacroSession in (let __callable_raw_367 = Obj.repr __call_callee_366 in if Obj.is_block __callable_raw_367 && (Obj.tag __callable_raw_367 = Obj.closure_tag || Obj.tag __callable_raw_367 = Obj.infix_tag) then __call_callee_366 else invalid_arg "Cannot call null") ());
+                                                                                            let msg = let __string_part_368 = "type failed during shared operator lowering: " in let __string_part_369 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_368 ^ __string_part_369 in (
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                              let tempResult35 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult35))
+                                                                                            )
+                                                                                          )
+                                                                                        ) else Stdlib.raise (__exn_376));
+                                                                                      let sealedTypedModules = Obj.magic (!tempArray4) in (
+                                                                                        ignore (let __assign_386 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                                                                                          rootTyped := __assign_386;
+                                                                                          __assign_386
+                                                                                        ));
+                                                                                        let _g = ref 0 in (
+                                                                                          ignore (try while !_g < HxArray.length sealedTypedModules do ignore (let typed = Obj.magic (let __array_read_receiver_387 = sealedTypedModules in let __array_read_index_388 = !_g in HxArray.get (Obj.magic __array_read_receiver_387) __array_read_index_388) in (
+                                                                                            ignore (let __old_389 = !_g in let __new_390 = HxInt.add __old_389 1 in (
+                                                                                              ignore (_g := __new_390);
+                                                                                              __new_390
+                                                                                            ));
+                                                                                            if let __string_eq_left_391 = ParsedModule.getFilePath (Obj.magic (TypedModule.getParsed (Obj.magic typed) ())) () in let __string_eq_right_392 = rootFilePath in HxString.equals __string_eq_left_391 __string_eq_right_392 then ignore ((
+                                                                                              ignore (let __assign_393 = Obj.magic (Obj.magic typed) in (
+                                                                                                rootTyped := __assign_393;
+                                                                                                __assign_393
+                                                                                              ));
+                                                                                              Stdlib.raise (HxRuntime.Hx_break)
+                                                                                            )) else ()
+                                                                                          )) done with
+                                                                                            | HxRuntime.Hx_break -> ());
+                                                                                          ignore (if !rootTyped != Obj.magic (HxRuntime.hx_null) then ignore (Hxhx_Stage3DiagnosticsSupport.printTypedFunctionSummary (Obj.magic (!rootTyped)) (Obj.magic requestOutput)) else ());
+                                                                                          ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("hooks" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                          let typeOnlyHookError = (Hxhx_Stage3HookSupport.runStandardMacroHooks (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) (Obj.magic requestOutput) : string) in (
+                                                                                            ignore (if typeOnlyHookError != Obj.magic (HxRuntime.hx_null) then (
+                                                                                              ignore (let __call_callee_394 = closeMacroSession in (let __callable_raw_395 = Obj.repr __call_callee_394 in if Obj.is_block __callable_raw_395 && (Obj.tag __callable_raw_395 = Obj.closure_tag || Obj.tag __callable_raw_395 = Obj.infix_tag) then __call_callee_394 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString typeOnlyHookError : string));
+                                                                                              let tempResult36 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult36))
+                                                                                            ) else ());
+                                                                                            let typeOnlyDependencyError = (recordDependencySnapshot (Obj.magic requestContext) (Obj.magic sealedTypedModules) (Obj.magic typerIndex) (backendId : string) (Obj.magic definesMap) (cwd : string) : string) in (
+                                                                                              ignore (if typeOnlyDependencyError != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                ignore (let __call_callee_396 = closeMacroSession in (let __callable_raw_397 = Obj.repr __call_callee_396 in if Obj.is_block __callable_raw_397 && (Obj.tag __callable_raw_397 = Obj.closure_tag || Obj.tag __callable_raw_397 = Obj.infix_tag) then __call_callee_396 else invalid_arg "Cannot call null") ());
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "dependency observation failed: ") ^ HxString.toStdString typeOnlyDependencyError : string));
+                                                                                                let tempResult37 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult37))
+                                                                                              ) else ());
+                                                                                              ignore (let __call_callee_398 = closeMacroSession in (let __callable_raw_399 = Obj.repr __call_callee_398 in if Obj.is_block __callable_raw_399 && (Obj.tag __callable_raw_399 = Obj.closure_tag || Obj.tag __callable_raw_399 = Obj.infix_tag) then __call_callee_398 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("typed_modules=" ^ string_of_int (!typedCount) : string));
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("header_only_modules=" ^ string_of_int (!headerOnlyCount) : string));
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("parsed_methods_total=" ^ string_of_int (!parsedMethodsTotal) : string));
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_exprs_total=" ^ string_of_int (!unsupportedExprsTotal) : string));
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_files=" ^ string_of_int (!unsupportedFilesCount) : string));
+                                                                                              ignore (Hxhx_Stage3CustomizationSupport.emitTypedSummaryReport (Obj.magic customizations) ("type_only" : string) (backendId : string) (!typedCount) (!headerOnlyCount) (!unsupportedExprsTotal) (!unsupportedFilesCount) (Obj.magic requestOutput));
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3=type_only_ok" : string));
+                                                                                              Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
+                                                                                            )
+                                                                                          )
+                                                                                        )
+                                                                                      )
+                                                                                    )
+                                                                                  ) else ());
+                                                                                  let tempArray5 = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in (
+                                                                                    ignore (if !noEmit then let rootSet = HxMap.create_string () in let _g = ref 0 in (
+                                                                                      ignore (while !_g < HxArray.length roots do ignore (let root = (let __array_read_receiver_400 = roots in let __array_read_index_401 = !_g in HxArray.get (Obj.magic __array_read_receiver_400) __array_read_index_401 : string) in (
+                                                                                        ignore (let __old_402 = !_g in let __new_403 = HxInt.add __old_402 1 in (
+                                                                                          ignore (_g := __new_403);
+                                                                                          __new_403
+                                                                                        ));
+                                                                                        if root != HxString.hx_null_string && (let __string_receiver_404 = root in HxString.length __string_receiver_404) > 0 then ignore (HxMap.set_string (Obj.magic rootSet) (root : string) true) else ()
+                                                                                      )) done);
+                                                                                      let rootModules = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
+                                                                                        ignore (while !_g < HxArray.length (!resolvedForTyping) do ignore (let m = Obj.magic (let __array_read_receiver_405 = !resolvedForTyping in let __array_read_index_406 = !_g in HxArray.get (Obj.magic __array_read_receiver_405) __array_read_index_406) in (
+                                                                                          ignore (let __old_407 = !_g in let __new_408 = HxInt.add __old_407 1 in (
+                                                                                            ignore (_g := __new_408);
+                                                                                            __new_408
+                                                                                          ));
+                                                                                          let modulePath = (ResolvedModule.getModulePath (Obj.magic m) : string) in if HxMap.exists_string (Obj.magic rootSet) (modulePath : string) then ignore (let __array_receiver_409 = Obj.magic rootModules in let __array_arg_0_410 = Obj.magic m in HxArray.push __array_receiver_409 __array_arg_0_410) else ()
+                                                                                        )) done);
+                                                                                        ignore (if HxArray.length rootModules = 0 then ignore (let __array_receiver_411 = Obj.magic rootModules in let __array_arg_0_412 = Obj.magic (let __array_read_receiver_413 = !resolvedForTyping in let __array_read_index_414 = 0 in HxArray.get (Obj.magic __array_read_receiver_413) __array_read_index_414) in HxArray.push __array_receiver_411 __array_arg_0_412) else ());
+                                                                                        let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get macroPass "discovered")) in (
+                                                                                          ignore (while !_g < HxArray.length _g1 do ignore (let m = Obj.magic (let __array_read_receiver_415 = _g1 in let __array_read_index_416 = !_g in HxArray.get (Obj.magic __array_read_receiver_415) __array_read_index_416) in (
+                                                                                            ignore (let __old_417 = !_g in let __new_418 = HxInt.add __old_417 1 in (
+                                                                                              ignore (_g := __new_418);
+                                                                                              __new_418
+                                                                                            ));
+                                                                                            if (let __array_receiver_419 = Obj.magic rootModules in let __array_arg_0_420 = Obj.magic m in HxArray.indexOf_default __array_receiver_419 __array_arg_0_420) = -1 then ignore (let __array_receiver_421 = Obj.magic rootModules in let __array_arg_0_422 = Obj.magic m in HxArray.push __array_receiver_421 __array_arg_0_422) else ()
+                                                                                          )) done);
+                                                                                          let __assign_423 = Obj.magic rootModules in (
+                                                                                            tempArray5 := __assign_423;
+                                                                                            __assign_423
+                                                                                          )
+                                                                                        )
+                                                                                      )
+                                                                                    ) else let __assign_424 = Obj.magic (let __array_receiver_425 = Obj.magic (!resolvedForTyping) in HxArray.copy __array_receiver_425) in (
+                                                                                      tempArray5 := __assign_424;
+                                                                                      __assign_424
+                                                                                    ));
+                                                                                    let initialModulesToType = Obj.magic (!tempArray5) in let typedModules = Obj.magic (HxArray.create ()) in let toType = Obj.magic (let __array_receiver_426 = Obj.magic initialModulesToType in HxArray.copy __array_receiver_426) in let cursor = ref 0 in (
+                                                                                      ignore (while !cursor < HxArray.length toType do ignore ((
+                                                                                        ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                        let m = Obj.magic (let __array_read_receiver_427 = toType in let __array_read_index_428 = !cursor in HxArray.get (Obj.magic __array_read_receiver_427) __array_read_index_428) in (
+                                                                                          ignore (cursor := HxInt.add (!cursor) 1);
+                                                                                          ignore (try ignore (let __array_receiver_461 = Obj.magic typedModules in let __array_arg_0_462 = Obj.magic (TyperStage.typeResolvedModule (Obj.magic m) (Obj.magic typerIndex) (Obj.magic moduleLoader) true) in HxArray.push __array_receiver_461 __array_arg_0_462) with
+                                                                                            | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                                            | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                                            | HxRuntime.Hx_return __ret_454 -> Stdlib.raise (HxRuntime.Hx_return __ret_454)
+                                                                                            | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                                            | HxRuntime.Hx_exception (__exn_v_455, __exn_tags_456) -> let __exn_is_value_exn_457 = HxRuntime.tags_has __exn_tags_456 "haxe.ValueException" in let __exn_unwrapped_v_458 = if __exn_is_value_exn_457 then (Obj.obj __exn_v_455 : Haxe_ValueException.t).value else __exn_v_455 in let __exn_unwrapped_tags_459 = if __exn_is_value_exn_457 then HxType.tags_for_value __exn_unwrapped_v_458 else __exn_tags_456 in if HxRuntime.tags_has __exn_tags_456 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_455 : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                              ignore failure;
+                                                                                              (
+                                                                                                ignore (let __call_callee_429 = closeMacroSession in (let __callable_raw_430 = Obj.repr __call_callee_429 in if Obj.is_block __callable_raw_430 && (Obj.tag __callable_raw_430 = Obj.closure_tag || Obj.tag __callable_raw_430 = Obj.infix_tag) then __call_callee_429 else invalid_arg "Cannot call null") ());
+                                                                                                ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                                let tempResult38 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_431 = 2 in (
+                                                                                                    tempResult38 := __assign_431;
+                                                                                                    __assign_431
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult38)))
+                                                                                                )
+                                                                                              )
+                                                                                            ) else if HxRuntime.tags_has __exn_unwrapped_tags_459 "TyperError" then let e = (Obj.obj __exn_unwrapped_v_458 : TyperError.t) in (
+                                                                                              ignore e;
+                                                                                              (
+                                                                                                ignore (let __call_callee_432 = closeMacroSession in (let __callable_raw_433 = Obj.repr __call_callee_432 in if Obj.is_block __callable_raw_433 && (Obj.tag __callable_raw_433 = Obj.closure_tag || Obj.tag __callable_raw_433 = Obj.infix_tag) then __call_callee_432 else invalid_arg "Cannot call null") ());
+                                                                                                let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                                  ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult39 = ref (0 : int) in (
+                                                                                                    ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                    ignore (let __assign_434 = 1 in (
+                                                                                                      tempResult39 := __assign_434;
+                                                                                                      __assign_434
+                                                                                                    ));
+                                                                                                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult39)))
+                                                                                                  ) else ());
+                                                                                                  let tempResult40 = ref (0 : int) in let msg = let __string_part_435 = "type failed: " in let __string_part_436 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_437 = ": " in let __string_part_438 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_435 ^ __string_part_436) ^ __string_part_437) ^ __string_part_438 in (
+                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                    ignore (let __assign_439 = 2 in (
+                                                                                                      tempResult40 := __assign_439;
+                                                                                                      __assign_439
+                                                                                                    ));
+                                                                                                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult40)))
+                                                                                                  )
+                                                                                                )
+                                                                                              )
+                                                                                            ) else if HxRuntime.tags_has __exn_unwrapped_tags_459 "String" then let e = (Obj.obj __exn_unwrapped_v_458 : string) in (
+                                                                                              ignore e;
+                                                                                              (
+                                                                                                ignore (let __call_callee_440 = closeMacroSession in (let __callable_raw_441 = Obj.repr __call_callee_440 in if Obj.is_block __callable_raw_441 && (Obj.tag __callable_raw_441 = Obj.closure_tag || Obj.tag __callable_raw_441 = Obj.infix_tag) then __call_callee_440 else invalid_arg "Cannot call null") ());
+                                                                                                let tempResult41 = ref (0 : int) in let msg = let __string_part_442 = "type failed: " in let __string_part_443 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_444 = ": " in let __string_part_445 = HxString.toStdString e in ((__string_part_442 ^ __string_part_443) ^ __string_part_444) ^ __string_part_445 in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_446 = 2 in (
+                                                                                                    tempResult41 := __assign_446;
+                                                                                                    __assign_446
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult41)))
+                                                                                                )
+                                                                                              )
+                                                                                            ) else if true then let e = (if HxRuntime.tags_has __exn_tags_456 "haxe.Exception" then Obj.obj __exn_v_455 else Obj.magic (Haxe_ValueException.create __exn_v_455 (Obj.magic (HxRuntime.hx_null)) __exn_v_455) : Haxe_Exception.t) in (
+                                                                                              ignore e;
+                                                                                              (
+                                                                                                ignore (let __call_callee_447 = closeMacroSession in (let __callable_raw_448 = Obj.repr __call_callee_447 in if Obj.is_block __callable_raw_448 && (Obj.tag __callable_raw_448 = Obj.closure_tag || Obj.tag __callable_raw_448 = Obj.infix_tag) then __call_callee_447 else invalid_arg "Cannot call null") ());
+                                                                                                let tempResult42 = ref (0 : int) in let msg = let __string_part_449 = "type failed: " in let __string_part_450 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_451 = ": " in let __string_part_452 = HxString.toStdString (formatDynamicException (Obj.repr e)) in ((__string_part_449 ^ __string_part_450) ^ __string_part_451) ^ __string_part_452 in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_453 = 2 in (
+                                                                                                    tempResult42 := __assign_453;
+                                                                                                    __assign_453
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult42)))
+                                                                                                )
+                                                                                              )
+                                                                                            ) else HxRuntime.hx_throw_typed __exn_v_455 __exn_tags_456
+                                                                                            | __exn_460 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_460) : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                              ignore failure;
+                                                                                              (
+                                                                                                ignore (let __call_callee_429 = closeMacroSession in (let __callable_raw_430 = Obj.repr __call_callee_429 in if Obj.is_block __callable_raw_430 && (Obj.tag __callable_raw_430 = Obj.closure_tag || Obj.tag __callable_raw_430 = Obj.infix_tag) then __call_callee_429 else invalid_arg "Cannot call null") ());
+                                                                                                ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                                let tempResult38 = ref (0 : int) in let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_431 = 2 in (
+                                                                                                    tempResult38 := __assign_431;
+                                                                                                    __assign_431
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult38)))
+                                                                                                )
+                                                                                              )
+                                                                                            ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_460) : TyperError.t) in (
+                                                                                              ignore e;
+                                                                                              (
+                                                                                                ignore (let __call_callee_432 = closeMacroSession in (let __callable_raw_433 = Obj.repr __call_callee_432 in if Obj.is_block __callable_raw_433 && (Obj.tag __callable_raw_433 = Obj.closure_tag || Obj.tag __callable_raw_433 = Obj.infix_tag) then __call_callee_432 else invalid_arg "Cannot call null") ());
+                                                                                                let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                                  ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then let tempResult39 = ref (0 : int) in (
+                                                                                                    ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                    ignore (let __assign_434 = 1 in (
+                                                                                                      tempResult39 := __assign_434;
+                                                                                                      __assign_434
+                                                                                                    ));
+                                                                                                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult39)))
+                                                                                                  ) else ());
+                                                                                                  let tempResult40 = ref (0 : int) in let msg = let __string_part_435 = "type failed: " in let __string_part_436 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_437 = ": " in let __string_part_438 = HxString.toStdString (formatException (Obj.magic e)) in ((__string_part_435 ^ __string_part_436) ^ __string_part_437) ^ __string_part_438 in (
+                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                    ignore (let __assign_439 = 2 in (
+                                                                                                      tempResult40 := __assign_439;
+                                                                                                      __assign_439
+                                                                                                    ));
+                                                                                                    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult40)))
+                                                                                                  )
+                                                                                                )
+                                                                                              )
+                                                                                            ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_460) : string) in (
+                                                                                              ignore e;
+                                                                                              (
+                                                                                                ignore (let __call_callee_440 = closeMacroSession in (let __callable_raw_441 = Obj.repr __call_callee_440 in if Obj.is_block __callable_raw_441 && (Obj.tag __callable_raw_441 = Obj.closure_tag || Obj.tag __callable_raw_441 = Obj.infix_tag) then __call_callee_440 else invalid_arg "Cannot call null") ());
+                                                                                                let tempResult41 = ref (0 : int) in let msg = let __string_part_442 = "type failed: " in let __string_part_443 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_444 = ": " in let __string_part_445 = HxString.toStdString e in ((__string_part_442 ^ __string_part_443) ^ __string_part_444) ^ __string_part_445 in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_446 = 2 in (
+                                                                                                    tempResult41 := __assign_446;
+                                                                                                    __assign_446
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult41)))
+                                                                                                )
+                                                                                              )
+                                                                                            ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_460) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_460) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_460)) : Haxe_Exception.t) in (
+                                                                                              ignore e;
+                                                                                              (
+                                                                                                ignore (let __call_callee_447 = closeMacroSession in (let __callable_raw_448 = Obj.repr __call_callee_447 in if Obj.is_block __callable_raw_448 && (Obj.tag __callable_raw_448 = Obj.closure_tag || Obj.tag __callable_raw_448 = Obj.infix_tag) then __call_callee_447 else invalid_arg "Cannot call null") ());
+                                                                                                let tempResult42 = ref (0 : int) in let msg = let __string_part_449 = "type failed: " in let __string_part_450 = HxString.toStdString (ResolvedModule.getFilePath (Obj.magic m)) in let __string_part_451 = ": " in let __string_part_452 = HxString.toStdString (formatDynamicException (Obj.repr e)) in ((__string_part_449 ^ __string_part_450) ^ __string_part_451) ^ __string_part_452 in (
+                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                  ignore (let __assign_453 = 2 in (
+                                                                                                    tempResult42 := __assign_453;
+                                                                                                    __assign_453
+                                                                                                  ));
+                                                                                                  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult42)))
+                                                                                                )
+                                                                                              )
+                                                                                            ) else Stdlib.raise (__exn_460));
+                                                                                          let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic moduleLoader : ModuleLoader.t).drainNewModules (Obj.magic moduleLoader) ()) in while !_g < HxArray.length _g1 do ignore (let nm = Obj.magic (let __array_read_receiver_463 = _g1 in let __array_read_index_464 = !_g in HxArray.get (Obj.magic __array_read_receiver_463) __array_read_index_464) in (
+                                                                                            ignore (let __old_465 = !_g in let __new_466 = HxInt.add __old_465 1 in (
+                                                                                              ignore (_g := __new_466);
+                                                                                              __new_466
+                                                                                            ));
+                                                                                            ignore (let __array_receiver_467 = Obj.magic (!resolvedForTyping) in let __array_arg_0_468 = Obj.magic nm in HxArray.push __array_receiver_467 __array_arg_0_468);
+                                                                                            let __array_receiver_469 = Obj.magic toType in let __array_arg_0_470 = Obj.magic nm in HxArray.push __array_receiver_469 __array_arg_0_470
+                                                                                          )) done
+                                                                                        )
+                                                                                      )) done);
+                                                                                      let tempRight = ref (Obj.magic (HxRuntime.hx_null) : TypedModule.t HxArray.t) in (
+                                                                                        ignore (try let __assign_490 = Obj.magic (TyMethodInputPublication.finish (let __anon_491 = HxAnon.create () in (
+                                                                                          ignore (HxAnon.set __anon_491 "modules" (Obj.repr typedModules));
+                                                                                          ignore (HxAnon.set __anon_491 "index" (Obj.repr typerIndex));
+                                                                                          ignore (HxAnon.set __anon_491 "loader" (Obj.repr moduleLoader));
+                                                                                          ignore (HxAnon.set __anon_491 "beforeModule" (Obj.repr (fun () -> ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("typing" : string)) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("typing cancelled" : string) true)) ["Dynamic"] else ()))));
+                                                                                          ignore (HxAnon.set __anon_491 "onDiscovered" (Obj.repr (fun source -> ignore (let __assign_492 = Obj.magic (let __array_receiver_493 = Obj.magic (!resolvedForTyping) in let __array_arg_0_494 = Obj.magic source in HxArray.push __array_receiver_493 __array_arg_0_494) in (
+                                                                                            tempRight := __assign_492;
+                                                                                            __assign_492
+                                                                                          )))));
+                                                                                          __anon_491
+                                                                                        ))) in (
+                                                                                          tempRight := __assign_490;
+                                                                                          __assign_490
                                                                                         ) with
                                                                                           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                                                                                           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                          | HxRuntime.Hx_return __ret_394 -> Stdlib.raise (HxRuntime.Hx_return __ret_394)
+                                                                                          | HxRuntime.Hx_return __ret_483 -> Stdlib.raise (HxRuntime.Hx_return __ret_483)
                                                                                           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                          | HxRuntime.Hx_exception (__exn_v_395, __exn_tags_396) -> if HxRuntime.tags_has __exn_tags_396 "TyperError" then let e = (Obj.obj __exn_v_395 : TyperError.t) in (
+                                                                                          | HxRuntime.Hx_exception (__exn_v_484, __exn_tags_485) -> let __exn_is_value_exn_486 = HxRuntime.tags_has __exn_tags_485 "haxe.ValueException" in let __exn_unwrapped_v_487 = if __exn_is_value_exn_486 then (Obj.obj __exn_v_484 : Haxe_ValueException.t).value else __exn_v_484 in let __exn_unwrapped_tags_488 = if __exn_is_value_exn_486 then HxType.tags_for_value __exn_unwrapped_v_487 else __exn_tags_485 in if HxRuntime.tags_has __exn_tags_485 "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj __exn_v_484 : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                            ignore failure;
+                                                                                            (
+                                                                                              ignore (let __call_callee_471 = closeMacroSession in (let __callable_raw_472 = Obj.repr __call_callee_471 in if Obj.is_block __callable_raw_472 && (Obj.tag __callable_raw_472 = Obj.closure_tag || Obj.tag __callable_raw_472 = Obj.infix_tag) then __call_callee_471 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                              let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                let tempResult43 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult43))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if HxRuntime.tags_has __exn_unwrapped_tags_488 "TyperError" then let e = (Obj.obj __exn_unwrapped_v_487 : TyperError.t) in (
                                                                                             ignore e;
                                                                                             (
-                                                                                              ignore (let __call_callee_390 = closeMacroSession in __call_callee_390 ());
+                                                                                              ignore (let __call_callee_473 = closeMacroSession in (let __callable_raw_474 = Obj.repr __call_callee_473 in if Obj.is_block __callable_raw_474 && (Obj.tag __callable_raw_474 = Obj.closure_tag || Obj.tag __callable_raw_474 = Obj.infix_tag) then __call_callee_473 else invalid_arg "Cannot call null") ());
                                                                                               let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
                                                                                                 ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
                                                                                                   ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                                  let tempResult45 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult45))
+                                                                                                  let tempResult44 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult44))
                                                                                                 ) else ());
-                                                                                                let msg = let __string_part_391 = "type failed during shared operator lowering: " in let __string_part_392 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_391 ^ __string_part_392 in (
+                                                                                                let msg = let __string_part_475 = "type failed during method input finalization: " in let __string_part_476 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_475 ^ __string_part_476 in (
                                                                                                   ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                  let tempResult46 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult46))
+                                                                                                  let tempResult45 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult45))
                                                                                                 )
                                                                                               )
                                                                                             )
-                                                                                          ) else if HxRuntime.tags_has __exn_tags_396 "String" then let e = (Obj.obj __exn_v_395 : string) in (
+                                                                                          ) else if HxRuntime.tags_has __exn_unwrapped_tags_488 "String" then let e = (Obj.obj __exn_unwrapped_v_487 : string) in (
                                                                                             ignore e;
                                                                                             (
-                                                                                              ignore (let __call_callee_393 = closeMacroSession in __call_callee_393 ());
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
-                                                                                              let tempResult47 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult47))
+                                                                                              ignore (let __call_callee_477 = closeMacroSession in (let __callable_raw_478 = Obj.repr __call_callee_477 in if Obj.is_block __callable_raw_478 && (Obj.tag __callable_raw_478 = Obj.closure_tag || Obj.tag __callable_raw_478 = Obj.infix_tag) then __call_callee_477 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during method input finalization: ") ^ HxString.toStdString e : string));
+                                                                                              let tempResult46 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult46))
                                                                                             )
-                                                                                          ) else HxRuntime.hx_throw_typed __exn_v_395 __exn_tags_396
-                                                                                          | __exn_397 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_397) : TyperError.t) in (
+                                                                                          ) else if true then let e = (if HxRuntime.tags_has __exn_tags_485 "haxe.Exception" then Obj.obj __exn_v_484 else Obj.magic (Haxe_ValueException.create __exn_v_484 (Obj.magic (HxRuntime.hx_null)) __exn_v_484) : Haxe_Exception.t) in (
                                                                                             ignore e;
                                                                                             (
-                                                                                              ignore (let __call_callee_390 = closeMacroSession in __call_callee_390 ());
+                                                                                              ignore (let __call_callee_479 = closeMacroSession in (let __callable_raw_480 = Obj.repr __call_callee_479 in if Obj.is_block __callable_raw_480 && (Obj.tag __callable_raw_480 = Obj.closure_tag || Obj.tag __callable_raw_480 = Obj.infix_tag) then __call_callee_479 else invalid_arg "Cannot call null") ());
+                                                                                              let msg = let __string_part_481 = "type failed during method input finalization: " in let __string_part_482 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_481 ^ __string_part_482 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                let tempResult47 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult47))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else HxRuntime.hx_throw_typed __exn_v_484 __exn_tags_485
+                                                                                          | __exn_489 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let failure = (Obj.obj (Obj.repr __exn_489) : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                                                                                            ignore failure;
+                                                                                            (
+                                                                                              ignore (let __call_callee_471 = closeMacroSession in (let __callable_raw_472 = Obj.repr __call_callee_471 in if Obj.is_block __callable_raw_472 && (Obj.tag __callable_raw_472 = Obj.closure_tag || Obj.tag __callable_raw_472 = Obj.infix_tag) then __call_callee_471 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (if (Obj.magic failure : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                              let msg = ((Obj.magic failure : Haxe_Exception.t).get_message (Obj.magic failure) () : string) in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                let tempResult43 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult43))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_489) : TyperError.t) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_473 = closeMacroSession in (let __callable_raw_474 = Obj.repr __call_callee_473 in if Obj.is_block __callable_raw_474 && (Obj.tag __callable_raw_474 = Obj.closure_tag || Obj.tag __callable_raw_474 = Obj.infix_tag) then __call_callee_473 else invalid_arg "Cannot call null") ());
                                                                                               let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
                                                                                                 ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
                                                                                                   ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
-                                                                                                  let tempResult45 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult45))
+                                                                                                  let tempResult44 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult44))
                                                                                                 ) else ());
-                                                                                                let msg = let __string_part_391 = "type failed during shared operator lowering: " in let __string_part_392 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_391 ^ __string_part_392 in (
+                                                                                                let msg = let __string_part_475 = "type failed during method input finalization: " in let __string_part_476 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_475 ^ __string_part_476 in (
                                                                                                   ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                  let tempResult46 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult46))
+                                                                                                  let tempResult45 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult45))
                                                                                                 )
                                                                                               )
                                                                                             )
-                                                                                          ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_397) : string) in (
+                                                                                          ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_489) : string) in (
                                                                                             ignore e;
                                                                                             (
-                                                                                              ignore (let __call_callee_393 = closeMacroSession in __call_callee_393 ());
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
-                                                                                              let tempResult47 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult47))
+                                                                                              ignore (let __call_callee_477 = closeMacroSession in (let __callable_raw_478 = Obj.repr __call_callee_477 in if Obj.is_block __callable_raw_478 && (Obj.tag __callable_raw_478 = Obj.closure_tag || Obj.tag __callable_raw_478 = Obj.infix_tag) then __call_callee_477 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during method input finalization: ") ^ HxString.toStdString e : string));
+                                                                                              let tempResult46 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult46))
                                                                                             )
-                                                                                          ) else Stdlib.raise (__exn_397));
-                                                                                        let typedModules = Obj.magic (!tempRight1) in let dependencyError = (recordDependencySnapshot (Obj.magic requestContext) (Obj.magic typedModules) (Obj.magic typerIndex) (backendId : string) (Obj.magic definesMap) (cwd : string) : string) in (
-                                                                                          ignore (if dependencyError != Obj.magic (HxRuntime.hx_null) then (
-                                                                                            ignore (let __call_callee_399 = closeMacroSession in __call_callee_399 ());
-                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "dependency observation failed: ") ^ HxString.toStdString dependencyError : string));
-                                                                                            let tempResult48 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult48))
-                                                                                          ) else ());
-                                                                                          ignore (if !noEmit then (
-                                                                                            ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsNoEmit") <> true then (
-                                                                                              ignore (let __call_callee_400 = closeMacroSession in __call_callee_400 ());
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "backend does not support --hxhx-no-emit: ") ^ HxString.toStdString backendId : string));
-                                                                                              let tempResult49 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult49))
+                                                                                          ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_489) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_489) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_489)) : Haxe_Exception.t) in (
+                                                                                            ignore e;
+                                                                                            (
+                                                                                              ignore (let __call_callee_479 = closeMacroSession in (let __callable_raw_480 = Obj.repr __call_callee_479 in if Obj.is_block __callable_raw_480 && (Obj.tag __callable_raw_480 = Obj.closure_tag || Obj.tag __callable_raw_480 = Obj.infix_tag) then __call_callee_479 else invalid_arg "Cannot call null") ());
+                                                                                              let msg = let __string_part_481 = "type failed during method input finalization: " in let __string_part_482 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_481 ^ __string_part_482 in (
+                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                let tempResult47 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult47))
+                                                                                              )
+                                                                                            )
+                                                                                          ) else Stdlib.raise (__exn_489));
+                                                                                        let typedModules = Obj.magic (!tempRight) in (
+                                                                                          ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("hooks" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                          let hookError = (Hxhx_Stage3HookSupport.runStandardMacroHooks (Hxhx_Stage3BuildMacroPreparer.getSession (Obj.magic buildMacroPreparer) ()) (Obj.magic requestOutput) : string) in (
+                                                                                            ignore (if hookError != Obj.magic (HxRuntime.hx_null) then (
+                                                                                              ignore (let __call_callee_495 = closeMacroSession in (let __callable_raw_496 = Obj.repr __call_callee_495 in if Obj.is_block __callable_raw_496 && (Obj.tag __callable_raw_496 = Obj.closure_tag || Obj.tag __callable_raw_496 = Obj.infix_tag) then __call_callee_495 else invalid_arg "Cannot call null") ());
+                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString hookError : string));
+                                                                                              let tempResult48 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult48))
                                                                                             ) else ());
-                                                                                            ignore (if let __string_eq_left_401 = backendId in let __string_eq_right_402 = "java-native" in HxString.equals __string_eq_left_401 __string_eq_right_402 then ignore (let metadataDiagnostic = (JavaNoEmitDiagnostics.jvmAnnotationMetadataDiagnostic (Obj.magic typedModules) : string) in (
-                                                                                              ignore (if metadataDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                                                ignore (let __call_callee_403 = closeMacroSession in __call_callee_403 ());
-                                                                                                ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (metadataDiagnostic : string));
-                                                                                                let tempResult50 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult50))
-                                                                                              ) else ());
-                                                                                              let abstractDiagnostic = (JavaNoEmitDiagnostics.abstractOverloadImplementationDiagnostic (Obj.magic typedModules) : string) in (
-                                                                                                ignore (if abstractDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                                                  ignore (let __call_callee_404 = closeMacroSession in __call_callee_404 ());
-                                                                                                  ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (abstractDiagnostic : string));
-                                                                                                  let tempResult51 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult51))
-                                                                                                ) else ());
-                                                                                                let overloadDiagnostic = (JavaNoEmitDiagnostics.overloadCollisionDiagnostic (Obj.magic typedModules) : string) in if overloadDiagnostic != Obj.magic (HxRuntime.hx_null) then (
-                                                                                                  ignore (let __call_callee_405 = closeMacroSession in __call_callee_405 ());
-                                                                                                  ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (overloadDiagnostic : string));
-                                                                                                  let tempResult52 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult52))
-                                                                                                ) else ()
-                                                                                              )
-                                                                                            )) else ());
-                                                                                            ignore (Hxhx_Stage3DiagnosticsSupport.printHxMacroDefines ("macro_define2" : string) (Obj.magic requestOutput));
-                                                                                            let headerOnlyCount = ref 0 in let unsupportedExprsTotal = ref 0 in let unsupportedFilesCount = ref 0 in let traceUnsupported = let __call_arg_0_406 = "HXHX_TRACE_UNSUPPORTED" in isTrueEnv __call_arg_0_406 in let unsupportedTraceCounters = Hxhx_Stage3DiagnosticsSupport.newUnsupportedTraceCounters () in let unsupportedFileIndex = ref 0 in let _g = ref 0 in (
-                                                                                              ignore (while !_g < HxArray.length typedModules do ignore (let typed = Obj.magic (let __array_read_receiver_407 = typedModules in let __array_read_index_408 = !_g in HxArray.get (Obj.magic __array_read_receiver_407) __array_read_index_408) in (
-                                                                                                ignore (let __old_409 = !_g in let __new_410 = HxInt.add __old_409 1 in (
-                                                                                                  ignore (_g := __new_410);
-                                                                                                  __new_410
-                                                                                                ));
-                                                                                                let pm = Obj.magic (TypedModule.getParsed (Obj.magic typed) ()) in (
-                                                                                                  ignore (if HxModuleDecl.getHeaderOnly (Obj.magic (ParsedModule.getDecl (Obj.magic pm) ())) then ignore (headerOnlyCount := HxInt.add (!headerOnlyCount) 1) else ());
-                                                                                                  let unsupportedInFile = Hxhx_Stage3DiagnosticsSupport.reportUnsupportedForParsedModule (Obj.magic pm) (ParsedModule.getFilePath (Obj.magic pm) () : string) (!unsupportedFileIndex) traceUnsupported unsupportedTraceCounters (Obj.magic requestOutput) in (
-                                                                                                    ignore (unsupportedExprsTotal := HxInt.add (!unsupportedExprsTotal) unsupportedInFile);
-                                                                                                    if unsupportedInFile > 0 then ignore ((
-                                                                                                      ignore (unsupportedFilesCount := HxInt.add (!unsupportedFilesCount) 1);
-                                                                                                      unsupportedFileIndex := HxInt.add (!unsupportedFileIndex) 1
-                                                                                                    )) else ()
+                                                                                            let providerDefines = Obj.magic (Hxhx_Stage3BackendPluginSupport.buildProviderDefines (Obj.magic allDefines)) in let tempStage3BackendSelection = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+                                                                                              ignore (try let __assign_506 = Obj.magic (Hxhx_Stage3BackendPluginSupport.selectBackend (backendId : string) (Obj.magic providerDefines) (Obj.magic requestOutput)) in (
+                                                                                                tempStage3BackendSelection := __assign_506;
+                                                                                                __assign_506
+                                                                                              ) with
+                                                                                                | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                                                | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                                                | HxRuntime.Hx_return __ret_499 -> Stdlib.raise (HxRuntime.Hx_return __ret_499)
+                                                                                                | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                                                | HxRuntime.Hx_exception (__exn_v_500, __exn_tags_501) -> let __exn_is_value_exn_502 = HxRuntime.tags_has __exn_tags_501 "haxe.ValueException" in let __exn_unwrapped_v_503 = if __exn_is_value_exn_502 then (Obj.obj __exn_v_500 : Haxe_ValueException.t).value else __exn_v_500 in let __exn_unwrapped_tags_504 = if __exn_is_value_exn_502 then HxType.tags_for_value __exn_unwrapped_v_503 else __exn_tags_501 in if HxRuntime.tags_has __exn_unwrapped_tags_504 "String" then let e = (Obj.obj __exn_unwrapped_v_503 : string) in (
+                                                                                                  ignore e;
+                                                                                                  (
+                                                                                                    ignore (let __call_callee_497 = closeMacroSession in (let __callable_raw_498 = Obj.repr __call_callee_497 in if Obj.is_block __callable_raw_498 && (Obj.tag __callable_raw_498 = Obj.closure_tag || Obj.tag __callable_raw_498 = Obj.infix_tag) then __call_callee_497 else invalid_arg "Cannot call null") ());
+                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
+                                                                                                    let tempResult49 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult49))
                                                                                                   )
-                                                                                                )
-                                                                                              )) done);
-                                                                                              ignore (let __call_callee_411 = closeMacroSession in __call_callee_411 ());
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_412 = "typed_modules=" in let __string_part_413 = string_of_int (HxArray.length typedModules) in __string_part_412 ^ __string_part_413 : string));
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("header_only_modules=" ^ string_of_int (!headerOnlyCount) : string));
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_exprs_total=" ^ string_of_int (!unsupportedExprsTotal) : string));
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_files=" ^ string_of_int (!unsupportedFilesCount) : string));
-                                                                                              ignore (Hxhx_Stage3CustomizationSupport.emitTypedSummaryReport (Obj.magic customizations) ("no_emit" : string) (backendId : string) (HxArray.length typedModules) (!headerOnlyCount) (!unsupportedExprsTotal) (!unsupportedFilesCount) (Obj.magic requestOutput));
-                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3=no_emit_ok" : string));
-                                                                                              Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
-                                                                                            )
-                                                                                          ) else ());
-                                                                                          let generated = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (Hxhx_macro_MacroState.listOcamlModuleNames ()) in (
-                                                                                            ignore (while !_g < HxArray.length _g1 do ignore (let name = (let __array_read_receiver_414 = _g1 in let __array_read_index_415 = !_g in HxArray.get (Obj.magic __array_read_receiver_414) __array_read_index_415 : string) in (
-                                                                                              ignore (let __old_416 = !_g in let __new_417 = HxInt.add __old_416 1 in (
-                                                                                                ignore (_g := __new_417);
-                                                                                                __new_417
-                                                                                              ));
-                                                                                              let __array_receiver_418 = Obj.magic generated in let __array_arg_0_419 = let __anonymous_value_420 = HxAnon.create () in (
-                                                                                                let __anonymous_field_value_421 = name in ignore (HxAnon.set __anonymous_value_420 "name" (Obj.repr __anonymous_field_value_421));
-                                                                                                let __anonymous_field_value_422 = let __call_arg_0_423 = name in Hxhx_macro_MacroState.getOcamlModuleSource __call_arg_0_423 in ignore (HxAnon.set __anonymous_value_420 "source" (Obj.repr __anonymous_field_value_422));
-                                                                                                __anonymous_value_420
-                                                                                              ) in HxArray.push __array_receiver_418 __array_arg_0_419
-                                                                                            )) done);
-                                                                                            ignore (if let __call_arg_0_424 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_424 then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_425 = "stage3_driver=before_expand typed_modules=" in let __string_part_426 = string_of_int (HxArray.length typedModules) in let __string_part_427 = " generated_modules=" in let __string_part_428 = string_of_int (HxArray.length generated) in ((__string_part_425 ^ __string_part_426) ^ __string_part_427) ^ __string_part_428 : string)) else ());
-                                                                                            ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("normalization" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                            let expanded = Obj.magic (MacroStage.expandProgram (Obj.magic typedModules) (Obj.magic generated)) in (
-                                                                                              ignore (if let __call_arg_0_429 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_429 then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3_driver=after_expand" : string)) else ());
-                                                                                              ignore (Hxhx_Stage3DiagnosticsSupport.printHxMacroDefines ("macro_define2" : string) (Obj.magic requestOutput));
-                                                                                              let tempArray6 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                                                                                                ignore (if let __string_eq_left_430 = backendId in let __string_eq_right_431 = "neko-native" in HxString.equals __string_eq_left_430 __string_eq_right_431 then let __assign_432 = Obj.magic (Hxhx_Stage3SetupSupport.collectNekoNdllPaths (Obj.magic libsResolved) (cwd : string)) in (
-                                                                                                  tempArray6 := __assign_432;
-                                                                                                  __assign_432
-                                                                                                ) else let __assign_433 = Obj.magic (let __represented_array_434 = HxArray.create () in __represented_array_434) in (
-                                                                                                  tempArray6 := __assign_433;
-                                                                                                  __assign_433
-                                                                                                ));
-                                                                                                let nekoNdllPaths = Obj.magic (!tempArray6) in (
-                                                                                                  ignore (if let __call_arg_0_435 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_435 then ignore ((
-                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_436 = "stage3_driver=neko_ndll_paths count=" in let __string_part_437 = string_of_int (HxArray.length nekoNdllPaths) in __string_part_436 ^ __string_part_437 : string));
-                                                                                                    let _g = ref 0 in let _g1 = HxArray.length nekoNdllPaths in while !_g < _g1 do ignore (let i = let __old_438 = !_g in let __new_439 = HxInt.add __old_438 1 in (
-                                                                                                      ignore (_g := __new_439);
-                                                                                                      __old_438
-                                                                                                    ) in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_442 = "stage3_driver=neko_ndll_path[" in let __string_part_443 = string_of_int i in let __string_part_444 = "]=" in let __string_part_445 = HxString.toStdString (let __array_read_receiver_440 = nekoNdllPaths in let __array_read_index_441 = i in HxArray.get (Obj.magic __array_read_receiver_440) __array_read_index_441) in ((__string_part_442 ^ __string_part_443) ^ __string_part_444) ^ __string_part_445 : string)) done
-                                                                                                  )) else ());
-                                                                                                  ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("emission" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                                  let tempEmitResult = ref (Obj.magic (HxRuntime.hx_null) : Backend_EmitResult.t) in (
-                                                                                                    ignore (try let tempMacroExpandedProgram = ref (Obj.magic (HxRuntime.hx_null) : MacroExpandedProgram.t) in (
-                                                                                                      ignore (if let __string_eq_left_458 = backendTargetDefine in let __string_eq_right_459 = "js" in HxString.equals __string_eq_left_458 __string_eq_right_459 then let tempString6 = ref (HxString.hx_null_string : string) in (
-                                                                                                        ignore (if (let __string_receiver_460 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in HxString.length __string_receiver_460) = 0 then let __assign_461 = "" in (
-                                                                                                          tempString6 := __assign_461;
-                                                                                                          __assign_461
-                                                                                                        ) else let __assign_462 = let __call_arg_0_463 = cwd in let __call_arg_1_464 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in Hxhx_Stage3PathSupport.absFromCwd __call_arg_0_463 __call_arg_1_464 in (
-                                                                                                          tempString6 := __assign_462;
-                                                                                                          __assign_462
-                                                                                                        ));
-                                                                                                        let __assign_465 = Obj.magic (Hxhx_Stage3JsPreparation.prepare (let __anon_466 = HxAnon.create () in (
-                                                                                                          ignore (HxAnon.set __anon_466 "program" (Obj.repr expanded));
-                                                                                                          ignore (HxAnon.set __anon_466 "classPaths" (Obj.repr classPaths));
-                                                                                                          ignore (HxAnon.set __anon_466 "standardRoot" (Obj.repr (!tempString6)));
-                                                                                                          ignore (HxAnon.set __anon_466 "main" (Obj.repr parsedMain));
-                                                                                                          ignore (HxAnon.set __anon_466 "defines" (Obj.repr definesMap));
-                                                                                                          __anon_466
-                                                                                                        ))) in (
-                                                                                                          tempMacroExpandedProgram := __assign_465;
-                                                                                                          __assign_465
+                                                                                                ) else HxRuntime.hx_throw_typed __exn_v_500 __exn_tags_501
+                                                                                                | __exn_505 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_505) : string) in (
+                                                                                                  ignore e;
+                                                                                                  (
+                                                                                                    ignore (let __call_callee_497 = closeMacroSession in (let __callable_raw_498 = Obj.repr __call_callee_497 in if Obj.is_block __callable_raw_498 && (Obj.tag __callable_raw_498 = Obj.closure_tag || Obj.tag __callable_raw_498 = Obj.infix_tag) then __call_callee_497 else invalid_arg "Cannot call null") ());
+                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString e : string));
+                                                                                                    let tempResult49 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult49))
+                                                                                                  )
+                                                                                                ) else Stdlib.raise (__exn_505));
+                                                                                              let backendSelection = Obj.magic (!tempStage3BackendSelection) in let backend = Obj.magic (Obj.obj (HxAnon.get backendSelection "backend")) in let backendCaps = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get backendSelection "descriptor")) "capabilities") in let supportsCustomOutputFile = HxRuntime.unbox_bool_or_obj (HxAnon.get backendSelection "supportsCustomOutputFile") in let supportsBuildExecutable = HxRuntime.unbox_bool_or_obj (HxAnon.get backendSelection "supportsBuildExecutable") in let tempRight1 = ref (Obj.magic (HxRuntime.hx_null) : TypedModule.t HxArray.t) in (
+                                                                                                ignore (try let __assign_520 = Obj.magic (TypedAbstractOperatorLowering.lowerModules (Obj.magic typedModules) (Obj.magic typerIndex) (Obj.obj (HxAnon.get backendSelection "retainNativeCall"))) in (
+                                                                                                  tempRight1 := __assign_520;
+                                                                                                  __assign_520
+                                                                                                ) with
+                                                                                                  | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                                                  | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                                                  | HxRuntime.Hx_return __ret_513 -> Stdlib.raise (HxRuntime.Hx_return __ret_513)
+                                                                                                  | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                                                  | HxRuntime.Hx_exception (__exn_v_514, __exn_tags_515) -> let __exn_is_value_exn_516 = HxRuntime.tags_has __exn_tags_515 "haxe.ValueException" in let __exn_unwrapped_v_517 = if __exn_is_value_exn_516 then (Obj.obj __exn_v_514 : Haxe_ValueException.t).value else __exn_v_514 in let __exn_unwrapped_tags_518 = if __exn_is_value_exn_516 then HxType.tags_for_value __exn_unwrapped_v_517 else __exn_tags_515 in if HxRuntime.tags_has __exn_unwrapped_tags_518 "TyperError" then let e = (Obj.obj __exn_unwrapped_v_517 : TyperError.t) in (
+                                                                                                    ignore e;
+                                                                                                    (
+                                                                                                      ignore (let __call_callee_507 = closeMacroSession in (let __callable_raw_508 = Obj.repr __call_callee_507 in if Obj.is_block __callable_raw_508 && (Obj.tag __callable_raw_508 = Obj.closure_tag || Obj.tag __callable_raw_508 = Obj.infix_tag) then __call_callee_507 else invalid_arg "Cannot call null") ());
+                                                                                                      let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                                        ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                          let tempResult50 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult50))
+                                                                                                        ) else ());
+                                                                                                        let msg = let __string_part_509 = "type failed during shared operator lowering: " in let __string_part_510 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_509 ^ __string_part_510 in (
+                                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                          let tempResult51 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult51))
                                                                                                         )
-                                                                                                      ) else let __assign_467 = Obj.magic expanded in (
-                                                                                                        tempMacroExpandedProgram := __assign_467;
-                                                                                                        __assign_467
-                                                                                                      ));
-                                                                                                      let prepared = Obj.magic (!tempMacroExpandedProgram) in let __assign_468 = Obj.magic (Hxhx_Stage3EmitSupport.emitWithBackend (Obj.magic backend) (Obj.magic prepared) (backendId : string) (HxArray.length typedModules) ((Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).workingBackendOutputDir : string) ((Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).workingOutputFileHint : string) ((Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).finalBackendOutputDir : string) (parsedMain : string) supportsCustomOutputFile supportsBuildExecutable (Obj.magic definesMap) (Obj.magic backendResources) (Obj.magic nekoNdllPaths) (Obj.magic requestOutput)) in (
-                                                                                                        tempEmitResult := __assign_468;
-                                                                                                        __assign_468
                                                                                                       )
-                                                                                                    ) with
-                                                                                                      | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                                                                      | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                                      | HxRuntime.Hx_return __ret_454 -> Stdlib.raise (HxRuntime.Hx_return __ret_454)
-                                                                                                      | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                                      | HxRuntime.Hx_exception (__exn_v_455, __exn_tags_456) -> if HxRuntime.tags_has __exn_tags_456 "String" then let e = (Obj.obj __exn_v_455 : string) in (
-                                                                                                        ignore e;
-                                                                                                        (
-                                                                                                          ignore (let __call_callee_446 = closeMacroSession in __call_callee_446 ());
-                                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "emit failed: ") ^ HxString.toStdString e : string));
-                                                                                                          let tempResult53 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult53))
+                                                                                                    )
+                                                                                                  ) else if HxRuntime.tags_has __exn_unwrapped_tags_518 "String" then let e = (Obj.obj __exn_unwrapped_v_517 : string) in (
+                                                                                                    ignore e;
+                                                                                                    (
+                                                                                                      ignore (let __call_callee_511 = closeMacroSession in (let __callable_raw_512 = Obj.repr __call_callee_511 in if Obj.is_block __callable_raw_512 && (Obj.tag __callable_raw_512 = Obj.closure_tag || Obj.tag __callable_raw_512 = Obj.infix_tag) then __call_callee_511 else invalid_arg "Cannot call null") ());
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
+                                                                                                      let tempResult52 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult52))
+                                                                                                    )
+                                                                                                  ) else HxRuntime.hx_throw_typed __exn_v_514 __exn_tags_515
+                                                                                                  | __exn_519 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_519) : TyperError.t) in (
+                                                                                                    ignore e;
+                                                                                                    (
+                                                                                                      ignore (let __call_callee_507 = closeMacroSession in (let __callable_raw_508 = Obj.repr __call_callee_507 in if Obj.is_block __callable_raw_508 && (Obj.tag __callable_raw_508 = Obj.closure_tag || Obj.tag __callable_raw_508 = Obj.infix_tag) then __call_callee_507 else invalid_arg "Cannot call null") ());
+                                                                                                      let rawDiagnostic = (rawTyperDiagnostic (Obj.magic e) : string) in (
+                                                                                                        ignore (if rawDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (rawDiagnostic : string));
+                                                                                                          let tempResult50 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult50))
+                                                                                                        ) else ());
+                                                                                                        let msg = let __string_part_509 = "type failed during shared operator lowering: " in let __string_part_510 = HxString.toStdString (formatException (Obj.magic e)) in __string_part_509 ^ __string_part_510 in (
+                                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                          let tempResult51 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult51))
                                                                                                         )
-                                                                                                      ) else if true then let e = (if HxRuntime.tags_has __exn_tags_456 "haxe.Exception" then Obj.obj __exn_v_455 else Obj.magic (Haxe_ValueException.create __exn_v_455 (Obj.magic (HxRuntime.hx_null)) __exn_v_455) : Haxe_Exception.t) in (
-                                                                                                        ignore e;
-                                                                                                        (
-                                                                                                          ignore (let __call_callee_447 = closeMacroSession in __call_callee_447 ());
-                                                                                                          let msg = let __string_part_448 = "emit failed: " in let __string_part_449 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_448 ^ __string_part_449 in (
-                                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                            let tempResult54 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult54))
+                                                                                                      )
+                                                                                                    )
+                                                                                                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_519) : string) in (
+                                                                                                    ignore e;
+                                                                                                    (
+                                                                                                      ignore (let __call_callee_511 = closeMacroSession in (let __callable_raw_512 = Obj.repr __call_callee_511 in if Obj.is_block __callable_raw_512 && (Obj.tag __callable_raw_512 = Obj.closure_tag || Obj.tag __callable_raw_512 = Obj.infix_tag) then __call_callee_511 else invalid_arg "Cannot call null") ());
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "type failed during shared operator lowering: ") ^ HxString.toStdString e : string));
+                                                                                                      let tempResult52 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult52))
+                                                                                                    )
+                                                                                                  ) else Stdlib.raise (__exn_519));
+                                                                                                let typedModules = Obj.magic (!tempRight1) in let dependencyError = (recordDependencySnapshot (Obj.magic requestContext) (Obj.magic typedModules) (Obj.magic typerIndex) (backendId : string) (Obj.magic definesMap) (cwd : string) : string) in (
+                                                                                                  ignore (if dependencyError != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                    ignore (let __call_callee_521 = closeMacroSession in (let __callable_raw_522 = Obj.repr __call_callee_521 in if Obj.is_block __callable_raw_522 && (Obj.tag __callable_raw_522 = Obj.closure_tag || Obj.tag __callable_raw_522 = Obj.infix_tag) then __call_callee_521 else invalid_arg "Cannot call null") ());
+                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "dependency observation failed: ") ^ HxString.toStdString dependencyError : string));
+                                                                                                    let tempResult53 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult53))
+                                                                                                  ) else ());
+                                                                                                  ignore (if !noEmit then (
+                                                                                                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsNoEmit") <> true then (
+                                                                                                      ignore (let __call_callee_523 = closeMacroSession in (let __callable_raw_524 = Obj.repr __call_callee_523 in if Obj.is_block __callable_raw_524 && (Obj.tag __callable_raw_524 = Obj.closure_tag || Obj.tag __callable_raw_524 = Obj.infix_tag) then __call_callee_523 else invalid_arg "Cannot call null") ());
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "backend does not support --hxhx-no-emit: ") ^ HxString.toStdString backendId : string));
+                                                                                                      let tempResult54 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult54))
+                                                                                                    ) else ());
+                                                                                                    ignore (if let __string_eq_left_525 = backendId in let __string_eq_right_526 = "java-native" in HxString.equals __string_eq_left_525 __string_eq_right_526 then ignore (let metadataDiagnostic = (JavaNoEmitDiagnostics.jvmAnnotationMetadataDiagnostic (Obj.magic typedModules) : string) in (
+                                                                                                      ignore (if metadataDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                        ignore (let __call_callee_527 = closeMacroSession in (let __callable_raw_528 = Obj.repr __call_callee_527 in if Obj.is_block __callable_raw_528 && (Obj.tag __callable_raw_528 = Obj.closure_tag || Obj.tag __callable_raw_528 = Obj.infix_tag) then __call_callee_527 else invalid_arg "Cannot call null") ());
+                                                                                                        ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (metadataDiagnostic : string));
+                                                                                                        let tempResult55 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult55))
+                                                                                                      ) else ());
+                                                                                                      let abstractDiagnostic = (JavaNoEmitDiagnostics.abstractOverloadImplementationDiagnostic (Obj.magic typedModules) : string) in (
+                                                                                                        ignore (if abstractDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                          ignore (let __call_callee_529 = closeMacroSession in (let __callable_raw_530 = Obj.repr __call_callee_529 in if Obj.is_block __callable_raw_530 && (Obj.tag __callable_raw_530 = Obj.closure_tag || Obj.tag __callable_raw_530 = Obj.infix_tag) then __call_callee_529 else invalid_arg "Cannot call null") ());
+                                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (abstractDiagnostic : string));
+                                                                                                          let tempResult56 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult56))
+                                                                                                        ) else ());
+                                                                                                        let overloadDiagnostic = (JavaNoEmitDiagnostics.overloadCollisionDiagnostic (Obj.magic typedModules) : string) in if overloadDiagnostic != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                          ignore (let __call_callee_531 = closeMacroSession in (let __callable_raw_532 = Obj.repr __call_callee_531 in if Obj.is_block __callable_raw_532 && (Obj.tag __callable_raw_532 = Obj.closure_tag || Obj.tag __callable_raw_532 = Obj.infix_tag) then __call_callee_531 else invalid_arg "Cannot call null") ());
+                                                                                                          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic requestOutput) (overloadDiagnostic : string));
+                                                                                                          let tempResult57 = 1 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult57))
+                                                                                                        ) else ()
+                                                                                                      )
+                                                                                                    )) else ());
+                                                                                                    ignore (Hxhx_Stage3DiagnosticsSupport.printHxMacroDefines ("macro_define2" : string) (Obj.magic requestOutput));
+                                                                                                    let headerOnlyCount = ref 0 in let unsupportedExprsTotal = ref 0 in let unsupportedFilesCount = ref 0 in let traceUnsupported = let __call_arg_0_533 = "HXHX_TRACE_UNSUPPORTED" in isTrueEnv __call_arg_0_533 in let unsupportedTraceCounters = Hxhx_Stage3DiagnosticsSupport.newUnsupportedTraceCounters () in let unsupportedFileIndex = ref 0 in let _g = ref 0 in (
+                                                                                                      ignore (while !_g < HxArray.length typedModules do ignore (let typed = Obj.magic (let __array_read_receiver_534 = typedModules in let __array_read_index_535 = !_g in HxArray.get (Obj.magic __array_read_receiver_534) __array_read_index_535) in (
+                                                                                                        ignore (let __old_536 = !_g in let __new_537 = HxInt.add __old_536 1 in (
+                                                                                                          ignore (_g := __new_537);
+                                                                                                          __new_537
+                                                                                                        ));
+                                                                                                        let pm = Obj.magic (TypedModule.getParsed (Obj.magic typed) ()) in (
+                                                                                                          ignore (if HxModuleDecl.getHeaderOnly (Obj.magic (ParsedModule.getDecl (Obj.magic pm) ())) then ignore (headerOnlyCount := HxInt.add (!headerOnlyCount) 1) else ());
+                                                                                                          let unsupportedInFile = Hxhx_Stage3DiagnosticsSupport.reportUnsupportedForParsedModule (Obj.magic pm) (ParsedModule.getFilePath (Obj.magic pm) () : string) (!unsupportedFileIndex) traceUnsupported unsupportedTraceCounters (Obj.magic requestOutput) in (
+                                                                                                            ignore (unsupportedExprsTotal := HxInt.add (!unsupportedExprsTotal) unsupportedInFile);
+                                                                                                            if unsupportedInFile > 0 then ignore ((
+                                                                                                              ignore (unsupportedFilesCount := HxInt.add (!unsupportedFilesCount) 1);
+                                                                                                              unsupportedFileIndex := HxInt.add (!unsupportedFileIndex) 1
+                                                                                                            )) else ()
                                                                                                           )
                                                                                                         )
-                                                                                                      ) else if true then let e = (__exn_v_455 : Obj.t) in (
-                                                                                                        ignore e;
-                                                                                                        (
-                                                                                                          ignore (let __call_callee_450 = closeMacroSession in __call_callee_450 ());
-                                                                                                          let msg = let __string_part_452 = "emit failed: " in let __string_part_453 = HxString.toStdString (let __call_arg_0_451 = e in formatDynamicException __call_arg_0_451) in __string_part_452 ^ __string_part_453 in (
-                                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                            let tempResult55 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult55))
-                                                                                                          )
-                                                                                                        )
-                                                                                                      ) else HxRuntime.hx_throw_typed __exn_v_455 __exn_tags_456
-                                                                                                      | __exn_457 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_457) : string) in (
-                                                                                                        ignore e;
-                                                                                                        (
-                                                                                                          ignore (let __call_callee_446 = closeMacroSession in __call_callee_446 ());
-                                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "emit failed: ") ^ HxString.toStdString e : string));
-                                                                                                          let tempResult53 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult53))
-                                                                                                        )
-                                                                                                      ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_457) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_457) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_457)) : Haxe_Exception.t) in (
-                                                                                                        ignore e;
-                                                                                                        (
-                                                                                                          ignore (let __call_callee_447 = closeMacroSession in __call_callee_447 ());
-                                                                                                          let msg = let __string_part_448 = "emit failed: " in let __string_part_449 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_448 ^ __string_part_449 in (
-                                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                            let tempResult54 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult54))
-                                                                                                          )
-                                                                                                        )
-                                                                                                      ) else if true then let e = (Obj.repr __exn_457 : Obj.t) in (
-                                                                                                        ignore e;
-                                                                                                        (
-                                                                                                          ignore (let __call_callee_450 = closeMacroSession in __call_callee_450 ());
-                                                                                                          let msg = let __string_part_452 = "emit failed: " in let __string_part_453 = HxString.toStdString (let __call_arg_0_451 = e in formatDynamicException __call_arg_0_451) in __string_part_452 ^ __string_part_453 in (
-                                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                            let tempResult55 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult55))
-                                                                                                          )
-                                                                                                        )
-                                                                                                      ) else Stdlib.raise (__exn_457));
-                                                                                                    let stagedEmitted = Obj.magic (!tempEmitResult) in (
-                                                                                                      ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("output-seal" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                                      let tempEmitResult1 = ref (Obj.magic (HxRuntime.hx_null) : Backend_EmitResult.t) in (
-                                                                                                        ignore (try let __assign_480 = Obj.magic (Hxhx_CompilationRequestContext.sealOutput (Obj.magic requestContext) (Obj.magic stagedEmitted)) in (
-                                                                                                          tempEmitResult1 := __assign_480;
-                                                                                                          __assign_480
-                                                                                                        ) with
-                                                                                                          | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-                                                                                                          | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                                                                                                          | HxRuntime.Hx_return __ret_476 -> Stdlib.raise (HxRuntime.Hx_return __ret_476)
-                                                                                                          | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                                                                                                          | HxRuntime.Hx_exception (__exn_v_477, __exn_tags_478) -> if HxRuntime.tags_has __exn_tags_478 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_477) : Haxe_io_Error.error) in (
-                                                                                                            ignore e;
-                                                                                                            (
-                                                                                                              ignore (let __call_callee_469 = closeMacroSession in __call_callee_469 ());
-                                                                                                              let msg = let __string_part_470 = "output sealing failed: " in let __string_part_471 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_470 ^ __string_part_471 in (
-                                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                                let tempResult56 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult56))
+                                                                                                      )) done);
+                                                                                                      ignore (let __call_callee_538 = closeMacroSession in (let __callable_raw_539 = Obj.repr __call_callee_538 in if Obj.is_block __callable_raw_539 && (Obj.tag __callable_raw_539 = Obj.closure_tag || Obj.tag __callable_raw_539 = Obj.infix_tag) then __call_callee_538 else invalid_arg "Cannot call null") ());
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_540 = "typed_modules=" in let __string_part_541 = string_of_int (HxArray.length typedModules) in __string_part_540 ^ __string_part_541 : string));
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("header_only_modules=" ^ string_of_int (!headerOnlyCount) : string));
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_exprs_total=" ^ string_of_int (!unsupportedExprsTotal) : string));
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("unsupported_files=" ^ string_of_int (!unsupportedFilesCount) : string));
+                                                                                                      ignore (Hxhx_Stage3CustomizationSupport.emitTypedSummaryReport (Obj.magic customizations) ("no_emit" : string) (backendId : string) (HxArray.length typedModules) (!headerOnlyCount) (!unsupportedExprsTotal) (!unsupportedFilesCount) (Obj.magic requestOutput));
+                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3=no_emit_ok" : string));
+                                                                                                      Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
+                                                                                                    )
+                                                                                                  ) else ());
+                                                                                                  let generated = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (Hxhx_macro_MacroState.listOcamlModuleNames ()) in (
+                                                                                                    ignore (while !_g < HxArray.length _g1 do ignore (let name = (let __array_read_receiver_542 = _g1 in let __array_read_index_543 = !_g in HxArray.get (Obj.magic __array_read_receiver_542) __array_read_index_543 : string) in (
+                                                                                                      ignore (let __old_544 = !_g in let __new_545 = HxInt.add __old_544 1 in (
+                                                                                                        ignore (_g := __new_545);
+                                                                                                        __new_545
+                                                                                                      ));
+                                                                                                      let __array_receiver_546 = Obj.magic generated in let __array_arg_0_547 = let __anonymous_value_548 = HxAnon.create () in (
+                                                                                                        let __anonymous_field_value_549 = name in ignore (HxAnon.set __anonymous_value_548 "name" (Obj.repr __anonymous_field_value_549));
+                                                                                                        let __anonymous_field_value_550 = let __call_arg_0_551 = name in Hxhx_macro_MacroState.getOcamlModuleSource __call_arg_0_551 in ignore (HxAnon.set __anonymous_value_548 "source" (Obj.repr __anonymous_field_value_550));
+                                                                                                        __anonymous_value_548
+                                                                                                      ) in HxArray.push __array_receiver_546 __array_arg_0_547
+                                                                                                    )) done);
+                                                                                                    ignore (if let __call_arg_0_552 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_552 then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_553 = "stage3_driver=before_expand typed_modules=" in let __string_part_554 = string_of_int (HxArray.length typedModules) in let __string_part_555 = " generated_modules=" in let __string_part_556 = string_of_int (HxArray.length generated) in ((__string_part_553 ^ __string_part_554) ^ __string_part_555) ^ __string_part_556 : string)) else ());
+                                                                                                    ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("normalization" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                                    let expanded = Obj.magic (MacroStage.expandProgram (Obj.magic typedModules) (Obj.magic generated)) in (
+                                                                                                      ignore (if let __call_arg_0_557 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_557 then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3_driver=after_expand" : string)) else ());
+                                                                                                      ignore (Hxhx_Stage3DiagnosticsSupport.printHxMacroDefines ("macro_define2" : string) (Obj.magic requestOutput));
+                                                                                                      let tempArray6 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+                                                                                                        ignore (if let __string_eq_left_558 = backendId in let __string_eq_right_559 = "neko-native" in HxString.equals __string_eq_left_558 __string_eq_right_559 then let __assign_560 = Obj.magic (Hxhx_Stage3SetupSupport.collectNekoNdllPaths (Obj.magic libsResolved) (cwd : string)) in (
+                                                                                                          tempArray6 := __assign_560;
+                                                                                                          __assign_560
+                                                                                                        ) else let __assign_561 = Obj.magic (let __represented_array_562 = HxArray.create () in __represented_array_562) in (
+                                                                                                          tempArray6 := __assign_561;
+                                                                                                          __assign_561
+                                                                                                        ));
+                                                                                                        let nekoNdllPaths = Obj.magic (!tempArray6) in (
+                                                                                                          ignore (if let __call_arg_0_563 = "HXHX_TRACE_STAGE3_DRIVER" in isTrueEnv __call_arg_0_563 then ignore ((
+                                                                                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_564 = "stage3_driver=neko_ndll_paths count=" in let __string_part_565 = string_of_int (HxArray.length nekoNdllPaths) in __string_part_564 ^ __string_part_565 : string));
+                                                                                                            let _g = ref 0 in let _g1 = HxArray.length nekoNdllPaths in while !_g < _g1 do ignore (let i = let __old_566 = !_g in let __new_567 = HxInt.add __old_566 1 in (
+                                                                                                              ignore (_g := __new_567);
+                                                                                                              __old_566
+                                                                                                            ) in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_570 = "stage3_driver=neko_ndll_path[" in let __string_part_571 = string_of_int i in let __string_part_572 = "]=" in let __string_part_573 = HxString.toStdString (let __array_read_receiver_568 = nekoNdllPaths in let __array_read_index_569 = i in HxArray.get (Obj.magic __array_read_receiver_568) __array_read_index_569) in ((__string_part_570 ^ __string_part_571) ^ __string_part_572) ^ __string_part_573 : string)) done
+                                                                                                          )) else ());
+                                                                                                          ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("emission" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                                          let tempEmitResult = ref (Obj.magic (HxRuntime.hx_null) : Backend_EmitResult.t) in (
+                                                                                                            ignore (try let tempMacroExpandedProgram = ref (Obj.magic (HxRuntime.hx_null) : MacroExpandedProgram.t) in (
+                                                                                                              ignore (if let __string_eq_left_592 = backendTargetDefine in let __string_eq_right_593 = "js" in HxString.equals __string_eq_left_592 __string_eq_right_593 then let tempString7 = ref (HxString.hx_null_string : string) in (
+                                                                                                                ignore (if (let __string_receiver_594 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in HxString.length __string_receiver_594) = 0 then let __assign_595 = "" in (
+                                                                                                                  tempString7 := __assign_595;
+                                                                                                                  __assign_595
+                                                                                                                ) else let __assign_596 = let __call_arg_0_597 = cwd in let __call_arg_1_598 = Hxhx_Stage1Compiler.stage1args_getStandardLibraryRoot (Obj.magic parsed) in Hxhx_Stage3PathSupport.absFromCwd __call_arg_0_597 __call_arg_1_598 in (
+                                                                                                                  tempString7 := __assign_596;
+                                                                                                                  __assign_596
+                                                                                                                ));
+                                                                                                                let __assign_599 = Obj.magic (Hxhx_Stage3JsPreparation.prepare (let __anon_600 = HxAnon.create () in (
+                                                                                                                  ignore (HxAnon.set __anon_600 "program" (Obj.repr expanded));
+                                                                                                                  ignore (HxAnon.set __anon_600 "classPaths" (Obj.repr classPaths));
+                                                                                                                  ignore (HxAnon.set __anon_600 "standardRoot" (Obj.repr (!tempString7)));
+                                                                                                                  ignore (HxAnon.set __anon_600 "main" (Obj.repr parsedMain));
+                                                                                                                  ignore (HxAnon.set __anon_600 "defines" (Obj.repr definesMap));
+                                                                                                                  __anon_600
+                                                                                                                ))) in (
+                                                                                                                  tempMacroExpandedProgram := __assign_599;
+                                                                                                                  __assign_599
+                                                                                                                )
+                                                                                                              ) else let __assign_601 = Obj.magic expanded in (
+                                                                                                                tempMacroExpandedProgram := __assign_601;
+                                                                                                                __assign_601
+                                                                                                              ));
+                                                                                                              let prepared = Obj.magic (!tempMacroExpandedProgram) in let __assign_602 = Obj.magic (Hxhx_Stage3EmitSupport.emitWithBackend (Obj.magic backend) (Obj.magic prepared) (backendId : string) (HxArray.length typedModules) ((Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).workingBackendOutputDir : string) ((Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).workingOutputFileHint : string) ((Obj.magic outputPaths : Hxhx_CompilationRequestOutputPaths.t).finalBackendOutputDir : string) (parsedMain : string) supportsCustomOutputFile supportsBuildExecutable (Obj.magic definesMap) (Obj.magic backendResources) (Obj.magic nekoNdllPaths) (Obj.magic requestOutput)) in (
+                                                                                                                tempEmitResult := __assign_602;
+                                                                                                                __assign_602
+                                                                                                              )
+                                                                                                            ) with
+                                                                                                              | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                                                              | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                                                              | HxRuntime.Hx_return __ret_585 -> Stdlib.raise (HxRuntime.Hx_return __ret_585)
+                                                                                                              | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                                                              | HxRuntime.Hx_exception (__exn_v_586, __exn_tags_587) -> let __exn_is_value_exn_588 = HxRuntime.tags_has __exn_tags_587 "haxe.ValueException" in let __exn_unwrapped_v_589 = if __exn_is_value_exn_588 then (Obj.obj __exn_v_586 : Haxe_ValueException.t).value else __exn_v_586 in let __exn_unwrapped_tags_590 = if __exn_is_value_exn_588 then HxType.tags_for_value __exn_unwrapped_v_589 else __exn_tags_587 in if HxRuntime.tags_has __exn_unwrapped_tags_590 "String" then let e = (Obj.obj __exn_unwrapped_v_589 : string) in (
+                                                                                                                ignore e;
+                                                                                                                (
+                                                                                                                  ignore (let __call_callee_574 = closeMacroSession in (let __callable_raw_575 = Obj.repr __call_callee_574 in if Obj.is_block __callable_raw_575 && (Obj.tag __callable_raw_575 = Obj.closure_tag || Obj.tag __callable_raw_575 = Obj.infix_tag) then __call_callee_574 else invalid_arg "Cannot call null") ());
+                                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "emit failed: ") ^ HxString.toStdString e : string));
+                                                                                                                  let tempResult58 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult58))
+                                                                                                                )
+                                                                                                              ) else if true then let e = (if HxRuntime.tags_has __exn_tags_587 "haxe.Exception" then Obj.obj __exn_v_586 else Obj.magic (Haxe_ValueException.create __exn_v_586 (Obj.magic (HxRuntime.hx_null)) __exn_v_586) : Haxe_Exception.t) in (
+                                                                                                                ignore e;
+                                                                                                                (
+                                                                                                                  ignore (let __call_callee_576 = closeMacroSession in (let __callable_raw_577 = Obj.repr __call_callee_576 in if Obj.is_block __callable_raw_577 && (Obj.tag __callable_raw_577 = Obj.closure_tag || Obj.tag __callable_raw_577 = Obj.infix_tag) then __call_callee_576 else invalid_arg "Cannot call null") ());
+                                                                                                                  let msg = let __string_part_578 = "emit failed: " in let __string_part_579 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_578 ^ __string_part_579 in (
+                                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                    let tempResult59 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult59))
+                                                                                                                  )
+                                                                                                                )
+                                                                                                              ) else if true then let e = (__exn_v_586 : Obj.t) in (
+                                                                                                                ignore e;
+                                                                                                                (
+                                                                                                                  ignore (let __call_callee_580 = closeMacroSession in (let __callable_raw_581 = Obj.repr __call_callee_580 in if Obj.is_block __callable_raw_581 && (Obj.tag __callable_raw_581 = Obj.closure_tag || Obj.tag __callable_raw_581 = Obj.infix_tag) then __call_callee_580 else invalid_arg "Cannot call null") ());
+                                                                                                                  let msg = let __string_part_583 = "emit failed: " in let __string_part_584 = HxString.toStdString (let __call_arg_0_582 = e in formatDynamicException __call_arg_0_582) in __string_part_583 ^ __string_part_584 in (
+                                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                    let tempResult60 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult60))
+                                                                                                                  )
+                                                                                                                )
+                                                                                                              ) else HxRuntime.hx_throw_typed __exn_v_586 __exn_tags_587
+                                                                                                              | __exn_591 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_591) : string) in (
+                                                                                                                ignore e;
+                                                                                                                (
+                                                                                                                  ignore (let __call_callee_574 = closeMacroSession in (let __callable_raw_575 = Obj.repr __call_callee_574 in if Obj.is_block __callable_raw_575 && (Obj.tag __callable_raw_575 = Obj.closure_tag || Obj.tag __callable_raw_575 = Obj.infix_tag) then __call_callee_574 else invalid_arg "Cannot call null") ());
+                                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "emit failed: ") ^ HxString.toStdString e : string));
+                                                                                                                  let tempResult58 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult58))
+                                                                                                                )
+                                                                                                              ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_591) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_591) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_591)) : Haxe_Exception.t) in (
+                                                                                                                ignore e;
+                                                                                                                (
+                                                                                                                  ignore (let __call_callee_576 = closeMacroSession in (let __callable_raw_577 = Obj.repr __call_callee_576 in if Obj.is_block __callable_raw_577 && (Obj.tag __callable_raw_577 = Obj.closure_tag || Obj.tag __callable_raw_577 = Obj.infix_tag) then __call_callee_576 else invalid_arg "Cannot call null") ());
+                                                                                                                  let msg = let __string_part_578 = "emit failed: " in let __string_part_579 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_578 ^ __string_part_579 in (
+                                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                    let tempResult59 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult59))
+                                                                                                                  )
+                                                                                                                )
+                                                                                                              ) else if true then let e = (Obj.repr __exn_591 : Obj.t) in (
+                                                                                                                ignore e;
+                                                                                                                (
+                                                                                                                  ignore (let __call_callee_580 = closeMacroSession in (let __callable_raw_581 = Obj.repr __call_callee_580 in if Obj.is_block __callable_raw_581 && (Obj.tag __callable_raw_581 = Obj.closure_tag || Obj.tag __callable_raw_581 = Obj.infix_tag) then __call_callee_580 else invalid_arg "Cannot call null") ());
+                                                                                                                  let msg = let __string_part_583 = "emit failed: " in let __string_part_584 = HxString.toStdString (let __call_arg_0_582 = e in formatDynamicException __call_arg_0_582) in __string_part_583 ^ __string_part_584 in (
+                                                                                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                    let tempResult60 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult60))
+                                                                                                                  )
+                                                                                                                )
+                                                                                                              ) else Stdlib.raise (__exn_591));
+                                                                                                            let stagedEmitted = Obj.magic (!tempEmitResult) in (
+                                                                                                              ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("output-seal" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                                              let tempEmitResult1 = ref (Obj.magic (HxRuntime.hx_null) : Backend_EmitResult.t) in (
+                                                                                                                ignore (try let __assign_620 = Obj.magic (Hxhx_CompilationRequestContext.sealOutput (Obj.magic requestContext) (Obj.magic stagedEmitted)) in (
+                                                                                                                  tempEmitResult1 := __assign_620;
+                                                                                                                  __assign_620
+                                                                                                                ) with
+                                                                                                                  | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                                                                                                                  | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                                                                                                                  | HxRuntime.Hx_return __ret_613 -> Stdlib.raise (HxRuntime.Hx_return __ret_613)
+                                                                                                                  | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                                                                                                                  | HxRuntime.Hx_exception (__exn_v_614, __exn_tags_615) -> let __exn_is_value_exn_616 = HxRuntime.tags_has __exn_tags_615 "haxe.ValueException" in let __exn_unwrapped_v_617 = if __exn_is_value_exn_616 then (Obj.obj __exn_v_614 : Haxe_ValueException.t).value else __exn_v_614 in let __exn_unwrapped_tags_618 = if __exn_is_value_exn_616 then HxType.tags_for_value __exn_unwrapped_v_617 else __exn_tags_615 in if HxRuntime.tags_has __exn_unwrapped_tags_618 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_617) : Haxe_io_Error.error) in (
+                                                                                                                    ignore e;
+                                                                                                                    (
+                                                                                                                      ignore (let __call_callee_603 = closeMacroSession in (let __callable_raw_604 = Obj.repr __call_callee_603 in if Obj.is_block __callable_raw_604 && (Obj.tag __callable_raw_604 = Obj.closure_tag || Obj.tag __callable_raw_604 = Obj.infix_tag) then __call_callee_603 else invalid_arg "Cannot call null") ());
+                                                                                                                      let msg = let __string_part_605 = "output sealing failed: " in let __string_part_606 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_605 ^ __string_part_606 in (
+                                                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                        let tempResult61 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult61))
+                                                                                                                      )
+                                                                                                                    )
+                                                                                                                  ) else if HxRuntime.tags_has __exn_unwrapped_tags_618 "String" then let e = (Obj.obj __exn_unwrapped_v_617 : string) in (
+                                                                                                                    ignore e;
+                                                                                                                    (
+                                                                                                                      ignore (let __call_callee_607 = closeMacroSession in (let __callable_raw_608 = Obj.repr __call_callee_607 in if Obj.is_block __callable_raw_608 && (Obj.tag __callable_raw_608 = Obj.closure_tag || Obj.tag __callable_raw_608 = Obj.infix_tag) then __call_callee_607 else invalid_arg "Cannot call null") ());
+                                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "output sealing failed: ") ^ HxString.toStdString e : string));
+                                                                                                                      let tempResult62 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult62))
+                                                                                                                    )
+                                                                                                                  ) else if true then let e = (if HxRuntime.tags_has __exn_tags_615 "haxe.Exception" then Obj.obj __exn_v_614 else Obj.magic (Haxe_ValueException.create __exn_v_614 (Obj.magic (HxRuntime.hx_null)) __exn_v_614) : Haxe_Exception.t) in (
+                                                                                                                    ignore e;
+                                                                                                                    (
+                                                                                                                      ignore (let __call_callee_609 = closeMacroSession in (let __callable_raw_610 = Obj.repr __call_callee_609 in if Obj.is_block __callable_raw_610 && (Obj.tag __callable_raw_610 = Obj.closure_tag || Obj.tag __callable_raw_610 = Obj.infix_tag) then __call_callee_609 else invalid_arg "Cannot call null") ());
+                                                                                                                      let msg = let __string_part_611 = "output sealing failed: " in let __string_part_612 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_611 ^ __string_part_612 in (
+                                                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                        let tempResult63 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult63))
+                                                                                                                      )
+                                                                                                                    )
+                                                                                                                  ) else HxRuntime.hx_throw_typed __exn_v_614 __exn_tags_615
+                                                                                                                  | __exn_619 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_619)) : Haxe_io_Error.error) in (
+                                                                                                                    ignore e;
+                                                                                                                    (
+                                                                                                                      ignore (let __call_callee_603 = closeMacroSession in (let __callable_raw_604 = Obj.repr __call_callee_603 in if Obj.is_block __callable_raw_604 && (Obj.tag __callable_raw_604 = Obj.closure_tag || Obj.tag __callable_raw_604 = Obj.infix_tag) then __call_callee_603 else invalid_arg "Cannot call null") ());
+                                                                                                                      let msg = let __string_part_605 = "output sealing failed: " in let __string_part_606 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_605 ^ __string_part_606 in (
+                                                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                        let tempResult61 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult61))
+                                                                                                                      )
+                                                                                                                    )
+                                                                                                                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_619) : string) in (
+                                                                                                                    ignore e;
+                                                                                                                    (
+                                                                                                                      ignore (let __call_callee_607 = closeMacroSession in (let __callable_raw_608 = Obj.repr __call_callee_607 in if Obj.is_block __callable_raw_608 && (Obj.tag __callable_raw_608 = Obj.closure_tag || Obj.tag __callable_raw_608 = Obj.infix_tag) then __call_callee_607 else invalid_arg "Cannot call null") ());
+                                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "output sealing failed: ") ^ HxString.toStdString e : string));
+                                                                                                                      let tempResult62 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult62))
+                                                                                                                    )
+                                                                                                                  ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_619) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_619) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_619)) : Haxe_Exception.t) in (
+                                                                                                                    ignore e;
+                                                                                                                    (
+                                                                                                                      ignore (let __call_callee_609 = closeMacroSession in (let __callable_raw_610 = Obj.repr __call_callee_609 in if Obj.is_block __callable_raw_610 && (Obj.tag __callable_raw_610 = Obj.closure_tag || Obj.tag __callable_raw_610 = Obj.infix_tag) then __call_callee_609 else invalid_arg "Cannot call null") ());
+                                                                                                                      let msg = let __string_part_611 = "output sealing failed: " in let __string_part_612 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_611 ^ __string_part_612 in (
+                                                                                                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
+                                                                                                                        let tempResult63 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult63))
+                                                                                                                      )
+                                                                                                                    )
+                                                                                                                  ) else Stdlib.raise (__exn_619));
+                                                                                                                let emitted = Obj.magic (!tempEmitResult1) in (
+                                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3=ok" : string));
+                                                                                                                  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("outDir=" ^ HxString.toStdString outAbs : string));
+                                                                                                                  ignore (if (Obj.magic emitted : Backend_EmitResult.t).builtExecutable then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_621 = "exe=" in let __string_part_622 = HxString.toStdString ((Obj.magic emitted : Backend_EmitResult.t).entryPath) in __string_part_621 ^ __string_part_622 : string)) else ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_623 = "artifact=" in let __string_part_624 = HxString.toStdString ((Obj.magic emitted : Backend_EmitResult.t).entryPath) in __string_part_623 ^ __string_part_624 : string)));
+                                                                                                                  ignore (if HxArray.length (Obj.obj (HxAnon.get g "macroClassPaths")) > 0 then ignore (let _g = ref 0 in let _g1 = HxArray.length typedModules in while !_g < _g1 do ignore (let position = let __old_625 = !_g in let __new_626 = HxInt.add __old_625 1 in (
+                                                                                                                    ignore (_g := __new_626);
+                                                                                                                    __old_625
+                                                                                                                  ) in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_629 = "macro_context_source[" in let __string_part_630 = string_of_int position in let __string_part_631 = "]=" in let __string_part_632 = HxString.toStdString (ParsedModule.getFilePath (Obj.magic (TypedModule.getParsed (Obj.magic (let __array_read_receiver_627 = typedModules in let __array_read_index_628 = position in HxArray.get (Obj.magic __array_read_receiver_627) __array_read_index_628)) ())) ()) in ((__string_part_629 ^ __string_part_630) ^ __string_part_631) ^ __string_part_632 : string)) done) else ());
+                                                                                                                  ignore (let __call_callee_633 = closeMacroSession in (let __callable_raw_634 = Obj.repr __call_callee_633 in if Obj.is_block __callable_raw_634 && (Obj.tag __callable_raw_634 = Obj.closure_tag || Obj.tag __callable_raw_634 = Obj.infix_tag) then __call_callee_633 else invalid_arg "Cannot call null") ());
+                                                                                                                  ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("execution" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
+                                                                                                                  let runError = (Hxhx_Stage3RunSupport.runEmittedArtifact (backendId : string) parsedHadCmd (Obj.magic parsedCmdCommands) parsedHadRun (Obj.magic parsedRunArgs) (cwd : string) (Obj.magic emitted) noRun (Obj.magic nekoNdllPaths) (Obj.magic requestOutput) : string) in (
+                                                                                                                    ignore (if runError != Obj.magic (HxRuntime.hx_null) then (
+                                                                                                                      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString runError : string));
+                                                                                                                      let tempResult64 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult64))
+                                                                                                                    ) else ());
+                                                                                                                    0
+                                                                                                                  )
+                                                                                                                )
                                                                                                               )
                                                                                                             )
-                                                                                                          ) else if HxRuntime.tags_has __exn_tags_478 "String" then let e = (Obj.obj __exn_v_477 : string) in (
-                                                                                                            ignore e;
-                                                                                                            (
-                                                                                                              ignore (let __call_callee_472 = closeMacroSession in __call_callee_472 ());
-                                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "output sealing failed: ") ^ HxString.toStdString e : string));
-                                                                                                              let tempResult57 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult57))
-                                                                                                            )
-                                                                                                          ) else if true then let e = (if HxRuntime.tags_has __exn_tags_478 "haxe.Exception" then Obj.obj __exn_v_477 else Obj.magic (Haxe_ValueException.create __exn_v_477 (Obj.magic (HxRuntime.hx_null)) __exn_v_477) : Haxe_Exception.t) in (
-                                                                                                            ignore e;
-                                                                                                            (
-                                                                                                              ignore (let __call_callee_473 = closeMacroSession in __call_callee_473 ());
-                                                                                                              let msg = let __string_part_474 = "output sealing failed: " in let __string_part_475 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_474 ^ __string_part_475 in (
-                                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                                let tempResult58 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult58))
-                                                                                                              )
-                                                                                                            )
-                                                                                                          ) else HxRuntime.hx_throw_typed __exn_v_477 __exn_tags_478
-                                                                                                          | __exn_479 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_479)) : Haxe_io_Error.error) in (
-                                                                                                            ignore e;
-                                                                                                            (
-                                                                                                              ignore (let __call_callee_469 = closeMacroSession in __call_callee_469 ());
-                                                                                                              let msg = let __string_part_470 = "output sealing failed: " in let __string_part_471 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_470 ^ __string_part_471 in (
-                                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                                let tempResult56 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult56))
-                                                                                                              )
-                                                                                                            )
-                                                                                                          ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_479) : string) in (
-                                                                                                            ignore e;
-                                                                                                            (
-                                                                                                              ignore (let __call_callee_472 = closeMacroSession in __call_callee_472 ());
-                                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (("hxhx(stage3): " ^ "output sealing failed: ") ^ HxString.toStdString e : string));
-                                                                                                              let tempResult57 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult57))
-                                                                                                            )
-                                                                                                          ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_479) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_479) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_479)) : Haxe_Exception.t) in (
-                                                                                                            ignore e;
-                                                                                                            (
-                                                                                                              ignore (let __call_callee_473 = closeMacroSession in __call_callee_473 ());
-                                                                                                              let msg = let __string_part_474 = "output sealing failed: " in let __string_part_475 = HxString.toStdString (formatDynamicException (Obj.repr e)) in __string_part_474 ^ __string_part_475 in (
-                                                                                                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString msg : string));
-                                                                                                                let tempResult58 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult58))
-                                                                                                              )
-                                                                                                            )
-                                                                                                          ) else Stdlib.raise (__exn_479));
-                                                                                                        let emitted = Obj.magic (!tempEmitResult1) in (
-                                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("stage3=ok" : string));
-                                                                                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("outDir=" ^ HxString.toStdString outAbs : string));
-                                                                                                          ignore (if (Obj.magic emitted : Backend_EmitResult.t).builtExecutable then ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_481 = "exe=" in let __string_part_482 = HxString.toStdString ((Obj.magic emitted : Backend_EmitResult.t).entryPath) in __string_part_481 ^ __string_part_482 : string)) else ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_483 = "artifact=" in let __string_part_484 = HxString.toStdString ((Obj.magic emitted : Backend_EmitResult.t).entryPath) in __string_part_483 ^ __string_part_484 : string)));
-                                                                                                          ignore (if HxArray.length (Obj.obj (HxAnon.get g "macroClassPaths")) > 0 then ignore (let _g = ref 0 in let _g1 = HxArray.length typedModules in while !_g < _g1 do ignore (let position = let __old_485 = !_g in let __new_486 = HxInt.add __old_485 1 in (
-                                                                                                            ignore (_g := __new_486);
-                                                                                                            __old_485
-                                                                                                          ) in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) (let __string_part_489 = "macro_context_source[" in let __string_part_490 = string_of_int position in let __string_part_491 = "]=" in let __string_part_492 = HxString.toStdString (ParsedModule.getFilePath (Obj.magic (TypedModule.getParsed (Obj.magic (let __array_read_receiver_487 = typedModules in let __array_read_index_488 = position in HxArray.get (Obj.magic __array_read_receiver_487) __array_read_index_488)) ())) ()) in ((__string_part_489 ^ __string_part_490) ^ __string_part_491) ^ __string_part_492 : string)) done) else ());
-                                                                                                          ignore (let __call_callee_493 = closeMacroSession in __call_callee_493 ());
-                                                                                                          ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("execution" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
-                                                                                                          let runError = (Hxhx_Stage3RunSupport.runEmittedArtifact (backendId : string) parsedHadCmd (Obj.magic parsedCmdCommands) parsedHadRun (Obj.magic parsedRunArgs) (cwd : string) (Obj.magic emitted) noRun (Obj.magic nekoNdllPaths) (Obj.magic requestOutput) : string) in (
-                                                                                                            ignore (if runError != Obj.magic (HxRuntime.hx_null) then (
-                                                                                                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic requestOutput) ("hxhx(stage3): " ^ HxString.toStdString runError : string));
-                                                                                                              let tempResult59 = 2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult59))
-                                                                                                            ) else ());
-                                                                                                            0
                                                                                                           )
                                                                                                         )
                                                                                                       )
@@ -1626,146 +1777,146 @@ let runOne = fun args requestContext -> (try let requestOutput = Obj.magic ((Obj
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_494 -> (Obj.obj __ret_494 : int) : int)
+  | HxRuntime.Hx_return __ret_635 -> (Obj.obj __ret_635 : int) : int)
 
 let runRequest = fun args requestContext -> (try (
   ignore (if requestContext == Obj.magic (HxRuntime.hx_null) || Hxhx_CompilationRequestContext.isClosed (Obj.magic requestContext) () then HxType.hx_throw_typed_rtti (Obj.repr "compiler request context must be open") ["Dynamic"] else ());
   ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic requestContext) ("compiler-start" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 130)) else ());
   runOne (Obj.magic args) (Obj.magic requestContext)
 ) with
-  | HxRuntime.Hx_return __ret_495 -> (Obj.obj __ret_495 : int) : int)
+  | HxRuntime.Hx_return __ret_636 -> (Obj.obj __ret_636 : int) : int)
 
 let runWaitStdio = fun baseArgs -> Hxhx_Stage3WaitServer.runWaitStdio (Obj.magic baseArgs) runRequest error
 
 let runWaitSocket = fun mode baseArgs -> Hxhx_Stage3WaitServer.runWaitSocket (mode : string) (Obj.magic baseArgs) runRequest error
 
 let finishRequest = fun code context -> let cleanupSucceeded = Hxhx_CompilationRequestContext.close (Obj.magic context) (code = 0) in let tempResult = ref (0 : int) in (
-  ignore (if code = 0 && not (cleanupSucceeded) then let __assign_496 = 2 in (
-    tempResult := __assign_496;
-    __assign_496
-  ) else let __assign_497 = code in (
-    tempResult := __assign_497;
-    __assign_497
+  ignore (if code = 0 && not (cleanupSucceeded) then let __assign_637 = 2 in (
+    tempResult := __assign_637;
+    __assign_637
+  ) else let __assign_638 = code in (
+    tempResult := __assign_638;
+    __assign_638
   ));
   !tempResult
 )
 
 let run = fun args -> (try let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (try let __assign_503 = Obj.magic (parseWaitMode (Obj.magic args)) in (
-    tempStruct := __assign_503;
-    __assign_503
+  ignore (try let __assign_647 = Obj.magic (parseWaitMode (Obj.magic args)) in (
+    tempStruct := __assign_647;
+    __assign_647
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_499 -> Stdlib.raise (HxRuntime.Hx_return __ret_499)
+    | HxRuntime.Hx_return __ret_640 -> Stdlib.raise (HxRuntime.Hx_return __ret_640)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_500, __exn_tags_501) -> if HxRuntime.tags_has __exn_tags_501 "String" then let e = (Obj.obj __exn_v_500 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_641, __exn_tags_642) -> let __exn_is_value_exn_643 = HxRuntime.tags_has __exn_tags_642 "haxe.ValueException" in let __exn_unwrapped_v_644 = if __exn_is_value_exn_643 then (Obj.obj __exn_v_641 : Haxe_ValueException.t).value else __exn_v_641 in let __exn_unwrapped_tags_645 = if __exn_is_value_exn_643 then HxType.tags_for_value __exn_unwrapped_v_644 else __exn_tags_642 in if HxRuntime.tags_has __exn_unwrapped_tags_645 "String" then let e = (Obj.obj __exn_unwrapped_v_644 : string) in (
       ignore e;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_498 = e in error __call_arg_0_498)))
-    ) else HxRuntime.hx_throw_typed __exn_v_500 __exn_tags_501
-    | __exn_502 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_502) : string) in (
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_639 = e in error __call_arg_0_639)))
+    ) else HxRuntime.hx_throw_typed __exn_v_641 __exn_tags_642
+    | __exn_646 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_646) : string) in (
       ignore e;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_498 = e in error __call_arg_0_498)))
-    ) else Stdlib.raise (__exn_502));
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_639 = e in error __call_arg_0_639)))
+    ) else Stdlib.raise (__exn_646));
   let wait = Obj.magic (!tempStruct) in (
     ignore (if Obj.obj (HxAnon.get wait "waitMode") != Obj.magic (HxRuntime.hx_null) then (
-      ignore (if let __string_eq_left_504 = Obj.obj (HxAnon.get wait "waitMode") in let __string_eq_right_505 = "stdio" in HxString.equals __string_eq_left_504 __string_eq_right_505 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (runWaitStdio (Obj.magic (Obj.obj (HxAnon.get wait "rest")))))) else ());
+      ignore (if let __string_eq_left_648 = Obj.obj (HxAnon.get wait "waitMode") in let __string_eq_right_649 = "stdio" in HxString.equals __string_eq_left_648 __string_eq_right_649 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (runWaitStdio (Obj.magic (Obj.obj (HxAnon.get wait "rest")))))) else ());
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (runWaitSocket (Obj.obj (HxAnon.get wait "waitMode") : string) (Obj.magic (Obj.obj (HxAnon.get wait "rest"))))))
     ) else ());
     let tempStruct1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-      ignore (try let __assign_511 = Obj.magic (parseConnectMode (Obj.magic (Obj.obj (HxAnon.get wait "rest")))) in (
-        tempStruct1 := __assign_511;
-        __assign_511
+      ignore (try let __assign_658 = Obj.magic (parseConnectMode (Obj.magic (Obj.obj (HxAnon.get wait "rest")))) in (
+        tempStruct1 := __assign_658;
+        __assign_658
       ) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_507 -> Stdlib.raise (HxRuntime.Hx_return __ret_507)
+        | HxRuntime.Hx_return __ret_651 -> Stdlib.raise (HxRuntime.Hx_return __ret_651)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_508, __exn_tags_509) -> if HxRuntime.tags_has __exn_tags_509 "String" then let e = (Obj.obj __exn_v_508 : string) in (
+        | HxRuntime.Hx_exception (__exn_v_652, __exn_tags_653) -> let __exn_is_value_exn_654 = HxRuntime.tags_has __exn_tags_653 "haxe.ValueException" in let __exn_unwrapped_v_655 = if __exn_is_value_exn_654 then (Obj.obj __exn_v_652 : Haxe_ValueException.t).value else __exn_v_652 in let __exn_unwrapped_tags_656 = if __exn_is_value_exn_654 then HxType.tags_for_value __exn_unwrapped_v_655 else __exn_tags_653 in if HxRuntime.tags_has __exn_unwrapped_tags_656 "String" then let e = (Obj.obj __exn_unwrapped_v_655 : string) in (
           ignore e;
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_506 = e in error __call_arg_0_506)))
-        ) else HxRuntime.hx_throw_typed __exn_v_508 __exn_tags_509
-        | __exn_510 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_510) : string) in (
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_650 = e in error __call_arg_0_650)))
+        ) else HxRuntime.hx_throw_typed __exn_v_652 __exn_tags_653
+        | __exn_657 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_657) : string) in (
           ignore e;
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_506 = e in error __call_arg_0_506)))
-        ) else Stdlib.raise (__exn_510));
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_650 = e in error __call_arg_0_650)))
+        ) else Stdlib.raise (__exn_657));
       let connect = Obj.magic (!tempStruct1) in (
         ignore (if Obj.obj (HxAnon.get connect "connectMode") != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (runConnect (Obj.obj (HxAnon.get connect "connectMode") : string) (Obj.magic (Obj.obj (HxAnon.get connect "rest")))))) else ());
         let tempStruct2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-          ignore (try let __assign_517 = Obj.magic (parseGlobalStage3Flags (Obj.magic (Obj.obj (HxAnon.get connect "rest")))) in (
-            tempStruct2 := __assign_517;
-            __assign_517
+          ignore (try let __assign_667 = Obj.magic (parseGlobalStage3Flags (Obj.magic (Obj.obj (HxAnon.get connect "rest")))) in (
+            tempStruct2 := __assign_667;
+            __assign_667
           ) with
             | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
             | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-            | HxRuntime.Hx_return __ret_513 -> Stdlib.raise (HxRuntime.Hx_return __ret_513)
+            | HxRuntime.Hx_return __ret_660 -> Stdlib.raise (HxRuntime.Hx_return __ret_660)
             | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-            | HxRuntime.Hx_exception (__exn_v_514, __exn_tags_515) -> if HxRuntime.tags_has __exn_tags_515 "String" then let e = (Obj.obj __exn_v_514 : string) in (
+            | HxRuntime.Hx_exception (__exn_v_661, __exn_tags_662) -> let __exn_is_value_exn_663 = HxRuntime.tags_has __exn_tags_662 "haxe.ValueException" in let __exn_unwrapped_v_664 = if __exn_is_value_exn_663 then (Obj.obj __exn_v_661 : Haxe_ValueException.t).value else __exn_v_661 in let __exn_unwrapped_tags_665 = if __exn_is_value_exn_663 then HxType.tags_for_value __exn_unwrapped_v_664 else __exn_tags_662 in if HxRuntime.tags_has __exn_unwrapped_tags_665 "String" then let e = (Obj.obj __exn_unwrapped_v_664 : string) in (
               ignore e;
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_512 = e in error __call_arg_0_512)))
-            ) else HxRuntime.hx_throw_typed __exn_v_514 __exn_tags_515
-            | __exn_516 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_516) : string) in (
+              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_659 = e in error __call_arg_0_659)))
+            ) else HxRuntime.hx_throw_typed __exn_v_661 __exn_tags_662
+            | __exn_666 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_666) : string) in (
               ignore e;
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_512 = e in error __call_arg_0_512)))
-            ) else Stdlib.raise (__exn_516));
+              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_659 = e in error __call_arg_0_659)))
+            ) else Stdlib.raise (__exn_666));
           let global = Obj.magic (!tempStruct2) in let units = Obj.magic (Hxhx_Hxml.expandArgsToUnits (Obj.magic (Obj.obj (HxAnon.get global "rest")))) in (
-            ignore (if units == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_518 = "failed to expand .hxml args (multi-unit)" in error __call_arg_0_518))) else ());
+            ignore (if units == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_668 = "failed to expand .hxml args (multi-unit)" in error __call_arg_0_668))) else ());
             ignore (if HxArray.length units <= 1 then let context = Obj.magic (Hxhx_CompilationRequestContext.direct ()) in (
               ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "serverReport") then ignore (Hxhx_CompilationRequestContext.enableBaselineReport (Obj.magic context) ()) else ());
               let code = runRequest (Obj.magic (Obj.obj (HxAnon.get connect "rest"))) (Obj.magic context) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finishRequest code (Obj.magic context))))
             ) else ());
             let _g = ref 0 in let _g1 = HxArray.length units in (
-              ignore (while !_g < _g1 do try ignore (let idx = let __old_519 = !_g in let __new_520 = HxInt.add __old_519 1 in (
-                ignore (_g := __new_520);
-                __old_519
-              ) in let u = Obj.magic (let __array_read_receiver_521 = units in let __array_read_index_522 = idx in HxArray.get (Obj.magic __array_read_receiver_521) __array_read_index_522) in (
-                ignore (if (let __string_eq_left_523 = Obj.obj (HxAnon.get global "backendId") in let __string_eq_right_524 = "js-native" in HxString.equals __string_eq_left_523 __string_eq_right_524) && Hxhx_CliRouting.isJsNativeHelperUnit (Obj.magic u) then ignore (let v = Obj.repr (let __string_part_525 = "hxhx(stage3): unit_skipped idx=" in let __string_part_526 = string_of_int idx in let __string_part_527 = " reason=js_native_neko_cmd_helper args=" in let __string_part_528 = HxString.toStdString (Hxhx_Stage3Args.summarizeArgs (Obj.magic u)) in ((__string_part_525 ^ __string_part_526) ^ __string_part_527) ^ __string_part_528) in let value = v in (
+              ignore (while !_g < _g1 do try ignore (let idx = let __old_669 = !_g in let __new_670 = HxInt.add __old_669 1 in (
+                ignore (_g := __new_670);
+                __old_669
+              ) in let u = Obj.magic (let __array_read_receiver_671 = units in let __array_read_index_672 = idx in HxArray.get (Obj.magic __array_read_receiver_671) __array_read_index_672) in (
+                ignore (if (let __string_eq_left_673 = Obj.obj (HxAnon.get global "backendId") in let __string_eq_right_674 = "js-native" in HxString.equals __string_eq_left_673 __string_eq_right_674) && Hxhx_CliRouting.isJsNativeHelperUnit (Obj.magic u) then ignore (let v = Obj.repr (let __string_part_675 = "hxhx(stage3): unit_skipped idx=" in let __string_part_676 = string_of_int idx in let __string_part_677 = " reason=js_native_neko_cmd_helper args=" in let __string_part_678 = HxString.toStdString (Hxhx_Stage3Args.summarizeArgs (Obj.magic u)) in ((__string_part_675 ^ __string_part_676) ^ __string_part_677) ^ __string_part_678) in let value = v in (
                   ignore (HxSys.printlnValue value);
                   Stdlib.raise (HxRuntime.Hx_continue)
                 )) else ());
                 let unitArgs = Obj.magic (HxArray.create ()) in (
-                  ignore (if Obj.obj (HxAnon.get global "backendId") != HxString.hx_null_string && (let __string_receiver_529 = Obj.obj (HxAnon.get global "backendId") in HxString.length __string_receiver_529) > 0 then ignore ((
-                    ignore (let __array_receiver_530 = Obj.magic unitArgs in let __array_arg_0_531 = ("--hxhx-backend" : string) in HxArray.push __array_receiver_530 __array_arg_0_531);
-                    let __array_receiver_532 = Obj.magic unitArgs in let __array_arg_0_533 = (Obj.obj (HxAnon.get global "backendId") : string) in HxArray.push __array_receiver_532 __array_arg_0_533
+                  ignore (if Obj.obj (HxAnon.get global "backendId") != HxString.hx_null_string && (let __string_receiver_679 = Obj.obj (HxAnon.get global "backendId") in HxString.length __string_receiver_679) > 0 then ignore ((
+                    ignore (let __array_receiver_680 = Obj.magic unitArgs in let __array_arg_0_681 = ("--hxhx-backend" : string) in HxArray.push __array_receiver_680 __array_arg_0_681);
+                    let __array_receiver_682 = Obj.magic unitArgs in let __array_arg_0_683 = (Obj.obj (HxAnon.get global "backendId") : string) in HxArray.push __array_receiver_682 __array_arg_0_683
                   )) else ());
-                  ignore (if Obj.obj (HxAnon.get global "macroRuntimeMode") != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_534 = Obj.obj (HxAnon.get global "macroRuntimeMode") in HxString.length __string_receiver_534) > 0 then ignore ((
-                    ignore (let __array_receiver_535 = Obj.magic unitArgs in let __array_arg_0_536 = ("--hxhx-macro-runtime" : string) in HxArray.push __array_receiver_535 __array_arg_0_536);
-                    let __array_receiver_537 = Obj.magic unitArgs in let __array_arg_0_538 = (Obj.obj (HxAnon.get global "macroRuntimeMode") : string) in HxArray.push __array_receiver_537 __array_arg_0_538
+                  ignore (if Obj.obj (HxAnon.get global "macroRuntimeMode") != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_684 = Obj.obj (HxAnon.get global "macroRuntimeMode") in HxString.length __string_receiver_684) > 0 then ignore ((
+                    ignore (let __array_receiver_685 = Obj.magic unitArgs in let __array_arg_0_686 = ("--hxhx-macro-runtime" : string) in HxArray.push __array_receiver_685 __array_arg_0_686);
+                    let __array_receiver_687 = Obj.magic unitArgs in let __array_arg_0_688 = (Obj.obj (HxAnon.get global "macroRuntimeMode") : string) in HxArray.push __array_receiver_687 __array_arg_0_688
                   )) else ());
                   let _g2 = ref 0 in let _g3 = Obj.magic (Obj.obj (HxAnon.get global "customizations")) in (
-                    ignore (while !_g2 < HxArray.length _g3 do ignore (let customization = (let __array_read_receiver_539 = _g3 in let __array_read_index_540 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_539) __array_read_index_540 : string) in (
-                      ignore (let __old_541 = !_g2 in let __new_542 = HxInt.add __old_541 1 in (
-                        ignore (_g2 := __new_542);
-                        __new_542
+                    ignore (while !_g2 < HxArray.length _g3 do ignore (let customization = (let __array_read_receiver_689 = _g3 in let __array_read_index_690 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_689) __array_read_index_690 : string) in (
+                      ignore (let __old_691 = !_g2 in let __new_692 = HxInt.add __old_691 1 in (
+                        ignore (_g2 := __new_692);
+                        __new_692
                       ));
-                      ignore (let __array_receiver_543 = Obj.magic unitArgs in let __array_arg_0_544 = ("--hxhx-customization" : string) in HxArray.push __array_receiver_543 __array_arg_0_544);
-                      let __array_receiver_545 = Obj.magic unitArgs in let __array_arg_0_546 = (customization : string) in HxArray.push __array_receiver_545 __array_arg_0_546
+                      ignore (let __array_receiver_693 = Obj.magic unitArgs in let __array_arg_0_694 = ("--hxhx-customization" : string) in HxArray.push __array_receiver_693 __array_arg_0_694);
+                      let __array_receiver_695 = Obj.magic unitArgs in let __array_arg_0_696 = (customization : string) in HxArray.push __array_receiver_695 __array_arg_0_696
                     )) done);
-                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "typeOnly") then ignore (let __array_receiver_547 = Obj.magic unitArgs in let __array_arg_0_548 = ("--hxhx-type-only" : string) in HxArray.push __array_receiver_547 __array_arg_0_548) else ());
-                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "noEmit") then ignore (let __array_receiver_549 = Obj.magic unitArgs in let __array_arg_0_550 = ("--hxhx-no-emit" : string) in HxArray.push __array_receiver_549 __array_arg_0_550) else ());
-                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "noRun") then ignore (let __array_receiver_551 = Obj.magic unitArgs in let __array_arg_0_552 = ("--hxhx-no-run" : string) in HxArray.push __array_receiver_551 __array_arg_0_552) else ());
-                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "serverReport") then ignore (let __array_receiver_553 = Obj.magic unitArgs in let __array_arg_0_554 = ("--hxhx-server-report" : string) in HxArray.push __array_receiver_553 __array_arg_0_554) else ());
-                    ignore (if Obj.obj (HxAnon.get global "outDir") != HxString.hx_null_string && (let __string_receiver_555 = Obj.obj (HxAnon.get global "outDir") in HxString.length __string_receiver_555) > 0 && not (hasFlag (Obj.magic u) ("--hxhx-out" : string)) then ignore ((
-                      ignore (let __array_receiver_556 = Obj.magic unitArgs in let __array_arg_0_557 = ("--hxhx-out" : string) in HxArray.push __array_receiver_556 __array_arg_0_557);
-                      let __array_receiver_558 = Obj.magic unitArgs in let __array_arg_0_559 = (let __string_part_560 = HxString.toStdString (Obj.obj (HxAnon.get global "outDir")) in let __string_part_561 = "_u" in let __string_part_562 = string_of_int idx in (__string_part_560 ^ __string_part_561) ^ __string_part_562 : string) in HxArray.push __array_receiver_558 __array_arg_0_559
+                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "typeOnly") then ignore (let __array_receiver_697 = Obj.magic unitArgs in let __array_arg_0_698 = ("--hxhx-type-only" : string) in HxArray.push __array_receiver_697 __array_arg_0_698) else ());
+                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "noEmit") then ignore (let __array_receiver_699 = Obj.magic unitArgs in let __array_arg_0_700 = ("--hxhx-no-emit" : string) in HxArray.push __array_receiver_699 __array_arg_0_700) else ());
+                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "noRun") then ignore (let __array_receiver_701 = Obj.magic unitArgs in let __array_arg_0_702 = ("--hxhx-no-run" : string) in HxArray.push __array_receiver_701 __array_arg_0_702) else ());
+                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "serverReport") then ignore (let __array_receiver_703 = Obj.magic unitArgs in let __array_arg_0_704 = ("--hxhx-server-report" : string) in HxArray.push __array_receiver_703 __array_arg_0_704) else ());
+                    ignore (if Obj.obj (HxAnon.get global "outDir") != HxString.hx_null_string && (let __string_receiver_705 = Obj.obj (HxAnon.get global "outDir") in HxString.length __string_receiver_705) > 0 && not (hasFlag (Obj.magic u) ("--hxhx-out" : string)) then ignore ((
+                      ignore (let __array_receiver_706 = Obj.magic unitArgs in let __array_arg_0_707 = ("--hxhx-out" : string) in HxArray.push __array_receiver_706 __array_arg_0_707);
+                      let __array_receiver_708 = Obj.magic unitArgs in let __array_arg_0_709 = (let __string_part_710 = HxString.toStdString (Obj.obj (HxAnon.get global "outDir")) in let __string_part_711 = "_u" in let __string_part_712 = string_of_int idx in (__string_part_710 ^ __string_part_711) ^ __string_part_712 : string) in HxArray.push __array_receiver_708 __array_arg_0_709
                     )) else ());
                     let _g2 = ref 0 in (
-                      ignore (while !_g2 < HxArray.length u do ignore (let a = (let __array_read_receiver_563 = u in let __array_read_index_564 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_563) __array_read_index_564 : string) in (
-                        ignore (let __old_565 = !_g2 in let __new_566 = HxInt.add __old_565 1 in (
-                          ignore (_g2 := __new_566);
-                          __new_566
+                      ignore (while !_g2 < HxArray.length u do ignore (let a = (let __array_read_receiver_713 = u in let __array_read_index_714 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_713) __array_read_index_714 : string) in (
+                        ignore (let __old_715 = !_g2 in let __new_716 = HxInt.add __old_715 1 in (
+                          ignore (_g2 := __new_716);
+                          __new_716
                         ));
-                        let __array_receiver_567 = Obj.magic unitArgs in let __array_arg_0_568 = (a : string) in HxArray.push __array_receiver_567 __array_arg_0_568
+                        let __array_receiver_717 = Obj.magic unitArgs in let __array_arg_0_718 = (a : string) in HxArray.push __array_receiver_717 __array_arg_0_718
                       )) done);
-                      ignore (if let __string_eq_left_569 = HxSys.getEnv ("HXHX_TRACE_UNITS" : string) in let __string_eq_right_570 = "1" in HxString.equals __string_eq_left_569 __string_eq_right_570 then ignore (let main = (Hxhx_Stage3Args.findFlagValue (Obj.magic u) ("-main" : string) ("--main" : string) : string) in let cp = Obj.magic (Hxhx_Stage3Args.findManyFlagValues (Obj.magic u) ("-cp" : string) ("--class-path" : string) ("-p" : string)) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-                        ignore (if main == Obj.magic (HxRuntime.hx_null) then let __assign_571 = Obj.magic ("<none>" : string) in (
-                          tempMaybeString := __assign_571;
-                          __assign_571
-                        ) else let __assign_572 = Obj.magic (main : string) in (
-                          tempMaybeString := __assign_572;
-                          __assign_572
+                      ignore (if let __string_eq_left_719 = HxSys.getEnv ("HXHX_TRACE_UNITS" : string) in let __string_eq_right_720 = "1" in HxString.equals __string_eq_left_719 __string_eq_right_720 then ignore (let main = (Hxhx_Stage3Args.findFlagValue (Obj.magic u) ("-main" : string) ("--main" : string) : string) in let cp = Obj.magic (Hxhx_Stage3Args.findManyFlagValues (Obj.magic u) ("-cp" : string) ("--class-path" : string) ("-p" : string)) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+                        ignore (if main == Obj.magic (HxRuntime.hx_null) then let __assign_721 = Obj.magic ("<none>" : string) in (
+                          tempMaybeString := __assign_721;
+                          __assign_721
+                        ) else let __assign_722 = Obj.magic (main : string) in (
+                          tempMaybeString := __assign_722;
+                          __assign_722
                         ));
-                        let v = Obj.repr (let __string_part_573 = "hxhx(stage3): unit_begin idx=" in let __string_part_574 = string_of_int idx in let __string_part_575 = " main=" in let __string_part_576 = HxString.toStdString (!tempMaybeString) in let __string_part_577 = " cp=" in let __string_part_578 = HxString.toStdString (HxArray.join cp "," (fun x -> x)) in let __string_part_579 = " args=" in let __string_part_580 = HxString.toStdString (Hxhx_Stage3Args.summarizeArgs (Obj.magic u)) in ((((((__string_part_573 ^ __string_part_574) ^ __string_part_575) ^ __string_part_576) ^ __string_part_577) ^ __string_part_578) ^ __string_part_579) ^ __string_part_580) in let value = v in HxSys.printlnValue value
+                        let v = Obj.repr (let __string_part_723 = "hxhx(stage3): unit_begin idx=" in let __string_part_724 = string_of_int idx in let __string_part_725 = " main=" in let __string_part_726 = HxString.toStdString (!tempMaybeString) in let __string_part_727 = " cp=" in let __string_part_728 = HxString.toStdString (HxArray.join cp "," (HxString.toStdString)) in let __string_part_729 = " args=" in let __string_part_730 = HxString.toStdString (Hxhx_Stage3Args.summarizeArgs (Obj.magic u)) in ((((((__string_part_723 ^ __string_part_724) ^ __string_part_725) ^ __string_part_726) ^ __string_part_727) ^ __string_part_728) ^ __string_part_729) ^ __string_part_730) in let value = v in HxSys.printlnValue value
                       )) else ());
                       let context = Obj.magic (Hxhx_CompilationRequestContext.direct ()) in (
                         ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get global "serverReport") then ignore (Hxhx_CompilationRequestContext.enableBaselineReport (Obj.magic context) ()) else ());
@@ -1784,4 +1935,4 @@ let run = fun args -> (try let tempStruct = ref (Obj.magic (HxRuntime.hx_null) :
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_581 -> (Obj.obj __ret_581 : int) : int)
+  | HxRuntime.Hx_return __ret_731 -> (Obj.obj __ret_731 : int) : int)
