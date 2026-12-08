@@ -10,21 +10,21 @@ let render = fun program source -> let visiting = Obj.magic (HxMap.create_string
     ignore (if Backend_cpp_CppManagedClassValueType.selects (Obj.magic program) (Obj.magic hx_type) || Backend_cpp_CppManagedEnumValueType.selects (Obj.magic program) (Obj.magic hx_type) || Backend_cpp_CppManagedEnumValueType.selectsInstanceView (Obj.magic program) (Obj.magic hx_type) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "hxhx::managed::Value{}")) else ());
     let tempResult = ref (HxString.hx_null_string : string) in (
       ignore (let _g = (TyType.getSemanticKey (Obj.magic hx_type) () : string) in match _g with
-        | "primitive:Bool" -> let __assign_7 = ("hxhx::managed::Value::boolean(false)" : string) in (
-          tempResult := __assign_7;
-          __assign_7
-        )
-        | "primitive:Float" -> let __assign_8 = ("hxhx::managed::Value::floating(0.0)" : string) in (
-          tempResult := __assign_8;
-          __assign_8
-        )
-        | "primitive:Int" -> let __assign_9 = ("hxhx::managed::Value::integer(0)" : string) in (
-          tempResult := __assign_9;
-          __assign_9
-        )
-        | "primitive:String" -> let __assign_10 = ("hxhx::managed::Value{}" : string) in (
+        | "primitive:Bool" -> let __assign_10 = ("hxhx::managed::Value::boolean(false)" : string) in (
           tempResult := __assign_10;
           __assign_10
+        )
+        | "primitive:Float" -> let __assign_11 = ("hxhx::managed::Value::floating(0.0)" : string) in (
+          tempResult := __assign_11;
+          __assign_11
+        )
+        | "primitive:Int" -> let __assign_12 = ("hxhx::managed::Value::integer(0)" : string) in (
+          tempResult := __assign_12;
+          __assign_12
+        )
+        | "primitive:String" -> let __assign_13 = ("hxhx::managed::Value{}" : string) in (
+          tempResult := __assign_13;
+          __assign_13
         )
         | _ -> if TyType.isDynamic (Obj.magic hx_type) () || TyType.isNullable (Obj.magic hx_type) () || TyType.isAnonymous (Obj.magic hx_type) () || TyType.isFunction (Obj.magic hx_type) () then let __assign_2 = ("hxhx::managed::Value{}" : string) in (
           tempResult := __assign_2;
@@ -37,20 +37,20 @@ let render = fun program source -> let visiting = Obj.magic (HxMap.create_string
           | TypedBackendClassSemanticFacts.AbstractValue _p0 -> let _g3 = Obj.magic _p0 in let underlying = Obj.magic _g3 in (
             ignore (if HxMap.exists_string (Obj.magic visiting) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr ("managed static default contains a cyclic abstract representation: " ^ HxString.toStdString identity)) ["Dynamic"] else ());
             ignore (HxMap.set_string (Obj.magic visiting) (identity : string) true);
-            let bindings = Obj.magic (TyTypeSubstitution.bind (Obj.magic (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ())) (Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ())) (identity : string)) in let result = ((!select) (Obj.magic (TyTypeSubstitution.apply (Obj.magic underlying) (Obj.magic bindings))) : string) in (
+            let bindings = Obj.magic (TyTypeSubstitution.bind (Obj.magic (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ())) (Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ())) (identity : string)) in let result = (let __typed_function_4 = !select in let __typed_argument_5 = Obj.magic (TyTypeSubstitution.apply (Obj.magic underlying) (Obj.magic bindings)) in (let __callable_raw_6 = Obj.repr __typed_function_4 in if Obj.is_block __callable_raw_6 && (Obj.tag __callable_raw_6 = Obj.closure_tag || Obj.tag __callable_raw_6 = Obj.infix_tag) then __typed_function_4 else invalid_arg "Cannot call null") __typed_argument_5 : string) in (
               ignore (HxMap.remove_string (Obj.magic visiting) (identity : string));
-              let __assign_4 = (result : string) in (
-                tempResult := __assign_4;
-                __assign_4
+              let __assign_7 = (result : string) in (
+                tempResult := __assign_7;
+                __assign_7
               )
             )
-          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_5 = "managed static default requires an explicit type contract: " in let __string_part_6 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in __string_part_5 ^ __string_part_6)) ["Dynamic"]);
+          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_8 = "managed static default requires an explicit type contract: " in let __string_part_9 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in __string_part_8 ^ __string_part_9)) ["Dynamic"]);
       !tempResult
     )
   ) with
-    | HxRuntime.Hx_return __ret_11 -> (Obj.obj __ret_11 : string) : string)) in (
+    | HxRuntime.Hx_return __ret_14 -> (Obj.obj __ret_14 : string) : string)) in (
     select := __assign_1;
     __assign_1
   ));
-  (!select) (Obj.magic source)
+  let __typed_function_15 = !select in let __typed_argument_16 = Obj.magic source in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16
 )

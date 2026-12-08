@@ -405,7 +405,7 @@ let selectBackend = fun backendId providerDefines output -> (
         let backendCaps = Obj.obj (HxAnon.get selected "capabilities") in let __anon_174 = HxAnon.create () in (
           ignore (HxAnon.set __anon_174 "backend" (Obj.repr backend));
           ignore (HxAnon.set __anon_174 "descriptor" selected);
-          ignore (HxAnon.set __anon_174 "retainNativeCall" (Obj.repr (retainNativeCall selected)));
+          ignore (HxAnon.set __anon_174 "retainNativeCall" (retainNativeCall selected));
           ignore (HxAnon.set __anon_174 "supportsCustomOutputFile" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsCustomOutputFile") = true)));
           ignore (HxAnon.set __anon_174 "supportsBuildExecutable" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get backendCaps "supportsBuildExecutable") = true)));
           __anon_174

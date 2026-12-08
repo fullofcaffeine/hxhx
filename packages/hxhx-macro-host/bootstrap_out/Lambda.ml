@@ -13,14 +13,14 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "Lambda"
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "Lambda" } : t)
 
-let exists = fun it f -> (try let x = (Obj.obj (HxAnon.get it "iterator") : unit -> _) () in (
-  ignore (while let __iterator_receiver_1 = x in HxIterator.hasNext __iterator_receiver_1 do ignore (let x2 = let __iterator_receiver_2 = x in HxIterator.next __iterator_receiver_2 in if f x2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()) done);
+let exists = fun it f -> (try let x = let __typed_function_1 = (Obj.obj (HxAnon.get it "iterator") : unit -> _) in let __typed_argument_2 = () in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2 in (
+  ignore (while let __iterator_receiver_4 = x in HxIterator.hasNext __iterator_receiver_4 do ignore (let x2 = let __iterator_receiver_5 = x in HxIterator.next __iterator_receiver_5 in if let __typed_function_6 = f in let __typed_argument_7 = x2 in (let __callable_raw_8 = Obj.repr __typed_function_6 in if Obj.is_block __callable_raw_8 && (Obj.tag __callable_raw_8 = Obj.closure_tag || Obj.tag __callable_raw_8 = Obj.infix_tag) then __typed_function_6 else invalid_arg "Cannot call null") __typed_argument_7 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_3 -> (Obj.obj __ret_3 : bool) : bool)
+  | HxRuntime.Hx_return __ret_9 -> (Obj.obj __ret_9 : bool) : bool)
 
-let find = fun it f -> (try let v = (Obj.obj (HxAnon.get it "iterator") : unit -> _) () in (
-  ignore (while let __iterator_receiver_4 = v in HxIterator.hasNext __iterator_receiver_4 do ignore (let v2 = let __iterator_receiver_5 = v in HxIterator.next __iterator_receiver_5 in if f v2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr v2)) else ()) done);
+let find = fun it f -> (try let v = let __typed_function_10 = (Obj.obj (HxAnon.get it "iterator") : unit -> _) in let __typed_argument_11 = () in (let __callable_raw_12 = Obj.repr __typed_function_10 in if Obj.is_block __callable_raw_12 && (Obj.tag __callable_raw_12 = Obj.closure_tag || Obj.tag __callable_raw_12 = Obj.infix_tag) then __typed_function_10 else invalid_arg "Cannot call null") __typed_argument_11 in (
+  ignore (while let __iterator_receiver_13 = v in HxIterator.hasNext __iterator_receiver_13 do ignore (let v2 = let __iterator_receiver_14 = v in HxIterator.next __iterator_receiver_14 in if let __typed_function_15 = f in let __typed_argument_16 = v2 in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr v2)) else ()) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_6 -> (Obj.obj __ret_6 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : Obj.t) : Obj.t)

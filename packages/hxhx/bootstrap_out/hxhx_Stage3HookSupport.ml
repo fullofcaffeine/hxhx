@@ -18,24 +18,42 @@ let runHookPhase = fun session phase hookIds output -> (try let _g = ref 0 in le
     ignore (_g := __new_2);
     __old_1
   ) in (
-    ignore (try ignore (let __method_receiver_7 = session in let __method_callable_8 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_7) "runHook" "method-dispatch:757fbc78f91aa12c8bb35436f58da126fcc36e72ec865ee275ead6a8b511cce5") : string -> int -> unit) in let __method_argument_9 = (phase : string) in let __method_argument_10 = let __array_read_receiver_11 = hookIds in let __array_read_index_12 = i in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12 in __method_callable_8 __method_argument_9 __method_argument_10) with
+    ignore (try ignore (let __method_receiver_18 = session in let __method_callable_19 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_18) "runHook" "method-dispatch:757fbc78f91aa12c8bb35436f58da126fcc36e72ec865ee275ead6a8b511cce5") : string -> int -> unit) in let __method_argument_20 = (phase : string) in let __method_argument_21 = let __array_read_receiver_22 = hookIds in let __array_read_index_23 = i in HxArray.get_int (Obj.magic __array_read_receiver_22) __array_read_index_23 in __method_callable_19 __method_argument_20 __method_argument_21) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_3 -> Stdlib.raise (HxRuntime.Hx_return __ret_3)
+      | HxRuntime.Hx_return __ret_14 -> Stdlib.raise (HxRuntime.Hx_return __ret_14)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_4, __exn_tags_5) -> if HxRuntime.tags_has __exn_tags_5 "String" then let e = (Obj.obj __exn_v_4 : string) in (
+      | HxRuntime.Hx_exception (__exn_v_15, __exn_tags_16) -> if HxRuntime.tags_has __exn_tags_16 "TyperError" then let e = (Obj.obj __exn_v_15 : TyperError.t) in (
+        ignore e;
+        let msg = (TyperError.getMessage (Obj.magic e) () : string) in (
+          ignore (if let __call_arg_0_3 = msg in let __call_arg_1_4 = "__HXHX_RAW_DIAGNOSTIC__:" in StringTools.startsWith __call_arg_0_3 __call_arg_1_4 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_5 = msg in let __string_argument_0_6 = let __string_receiver_7 = "__HXHX_RAW_DIAGNOSTIC__:" in HxString.length __string_receiver_7 in HxString.substr __string_receiver_5 __string_argument_0_6 (-1)))) else ());
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_8 = HxString.toStdString phase in let __string_part_9 = " hook failed: " in let __string_part_10 = HxString.toStdString (TyperError.toString (Obj.magic e) ()) in (__string_part_8 ^ __string_part_9) ^ __string_part_10)))
+        )
+      ) else if HxRuntime.tags_has __exn_tags_16 "String" then let e = (Obj.obj __exn_v_15 : string) in (
         ignore e;
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((HxString.toStdString phase ^ " hook failed: ") ^ HxString.toStdString e)))
-      ) else HxRuntime.hx_throw_typed __exn_v_4 __exn_tags_5
-      | __exn_6 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_6) : string) in (
+      ) else if true then let e = (if HxRuntime.tags_has __exn_tags_16 "haxe.Exception" then Obj.obj __exn_v_15 else Obj.magic (Haxe_ValueException.create __exn_v_15 (Obj.magic (HxRuntime.hx_null)) __exn_v_15) : Haxe_Exception.t) in (
+        ignore e;
+        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_11 = HxString.toStdString phase in let __string_part_12 = " hook failed: " in let __string_part_13 = HxString.toStdString ((Obj.magic e : Haxe_Exception.t).get_message (Obj.magic e) ()) in (__string_part_11 ^ __string_part_12) ^ __string_part_13)))
+      ) else HxRuntime.hx_throw_typed __exn_v_15 __exn_tags_16
+      | __exn_17 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let e = (Obj.obj (Obj.repr __exn_17) : TyperError.t) in (
+        ignore e;
+        let msg = (TyperError.getMessage (Obj.magic e) () : string) in (
+          ignore (if let __call_arg_0_3 = msg in let __call_arg_1_4 = "__HXHX_RAW_DIAGNOSTIC__:" in StringTools.startsWith __call_arg_0_3 __call_arg_1_4 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_5 = msg in let __string_argument_0_6 = let __string_receiver_7 = "__HXHX_RAW_DIAGNOSTIC__:" in HxString.length __string_receiver_7 in HxString.substr __string_receiver_5 __string_argument_0_6 (-1)))) else ());
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_8 = HxString.toStdString phase in let __string_part_9 = " hook failed: " in let __string_part_10 = HxString.toStdString (TyperError.toString (Obj.magic e) ()) in (__string_part_8 ^ __string_part_9) ^ __string_part_10)))
+        )
+      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_17) : string) in (
         ignore e;
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((HxString.toStdString phase ^ " hook failed: ") ^ HxString.toStdString e)))
-      ) else Stdlib.raise (__exn_6));
+      ) else if true then let e = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_17) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_17) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_17)) : Haxe_Exception.t) in (
+        ignore e;
+        Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_11 = HxString.toStdString phase in let __string_part_12 = " hook failed: " in let __string_part_13 = HxString.toStdString ((Obj.magic e : Haxe_Exception.t).get_message (Obj.magic e) ()) in (__string_part_11 ^ __string_part_12) ^ __string_part_13)))
+      ) else Stdlib.raise (__exn_17));
     Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) (((("hook_" ^ HxString.toStdString phase) ^ "[") ^ string_of_int i) ^ "]=ok" : string)
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_13 -> (Obj.obj __ret_13 : string) : string)
+  | HxRuntime.Hx_return __ret_24 -> (Obj.obj __ret_24 : string) : string)
 
 let runStandardMacroHooks = fun session output -> (try (
   ignore (if session == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
@@ -47,4 +65,4 @@ let runStandardMacroHooks = fun session output -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_14 -> (Obj.obj __ret_14 : string) : string)
+  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : string) : string)

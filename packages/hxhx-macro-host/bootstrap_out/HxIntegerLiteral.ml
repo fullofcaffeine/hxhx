@@ -50,18 +50,18 @@ let decimal = fun (digits : string) -> (try Obj.repr ((
   | HxRuntime.Hx_return __ret_21 -> (__ret_21 : Obj.t) : Obj.t)
 
 let hexDigit = fun (code : int) -> (let tempResult = ref (0 : int) in (
-  ignore (if code >= 48 && code <= 57 then let __assign_45 = HxInt.sub code 48 in (
-    tempResult := __assign_45;
-    __assign_45
-  ) else if code >= 97 && code <= 102 then let __assign_46 = HxInt.add (HxInt.sub code 97) 10 in (
+  ignore (if code >= 48 && code <= 57 then let __assign_46 = HxInt.sub code 48 in (
     tempResult := __assign_46;
     __assign_46
-  ) else if code >= 65 && code <= 70 then let __assign_47 = HxInt.add (HxInt.sub code 65) 10 in (
+  ) else if code >= 97 && code <= 102 then let __assign_47 = HxInt.add (HxInt.sub code 97) 10 in (
     tempResult := __assign_47;
     __assign_47
-  ) else let __assign_48 = -1 in (
+  ) else if code >= 65 && code <= 70 then let __assign_48 = HxInt.add (HxInt.sub code 65) 10 in (
     tempResult := __assign_48;
     __assign_48
+  ) else let __assign_49 = -1 in (
+    tempResult := __assign_49;
+    __assign_49
   ));
   !tempResult
 ) : int)
@@ -72,14 +72,14 @@ let hexadecimal = fun (text : string) -> (try Obj.repr (let significant = (let _
     ignore (while !_g < _g1 do ignore (let index = let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
       ignore (_g := __new_39);
       __old_38
-    ) in let digit = let __call_arg_0_40 = HxRuntime.nullable_int_unwrap (let __string_receiver_41 = significant in let __string_argument_0_42 = index in HxString.charCodeAt __string_receiver_41 __string_argument_0_42) in hexDigit __call_arg_0_40 in (
+    ) in let digit = let __call_arg_0_40 = let __nullable_int_43 = let __string_receiver_41 = significant in let __string_argument_0_42 = index in HxString.charCodeAt __string_receiver_41 __string_argument_0_42 in if __nullable_int_43 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_43 in hexDigit __call_arg_0_40 in (
       ignore (if digit < 0 then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
-      let __assign_43 = HxInt.logor (HxInt.shl (!value) 4) digit in (
-        value := __assign_43;
-        __assign_43
+      let __assign_44 = HxInt.logor (HxInt.shl (!value) 4) digit in (
+        value := __assign_44;
+        __assign_44
       )
     )) done);
     !value
   )
 )) with
-  | HxRuntime.Hx_return __ret_44 -> (__ret_44 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_45 -> (__ret_45 : Obj.t) : Obj.t)

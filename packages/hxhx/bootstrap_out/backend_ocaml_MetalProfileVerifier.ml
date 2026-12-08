@@ -29,7 +29,7 @@ let reflectionCallName = fun callee -> let tempResult = ref (Obj.magic (HxRuntim
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -44,7 +44,7 @@ let reflectionCallName = fun callee -> let tempResult = ref (Obj.magic (HxRuntim
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -81,7 +81,7 @@ let reflectionCallName = fun callee -> let tempResult = ref (Obj.magic (HxRuntim
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -96,7 +96,7 @@ let reflectionCallName = fun callee -> let tempResult = ref (Obj.magic (HxRuntim
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -254,8 +254,9 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
       ignore _p0;
       ()
     ))
-    | HxExpr.EString _p0 -> ignore ((
+    | HxExpr.EString (_p0, _p1) -> ignore ((
       ignore _p0;
+      ignore _p1;
       ()
     ))
     | HxExpr.EInt _p0 -> ignore ((
@@ -344,17 +345,20 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
     ))
     | HxExpr.ETryCatchRaw _p0 -> ignore (let _g = (_p0 : string) in let raw = (_g : string) in addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) (let __string_part_78 = "ETryCatchRaw(" in let __string_part_79 = HxString.toStdString (let __call_arg_0_77 = raw in summarizeRaw __call_arg_0_77) in let __string_part_80 = ")" in (__string_part_78 ^ __string_part_79) ^ __string_part_80 : string) ("raw try/catch fallback nodes cannot guarantee native metal semantics" : string) ("use statement-level try/catch with concrete catch types" : string))
     | HxExpr.ESwitchRaw _p0 -> ignore (let _g = (_p0 : string) in let raw = (_g : string) in addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) (let __string_part_82 = "ESwitchRaw(" in let __string_part_83 = HxString.toStdString (let __call_arg_0_81 = raw in summarizeRaw __call_arg_0_81) in let __string_part_84 = ")" in (__string_part_82 ^ __string_part_83) ^ __string_part_84 : string) ("raw switch fallback nodes cannot guarantee native metal semantics" : string) ("use structured switch forms that type-check without fallback nodes" : string))
-    | HxExpr.ESwitch (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let scrutinee = Obj.magic _g in (
-      ignore _g1;
-      let exprs = Obj.magic _g2 in (
-        ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic scrutinee) (Obj.magic violations));
-        let _g3 = ref 0 in while !_g3 < HxArray.length exprs do ignore (let branchExpr = Obj.magic (let __array_read_receiver_85 = exprs in let __array_read_index_86 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86) in (
-          ignore (let __old_87 = !_g3 in let __new_88 = HxInt.add __old_87 1 in (
-            ignore (_g3 := __new_88);
-            __new_88
-          ));
-          verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic branchExpr) (Obj.magic violations)
-        )) done
+    | HxExpr.ESwitch (_p0, _p1, _p2, _p3) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let scrutinee = Obj.magic _g in (
+        ignore _g1;
+        let exprs = Obj.magic _g2 in (
+          ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic scrutinee) (Obj.magic violations));
+          let _g4 = ref 0 in while !_g4 < HxArray.length exprs do ignore (let branchExpr = Obj.magic (let __array_read_receiver_85 = exprs in let __array_read_index_86 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86) in (
+            ignore (let __old_87 = !_g4 in let __new_88 = HxInt.add __old_87 1 in (
+              ignore (_g4 := __new_88);
+              __new_88
+            ));
+            verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic branchExpr) (Obj.magic violations)
+          )) done
+        )
       )
     ))
     | HxExpr.ENew (_p0, _p1) -> ignore ((
@@ -727,7 +731,7 @@ let formatViolations = fun violations -> let lines = Obj.magic (HxArray.create (
     )) done);
     ignore (let __array_receiver_226 = Obj.magic lines in let __array_arg_0_227 = ("next: keep metal by applying the migrations above, or explicitly switch lanes with -D ocaml_profile=portable." : string) in HxArray.push __array_receiver_226 __array_arg_0_227);
     ignore (let __array_receiver_228 = Obj.magic lines in let __array_arg_0_229 = ("policy: no implicit metal->portable fallback is performed." : string) in HxArray.push __array_receiver_228 __array_arg_0_229);
-    HxArray.join lines "\n" (fun x -> x)
+    HxArray.join lines "\n" (HxString.toStdString)
   )
 )
 

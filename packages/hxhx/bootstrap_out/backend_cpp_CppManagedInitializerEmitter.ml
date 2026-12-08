@@ -23,9 +23,9 @@ let render = fun input -> (
       ignore (HxAnon.set __anon_1 "casts" (Obj.repr (Obj.obj (HxAnon.get input "casts"))));
       ignore (HxAnon.set __anon_1 "classes" (Obj.repr (Obj.obj (HxAnon.get input "classes"))));
       ignore (HxAnon.set __anon_1 "enums" (Obj.repr (Obj.obj (HxAnon.get input "enums"))));
-      ignore (HxAnon.set __anon_1 "defaultValue" (Obj.repr (Obj.obj (HxAnon.get input "defaultValue"))));
-      ignore (HxAnon.set __anon_1 "resolveConstructor" (Obj.repr (Obj.obj (HxAnon.get input "resolveConstructor"))));
-      ignore (HxAnon.set __anon_1 "resolveInstance" (Obj.repr (Obj.obj (HxAnon.get input "resolveInstance"))));
+      ignore (HxAnon.set __anon_1 "defaultValue" (Obj.obj (HxAnon.get input "defaultValue")));
+      ignore (HxAnon.set __anon_1 "resolveConstructor" (Obj.obj (HxAnon.get input "resolveConstructor")));
+      ignore (HxAnon.set __anon_1 "resolveInstance" (Obj.obj (HxAnon.get input "resolveInstance")));
       __anon_1
     ))) in (
       ignore (if not (Backend_cpp_CppManagedRootedExpression.acceptsStoredTransfer (Obj.magic emitter) (Obj.magic expression) (Obj.magic (Obj.obj (HxAnon.get target "type")))) then HxType.hx_throw_typed_rtti (Obj.repr "managed field initializer requires an explicit typed conversion") ["Dynamic"] else ());
@@ -49,7 +49,7 @@ let render = fun input -> (
         ignore (let __array_receiver_22 = Obj.magic lines in let __array_arg_0_23 = (let __string_part_24 = "  hxhx_storage->" in let __string_part_25 = HxString.toStdString (Obj.obj (HxAnon.get target "member")) in let __string_part_26 = ".write(hxhx_result.get());" in (__string_part_24 ^ __string_part_25) ^ __string_part_26 : string) in HxArray.push __array_receiver_22 __array_arg_0_23);
         ignore (let __array_receiver_27 = Obj.magic lines in let __array_arg_0_28 = ("}" : string) in HxArray.push __array_receiver_27 __array_arg_0_28);
         ignore (Backend_cpp_CppManagedStaticStorage.assertInitializer (Obj.magic (Obj.obj (HxAnon.get input "statics"))) (Obj.magic (Obj.obj (HxAnon.get input "projection"))));
-        HxArray.join lines "\n" (fun x -> x)
+        HxArray.join lines "\n" (HxString.toStdString)
       )
     )
   )

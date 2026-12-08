@@ -12,7 +12,7 @@ let templateLine = fun parameters -> let _g = Obj.magic (let __represented_array
     ));
     let __array_receiver_53 = Obj.magic _g in let __array_arg_0_54 = ("typename " ^ HxString.toStdString parameter : string) in HxArray.push __array_receiver_53 __array_arg_0_54
   )) done);
-  let __string_part_55 = "template<" in let __string_part_56 = HxString.toStdString (HxArray.join _g ", " (fun x -> x)) in let __string_part_57 = ">" in (__string_part_55 ^ __string_part_56) ^ __string_part_57
+  let __string_part_55 = "template<" in let __string_part_56 = HxString.toStdString (HxArray.join _g ", " (HxString.toStdString)) in let __string_part_57 = ">" in (__string_part_55 ^ __string_part_56) ^ __string_part_57
 )
 
 let render = fun input -> let declaration = Obj.magic (HxArray.create ()) in (
@@ -33,7 +33,7 @@ let render = fun input -> let declaration = Obj.magic (HxArray.create ()) in (
         ignore (if HxArray.length (Obj.obj (HxAnon.get input "classParameters")) = 0 then let __assign_21 = "" in (
           tempString1 := __assign_21;
           __assign_21
-        ) else let __assign_22 = let __string_part_23 = "<" in let __string_part_24 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get input "classParameters")) ", " (fun x -> x)) in let __string_part_25 = ">" in (__string_part_23 ^ __string_part_24) ^ __string_part_25 in (
+        ) else let __assign_22 = let __string_part_23 = "<" in let __string_part_24 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get input "classParameters")) ", " (HxString.toStdString)) in let __string_part_25 = ">" in (__string_part_23 ^ __string_part_24) ^ __string_part_25 in (
           tempString1 := __assign_22;
           __assign_22
         ));

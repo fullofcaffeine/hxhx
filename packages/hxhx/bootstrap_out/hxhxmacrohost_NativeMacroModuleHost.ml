@@ -24,3 +24,5 @@ let runDeclaration = fun (declaration : string) (payload : string) -> (try let r
   HxType.hx_throw_typed_rtti (Obj.repr "native macro module host returned a malformed response") ["Dynamic"]
 ) with
   | HxRuntime.Hx_return __ret_9 -> (Obj.obj __ret_9 : string) : string)
+
+let setHostService = fun service -> ignore (HxHxMacroModuleHost.set_host_service service)

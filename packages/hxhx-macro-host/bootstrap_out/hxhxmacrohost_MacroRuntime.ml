@@ -15,34 +15,34 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhxmacrohost.Mac
 
 let builtinTypeDesc = fun (name : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match name with
-    | "Bool" | "Float" | "Int" | "String" | "Void" -> let __assign_35 = "builtin:" ^ HxString.toStdString name in (
-      tempResult := __assign_35;
-      __assign_35
+    | "Bool" | "Float" | "Int" | "String" | "Void" -> let __assign_47 = "builtin:" ^ HxString.toStdString name in (
+      tempResult := __assign_47;
+      __assign_47
     )
-    | _ -> let __assign_34 = "unknown:" ^ HxString.toStdString name in (
-      tempResult := __assign_34;
-      __assign_34
+    | _ -> let __assign_46 = "unknown:" ^ HxString.toStdString name in (
+      tempResult := __assign_46;
+      __assign_46
     ));
   !tempResult
 ) : string)
 
 let defines = HxMap.create_string ()
 
-let afterTypingHooks = Obj.magic (let __arr_36 = HxArray.create () in __arr_36)
+let afterTypingHooks = Obj.magic (let __arr_48 = HxArray.create () in __arr_48)
 
 let registerAfterTyping = fun cb -> (
   ignore (let __array_receiver_14 = Obj.magic afterTypingHooks in let __array_arg_0_15 = cb in HxArray.push __array_receiver_14 __array_arg_0_15);
   HxInt.sub (HxArray.length afterTypingHooks) 1
 )
 
-let onGenerateHooks = Obj.magic (let __arr_37 = HxArray.create () in __arr_37)
+let onGenerateHooks = Obj.magic (let __arr_49 = HxArray.create () in __arr_49)
 
 let registerOnGenerate = fun cb -> (
   ignore (let __array_receiver_16 = Obj.magic onGenerateHooks in let __array_arg_0_17 = cb in HxArray.push __array_receiver_16 __array_arg_0_17);
   HxInt.sub (HxArray.length onGenerateHooks) 1
 )
 
-let afterGenerateHooks = Obj.magic (let __arr_38 = HxArray.create () in __arr_38)
+let afterGenerateHooks = Obj.magic (let __arr_50 = HxArray.create () in __arr_50)
 
 let registerAfterGenerate = fun cb -> (
   ignore (let __array_receiver_18 = Obj.magic afterGenerateHooks in let __array_arg_0_19 = cb in HxArray.push __array_receiver_18 __array_arg_0_19);
@@ -55,20 +55,20 @@ let runHook = fun (kind : string) (id : int) -> ignore ((
   match kind with
     | "afterGenerate" -> ignore ((
       ignore (if id >= HxArray.length afterGenerateHooks then HxType.hx_throw_typed_rtti (Obj.repr ("MacroRuntime.runHook: unknown afterGenerate hook id: " ^ string_of_int id)) ["Dynamic"] else ());
-      (let __array_read_receiver_22 = afterGenerateHooks in let __array_read_index_23 = id in (HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23 : unit -> unit)) ()
+      let __typed_function_24 = let __array_read_receiver_22 = afterGenerateHooks in let __array_read_index_23 = id in (HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23 : unit -> unit) in let __typed_argument_25 = () in (let __callable_raw_26 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25
     ))
     | "afterTyping" -> ignore ((
       ignore (if id >= HxArray.length afterTypingHooks then HxType.hx_throw_typed_rtti (Obj.repr ("MacroRuntime.runHook: unknown afterTyping hook id: " ^ string_of_int id)) ["Dynamic"] else ());
-      (let __array_read_receiver_25 = afterTypingHooks in let __array_read_index_26 = id in (HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26 : Obj.t HxArray.t -> unit)) (Obj.magic (let __arr_24 = HxArray.create () in __arr_24))
+      let __typed_function_30 = let __array_read_receiver_28 = afterTypingHooks in let __array_read_index_29 = id in (HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29 : Obj.t HxArray.t -> unit) in let __typed_argument_31 = Obj.magic (let __arr_27 = HxArray.create () in __arr_27) in (let __callable_raw_32 = Obj.repr __typed_function_30 in if Obj.is_block __callable_raw_32 && (Obj.tag __callable_raw_32 = Obj.closure_tag || Obj.tag __callable_raw_32 = Obj.infix_tag) then __typed_function_30 else invalid_arg "Cannot call null") __typed_argument_31
     ))
     | "onGenerate" -> ignore ((
       ignore (if id >= HxArray.length onGenerateHooks then HxType.hx_throw_typed_rtti (Obj.repr ("MacroRuntime.runHook: unknown onGenerate hook id: " ^ string_of_int id)) ["Dynamic"] else ());
-      (let __array_read_receiver_28 = onGenerateHooks in let __array_read_index_29 = id in (HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29 : Obj.t HxArray.t -> unit)) (Obj.magic (let __arr_27 = HxArray.create () in __arr_27))
+      let __typed_function_36 = let __array_read_receiver_34 = onGenerateHooks in let __array_read_index_35 = id in (HxArray.get (Obj.magic __array_read_receiver_34) __array_read_index_35 : Obj.t HxArray.t -> unit) in let __typed_argument_37 = Obj.magic (let __arr_33 = HxArray.create () in __arr_33) in (let __callable_raw_38 = Obj.repr __typed_function_36 in if Obj.is_block __callable_raw_38 && (Obj.tag __callable_raw_38 = Obj.closure_tag || Obj.tag __callable_raw_38 = Obj.infix_tag) then __typed_function_36 else invalid_arg "Cannot call null") __typed_argument_37
     ))
     | _ -> HxType.hx_throw_typed_rtti (Obj.repr ("MacroRuntime.runHook: unknown kind: " ^ HxString.toStdString kind)) ["Dynamic"]
 ))
 
-let onTypeNotFoundHooks = Obj.magic (let __arr_39 = HxArray.create () in __arr_39)
+let onTypeNotFoundHooks = Obj.magic (let __arr_51 = HxArray.create () in __arr_51)
 
 let registerOnTypeNotFound = fun cb -> (
   ignore (let __array_receiver_20 = Obj.magic onTypeNotFoundHooks in let __array_arg_0_21 = cb in HxArray.push __array_receiver_20 __array_arg_0_21);
@@ -79,18 +79,18 @@ let runTypeNotFoundHook = fun (id : int) (name : string) -> ((
   ignore (if id < 0 then HxType.hx_throw_typed_rtti (Obj.repr ("MacroRuntime.runTypeNotFoundHook: invalid hook id: " ^ string_of_int id)) ["Dynamic"] else ());
   ignore (if id >= HxArray.length onTypeNotFoundHooks then HxType.hx_throw_typed_rtti (Obj.repr ("MacroRuntime.runTypeNotFoundHook: unknown onTypeNotFound hook id: " ^ string_of_int id)) ["Dynamic"] else ());
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if name == HxString.hx_null_string then let __assign_30 = ("" : string) in (
-      tempString := __assign_30;
-      __assign_30
-    ) else let __assign_31 = (name : string) in (
-      tempString := __assign_31;
-      __assign_31
+    ignore (if name == HxString.hx_null_string then let __assign_39 = ("" : string) in (
+      tempString := __assign_39;
+      __assign_39
+    ) else let __assign_40 = (name : string) in (
+      tempString := __assign_40;
+      __assign_40
     ));
-    (let __array_read_receiver_32 = onTypeNotFoundHooks in let __array_read_index_33 = id in (HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33 : string -> Obj.t)) (!tempString : string)
+    let __typed_function_43 = let __array_read_receiver_41 = onTypeNotFoundHooks in let __array_read_index_42 = id in (HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42 : string -> Obj.t) in let __typed_argument_44 = (!tempString : string) in (let __callable_raw_45 = Obj.repr __typed_function_43 in if Obj.is_block __callable_raw_45 && (Obj.tag __callable_raw_45 = Obj.closure_tag || Obj.tag __callable_raw_45 = Obj.infix_tag) then __typed_function_43 else invalid_arg "Cannot call null") __typed_argument_44
   )
 ) : Obj.t)
 
-let currentBuildFieldNames = ref (Obj.magic (let __arr_40 = HxArray.create () in __arr_40) : string HxArray.t)
+let currentBuildFieldNames = ref (Obj.magic (let __arr_52 = HxArray.create () in __arr_52) : string HxArray.t)
 
 let hasCurrentBuildFieldName = fun (name : string) -> (try (
   ignore (if name == HxString.hx_null_string || (let __string_receiver_10 = name in HxString.length __string_receiver_10) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());

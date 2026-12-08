@@ -233,7 +233,7 @@ let buildMacroHostExe = fun repoRoot extraCp entrypoints -> let script = (Haxe_i
 ))) : string) in (
   ignore (if not (HxFileSystem.exists (script : string)) then HxType.hx_throw_typed_rtti (Obj.repr ("missing macro host build script: " ^ HxString.toStdString script)) ["Dynamic"] else ());
   let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if extraCp != Obj.magic (HxRuntime.hx_null) && HxArray.length extraCp > 0 then let __assign_125 = Obj.magic (HxArray.join extraCp ":" (fun x -> x) : string) in (
+    ignore (if extraCp != Obj.magic (HxRuntime.hx_null) && HxArray.length extraCp > 0 then let __assign_125 = Obj.magic (HxArray.join extraCp ":" (HxString.toStdString) : string) in (
       tempMaybeString := __assign_125;
       __assign_125
     ) else let __assign_126 = Obj.magic ("" : string) in (
@@ -243,7 +243,7 @@ let buildMacroHostExe = fun repoRoot extraCp entrypoints -> let script = (Haxe_i
     let v = (!tempMaybeString : string) in (
       ignore (if v == Obj.magic (HxRuntime.hx_null) then ignore (HxSys.removeEnv ("HXHX_MACRO_HOST_EXTRA_CP" : string)) else ignore (HxSys.putEnvValue ("HXHX_MACRO_HOST_EXTRA_CP" : string) (v : string)));
       let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if entrypoints != Obj.magic (HxRuntime.hx_null) && HxArray.length entrypoints > 0 then let __assign_127 = Obj.magic (HxArray.join entrypoints ";" (fun x -> x) : string) in (
+        ignore (if entrypoints != Obj.magic (HxRuntime.hx_null) && HxArray.length entrypoints > 0 then let __assign_127 = Obj.magic (HxArray.join entrypoints ";" (HxString.toStdString) : string) in (
           tempMaybeString1 := __assign_127;
           __assign_127
         ) else let __assign_128 = Obj.magic ("" : string) in (
@@ -286,7 +286,7 @@ let buildMacroHostExe = fun repoRoot extraCp entrypoints -> let script = (Haxe_i
               ) else Stdlib.raise (__exn_137));
             let code = Sys_io_Process.exitCode (Obj.magic process) () in (
               ignore (Sys_io_Process.close (Obj.magic process) ());
-              ignore (if code <> 0 then let detail = (HxArray.join lines "\n" (fun x -> x) : string) in let tempString = ref (HxString.hx_null_string : string) in (
+              ignore (if code <> 0 then let detail = (HxArray.join lines "\n" (HxString.toStdString) : string) in let tempString = ref (HxString.hx_null_string : string) in (
                 ignore (if (let __string_receiver_143 = detail in HxString.length __string_receiver_143) > 0 then let __assign_144 = ":\n" ^ HxString.toStdString detail in (
                   tempString := __assign_144;
                   __assign_144
@@ -374,7 +374,7 @@ let runCliMacrosIfNeeded = fun macroRuntimeMode typeOnly hasConfiguredExternalMa
       ) else Stdlib.raise (__exn_168)
   )) else ());
   let tempMacroRuntimeSession = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (try let macroSession = Hxhx_macro_MacroRuntimeMode.openSession (macroRuntimeMode : string) in (
+    ignore (try let macroSession = Hxhx_macro_MacroRuntimeMode.openSession (macroRuntimeMode : string) (Obj.magic macroHostClassPaths) in (
       ignore (if runHaxelibMacros then ignore (let _g = ref 0 in let _g1 = HxArray.length libMacros in while !_g < _g1 do ignore (let i = let __old_174 = !_g in let __new_175 = HxInt.add __old_174 1 in (
         ignore (_g := __new_175);
         __old_174

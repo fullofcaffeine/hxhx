@@ -133,7 +133,7 @@ let describe = fun shape -> (
           __represented_array_5
         )
       )
-    )) "\n" (fun x -> x) in Haxe_crypto_Sha256.encode __call_arg_0_4) in __string_part_9 ^ __string_part_10)));
+    )) "\n" (HxString.toStdString) in Haxe_crypto_Sha256.encode __call_arg_0_4) in __string_part_9 ^ __string_part_10)));
     __anon_3
   )
 )

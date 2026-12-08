@@ -167,7 +167,7 @@ let filterMessages = fun predicate -> ignore (try ignore ((
       tempMessage := __assign_34;
       __assign_34
     ));
-    let message = Obj.magic (!tempMessage) in predicate (Obj.magic message)
+    let message = Obj.magic (!tempMessage) in let __typed_function_37 = predicate in let __typed_argument_38 = Obj.magic message in (let __callable_raw_39 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_39 && (Obj.tag __callable_raw_39 = Obj.closure_tag || Obj.tag __callable_raw_39 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38
   ))
 )) with
   | HxRuntime.Hx_return_void -> ())

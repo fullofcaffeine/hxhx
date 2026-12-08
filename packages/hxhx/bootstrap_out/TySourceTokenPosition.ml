@@ -509,7 +509,7 @@ let surplusConstructorArgument = fun tokens__local statement typePath argumentCo
                 ignore (matches := __new_44);
                 __old_43
               ));
-              let __assign_45 = Obj.magic (Obj.magic ((Obj.magic (let __array_read_receiver_46 = tokens__local in let __array_read_index_47 = let __array_read_receiver_48 = starts in let __array_read_index_49 = surplus in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) : HxToken.t).pos)) in (
+              let __assign_45 = Obj.magic (Obj.magic ((Obj.magic (let __array_read_receiver_46 = tokens__local in let __array_read_index_47 = let __array_read_receiver_48 = starts in let __array_read_index_49 = surplus in HxArray.get_int (Obj.magic __array_read_receiver_48) __array_read_index_49 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) : HxToken.t).pos)) in (
                 found := __assign_45;
                 __assign_45
               )

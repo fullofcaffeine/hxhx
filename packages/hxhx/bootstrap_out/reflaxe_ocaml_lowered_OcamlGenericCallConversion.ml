@@ -167,7 +167,7 @@ let rec shapeId = fun value -> let tempResult = ref (HxString.hx_null_string : s
       tempResult := __assign_159;
       __assign_159
     )
-    | FunctionValue (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_163 = let __string_part_166 = "(" in let __string_part_167 = HxString.toStdString (HxArray.join (let __array_receiver_164 = Obj.magic arguments in let __array_arg_0_165 = shapeId in HxArray.map __array_receiver_164 __array_arg_0_165) "," (fun x -> x)) in let __string_part_168 = ")->" in let __string_part_169 = HxString.toStdString (shapeId (Obj.magic result)) in ((__string_part_166 ^ __string_part_167) ^ __string_part_168) ^ __string_part_169 in (
+    | FunctionValue (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_163 = let __string_part_166 = "(" in let __string_part_167 = HxString.toStdString (HxArray.join (let __array_receiver_164 = Obj.magic arguments in let __array_arg_0_165 = shapeId in HxArray.map __array_receiver_164 __array_arg_0_165) "," (HxString.toStdString)) in let __string_part_168 = ")->" in let __string_part_169 = HxString.toStdString (shapeId (Obj.magic result)) in ((__string_part_166 ^ __string_part_167) ^ __string_part_168) ^ __string_part_169 in (
       tempResult := __assign_163;
       __assign_163
     )

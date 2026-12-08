@@ -20,7 +20,7 @@ let requireRootControlIdentity = fun self () -> (
   let __nullable_function_408 = (Obj.magic self : t).rootControl in let __nullable_argument_409 = () in (let __nullable_callee_410 = __nullable_function_408 in if Obj.is_block __nullable_callee_410 && (Obj.tag __nullable_callee_410 = Obj.closure_tag || Obj.tag __nullable_callee_410 = Obj.infix_tag) then (Obj.obj __nullable_callee_410 : unit -> string) else invalid_arg "Cannot call null") __nullable_argument_409
 )
 
-let requireRuntimeType = fun self (expression : HxExpr.hxexpr) -> (Obj.magic self : t).selectRuntimeType (Obj.magic expression)
+let requireRuntimeType = fun self (expression : HxExpr.hxexpr) -> let __typed_function_411 = (Obj.magic self : t).selectRuntimeType in let __typed_argument_412 = Obj.magic expression in (let __callable_raw_413 = Obj.repr __typed_function_411 in if Obj.is_block __callable_raw_413 && (Obj.tag __callable_raw_413 = Obj.closure_tag || Obj.tag __callable_raw_413 = Obj.infix_tag) then __typed_function_411 else invalid_arg "Cannot call null") __typed_argument_412
 
 let getCanonicalIdentity = fun self () -> (Obj.magic self : t).canonicalIdentity
 
@@ -44,147 +44,147 @@ let usesThisValueSlot = fun self () -> (Obj.magic self : t).classUsesThisValueSl
 
 let isCurrentPropertyAccessor = fun self (targetFieldName : string) -> (try (
   ignore (if (Obj.magic self : t).currentMethod == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let field = let __call_arg_0_415 = targetFieldName in Backend_source_PhpName.valueIdentifier __call_arg_0_415 in let hx_method = let __call_arg_0_416 = Obj.obj (HxAnon.get ((Obj.magic self : t).currentMethod) "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_416 in (let __string_eq_left_417 = hx_method in let __string_eq_right_418 = "get_" ^ HxString.toStdString field in HxString.equals __string_eq_left_417 __string_eq_right_418) || (let __string_eq_left_419 = hx_method in let __string_eq_right_420 = "set_" ^ HxString.toStdString field in HxString.equals __string_eq_left_419 __string_eq_right_420)
+  let field = let __call_arg_0_418 = targetFieldName in Backend_source_PhpName.valueIdentifier __call_arg_0_418 in let hx_method = let __call_arg_0_419 = Obj.obj (HxAnon.get ((Obj.magic self : t).currentMethod) "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_419 in (let __string_eq_left_420 = hx_method in let __string_eq_right_421 = "get_" ^ HxString.toStdString field in HxString.equals __string_eq_left_420 __string_eq_right_421) || (let __string_eq_left_422 = hx_method in let __string_eq_right_423 = "set_" ^ HxString.toStdString field in HxString.equals __string_eq_left_422 __string_eq_right_423)
 ) with
-  | HxRuntime.Hx_return __ret_421 -> (Obj.obj __ret_421 : bool) : bool)
+  | HxRuntime.Hx_return __ret_424 -> (Obj.obj __ret_424 : bool) : bool)
 
-let copyCurrentClassStaticMemberTargetNames = fun self () -> let out = Obj.magic (HxMap.create_string ()) in let current = let __array_read_receiver_442 = (Obj.magic self : t).specializedLineage in let __array_read_index_443 = 0 in HxArray.get (Obj.magic __array_read_receiver_442) __array_read_index_443 in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get current "fields")) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_444 = _g1 in let __array_read_index_445 = !_g in HxArray.get (Obj.magic __array_read_receiver_444) __array_read_index_445 in (
-    ignore (let __old_446 = !_g in let __new_447 = HxInt.add __old_446 1 in (
-      ignore (_g := __new_447);
-      __new_447
+let copyCurrentClassStaticMemberTargetNames = fun self () -> let out = Obj.magic (HxMap.create_string ()) in let current = let __array_read_receiver_445 = (Obj.magic self : t).specializedLineage in let __array_read_index_446 = 0 in HxArray.get (Obj.magic __array_read_receiver_445) __array_read_index_446 in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get current "fields")) in (
+  ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_447 = _g1 in let __array_read_index_448 = !_g in HxArray.get (Obj.magic __array_read_receiver_447) __array_read_index_448 in (
+    ignore (let __old_449 = !_g in let __new_450 = HxInt.add __old_449 1 in (
+      ignore (_g := __new_450);
+      __new_450
     ));
-    if HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") then ignore (let key = let __call_arg_0_448 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_448 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
+    if HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") then ignore (let key = let __call_arg_0_451 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_451 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get current "methods")) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_449 = _g1 in let __array_read_index_450 = !_g in HxArray.get (Obj.magic __array_read_receiver_449) __array_read_index_450 in (
-      ignore (let __old_451 = !_g in let __new_452 = HxInt.add __old_451 1 in (
-        ignore (_g := __new_452);
-        __new_452
+    ignore (while !_g < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_452 = _g1 in let __array_read_index_453 = !_g in HxArray.get (Obj.magic __array_read_receiver_452) __array_read_index_453 in (
+      ignore (let __old_454 = !_g in let __new_455 = HxInt.add __old_454 1 in (
+        ignore (_g := __new_455);
+        __new_455
       ));
-      if HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic") then ignore (let key = let __call_arg_0_453 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_453 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
+      if HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic") then ignore (let key = let __call_arg_0_456 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_456 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
     )) done);
     out
   )
 )
 
 let copyParameterTargetNames = fun self () -> let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).parameterBindingIdentities) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let bindingIdentity = (let __array_read_receiver_454 = _g1 in let __array_read_index_455 = !_g in HxArray.get (Obj.magic __array_read_receiver_454) __array_read_index_455 : string) in (
-    ignore (let __old_456 = !_g in let __new_457 = HxInt.add __old_456 1 in (
-      ignore (_g := __new_457);
-      __new_457
+  ignore (while !_g < HxArray.length _g1 do ignore (let bindingIdentity = (let __array_read_receiver_457 = _g1 in let __array_read_index_458 = !_g in HxArray.get (Obj.magic __array_read_receiver_457) __array_read_index_458 : string) in (
+    ignore (let __old_459 = !_g in let __new_460 = HxInt.add __old_459 1 in (
+      ignore (_g := __new_460);
+      __new_460
     ));
-    let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic self : t).locals) in try while !_g2 < HxArray.length _g3 do ignore (let local = let __array_read_receiver_458 = _g3 in let __array_read_index_459 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_458) __array_read_index_459 in (
-      ignore (let __old_460 = !_g2 in let __new_461 = HxInt.add __old_460 1 in (
-        ignore (_g2 := __new_461);
-        __new_461
+    let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic self : t).locals) in try while !_g2 < HxArray.length _g3 do ignore (let local = let __array_read_receiver_461 = _g3 in let __array_read_index_462 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_461) __array_read_index_462 in (
+      ignore (let __old_463 = !_g2 in let __new_464 = HxInt.add __old_463 1 in (
+        ignore (_g2 := __new_464);
+        __new_464
       ));
-      if let __string_eq_left_462 = Obj.obj (HxAnon.get local "bindingIdentity") in let __string_eq_right_463 = bindingIdentity in HxString.equals __string_eq_left_462 __string_eq_right_463 then ignore ((
-        ignore (let __array_receiver_464 = Obj.magic out in let __array_arg_0_465 = (Obj.obj (HxAnon.get local "targetName") : string) in HxArray.push __array_receiver_464 __array_arg_0_465);
+      if let __string_eq_left_465 = Obj.obj (HxAnon.get local "bindingIdentity") in let __string_eq_right_466 = bindingIdentity in HxString.equals __string_eq_left_465 __string_eq_right_466 then ignore ((
+        ignore (let __array_receiver_467 = Obj.magic out in let __array_arg_0_468 = (Obj.obj (HxAnon.get local "targetName") : string) in HxArray.push __array_receiver_467 __array_arg_0_468);
         Stdlib.raise (HxRuntime.Hx_break)
       )) else ()
     )) done with
       | HxRuntime.Hx_break -> ()
   )) done);
-  ignore (if HxArray.length out <> HxArray.length ((Obj.magic self : t).parameterBindingIdentities) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_466 = "PHP function lowering plan cannot recover every parameter target name in " in let __string_part_467 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_466 ^ __string_part_467)) ["Dynamic"] else ());
+  ignore (if HxArray.length out <> HxArray.length ((Obj.magic self : t).parameterBindingIdentities) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_469 = "PHP function lowering plan cannot recover every parameter target name in " in let __string_part_470 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_469 ^ __string_part_470)) ["Dynamic"] else ());
   out
 )
 
-let copyParameterBindingIdentities = fun self () -> let __array_receiver_484 = Obj.magic ((Obj.magic self : t).parameterBindingIdentities) in HxArray.copy __array_receiver_484
+let copyParameterBindingIdentities = fun self () -> let __array_receiver_487 = Obj.magic ((Obj.magic self : t).parameterBindingIdentities) in HxArray.copy __array_receiver_487
 
-let findNamedPattern = fun self (pattern : HxSwitchPattern.hxswitchpattern) -> (Obj.magic self : t).selectNamedPattern (Obj.magic pattern)
+let findNamedPattern = fun self (pattern : HxSwitchPattern.hxswitchpattern) -> let __typed_function_502 = (Obj.magic self : t).selectNamedPattern in let __typed_argument_503 = Obj.magic pattern in (let __callable_raw_504 = Obj.repr __typed_function_502 in if Obj.is_block __callable_raw_504 && (Obj.tag __callable_raw_504 = Obj.closure_tag || Obj.tag __callable_raw_504 = Obj.infix_tag) then __typed_function_502 else invalid_arg "Cannot call null") __typed_argument_503
 
-let findInstanceFieldTypeHint = fun self (targetName : string) -> let normalized = let __call_arg_0_523 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_523 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in let _this = Obj.magic ((Obj.magic self : t).instanceFieldTypeHints) in let tempBool = HxMap.exists_string (Obj.magic _this) (normalized : string) in (
-  ignore (if tempBool then let _this = Obj.magic ((Obj.magic self : t).instanceFieldTypeHints) in let __assign_524 = Obj.magic (HxMap.get_string (Obj.magic _this) (normalized : string) : string) in (
-    tempResult := __assign_524;
-    __assign_524
-  ) else let __assign_525 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_525;
-    __assign_525
+let findInstanceFieldTypeHint = fun self (targetName : string) -> let normalized = let __call_arg_0_529 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_529 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in let _this = Obj.magic ((Obj.magic self : t).instanceFieldTypeHints) in let tempBool = HxMap.exists_string (Obj.magic _this) (normalized : string) in (
+  ignore (if tempBool then let _this = Obj.magic ((Obj.magic self : t).instanceFieldTypeHints) in let __assign_530 = Obj.magic (HxMap.get_string (Obj.magic _this) (normalized : string) : string) in (
+    tempResult := __assign_530;
+    __assign_530
+  ) else let __assign_531 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_531;
+    __assign_531
   ));
   !tempResult
 )
 
-let findStringExtensionOwner = fun self (targetName : string) -> let _this = Obj.magic ((Obj.magic self : t).stringExtensionOwners) in let key = let __call_arg_0_526 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_526 in let tempResult = (HxMap.get_string (Obj.magic _this) (key : string) : string) in tempResult
+let findStringExtensionOwner = fun self (targetName : string) -> let _this = Obj.magic ((Obj.magic self : t).stringExtensionOwners) in let key = let __call_arg_0_532 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_532 in let tempResult = (HxMap.get_string (Obj.magic _this) (key : string) : string) in tempResult
 
 let findEnumOwnerIdentity = fun self (hx_type : TyType.t) -> (try (
   ignore (if hx_type == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyType.isNullable (Obj.magic hx_type) () then let __assign_553 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) in (
-      tempMaybeTyType := __assign_553;
-      __assign_553
-    ) else let __assign_554 = Obj.magic (Obj.magic hx_type) in (
-      tempMaybeTyType := __assign_554;
-      __assign_554
+    ignore (if TyType.isNullable (Obj.magic hx_type) () then let __assign_559 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) in (
+      tempMaybeTyType := __assign_559;
+      __assign_559
+    ) else let __assign_560 = Obj.magic (Obj.magic hx_type) in (
+      tempMaybeTyType := __assign_560;
+      __assign_560
     ));
     let exact = Obj.magic (!tempMaybeTyType) in let nominal = Obj.magic (TyType.getNominalIdentity (Obj.magic exact) ()) in (
       ignore (if nominal == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let ownerIdentity = (TyNominalTypeId.getCanonicalName (Obj.magic nominal) () : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "byOwner")) in let tempBool = HxMap.exists_string (Obj.magic _this) (ownerIdentity : string) in (
-        ignore (if tempBool then let __assign_555 = Obj.magic (ownerIdentity : string) in (
-          tempResult := __assign_555;
-          __assign_555
-        ) else let __assign_556 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_556;
-          __assign_556
+        ignore (if tempBool then let __assign_561 = Obj.magic (ownerIdentity : string) in (
+          tempResult := __assign_561;
+          __assign_561
+        ) else let __assign_562 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult := __assign_562;
+          __assign_562
         ));
         !tempResult
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_557 -> (Obj.obj __ret_557 : string) : string)
+  | HxRuntime.Hx_return __ret_563 -> (Obj.obj __ret_563 : string) : string)
 
-let hasCurrentInstanceContext = fun self () -> (Obj.magic self : t).currentMethod != Obj.magic (HxRuntime.hx_null) && (not (HxRuntime.unbox_bool_or_obj (HxAnon.get ((Obj.magic self : t).currentMethod) "isStatic")) || (let __string_eq_left_565 = Obj.obj (HxAnon.get ((Obj.magic self : t).currentMethod) "name") in let __string_eq_right_566 = "new" in HxString.equals __string_eq_left_565 __string_eq_right_566))
+let hasCurrentInstanceContext = fun self () -> (Obj.magic self : t).currentMethod != Obj.magic (HxRuntime.hx_null) && (not (HxRuntime.unbox_bool_or_obj (HxAnon.get ((Obj.magic self : t).currentMethod) "isStatic")) || (let __string_eq_left_571 = Obj.obj (HxAnon.get ((Obj.magic self : t).currentMethod) "name") in let __string_eq_right_572 = "new" in HxString.equals __string_eq_left_571 __string_eq_right_572))
 
 let copyCurrentInstanceMethodTargetNames = fun self () -> (try let out = Obj.magic (HxMap.create_string ()) in (
   ignore (if not (hasCurrentInstanceContext (Obj.magic self) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
   let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).specializedLineage) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let node = let __array_read_receiver_422 = _g1 in let __array_read_index_423 = !_g in HxArray.get (Obj.magic __array_read_receiver_422) __array_read_index_423 in (
-      ignore (let __old_424 = !_g in let __new_425 = HxInt.add __old_424 1 in (
-        ignore (_g := __new_425);
-        __new_425
+    ignore (while !_g < HxArray.length _g1 do ignore (let node = let __array_read_receiver_425 = _g1 in let __array_read_index_426 = !_g in HxArray.get (Obj.magic __array_read_receiver_425) __array_read_index_426 in (
+      ignore (let __old_427 = !_g in let __new_428 = HxInt.add __old_427 1 in (
+        ignore (_g := __new_428);
+        __new_428
       ));
-      let _g2 = ref 0 in let _g3 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g3 do ignore (let hx_method = let __array_read_receiver_426 = _g3 in let __array_read_index_427 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_426) __array_read_index_427 in (
-        ignore (let __old_428 = !_g2 in let __new_429 = HxInt.add __old_428 1 in (
-          ignore (_g2 := __new_429);
-          __new_429
+      let _g2 = ref 0 in let _g3 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g3 do ignore (let hx_method = let __array_read_receiver_429 = _g3 in let __array_read_index_430 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_429) __array_read_index_430 in (
+        ignore (let __old_431 = !_g2 in let __new_432 = HxInt.add __old_431 1 in (
+          ignore (_g2 := __new_432);
+          __new_432
         ));
-        if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) then ignore (let key = let __call_arg_0_430 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_430 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
+        if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) then ignore (let key = let __call_arg_0_433 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_433 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
       )) done
     )) done);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_431 -> (Obj.obj __ret_431 : bool HxMap.string_map) : bool HxMap.string_map)
+  | HxRuntime.Hx_return __ret_434 -> (Obj.obj __ret_434 : bool HxMap.string_map) : bool HxMap.string_map)
 
 let copyCurrentInstanceFieldTargetNames = fun self () -> (try let out = Obj.magic (HxMap.create_string ()) in (
   ignore (if not (hasCurrentInstanceContext (Obj.magic self) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
   let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).specializedLineage) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let node = let __array_read_receiver_432 = _g1 in let __array_read_index_433 = !_g in HxArray.get (Obj.magic __array_read_receiver_432) __array_read_index_433 in (
-      ignore (let __old_434 = !_g in let __new_435 = HxInt.add __old_434 1 in (
-        ignore (_g := __new_435);
-        __new_435
+    ignore (while !_g < HxArray.length _g1 do ignore (let node = let __array_read_receiver_435 = _g1 in let __array_read_index_436 = !_g in HxArray.get (Obj.magic __array_read_receiver_435) __array_read_index_436 in (
+      ignore (let __old_437 = !_g in let __new_438 = HxInt.add __old_437 1 in (
+        ignore (_g := __new_438);
+        __new_438
       ));
-      let _g2 = ref 0 in let _g3 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in while !_g2 < HxArray.length _g3 do ignore (let field = let __array_read_receiver_436 = _g3 in let __array_read_index_437 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_436) __array_read_index_437 in (
-        ignore (let __old_438 = !_g2 in let __new_439 = HxInt.add __old_438 1 in (
-          ignore (_g2 := __new_439);
-          __new_439
+      let _g2 = ref 0 in let _g3 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in while !_g2 < HxArray.length _g3 do ignore (let field = let __array_read_receiver_439 = _g3 in let __array_read_index_440 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_439) __array_read_index_440 in (
+        ignore (let __old_441 = !_g2 in let __new_442 = HxInt.add __old_441 1 in (
+          ignore (_g2 := __new_442);
+          __new_442
         ));
-        if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) then ignore (let key = let __call_arg_0_440 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_440 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
+        if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) then ignore (let key = let __call_arg_0_443 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_443 in HxMap.set_string (Obj.magic out) (key : string) true) else ()
       )) done
     )) done);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_441 -> (Obj.obj __ret_441 : bool HxMap.string_map) : bool HxMap.string_map)
+  | HxRuntime.Hx_return __ret_444 -> (Obj.obj __ret_444 : bool HxMap.string_map) : bool HxMap.string_map)
 
 let requireExactParameters = fun self (arguments : Obj.t HxArray.t) (parameterBindings : string HxArray.t) (declarations : HxFunctionArg.t HxArray.t) -> ignore (ignore ((
-  ignore (if HxArray.length declarations <> HxArray.length arguments then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_567 = "PHP function lowering plan received conflicting parameter declaration count in " in let __string_part_568 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_567 ^ __string_part_568)) ["Dynamic"] else ());
+  ignore (if HxArray.length declarations <> HxArray.length arguments then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_573 = "PHP function lowering plan received conflicting parameter declaration count in " in let __string_part_574 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_573 ^ __string_part_574)) ["Dynamic"] else ());
   let parameterCount = ref 0 in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).locals) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let local = let __array_read_receiver_569 = _g1 in let __array_read_index_570 = !_g in HxArray.get (Obj.magic __array_read_receiver_569) __array_read_index_570 in (
-      ignore (let __old_571 = !_g in let __new_572 = HxInt.add __old_571 1 in (
-        ignore (_g := __new_572);
-        __new_572
+    ignore (while !_g < HxArray.length _g1 do ignore (let local = let __array_read_receiver_575 = _g1 in let __array_read_index_576 = !_g in HxArray.get (Obj.magic __array_read_receiver_575) __array_read_index_576 in (
+      ignore (let __old_577 = !_g in let __new_578 = HxInt.add __old_577 1 in (
+        ignore (_g := __new_578);
+        __new_578
       ));
       let tempBool = ref (false : bool) in let _g2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyLocalDeclarationKind" (HxAnon.get local "declarationKind"))) in (
         ignore (if (match _g2 with
@@ -196,35 +196,35 @@ let requireExactParameters = fun self (arguments : Obj.t HxArray.t) (parameterBi
           | TyLocalDeclarationKind.PatternVariable -> 5
           | TyLocalDeclarationKind.LambdaParameter -> 6
           | TyLocalDeclarationKind.ComprehensionVariable -> 7
-          | TyLocalDeclarationKind.CompilerTemporary -> 8) = 0 then let __assign_573 = true in (
-          tempBool := __assign_573;
-          __assign_573
-        ) else let __assign_574 = false in (
-          tempBool := __assign_574;
-          __assign_574
+          | TyLocalDeclarationKind.CompilerTemporary -> 8) = 0 then let __assign_579 = true in (
+          tempBool := __assign_579;
+          __assign_579
+        ) else let __assign_580 = false in (
+          tempBool := __assign_580;
+          __assign_580
         ));
-        if !tempBool then ignore (let __old_575 = !parameterCount in let __new_576 = HxInt.add __old_575 1 in (
-          ignore (parameterCount := __new_576);
-          __old_575
+        if !tempBool then ignore (let __old_581 = !parameterCount in let __new_582 = HxInt.add __old_581 1 in (
+          ignore (parameterCount := __new_582);
+          __old_581
         )) else ()
       )
     )) done);
-    ignore (if !parameterCount <> HxArray.length arguments then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_577 = "PHP function lowering plan received " in let __string_part_578 = string_of_int (!parameterCount) in let __string_part_579 = " exact parameter locals for " in let __string_part_580 = string_of_int (HxArray.length arguments) in let __string_part_581 = " method arguments in " in let __string_part_582 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((((__string_part_577 ^ __string_part_578) ^ __string_part_579) ^ __string_part_580) ^ __string_part_581) ^ __string_part_582)) ["Dynamic"] else ());
-    let _g = ref 0 in let _g1 = HxArray.length arguments in while !_g < _g1 do ignore (let index = let __old_583 = !_g in let __new_584 = HxInt.add __old_583 1 in (
-      ignore (_g := __new_584);
-      __old_583
-    ) in let argument = let __array_read_receiver_585 = arguments in let __array_read_index_586 = index in HxArray.get (Obj.magic __array_read_receiver_585) __array_read_index_586 in let parameterIdentity = (let __array_read_receiver_587 = parameterBindings in let __array_read_index_588 = index in HxArray.get (Obj.magic __array_read_receiver_587) __array_read_index_588 : string) in let hx_match = ref (HxRuntime.hx_null : Obj.t) in let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic self : t).locals) in (
-      ignore (while !_g2 < HxArray.length _g3 do ignore (let local = let __array_read_receiver_589 = _g3 in let __array_read_index_590 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_589) __array_read_index_590 in (
-        ignore (let __old_591 = !_g2 in let __new_592 = HxInt.add __old_591 1 in (
-          ignore (_g2 := __new_592);
-          __new_592
+    ignore (if !parameterCount <> HxArray.length arguments then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_583 = "PHP function lowering plan received " in let __string_part_584 = string_of_int (!parameterCount) in let __string_part_585 = " exact parameter locals for " in let __string_part_586 = string_of_int (HxArray.length arguments) in let __string_part_587 = " method arguments in " in let __string_part_588 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((((__string_part_583 ^ __string_part_584) ^ __string_part_585) ^ __string_part_586) ^ __string_part_587) ^ __string_part_588)) ["Dynamic"] else ());
+    let _g = ref 0 in let _g1 = HxArray.length arguments in while !_g < _g1 do ignore (let index = let __old_589 = !_g in let __new_590 = HxInt.add __old_589 1 in (
+      ignore (_g := __new_590);
+      __old_589
+    ) in let argument = let __array_read_receiver_591 = arguments in let __array_read_index_592 = index in HxArray.get (Obj.magic __array_read_receiver_591) __array_read_index_592 in let parameterIdentity = (let __array_read_receiver_593 = parameterBindings in let __array_read_index_594 = index in HxArray.get (Obj.magic __array_read_receiver_593) __array_read_index_594 : string) in let hx_match = ref (HxRuntime.hx_null : Obj.t) in let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic self : t).locals) in (
+      ignore (while !_g2 < HxArray.length _g3 do ignore (let local = let __array_read_receiver_595 = _g3 in let __array_read_index_596 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_595) __array_read_index_596 in (
+        ignore (let __old_597 = !_g2 in let __new_598 = HxInt.add __old_597 1 in (
+          ignore (_g2 := __new_598);
+          __new_598
         ));
-        if let __string_eq_left_593 = Obj.obj (HxAnon.get local "bindingIdentity") in let __string_eq_right_594 = parameterIdentity in HxString.equals __string_eq_left_593 __string_eq_right_594 then ignore (let __assign_595 = Obj.magic local in (
-          hx_match := __assign_595;
-          __assign_595
+        if let __string_eq_left_599 = Obj.obj (HxAnon.get local "bindingIdentity") in let __string_eq_right_600 = parameterIdentity in HxString.equals __string_eq_left_599 __string_eq_right_600 then ignore (let __assign_601 = Obj.magic local in (
+          hx_match := __assign_601;
+          __assign_601
         )) else ()
       )) done);
-      ignore (if Obj.magic (!hx_match) == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_596 = "PHP function lowering plan cannot find exact parameter binding " in let __string_part_597 = HxString.toStdString parameterIdentity in let __string_part_598 = " in " in let __string_part_599 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_596 ^ __string_part_597) ^ __string_part_598) ^ __string_part_599)) ["Dynamic"] else ());
+      ignore (if Obj.magic (!hx_match) == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_602 = "PHP function lowering plan cannot find exact parameter binding " in let __string_part_603 = HxString.toStdString parameterIdentity in let __string_part_604 = " in " in let __string_part_605 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_602 ^ __string_part_603) ^ __string_part_604) ^ __string_part_605)) ["Dynamic"] else ());
       let tempBool1 = ref (false : bool) in let _g2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyLocalDeclarationKind" (HxAnon.get (Obj.magic (!hx_match)) "declarationKind"))) in (
         ignore (if (match _g2 with
           | TyLocalDeclarationKind.Parameter -> 0
@@ -235,15 +235,15 @@ let requireExactParameters = fun self (arguments : Obj.t HxArray.t) (parameterBi
           | TyLocalDeclarationKind.PatternVariable -> 5
           | TyLocalDeclarationKind.LambdaParameter -> 6
           | TyLocalDeclarationKind.ComprehensionVariable -> 7
-          | TyLocalDeclarationKind.CompilerTemporary -> 8) = 0 then let __assign_600 = true in (
-          tempBool1 := __assign_600;
-          __assign_600
-        ) else let __assign_601 = false in (
-          tempBool1 := __assign_601;
-          __assign_601
+          | TyLocalDeclarationKind.CompilerTemporary -> 8) = 0 then let __assign_606 = true in (
+          tempBool1 := __assign_606;
+          __assign_606
+        ) else let __assign_607 = false in (
+          tempBool1 := __assign_607;
+          __assign_607
         ));
-        ignore (if not (!tempBool1) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_602 = "PHP function lowering plan received non-parameter binding " in let __string_part_603 = HxString.toStdString parameterIdentity in let __string_part_604 = " for " in let __string_part_605 = HxString.toStdString (Obj.obj (HxAnon.get argument "name")) in ((__string_part_602 ^ __string_part_603) ^ __string_part_604) ^ __string_part_605)) ["Dynamic"] else ());
-        let entryType = Obj.magic (TyFunctionParameter.declarationBodyType (Obj.magic (Obj.obj (HxAnon.get argument "semanticType"))) (Obj.magic (let __array_read_receiver_606 = declarations in let __array_read_index_607 = index in HxArray.get (Obj.magic __array_read_receiver_606) __array_read_index_607))) in if let __string_eq_left_608 = Obj.obj (HxAnon.get (Obj.magic (!hx_match)) "typeIdentity") in let __string_eq_right_609 = TyType.getSemanticKey (Obj.magic entryType) () in not (HxString.equals __string_eq_left_608 __string_eq_right_609) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_610 = "PHP function lowering plan received conflicting parameter type for " in let __string_part_611 = HxString.toStdString (Obj.obj (HxAnon.get argument "name")) in let __string_part_612 = " in " in let __string_part_613 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_610 ^ __string_part_611) ^ __string_part_612) ^ __string_part_613)) ["Dynamic"] else ()
+        ignore (if not (!tempBool1) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_608 = "PHP function lowering plan received non-parameter binding " in let __string_part_609 = HxString.toStdString parameterIdentity in let __string_part_610 = " for " in let __string_part_611 = HxString.toStdString (Obj.obj (HxAnon.get argument "name")) in ((__string_part_608 ^ __string_part_609) ^ __string_part_610) ^ __string_part_611)) ["Dynamic"] else ());
+        let entryType = Obj.magic (TyFunctionParameter.declarationBodyType (Obj.magic (Obj.obj (HxAnon.get argument "semanticType"))) (Obj.magic (let __array_read_receiver_612 = declarations in let __array_read_index_613 = index in HxArray.get (Obj.magic __array_read_receiver_612) __array_read_index_613))) in if let __string_eq_left_614 = Obj.obj (HxAnon.get (Obj.magic (!hx_match)) "typeIdentity") in let __string_eq_right_615 = TyType.getSemanticKey (Obj.magic entryType) () in not (HxString.equals __string_eq_left_614 __string_eq_right_615) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_616 = "PHP function lowering plan received conflicting parameter type for " in let __string_part_617 = HxString.toStdString (Obj.obj (HxAnon.get argument "name")) in let __string_part_618 = " in " in let __string_part_619 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_616 ^ __string_part_617) ^ __string_part_618) ^ __string_part_619)) ["Dynamic"] else ()
       )
     )) done
   )
@@ -252,12 +252,12 @@ let requireExactParameters = fun self (arguments : Obj.t HxArray.t) (parameterBi
 let semanticTypeLineage = fun self (hx_type : TyType.t) -> (try (
   ignore (if hx_type == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyType.isNullable (Obj.magic hx_type) () then let __assign_614 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) in (
-      tempMaybeTyType := __assign_614;
-      __assign_614
-    ) else let __assign_615 = Obj.magic (Obj.magic hx_type) in (
-      tempMaybeTyType := __assign_615;
-      __assign_615
+    ignore (if TyType.isNullable (Obj.magic hx_type) () then let __assign_620 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) in (
+      tempMaybeTyType := __assign_620;
+      __assign_620
+    ) else let __assign_621 = Obj.magic (Obj.magic hx_type) in (
+      tempMaybeTyType := __assign_621;
+      __assign_621
     ));
     let exactType = Obj.magic (!tempMaybeTyType) in let nominal = Obj.magic (TyType.getNominalIdentity (Obj.magic exactType) ()) in (
       ignore (if nominal == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
@@ -268,101 +268,101 @@ let semanticTypeLineage = fun self (hx_type : TyType.t) -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_616 -> (Obj.obj __ret_616 : Obj.t HxArray.t) : Obj.t HxArray.t)
+  | HxRuntime.Hx_return __ret_622 -> (Obj.obj __ret_622 : Obj.t HxArray.t) : Obj.t HxArray.t)
 
 let semanticTypeHint = fun local -> let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if TyType.isUnknown (Obj.magic (Obj.obj (HxAnon.get local "semanticType"))) () || TyType.isNoNormalCompletion (Obj.magic (Obj.obj (HxAnon.get local "semanticType"))) () then let __assign_617 = ("" : string) in (
-    tempResult := __assign_617;
-    __assign_617
-  ) else let __assign_618 = (Obj.obj (HxAnon.get local "typeDisplay") : string) in (
-    tempResult := __assign_618;
-    __assign_618
+  ignore (if TyType.isUnknown (Obj.magic (Obj.obj (HxAnon.get local "semanticType"))) () || TyType.isNoNormalCompletion (Obj.magic (Obj.obj (HxAnon.get local "semanticType"))) () then let __assign_623 = ("" : string) in (
+    tempResult := __assign_623;
+    __assign_623
+  ) else let __assign_624 = (Obj.obj (HxAnon.get local "typeDisplay") : string) in (
+    tempResult := __assign_624;
+    __assign_624
   ));
   !tempResult
 )
 
-let specializedLineageHasInstanceMethod = fun lineage targetName -> (try let expected = let __call_arg_0_619 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_619 in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_620 = lineage in let __array_read_index_621 = !_g in HxArray.get (Obj.magic __array_read_receiver_620) __array_read_index_621 in (
-    ignore (let __old_622 = !_g in let __new_623 = HxInt.add __old_622 1 in (
-      ignore (_g := __new_623);
-      __new_623
+let specializedLineageHasInstanceMethod = fun lineage targetName -> (try let expected = let __call_arg_0_625 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_625 in let _g = ref 0 in (
+  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_626 = lineage in let __array_read_index_627 = !_g in HxArray.get (Obj.magic __array_read_receiver_626) __array_read_index_627 in (
+    ignore (let __old_628 = !_g in let __new_629 = HxInt.add __old_628 1 in (
+      ignore (_g := __new_629);
+      __new_629
     ));
-    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_624 = _g1 in let __array_read_index_625 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_624) __array_read_index_625 in (
-      ignore (let __old_626 = !_g2 in let __new_627 = HxInt.add __old_626 1 in (
-        ignore (_g2 := __new_627);
-        __new_627
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_630 = _g1 in let __array_read_index_631 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_630) __array_read_index_631 in (
+      ignore (let __old_632 = !_g2 in let __new_633 = HxInt.add __old_632 1 in (
+        ignore (_g2 := __new_633);
+        __new_633
       ));
-      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && (let __string_eq_left_628 = let __call_arg_0_630 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_630 in let __string_eq_right_629 = expected in HxString.equals __string_eq_left_628 __string_eq_right_629) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && (let __string_eq_left_634 = let __call_arg_0_636 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_636 in let __string_eq_right_635 = expected in HxString.equals __string_eq_left_634 __string_eq_right_635) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_631 -> (Obj.obj __ret_631 : bool) : bool)
+  | HxRuntime.Hx_return __ret_637 -> (Obj.obj __ret_637 : bool) : bool)
 
 let hasCurrentInstanceMethod = fun self (targetName : string) -> specializedLineageHasInstanceMethod (Obj.magic ((Obj.magic self : t).specializedLineage)) (targetName : string)
 
 let semanticTypeHasInstanceMethod = fun self (hx_type : TyType.t) (targetName : string) -> let lineage = Obj.magic (semanticTypeLineage (Obj.magic self) (Obj.magic hx_type)) in let tempResult = ref (false : bool) in (
-  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_468 = false in (
-    tempResult := __assign_468;
-    __assign_468
-  ) else let __assign_469 = specializedLineageHasInstanceMethod (Obj.magic lineage) (targetName : string) in (
-    tempResult := __assign_469;
-    __assign_469
+  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_471 = false in (
+    tempResult := __assign_471;
+    __assign_471
+  ) else let __assign_472 = specializedLineageHasInstanceMethod (Obj.magic lineage) (targetName : string) in (
+    tempResult := __assign_472;
+    __assign_472
   ));
   !tempResult
 )
 
-let specializedLineageHasDynamicInstanceMethod = fun lineage targetName -> (try let expected = let __call_arg_0_632 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_632 in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_633 = lineage in let __array_read_index_634 = !_g in HxArray.get (Obj.magic __array_read_receiver_633) __array_read_index_634 in (
-    ignore (let __old_635 = !_g in let __new_636 = HxInt.add __old_635 1 in (
-      ignore (_g := __new_636);
-      __new_636
+let specializedLineageHasDynamicInstanceMethod = fun lineage targetName -> (try let expected = let __call_arg_0_638 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_638 in let _g = ref 0 in (
+  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_639 = lineage in let __array_read_index_640 = !_g in HxArray.get (Obj.magic __array_read_receiver_639) __array_read_index_640 in (
+    ignore (let __old_641 = !_g in let __new_642 = HxInt.add __old_641 1 in (
+      ignore (_g := __new_642);
+      __new_642
     ));
-    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_637 = _g1 in let __array_read_index_638 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_637) __array_read_index_638 in (
-      ignore (let __old_639 = !_g2 in let __new_640 = HxInt.add __old_639 1 in (
-        ignore (_g2 := __new_640);
-        __new_640
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_643 = _g1 in let __array_read_index_644 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_643) __array_read_index_644 in (
+      ignore (let __old_645 = !_g2 in let __new_646 = HxInt.add __old_645 1 in (
+        ignore (_g2 := __new_646);
+        __new_646
       ));
-      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isDynamic") && (let __string_eq_left_641 = let __call_arg_0_643 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_643 in let __string_eq_right_642 = expected in HxString.equals __string_eq_left_641 __string_eq_right_642) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isDynamic") && (let __string_eq_left_647 = let __call_arg_0_649 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_649 in let __string_eq_right_648 = expected in HxString.equals __string_eq_left_647 __string_eq_right_648) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_644 -> (Obj.obj __ret_644 : bool) : bool)
+  | HxRuntime.Hx_return __ret_650 -> (Obj.obj __ret_650 : bool) : bool)
 
 let semanticTypeHasDynamicInstanceMethod = fun self (hx_type : TyType.t) (targetName : string) -> let lineage = Obj.magic (semanticTypeLineage (Obj.magic self) (Obj.magic hx_type)) in let tempResult = ref (false : bool) in (
-  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_472 = false in (
-    tempResult := __assign_472;
-    __assign_472
-  ) else let __assign_473 = specializedLineageHasDynamicInstanceMethod (Obj.magic lineage) (targetName : string) in (
-    tempResult := __assign_473;
-    __assign_473
+  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_475 = false in (
+    tempResult := __assign_475;
+    __assign_475
+  ) else let __assign_476 = specializedLineageHasDynamicInstanceMethod (Obj.magic lineage) (targetName : string) in (
+    tempResult := __assign_476;
+    __assign_476
   ));
   !tempResult
 )
 
-let specializedLineageFindInstanceMethodArguments = fun lineage targetName -> (try let expected = let __call_arg_0_645 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_645 in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_646 = lineage in let __array_read_index_647 = !_g in HxArray.get (Obj.magic __array_read_receiver_646) __array_read_index_647 in (
-    ignore (let __old_648 = !_g in let __new_649 = HxInt.add __old_648 1 in (
-      ignore (_g := __new_649);
-      __new_649
+let specializedLineageFindInstanceMethodArguments = fun lineage targetName -> (try let expected = let __call_arg_0_651 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_651 in let _g = ref 0 in (
+  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_652 = lineage in let __array_read_index_653 = !_g in HxArray.get (Obj.magic __array_read_receiver_652) __array_read_index_653 in (
+    ignore (let __old_654 = !_g in let __new_655 = HxInt.add __old_654 1 in (
+      ignore (_g := __new_655);
+      __new_655
     ));
-    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_650 = _g1 in let __array_read_index_651 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_650) __array_read_index_651 in (
-      ignore (let __old_652 = !_g2 in let __new_653 = HxInt.add __old_652 1 in (
-        ignore (_g2 := __new_653);
-        __new_653
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g2 < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_656 = _g1 in let __array_read_index_657 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_656) __array_read_index_657 in (
+      ignore (let __old_658 = !_g2 in let __new_659 = HxInt.add __old_658 1 in (
+        ignore (_g2 := __new_659);
+        __new_659
       ));
-      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && (let __string_eq_left_654 = let __call_arg_0_656 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_656 in let __string_eq_right_655 = expected in HxString.equals __string_eq_left_654 __string_eq_right_655) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxFunctionArg.t HxArray.t) in let _g3 = Obj.magic (let __arr_657 = HxArray.create () in __arr_657) in let _g4 = ref 0 in let _g5 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in (
-        ignore (while !_g4 < HxArray.length _g5 do ignore (let argument = let __array_read_receiver_658 = _g5 in let __array_read_index_659 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_658) __array_read_index_659 in (
-          ignore (let __old_660 = !_g4 in let __new_661 = HxInt.add __old_660 1 in (
-            ignore (_g4 := __new_661);
-            __new_661
+      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) && (let __string_eq_left_660 = let __call_arg_0_662 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_662 in let __string_eq_right_661 = expected in HxString.equals __string_eq_left_660 __string_eq_right_661) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxFunctionArg.t HxArray.t) in let _g3 = Obj.magic (let __arr_663 = HxArray.create () in __arr_663) in let _g4 = ref 0 in let _g5 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in (
+        ignore (while !_g4 < HxArray.length _g5 do ignore (let argument = let __array_read_receiver_664 = _g5 in let __array_read_index_665 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_664) __array_read_index_665 in (
+          ignore (let __old_666 = !_g4 in let __new_667 = HxInt.add __old_666 1 in (
+            ignore (_g4 := __new_667);
+            __new_667
           ));
-          let __array_receiver_662 = Obj.magic _g3 in let __array_arg_0_663 = Obj.magic (HxFunctionArg.create (Obj.obj (HxAnon.get argument "name") : string) (Obj.obj (HxAnon.get argument "typeDisplay") : string) (Obj.magic (HxDefaultValue.NoDefault)) (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional")) (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isRest")) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_662 __array_arg_0_663
+          let __array_receiver_668 = Obj.magic _g3 in let __array_arg_0_669 = Obj.magic (HxFunctionArg.create (Obj.obj (HxAnon.get argument "name") : string) (Obj.obj (HxAnon.get argument "typeDisplay") : string) (Obj.magic (HxDefaultValue.NoDefault)) (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional")) (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isRest")) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_668 __array_arg_0_669
         )) done);
-        ignore (let __assign_664 = Obj.magic _g3 in (
-          tempResult := __assign_664;
-          __assign_664
+        ignore (let __assign_670 = Obj.magic _g3 in (
+          tempResult := __assign_670;
+          __assign_670
         ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
       ) else ()
@@ -370,48 +370,48 @@ let specializedLineageFindInstanceMethodArguments = fun lineage targetName -> (t
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_665 -> (Obj.obj __ret_665 : HxFunctionArg.t HxArray.t) : HxFunctionArg.t HxArray.t)
+  | HxRuntime.Hx_return __ret_671 -> (Obj.obj __ret_671 : HxFunctionArg.t HxArray.t) : HxFunctionArg.t HxArray.t)
 
 let findCurrentInstanceMethodArguments = fun self (targetName : string) -> specializedLineageFindInstanceMethodArguments (Obj.magic ((Obj.magic self : t).specializedLineage)) (targetName : string)
 
 let semanticTypeInstanceMethodArguments = fun self (hx_type : TyType.t) (targetName : string) -> let lineage = Obj.magic (semanticTypeLineage (Obj.magic self) (Obj.magic hx_type)) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxFunctionArg.t HxArray.t) in (
-  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_470 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempResult := __assign_470;
-    __assign_470
-  ) else let __assign_471 = Obj.magic (Obj.magic (specializedLineageFindInstanceMethodArguments (Obj.magic lineage) (targetName : string))) in (
-    tempResult := __assign_471;
-    __assign_471
+  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_473 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_473;
+    __assign_473
+  ) else let __assign_474 = Obj.magic (Obj.magic (specializedLineageFindInstanceMethodArguments (Obj.magic lineage) (targetName : string))) in (
+    tempResult := __assign_474;
+    __assign_474
   ));
   !tempResult
 )
 
-let specializedLineageFindInstanceField = fun lineage targetName -> (try let expected = let __call_arg_0_666 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_666 in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_667 = lineage in let __array_read_index_668 = !_g in HxArray.get (Obj.magic __array_read_receiver_667) __array_read_index_668 in (
-    ignore (let __old_669 = !_g in let __new_670 = HxInt.add __old_669 1 in (
-      ignore (_g := __new_670);
-      __new_670
+let specializedLineageFindInstanceField = fun lineage targetName -> (try let expected = let __call_arg_0_672 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_672 in let _g = ref 0 in (
+  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_673 = lineage in let __array_read_index_674 = !_g in HxArray.get (Obj.magic __array_read_receiver_673) __array_read_index_674 in (
+    ignore (let __old_675 = !_g in let __new_676 = HxInt.add __old_675 1 in (
+      ignore (_g := __new_676);
+      __new_676
     ));
-    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in while !_g2 < HxArray.length _g1 do ignore (let field = let __array_read_receiver_671 = _g1 in let __array_read_index_672 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_671) __array_read_index_672 in (
-      ignore (let __old_673 = !_g2 in let __new_674 = HxInt.add __old_673 1 in (
-        ignore (_g2 := __new_674);
-        __new_674
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in while !_g2 < HxArray.length _g1 do ignore (let field = let __array_read_receiver_677 = _g1 in let __array_read_index_678 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_677) __array_read_index_678 in (
+      ignore (let __old_679 = !_g2 in let __new_680 = HxInt.add __old_679 1 in (
+        ignore (_g2 := __new_680);
+        __new_680
       ));
-      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) && (let __string_eq_left_675 = let __call_arg_0_677 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_677 in let __string_eq_right_676 = expected in HxString.equals __string_eq_left_675 __string_eq_right_676) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr field)) else ()
+      if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) && (let __string_eq_left_681 = let __call_arg_0_683 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_683 in let __string_eq_right_682 = expected in HxString.equals __string_eq_left_681 __string_eq_right_682) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr field)) else ()
     )) done
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_678 -> (Obj.obj __ret_678 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_684 -> (Obj.obj __ret_684 : Obj.t) : Obj.t)
 
 let hasCurrentInstanceField = fun self (targetName : string) -> specializedLineageFindInstanceField (Obj.magic ((Obj.magic self : t).specializedLineage)) (targetName : string) != Obj.magic (HxRuntime.hx_null)
 
 let semanticTypeHasInstanceField = fun self (hx_type : TyType.t) (targetName : string) -> let lineage = Obj.magic (semanticTypeLineage (Obj.magic self) (Obj.magic hx_type)) in let tempResult = ref (false : bool) in (
-  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_474 = false in (
-    tempResult := __assign_474;
-    __assign_474
-  ) else let __assign_475 = specializedLineageFindInstanceField (Obj.magic lineage) (targetName : string) != Obj.magic (HxRuntime.hx_null) in (
-    tempResult := __assign_475;
-    __assign_475
+  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_477 = false in (
+    tempResult := __assign_477;
+    __assign_477
+  ) else let __assign_478 = specializedLineageFindInstanceField (Obj.magic lineage) (targetName : string) != Obj.magic (HxRuntime.hx_null) in (
+    tempResult := __assign_478;
+    __assign_478
   ));
   !tempResult
 )
@@ -420,44 +420,44 @@ let semanticTypeHasCallableInstanceField = fun self (hx_type : TyType.t) (target
   ignore (if lineage == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let field = specializedLineageFindInstanceField (Obj.magic lineage) (targetName : string) in field != Obj.magic (HxRuntime.hx_null) && TyType.isFunction (Obj.magic (Obj.obj (HxAnon.get field "semanticType"))) ()
 ) with
-  | HxRuntime.Hx_return __ret_476 -> (Obj.obj __ret_476 : bool) : bool)
+  | HxRuntime.Hx_return __ret_479 -> (Obj.obj __ret_479 : bool) : bool)
 
 let semanticTypeInstanceFieldTypeHint = fun self (hx_type : TyType.t) (targetName : string) -> (try let lineage = Obj.magic (semanticTypeLineage (Obj.magic self) (Obj.magic hx_type)) in (
   ignore (if lineage == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let field = specializedLineageFindInstanceField (Obj.magic lineage) (targetName : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if field == Obj.magic (HxRuntime.hx_null) then let __assign_477 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_477;
-      __assign_477
-    ) else let __assign_478 = Obj.magic (Obj.obj (HxAnon.get field "typeDisplay") : string) in (
-      tempResult := __assign_478;
-      __assign_478
+    ignore (if field == Obj.magic (HxRuntime.hx_null) then let __assign_480 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_480;
+      __assign_480
+    ) else let __assign_481 = Obj.magic (Obj.obj (HxAnon.get field "typeDisplay") : string) in (
+      tempResult := __assign_481;
+      __assign_481
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_479 -> (Obj.obj __ret_479 : string) : string)
+  | HxRuntime.Hx_return __ret_482 -> (Obj.obj __ret_482 : string) : string)
 
-let specializedLineageUsesPropertyAccessor = fun lineage targetFieldName getter -> (try let expected = let __call_arg_0_679 = targetFieldName in Backend_source_PhpName.valueIdentifier __call_arg_0_679 in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_680 = lineage in let __array_read_index_681 = !_g in HxArray.get (Obj.magic __array_read_receiver_680) __array_read_index_681 in (
-    ignore (let __old_682 = !_g in let __new_683 = HxInt.add __old_682 1 in (
-      ignore (_g := __new_683);
-      __new_683
+let specializedLineageUsesPropertyAccessor = fun lineage targetFieldName getter -> (try let expected = let __call_arg_0_685 = targetFieldName in Backend_source_PhpName.valueIdentifier __call_arg_0_685 in let _g = ref 0 in (
+  ignore (while !_g < HxArray.length lineage do ignore (let node = let __array_read_receiver_686 = lineage in let __array_read_index_687 = !_g in HxArray.get (Obj.magic __array_read_receiver_686) __array_read_index_687 in (
+    ignore (let __old_688 = !_g in let __new_689 = HxInt.add __old_688 1 in (
+      ignore (_g := __new_689);
+      __new_689
     ));
-    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in while !_g2 < HxArray.length _g1 do ignore (let field = let __array_read_receiver_684 = _g1 in let __array_read_index_685 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_684) __array_read_index_685 in (
-      ignore (let __old_686 = !_g2 in let __new_687 = HxInt.add __old_686 1 in (
-        ignore (_g2 := __new_687);
-        __new_687
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in while !_g2 < HxArray.length _g1 do ignore (let field = let __array_read_receiver_690 = _g1 in let __array_read_index_691 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_690) __array_read_index_691 in (
+      ignore (let __old_692 = !_g2 in let __new_693 = HxInt.add __old_692 1 in (
+        ignore (_g2 := __new_693);
+        __new_693
       ));
       let tempShortCircuit = ref (false : bool) in (
-        ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) && (let __string_eq_left_688 = let __call_arg_0_690 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_690 in let __string_eq_right_689 = expected in HxString.equals __string_eq_left_688 __string_eq_right_689) then if getter then let __assign_691 = let __string_eq_left_692 = Obj.obj (HxAnon.get field "propertyGet") in let __string_eq_right_693 = "get" in HxString.equals __string_eq_left_692 __string_eq_right_693 in (
-          tempShortCircuit := __assign_691;
-          __assign_691
-        ) else let __assign_694 = let __string_eq_left_695 = Obj.obj (HxAnon.get field "propertySet") in let __string_eq_right_696 = "set" in HxString.equals __string_eq_left_695 __string_eq_right_696 in (
-          tempShortCircuit := __assign_694;
-          __assign_694
-        ) else let __assign_697 = false in (
+        ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) && (let __string_eq_left_694 = let __call_arg_0_696 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_696 in let __string_eq_right_695 = expected in HxString.equals __string_eq_left_694 __string_eq_right_695) then if getter then let __assign_697 = let __string_eq_left_698 = Obj.obj (HxAnon.get field "propertyGet") in let __string_eq_right_699 = "get" in HxString.equals __string_eq_left_698 __string_eq_right_699 in (
           tempShortCircuit := __assign_697;
           __assign_697
+        ) else let __assign_700 = let __string_eq_left_701 = Obj.obj (HxAnon.get field "propertySet") in let __string_eq_right_702 = "set" in HxString.equals __string_eq_left_701 __string_eq_right_702 in (
+          tempShortCircuit := __assign_700;
+          __assign_700
+        ) else let __assign_703 = false in (
+          tempShortCircuit := __assign_703;
+          __assign_703
         ));
         if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
       )
@@ -465,77 +465,77 @@ let specializedLineageUsesPropertyAccessor = fun lineage targetFieldName getter 
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_698 -> (Obj.obj __ret_698 : bool) : bool)
+  | HxRuntime.Hx_return __ret_704 -> (Obj.obj __ret_704 : bool) : bool)
 
 let semanticTypeUsesPropertyGetter = fun self (hx_type : TyType.t) (targetFieldName : string) -> let lineage = Obj.magic (semanticTypeLineage (Obj.magic self) (Obj.magic hx_type)) in let tempResult = ref (false : bool) in (
-  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_480 = false in (
-    tempResult := __assign_480;
-    __assign_480
-  ) else let __assign_481 = specializedLineageUsesPropertyAccessor (Obj.magic lineage) (targetFieldName : string) true in (
-    tempResult := __assign_481;
-    __assign_481
+  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_483 = false in (
+    tempResult := __assign_483;
+    __assign_483
+  ) else let __assign_484 = specializedLineageUsesPropertyAccessor (Obj.magic lineage) (targetFieldName : string) true in (
+    tempResult := __assign_484;
+    __assign_484
   ));
   !tempResult
 )
 
 let semanticTypeUsesPropertySetter = fun self (hx_type : TyType.t) (targetFieldName : string) -> let lineage = Obj.magic (semanticTypeLineage (Obj.magic self) (Obj.magic hx_type)) in let tempResult = ref (false : bool) in (
-  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_482 = false in (
-    tempResult := __assign_482;
-    __assign_482
-  ) else let __assign_483 = specializedLineageUsesPropertyAccessor (Obj.magic lineage) (targetFieldName : string) false in (
-    tempResult := __assign_483;
-    __assign_483
+  ignore (if lineage == Obj.magic (HxRuntime.hx_null) then let __assign_485 = false in (
+    tempResult := __assign_485;
+    __assign_485
+  ) else let __assign_486 = specializedLineageUsesPropertyAccessor (Obj.magic lineage) (targetFieldName : string) false in (
+    tempResult := __assign_486;
+    __assign_486
   ));
   !tempResult
 )
 
 let buildStringExtensionOwners = fun programFacts moduleFacts classGraph2 currentLineage functionIdentity2 -> let out = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = Obj.magic (Backend_source_PhpModuleRenderFacts.copyUsingTypeIdentities (Obj.magic moduleFacts) ()) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let providerIdentity = (let __array_read_receiver_699 = _g1 in let __array_read_index_700 = !_g in HxArray.get (Obj.magic __array_read_receiver_699) __array_read_index_700 : string) in (
-    ignore (let __old_701 = !_g in let __new_702 = HxInt.add __old_701 1 in (
-      ignore (_g := __new_702);
-      __new_702
+  ignore (while !_g < HxArray.length _g1 do ignore (let providerIdentity = (let __array_read_receiver_705 = _g1 in let __array_read_index_706 = !_g in HxArray.get (Obj.magic __array_read_receiver_705) __array_read_index_706 : string) in (
+    ignore (let __old_707 = !_g in let __new_708 = HxInt.add __old_707 1 in (
+      ignore (_g := __new_708);
+      __new_708
     ));
     let providerFacts = Obj.magic (TypedBackendClassGraph.findClassFacts (Obj.magic classGraph2) (providerIdentity : string)) in (
       ignore (if providerFacts == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ((("PHP function lowering plan cannot find using provider " ^ HxString.toStdString providerIdentity) ^ " for ") ^ HxString.toStdString functionIdentity2)) ["Dynamic"] else ());
       let emittedOwner = (Backend_source_PhpProgramRenderFacts.findEmittedTypeName (Obj.magic programFacts) (providerIdentity : string) : string) in (
-        ignore (if emittedOwner == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_703 = emittedOwner in HxString.length __string_receiver_703) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ((("PHP function lowering plan cannot find emitted using provider " ^ HxString.toStdString providerIdentity) ^ " for ") ^ HxString.toStdString functionIdentity2)) ["Dynamic"] else ());
+        ignore (if emittedOwner == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_709 = emittedOwner in HxString.length __string_receiver_709) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ((("PHP function lowering plan cannot find emitted using provider " ^ HxString.toStdString providerIdentity) ^ " for ") ^ HxString.toStdString functionIdentity2)) ["Dynamic"] else ());
         let privateVisible = ref false in let _g2 = ref 0 in (
-          ignore (try while !_g2 < HxArray.length currentLineage do ignore (let node = let __array_read_receiver_704 = currentLineage in let __array_read_index_705 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_704) __array_read_index_705 in (
-            ignore (let __old_706 = !_g2 in let __new_707 = HxInt.add __old_706 1 in (
-              ignore (_g2 := __new_707);
-              __new_707
+          ignore (try while !_g2 < HxArray.length currentLineage do ignore (let node = let __array_read_receiver_710 = currentLineage in let __array_read_index_711 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_710) __array_read_index_711 in (
+            ignore (let __old_712 = !_g2 in let __new_713 = HxInt.add __old_712 1 in (
+              ignore (_g2 := __new_713);
+              __new_713
             ));
-            if let __string_eq_left_708 = Obj.obj (HxAnon.get node "classIdentity") in let __string_eq_right_709 = providerIdentity in HxString.equals __string_eq_left_708 __string_eq_right_709 then ignore ((
-              ignore (let __assign_710 = true in (
-                privateVisible := __assign_710;
-                __assign_710
+            if let __string_eq_left_714 = Obj.obj (HxAnon.get node "classIdentity") in let __string_eq_right_715 = providerIdentity in HxString.equals __string_eq_left_714 __string_eq_right_715 then ignore ((
+              ignore (let __assign_716 = true in (
+                privateVisible := __assign_716;
+                __assign_716
               ));
               Stdlib.raise (HxRuntime.Hx_break)
             )) else ()
           )) done with
             | HxRuntime.Hx_break -> ());
-          let _g2 = ref 0 in let _g3 = Obj.magic (TypedBackendClassGraph.requireSpecializedLineage (Obj.magic classGraph2) (providerIdentity : string)) in while !_g2 < HxArray.length _g3 do ignore (let node = let __array_read_receiver_711 = _g3 in let __array_read_index_712 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_711) __array_read_index_712 in (
-            ignore (let __old_713 = !_g2 in let __new_714 = HxInt.add __old_713 1 in (
-              ignore (_g2 := __new_714);
-              __new_714
+          let _g2 = ref 0 in let _g3 = Obj.magic (TypedBackendClassGraph.requireSpecializedLineage (Obj.magic classGraph2) (providerIdentity : string)) in while !_g2 < HxArray.length _g3 do ignore (let node = let __array_read_receiver_717 = _g3 in let __array_read_index_718 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_717) __array_read_index_718 in (
+            ignore (let __old_719 = !_g2 in let __new_720 = HxInt.add __old_719 1 in (
+              ignore (_g2 := __new_720);
+              __new_720
             ));
-            let _g4 = ref 0 in let _g5 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g4 < HxArray.length _g5 do try ignore (let hx_method = let __array_read_receiver_715 = _g5 in let __array_read_index_716 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_715) __array_read_index_716 in (
-              ignore (let __old_717 = !_g4 in let __new_718 = HxInt.add __old_717 1 in (
-                ignore (_g4 := __new_718);
-                __new_718
+            let _g4 = ref 0 in let _g5 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g4 < HxArray.length _g5 do try ignore (let hx_method = let __array_read_receiver_721 = _g5 in let __array_read_index_722 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_721) __array_read_index_722 in (
+              ignore (let __old_723 = !_g4 in let __new_724 = HxInt.add __old_723 1 in (
+                ignore (_g4 := __new_724);
+                __new_724
               ));
               ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) || HxArray.length (Obj.obj (HxAnon.get hx_method "arguments")) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
               let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                ignore (if TyType.isNullable (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_719 = Obj.obj (HxAnon.get hx_method "arguments") in let __array_read_index_720 = 0 in HxArray.get (Obj.magic __array_read_receiver_719) __array_read_index_720) "semanticType"))) () then let __assign_721 = Obj.magic (TyType.unwrapNull (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_722 = Obj.obj (HxAnon.get hx_method "arguments") in let __array_read_index_723 = 0 in HxArray.get (Obj.magic __array_read_receiver_722) __array_read_index_723) "semanticType"))) ()) in (
-                  tempTyType := __assign_721;
-                  __assign_721
-                ) else let __assign_724 = Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_725 = Obj.obj (HxAnon.get hx_method "arguments") in let __array_read_index_726 = 0 in HxArray.get (Obj.magic __array_read_receiver_725) __array_read_index_726) "semanticType")) in (
-                  tempTyType := __assign_724;
-                  __assign_724
+                ignore (if TyType.isNullable (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_725 = Obj.obj (HxAnon.get hx_method "arguments") in let __array_read_index_726 = 0 in HxArray.get (Obj.magic __array_read_receiver_725) __array_read_index_726) "semanticType"))) () then let __assign_727 = Obj.magic (TyType.unwrapNull (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_728 = Obj.obj (HxAnon.get hx_method "arguments") in let __array_read_index_729 = 0 in HxArray.get (Obj.magic __array_read_receiver_728) __array_read_index_729) "semanticType"))) ()) in (
+                  tempTyType := __assign_727;
+                  __assign_727
+                ) else let __assign_730 = Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_731 = Obj.obj (HxAnon.get hx_method "arguments") in let __array_read_index_732 = 0 in HxArray.get (Obj.magic __array_read_receiver_731) __array_read_index_732) "semanticType")) in (
+                  tempTyType := __assign_730;
+                  __assign_730
                 ));
                 let receiverType = Obj.magic (!tempTyType) in (
-                  ignore (if (let __string_eq_left_727 = TyType.getSemanticKey (Obj.magic receiverType) () in let __string_eq_right_728 = "primitive:String" in not (HxString.equals __string_eq_left_727 __string_eq_right_728)) || not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isPublic")) && not (!privateVisible) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                  let targetName = let __call_arg_0_729 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_729 in let previous = (HxMap.get_string (Obj.magic out) (targetName : string) : string) in if previous == Obj.magic (HxRuntime.hx_null) then ignore (HxMap.set_string (Obj.magic out) (targetName : string) emittedOwner) else ()
+                  ignore (if (let __string_eq_left_733 = TyType.getSemanticKey (Obj.magic receiverType) () in let __string_eq_right_734 = "primitive:String" in not (HxString.equals __string_eq_left_733 __string_eq_right_734)) || not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isPublic")) && not (!privateVisible) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                  let targetName = let __call_arg_0_735 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_735 in let previous = (HxMap.get_string (Obj.magic out) (targetName : string) : string) in if previous == Obj.magic (HxRuntime.hx_null) then ignore (HxMap.set_string (Obj.magic out) (targetName : string) emittedOwner) else ()
                 )
               )
             )) with
@@ -548,16 +548,16 @@ let buildStringExtensionOwners = fun programFacts moduleFacts classGraph2 curren
   out
 )
 
-let sameEnumConstructor = fun left right -> (let __string_eq_left_826 = Obj.obj (HxAnon.get left "ownerIdentity") in let __string_eq_right_827 = Obj.obj (HxAnon.get right "ownerIdentity") in HxString.equals __string_eq_left_826 __string_eq_right_827) && (let __string_eq_left_828 = Obj.obj (HxAnon.get left "moduleIdentity") in let __string_eq_right_829 = Obj.obj (HxAnon.get right "moduleIdentity") in HxString.equals __string_eq_left_828 __string_eq_right_829) && (let __string_eq_left_830 = Obj.obj (HxAnon.get left "declarationIdentity") in let __string_eq_right_831 = Obj.obj (HxAnon.get right "declarationIdentity") in HxString.equals __string_eq_left_830 __string_eq_right_831) && (let __string_eq_left_832 = Obj.obj (HxAnon.get left "enumName") in let __string_eq_right_833 = Obj.obj (HxAnon.get right "enumName") in HxString.equals __string_eq_left_832 __string_eq_right_833) && (let __string_eq_left_834 = Obj.obj (HxAnon.get left "constructorName") in let __string_eq_right_835 = Obj.obj (HxAnon.get right "constructorName") in HxString.equals __string_eq_left_834 __string_eq_right_835) && HxRuntime.unbox_bool_or_obj (HxAnon.get left "hasArguments") = HxRuntime.unbox_bool_or_obj (HxAnon.get right "hasArguments")
+let sameEnumConstructor = fun left right -> (let __string_eq_left_832 = Obj.obj (HxAnon.get left "ownerIdentity") in let __string_eq_right_833 = Obj.obj (HxAnon.get right "ownerIdentity") in HxString.equals __string_eq_left_832 __string_eq_right_833) && (let __string_eq_left_834 = Obj.obj (HxAnon.get left "moduleIdentity") in let __string_eq_right_835 = Obj.obj (HxAnon.get right "moduleIdentity") in HxString.equals __string_eq_left_834 __string_eq_right_835) && (let __string_eq_left_836 = Obj.obj (HxAnon.get left "declarationIdentity") in let __string_eq_right_837 = Obj.obj (HxAnon.get right "declarationIdentity") in HxString.equals __string_eq_left_836 __string_eq_right_837) && (let __string_eq_left_838 = Obj.obj (HxAnon.get left "enumName") in let __string_eq_right_839 = Obj.obj (HxAnon.get right "enumName") in HxString.equals __string_eq_left_838 __string_eq_right_839) && (let __string_eq_left_840 = Obj.obj (HxAnon.get left "constructorName") in let __string_eq_right_841 = Obj.obj (HxAnon.get right "constructorName") in HxString.equals __string_eq_left_840 __string_eq_right_841) && HxRuntime.unbox_bool_or_obj (HxAnon.get left "hasArguments") = HxRuntime.unbox_bool_or_obj (HxAnon.get right "hasArguments")
 
-let copyEnumConstructor = fun fact -> let __anonymous_value_836 = HxAnon.create () in (
-  let __anonymous_field_value_837 = Obj.obj (HxAnon.get fact "ownerIdentity") in ignore (HxAnon.set __anonymous_value_836 "ownerIdentity" (Obj.repr __anonymous_field_value_837));
-  let __anonymous_field_value_838 = Obj.obj (HxAnon.get fact "moduleIdentity") in ignore (HxAnon.set __anonymous_value_836 "moduleIdentity" (Obj.repr __anonymous_field_value_838));
-  let __anonymous_field_value_839 = Obj.obj (HxAnon.get fact "declarationIdentity") in ignore (HxAnon.set __anonymous_value_836 "declarationIdentity" (Obj.repr __anonymous_field_value_839));
-  let __anonymous_field_value_840 = Obj.obj (HxAnon.get fact "enumName") in ignore (HxAnon.set __anonymous_value_836 "enumName" (Obj.repr __anonymous_field_value_840));
-  let __anonymous_field_value_841 = Obj.obj (HxAnon.get fact "constructorName") in ignore (HxAnon.set __anonymous_value_836 "constructorName" (Obj.repr __anonymous_field_value_841));
-  let __anonymous_field_value_842 = HxRuntime.unbox_bool_or_obj (HxAnon.get fact "hasArguments") in ignore (HxAnon.set __anonymous_value_836 "hasArguments" (HxRuntime.box_bool __anonymous_field_value_842));
-  __anonymous_value_836
+let copyEnumConstructor = fun fact -> let __anonymous_value_842 = HxAnon.create () in (
+  let __anonymous_field_value_843 = Obj.obj (HxAnon.get fact "ownerIdentity") in ignore (HxAnon.set __anonymous_value_842 "ownerIdentity" (Obj.repr __anonymous_field_value_843));
+  let __anonymous_field_value_844 = Obj.obj (HxAnon.get fact "moduleIdentity") in ignore (HxAnon.set __anonymous_value_842 "moduleIdentity" (Obj.repr __anonymous_field_value_844));
+  let __anonymous_field_value_845 = Obj.obj (HxAnon.get fact "declarationIdentity") in ignore (HxAnon.set __anonymous_value_842 "declarationIdentity" (Obj.repr __anonymous_field_value_845));
+  let __anonymous_field_value_846 = Obj.obj (HxAnon.get fact "enumName") in ignore (HxAnon.set __anonymous_value_842 "enumName" (Obj.repr __anonymous_field_value_846));
+  let __anonymous_field_value_847 = Obj.obj (HxAnon.get fact "constructorName") in ignore (HxAnon.set __anonymous_value_842 "constructorName" (Obj.repr __anonymous_field_value_847));
+  let __anonymous_field_value_848 = HxRuntime.unbox_bool_or_obj (HxAnon.get fact "hasArguments") in ignore (HxAnon.set __anonymous_value_842 "hasArguments" (HxRuntime.box_bool __anonymous_field_value_848));
+  __anonymous_value_842
 )
 
 let addEnumConstructorByName = fun index ambiguous fact -> ignore (try ignore (let key = (Obj.obj (HxAnon.get fact "constructorName") : string) in let tempMaybePhpFunctionPlanEnumConstructorFact = HxMap.get_string (Obj.magic index) (key : string) in let previous = tempMaybePhpFunctionPlanEnumConstructorFact in (
@@ -570,13 +570,13 @@ let addEnumConstructorByName = fun index ambiguous fact -> ignore (try ignore (l
   | HxRuntime.Hx_return_void -> ())
 
 let addEnumConstructor = fun catalog fact local functionIdentity2 -> ignore (let name = (Obj.obj (HxAnon.get fact "constructorName") : string) in let _this = Obj.magic (Obj.obj (HxAnon.get catalog "byOwner")) in let key = (Obj.obj (HxAnon.get fact "ownerIdentity") : string) in let tempMaybeHxMap = Obj.magic (HxMap.get_string (Obj.magic _this) (key : string)) in let byOwner = Obj.magic tempMaybeHxMap in (
-  ignore (if let __map_eq_left_798 = byOwner in let __map_eq_right_799 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_798 == Obj.repr __map_eq_right_799 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_800 = "PHP function lowering plan lost enum owner " in let __string_part_801 = HxString.toStdString (Obj.obj (HxAnon.get fact "ownerIdentity")) in let __string_part_802 = " while collecting " in let __string_part_803 = HxString.toStdString functionIdentity2 in ((__string_part_800 ^ __string_part_801) ^ __string_part_802) ^ __string_part_803)) ["Dynamic"] else ());
+  ignore (if let __map_eq_left_804 = byOwner in let __map_eq_right_805 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_804 == Obj.repr __map_eq_right_805 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_806 = "PHP function lowering plan lost enum owner " in let __string_part_807 = HxString.toStdString (Obj.obj (HxAnon.get fact "ownerIdentity")) in let __string_part_808 = " while collecting " in let __string_part_809 = HxString.toStdString functionIdentity2 in ((__string_part_806 ^ __string_part_807) ^ __string_part_808) ^ __string_part_809)) ["Dynamic"] else ());
   let ownerPrevious = HxMap.get_string (Obj.magic byOwner) (name : string) in (
-    ignore (if ownerPrevious != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_804 = Obj.obj (HxAnon.get ownerPrevious "declarationIdentity") in let __string_eq_right_805 = Obj.obj (HxAnon.get fact "declarationIdentity") in not (HxString.equals __string_eq_left_804 __string_eq_right_805)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_806 = "PHP function lowering plan contains conflicting enum constructor " in let __string_part_807 = HxString.toStdString (Obj.obj (HxAnon.get fact "ownerIdentity")) in let __string_part_808 = "." in let __string_part_809 = HxString.toStdString name in ((__string_part_806 ^ __string_part_807) ^ __string_part_808) ^ __string_part_809)) ["Dynamic"] else ());
+    ignore (if ownerPrevious != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_810 = Obj.obj (HxAnon.get ownerPrevious "declarationIdentity") in let __string_eq_right_811 = Obj.obj (HxAnon.get fact "declarationIdentity") in not (HxString.equals __string_eq_left_810 __string_eq_right_811)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_812 = "PHP function lowering plan contains conflicting enum constructor " in let __string_part_813 = HxString.toStdString (Obj.obj (HxAnon.get fact "ownerIdentity")) in let __string_part_814 = "." in let __string_part_815 = HxString.toStdString name in ((__string_part_812 ^ __string_part_813) ^ __string_part_814) ^ __string_part_815)) ["Dynamic"] else ());
     let value = copyEnumConstructor fact in (
       ignore (HxMap.set_string (Obj.magic byOwner) (name : string) value);
       let _this = Obj.magic (Obj.obj (HxAnon.get catalog "byDeclaration")) in let key = (Obj.obj (HxAnon.get fact "declarationIdentity") : string) in let tempMaybePhpFunctionPlanEnumConstructorFact = HxMap.get_string (Obj.magic _this) (key : string) in let declarationPrevious = tempMaybePhpFunctionPlanEnumConstructorFact in (
-        ignore (if declarationPrevious != Obj.magic (HxRuntime.hx_null) && not (sameEnumConstructor declarationPrevious fact) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_810 = "PHP function lowering plan contains conflicting enum declaration " in let __string_part_811 = HxString.toStdString (Obj.obj (HxAnon.get fact "declarationIdentity")) in __string_part_810 ^ __string_part_811)) ["Dynamic"] else ());
+        ignore (if declarationPrevious != Obj.magic (HxRuntime.hx_null) && not (sameEnumConstructor declarationPrevious fact) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_816 = "PHP function lowering plan contains conflicting enum declaration " in let __string_part_817 = HxString.toStdString (Obj.obj (HxAnon.get fact "declarationIdentity")) in __string_part_816 ^ __string_part_817)) ["Dynamic"] else ());
         let _this = Obj.magic (Obj.obj (HxAnon.get catalog "byDeclaration")) in let key = (Obj.obj (HxAnon.get fact "declarationIdentity") : string) in let value = copyEnumConstructor fact in (
           ignore (HxMap.set_string (Obj.magic _this) (key : string) value);
           ignore (addEnumConstructorByName (Obj.magic (Obj.obj (HxAnon.get catalog "byName"))) (Obj.magic (Obj.obj (HxAnon.get catalog "ambiguousNames"))) fact);
@@ -587,231 +587,231 @@ let addEnumConstructor = fun catalog fact local functionIdentity2 -> ignore (let
   )
 ))
 
-let fieldReadSortIdentity = fun fact -> CompilerCacheIdentity.encode (Obj.magic (let __arr_843 = HxArray.create () in (
-  ignore (HxArray.push __arr_843 (Obj.obj (HxAnon.get fact "canonicalIdentity")));
-  ignore (HxArray.push __arr_843 (Obj.obj (HxAnon.get fact "projectedName")));
-  ignore (HxArray.push __arr_843 (Obj.obj (HxAnon.get fact "targetName")));
-  __arr_843
+let fieldReadSortIdentity = fun fact -> CompilerCacheIdentity.encode (Obj.magic (let __arr_849 = HxArray.create () in (
+  ignore (HxArray.push __arr_849 (Obj.obj (HxAnon.get fact "canonicalIdentity")));
+  ignore (HxArray.push __arr_849 (Obj.obj (HxAnon.get fact "projectedName")));
+  ignore (HxArray.push __arr_849 (Obj.obj (HxAnon.get fact "targetName")));
+  __arr_849
 )))
 
-let copyLocal = fun fact -> let __anon_963 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_963 "projectedName" (Obj.repr (Obj.obj (HxAnon.get fact "projectedName"))));
-  ignore (HxAnon.set __anon_963 "targetName" (Obj.repr (Obj.obj (HxAnon.get fact "targetName"))));
-  ignore (HxAnon.set __anon_963 "bindingIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "bindingIdentity"))));
-  ignore (HxAnon.set __anon_963 "sourceName" (Obj.repr (Obj.obj (HxAnon.get fact "sourceName"))));
-  ignore (HxAnon.set __anon_963 "semanticType" (Obj.repr (Obj.obj (HxAnon.get fact "semanticType"))));
-  ignore (HxAnon.set __anon_963 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "typeIdentity"))));
-  ignore (HxAnon.set __anon_963 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get fact "typeDisplay"))));
-  ignore (HxAnon.set __anon_963 "declarationKind" (HxEnum.box_if_needed "TyLocalDeclarationKind" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyLocalDeclarationKind" (HxAnon.get fact "declarationKind"))))));
-  ignore (HxAnon.set __anon_963 "isRestCarrier" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isRestCarrier"))));
-  ignore (HxAnon.set __anon_963 "targetTypeHint" (Obj.repr (Obj.obj (HxAnon.get fact "targetTypeHint"))));
-  __anon_963
+let copyLocal = fun fact -> let __anon_969 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_969 "projectedName" (Obj.repr (Obj.obj (HxAnon.get fact "projectedName"))));
+  ignore (HxAnon.set __anon_969 "targetName" (Obj.repr (Obj.obj (HxAnon.get fact "targetName"))));
+  ignore (HxAnon.set __anon_969 "bindingIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "bindingIdentity"))));
+  ignore (HxAnon.set __anon_969 "sourceName" (Obj.repr (Obj.obj (HxAnon.get fact "sourceName"))));
+  ignore (HxAnon.set __anon_969 "semanticType" (Obj.repr (Obj.obj (HxAnon.get fact "semanticType"))));
+  ignore (HxAnon.set __anon_969 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "typeIdentity"))));
+  ignore (HxAnon.set __anon_969 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get fact "typeDisplay"))));
+  ignore (HxAnon.set __anon_969 "declarationKind" (HxEnum.box_if_needed "TyLocalDeclarationKind" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyLocalDeclarationKind" (HxAnon.get fact "declarationKind"))))));
+  ignore (HxAnon.set __anon_969 "isRestCarrier" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isRestCarrier"))));
+  ignore (HxAnon.set __anon_969 "targetTypeHint" (Obj.repr (Obj.obj (HxAnon.get fact "targetTypeHint"))));
+  __anon_969
 )
 
-let copyLocals = fun self () -> let _g = Obj.magic (let __arr_492 = HxArray.create () in __arr_492) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).locals) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let local = let __array_read_receiver_493 = _g2 in let __array_read_index_494 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_493) __array_read_index_494 in (
-    ignore (let __old_495 = !_g1 in let __new_496 = HxInt.add __old_495 1 in (
-      ignore (_g1 := __new_496);
-      __new_496
+let copyLocals = fun self () -> let _g = Obj.magic (let __arr_495 = HxArray.create () in __arr_495) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).locals) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let local = let __array_read_receiver_496 = _g2 in let __array_read_index_497 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_496) __array_read_index_497 in (
+    ignore (let __old_498 = !_g1 in let __new_499 = HxInt.add __old_498 1 in (
+      ignore (_g1 := __new_499);
+      __new_499
     ));
-    let __array_receiver_497 = Obj.magic _g in let __array_arg_0_498 = copyLocal local in HxArray.push __array_receiver_497 __array_arg_0_498
+    let __array_receiver_500 = Obj.magic _g in let __array_arg_0_501 = copyLocal local in HxArray.push __array_receiver_500 __array_arg_0_501
   )) done);
   _g
 )
 
-let copyFieldRead = fun fact -> let __anon_964 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_964 "projectedName" (Obj.repr (Obj.obj (HxAnon.get fact "projectedName"))));
-  ignore (HxAnon.set __anon_964 "targetName" (Obj.repr (Obj.obj (HxAnon.get fact "targetName"))));
-  ignore (HxAnon.set __anon_964 "canonicalIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "canonicalIdentity"))));
-  ignore (HxAnon.set __anon_964 "ownerIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "ownerIdentity"))));
-  ignore (HxAnon.set __anon_964 "moduleIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "moduleIdentity"))));
-  ignore (HxAnon.set __anon_964 "name" (Obj.repr (Obj.obj (HxAnon.get fact "name"))));
-  ignore (HxAnon.set __anon_964 "semanticType" (Obj.repr (Obj.obj (HxAnon.get fact "semanticType"))));
-  ignore (HxAnon.set __anon_964 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "typeIdentity"))));
-  ignore (HxAnon.set __anon_964 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get fact "typeDisplay"))));
-  ignore (HxAnon.set __anon_964 "isStatic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isStatic"))));
-  ignore (HxAnon.set __anon_964 "isPublic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isPublic"))));
-  ignore (HxAnon.set __anon_964 "isFinal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isFinal"))));
-  ignore (HxAnon.set __anon_964 "isInline" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isInline"))));
-  ignore (HxAnon.set __anon_964 "hasInitializer" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "hasInitializer"))));
-  ignore (HxAnon.set __anon_964 "noImportGlobal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "noImportGlobal"))));
-  __anon_964
+let copyFieldRead = fun fact -> let __anon_970 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_970 "projectedName" (Obj.repr (Obj.obj (HxAnon.get fact "projectedName"))));
+  ignore (HxAnon.set __anon_970 "targetName" (Obj.repr (Obj.obj (HxAnon.get fact "targetName"))));
+  ignore (HxAnon.set __anon_970 "canonicalIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "canonicalIdentity"))));
+  ignore (HxAnon.set __anon_970 "ownerIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "ownerIdentity"))));
+  ignore (HxAnon.set __anon_970 "moduleIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "moduleIdentity"))));
+  ignore (HxAnon.set __anon_970 "name" (Obj.repr (Obj.obj (HxAnon.get fact "name"))));
+  ignore (HxAnon.set __anon_970 "semanticType" (Obj.repr (Obj.obj (HxAnon.get fact "semanticType"))));
+  ignore (HxAnon.set __anon_970 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get fact "typeIdentity"))));
+  ignore (HxAnon.set __anon_970 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get fact "typeDisplay"))));
+  ignore (HxAnon.set __anon_970 "isStatic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isStatic"))));
+  ignore (HxAnon.set __anon_970 "isPublic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isPublic"))));
+  ignore (HxAnon.set __anon_970 "isFinal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isFinal"))));
+  ignore (HxAnon.set __anon_970 "isInline" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "isInline"))));
+  ignore (HxAnon.set __anon_970 "hasInitializer" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "hasInitializer"))));
+  ignore (HxAnon.set __anon_970 "noImportGlobal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get fact "noImportGlobal"))));
+  __anon_970
 )
 
-let copyFieldReads = fun self () -> let _g = Obj.magic (let __arr_558 = HxArray.create () in __arr_558) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).fieldReads) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let field = let __array_read_receiver_559 = _g2 in let __array_read_index_560 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_559) __array_read_index_560 in (
-    ignore (let __old_561 = !_g1 in let __new_562 = HxInt.add __old_561 1 in (
-      ignore (_g1 := __new_562);
-      __new_562
+let copyFieldReads = fun self () -> let _g = Obj.magic (let __arr_564 = HxArray.create () in __arr_564) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).fieldReads) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let field = let __array_read_receiver_565 = _g2 in let __array_read_index_566 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_565) __array_read_index_566 in (
+    ignore (let __old_567 = !_g1 in let __new_568 = HxInt.add __old_567 1 in (
+      ignore (_g1 := __new_568);
+      __new_568
     ));
-    let __array_receiver_563 = Obj.magic _g in let __array_arg_0_564 = copyFieldRead field in HxArray.push __array_receiver_563 __array_arg_0_564
+    let __array_receiver_569 = Obj.magic _g in let __array_arg_0_570 = copyFieldRead field in HxArray.push __array_receiver_569 __array_arg_0_570
   )) done);
   _g
 )
 
-let copyBinding = fun binding -> let __anon_987 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_987 "parameterIdentity" (Obj.repr (Obj.obj (HxAnon.get binding "parameterIdentity"))));
-  ignore (HxAnon.set __anon_987 "parameterName" (Obj.repr (Obj.obj (HxAnon.get binding "parameterName"))));
-  ignore (HxAnon.set __anon_987 "semanticType" (Obj.repr (Obj.obj (HxAnon.get binding "semanticType"))));
-  ignore (HxAnon.set __anon_987 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get binding "typeIdentity"))));
-  ignore (HxAnon.set __anon_987 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get binding "typeDisplay"))));
-  __anon_987
+let copyBinding = fun binding -> let __anon_993 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_993 "parameterIdentity" (Obj.repr (Obj.obj (HxAnon.get binding "parameterIdentity"))));
+  ignore (HxAnon.set __anon_993 "parameterName" (Obj.repr (Obj.obj (HxAnon.get binding "parameterName"))));
+  ignore (HxAnon.set __anon_993 "semanticType" (Obj.repr (Obj.obj (HxAnon.get binding "semanticType"))));
+  ignore (HxAnon.set __anon_993 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get binding "typeIdentity"))));
+  ignore (HxAnon.set __anon_993 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get binding "typeDisplay"))));
+  __anon_993
 )
 
-let copyField = fun field -> let __anon_988 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_988 "canonicalIdentity" (Obj.repr (Obj.obj (HxAnon.get field "canonicalIdentity"))));
-  ignore (HxAnon.set __anon_988 "constantIdentity" (Obj.repr (Obj.obj (HxAnon.get field "constantIdentity"))));
-  ignore (HxAnon.set __anon_988 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
-  ignore (HxAnon.set __anon_988 "semanticType" (Obj.repr (Obj.obj (HxAnon.get field "semanticType"))));
-  ignore (HxAnon.set __anon_988 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get field "typeIdentity"))));
-  ignore (HxAnon.set __anon_988 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get field "typeDisplay"))));
-  ignore (HxAnon.set __anon_988 "isStatic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic"))));
-  ignore (HxAnon.set __anon_988 "isPublic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isPublic"))));
-  ignore (HxAnon.set __anon_988 "isFinal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isFinal"))));
-  ignore (HxAnon.set __anon_988 "isInline" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isInline"))));
-  ignore (HxAnon.set __anon_988 "hasInitializer" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasInitializer"))));
-  ignore (HxAnon.set __anon_988 "propertyGet" (Obj.repr (Obj.obj (HxAnon.get field "propertyGet"))));
-  ignore (HxAnon.set __anon_988 "propertySet" (Obj.repr (Obj.obj (HxAnon.get field "propertySet"))));
-  ignore (HxAnon.set __anon_988 "hasStorage" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasStorage"))));
-  ignore (HxAnon.set __anon_988 "noImportGlobal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "noImportGlobal"))));
-  __anon_988
+let copyField = fun field -> let __anon_994 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_994 "canonicalIdentity" (Obj.repr (Obj.obj (HxAnon.get field "canonicalIdentity"))));
+  ignore (HxAnon.set __anon_994 "constantIdentity" (Obj.repr (Obj.obj (HxAnon.get field "constantIdentity"))));
+  ignore (HxAnon.set __anon_994 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
+  ignore (HxAnon.set __anon_994 "semanticType" (Obj.repr (Obj.obj (HxAnon.get field "semanticType"))));
+  ignore (HxAnon.set __anon_994 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get field "typeIdentity"))));
+  ignore (HxAnon.set __anon_994 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get field "typeDisplay"))));
+  ignore (HxAnon.set __anon_994 "isStatic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic"))));
+  ignore (HxAnon.set __anon_994 "isPublic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isPublic"))));
+  ignore (HxAnon.set __anon_994 "isFinal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isFinal"))));
+  ignore (HxAnon.set __anon_994 "isInline" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isInline"))));
+  ignore (HxAnon.set __anon_994 "hasInitializer" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasInitializer"))));
+  ignore (HxAnon.set __anon_994 "propertyGet" (Obj.repr (Obj.obj (HxAnon.get field "propertyGet"))));
+  ignore (HxAnon.set __anon_994 "propertySet" (Obj.repr (Obj.obj (HxAnon.get field "propertySet"))));
+  ignore (HxAnon.set __anon_994 "hasStorage" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasStorage"))));
+  ignore (HxAnon.set __anon_994 "noImportGlobal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "noImportGlobal"))));
+  __anon_994
 )
 
 let copyCurrentField = fun self () -> (
-  ignore (if (Obj.magic self : t).currentField == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_413 = "PHP function plan has no current field: " in let __string_part_414 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_413 ^ __string_part_414)) ["Dynamic"] else ());
+  ignore (if (Obj.magic self : t).currentField == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_416 = "PHP function plan has no current field: " in let __string_part_417 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_416 ^ __string_part_417)) ["Dynamic"] else ());
   copyField ((Obj.magic self : t).currentField)
 )
 
-let copyMethod = fun hx_method -> let _g = Obj.magic (let __arr_989 = HxArray.create () in __arr_989) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let argument = let __array_read_receiver_990 = _g2 in let __array_read_index_991 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_990) __array_read_index_991 in (
-    ignore (let __old_992 = !_g1 in let __new_993 = HxInt.add __old_992 1 in (
-      ignore (_g1 := __new_993);
-      __new_993
+let copyMethod = fun hx_method -> let _g = Obj.magic (let __arr_995 = HxArray.create () in __arr_995) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let argument = let __array_read_receiver_996 = _g2 in let __array_read_index_997 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_996) __array_read_index_997 in (
+    ignore (let __old_998 = !_g1 in let __new_999 = HxInt.add __old_998 1 in (
+      ignore (_g1 := __new_999);
+      __new_999
     ));
-    let __array_receiver_994 = Obj.magic _g in let __array_arg_0_995 = let __anon_996 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_996 "name" (Obj.repr (Obj.obj (HxAnon.get argument "name"))));
-      ignore (HxAnon.set __anon_996 "semanticType" (Obj.repr (Obj.obj (HxAnon.get argument "semanticType"))));
-      ignore (HxAnon.set __anon_996 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get argument "typeIdentity"))));
-      ignore (HxAnon.set __anon_996 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get argument "typeDisplay"))));
-      ignore (HxAnon.set __anon_996 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional"))));
-      ignore (HxAnon.set __anon_996 "isRest" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isRest"))));
-      __anon_996
-    ) in HxArray.push __array_receiver_994 __array_arg_0_995
+    let __array_receiver_1000 = Obj.magic _g in let __array_arg_0_1001 = let __anon_1002 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_1002 "name" (Obj.repr (Obj.obj (HxAnon.get argument "name"))));
+      ignore (HxAnon.set __anon_1002 "semanticType" (Obj.repr (Obj.obj (HxAnon.get argument "semanticType"))));
+      ignore (HxAnon.set __anon_1002 "typeIdentity" (Obj.repr (Obj.obj (HxAnon.get argument "typeIdentity"))));
+      ignore (HxAnon.set __anon_1002 "typeDisplay" (Obj.repr (Obj.obj (HxAnon.get argument "typeDisplay"))));
+      ignore (HxAnon.set __anon_1002 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional"))));
+      ignore (HxAnon.set __anon_1002 "isRest" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isRest"))));
+      __anon_1002
+    ) in HxArray.push __array_receiver_1000 __array_arg_0_1001
   )) done);
-  let __anon_997 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_997 "canonicalIdentity" (Obj.repr (Obj.obj (HxAnon.get hx_method "canonicalIdentity"))));
-    ignore (HxAnon.set __anon_997 "nativeName" (Obj.repr (Obj.obj (HxAnon.get hx_method "nativeName"))));
-    ignore (HxAnon.set __anon_997 "name" (Obj.repr (Obj.obj (HxAnon.get hx_method "name"))));
-    ignore (HxAnon.set __anon_997 "isStatic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic"))));
-    ignore (HxAnon.set __anon_997 "typeParameters" (Obj.repr (let __array_receiver_998 = Obj.magic (Obj.obj (HxAnon.get hx_method "typeParameters")) in HxArray.copy __array_receiver_998)));
-    ignore (HxAnon.set __anon_997 "arguments" (Obj.repr _g));
-    ignore (HxAnon.set __anon_997 "returnSemanticType" (Obj.repr (Obj.obj (HxAnon.get hx_method "returnSemanticType"))));
-    ignore (HxAnon.set __anon_997 "returnTypeIdentity" (Obj.repr (Obj.obj (HxAnon.get hx_method "returnTypeIdentity"))));
-    ignore (HxAnon.set __anon_997 "returnTypeDisplay" (Obj.repr (Obj.obj (HxAnon.get hx_method "returnTypeDisplay"))));
-    ignore (HxAnon.set __anon_997 "isPublic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isPublic"))));
-    ignore (HxAnon.set __anon_997 "isInline" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isInline"))));
-    ignore (HxAnon.set __anon_997 "isDynamic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isDynamic"))));
-    ignore (HxAnon.set __anon_997 "hasBody" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "hasBody"))));
-    ignore (HxAnon.set __anon_997 "isEnumConstructor" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isEnumConstructor"))));
-    ignore (HxAnon.set __anon_997 "noImportGlobal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "noImportGlobal"))));
-    __anon_997
+  let __anon_1003 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_1003 "canonicalIdentity" (Obj.repr (Obj.obj (HxAnon.get hx_method "canonicalIdentity"))));
+    ignore (HxAnon.set __anon_1003 "nativeName" (Obj.repr (Obj.obj (HxAnon.get hx_method "nativeName"))));
+    ignore (HxAnon.set __anon_1003 "name" (Obj.repr (Obj.obj (HxAnon.get hx_method "name"))));
+    ignore (HxAnon.set __anon_1003 "isStatic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic"))));
+    ignore (HxAnon.set __anon_1003 "typeParameters" (Obj.repr (let __array_receiver_1004 = Obj.magic (Obj.obj (HxAnon.get hx_method "typeParameters")) in HxArray.copy __array_receiver_1004)));
+    ignore (HxAnon.set __anon_1003 "arguments" (Obj.repr _g));
+    ignore (HxAnon.set __anon_1003 "returnSemanticType" (Obj.repr (Obj.obj (HxAnon.get hx_method "returnSemanticType"))));
+    ignore (HxAnon.set __anon_1003 "returnTypeIdentity" (Obj.repr (Obj.obj (HxAnon.get hx_method "returnTypeIdentity"))));
+    ignore (HxAnon.set __anon_1003 "returnTypeDisplay" (Obj.repr (Obj.obj (HxAnon.get hx_method "returnTypeDisplay"))));
+    ignore (HxAnon.set __anon_1003 "isPublic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isPublic"))));
+    ignore (HxAnon.set __anon_1003 "isInline" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isInline"))));
+    ignore (HxAnon.set __anon_1003 "isDynamic" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isDynamic"))));
+    ignore (HxAnon.set __anon_1003 "hasBody" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "hasBody"))));
+    ignore (HxAnon.set __anon_1003 "isEnumConstructor" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isEnumConstructor"))));
+    ignore (HxAnon.set __anon_1003 "noImportGlobal" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "noImportGlobal"))));
+    __anon_1003
   )
 )
 
 let copyCurrentMethod = fun self () -> (
-  ignore (if (Obj.magic self : t).currentMethod == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_411 = "PHP field initializer plan has no current method: " in let __string_part_412 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_411 ^ __string_part_412)) ["Dynamic"] else ());
+  ignore (if (Obj.magic self : t).currentMethod == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_414 = "PHP field initializer plan has no current method: " in let __string_part_415 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in __string_part_414 ^ __string_part_415)) ["Dynamic"] else ());
   copyMethod ((Obj.magic self : t).currentMethod)
 )
 
-let copyNode = fun node -> let _g = Obj.magic (let __arr_965 = HxArray.create () in __arr_965) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get node "bindings")) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = let __array_read_receiver_966 = _g2 in let __array_read_index_967 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_966) __array_read_index_967 in (
-    ignore (let __old_968 = !_g1 in let __new_969 = HxInt.add __old_968 1 in (
-      ignore (_g1 := __new_969);
-      __new_969
+let copyNode = fun node -> let _g = Obj.magic (let __arr_971 = HxArray.create () in __arr_971) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get node "bindings")) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = let __array_read_receiver_972 = _g2 in let __array_read_index_973 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_972) __array_read_index_973 in (
+    ignore (let __old_974 = !_g1 in let __new_975 = HxInt.add __old_974 1 in (
+      ignore (_g1 := __new_975);
+      __new_975
     ));
-    let __array_receiver_970 = Obj.magic _g in let __array_arg_0_971 = copyBinding binding in HxArray.push __array_receiver_970 __array_arg_0_971
+    let __array_receiver_976 = Obj.magic _g in let __array_arg_0_977 = copyBinding binding in HxArray.push __array_receiver_976 __array_arg_0_977
   )) done);
-  let tempArray = Obj.magic _g in let _g = Obj.magic (let __arr_972 = HxArray.create () in __arr_972) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in (
-    ignore (while !_g1 < HxArray.length _g2 do ignore (let field = let __array_read_receiver_973 = _g2 in let __array_read_index_974 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_973) __array_read_index_974 in (
-      ignore (let __old_975 = !_g1 in let __new_976 = HxInt.add __old_975 1 in (
-        ignore (_g1 := __new_976);
-        __new_976
+  let tempArray = Obj.magic _g in let _g = Obj.magic (let __arr_978 = HxArray.create () in __arr_978) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in (
+    ignore (while !_g1 < HxArray.length _g2 do ignore (let field = let __array_read_receiver_979 = _g2 in let __array_read_index_980 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_979) __array_read_index_980 in (
+      ignore (let __old_981 = !_g1 in let __new_982 = HxInt.add __old_981 1 in (
+        ignore (_g1 := __new_982);
+        __new_982
       ));
-      let __array_receiver_977 = Obj.magic _g in let __array_arg_0_978 = copyField field in HxArray.push __array_receiver_977 __array_arg_0_978
+      let __array_receiver_983 = Obj.magic _g in let __array_arg_0_984 = copyField field in HxArray.push __array_receiver_983 __array_arg_0_984
     )) done);
-    let tempArray1 = Obj.magic _g in let _g = Obj.magic (let __arr_979 = HxArray.create () in __arr_979) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in (
-      ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_method = let __array_read_receiver_980 = _g2 in let __array_read_index_981 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_980) __array_read_index_981 in (
-        ignore (let __old_982 = !_g1 in let __new_983 = HxInt.add __old_982 1 in (
-          ignore (_g1 := __new_983);
-          __new_983
+    let tempArray1 = Obj.magic _g in let _g = Obj.magic (let __arr_985 = HxArray.create () in __arr_985) in let _g1 = ref 0 in let _g2 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in (
+      ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_method = let __array_read_receiver_986 = _g2 in let __array_read_index_987 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_986) __array_read_index_987 in (
+        ignore (let __old_988 = !_g1 in let __new_989 = HxInt.add __old_988 1 in (
+          ignore (_g1 := __new_989);
+          __new_989
         ));
-        let __array_receiver_984 = Obj.magic _g in let __array_arg_0_985 = copyMethod hx_method in HxArray.push __array_receiver_984 __array_arg_0_985
+        let __array_receiver_990 = Obj.magic _g in let __array_arg_0_991 = copyMethod hx_method in HxArray.push __array_receiver_990 __array_arg_0_991
       )) done);
-      let tempArray2 = Obj.magic _g in let __anon_986 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_986 "classIdentity" (Obj.repr (Obj.obj (HxAnon.get node "classIdentity"))));
-        ignore (HxAnon.set __anon_986 "moduleIdentity" (Obj.repr (Obj.obj (HxAnon.get node "moduleIdentity"))));
-        ignore (HxAnon.set __anon_986 "classFactsIdentity" (Obj.repr (Obj.obj (HxAnon.get node "classFactsIdentity"))));
-        ignore (HxAnon.set __anon_986 "bindings" (Obj.repr tempArray));
-        ignore (HxAnon.set __anon_986 "fields" (Obj.repr tempArray1));
-        ignore (HxAnon.set __anon_986 "methods" (Obj.repr tempArray2));
-        __anon_986
+      let tempArray2 = Obj.magic _g in let __anon_992 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_992 "classIdentity" (Obj.repr (Obj.obj (HxAnon.get node "classIdentity"))));
+        ignore (HxAnon.set __anon_992 "moduleIdentity" (Obj.repr (Obj.obj (HxAnon.get node "moduleIdentity"))));
+        ignore (HxAnon.set __anon_992 "classFactsIdentity" (Obj.repr (Obj.obj (HxAnon.get node "classFactsIdentity"))));
+        ignore (HxAnon.set __anon_992 "bindings" (Obj.repr tempArray));
+        ignore (HxAnon.set __anon_992 "fields" (Obj.repr tempArray1));
+        ignore (HxAnon.set __anon_992 "methods" (Obj.repr tempArray2));
+        __anon_992
       )
     )
   )
 )
 
-let copySpecializedLineage = fun self () -> let _g = Obj.magic (let __arr_485 = HxArray.create () in __arr_485) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).specializedLineage) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let node = let __array_read_receiver_486 = _g2 in let __array_read_index_487 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_486) __array_read_index_487 in (
-    ignore (let __old_488 = !_g1 in let __new_489 = HxInt.add __old_488 1 in (
-      ignore (_g1 := __new_489);
-      __new_489
+let copySpecializedLineage = fun self () -> let _g = Obj.magic (let __arr_488 = HxArray.create () in __arr_488) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).specializedLineage) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let node = let __array_read_receiver_489 = _g2 in let __array_read_index_490 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_489) __array_read_index_490 in (
+    ignore (let __old_491 = !_g1 in let __new_492 = HxInt.add __old_491 1 in (
+      ignore (_g1 := __new_492);
+      __new_492
     ));
-    let __array_receiver_490 = Obj.magic _g in let __array_arg_0_491 = copyNode node in HxArray.push __array_receiver_490 __array_arg_0_491
+    let __array_receiver_493 = Obj.magic _g in let __array_arg_0_494 = copyNode node in HxArray.push __array_receiver_493 __array_arg_0_494
   )) done);
   _g
 )
 
 let normalize = fun (value : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_999 = "" in (
-    tempResult := __assign_999;
-    __assign_999
-  ) else let __assign_1000 = let __call_arg_0_1001 = value in StringTools.trim __call_arg_0_1001 in (
-    tempResult := __assign_1000;
-    __assign_1000
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_1005 = "" in (
+    tempResult := __assign_1005;
+    __assign_1005
+  ) else let __assign_1006 = let __call_arg_0_1007 = value in StringTools.trim __call_arg_0_1007 in (
+    tempResult := __assign_1006;
+    __assign_1006
   ));
   !tempResult
 ) : string)
 
-let findLocalByTargetName = fun self (targetName : string) -> let _this = Obj.magic ((Obj.magic self : t).localIndex) in let key = let __call_arg_0_499 = targetName in normalize __call_arg_0_499 in let tempMaybePhpFunctionPlanLocalFact = HxMap.get_string (Obj.magic _this) (key : string) in let fact = tempMaybePhpFunctionPlanLocalFact in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if fact == Obj.magic (HxRuntime.hx_null) then let __assign_500 = Obj.magic (HxRuntime.hx_null) in (
-    tempResult := __assign_500;
-    __assign_500
-  ) else let __assign_501 = Obj.magic (copyLocal fact) in (
-    tempResult := __assign_501;
-    __assign_501
+let findLocalByTargetName = fun self (targetName : string) -> let _this = Obj.magic ((Obj.magic self : t).localIndex) in let key = let __call_arg_0_505 = targetName in normalize __call_arg_0_505 in let tempMaybePhpFunctionPlanLocalFact = HxMap.get_string (Obj.magic _this) (key : string) in let fact = tempMaybePhpFunctionPlanLocalFact in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if fact == Obj.magic (HxRuntime.hx_null) then let __assign_506 = Obj.magic (HxRuntime.hx_null) in (
+    tempResult := __assign_506;
+    __assign_506
+  ) else let __assign_507 = Obj.magic (copyLocal fact) in (
+    tempResult := __assign_507;
+    __assign_507
   ));
   Obj.magic (!tempResult)
 )
 
 let findGenericConstructorSampleTargetName = fun self (typeParameterName : string) -> (try (
   ignore (if (Obj.magic self : t).currentMethod == Obj.magic (HxRuntime.hx_null) || not (HxRuntime.unbox_bool_or_obj (HxAnon.get ((Obj.magic self : t).currentMethod) "isStatic")) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let expected = let __call_arg_0_502 = typeParameterName in normalize __call_arg_0_502 in (
-    ignore (if (let __string_receiver_503 = expected in HxString.length __string_receiver_503) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let expected = let __call_arg_0_508 = typeParameterName in normalize __call_arg_0_508 in (
+    ignore (if (let __string_receiver_509 = expected in HxString.length __string_receiver_509) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let _g = ref 0 in let _g1 = HxArray.length (Obj.obj (HxAnon.get ((Obj.magic self : t).currentMethod) "arguments")) in (
-      ignore (while !_g < _g1 do try ignore (let index = let __old_504 = !_g in let __new_505 = HxInt.add __old_504 1 in (
-        ignore (_g := __new_505);
-        __old_504
-      ) in let argument = let __array_read_receiver_506 = Obj.obj (HxAnon.get ((Obj.magic self : t).currentMethod) "arguments") in let __array_read_index_507 = index in HxArray.get (Obj.magic __array_read_receiver_506) __array_read_index_507 in (
-        ignore (if not (TyType.isTypeParameter (Obj.magic (Obj.obj (HxAnon.get argument "semanticType"))) ()) || (let __string_eq_left_508 = TyType.getTypeParameterName (Obj.magic (Obj.obj (HxAnon.get argument "semanticType"))) () in let __string_eq_right_509 = expected in not (HxString.equals __string_eq_left_508 __string_eq_right_509)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-        let bindingIdentity = (let __array_read_receiver_510 = (Obj.magic self : t).parameterBindingIdentities in let __array_read_index_511 = index in HxArray.get (Obj.magic __array_read_receiver_510) __array_read_index_511 : string) in let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic self : t).locals) in (
-          ignore (while !_g2 < HxArray.length _g3 do ignore (let local = let __array_read_receiver_512 = _g3 in let __array_read_index_513 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_512) __array_read_index_513 in (
-            ignore (let __old_514 = !_g2 in let __new_515 = HxInt.add __old_514 1 in (
-              ignore (_g2 := __new_515);
-              __new_515
+      ignore (while !_g < _g1 do try ignore (let index = let __old_510 = !_g in let __new_511 = HxInt.add __old_510 1 in (
+        ignore (_g := __new_511);
+        __old_510
+      ) in let argument = let __array_read_receiver_512 = Obj.obj (HxAnon.get ((Obj.magic self : t).currentMethod) "arguments") in let __array_read_index_513 = index in HxArray.get (Obj.magic __array_read_receiver_512) __array_read_index_513 in (
+        ignore (if not (TyType.isTypeParameter (Obj.magic (Obj.obj (HxAnon.get argument "semanticType"))) ()) || (let __string_eq_left_514 = TyType.getTypeParameterName (Obj.magic (Obj.obj (HxAnon.get argument "semanticType"))) () in let __string_eq_right_515 = expected in not (HxString.equals __string_eq_left_514 __string_eq_right_515)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+        let bindingIdentity = (let __array_read_receiver_516 = (Obj.magic self : t).parameterBindingIdentities in let __array_read_index_517 = index in HxArray.get (Obj.magic __array_read_receiver_516) __array_read_index_517 : string) in let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic self : t).locals) in (
+          ignore (while !_g2 < HxArray.length _g3 do ignore (let local = let __array_read_receiver_518 = _g3 in let __array_read_index_519 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_518) __array_read_index_519 in (
+            ignore (let __old_520 = !_g2 in let __new_521 = HxInt.add __old_520 1 in (
+              ignore (_g2 := __new_521);
+              __new_521
             ));
-            if let __string_eq_left_516 = Obj.obj (HxAnon.get local "bindingIdentity") in let __string_eq_right_517 = bindingIdentity in HxString.equals __string_eq_left_516 __string_eq_right_517 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxAnon.get local "targetName")))) else ()
+            if let __string_eq_left_522 = Obj.obj (HxAnon.get local "bindingIdentity") in let __string_eq_right_523 = bindingIdentity in HxString.equals __string_eq_left_522 __string_eq_right_523 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxAnon.get local "targetName")))) else ()
           )) done);
-          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_518 = "PHP function lowering plan cannot find generic sample parameter " in let __string_part_519 = HxString.toStdString bindingIdentity in let __string_part_520 = " in " in let __string_part_521 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_518 ^ __string_part_519) ^ __string_part_520) ^ __string_part_521)) ["Dynamic"]
+          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_524 = "PHP function lowering plan cannot find generic sample parameter " in let __string_part_525 = HxString.toStdString bindingIdentity in let __string_part_526 = " in " in let __string_part_527 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_524 ^ __string_part_525) ^ __string_part_526) ^ __string_part_527)) ["Dynamic"]
         )
       )) with
         | HxRuntime.Hx_continue -> () done);
@@ -819,117 +819,117 @@ let findGenericConstructorSampleTargetName = fun self (typeParameterName : strin
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_522 -> (Obj.obj __ret_522 : string) : string)
+  | HxRuntime.Hx_return __ret_528 -> (Obj.obj __ret_528 : string) : string)
 
-let findEnumConstructor = fun self (targetName : string) (preferredOwnerIdentity : string) -> (try let name = let __call_arg_0_527 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_527 in let preferredOwner = let __call_arg_0_528 = preferredOwnerIdentity in normalize __call_arg_0_528 in (
-  ignore (if (let __string_receiver_529 = preferredOwner in HxString.length __string_receiver_529) > 0 then ignore (let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "ownerByEmittedName")) in let tempBool = HxMap.exists_string (Obj.magic _this) (preferredOwner : string) in (
-    ignore (if tempBool then let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "ownerByEmittedName")) in let __assign_530 = Obj.magic (HxMap.get_string (Obj.magic _this) (preferredOwner : string) : string) in (
-      tempMaybeString := __assign_530;
-      __assign_530
-    ) else let __assign_531 = Obj.magic (preferredOwner : string) in (
-      tempMaybeString := __assign_531;
-      __assign_531
+let findEnumConstructor = fun self (targetName : string) (preferredOwnerIdentity : string) -> (try let name = let __call_arg_0_533 = targetName in Backend_source_PhpName.valueIdentifier __call_arg_0_533 in let preferredOwner = let __call_arg_0_534 = preferredOwnerIdentity in normalize __call_arg_0_534 in (
+  ignore (if (let __string_receiver_535 = preferredOwner in HxString.length __string_receiver_535) > 0 then ignore (let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "ownerByEmittedName")) in let tempBool = HxMap.exists_string (Obj.magic _this) (preferredOwner : string) in (
+    ignore (if tempBool then let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "ownerByEmittedName")) in let __assign_536 = Obj.magic (HxMap.get_string (Obj.magic _this) (preferredOwner : string) : string) in (
+      tempMaybeString := __assign_536;
+      __assign_536
+    ) else let __assign_537 = Obj.magic (preferredOwner : string) in (
+      tempMaybeString := __assign_537;
+      __assign_537
     ));
-    let exactOwner = (!tempMaybeString : string) in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "byOwner")) in let tempMaybeHxMap = Obj.magic (HxMap.get_string (Obj.magic _this) (exactOwner : string)) in let byConstructor = Obj.magic tempMaybeHxMap in if (let __map_eq_left_532 = byConstructor in let __map_eq_right_533 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_532 != Obj.repr __map_eq_right_533) && HxMap.exists_string (Obj.magic byConstructor) (name : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyEnumConstructor (HxMap.get_string (Obj.magic byConstructor) (name : string))))) else ()
+    let exactOwner = (!tempMaybeString : string) in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "byOwner")) in let tempMaybeHxMap = Obj.magic (HxMap.get_string (Obj.magic _this) (exactOwner : string)) in let byConstructor = Obj.magic tempMaybeHxMap in if (let __map_eq_left_538 = byConstructor in let __map_eq_right_539 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_538 != Obj.repr __map_eq_right_539) && HxMap.exists_string (Obj.magic byConstructor) (name : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyEnumConstructor (HxMap.get_string (Obj.magic byConstructor) (name : string))))) else ()
   )) else ());
   let tempShortCircuit = ref (false : bool) in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "localByName")) in let tempCond = HxMap.exists_string (Obj.magic _this) (name : string) in (
-    ignore (if tempCond then let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "localAmbiguousNames")) in let tempBool1 = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_534 = not (tempBool1) in (
-      tempShortCircuit := __assign_534;
-      __assign_534
-    ) else let __assign_535 = false in (
-      tempShortCircuit := __assign_535;
-      __assign_535
+    ignore (if tempCond then let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "localAmbiguousNames")) in let tempBool1 = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_540 = not (tempBool1) in (
+      tempShortCircuit := __assign_540;
+      __assign_540
+    ) else let __assign_541 = false in (
+      tempShortCircuit := __assign_541;
+      __assign_541
     ));
     ignore (if !tempShortCircuit then let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "localByName")) in let tempMaybePhpFunctionPlanEnumConstructorFact = HxMap.get_string (Obj.magic _this) (name : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyEnumConstructor tempMaybePhpFunctionPlanEnumConstructorFact))) else ());
     let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "ambiguousNames")) in let tempBool2 = HxMap.exists_string (Obj.magic _this) (name : string) in (
       ignore (if tempBool2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "byName")) in let tempMaybePhpFunctionPlanEnumConstructorFact1 = HxMap.get_string (Obj.magic _this) (name : string) in let fact = tempMaybePhpFunctionPlanEnumConstructorFact1 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if fact == Obj.magic (HxRuntime.hx_null) then let __assign_536 = Obj.magic (HxRuntime.hx_null) in (
-          tempResult := __assign_536;
-          __assign_536
-        ) else let __assign_537 = Obj.magic (copyEnumConstructor fact) in (
-          tempResult := __assign_537;
-          __assign_537
+        ignore (if fact == Obj.magic (HxRuntime.hx_null) then let __assign_542 = Obj.magic (HxRuntime.hx_null) in (
+          tempResult := __assign_542;
+          __assign_542
+        ) else let __assign_543 = Obj.magic (copyEnumConstructor fact) in (
+          tempResult := __assign_543;
+          __assign_543
         ));
         Obj.magic (!tempResult)
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_538 -> (Obj.obj __ret_538 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_544 -> (Obj.obj __ret_544 : Obj.t) : Obj.t)
 
-let requireExactEnumConstructor = fun self (ownerIdentity : string) (modulePath : string) (declarationIdentity : string) (constructorName : string) -> let declaration = let __call_arg_0_539 = declarationIdentity in normalize __call_arg_0_539 in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "byDeclaration")) in let tempMaybePhpFunctionPlanEnumConstructorFact = HxMap.get_string (Obj.magic _this) (declaration : string) in let fact = tempMaybePhpFunctionPlanEnumConstructorFact in (
-  ignore (if fact == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_540 = "PHP function lowering plan cannot find exact enum constructor " in let __string_part_541 = HxString.toStdString declaration in let __string_part_542 = " in " in let __string_part_543 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_540 ^ __string_part_541) ^ __string_part_542) ^ __string_part_543)) ["Dynamic"] else ());
-  ignore (if (let __string_eq_left_544 = Obj.obj (HxAnon.get fact "ownerIdentity") in let __string_eq_right_545 = let __call_arg_0_546 = ownerIdentity in normalize __call_arg_0_546 in not (HxString.equals __string_eq_left_544 __string_eq_right_545)) || (let __string_eq_left_547 = Obj.obj (HxAnon.get fact "moduleIdentity") in let __string_eq_right_548 = let __call_arg_0_549 = modulePath in normalize __call_arg_0_549 in not (HxString.equals __string_eq_left_547 __string_eq_right_548)) || (let __string_eq_left_550 = Obj.obj (HxAnon.get fact "constructorName") in let __string_eq_right_551 = let __call_arg_0_552 = constructorName in Backend_source_PhpName.valueIdentifier __call_arg_0_552 in not (HxString.equals __string_eq_left_550 __string_eq_right_551)) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP exact enum-constructor marker disagrees with sealed declaration " ^ HxString.toStdString declaration)) ["Dynamic"] else ());
+let requireExactEnumConstructor = fun self (ownerIdentity : string) (modulePath : string) (declarationIdentity : string) (constructorName : string) -> let declaration = let __call_arg_0_545 = declarationIdentity in normalize __call_arg_0_545 in let _this = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).enumConstructors) "byDeclaration")) in let tempMaybePhpFunctionPlanEnumConstructorFact = HxMap.get_string (Obj.magic _this) (declaration : string) in let fact = tempMaybePhpFunctionPlanEnumConstructorFact in (
+  ignore (if fact == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_546 = "PHP function lowering plan cannot find exact enum constructor " in let __string_part_547 = HxString.toStdString declaration in let __string_part_548 = " in " in let __string_part_549 = HxString.toStdString ((Obj.magic self : t).functionIdentity) in ((__string_part_546 ^ __string_part_547) ^ __string_part_548) ^ __string_part_549)) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_550 = Obj.obj (HxAnon.get fact "ownerIdentity") in let __string_eq_right_551 = let __call_arg_0_552 = ownerIdentity in normalize __call_arg_0_552 in not (HxString.equals __string_eq_left_550 __string_eq_right_551)) || (let __string_eq_left_553 = Obj.obj (HxAnon.get fact "moduleIdentity") in let __string_eq_right_554 = let __call_arg_0_555 = modulePath in normalize __call_arg_0_555 in not (HxString.equals __string_eq_left_553 __string_eq_right_554)) || (let __string_eq_left_556 = Obj.obj (HxAnon.get fact "constructorName") in let __string_eq_right_557 = let __call_arg_0_558 = constructorName in Backend_source_PhpName.valueIdentifier __call_arg_0_558 in not (HxString.equals __string_eq_left_556 __string_eq_right_557)) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP exact enum-constructor marker disagrees with sealed declaration " ^ HxString.toStdString declaration)) ["Dynamic"] else ());
   copyEnumConstructor fact
 )
 
-let buildEnumConstructorCatalog = fun programFacts classGraph2 moduleIdentity2 functionIdentity2 -> let catalog = let __anon_730 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_730 "byName" (Obj.repr (HxMap.create_string ())));
-  ignore (HxAnon.set __anon_730 "ambiguousNames" (Obj.repr (HxMap.create_string ())));
-  ignore (HxAnon.set __anon_730 "localByName" (Obj.repr (HxMap.create_string ())));
-  ignore (HxAnon.set __anon_730 "localAmbiguousNames" (Obj.repr (HxMap.create_string ())));
-  ignore (HxAnon.set __anon_730 "byOwner" (Obj.repr (HxMap.create_string ())));
-  ignore (HxAnon.set __anon_730 "byDeclaration" (Obj.repr (HxMap.create_string ())));
-  ignore (HxAnon.set __anon_730 "ownerByEmittedName" (Obj.repr (HxMap.create_string ())));
-  __anon_730
+let buildEnumConstructorCatalog = fun programFacts classGraph2 moduleIdentity2 functionIdentity2 -> let catalog = let __anon_736 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_736 "byName" (Obj.repr (HxMap.create_string ())));
+  ignore (HxAnon.set __anon_736 "ambiguousNames" (Obj.repr (HxMap.create_string ())));
+  ignore (HxAnon.set __anon_736 "localByName" (Obj.repr (HxMap.create_string ())));
+  ignore (HxAnon.set __anon_736 "localAmbiguousNames" (Obj.repr (HxMap.create_string ())));
+  ignore (HxAnon.set __anon_736 "byOwner" (Obj.repr (HxMap.create_string ())));
+  ignore (HxAnon.set __anon_736 "byDeclaration" (Obj.repr (HxMap.create_string ())));
+  ignore (HxAnon.set __anon_736 "ownerByEmittedName" (Obj.repr (HxMap.create_string ())));
+  __anon_736
 ) in let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassGraph.copyNodes (Obj.magic classGraph2) ()) in (
-  ignore (while !_g < HxArray.length _g1 do try ignore (let node = let __array_read_receiver_731 = _g1 in let __array_read_index_732 = !_g in HxArray.get (Obj.magic __array_read_receiver_731) __array_read_index_732 in (
-    ignore (let __old_733 = !_g in let __new_734 = HxInt.add __old_733 1 in (
-      ignore (_g := __new_734);
-      __new_734
+  ignore (while !_g < HxArray.length _g1 do try ignore (let node = let __array_read_receiver_737 = _g1 in let __array_read_index_738 = !_g in HxArray.get (Obj.magic __array_read_receiver_737) __array_read_index_738 in (
+    ignore (let __old_739 = !_g in let __new_740 = HxInt.add __old_739 1 in (
+      ignore (_g := __new_740);
+      __new_740
     ));
     let classFacts = Obj.magic (TypedBackendClassGraph.findClassFacts (Obj.magic classGraph2) (Obj.obj (HxAnon.get node "classIdentity") : string)) in (
-      ignore (if classFacts == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_735 = "PHP function lowering plan cannot find class facts " in let __string_part_736 = HxString.toStdString (Obj.obj (HxAnon.get node "classIdentity")) in let __string_part_737 = " while collecting enum constructors for " in let __string_part_738 = HxString.toStdString functionIdentity2 in ((__string_part_735 ^ __string_part_736) ^ __string_part_737) ^ __string_part_738)) ["Dynamic"] else ());
+      ignore (if classFacts == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_741 = "PHP function lowering plan cannot find class facts " in let __string_part_742 = HxString.toStdString (Obj.obj (HxAnon.get node "classIdentity")) in let __string_part_743 = " while collecting enum constructors for " in let __string_part_744 = HxString.toStdString functionIdentity2 in ((__string_part_741 ^ __string_part_742) ^ __string_part_743) ^ __string_part_744)) ["Dynamic"] else ());
       let fields = Obj.magic (TypedBackendClassSemanticFacts.copyFields (Obj.magic classFacts) ()) in let methods = Obj.magic (TypedBackendClassSemanticFacts.copyMethods (Obj.magic classFacts) ()) in let isEnum = ref false in let _g2 = ref 0 in (
-        ignore (try while !_g2 < HxArray.length fields do ignore (let field = let __array_read_receiver_739 = fields in let __array_read_index_740 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_739) __array_read_index_740 in (
-          ignore (let __old_741 = !_g2 in let __new_742 = HxInt.add __old_741 1 in (
-            ignore (_g2 := __new_742);
-            __new_742
+        ignore (try while !_g2 < HxArray.length fields do ignore (let field = let __array_read_receiver_745 = fields in let __array_read_index_746 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_745) __array_read_index_746 in (
+          ignore (let __old_747 = !_g2 in let __new_748 = HxInt.add __old_747 1 in (
+            ignore (_g2 := __new_748);
+            __new_748
           ));
-          if HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") && (let __string_eq_left_743 = let __call_arg_0_745 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_745 in let __string_eq_right_744 = "__hx_is_enum" in HxString.equals __string_eq_left_743 __string_eq_right_744) then ignore ((
-            ignore (let __assign_746 = true in (
-              isEnum := __assign_746;
-              __assign_746
+          if HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") && (let __string_eq_left_749 = let __call_arg_0_751 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_751 in let __string_eq_right_750 = "__hx_is_enum" in HxString.equals __string_eq_left_749 __string_eq_right_750) then ignore ((
+            ignore (let __assign_752 = true in (
+              isEnum := __assign_752;
+              __assign_752
             ));
             Stdlib.raise (HxRuntime.Hx_break)
           )) else ()
         )) done with
           | HxRuntime.Hx_break -> ());
-        ignore (if not (!isEnum) then ignore (let _g2 = ref 0 in try while !_g2 < HxArray.length methods do ignore (let hx_method = let __array_read_receiver_747 = methods in let __array_read_index_748 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_747) __array_read_index_748 in (
-          ignore (let __old_749 = !_g2 in let __new_750 = HxInt.add __old_749 1 in (
-            ignore (_g2 := __new_750);
-            __new_750
+        ignore (if not (!isEnum) then ignore (let _g2 = ref 0 in try while !_g2 < HxArray.length methods do ignore (let hx_method = let __array_read_receiver_753 = methods in let __array_read_index_754 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_753) __array_read_index_754 in (
+          ignore (let __old_755 = !_g2 in let __new_756 = HxInt.add __old_755 1 in (
+            ignore (_g2 := __new_756);
+            __new_756
           ));
           if HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isEnumConstructor") then ignore ((
-            ignore (let __assign_751 = true in (
-              isEnum := __assign_751;
-              __assign_751
+            ignore (let __assign_757 = true in (
+              isEnum := __assign_757;
+              __assign_757
             ));
             Stdlib.raise (HxRuntime.Hx_break)
           )) else ()
         )) done with
           | HxRuntime.Hx_break -> ()) else ());
         ignore (if not (!isEnum) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-        let enumName = let __call_arg_0_752 = Backend_source_PhpProgramRenderFacts.findEmittedTypeName (Obj.magic programFacts) (Obj.obj (HxAnon.get node "classIdentity") : string) in normalize __call_arg_0_752 in (
-          ignore (if (let __string_receiver_753 = enumName in HxString.length __string_receiver_753) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_754 = "PHP function lowering plan cannot find emitted enum " in let __string_part_755 = HxString.toStdString (Obj.obj (HxAnon.get node "classIdentity")) in let __string_part_756 = " for " in let __string_part_757 = HxString.toStdString functionIdentity2 in ((__string_part_754 ^ __string_part_755) ^ __string_part_756) ^ __string_part_757)) ["Dynamic"] else ());
+        let enumName = let __call_arg_0_758 = Backend_source_PhpProgramRenderFacts.findEmittedTypeName (Obj.magic programFacts) (Obj.obj (HxAnon.get node "classIdentity") : string) in normalize __call_arg_0_758 in (
+          ignore (if (let __string_receiver_759 = enumName in HxString.length __string_receiver_759) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_760 = "PHP function lowering plan cannot find emitted enum " in let __string_part_761 = HxString.toStdString (Obj.obj (HxAnon.get node "classIdentity")) in let __string_part_762 = " for " in let __string_part_763 = HxString.toStdString functionIdentity2 in ((__string_part_760 ^ __string_part_761) ^ __string_part_762) ^ __string_part_763)) ["Dynamic"] else ());
           let tempShortCircuit = ref (false : bool) in let tempCond = ref (false : bool) in let _this = Obj.magic (Obj.obj (HxAnon.get catalog "ownerByEmittedName")) in (
-            ignore (let __assign_758 = HxMap.exists_string (Obj.magic _this) (enumName : string) in (
-              tempCond := __assign_758;
-              __assign_758
+            ignore (let __assign_764 = HxMap.exists_string (Obj.magic _this) (enumName : string) in (
+              tempCond := __assign_764;
+              __assign_764
             ));
             ignore (if !tempCond then let tempLeft = ref (Obj.magic (HxRuntime.hx_null) : string) in let _this = Obj.magic (Obj.obj (HxAnon.get catalog "ownerByEmittedName")) in (
-              ignore (let __assign_759 = Obj.magic (HxMap.get_string (Obj.magic _this) (enumName : string) : string) in (
-                tempLeft := __assign_759;
-                __assign_759
+              ignore (let __assign_765 = Obj.magic (HxMap.get_string (Obj.magic _this) (enumName : string) : string) in (
+                tempLeft := __assign_765;
+                __assign_765
               ));
-              let __assign_760 = let __string_eq_left_761 = !tempLeft in let __string_eq_right_762 = Obj.obj (HxAnon.get node "classIdentity") in not (HxString.equals __string_eq_left_761 __string_eq_right_762) in (
-                tempShortCircuit := __assign_760;
-                __assign_760
+              let __assign_766 = let __string_eq_left_767 = !tempLeft in let __string_eq_right_768 = Obj.obj (HxAnon.get node "classIdentity") in not (HxString.equals __string_eq_left_767 __string_eq_right_768) in (
+                tempShortCircuit := __assign_766;
+                __assign_766
               )
-            ) else let __assign_763 = false in (
-              tempShortCircuit := __assign_763;
-              __assign_763
+            ) else let __assign_769 = false in (
+              tempShortCircuit := __assign_769;
+              __assign_769
             ));
             ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr ("PHP function lowering plan contains conflicting emitted enum owner " ^ HxString.toStdString enumName)) ["Dynamic"] else ());
             let _this = Obj.magic (Obj.obj (HxAnon.get catalog "ownerByEmittedName")) in let value = (Obj.obj (HxAnon.get node "classIdentity") : string) in (
@@ -937,41 +937,41 @@ let buildEnumConstructorCatalog = fun programFacts classGraph2 moduleIdentity2 f
               let byOwner = Obj.magic (HxMap.create_string ()) in let _this = Obj.magic (Obj.obj (HxAnon.get catalog "byOwner")) in let key = (Obj.obj (HxAnon.get node "classIdentity") : string) in (
                 ignore (HxMap.set_string (Obj.magic _this) (key : string) byOwner);
                 let _g2 = ref 0 in (
-                  ignore (while !_g2 < HxArray.length fields do try ignore (let field = let __array_read_receiver_764 = fields in let __array_read_index_765 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_764) __array_read_index_765 in (
-                    ignore (let __old_766 = !_g2 in let __new_767 = HxInt.add __old_766 1 in (
-                      ignore (_g2 := __new_767);
-                      __new_767
+                  ignore (while !_g2 < HxArray.length fields do try ignore (let field = let __array_read_receiver_770 = fields in let __array_read_index_771 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_770) __array_read_index_771 in (
+                    ignore (let __old_772 = !_g2 in let __new_773 = HxInt.add __old_772 1 in (
+                      ignore (_g2 := __new_773);
+                      __new_773
                     ));
-                    let constructorName = let __call_arg_0_768 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_768 in (
-                      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) || (let __call_arg_0_769 = constructorName in let __call_arg_1_770 = "__hx_" in StringTools.startsWith __call_arg_0_769 __call_arg_1_770) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                      addEnumConstructor catalog (let __anonymous_value_771 = HxAnon.create () in (
-                        let __anonymous_field_value_772 = Obj.obj (HxAnon.get node "classIdentity") in ignore (HxAnon.set __anonymous_value_771 "ownerIdentity" (Obj.repr __anonymous_field_value_772));
-                        let __anonymous_field_value_773 = Obj.obj (HxAnon.get node "moduleIdentity") in ignore (HxAnon.set __anonymous_value_771 "moduleIdentity" (Obj.repr __anonymous_field_value_773));
-                        let __anonymous_field_value_774 = Obj.obj (HxAnon.get field "canonicalIdentity") in ignore (HxAnon.set __anonymous_value_771 "declarationIdentity" (Obj.repr __anonymous_field_value_774));
-                        let __anonymous_field_value_775 = enumName in ignore (HxAnon.set __anonymous_value_771 "enumName" (Obj.repr __anonymous_field_value_775));
-                        let __anonymous_field_value_776 = constructorName in ignore (HxAnon.set __anonymous_value_771 "constructorName" (Obj.repr __anonymous_field_value_776));
-                        let __anonymous_field_value_777 = false in ignore (HxAnon.set __anonymous_value_771 "hasArguments" (HxRuntime.box_bool __anonymous_field_value_777));
-                        __anonymous_value_771
-                      )) (let __string_eq_left_778 = Obj.obj (HxAnon.get node "moduleIdentity") in let __string_eq_right_779 = moduleIdentity2 in HxString.equals __string_eq_left_778 __string_eq_right_779) (functionIdentity2 : string)
+                    let constructorName = let __call_arg_0_774 = Obj.obj (HxAnon.get field "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_774 in (
+                      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic")) || (let __call_arg_0_775 = constructorName in let __call_arg_1_776 = "__hx_" in StringTools.startsWith __call_arg_0_775 __call_arg_1_776) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                      addEnumConstructor catalog (let __anonymous_value_777 = HxAnon.create () in (
+                        let __anonymous_field_value_778 = Obj.obj (HxAnon.get node "classIdentity") in ignore (HxAnon.set __anonymous_value_777 "ownerIdentity" (Obj.repr __anonymous_field_value_778));
+                        let __anonymous_field_value_779 = Obj.obj (HxAnon.get node "moduleIdentity") in ignore (HxAnon.set __anonymous_value_777 "moduleIdentity" (Obj.repr __anonymous_field_value_779));
+                        let __anonymous_field_value_780 = Obj.obj (HxAnon.get field "canonicalIdentity") in ignore (HxAnon.set __anonymous_value_777 "declarationIdentity" (Obj.repr __anonymous_field_value_780));
+                        let __anonymous_field_value_781 = enumName in ignore (HxAnon.set __anonymous_value_777 "enumName" (Obj.repr __anonymous_field_value_781));
+                        let __anonymous_field_value_782 = constructorName in ignore (HxAnon.set __anonymous_value_777 "constructorName" (Obj.repr __anonymous_field_value_782));
+                        let __anonymous_field_value_783 = false in ignore (HxAnon.set __anonymous_value_777 "hasArguments" (HxRuntime.box_bool __anonymous_field_value_783));
+                        __anonymous_value_777
+                      )) (let __string_eq_left_784 = Obj.obj (HxAnon.get node "moduleIdentity") in let __string_eq_right_785 = moduleIdentity2 in HxString.equals __string_eq_left_784 __string_eq_right_785) (functionIdentity2 : string)
                     )
                   )) with
                     | HxRuntime.Hx_continue -> () done);
-                  let _g2 = ref 0 in while !_g2 < HxArray.length methods do try ignore (let hx_method = let __array_read_receiver_780 = methods in let __array_read_index_781 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_780) __array_read_index_781 in (
-                    ignore (let __old_782 = !_g2 in let __new_783 = HxInt.add __old_782 1 in (
-                      ignore (_g2 := __new_783);
-                      __new_783
+                  let _g2 = ref 0 in while !_g2 < HxArray.length methods do try ignore (let hx_method = let __array_read_receiver_786 = methods in let __array_read_index_787 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_786) __array_read_index_787 in (
+                    ignore (let __old_788 = !_g2 in let __new_789 = HxInt.add __old_788 1 in (
+                      ignore (_g2 := __new_789);
+                      __new_789
                     ));
-                    let constructorName = let __call_arg_0_784 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_784 in (
-                      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) || not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isEnumConstructor")) || (let __string_eq_left_785 = constructorName in let __string_eq_right_786 = "new" in HxString.equals __string_eq_left_785 __string_eq_right_786) || (let __call_arg_0_787 = constructorName in let __call_arg_1_788 = "__hx_" in StringTools.startsWith __call_arg_0_787 __call_arg_1_788) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                      addEnumConstructor catalog (let __anonymous_value_789 = HxAnon.create () in (
-                        let __anonymous_field_value_790 = Obj.obj (HxAnon.get node "classIdentity") in ignore (HxAnon.set __anonymous_value_789 "ownerIdentity" (Obj.repr __anonymous_field_value_790));
-                        let __anonymous_field_value_791 = Obj.obj (HxAnon.get node "moduleIdentity") in ignore (HxAnon.set __anonymous_value_789 "moduleIdentity" (Obj.repr __anonymous_field_value_791));
-                        let __anonymous_field_value_792 = Obj.obj (HxAnon.get hx_method "canonicalIdentity") in ignore (HxAnon.set __anonymous_value_789 "declarationIdentity" (Obj.repr __anonymous_field_value_792));
-                        let __anonymous_field_value_793 = enumName in ignore (HxAnon.set __anonymous_value_789 "enumName" (Obj.repr __anonymous_field_value_793));
-                        let __anonymous_field_value_794 = constructorName in ignore (HxAnon.set __anonymous_value_789 "constructorName" (Obj.repr __anonymous_field_value_794));
-                        let __anonymous_field_value_795 = true in ignore (HxAnon.set __anonymous_value_789 "hasArguments" (HxRuntime.box_bool __anonymous_field_value_795));
-                        __anonymous_value_789
-                      )) (let __string_eq_left_796 = Obj.obj (HxAnon.get node "moduleIdentity") in let __string_eq_right_797 = moduleIdentity2 in HxString.equals __string_eq_left_796 __string_eq_right_797) (functionIdentity2 : string)
+                    let constructorName = let __call_arg_0_790 = Obj.obj (HxAnon.get hx_method "name") in Backend_source_PhpName.valueIdentifier __call_arg_0_790 in (
+                      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic")) || not (HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isEnumConstructor")) || (let __string_eq_left_791 = constructorName in let __string_eq_right_792 = "new" in HxString.equals __string_eq_left_791 __string_eq_right_792) || (let __call_arg_0_793 = constructorName in let __call_arg_1_794 = "__hx_" in StringTools.startsWith __call_arg_0_793 __call_arg_1_794) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                      addEnumConstructor catalog (let __anonymous_value_795 = HxAnon.create () in (
+                        let __anonymous_field_value_796 = Obj.obj (HxAnon.get node "classIdentity") in ignore (HxAnon.set __anonymous_value_795 "ownerIdentity" (Obj.repr __anonymous_field_value_796));
+                        let __anonymous_field_value_797 = Obj.obj (HxAnon.get node "moduleIdentity") in ignore (HxAnon.set __anonymous_value_795 "moduleIdentity" (Obj.repr __anonymous_field_value_797));
+                        let __anonymous_field_value_798 = Obj.obj (HxAnon.get hx_method "canonicalIdentity") in ignore (HxAnon.set __anonymous_value_795 "declarationIdentity" (Obj.repr __anonymous_field_value_798));
+                        let __anonymous_field_value_799 = enumName in ignore (HxAnon.set __anonymous_value_795 "enumName" (Obj.repr __anonymous_field_value_799));
+                        let __anonymous_field_value_800 = constructorName in ignore (HxAnon.set __anonymous_value_795 "constructorName" (Obj.repr __anonymous_field_value_800));
+                        let __anonymous_field_value_801 = true in ignore (HxAnon.set __anonymous_value_795 "hasArguments" (HxRuntime.box_bool __anonymous_field_value_801));
+                        __anonymous_value_795
+                      )) (let __string_eq_left_802 = Obj.obj (HxAnon.get node "moduleIdentity") in let __string_eq_right_803 = moduleIdentity2 in HxString.equals __string_eq_left_802 __string_eq_right_803) (functionIdentity2 : string)
                     )
                   )) with
                     | HxRuntime.Hx_continue -> () done
@@ -990,96 +990,96 @@ let buildEnumConstructorCatalog = fun programFacts classGraph2 moduleIdentity2 f
 let boolText = fun (value : bool) -> (if value then "true" else "false" : string)
 
 let addEnumConstructorIdentity = fun identity fact -> ignore ((
-  ignore (let __array_receiver_813 = Obj.magic identity in let __array_arg_0_814 = (Obj.obj (HxAnon.get fact "ownerIdentity") : string) in HxArray.push __array_receiver_813 __array_arg_0_814);
-  ignore (let __array_receiver_815 = Obj.magic identity in let __array_arg_0_816 = (Obj.obj (HxAnon.get fact "moduleIdentity") : string) in HxArray.push __array_receiver_815 __array_arg_0_816);
-  ignore (let __array_receiver_817 = Obj.magic identity in let __array_arg_0_818 = (Obj.obj (HxAnon.get fact "declarationIdentity") : string) in HxArray.push __array_receiver_817 __array_arg_0_818);
-  ignore (let __array_receiver_819 = Obj.magic identity in let __array_arg_0_820 = (Obj.obj (HxAnon.get fact "enumName") : string) in HxArray.push __array_receiver_819 __array_arg_0_820);
-  ignore (let __array_receiver_821 = Obj.magic identity in let __array_arg_0_822 = (Obj.obj (HxAnon.get fact "constructorName") : string) in HxArray.push __array_receiver_821 __array_arg_0_822);
-  let __array_receiver_823 = Obj.magic identity in let __array_arg_0_824 = (let __call_arg_0_825 = HxRuntime.unbox_bool_or_obj (HxAnon.get fact "hasArguments") in boolText __call_arg_0_825 : string) in HxArray.push __array_receiver_823 __array_arg_0_824
+  ignore (let __array_receiver_819 = Obj.magic identity in let __array_arg_0_820 = (Obj.obj (HxAnon.get fact "ownerIdentity") : string) in HxArray.push __array_receiver_819 __array_arg_0_820);
+  ignore (let __array_receiver_821 = Obj.magic identity in let __array_arg_0_822 = (Obj.obj (HxAnon.get fact "moduleIdentity") : string) in HxArray.push __array_receiver_821 __array_arg_0_822);
+  ignore (let __array_receiver_823 = Obj.magic identity in let __array_arg_0_824 = (Obj.obj (HxAnon.get fact "declarationIdentity") : string) in HxArray.push __array_receiver_823 __array_arg_0_824);
+  ignore (let __array_receiver_825 = Obj.magic identity in let __array_arg_0_826 = (Obj.obj (HxAnon.get fact "enumName") : string) in HxArray.push __array_receiver_825 __array_arg_0_826);
+  ignore (let __array_receiver_827 = Obj.magic identity in let __array_arg_0_828 = (Obj.obj (HxAnon.get fact "constructorName") : string) in HxArray.push __array_receiver_827 __array_arg_0_828);
+  let __array_receiver_829 = Obj.magic identity in let __array_arg_0_830 = (let __call_arg_0_831 = HxRuntime.unbox_bool_or_obj (HxAnon.get fact "hasArguments") in boolText __call_arg_0_831 : string) in HxArray.push __array_receiver_829 __array_arg_0_830
 ))
 
 let addFieldIdentity = fun identity field -> ignore ((
-  ignore (let __array_receiver_876 = Obj.magic identity in let __array_arg_0_877 = (Obj.obj (HxAnon.get field "canonicalIdentity") : string) in HxArray.push __array_receiver_876 __array_arg_0_877);
-  ignore (let __array_receiver_878 = Obj.magic identity in let __array_arg_0_879 = (Obj.obj (HxAnon.get field "name") : string) in HxArray.push __array_receiver_878 __array_arg_0_879);
-  ignore (let __array_receiver_880 = Obj.magic identity in let __array_arg_0_881 = (Obj.obj (HxAnon.get field "typeIdentity") : string) in HxArray.push __array_receiver_880 __array_arg_0_881);
-  ignore (let __array_receiver_882 = Obj.magic identity in let __array_arg_0_883 = (Obj.obj (HxAnon.get field "typeDisplay") : string) in HxArray.push __array_receiver_882 __array_arg_0_883);
-  ignore (let __array_receiver_884 = Obj.magic identity in let __array_arg_0_885 = (let __call_arg_0_886 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") in boolText __call_arg_0_886 : string) in HxArray.push __array_receiver_884 __array_arg_0_885);
-  ignore (let __array_receiver_887 = Obj.magic identity in let __array_arg_0_888 = (let __call_arg_0_889 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isPublic") in boolText __call_arg_0_889 : string) in HxArray.push __array_receiver_887 __array_arg_0_888);
-  ignore (let __array_receiver_890 = Obj.magic identity in let __array_arg_0_891 = (let __call_arg_0_892 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isFinal") in boolText __call_arg_0_892 : string) in HxArray.push __array_receiver_890 __array_arg_0_891);
-  ignore (let __array_receiver_893 = Obj.magic identity in let __array_arg_0_894 = (let __call_arg_0_895 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isInline") in boolText __call_arg_0_895 : string) in HxArray.push __array_receiver_893 __array_arg_0_894);
-  ignore (let __array_receiver_896 = Obj.magic identity in let __array_arg_0_897 = (let __call_arg_0_898 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasInitializer") in boolText __call_arg_0_898 : string) in HxArray.push __array_receiver_896 __array_arg_0_897);
-  ignore (let __array_receiver_899 = Obj.magic identity in let __array_arg_0_900 = (Obj.obj (HxAnon.get field "propertyGet") : string) in HxArray.push __array_receiver_899 __array_arg_0_900);
-  ignore (let __array_receiver_901 = Obj.magic identity in let __array_arg_0_902 = (Obj.obj (HxAnon.get field "propertySet") : string) in HxArray.push __array_receiver_901 __array_arg_0_902);
-  let __array_receiver_903 = Obj.magic identity in let __array_arg_0_904 = (let __call_arg_0_905 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "noImportGlobal") in boolText __call_arg_0_905 : string) in HxArray.push __array_receiver_903 __array_arg_0_904
+  ignore (let __array_receiver_882 = Obj.magic identity in let __array_arg_0_883 = (Obj.obj (HxAnon.get field "canonicalIdentity") : string) in HxArray.push __array_receiver_882 __array_arg_0_883);
+  ignore (let __array_receiver_884 = Obj.magic identity in let __array_arg_0_885 = (Obj.obj (HxAnon.get field "name") : string) in HxArray.push __array_receiver_884 __array_arg_0_885);
+  ignore (let __array_receiver_886 = Obj.magic identity in let __array_arg_0_887 = (Obj.obj (HxAnon.get field "typeIdentity") : string) in HxArray.push __array_receiver_886 __array_arg_0_887);
+  ignore (let __array_receiver_888 = Obj.magic identity in let __array_arg_0_889 = (Obj.obj (HxAnon.get field "typeDisplay") : string) in HxArray.push __array_receiver_888 __array_arg_0_889);
+  ignore (let __array_receiver_890 = Obj.magic identity in let __array_arg_0_891 = (let __call_arg_0_892 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isStatic") in boolText __call_arg_0_892 : string) in HxArray.push __array_receiver_890 __array_arg_0_891);
+  ignore (let __array_receiver_893 = Obj.magic identity in let __array_arg_0_894 = (let __call_arg_0_895 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isPublic") in boolText __call_arg_0_895 : string) in HxArray.push __array_receiver_893 __array_arg_0_894);
+  ignore (let __array_receiver_896 = Obj.magic identity in let __array_arg_0_897 = (let __call_arg_0_898 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isFinal") in boolText __call_arg_0_898 : string) in HxArray.push __array_receiver_896 __array_arg_0_897);
+  ignore (let __array_receiver_899 = Obj.magic identity in let __array_arg_0_900 = (let __call_arg_0_901 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "isInline") in boolText __call_arg_0_901 : string) in HxArray.push __array_receiver_899 __array_arg_0_900);
+  ignore (let __array_receiver_902 = Obj.magic identity in let __array_arg_0_903 = (let __call_arg_0_904 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "hasInitializer") in boolText __call_arg_0_904 : string) in HxArray.push __array_receiver_902 __array_arg_0_903);
+  ignore (let __array_receiver_905 = Obj.magic identity in let __array_arg_0_906 = (Obj.obj (HxAnon.get field "propertyGet") : string) in HxArray.push __array_receiver_905 __array_arg_0_906);
+  ignore (let __array_receiver_907 = Obj.magic identity in let __array_arg_0_908 = (Obj.obj (HxAnon.get field "propertySet") : string) in HxArray.push __array_receiver_907 __array_arg_0_908);
+  let __array_receiver_909 = Obj.magic identity in let __array_arg_0_910 = (let __call_arg_0_911 = HxRuntime.unbox_bool_or_obj (HxAnon.get field "noImportGlobal") in boolText __call_arg_0_911 : string) in HxArray.push __array_receiver_909 __array_arg_0_910
 ))
 
 let addMethodIdentity = fun identity hx_method -> ignore ((
-  ignore (let __array_receiver_906 = Obj.magic identity in let __array_arg_0_907 = (Obj.obj (HxAnon.get hx_method "canonicalIdentity") : string) in HxArray.push __array_receiver_906 __array_arg_0_907);
-  ignore (let __array_receiver_908 = Obj.magic identity in let __array_arg_0_909 = (Obj.obj (HxAnon.get hx_method "name") : string) in HxArray.push __array_receiver_908 __array_arg_0_909);
-  ignore (let __array_receiver_910 = Obj.magic identity in let __array_arg_0_911 = (let __call_arg_0_912 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic") in boolText __call_arg_0_912 : string) in HxArray.push __array_receiver_910 __array_arg_0_911);
-  ignore (let __array_receiver_913 = Obj.magic identity in let __array_arg_0_914 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get hx_method "typeParameters"))) : string) in HxArray.push __array_receiver_913 __array_arg_0_914);
+  ignore (let __array_receiver_912 = Obj.magic identity in let __array_arg_0_913 = (Obj.obj (HxAnon.get hx_method "canonicalIdentity") : string) in HxArray.push __array_receiver_912 __array_arg_0_913);
+  ignore (let __array_receiver_914 = Obj.magic identity in let __array_arg_0_915 = (Obj.obj (HxAnon.get hx_method "name") : string) in HxArray.push __array_receiver_914 __array_arg_0_915);
+  ignore (let __array_receiver_916 = Obj.magic identity in let __array_arg_0_917 = (let __call_arg_0_918 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isStatic") in boolText __call_arg_0_918 : string) in HxArray.push __array_receiver_916 __array_arg_0_917);
+  ignore (let __array_receiver_919 = Obj.magic identity in let __array_arg_0_920 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get hx_method "typeParameters"))) : string) in HxArray.push __array_receiver_919 __array_arg_0_920);
   let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get hx_method "typeParameters")) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let parameter = Obj.magic (let __array_read_receiver_915 = _g1 in let __array_read_index_916 = !_g in HxArray.get (Obj.magic __array_read_receiver_915) __array_read_index_916) in (
-      ignore (let __old_917 = !_g in let __new_918 = HxInt.add __old_917 1 in (
-        ignore (_g := __new_918);
-        __new_918
+    ignore (while !_g < HxArray.length _g1 do ignore (let parameter = Obj.magic (let __array_read_receiver_921 = _g1 in let __array_read_index_922 = !_g in HxArray.get (Obj.magic __array_read_receiver_921) __array_read_index_922) in (
+      ignore (let __old_923 = !_g in let __new_924 = HxInt.add __old_923 1 in (
+        ignore (_g := __new_924);
+        __new_924
       ));
-      ignore (let __array_receiver_919 = Obj.magic identity in let __array_arg_0_920 = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in HxArray.push __array_receiver_919 __array_arg_0_920);
-      let __array_receiver_921 = Obj.magic identity in let __array_arg_0_922 = (TyTypeParameterId.getName (Obj.magic parameter) () : string) in HxArray.push __array_receiver_921 __array_arg_0_922
+      ignore (let __array_receiver_925 = Obj.magic identity in let __array_arg_0_926 = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in HxArray.push __array_receiver_925 __array_arg_0_926);
+      let __array_receiver_927 = Obj.magic identity in let __array_arg_0_928 = (TyTypeParameterId.getName (Obj.magic parameter) () : string) in HxArray.push __array_receiver_927 __array_arg_0_928
     )) done);
-    ignore (let __array_receiver_923 = Obj.magic identity in let __array_arg_0_924 = (Obj.obj (HxAnon.get hx_method "returnTypeIdentity") : string) in HxArray.push __array_receiver_923 __array_arg_0_924);
-    ignore (let __array_receiver_925 = Obj.magic identity in let __array_arg_0_926 = (Obj.obj (HxAnon.get hx_method "returnTypeDisplay") : string) in HxArray.push __array_receiver_925 __array_arg_0_926);
-    ignore (let __array_receiver_927 = Obj.magic identity in let __array_arg_0_928 = (let __call_arg_0_929 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isPublic") in boolText __call_arg_0_929 : string) in HxArray.push __array_receiver_927 __array_arg_0_928);
-    ignore (let __array_receiver_930 = Obj.magic identity in let __array_arg_0_931 = (let __call_arg_0_932 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isInline") in boolText __call_arg_0_932 : string) in HxArray.push __array_receiver_930 __array_arg_0_931);
-    ignore (let __array_receiver_933 = Obj.magic identity in let __array_arg_0_934 = (let __call_arg_0_935 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isDynamic") in boolText __call_arg_0_935 : string) in HxArray.push __array_receiver_933 __array_arg_0_934);
-    ignore (let __array_receiver_936 = Obj.magic identity in let __array_arg_0_937 = (let __call_arg_0_938 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "hasBody") in boolText __call_arg_0_938 : string) in HxArray.push __array_receiver_936 __array_arg_0_937);
-    ignore (let __array_receiver_939 = Obj.magic identity in let __array_arg_0_940 = (let __call_arg_0_941 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isEnumConstructor") in boolText __call_arg_0_941 : string) in HxArray.push __array_receiver_939 __array_arg_0_940);
-    ignore (let __array_receiver_942 = Obj.magic identity in let __array_arg_0_943 = (let __call_arg_0_944 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "noImportGlobal") in boolText __call_arg_0_944 : string) in HxArray.push __array_receiver_942 __array_arg_0_943);
-    ignore (let __array_receiver_945 = Obj.magic identity in let __array_arg_0_946 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get hx_method "arguments"))) : string) in HxArray.push __array_receiver_945 __array_arg_0_946);
-    let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in while !_g < HxArray.length _g1 do ignore (let argument = let __array_read_receiver_947 = _g1 in let __array_read_index_948 = !_g in HxArray.get (Obj.magic __array_read_receiver_947) __array_read_index_948 in (
-      ignore (let __old_949 = !_g in let __new_950 = HxInt.add __old_949 1 in (
-        ignore (_g := __new_950);
-        __new_950
+    ignore (let __array_receiver_929 = Obj.magic identity in let __array_arg_0_930 = (Obj.obj (HxAnon.get hx_method "returnTypeIdentity") : string) in HxArray.push __array_receiver_929 __array_arg_0_930);
+    ignore (let __array_receiver_931 = Obj.magic identity in let __array_arg_0_932 = (Obj.obj (HxAnon.get hx_method "returnTypeDisplay") : string) in HxArray.push __array_receiver_931 __array_arg_0_932);
+    ignore (let __array_receiver_933 = Obj.magic identity in let __array_arg_0_934 = (let __call_arg_0_935 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isPublic") in boolText __call_arg_0_935 : string) in HxArray.push __array_receiver_933 __array_arg_0_934);
+    ignore (let __array_receiver_936 = Obj.magic identity in let __array_arg_0_937 = (let __call_arg_0_938 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isInline") in boolText __call_arg_0_938 : string) in HxArray.push __array_receiver_936 __array_arg_0_937);
+    ignore (let __array_receiver_939 = Obj.magic identity in let __array_arg_0_940 = (let __call_arg_0_941 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isDynamic") in boolText __call_arg_0_941 : string) in HxArray.push __array_receiver_939 __array_arg_0_940);
+    ignore (let __array_receiver_942 = Obj.magic identity in let __array_arg_0_943 = (let __call_arg_0_944 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "hasBody") in boolText __call_arg_0_944 : string) in HxArray.push __array_receiver_942 __array_arg_0_943);
+    ignore (let __array_receiver_945 = Obj.magic identity in let __array_arg_0_946 = (let __call_arg_0_947 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "isEnumConstructor") in boolText __call_arg_0_947 : string) in HxArray.push __array_receiver_945 __array_arg_0_946);
+    ignore (let __array_receiver_948 = Obj.magic identity in let __array_arg_0_949 = (let __call_arg_0_950 = HxRuntime.unbox_bool_or_obj (HxAnon.get hx_method "noImportGlobal") in boolText __call_arg_0_950 : string) in HxArray.push __array_receiver_948 __array_arg_0_949);
+    ignore (let __array_receiver_951 = Obj.magic identity in let __array_arg_0_952 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get hx_method "arguments"))) : string) in HxArray.push __array_receiver_951 __array_arg_0_952);
+    let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in while !_g < HxArray.length _g1 do ignore (let argument = let __array_read_receiver_953 = _g1 in let __array_read_index_954 = !_g in HxArray.get (Obj.magic __array_read_receiver_953) __array_read_index_954 in (
+      ignore (let __old_955 = !_g in let __new_956 = HxInt.add __old_955 1 in (
+        ignore (_g := __new_956);
+        __new_956
       ));
-      ignore (let __array_receiver_951 = Obj.magic identity in let __array_arg_0_952 = (Obj.obj (HxAnon.get argument "name") : string) in HxArray.push __array_receiver_951 __array_arg_0_952);
-      ignore (let __array_receiver_953 = Obj.magic identity in let __array_arg_0_954 = (Obj.obj (HxAnon.get argument "typeIdentity") : string) in HxArray.push __array_receiver_953 __array_arg_0_954);
-      ignore (let __array_receiver_955 = Obj.magic identity in let __array_arg_0_956 = (Obj.obj (HxAnon.get argument "typeDisplay") : string) in HxArray.push __array_receiver_955 __array_arg_0_956);
-      ignore (let __array_receiver_957 = Obj.magic identity in let __array_arg_0_958 = (let __call_arg_0_959 = HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional") in boolText __call_arg_0_959 : string) in HxArray.push __array_receiver_957 __array_arg_0_958);
-      let __array_receiver_960 = Obj.magic identity in let __array_arg_0_961 = (let __call_arg_0_962 = HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isRest") in boolText __call_arg_0_962 : string) in HxArray.push __array_receiver_960 __array_arg_0_961
+      ignore (let __array_receiver_957 = Obj.magic identity in let __array_arg_0_958 = (Obj.obj (HxAnon.get argument "name") : string) in HxArray.push __array_receiver_957 __array_arg_0_958);
+      ignore (let __array_receiver_959 = Obj.magic identity in let __array_arg_0_960 = (Obj.obj (HxAnon.get argument "typeIdentity") : string) in HxArray.push __array_receiver_959 __array_arg_0_960);
+      ignore (let __array_receiver_961 = Obj.magic identity in let __array_arg_0_962 = (Obj.obj (HxAnon.get argument "typeDisplay") : string) in HxArray.push __array_receiver_961 __array_arg_0_962);
+      ignore (let __array_receiver_963 = Obj.magic identity in let __array_arg_0_964 = (let __call_arg_0_965 = HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional") in boolText __call_arg_0_965 : string) in HxArray.push __array_receiver_963 __array_arg_0_964);
+      let __array_receiver_966 = Obj.magic identity in let __array_arg_0_967 = (let __call_arg_0_968 = HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isRest") in boolText __call_arg_0_968 : string) in HxArray.push __array_receiver_966 __array_arg_0_967
     )) done
   )
 ))
 
 let addLineageIdentity = fun identity node -> ignore ((
-  ignore (let __array_receiver_844 = Obj.magic identity in let __array_arg_0_845 = (Obj.obj (HxAnon.get node "classIdentity") : string) in HxArray.push __array_receiver_844 __array_arg_0_845);
-  ignore (let __array_receiver_846 = Obj.magic identity in let __array_arg_0_847 = (Obj.obj (HxAnon.get node "moduleIdentity") : string) in HxArray.push __array_receiver_846 __array_arg_0_847);
-  ignore (let __array_receiver_848 = Obj.magic identity in let __array_arg_0_849 = (Obj.obj (HxAnon.get node "classFactsIdentity") : string) in HxArray.push __array_receiver_848 __array_arg_0_849);
-  ignore (let __array_receiver_850 = Obj.magic identity in let __array_arg_0_851 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get node "bindings"))) : string) in HxArray.push __array_receiver_850 __array_arg_0_851);
+  ignore (let __array_receiver_850 = Obj.magic identity in let __array_arg_0_851 = (Obj.obj (HxAnon.get node "classIdentity") : string) in HxArray.push __array_receiver_850 __array_arg_0_851);
+  ignore (let __array_receiver_852 = Obj.magic identity in let __array_arg_0_853 = (Obj.obj (HxAnon.get node "moduleIdentity") : string) in HxArray.push __array_receiver_852 __array_arg_0_853);
+  ignore (let __array_receiver_854 = Obj.magic identity in let __array_arg_0_855 = (Obj.obj (HxAnon.get node "classFactsIdentity") : string) in HxArray.push __array_receiver_854 __array_arg_0_855);
+  ignore (let __array_receiver_856 = Obj.magic identity in let __array_arg_0_857 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get node "bindings"))) : string) in HxArray.push __array_receiver_856 __array_arg_0_857);
   let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "bindings")) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let binding = let __array_read_receiver_852 = _g1 in let __array_read_index_853 = !_g in HxArray.get (Obj.magic __array_read_receiver_852) __array_read_index_853 in (
-      ignore (let __old_854 = !_g in let __new_855 = HxInt.add __old_854 1 in (
-        ignore (_g := __new_855);
-        __new_855
+    ignore (while !_g < HxArray.length _g1 do ignore (let binding = let __array_read_receiver_858 = _g1 in let __array_read_index_859 = !_g in HxArray.get (Obj.magic __array_read_receiver_858) __array_read_index_859 in (
+      ignore (let __old_860 = !_g in let __new_861 = HxInt.add __old_860 1 in (
+        ignore (_g := __new_861);
+        __new_861
       ));
-      ignore (let __array_receiver_856 = Obj.magic identity in let __array_arg_0_857 = (Obj.obj (HxAnon.get binding "parameterIdentity") : string) in HxArray.push __array_receiver_856 __array_arg_0_857);
-      ignore (let __array_receiver_858 = Obj.magic identity in let __array_arg_0_859 = (Obj.obj (HxAnon.get binding "parameterName") : string) in HxArray.push __array_receiver_858 __array_arg_0_859);
-      ignore (let __array_receiver_860 = Obj.magic identity in let __array_arg_0_861 = (Obj.obj (HxAnon.get binding "typeIdentity") : string) in HxArray.push __array_receiver_860 __array_arg_0_861);
-      let __array_receiver_862 = Obj.magic identity in let __array_arg_0_863 = (Obj.obj (HxAnon.get binding "typeDisplay") : string) in HxArray.push __array_receiver_862 __array_arg_0_863
+      ignore (let __array_receiver_862 = Obj.magic identity in let __array_arg_0_863 = (Obj.obj (HxAnon.get binding "parameterIdentity") : string) in HxArray.push __array_receiver_862 __array_arg_0_863);
+      ignore (let __array_receiver_864 = Obj.magic identity in let __array_arg_0_865 = (Obj.obj (HxAnon.get binding "parameterName") : string) in HxArray.push __array_receiver_864 __array_arg_0_865);
+      ignore (let __array_receiver_866 = Obj.magic identity in let __array_arg_0_867 = (Obj.obj (HxAnon.get binding "typeIdentity") : string) in HxArray.push __array_receiver_866 __array_arg_0_867);
+      let __array_receiver_868 = Obj.magic identity in let __array_arg_0_869 = (Obj.obj (HxAnon.get binding "typeDisplay") : string) in HxArray.push __array_receiver_868 __array_arg_0_869
     )) done);
-    ignore (let __array_receiver_864 = Obj.magic identity in let __array_arg_0_865 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get node "fields"))) : string) in HxArray.push __array_receiver_864 __array_arg_0_865);
+    ignore (let __array_receiver_870 = Obj.magic identity in let __array_arg_0_871 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get node "fields"))) : string) in HxArray.push __array_receiver_870 __array_arg_0_871);
     let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "fields")) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_866 = _g1 in let __array_read_index_867 = !_g in HxArray.get (Obj.magic __array_read_receiver_866) __array_read_index_867 in (
-        ignore (let __old_868 = !_g in let __new_869 = HxInt.add __old_868 1 in (
-          ignore (_g := __new_869);
-          __new_869
-        ));
-        addFieldIdentity (Obj.magic identity) field
-      )) done);
-      ignore (let __array_receiver_870 = Obj.magic identity in let __array_arg_0_871 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get node "methods"))) : string) in HxArray.push __array_receiver_870 __array_arg_0_871);
-      let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_872 = _g1 in let __array_read_index_873 = !_g in HxArray.get (Obj.magic __array_read_receiver_872) __array_read_index_873 in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let field = let __array_read_receiver_872 = _g1 in let __array_read_index_873 = !_g in HxArray.get (Obj.magic __array_read_receiver_872) __array_read_index_873 in (
         ignore (let __old_874 = !_g in let __new_875 = HxInt.add __old_874 1 in (
           ignore (_g := __new_875);
           __new_875
+        ));
+        addFieldIdentity (Obj.magic identity) field
+      )) done);
+      ignore (let __array_receiver_876 = Obj.magic identity in let __array_arg_0_877 = (string_of_int (HxArray.length (Obj.obj (HxAnon.get node "methods"))) : string) in HxArray.push __array_receiver_876 __array_arg_0_877);
+      let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get node "methods")) in while !_g < HxArray.length _g1 do ignore (let hx_method = let __array_read_receiver_878 = _g1 in let __array_read_index_879 = !_g in HxArray.get (Obj.magic __array_read_receiver_878) __array_read_index_879 in (
+        ignore (let __old_880 = !_g in let __new_881 = HxInt.add __old_880 1 in (
+          ignore (_g := __new_881);
+          __new_881
         ));
         addMethodIdentity (Obj.magic identity) hx_method
       )) done

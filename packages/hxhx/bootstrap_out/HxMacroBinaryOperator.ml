@@ -121,110 +121,110 @@ let rec parse = fun token -> (try let tempMaybeString = ref (Obj.magic (HxRuntim
 
 let rec renderOperation = fun operation makeEnum -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (match operation with
-    | Haxe_macro_Expr.OpAdd -> let __assign_32 = Obj.magic (makeEnum ("OpAdd" : string) (Obj.magic (let __arr_33 = HxArray.create () in __arr_33))) in (
+    | Haxe_macro_Expr.OpAdd -> let __assign_32 = Obj.magic (let __typed_function_34 = makeEnum in let __typed_argument_35 = ("OpAdd" : string) in let __typed_argument_36 = Obj.magic (let __arr_33 = HxArray.create () in __arr_33) in (let __callable_raw_37 = Obj.repr __typed_function_34 in if Obj.is_block __callable_raw_37 && (Obj.tag __callable_raw_37 = Obj.closure_tag || Obj.tag __callable_raw_37 = Obj.infix_tag) then __typed_function_34 else invalid_arg "Cannot call null") __typed_argument_35 __typed_argument_36) in (
       tempResult := __assign_32;
       __assign_32
     )
-    | Haxe_macro_Expr.OpMult -> let __assign_34 = Obj.magic (makeEnum ("OpMult" : string) (Obj.magic (let __arr_35 = HxArray.create () in __arr_35))) in (
-      tempResult := __assign_34;
-      __assign_34
-    )
-    | Haxe_macro_Expr.OpDiv -> let __assign_36 = Obj.magic (makeEnum ("OpDiv" : string) (Obj.magic (let __arr_37 = HxArray.create () in __arr_37))) in (
-      tempResult := __assign_36;
-      __assign_36
-    )
-    | Haxe_macro_Expr.OpSub -> let __assign_38 = Obj.magic (makeEnum ("OpSub" : string) (Obj.magic (let __arr_39 = HxArray.create () in __arr_39))) in (
+    | Haxe_macro_Expr.OpMult -> let __assign_38 = Obj.magic (let __typed_function_40 = makeEnum in let __typed_argument_41 = ("OpMult" : string) in let __typed_argument_42 = Obj.magic (let __arr_39 = HxArray.create () in __arr_39) in (let __callable_raw_43 = Obj.repr __typed_function_40 in if Obj.is_block __callable_raw_43 && (Obj.tag __callable_raw_43 = Obj.closure_tag || Obj.tag __callable_raw_43 = Obj.infix_tag) then __typed_function_40 else invalid_arg "Cannot call null") __typed_argument_41 __typed_argument_42) in (
       tempResult := __assign_38;
       __assign_38
     )
-    | Haxe_macro_Expr.OpAssign -> let __assign_40 = Obj.magic (makeEnum ("OpAssign" : string) (Obj.magic (let __arr_41 = HxArray.create () in __arr_41))) in (
-      tempResult := __assign_40;
-      __assign_40
-    )
-    | Haxe_macro_Expr.OpEq -> let __assign_42 = Obj.magic (makeEnum ("OpEq" : string) (Obj.magic (let __arr_43 = HxArray.create () in __arr_43))) in (
-      tempResult := __assign_42;
-      __assign_42
-    )
-    | Haxe_macro_Expr.OpNotEq -> let __assign_44 = Obj.magic (makeEnum ("OpNotEq" : string) (Obj.magic (let __arr_45 = HxArray.create () in __arr_45))) in (
+    | Haxe_macro_Expr.OpDiv -> let __assign_44 = Obj.magic (let __typed_function_46 = makeEnum in let __typed_argument_47 = ("OpDiv" : string) in let __typed_argument_48 = Obj.magic (let __arr_45 = HxArray.create () in __arr_45) in (let __callable_raw_49 = Obj.repr __typed_function_46 in if Obj.is_block __callable_raw_49 && (Obj.tag __callable_raw_49 = Obj.closure_tag || Obj.tag __callable_raw_49 = Obj.infix_tag) then __typed_function_46 else invalid_arg "Cannot call null") __typed_argument_47 __typed_argument_48) in (
       tempResult := __assign_44;
       __assign_44
     )
-    | Haxe_macro_Expr.OpGt -> let __assign_46 = Obj.magic (makeEnum ("OpGt" : string) (Obj.magic (let __arr_47 = HxArray.create () in __arr_47))) in (
-      tempResult := __assign_46;
-      __assign_46
-    )
-    | Haxe_macro_Expr.OpGte -> let __assign_48 = Obj.magic (makeEnum ("OpGte" : string) (Obj.magic (let __arr_49 = HxArray.create () in __arr_49))) in (
-      tempResult := __assign_48;
-      __assign_48
-    )
-    | Haxe_macro_Expr.OpLt -> let __assign_50 = Obj.magic (makeEnum ("OpLt" : string) (Obj.magic (let __arr_51 = HxArray.create () in __arr_51))) in (
+    | Haxe_macro_Expr.OpSub -> let __assign_50 = Obj.magic (let __typed_function_52 = makeEnum in let __typed_argument_53 = ("OpSub" : string) in let __typed_argument_54 = Obj.magic (let __arr_51 = HxArray.create () in __arr_51) in (let __callable_raw_55 = Obj.repr __typed_function_52 in if Obj.is_block __callable_raw_55 && (Obj.tag __callable_raw_55 = Obj.closure_tag || Obj.tag __callable_raw_55 = Obj.infix_tag) then __typed_function_52 else invalid_arg "Cannot call null") __typed_argument_53 __typed_argument_54) in (
       tempResult := __assign_50;
       __assign_50
     )
-    | Haxe_macro_Expr.OpLte -> let __assign_52 = Obj.magic (makeEnum ("OpLte" : string) (Obj.magic (let __arr_53 = HxArray.create () in __arr_53))) in (
-      tempResult := __assign_52;
-      __assign_52
-    )
-    | Haxe_macro_Expr.OpAnd -> let __assign_54 = Obj.magic (makeEnum ("OpAnd" : string) (Obj.magic (let __arr_55 = HxArray.create () in __arr_55))) in (
-      tempResult := __assign_54;
-      __assign_54
-    )
-    | Haxe_macro_Expr.OpOr -> let __assign_56 = Obj.magic (makeEnum ("OpOr" : string) (Obj.magic (let __arr_57 = HxArray.create () in __arr_57))) in (
+    | Haxe_macro_Expr.OpAssign -> let __assign_56 = Obj.magic (let __typed_function_58 = makeEnum in let __typed_argument_59 = ("OpAssign" : string) in let __typed_argument_60 = Obj.magic (let __arr_57 = HxArray.create () in __arr_57) in (let __callable_raw_61 = Obj.repr __typed_function_58 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __typed_function_58 else invalid_arg "Cannot call null") __typed_argument_59 __typed_argument_60) in (
       tempResult := __assign_56;
       __assign_56
     )
-    | Haxe_macro_Expr.OpXor -> let __assign_58 = Obj.magic (makeEnum ("OpXor" : string) (Obj.magic (let __arr_59 = HxArray.create () in __arr_59))) in (
-      tempResult := __assign_58;
-      __assign_58
-    )
-    | Haxe_macro_Expr.OpBoolAnd -> let __assign_60 = Obj.magic (makeEnum ("OpBoolAnd" : string) (Obj.magic (let __arr_61 = HxArray.create () in __arr_61))) in (
-      tempResult := __assign_60;
-      __assign_60
-    )
-    | Haxe_macro_Expr.OpBoolOr -> let __assign_62 = Obj.magic (makeEnum ("OpBoolOr" : string) (Obj.magic (let __arr_63 = HxArray.create () in __arr_63))) in (
+    | Haxe_macro_Expr.OpEq -> let __assign_62 = Obj.magic (let __typed_function_64 = makeEnum in let __typed_argument_65 = ("OpEq" : string) in let __typed_argument_66 = Obj.magic (let __arr_63 = HxArray.create () in __arr_63) in (let __callable_raw_67 = Obj.repr __typed_function_64 in if Obj.is_block __callable_raw_67 && (Obj.tag __callable_raw_67 = Obj.closure_tag || Obj.tag __callable_raw_67 = Obj.infix_tag) then __typed_function_64 else invalid_arg "Cannot call null") __typed_argument_65 __typed_argument_66) in (
       tempResult := __assign_62;
       __assign_62
     )
-    | Haxe_macro_Expr.OpShl -> let __assign_64 = Obj.magic (makeEnum ("OpShl" : string) (Obj.magic (let __arr_65 = HxArray.create () in __arr_65))) in (
-      tempResult := __assign_64;
-      __assign_64
-    )
-    | Haxe_macro_Expr.OpShr -> let __assign_66 = Obj.magic (makeEnum ("OpShr" : string) (Obj.magic (let __arr_67 = HxArray.create () in __arr_67))) in (
-      tempResult := __assign_66;
-      __assign_66
-    )
-    | Haxe_macro_Expr.OpUShr -> let __assign_68 = Obj.magic (makeEnum ("OpUShr" : string) (Obj.magic (let __arr_69 = HxArray.create () in __arr_69))) in (
+    | Haxe_macro_Expr.OpNotEq -> let __assign_68 = Obj.magic (let __typed_function_70 = makeEnum in let __typed_argument_71 = ("OpNotEq" : string) in let __typed_argument_72 = Obj.magic (let __arr_69 = HxArray.create () in __arr_69) in (let __callable_raw_73 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_73 && (Obj.tag __callable_raw_73 = Obj.closure_tag || Obj.tag __callable_raw_73 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71 __typed_argument_72) in (
       tempResult := __assign_68;
       __assign_68
     )
-    | Haxe_macro_Expr.OpMod -> let __assign_70 = Obj.magic (makeEnum ("OpMod" : string) (Obj.magic (let __arr_71 = HxArray.create () in __arr_71))) in (
-      tempResult := __assign_70;
-      __assign_70
-    )
-    | Haxe_macro_Expr.OpAssignOp _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_72 = Obj.magic (makeEnum ("OpAssignOp" : string) (Obj.magic (let __arr_73 = HxArray.create () in (
-      ignore (HxArray.push __arr_73 (renderOperation (Obj.magic inner) makeEnum));
-      __arr_73
-    )))) in (
-      tempResult := __assign_72;
-      __assign_72
-    )
-    | Haxe_macro_Expr.OpInterval -> let __assign_74 = Obj.magic (makeEnum ("OpInterval" : string) (Obj.magic (let __arr_75 = HxArray.create () in __arr_75))) in (
+    | Haxe_macro_Expr.OpGt -> let __assign_74 = Obj.magic (let __typed_function_76 = makeEnum in let __typed_argument_77 = ("OpGt" : string) in let __typed_argument_78 = Obj.magic (let __arr_75 = HxArray.create () in __arr_75) in (let __callable_raw_79 = Obj.repr __typed_function_76 in if Obj.is_block __callable_raw_79 && (Obj.tag __callable_raw_79 = Obj.closure_tag || Obj.tag __callable_raw_79 = Obj.infix_tag) then __typed_function_76 else invalid_arg "Cannot call null") __typed_argument_77 __typed_argument_78) in (
       tempResult := __assign_74;
       __assign_74
     )
-    | Haxe_macro_Expr.OpArrow -> let __assign_76 = Obj.magic (makeEnum ("OpArrow" : string) (Obj.magic (let __arr_77 = HxArray.create () in __arr_77))) in (
-      tempResult := __assign_76;
-      __assign_76
-    )
-    | Haxe_macro_Expr.OpIn -> let __assign_78 = Obj.magic (makeEnum ("OpIn" : string) (Obj.magic (let __arr_79 = HxArray.create () in __arr_79))) in (
-      tempResult := __assign_78;
-      __assign_78
-    )
-    | Haxe_macro_Expr.OpNullCoal -> let __assign_80 = Obj.magic (makeEnum ("OpNullCoal" : string) (Obj.magic (let __arr_81 = HxArray.create () in __arr_81))) in (
+    | Haxe_macro_Expr.OpGte -> let __assign_80 = Obj.magic (let __typed_function_82 = makeEnum in let __typed_argument_83 = ("OpGte" : string) in let __typed_argument_84 = Obj.magic (let __arr_81 = HxArray.create () in __arr_81) in (let __callable_raw_85 = Obj.repr __typed_function_82 in if Obj.is_block __callable_raw_85 && (Obj.tag __callable_raw_85 = Obj.closure_tag || Obj.tag __callable_raw_85 = Obj.infix_tag) then __typed_function_82 else invalid_arg "Cannot call null") __typed_argument_83 __typed_argument_84) in (
       tempResult := __assign_80;
       __assign_80
+    )
+    | Haxe_macro_Expr.OpLt -> let __assign_86 = Obj.magic (let __typed_function_88 = makeEnum in let __typed_argument_89 = ("OpLt" : string) in let __typed_argument_90 = Obj.magic (let __arr_87 = HxArray.create () in __arr_87) in (let __callable_raw_91 = Obj.repr __typed_function_88 in if Obj.is_block __callable_raw_91 && (Obj.tag __callable_raw_91 = Obj.closure_tag || Obj.tag __callable_raw_91 = Obj.infix_tag) then __typed_function_88 else invalid_arg "Cannot call null") __typed_argument_89 __typed_argument_90) in (
+      tempResult := __assign_86;
+      __assign_86
+    )
+    | Haxe_macro_Expr.OpLte -> let __assign_92 = Obj.magic (let __typed_function_94 = makeEnum in let __typed_argument_95 = ("OpLte" : string) in let __typed_argument_96 = Obj.magic (let __arr_93 = HxArray.create () in __arr_93) in (let __callable_raw_97 = Obj.repr __typed_function_94 in if Obj.is_block __callable_raw_97 && (Obj.tag __callable_raw_97 = Obj.closure_tag || Obj.tag __callable_raw_97 = Obj.infix_tag) then __typed_function_94 else invalid_arg "Cannot call null") __typed_argument_95 __typed_argument_96) in (
+      tempResult := __assign_92;
+      __assign_92
+    )
+    | Haxe_macro_Expr.OpAnd -> let __assign_98 = Obj.magic (let __typed_function_100 = makeEnum in let __typed_argument_101 = ("OpAnd" : string) in let __typed_argument_102 = Obj.magic (let __arr_99 = HxArray.create () in __arr_99) in (let __callable_raw_103 = Obj.repr __typed_function_100 in if Obj.is_block __callable_raw_103 && (Obj.tag __callable_raw_103 = Obj.closure_tag || Obj.tag __callable_raw_103 = Obj.infix_tag) then __typed_function_100 else invalid_arg "Cannot call null") __typed_argument_101 __typed_argument_102) in (
+      tempResult := __assign_98;
+      __assign_98
+    )
+    | Haxe_macro_Expr.OpOr -> let __assign_104 = Obj.magic (let __typed_function_106 = makeEnum in let __typed_argument_107 = ("OpOr" : string) in let __typed_argument_108 = Obj.magic (let __arr_105 = HxArray.create () in __arr_105) in (let __callable_raw_109 = Obj.repr __typed_function_106 in if Obj.is_block __callable_raw_109 && (Obj.tag __callable_raw_109 = Obj.closure_tag || Obj.tag __callable_raw_109 = Obj.infix_tag) then __typed_function_106 else invalid_arg "Cannot call null") __typed_argument_107 __typed_argument_108) in (
+      tempResult := __assign_104;
+      __assign_104
+    )
+    | Haxe_macro_Expr.OpXor -> let __assign_110 = Obj.magic (let __typed_function_112 = makeEnum in let __typed_argument_113 = ("OpXor" : string) in let __typed_argument_114 = Obj.magic (let __arr_111 = HxArray.create () in __arr_111) in (let __callable_raw_115 = Obj.repr __typed_function_112 in if Obj.is_block __callable_raw_115 && (Obj.tag __callable_raw_115 = Obj.closure_tag || Obj.tag __callable_raw_115 = Obj.infix_tag) then __typed_function_112 else invalid_arg "Cannot call null") __typed_argument_113 __typed_argument_114) in (
+      tempResult := __assign_110;
+      __assign_110
+    )
+    | Haxe_macro_Expr.OpBoolAnd -> let __assign_116 = Obj.magic (let __typed_function_118 = makeEnum in let __typed_argument_119 = ("OpBoolAnd" : string) in let __typed_argument_120 = Obj.magic (let __arr_117 = HxArray.create () in __arr_117) in (let __callable_raw_121 = Obj.repr __typed_function_118 in if Obj.is_block __callable_raw_121 && (Obj.tag __callable_raw_121 = Obj.closure_tag || Obj.tag __callable_raw_121 = Obj.infix_tag) then __typed_function_118 else invalid_arg "Cannot call null") __typed_argument_119 __typed_argument_120) in (
+      tempResult := __assign_116;
+      __assign_116
+    )
+    | Haxe_macro_Expr.OpBoolOr -> let __assign_122 = Obj.magic (let __typed_function_124 = makeEnum in let __typed_argument_125 = ("OpBoolOr" : string) in let __typed_argument_126 = Obj.magic (let __arr_123 = HxArray.create () in __arr_123) in (let __callable_raw_127 = Obj.repr __typed_function_124 in if Obj.is_block __callable_raw_127 && (Obj.tag __callable_raw_127 = Obj.closure_tag || Obj.tag __callable_raw_127 = Obj.infix_tag) then __typed_function_124 else invalid_arg "Cannot call null") __typed_argument_125 __typed_argument_126) in (
+      tempResult := __assign_122;
+      __assign_122
+    )
+    | Haxe_macro_Expr.OpShl -> let __assign_128 = Obj.magic (let __typed_function_130 = makeEnum in let __typed_argument_131 = ("OpShl" : string) in let __typed_argument_132 = Obj.magic (let __arr_129 = HxArray.create () in __arr_129) in (let __callable_raw_133 = Obj.repr __typed_function_130 in if Obj.is_block __callable_raw_133 && (Obj.tag __callable_raw_133 = Obj.closure_tag || Obj.tag __callable_raw_133 = Obj.infix_tag) then __typed_function_130 else invalid_arg "Cannot call null") __typed_argument_131 __typed_argument_132) in (
+      tempResult := __assign_128;
+      __assign_128
+    )
+    | Haxe_macro_Expr.OpShr -> let __assign_134 = Obj.magic (let __typed_function_136 = makeEnum in let __typed_argument_137 = ("OpShr" : string) in let __typed_argument_138 = Obj.magic (let __arr_135 = HxArray.create () in __arr_135) in (let __callable_raw_139 = Obj.repr __typed_function_136 in if Obj.is_block __callable_raw_139 && (Obj.tag __callable_raw_139 = Obj.closure_tag || Obj.tag __callable_raw_139 = Obj.infix_tag) then __typed_function_136 else invalid_arg "Cannot call null") __typed_argument_137 __typed_argument_138) in (
+      tempResult := __assign_134;
+      __assign_134
+    )
+    | Haxe_macro_Expr.OpUShr -> let __assign_140 = Obj.magic (let __typed_function_142 = makeEnum in let __typed_argument_143 = ("OpUShr" : string) in let __typed_argument_144 = Obj.magic (let __arr_141 = HxArray.create () in __arr_141) in (let __callable_raw_145 = Obj.repr __typed_function_142 in if Obj.is_block __callable_raw_145 && (Obj.tag __callable_raw_145 = Obj.closure_tag || Obj.tag __callable_raw_145 = Obj.infix_tag) then __typed_function_142 else invalid_arg "Cannot call null") __typed_argument_143 __typed_argument_144) in (
+      tempResult := __assign_140;
+      __assign_140
+    )
+    | Haxe_macro_Expr.OpMod -> let __assign_146 = Obj.magic (let __typed_function_148 = makeEnum in let __typed_argument_149 = ("OpMod" : string) in let __typed_argument_150 = Obj.magic (let __arr_147 = HxArray.create () in __arr_147) in (let __callable_raw_151 = Obj.repr __typed_function_148 in if Obj.is_block __callable_raw_151 && (Obj.tag __callable_raw_151 = Obj.closure_tag || Obj.tag __callable_raw_151 = Obj.infix_tag) then __typed_function_148 else invalid_arg "Cannot call null") __typed_argument_149 __typed_argument_150) in (
+      tempResult := __assign_146;
+      __assign_146
+    )
+    | Haxe_macro_Expr.OpAssignOp _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_152 = Obj.magic (let __typed_function_154 = makeEnum in let __typed_argument_155 = ("OpAssignOp" : string) in let __typed_argument_156 = Obj.magic (let __arr_153 = HxArray.create () in (
+      ignore (HxArray.push __arr_153 (renderOperation (Obj.magic inner) makeEnum));
+      __arr_153
+    )) in (let __callable_raw_157 = Obj.repr __typed_function_154 in if Obj.is_block __callable_raw_157 && (Obj.tag __callable_raw_157 = Obj.closure_tag || Obj.tag __callable_raw_157 = Obj.infix_tag) then __typed_function_154 else invalid_arg "Cannot call null") __typed_argument_155 __typed_argument_156) in (
+      tempResult := __assign_152;
+      __assign_152
+    )
+    | Haxe_macro_Expr.OpInterval -> let __assign_158 = Obj.magic (let __typed_function_160 = makeEnum in let __typed_argument_161 = ("OpInterval" : string) in let __typed_argument_162 = Obj.magic (let __arr_159 = HxArray.create () in __arr_159) in (let __callable_raw_163 = Obj.repr __typed_function_160 in if Obj.is_block __callable_raw_163 && (Obj.tag __callable_raw_163 = Obj.closure_tag || Obj.tag __callable_raw_163 = Obj.infix_tag) then __typed_function_160 else invalid_arg "Cannot call null") __typed_argument_161 __typed_argument_162) in (
+      tempResult := __assign_158;
+      __assign_158
+    )
+    | Haxe_macro_Expr.OpArrow -> let __assign_164 = Obj.magic (let __typed_function_166 = makeEnum in let __typed_argument_167 = ("OpArrow" : string) in let __typed_argument_168 = Obj.magic (let __arr_165 = HxArray.create () in __arr_165) in (let __callable_raw_169 = Obj.repr __typed_function_166 in if Obj.is_block __callable_raw_169 && (Obj.tag __callable_raw_169 = Obj.closure_tag || Obj.tag __callable_raw_169 = Obj.infix_tag) then __typed_function_166 else invalid_arg "Cannot call null") __typed_argument_167 __typed_argument_168) in (
+      tempResult := __assign_164;
+      __assign_164
+    )
+    | Haxe_macro_Expr.OpIn -> let __assign_170 = Obj.magic (let __typed_function_172 = makeEnum in let __typed_argument_173 = ("OpIn" : string) in let __typed_argument_174 = Obj.magic (let __arr_171 = HxArray.create () in __arr_171) in (let __callable_raw_175 = Obj.repr __typed_function_172 in if Obj.is_block __callable_raw_175 && (Obj.tag __callable_raw_175 = Obj.closure_tag || Obj.tag __callable_raw_175 = Obj.infix_tag) then __typed_function_172 else invalid_arg "Cannot call null") __typed_argument_173 __typed_argument_174) in (
+      tempResult := __assign_170;
+      __assign_170
+    )
+    | Haxe_macro_Expr.OpNullCoal -> let __assign_176 = Obj.magic (let __typed_function_178 = makeEnum in let __typed_argument_179 = ("OpNullCoal" : string) in let __typed_argument_180 = Obj.magic (let __arr_177 = HxArray.create () in __arr_177) in (let __callable_raw_181 = Obj.repr __typed_function_178 in if Obj.is_block __callable_raw_181 && (Obj.tag __callable_raw_181 = Obj.closure_tag || Obj.tag __callable_raw_181 = Obj.infix_tag) then __typed_function_178 else invalid_arg "Cannot call null") __typed_argument_179 __typed_argument_180) in (
+      tempResult := __assign_176;
+      __assign_176
     ));
   Obj.magic (!tempResult)
 )
 
-let render = fun token makeEnum -> renderOperation (Obj.magic (parse (token : string))) makeEnum
+let render = fun token makeEnum -> Obj.obj (renderOperation (Obj.magic (parse (token : string))) makeEnum)

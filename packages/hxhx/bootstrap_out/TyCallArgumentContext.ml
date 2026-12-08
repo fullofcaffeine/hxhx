@@ -11,9 +11,9 @@ let positionalArguments = fun signature arity -> (try let parameters = Obj.magic
     ignore (while !_g < _g1 do ignore (let index = let __old_54 = !_g in let __new_55 = HxInt.add __old_54 1 in (
       ignore (_g := __new_55);
       __old_54
-    ) in if (let __array_read_receiver_56 = optional in let __array_read_index_57 = index in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57) <> true then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ()) done);
+    ) in if (let __array_read_receiver_56 = optional in let __array_read_index_57 = index in HxArray.get_bool (Obj.magic __array_read_receiver_56) __array_read_index_57) <> true then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ()) done);
     let count = ref 0 in (
-      ignore (while !count < arity && (let __array_read_receiver_58 = optional in let __array_read_index_59 = !count in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) <> true do ignore (let __old_60 = !count in let __new_61 = HxInt.add __old_60 1 in (
+      ignore (while !count < arity && (let __array_read_receiver_58 = optional in let __array_read_index_59 = !count in HxArray.get_bool (Obj.magic __array_read_receiver_58) __array_read_index_59) <> true do ignore (let __old_60 = !count in let __new_61 = HxInt.add __old_60 1 in (
         ignore (count := __new_61);
         __old_60
       )) done);

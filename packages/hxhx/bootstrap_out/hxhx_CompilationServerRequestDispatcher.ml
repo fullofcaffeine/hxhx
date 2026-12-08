@@ -74,7 +74,7 @@ let dispatch = fun request runOne serverCache dependencyCatalog -> (try let repo
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) false (Obj.magic (HxRuntime.hx_null)))))
         ) else ());
         let tempNumber = ref (0 : int) in (
-          ignore (try let __assign_23 = runOne (Obj.magic (Hxhx_CompilationServerRequest.compilerArgs (Obj.magic request) ())) (Obj.magic context) in (
+          ignore (try let __assign_23 = let __typed_function_24 = runOne in let __typed_argument_25 = Obj.magic (Hxhx_CompilationServerRequest.compilerArgs (Obj.magic request) ()) in let __typed_argument_26 = Obj.magic context in (let __callable_raw_27 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_27 && (Obj.tag __callable_raw_27 = Obj.closure_tag || Obj.tag __callable_raw_27 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25 __typed_argument_26 in (
             tempNumber := __assign_23;
             __assign_23
           ) with
@@ -129,4 +129,4 @@ let dispatch = fun request runOne serverCache dependencyCatalog -> (try let repo
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_24 -> (Obj.obj __ret_24 : Hxhx_CompilationServerReply.t) : Hxhx_CompilationServerReply.t)
+  | HxRuntime.Hx_return __ret_28 -> (Obj.obj __ret_28 : Hxhx_CompilationServerReply.t) : Hxhx_CompilationServerReply.t)

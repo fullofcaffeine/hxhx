@@ -193,17 +193,17 @@ let close = fun self () -> ignore (ignore (try ignore ((
   | HxRuntime.Hx_return_void -> ()))
 
 let exitCode = fun self () -> (try (
-  ignore (if (Obj.magic self : t).cachedExitCode != HxRuntime.hx_null then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.magic self : t).cachedExitCode))) else ());
+  ignore (if (Obj.magic self : t).cachedExitCode != HxRuntime.hx_null then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __nullable_int_17 = (Obj.magic self : t).cachedExitCode in if __nullable_int_17 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_17))) else ());
   ignore (close (Obj.magic self) ());
   let tempResult = ref (0 : int) in (
-    ignore (if (Obj.magic self : t).cachedExitCode == HxRuntime.hx_null then let __assign_17 = 0 in (
-      tempResult := __assign_17;
-      __assign_17
-    ) else let __assign_18 = let __nullable_int_19 = (Obj.magic self : t).cachedExitCode in if __nullable_int_19 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_19 in (
+    ignore (if (Obj.magic self : t).cachedExitCode == HxRuntime.hx_null then let __assign_18 = 0 in (
       tempResult := __assign_18;
       __assign_18
+    ) else let __assign_19 = let __nullable_int_20 = (Obj.magic self : t).cachedExitCode in if __nullable_int_20 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_20 in (
+      tempResult := __assign_19;
+      __assign_19
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : int) : int)
+  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : int) : int)

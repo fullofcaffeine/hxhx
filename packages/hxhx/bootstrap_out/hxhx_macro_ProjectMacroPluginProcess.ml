@@ -173,6 +173,6 @@ let tail = fun (output : string) (count : int) -> (let _g = Obj.magic (let __rep
       tempNumber := __assign_83;
       __assign_83
     ));
-    HxArray.join (let __array_receiver_84 = Obj.magic _g in let __array_arg_0_85 = !tempNumber in HxArray.slice_default __array_receiver_84 __array_arg_0_85) "\n" (fun x -> x)
+    HxArray.join (let __array_receiver_84 = Obj.magic _g in let __array_arg_0_85 = !tempNumber in HxArray.slice_default __array_receiver_84 __array_arg_0_85) "\n" (HxString.toStdString)
   )
 ) : string)

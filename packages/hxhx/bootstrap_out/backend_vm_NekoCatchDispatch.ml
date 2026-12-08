@@ -13,61 +13,61 @@ let render = fun plan carrier indent temporary predicate conversion payload body
     let entry = let __array_read_receiver_3 = cases in let __array_read_index_4 = index in HxArray.get (Obj.magic __array_read_receiver_3) __array_read_index_4 in let use = Obj.magic (Obj.obj (HxAnon.get entry "use")) in (
       ignore (if use == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Neko catch emission lost its prepared implicit-use facts") ["Dynamic"] else ());
       let _g = Obj.magic ((Obj.magic use : TypedCatchUse.t).view) in match _g with
-        | TypedCatchUse.Carrier -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (body entry (carrier : string) (padding : string))))
-        | TypedCatchUse.BaseException -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (body entry (conversion entry (carrier : string) : string) (padding : string))))
+        | TypedCatchUse.Carrier -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_5 = body in let __typed_argument_6 = entry in let __typed_argument_7 = (carrier : string) in let __typed_argument_8 = (padding : string) in (let __callable_raw_9 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_9 && (Obj.tag __callable_raw_9 = Obj.closure_tag || Obj.tag __callable_raw_9 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6 __typed_argument_7 __typed_argument_8)))
+        | TypedCatchUse.BaseException -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_14 = body in let __typed_argument_15 = entry in let __typed_argument_16 = (let __typed_function_10 = conversion in let __typed_argument_11 = entry in let __typed_argument_12 = (carrier : string) in (let __callable_raw_13 = Obj.repr __typed_function_10 in if Obj.is_block __callable_raw_13 && (Obj.tag __callable_raw_13 = Obj.closure_tag || Obj.tag __callable_raw_13 = Obj.infix_tag) then __typed_function_10 else invalid_arg "Cannot call null") __typed_argument_11 __typed_argument_12 : string) in let __typed_argument_17 = (padding : string) in (let __callable_raw_18 = Obj.repr __typed_function_14 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __typed_function_14 else invalid_arg "Cannot call null") __typed_argument_15 __typed_argument_16 __typed_argument_17)))
         | TypedCatchUse.ExceptionSubtype | TypedCatchUse.OrdinaryValue -> let tempString = ref (HxString.hx_null_string : string) in let tempBool = ref (false : bool) in let _g2 = Obj.magic ((Obj.magic use : TypedCatchUse.t).view) in (
           ignore (if (match _g2 with
             | TypedCatchUse.Carrier -> 0
             | TypedCatchUse.BaseException -> 1
             | TypedCatchUse.ExceptionSubtype -> 2
-            | TypedCatchUse.OrdinaryValue -> 3) = 3 then let __assign_5 = true in (
-            tempBool := __assign_5;
-            __assign_5
-          ) else let __assign_6 = false in (
-            tempBool := __assign_6;
-            __assign_6
+            | TypedCatchUse.OrdinaryValue -> 3) = 3 then let __assign_19 = true in (
+            tempBool := __assign_19;
+            __assign_19
+          ) else let __assign_20 = false in (
+            tempBool := __assign_20;
+            __assign_20
           ));
-          ignore (if !tempBool then let __assign_7 = (let __call_callee_8 = temporary in let __call_arg_0_9 = index in __call_callee_8 __call_arg_0_9 : string) in (
-            tempString := __assign_7;
-            __assign_7
-          ) else let __assign_10 = (carrier : string) in (
-            tempString := __assign_10;
-            __assign_10
+          ignore (if !tempBool then let __assign_21 = (let __call_callee_22 = temporary in let __call_arg_0_24 = index in (let __callable_raw_23 = Obj.repr __call_callee_22 in if Obj.is_block __callable_raw_23 && (Obj.tag __callable_raw_23 = Obj.closure_tag || Obj.tag __callable_raw_23 = Obj.infix_tag) then __call_callee_22 else invalid_arg "Cannot call null") __call_arg_0_24 : string) in (
+            tempString := __assign_21;
+            __assign_21
+          ) else let __assign_25 = (carrier : string) in (
+            tempString := __assign_25;
+            __assign_25
           ));
           let value = (!tempString : string) in let out = Obj.magic (HxArray.create ()) in (
-            ignore (if let __string_eq_left_11 = value in let __string_eq_right_12 = carrier in not (HxString.equals __string_eq_left_11 __string_eq_right_12) then ignore (let __array_receiver_13 = Obj.magic out in let __array_arg_0_14 = (((((HxString.toStdString padding ^ "var ") ^ HxString.toStdString value) ^ " = ") ^ HxString.toStdString carrier) ^ ";" : string) in HxArray.push __array_receiver_13 __array_arg_0_14) else ());
-            let condition = ref (predicate (carrier : string) (Obj.magic ((Obj.magic use : TypedCatchUse.t).target)) : string) in let tempBool1 = ref (false : bool) in let _g2 = Obj.magic ((Obj.magic use : TypedCatchUse.t).view) in (
+            ignore (if let __string_eq_left_26 = value in let __string_eq_right_27 = carrier in not (HxString.equals __string_eq_left_26 __string_eq_right_27) then ignore (let __array_receiver_28 = Obj.magic out in let __array_arg_0_29 = (((((HxString.toStdString padding ^ "var ") ^ HxString.toStdString value) ^ " = ") ^ HxString.toStdString carrier) ^ ";" : string) in HxArray.push __array_receiver_28 __array_arg_0_29) else ());
+            let condition = ref (let __typed_function_30 = predicate in let __typed_argument_31 = (carrier : string) in let __typed_argument_32 = Obj.magic ((Obj.magic use : TypedCatchUse.t).target) in (let __callable_raw_33 = Obj.repr __typed_function_30 in if Obj.is_block __callable_raw_33 && (Obj.tag __callable_raw_33 = Obj.closure_tag || Obj.tag __callable_raw_33 = Obj.infix_tag) then __typed_function_30 else invalid_arg "Cannot call null") __typed_argument_31 __typed_argument_32 : string) in let tempBool1 = ref (false : bool) in let _g2 = Obj.magic ((Obj.magic use : TypedCatchUse.t).view) in (
               ignore (if (match _g2 with
                 | TypedCatchUse.Carrier -> 0
                 | TypedCatchUse.BaseException -> 1
                 | TypedCatchUse.ExceptionSubtype -> 2
-                | TypedCatchUse.OrdinaryValue -> 3) = 3 then let __assign_15 = true in (
-                tempBool1 := __assign_15;
-                __assign_15
-              ) else let __assign_16 = false in (
-                tempBool1 := __assign_16;
-                __assign_16
+                | TypedCatchUse.OrdinaryValue -> 3) = 3 then let __assign_34 = true in (
+                tempBool1 := __assign_34;
+                __assign_34
+              ) else let __assign_35 = false in (
+                tempBool1 := __assign_35;
+                __assign_35
               ));
-              ignore (if !tempBool1 then ignore (condition := (let __string_left_27 = HxString.toStdString (!condition) in let __string_right_28 = let __string_part_18 = " || (" in let __string_part_19 = HxString.toStdString (predicate (carrier : string) (Obj.magic (TypedRuntimeTypeTarget.create (Obj.magic (let __enum_arg_17 = Obj.magic (TyFieldInfo.getOwner (Obj.magic ((Obj.magic use : TypedCatchUse.t).payload)) ()) in TypedRuntimeTypeKind.Nominal (Stdlib.Sys.opaque_identity __enum_arg_17))) (Obj.magic (HxRuntime.hx_null))))) in let __string_part_20 = " && { " in let __string_part_21 = HxString.toStdString value in let __string_part_22 = " = " in let __string_part_23 = HxString.toStdString (payload entry (carrier : string)) in let __string_part_24 = "; " in let __string_part_25 = HxString.toStdString (predicate (value : string) (Obj.magic ((Obj.magic use : TypedCatchUse.t).target))) in let __string_part_26 = "; })" in (((((((__string_part_18 ^ __string_part_19) ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26 in __string_left_27 ^ __string_right_28)) else ());
-              ignore (let __array_receiver_29 = Obj.magic out in let __array_arg_0_30 = (((HxString.toStdString padding ^ "if (") ^ HxString.toStdString (!condition)) ^ ") {" : string) in HxArray.push __array_receiver_29 __array_arg_0_30);
-              let _g2 = ref 0 in let _g1 = Obj.magic (body entry (value : string) (HxString.toStdString padding ^ "  " : string)) in (
-                ignore (while !_g2 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_31 = _g1 in let __array_read_index_32 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32 : string) in (
-                  ignore (let __old_33 = !_g2 in let __new_34 = HxInt.add __old_33 1 in (
-                    ignore (_g2 := __new_34);
-                    __new_34
+              ignore (if !tempBool1 then ignore (condition := (let __string_left_58 = HxString.toStdString (!condition) in let __string_right_59 = let __string_part_49 = " || (" in let __string_part_50 = HxString.toStdString (let __typed_function_37 = predicate in let __typed_argument_38 = (carrier : string) in let __typed_argument_39 = Obj.magic (TypedRuntimeTypeTarget.create (Obj.magic (let __enum_arg_36 = Obj.magic (TyFieldInfo.getOwner (Obj.magic ((Obj.magic use : TypedCatchUse.t).payload)) ()) in TypedRuntimeTypeKind.Nominal (Stdlib.Sys.opaque_identity __enum_arg_36))) (Obj.magic (HxRuntime.hx_null))) in (let __callable_raw_40 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_40 && (Obj.tag __callable_raw_40 = Obj.closure_tag || Obj.tag __callable_raw_40 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38 __typed_argument_39) in let __string_part_51 = " && { " in let __string_part_52 = HxString.toStdString value in let __string_part_53 = " = " in let __string_part_54 = HxString.toStdString (let __typed_function_41 = payload in let __typed_argument_42 = entry in let __typed_argument_43 = (carrier : string) in (let __callable_raw_44 = Obj.repr __typed_function_41 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_41 else invalid_arg "Cannot call null") __typed_argument_42 __typed_argument_43) in let __string_part_55 = "; " in let __string_part_56 = HxString.toStdString (let __typed_function_45 = predicate in let __typed_argument_46 = (value : string) in let __typed_argument_47 = Obj.magic ((Obj.magic use : TypedCatchUse.t).target) in (let __callable_raw_48 = Obj.repr __typed_function_45 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __typed_function_45 else invalid_arg "Cannot call null") __typed_argument_46 __typed_argument_47) in let __string_part_57 = "; })" in (((((((__string_part_49 ^ __string_part_50) ^ __string_part_51) ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55) ^ __string_part_56) ^ __string_part_57 in __string_left_58 ^ __string_right_59)) else ());
+              ignore (let __array_receiver_60 = Obj.magic out in let __array_arg_0_61 = (((HxString.toStdString padding ^ "if (") ^ HxString.toStdString (!condition)) ^ ") {" : string) in HxArray.push __array_receiver_60 __array_arg_0_61);
+              let _g2 = ref 0 in let _g1 = Obj.magic (let __typed_function_62 = body in let __typed_argument_63 = entry in let __typed_argument_64 = (value : string) in let __typed_argument_65 = (HxString.toStdString padding ^ "  " : string) in (let __callable_raw_66 = Obj.repr __typed_function_62 in if Obj.is_block __callable_raw_66 && (Obj.tag __callable_raw_66 = Obj.closure_tag || Obj.tag __callable_raw_66 = Obj.infix_tag) then __typed_function_62 else invalid_arg "Cannot call null") __typed_argument_63 __typed_argument_64 __typed_argument_65) in (
+                ignore (while !_g2 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_67 = _g1 in let __array_read_index_68 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_67) __array_read_index_68 : string) in (
+                  ignore (let __old_69 = !_g2 in let __new_70 = HxInt.add __old_69 1 in (
+                    ignore (_g2 := __new_70);
+                    __new_70
                   ));
-                  let __array_receiver_35 = Obj.magic out in let __array_arg_0_36 = (line : string) in HxArray.push __array_receiver_35 __array_arg_0_36
+                  let __array_receiver_71 = Obj.magic out in let __array_arg_0_72 = (line : string) in HxArray.push __array_receiver_71 __array_arg_0_72
                 )) done);
-                ignore (let __array_receiver_37 = Obj.magic out in let __array_arg_0_38 = (HxString.toStdString padding ^ "} else {" : string) in HxArray.push __array_receiver_37 __array_arg_0_38);
-                let _g2 = ref 0 in let _g1 = Obj.magic ((!next) (HxInt.add index 1) (HxString.toStdString padding ^ "  " : string)) in (
-                  ignore (while !_g2 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_39 = _g1 in let __array_read_index_40 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_39) __array_read_index_40 : string) in (
-                    ignore (let __old_41 = !_g2 in let __new_42 = HxInt.add __old_41 1 in (
-                      ignore (_g2 := __new_42);
-                      __new_42
+                ignore (let __array_receiver_73 = Obj.magic out in let __array_arg_0_74 = (HxString.toStdString padding ^ "} else {" : string) in HxArray.push __array_receiver_73 __array_arg_0_74);
+                let _g2 = ref 0 in let _g1 = Obj.magic (let __typed_function_75 = !next in let __typed_argument_76 = HxInt.add index 1 in let __typed_argument_77 = (HxString.toStdString padding ^ "  " : string) in (let __callable_raw_78 = Obj.repr __typed_function_75 in if Obj.is_block __callable_raw_78 && (Obj.tag __callable_raw_78 = Obj.closure_tag || Obj.tag __callable_raw_78 = Obj.infix_tag) then __typed_function_75 else invalid_arg "Cannot call null") __typed_argument_76 __typed_argument_77) in (
+                  ignore (while !_g2 < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_79 = _g1 in let __array_read_index_80 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80 : string) in (
+                    ignore (let __old_81 = !_g2 in let __new_82 = HxInt.add __old_81 1 in (
+                      ignore (_g2 := __new_82);
+                      __new_82
                     ));
-                    let __array_receiver_43 = Obj.magic out in let __array_arg_0_44 = (line : string) in HxArray.push __array_receiver_43 __array_arg_0_44
+                    let __array_receiver_83 = Obj.magic out in let __array_arg_0_84 = (line : string) in HxArray.push __array_receiver_83 __array_arg_0_84
                   )) done);
-                  ignore (let __array_receiver_45 = Obj.magic out in let __array_arg_0_46 = (HxString.toStdString padding ^ "}" : string) in HxArray.push __array_receiver_45 __array_arg_0_46);
+                  ignore (let __array_receiver_85 = Obj.magic out in let __array_arg_0_86 = (HxString.toStdString padding ^ "}" : string) in HxArray.push __array_receiver_85 __array_arg_0_86);
                   Stdlib.raise (HxRuntime.Hx_return (Obj.repr out))
                 )
               )
@@ -76,9 +76,9 @@ let render = fun plan carrier indent temporary predicate conversion payload body
         )
     )
   ) with
-    | HxRuntime.Hx_return __ret_47 -> (Obj.obj __ret_47 : string HxArray.t) : string HxArray.t)) in (
+    | HxRuntime.Hx_return __ret_87 -> (Obj.obj __ret_87 : string HxArray.t) : string HxArray.t)) in (
     next := __assign_1;
     __assign_1
   ));
-  (!next) 0 (indent : string)
+  let __typed_function_88 = !next in let __typed_argument_89 = 0 in let __typed_argument_90 = (indent : string) in (let __callable_raw_91 = Obj.repr __typed_function_88 in if Obj.is_block __callable_raw_91 && (Obj.tag __callable_raw_91 = Obj.closure_tag || Obj.tag __callable_raw_91 = Obj.infix_tag) then __typed_function_88 else invalid_arg "Cannot call null") __typed_argument_89 __typed_argument_90
 )

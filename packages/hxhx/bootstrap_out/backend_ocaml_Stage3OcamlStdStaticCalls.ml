@@ -139,16 +139,16 @@ let render = fun input -> (try let selected = operation (Obj.obj (HxAnon.get (Ob
         ignore (_g1 := __new_70);
         __new_70
       ));
-      let __array_receiver_71 = Obj.magic _g in let __array_arg_0_72 = ((Obj.obj (HxAnon.get input "emit") : _ -> _) (Obj.magic argument) : string) in HxArray.push __array_receiver_71 __array_arg_0_72
+      let __array_receiver_71 = Obj.magic _g in let __array_arg_0_72 = (let __typed_function_73 = (Obj.obj (HxAnon.get input "emit") : _ -> _) in let __typed_argument_74 = Obj.magic argument in (let __callable_raw_75 = Obj.repr __typed_function_73 in if Obj.is_block __callable_raw_75 && (Obj.tag __callable_raw_75 = Obj.closure_tag || Obj.tag __callable_raw_75 = Obj.infix_tag) then __typed_function_73 else invalid_arg "Cannot call null") __typed_argument_74 : string) in HxArray.push __array_receiver_71 __array_arg_0_72
     )) done);
-    ignore (if HxArray.length _g = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_75 = "(" in let __string_part_76 = HxString.toStdString (Obj.obj (HxAnon.get selected "reference")) in let __string_part_77 = " (" in let __string_part_78 = HxString.toStdString (let __array_read_receiver_73 = _g in let __array_read_index_74 = 0 in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74) in let __string_part_79 = "))" in (((__string_part_75 ^ __string_part_76) ^ __string_part_77) ^ __string_part_78) ^ __string_part_79))) else ());
-    ignore (if Obj.obj (HxAnon.get input "names") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_80 = "stage3 emitter: " in let __string_part_81 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get input "call")) "owner")) in let __string_part_82 = "." in let __string_part_83 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get input "call")) "method")) in let __string_part_84 = " requires its local naming owner" in (((__string_part_80 ^ __string_part_81) ^ __string_part_82) ^ __string_part_83) ^ __string_part_84)) ["Dynamic"] else ());
-    Backend_ocaml_Stage3OcamlCallOrder.render (let __anon_85 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_85 "callee" (Obj.repr (Obj.obj (HxAnon.get selected "reference"))));
-      ignore (HxAnon.set __anon_85 "arguments" (Obj.repr _g));
-      ignore (HxAnon.set __anon_85 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
-      __anon_85
+    ignore (if HxArray.length _g = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_78 = "(" in let __string_part_79 = HxString.toStdString (Obj.obj (HxAnon.get selected "reference")) in let __string_part_80 = " (" in let __string_part_81 = HxString.toStdString (let __array_read_receiver_76 = _g in let __array_read_index_77 = 0 in HxArray.get (Obj.magic __array_read_receiver_76) __array_read_index_77) in let __string_part_82 = "))" in (((__string_part_78 ^ __string_part_79) ^ __string_part_80) ^ __string_part_81) ^ __string_part_82))) else ());
+    ignore (if Obj.obj (HxAnon.get input "names") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_83 = "stage3 emitter: " in let __string_part_84 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get input "call")) "owner")) in let __string_part_85 = "." in let __string_part_86 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get input "call")) "method")) in let __string_part_87 = " requires its local naming owner" in (((__string_part_83 ^ __string_part_84) ^ __string_part_85) ^ __string_part_86) ^ __string_part_87)) ["Dynamic"] else ());
+    Backend_ocaml_Stage3OcamlCallOrder.render (let __anon_88 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_88 "callee" (Obj.repr (Obj.obj (HxAnon.get selected "reference"))));
+      ignore (HxAnon.set __anon_88 "arguments" (Obj.repr _g));
+      ignore (HxAnon.set __anon_88 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
+      __anon_88
     ))
   )
 ) with
-  | HxRuntime.Hx_return __ret_86 -> (Obj.obj __ret_86 : string) : string)
+  | HxRuntime.Hx_return __ret_89 -> (Obj.obj __ret_89 : string) : string)

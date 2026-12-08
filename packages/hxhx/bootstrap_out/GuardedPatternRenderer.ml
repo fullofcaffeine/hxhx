@@ -13,62 +13,62 @@ let render = fun plan input services -> (
         ignore (_g1 := __new_5);
         __new_5
       ));
-      let __array_receiver_6 = Obj.magic _g in let __array_arg_0_7 = ((Obj.obj (HxAnon.get services "fresh") : unit -> _) () : string) in HxArray.push __array_receiver_6 __array_arg_0_7
+      let __array_receiver_6 = Obj.magic _g in let __array_arg_0_7 = (let __typed_function_8 = (Obj.obj (HxAnon.get services "fresh") : unit -> _) in let __typed_argument_9 = () in (let __callable_raw_10 = Obj.repr __typed_function_8 in if Obj.is_block __callable_raw_10 && (Obj.tag __callable_raw_10 = Obj.closure_tag || Obj.tag __callable_raw_10 = Obj.infix_tag) then __typed_function_8 else invalid_arg "Cannot call null") __typed_argument_9 : string) in HxArray.push __array_receiver_6 __array_arg_0_7
     )) done);
     let tempArray = Obj.magic _g in let names = Obj.magic tempArray in let value = fun index -> (
       ignore (if index < 0 || index >= HxArray.length names then HxType.hx_throw_typed_rtti (Obj.repr "guarded decision references an absent observation") ["Dynamic"] else ());
-      let __array_read_receiver_8 = names in let __array_read_index_9 = index in HxArray.get (Obj.magic __array_read_receiver_8) __array_read_index_9
+      let __array_read_receiver_11 = names in let __array_read_index_12 = index in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12
     ) in let node = ref (Obj.magic (HxRuntime.hx_null) : TypedGuardedPatternPlan.guardedpatterndecision -> string) in (
-      ignore (let __assign_10 = Obj.magic (fun decision -> let tempResult = ref (HxString.hx_null_string : string) in (
+      ignore (let __assign_13 = Obj.magic (fun decision -> let tempResult = ref (HxString.hx_null_string : string) in (
         ignore (match decision with
-          | TypedGuardedPatternPlan.Exhausted -> let __assign_11 = (Obj.obj (HxAnon.get services "empty") : string) in (
-            tempResult := __assign_11;
-            __assign_11
+          | TypedGuardedPatternPlan.Exhausted -> let __assign_14 = (Obj.obj (HxAnon.get services "empty") : string) in (
+            tempResult := __assign_14;
+            __assign_14
           )
-          | TypedGuardedPatternPlan.NullAccess -> let __assign_12 = (Obj.obj (HxAnon.get services "nullAccess") : string) in (
-            tempResult := __assign_12;
-            __assign_12
+          | TypedGuardedPatternPlan.NullAccess -> let __assign_15 = (Obj.obj (HxAnon.get services "nullAccess") : string) in (
+            tempResult := __assign_15;
+            __assign_15
           )
-          | TypedGuardedPatternPlan.Test (_p0, _p1, _p2, _p3) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let column = _g in let test = Obj.magic _g1 in let yes = Obj.magic _g2 in let no = Obj.magic _g3 in let __assign_13 = ((Obj.obj (HxAnon.get services "branch") : _ -> _ -> _ -> _) ((Obj.obj (HxAnon.get services "test") : _ -> _ -> _) (let __call_callee_14 = value in let __call_arg_0_15 = column in __call_callee_14 __call_arg_0_15 : string) (Obj.magic test) : string) ((!node) (Obj.magic yes) : string) ((!node) (Obj.magic no) : string) : string) in (
-            tempResult := __assign_13;
-            __assign_13
+          | TypedGuardedPatternPlan.Test (_p0, _p1, _p2, _p3) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let column = _g in let test = Obj.magic _g1 in let yes = Obj.magic _g2 in let no = Obj.magic _g3 in let __assign_16 = (let __typed_function_30 = (Obj.obj (HxAnon.get services "branch") : _ -> _ -> _ -> _) in let __typed_argument_31 = (let __typed_function_20 = (Obj.obj (HxAnon.get services "test") : _ -> _ -> _) in let __typed_argument_21 = (let __call_callee_17 = value in let __call_arg_0_19 = column in (let __callable_raw_18 = Obj.repr __call_callee_17 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __call_callee_17 else invalid_arg "Cannot call null") __call_arg_0_19 : string) in let __typed_argument_22 = Obj.magic test in (let __callable_raw_23 = Obj.repr __typed_function_20 in if Obj.is_block __callable_raw_23 && (Obj.tag __callable_raw_23 = Obj.closure_tag || Obj.tag __callable_raw_23 = Obj.infix_tag) then __typed_function_20 else invalid_arg "Cannot call null") __typed_argument_21 __typed_argument_22 : string) in let __typed_argument_32 = (let __typed_function_24 = !node in let __typed_argument_25 = Obj.magic yes in (let __callable_raw_26 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25 : string) in let __typed_argument_33 = (let __typed_function_27 = !node in let __typed_argument_28 = Obj.magic no in (let __callable_raw_29 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28 : string) in (let __callable_raw_34 = Obj.repr __typed_function_30 in if Obj.is_block __callable_raw_34 && (Obj.tag __callable_raw_34 = Obj.closure_tag || Obj.tag __callable_raw_34 = Obj.infix_tag) then __typed_function_30 else invalid_arg "Cannot call null") __typed_argument_31 __typed_argument_32 __typed_argument_33 : string) in (
+            tempResult := __assign_16;
+            __assign_16
           )
-          | TypedGuardedPatternPlan.Read (_p0, _p1) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let reads = _g in let next = Obj.magic _g1 in let body = ref ((!node) (Obj.magic next) : string) in let _g2 = ref 0 in let _g3 = HxArray.length reads in (
-            ignore (while !_g2 < _g3 do ignore (let offset = let __old_16 = !_g2 in let __new_17 = HxInt.add __old_16 1 in (
-              ignore (_g2 := __new_17);
-              __old_16
-            ) in let index = let __array_read_receiver_18 = reads in let __array_read_index_19 = HxInt.sub (HxInt.sub (HxArray.length reads) offset) 1 in HxArray.get __array_read_receiver_18 __array_read_index_19 in let __assign_20 = ((Obj.obj (HxAnon.get services "observe") : _ -> _ -> _ -> _) (let __call_callee_21 = value in let __call_arg_0_22 = index in __call_callee_21 __call_arg_0_22 : string) ((Obj.obj (HxAnon.get services "read") : _ -> _ -> _) (Obj.magic (let __array_read_receiver_23 = columns in let __array_read_index_24 = index in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24)) value : string) (!body : string) : string) in (
-              body := __assign_20;
-              __assign_20
+          | TypedGuardedPatternPlan.Read (_p0, _p1) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let reads = _g in let next = Obj.magic _g1 in let body = ref (let __typed_function_35 = !node in let __typed_argument_36 = Obj.magic next in (let __callable_raw_37 = Obj.repr __typed_function_35 in if Obj.is_block __callable_raw_37 && (Obj.tag __callable_raw_37 = Obj.closure_tag || Obj.tag __callable_raw_37 = Obj.infix_tag) then __typed_function_35 else invalid_arg "Cannot call null") __typed_argument_36 : string) in let _g2 = ref 0 in let _g3 = HxArray.length reads in (
+            ignore (while !_g2 < _g3 do ignore (let offset = let __old_38 = !_g2 in let __new_39 = HxInt.add __old_38 1 in (
+              ignore (_g2 := __new_39);
+              __old_38
+            ) in let index = let __array_read_receiver_40 = reads in let __array_read_index_41 = HxInt.sub (HxInt.sub (HxArray.length reads) offset) 1 in HxArray.get_int __array_read_receiver_40 __array_read_index_41 in let __assign_42 = (let __typed_function_52 = (Obj.obj (HxAnon.get services "observe") : _ -> _ -> _ -> _) in let __typed_argument_53 = (let __call_callee_43 = value in let __call_arg_0_45 = index in (let __callable_raw_44 = Obj.repr __call_callee_43 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __call_callee_43 else invalid_arg "Cannot call null") __call_arg_0_45 : string) in let __typed_argument_54 = (let __typed_function_48 = (Obj.obj (HxAnon.get services "read") : _ -> _ -> _) in let __typed_argument_49 = Obj.magic (let __array_read_receiver_46 = columns in let __array_read_index_47 = index in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) in let __typed_argument_50 = value in (let __callable_raw_51 = Obj.repr __typed_function_48 in if Obj.is_block __callable_raw_51 && (Obj.tag __callable_raw_51 = Obj.closure_tag || Obj.tag __callable_raw_51 = Obj.infix_tag) then __typed_function_48 else invalid_arg "Cannot call null") __typed_argument_49 __typed_argument_50 : string) in let __typed_argument_55 = (!body : string) in (let __callable_raw_56 = Obj.repr __typed_function_52 in if Obj.is_block __callable_raw_56 && (Obj.tag __callable_raw_56 = Obj.closure_tag || Obj.tag __callable_raw_56 = Obj.infix_tag) then __typed_function_52 else invalid_arg "Cannot call null") __typed_argument_53 __typed_argument_54 __typed_argument_55 : string) in (
+              body := __assign_42;
+              __assign_42
             )) done);
-            let __assign_25 = (!body : string) in (
-              tempResult := __assign_25;
-              __assign_25
+            let __assign_57 = (!body : string) in (
+              tempResult := __assign_57;
+              __assign_57
             )
           )
-          | TypedGuardedPatternPlan.Attempt (_p0, _p1, _p2) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let index = _g in let captures = Obj.magic _g1 in let rejected = Obj.magic _g2 in let _g3 = Obj.magic (let __arr_26 = HxArray.create () in __arr_26) in let _g4 = ref 0 in (
-            ignore (while !_g4 < HxArray.length captures do ignore (let capture = let __array_read_receiver_27 = captures in let __array_read_index_28 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_27) __array_read_index_28 in (
-              ignore (let __old_29 = !_g4 in let __new_30 = HxInt.add __old_29 1 in (
-                ignore (_g4 := __new_30);
-                __new_30
+          | TypedGuardedPatternPlan.Attempt (_p0, _p1, _p2) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let index = _g in let captures = Obj.magic _g1 in let rejected = Obj.magic _g2 in let _g3 = Obj.magic (let __arr_58 = HxArray.create () in __arr_58) in let _g4 = ref 0 in (
+            ignore (while !_g4 < HxArray.length captures do ignore (let capture = let __array_read_receiver_59 = captures in let __array_read_index_60 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_59) __array_read_index_60 in (
+              ignore (let __old_61 = !_g4 in let __new_62 = HxInt.add __old_61 1 in (
+                ignore (_g4 := __new_62);
+                __new_62
               ));
-              let __array_receiver_31 = Obj.magic _g3 in let __array_arg_0_32 = let __anon_33 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_33 "source" (HxEnum.box_if_needed "HxSwitchPattern" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (HxAnon.get capture "source"))))));
-                ignore (HxAnon.set __anon_33 "value" (Obj.repr (let __call_callee_34 = value in let __call_arg_0_35 = Obj.obj (HxAnon.get capture "column") in __call_callee_34 __call_arg_0_35)));
-                __anon_33
-              ) in HxArray.push __array_receiver_31 __array_arg_0_32
+              let __array_receiver_63 = Obj.magic _g3 in let __array_arg_0_64 = let __anon_65 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_65 "source" (HxEnum.box_if_needed "HxSwitchPattern" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (HxAnon.get capture "source"))))));
+                ignore (HxAnon.set __anon_65 "value" (Obj.repr (let __call_callee_66 = value in let __call_arg_0_68 = Obj.obj (HxAnon.get capture "column") in (let __callable_raw_67 = Obj.repr __call_callee_66 in if Obj.is_block __callable_raw_67 && (Obj.tag __callable_raw_67 = Obj.closure_tag || Obj.tag __callable_raw_67 = Obj.infix_tag) then __call_callee_66 else invalid_arg "Cannot call null") __call_arg_0_68)));
+                __anon_65
+              ) in HxArray.push __array_receiver_63 __array_arg_0_64
             )) done);
-            let tempArray1 = Obj.magic _g3 in let __assign_36 = ((Obj.obj (HxAnon.get services "attempt") : _ -> _ -> _ -> _) index (Obj.magic tempArray1) ((!node) (Obj.magic rejected) : string) : string) in (
-              tempResult := __assign_36;
-              __assign_36
+            let tempArray1 = Obj.magic _g3 in let __assign_69 = (let __typed_function_73 = (Obj.obj (HxAnon.get services "attempt") : _ -> _ -> _ -> _) in let __typed_argument_74 = index in let __typed_argument_75 = Obj.magic tempArray1 in let __typed_argument_76 = (let __typed_function_70 = !node in let __typed_argument_71 = Obj.magic rejected in (let __callable_raw_72 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71 : string) in (let __callable_raw_77 = Obj.repr __typed_function_73 in if Obj.is_block __callable_raw_77 && (Obj.tag __callable_raw_77 = Obj.closure_tag || Obj.tag __callable_raw_77 = Obj.infix_tag) then __typed_function_73 else invalid_arg "Cannot call null") __typed_argument_74 __typed_argument_75 __typed_argument_76 : string) in (
+              tempResult := __assign_69;
+              __assign_69
             )
           ));
         !tempResult
       )) in (
-        node := __assign_10;
-        __assign_10
+        node := __assign_13;
+        __assign_13
       ));
-      (Obj.obj (HxAnon.get services "observe") : _ -> _ -> _ -> _) (let __array_read_receiver_37 = names in let __array_read_index_38 = 0 in HxArray.get (Obj.magic __array_read_receiver_37) __array_read_index_38 : string) (input : string) ((!node) (Obj.magic (TypedGuardedPatternPlan.getRoot (Obj.magic plan) ())) : string)
+      let __typed_function_83 = (Obj.obj (HxAnon.get services "observe") : _ -> _ -> _ -> _) in let __typed_argument_84 = (let __array_read_receiver_78 = names in let __array_read_index_79 = 0 in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79 : string) in let __typed_argument_85 = (input : string) in let __typed_argument_86 = (let __typed_function_80 = !node in let __typed_argument_81 = Obj.magic (TypedGuardedPatternPlan.getRoot (Obj.magic plan) ()) in (let __callable_raw_82 = Obj.repr __typed_function_80 in if Obj.is_block __callable_raw_82 && (Obj.tag __callable_raw_82 = Obj.closure_tag || Obj.tag __callable_raw_82 = Obj.infix_tag) then __typed_function_80 else invalid_arg "Cannot call null") __typed_argument_81 : string) in (let __callable_raw_87 = Obj.repr __typed_function_83 in if Obj.is_block __callable_raw_87 && (Obj.tag __callable_raw_87 = Obj.closure_tag || Obj.tag __callable_raw_87 = Obj.infix_tag) then __typed_function_83 else invalid_arg "Cannot call null") __typed_argument_84 __typed_argument_85 __typed_argument_86
     )
   )
 )

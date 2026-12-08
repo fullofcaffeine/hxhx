@@ -1,7 +1,7 @@
 # 1 "hxhxmacrohost_MacroSyntaxWire.ml"
 type t = { __hx_type : Obj.t }
 
-type macrosyntaxwirewriter_t = { __hx_type : Obj.t; mutable out : StringBuf.t }
+type macrosyntaxwirewriter_t = { __hx_type : Obj.t; mutable out : StringBuf.t; mutable everyPosition : Obj.t }
 
 type macrosyntaxwirereader_t = { __hx_type : Obj.t; mutable source : string; mutable cursor : int }
 
@@ -10,11 +10,15 @@ type macrosyntaxwirereader_t = { __hx_type : Obj.t; mutable source : string; mut
 
 let __reflaxe_ocaml__ = ()
 
-let macrosyntaxwirewriter_create = fun version envelope -> let self = ({ __hx_type = HxType.instance_marker "hxhxmacrohost.MacroSyntaxWireWriter"; out = Obj.magic HxRuntime.hx_null } : macrosyntaxwirewriter_t) in (
+let macrosyntaxwirewriter_create = fun version envelope -> let self = ({ __hx_type = HxType.instance_marker "hxhxmacrohost.MacroSyntaxWireWriter"; out = Obj.magic HxRuntime.hx_null; everyPosition = Obj.magic HxRuntime.hx_null } : macrosyntaxwirewriter_t) in (
   ignore (ignore ((
-    ignore (let __assign_1 = Obj.magic (StringBuf.create ()) in (
-      (Obj.magic self : macrosyntaxwirewriter_t).out <- __assign_1;
+    ignore (let __assign_1 = Obj.magic (HxRuntime.hx_null) in (
+      (Obj.magic self : macrosyntaxwirewriter_t).everyPosition <- __assign_1;
       __assign_1
+    ));
+    ignore (let __assign_2 = Obj.magic (StringBuf.create ()) in (
+      (Obj.magic self : macrosyntaxwirewriter_t).out <- __assign_2;
+      __assign_2
     ));
     ignore (StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr version));
     ignore (StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr "\n"));
@@ -23,7 +27,7 @@ let macrosyntaxwirewriter_create = fun version envelope -> let self = ({ __hx_ty
   self
 )
 
-let macrosyntaxwirewriter___empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhxmacrohost.MacroSyntaxWireWriter"; out = Obj.magic HxRuntime.hx_null } : macrosyntaxwirewriter_t)
+let macrosyntaxwirewriter___empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhxmacrohost.MacroSyntaxWireWriter"; out = Obj.magic HxRuntime.hx_null; everyPosition = Obj.magic HxRuntime.hx_null } : macrosyntaxwirewriter_t)
 
 let macrosyntaxwirewriter_toString = fun self () -> StringBuf.toString (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) ()
 
@@ -32,7 +36,7 @@ let macrosyntaxwirewriter_absent = fun self () -> ignore (ignore (StringBuf.add 
 let macrosyntaxwirewriter_string = fun self (value : string) -> ignore (ignore ((
   ignore (if value == HxString.hx_null_string then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required string is missing") ["Dynamic"] else ());
   ignore (StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr "S"));
-  ignore (StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr (string_of_int (let __string_receiver_2 = value in HxString.length __string_receiver_2))));
+  ignore (StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr (string_of_int (let __string_receiver_3 = value in HxString.length __string_receiver_3))));
   ignore (StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr ":"));
   StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr value)
 )))
@@ -52,52 +56,62 @@ let macrosyntaxwirewriter_count = fun self (value : int) -> ignore (ignore ((
 )))
 
 let macrosyntaxwirewriter_bool = fun self (value : bool) -> ignore (ignore (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value then let __assign_3 = "T" in (
-    tempString := __assign_3;
-    __assign_3
-  ) else let __assign_4 = "F" in (
+  ignore (if value then let __assign_4 = "T" in (
     tempString := __assign_4;
     __assign_4
+  ) else let __assign_5 = "F" in (
+    tempString := __assign_5;
+    __assign_5
   ));
   StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr (!tempString))
 )))
 
-let macrosyntaxwirewriter_optionalBool = fun self (value : Obj.t) -> ignore (ignore (if value == HxRuntime.hx_null then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_bool (Obj.magic self) (let __nullable_5 = value in if __nullable_5 == HxRuntime.hx_null then false else Obj.obj __nullable_5 = true))))
+let macrosyntaxwirewriter_optionalBool = fun self (value : Obj.t) -> ignore (ignore (if value == HxRuntime.hx_null then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_bool (Obj.magic self) (let __nullable_6 = value in if __nullable_6 == HxRuntime.hx_null then false else Obj.obj __nullable_6 = true))))
 
 let macrosyntaxwirewriter_tag = fun self (name : string) -> ignore (ignore (macrosyntaxwirewriter_string (Obj.magic self) (name : string)))
 
 let macrosyntaxwirewriter_strings = fun self (values : string HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = (let __array_read_receiver_6 = values in let __array_read_index_7 = !_g in HxArray.get (Obj.magic __array_read_receiver_6) __array_read_index_7 : string) in (
-    ignore (let __old_8 = !_g in let __new_9 = HxInt.add __old_8 1 in (
-      ignore (_g := __new_9);
-      __new_9
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = (let __array_read_receiver_7 = values in let __array_read_index_8 = !_g in HxArray.get (Obj.magic __array_read_receiver_7) __array_read_index_8 : string) in (
+    ignore (let __old_9 = !_g in let __new_10 = HxInt.add __old_9 1 in (
+      ignore (_g := __new_10);
+      __new_10
     ));
     macrosyntaxwirewriter_string (Obj.magic self) (value : string)
   )) done
 )))
 
+let macrosyntaxwirewriter_useEveryPosition = fun self (position : Obj.t) -> ignore (ignore (let __assign_11 = Obj.magic position in (
+  (Obj.magic self : macrosyntaxwirewriter_t).everyPosition <- __assign_11;
+  __assign_11
+)))
+
 let macrosyntaxwirewriter_position = fun self (value : Obj.t) -> ignore (ignore ((
   ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required position is missing") ["Dynamic"] else ());
-  let facts = value in (
-    ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get facts "file") : string));
-    ignore (macrosyntaxwirewriter_int (Obj.magic self) (Obj.obj (HxAnon.get facts "min")));
-    macrosyntaxwirewriter_int (Obj.magic self) (Obj.obj (HxAnon.get facts "max"))
+  let tempMaybeStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+    ignore (if (Obj.magic self : macrosyntaxwirewriter_t).everyPosition != Obj.magic (HxRuntime.hx_null) then let __assign_12 = Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).everyPosition) in (
+      tempMaybeStruct := __assign_12;
+      __assign_12
+    ) else let __assign_13 = Obj.magic value in (
+      tempMaybeStruct := __assign_13;
+      __assign_13
+    ));
+    let facts = Obj.magic (!tempMaybeStruct) in (
+      ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get facts "file") : string));
+      ignore (macrosyntaxwirewriter_int (Obj.magic self) (Obj.obj (HxAnon.get facts "min")));
+      macrosyntaxwirewriter_int (Obj.magic self) (Obj.obj (HxAnon.get facts "max"))
+    )
   )
 )))
 
 let macrosyntaxwirewriter_optionalPosition = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_position (Obj.magic self) value)))
 
-let macrosyntaxwirewriter_stringKind = fun self (value : Obj.t) -> ignore (ignore (try ignore ((
-  ignore (if value == Obj.magic (HxRuntime.hx_null) then (
-    ignore (macrosyntaxwirewriter_absent (Obj.magic self) ());
-    Stdlib.raise (HxRuntime.Hx_return_void)
-  ) else ());
-  let written = Obj.obj (HxEnum.unbox_or_obj "haxe.macro.StringLiteralKind" value) in match written with
-    | Haxe_macro_Expr.DoubleQuotes -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("DoubleQuotes" : string))
-    | Haxe_macro_Expr.SingleQuotes -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("SingleQuotes" : string))
-)) with
-  | HxRuntime.Hx_return_void -> ()))
+let macrosyntaxwirewriter_stringKind = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (match let __enum_idx_18 = value in if __enum_idx_18 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_18 with
+  | Haxe_macro_Expr.DoubleQuotes -> 0
+  | Haxe_macro_Expr.SingleQuotes -> 1 with
+  | 0 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("DoubleQuotes" : string))
+  | 1 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("SingleQuotes" : string))
+  | _ -> ignore ())))
 
 let macrosyntaxwirewriter_constant = fun self (value : Haxe_macro_Expr.constant) -> ignore (ignore (match value with
   | Haxe_macro_Expr.CInt (_p0, _p1) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in let v = (_g : string) in let s = (_g1 : string) in (
@@ -125,27 +139,19 @@ let macrosyntaxwirewriter_constant = fun self (value : Haxe_macro_Expr.constant)
     macrosyntaxwirewriter_string (Obj.magic self) (opt : string)
   ))))
 
-let macrosyntaxwirewriter_fieldKind = fun self (value : Obj.t) -> ignore (ignore (try ignore ((
-  ignore (if value == Obj.magic (HxRuntime.hx_null) then (
-    ignore (macrosyntaxwirewriter_absent (Obj.magic self) ());
-    Stdlib.raise (HxRuntime.Hx_return_void)
-  ) else ());
-  let written = Obj.obj (HxEnum.unbox_or_obj "haxe.macro.EFieldKind" value) in match written with
-    | Haxe_macro_Expr.Normal -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Normal" : string))
-    | Haxe_macro_Expr.Safe -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Safe" : string))
-)) with
-  | HxRuntime.Hx_return_void -> ()))
+let macrosyntaxwirewriter_fieldKind = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (match let __enum_idx_19 = value in if __enum_idx_19 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_19 with
+  | Haxe_macro_Expr.Normal -> 0
+  | Haxe_macro_Expr.Safe -> 1 with
+  | 0 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Normal" : string))
+  | 1 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Safe" : string))
+  | _ -> ignore ())))
 
-let macrosyntaxwirewriter_quoteStatus = fun self (value : Obj.t) -> ignore (ignore (try ignore ((
-  ignore (if value == Obj.magic (HxRuntime.hx_null) then (
-    ignore (macrosyntaxwirewriter_absent (Obj.magic self) ());
-    Stdlib.raise (HxRuntime.Hx_return_void)
-  ) else ());
-  let written = Obj.obj (HxEnum.unbox_or_obj "haxe.macro.QuoteStatus" value) in match written with
-    | Haxe_macro_Expr.Unquoted -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Unquoted" : string))
-    | Haxe_macro_Expr.Quoted -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Quoted" : string))
-)) with
-  | HxRuntime.Hx_return_void -> ()))
+let macrosyntaxwirewriter_quoteStatus = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (match let __enum_idx_20 = value in if __enum_idx_20 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_20 with
+  | Haxe_macro_Expr.Unquoted -> 0
+  | Haxe_macro_Expr.Quoted -> 1 with
+  | 0 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Unquoted" : string))
+  | 1 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("Quoted" : string))
+  | _ -> ignore ())))
 
 let rec macrosyntaxwirewriter_binop = fun self (value : Haxe_macro_Expr.binop) -> ignore (ignore (match value with
   | Haxe_macro_Expr.OpAdd -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("OpAdd" : string))
@@ -195,34 +201,38 @@ let macrosyntaxwirewriter_display = fun self (value : Haxe_macro_Expr.displaykin
     macrosyntaxwirewriter_bool (Obj.magic self) outermost
   ))))
 
-let macrosyntaxwirewriter_functionKind = fun self (value : Obj.t) -> ignore (ignore (try ignore ((
-  ignore (if value == Obj.magic (HxRuntime.hx_null) then (
-    ignore (macrosyntaxwirewriter_absent (Obj.magic self) ());
-    Stdlib.raise (HxRuntime.Hx_return_void)
-  ) else ());
-  let written = Obj.obj (HxEnum.unbox_or_obj "haxe.macro.FunctionKind" value) in match written with
-    | Haxe_macro_Expr.FAnonymous -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FAnonymous" : string))
-    | Haxe_macro_Expr.FNamed (_p0, _p1) -> ignore (let _g = (_p0 : string) in let _g1 = _p1 in let name = (_g : string) in let inlined = _g1 in (
-      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FNamed" : string));
-      ignore (macrosyntaxwirewriter_string (Obj.magic self) (name : string));
-      macrosyntaxwirewriter_optionalBool (Obj.magic self) inlined
-    ))
-    | Haxe_macro_Expr.FArrow -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FArrow" : string))
-)) with
-  | HxRuntime.Hx_return_void -> ()))
+let macrosyntaxwirewriter_functionKind = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (match let __enum_idx_25 = value in if __enum_idx_25 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_25 with
+  | Haxe_macro_Expr.FAnonymous -> 0
+  | Haxe_macro_Expr.FNamed (_, _) -> 1
+  | Haxe_macro_Expr.FArrow -> 2 with
+  | 0 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FAnonymous" : string))
+  | 1 -> ignore (let _g = (let __enum_param_22 = value in if __enum_param_22 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_22 with
+    | Haxe_macro_Expr.FNamed (__enum_param_21, _) -> __enum_param_21
+    | _ -> failwith "Unexpected enum parameter" : string) in let _g1 = let __enum_param_24 = value in if __enum_param_24 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_24 with
+    | Haxe_macro_Expr.FNamed (_, __enum_param_23) -> __enum_param_23
+    | _ -> failwith "Unexpected enum parameter" in let name = (_g : string) in let inlined = _g1 in (
+    ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FNamed" : string));
+    ignore (macrosyntaxwirewriter_string (Obj.magic self) (name : string));
+    macrosyntaxwirewriter_optionalBool (Obj.magic self) inlined
+  ))
+  | 2 -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FArrow" : string))
+  | _ -> ignore ())))
 
-let macrosyntaxwirewriter_accessModifier = fun self (value : Haxe_macro_Expr.access) -> ignore (ignore (match value with
-  | Haxe_macro_Expr.APublic -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("APublic" : string))
-  | Haxe_macro_Expr.APrivate -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("APrivate" : string))
-  | Haxe_macro_Expr.AStatic -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AStatic" : string))
-  | Haxe_macro_Expr.AOverride -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AOverride" : string))
-  | Haxe_macro_Expr.ADynamic -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("ADynamic" : string))
-  | Haxe_macro_Expr.AInline -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AInline" : string))
-  | Haxe_macro_Expr.AMacro -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AMacro" : string))
-  | Haxe_macro_Expr.AFinal -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AFinal" : string))
-  | Haxe_macro_Expr.AExtern -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AExtern" : string))
-  | Haxe_macro_Expr.AAbstract -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AAbstract" : string))
-  | Haxe_macro_Expr.AOverload -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AOverload" : string))))
+let macrosyntaxwirewriter_accessModifier = fun self (value : Haxe_macro_Expr.access) -> ignore (ignore ((
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required access modifier is missing") ["Dynamic"] else ());
+  match value with
+    | Haxe_macro_Expr.APublic -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("APublic" : string))
+    | Haxe_macro_Expr.APrivate -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("APrivate" : string))
+    | Haxe_macro_Expr.AStatic -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AStatic" : string))
+    | Haxe_macro_Expr.AOverride -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AOverride" : string))
+    | Haxe_macro_Expr.ADynamic -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("ADynamic" : string))
+    | Haxe_macro_Expr.AInline -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AInline" : string))
+    | Haxe_macro_Expr.AMacro -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AMacro" : string))
+    | Haxe_macro_Expr.AFinal -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AFinal" : string))
+    | Haxe_macro_Expr.AExtern -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AExtern" : string))
+    | Haxe_macro_Expr.AAbstract -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AAbstract" : string))
+    | Haxe_macro_Expr.AOverload -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AOverload" : string))
+)))
 
 let rec macrosyntaxwirewriter_expr = fun self (value : Obj.t) -> ignore (ignore ((
   ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required expression is missing") ["Dynamic"] else ());
@@ -230,13 +240,17 @@ let rec macrosyntaxwirewriter_expr = fun self (value : Obj.t) -> ignore (ignore 
   macrosyntaxwirewriter_position (Obj.magic self) (Obj.obj (HxAnon.get value "pos"))
 )))
 and macrosyntaxwirewriter_optionalExpr = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_expr (Obj.magic self) value)))
+and macrosyntaxwirewriter_optionalSwitchDefault = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (if Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ExprDef" (HxAnon.get value "expr")) == Obj.magic (HxRuntime.hx_null) then ignore ((
+  ignore (StringBuf.add (Obj.magic ((Obj.magic self : macrosyntaxwirewriter_t).out)) (Obj.repr "E"));
+  macrosyntaxwirewriter_optionalPosition (Obj.magic self) (Obj.obj (HxAnon.get value "pos"))
+)) else ignore (macrosyntaxwirewriter_expr (Obj.magic self) value))))
 and macrosyntaxwirewriter_exprs = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
   ignore (if values == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required expression list is missing") ["Dynamic"] else ());
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_10 = values in let __array_read_index_11 = !_g in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11 in (
-    ignore (let __old_12 = !_g in let __new_13 = HxInt.add __old_12 1 in (
-      ignore (_g := __new_13);
-      __new_13
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_14 = values in let __array_read_index_15 = !_g in HxArray.get (Obj.magic __array_read_receiver_14) __array_read_index_15 in (
+    ignore (let __old_16 = !_g in let __new_17 = HxInt.add __old_16 1 in (
+      ignore (_g := __new_17);
+      __new_17
     ));
     macrosyntaxwirewriter_expr (Obj.magic self) value
   )) done
@@ -328,7 +342,7 @@ and macrosyntaxwirewriter_exprDef = fun self (value : Haxe_macro_Expr.exprdef) -
       ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("ESwitch" : string));
       ignore (macrosyntaxwirewriter_expr (Obj.magic self) e);
       ignore (macrosyntaxwirewriter_switchCases (Obj.magic self) (Obj.magic cases));
-      macrosyntaxwirewriter_optionalExpr (Obj.magic self) edef
+      macrosyntaxwirewriter_optionalSwitchDefault (Obj.magic self) edef
     ))
     | Haxe_macro_Expr.ETry (_p0, _p1) -> ignore (let _g = _p0 in let _g1 = Obj.magic _p1 in let e = _g in let catches = Obj.magic _g1 in (
       ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("ETry" : string));
@@ -383,10 +397,10 @@ and macrosyntaxwirewriter_exprDef = fun self (value : Haxe_macro_Expr.exprdef) -
 )))
 and macrosyntaxwirewriter_objectFields = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_18 = values in let __array_read_index_19 = !_g in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19 in (
-    ignore (let __old_20 = !_g in let __new_21 = HxInt.add __old_20 1 in (
-      ignore (_g := __new_21);
-      __new_21
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_26 = values in let __array_read_index_27 = !_g in HxArray.get (Obj.magic __array_read_receiver_26) __array_read_index_27 in (
+    ignore (let __old_28 = !_g in let __new_29 = HxInt.add __old_28 1 in (
+      ignore (_g := __new_29);
+      __new_29
     ));
     ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get value "field") : string));
     ignore (macrosyntaxwirewriter_expr (Obj.magic self) (Obj.obj (HxAnon.get value "expr")));
@@ -395,26 +409,26 @@ and macrosyntaxwirewriter_objectFields = fun self (values : Obj.t HxArray.t) -> 
 )))
 and macrosyntaxwirewriter_variables = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_22 = values in let __array_read_index_23 = !_g in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23 in (
-    ignore (let __old_24 = !_g in let __new_25 = HxInt.add __old_24 1 in (
-      ignore (_g := __new_25);
-      __new_25
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_30 = values in let __array_read_index_31 = !_g in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31 in (
+    ignore (let __old_32 = !_g in let __new_33 = HxInt.add __old_32 1 in (
+      ignore (_g := __new_33);
+      __new_33
     ));
     ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get value "name") : string));
     ignore (macrosyntaxwirewriter_optionalPosition (Obj.magic self) (Obj.obj (HxAnon.get value "namePos")));
     ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ComplexType" (HxAnon.get value "type"))));
     ignore (macrosyntaxwirewriter_optionalExpr (Obj.magic self) (Obj.obj (HxAnon.get value "expr")));
-    ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) (Obj.obj (HxAnon.get value "isFinal")));
-    ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) (Obj.obj (HxAnon.get value "isStatic")));
+    ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) (let __nullable_bool_34 = HxAnon.get value "isFinal" in if __nullable_bool_34 == HxRuntime.hx_null then __nullable_bool_34 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_34)));
+    ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) (let __nullable_bool_35 = HxAnon.get value "isStatic" in if __nullable_bool_35 == HxRuntime.hx_null then __nullable_bool_35 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_35)));
     macrosyntaxwirewriter_optionalMetadata (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get value "meta")))
   )) done
 )))
 and macrosyntaxwirewriter_switchCases = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_26 = values in let __array_read_index_27 = !_g in HxArray.get (Obj.magic __array_read_receiver_26) __array_read_index_27 in (
-    ignore (let __old_28 = !_g in let __new_29 = HxInt.add __old_28 1 in (
-      ignore (_g := __new_29);
-      __new_29
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_36 = values in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37 in (
+    ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
+      ignore (_g := __new_39);
+      __new_39
     ));
     ignore (macrosyntaxwirewriter_exprs (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get value "values"))));
     ignore (macrosyntaxwirewriter_optionalExpr (Obj.magic self) (Obj.obj (HxAnon.get value "guard")));
@@ -423,10 +437,10 @@ and macrosyntaxwirewriter_switchCases = fun self (values : Obj.t HxArray.t) -> i
 )))
 and macrosyntaxwirewriter_catchClauses = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_30 = values in let __array_read_index_31 = !_g in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31 in (
-    ignore (let __old_32 = !_g in let __new_33 = HxInt.add __old_32 1 in (
-      ignore (_g := __new_33);
-      __new_33
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_40 = values in let __array_read_index_41 = !_g in HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41 in (
+    ignore (let __old_42 = !_g in let __new_43 = HxInt.add __old_42 1 in (
+      ignore (_g := __new_43);
+      __new_43
     ));
     ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get value "name") : string));
     ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ComplexType" (HxAnon.get value "type"))));
@@ -438,15 +452,15 @@ and macrosyntaxwirewriter_functionValue = fun self (value : Obj.t) -> ignore (ig
   let arguments = Obj.magic (Obj.obj (HxAnon.get value "args")) in (
     ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length arguments));
     let _g = ref 0 in (
-      ignore (while !_g < HxArray.length arguments do ignore (let argument = let __array_read_receiver_34 = arguments in let __array_read_index_35 = !_g in HxArray.get (Obj.magic __array_read_receiver_34) __array_read_index_35 in (
-        ignore (let __old_36 = !_g in let __new_37 = HxInt.add __old_36 1 in (
-          ignore (_g := __new_37);
-          __new_37
+      ignore (while !_g < HxArray.length arguments do ignore (let argument = let __array_read_receiver_44 = arguments in let __array_read_index_45 = !_g in HxArray.get (Obj.magic __array_read_receiver_44) __array_read_index_45 in (
+        ignore (let __old_46 = !_g in let __new_47 = HxInt.add __old_46 1 in (
+          ignore (_g := __new_47);
+          __new_47
         ));
         ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get argument "name") : string));
-        ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) (Obj.obj (HxAnon.get argument "opt")));
+        ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) (let __nullable_bool_48 = HxAnon.get argument "opt" in if __nullable_bool_48 == HxRuntime.hx_null then __nullable_bool_48 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_48)));
         ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ComplexType" (HxAnon.get argument "type"))));
-        ignore (macrosyntaxwirewriter_optionalExpr (Obj.magic self) (let __structural_receiver_38 = argument in Obj.obj (HxAnon.get __structural_receiver_38 "value")));
+        ignore (macrosyntaxwirewriter_optionalExpr (Obj.magic self) (let __structural_receiver_49 = argument in Obj.obj (HxAnon.get __structural_receiver_49 "value")));
         macrosyntaxwirewriter_optionalMetadata (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get argument "meta")))
       )) done);
       ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ComplexType" (HxAnon.get value "ret"))));
@@ -458,10 +472,10 @@ and macrosyntaxwirewriter_functionValue = fun self (value : Obj.t) -> ignore (ig
 and macrosyntaxwirewriter_optionalTypeParamDecls = fun self (values : Obj.t HxArray.t) -> ignore (ignore (if values == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_typeParamDecls (Obj.magic self) (Obj.magic values))))
 and macrosyntaxwirewriter_typeParamDecls = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_39 = values in let __array_read_index_40 = !_g in HxArray.get (Obj.magic __array_read_receiver_39) __array_read_index_40 in (
-    ignore (let __old_41 = !_g in let __new_42 = HxInt.add __old_41 1 in (
-      ignore (_g := __new_42);
-      __new_42
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_50 = values in let __array_read_index_51 = !_g in HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51 in (
+    ignore (let __old_52 = !_g in let __new_53 = HxInt.add __old_52 1 in (
+      ignore (_g := __new_53);
+      __new_53
     ));
     macrosyntaxwirewriter_typeParamDecl (Obj.magic self) value
   )) done
@@ -472,10 +486,10 @@ and macrosyntaxwirewriter_typeParamDecl = fun self (value : Obj.t) -> ignore (ig
   let nested = Obj.magic (Obj.obj (HxAnon.get value "params")) in (
     ignore (if nested == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore ((
       ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length nested));
-      let _g = ref 0 in while !_g < HxArray.length nested do ignore (let child = let __array_read_receiver_43 = nested in let __array_read_index_44 = !_g in HxArray.get (Obj.magic __array_read_receiver_43) __array_read_index_44 in (
-        ignore (let __old_45 = !_g in let __new_46 = HxInt.add __old_45 1 in (
-          ignore (_g := __new_46);
-          __new_46
+      let _g = ref 0 in while !_g < HxArray.length nested do ignore (let child = let __array_read_receiver_54 = nested in let __array_read_index_55 = !_g in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55 in (
+        ignore (let __old_56 = !_g in let __new_57 = HxInt.add __old_56 1 in (
+          ignore (_g := __new_57);
+          __new_57
         ));
         macrosyntaxwirewriter_typeParamDecl (Obj.magic self) child
       )) done
@@ -495,10 +509,10 @@ and macrosyntaxwirewriter_optionalMetadata = fun self (values : Obj.t HxArray.t)
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_47 = values in let __array_read_index_48 = !_g in HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48 in (
-    ignore (let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
-      ignore (_g := __new_50);
-      __new_50
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_58 = values in let __array_read_index_59 = !_g in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59 in (
+    ignore (let __old_60 = !_g in let __new_61 = HxInt.add __old_60 1 in (
+      ignore (_g := __new_61);
+      __new_61
     ));
     macrosyntaxwirewriter_metadataEntry (Obj.magic self) value
   )) done
@@ -546,10 +560,10 @@ and macrosyntaxwirewriter_complexType = fun self (value : Haxe_macro_Expr.comple
 and macrosyntaxwirewriter_optionalComplexType = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_complexType (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ComplexType" value)))))
 and macrosyntaxwirewriter_complexTypes = fun self (values : Haxe_macro_Expr.complextype HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_52 = values in let __array_read_index_53 = !_g in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
-    ignore (let __old_54 = !_g in let __new_55 = HxInt.add __old_54 1 in (
-      ignore (_g := __new_55);
-      __new_55
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_63 = values in let __array_read_index_64 = !_g in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64) in (
+    ignore (let __old_65 = !_g in let __new_66 = HxInt.add __old_65 1 in (
+      ignore (_g := __new_66);
+      __new_66
     ));
     macrosyntaxwirewriter_complexType (Obj.magic self) (Obj.magic value)
   )) done
@@ -557,10 +571,10 @@ and macrosyntaxwirewriter_complexTypes = fun self (values : Haxe_macro_Expr.comp
 and macrosyntaxwirewriter_optionalComplexTypes = fun self (values : Haxe_macro_Expr.complextype HxArray.t) -> ignore (ignore (if values == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_complexTypes (Obj.magic self) (Obj.magic values))))
 and macrosyntaxwirewriter_typePaths = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_56 = values in let __array_read_index_57 = !_g in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57 in (
-    ignore (let __old_58 = !_g in let __new_59 = HxInt.add __old_58 1 in (
-      ignore (_g := __new_59);
-      __new_59
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_67 = values in let __array_read_index_68 = !_g in HxArray.get (Obj.magic __array_read_receiver_67) __array_read_index_68 in (
+    ignore (let __old_69 = !_g in let __new_70 = HxInt.add __old_69 1 in (
+      ignore (_g := __new_70);
+      __new_70
     ));
     macrosyntaxwirewriter_typePath (Obj.magic self) value
   )) done
@@ -572,10 +586,10 @@ and macrosyntaxwirewriter_typePath = fun self (value : Obj.t) -> ignore (ignore 
   let params = Obj.magic (Obj.obj (HxAnon.get value "params")) in (
     ignore (if params == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore ((
       ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length params));
-      let _g = ref 0 in while !_g < HxArray.length params do ignore (let param = Obj.magic (let __array_read_receiver_60 = params in let __array_read_index_61 = !_g in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61) in (
-        ignore (let __old_62 = !_g in let __new_63 = HxInt.add __old_62 1 in (
-          ignore (_g := __new_63);
-          __new_63
+      let _g = ref 0 in while !_g < HxArray.length params do ignore (let param = Obj.magic (let __array_read_receiver_71 = params in let __array_read_index_72 = !_g in HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72) in (
+        ignore (let __old_73 = !_g in let __new_74 = HxInt.add __old_73 1 in (
+          ignore (_g := __new_74);
+          __new_74
         ));
         macrosyntaxwirewriter_typeParam (Obj.magic self) (Obj.magic param)
       )) done
@@ -592,49 +606,201 @@ and macrosyntaxwirewriter_typeParam = fun self (value : Haxe_macro_Expr.typepara
     ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("TPExpr" : string));
     macrosyntaxwirewriter_expr (Obj.magic self) e
   ))))
-and macrosyntaxwirewriter_typeFields = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
+and macrosyntaxwirewriter_field = fun self (value : Obj.t) -> ignore (ignore ((
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required field is missing") ["Dynamic"] else ());
+  ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get value "name") : string));
+  ignore (macrosyntaxwirewriter_optionalString (Obj.magic self) (Obj.obj (HxAnon.get value "doc") : string));
+  let access = Obj.magic (Obj.obj (HxAnon.get value "access")) in (
+    ignore (if access == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore ((
+      ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length access));
+      let _g = ref 0 in while !_g < HxArray.length access do ignore (let entry = Obj.magic (let __array_read_receiver_75 = access in let __array_read_index_76 = !_g in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76) in (
+        ignore (let __old_77 = !_g in let __new_78 = HxInt.add __old_77 1 in (
+          ignore (_g := __new_78);
+          __new_78
+        ));
+        macrosyntaxwirewriter_accessModifier (Obj.magic self) (Obj.magic entry)
+      )) done
+    )));
+    ignore (macrosyntaxwirewriter_fieldType (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.FieldType" (HxAnon.get value "kind")))));
+    ignore (macrosyntaxwirewriter_position (Obj.magic self) (Obj.obj (HxAnon.get value "pos")));
+    macrosyntaxwirewriter_optionalMetadata (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get value "meta")))
+  )
+)))
+and macrosyntaxwirewriter_fields = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
+  ignore (if values == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required field list is missing") ["Dynamic"] else ());
   ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
-  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_64 = values in let __array_read_index_65 = !_g in HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65 in (
-    ignore (let __old_66 = !_g in let __new_67 = HxInt.add __old_66 1 in (
-      ignore (_g := __new_67);
-      __new_67
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_79 = values in let __array_read_index_80 = !_g in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80 in (
+    ignore (let __old_81 = !_g in let __new_82 = HxInt.add __old_81 1 in (
+      ignore (_g := __new_82);
+      __new_82
     ));
-    ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get value "name") : string));
-    ignore (macrosyntaxwirewriter_optionalString (Obj.magic self) (Obj.obj (HxAnon.get value "doc") : string));
-    let access = Obj.magic (Obj.obj (HxAnon.get value "access")) in (
-      ignore (if access == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore ((
-        ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length access));
-        let _g2 = ref 0 in while !_g2 < HxArray.length access do ignore (let entry = Obj.magic (let __array_read_receiver_68 = access in let __array_read_index_69 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69) in (
-          ignore (let __old_70 = !_g2 in let __new_71 = HxInt.add __old_70 1 in (
-            ignore (_g2 := __new_71);
-            __new_71
-          ));
-          macrosyntaxwirewriter_accessModifier (Obj.magic self) (Obj.magic entry)
-        )) done
-      )));
-      ignore (macrosyntaxwirewriter_fieldType (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.FieldType" (HxAnon.get value "kind")))));
-      ignore (macrosyntaxwirewriter_position (Obj.magic self) (Obj.obj (HxAnon.get value "pos")));
-      macrosyntaxwirewriter_optionalMetadata (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get value "meta")))
+    macrosyntaxwirewriter_field (Obj.magic self) value
+  )) done
+)))
+and macrosyntaxwirewriter_typeFields = fun self (values : Obj.t HxArray.t) -> ignore (ignore (macrosyntaxwirewriter_fields (Obj.magic self) (Obj.magic values)))
+and macrosyntaxwirewriter_fieldType = fun self (value : Haxe_macro_Expr.fieldtype) -> ignore (ignore ((
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required field type is missing") ["Dynamic"] else ());
+  match value with
+    | Haxe_macro_Expr.FVar (_p0, _p1) -> ignore (let _g = _p0 in let _g1 = _p1 in let t = _g in let e = _g1 in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FVar" : string));
+      ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) t);
+      macrosyntaxwirewriter_optionalExpr (Obj.magic self) e
+    ))
+    | Haxe_macro_Expr.FFun _p0 -> ignore (let _g = _p0 in let f = _g in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FFun" : string));
+      macrosyntaxwirewriter_functionValue (Obj.magic self) f
+    ))
+    | Haxe_macro_Expr.FProp (_p0, _p1, _p2, _p3) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in let _g3 = _p3 in let get = (_g : string) in let set = (_g1 : string) in let t = _g2 in let e = _g3 in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FProp" : string));
+      ignore (macrosyntaxwirewriter_string (Obj.magic self) (get : string));
+      ignore (macrosyntaxwirewriter_string (Obj.magic self) (set : string));
+      ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) t);
+      macrosyntaxwirewriter_optionalExpr (Obj.magic self) e
+    ))
+)))
+
+let macrosyntaxwirewriter_optionalFields = fun self (values : Obj.t HxArray.t) -> ignore (ignore (if values == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_fields (Obj.magic self) (Obj.magic values))))
+
+let macrosyntaxwirewriter_abstractFlag = fun self (value : Haxe_macro_Expr.abstractflag) -> ignore (ignore ((
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required abstract flag is missing") ["Dynamic"] else ());
+  match value with
+    | Haxe_macro_Expr.AbEnum -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AbEnum" : string))
+    | Haxe_macro_Expr.AbFrom _p0 -> ignore (let _g = Obj.magic _p0 in let t = Obj.magic _g in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AbFrom" : string));
+      macrosyntaxwirewriter_complexType (Obj.magic self) (Obj.magic t)
+    ))
+    | Haxe_macro_Expr.AbTo _p0 -> ignore (let _g = Obj.magic _p0 in let t = Obj.magic _g in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("AbTo" : string));
+      macrosyntaxwirewriter_complexType (Obj.magic self) (Obj.magic t)
+    ))
+)))
+
+let macrosyntaxwirewriter_importExprs = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
+  ignore (if values == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required import list is missing") ["Dynamic"] else ());
+  ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_102 = values in let __array_read_index_103 = !_g in HxArray.get (Obj.magic __array_read_receiver_102) __array_read_index_103 in (
+    ignore (let __old_104 = !_g in let __new_105 = HxInt.add __old_104 1 in (
+      ignore (_g := __new_105);
+      __new_105
+    ));
+    ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length (Obj.obj (HxAnon.get value "path"))));
+    let _g2 = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get value "path")) in (
+      ignore (while !_g2 < HxArray.length _g1 do ignore (let part = let __array_read_receiver_106 = _g1 in let __array_read_index_107 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_106) __array_read_index_107 in (
+        ignore (let __old_108 = !_g2 in let __new_109 = HxInt.add __old_108 1 in (
+          ignore (_g2 := __new_109);
+          __new_109
+        ));
+        ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get part "name") : string));
+        macrosyntaxwirewriter_position (Obj.magic self) (Obj.obj (HxAnon.get part "pos"))
+      )) done);
+      let _g2 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ImportMode" (HxAnon.get value "mode"))) in match _g2 with
+        | Haxe_macro_Expr.INormal -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("INormal" : string))
+        | Haxe_macro_Expr.IAsName _p0 -> ignore (let _g3 = (_p0 : string) in let alias = (_g3 : string) in (
+          ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("IAsName" : string));
+          macrosyntaxwirewriter_string (Obj.magic self) (alias : string)
+        ))
+        | Haxe_macro_Expr.IAll -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("IAll" : string))
     )
   )) done
 )))
-and macrosyntaxwirewriter_fieldType = fun self (value : Haxe_macro_Expr.fieldtype) -> ignore (ignore (match value with
-  | Haxe_macro_Expr.FVar (_p0, _p1) -> ignore (let _g = _p0 in let _g1 = _p1 in let t = _g in let e = _g1 in (
-    ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FVar" : string));
-    ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) t);
-    macrosyntaxwirewriter_optionalExpr (Obj.magic self) e
-  ))
-  | Haxe_macro_Expr.FFun _p0 -> ignore (let _g = _p0 in let f = _g in (
-    ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FFun" : string));
-    macrosyntaxwirewriter_functionValue (Obj.magic self) f
-  ))
-  | Haxe_macro_Expr.FProp (_p0, _p1, _p2, _p3) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in let _g3 = _p3 in let get = (_g : string) in let set = (_g1 : string) in let t = _g2 in let e = _g3 in (
-    ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("FProp" : string));
-    ignore (macrosyntaxwirewriter_string (Obj.magic self) (get : string));
-    ignore (macrosyntaxwirewriter_string (Obj.magic self) (set : string));
-    ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) t);
-    macrosyntaxwirewriter_optionalExpr (Obj.magic self) e
-  ))))
+
+let macrosyntaxwirewriter_optionalImportExprs = fun self (values : Obj.t HxArray.t) -> ignore (ignore (if values == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_importExprs (Obj.magic self) (Obj.magic values))))
+
+let macrosyntaxwirewriter_optionalTypePath = fun self (value : Obj.t) -> ignore (ignore (if value == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_typePath (Obj.magic self) value)))
+
+let macrosyntaxwirewriter_optionalTypePaths = fun self (values : Obj.t HxArray.t) -> ignore (ignore (if values == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore (macrosyntaxwirewriter_typePaths (Obj.magic self) (Obj.magic values))))
+
+let macrosyntaxwirewriter_typeDefKind = fun self (value : Haxe_macro_Expr.typedefkind) -> ignore (ignore ((
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a required type definition kind is missing") ["Dynamic"] else ());
+  match value with
+    | Haxe_macro_Expr.TDEnum -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("TDEnum" : string))
+    | Haxe_macro_Expr.TDStructure -> ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("TDStructure" : string))
+    | Haxe_macro_Expr.TDClass (_p0, _p1, _p2, _p3, _p4) -> ignore (let _g = _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = _p3 in let _g4 = _p4 in let superClass = _g in let interfaces = Obj.magic _g1 in let isInterface = _g2 in let isFinal = _g3 in let isAbstract = _g4 in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("TDClass" : string));
+      ignore (macrosyntaxwirewriter_optionalTypePath (Obj.magic self) superClass);
+      ignore (macrosyntaxwirewriter_optionalTypePaths (Obj.magic self) (Obj.magic interfaces));
+      ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) isInterface);
+      ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) isFinal);
+      macrosyntaxwirewriter_optionalBool (Obj.magic self) isAbstract
+    ))
+    | Haxe_macro_Expr.TDAlias _p0 -> ignore (let _g = Obj.magic _p0 in let t = Obj.magic _g in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("TDAlias" : string));
+      macrosyntaxwirewriter_complexType (Obj.magic self) (Obj.magic t)
+    ))
+    | Haxe_macro_Expr.TDAbstract (_p0, _p1, _p2, _p3) -> ignore (let _g = _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let tthis = _g in let flags = Obj.magic _g1 in let from = Obj.magic _g2 in let hx_to = Obj.magic _g3 in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("TDAbstract" : string));
+      ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic self) tthis);
+      ignore (if flags == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore ((
+        ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length flags));
+        let _g4 = ref 0 in while !_g4 < HxArray.length flags do ignore (let flag = Obj.magic (let __array_read_receiver_94 = flags in let __array_read_index_95 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_94) __array_read_index_95) in (
+          ignore (let __old_96 = !_g4 in let __new_97 = HxInt.add __old_96 1 in (
+            ignore (_g4 := __new_97);
+            __new_97
+          ));
+          macrosyntaxwirewriter_abstractFlag (Obj.magic self) (Obj.magic flag)
+        )) done
+      )));
+      ignore (macrosyntaxwirewriter_optionalComplexTypes (Obj.magic self) (Obj.magic from));
+      macrosyntaxwirewriter_optionalComplexTypes (Obj.magic self) (Obj.magic hx_to)
+    ))
+    | Haxe_macro_Expr.TDField (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let kind = Obj.magic _g in let access = Obj.magic _g1 in (
+      ignore (macrosyntaxwirewriter_tag (Obj.magic self) ("TDField" : string));
+      ignore (macrosyntaxwirewriter_fieldType (Obj.magic self) (Obj.magic kind));
+      if access == Obj.magic (HxRuntime.hx_null) then ignore (macrosyntaxwirewriter_absent (Obj.magic self) ()) else ignore ((
+        ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length access));
+        let _g2 = ref 0 in while !_g2 < HxArray.length access do ignore (let entry = Obj.magic (let __array_read_receiver_98 = access in let __array_read_index_99 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99) in (
+          ignore (let __old_100 = !_g2 in let __new_101 = HxInt.add __old_100 1 in (
+            ignore (_g2 := __new_101);
+            __new_101
+          ));
+          macrosyntaxwirewriter_accessModifier (Obj.magic self) (Obj.magic entry)
+        )) done
+      ))
+    ))
+)))
+
+let macrosyntaxwirewriter_typeDefinition = fun self (value : Obj.t) -> ignore (ignore ((
+  ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: a type definition is missing") ["Dynamic"] else ());
+  let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+    ignore (if Obj.obj (HxAnon.get value "pack") == Obj.magic (HxRuntime.hx_null) then let __assign_87 = Obj.magic (let __represented_array_88 = HxArray.create () in __represented_array_88) in (
+      tempArray := __assign_87;
+      __assign_87
+    ) else let __assign_89 = Obj.magic (Obj.obj (HxAnon.get value "pack")) in (
+      tempArray := __assign_89;
+      __assign_89
+    ));
+    ignore (macrosyntaxwirewriter_strings (Obj.magic self) (Obj.magic (!tempArray)));
+    ignore (macrosyntaxwirewriter_string (Obj.magic self) (Obj.obj (HxAnon.get value "name") : string));
+    ignore (macrosyntaxwirewriter_optionalString (Obj.magic self) (Obj.obj (HxAnon.get value "doc") : string));
+    ignore (macrosyntaxwirewriter_position (Obj.magic self) (Obj.obj (HxAnon.get value "pos")));
+    ignore (macrosyntaxwirewriter_optionalMetadata (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get value "meta"))));
+    ignore (macrosyntaxwirewriter_optionalTypeParamDecls (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get value "params"))));
+    ignore (macrosyntaxwirewriter_optionalBool (Obj.magic self) (let __nullable_bool_90 = HxAnon.get value "isExtern" in if __nullable_bool_90 == HxRuntime.hx_null then __nullable_bool_90 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_90)));
+    ignore (macrosyntaxwirewriter_typeDefKind (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.TypeDefKind" (HxAnon.get value "kind")))));
+    let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
+      ignore (if Obj.obj (HxAnon.get value "fields") == Obj.magic (HxRuntime.hx_null) then let __assign_91 = Obj.magic (let __arr_92 = HxArray.create () in __arr_92) in (
+        tempArray1 := __assign_91;
+        __assign_91
+      ) else let __assign_93 = Obj.magic (Obj.obj (HxAnon.get value "fields")) in (
+        tempArray1 := __assign_93;
+        __assign_93
+      ));
+      macrosyntaxwirewriter_typeFields (Obj.magic self) (Obj.magic (!tempArray1))
+    )
+  )
+)))
+
+let macrosyntaxwirewriter_typeDefinitions = fun self (values : Obj.t HxArray.t) -> ignore (ignore ((
+  ignore (if values == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax wire: the type definitions are missing") ["Dynamic"] else ());
+  ignore (macrosyntaxwirewriter_count (Obj.magic self) (HxArray.length values));
+  let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_83 = values in let __array_read_index_84 = !_g in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84 in (
+    ignore (let __old_85 = !_g in let __new_86 = HxInt.add __old_85 1 in (
+      ignore (_g := __new_86);
+      __new_86
+    ));
+    macrosyntaxwirewriter_typeDefinition (Obj.magic self) value
+  )) done
+)))
 
 (* Generated by reflaxe.ocaml (WIP) *)
 (* Haxe type: hxhxmacrohost.MacroSyntaxWireReader *)
@@ -692,7 +858,7 @@ let macrosyntaxwirereader_absent = fun self () -> (try (
 ) with
   | HxRuntime.Hx_return __ret_43 -> (Obj.obj __ret_43 : bool) : bool)
 
-let macrosyntaxwirereader_number = fun self (terminator : string) -> (HxRuntime.nullable_int_unwrap (let start = (self : macrosyntaxwirereader_t).cursor in (
+let macrosyntaxwirereader_number = fun self (terminator : string) -> (let __nullable_int_60 = let start = (self : macrosyntaxwirereader_t).cursor in (
   ignore (while let __string_eq_left_44 = let __call_receiver_46 = self in macrosyntaxwirereader_peek __call_receiver_46 () in let __string_eq_right_45 = terminator in not (HxString.equals __string_eq_left_44 __string_eq_right_45) do ignore (let __place_receiver_47 = self in let __place_old_48 = (__place_receiver_47 : macrosyntaxwirereader_t).cursor in let __place_new_49 = HxInt.add __place_old_48 1 in (
     (__place_receiver_47 : macrosyntaxwirereader_t).cursor <- __place_new_49;
     __place_old_48
@@ -707,852 +873,1060 @@ let macrosyntaxwirereader_number = fun self (terminator : string) -> (HxRuntime.
       value
     )
   )
-)) : int)
+) in if __nullable_int_60 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_60 : int)
 
-let macrosyntaxwirereader_finish = fun self () -> ignore (ignore (if (self : macrosyntaxwirereader_t).cursor <> (let __string_receiver_60 = (self : macrosyntaxwirereader_t).source in HxString.length __string_receiver_60) then HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_61 = self in let __call_arg_0_62 = "unexpected trailing data" in macrosyntaxwirereader_failure __call_receiver_61 __call_arg_0_62)) ["Dynamic"] else ()))
+let macrosyntaxwirereader_finish = fun self () -> ignore (ignore (if (self : macrosyntaxwirereader_t).cursor <> (let __string_receiver_61 = (self : macrosyntaxwirereader_t).source in HxString.length __string_receiver_61) then HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_62 = self in let __call_arg_0_63 = "unexpected trailing data" in macrosyntaxwirereader_failure __call_receiver_62 __call_arg_0_63)) ["Dynamic"] else ()))
 
 let macrosyntaxwirereader_string = fun self () -> ((
-  ignore (let __call_receiver_63 = self in let __call_arg_0_64 = "S" in macrosyntaxwirereader_expect __call_receiver_63 __call_arg_0_64);
-  let length = let __call_receiver_65 = self in let __call_arg_0_66 = ":" in macrosyntaxwirereader_number __call_receiver_65 __call_arg_0_66 in let __call_receiver_67 = self in let __call_arg_0_68 = length in macrosyntaxwirereader_take __call_receiver_67 __call_arg_0_68
+  ignore (let __call_receiver_64 = self in let __call_arg_0_65 = "S" in macrosyntaxwirereader_expect __call_receiver_64 __call_arg_0_65);
+  let length = let __call_receiver_66 = self in let __call_arg_0_67 = ":" in macrosyntaxwirereader_number __call_receiver_66 __call_arg_0_67 in let __call_receiver_68 = self in let __call_arg_0_69 = length in macrosyntaxwirereader_take __call_receiver_68 __call_arg_0_69
 ) : string)
 
 let macrosyntaxwirereader_optionalString = fun self () -> (let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if let __call_receiver_69 = self in macrosyntaxwirereader_absent __call_receiver_69 () then let __assign_70 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_70;
-    __assign_70
-  ) else let __assign_71 = Obj.magic (let __call_receiver_72 = self in macrosyntaxwirereader_string __call_receiver_72 () : string) in (
+  ignore (if let __call_receiver_70 = self in macrosyntaxwirereader_absent __call_receiver_70 () then let __assign_71 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
     tempResult := __assign_71;
     __assign_71
+  ) else let __assign_72 = Obj.magic (let __call_receiver_73 = self in macrosyntaxwirereader_string __call_receiver_73 () : string) in (
+    tempResult := __assign_72;
+    __assign_72
   ));
   !tempResult
 ) : string)
 
 let macrosyntaxwirereader_int = fun self () -> ((
-  ignore (let __call_receiver_73 = self in let __call_arg_0_74 = "I" in macrosyntaxwirereader_expect __call_receiver_73 __call_arg_0_74);
-  let __call_receiver_75 = self in let __call_arg_0_76 = ";" in macrosyntaxwirereader_number __call_receiver_75 __call_arg_0_76
+  ignore (let __call_receiver_74 = self in let __call_arg_0_75 = "I" in macrosyntaxwirereader_expect __call_receiver_74 __call_arg_0_75);
+  let __call_receiver_76 = self in let __call_arg_0_77 = ";" in macrosyntaxwirereader_number __call_receiver_76 __call_arg_0_77
 ) : int)
 
 let macrosyntaxwirereader_count = fun self () -> ((
-  ignore (let __call_receiver_77 = self in let __call_arg_0_78 = "[" in macrosyntaxwirereader_expect __call_receiver_77 __call_arg_0_78);
-  let value = let __call_receiver_79 = self in let __call_arg_0_80 = ";" in macrosyntaxwirereader_number __call_receiver_79 __call_arg_0_80 in (
-    ignore (if value < 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_81 = self in let __call_arg_0_82 = "negative count" in macrosyntaxwirereader_failure __call_receiver_81 __call_arg_0_82)) ["Dynamic"] else ());
+  ignore (let __call_receiver_78 = self in let __call_arg_0_79 = "[" in macrosyntaxwirereader_expect __call_receiver_78 __call_arg_0_79);
+  let value = let __call_receiver_80 = self in let __call_arg_0_81 = ";" in macrosyntaxwirereader_number __call_receiver_80 __call_arg_0_81 in (
+    ignore (if value < 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_82 = self in let __call_arg_0_83 = "negative count" in macrosyntaxwirereader_failure __call_receiver_82 __call_arg_0_83)) ["Dynamic"] else ());
     value
   )
 ) : int)
 
-let macrosyntaxwirereader_bool = fun self () -> (let found = let __call_receiver_83 = self in let __call_arg_0_84 = 1 in macrosyntaxwirereader_take __call_receiver_83 __call_arg_0_84 in let tempResult = ref (false : bool) in (
+let macrosyntaxwirereader_bool = fun self () -> (let found = let __call_receiver_84 = self in let __call_arg_0_85 = 1 in macrosyntaxwirereader_take __call_receiver_84 __call_arg_0_85 in let tempResult = ref (false : bool) in (
   ignore (match found with
-    | "F" -> let __assign_87 = false in (
-      tempResult := __assign_87;
-      __assign_87
-    )
-    | "T" -> let __assign_88 = true in (
+    | "F" -> let __assign_88 = false in (
       tempResult := __assign_88;
       __assign_88
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_85 = self in let __call_arg_0_86 = ("expected a Bool, found `" ^ HxString.toStdString found) ^ "`" in macrosyntaxwirereader_failure __call_receiver_85 __call_arg_0_86)) ["Dynamic"]);
+    | "T" -> let __assign_89 = true in (
+      tempResult := __assign_89;
+      __assign_89
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_86 = self in let __call_arg_0_87 = ("expected a Bool, found `" ^ HxString.toStdString found) ^ "`" in macrosyntaxwirereader_failure __call_receiver_86 __call_arg_0_87)) ["Dynamic"]);
   !tempResult
 ) : bool)
 
 let macrosyntaxwirereader_optionalBool = fun self () -> (let tempResult = ref (HxRuntime.hx_null : Obj.t) in (
-  ignore (if let __call_receiver_89 = self in macrosyntaxwirereader_absent __call_receiver_89 () then let __assign_90 = Obj.magic (HxRuntime.hx_null) in (
-    tempResult := __assign_90;
-    __assign_90
-  ) else let __assign_91 = Obj.magic (Obj.repr (let __call_receiver_92 = self in macrosyntaxwirereader_bool __call_receiver_92 ())) in (
+  ignore (if let __call_receiver_90 = self in macrosyntaxwirereader_absent __call_receiver_90 () then let __assign_91 = Obj.magic (HxRuntime.hx_null) in (
     tempResult := __assign_91;
     __assign_91
+  ) else let __assign_92 = Obj.magic (Obj.repr (let __call_receiver_93 = self in macrosyntaxwirereader_bool __call_receiver_93 ())) in (
+    tempResult := __assign_92;
+    __assign_92
   ));
   Obj.magic (!tempResult)
 ) : Obj.t)
 
-let macrosyntaxwirereader_strings = fun self () -> let total = let __call_receiver_93 = self in macrosyntaxwirereader_count __call_receiver_93 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+let macrosyntaxwirereader_strings = fun self () -> let total = let __call_receiver_94 = self in macrosyntaxwirereader_count __call_receiver_94 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_94 = !_g in let __new_95 = HxInt.add __old_94 1 in (
-      ignore (_g := __new_95);
-      __old_94
+    ignore (let __old_95 = !_g in let __new_96 = HxInt.add __old_95 1 in (
+      ignore (_g := __new_96);
+      __old_95
     ));
-    let __array_receiver_96 = Obj.magic out in let __array_arg_0_97 = (let __call_receiver_98 = self in macrosyntaxwirereader_string __call_receiver_98 () : string) in HxArray.push __array_receiver_96 __array_arg_0_97
+    let __array_receiver_97 = Obj.magic out in let __array_arg_0_98 = (let __call_receiver_99 = self in macrosyntaxwirereader_string __call_receiver_99 () : string) in HxArray.push __array_receiver_97 __array_arg_0_98
   )) done);
   out
 )
 
-let macrosyntaxwirereader_position = fun self () -> let file = let __call_receiver_99 = self in macrosyntaxwirereader_string __call_receiver_99 () in let min = let __call_receiver_100 = self in macrosyntaxwirereader_int __call_receiver_100 () in let max = let __call_receiver_101 = self in macrosyntaxwirereader_int __call_receiver_101 () in let facts = let __anonymous_value_102 = HxAnon.create () in (
-  let __anonymous_field_value_103 = file in ignore (HxAnon.set __anonymous_value_102 "file" (Obj.repr __anonymous_field_value_103));
-  let __anonymous_field_value_104 = min in ignore (HxAnon.set __anonymous_value_102 "min" (Obj.repr __anonymous_field_value_104));
-  let __anonymous_field_value_105 = max in ignore (HxAnon.set __anonymous_value_102 "max" (Obj.repr __anonymous_field_value_105));
-  __anonymous_value_102
+let macrosyntaxwirereader_position = fun self () -> let file = let __call_receiver_100 = self in macrosyntaxwirereader_string __call_receiver_100 () in let min = let __call_receiver_101 = self in macrosyntaxwirereader_int __call_receiver_101 () in let max = let __call_receiver_102 = self in macrosyntaxwirereader_int __call_receiver_102 () in let facts = let __anonymous_value_103 = HxAnon.create () in (
+  let __anonymous_field_value_104 = file in ignore (HxAnon.set __anonymous_value_103 "file" (Obj.repr __anonymous_field_value_104));
+  let __anonymous_field_value_105 = min in ignore (HxAnon.set __anonymous_value_103 "min" (Obj.repr __anonymous_field_value_105));
+  let __anonymous_field_value_106 = max in ignore (HxAnon.set __anonymous_value_103 "max" (Obj.repr __anonymous_field_value_106));
+  __anonymous_value_103
 ) in facts
 
 let macrosyntaxwirereader_optionalPosition = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if let __call_receiver_106 = self in macrosyntaxwirereader_absent __call_receiver_106 () then let __assign_107 = Obj.magic (HxRuntime.hx_null) in (
-    tempResult := __assign_107;
-    __assign_107
-  ) else let __assign_108 = Obj.magic (macrosyntaxwirereader_position (Obj.magic self) ()) in (
+  ignore (if let __call_receiver_107 = self in macrosyntaxwirereader_absent __call_receiver_107 () then let __assign_108 = Obj.magic (HxRuntime.hx_null) in (
     tempResult := __assign_108;
     __assign_108
+  ) else let __assign_109 = Obj.magic (macrosyntaxwirereader_position (Obj.magic self) ()) in (
+    tempResult := __assign_109;
+    __assign_109
   ));
   Obj.magic (!tempResult)
 )
 
 let macrosyntaxwirereader_stringKind = fun self () -> (try (
-  ignore (if let __call_receiver_233 = self in macrosyntaxwirereader_absent __call_receiver_233 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let name = let __call_receiver_234 = self in macrosyntaxwirereader_string __call_receiver_234 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if let __call_receiver_243 = self in macrosyntaxwirereader_absent __call_receiver_243 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let name = let __call_receiver_244 = self in macrosyntaxwirereader_string __call_receiver_244 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (match name with
-      | "DoubleQuotes" -> let __assign_237 = Obj.magic (Obj.repr (Haxe_macro_Expr.DoubleQuotes)) in (
-        tempResult := __assign_237;
-        __assign_237
+      | "DoubleQuotes" -> let __assign_247 = Obj.magic (Obj.repr (Haxe_macro_Expr.DoubleQuotes)) in (
+        tempResult := __assign_247;
+        __assign_247
       )
-      | "SingleQuotes" -> let __assign_238 = Obj.magic (Obj.repr (Haxe_macro_Expr.SingleQuotes)) in (
-        tempResult := __assign_238;
-        __assign_238
+      | "SingleQuotes" -> let __assign_248 = Obj.magic (Obj.repr (Haxe_macro_Expr.SingleQuotes)) in (
+        tempResult := __assign_248;
+        __assign_248
       )
-      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_235 = self in let __call_arg_0_236 = ("unknown string literal kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_235 __call_arg_0_236)) ["Dynamic"]);
+      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_245 = self in let __call_arg_0_246 = ("unknown string literal kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_245 __call_arg_0_246)) ["Dynamic"]);
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_239 -> (Obj.obj __ret_239 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_249 -> (Obj.obj __ret_249 : Obj.t) : Obj.t)
 
-let macrosyntaxwirereader_constant = fun self () -> let name = let __call_receiver_208 = self in macrosyntaxwirereader_string __call_receiver_208 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.constant) in (
+let macrosyntaxwirereader_constant = fun self () -> let name = let __call_receiver_218 = self in macrosyntaxwirereader_string __call_receiver_218 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.constant) in (
   ignore (match name with
-    | "CFloat" -> let f = let __call_receiver_211 = self in macrosyntaxwirereader_string __call_receiver_211 () in let s = (let __call_receiver_212 = self in macrosyntaxwirereader_optionalString __call_receiver_212 () : string) in let __assign_213 = Obj.magic (let __enum_arg_214 = (f : string) in let __enum_arg_215 = (s : string) in Haxe_macro_Expr.CFloat (Stdlib.Sys.opaque_identity __enum_arg_214, __enum_arg_215)) in (
-      tempResult := __assign_213;
-      __assign_213
+    | "CFloat" -> let f = let __call_receiver_221 = self in macrosyntaxwirereader_string __call_receiver_221 () in let s = (let __call_receiver_222 = self in macrosyntaxwirereader_optionalString __call_receiver_222 () : string) in let __assign_223 = Obj.magic (let __enum_arg_224 = (f : string) in let __enum_arg_225 = (s : string) in Haxe_macro_Expr.CFloat (Stdlib.Sys.opaque_identity __enum_arg_224, __enum_arg_225)) in (
+      tempResult := __assign_223;
+      __assign_223
     )
-    | "CIdent" -> let __assign_216 = Obj.magic (let __enum_arg_218 = (let __call_receiver_217 = self in macrosyntaxwirereader_string __call_receiver_217 () : string) in Haxe_macro_Expr.CIdent (Stdlib.Sys.opaque_identity __enum_arg_218)) in (
-      tempResult := __assign_216;
-      __assign_216
-    )
-    | "CInt" -> let v = let __call_receiver_219 = self in macrosyntaxwirereader_string __call_receiver_219 () in let s = (let __call_receiver_220 = self in macrosyntaxwirereader_optionalString __call_receiver_220 () : string) in let __assign_221 = Obj.magic (let __enum_arg_222 = (v : string) in let __enum_arg_223 = (s : string) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_222, __enum_arg_223)) in (
-      tempResult := __assign_221;
-      __assign_221
-    )
-    | "CRegexp" -> let r = let __call_receiver_224 = self in macrosyntaxwirereader_string __call_receiver_224 () in let opt = let __call_receiver_225 = self in macrosyntaxwirereader_string __call_receiver_225 () in let __assign_226 = Obj.magic (let __enum_arg_227 = (r : string) in let __enum_arg_228 = (opt : string) in Haxe_macro_Expr.CRegexp (Stdlib.Sys.opaque_identity __enum_arg_227, __enum_arg_228)) in (
+    | "CIdent" -> let __assign_226 = Obj.magic (let __enum_arg_228 = (let __call_receiver_227 = self in macrosyntaxwirereader_string __call_receiver_227 () : string) in Haxe_macro_Expr.CIdent (Stdlib.Sys.opaque_identity __enum_arg_228)) in (
       tempResult := __assign_226;
       __assign_226
     )
-    | "CString" -> let s = let __call_receiver_229 = self in macrosyntaxwirereader_string __call_receiver_229 () in let kind = macrosyntaxwirereader_stringKind (Obj.magic self) () in let __assign_230 = Obj.magic (let __enum_arg_231 = (s : string) in let __enum_arg_232 = kind in Haxe_macro_Expr.CString (Stdlib.Sys.opaque_identity __enum_arg_231, __enum_arg_232)) in (
-      tempResult := __assign_230;
-      __assign_230
+    | "CInt" -> let v = let __call_receiver_229 = self in macrosyntaxwirereader_string __call_receiver_229 () in let s = (let __call_receiver_230 = self in macrosyntaxwirereader_optionalString __call_receiver_230 () : string) in let __assign_231 = Obj.magic (let __enum_arg_232 = (v : string) in let __enum_arg_233 = (s : string) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_232, __enum_arg_233)) in (
+      tempResult := __assign_231;
+      __assign_231
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_209 = self in let __call_arg_0_210 = ("unknown constant constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_209 __call_arg_0_210)) ["Dynamic"]);
+    | "CRegexp" -> let r = let __call_receiver_234 = self in macrosyntaxwirereader_string __call_receiver_234 () in let opt = let __call_receiver_235 = self in macrosyntaxwirereader_string __call_receiver_235 () in let __assign_236 = Obj.magic (let __enum_arg_237 = (r : string) in let __enum_arg_238 = (opt : string) in Haxe_macro_Expr.CRegexp (Stdlib.Sys.opaque_identity __enum_arg_237, __enum_arg_238)) in (
+      tempResult := __assign_236;
+      __assign_236
+    )
+    | "CString" -> let s = let __call_receiver_239 = self in macrosyntaxwirereader_string __call_receiver_239 () in let kind = macrosyntaxwirereader_stringKind (Obj.magic self) () in let __assign_240 = Obj.magic (let __enum_arg_241 = (s : string) in let __enum_arg_242 = kind in Haxe_macro_Expr.CString (Stdlib.Sys.opaque_identity __enum_arg_241, __enum_arg_242)) in (
+      tempResult := __assign_240;
+      __assign_240
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_219 = self in let __call_arg_0_220 = ("unknown constant constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_219 __call_arg_0_220)) ["Dynamic"]);
   !tempResult
 )
 
 let macrosyntaxwirereader_fieldKind = fun self () -> (try (
-  ignore (if let __call_receiver_240 = self in macrosyntaxwirereader_absent __call_receiver_240 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let name = let __call_receiver_241 = self in macrosyntaxwirereader_string __call_receiver_241 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if let __call_receiver_250 = self in macrosyntaxwirereader_absent __call_receiver_250 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let name = let __call_receiver_251 = self in macrosyntaxwirereader_string __call_receiver_251 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (match name with
-      | "Normal" -> let __assign_244 = Obj.magic (Obj.repr (Haxe_macro_Expr.Normal)) in (
-        tempResult := __assign_244;
-        __assign_244
+      | "Normal" -> let __assign_254 = Obj.magic (Obj.repr (Haxe_macro_Expr.Normal)) in (
+        tempResult := __assign_254;
+        __assign_254
       )
-      | "Safe" -> let __assign_245 = Obj.magic (Obj.repr (Haxe_macro_Expr.Safe)) in (
-        tempResult := __assign_245;
-        __assign_245
+      | "Safe" -> let __assign_255 = Obj.magic (Obj.repr (Haxe_macro_Expr.Safe)) in (
+        tempResult := __assign_255;
+        __assign_255
       )
-      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_242 = self in let __call_arg_0_243 = ("unknown field access kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_242 __call_arg_0_243)) ["Dynamic"]);
+      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_252 = self in let __call_arg_0_253 = ("unknown field access kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_252 __call_arg_0_253)) ["Dynamic"]);
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_246 -> (Obj.obj __ret_246 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_256 -> (Obj.obj __ret_256 : Obj.t) : Obj.t)
 
 let macrosyntaxwirereader_quoteStatus = fun self () -> (try (
-  ignore (if let __call_receiver_247 = self in macrosyntaxwirereader_absent __call_receiver_247 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let name = let __call_receiver_248 = self in macrosyntaxwirereader_string __call_receiver_248 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if let __call_receiver_257 = self in macrosyntaxwirereader_absent __call_receiver_257 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let name = let __call_receiver_258 = self in macrosyntaxwirereader_string __call_receiver_258 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (match name with
-      | "Quoted" -> let __assign_251 = Obj.magic (Obj.repr (Haxe_macro_Expr.Quoted)) in (
-        tempResult := __assign_251;
-        __assign_251
+      | "Quoted" -> let __assign_261 = Obj.magic (Obj.repr (Haxe_macro_Expr.Quoted)) in (
+        tempResult := __assign_261;
+        __assign_261
       )
-      | "Unquoted" -> let __assign_252 = Obj.magic (Obj.repr (Haxe_macro_Expr.Unquoted)) in (
-        tempResult := __assign_252;
-        __assign_252
+      | "Unquoted" -> let __assign_262 = Obj.magic (Obj.repr (Haxe_macro_Expr.Unquoted)) in (
+        tempResult := __assign_262;
+        __assign_262
       )
-      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_249 = self in let __call_arg_0_250 = ("unknown quote status `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_249 __call_arg_0_250)) ["Dynamic"]);
+      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_259 = self in let __call_arg_0_260 = ("unknown quote status `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_259 __call_arg_0_260)) ["Dynamic"]);
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_253 -> (Obj.obj __ret_253 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_263 -> (Obj.obj __ret_263 : Obj.t) : Obj.t)
 
-let rec macrosyntaxwirereader_binop = fun self () -> let name = let __call_receiver_254 = self in macrosyntaxwirereader_string __call_receiver_254 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.binop) in (
+let rec macrosyntaxwirereader_binop = fun self () -> let name = let __call_receiver_264 = self in macrosyntaxwirereader_string __call_receiver_264 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.binop) in (
   ignore (match name with
-    | "OpAdd" -> let __assign_257 = Obj.magic (Haxe_macro_Expr.OpAdd) in (
-      tempResult := __assign_257;
-      __assign_257
-    )
-    | "OpAnd" -> let __assign_258 = Obj.magic (Haxe_macro_Expr.OpAnd) in (
-      tempResult := __assign_258;
-      __assign_258
-    )
-    | "OpArrow" -> let __assign_259 = Obj.magic (Haxe_macro_Expr.OpArrow) in (
-      tempResult := __assign_259;
-      __assign_259
-    )
-    | "OpAssign" -> let __assign_260 = Obj.magic (Haxe_macro_Expr.OpAssign) in (
-      tempResult := __assign_260;
-      __assign_260
-    )
-    | "OpAssignOp" -> let __assign_261 = Obj.magic (let __enum_arg_262 = Obj.magic (macrosyntaxwirereader_binop (Obj.magic self) ()) in Haxe_macro_Expr.OpAssignOp (Stdlib.Sys.opaque_identity __enum_arg_262)) in (
-      tempResult := __assign_261;
-      __assign_261
-    )
-    | "OpBoolAnd" -> let __assign_263 = Obj.magic (Haxe_macro_Expr.OpBoolAnd) in (
-      tempResult := __assign_263;
-      __assign_263
-    )
-    | "OpBoolOr" -> let __assign_264 = Obj.magic (Haxe_macro_Expr.OpBoolOr) in (
-      tempResult := __assign_264;
-      __assign_264
-    )
-    | "OpDiv" -> let __assign_265 = Obj.magic (Haxe_macro_Expr.OpDiv) in (
-      tempResult := __assign_265;
-      __assign_265
-    )
-    | "OpEq" -> let __assign_266 = Obj.magic (Haxe_macro_Expr.OpEq) in (
-      tempResult := __assign_266;
-      __assign_266
-    )
-    | "OpGt" -> let __assign_267 = Obj.magic (Haxe_macro_Expr.OpGt) in (
+    | "OpAdd" -> let __assign_267 = Obj.magic (Haxe_macro_Expr.OpAdd) in (
       tempResult := __assign_267;
       __assign_267
     )
-    | "OpGte" -> let __assign_268 = Obj.magic (Haxe_macro_Expr.OpGte) in (
+    | "OpAnd" -> let __assign_268 = Obj.magic (Haxe_macro_Expr.OpAnd) in (
       tempResult := __assign_268;
       __assign_268
     )
-    | "OpIn" -> let __assign_269 = Obj.magic (Haxe_macro_Expr.OpIn) in (
+    | "OpArrow" -> let __assign_269 = Obj.magic (Haxe_macro_Expr.OpArrow) in (
       tempResult := __assign_269;
       __assign_269
     )
-    | "OpInterval" -> let __assign_270 = Obj.magic (Haxe_macro_Expr.OpInterval) in (
+    | "OpAssign" -> let __assign_270 = Obj.magic (Haxe_macro_Expr.OpAssign) in (
       tempResult := __assign_270;
       __assign_270
     )
-    | "OpLt" -> let __assign_271 = Obj.magic (Haxe_macro_Expr.OpLt) in (
+    | "OpAssignOp" -> let __assign_271 = Obj.magic (let __enum_arg_272 = Obj.magic (macrosyntaxwirereader_binop (Obj.magic self) ()) in Haxe_macro_Expr.OpAssignOp (Stdlib.Sys.opaque_identity __enum_arg_272)) in (
       tempResult := __assign_271;
       __assign_271
     )
-    | "OpLte" -> let __assign_272 = Obj.magic (Haxe_macro_Expr.OpLte) in (
-      tempResult := __assign_272;
-      __assign_272
-    )
-    | "OpMod" -> let __assign_273 = Obj.magic (Haxe_macro_Expr.OpMod) in (
+    | "OpBoolAnd" -> let __assign_273 = Obj.magic (Haxe_macro_Expr.OpBoolAnd) in (
       tempResult := __assign_273;
       __assign_273
     )
-    | "OpMult" -> let __assign_274 = Obj.magic (Haxe_macro_Expr.OpMult) in (
+    | "OpBoolOr" -> let __assign_274 = Obj.magic (Haxe_macro_Expr.OpBoolOr) in (
       tempResult := __assign_274;
       __assign_274
     )
-    | "OpNotEq" -> let __assign_275 = Obj.magic (Haxe_macro_Expr.OpNotEq) in (
+    | "OpDiv" -> let __assign_275 = Obj.magic (Haxe_macro_Expr.OpDiv) in (
       tempResult := __assign_275;
       __assign_275
     )
-    | "OpNullCoal" -> let __assign_276 = Obj.magic (Haxe_macro_Expr.OpNullCoal) in (
+    | "OpEq" -> let __assign_276 = Obj.magic (Haxe_macro_Expr.OpEq) in (
       tempResult := __assign_276;
       __assign_276
     )
-    | "OpOr" -> let __assign_277 = Obj.magic (Haxe_macro_Expr.OpOr) in (
+    | "OpGt" -> let __assign_277 = Obj.magic (Haxe_macro_Expr.OpGt) in (
       tempResult := __assign_277;
       __assign_277
     )
-    | "OpShl" -> let __assign_278 = Obj.magic (Haxe_macro_Expr.OpShl) in (
+    | "OpGte" -> let __assign_278 = Obj.magic (Haxe_macro_Expr.OpGte) in (
       tempResult := __assign_278;
       __assign_278
     )
-    | "OpShr" -> let __assign_279 = Obj.magic (Haxe_macro_Expr.OpShr) in (
+    | "OpIn" -> let __assign_279 = Obj.magic (Haxe_macro_Expr.OpIn) in (
       tempResult := __assign_279;
       __assign_279
     )
-    | "OpSub" -> let __assign_280 = Obj.magic (Haxe_macro_Expr.OpSub) in (
+    | "OpInterval" -> let __assign_280 = Obj.magic (Haxe_macro_Expr.OpInterval) in (
       tempResult := __assign_280;
       __assign_280
     )
-    | "OpUShr" -> let __assign_281 = Obj.magic (Haxe_macro_Expr.OpUShr) in (
+    | "OpLt" -> let __assign_281 = Obj.magic (Haxe_macro_Expr.OpLt) in (
       tempResult := __assign_281;
       __assign_281
     )
-    | "OpXor" -> let __assign_282 = Obj.magic (Haxe_macro_Expr.OpXor) in (
+    | "OpLte" -> let __assign_282 = Obj.magic (Haxe_macro_Expr.OpLte) in (
       tempResult := __assign_282;
       __assign_282
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_255 = self in let __call_arg_0_256 = ("unknown binary operator `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_255 __call_arg_0_256)) ["Dynamic"]);
-  !tempResult
-)
-
-let macrosyntaxwirereader_unop = fun self () -> let name = let __call_receiver_283 = self in macrosyntaxwirereader_string __call_receiver_283 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.unop) in (
-  ignore (match name with
-    | "OpDecrement" -> let __assign_286 = Obj.magic (Haxe_macro_Expr.OpDecrement) in (
+    | "OpMod" -> let __assign_283 = Obj.magic (Haxe_macro_Expr.OpMod) in (
+      tempResult := __assign_283;
+      __assign_283
+    )
+    | "OpMult" -> let __assign_284 = Obj.magic (Haxe_macro_Expr.OpMult) in (
+      tempResult := __assign_284;
+      __assign_284
+    )
+    | "OpNotEq" -> let __assign_285 = Obj.magic (Haxe_macro_Expr.OpNotEq) in (
+      tempResult := __assign_285;
+      __assign_285
+    )
+    | "OpNullCoal" -> let __assign_286 = Obj.magic (Haxe_macro_Expr.OpNullCoal) in (
       tempResult := __assign_286;
       __assign_286
     )
-    | "OpIncrement" -> let __assign_287 = Obj.magic (Haxe_macro_Expr.OpIncrement) in (
+    | "OpOr" -> let __assign_287 = Obj.magic (Haxe_macro_Expr.OpOr) in (
       tempResult := __assign_287;
       __assign_287
     )
-    | "OpNeg" -> let __assign_288 = Obj.magic (Haxe_macro_Expr.OpNeg) in (
+    | "OpShl" -> let __assign_288 = Obj.magic (Haxe_macro_Expr.OpShl) in (
       tempResult := __assign_288;
       __assign_288
     )
-    | "OpNegBits" -> let __assign_289 = Obj.magic (Haxe_macro_Expr.OpNegBits) in (
+    | "OpShr" -> let __assign_289 = Obj.magic (Haxe_macro_Expr.OpShr) in (
       tempResult := __assign_289;
       __assign_289
     )
-    | "OpNot" -> let __assign_290 = Obj.magic (Haxe_macro_Expr.OpNot) in (
+    | "OpSub" -> let __assign_290 = Obj.magic (Haxe_macro_Expr.OpSub) in (
       tempResult := __assign_290;
       __assign_290
     )
-    | "OpSpread" -> let __assign_291 = Obj.magic (Haxe_macro_Expr.OpSpread) in (
+    | "OpUShr" -> let __assign_291 = Obj.magic (Haxe_macro_Expr.OpUShr) in (
       tempResult := __assign_291;
       __assign_291
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_284 = self in let __call_arg_0_285 = ("unknown unary operator `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_284 __call_arg_0_285)) ["Dynamic"]);
+    | "OpXor" -> let __assign_292 = Obj.magic (Haxe_macro_Expr.OpXor) in (
+      tempResult := __assign_292;
+      __assign_292
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_265 = self in let __call_arg_0_266 = ("unknown binary operator `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_265 __call_arg_0_266)) ["Dynamic"]);
   !tempResult
 )
 
-let macrosyntaxwirereader_display = fun self () -> let name = let __call_receiver_292 = self in macrosyntaxwirereader_string __call_receiver_292 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.displaykind) in (
+let macrosyntaxwirereader_unop = fun self () -> let name = let __call_receiver_293 = self in macrosyntaxwirereader_string __call_receiver_293 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.unop) in (
   ignore (match name with
-    | "DKCall" -> let __assign_295 = Obj.magic (Haxe_macro_Expr.DKCall) in (
-      tempResult := __assign_295;
-      __assign_295
-    )
-    | "DKDot" -> let __assign_296 = Obj.magic (Haxe_macro_Expr.DKDot) in (
+    | "OpDecrement" -> let __assign_296 = Obj.magic (Haxe_macro_Expr.OpDecrement) in (
       tempResult := __assign_296;
       __assign_296
     )
-    | "DKMarked" -> let __assign_297 = Obj.magic (Haxe_macro_Expr.DKMarked) in (
+    | "OpIncrement" -> let __assign_297 = Obj.magic (Haxe_macro_Expr.OpIncrement) in (
       tempResult := __assign_297;
       __assign_297
     )
-    | "DKPattern" -> let __assign_298 = Obj.magic (let __enum_arg_300 = let __call_receiver_299 = self in macrosyntaxwirereader_bool __call_receiver_299 () in Haxe_macro_Expr.DKPattern (Stdlib.Sys.opaque_identity __enum_arg_300)) in (
+    | "OpNeg" -> let __assign_298 = Obj.magic (Haxe_macro_Expr.OpNeg) in (
       tempResult := __assign_298;
       __assign_298
     )
-    | "DKStructure" -> let __assign_301 = Obj.magic (Haxe_macro_Expr.DKStructure) in (
+    | "OpNegBits" -> let __assign_299 = Obj.magic (Haxe_macro_Expr.OpNegBits) in (
+      tempResult := __assign_299;
+      __assign_299
+    )
+    | "OpNot" -> let __assign_300 = Obj.magic (Haxe_macro_Expr.OpNot) in (
+      tempResult := __assign_300;
+      __assign_300
+    )
+    | "OpSpread" -> let __assign_301 = Obj.magic (Haxe_macro_Expr.OpSpread) in (
       tempResult := __assign_301;
       __assign_301
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_293 = self in let __call_arg_0_294 = ("unknown display kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_293 __call_arg_0_294)) ["Dynamic"]);
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_294 = self in let __call_arg_0_295 = ("unknown unary operator `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_294 __call_arg_0_295)) ["Dynamic"]);
+  !tempResult
+)
+
+let macrosyntaxwirereader_display = fun self () -> let name = let __call_receiver_302 = self in macrosyntaxwirereader_string __call_receiver_302 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.displaykind) in (
+  ignore (match name with
+    | "DKCall" -> let __assign_305 = Obj.magic (Haxe_macro_Expr.DKCall) in (
+      tempResult := __assign_305;
+      __assign_305
+    )
+    | "DKDot" -> let __assign_306 = Obj.magic (Haxe_macro_Expr.DKDot) in (
+      tempResult := __assign_306;
+      __assign_306
+    )
+    | "DKMarked" -> let __assign_307 = Obj.magic (Haxe_macro_Expr.DKMarked) in (
+      tempResult := __assign_307;
+      __assign_307
+    )
+    | "DKPattern" -> let __assign_308 = Obj.magic (let __enum_arg_310 = let __call_receiver_309 = self in macrosyntaxwirereader_bool __call_receiver_309 () in Haxe_macro_Expr.DKPattern (Stdlib.Sys.opaque_identity __enum_arg_310)) in (
+      tempResult := __assign_308;
+      __assign_308
+    )
+    | "DKStructure" -> let __assign_311 = Obj.magic (Haxe_macro_Expr.DKStructure) in (
+      tempResult := __assign_311;
+      __assign_311
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_303 = self in let __call_arg_0_304 = ("unknown display kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_303 __call_arg_0_304)) ["Dynamic"]);
   !tempResult
 )
 
 let macrosyntaxwirereader_functionKind = fun self () -> (try (
-  ignore (if let __call_receiver_302 = self in macrosyntaxwirereader_absent __call_receiver_302 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let name = let __call_receiver_303 = self in macrosyntaxwirereader_string __call_receiver_303 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if let __call_receiver_312 = self in macrosyntaxwirereader_absent __call_receiver_312 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let name = let __call_receiver_313 = self in macrosyntaxwirereader_string __call_receiver_313 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (match name with
-      | "FAnonymous" -> let __assign_306 = Obj.magic (Obj.repr (Haxe_macro_Expr.FAnonymous)) in (
-        tempResult := __assign_306;
-        __assign_306
+      | "FAnonymous" -> let __assign_316 = Obj.magic (Obj.repr (Haxe_macro_Expr.FAnonymous)) in (
+        tempResult := __assign_316;
+        __assign_316
       )
-      | "FArrow" -> let __assign_307 = Obj.magic (Obj.repr (Haxe_macro_Expr.FArrow)) in (
-        tempResult := __assign_307;
-        __assign_307
+      | "FArrow" -> let __assign_317 = Obj.magic (Obj.repr (Haxe_macro_Expr.FArrow)) in (
+        tempResult := __assign_317;
+        __assign_317
       )
-      | "FNamed" -> let functionName = let __call_receiver_308 = self in macrosyntaxwirereader_string __call_receiver_308 () in let inlined = let __call_receiver_309 = self in macrosyntaxwirereader_optionalBool __call_receiver_309 () in let __assign_310 = Obj.magic (Obj.repr (let __enum_arg_311 = (functionName : string) in let __enum_arg_312 = inlined in Haxe_macro_Expr.FNamed (Stdlib.Sys.opaque_identity __enum_arg_311, __enum_arg_312))) in (
-        tempResult := __assign_310;
-        __assign_310
+      | "FNamed" -> let functionName = let __call_receiver_318 = self in macrosyntaxwirereader_string __call_receiver_318 () in let inlined = let __call_receiver_319 = self in macrosyntaxwirereader_optionalBool __call_receiver_319 () in let __assign_320 = Obj.magic (Obj.repr (let __enum_arg_321 = (functionName : string) in let __enum_arg_322 = inlined in Haxe_macro_Expr.FNamed (Stdlib.Sys.opaque_identity __enum_arg_321, __enum_arg_322))) in (
+        tempResult := __assign_320;
+        __assign_320
       )
-      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_304 = self in let __call_arg_0_305 = ("unknown function kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_304 __call_arg_0_305)) ["Dynamic"]);
+      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_314 = self in let __call_arg_0_315 = ("unknown function kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_314 __call_arg_0_315)) ["Dynamic"]);
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_313 -> (Obj.obj __ret_313 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_323 -> (Obj.obj __ret_323 : Obj.t) : Obj.t)
 
-let macrosyntaxwirereader_accessModifier = fun self () -> let name = let __call_receiver_441 = self in macrosyntaxwirereader_string __call_receiver_441 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.access) in (
-  ignore (match name with
-    | "AAbstract" -> let __assign_444 = Obj.magic (Haxe_macro_Expr.AAbstract) in (
-      tempResult := __assign_444;
-      __assign_444
+let macrosyntaxwirereader_importExprs = fun self () -> let total = let __call_receiver_513 = self in macrosyntaxwirereader_count __call_receiver_513 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+  ignore (while !_g < _g1 do ignore ((
+    ignore (let __old_514 = !_g in let __new_515 = HxInt.add __old_514 1 in (
+      ignore (_g := __new_515);
+      __old_514
+    ));
+    let parts = let __call_receiver_516 = self in macrosyntaxwirereader_count __call_receiver_516 () in let path = Obj.magic (HxArray.create ()) in let _g2 = ref 0 in let _g3 = parts in (
+      ignore (while !_g2 < _g3 do ignore ((
+        ignore (let __old_517 = !_g2 in let __new_518 = HxInt.add __old_517 1 in (
+          ignore (_g2 := __new_518);
+          __old_517
+        ));
+        let name = let __call_receiver_519 = self in macrosyntaxwirereader_string __call_receiver_519 () in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let __array_receiver_520 = Obj.magic path in let __array_arg_0_521 = let __anon_522 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_522 "pos" pos);
+          ignore (HxAnon.set __anon_522 "name" (Obj.repr name));
+          __anon_522
+        ) in HxArray.push __array_receiver_520 __array_arg_0_521
+      )) done);
+      let modeName = let __call_receiver_523 = self in macrosyntaxwirereader_string __call_receiver_523 () in let tempImportMode = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.importmode) in (
+        ignore (match modeName with
+          | "IAll" -> let __assign_526 = Obj.magic (Haxe_macro_Expr.IAll) in (
+            tempImportMode := __assign_526;
+            __assign_526
+          )
+          | "IAsName" -> let __assign_527 = Obj.magic (let __enum_arg_529 = (let __call_receiver_528 = self in macrosyntaxwirereader_string __call_receiver_528 () : string) in Haxe_macro_Expr.IAsName (Stdlib.Sys.opaque_identity __enum_arg_529)) in (
+            tempImportMode := __assign_527;
+            __assign_527
+          )
+          | "INormal" -> let __assign_530 = Obj.magic (Haxe_macro_Expr.INormal) in (
+            tempImportMode := __assign_530;
+            __assign_530
+          )
+          | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_524 = self in let __call_arg_0_525 = ("unknown import mode `" ^ HxString.toStdString modeName) ^ "`" in macrosyntaxwirereader_failure __call_receiver_524 __call_arg_0_525)) ["Dynamic"]);
+        let mode = Obj.magic (!tempImportMode) in let __array_receiver_531 = Obj.magic out in let __array_arg_0_532 = let __anon_533 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_533 "path" (Obj.repr path));
+          ignore (HxAnon.set __anon_533 "mode" (HxEnum.box_if_needed "haxe.macro.ImportMode" (Obj.repr mode)));
+          __anon_533
+        ) in HxArray.push __array_receiver_531 __array_arg_0_532
+      )
     )
-    | "ADynamic" -> let __assign_445 = Obj.magic (Haxe_macro_Expr.ADynamic) in (
-      tempResult := __assign_445;
-      __assign_445
-    )
-    | "AExtern" -> let __assign_446 = Obj.magic (Haxe_macro_Expr.AExtern) in (
-      tempResult := __assign_446;
-      __assign_446
-    )
-    | "AFinal" -> let __assign_447 = Obj.magic (Haxe_macro_Expr.AFinal) in (
-      tempResult := __assign_447;
-      __assign_447
-    )
-    | "AInline" -> let __assign_448 = Obj.magic (Haxe_macro_Expr.AInline) in (
-      tempResult := __assign_448;
-      __assign_448
-    )
-    | "AMacro" -> let __assign_449 = Obj.magic (Haxe_macro_Expr.AMacro) in (
-      tempResult := __assign_449;
-      __assign_449
-    )
-    | "AOverload" -> let __assign_450 = Obj.magic (Haxe_macro_Expr.AOverload) in (
-      tempResult := __assign_450;
-      __assign_450
-    )
-    | "AOverride" -> let __assign_451 = Obj.magic (Haxe_macro_Expr.AOverride) in (
-      tempResult := __assign_451;
-      __assign_451
-    )
-    | "APrivate" -> let __assign_452 = Obj.magic (Haxe_macro_Expr.APrivate) in (
-      tempResult := __assign_452;
-      __assign_452
-    )
-    | "APublic" -> let __assign_453 = Obj.magic (Haxe_macro_Expr.APublic) in (
-      tempResult := __assign_453;
-      __assign_453
-    )
-    | "AStatic" -> let __assign_454 = Obj.magic (Haxe_macro_Expr.AStatic) in (
-      tempResult := __assign_454;
-      __assign_454
-    )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_442 = self in let __call_arg_0_443 = ("unknown access modifier `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_442 __call_arg_0_443)) ["Dynamic"]);
+  )) done);
+  out
+)
+
+let macrosyntaxwirereader_optionalImportExprs = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
+  ignore (if let __call_receiver_534 = self in macrosyntaxwirereader_absent __call_receiver_534 () then let __assign_535 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_535;
+    __assign_535
+  ) else let __assign_536 = Obj.magic (Obj.magic (macrosyntaxwirereader_importExprs (Obj.magic self) ())) in (
+    tempResult := __assign_536;
+    __assign_536
+  ));
   !tempResult
 )
 
-let rec macrosyntaxwirereader_expr = fun self () -> let definition = Obj.magic (macrosyntaxwirereader_exprDef (Obj.magic self) ()) in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let __anon_109 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_109 "expr" (HxEnum.box_if_needed "haxe.macro.ExprDef" (Obj.repr definition)));
-  ignore (HxAnon.set __anon_109 "pos" pos);
-  __anon_109
+let macrosyntaxwirereader_accessModifier = fun self () -> let name = let __call_receiver_543 = self in macrosyntaxwirereader_string __call_receiver_543 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.access) in (
+  ignore (match name with
+    | "AAbstract" -> let __assign_546 = Obj.magic (Haxe_macro_Expr.AAbstract) in (
+      tempResult := __assign_546;
+      __assign_546
+    )
+    | "ADynamic" -> let __assign_547 = Obj.magic (Haxe_macro_Expr.ADynamic) in (
+      tempResult := __assign_547;
+      __assign_547
+    )
+    | "AExtern" -> let __assign_548 = Obj.magic (Haxe_macro_Expr.AExtern) in (
+      tempResult := __assign_548;
+      __assign_548
+    )
+    | "AFinal" -> let __assign_549 = Obj.magic (Haxe_macro_Expr.AFinal) in (
+      tempResult := __assign_549;
+      __assign_549
+    )
+    | "AInline" -> let __assign_550 = Obj.magic (Haxe_macro_Expr.AInline) in (
+      tempResult := __assign_550;
+      __assign_550
+    )
+    | "AMacro" -> let __assign_551 = Obj.magic (Haxe_macro_Expr.AMacro) in (
+      tempResult := __assign_551;
+      __assign_551
+    )
+    | "AOverload" -> let __assign_552 = Obj.magic (Haxe_macro_Expr.AOverload) in (
+      tempResult := __assign_552;
+      __assign_552
+    )
+    | "AOverride" -> let __assign_553 = Obj.magic (Haxe_macro_Expr.AOverride) in (
+      tempResult := __assign_553;
+      __assign_553
+    )
+    | "APrivate" -> let __assign_554 = Obj.magic (Haxe_macro_Expr.APrivate) in (
+      tempResult := __assign_554;
+      __assign_554
+    )
+    | "APublic" -> let __assign_555 = Obj.magic (Haxe_macro_Expr.APublic) in (
+      tempResult := __assign_555;
+      __assign_555
+    )
+    | "AStatic" -> let __assign_556 = Obj.magic (Haxe_macro_Expr.AStatic) in (
+      tempResult := __assign_556;
+      __assign_556
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_544 = self in let __call_arg_0_545 = ("unknown access modifier `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_544 __call_arg_0_545)) ["Dynamic"]);
+  !tempResult
+)
+
+let rec macrosyntaxwirereader_expr = fun self () -> let definition = Obj.magic (macrosyntaxwirereader_exprDef (Obj.magic self) ()) in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let __anon_110 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_110 "expr" (HxEnum.box_if_needed "haxe.macro.ExprDef" (Obj.repr definition)));
+  ignore (HxAnon.set __anon_110 "pos" pos);
+  __anon_110
 )
 and macrosyntaxwirereader_optionalExpr = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if let __call_receiver_110 = self in macrosyntaxwirereader_absent __call_receiver_110 () then let __assign_111 = Obj.magic (HxRuntime.hx_null) in (
-    tempResult := __assign_111;
-    __assign_111
-  ) else let __assign_112 = Obj.magic (macrosyntaxwirereader_expr (Obj.magic self) ()) in (
+  ignore (if let __call_receiver_111 = self in macrosyntaxwirereader_absent __call_receiver_111 () then let __assign_112 = Obj.magic (HxRuntime.hx_null) in (
     tempResult := __assign_112;
     __assign_112
+  ) else let __assign_113 = Obj.magic (macrosyntaxwirereader_expr (Obj.magic self) ()) in (
+    tempResult := __assign_113;
+    __assign_113
   ));
   Obj.magic (!tempResult)
 )
-and macrosyntaxwirereader_exprs = fun self () -> let total = let __call_receiver_113 = self in macrosyntaxwirereader_count __call_receiver_113 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
-  ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_114 = !_g in let __new_115 = HxInt.add __old_114 1 in (
-      ignore (_g := __new_115);
-      __old_114
+and macrosyntaxwirereader_optionalSwitchDefault = fun self () -> (try (
+  ignore (if let __call_receiver_114 = self in macrosyntaxwirereader_absent __call_receiver_114 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if let __string_eq_left_115 = let __call_receiver_117 = self in macrosyntaxwirereader_peek __call_receiver_117 () in let __string_eq_right_116 = "E" in HxString.equals __string_eq_left_115 __string_eq_right_116 then (
+    ignore (let __place_receiver_118 = self in let __place_old_119 = (__place_receiver_118 : macrosyntaxwirereader_t).cursor in let __place_new_120 = HxInt.add __place_old_119 1 in (
+      (__place_receiver_118 : macrosyntaxwirereader_t).cursor <- __place_new_120;
+      __place_old_119
     ));
-    let __array_receiver_116 = Obj.magic out in let __array_arg_0_117 = macrosyntaxwirereader_expr (Obj.magic self) () in HxArray.push __array_receiver_116 __array_arg_0_117
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_121 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_121 "expr" (HxEnum.box_if_needed "haxe.macro.ExprDef" (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
+      ignore (HxAnon.set __anon_121 "pos" (macrosyntaxwirereader_optionalPosition (Obj.magic self) ()));
+      __anon_121
+    ))))
+  ) else ());
+  macrosyntaxwirereader_expr (Obj.magic self) ()
+) with
+  | HxRuntime.Hx_return __ret_122 -> (Obj.obj __ret_122 : Obj.t) : Obj.t)
+and macrosyntaxwirereader_exprs = fun self () -> let total = let __call_receiver_123 = self in macrosyntaxwirereader_count __call_receiver_123 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+  ignore (while !_g < _g1 do ignore ((
+    ignore (let __old_124 = !_g in let __new_125 = HxInt.add __old_124 1 in (
+      ignore (_g := __new_125);
+      __old_124
+    ));
+    let __array_receiver_126 = Obj.magic out in let __array_arg_0_127 = macrosyntaxwirereader_expr (Obj.magic self) () in HxArray.push __array_receiver_126 __array_arg_0_127
   )) done);
   out
 )
 and macrosyntaxwirereader_optionalExprs = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-  ignore (if let __call_receiver_118 = self in macrosyntaxwirereader_absent __call_receiver_118 () then let __assign_119 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempResult := __assign_119;
-    __assign_119
-  ) else let __assign_120 = Obj.magic (Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ())) in (
-    tempResult := __assign_120;
-    __assign_120
+  ignore (if let __call_receiver_128 = self in macrosyntaxwirereader_absent __call_receiver_128 () then let __assign_129 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_129;
+    __assign_129
+  ) else let __assign_130 = Obj.magic (Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ())) in (
+    tempResult := __assign_130;
+    __assign_130
   ));
   !tempResult
 )
-and macrosyntaxwirereader_exprDef = fun self () -> let name = let __call_receiver_121 = self in macrosyntaxwirereader_string __call_receiver_121 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.exprdef) in (
+and macrosyntaxwirereader_exprDef = fun self () -> let name = let __call_receiver_131 = self in macrosyntaxwirereader_string __call_receiver_131 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.exprdef) in (
   ignore (match name with
-    | "EArray" -> let e1 = macrosyntaxwirereader_expr (Obj.magic self) () in let e2 = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_124 = Obj.magic (let __enum_arg_125 = e1 in let __enum_arg_126 = e2 in Haxe_macro_Expr.EArray (Stdlib.Sys.opaque_identity __enum_arg_125, __enum_arg_126)) in (
-      tempResult := __assign_124;
-      __assign_124
+    | "EArray" -> let e1 = macrosyntaxwirereader_expr (Obj.magic self) () in let e2 = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_134 = Obj.magic (let __enum_arg_135 = e1 in let __enum_arg_136 = e2 in Haxe_macro_Expr.EArray (Stdlib.Sys.opaque_identity __enum_arg_135, __enum_arg_136)) in (
+      tempResult := __assign_134;
+      __assign_134
     )
-    | "EArrayDecl" -> let __assign_127 = Obj.magic (let __enum_arg_128 = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in Haxe_macro_Expr.EArrayDecl (Stdlib.Sys.opaque_identity __enum_arg_128)) in (
-      tempResult := __assign_127;
-      __assign_127
+    | "EArrayDecl" -> let __assign_137 = Obj.magic (let __enum_arg_138 = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in Haxe_macro_Expr.EArrayDecl (Stdlib.Sys.opaque_identity __enum_arg_138)) in (
+      tempResult := __assign_137;
+      __assign_137
     )
-    | "EBinop" -> let op = Obj.magic (macrosyntaxwirereader_binop (Obj.magic self) ()) in let e1 = macrosyntaxwirereader_expr (Obj.magic self) () in let e2 = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_129 = Obj.magic (let __enum_arg_130 = Obj.magic op in let __enum_arg_131 = e1 in let __enum_arg_132 = e2 in Haxe_macro_Expr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_130, __enum_arg_131, __enum_arg_132)) in (
-      tempResult := __assign_129;
-      __assign_129
-    )
-    | "EBlock" -> let __assign_133 = Obj.magic (let __enum_arg_134 = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in Haxe_macro_Expr.EBlock (Stdlib.Sys.opaque_identity __enum_arg_134)) in (
-      tempResult := __assign_133;
-      __assign_133
-    )
-    | "EBreak" -> let __assign_135 = Obj.magic (Haxe_macro_Expr.EBreak) in (
-      tempResult := __assign_135;
-      __assign_135
-    )
-    | "ECall" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let params = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in let __assign_136 = Obj.magic (let __enum_arg_137 = e in let __enum_arg_138 = Obj.magic params in Haxe_macro_Expr.ECall (Stdlib.Sys.opaque_identity __enum_arg_137, __enum_arg_138)) in (
-      tempResult := __assign_136;
-      __assign_136
-    )
-    | "ECast" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let t = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let __assign_139 = Obj.magic (let __enum_arg_140 = e in let __enum_arg_141 = t in Haxe_macro_Expr.ECast (Stdlib.Sys.opaque_identity __enum_arg_140, __enum_arg_141)) in (
+    | "EBinop" -> let op = Obj.magic (macrosyntaxwirereader_binop (Obj.magic self) ()) in let e1 = macrosyntaxwirereader_expr (Obj.magic self) () in let e2 = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_139 = Obj.magic (let __enum_arg_140 = Obj.magic op in let __enum_arg_141 = e1 in let __enum_arg_142 = e2 in Haxe_macro_Expr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_140, __enum_arg_141, __enum_arg_142)) in (
       tempResult := __assign_139;
       __assign_139
     )
-    | "ECheckType" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let t = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_142 = Obj.magic (let __enum_arg_143 = e in let __enum_arg_144 = Obj.magic t in Haxe_macro_Expr.ECheckType (Stdlib.Sys.opaque_identity __enum_arg_143, __enum_arg_144)) in (
-      tempResult := __assign_142;
-      __assign_142
+    | "EBlock" -> let __assign_143 = Obj.magic (let __enum_arg_144 = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in Haxe_macro_Expr.EBlock (Stdlib.Sys.opaque_identity __enum_arg_144)) in (
+      tempResult := __assign_143;
+      __assign_143
     )
-    | "EConst" -> let __assign_145 = Obj.magic (let __enum_arg_146 = Obj.magic (macrosyntaxwirereader_constant (Obj.magic self) ()) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_146)) in (
+    | "EBreak" -> let __assign_145 = Obj.magic (Haxe_macro_Expr.EBreak) in (
       tempResult := __assign_145;
       __assign_145
     )
-    | "EContinue" -> let __assign_147 = Obj.magic (Haxe_macro_Expr.EContinue) in (
-      tempResult := __assign_147;
-      __assign_147
+    | "ECall" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let params = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in let __assign_146 = Obj.magic (let __enum_arg_147 = e in let __enum_arg_148 = Obj.magic params in Haxe_macro_Expr.ECall (Stdlib.Sys.opaque_identity __enum_arg_147, __enum_arg_148)) in (
+      tempResult := __assign_146;
+      __assign_146
     )
-    | "EDisplay" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let kind = Obj.magic (macrosyntaxwirereader_display (Obj.magic self) ()) in let __assign_148 = Obj.magic (let __enum_arg_149 = e in let __enum_arg_150 = Obj.magic kind in Haxe_macro_Expr.EDisplay (Stdlib.Sys.opaque_identity __enum_arg_149, __enum_arg_150)) in (
-      tempResult := __assign_148;
-      __assign_148
+    | "ECast" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let t = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let __assign_149 = Obj.magic (let __enum_arg_150 = e in let __enum_arg_151 = t in Haxe_macro_Expr.ECast (Stdlib.Sys.opaque_identity __enum_arg_150, __enum_arg_151)) in (
+      tempResult := __assign_149;
+      __assign_149
     )
-    | "EField" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let field = let __call_receiver_151 = self in macrosyntaxwirereader_string __call_receiver_151 () in let kind = macrosyntaxwirereader_fieldKind (Obj.magic self) () in let __assign_152 = Obj.magic (let __enum_arg_153 = e in let __enum_arg_154 = (field : string) in let __enum_arg_155 = kind in Haxe_macro_Expr.EField (Stdlib.Sys.opaque_identity __enum_arg_153, __enum_arg_154, __enum_arg_155)) in (
+    | "ECheckType" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let t = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_152 = Obj.magic (let __enum_arg_153 = e in let __enum_arg_154 = Obj.magic t in Haxe_macro_Expr.ECheckType (Stdlib.Sys.opaque_identity __enum_arg_153, __enum_arg_154)) in (
       tempResult := __assign_152;
       __assign_152
     )
-    | "EFor" -> let it = macrosyntaxwirereader_expr (Obj.magic self) () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_156 = Obj.magic (let __enum_arg_157 = it in let __enum_arg_158 = e in Haxe_macro_Expr.EFor (Stdlib.Sys.opaque_identity __enum_arg_157, __enum_arg_158)) in (
-      tempResult := __assign_156;
-      __assign_156
+    | "EConst" -> let __assign_155 = Obj.magic (let __enum_arg_156 = Obj.magic (macrosyntaxwirereader_constant (Obj.magic self) ()) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_156)) in (
+      tempResult := __assign_155;
+      __assign_155
     )
-    | "EFunction" -> let kind = macrosyntaxwirereader_functionKind (Obj.magic self) () in let f = macrosyntaxwirereader_functionValue (Obj.magic self) () in let __assign_159 = Obj.magic (let __enum_arg_160 = kind in let __enum_arg_161 = f in Haxe_macro_Expr.EFunction (Stdlib.Sys.opaque_identity __enum_arg_160, __enum_arg_161)) in (
-      tempResult := __assign_159;
-      __assign_159
+    | "EContinue" -> let __assign_157 = Obj.magic (Haxe_macro_Expr.EContinue) in (
+      tempResult := __assign_157;
+      __assign_157
     )
-    | "EIf" -> let econd = macrosyntaxwirereader_expr (Obj.magic self) () in let eif = macrosyntaxwirereader_expr (Obj.magic self) () in let eelse = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __assign_162 = Obj.magic (let __enum_arg_163 = econd in let __enum_arg_164 = eif in let __enum_arg_165 = eelse in Haxe_macro_Expr.EIf (Stdlib.Sys.opaque_identity __enum_arg_163, __enum_arg_164, __enum_arg_165)) in (
+    | "EDisplay" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let kind = Obj.magic (macrosyntaxwirereader_display (Obj.magic self) ()) in let __assign_158 = Obj.magic (let __enum_arg_159 = e in let __enum_arg_160 = Obj.magic kind in Haxe_macro_Expr.EDisplay (Stdlib.Sys.opaque_identity __enum_arg_159, __enum_arg_160)) in (
+      tempResult := __assign_158;
+      __assign_158
+    )
+    | "EField" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let field = let __call_receiver_161 = self in macrosyntaxwirereader_string __call_receiver_161 () in let kind = macrosyntaxwirereader_fieldKind (Obj.magic self) () in let __assign_162 = Obj.magic (let __enum_arg_163 = e in let __enum_arg_164 = (field : string) in let __enum_arg_165 = kind in Haxe_macro_Expr.EField (Stdlib.Sys.opaque_identity __enum_arg_163, __enum_arg_164, __enum_arg_165)) in (
       tempResult := __assign_162;
       __assign_162
     )
-    | "EIs" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let t = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_166 = Obj.magic (let __enum_arg_167 = e in let __enum_arg_168 = Obj.magic t in Haxe_macro_Expr.EIs (Stdlib.Sys.opaque_identity __enum_arg_167, __enum_arg_168)) in (
+    | "EFor" -> let it = macrosyntaxwirereader_expr (Obj.magic self) () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_166 = Obj.magic (let __enum_arg_167 = it in let __enum_arg_168 = e in Haxe_macro_Expr.EFor (Stdlib.Sys.opaque_identity __enum_arg_167, __enum_arg_168)) in (
       tempResult := __assign_166;
       __assign_166
     )
-    | "EMeta" -> let s = macrosyntaxwirereader_metadataEntry (Obj.magic self) () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_169 = Obj.magic (let __enum_arg_170 = s in let __enum_arg_171 = e in Haxe_macro_Expr.EMeta (Stdlib.Sys.opaque_identity __enum_arg_170, __enum_arg_171)) in (
+    | "EFunction" -> let kind = macrosyntaxwirereader_functionKind (Obj.magic self) () in let f = macrosyntaxwirereader_functionValue (Obj.magic self) () in let __assign_169 = Obj.magic (let __enum_arg_170 = kind in let __enum_arg_171 = f in Haxe_macro_Expr.EFunction (Stdlib.Sys.opaque_identity __enum_arg_170, __enum_arg_171)) in (
       tempResult := __assign_169;
       __assign_169
     )
-    | "ENew" -> let t = macrosyntaxwirereader_typePath (Obj.magic self) () in let params = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in let __assign_172 = Obj.magic (let __enum_arg_173 = t in let __enum_arg_174 = Obj.magic params in Haxe_macro_Expr.ENew (Stdlib.Sys.opaque_identity __enum_arg_173, __enum_arg_174)) in (
+    | "EIf" -> let econd = macrosyntaxwirereader_expr (Obj.magic self) () in let eif = macrosyntaxwirereader_expr (Obj.magic self) () in let eelse = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __assign_172 = Obj.magic (let __enum_arg_173 = econd in let __enum_arg_174 = eif in let __enum_arg_175 = eelse in Haxe_macro_Expr.EIf (Stdlib.Sys.opaque_identity __enum_arg_173, __enum_arg_174, __enum_arg_175)) in (
       tempResult := __assign_172;
       __assign_172
     )
-    | "EObjectDecl" -> let __assign_175 = Obj.magic (let __enum_arg_176 = Obj.magic (macrosyntaxwirereader_objectFields (Obj.magic self) ()) in Haxe_macro_Expr.EObjectDecl (Stdlib.Sys.opaque_identity __enum_arg_176)) in (
-      tempResult := __assign_175;
-      __assign_175
+    | "EIs" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let t = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_176 = Obj.magic (let __enum_arg_177 = e in let __enum_arg_178 = Obj.magic t in Haxe_macro_Expr.EIs (Stdlib.Sys.opaque_identity __enum_arg_177, __enum_arg_178)) in (
+      tempResult := __assign_176;
+      __assign_176
     )
-    | "EParenthesis" -> let __assign_177 = Obj.magic (let __enum_arg_178 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.EParenthesis (Stdlib.Sys.opaque_identity __enum_arg_178)) in (
-      tempResult := __assign_177;
-      __assign_177
-    )
-    | "EReturn" -> let __assign_179 = Obj.magic (let __enum_arg_180 = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in Haxe_macro_Expr.EReturn (Stdlib.Sys.opaque_identity __enum_arg_180)) in (
+    | "EMeta" -> let s = macrosyntaxwirereader_metadataEntry (Obj.magic self) () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_179 = Obj.magic (let __enum_arg_180 = s in let __enum_arg_181 = e in Haxe_macro_Expr.EMeta (Stdlib.Sys.opaque_identity __enum_arg_180, __enum_arg_181)) in (
       tempResult := __assign_179;
       __assign_179
     )
-    | "ESwitch" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let cases = Obj.magic (macrosyntaxwirereader_switchCases (Obj.magic self) ()) in let edef = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __assign_181 = Obj.magic (let __enum_arg_182 = e in let __enum_arg_183 = Obj.magic cases in let __enum_arg_184 = edef in Haxe_macro_Expr.ESwitch (Stdlib.Sys.opaque_identity __enum_arg_182, __enum_arg_183, __enum_arg_184)) in (
-      tempResult := __assign_181;
-      __assign_181
+    | "ENew" -> let t = macrosyntaxwirereader_typePath (Obj.magic self) () in let params = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in let __assign_182 = Obj.magic (let __enum_arg_183 = t in let __enum_arg_184 = Obj.magic params in Haxe_macro_Expr.ENew (Stdlib.Sys.opaque_identity __enum_arg_183, __enum_arg_184)) in (
+      tempResult := __assign_182;
+      __assign_182
     )
-    | "ETernary" -> let econd = macrosyntaxwirereader_expr (Obj.magic self) () in let eif = macrosyntaxwirereader_expr (Obj.magic self) () in let eelse = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_185 = Obj.magic (let __enum_arg_186 = econd in let __enum_arg_187 = eif in let __enum_arg_188 = eelse in Haxe_macro_Expr.ETernary (Stdlib.Sys.opaque_identity __enum_arg_186, __enum_arg_187, __enum_arg_188)) in (
+    | "EObjectDecl" -> let __assign_185 = Obj.magic (let __enum_arg_186 = Obj.magic (macrosyntaxwirereader_objectFields (Obj.magic self) ()) in Haxe_macro_Expr.EObjectDecl (Stdlib.Sys.opaque_identity __enum_arg_186)) in (
       tempResult := __assign_185;
       __assign_185
     )
-    | "EThrow" -> let __assign_189 = Obj.magic (let __enum_arg_190 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.EThrow (Stdlib.Sys.opaque_identity __enum_arg_190)) in (
+    | "EParenthesis" -> let __assign_187 = Obj.magic (let __enum_arg_188 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.EParenthesis (Stdlib.Sys.opaque_identity __enum_arg_188)) in (
+      tempResult := __assign_187;
+      __assign_187
+    )
+    | "EReturn" -> let __assign_189 = Obj.magic (let __enum_arg_190 = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in Haxe_macro_Expr.EReturn (Stdlib.Sys.opaque_identity __enum_arg_190)) in (
       tempResult := __assign_189;
       __assign_189
     )
-    | "ETry" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let catches = Obj.magic (macrosyntaxwirereader_catchClauses (Obj.magic self) ()) in let __assign_191 = Obj.magic (let __enum_arg_192 = e in let __enum_arg_193 = Obj.magic catches in Haxe_macro_Expr.ETry (Stdlib.Sys.opaque_identity __enum_arg_192, __enum_arg_193)) in (
+    | "ESwitch" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let cases = Obj.magic (macrosyntaxwirereader_switchCases (Obj.magic self) ()) in let edef = macrosyntaxwirereader_optionalSwitchDefault (Obj.magic self) () in let __assign_191 = Obj.magic (let __enum_arg_192 = e in let __enum_arg_193 = Obj.magic cases in let __enum_arg_194 = edef in Haxe_macro_Expr.ESwitch (Stdlib.Sys.opaque_identity __enum_arg_192, __enum_arg_193, __enum_arg_194)) in (
       tempResult := __assign_191;
       __assign_191
     )
-    | "EUnop" -> let op = Obj.magic (macrosyntaxwirereader_unop (Obj.magic self) ()) in let postFix = let __call_receiver_194 = self in macrosyntaxwirereader_bool __call_receiver_194 () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_195 = Obj.magic (let __enum_arg_196 = Obj.magic op in let __enum_arg_197 = postFix in let __enum_arg_198 = e in Haxe_macro_Expr.EUnop (Stdlib.Sys.opaque_identity __enum_arg_196, __enum_arg_197, __enum_arg_198)) in (
+    | "ETernary" -> let econd = macrosyntaxwirereader_expr (Obj.magic self) () in let eif = macrosyntaxwirereader_expr (Obj.magic self) () in let eelse = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_195 = Obj.magic (let __enum_arg_196 = econd in let __enum_arg_197 = eif in let __enum_arg_198 = eelse in Haxe_macro_Expr.ETernary (Stdlib.Sys.opaque_identity __enum_arg_196, __enum_arg_197, __enum_arg_198)) in (
       tempResult := __assign_195;
       __assign_195
     )
-    | "EUntyped" -> let __assign_199 = Obj.magic (let __enum_arg_200 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.EUntyped (Stdlib.Sys.opaque_identity __enum_arg_200)) in (
+    | "EThrow" -> let __assign_199 = Obj.magic (let __enum_arg_200 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.EThrow (Stdlib.Sys.opaque_identity __enum_arg_200)) in (
       tempResult := __assign_199;
       __assign_199
     )
-    | "EVars" -> let __assign_201 = Obj.magic (let __enum_arg_202 = Obj.magic (macrosyntaxwirereader_variables (Obj.magic self) ()) in Haxe_macro_Expr.EVars (Stdlib.Sys.opaque_identity __enum_arg_202)) in (
+    | "ETry" -> let e = macrosyntaxwirereader_expr (Obj.magic self) () in let catches = Obj.magic (macrosyntaxwirereader_catchClauses (Obj.magic self) ()) in let __assign_201 = Obj.magic (let __enum_arg_202 = e in let __enum_arg_203 = Obj.magic catches in Haxe_macro_Expr.ETry (Stdlib.Sys.opaque_identity __enum_arg_202, __enum_arg_203)) in (
       tempResult := __assign_201;
       __assign_201
     )
-    | "EWhile" -> let econd = macrosyntaxwirereader_expr (Obj.magic self) () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let normalWhile = let __call_receiver_203 = self in macrosyntaxwirereader_bool __call_receiver_203 () in let __assign_204 = Obj.magic (let __enum_arg_205 = econd in let __enum_arg_206 = e in let __enum_arg_207 = normalWhile in Haxe_macro_Expr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_205, __enum_arg_206, __enum_arg_207)) in (
-      tempResult := __assign_204;
-      __assign_204
+    | "EUnop" -> let op = Obj.magic (macrosyntaxwirereader_unop (Obj.magic self) ()) in let postFix = let __call_receiver_204 = self in macrosyntaxwirereader_bool __call_receiver_204 () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let __assign_205 = Obj.magic (let __enum_arg_206 = Obj.magic op in let __enum_arg_207 = postFix in let __enum_arg_208 = e in Haxe_macro_Expr.EUnop (Stdlib.Sys.opaque_identity __enum_arg_206, __enum_arg_207, __enum_arg_208)) in (
+      tempResult := __assign_205;
+      __assign_205
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_122 = self in let __call_arg_0_123 = ("unknown expression constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_122 __call_arg_0_123)) ["Dynamic"]);
+    | "EUntyped" -> let __assign_209 = Obj.magic (let __enum_arg_210 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.EUntyped (Stdlib.Sys.opaque_identity __enum_arg_210)) in (
+      tempResult := __assign_209;
+      __assign_209
+    )
+    | "EVars" -> let __assign_211 = Obj.magic (let __enum_arg_212 = Obj.magic (macrosyntaxwirereader_variables (Obj.magic self) ()) in Haxe_macro_Expr.EVars (Stdlib.Sys.opaque_identity __enum_arg_212)) in (
+      tempResult := __assign_211;
+      __assign_211
+    )
+    | "EWhile" -> let econd = macrosyntaxwirereader_expr (Obj.magic self) () in let e = macrosyntaxwirereader_expr (Obj.magic self) () in let normalWhile = let __call_receiver_213 = self in macrosyntaxwirereader_bool __call_receiver_213 () in let __assign_214 = Obj.magic (let __enum_arg_215 = econd in let __enum_arg_216 = e in let __enum_arg_217 = normalWhile in Haxe_macro_Expr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_215, __enum_arg_216, __enum_arg_217)) in (
+      tempResult := __assign_214;
+      __assign_214
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_132 = self in let __call_arg_0_133 = ("unknown expression constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_132 __call_arg_0_133)) ["Dynamic"]);
   !tempResult
 )
-and macrosyntaxwirereader_objectFields = fun self () -> let total = let __call_receiver_314 = self in macrosyntaxwirereader_count __call_receiver_314 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_objectFields = fun self () -> let total = let __call_receiver_324 = self in macrosyntaxwirereader_count __call_receiver_324 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_315 = !_g in let __new_316 = HxInt.add __old_315 1 in (
-      ignore (_g := __new_316);
-      __old_315
+    ignore (let __old_325 = !_g in let __new_326 = HxInt.add __old_325 1 in (
+      ignore (_g := __new_326);
+      __old_325
     ));
-    let field = let __call_receiver_317 = self in macrosyntaxwirereader_string __call_receiver_317 () in let value = macrosyntaxwirereader_expr (Obj.magic self) () in let quotes = macrosyntaxwirereader_quoteStatus (Obj.magic self) () in let __array_receiver_318 = Obj.magic out in let __array_arg_0_319 = let __anon_320 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_320 "field" (Obj.repr field));
-      ignore (HxAnon.set __anon_320 "expr" value);
-      ignore (HxAnon.set __anon_320 "quotes" (HxEnum.box_if_needed "haxe.macro.QuoteStatus" quotes));
-      __anon_320
-    ) in HxArray.push __array_receiver_318 __array_arg_0_319
+    let field = let __call_receiver_327 = self in macrosyntaxwirereader_string __call_receiver_327 () in let value = macrosyntaxwirereader_expr (Obj.magic self) () in let quotes = macrosyntaxwirereader_quoteStatus (Obj.magic self) () in let __array_receiver_328 = Obj.magic out in let __array_arg_0_329 = let __anon_330 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_330 "field" (Obj.repr field));
+      ignore (HxAnon.set __anon_330 "expr" value);
+      ignore (HxAnon.set __anon_330 "quotes" (HxEnum.box_if_needed "haxe.macro.QuoteStatus" quotes));
+      __anon_330
+    ) in HxArray.push __array_receiver_328 __array_arg_0_329
   )) done);
   out
 )
-and macrosyntaxwirereader_variables = fun self () -> let total = let __call_receiver_321 = self in macrosyntaxwirereader_count __call_receiver_321 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_variables = fun self () -> let total = let __call_receiver_331 = self in macrosyntaxwirereader_count __call_receiver_331 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_322 = !_g in let __new_323 = HxInt.add __old_322 1 in (
-      ignore (_g := __new_323);
-      __old_322
+    ignore (let __old_332 = !_g in let __new_333 = HxInt.add __old_332 1 in (
+      ignore (_g := __new_333);
+      __old_332
     ));
-    let name = let __call_receiver_324 = self in macrosyntaxwirereader_string __call_receiver_324 () in let namePos = macrosyntaxwirereader_optionalPosition (Obj.magic self) () in let hx_type = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let value = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let isFinal = let __call_receiver_325 = self in macrosyntaxwirereader_optionalBool __call_receiver_325 () in let isStatic = let __call_receiver_326 = self in macrosyntaxwirereader_optionalBool __call_receiver_326 () in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let __array_receiver_327 = Obj.magic out in let __array_arg_0_328 = let __anon_329 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_329 "name" (Obj.repr name));
-      ignore (HxAnon.set __anon_329 "namePos" namePos);
-      ignore (HxAnon.set __anon_329 "type" (HxEnum.box_if_needed "haxe.macro.ComplexType" hx_type));
-      ignore (HxAnon.set __anon_329 "expr" value);
-      ignore (HxAnon.set __anon_329 "isFinal" isFinal);
-      ignore (HxAnon.set __anon_329 "isStatic" isStatic);
-      ignore (HxAnon.set __anon_329 "meta" (Obj.repr meta));
-      __anon_329
-    ) in HxArray.push __array_receiver_327 __array_arg_0_328
+    let name = let __call_receiver_334 = self in macrosyntaxwirereader_string __call_receiver_334 () in let namePos = macrosyntaxwirereader_optionalPosition (Obj.magic self) () in let hx_type = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let value = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let isFinal = let __call_receiver_335 = self in macrosyntaxwirereader_optionalBool __call_receiver_335 () in let isStatic = let __call_receiver_336 = self in macrosyntaxwirereader_optionalBool __call_receiver_336 () in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let __array_receiver_337 = Obj.magic out in let __array_arg_0_338 = let __anon_339 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_339 "name" (Obj.repr name));
+      ignore (HxAnon.set __anon_339 "namePos" namePos);
+      ignore (HxAnon.set __anon_339 "type" (HxEnum.box_if_needed "haxe.macro.ComplexType" hx_type));
+      ignore (HxAnon.set __anon_339 "expr" value);
+      ignore (HxAnon.set __anon_339 "isFinal" (let __nullable_bool_340 = isFinal in if __nullable_bool_340 == HxRuntime.hx_null then __nullable_bool_340 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_340)));
+      ignore (HxAnon.set __anon_339 "isStatic" (let __nullable_bool_341 = isStatic in if __nullable_bool_341 == HxRuntime.hx_null then __nullable_bool_341 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_341)));
+      ignore (HxAnon.set __anon_339 "meta" (Obj.repr meta));
+      __anon_339
+    ) in HxArray.push __array_receiver_337 __array_arg_0_338
   )) done);
   out
 )
-and macrosyntaxwirereader_switchCases = fun self () -> let total = let __call_receiver_330 = self in macrosyntaxwirereader_count __call_receiver_330 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_switchCases = fun self () -> let total = let __call_receiver_342 = self in macrosyntaxwirereader_count __call_receiver_342 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_331 = !_g in let __new_332 = HxInt.add __old_331 1 in (
-      ignore (_g := __new_332);
-      __old_331
+    ignore (let __old_343 = !_g in let __new_344 = HxInt.add __old_343 1 in (
+      ignore (_g := __new_344);
+      __old_343
     ));
-    let values = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in let guard = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let body = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __array_receiver_333 = Obj.magic out in let __array_arg_0_334 = let __anon_335 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_335 "values" (Obj.repr values));
-      ignore (HxAnon.set __anon_335 "guard" guard);
-      ignore (HxAnon.set __anon_335 "expr" body);
-      __anon_335
-    ) in HxArray.push __array_receiver_333 __array_arg_0_334
+    let values = Obj.magic (macrosyntaxwirereader_exprs (Obj.magic self) ()) in let guard = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let body = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __array_receiver_345 = Obj.magic out in let __array_arg_0_346 = let __anon_347 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_347 "values" (Obj.repr values));
+      ignore (HxAnon.set __anon_347 "guard" guard);
+      ignore (HxAnon.set __anon_347 "expr" body);
+      __anon_347
+    ) in HxArray.push __array_receiver_345 __array_arg_0_346
   )) done);
   out
 )
-and macrosyntaxwirereader_catchClauses = fun self () -> let total = let __call_receiver_336 = self in macrosyntaxwirereader_count __call_receiver_336 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_catchClauses = fun self () -> let total = let __call_receiver_348 = self in macrosyntaxwirereader_count __call_receiver_348 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_337 = !_g in let __new_338 = HxInt.add __old_337 1 in (
-      ignore (_g := __new_338);
-      __old_337
+    ignore (let __old_349 = !_g in let __new_350 = HxInt.add __old_349 1 in (
+      ignore (_g := __new_350);
+      __old_349
     ));
-    let name = let __call_receiver_339 = self in macrosyntaxwirereader_string __call_receiver_339 () in let hx_type = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let body = macrosyntaxwirereader_expr (Obj.magic self) () in let __array_receiver_340 = Obj.magic out in let __array_arg_0_341 = let __anon_342 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_342 "name" (Obj.repr name));
-      ignore (HxAnon.set __anon_342 "type" (HxEnum.box_if_needed "haxe.macro.ComplexType" hx_type));
-      ignore (HxAnon.set __anon_342 "expr" body);
-      __anon_342
-    ) in HxArray.push __array_receiver_340 __array_arg_0_341
+    let name = let __call_receiver_351 = self in macrosyntaxwirereader_string __call_receiver_351 () in let hx_type = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let body = macrosyntaxwirereader_expr (Obj.magic self) () in let __array_receiver_352 = Obj.magic out in let __array_arg_0_353 = let __anon_354 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_354 "name" (Obj.repr name));
+      ignore (HxAnon.set __anon_354 "type" (HxEnum.box_if_needed "haxe.macro.ComplexType" hx_type));
+      ignore (HxAnon.set __anon_354 "expr" body);
+      __anon_354
+    ) in HxArray.push __array_receiver_352 __array_arg_0_353
   )) done);
   out
 )
-and macrosyntaxwirereader_functionValue = fun self () -> let total = let __call_receiver_343 = self in macrosyntaxwirereader_count __call_receiver_343 () in let args = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_functionValue = fun self () -> let total = let __call_receiver_355 = self in macrosyntaxwirereader_count __call_receiver_355 () in let args = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_344 = !_g in let __new_345 = HxInt.add __old_344 1 in (
-      ignore (_g := __new_345);
-      __old_344
+    ignore (let __old_356 = !_g in let __new_357 = HxInt.add __old_356 1 in (
+      ignore (_g := __new_357);
+      __old_356
     ));
-    let name = let __call_receiver_346 = self in macrosyntaxwirereader_string __call_receiver_346 () in let opt = let __call_receiver_347 = self in macrosyntaxwirereader_optionalBool __call_receiver_347 () in let hx_type = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let value = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let __array_receiver_348 = Obj.magic args in let __array_arg_0_349 = let __anon_350 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_350 "name" (Obj.repr name));
-      ignore (HxAnon.set __anon_350 "opt" opt);
-      ignore (HxAnon.set __anon_350 "type" (HxEnum.box_if_needed "haxe.macro.ComplexType" hx_type));
-      ignore (HxAnon.set __anon_350 "value" value);
-      ignore (HxAnon.set __anon_350 "meta" (Obj.repr meta));
-      __anon_350
-    ) in HxArray.push __array_receiver_348 __array_arg_0_349
+    let name = let __call_receiver_358 = self in macrosyntaxwirereader_string __call_receiver_358 () in let opt = let __call_receiver_359 = self in macrosyntaxwirereader_optionalBool __call_receiver_359 () in let hx_type = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let value = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let __array_receiver_360 = Obj.magic args in let __array_arg_0_361 = let __anon_362 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_362 "name" (Obj.repr name));
+      ignore (HxAnon.set __anon_362 "opt" (let __nullable_bool_363 = opt in if __nullable_bool_363 == HxRuntime.hx_null then __nullable_bool_363 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_363)));
+      ignore (HxAnon.set __anon_362 "type" (HxEnum.box_if_needed "haxe.macro.ComplexType" hx_type));
+      ignore (HxAnon.set __anon_362 "value" value);
+      ignore (HxAnon.set __anon_362 "meta" (Obj.repr meta));
+      __anon_362
+    ) in HxArray.push __array_receiver_360 __array_arg_0_361
   )) done);
-  let ret = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let body = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let params = Obj.magic (macrosyntaxwirereader_optionalTypeParamDecls (Obj.magic self) ()) in let __anon_351 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_351 "args" (Obj.repr args));
-    ignore (HxAnon.set __anon_351 "ret" (HxEnum.box_if_needed "haxe.macro.ComplexType" ret));
-    ignore (HxAnon.set __anon_351 "expr" body);
-    ignore (HxAnon.set __anon_351 "params" (Obj.repr params));
-    __anon_351
+  let ret = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let body = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let params = Obj.magic (macrosyntaxwirereader_optionalTypeParamDecls (Obj.magic self) ()) in let __anon_364 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_364 "args" (Obj.repr args));
+    ignore (HxAnon.set __anon_364 "ret" (HxEnum.box_if_needed "haxe.macro.ComplexType" ret));
+    ignore (HxAnon.set __anon_364 "expr" body);
+    ignore (HxAnon.set __anon_364 "params" (Obj.repr params));
+    __anon_364
   )
 )
 and macrosyntaxwirereader_optionalTypeParamDecls = fun self () -> (try (
-  ignore (if let __call_receiver_352 = self in macrosyntaxwirereader_absent __call_receiver_352 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let total = let __call_receiver_353 = self in macrosyntaxwirereader_count __call_receiver_353 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+  ignore (if let __call_receiver_365 = self in macrosyntaxwirereader_absent __call_receiver_365 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let total = let __call_receiver_366 = self in macrosyntaxwirereader_count __call_receiver_366 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
     ignore (while !_g < _g1 do ignore ((
-      ignore (let __old_354 = !_g in let __new_355 = HxInt.add __old_354 1 in (
-        ignore (_g := __new_355);
-        __old_354
+      ignore (let __old_367 = !_g in let __new_368 = HxInt.add __old_367 1 in (
+        ignore (_g := __new_368);
+        __old_367
       ));
-      let name = let __call_receiver_356 = self in macrosyntaxwirereader_string __call_receiver_356 () in let constraints = Obj.magic (macrosyntaxwirereader_optionalComplexTypes (Obj.magic self) ()) in let params = Obj.magic (macrosyntaxwirereader_optionalTypeParamDecls (Obj.magic self) ()) in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let defaultType = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let __array_receiver_357 = Obj.magic out in let __array_arg_0_358 = let __anon_359 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_359 "name" (Obj.repr name));
-        ignore (HxAnon.set __anon_359 "constraints" (Obj.repr constraints));
-        ignore (HxAnon.set __anon_359 "params" (Obj.repr params));
-        ignore (HxAnon.set __anon_359 "meta" (Obj.repr meta));
-        ignore (HxAnon.set __anon_359 "defaultType" (HxEnum.box_if_needed "haxe.macro.ComplexType" defaultType));
-        __anon_359
-      ) in HxArray.push __array_receiver_357 __array_arg_0_358
+      let name = let __call_receiver_369 = self in macrosyntaxwirereader_string __call_receiver_369 () in let constraints = Obj.magic (macrosyntaxwirereader_optionalComplexTypes (Obj.magic self) ()) in let params = Obj.magic (macrosyntaxwirereader_optionalTypeParamDecls (Obj.magic self) ()) in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let defaultType = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let __array_receiver_370 = Obj.magic out in let __array_arg_0_371 = let __anon_372 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_372 "name" (Obj.repr name));
+        ignore (HxAnon.set __anon_372 "constraints" (Obj.repr constraints));
+        ignore (HxAnon.set __anon_372 "params" (Obj.repr params));
+        ignore (HxAnon.set __anon_372 "meta" (Obj.repr meta));
+        ignore (HxAnon.set __anon_372 "defaultType" (HxEnum.box_if_needed "haxe.macro.ComplexType" defaultType));
+        __anon_372
+      ) in HxArray.push __array_receiver_370 __array_arg_0_371
     )) done);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_360 -> (Obj.obj __ret_360 : Obj.t HxArray.t) : Obj.t HxArray.t)
-and macrosyntaxwirereader_metadataEntry = fun self () -> let name = let __call_receiver_361 = self in macrosyntaxwirereader_string __call_receiver_361 () in let params = Obj.magic (macrosyntaxwirereader_optionalExprs (Obj.magic self) ()) in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let __anon_362 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_362 "name" (Obj.repr name));
-  ignore (HxAnon.set __anon_362 "params" (Obj.repr params));
-  ignore (HxAnon.set __anon_362 "pos" pos);
-  __anon_362
+  | HxRuntime.Hx_return __ret_373 -> (Obj.obj __ret_373 : Obj.t HxArray.t) : Obj.t HxArray.t)
+and macrosyntaxwirereader_metadataEntry = fun self () -> let name = let __call_receiver_374 = self in macrosyntaxwirereader_string __call_receiver_374 () in let params = Obj.magic (macrosyntaxwirereader_optionalExprs (Obj.magic self) ()) in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let __anon_375 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_375 "name" (Obj.repr name));
+  ignore (HxAnon.set __anon_375 "params" (Obj.repr params));
+  ignore (HxAnon.set __anon_375 "pos" pos);
+  __anon_375
 )
 and macrosyntaxwirereader_optionalMetadata = fun self () -> (try (
-  ignore (if let __call_receiver_363 = self in macrosyntaxwirereader_absent __call_receiver_363 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let total = let __call_receiver_364 = self in macrosyntaxwirereader_count __call_receiver_364 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+  ignore (if let __call_receiver_376 = self in macrosyntaxwirereader_absent __call_receiver_376 () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let total = let __call_receiver_377 = self in macrosyntaxwirereader_count __call_receiver_377 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
     ignore (while !_g < _g1 do ignore ((
-      ignore (let __old_365 = !_g in let __new_366 = HxInt.add __old_365 1 in (
-        ignore (_g := __new_366);
-        __old_365
+      ignore (let __old_378 = !_g in let __new_379 = HxInt.add __old_378 1 in (
+        ignore (_g := __new_379);
+        __old_378
       ));
-      let __array_receiver_367 = Obj.magic out in let __array_arg_0_368 = macrosyntaxwirereader_metadataEntry (Obj.magic self) () in HxArray.push __array_receiver_367 __array_arg_0_368
+      let __array_receiver_380 = Obj.magic out in let __array_arg_0_381 = macrosyntaxwirereader_metadataEntry (Obj.magic self) () in HxArray.push __array_receiver_380 __array_arg_0_381
     )) done);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_369 -> (Obj.obj __ret_369 : Obj.t HxArray.t) : Obj.t HxArray.t)
-and macrosyntaxwirereader_complexType = fun self () -> let name = let __call_receiver_370 = self in macrosyntaxwirereader_string __call_receiver_370 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.complextype) in (
+  | HxRuntime.Hx_return __ret_382 -> (Obj.obj __ret_382 : Obj.t HxArray.t) : Obj.t HxArray.t)
+and macrosyntaxwirereader_complexType = fun self () -> let name = let __call_receiver_383 = self in macrosyntaxwirereader_string __call_receiver_383 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.complextype) in (
   ignore (match name with
-    | "TAnonymous" -> let __assign_373 = Obj.magic (let __enum_arg_374 = Obj.magic (macrosyntaxwirereader_typeFields (Obj.magic self) ()) in Haxe_macro_Expr.TAnonymous (Stdlib.Sys.opaque_identity __enum_arg_374)) in (
-      tempResult := __assign_373;
-      __assign_373
+    | "TAnonymous" -> let __assign_386 = Obj.magic (let __enum_arg_387 = Obj.magic (macrosyntaxwirereader_typeFields (Obj.magic self) ()) in Haxe_macro_Expr.TAnonymous (Stdlib.Sys.opaque_identity __enum_arg_387)) in (
+      tempResult := __assign_386;
+      __assign_386
     )
-    | "TExtend" -> let paths = Obj.magic (macrosyntaxwirereader_typePaths (Obj.magic self) ()) in let fields = Obj.magic (macrosyntaxwirereader_typeFields (Obj.magic self) ()) in let __assign_375 = Obj.magic (let __enum_arg_376 = Obj.magic paths in let __enum_arg_377 = Obj.magic fields in Haxe_macro_Expr.TExtend (Stdlib.Sys.opaque_identity __enum_arg_376, __enum_arg_377)) in (
-      tempResult := __assign_375;
-      __assign_375
+    | "TExtend" -> let paths = Obj.magic (macrosyntaxwirereader_typePaths (Obj.magic self) ()) in let fields = Obj.magic (macrosyntaxwirereader_typeFields (Obj.magic self) ()) in let __assign_388 = Obj.magic (let __enum_arg_389 = Obj.magic paths in let __enum_arg_390 = Obj.magic fields in Haxe_macro_Expr.TExtend (Stdlib.Sys.opaque_identity __enum_arg_389, __enum_arg_390)) in (
+      tempResult := __assign_388;
+      __assign_388
     )
-    | "TFunction" -> let args = Obj.magic (macrosyntaxwirereader_complexTypes (Obj.magic self) ()) in let ret = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_378 = Obj.magic (let __enum_arg_379 = Obj.magic args in let __enum_arg_380 = Obj.magic ret in Haxe_macro_Expr.TFunction (Stdlib.Sys.opaque_identity __enum_arg_379, __enum_arg_380)) in (
-      tempResult := __assign_378;
-      __assign_378
-    )
-    | "TIntersection" -> let __assign_381 = Obj.magic (let __enum_arg_382 = Obj.magic (macrosyntaxwirereader_complexTypes (Obj.magic self) ()) in Haxe_macro_Expr.TIntersection (Stdlib.Sys.opaque_identity __enum_arg_382)) in (
-      tempResult := __assign_381;
-      __assign_381
-    )
-    | "TNamed" -> let typeName = let __call_receiver_383 = self in macrosyntaxwirereader_string __call_receiver_383 () in let t = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_384 = Obj.magic (let __enum_arg_385 = (typeName : string) in let __enum_arg_386 = Obj.magic t in Haxe_macro_Expr.TNamed (Stdlib.Sys.opaque_identity __enum_arg_385, __enum_arg_386)) in (
-      tempResult := __assign_384;
-      __assign_384
-    )
-    | "TOptional" -> let __assign_387 = Obj.magic (let __enum_arg_388 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.TOptional (Stdlib.Sys.opaque_identity __enum_arg_388)) in (
-      tempResult := __assign_387;
-      __assign_387
-    )
-    | "TParent" -> let __assign_389 = Obj.magic (let __enum_arg_390 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.TParent (Stdlib.Sys.opaque_identity __enum_arg_390)) in (
-      tempResult := __assign_389;
-      __assign_389
-    )
-    | "TPath" -> let __assign_391 = Obj.magic (let __enum_arg_392 = macrosyntaxwirereader_typePath (Obj.magic self) () in Haxe_macro_Expr.TPath (Stdlib.Sys.opaque_identity __enum_arg_392)) in (
+    | "TFunction" -> let args = Obj.magic (macrosyntaxwirereader_complexTypes (Obj.magic self) ()) in let ret = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_391 = Obj.magic (let __enum_arg_392 = Obj.magic args in let __enum_arg_393 = Obj.magic ret in Haxe_macro_Expr.TFunction (Stdlib.Sys.opaque_identity __enum_arg_392, __enum_arg_393)) in (
       tempResult := __assign_391;
       __assign_391
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_371 = self in let __call_arg_0_372 = ("unknown type constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_371 __call_arg_0_372)) ["Dynamic"]);
+    | "TIntersection" -> let __assign_394 = Obj.magic (let __enum_arg_395 = Obj.magic (macrosyntaxwirereader_complexTypes (Obj.magic self) ()) in Haxe_macro_Expr.TIntersection (Stdlib.Sys.opaque_identity __enum_arg_395)) in (
+      tempResult := __assign_394;
+      __assign_394
+    )
+    | "TNamed" -> let typeName = let __call_receiver_396 = self in macrosyntaxwirereader_string __call_receiver_396 () in let t = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in let __assign_397 = Obj.magic (let __enum_arg_398 = (typeName : string) in let __enum_arg_399 = Obj.magic t in Haxe_macro_Expr.TNamed (Stdlib.Sys.opaque_identity __enum_arg_398, __enum_arg_399)) in (
+      tempResult := __assign_397;
+      __assign_397
+    )
+    | "TOptional" -> let __assign_400 = Obj.magic (let __enum_arg_401 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.TOptional (Stdlib.Sys.opaque_identity __enum_arg_401)) in (
+      tempResult := __assign_400;
+      __assign_400
+    )
+    | "TParent" -> let __assign_402 = Obj.magic (let __enum_arg_403 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.TParent (Stdlib.Sys.opaque_identity __enum_arg_403)) in (
+      tempResult := __assign_402;
+      __assign_402
+    )
+    | "TPath" -> let __assign_404 = Obj.magic (let __enum_arg_405 = macrosyntaxwirereader_typePath (Obj.magic self) () in Haxe_macro_Expr.TPath (Stdlib.Sys.opaque_identity __enum_arg_405)) in (
+      tempResult := __assign_404;
+      __assign_404
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_384 = self in let __call_arg_0_385 = ("unknown type constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_384 __call_arg_0_385)) ["Dynamic"]);
   !tempResult
 )
 and macrosyntaxwirereader_optionalComplexType = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if let __call_receiver_393 = self in macrosyntaxwirereader_absent __call_receiver_393 () then let __assign_394 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_394;
-    __assign_394
-  ) else let __assign_395 = Obj.magic (Obj.repr (macrosyntaxwirereader_complexType (Obj.magic self) ())) in (
-    tempResult := __assign_395;
-    __assign_395
+  ignore (if let __call_receiver_406 = self in macrosyntaxwirereader_absent __call_receiver_406 () then let __assign_407 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_407;
+    __assign_407
+  ) else let __assign_408 = Obj.magic (Obj.repr (macrosyntaxwirereader_complexType (Obj.magic self) ())) in (
+    tempResult := __assign_408;
+    __assign_408
   ));
   Obj.magic (!tempResult)
 )
-and macrosyntaxwirereader_complexTypes = fun self () -> let total = let __call_receiver_396 = self in macrosyntaxwirereader_count __call_receiver_396 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_complexTypes = fun self () -> let total = let __call_receiver_409 = self in macrosyntaxwirereader_count __call_receiver_409 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_397 = !_g in let __new_398 = HxInt.add __old_397 1 in (
-      ignore (_g := __new_398);
-      __old_397
+    ignore (let __old_410 = !_g in let __new_411 = HxInt.add __old_410 1 in (
+      ignore (_g := __new_411);
+      __old_410
     ));
-    let __array_receiver_399 = Obj.magic out in let __array_arg_0_400 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in HxArray.push __array_receiver_399 __array_arg_0_400
+    let __array_receiver_412 = Obj.magic out in let __array_arg_0_413 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in HxArray.push __array_receiver_412 __array_arg_0_413
   )) done);
   out
 )
 and macrosyntaxwirereader_optionalComplexTypes = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.complextype HxArray.t) in (
-  ignore (if let __call_receiver_401 = self in macrosyntaxwirereader_absent __call_receiver_401 () then let __assign_402 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempResult := __assign_402;
-    __assign_402
-  ) else let __assign_403 = Obj.magic (Obj.magic (macrosyntaxwirereader_complexTypes (Obj.magic self) ())) in (
-    tempResult := __assign_403;
-    __assign_403
+  ignore (if let __call_receiver_414 = self in macrosyntaxwirereader_absent __call_receiver_414 () then let __assign_415 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_415;
+    __assign_415
+  ) else let __assign_416 = Obj.magic (Obj.magic (macrosyntaxwirereader_complexTypes (Obj.magic self) ())) in (
+    tempResult := __assign_416;
+    __assign_416
   ));
   !tempResult
 )
-and macrosyntaxwirereader_typePaths = fun self () -> let total = let __call_receiver_404 = self in macrosyntaxwirereader_count __call_receiver_404 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_typePaths = fun self () -> let total = let __call_receiver_417 = self in macrosyntaxwirereader_count __call_receiver_417 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_405 = !_g in let __new_406 = HxInt.add __old_405 1 in (
-      ignore (_g := __new_406);
-      __old_405
+    ignore (let __old_418 = !_g in let __new_419 = HxInt.add __old_418 1 in (
+      ignore (_g := __new_419);
+      __old_418
     ));
-    let __array_receiver_407 = Obj.magic out in let __array_arg_0_408 = macrosyntaxwirereader_typePath (Obj.magic self) () in HxArray.push __array_receiver_407 __array_arg_0_408
+    let __array_receiver_420 = Obj.magic out in let __array_arg_0_421 = macrosyntaxwirereader_typePath (Obj.magic self) () in HxArray.push __array_receiver_420 __array_arg_0_421
   )) done);
   out
 )
-and macrosyntaxwirereader_typePath = fun self () -> let pack = Obj.magic (macrosyntaxwirereader_strings (Obj.magic self) ()) in let name = let __call_receiver_409 = self in macrosyntaxwirereader_string __call_receiver_409 () in let params = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Haxe_macro_Expr.typeparam HxArray.t) in (
-  ignore (if not (let __call_receiver_410 = self in macrosyntaxwirereader_absent __call_receiver_410 ()) then ignore (let total = let __call_receiver_411 = self in macrosyntaxwirereader_count __call_receiver_411 () in let values = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+and macrosyntaxwirereader_typePath = fun self () -> let pack = Obj.magic (macrosyntaxwirereader_strings (Obj.magic self) ()) in let name = let __call_receiver_422 = self in macrosyntaxwirereader_string __call_receiver_422 () in let params = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Haxe_macro_Expr.typeparam HxArray.t) in (
+  ignore (if not (let __call_receiver_423 = self in macrosyntaxwirereader_absent __call_receiver_423 ()) then ignore (let total = let __call_receiver_424 = self in macrosyntaxwirereader_count __call_receiver_424 () in let values = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
     ignore (while !_g < _g1 do ignore ((
-      ignore (let __old_412 = !_g in let __new_413 = HxInt.add __old_412 1 in (
-        ignore (_g := __new_413);
-        __old_412
+      ignore (let __old_425 = !_g in let __new_426 = HxInt.add __old_425 1 in (
+        ignore (_g := __new_426);
+        __old_425
       ));
-      let __array_receiver_414 = Obj.magic values in let __array_arg_0_415 = Obj.magic (macrosyntaxwirereader_typeParam (Obj.magic self) ()) in HxArray.push __array_receiver_414 __array_arg_0_415
+      let __array_receiver_427 = Obj.magic values in let __array_arg_0_428 = Obj.magic (macrosyntaxwirereader_typeParam (Obj.magic self) ()) in HxArray.push __array_receiver_427 __array_arg_0_428
     )) done);
-    let __assign_416 = Obj.magic (Obj.magic values) in (
-      params := __assign_416;
-      __assign_416
+    let __assign_429 = Obj.magic (Obj.magic values) in (
+      params := __assign_429;
+      __assign_429
     )
   )) else ());
-  let sub = (let __call_receiver_417 = self in macrosyntaxwirereader_optionalString __call_receiver_417 () : string) in let __anon_418 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_418 "pack" (Obj.repr pack));
-    ignore (HxAnon.set __anon_418 "name" (Obj.repr name));
-    ignore (HxAnon.set __anon_418 "params" (Obj.repr (!params)));
-    ignore (HxAnon.set __anon_418 "sub" (Obj.repr sub));
-    __anon_418
+  let sub = (let __call_receiver_430 = self in macrosyntaxwirereader_optionalString __call_receiver_430 () : string) in let __anon_431 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_431 "pack" (Obj.repr pack));
+    ignore (HxAnon.set __anon_431 "name" (Obj.repr name));
+    ignore (HxAnon.set __anon_431 "params" (Obj.repr (!params)));
+    ignore (HxAnon.set __anon_431 "sub" (Obj.repr sub));
+    __anon_431
   )
 )
-and macrosyntaxwirereader_typeParam = fun self () -> let name = let __call_receiver_419 = self in macrosyntaxwirereader_string __call_receiver_419 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.typeparam) in (
+and macrosyntaxwirereader_typeParam = fun self () -> let name = let __call_receiver_432 = self in macrosyntaxwirereader_string __call_receiver_432 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.typeparam) in (
   ignore (match name with
-    | "TPExpr" -> let __assign_422 = Obj.magic (let __enum_arg_423 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.TPExpr (Stdlib.Sys.opaque_identity __enum_arg_423)) in (
-      tempResult := __assign_422;
-      __assign_422
+    | "TPExpr" -> let __assign_435 = Obj.magic (let __enum_arg_436 = macrosyntaxwirereader_expr (Obj.magic self) () in Haxe_macro_Expr.TPExpr (Stdlib.Sys.opaque_identity __enum_arg_436)) in (
+      tempResult := __assign_435;
+      __assign_435
     )
-    | "TPType" -> let __assign_424 = Obj.magic (let __enum_arg_425 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.TPType (Stdlib.Sys.opaque_identity __enum_arg_425)) in (
-      tempResult := __assign_424;
-      __assign_424
+    | "TPType" -> let __assign_437 = Obj.magic (let __enum_arg_438 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.TPType (Stdlib.Sys.opaque_identity __enum_arg_438)) in (
+      tempResult := __assign_437;
+      __assign_437
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_420 = self in let __call_arg_0_421 = ("unknown type parameter constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_420 __call_arg_0_421)) ["Dynamic"]);
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_433 = self in let __call_arg_0_434 = ("unknown type parameter constructor `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_433 __call_arg_0_434)) ["Dynamic"]);
   !tempResult
 )
-and macrosyntaxwirereader_typeFields = fun self () -> let total = let __call_receiver_426 = self in macrosyntaxwirereader_count __call_receiver_426 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
-  ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_427 = !_g in let __new_428 = HxInt.add __old_427 1 in (
-      ignore (_g := __new_428);
-      __old_427
-    ));
-    let name = let __call_receiver_429 = self in macrosyntaxwirereader_string __call_receiver_429 () in let doc = (let __call_receiver_430 = self in macrosyntaxwirereader_optionalString __call_receiver_430 () : string) in let access = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Haxe_macro_Expr.access HxArray.t) in (
-      ignore (if not (let __call_receiver_431 = self in macrosyntaxwirereader_absent __call_receiver_431 ()) then ignore (let accessCount = let __call_receiver_432 = self in macrosyntaxwirereader_count __call_receiver_432 () in let values = Obj.magic (HxArray.create ()) in let _g2 = ref 0 in let _g3 = accessCount in (
-        ignore (while !_g2 < _g3 do ignore ((
-          ignore (let __old_433 = !_g2 in let __new_434 = HxInt.add __old_433 1 in (
-            ignore (_g2 := __new_434);
-            __old_433
-          ));
-          let __array_receiver_435 = Obj.magic values in let __array_arg_0_436 = Obj.magic (macrosyntaxwirereader_accessModifier (Obj.magic self) ()) in HxArray.push __array_receiver_435 __array_arg_0_436
-        )) done);
-        let __assign_437 = Obj.magic (Obj.magic values) in (
-          access := __assign_437;
-          __assign_437
-        )
-      )) else ());
-      let kind = Obj.magic (macrosyntaxwirereader_fieldType (Obj.magic self) ()) in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let __array_receiver_438 = Obj.magic out in let __array_arg_0_439 = let __anon_440 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_440 "name" (Obj.repr name));
-        ignore (HxAnon.set __anon_440 "doc" (Obj.repr doc));
-        ignore (HxAnon.set __anon_440 "access" (Obj.repr (!access)));
-        ignore (HxAnon.set __anon_440 "kind" (HxEnum.box_if_needed "haxe.macro.FieldType" (Obj.repr kind)));
-        ignore (HxAnon.set __anon_440 "pos" pos);
-        ignore (HxAnon.set __anon_440 "meta" (Obj.repr meta));
-        __anon_440
-      ) in HxArray.push __array_receiver_438 __array_arg_0_439
+and macrosyntaxwirereader_field = fun self () -> let name = let __call_receiver_439 = self in macrosyntaxwirereader_string __call_receiver_439 () in let doc = (let __call_receiver_440 = self in macrosyntaxwirereader_optionalString __call_receiver_440 () : string) in let access = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Haxe_macro_Expr.access HxArray.t) in (
+  ignore (if not (let __call_receiver_441 = self in macrosyntaxwirereader_absent __call_receiver_441 ()) then ignore (let accessCount = let __call_receiver_442 = self in macrosyntaxwirereader_count __call_receiver_442 () in let values = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = accessCount in (
+    ignore (while !_g < _g1 do ignore ((
+      ignore (let __old_443 = !_g in let __new_444 = HxInt.add __old_443 1 in (
+        ignore (_g := __new_444);
+        __old_443
+      ));
+      let __array_receiver_445 = Obj.magic values in let __array_arg_0_446 = Obj.magic (macrosyntaxwirereader_accessModifier (Obj.magic self) ()) in HxArray.push __array_receiver_445 __array_arg_0_446
+    )) done);
+    let __assign_447 = Obj.magic (Obj.magic values) in (
+      access := __assign_447;
+      __assign_447
     )
+  )) else ());
+  let kind = Obj.magic (macrosyntaxwirereader_fieldType (Obj.magic self) ()) in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let __anon_448 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_448 "name" (Obj.repr name));
+    ignore (HxAnon.set __anon_448 "doc" (Obj.repr doc));
+    ignore (HxAnon.set __anon_448 "access" (Obj.repr (!access)));
+    ignore (HxAnon.set __anon_448 "kind" (HxEnum.box_if_needed "haxe.macro.FieldType" (Obj.repr kind)));
+    ignore (HxAnon.set __anon_448 "pos" pos);
+    ignore (HxAnon.set __anon_448 "meta" (Obj.repr meta));
+    __anon_448
+  )
+)
+and macrosyntaxwirereader_fields = fun self () -> let total = let __call_receiver_449 = self in macrosyntaxwirereader_count __call_receiver_449 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+  ignore (while !_g < _g1 do ignore ((
+    ignore (let __old_450 = !_g in let __new_451 = HxInt.add __old_450 1 in (
+      ignore (_g := __new_451);
+      __old_450
+    ));
+    let __array_receiver_452 = Obj.magic out in let __array_arg_0_453 = macrosyntaxwirereader_field (Obj.magic self) () in HxArray.push __array_receiver_452 __array_arg_0_453
   )) done);
   out
 )
-and macrosyntaxwirereader_fieldType = fun self () -> let name = let __call_receiver_455 = self in macrosyntaxwirereader_string __call_receiver_455 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.fieldtype) in (
+and macrosyntaxwirereader_typeFields = fun self () -> macrosyntaxwirereader_fields (Obj.magic self) ()
+and macrosyntaxwirereader_fieldType = fun self () -> let name = let __call_receiver_557 = self in macrosyntaxwirereader_string __call_receiver_557 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.fieldtype) in (
   ignore (match name with
-    | "FFun" -> let __assign_458 = Obj.magic (let __enum_arg_459 = macrosyntaxwirereader_functionValue (Obj.magic self) () in Haxe_macro_Expr.FFun (Stdlib.Sys.opaque_identity __enum_arg_459)) in (
-      tempResult := __assign_458;
-      __assign_458
+    | "FFun" -> let __assign_560 = Obj.magic (let __enum_arg_561 = macrosyntaxwirereader_functionValue (Obj.magic self) () in Haxe_macro_Expr.FFun (Stdlib.Sys.opaque_identity __enum_arg_561)) in (
+      tempResult := __assign_560;
+      __assign_560
     )
-    | "FProp" -> let get = let __call_receiver_460 = self in macrosyntaxwirereader_string __call_receiver_460 () in let set = let __call_receiver_461 = self in macrosyntaxwirereader_string __call_receiver_461 () in let t = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let e = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __assign_462 = Obj.magic (let __enum_arg_463 = (get : string) in let __enum_arg_464 = (set : string) in let __enum_arg_465 = t in let __enum_arg_466 = e in Haxe_macro_Expr.FProp (Stdlib.Sys.opaque_identity __enum_arg_463, __enum_arg_464, __enum_arg_465, __enum_arg_466)) in (
-      tempResult := __assign_462;
-      __assign_462
+    | "FProp" -> let get = let __call_receiver_562 = self in macrosyntaxwirereader_string __call_receiver_562 () in let set = let __call_receiver_563 = self in macrosyntaxwirereader_string __call_receiver_563 () in let t = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let e = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __assign_564 = Obj.magic (let __enum_arg_565 = (get : string) in let __enum_arg_566 = (set : string) in let __enum_arg_567 = t in let __enum_arg_568 = e in Haxe_macro_Expr.FProp (Stdlib.Sys.opaque_identity __enum_arg_565, __enum_arg_566, __enum_arg_567, __enum_arg_568)) in (
+      tempResult := __assign_564;
+      __assign_564
     )
-    | "FVar" -> let t = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let e = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __assign_467 = Obj.magic (let __enum_arg_468 = t in let __enum_arg_469 = e in Haxe_macro_Expr.FVar (Stdlib.Sys.opaque_identity __enum_arg_468, __enum_arg_469)) in (
-      tempResult := __assign_467;
-      __assign_467
+    | "FVar" -> let t = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let e = macrosyntaxwirereader_optionalExpr (Obj.magic self) () in let __assign_569 = Obj.magic (let __enum_arg_570 = t in let __enum_arg_571 = e in Haxe_macro_Expr.FVar (Stdlib.Sys.opaque_identity __enum_arg_570, __enum_arg_571)) in (
+      tempResult := __assign_569;
+      __assign_569
     )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_456 = self in let __call_arg_0_457 = ("unknown field type `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_456 __call_arg_0_457)) ["Dynamic"]);
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_558 = self in let __call_arg_0_559 = ("unknown field type `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_558 __call_arg_0_559)) ["Dynamic"]);
   !tempResult
+)
+
+let macrosyntaxwirereader_optionalFields = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
+  ignore (if let __call_receiver_454 = self in macrosyntaxwirereader_absent __call_receiver_454 () then let __assign_455 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_455;
+    __assign_455
+  ) else let __assign_456 = Obj.magic (Obj.magic (macrosyntaxwirereader_fields (Obj.magic self) ())) in (
+    tempResult := __assign_456;
+    __assign_456
+  ));
+  !tempResult
+)
+
+let macrosyntaxwirereader_abstractFlag = fun self () -> let name = let __call_receiver_505 = self in macrosyntaxwirereader_string __call_receiver_505 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.abstractflag) in (
+  ignore (match name with
+    | "AbEnum" -> let __assign_508 = Obj.magic (Haxe_macro_Expr.AbEnum) in (
+      tempResult := __assign_508;
+      __assign_508
+    )
+    | "AbFrom" -> let __assign_509 = Obj.magic (let __enum_arg_510 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.AbFrom (Stdlib.Sys.opaque_identity __enum_arg_510)) in (
+      tempResult := __assign_509;
+      __assign_509
+    )
+    | "AbTo" -> let __assign_511 = Obj.magic (let __enum_arg_512 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.AbTo (Stdlib.Sys.opaque_identity __enum_arg_512)) in (
+      tempResult := __assign_511;
+      __assign_511
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_506 = self in let __call_arg_0_507 = ("unknown abstract flag `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_506 __call_arg_0_507)) ["Dynamic"]);
+  !tempResult
+)
+
+let macrosyntaxwirereader_optionalTypePath = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if let __call_receiver_537 = self in macrosyntaxwirereader_absent __call_receiver_537 () then let __assign_538 = Obj.magic (HxRuntime.hx_null) in (
+    tempResult := __assign_538;
+    __assign_538
+  ) else let __assign_539 = Obj.magic (macrosyntaxwirereader_typePath (Obj.magic self) ()) in (
+    tempResult := __assign_539;
+    __assign_539
+  ));
+  Obj.magic (!tempResult)
+)
+
+let macrosyntaxwirereader_optionalTypePaths = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
+  ignore (if let __call_receiver_540 = self in macrosyntaxwirereader_absent __call_receiver_540 () then let __assign_541 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_541;
+    __assign_541
+  ) else let __assign_542 = Obj.magic (Obj.magic (macrosyntaxwirereader_typePaths (Obj.magic self) ())) in (
+    tempResult := __assign_542;
+    __assign_542
+  ));
+  !tempResult
+)
+
+let macrosyntaxwirereader_typeDefKind = fun self () -> let name = let __call_receiver_467 = self in macrosyntaxwirereader_string __call_receiver_467 () in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Haxe_macro_Expr.typedefkind) in (
+  ignore (match name with
+    | "TDAbstract" -> let tthis = macrosyntaxwirereader_optionalComplexType (Obj.magic self) () in let flags = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Haxe_macro_Expr.abstractflag HxArray.t) in (
+      ignore (if not (let __call_receiver_470 = self in macrosyntaxwirereader_absent __call_receiver_470 ()) then ignore (let total = let __call_receiver_471 = self in macrosyntaxwirereader_count __call_receiver_471 () in let values = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+        ignore (while !_g < _g1 do ignore ((
+          ignore (let __old_472 = !_g in let __new_473 = HxInt.add __old_472 1 in (
+            ignore (_g := __new_473);
+            __old_472
+          ));
+          let __array_receiver_474 = Obj.magic values in let __array_arg_0_475 = Obj.magic (macrosyntaxwirereader_abstractFlag (Obj.magic self) ()) in HxArray.push __array_receiver_474 __array_arg_0_475
+        )) done);
+        let __assign_476 = Obj.magic (Obj.magic values) in (
+          flags := __assign_476;
+          __assign_476
+        )
+      )) else ());
+      let from = Obj.magic (macrosyntaxwirereader_optionalComplexTypes (Obj.magic self) ()) in let hx_to = Obj.magic (macrosyntaxwirereader_optionalComplexTypes (Obj.magic self) ()) in let __assign_477 = Obj.magic (let __enum_arg_478 = tthis in let __enum_arg_479 = Obj.magic (!flags) in let __enum_arg_480 = Obj.magic from in let __enum_arg_481 = Obj.magic hx_to in Haxe_macro_Expr.TDAbstract (Stdlib.Sys.opaque_identity __enum_arg_478, __enum_arg_479, __enum_arg_480, __enum_arg_481)) in (
+        tempResult := __assign_477;
+        __assign_477
+      )
+    )
+    | "TDAlias" -> let __assign_482 = Obj.magic (let __enum_arg_483 = Obj.magic (macrosyntaxwirereader_complexType (Obj.magic self) ()) in Haxe_macro_Expr.TDAlias (Stdlib.Sys.opaque_identity __enum_arg_483)) in (
+      tempResult := __assign_482;
+      __assign_482
+    )
+    | "TDClass" -> let superClass = macrosyntaxwirereader_optionalTypePath (Obj.magic self) () in let interfaces = Obj.magic (macrosyntaxwirereader_optionalTypePaths (Obj.magic self) ()) in let isInterface = let __call_receiver_484 = self in macrosyntaxwirereader_optionalBool __call_receiver_484 () in let isFinal = let __call_receiver_485 = self in macrosyntaxwirereader_optionalBool __call_receiver_485 () in let isAbstract = let __call_receiver_486 = self in macrosyntaxwirereader_optionalBool __call_receiver_486 () in let __assign_487 = Obj.magic (let __enum_arg_488 = superClass in let __enum_arg_489 = Obj.magic interfaces in let __enum_arg_490 = isInterface in let __enum_arg_491 = isFinal in let __enum_arg_492 = isAbstract in Haxe_macro_Expr.TDClass (Stdlib.Sys.opaque_identity __enum_arg_488, __enum_arg_489, __enum_arg_490, __enum_arg_491, __enum_arg_492)) in (
+      tempResult := __assign_487;
+      __assign_487
+    )
+    | "TDEnum" -> let __assign_493 = Obj.magic (Haxe_macro_Expr.TDEnum) in (
+      tempResult := __assign_493;
+      __assign_493
+    )
+    | "TDField" -> let kind = Obj.magic (macrosyntaxwirereader_fieldType (Obj.magic self) ()) in let access = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Haxe_macro_Expr.access HxArray.t) in (
+      ignore (if not (let __call_receiver_494 = self in macrosyntaxwirereader_absent __call_receiver_494 ()) then ignore (let total = let __call_receiver_495 = self in macrosyntaxwirereader_count __call_receiver_495 () in let values = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+        ignore (while !_g < _g1 do ignore ((
+          ignore (let __old_496 = !_g in let __new_497 = HxInt.add __old_496 1 in (
+            ignore (_g := __new_497);
+            __old_496
+          ));
+          let __array_receiver_498 = Obj.magic values in let __array_arg_0_499 = Obj.magic (macrosyntaxwirereader_accessModifier (Obj.magic self) ()) in HxArray.push __array_receiver_498 __array_arg_0_499
+        )) done);
+        let __assign_500 = Obj.magic (Obj.magic values) in (
+          access := __assign_500;
+          __assign_500
+        )
+      )) else ());
+      let __assign_501 = Obj.magic (let __enum_arg_502 = Obj.magic kind in let __enum_arg_503 = Obj.magic (!access) in Haxe_macro_Expr.TDField (Stdlib.Sys.opaque_identity __enum_arg_502, __enum_arg_503)) in (
+        tempResult := __assign_501;
+        __assign_501
+      )
+    )
+    | "TDStructure" -> let __assign_504 = Obj.magic (Haxe_macro_Expr.TDStructure) in (
+      tempResult := __assign_504;
+      __assign_504
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_receiver_468 = self in let __call_arg_0_469 = ("unknown type definition kind `" ^ HxString.toStdString name) ^ "`" in macrosyntaxwirereader_failure __call_receiver_468 __call_arg_0_469)) ["Dynamic"]);
+  !tempResult
+)
+
+let macrosyntaxwirereader_typeDefinition = fun self () -> let pack = Obj.magic (macrosyntaxwirereader_strings (Obj.magic self) ()) in let name = let __call_receiver_462 = self in macrosyntaxwirereader_string __call_receiver_462 () in let doc = (let __call_receiver_463 = self in macrosyntaxwirereader_optionalString __call_receiver_463 () : string) in let pos = macrosyntaxwirereader_position (Obj.magic self) () in let meta = Obj.magic (macrosyntaxwirereader_optionalMetadata (Obj.magic self) ()) in let params = Obj.magic (macrosyntaxwirereader_optionalTypeParamDecls (Obj.magic self) ()) in let isExtern = let __call_receiver_464 = self in macrosyntaxwirereader_optionalBool __call_receiver_464 () in let kind = Obj.magic (macrosyntaxwirereader_typeDefKind (Obj.magic self) ()) in let fields = Obj.magic (macrosyntaxwirereader_typeFields (Obj.magic self) ()) in let __anon_465 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_465 "pack" (Obj.repr pack));
+  ignore (HxAnon.set __anon_465 "name" (Obj.repr name));
+  ignore (HxAnon.set __anon_465 "doc" (Obj.repr doc));
+  ignore (HxAnon.set __anon_465 "pos" pos);
+  ignore (HxAnon.set __anon_465 "meta" (Obj.repr meta));
+  ignore (HxAnon.set __anon_465 "params" (Obj.repr params));
+  ignore (HxAnon.set __anon_465 "isExtern" (let __nullable_bool_466 = isExtern in if __nullable_bool_466 == HxRuntime.hx_null then __nullable_bool_466 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_466)));
+  ignore (HxAnon.set __anon_465 "kind" (HxEnum.box_if_needed "haxe.macro.TypeDefKind" (Obj.repr kind)));
+  ignore (HxAnon.set __anon_465 "fields" (Obj.repr fields));
+  __anon_465
+)
+
+let macrosyntaxwirereader_typeDefinitions = fun self () -> let total = let __call_receiver_457 = self in macrosyntaxwirereader_count __call_receiver_457 () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
+  ignore (while !_g < _g1 do ignore ((
+    ignore (let __old_458 = !_g in let __new_459 = HxInt.add __old_458 1 in (
+      ignore (_g := __new_459);
+      __old_458
+    ));
+    let __array_receiver_460 = Obj.magic out in let __array_arg_0_461 = macrosyntaxwirereader_typeDefinition (Obj.magic self) () in HxArray.push __array_receiver_460 __array_arg_0_461
+  )) done);
+  out
 )
 
 (* Generated by reflaxe.ocaml (WIP) *)
@@ -1598,7 +1972,7 @@ let encodeResult = fun result -> let writer = Obj.magic (macrosyntaxwirewriter_c
   macrosyntaxwirewriter_toString (Obj.magic writer) ()
 )
 
-let encodeFailure = fun (message : string) -> (let writer = Obj.magic (macrosyntaxwirewriter_create ("hxhx-macro-syntax.v1" : string) ("E" : string)) in let tempString = ref (HxString.hx_null_string : string) in (
+let encodeFailure = fun message position -> let writer = Obj.magic (macrosyntaxwirewriter_create ("hxhx-macro-syntax.v1" : string) ("E" : string)) in let tempString = ref (HxString.hx_null_string : string) in (
   ignore (if message == HxString.hx_null_string then let __assign_11 = ("macro failed without a message" : string) in (
     tempString := __assign_11;
     __assign_11
@@ -1607,17 +1981,63 @@ let encodeFailure = fun (message : string) -> (let writer = Obj.magic (macrosynt
     __assign_12
   ));
   ignore (macrosyntaxwirewriter_string (Obj.magic writer) (!tempString : string));
+  ignore (macrosyntaxwirewriter_optionalPosition (Obj.magic writer) position);
   macrosyntaxwirewriter_toString (Obj.magic writer) ()
-) : string)
+)
 
 let isFailure = fun (payload : string) -> (payload != HxString.hx_null_string && (let __call_arg_0_13 = payload in let __call_arg_1_14 = "hxhx-macro-syntax.v1" ^ "\nE" in StringTools.startsWith __call_arg_0_13 __call_arg_1_14) : bool)
 
-let decodeFailure = fun (payload : string) -> (let reader = macrosyntaxwirereader_create ("hxhx-macro-syntax.v1" : string) (payload : string) ("E" : string) in let message = (let __call_receiver_15 = reader in macrosyntaxwirereader_string __call_receiver_15 () : string) in (
+let decodeFailureDetails = fun payload -> let reader = macrosyntaxwirereader_create ("hxhx-macro-syntax.v1" : string) (payload : string) ("E" : string) in let message = (let __call_receiver_15 = reader in macrosyntaxwirereader_string __call_receiver_15 () : string) in let position = macrosyntaxwirereader_optionalPosition (Obj.magic reader) () in (
   ignore (let __call_receiver_16 = reader in macrosyntaxwirereader_finish __call_receiver_16 ());
-  message
-) : string)
+  let __anon_17 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_17 "message" (Obj.repr message));
+    ignore (HxAnon.set __anon_17 "position" position);
+    __anon_17
+  )
+)
+
+let decodeFailure = fun (payload : string) -> (Obj.obj (HxAnon.get (decodeFailureDetails (payload : string)) "message") : string)
 
 let decodeResult = fun payload -> let reader = macrosyntaxwirereader_create ("hxhx-macro-syntax.v1" : string) (payload : string) ("R" : string) in let result = macrosyntaxwirereader_expr (Obj.magic reader) () in (
-  ignore (let __call_receiver_17 = reader in macrosyntaxwirereader_finish __call_receiver_17 ());
+  ignore (let __call_receiver_18 = reader in macrosyntaxwirereader_finish __call_receiver_18 ());
   result
+)
+
+let encodeInitResult = fun (value : string) -> (let writer = Obj.magic (macrosyntaxwirewriter_create ("hxhx-macro-syntax.v1" : string) ("I" : string)) in let tempString = ref (HxString.hx_null_string : string) in (
+  ignore (if value == HxString.hx_null_string then let __assign_19 = ("" : string) in (
+    tempString := __assign_19;
+    __assign_19
+  ) else let __assign_20 = (value : string) in (
+    tempString := __assign_20;
+    __assign_20
+  ));
+  ignore (macrosyntaxwirewriter_string (Obj.magic writer) (!tempString : string));
+  macrosyntaxwirewriter_toString (Obj.magic writer) ()
+) : string)
+
+let decodeInitResult = fun (payload : string) -> (let reader = macrosyntaxwirereader_create ("hxhx-macro-syntax.v1" : string) (payload : string) ("I" : string) in let value = (let __call_receiver_21 = reader in macrosyntaxwirereader_string __call_receiver_21 () : string) in (
+  ignore (let __call_receiver_22 = reader in macrosyntaxwirereader_finish __call_receiver_22 ());
+  value
+) : string)
+
+let encodeHookCall = fun (kind : string) (id : int) -> (let writer = Obj.magic (macrosyntaxwirewriter_create ("hxhx-macro-syntax.v1" : string) ("H" : string)) in let tempString = ref (HxString.hx_null_string : string) in (
+  ignore (if kind == HxString.hx_null_string then let __assign_23 = ("" : string) in (
+    tempString := __assign_23;
+    __assign_23
+  ) else let __assign_24 = (kind : string) in (
+    tempString := __assign_24;
+    __assign_24
+  ));
+  ignore (macrosyntaxwirewriter_string (Obj.magic writer) (!tempString : string));
+  ignore (macrosyntaxwirewriter_int (Obj.magic writer) id);
+  macrosyntaxwirewriter_toString (Obj.magic writer) ()
+) : string)
+
+let decodeHookCall = fun payload -> let reader = macrosyntaxwirereader_create ("hxhx-macro-syntax.v1" : string) (payload : string) ("H" : string) in let kind = (let __call_receiver_25 = reader in macrosyntaxwirereader_string __call_receiver_25 () : string) in let id = let __call_receiver_26 = reader in macrosyntaxwirereader_int __call_receiver_26 () in (
+  ignore (let __call_receiver_27 = reader in macrosyntaxwirereader_finish __call_receiver_27 ());
+  let __anonymous_value_28 = HxAnon.create () in (
+    let __anonymous_field_value_29 = kind in ignore (HxAnon.set __anonymous_value_28 "kind" (Obj.repr __anonymous_field_value_29));
+    let __anonymous_field_value_30 = id in ignore (HxAnon.set __anonymous_value_28 "id" (Obj.repr __anonymous_field_value_30));
+    __anonymous_value_28
+  )
 )

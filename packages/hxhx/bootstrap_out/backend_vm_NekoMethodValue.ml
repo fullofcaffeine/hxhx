@@ -34,7 +34,7 @@ let render = fun context expression emit -> (try let tempMaybeTypedBackendMethod
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -49,7 +49,7 @@ let render = fun context expression emit -> (try let tempMaybeTypedBackendMethod
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -79,7 +79,7 @@ let render = fun context expression emit -> (try let tempMaybeTypedBackendMethod
         | HxExpr.EField (__enum_param_11, _) -> __enum_param_11
         | _ -> failwith "Unexpected enum parameter") in let _g1 = (match expression with
         | HxExpr.EField (_, __enum_param_12) -> __enum_param_12
-        | _ -> failwith "Unexpected enum parameter" : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in let __assign_13 = Obj.magic (Backend_vm_NekoFieldCall.bind (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (emit (Obj.magic receiver) : string) (name : string) : string) in (
+        | _ -> failwith "Unexpected enum parameter" : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in let __assign_13 = Obj.magic (Backend_vm_NekoFieldCall.bind (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (let __typed_function_14 = emit in let __typed_argument_15 = Obj.magic receiver in (let __callable_raw_16 = Obj.repr __typed_function_14 in if Obj.is_block __callable_raw_16 && (Obj.tag __callable_raw_16 = Obj.closure_tag || Obj.tag __callable_raw_16 = Obj.infix_tag) then __typed_function_14 else invalid_arg "Cannot call null") __typed_argument_15 : string) (name : string) : string) in (
         tempResult := __assign_13;
         __assign_13
       ) else HxType.hx_throw_typed_rtti (Obj.repr "Neko method value lost its exact receiver selection") ["Dynamic"]);
@@ -87,4 +87,4 @@ let render = fun context expression emit -> (try let tempMaybeTypedBackendMethod
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_14 -> (Obj.obj __ret_14 : string) : string)
+  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : string) : string)

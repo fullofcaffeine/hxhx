@@ -13,97 +13,125 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "hxhx.St
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.Stage3ExprMacroPass" } : t)
 
-let prepare = fun resolved openLoader -> let index = Obj.magic (TyperIndex.buildHeaders (Obj.magic resolved)) in let loader = Obj.magic (openLoader (Obj.magic index)) in (
+let prepare = fun resolved openLoader -> let index = Obj.magic (TyperIndex.buildHeaders (Obj.magic resolved)) in let loader = Obj.magic (let __typed_function_1 = openLoader in let __typed_argument_2 = Obj.magic index in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2) in (
   ignore ((Obj.magic loader : ModuleLoader.t).markResolvedAlready (Obj.magic loader) (Obj.magic resolved));
-  let __anon_1 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_1 "index" (Obj.repr index));
-    ignore (HxAnon.set __anon_1 "loader" (Obj.repr loader));
-    __anon_1
+  let __anon_4 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_4 "index" (Obj.repr index));
+    ignore (HxAnon.set __anon_4 "loader" (Obj.repr loader));
+    __anon_4
   )
 )
 
-let expand = fun resolved setup session allowlist openLoader -> (try let index = ref (Obj.magic (Obj.obj (HxAnon.get setup "index"))) in let loader = ref (Obj.magic (Obj.obj (HxAnon.get setup "loader"))) in let modules = Obj.magic (let __array_receiver_2 = Obj.magic resolved in HxArray.copy __array_receiver_2) in let unexecuted = Obj.magic (HxArray.create ()) in let lexicalGaps = Obj.magic (HxArray.create ()) in let expandedCount = ref 0 in (
-  ignore (if session == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_3 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_3 "modules" (Obj.repr modules));
-    ignore (HxAnon.set __anon_3 "discovered" (Obj.repr (let __arr_4 = HxArray.create () in __arr_4)));
-    ignore (HxAnon.set __anon_3 "index" (Obj.repr (!index)));
-    ignore (HxAnon.set __anon_3 "loader" (Obj.repr (!loader)));
-    ignore (HxAnon.set __anon_3 "expandedCount" (Obj.repr 0));
-    ignore (HxAnon.set __anon_3 "unexecuted" (Obj.repr unexecuted));
-    ignore (HxAnon.set __anon_3 "lexicalGaps" (Obj.repr lexicalGaps));
-    __anon_3
+let expand = fun resolved setup session allowlist openLoader -> (try let index = ref (Obj.magic (Obj.obj (HxAnon.get setup "index"))) in let loader = ref (Obj.magic (Obj.obj (HxAnon.get setup "loader"))) in let modules = Obj.magic (let __array_receiver_5 = Obj.magic resolved in HxArray.copy __array_receiver_5) in let unexecuted = Obj.magic (HxArray.create ()) in let lexicalGaps = Obj.magic (HxArray.create ()) in let expandedCount = ref 0 in (
+  ignore (if session == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_6 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_6 "modules" (Obj.repr modules));
+    ignore (HxAnon.set __anon_6 "discovered" (Obj.repr (let __arr_7 = HxArray.create () in __arr_7)));
+    ignore (HxAnon.set __anon_6 "index" (Obj.repr (!index)));
+    ignore (HxAnon.set __anon_6 "loader" (Obj.repr (!loader)));
+    ignore (HxAnon.set __anon_6 "expandedCount" (Obj.repr 0));
+    ignore (HxAnon.set __anon_6 "unexecuted" (Obj.repr unexecuted));
+    ignore (HxAnon.set __anon_6 "lexicalGaps" (Obj.repr lexicalGaps));
+    __anon_6
   )))) else ());
-  let work = ref (Obj.magic (let __array_receiver_5 = Obj.magic modules in HxArray.copy __array_receiver_5)) in let offset = ref 0 in (
-    ignore (while HxArray.length (!work) > 0 do ignore (let pass = Hxhx_ExprMacroExpander.expandResolvedModules (Obj.magic (!work)) session (Obj.magic allowlist) (let __anon_6 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_6 "index" (Obj.repr (!index)));
-      ignore (HxAnon.set __anon_6 "loader" (Obj.repr (!loader)));
-      __anon_6
+  ignore (Hxhx_macro_MacroState.clearDefinedModules ());
+  ignore (Hxhx_macro_MacroState.clearContextRequests ());
+  let definedCount = ref 0 in let work = ref (Obj.magic (let __array_receiver_8 = Obj.magic modules in HxArray.copy __array_receiver_8)) in let offset = ref 0 in (
+    ignore (while HxArray.length (!work) > 0 do ignore (let pass = Hxhx_ExprMacroExpander.expandResolvedModules (Obj.magic (!work)) session (Obj.magic allowlist) (let __anon_9 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_9 "index" (Obj.repr (!index)));
+      ignore (HxAnon.set __anon_9 "loader" (Obj.repr (!loader)));
+      __anon_9
     )) in let _g = ref 0 in let _g1 = HxArray.length (Obj.obj (HxAnon.get pass "modules")) in (
-      ignore (while !_g < _g1 do ignore (let position = let __old_7 = !_g in let __new_8 = HxInt.add __old_7 1 in (
-        ignore (_g := __new_8);
-        __old_7
-      ) in let __assign_9 = Obj.magic (let __array_read_receiver_10 = Obj.obj (HxAnon.get pass "modules") in let __array_read_index_11 = position in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11) in HxArray.set (Obj.magic modules) (HxInt.add (!offset) position) __assign_9) done);
+      ignore (while !_g < _g1 do ignore (let position = let __old_10 = !_g in let __new_11 = HxInt.add __old_10 1 in (
+        ignore (_g := __new_11);
+        __old_10
+      ) in let __assign_12 = Obj.magic (let __array_read_receiver_13 = Obj.obj (HxAnon.get pass "modules") in let __array_read_index_14 = position in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14) in HxArray.set (Obj.magic modules) (HxInt.add (!offset) position) __assign_12) done);
       ignore (expandedCount := HxInt.add (!expandedCount) (Obj.obj (HxAnon.get pass "expandedCount")));
       let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get pass "unexecuted")) in (
-        ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_12 = _g1 in let __array_read_index_13 = !_g in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13 in (
-          ignore (let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
-            ignore (_g := __new_15);
-            __new_15
+        ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_15 = _g1 in let __array_read_index_16 = !_g in HxArray.get (Obj.magic __array_read_receiver_15) __array_read_index_16 in (
+          ignore (let __old_17 = !_g in let __new_18 = HxInt.add __old_17 1 in (
+            ignore (_g := __new_18);
+            __new_18
           ));
-          let __array_receiver_16 = Obj.magic unexecuted in let __array_arg_0_17 = entry in HxArray.push __array_receiver_16 __array_arg_0_17
+          let __array_receiver_19 = Obj.magic unexecuted in let __array_arg_0_20 = entry in HxArray.push __array_receiver_19 __array_arg_0_20
         )) done);
         let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get pass "lexicalGaps")) in (
-          ignore (while !_g < HxArray.length _g1 do ignore (let gap = let __array_read_receiver_18 = _g1 in let __array_read_index_19 = !_g in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19 in (
-            ignore (let __old_20 = !_g in let __new_21 = HxInt.add __old_20 1 in (
-              ignore (_g := __new_21);
-              __new_21
+          ignore (while !_g < HxArray.length _g1 do ignore (let gap = let __array_read_receiver_21 = _g1 in let __array_read_index_22 = !_g in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22 in (
+            ignore (let __old_23 = !_g in let __new_24 = HxInt.add __old_23 1 in (
+              ignore (_g := __new_24);
+              __new_24
             ));
-            let __array_receiver_22 = Obj.magic lexicalGaps in let __array_arg_0_23 = gap in HxArray.push __array_receiver_22 __array_arg_0_23
+            let __array_receiver_25 = Obj.magic lexicalGaps in let __array_arg_0_26 = gap in HxArray.push __array_receiver_25 __array_arg_0_26
           )) done);
-          ignore (let __assign_24 = HxArray.length modules in (
-            offset := __assign_24;
-            __assign_24
+          ignore (let __assign_27 = HxArray.length modules in (
+            offset := __assign_27;
+            __assign_27
           ));
-          ignore (let __assign_25 = Obj.magic (let __obj_26 = !loader in (Obj.magic __obj_26 : ModuleLoader.t).drainNewModules (Obj.magic __obj_26) ()) in (
-            work := __assign_25;
-            __assign_25
+          ignore (let __assign_28 = Obj.magic (let __obj_29 = !loader in (Obj.magic __obj_29 : ModuleLoader.t).drainNewModules (Obj.magic __obj_29) ()) in (
+            work := __assign_28;
+            __assign_28
           ));
-          let _g = ref 0 in while !_g < HxArray.length (!work) do ignore (let hx_module = Obj.magic (let __array_read_receiver_27 = !work in let __array_read_index_28 = !_g in HxArray.get (Obj.magic __array_read_receiver_27) __array_read_index_28) in (
-            ignore (let __old_29 = !_g in let __new_30 = HxInt.add __old_29 1 in (
-              ignore (_g := __new_30);
-              __new_30
-            ));
-            let __array_receiver_31 = Obj.magic modules in let __array_arg_0_32 = Obj.magic hx_module in HxArray.push __array_receiver_31 __array_arg_0_32
-          )) done
+          let _g = ref 0 in (
+            ignore (while !_g < HxArray.length (!work) do ignore (let hx_module = Obj.magic (let __array_read_receiver_30 = !work in let __array_read_index_31 = !_g in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31) in (
+              ignore (let __old_32 = !_g in let __new_33 = HxInt.add __old_32 1 in (
+                ignore (_g := __new_33);
+                __new_33
+              ));
+              let __array_receiver_34 = Obj.magic modules in let __array_arg_0_35 = Obj.magic hx_module in HxArray.push __array_receiver_34 __array_arg_0_35
+            )) done);
+            let _g = ref 0 in let _g1 = Obj.magic (Hxhx_macro_MacroState.drainDefinedModules ()) in while !_g < HxArray.length _g1 do ignore (let hx_module = Obj.magic (let __array_read_receiver_36 = _g1 in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
+              ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
+                ignore (_g := __new_39);
+                __new_39
+              ));
+              let path = (ResolvedModule.getModulePath (Obj.magic hx_module) : string) in let _g2 = ref 0 in (
+                ignore (while !_g2 < HxArray.length modules do ignore (let existing = Obj.magic (let __array_read_receiver_40 = modules in let __array_read_index_41 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41) in (
+                  ignore (let __old_42 = !_g2 in let __new_43 = HxInt.add __old_42 1 in (
+                    ignore (_g2 := __new_43);
+                    __new_43
+                  ));
+                  if let __string_eq_left_44 = ResolvedModule.getModulePath (Obj.magic existing) in let __string_eq_right_45 = path in HxString.equals __string_eq_left_44 __string_eq_right_45 then HxType.hx_throw_typed_rtti (Obj.repr (("a macro defined module `" ^ HxString.toStdString path) ^ "`, which already exists; adding types to an existing module is not supported yet")) ["Dynamic"] else ()
+                )) done);
+                let registered = Obj.magic (TyperIndex.getRegisteredModule (Obj.magic (!index)) (path : string)) in (
+                  ignore (if registered != Obj.magic (HxRuntime.hx_null) && Obj.repr registered != Obj.repr hx_module then HxType.hx_throw_typed_rtti (Obj.repr (("a macro defined module `" ^ HxString.toStdString path) ^ "`, which already exists; adding types to an existing module is not supported yet")) ["Dynamic"] else ());
+                  ignore (let __array_receiver_46 = Obj.magic (!work) in let __array_arg_0_47 = Obj.magic hx_module in HxArray.push __array_receiver_46 __array_arg_0_47);
+                  ignore (let __array_receiver_48 = Obj.magic modules in let __array_arg_0_49 = Obj.magic hx_module in HxArray.push __array_receiver_48 __array_arg_0_49);
+                  let __old_50 = !definedCount in let __new_51 = HxInt.add __old_50 1 in (
+                    ignore (definedCount := __new_51);
+                    __old_50
+                  )
+                )
+              )
+            )) done
+          )
         )
       )
     )) done);
-    ignore (if !expandedCount > 0 then ignore ((
-      ignore (let __assign_33 = Obj.magic (TyperIndex.buildHeaders (Obj.magic modules)) in (
-        index := __assign_33;
-        __assign_33
+    ignore (if !expandedCount > 0 || !definedCount > 0 then ignore ((
+      ignore (let __assign_52 = Obj.magic (TyperIndex.buildHeaders (Obj.magic modules)) in (
+        index := __assign_52;
+        __assign_52
       ));
-      let rebuilt = Obj.magic (openLoader (Obj.magic (!index))) in (
+      let rebuilt = Obj.magic (let __typed_function_53 = openLoader in let __typed_argument_54 = Obj.magic (!index) in (let __callable_raw_55 = Obj.repr __typed_function_53 in if Obj.is_block __callable_raw_55 && (Obj.tag __callable_raw_55 = Obj.closure_tag || Obj.tag __callable_raw_55 = Obj.infix_tag) then __typed_function_53 else invalid_arg "Cannot call null") __typed_argument_54) in (
         ignore ((Obj.magic rebuilt : ModuleLoader.t).inheritTypeNotFoundAttempts (Obj.magic rebuilt) (Obj.magic (!loader)));
         ignore ((Obj.magic rebuilt : ModuleLoader.t).markResolvedAlready (Obj.magic rebuilt) (Obj.magic modules));
-        let __assign_34 = Obj.magic rebuilt in (
-          loader := __assign_34;
-          __assign_34
+        let __assign_56 = Obj.magic rebuilt in (
+          loader := __assign_56;
+          __assign_56
         )
       )
     )) else ());
-    let __anon_35 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_35 "modules" (Obj.repr modules));
-      ignore (HxAnon.set __anon_35 "discovered" (Obj.repr (let __array_receiver_36 = Obj.magic modules in let __array_arg_0_37 = HxArray.length resolved in HxArray.slice_default __array_receiver_36 __array_arg_0_37)));
-      ignore (HxAnon.set __anon_35 "index" (Obj.repr (!index)));
-      ignore (HxAnon.set __anon_35 "loader" (Obj.repr (!loader)));
-      ignore (HxAnon.set __anon_35 "expandedCount" (Obj.repr (!expandedCount)));
-      ignore (HxAnon.set __anon_35 "unexecuted" (Obj.repr unexecuted));
-      ignore (HxAnon.set __anon_35 "lexicalGaps" (Obj.repr lexicalGaps));
-      __anon_35
+    let __anon_57 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_57 "modules" (Obj.repr modules));
+      ignore (HxAnon.set __anon_57 "discovered" (Obj.repr (let __array_receiver_58 = Obj.magic modules in let __array_arg_0_59 = HxArray.length resolved in HxArray.slice_default __array_receiver_58 __array_arg_0_59)));
+      ignore (HxAnon.set __anon_57 "index" (Obj.repr (!index)));
+      ignore (HxAnon.set __anon_57 "loader" (Obj.repr (!loader)));
+      ignore (HxAnon.set __anon_57 "expandedCount" (Obj.repr (!expandedCount)));
+      ignore (HxAnon.set __anon_57 "unexecuted" (Obj.repr unexecuted));
+      ignore (HxAnon.set __anon_57 "lexicalGaps" (Obj.repr lexicalGaps));
+      __anon_57
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_38 -> (Obj.obj __ret_38 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_60 -> (Obj.obj __ret_60 : Obj.t) : Obj.t)
 
 let run = fun resolved session allowlist openLoader -> expand (Obj.magic resolved) (prepare (Obj.magic resolved) openLoader) session (Obj.magic allowlist) openLoader

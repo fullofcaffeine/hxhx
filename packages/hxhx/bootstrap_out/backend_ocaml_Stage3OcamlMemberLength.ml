@@ -43,25 +43,25 @@ let lower = fun hx_type receiver quote -> (try let kind = classify (Obj.magic hx
       | _ -> failwith "Non-exhaustive switch");
     let read = !tempString in (
       ignore (if not (admitsNull (Obj.magic hx_type)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (((HxString.toStdString read ^ " (") ^ HxString.toStdString receiver) ^ ")"))) else ());
-      let __string_part_11 = "(let __hx_length_receiver = (" in let __string_part_12 = HxString.toStdString receiver in let __string_part_13 = ") in if HxRuntime.is_null (Obj.repr __hx_length_receiver) then HxRuntime.hx_throw_typed (Obj.repr " in let __string_part_14 = HxString.toStdString (let __call_callee_9 = quote in let __call_arg_0_10 = "Null Access" in __call_callee_9 __call_arg_0_10) in let __string_part_15 = ") [\"String\"; \"Dynamic\"] else " in let __string_part_16 = HxString.toStdString read in let __string_part_17 = " (__hx_length_receiver))" in (((((__string_part_11 ^ __string_part_12) ^ __string_part_13) ^ __string_part_14) ^ __string_part_15) ^ __string_part_16) ^ __string_part_17
+      let __string_part_12 = "(let __hx_length_receiver = (" in let __string_part_13 = HxString.toStdString receiver in let __string_part_14 = ") in if HxRuntime.is_null (Obj.repr __hx_length_receiver) then HxRuntime.hx_throw_typed (Obj.repr " in let __string_part_15 = HxString.toStdString (let __call_callee_9 = quote in let __call_arg_0_11 = "Null Access" in (let __callable_raw_10 = Obj.repr __call_callee_9 in if Obj.is_block __callable_raw_10 && (Obj.tag __callable_raw_10 = Obj.closure_tag || Obj.tag __callable_raw_10 = Obj.infix_tag) then __call_callee_9 else invalid_arg "Cannot call null") __call_arg_0_11) in let __string_part_16 = ") [\"String\"; \"Dynamic\"] else " in let __string_part_17 = HxString.toStdString read in let __string_part_18 = " (__hx_length_receiver))" in (((((__string_part_12 ^ __string_part_13) ^ __string_part_14) ^ __string_part_15) ^ __string_part_16) ^ __string_part_17) ^ __string_part_18
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : string) : string)
+  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : string) : string)
 
 let rejectDynamicLookup = fun hx_type field -> ignore (try ignore (let kind = classify (Obj.magic hx_type) in (
   ignore (if kind == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (match let __enum_idx_21 = kind in if __enum_idx_21 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_21 with
+    ignore (match let __enum_idx_22 = kind in if __enum_idx_22 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_22 with
       | StringValue -> 0
       | ArrayValue -> 1 with
-      | 0 -> let __assign_19 = "String" in (
-        tempString := __assign_19;
-        __assign_19
-      )
-      | 1 -> let __assign_20 = "Array" in (
+      | 0 -> let __assign_20 = "String" in (
         tempString := __assign_20;
         __assign_20
+      )
+      | 1 -> let __assign_21 = "Array" in (
+        tempString := __assign_21;
+        __assign_21
       )
       | _ -> failwith "Non-exhaustive switch");
     let receiver = !tempString in HxType.hx_throw_typed_rtti (Obj.repr (((("stage3 emitter: member `" ^ HxString.toStdString field) ^ "` on a ") ^ HxString.toStdString receiver) ^ " receiver has no native lowering; a dynamic field lookup would return null")) ["Dynamic"]

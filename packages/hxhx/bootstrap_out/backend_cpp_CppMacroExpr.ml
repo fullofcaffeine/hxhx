@@ -447,7 +447,7 @@ let quoteString = fun (value : string) -> (let tempString = ref (HxString.hx_nul
 
 let macroEnum = fun name params -> (try (
   ignore (if params == Obj.magic (HxRuntime.hx_null) || HxArray.length params = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_146 = "__hxhx_macro_enum(" in let __string_part_147 = HxString.toStdString (let __call_arg_0_145 = name in quoteString __call_arg_0_145) in let __string_part_148 = ")" in (__string_part_146 ^ __string_part_147) ^ __string_part_148))) else ());
-  let __string_part_150 = "__hxhx_macro_enum(" in let __string_part_151 = HxString.toStdString (let __call_arg_0_149 = name in quoteString __call_arg_0_149) in let __string_part_152 = ", std::vector<__HxMacroExpr>{" in let __string_part_153 = HxString.toStdString (HxArray.join params ", " (fun x -> x)) in let __string_part_154 = "})" in (((__string_part_150 ^ __string_part_151) ^ __string_part_152) ^ __string_part_153) ^ __string_part_154
+  let __string_part_150 = "__hxhx_macro_enum(" in let __string_part_151 = HxString.toStdString (let __call_arg_0_149 = name in quoteString __call_arg_0_149) in let __string_part_152 = ", std::vector<__HxMacroExpr>{" in let __string_part_153 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_154 = "})" in (((__string_part_150 ^ __string_part_151) ^ __string_part_152) ^ __string_part_153) ^ __string_part_154
 ) with
   | HxRuntime.Hx_return __ret_155 -> (Obj.obj __ret_155 : string) : string)
 
@@ -503,8 +503,9 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_298
       )
     )
-    | HxExpr.EString _p0 -> (
+    | HxExpr.EString (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_299 = "EString" in (
         tempResult := __assign_299;
         __assign_299
@@ -596,10 +597,11 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_326
       )
     )
-    | HxExpr.ESwitch (_p0, _p1, _p2) -> (
+    | HxExpr.ESwitch (_p0, _p1, _p2, _p3) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
+      ignore _p3;
       let __assign_327 = "ESwitch" in (
         tempResult := __assign_327;
         __assign_327
@@ -876,16 +878,19 @@ and macroExprDef = fun expr -> let tempResult = ref (HxString.hx_null_string : s
       tempResult := __assign_170;
       __assign_170
     )
-    | HxExpr.EString _p0 -> let _g = (_p0 : string) in let value = (_g : string) in let __assign_175 = (macroEnum ("EConst" : string) (Obj.magic (let __represented_array_176 = HxArray.create () in let __represented_array_element_0_177 = macroEnum ("CString" : string) (Obj.magic (let __arr_178 = HxArray.create () in (
-      ignore (HxArray.push __arr_178 (let __call_arg_0_179 = value in macroString __call_arg_0_179));
-      ignore (HxArray.push __arr_178 (macroEnum ("DoubleQuotes" : string) (Obj.magic (let __arr_180 = HxArray.create () in __arr_180))));
-      __arr_178
-    ))) in (
-      ignore (HxArray.push __represented_array_176 __represented_array_element_0_177);
-      __represented_array_176
-    ))) : string) in (
-      tempResult := __assign_175;
-      __assign_175
+    | HxExpr.EString (_p0, _p1) -> let _g = (_p0 : string) in (
+      ignore _p1;
+      let value = (_g : string) in let __assign_175 = (macroEnum ("EConst" : string) (Obj.magic (let __represented_array_176 = HxArray.create () in let __represented_array_element_0_177 = macroEnum ("CString" : string) (Obj.magic (let __arr_178 = HxArray.create () in (
+        ignore (HxArray.push __arr_178 (let __call_arg_0_179 = value in macroString __call_arg_0_179));
+        ignore (HxArray.push __arr_178 (macroEnum ("DoubleQuotes" : string) (Obj.magic (let __arr_180 = HxArray.create () in __arr_180))));
+        __arr_178
+      ))) in (
+        ignore (HxArray.push __represented_array_176 __represented_array_element_0_177);
+        __represented_array_176
+      ))) : string) in (
+        tempResult := __assign_175;
+        __assign_175
+      )
     )
     | HxExpr.EInt _p0 -> let _g = _p0 in let value = _g in let __assign_181 = (macroEnum ("EConst" : string) (Obj.magic (let __represented_array_182 = HxArray.create () in let __represented_array_element_0_183 = macroEnum ("CInt" : string) (Obj.magic (let __arr_184 = HxArray.create () in (
       ignore (HxArray.push __arr_184 (let __call_arg_0_185 = string_of_int value in macroString __call_arg_0_185));

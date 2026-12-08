@@ -10,56 +10,56 @@ let carrier = fun invocation__local identity__local -> let __enum_arg_2 = Obj.ma
   __arr_1
 )) in Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple (Stdlib.Sys.opaque_identity __enum_arg_2)
 
-let origin = fun value identity__local fresh -> let name = let __call_callee_3 = fresh in let __call_arg_0_4 = "callable_origin" in __call_callee_3 __call_arg_0_4 in let local = let __enum_arg_5 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_5) in let __enum_arg_8 = (name : string) in let __enum_arg_9 = Obj.magic value in let __enum_arg_10 = Obj.magic (let __enum_arg_7 = Obj.magic (let __arr_6 = HxArray.create () in (
-  ignore (HxArray.push __arr_6 local);
-  ignore (HxArray.push __arr_6 (identity__local (Obj.magic local)));
-  __arr_6
-)) in Reflaxe_ocaml_ast_OcamlExpr.ETuple (Stdlib.Sys.opaque_identity __enum_arg_7)) in let __enum_arg_11 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_8, __enum_arg_9, __enum_arg_10, __enum_arg_11)
+let origin = fun value identity__local fresh -> let name = let __call_callee_3 = fresh in let __call_arg_0_5 = "callable_origin" in (let __callable_raw_4 = Obj.repr __call_callee_3 in if Obj.is_block __callable_raw_4 && (Obj.tag __callable_raw_4 = Obj.closure_tag || Obj.tag __callable_raw_4 = Obj.infix_tag) then __call_callee_3 else invalid_arg "Cannot call null") __call_arg_0_5 in let local = let __enum_arg_6 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_6) in let __enum_arg_12 = (name : string) in let __enum_arg_13 = Obj.magic value in let __enum_arg_14 = Obj.magic (let __enum_arg_11 = Obj.magic (let __arr_7 = HxArray.create () in (
+  ignore (HxArray.push __arr_7 local);
+  ignore (HxArray.push __arr_7 (let __typed_function_8 = identity__local in let __typed_argument_9 = Obj.magic local in (let __callable_raw_10 = Obj.repr __typed_function_8 in if Obj.is_block __callable_raw_10 && (Obj.tag __callable_raw_10 = Obj.closure_tag || Obj.tag __callable_raw_10 = Obj.infix_tag) then __typed_function_8 else invalid_arg "Cannot call null") __typed_argument_9));
+  __arr_7
+)) in Reflaxe_ocaml_ast_OcamlExpr.ETuple (Stdlib.Sys.opaque_identity __enum_arg_11)) in let __enum_arg_15 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_12, __enum_arg_13, __enum_arg_14, __enum_arg_15)
 
 let literal = fun value fresh -> origin (Obj.magic value) (fun _hx -> (
   ignore _hx;
-  let __enum_arg_21 = Obj.magic (let __enum_arg_13 = Obj.magic (let __enum_arg_12 = ("Obj" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_12)) in let __enum_arg_14 = ("repr" : string) in Reflaxe_ocaml_ast_OcamlExpr.EField (Stdlib.Sys.opaque_identity __enum_arg_13, __enum_arg_14)) in let __enum_arg_22 = Obj.magic (let __arr_15 = HxArray.create () in (
-    ignore (HxArray.push __arr_15 (let __enum_arg_19 = Obj.magic (let __enum_arg_16 = ("ref" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_16)) in let __enum_arg_20 = Obj.magic (let __arr_17 = HxArray.create () in (
-      ignore (HxArray.push __arr_17 (let __enum_arg_18 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_18)));
-      __arr_17
-    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_19, __enum_arg_20)));
-    __arr_15
-  )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_21, __enum_arg_22)
+  let __enum_arg_25 = Obj.magic (let __enum_arg_17 = Obj.magic (let __enum_arg_16 = ("Obj" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_16)) in let __enum_arg_18 = ("repr" : string) in Reflaxe_ocaml_ast_OcamlExpr.EField (Stdlib.Sys.opaque_identity __enum_arg_17, __enum_arg_18)) in let __enum_arg_26 = Obj.magic (let __arr_19 = HxArray.create () in (
+    ignore (HxArray.push __arr_19 (let __enum_arg_23 = Obj.magic (let __enum_arg_20 = ("ref" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_20)) in let __enum_arg_24 = Obj.magic (let __arr_21 = HxArray.create () in (
+      ignore (HxArray.push __arr_21 (let __enum_arg_22 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_22)));
+      __arr_21
+    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_23, __enum_arg_24)));
+    __arr_19
+  )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_25, __enum_arg_26)
 )) fresh
 
 let produce = fun kind value fresh -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) in (
   ignore (match kind with
-    | Reflaxe_ocaml_lowered_OcamlCallableOriginKind.FreshLiteral -> let __assign_23 = Obj.magic (literal (Obj.magic value) fresh) in (
-      tempResult := __assign_23;
-      __assign_23
+    | Reflaxe_ocaml_lowered_OcamlCallableOriginKind.FreshLiteral -> let __assign_27 = Obj.magic (literal (Obj.magic value) fresh) in (
+      tempResult := __assign_27;
+      __assign_27
     )
     | Reflaxe_ocaml_lowered_OcamlCallableOriginKind.StaticDeclaration _p0 -> (
       ignore _p0;
-      let __assign_24 = Obj.magic (origin (Obj.magic value) (fun value -> let __enum_arg_29 = Obj.magic (let __enum_arg_26 = Obj.magic (let __enum_arg_25 = ("Obj" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_25)) in let __enum_arg_27 = ("repr" : string) in Reflaxe_ocaml_ast_OcamlExpr.EField (Stdlib.Sys.opaque_identity __enum_arg_26, __enum_arg_27)) in let __enum_arg_30 = Obj.magic (let __arr_28 = HxArray.create () in (
-        ignore (HxArray.push __arr_28 value);
-        __arr_28
-      )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_29, __enum_arg_30)) fresh) in (
-        tempResult := __assign_24;
-        __assign_24
+      let __assign_28 = Obj.magic (origin (Obj.magic value) (fun value -> let __enum_arg_33 = Obj.magic (let __enum_arg_30 = Obj.magic (let __enum_arg_29 = ("Obj" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_29)) in let __enum_arg_31 = ("repr" : string) in Reflaxe_ocaml_ast_OcamlExpr.EField (Stdlib.Sys.opaque_identity __enum_arg_30, __enum_arg_31)) in let __enum_arg_34 = Obj.magic (let __arr_32 = HxArray.create () in (
+        ignore (HxArray.push __arr_32 value);
+        __arr_32
+      )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_33, __enum_arg_34)) fresh) in (
+        tempResult := __assign_28;
+        __assign_28
       )
     ));
   !tempResult
 )
 
-let invocation = fun value -> let __enum_arg_42 = Obj.magic (let __enum_arg_40 = ("Stdlib.fst" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_40)) in let __enum_arg_43 = Obj.magic (let __arr_41 = HxArray.create () in (
-  ignore (HxArray.push __arr_41 value);
-  __arr_41
-)) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_42, __enum_arg_43)
+let invocation = fun value -> let __enum_arg_50 = Obj.magic (let __enum_arg_48 = ("Stdlib.fst" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_48)) in let __enum_arg_51 = Obj.magic (let __arr_49 = HxArray.create () in (
+  ignore (HxArray.push __arr_49 value);
+  __arr_49
+)) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_50, __enum_arg_51)
 
-let identity = fun value -> let __enum_arg_46 = Obj.magic (let __enum_arg_44 = ("Stdlib.snd" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_44)) in let __enum_arg_47 = Obj.magic (let __arr_45 = HxArray.create () in (
-  ignore (HxArray.push __arr_45 value);
-  __arr_45
-)) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_46, __enum_arg_47)
+let identity = fun value -> let __enum_arg_54 = Obj.magic (let __enum_arg_52 = ("Stdlib.snd" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_52)) in let __enum_arg_55 = Obj.magic (let __arr_53 = HxArray.create () in (
+  ignore (HxArray.push __arr_53 value);
+  __arr_53
+)) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_54, __enum_arg_55)
 
-let adapt = fun value conversion fresh -> let name = let __call_callee_31 = fresh in let __call_arg_0_32 = "callable_view" in __call_callee_31 __call_arg_0_32 in let local = let __enum_arg_33 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_33) in let __enum_arg_36 = (name : string) in let __enum_arg_37 = Obj.magic value in let __enum_arg_38 = Obj.magic (let __enum_arg_35 = Obj.magic (let __arr_34 = HxArray.create () in (
-  ignore (HxArray.push __arr_34 (conversion (Obj.magic (invocation (Obj.magic local)))));
-  ignore (HxArray.push __arr_34 (identity (Obj.magic local)));
-  __arr_34
-)) in Reflaxe_ocaml_ast_OcamlExpr.ETuple (Stdlib.Sys.opaque_identity __enum_arg_35)) in let __enum_arg_39 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_36, __enum_arg_37, __enum_arg_38, __enum_arg_39)
+let adapt = fun value conversion fresh -> let name = let __call_callee_35 = fresh in let __call_arg_0_37 = "callable_view" in (let __callable_raw_36 = Obj.repr __call_callee_35 in if Obj.is_block __callable_raw_36 && (Obj.tag __callable_raw_36 = Obj.closure_tag || Obj.tag __callable_raw_36 = Obj.infix_tag) then __call_callee_35 else invalid_arg "Cannot call null") __call_arg_0_37 in let local = let __enum_arg_38 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_38) in let __enum_arg_44 = (name : string) in let __enum_arg_45 = Obj.magic value in let __enum_arg_46 = Obj.magic (let __enum_arg_43 = Obj.magic (let __arr_39 = HxArray.create () in (
+  ignore (HxArray.push __arr_39 (let __typed_function_40 = conversion in let __typed_argument_41 = Obj.magic (invocation (Obj.magic local)) in (let __callable_raw_42 = Obj.repr __typed_function_40 in if Obj.is_block __callable_raw_42 && (Obj.tag __callable_raw_42 = Obj.closure_tag || Obj.tag __callable_raw_42 = Obj.infix_tag) then __typed_function_40 else invalid_arg "Cannot call null") __typed_argument_41));
+  ignore (HxArray.push __arr_39 (identity (Obj.magic local)));
+  __arr_39
+)) in Reflaxe_ocaml_ast_OcamlExpr.ETuple (Stdlib.Sys.opaque_identity __enum_arg_43)) in let __enum_arg_47 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_44, __enum_arg_45, __enum_arg_46, __enum_arg_47)
 
-let compare = fun left right comparison fresh -> let leftName = let __call_callee_48 = fresh in let __call_arg_0_49 = "callable_left" in __call_callee_48 __call_arg_0_49 in let rightName = let __call_callee_50 = fresh in let __call_arg_0_51 = "callable_right" in __call_callee_50 __call_arg_0_51 in let __enum_arg_58 = (leftName : string) in let __enum_arg_59 = Obj.magic left in let __enum_arg_60 = Obj.magic (let __enum_arg_54 = (rightName : string) in let __enum_arg_55 = Obj.magic right in let __enum_arg_56 = Obj.magic (comparison (Obj.magic (identity (Obj.magic (let __enum_arg_52 = (leftName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_52))))) (Obj.magic (identity (Obj.magic (let __enum_arg_53 = (rightName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_53)))))) in let __enum_arg_57 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_54, __enum_arg_55, __enum_arg_56, __enum_arg_57)) in let __enum_arg_61 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_58, __enum_arg_59, __enum_arg_60, __enum_arg_61)
+let compare = fun left right comparison fresh -> let leftName = let __call_callee_56 = fresh in let __call_arg_0_58 = "callable_left" in (let __callable_raw_57 = Obj.repr __call_callee_56 in if Obj.is_block __callable_raw_57 && (Obj.tag __callable_raw_57 = Obj.closure_tag || Obj.tag __callable_raw_57 = Obj.infix_tag) then __call_callee_56 else invalid_arg "Cannot call null") __call_arg_0_58 in let rightName = let __call_callee_59 = fresh in let __call_arg_0_61 = "callable_right" in (let __callable_raw_60 = Obj.repr __call_callee_59 in if Obj.is_block __callable_raw_60 && (Obj.tag __callable_raw_60 = Obj.closure_tag || Obj.tag __callable_raw_60 = Obj.infix_tag) then __call_callee_59 else invalid_arg "Cannot call null") __call_arg_0_61 in let __enum_arg_72 = (leftName : string) in let __enum_arg_73 = Obj.magic left in let __enum_arg_74 = Obj.magic (let __enum_arg_68 = (rightName : string) in let __enum_arg_69 = Obj.magic right in let __enum_arg_70 = Obj.magic (let __typed_function_64 = comparison in let __typed_argument_65 = Obj.magic (identity (Obj.magic (let __enum_arg_62 = (leftName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_62)))) in let __typed_argument_66 = Obj.magic (identity (Obj.magic (let __enum_arg_63 = (rightName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_63)))) in (let __callable_raw_67 = Obj.repr __typed_function_64 in if Obj.is_block __callable_raw_67 && (Obj.tag __callable_raw_67 = Obj.closure_tag || Obj.tag __callable_raw_67 = Obj.infix_tag) then __typed_function_64 else invalid_arg "Cannot call null") __typed_argument_65 __typed_argument_66) in let __enum_arg_71 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_68, __enum_arg_69, __enum_arg_70, __enum_arg_71)) in let __enum_arg_75 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_72, __enum_arg_73, __enum_arg_74, __enum_arg_75)

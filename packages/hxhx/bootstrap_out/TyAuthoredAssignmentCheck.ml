@@ -74,7 +74,7 @@ let rec upstreamDisplay = fun hx_type suppliedValue -> (try (
           ignore (if not (!named) && HxArray.length parts = 1 then let __assign_78 = let __string_part_81 = HxString.toStdString (let __array_read_receiver_79 = parts in let __array_read_index_80 = 0 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80) in let __string_part_82 = " -> " in let __string_part_83 = HxString.toStdString result in (__string_part_81 ^ __string_part_82) ^ __string_part_83 in (
             tempResult := __assign_78;
             __assign_78
-          ) else let __assign_84 = let __string_part_85 = "(" in let __string_part_86 = HxString.toStdString (HxArray.join parts ", " (fun x -> x)) in let __string_part_87 = ") -> " in let __string_part_88 = HxString.toStdString result in ((__string_part_85 ^ __string_part_86) ^ __string_part_87) ^ __string_part_88 in (
+          ) else let __assign_84 = let __string_part_85 = "(" in let __string_part_86 = HxString.toStdString (HxArray.join parts ", " (HxString.toStdString)) in let __string_part_87 = ") -> " in let __string_part_88 = HxString.toStdString result in ((__string_part_85 ^ __string_part_86) ^ __string_part_87) ^ __string_part_88 in (
             tempResult := __assign_84;
             __assign_84
           ));

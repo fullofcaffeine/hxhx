@@ -229,7 +229,7 @@ let buildNativeExecutable = fun outAbs runtimePaths generatedPaths emittedModule
             )
           )
         )) with
-          | HxRuntime.Hx_return_void -> ()) in let scanMlDir = let __callback_input_92 = fun absDir prefix -> ignore (try ignore ((
+          | HxRuntime.Hx_return_void -> ()) in let scanMlDir = let __callback_input_93 = fun absDir prefix -> ignore (try ignore ((
           ignore (if absDir == HxString.hx_null_string || (let __string_receiver_79 = absDir in HxString.length __string_receiver_79) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
           ignore (if not (HxFileSystem.exists (absDir : string)) || not (HxFileSystem.isDirectory (absDir : string)) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
           let _g = ref 0 in let _g1 = Obj.magic (HxFileSystem.readDirectory (absDir : string)) in while !_g < HxArray.length _g1 do try ignore (let name = (let __array_read_receiver_80 = _g1 in let __array_read_index_81 = !_g in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 : string) in (
@@ -246,96 +246,96 @@ let buildNativeExecutable = fun outAbs runtimePaths generatedPaths emittedModule
                 tempString2 := __assign_88;
                 __assign_88
               ));
-              let __call_callee_89 = registerCanonical in let __call_arg_0_90 = !tempString2 in __call_callee_89 __call_arg_0_90
+              let __call_callee_89 = registerCanonical in let __call_arg_0_91 = !tempString2 in (let __callable_raw_90 = Obj.repr __call_callee_89 in if Obj.is_block __callable_raw_90 && (Obj.tag __callable_raw_90 = Obj.closure_tag || Obj.tag __callable_raw_90 = Obj.infix_tag) then __call_callee_89 else invalid_arg "Cannot call null") __call_arg_0_91
             )
           )) with
             | HxRuntime.Hx_continue -> () done
         )) with
-          | HxRuntime.Hx_return_void -> ()) in let __callable_origin_93 = __callback_input_92 in (__callable_origin_93, Obj.repr (ref ())) in (
-          ignore (let __call_callee_94 = scanMlDir in let __call_arg_0_95 = outAbs in let __call_arg_1_96 = "" in Stdlib.fst __call_callee_94 __call_arg_0_95 __call_arg_1_96);
-          ignore (let __call_callee_97 = scanMlDir in let __call_arg_0_98 = Haxe_io_Path.join (Obj.magic (let __represented_array_99 = HxArray.create () in let __represented_array_element_0_100 = outAbs in (
-            ignore (HxArray.push __represented_array_99 __represented_array_element_0_100);
-            let __represented_array_element_1_101 = "runtime" in (
-              ignore (HxArray.push __represented_array_99 __represented_array_element_1_101);
-              __represented_array_99
+          | HxRuntime.Hx_return_void -> ()) in let __callable_origin_94 = __callback_input_93 in (__callable_origin_94, Obj.repr (ref ())) in (
+          ignore (let __call_callee_95 = scanMlDir in let __call_arg_0_96 = outAbs in let __call_arg_1_97 = "" in Stdlib.fst __call_callee_95 __call_arg_0_96 __call_arg_1_97);
+          ignore (let __call_callee_98 = scanMlDir in let __call_arg_0_99 = Haxe_io_Path.join (Obj.magic (let __represented_array_100 = HxArray.create () in let __represented_array_element_0_101 = outAbs in (
+            ignore (HxArray.push __represented_array_100 __represented_array_element_0_101);
+            let __represented_array_element_1_102 = "runtime" in (
+              ignore (HxArray.push __represented_array_100 __represented_array_element_1_102);
+              __represented_array_100
             )
-          ))) in let __call_arg_1_102 = "runtime" in Stdlib.fst __call_callee_97 __call_arg_0_98 __call_arg_1_102);
+          ))) in let __call_arg_1_103 = "runtime" in Stdlib.fst __call_callee_98 __call_arg_0_99 __call_arg_1_103);
           let canonicalCount = ref 0 in let _hx = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic canonicalByLower))) in (
-            ignore (while let __iterator_receiver_103 = _hx in HxIterator.hasNext __iterator_receiver_103 do ignore ((
-              ignore (let __iterator_receiver_104 = _hx in HxIterator.next __iterator_receiver_104);
-              let __old_105 = !canonicalCount in let __new_106 = HxInt.add __old_105 1 in (
-                ignore (canonicalCount := __new_106);
-                __old_105
+            ignore (while let __iterator_receiver_104 = _hx in HxIterator.hasNext __iterator_receiver_104 do ignore ((
+              ignore (let __iterator_receiver_105 = _hx in HxIterator.next __iterator_receiver_105);
+              let __old_106 = !canonicalCount in let __new_107 = HxInt.add __old_106 1 in (
+                ignore (canonicalCount := __new_107);
+                __old_106
               )
             )) done);
-            ignore (let __call_arg_0_107 = "after_scan_ml_dir:" ^ string_of_int (!canonicalCount) in EmitterStageDebug.traceStage3Phase __call_arg_0_107);
+            ignore (let __call_arg_0_108 = "after_scan_ml_dir:" ^ string_of_int (!canonicalCount) in EmitterStageDebug.traceStage3Phase __call_arg_0_108);
             let canonicalize = fun (relPath : string) -> (try (
-              ignore (if relPath == HxString.hx_null_string || (let __string_receiver_108 = relPath in HxString.length __string_receiver_108) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr relPath)) else ());
+              ignore (if relPath == HxString.hx_null_string || (let __string_receiver_109 = relPath in HxString.length __string_receiver_109) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr relPath)) else ());
               let tempString3 = ref (HxString.hx_null_string : string) in (
-                ignore (if relPath == HxString.hx_null_string then let __assign_109 = ("" : string) in (
-                  tempString3 := __assign_109;
-                  __assign_109
-                ) else let __assign_110 = (let __string_receiver_111 = relPath in HxString.toLowerCase __string_receiver_111 () : string) in (
+                ignore (if relPath == HxString.hx_null_string then let __assign_110 = ("" : string) in (
                   tempString3 := __assign_110;
                   __assign_110
+                ) else let __assign_111 = (let __string_receiver_112 = relPath in HxString.toLowerCase __string_receiver_112 () : string) in (
+                  tempString3 := __assign_111;
+                  __assign_111
                 ));
                 let key = (!tempString3 : string) in let tempResult = ref (HxString.hx_null_string : string) in (
-                  ignore (if HxMap.exists_string (Obj.magic canonicalByLower) (key : string) then let __assign_112 = (HxMap.get_string (Obj.magic canonicalByLower) (key : string) : string) in (
-                    tempResult := __assign_112;
-                    __assign_112
-                  ) else let __assign_113 = (relPath : string) in (
+                  ignore (if HxMap.exists_string (Obj.magic canonicalByLower) (key : string) then let __assign_113 = (HxMap.get_string (Obj.magic canonicalByLower) (key : string) : string) in (
                     tempResult := __assign_113;
                     __assign_113
+                  ) else let __assign_114 = (relPath : string) in (
+                    tempResult := __assign_114;
+                    __assign_114
                   ));
                   !tempResult
                 )
               )
             ) with
-              | HxRuntime.Hx_return __ret_114 -> (Obj.obj __ret_114 : string) : string) in let listExistingMlUnits = fun () -> let out = Obj.magic (HxArray.create ()) in let key = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic canonicalByLower))) in (
-              ignore (while let __iterator_receiver_115 = key in HxIterator.hasNext __iterator_receiver_115 do try ignore (let key2 = (let __iterator_receiver_116 = key in HxIterator.next __iterator_receiver_116 : string) in let rel = (HxMap.get_string (Obj.magic canonicalByLower) (key2 : string) : string) in (
-                ignore (if rel == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_117 = rel in HxString.length __string_receiver_117) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                let base = let __call_arg_0_118 = rel in Haxe_io_Path.withoutDirectory __call_arg_0_118 in (
-                  ignore (if base == HxString.hx_null_string || not (let __call_arg_0_119 = base in let __call_arg_1_120 = ".ml" in StringTools.endsWith __call_arg_0_119 __call_arg_1_120) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                  ignore (if let __string_eq_left_121 = base in let __string_eq_right_122 = "out.ml" in HxString.equals __string_eq_left_121 __string_eq_right_122 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                  let __array_receiver_123 = Obj.magic out in let __array_arg_0_124 = (let __call_callee_125 = canonicalize in let __call_arg_0_126 = rel in __call_callee_125 __call_arg_0_126 : string) in HxArray.push __array_receiver_123 __array_arg_0_124
+              | HxRuntime.Hx_return __ret_115 -> (Obj.obj __ret_115 : string) : string) in let listExistingMlUnits = fun () -> let out = Obj.magic (HxArray.create ()) in let key = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic canonicalByLower))) in (
+              ignore (while let __iterator_receiver_116 = key in HxIterator.hasNext __iterator_receiver_116 do try ignore (let key2 = (let __iterator_receiver_117 = key in HxIterator.next __iterator_receiver_117 : string) in let rel = (HxMap.get_string (Obj.magic canonicalByLower) (key2 : string) : string) in (
+                ignore (if rel == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_118 = rel in HxString.length __string_receiver_118) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                let base = let __call_arg_0_119 = rel in Haxe_io_Path.withoutDirectory __call_arg_0_119 in (
+                  ignore (if base == HxString.hx_null_string || not (let __call_arg_0_120 = base in let __call_arg_1_121 = ".ml" in StringTools.endsWith __call_arg_0_120 __call_arg_1_121) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                  ignore (if let __string_eq_left_122 = base in let __string_eq_right_123 = "out.ml" in HxString.equals __string_eq_left_122 __string_eq_right_123 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                  let __array_receiver_124 = Obj.magic out in let __array_arg_0_125 = (let __call_callee_126 = canonicalize in let __call_arg_0_128 = rel in (let __callable_raw_127 = Obj.repr __call_callee_126 in if Obj.is_block __callable_raw_127 && (Obj.tag __callable_raw_127 = Obj.closure_tag || Obj.tag __callable_raw_127 = Obj.infix_tag) then __call_callee_126 else invalid_arg "Cannot call null") __call_arg_0_128 : string) in HxArray.push __array_receiver_124 __array_arg_0_125
                 )
               )) with
                 | HxRuntime.Hx_continue -> () done);
-              ignore (let __array_receiver_127 = Obj.magic out in let __array_arg_0_128 = fun a b -> let tempResult1 = ref (0 : int) in (
-                ignore (if a < b then let __assign_129 = -1 in (
-                  tempResult1 := __assign_129;
-                  __assign_129
-                ) else if a > b then let __assign_130 = 1 in (
-                  tempResult1 := __assign_130;
-                  __assign_130
-                ) else let __assign_131 = 0 in (
+              ignore (let __array_receiver_129 = Obj.magic out in let __array_arg_0_130 = fun a b -> let tempResult1 = ref (0 : int) in (
+                ignore (if a < b then let __assign_131 = -1 in (
                   tempResult1 := __assign_131;
                   __assign_131
+                ) else if a > b then let __assign_132 = 1 in (
+                  tempResult1 := __assign_132;
+                  __assign_132
+                ) else let __assign_133 = 0 in (
+                  tempResult1 := __assign_133;
+                  __assign_133
                 ));
                 !tempResult1
-              ) in HxArray.sort __array_receiver_127 __array_arg_0_128);
+              ) in HxArray.sort __array_receiver_129 __array_arg_0_130);
               out
             ) in let uniqCaseInsensitive = fun xs -> (try (
               ignore (if xs == Obj.magic (HxRuntime.hx_null) || HxArray.length xs <= 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr xs)) else ());
               let seen = HxMap.create_string () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-                ignore (while !_g < HxArray.length xs do try ignore (let x = (let __array_read_receiver_132 = xs in let __array_read_index_133 = !_g in HxArray.get (Obj.magic __array_read_receiver_132) __array_read_index_133 : string) in (
-                  ignore (let __old_134 = !_g in let __new_135 = HxInt.add __old_134 1 in (
-                    ignore (_g := __new_135);
-                    __new_135
+                ignore (while !_g < HxArray.length xs do try ignore (let x = (let __array_read_receiver_134 = xs in let __array_read_index_135 = !_g in HxArray.get (Obj.magic __array_read_receiver_134) __array_read_index_135 : string) in (
+                  ignore (let __old_136 = !_g in let __new_137 = HxInt.add __old_136 1 in (
+                    ignore (_g := __new_137);
+                    __new_137
                   ));
-                  ignore (if x == HxString.hx_null_string || (let __string_receiver_136 = x in HxString.length __string_receiver_136) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                  ignore (if x == HxString.hx_null_string || (let __string_receiver_138 = x in HxString.length __string_receiver_138) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   let tempString4 = ref (HxString.hx_null_string : string) in (
-                    ignore (if x == HxString.hx_null_string then let __assign_137 = ("" : string) in (
-                      tempString4 := __assign_137;
-                      __assign_137
-                    ) else let __assign_138 = (let __string_receiver_139 = x in HxString.toLowerCase __string_receiver_139 () : string) in (
-                      tempString4 := __assign_138;
-                      __assign_138
+                    ignore (if x == HxString.hx_null_string then let __assign_139 = ("" : string) in (
+                      tempString4 := __assign_139;
+                      __assign_139
+                    ) else let __assign_140 = (let __string_receiver_141 = x in HxString.toLowerCase __string_receiver_141 () : string) in (
+                      tempString4 := __assign_140;
+                      __assign_140
                     ));
                     let key = (!tempString4 : string) in (
                       ignore (if HxMap.exists_string (Obj.magic seen) (key : string) then Stdlib.raise (HxRuntime.Hx_continue) else ());
                       ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
-                      let __array_receiver_140 = Obj.magic out in let __array_arg_0_141 = (let __call_callee_142 = canonicalize in let __call_arg_0_143 = x in __call_callee_142 __call_arg_0_143 : string) in HxArray.push __array_receiver_140 __array_arg_0_141
+                      let __array_receiver_142 = Obj.magic out in let __array_arg_0_143 = (let __call_callee_144 = canonicalize in let __call_arg_0_146 = x in (let __callable_raw_145 = Obj.repr __call_callee_144 in if Obj.is_block __callable_raw_145 && (Obj.tag __callable_raw_145 = Obj.closure_tag || Obj.tag __callable_raw_145 = Obj.infix_tag) then __call_callee_144 else invalid_arg "Cannot call null") __call_arg_0_146 : string) in HxArray.push __array_receiver_142 __array_arg_0_143
                     )
                   )
                 )) with
@@ -343,97 +343,97 @@ let buildNativeExecutable = fun outAbs runtimePaths generatedPaths emittedModule
                 out
               )
             ) with
-              | HxRuntime.Hx_return __ret_144 -> (Obj.obj __ret_144 : string HxArray.t) : string HxArray.t) in let existingMl = Obj.magic (listExistingMlUnits ()) in let allMl = Obj.magic (uniqCaseInsensitive (Obj.magic (let __array_receiver_145 = Obj.magic (let __array_receiver_146 = Obj.magic (let __array_receiver_147 = Obj.magic (let __array_receiver_148 = Obj.magic existingMl in let __array_arg_0_149 = Obj.magic runtimePaths in HxArray.concat __array_receiver_148 __array_arg_0_149) in let __array_arg_0_150 = Obj.magic generatedPaths in HxArray.concat __array_receiver_147 __array_arg_0_150) in let __array_arg_0_151 = Obj.magic emittedModulePaths in HxArray.concat __array_receiver_146 __array_arg_0_151) in let __array_arg_0_152 = canonicalize in HxArray.map __array_receiver_145 __array_arg_0_152))) in (
-              ignore (let __call_arg_0_153 = let __string_part_154 = "before_ocamldep_sort:" in let __string_part_155 = string_of_int (HxArray.length allMl) in __string_part_154 ^ __string_part_155 in EmitterStageDebug.traceStage3Phase __call_arg_0_153);
-              let orderedMl = Obj.magic (uniqCaseInsensitive (Obj.magic (let __array_receiver_156 = Obj.magic (ocamldepSort (Obj.magic allMl)) in let __array_arg_0_157 = canonicalize in HxArray.map __array_receiver_156 __array_arg_0_157))) in (
-                ignore (let __call_arg_0_158 = let __string_part_159 = "after_ocamldep_sort:" in let __string_part_160 = string_of_int (HxArray.length orderedMl) in __string_part_159 ^ __string_part_160 in EmitterStageDebug.traceStage3Phase __call_arg_0_158);
+              | HxRuntime.Hx_return __ret_147 -> (Obj.obj __ret_147 : string HxArray.t) : string HxArray.t) in let existingMl = Obj.magic (let __typed_function_148 = listExistingMlUnits in let __typed_argument_149 = () in (let __callable_raw_150 = Obj.repr __typed_function_148 in if Obj.is_block __callable_raw_150 && (Obj.tag __callable_raw_150 = Obj.closure_tag || Obj.tag __callable_raw_150 = Obj.infix_tag) then __typed_function_148 else invalid_arg "Cannot call null") __typed_argument_149) in let allMl = Obj.magic (let __typed_function_159 = uniqCaseInsensitive in let __typed_argument_160 = Obj.magic (let __array_receiver_151 = Obj.magic (let __array_receiver_152 = Obj.magic (let __array_receiver_153 = Obj.magic (let __array_receiver_154 = Obj.magic existingMl in let __array_arg_0_155 = Obj.magic runtimePaths in HxArray.concat __array_receiver_154 __array_arg_0_155) in let __array_arg_0_156 = Obj.magic generatedPaths in HxArray.concat __array_receiver_153 __array_arg_0_156) in let __array_arg_0_157 = Obj.magic emittedModulePaths in HxArray.concat __array_receiver_152 __array_arg_0_157) in let __array_arg_0_158 = canonicalize in HxArray.map __array_receiver_151 __array_arg_0_158) in (let __callable_raw_161 = Obj.repr __typed_function_159 in if Obj.is_block __callable_raw_161 && (Obj.tag __callable_raw_161 = Obj.closure_tag || Obj.tag __callable_raw_161 = Obj.infix_tag) then __typed_function_159 else invalid_arg "Cannot call null") __typed_argument_160) in (
+              ignore (let __call_arg_0_162 = let __string_part_163 = "before_ocamldep_sort:" in let __string_part_164 = string_of_int (HxArray.length allMl) in __string_part_163 ^ __string_part_164 in EmitterStageDebug.traceStage3Phase __call_arg_0_162);
+              let orderedMl = Obj.magic (let __typed_function_167 = uniqCaseInsensitive in let __typed_argument_168 = Obj.magic (let __array_receiver_165 = Obj.magic (ocamldepSort (Obj.magic allMl)) in let __array_arg_0_166 = canonicalize in HxArray.map __array_receiver_165 __array_arg_0_166) in (let __callable_raw_169 = Obj.repr __typed_function_167 in if Obj.is_block __callable_raw_169 && (Obj.tag __callable_raw_169 = Obj.closure_tag || Obj.tag __callable_raw_169 = Obj.infix_tag) then __typed_function_167 else invalid_arg "Cannot call null") __typed_argument_168) in (
+                ignore (let __call_arg_0_170 = let __string_part_171 = "after_ocamldep_sort:" in let __string_part_172 = string_of_int (HxArray.length orderedMl) in __string_part_171 ^ __string_part_172 in EmitterStageDebug.traceStage3Phase __call_arg_0_170);
                 let orderedNoRoot = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-                  ignore (while !_g < HxArray.length orderedMl do ignore (let path = (let __array_read_receiver_161 = orderedMl in let __array_read_index_162 = !_g in HxArray.get (Obj.magic __array_read_receiver_161) __array_read_index_162 : string) in (
-                    ignore (let __old_163 = !_g in let __new_164 = HxInt.add __old_163 1 in (
-                      ignore (_g := __new_164);
-                      __new_164
+                  ignore (while !_g < HxArray.length orderedMl do ignore (let path = (let __array_read_receiver_173 = orderedMl in let __array_read_index_174 = !_g in HxArray.get (Obj.magic __array_read_receiver_173) __array_read_index_174 : string) in (
+                    ignore (let __old_175 = !_g in let __new_176 = HxInt.add __old_175 1 in (
+                      ignore (_g := __new_176);
+                      __new_176
                     ));
-                    if rootMainPath == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_165 = path in let __string_eq_right_166 = rootMainPath in not (HxString.equals __string_eq_left_165 __string_eq_right_166)) then ignore (let __array_receiver_167 = Obj.magic orderedNoRoot in let __array_arg_0_168 = (path : string) in HxArray.push __array_receiver_167 __array_arg_0_168) else ()
+                    if rootMainPath == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_177 = path in let __string_eq_right_178 = rootMainPath in not (HxString.equals __string_eq_left_177 __string_eq_right_178)) then ignore (let __array_receiver_179 = Obj.magic orderedNoRoot in let __array_arg_0_180 = (path : string) in HxArray.push __array_receiver_179 __array_arg_0_180) else ()
                   )) done);
-                  ignore (if rootMainPath != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_169 = Obj.magic orderedNoRoot in let __array_arg_0_170 = (rootMainPath : string) in HxArray.push __array_receiver_169 __array_arg_0_170) else ());
+                  ignore (if rootMainPath != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_181 = Obj.magic orderedNoRoot in let __array_arg_0_182 = (rootMainPath : string) in HxArray.push __array_receiver_181 __array_arg_0_182) else ());
                   let orderedNoRootUniq = Obj.magic (uniqStrings (Obj.magic orderedNoRoot)) in (
-                    ignore (let __call_arg_0_171 = let __string_part_172 = "after_ordered_units:" in let __string_part_173 = string_of_int (HxArray.length orderedNoRootUniq) in __string_part_172 ^ __string_part_173 in EmitterStageDebug.traceStage3Phase __call_arg_0_171);
+                    ignore (let __call_arg_0_183 = let __string_part_184 = "after_ordered_units:" in let __string_part_185 = string_of_int (HxArray.length orderedNoRootUniq) in __string_part_184 ^ __string_part_185 in EmitterStageDebug.traceStage3Phase __call_arg_0_183);
                     let args = Obj.magic (HxArray.create ()) in (
-                      ignore (let __array_receiver_174 = Obj.magic args in let __array_arg_0_175 = ("-I" : string) in HxArray.push __array_receiver_174 __array_arg_0_175);
-                      ignore (let __array_receiver_176 = Obj.magic args in let __array_arg_0_177 = ("+unix" : string) in HxArray.push __array_receiver_176 __array_arg_0_177);
-                      ignore (let __array_receiver_178 = Obj.magic args in let __array_arg_0_179 = ("-I" : string) in HxArray.push __array_receiver_178 __array_arg_0_179);
-                      ignore (let __array_receiver_180 = Obj.magic args in let __array_arg_0_181 = ("+str" : string) in HxArray.push __array_receiver_180 __array_arg_0_181);
-                      ignore (let __array_receiver_182 = Obj.magic args in let __array_arg_0_183 = ("-I" : string) in HxArray.push __array_receiver_182 __array_arg_0_183);
-                      ignore (let __array_receiver_184 = Obj.magic args in let __array_arg_0_185 = ("+threads" : string) in HxArray.push __array_receiver_184 __array_arg_0_185);
                       ignore (let __array_receiver_186 = Obj.magic args in let __array_arg_0_187 = ("-I" : string) in HxArray.push __array_receiver_186 __array_arg_0_187);
-                      ignore (let __array_receiver_188 = Obj.magic args in let __array_arg_0_189 = ("+dynlink" : string) in HxArray.push __array_receiver_188 __array_arg_0_189);
+                      ignore (let __array_receiver_188 = Obj.magic args in let __array_arg_0_189 = ("+unix" : string) in HxArray.push __array_receiver_188 __array_arg_0_189);
                       ignore (let __array_receiver_190 = Obj.magic args in let __array_arg_0_191 = ("-I" : string) in HxArray.push __array_receiver_190 __array_arg_0_191);
-                      ignore (let __array_receiver_192 = Obj.magic args in let __array_arg_0_193 = ("runtime" : string) in HxArray.push __array_receiver_192 __array_arg_0_193);
-                      ignore (let __array_receiver_194 = Obj.magic args in let __array_arg_0_195 = ("-o" : string) in HxArray.push __array_receiver_194 __array_arg_0_195);
-                      ignore (let __array_receiver_196 = Obj.magic args in let __array_arg_0_197 = ("out.exe" : string) in HxArray.push __array_receiver_196 __array_arg_0_197);
-                      ignore (let __array_receiver_198 = Obj.magic args in let __array_arg_0_199 = ("-thread" : string) in HxArray.push __array_receiver_198 __array_arg_0_199);
-                      ignore (let __array_receiver_200 = Obj.magic args in let __array_arg_0_201 = ("unix.cmxa" : string) in HxArray.push __array_receiver_200 __array_arg_0_201);
-                      ignore (let __array_receiver_202 = Obj.magic args in let __array_arg_0_203 = ("threads.cmxa" : string) in HxArray.push __array_receiver_202 __array_arg_0_203);
-                      ignore (let __array_receiver_204 = Obj.magic args in let __array_arg_0_205 = ("str.cmxa" : string) in HxArray.push __array_receiver_204 __array_arg_0_205);
-                      ignore (let __array_receiver_206 = Obj.magic args in let __array_arg_0_207 = ("dynlink.cmxa" : string) in HxArray.push __array_receiver_206 __array_arg_0_207);
+                      ignore (let __array_receiver_192 = Obj.magic args in let __array_arg_0_193 = ("+str" : string) in HxArray.push __array_receiver_192 __array_arg_0_193);
+                      ignore (let __array_receiver_194 = Obj.magic args in let __array_arg_0_195 = ("-I" : string) in HxArray.push __array_receiver_194 __array_arg_0_195);
+                      ignore (let __array_receiver_196 = Obj.magic args in let __array_arg_0_197 = ("+threads" : string) in HxArray.push __array_receiver_196 __array_arg_0_197);
+                      ignore (let __array_receiver_198 = Obj.magic args in let __array_arg_0_199 = ("-I" : string) in HxArray.push __array_receiver_198 __array_arg_0_199);
+                      ignore (let __array_receiver_200 = Obj.magic args in let __array_arg_0_201 = ("+dynlink" : string) in HxArray.push __array_receiver_200 __array_arg_0_201);
+                      ignore (let __array_receiver_202 = Obj.magic args in let __array_arg_0_203 = ("-I" : string) in HxArray.push __array_receiver_202 __array_arg_0_203);
+                      ignore (let __array_receiver_204 = Obj.magic args in let __array_arg_0_205 = ("runtime" : string) in HxArray.push __array_receiver_204 __array_arg_0_205);
+                      ignore (let __array_receiver_206 = Obj.magic args in let __array_arg_0_207 = ("-o" : string) in HxArray.push __array_receiver_206 __array_arg_0_207);
+                      ignore (let __array_receiver_208 = Obj.magic args in let __array_arg_0_209 = ("out.exe" : string) in HxArray.push __array_receiver_208 __array_arg_0_209);
+                      ignore (let __array_receiver_210 = Obj.magic args in let __array_arg_0_211 = ("-thread" : string) in HxArray.push __array_receiver_210 __array_arg_0_211);
+                      ignore (let __array_receiver_212 = Obj.magic args in let __array_arg_0_213 = ("unix.cmxa" : string) in HxArray.push __array_receiver_212 __array_arg_0_213);
+                      ignore (let __array_receiver_214 = Obj.magic args in let __array_arg_0_215 = ("threads.cmxa" : string) in HxArray.push __array_receiver_214 __array_arg_0_215);
+                      ignore (let __array_receiver_216 = Obj.magic args in let __array_arg_0_217 = ("str.cmxa" : string) in HxArray.push __array_receiver_216 __array_arg_0_217);
+                      ignore (let __array_receiver_218 = Obj.magic args in let __array_arg_0_219 = ("dynlink.cmxa" : string) in HxArray.push __array_receiver_218 __array_arg_0_219);
                       let _g = ref 0 in (
-                        ignore (while !_g < HxArray.length orderedNoRootUniq do ignore (let path = (let __array_read_receiver_208 = orderedNoRootUniq in let __array_read_index_209 = !_g in HxArray.get (Obj.magic __array_read_receiver_208) __array_read_index_209 : string) in (
-                          ignore (let __old_210 = !_g in let __new_211 = HxInt.add __old_210 1 in (
-                            ignore (_g := __new_211);
-                            __new_211
+                        ignore (while !_g < HxArray.length orderedNoRootUniq do ignore (let path = (let __array_read_receiver_220 = orderedNoRootUniq in let __array_read_index_221 = !_g in HxArray.get (Obj.magic __array_read_receiver_220) __array_read_index_221 : string) in (
+                          ignore (let __old_222 = !_g in let __new_223 = HxInt.add __old_222 1 in (
+                            ignore (_g := __new_223);
+                            __new_223
                           ));
-                          let __array_receiver_212 = Obj.magic args in let __array_arg_0_213 = (path : string) in HxArray.push __array_receiver_212 __array_arg_0_213
+                          let __array_receiver_224 = Obj.magic args in let __array_arg_0_225 = (path : string) in HxArray.push __array_receiver_224 __array_arg_0_225
                         )) done);
-                        ignore (let __call_arg_0_214 = let __string_part_215 = "before_ocamlopt:" in let __string_part_216 = string_of_int (HxArray.length args) in __string_part_215 ^ __string_part_216 in EmitterStageDebug.traceStage3Phase __call_arg_0_214);
+                        ignore (let __call_arg_0_226 = let __string_part_227 = "before_ocamlopt:" in let __string_part_228 = string_of_int (HxArray.length args) in __string_part_227 ^ __string_part_228 in EmitterStageDebug.traceStage3Phase __call_arg_0_226);
                         let tempNumber = ref (0 : int) in (
-                          ignore (try if args == Obj.magic (HxRuntime.hx_null) then let __assign_224 = HxSys.commandShell (ocamlopt : string) in (
-                            tempNumber := __assign_224;
-                            __assign_224
-                          ) else let __assign_225 = HxSys.commandArgs (ocamlopt : string) (Obj.magic args) in (
-                            tempNumber := __assign_225;
-                            __assign_225
+                          ignore (try if args == Obj.magic (HxRuntime.hx_null) then let __assign_236 = HxSys.commandShell (ocamlopt : string) in (
+                            tempNumber := __assign_236;
+                            __assign_236
+                          ) else let __assign_237 = HxSys.commandArgs (ocamlopt : string) (Obj.magic args) in (
+                            tempNumber := __assign_237;
+                            __assign_237
                           ) with
                             | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                             | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                            | HxRuntime.Hx_return __ret_220 -> Stdlib.raise (HxRuntime.Hx_return __ret_220)
+                            | HxRuntime.Hx_return __ret_232 -> Stdlib.raise (HxRuntime.Hx_return __ret_232)
                             | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                            | HxRuntime.Hx_exception (__exn_v_221, __exn_tags_222) -> if HxRuntime.tags_has __exn_tags_222 "haxe.io.Error" then let __enum_catch_carrier_217 = __exn_v_221 in let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __enum_catch_carrier_217) : Haxe_io_Error.error) in (
+                            | HxRuntime.Hx_exception (__exn_v_233, __exn_tags_234) -> if HxRuntime.tags_has __exn_tags_234 "haxe.io.Error" then let __enum_catch_carrier_229 = __exn_v_233 in let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __enum_catch_carrier_229) : Haxe_io_Error.error) in (
                               ignore error;
                               (
                                 ignore (HxSys.setCwd (prevCwd : string));
-                                ignore (let __call_arg_0_218 = "ocamlopt_io_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_218);
-                                HxType.hx_throw_typed_rtti __enum_catch_carrier_217 ["Dynamic"; "haxe.io.Error"]
+                                ignore (let __call_arg_0_230 = "ocamlopt_io_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_230);
+                                HxType.hx_throw_typed_rtti __enum_catch_carrier_229 ["Dynamic"; "haxe.io.Error"]
                               )
-                            ) else if HxRuntime.tags_has __exn_tags_222 "String" then let error = (Obj.obj __exn_v_221 : string) in (
+                            ) else if HxRuntime.tags_has __exn_tags_234 "String" then let error = (Obj.obj __exn_v_233 : string) in (
                               ignore error;
                               (
                                 ignore (HxSys.setCwd (prevCwd : string));
-                                ignore (let __call_arg_0_219 = "ocamlopt_string_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_219);
+                                ignore (let __call_arg_0_231 = "ocamlopt_string_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_231);
                                 HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
                               )
-                            ) else HxRuntime.hx_throw_typed __exn_v_221 __exn_tags_222
-                            | __exn_223 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let __enum_catch_carrier_217 = Obj.repr __exn_223 in let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __enum_catch_carrier_217) : Haxe_io_Error.error) in (
+                            ) else HxRuntime.hx_throw_typed __exn_v_233 __exn_tags_234
+                            | __exn_235 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let __enum_catch_carrier_229 = Obj.repr __exn_235 in let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __enum_catch_carrier_229) : Haxe_io_Error.error) in (
                               ignore error;
                               (
                                 ignore (HxSys.setCwd (prevCwd : string));
-                                ignore (let __call_arg_0_218 = "ocamlopt_io_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_218);
-                                HxType.hx_throw_typed_rtti __enum_catch_carrier_217 ["Dynamic"; "haxe.io.Error"]
+                                ignore (let __call_arg_0_230 = "ocamlopt_io_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_230);
+                                HxType.hx_throw_typed_rtti __enum_catch_carrier_229 ["Dynamic"; "haxe.io.Error"]
                               )
-                            ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_223) : string) in (
+                            ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_235) : string) in (
                               ignore error;
                               (
                                 ignore (HxSys.setCwd (prevCwd : string));
-                                ignore (let __call_arg_0_219 = "ocamlopt_string_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_219);
+                                ignore (let __call_arg_0_231 = "ocamlopt_string_error" in EmitterStageDebug.traceStage3Phase __call_arg_0_231);
                                 HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
                               )
-                            ) else Stdlib.raise (__exn_223));
+                            ) else Stdlib.raise (__exn_235));
                           let code = !tempNumber in (
                             ignore (HxSys.setCwd (prevCwd : string));
-                            ignore (let __call_arg_0_226 = "after_ocamlopt:" ^ string_of_int code in EmitterStageDebug.traceStage3Phase __call_arg_0_226);
+                            ignore (let __call_arg_0_238 = "after_ocamlopt:" ^ string_of_int code in EmitterStageDebug.traceStage3Phase __call_arg_0_238);
                             ignore (if code <> 0 then HxType.hx_throw_typed_rtti (Obj.repr ("stage3 emitter: ocamlopt failed with exit code " ^ string_of_int code)) ["Dynamic"] else ());
-                            ignore (let __call_arg_0_227 = "before_missing_exe_check" in EmitterStageDebug.traceStage3Phase __call_arg_0_227);
+                            ignore (let __call_arg_0_239 = "before_missing_exe_check" in EmitterStageDebug.traceStage3Phase __call_arg_0_239);
                             ignore (if not (HxFileSystem.exists (exePath : string)) then HxType.hx_throw_typed_rtti (Obj.repr ("stage3 emitter: missing built executable: " ^ HxString.toStdString exePath)) ["Dynamic"] else ());
-                            ignore (let __call_arg_0_228 = "after_missing_exe_check" in EmitterStageDebug.traceStage3Phase __call_arg_0_228);
+                            ignore (let __call_arg_0_240 = "after_missing_exe_check" in EmitterStageDebug.traceStage3Phase __call_arg_0_240);
                             exePath
                           )
                         )

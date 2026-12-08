@@ -44,86 +44,86 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "reflaxe
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.ast.OcamlASTTraversal" } : t)
 
 let pushMapChildren = fun work children -> ignore (let index = ref (HxArray.length children) in while !index > 0 do ignore ((
-  ignore (let __old_335 = !index in let __new_336 = HxInt.add __old_335 (-1) in (
-    ignore (index := __new_336);
-    __old_335
+  ignore (let __old_434 = !index in let __new_435 = HxInt.add __old_434 (-1) in (
+    ignore (index := __new_435);
+    __old_434
   ));
-  let __array_receiver_337 = Obj.magic work in let __array_arg_0_338 = Obj.magic (let __array_read_receiver_339 = children in let __array_read_index_340 = !index in HxArray.get (Obj.magic __array_read_receiver_339) __array_read_index_340) in HxArray.push __array_receiver_337 __array_arg_0_338
+  let __array_receiver_436 = Obj.magic work in let __array_arg_0_437 = Obj.magic (let __array_read_receiver_438 = children in let __array_read_index_439 = !index in HxArray.get (Obj.magic __array_read_receiver_438) __array_read_index_439) in HxArray.push __array_receiver_436 __array_arg_0_437
 )) done)
 
 let checkedMapResultStart = fun results childCount owner -> let resultStart = HxInt.sub (HxArray.length results) childCount in (
-  ignore (if resultStart < 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_341 = "OCaml AST mapper cannot rebuild " in let __string_part_342 = HxString.toStdString owner in let __string_part_343 = ": expected " in let __string_part_344 = string_of_int childCount in let __string_part_345 = " child results but found " in let __string_part_346 = string_of_int (HxArray.length results) in let __string_part_347 = "." in (((((__string_part_341 ^ __string_part_342) ^ __string_part_343) ^ __string_part_344) ^ __string_part_345) ^ __string_part_346) ^ __string_part_347)) ["Dynamic"] else ());
+  ignore (if resultStart < 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_440 = "OCaml AST mapper cannot rebuild " in let __string_part_441 = HxString.toStdString owner in let __string_part_442 = ": expected " in let __string_part_443 = string_of_int childCount in let __string_part_444 = " child results but found " in let __string_part_445 = string_of_int (HxArray.length results) in let __string_part_446 = "." in (((((__string_part_440 ^ __string_part_441) ^ __string_part_442) ^ __string_part_443) ^ __string_part_444) ^ __string_part_445) ^ __string_part_446)) ["Dynamic"] else ());
   resultStart
 )
 
-let checkConsumedMapResults = fun (resultIndex : int) (resultLength : int) (owner : string) -> ignore (if resultIndex <> resultLength then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_348 = "OCaml AST mapper rebuilt " in let __string_part_349 = HxString.toStdString owner in let __string_part_350 = " with " in let __string_part_351 = string_of_int (HxInt.sub resultLength resultIndex) in let __string_part_352 = " unused child results." in (((__string_part_348 ^ __string_part_349) ^ __string_part_350) ^ __string_part_351) ^ __string_part_352)) ["Dynamic"] else ())
+let checkConsumedMapResults = fun (resultIndex : int) (resultLength : int) (owner : string) -> ignore (if resultIndex <> resultLength then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_447 = "OCaml AST mapper rebuilt " in let __string_part_448 = HxString.toStdString owner in let __string_part_449 = " with " in let __string_part_450 = string_of_int (HxInt.sub resultLength resultIndex) in let __string_part_451 = " unused child results." in (((__string_part_447 ^ __string_part_448) ^ __string_part_449) ^ __string_part_450) ^ __string_part_451)) ["Dynamic"] else ())
 
-let mapLet = fun original name value body isRec mapExpression -> (try let mappedValue = Obj.magic (mapExpression (Obj.magic value)) in let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in (
-  ignore (if (let __enum_eq_left_397 = mappedValue in let __enum_eq_right_398 = value in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_397) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_398)) && (let __enum_eq_left_399 = mappedBody in let __enum_eq_right_400 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_399) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_400)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_401 = (name : string) in let __enum_arg_402 = Obj.magic mappedValue in let __enum_arg_403 = Obj.magic mappedBody in let __enum_arg_404 = isRec in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_401, __enum_arg_402, __enum_arg_403, __enum_arg_404)
+let mapLet = fun original name value body isRec mapExpression -> (try let mappedValue = Obj.magic (let __typed_function_517 = mapExpression in let __typed_argument_518 = Obj.magic value in (let __callable_raw_519 = Obj.repr __typed_function_517 in if Obj.is_block __callable_raw_519 && (Obj.tag __callable_raw_519 = Obj.closure_tag || Obj.tag __callable_raw_519 = Obj.infix_tag) then __typed_function_517 else invalid_arg "Cannot call null") __typed_argument_518) in let mappedBody = Obj.magic (let __typed_function_520 = mapExpression in let __typed_argument_521 = Obj.magic body in (let __callable_raw_522 = Obj.repr __typed_function_520 in if Obj.is_block __callable_raw_522 && (Obj.tag __callable_raw_522 = Obj.closure_tag || Obj.tag __callable_raw_522 = Obj.infix_tag) then __typed_function_520 else invalid_arg "Cannot call null") __typed_argument_521) in (
+  ignore (if (let __enum_eq_left_523 = mappedValue in let __enum_eq_right_524 = value in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_523) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_524)) && (let __enum_eq_left_525 = mappedBody in let __enum_eq_right_526 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_525) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_526)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_527 = (name : string) in let __enum_arg_528 = Obj.magic mappedValue in let __enum_arg_529 = Obj.magic mappedBody in let __enum_arg_530 = isRec in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_527, __enum_arg_528, __enum_arg_529, __enum_arg_530)
 ) with
-  | HxRuntime.Hx_return __ret_405 -> (Obj.obj __ret_405 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_531 -> (Obj.obj __ret_531 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapBinaryOperation = fun original op left right mapExpression -> (try let mappedLeft = Obj.magic (mapExpression (Obj.magic left)) in let mappedRight = Obj.magic (mapExpression (Obj.magic right)) in (
-  ignore (if (let __enum_eq_left_426 = mappedLeft in let __enum_eq_right_427 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_426) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_427)) && (let __enum_eq_left_428 = mappedRight in let __enum_eq_right_429 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_428) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_429)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_430 = Obj.magic op in let __enum_arg_431 = Obj.magic mappedLeft in let __enum_arg_432 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_430, __enum_arg_431, __enum_arg_432)
+let mapBinaryOperation = fun original op left right mapExpression -> (try let mappedLeft = Obj.magic (let __typed_function_564 = mapExpression in let __typed_argument_565 = Obj.magic left in (let __callable_raw_566 = Obj.repr __typed_function_564 in if Obj.is_block __callable_raw_566 && (Obj.tag __callable_raw_566 = Obj.closure_tag || Obj.tag __callable_raw_566 = Obj.infix_tag) then __typed_function_564 else invalid_arg "Cannot call null") __typed_argument_565) in let mappedRight = Obj.magic (let __typed_function_567 = mapExpression in let __typed_argument_568 = Obj.magic right in (let __callable_raw_569 = Obj.repr __typed_function_567 in if Obj.is_block __callable_raw_569 && (Obj.tag __callable_raw_569 = Obj.closure_tag || Obj.tag __callable_raw_569 = Obj.infix_tag) then __typed_function_567 else invalid_arg "Cannot call null") __typed_argument_568) in (
+  ignore (if (let __enum_eq_left_570 = mappedLeft in let __enum_eq_right_571 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_570) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_571)) && (let __enum_eq_left_572 = mappedRight in let __enum_eq_right_573 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_572) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_573)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_574 = Obj.magic op in let __enum_arg_575 = Obj.magic mappedLeft in let __enum_arg_576 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_574, __enum_arg_575, __enum_arg_576)
 ) with
-  | HxRuntime.Hx_return __ret_433 -> (Obj.obj __ret_433 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_577 -> (Obj.obj __ret_577 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapIf = fun original condition thenExpression elseExpression mapExpression -> (try let mappedCondition = Obj.magic (mapExpression (Obj.magic condition)) in let mappedThen = Obj.magic (mapExpression (Obj.magic thenExpression)) in let mappedElse = Obj.magic (mapExpression (Obj.magic elseExpression)) in (
-  ignore (if (let __enum_eq_left_434 = mappedCondition in let __enum_eq_right_435 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_434) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_435)) && (let __enum_eq_left_436 = mappedThen in let __enum_eq_right_437 = thenExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_436) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_437)) && (let __enum_eq_left_438 = mappedElse in let __enum_eq_right_439 = elseExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_438) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_439)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_440 = Obj.magic mappedCondition in let __enum_arg_441 = Obj.magic mappedThen in let __enum_arg_442 = Obj.magic mappedElse in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_440, __enum_arg_441, __enum_arg_442)
+let mapIf = fun original condition thenExpression elseExpression mapExpression -> (try let mappedCondition = Obj.magic (let __typed_function_578 = mapExpression in let __typed_argument_579 = Obj.magic condition in (let __callable_raw_580 = Obj.repr __typed_function_578 in if Obj.is_block __callable_raw_580 && (Obj.tag __callable_raw_580 = Obj.closure_tag || Obj.tag __callable_raw_580 = Obj.infix_tag) then __typed_function_578 else invalid_arg "Cannot call null") __typed_argument_579) in let mappedThen = Obj.magic (let __typed_function_581 = mapExpression in let __typed_argument_582 = Obj.magic thenExpression in (let __callable_raw_583 = Obj.repr __typed_function_581 in if Obj.is_block __callable_raw_583 && (Obj.tag __callable_raw_583 = Obj.closure_tag || Obj.tag __callable_raw_583 = Obj.infix_tag) then __typed_function_581 else invalid_arg "Cannot call null") __typed_argument_582) in let mappedElse = Obj.magic (let __typed_function_584 = mapExpression in let __typed_argument_585 = Obj.magic elseExpression in (let __callable_raw_586 = Obj.repr __typed_function_584 in if Obj.is_block __callable_raw_586 && (Obj.tag __callable_raw_586 = Obj.closure_tag || Obj.tag __callable_raw_586 = Obj.infix_tag) then __typed_function_584 else invalid_arg "Cannot call null") __typed_argument_585) in (
+  ignore (if (let __enum_eq_left_587 = mappedCondition in let __enum_eq_right_588 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_587) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_588)) && (let __enum_eq_left_589 = mappedThen in let __enum_eq_right_590 = thenExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_589) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_590)) && (let __enum_eq_left_591 = mappedElse in let __enum_eq_right_592 = elseExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_591) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_592)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_593 = Obj.magic mappedCondition in let __enum_arg_594 = Obj.magic mappedThen in let __enum_arg_595 = Obj.magic mappedElse in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_593, __enum_arg_594, __enum_arg_595)
 ) with
-  | HxRuntime.Hx_return __ret_443 -> (Obj.obj __ret_443 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_596 -> (Obj.obj __ret_596 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapWhile = fun original condition body mapExpression -> (try let mappedCondition = Obj.magic (mapExpression (Obj.magic condition)) in let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in (
-  ignore (if (let __enum_eq_left_454 = mappedCondition in let __enum_eq_right_455 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_454) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_455)) && (let __enum_eq_left_456 = mappedBody in let __enum_eq_right_457 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_456) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_457)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_458 = Obj.magic mappedCondition in let __enum_arg_459 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_458, __enum_arg_459)
+let mapWhile = fun original condition body mapExpression -> (try let mappedCondition = Obj.magic (let __typed_function_613 = mapExpression in let __typed_argument_614 = Obj.magic condition in (let __callable_raw_615 = Obj.repr __typed_function_613 in if Obj.is_block __callable_raw_615 && (Obj.tag __callable_raw_615 = Obj.closure_tag || Obj.tag __callable_raw_615 = Obj.infix_tag) then __typed_function_613 else invalid_arg "Cannot call null") __typed_argument_614) in let mappedBody = Obj.magic (let __typed_function_616 = mapExpression in let __typed_argument_617 = Obj.magic body in (let __callable_raw_618 = Obj.repr __typed_function_616 in if Obj.is_block __callable_raw_618 && (Obj.tag __callable_raw_618 = Obj.closure_tag || Obj.tag __callable_raw_618 = Obj.infix_tag) then __typed_function_616 else invalid_arg "Cannot call null") __typed_argument_617) in (
+  ignore (if (let __enum_eq_left_619 = mappedCondition in let __enum_eq_right_620 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_619) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_620)) && (let __enum_eq_left_621 = mappedBody in let __enum_eq_right_622 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_621) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_622)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_623 = Obj.magic mappedCondition in let __enum_arg_624 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_623, __enum_arg_624)
 ) with
-  | HxRuntime.Hx_return __ret_460 -> (Obj.obj __ret_460 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_625 -> (Obj.obj __ret_625 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapAssignment = fun original op left right mapExpression -> (try let mappedLeft = Obj.magic (mapExpression (Obj.magic left)) in let mappedRight = Obj.magic (mapExpression (Obj.magic right)) in (
-  ignore (if (let __enum_eq_left_461 = mappedLeft in let __enum_eq_right_462 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_461) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_462)) && (let __enum_eq_left_463 = mappedRight in let __enum_eq_right_464 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_463) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_464)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_465 = Obj.magic op in let __enum_arg_466 = Obj.magic mappedLeft in let __enum_arg_467 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EAssign (Stdlib.Sys.opaque_identity __enum_arg_465, __enum_arg_466, __enum_arg_467)
+let mapAssignment = fun original op left right mapExpression -> (try let mappedLeft = Obj.magic (let __typed_function_626 = mapExpression in let __typed_argument_627 = Obj.magic left in (let __callable_raw_628 = Obj.repr __typed_function_626 in if Obj.is_block __callable_raw_628 && (Obj.tag __callable_raw_628 = Obj.closure_tag || Obj.tag __callable_raw_628 = Obj.infix_tag) then __typed_function_626 else invalid_arg "Cannot call null") __typed_argument_627) in let mappedRight = Obj.magic (let __typed_function_629 = mapExpression in let __typed_argument_630 = Obj.magic right in (let __callable_raw_631 = Obj.repr __typed_function_629 in if Obj.is_block __callable_raw_631 && (Obj.tag __callable_raw_631 = Obj.closure_tag || Obj.tag __callable_raw_631 = Obj.infix_tag) then __typed_function_629 else invalid_arg "Cannot call null") __typed_argument_630) in (
+  ignore (if (let __enum_eq_left_632 = mappedLeft in let __enum_eq_right_633 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_632) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_633)) && (let __enum_eq_left_634 = mappedRight in let __enum_eq_right_635 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_634) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_635)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_636 = Obj.magic op in let __enum_arg_637 = Obj.magic mappedLeft in let __enum_arg_638 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EAssign (Stdlib.Sys.opaque_identity __enum_arg_636, __enum_arg_637, __enum_arg_638)
 ) with
-  | HxRuntime.Hx_return __ret_468 -> (Obj.obj __ret_468 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_639 -> (Obj.obj __ret_639 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapExpressionAnnotation = fun original inner hx_type mapExpression mapType -> (try let mappedInner = Obj.magic (mapExpression (Obj.magic inner)) in let mappedType = Obj.magic (mapType (Obj.magic hx_type)) in (
-  ignore (if (let __enum_eq_left_469 = mappedInner in let __enum_eq_right_470 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_469) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_470)) && (let __enum_eq_left_471 = mappedType in let __enum_eq_right_472 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_471) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_472)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_473 = Obj.magic mappedInner in let __enum_arg_474 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlExpr.EAnnot (Stdlib.Sys.opaque_identity __enum_arg_473, __enum_arg_474)
+let mapExpressionAnnotation = fun original inner hx_type mapExpression mapType -> (try let mappedInner = Obj.magic (let __typed_function_640 = mapExpression in let __typed_argument_641 = Obj.magic inner in (let __callable_raw_642 = Obj.repr __typed_function_640 in if Obj.is_block __callable_raw_642 && (Obj.tag __callable_raw_642 = Obj.closure_tag || Obj.tag __callable_raw_642 = Obj.infix_tag) then __typed_function_640 else invalid_arg "Cannot call null") __typed_argument_641) in let mappedType = Obj.magic (let __typed_function_643 = mapType in let __typed_argument_644 = Obj.magic hx_type in (let __callable_raw_645 = Obj.repr __typed_function_643 in if Obj.is_block __callable_raw_645 && (Obj.tag __callable_raw_645 = Obj.closure_tag || Obj.tag __callable_raw_645 = Obj.infix_tag) then __typed_function_643 else invalid_arg "Cannot call null") __typed_argument_644) in (
+  ignore (if (let __enum_eq_left_646 = mappedInner in let __enum_eq_right_647 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_646) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_647)) && (let __enum_eq_left_648 = mappedType in let __enum_eq_right_649 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_648) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_649)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_650 = Obj.magic mappedInner in let __enum_arg_651 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlExpr.EAnnot (Stdlib.Sys.opaque_identity __enum_arg_650, __enum_arg_651)
 ) with
-  | HxRuntime.Hx_return __ret_475 -> (Obj.obj __ret_475 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_652 -> (Obj.obj __ret_652 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapPatternAnnotation = fun original inner hx_type mapPattern mapType -> (try let mappedInner = Obj.magic (mapPattern (Obj.magic inner)) in let mappedType = Obj.magic (mapType (Obj.magic hx_type)) in (
-  ignore (if (let __enum_eq_left_476 = mappedInner in let __enum_eq_right_477 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_476) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_477)) && (let __enum_eq_left_478 = mappedType in let __enum_eq_right_479 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_478) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_479)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_480 = Obj.magic mappedInner in let __enum_arg_481 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlPat.PAnnot (Stdlib.Sys.opaque_identity __enum_arg_480, __enum_arg_481)
+let mapPatternAnnotation = fun original inner hx_type mapPattern mapType -> (try let mappedInner = Obj.magic (let __typed_function_653 = mapPattern in let __typed_argument_654 = Obj.magic inner in (let __callable_raw_655 = Obj.repr __typed_function_653 in if Obj.is_block __callable_raw_655 && (Obj.tag __callable_raw_655 = Obj.closure_tag || Obj.tag __callable_raw_655 = Obj.infix_tag) then __typed_function_653 else invalid_arg "Cannot call null") __typed_argument_654) in let mappedType = Obj.magic (let __typed_function_656 = mapType in let __typed_argument_657 = Obj.magic hx_type in (let __callable_raw_658 = Obj.repr __typed_function_656 in if Obj.is_block __callable_raw_658 && (Obj.tag __callable_raw_658 = Obj.closure_tag || Obj.tag __callable_raw_658 = Obj.infix_tag) then __typed_function_656 else invalid_arg "Cannot call null") __typed_argument_657) in (
+  ignore (if (let __enum_eq_left_659 = mappedInner in let __enum_eq_right_660 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_659) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_660)) && (let __enum_eq_left_661 = mappedType in let __enum_eq_right_662 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_661) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_662)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_663 = Obj.magic mappedInner in let __enum_arg_664 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlPat.PAnnot (Stdlib.Sys.opaque_identity __enum_arg_663, __enum_arg_664)
 ) with
-  | HxRuntime.Hx_return __ret_482 -> (Obj.obj __ret_482 : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) : Reflaxe_ocaml_ast_OcamlPat.ocamlpat)
+  | HxRuntime.Hx_return __ret_665 -> (Obj.obj __ret_665 : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) : Reflaxe_ocaml_ast_OcamlPat.ocamlpat)
 
-let mapArrowType = fun original from hx_to mapType -> (try let mappedFrom = Obj.magic (mapType (Obj.magic from)) in let mappedTo = Obj.magic (mapType (Obj.magic hx_to)) in (
-  ignore (if (let __enum_eq_left_483 = mappedFrom in let __enum_eq_right_484 = from in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_483) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_484)) && (let __enum_eq_left_485 = mappedTo in let __enum_eq_right_486 = hx_to in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_485) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_486)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_487 = Obj.magic mappedFrom in let __enum_arg_488 = Obj.magic mappedTo in Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (Stdlib.Sys.opaque_identity __enum_arg_487, __enum_arg_488)
+let mapArrowType = fun original from hx_to mapType -> (try let mappedFrom = Obj.magic (let __typed_function_666 = mapType in let __typed_argument_667 = Obj.magic from in (let __callable_raw_668 = Obj.repr __typed_function_666 in if Obj.is_block __callable_raw_668 && (Obj.tag __callable_raw_668 = Obj.closure_tag || Obj.tag __callable_raw_668 = Obj.infix_tag) then __typed_function_666 else invalid_arg "Cannot call null") __typed_argument_667) in let mappedTo = Obj.magic (let __typed_function_669 = mapType in let __typed_argument_670 = Obj.magic hx_to in (let __callable_raw_671 = Obj.repr __typed_function_669 in if Obj.is_block __callable_raw_671 && (Obj.tag __callable_raw_671 = Obj.closure_tag || Obj.tag __callable_raw_671 = Obj.infix_tag) then __typed_function_669 else invalid_arg "Cannot call null") __typed_argument_670) in (
+  ignore (if (let __enum_eq_left_672 = mappedFrom in let __enum_eq_right_673 = from in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_672) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_673)) && (let __enum_eq_left_674 = mappedTo in let __enum_eq_right_675 = hx_to in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_674) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_675)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_676 = Obj.magic mappedFrom in let __enum_arg_677 = Obj.magic mappedTo in Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (Stdlib.Sys.opaque_identity __enum_arg_676, __enum_arg_677)
 ) with
-  | HxRuntime.Hx_return __ret_489 -> (Obj.obj __ret_489 : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr)
+  | HxRuntime.Hx_return __ret_678 -> (Obj.obj __ret_678 : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr)
 
 let mapArrayPreservingIdentity = fun items mapItem -> let mappedItems = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Obj.t HxArray.t) in let _g = ref 0 in let _g1 = HxArray.length items in (
-  ignore (while !_g < _g1 do ignore (let index = let __old_501 = !_g in let __new_502 = HxInt.add __old_501 1 in (
-    ignore (_g := __new_502);
-    __old_501
-  ) in let original = let __array_read_receiver_503 = items in let __array_read_index_504 = index in HxArray.get (Obj.magic __array_read_receiver_503) __array_read_index_504 in let mapped = mapItem original in (
-    ignore (if !mappedItems == Obj.magic (HxRuntime.hx_null) && not (HxRuntime.dynamic_equals (Obj.repr mapped) (Obj.repr original)) then ignore (let __assign_505 = Obj.magic (Obj.magic (let __array_receiver_506 = Obj.magic items in HxArray.copy __array_receiver_506)) in (
-      mappedItems := __assign_505;
-      __assign_505
+  ignore (while !_g < _g1 do ignore (let index = let __old_699 = !_g in let __new_700 = HxInt.add __old_699 1 in (
+    ignore (_g := __new_700);
+    __old_699
+  ) in let original = let __array_read_receiver_701 = items in let __array_read_index_702 = index in HxArray.get (Obj.magic __array_read_receiver_701) __array_read_index_702 in let mapped = let __typed_function_703 = mapItem in let __typed_argument_704 = original in (let __callable_raw_705 = Obj.repr __typed_function_703 in if Obj.is_block __callable_raw_705 && (Obj.tag __callable_raw_705 = Obj.closure_tag || Obj.tag __callable_raw_705 = Obj.infix_tag) then __typed_function_703 else invalid_arg "Cannot call null") __typed_argument_704 in (
+    ignore (if !mappedItems == Obj.magic (HxRuntime.hx_null) && not (HxRuntime.dynamic_equals (Obj.repr mapped) (Obj.repr original)) then ignore (let __assign_706 = Obj.magic (Obj.magic (let __array_receiver_707 = Obj.magic items in HxArray.copy __array_receiver_707)) in (
+      mappedItems := __assign_706;
+      __assign_706
     )) else ());
-    if !mappedItems != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_507 = mapped in HxArray.set (Obj.magic (!mappedItems)) index __assign_507) else ()
+    if !mappedItems != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_708 = mapped in HxArray.set (Obj.magic (!mappedItems)) index __assign_708) else ()
   )) done);
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-    ignore (if !mappedItems == Obj.magic (HxRuntime.hx_null) then let __assign_508 = Obj.magic items in (
-      tempResult := __assign_508;
-      __assign_508
-    ) else let __assign_509 = Obj.magic (!mappedItems) in (
-      tempResult := __assign_509;
-      __assign_509
+    ignore (if !mappedItems == Obj.magic (HxRuntime.hx_null) then let __assign_709 = Obj.magic items in (
+      tempResult := __assign_709;
+      __assign_709
+    ) else let __assign_710 = Obj.magic (!mappedItems) in (
+      tempResult := __assign_710;
+      __assign_710
     ));
     !tempResult
   )
@@ -131,78 +131,78 @@ let mapArrayPreservingIdentity = fun items mapItem -> let mappedItems = ref (Obj
 
 let mapPatternImmediate = fun pattern mapPattern mapType -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) in (
   ignore (match pattern with
-    | Reflaxe_ocaml_ast_OcamlPat.PAny -> let __assign_145 = Obj.magic pattern in (
-      tempResult := __assign_145;
-      __assign_145
+    | Reflaxe_ocaml_ast_OcamlPat.PAny -> let __assign_217 = Obj.magic pattern in (
+      tempResult := __assign_217;
+      __assign_217
     )
     | Reflaxe_ocaml_ast_OcamlPat.PVar _p0 -> (
       ignore _p0;
-      let __assign_146 = Obj.magic pattern in (
-        tempResult := __assign_146;
-        __assign_146
+      let __assign_218 = Obj.magic pattern in (
+        tempResult := __assign_218;
+        __assign_218
       )
     )
     | Reflaxe_ocaml_ast_OcamlPat.PConst _p0 -> (
       ignore _p0;
-      let __assign_147 = Obj.magic pattern in (
-        tempResult := __assign_147;
-        __assign_147
+      let __assign_219 = Obj.magic pattern in (
+        tempResult := __assign_219;
+        __assign_219
       )
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapPattern) in if Obj.repr mappedItems == Obj.repr items then let __assign_148 = Obj.magic pattern in (
-      tempResult := __assign_148;
-      __assign_148
-    ) else let __assign_149 = Obj.magic (let __enum_arg_150 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlPat.PTuple (Stdlib.Sys.opaque_identity __enum_arg_150)) in (
-      tempResult := __assign_149;
-      __assign_149
+    | Reflaxe_ocaml_ast_OcamlPat.PTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapPattern) in if Obj.repr mappedItems == Obj.repr items then let __assign_220 = Obj.magic pattern in (
+      tempResult := __assign_220;
+      __assign_220
+    ) else let __assign_221 = Obj.magic (let __enum_arg_222 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlPat.PTuple (Stdlib.Sys.opaque_identity __enum_arg_222)) in (
+      tempResult := __assign_221;
+      __assign_221
     )
-    | Reflaxe_ocaml_ast_OcamlPat.POr _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapPattern) in if Obj.repr mappedItems == Obj.repr items then let __assign_151 = Obj.magic pattern in (
-      tempResult := __assign_151;
-      __assign_151
-    ) else let __assign_152 = Obj.magic (let __enum_arg_153 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlPat.POr (Stdlib.Sys.opaque_identity __enum_arg_153)) in (
-      tempResult := __assign_152;
-      __assign_152
+    | Reflaxe_ocaml_ast_OcamlPat.POr _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapPattern) in if Obj.repr mappedItems == Obj.repr items then let __assign_223 = Obj.magic pattern in (
+      tempResult := __assign_223;
+      __assign_223
+    ) else let __assign_224 = Obj.magic (let __enum_arg_225 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlPat.POr (Stdlib.Sys.opaque_identity __enum_arg_225)) in (
+      tempResult := __assign_224;
+      __assign_224
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PConstructor (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let args = Obj.magic _g1 in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapPattern) in if Obj.repr mappedArgs == Obj.repr args then let __assign_154 = Obj.magic pattern in (
-      tempResult := __assign_154;
-      __assign_154
-    ) else let __assign_155 = Obj.magic (let __enum_arg_156 = (name : string) in let __enum_arg_157 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlPat.PConstructor (Stdlib.Sys.opaque_identity __enum_arg_156, __enum_arg_157)) in (
-      tempResult := __assign_155;
-      __assign_155
+    | Reflaxe_ocaml_ast_OcamlPat.PConstructor (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let args = Obj.magic _g1 in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapPattern) in if Obj.repr mappedArgs == Obj.repr args then let __assign_226 = Obj.magic pattern in (
+      tempResult := __assign_226;
+      __assign_226
+    ) else let __assign_227 = Obj.magic (let __enum_arg_228 = (name : string) in let __enum_arg_229 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlPat.PConstructor (Stdlib.Sys.opaque_identity __enum_arg_228, __enum_arg_229)) in (
+      tempResult := __assign_227;
+      __assign_227
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PRuntimeConstructor (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let args = Obj.magic _g1 in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapPattern) in if Obj.repr mappedArgs == Obj.repr args then let __assign_158 = Obj.magic pattern in (
-      tempResult := __assign_158;
-      __assign_158
-    ) else let __assign_159 = Obj.magic (let __enum_arg_160 = Obj.magic reference in let __enum_arg_161 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlPat.PRuntimeConstructor (Stdlib.Sys.opaque_identity __enum_arg_160, __enum_arg_161)) in (
-      tempResult := __assign_159;
-      __assign_159
+    | Reflaxe_ocaml_ast_OcamlPat.PRuntimeConstructor (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let args = Obj.magic _g1 in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapPattern) in if Obj.repr mappedArgs == Obj.repr args then let __assign_230 = Obj.magic pattern in (
+      tempResult := __assign_230;
+      __assign_230
+    ) else let __assign_231 = Obj.magic (let __enum_arg_232 = Obj.magic reference in let __enum_arg_233 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlPat.PRuntimeConstructor (Stdlib.Sys.opaque_identity __enum_arg_232, __enum_arg_233)) in (
+      tempResult := __assign_231;
+      __assign_231
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let mappedFields = Obj.magic (mapArrayPreservingIdentity (Obj.magic fields) (fun field -> let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let mappedPattern = Obj.magic (mapPattern (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get field "pat"))))) in (
-      ignore (if let __enum_eq_left_162 = mappedPattern in let __enum_eq_right_163 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get field "pat")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_162) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_163) then let __assign_164 = Obj.magic field in (
-        tempResult1 := __assign_164;
-        __assign_164
-      ) else let __assign_165 = Obj.magic (let __anon_166 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_166 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
-        ignore (HxAnon.set __anon_166 "pat" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr mappedPattern)));
-        __anon_166
+    | Reflaxe_ocaml_ast_OcamlPat.PRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let mappedFields = Obj.magic (mapArrayPreservingIdentity (Obj.magic fields) (fun field -> let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let mappedPattern = Obj.magic (let __typed_function_234 = mapPattern in let __typed_argument_235 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get field "pat"))) in (let __callable_raw_236 = Obj.repr __typed_function_234 in if Obj.is_block __callable_raw_236 && (Obj.tag __callable_raw_236 = Obj.closure_tag || Obj.tag __callable_raw_236 = Obj.infix_tag) then __typed_function_234 else invalid_arg "Cannot call null") __typed_argument_235) in (
+      ignore (if let __enum_eq_left_237 = mappedPattern in let __enum_eq_right_238 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get field "pat")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_237) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_238) then let __assign_239 = Obj.magic field in (
+        tempResult1 := __assign_239;
+        __assign_239
+      ) else let __assign_240 = Obj.magic (let __anon_241 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_241 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
+        ignore (HxAnon.set __anon_241 "pat" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr mappedPattern)));
+        __anon_241
       )) in (
-        tempResult1 := __assign_165;
-        __assign_165
+        tempResult1 := __assign_240;
+        __assign_240
       ));
       Obj.magic (!tempResult1)
-    ))) in if Obj.repr mappedFields == Obj.repr fields then let __assign_167 = Obj.magic pattern in (
-      tempResult := __assign_167;
-      __assign_167
-    ) else let __assign_168 = Obj.magic (let __enum_arg_169 = Obj.magic mappedFields in Reflaxe_ocaml_ast_OcamlPat.PRecord (Stdlib.Sys.opaque_identity __enum_arg_169)) in (
-      tempResult := __assign_168;
-      __assign_168
+    ))) in if Obj.repr mappedFields == Obj.repr fields then let __assign_242 = Obj.magic pattern in (
+      tempResult := __assign_242;
+      __assign_242
+    ) else let __assign_243 = Obj.magic (let __enum_arg_244 = Obj.magic mappedFields in Reflaxe_ocaml_ast_OcamlPat.PRecord (Stdlib.Sys.opaque_identity __enum_arg_244)) in (
+      tempResult := __assign_243;
+      __assign_243
     )
-    | Reflaxe_ocaml_ast_OcamlPat.PAnnot (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let hx_type = Obj.magic _g1 in let mappedInner = Obj.magic (mapPattern (Obj.magic inner)) in let mappedType = Obj.magic (mapType (Obj.magic hx_type)) in if (let __enum_eq_left_170 = mappedInner in let __enum_eq_right_171 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_170) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_171)) && (let __enum_eq_left_172 = mappedType in let __enum_eq_right_173 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_172) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_173)) then let __assign_174 = Obj.magic pattern in (
-      tempResult := __assign_174;
-      __assign_174
-    ) else let __assign_175 = Obj.magic (let __enum_arg_176 = Obj.magic mappedInner in let __enum_arg_177 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlPat.PAnnot (Stdlib.Sys.opaque_identity __enum_arg_176, __enum_arg_177)) in (
-      tempResult := __assign_175;
-      __assign_175
+    | Reflaxe_ocaml_ast_OcamlPat.PAnnot (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let hx_type = Obj.magic _g1 in let mappedInner = Obj.magic (let __typed_function_245 = mapPattern in let __typed_argument_246 = Obj.magic inner in (let __callable_raw_247 = Obj.repr __typed_function_245 in if Obj.is_block __callable_raw_247 && (Obj.tag __callable_raw_247 = Obj.closure_tag || Obj.tag __callable_raw_247 = Obj.infix_tag) then __typed_function_245 else invalid_arg "Cannot call null") __typed_argument_246) in let mappedType = Obj.magic (let __typed_function_248 = mapType in let __typed_argument_249 = Obj.magic hx_type in (let __callable_raw_250 = Obj.repr __typed_function_248 in if Obj.is_block __callable_raw_250 && (Obj.tag __callable_raw_250 = Obj.closure_tag || Obj.tag __callable_raw_250 = Obj.infix_tag) then __typed_function_248 else invalid_arg "Cannot call null") __typed_argument_249) in if (let __enum_eq_left_251 = mappedInner in let __enum_eq_right_252 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_251) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_252)) && (let __enum_eq_left_253 = mappedType in let __enum_eq_right_254 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_253) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_254)) then let __assign_255 = Obj.magic pattern in (
+      tempResult := __assign_255;
+      __assign_255
+    ) else let __assign_256 = Obj.magic (let __enum_arg_257 = Obj.magic mappedInner in let __enum_arg_258 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlPat.PAnnot (Stdlib.Sys.opaque_identity __enum_arg_257, __enum_arg_258)) in (
+      tempResult := __assign_256;
+      __assign_256
     ));
   !tempResult
 )
@@ -211,129 +211,129 @@ let mapTypeImmediate = fun hx_type mapType -> let tempResult = ref (Obj.magic (H
   ignore (match hx_type with
     | Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent _p0 -> (
       ignore _p0;
-      let __assign_178 = Obj.magic hx_type in (
-        tempResult := __assign_178;
-        __assign_178
+      let __assign_259 = Obj.magic hx_type in (
+        tempResult := __assign_259;
+        __assign_259
       )
     )
     | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeIdent _p0 -> (
       ignore _p0;
-      let __assign_179 = Obj.magic hx_type in (
-        tempResult := __assign_179;
-        __assign_179
+      let __assign_260 = Obj.magic hx_type in (
+        tempResult := __assign_260;
+        __assign_260
       )
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeApp (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let params = Obj.magic _g1 in let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapType) in if Obj.repr mappedParams == Obj.repr params then let __assign_180 = Obj.magic hx_type in (
-      tempResult := __assign_180;
-      __assign_180
-    ) else let __assign_181 = Obj.magic (let __enum_arg_182 = Obj.magic reference in let __enum_arg_183 = Obj.magic mappedParams in Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeApp (Stdlib.Sys.opaque_identity __enum_arg_182, __enum_arg_183)) in (
-      tempResult := __assign_181;
-      __assign_181
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeApp (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let reference = Obj.magic _g in let params = Obj.magic _g1 in let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapType) in if Obj.repr mappedParams == Obj.repr params then let __assign_261 = Obj.magic hx_type in (
+      tempResult := __assign_261;
+      __assign_261
+    ) else let __assign_262 = Obj.magic (let __enum_arg_263 = Obj.magic reference in let __enum_arg_264 = Obj.magic mappedParams in Reflaxe_ocaml_ast_OcamlTypeExpr.TRuntimeApp (Stdlib.Sys.opaque_identity __enum_arg_263, __enum_arg_264)) in (
+      tempResult := __assign_262;
+      __assign_262
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TApp (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let params = Obj.magic _g1 in let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapType) in if Obj.repr mappedParams == Obj.repr params then let __assign_184 = Obj.magic hx_type in (
-      tempResult := __assign_184;
-      __assign_184
-    ) else let __assign_185 = Obj.magic (let __enum_arg_186 = (name : string) in let __enum_arg_187 = Obj.magic mappedParams in Reflaxe_ocaml_ast_OcamlTypeExpr.TApp (Stdlib.Sys.opaque_identity __enum_arg_186, __enum_arg_187)) in (
-      tempResult := __assign_185;
-      __assign_185
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TApp (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let params = Obj.magic _g1 in let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapType) in if Obj.repr mappedParams == Obj.repr params then let __assign_265 = Obj.magic hx_type in (
+      tempResult := __assign_265;
+      __assign_265
+    ) else let __assign_266 = Obj.magic (let __enum_arg_267 = (name : string) in let __enum_arg_268 = Obj.magic mappedParams in Reflaxe_ocaml_ast_OcamlTypeExpr.TApp (Stdlib.Sys.opaque_identity __enum_arg_267, __enum_arg_268)) in (
+      tempResult := __assign_266;
+      __assign_266
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let from = Obj.magic _g in let hx_to = Obj.magic _g1 in let mappedFrom = Obj.magic (mapType (Obj.magic from)) in let mappedTo = Obj.magic (mapType (Obj.magic hx_to)) in if (let __enum_eq_left_188 = mappedFrom in let __enum_eq_right_189 = from in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_188) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_189)) && (let __enum_eq_left_190 = mappedTo in let __enum_eq_right_191 = hx_to in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_190) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_191)) then let __assign_192 = Obj.magic hx_type in (
-      tempResult := __assign_192;
-      __assign_192
-    ) else let __assign_193 = Obj.magic (let __enum_arg_194 = Obj.magic mappedFrom in let __enum_arg_195 = Obj.magic mappedTo in Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (Stdlib.Sys.opaque_identity __enum_arg_194, __enum_arg_195)) in (
-      tempResult := __assign_193;
-      __assign_193
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let from = Obj.magic _g in let hx_to = Obj.magic _g1 in let mappedFrom = Obj.magic (let __typed_function_269 = mapType in let __typed_argument_270 = Obj.magic from in (let __callable_raw_271 = Obj.repr __typed_function_269 in if Obj.is_block __callable_raw_271 && (Obj.tag __callable_raw_271 = Obj.closure_tag || Obj.tag __callable_raw_271 = Obj.infix_tag) then __typed_function_269 else invalid_arg "Cannot call null") __typed_argument_270) in let mappedTo = Obj.magic (let __typed_function_272 = mapType in let __typed_argument_273 = Obj.magic hx_to in (let __callable_raw_274 = Obj.repr __typed_function_272 in if Obj.is_block __callable_raw_274 && (Obj.tag __callable_raw_274 = Obj.closure_tag || Obj.tag __callable_raw_274 = Obj.infix_tag) then __typed_function_272 else invalid_arg "Cannot call null") __typed_argument_273) in if (let __enum_eq_left_275 = mappedFrom in let __enum_eq_right_276 = from in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_275) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_276)) && (let __enum_eq_left_277 = mappedTo in let __enum_eq_right_278 = hx_to in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_277) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_278)) then let __assign_279 = Obj.magic hx_type in (
+      tempResult := __assign_279;
+      __assign_279
+    ) else let __assign_280 = Obj.magic (let __enum_arg_281 = Obj.magic mappedFrom in let __enum_arg_282 = Obj.magic mappedTo in Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (Stdlib.Sys.opaque_identity __enum_arg_281, __enum_arg_282)) in (
+      tempResult := __assign_280;
+      __assign_280
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapType) in if Obj.repr mappedItems == Obj.repr items then let __assign_196 = Obj.magic hx_type in (
-      tempResult := __assign_196;
-      __assign_196
-    ) else let __assign_197 = Obj.magic (let __enum_arg_198 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple (Stdlib.Sys.opaque_identity __enum_arg_198)) in (
-      tempResult := __assign_197;
-      __assign_197
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapType) in if Obj.repr mappedItems == Obj.repr items then let __assign_283 = Obj.magic hx_type in (
+      tempResult := __assign_283;
+      __assign_283
+    ) else let __assign_284 = Obj.magic (let __enum_arg_285 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlTypeExpr.TTuple (Stdlib.Sys.opaque_identity __enum_arg_285)) in (
+      tempResult := __assign_284;
+      __assign_284
     )
     | Reflaxe_ocaml_ast_OcamlTypeExpr.TVar _p0 -> (
       ignore _p0;
-      let __assign_199 = Obj.magic hx_type in (
-        tempResult := __assign_199;
-        __assign_199
+      let __assign_286 = Obj.magic hx_type in (
+        tempResult := __assign_286;
+        __assign_286
       )
     )
-    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let mappedFields = Obj.magic (mapArrayPreservingIdentity (Obj.magic fields) (fun field -> let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let mappedType = Obj.magic (mapType (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (HxAnon.get field "typ"))))) in (
-      ignore (if let __enum_eq_left_200 = mappedType in let __enum_eq_right_201 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (HxAnon.get field "typ")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_200) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_201) then let __assign_202 = Obj.magic field in (
-        tempResult1 := __assign_202;
-        __assign_202
-      ) else let __assign_203 = Obj.magic (let __anon_204 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_204 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
-        ignore (HxAnon.set __anon_204 "isMutable" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isMutable"))));
-        ignore (HxAnon.set __anon_204 "typ" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr mappedType)));
-        __anon_204
+    | Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let mappedFields = Obj.magic (mapArrayPreservingIdentity (Obj.magic fields) (fun field -> let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let mappedType = Obj.magic (let __typed_function_287 = mapType in let __typed_argument_288 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (HxAnon.get field "typ"))) in (let __callable_raw_289 = Obj.repr __typed_function_287 in if Obj.is_block __callable_raw_289 && (Obj.tag __callable_raw_289 = Obj.closure_tag || Obj.tag __callable_raw_289 = Obj.infix_tag) then __typed_function_287 else invalid_arg "Cannot call null") __typed_argument_288) in (
+      ignore (if let __enum_eq_left_290 = mappedType in let __enum_eq_right_291 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (HxAnon.get field "typ")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_290) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_291) then let __assign_292 = Obj.magic field in (
+        tempResult1 := __assign_292;
+        __assign_292
+      ) else let __assign_293 = Obj.magic (let __anon_294 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_294 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
+        ignore (HxAnon.set __anon_294 "isMutable" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isMutable"))));
+        ignore (HxAnon.set __anon_294 "typ" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr mappedType)));
+        __anon_294
       )) in (
-        tempResult1 := __assign_203;
-        __assign_203
+        tempResult1 := __assign_293;
+        __assign_293
       ));
       Obj.magic (!tempResult1)
-    ))) in if Obj.repr mappedFields == Obj.repr fields then let __assign_205 = Obj.magic hx_type in (
-      tempResult := __assign_205;
-      __assign_205
-    ) else let __assign_206 = Obj.magic (let __enum_arg_207 = Obj.magic mappedFields in Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord (Stdlib.Sys.opaque_identity __enum_arg_207)) in (
-      tempResult := __assign_206;
-      __assign_206
+    ))) in if Obj.repr mappedFields == Obj.repr fields then let __assign_295 = Obj.magic hx_type in (
+      tempResult := __assign_295;
+      __assign_295
+    ) else let __assign_296 = Obj.magic (let __enum_arg_297 = Obj.magic mappedFields in Reflaxe_ocaml_ast_OcamlTypeExpr.TRecord (Stdlib.Sys.opaque_identity __enum_arg_297)) in (
+      tempResult := __assign_296;
+      __assign_296
     ));
   !tempResult
 )
 
-let mapFunction = fun original params body mapExpression mapPattern -> (try let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapPattern) in let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in (
-  ignore (if Obj.repr mappedParams == Obj.repr params && (let __enum_eq_left_406 = mappedBody in let __enum_eq_right_407 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_406) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_407)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_408 = Obj.magic mappedParams in let __enum_arg_409 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EFun (Stdlib.Sys.opaque_identity __enum_arg_408, __enum_arg_409)
+let mapFunction = fun original params body mapExpression mapPattern -> (try let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapPattern) in let mappedBody = Obj.magic (let __typed_function_532 = mapExpression in let __typed_argument_533 = Obj.magic body in (let __callable_raw_534 = Obj.repr __typed_function_532 in if Obj.is_block __callable_raw_534 && (Obj.tag __callable_raw_534 = Obj.closure_tag || Obj.tag __callable_raw_534 = Obj.infix_tag) then __typed_function_532 else invalid_arg "Cannot call null") __typed_argument_533) in (
+  ignore (if Obj.repr mappedParams == Obj.repr params && (let __enum_eq_left_535 = mappedBody in let __enum_eq_right_536 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_535) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_536)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_537 = Obj.magic mappedParams in let __enum_arg_538 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EFun (Stdlib.Sys.opaque_identity __enum_arg_537, __enum_arg_538)
 ) with
-  | HxRuntime.Hx_return __ret_410 -> (Obj.obj __ret_410 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_539 -> (Obj.obj __ret_539 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapApplication = fun original fn args mapExpression -> (try let mappedFn = Obj.magic (mapExpression (Obj.magic fn)) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapExpression) in (
-  ignore (if (let __enum_eq_left_411 = mappedFn in let __enum_eq_right_412 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_411) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_412)) && Obj.repr mappedArgs == Obj.repr args then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_413 = Obj.magic mappedFn in let __enum_arg_414 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_413, __enum_arg_414)
+let mapApplication = fun original fn args mapExpression -> (try let mappedFn = Obj.magic (let __typed_function_540 = mapExpression in let __typed_argument_541 = Obj.magic fn in (let __callable_raw_542 = Obj.repr __typed_function_540 in if Obj.is_block __callable_raw_542 && (Obj.tag __callable_raw_542 = Obj.closure_tag || Obj.tag __callable_raw_542 = Obj.infix_tag) then __typed_function_540 else invalid_arg "Cannot call null") __typed_argument_541) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapExpression) in (
+  ignore (if (let __enum_eq_left_543 = mappedFn in let __enum_eq_right_544 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_543) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_544)) && Obj.repr mappedArgs == Obj.repr args then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_545 = Obj.magic mappedFn in let __enum_arg_546 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_545, __enum_arg_546)
 ) with
-  | HxRuntime.Hx_return __ret_415 -> (Obj.obj __ret_415 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_547 -> (Obj.obj __ret_547 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapLabelledApplication = fun original fn args mapExpression -> (try let mappedFn = Obj.magic (mapExpression (Obj.magic fn)) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) (fun argument -> let mappedArgument = Obj.magic (mapExpression (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr"))))) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if let __enum_eq_left_416 = mappedArgument in let __enum_eq_right_417 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_416) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_417) then let __assign_418 = Obj.magic argument in (
-    tempResult1 := __assign_418;
-    __assign_418
-  ) else let __assign_419 = Obj.magic (let __anon_420 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_420 "label" (Obj.repr (Obj.obj (HxAnon.get argument "label"))));
-    ignore (HxAnon.set __anon_420 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional"))));
-    ignore (HxAnon.set __anon_420 "expr" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedArgument)));
-    __anon_420
+let mapLabelledApplication = fun original fn args mapExpression -> (try let mappedFn = Obj.magic (let __typed_function_548 = mapExpression in let __typed_argument_549 = Obj.magic fn in (let __callable_raw_550 = Obj.repr __typed_function_548 in if Obj.is_block __callable_raw_550 && (Obj.tag __callable_raw_550 = Obj.closure_tag || Obj.tag __callable_raw_550 = Obj.infix_tag) then __typed_function_548 else invalid_arg "Cannot call null") __typed_argument_549) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) (fun argument -> let mappedArgument = Obj.magic (let __typed_function_551 = mapExpression in let __typed_argument_552 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr"))) in (let __callable_raw_553 = Obj.repr __typed_function_551 in if Obj.is_block __callable_raw_553 && (Obj.tag __callable_raw_553 = Obj.closure_tag || Obj.tag __callable_raw_553 = Obj.infix_tag) then __typed_function_551 else invalid_arg "Cannot call null") __typed_argument_552) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if let __enum_eq_left_554 = mappedArgument in let __enum_eq_right_555 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_554) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_555) then let __assign_556 = Obj.magic argument in (
+    tempResult1 := __assign_556;
+    __assign_556
+  ) else let __assign_557 = Obj.magic (let __anon_558 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_558 "label" (Obj.repr (Obj.obj (HxAnon.get argument "label"))));
+    ignore (HxAnon.set __anon_558 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional"))));
+    ignore (HxAnon.set __anon_558 "expr" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedArgument)));
+    __anon_558
   )) in (
-    tempResult1 := __assign_419;
-    __assign_419
+    tempResult1 := __assign_557;
+    __assign_557
   ));
   Obj.magic (!tempResult1)
 ))) in (
-  ignore (if (let __enum_eq_left_421 = mappedFn in let __enum_eq_right_422 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_421) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_422)) && Obj.repr mappedArgs == Obj.repr args then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_423 = Obj.magic mappedFn in let __enum_arg_424 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EAppArgs (Stdlib.Sys.opaque_identity __enum_arg_423, __enum_arg_424)
+  ignore (if (let __enum_eq_left_559 = mappedFn in let __enum_eq_right_560 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_559) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_560)) && Obj.repr mappedArgs == Obj.repr args then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_561 = Obj.magic mappedFn in let __enum_arg_562 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EAppArgs (Stdlib.Sys.opaque_identity __enum_arg_561, __enum_arg_562)
 ) with
-  | HxRuntime.Hx_return __ret_425 -> (Obj.obj __ret_425 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_563 -> (Obj.obj __ret_563 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapMatchCases = fun cases mapExpression mapPattern -> mapArrayPreservingIdentity (Obj.magic cases) (fun matchCase -> let mappedPattern = Obj.magic (mapPattern (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get matchCase "pat"))))) in let tempMaybeOcamlExpr = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard")) == Obj.magic (HxRuntime.hx_null) then let __assign_490 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempMaybeOcamlExpr := __assign_490;
-    __assign_490
-  ) else let __assign_491 = Obj.magic (Obj.repr (mapExpression (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard"))))))) in (
-    tempMaybeOcamlExpr := __assign_491;
-    __assign_491
+let mapMatchCases = fun cases mapExpression mapPattern -> mapArrayPreservingIdentity (Obj.magic cases) (fun matchCase -> let mappedPattern = Obj.magic (let __typed_function_679 = mapPattern in let __typed_argument_680 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get matchCase "pat"))) in (let __callable_raw_681 = Obj.repr __typed_function_679 in if Obj.is_block __callable_raw_681 && (Obj.tag __callable_raw_681 = Obj.closure_tag || Obj.tag __callable_raw_681 = Obj.infix_tag) then __typed_function_679 else invalid_arg "Cannot call null") __typed_argument_680) in let tempMaybeOcamlExpr = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard")) == Obj.magic (HxRuntime.hx_null) then let __assign_682 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempMaybeOcamlExpr := __assign_682;
+    __assign_682
+  ) else let __assign_683 = Obj.magic (Obj.repr (let __typed_function_684 = mapExpression in let __typed_argument_685 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard")))) in (let __callable_raw_686 = Obj.repr __typed_function_684 in if Obj.is_block __callable_raw_686 && (Obj.tag __callable_raw_686 = Obj.closure_tag || Obj.tag __callable_raw_686 = Obj.infix_tag) then __typed_function_684 else invalid_arg "Cannot call null") __typed_argument_685)) in (
+    tempMaybeOcamlExpr := __assign_683;
+    __assign_683
   ));
-  let mappedGuard = Obj.magic (!tempMaybeOcamlExpr) in let mappedExpression = Obj.magic (mapExpression (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "expr"))))) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (if (let __enum_eq_left_492 = mappedPattern in let __enum_eq_right_493 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get matchCase "pat")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_492) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_493)) && (let __enum_eq_left_494 = mappedGuard in let __enum_eq_right_495 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_494) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_495)) && (let __enum_eq_left_496 = mappedExpression in let __enum_eq_right_497 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "expr")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_496) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_497)) then let __assign_498 = Obj.magic matchCase in (
-      tempResult1 := __assign_498;
-      __assign_498
-    ) else let __assign_499 = Obj.magic (let __anon_500 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_500 "pat" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr mappedPattern)));
-      ignore (HxAnon.set __anon_500 "guard" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" mappedGuard));
-      ignore (HxAnon.set __anon_500 "expr" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedExpression)));
-      __anon_500
+  let mappedGuard = Obj.magic (!tempMaybeOcamlExpr) in let mappedExpression = Obj.magic (let __typed_function_687 = mapExpression in let __typed_argument_688 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "expr"))) in (let __callable_raw_689 = Obj.repr __typed_function_687 in if Obj.is_block __callable_raw_689 && (Obj.tag __callable_raw_689 = Obj.closure_tag || Obj.tag __callable_raw_689 = Obj.infix_tag) then __typed_function_687 else invalid_arg "Cannot call null") __typed_argument_688) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+    ignore (if (let __enum_eq_left_690 = mappedPattern in let __enum_eq_right_691 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (HxAnon.get matchCase "pat")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_left_690) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlPat" (Obj.repr __enum_eq_right_691)) && (let __enum_eq_left_692 = mappedGuard in let __enum_eq_right_693 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "guard")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_692) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_693)) && (let __enum_eq_left_694 = mappedExpression in let __enum_eq_right_695 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get matchCase "expr")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_694) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_695)) then let __assign_696 = Obj.magic matchCase in (
+      tempResult1 := __assign_696;
+      __assign_696
+    ) else let __assign_697 = Obj.magic (let __anon_698 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_698 "pat" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr mappedPattern)));
+      ignore (HxAnon.set __anon_698 "guard" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" mappedGuard));
+      ignore (HxAnon.set __anon_698 "expr" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedExpression)));
+      __anon_698
     )) in (
-      tempResult1 := __assign_499;
-      __assign_499
+      tempResult1 := __assign_697;
+      __assign_697
     ));
     Obj.magic (!tempResult1)
   )
@@ -369,441 +369,441 @@ let mapExprImmediate = fun expression mapExpression mapPattern mapType -> let te
       tempResult := __assign_11;
       __assign_11
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let pos = _g in let inner = Obj.magic _g1 in let mappedInner = Obj.magic (mapExpression (Obj.magic inner)) in if let __enum_eq_left_13 = mappedInner in let __enum_eq_right_14 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_13) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_14) then let __assign_15 = Obj.magic expression in (
-      tempResult := __assign_15;
-      __assign_15
-    ) else let __assign_16 = Obj.magic (let __enum_arg_17 = pos in let __enum_arg_18 = Obj.magic mappedInner in Reflaxe_ocaml_ast_OcamlExpr.EPos (Stdlib.Sys.opaque_identity __enum_arg_17, __enum_arg_18)) in (
-      tempResult := __assign_16;
-      __assign_16
+    | Reflaxe_ocaml_ast_OcamlExpr.EPos (_p0, _p1) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let pos = _g in let inner = Obj.magic _g1 in let mappedInner = Obj.magic (let __typed_function_13 = mapExpression in let __typed_argument_14 = Obj.magic inner in (let __callable_raw_15 = Obj.repr __typed_function_13 in if Obj.is_block __callable_raw_15 && (Obj.tag __callable_raw_15 = Obj.closure_tag || Obj.tag __callable_raw_15 = Obj.infix_tag) then __typed_function_13 else invalid_arg "Cannot call null") __typed_argument_14) in if let __enum_eq_left_16 = mappedInner in let __enum_eq_right_17 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_16) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_17) then let __assign_18 = Obj.magic expression in (
+      tempResult := __assign_18;
+      __assign_18
+    ) else let __assign_19 = Obj.magic (let __enum_arg_20 = pos in let __enum_arg_21 = Obj.magic mappedInner in Reflaxe_ocaml_ast_OcamlExpr.EPos (Stdlib.Sys.opaque_identity __enum_arg_20, __enum_arg_21)) in (
+      tempResult := __assign_19;
+      __assign_19
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.ERaise _p0 -> let _g = Obj.magic _p0 in let exn = Obj.magic _g in let mappedExn = Obj.magic (mapExpression (Obj.magic exn)) in if let __enum_eq_left_19 = mappedExn in let __enum_eq_right_20 = exn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_19) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_20) then let __assign_21 = Obj.magic expression in (
-      tempResult := __assign_21;
-      __assign_21
-    ) else let __assign_22 = Obj.magic (let __enum_arg_23 = Obj.magic mappedExn in Reflaxe_ocaml_ast_OcamlExpr.ERaise (Stdlib.Sys.opaque_identity __enum_arg_23)) in (
-      tempResult := __assign_22;
-      __assign_22
-    )
-    | Reflaxe_ocaml_ast_OcamlExpr.ELet (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = _p3 in let name = (_g : string) in let value = Obj.magic _g1 in let body = Obj.magic _g2 in let isRec = _g3 in let mappedValue = Obj.magic (mapExpression (Obj.magic value)) in let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in if (let __enum_eq_left_24 = mappedValue in let __enum_eq_right_25 = value in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_24) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_25)) && (let __enum_eq_left_26 = mappedBody in let __enum_eq_right_27 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_26) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_27)) then let __assign_28 = Obj.magic expression in (
+    | Reflaxe_ocaml_ast_OcamlExpr.ERaise _p0 -> let _g = Obj.magic _p0 in let exn = Obj.magic _g in let mappedExn = Obj.magic (let __typed_function_22 = mapExpression in let __typed_argument_23 = Obj.magic exn in (let __callable_raw_24 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_24 && (Obj.tag __callable_raw_24 = Obj.closure_tag || Obj.tag __callable_raw_24 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23) in if let __enum_eq_left_25 = mappedExn in let __enum_eq_right_26 = exn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_25) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_26) then let __assign_27 = Obj.magic expression in (
+      tempResult := __assign_27;
+      __assign_27
+    ) else let __assign_28 = Obj.magic (let __enum_arg_29 = Obj.magic mappedExn in Reflaxe_ocaml_ast_OcamlExpr.ERaise (Stdlib.Sys.opaque_identity __enum_arg_29)) in (
       tempResult := __assign_28;
       __assign_28
-    ) else let __assign_29 = Obj.magic (let __enum_arg_30 = (name : string) in let __enum_arg_31 = Obj.magic mappedValue in let __enum_arg_32 = Obj.magic mappedBody in let __enum_arg_33 = isRec in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_30, __enum_arg_31, __enum_arg_32, __enum_arg_33)) in (
-      tempResult := __assign_29;
-      __assign_29
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EFun (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let params = Obj.magic _g in let body = Obj.magic _g1 in let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapPattern) in let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in if Obj.repr mappedParams == Obj.repr params && (let __enum_eq_left_34 = mappedBody in let __enum_eq_right_35 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_34) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_35)) then let __assign_36 = Obj.magic expression in (
-      tempResult := __assign_36;
-      __assign_36
-    ) else let __assign_37 = Obj.magic (let __enum_arg_38 = Obj.magic mappedParams in let __enum_arg_39 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EFun (Stdlib.Sys.opaque_identity __enum_arg_38, __enum_arg_39)) in (
-      tempResult := __assign_37;
-      __assign_37
+    | Reflaxe_ocaml_ast_OcamlExpr.ELet (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = _p3 in let name = (_g : string) in let value = Obj.magic _g1 in let body = Obj.magic _g2 in let isRec = _g3 in let mappedValue = Obj.magic (let __typed_function_30 = mapExpression in let __typed_argument_31 = Obj.magic value in (let __callable_raw_32 = Obj.repr __typed_function_30 in if Obj.is_block __callable_raw_32 && (Obj.tag __callable_raw_32 = Obj.closure_tag || Obj.tag __callable_raw_32 = Obj.infix_tag) then __typed_function_30 else invalid_arg "Cannot call null") __typed_argument_31) in let mappedBody = Obj.magic (let __typed_function_33 = mapExpression in let __typed_argument_34 = Obj.magic body in (let __callable_raw_35 = Obj.repr __typed_function_33 in if Obj.is_block __callable_raw_35 && (Obj.tag __callable_raw_35 = Obj.closure_tag || Obj.tag __callable_raw_35 = Obj.infix_tag) then __typed_function_33 else invalid_arg "Cannot call null") __typed_argument_34) in if (let __enum_eq_left_36 = mappedValue in let __enum_eq_right_37 = value in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_36) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_37)) && (let __enum_eq_left_38 = mappedBody in let __enum_eq_right_39 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_38) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_39)) then let __assign_40 = Obj.magic expression in (
+      tempResult := __assign_40;
+      __assign_40
+    ) else let __assign_41 = Obj.magic (let __enum_arg_42 = (name : string) in let __enum_arg_43 = Obj.magic mappedValue in let __enum_arg_44 = Obj.magic mappedBody in let __enum_arg_45 = isRec in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_42, __enum_arg_43, __enum_arg_44, __enum_arg_45)) in (
+      tempResult := __assign_41;
+      __assign_41
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EApp (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fn = Obj.magic _g in let args = Obj.magic _g1 in let mappedFn = Obj.magic (mapExpression (Obj.magic fn)) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapExpression) in if (let __enum_eq_left_40 = mappedFn in let __enum_eq_right_41 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_40) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_41)) && Obj.repr mappedArgs == Obj.repr args then let __assign_42 = Obj.magic expression in (
-      tempResult := __assign_42;
-      __assign_42
-    ) else let __assign_43 = Obj.magic (let __enum_arg_44 = Obj.magic mappedFn in let __enum_arg_45 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_44, __enum_arg_45)) in (
-      tempResult := __assign_43;
-      __assign_43
+    | Reflaxe_ocaml_ast_OcamlExpr.EFun (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let params = Obj.magic _g in let body = Obj.magic _g1 in let mappedParams = Obj.magic (mapArrayPreservingIdentity (Obj.magic params) mapPattern) in let mappedBody = Obj.magic (let __typed_function_46 = mapExpression in let __typed_argument_47 = Obj.magic body in (let __callable_raw_48 = Obj.repr __typed_function_46 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __typed_function_46 else invalid_arg "Cannot call null") __typed_argument_47) in if Obj.repr mappedParams == Obj.repr params && (let __enum_eq_left_49 = mappedBody in let __enum_eq_right_50 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_49) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_50)) then let __assign_51 = Obj.magic expression in (
+      tempResult := __assign_51;
+      __assign_51
+    ) else let __assign_52 = Obj.magic (let __enum_arg_53 = Obj.magic mappedParams in let __enum_arg_54 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EFun (Stdlib.Sys.opaque_identity __enum_arg_53, __enum_arg_54)) in (
+      tempResult := __assign_52;
+      __assign_52
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EAppArgs (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fn = Obj.magic _g in let args = Obj.magic _g1 in let mapExpression2 = mapExpression in let mappedFn = Obj.magic (mapExpression2 (Obj.magic fn)) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) (fun argument -> let mappedArgument = Obj.magic (mapExpression2 (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr"))))) in let tempResult2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-      ignore (if let __enum_eq_left_46 = mappedArgument in let __enum_eq_right_47 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_46) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_47) then let __assign_48 = Obj.magic argument in (
-        tempResult2 := __assign_48;
-        __assign_48
-      ) else let __assign_49 = Obj.magic (let __anon_50 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_50 "label" (Obj.repr (Obj.obj (HxAnon.get argument "label"))));
-        ignore (HxAnon.set __anon_50 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional"))));
-        ignore (HxAnon.set __anon_50 "expr" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedArgument)));
-        __anon_50
-      )) in (
-        tempResult2 := __assign_49;
-        __assign_49
-      ));
-      Obj.magic (!tempResult2)
-    ))) in if (let __enum_eq_left_51 = mappedFn in let __enum_eq_right_52 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_51) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_52)) && Obj.repr mappedArgs == Obj.repr args then let __assign_53 = Obj.magic expression in (
-      tempResult := __assign_53;
-      __assign_53
-    ) else let __assign_54 = Obj.magic (let __enum_arg_55 = Obj.magic mappedFn in let __enum_arg_56 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EAppArgs (Stdlib.Sys.opaque_identity __enum_arg_55, __enum_arg_56)) in (
-      tempResult := __assign_54;
-      __assign_54
-    )
-    | Reflaxe_ocaml_ast_OcamlExpr.EBinop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let mappedLeft = Obj.magic (mapExpression (Obj.magic left)) in let mappedRight = Obj.magic (mapExpression (Obj.magic right)) in if (let __enum_eq_left_57 = mappedLeft in let __enum_eq_right_58 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_57) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_58)) && (let __enum_eq_left_59 = mappedRight in let __enum_eq_right_60 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_59) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_60)) then let __assign_61 = Obj.magic expression in (
+    | Reflaxe_ocaml_ast_OcamlExpr.EApp (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fn = Obj.magic _g in let args = Obj.magic _g1 in let mappedFn = Obj.magic (let __typed_function_55 = mapExpression in let __typed_argument_56 = Obj.magic fn in (let __callable_raw_57 = Obj.repr __typed_function_55 in if Obj.is_block __callable_raw_57 && (Obj.tag __callable_raw_57 = Obj.closure_tag || Obj.tag __callable_raw_57 = Obj.infix_tag) then __typed_function_55 else invalid_arg "Cannot call null") __typed_argument_56) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) mapExpression) in if (let __enum_eq_left_58 = mappedFn in let __enum_eq_right_59 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_58) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_59)) && Obj.repr mappedArgs == Obj.repr args then let __assign_60 = Obj.magic expression in (
+      tempResult := __assign_60;
+      __assign_60
+    ) else let __assign_61 = Obj.magic (let __enum_arg_62 = Obj.magic mappedFn in let __enum_arg_63 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_62, __enum_arg_63)) in (
       tempResult := __assign_61;
       __assign_61
-    ) else let __assign_62 = Obj.magic (let __enum_arg_63 = Obj.magic op in let __enum_arg_64 = Obj.magic mappedLeft in let __enum_arg_65 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_63, __enum_arg_64, __enum_arg_65)) in (
-      tempResult := __assign_62;
-      __assign_62
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EUnop (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let op = Obj.magic _g in let inner = Obj.magic _g1 in let mappedInner = Obj.magic (mapExpression (Obj.magic inner)) in if let __enum_eq_left_66 = mappedInner in let __enum_eq_right_67 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_66) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_67) then let __assign_68 = Obj.magic expression in (
-      tempResult := __assign_68;
-      __assign_68
-    ) else let __assign_69 = Obj.magic (let __enum_arg_70 = Obj.magic op in let __enum_arg_71 = Obj.magic mappedInner in Reflaxe_ocaml_ast_OcamlExpr.EUnop (Stdlib.Sys.opaque_identity __enum_arg_70, __enum_arg_71)) in (
-      tempResult := __assign_69;
-      __assign_69
-    )
-    | Reflaxe_ocaml_ast_OcamlExpr.EIf (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let thenExpression = Obj.magic _g1 in let elseExpression = Obj.magic _g2 in let mappedCondition = Obj.magic (mapExpression (Obj.magic condition)) in let mappedThen = Obj.magic (mapExpression (Obj.magic thenExpression)) in let mappedElse = Obj.magic (mapExpression (Obj.magic elseExpression)) in if (let __enum_eq_left_72 = mappedCondition in let __enum_eq_right_73 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_72) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_73)) && (let __enum_eq_left_74 = mappedThen in let __enum_eq_right_75 = thenExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_74) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_75)) && (let __enum_eq_left_76 = mappedElse in let __enum_eq_right_77 = elseExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_76) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_77)) then let __assign_78 = Obj.magic expression in (
+    | Reflaxe_ocaml_ast_OcamlExpr.EAppArgs (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fn = Obj.magic _g in let args = Obj.magic _g1 in let mapExpression2 = mapExpression in let mappedFn = Obj.magic (let __typed_function_64 = mapExpression2 in let __typed_argument_65 = Obj.magic fn in (let __callable_raw_66 = Obj.repr __typed_function_64 in if Obj.is_block __callable_raw_66 && (Obj.tag __callable_raw_66 = Obj.closure_tag || Obj.tag __callable_raw_66 = Obj.infix_tag) then __typed_function_64 else invalid_arg "Cannot call null") __typed_argument_65) in let mappedArgs = Obj.magic (mapArrayPreservingIdentity (Obj.magic args) (fun argument -> let mappedArgument = Obj.magic (let __typed_function_67 = mapExpression2 in let __typed_argument_68 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr"))) in (let __callable_raw_69 = Obj.repr __typed_function_67 in if Obj.is_block __callable_raw_69 && (Obj.tag __callable_raw_69 = Obj.closure_tag || Obj.tag __callable_raw_69 = Obj.infix_tag) then __typed_function_67 else invalid_arg "Cannot call null") __typed_argument_68) in let tempResult2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+      ignore (if let __enum_eq_left_70 = mappedArgument in let __enum_eq_right_71 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get argument "expr")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_70) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_71) then let __assign_72 = Obj.magic argument in (
+        tempResult2 := __assign_72;
+        __assign_72
+      ) else let __assign_73 = Obj.magic (let __anon_74 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_74 "label" (Obj.repr (Obj.obj (HxAnon.get argument "label"))));
+        ignore (HxAnon.set __anon_74 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional"))));
+        ignore (HxAnon.set __anon_74 "expr" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedArgument)));
+        __anon_74
+      )) in (
+        tempResult2 := __assign_73;
+        __assign_73
+      ));
+      Obj.magic (!tempResult2)
+    ))) in if (let __enum_eq_left_75 = mappedFn in let __enum_eq_right_76 = fn in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_75) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_76)) && Obj.repr mappedArgs == Obj.repr args then let __assign_77 = Obj.magic expression in (
+      tempResult := __assign_77;
+      __assign_77
+    ) else let __assign_78 = Obj.magic (let __enum_arg_79 = Obj.magic mappedFn in let __enum_arg_80 = Obj.magic mappedArgs in Reflaxe_ocaml_ast_OcamlExpr.EAppArgs (Stdlib.Sys.opaque_identity __enum_arg_79, __enum_arg_80)) in (
       tempResult := __assign_78;
       __assign_78
-    ) else let __assign_79 = Obj.magic (let __enum_arg_80 = Obj.magic mappedCondition in let __enum_arg_81 = Obj.magic mappedThen in let __enum_arg_82 = Obj.magic mappedElse in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_80, __enum_arg_81, __enum_arg_82)) in (
-      tempResult := __assign_79;
-      __assign_79
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EMatch (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let scrutinee = Obj.magic _g in let cases = Obj.magic _g1 in let mappedScrutinee = Obj.magic (mapExpression (Obj.magic scrutinee)) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in if (let __enum_eq_left_83 = mappedScrutinee in let __enum_eq_right_84 = scrutinee in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_83) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_84)) && Obj.repr mappedCases == Obj.repr cases then let __assign_85 = Obj.magic expression in (
-      tempResult := __assign_85;
-      __assign_85
-    ) else let __assign_86 = Obj.magic (let __enum_arg_87 = Obj.magic mappedScrutinee in let __enum_arg_88 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.EMatch (Stdlib.Sys.opaque_identity __enum_arg_87, __enum_arg_88)) in (
-      tempResult := __assign_86;
-      __assign_86
-    )
-    | Reflaxe_ocaml_ast_OcamlExpr.ETry (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let body = Obj.magic _g in let cases = Obj.magic _g1 in let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in if (let __enum_eq_left_89 = mappedBody in let __enum_eq_right_90 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_89) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_90)) && Obj.repr mappedCases == Obj.repr cases then let __assign_91 = Obj.magic expression in (
+    | Reflaxe_ocaml_ast_OcamlExpr.EBinop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let mappedLeft = Obj.magic (let __typed_function_81 = mapExpression in let __typed_argument_82 = Obj.magic left in (let __callable_raw_83 = Obj.repr __typed_function_81 in if Obj.is_block __callable_raw_83 && (Obj.tag __callable_raw_83 = Obj.closure_tag || Obj.tag __callable_raw_83 = Obj.infix_tag) then __typed_function_81 else invalid_arg "Cannot call null") __typed_argument_82) in let mappedRight = Obj.magic (let __typed_function_84 = mapExpression in let __typed_argument_85 = Obj.magic right in (let __callable_raw_86 = Obj.repr __typed_function_84 in if Obj.is_block __callable_raw_86 && (Obj.tag __callable_raw_86 = Obj.closure_tag || Obj.tag __callable_raw_86 = Obj.infix_tag) then __typed_function_84 else invalid_arg "Cannot call null") __typed_argument_85) in if (let __enum_eq_left_87 = mappedLeft in let __enum_eq_right_88 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_87) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_88)) && (let __enum_eq_left_89 = mappedRight in let __enum_eq_right_90 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_89) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_90)) then let __assign_91 = Obj.magic expression in (
       tempResult := __assign_91;
       __assign_91
-    ) else let __assign_92 = Obj.magic (let __enum_arg_93 = Obj.magic mappedBody in let __enum_arg_94 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.ETry (Stdlib.Sys.opaque_identity __enum_arg_93, __enum_arg_94)) in (
+    ) else let __assign_92 = Obj.magic (let __enum_arg_93 = Obj.magic op in let __enum_arg_94 = Obj.magic mappedLeft in let __enum_arg_95 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_93, __enum_arg_94, __enum_arg_95)) in (
       tempResult := __assign_92;
       __assign_92
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.ESeq _p0 -> let _g = Obj.magic _p0 in let expressions = Obj.magic _g in let mappedExpressions = Obj.magic (mapArrayPreservingIdentity (Obj.magic expressions) mapExpression) in if Obj.repr mappedExpressions == Obj.repr expressions then let __assign_95 = Obj.magic expression in (
-      tempResult := __assign_95;
-      __assign_95
-    ) else let __assign_96 = Obj.magic (let __enum_arg_97 = Obj.magic mappedExpressions in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_97)) in (
-      tempResult := __assign_96;
-      __assign_96
-    )
-    | Reflaxe_ocaml_ast_OcamlExpr.EWhile (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let condition = Obj.magic _g in let body = Obj.magic _g1 in let mappedCondition = Obj.magic (mapExpression (Obj.magic condition)) in let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in if (let __enum_eq_left_98 = mappedCondition in let __enum_eq_right_99 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_98) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_99)) && (let __enum_eq_left_100 = mappedBody in let __enum_eq_right_101 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_100) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_101)) then let __assign_102 = Obj.magic expression in (
+    | Reflaxe_ocaml_ast_OcamlExpr.EUnop (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let op = Obj.magic _g in let inner = Obj.magic _g1 in let mappedInner = Obj.magic (let __typed_function_96 = mapExpression in let __typed_argument_97 = Obj.magic inner in (let __callable_raw_98 = Obj.repr __typed_function_96 in if Obj.is_block __callable_raw_98 && (Obj.tag __callable_raw_98 = Obj.closure_tag || Obj.tag __callable_raw_98 = Obj.infix_tag) then __typed_function_96 else invalid_arg "Cannot call null") __typed_argument_97) in if let __enum_eq_left_99 = mappedInner in let __enum_eq_right_100 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_99) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_100) then let __assign_101 = Obj.magic expression in (
+      tempResult := __assign_101;
+      __assign_101
+    ) else let __assign_102 = Obj.magic (let __enum_arg_103 = Obj.magic op in let __enum_arg_104 = Obj.magic mappedInner in Reflaxe_ocaml_ast_OcamlExpr.EUnop (Stdlib.Sys.opaque_identity __enum_arg_103, __enum_arg_104)) in (
       tempResult := __assign_102;
       __assign_102
-    ) else let __assign_103 = Obj.magic (let __enum_arg_104 = Obj.magic mappedCondition in let __enum_arg_105 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_104, __enum_arg_105)) in (
-      tempResult := __assign_103;
-      __assign_103
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EList _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapExpression) in if Obj.repr mappedItems == Obj.repr items then let __assign_106 = Obj.magic expression in (
-      tempResult := __assign_106;
-      __assign_106
-    ) else let __assign_107 = Obj.magic (let __enum_arg_108 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlExpr.EList (Stdlib.Sys.opaque_identity __enum_arg_108)) in (
-      tempResult := __assign_107;
-      __assign_107
-    )
-    | Reflaxe_ocaml_ast_OcamlExpr.ERecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let mappedFields = Obj.magic (mapArrayPreservingIdentity (Obj.magic fields) (fun field -> let tempResult3 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let mappedValue = Obj.magic (mapExpression (Obj.magic (let __structural_receiver_109 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_109 "value"))))) in (
-      ignore (if let __enum_eq_left_110 = mappedValue in let __enum_eq_right_111 = let __structural_receiver_112 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_112 "value")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_110) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_111) then let __assign_113 = Obj.magic field in (
-        tempResult3 := __assign_113;
-        __assign_113
-      ) else let __assign_114 = Obj.magic (let __anon_115 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_115 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
-        ignore (HxAnon.set __anon_115 "value" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedValue)));
-        __anon_115
-      )) in (
-        tempResult3 := __assign_114;
-        __assign_114
-      ));
-      Obj.magic (!tempResult3)
-    ))) in if Obj.repr mappedFields == Obj.repr fields then let __assign_116 = Obj.magic expression in (
-      tempResult := __assign_116;
-      __assign_116
-    ) else let __assign_117 = Obj.magic (let __enum_arg_118 = Obj.magic mappedFields in Reflaxe_ocaml_ast_OcamlExpr.ERecord (Stdlib.Sys.opaque_identity __enum_arg_118)) in (
-      tempResult := __assign_117;
-      __assign_117
-    )
-    | Reflaxe_ocaml_ast_OcamlExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let target = Obj.magic _g in let field = (_g1 : string) in let mappedTarget = Obj.magic (mapExpression (Obj.magic target)) in if let __enum_eq_left_119 = mappedTarget in let __enum_eq_right_120 = target in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_119) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_120) then let __assign_121 = Obj.magic expression in (
+    | Reflaxe_ocaml_ast_OcamlExpr.EIf (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let thenExpression = Obj.magic _g1 in let elseExpression = Obj.magic _g2 in let mappedCondition = Obj.magic (let __typed_function_105 = mapExpression in let __typed_argument_106 = Obj.magic condition in (let __callable_raw_107 = Obj.repr __typed_function_105 in if Obj.is_block __callable_raw_107 && (Obj.tag __callable_raw_107 = Obj.closure_tag || Obj.tag __callable_raw_107 = Obj.infix_tag) then __typed_function_105 else invalid_arg "Cannot call null") __typed_argument_106) in let mappedThen = Obj.magic (let __typed_function_108 = mapExpression in let __typed_argument_109 = Obj.magic thenExpression in (let __callable_raw_110 = Obj.repr __typed_function_108 in if Obj.is_block __callable_raw_110 && (Obj.tag __callable_raw_110 = Obj.closure_tag || Obj.tag __callable_raw_110 = Obj.infix_tag) then __typed_function_108 else invalid_arg "Cannot call null") __typed_argument_109) in let mappedElse = Obj.magic (let __typed_function_111 = mapExpression in let __typed_argument_112 = Obj.magic elseExpression in (let __callable_raw_113 = Obj.repr __typed_function_111 in if Obj.is_block __callable_raw_113 && (Obj.tag __callable_raw_113 = Obj.closure_tag || Obj.tag __callable_raw_113 = Obj.infix_tag) then __typed_function_111 else invalid_arg "Cannot call null") __typed_argument_112) in if (let __enum_eq_left_114 = mappedCondition in let __enum_eq_right_115 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_114) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_115)) && (let __enum_eq_left_116 = mappedThen in let __enum_eq_right_117 = thenExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_116) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_117)) && (let __enum_eq_left_118 = mappedElse in let __enum_eq_right_119 = elseExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_118) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_119)) then let __assign_120 = Obj.magic expression in (
+      tempResult := __assign_120;
+      __assign_120
+    ) else let __assign_121 = Obj.magic (let __enum_arg_122 = Obj.magic mappedCondition in let __enum_arg_123 = Obj.magic mappedThen in let __enum_arg_124 = Obj.magic mappedElse in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_122, __enum_arg_123, __enum_arg_124)) in (
       tempResult := __assign_121;
       __assign_121
-    ) else let __assign_122 = Obj.magic (let __enum_arg_123 = Obj.magic mappedTarget in let __enum_arg_124 = (field : string) in Reflaxe_ocaml_ast_OcamlExpr.EField (Stdlib.Sys.opaque_identity __enum_arg_123, __enum_arg_124)) in (
-      tempResult := __assign_122;
-      __assign_122
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EAssign (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let mappedLeft = Obj.magic (mapExpression (Obj.magic left)) in let mappedRight = Obj.magic (mapExpression (Obj.magic right)) in if (let __enum_eq_left_125 = mappedLeft in let __enum_eq_right_126 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_125) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_126)) && (let __enum_eq_left_127 = mappedRight in let __enum_eq_right_128 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_127) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_128)) then let __assign_129 = Obj.magic expression in (
-      tempResult := __assign_129;
-      __assign_129
-    ) else let __assign_130 = Obj.magic (let __enum_arg_131 = Obj.magic op in let __enum_arg_132 = Obj.magic mappedLeft in let __enum_arg_133 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EAssign (Stdlib.Sys.opaque_identity __enum_arg_131, __enum_arg_132, __enum_arg_133)) in (
+    | Reflaxe_ocaml_ast_OcamlExpr.EMatch (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let scrutinee = Obj.magic _g in let cases = Obj.magic _g1 in let mappedScrutinee = Obj.magic (let __typed_function_125 = mapExpression in let __typed_argument_126 = Obj.magic scrutinee in (let __callable_raw_127 = Obj.repr __typed_function_125 in if Obj.is_block __callable_raw_127 && (Obj.tag __callable_raw_127 = Obj.closure_tag || Obj.tag __callable_raw_127 = Obj.infix_tag) then __typed_function_125 else invalid_arg "Cannot call null") __typed_argument_126) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in if (let __enum_eq_left_128 = mappedScrutinee in let __enum_eq_right_129 = scrutinee in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_128) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_129)) && Obj.repr mappedCases == Obj.repr cases then let __assign_130 = Obj.magic expression in (
       tempResult := __assign_130;
       __assign_130
+    ) else let __assign_131 = Obj.magic (let __enum_arg_132 = Obj.magic mappedScrutinee in let __enum_arg_133 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.EMatch (Stdlib.Sys.opaque_identity __enum_arg_132, __enum_arg_133)) in (
+      tempResult := __assign_131;
+      __assign_131
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.ETuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapExpression) in if Obj.repr mappedItems == Obj.repr items then let __assign_134 = Obj.magic expression in (
-      tempResult := __assign_134;
-      __assign_134
-    ) else let __assign_135 = Obj.magic (let __enum_arg_136 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlExpr.ETuple (Stdlib.Sys.opaque_identity __enum_arg_136)) in (
-      tempResult := __assign_135;
-      __assign_135
+    | Reflaxe_ocaml_ast_OcamlExpr.ETry (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let body = Obj.magic _g in let cases = Obj.magic _g1 in let mappedBody = Obj.magic (let __typed_function_134 = mapExpression in let __typed_argument_135 = Obj.magic body in (let __callable_raw_136 = Obj.repr __typed_function_134 in if Obj.is_block __callable_raw_136 && (Obj.tag __callable_raw_136 = Obj.closure_tag || Obj.tag __callable_raw_136 = Obj.infix_tag) then __typed_function_134 else invalid_arg "Cannot call null") __typed_argument_135) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in if (let __enum_eq_left_137 = mappedBody in let __enum_eq_right_138 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_137) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_138)) && Obj.repr mappedCases == Obj.repr cases then let __assign_139 = Obj.magic expression in (
+      tempResult := __assign_139;
+      __assign_139
+    ) else let __assign_140 = Obj.magic (let __enum_arg_141 = Obj.magic mappedBody in let __enum_arg_142 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.ETry (Stdlib.Sys.opaque_identity __enum_arg_141, __enum_arg_142)) in (
+      tempResult := __assign_140;
+      __assign_140
     )
-    | Reflaxe_ocaml_ast_OcamlExpr.EAnnot (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let hx_type = Obj.magic _g1 in let mappedInner = Obj.magic (mapExpression (Obj.magic inner)) in let mappedType = Obj.magic (mapType (Obj.magic hx_type)) in if (let __enum_eq_left_137 = mappedInner in let __enum_eq_right_138 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_137) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_138)) && (let __enum_eq_left_139 = mappedType in let __enum_eq_right_140 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_139) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_140)) then let __assign_141 = Obj.magic expression in (
-      tempResult := __assign_141;
-      __assign_141
-    ) else let __assign_142 = Obj.magic (let __enum_arg_143 = Obj.magic mappedInner in let __enum_arg_144 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlExpr.EAnnot (Stdlib.Sys.opaque_identity __enum_arg_143, __enum_arg_144)) in (
-      tempResult := __assign_142;
-      __assign_142
+    | Reflaxe_ocaml_ast_OcamlExpr.ESeq _p0 -> let _g = Obj.magic _p0 in let expressions = Obj.magic _g in let mappedExpressions = Obj.magic (mapArrayPreservingIdentity (Obj.magic expressions) mapExpression) in if Obj.repr mappedExpressions == Obj.repr expressions then let __assign_143 = Obj.magic expression in (
+      tempResult := __assign_143;
+      __assign_143
+    ) else let __assign_144 = Obj.magic (let __enum_arg_145 = Obj.magic mappedExpressions in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_145)) in (
+      tempResult := __assign_144;
+      __assign_144
+    )
+    | Reflaxe_ocaml_ast_OcamlExpr.EWhile (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let condition = Obj.magic _g in let body = Obj.magic _g1 in let mappedCondition = Obj.magic (let __typed_function_146 = mapExpression in let __typed_argument_147 = Obj.magic condition in (let __callable_raw_148 = Obj.repr __typed_function_146 in if Obj.is_block __callable_raw_148 && (Obj.tag __callable_raw_148 = Obj.closure_tag || Obj.tag __callable_raw_148 = Obj.infix_tag) then __typed_function_146 else invalid_arg "Cannot call null") __typed_argument_147) in let mappedBody = Obj.magic (let __typed_function_149 = mapExpression in let __typed_argument_150 = Obj.magic body in (let __callable_raw_151 = Obj.repr __typed_function_149 in if Obj.is_block __callable_raw_151 && (Obj.tag __callable_raw_151 = Obj.closure_tag || Obj.tag __callable_raw_151 = Obj.infix_tag) then __typed_function_149 else invalid_arg "Cannot call null") __typed_argument_150) in if (let __enum_eq_left_152 = mappedCondition in let __enum_eq_right_153 = condition in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_152) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_153)) && (let __enum_eq_left_154 = mappedBody in let __enum_eq_right_155 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_154) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_155)) then let __assign_156 = Obj.magic expression in (
+      tempResult := __assign_156;
+      __assign_156
+    ) else let __assign_157 = Obj.magic (let __enum_arg_158 = Obj.magic mappedCondition in let __enum_arg_159 = Obj.magic mappedBody in Reflaxe_ocaml_ast_OcamlExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_158, __enum_arg_159)) in (
+      tempResult := __assign_157;
+      __assign_157
+    )
+    | Reflaxe_ocaml_ast_OcamlExpr.EList _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapExpression) in if Obj.repr mappedItems == Obj.repr items then let __assign_160 = Obj.magic expression in (
+      tempResult := __assign_160;
+      __assign_160
+    ) else let __assign_161 = Obj.magic (let __enum_arg_162 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlExpr.EList (Stdlib.Sys.opaque_identity __enum_arg_162)) in (
+      tempResult := __assign_161;
+      __assign_161
+    )
+    | Reflaxe_ocaml_ast_OcamlExpr.ERecord _p0 -> let _g = Obj.magic _p0 in let fields = Obj.magic _g in let mappedFields = Obj.magic (mapArrayPreservingIdentity (Obj.magic fields) (fun field -> let tempResult3 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let mappedValue = Obj.magic (let __typed_function_164 = mapExpression in let __typed_argument_165 = Obj.magic (let __structural_receiver_163 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_163 "value"))) in (let __callable_raw_166 = Obj.repr __typed_function_164 in if Obj.is_block __callable_raw_166 && (Obj.tag __callable_raw_166 = Obj.closure_tag || Obj.tag __callable_raw_166 = Obj.infix_tag) then __typed_function_164 else invalid_arg "Cannot call null") __typed_argument_165) in (
+      ignore (if let __enum_eq_left_167 = mappedValue in let __enum_eq_right_168 = let __structural_receiver_169 = field in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (HxAnon.get __structural_receiver_169 "value")) in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_167) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_168) then let __assign_170 = Obj.magic field in (
+        tempResult3 := __assign_170;
+        __assign_170
+      ) else let __assign_171 = Obj.magic (let __anon_172 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_172 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
+        ignore (HxAnon.set __anon_172 "value" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr mappedValue)));
+        __anon_172
+      )) in (
+        tempResult3 := __assign_171;
+        __assign_171
+      ));
+      Obj.magic (!tempResult3)
+    ))) in if Obj.repr mappedFields == Obj.repr fields then let __assign_173 = Obj.magic expression in (
+      tempResult := __assign_173;
+      __assign_173
+    ) else let __assign_174 = Obj.magic (let __enum_arg_175 = Obj.magic mappedFields in Reflaxe_ocaml_ast_OcamlExpr.ERecord (Stdlib.Sys.opaque_identity __enum_arg_175)) in (
+      tempResult := __assign_174;
+      __assign_174
+    )
+    | Reflaxe_ocaml_ast_OcamlExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let target = Obj.magic _g in let field = (_g1 : string) in let mappedTarget = Obj.magic (let __typed_function_176 = mapExpression in let __typed_argument_177 = Obj.magic target in (let __callable_raw_178 = Obj.repr __typed_function_176 in if Obj.is_block __callable_raw_178 && (Obj.tag __callable_raw_178 = Obj.closure_tag || Obj.tag __callable_raw_178 = Obj.infix_tag) then __typed_function_176 else invalid_arg "Cannot call null") __typed_argument_177) in if let __enum_eq_left_179 = mappedTarget in let __enum_eq_right_180 = target in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_179) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_180) then let __assign_181 = Obj.magic expression in (
+      tempResult := __assign_181;
+      __assign_181
+    ) else let __assign_182 = Obj.magic (let __enum_arg_183 = Obj.magic mappedTarget in let __enum_arg_184 = (field : string) in Reflaxe_ocaml_ast_OcamlExpr.EField (Stdlib.Sys.opaque_identity __enum_arg_183, __enum_arg_184)) in (
+      tempResult := __assign_182;
+      __assign_182
+    )
+    | Reflaxe_ocaml_ast_OcamlExpr.EAssign (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let mappedLeft = Obj.magic (let __typed_function_185 = mapExpression in let __typed_argument_186 = Obj.magic left in (let __callable_raw_187 = Obj.repr __typed_function_185 in if Obj.is_block __callable_raw_187 && (Obj.tag __callable_raw_187 = Obj.closure_tag || Obj.tag __callable_raw_187 = Obj.infix_tag) then __typed_function_185 else invalid_arg "Cannot call null") __typed_argument_186) in let mappedRight = Obj.magic (let __typed_function_188 = mapExpression in let __typed_argument_189 = Obj.magic right in (let __callable_raw_190 = Obj.repr __typed_function_188 in if Obj.is_block __callable_raw_190 && (Obj.tag __callable_raw_190 = Obj.closure_tag || Obj.tag __callable_raw_190 = Obj.infix_tag) then __typed_function_188 else invalid_arg "Cannot call null") __typed_argument_189) in if (let __enum_eq_left_191 = mappedLeft in let __enum_eq_right_192 = left in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_191) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_192)) && (let __enum_eq_left_193 = mappedRight in let __enum_eq_right_194 = right in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_193) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_194)) then let __assign_195 = Obj.magic expression in (
+      tempResult := __assign_195;
+      __assign_195
+    ) else let __assign_196 = Obj.magic (let __enum_arg_197 = Obj.magic op in let __enum_arg_198 = Obj.magic mappedLeft in let __enum_arg_199 = Obj.magic mappedRight in Reflaxe_ocaml_ast_OcamlExpr.EAssign (Stdlib.Sys.opaque_identity __enum_arg_197, __enum_arg_198, __enum_arg_199)) in (
+      tempResult := __assign_196;
+      __assign_196
+    )
+    | Reflaxe_ocaml_ast_OcamlExpr.ETuple _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let mappedItems = Obj.magic (mapArrayPreservingIdentity (Obj.magic items) mapExpression) in if Obj.repr mappedItems == Obj.repr items then let __assign_200 = Obj.magic expression in (
+      tempResult := __assign_200;
+      __assign_200
+    ) else let __assign_201 = Obj.magic (let __enum_arg_202 = Obj.magic mappedItems in Reflaxe_ocaml_ast_OcamlExpr.ETuple (Stdlib.Sys.opaque_identity __enum_arg_202)) in (
+      tempResult := __assign_201;
+      __assign_201
+    )
+    | Reflaxe_ocaml_ast_OcamlExpr.EAnnot (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let hx_type = Obj.magic _g1 in let mappedInner = Obj.magic (let __typed_function_203 = mapExpression in let __typed_argument_204 = Obj.magic inner in (let __callable_raw_205 = Obj.repr __typed_function_203 in if Obj.is_block __callable_raw_205 && (Obj.tag __callable_raw_205 = Obj.closure_tag || Obj.tag __callable_raw_205 = Obj.infix_tag) then __typed_function_203 else invalid_arg "Cannot call null") __typed_argument_204) in let mappedType = Obj.magic (let __typed_function_206 = mapType in let __typed_argument_207 = Obj.magic hx_type in (let __callable_raw_208 = Obj.repr __typed_function_206 in if Obj.is_block __callable_raw_208 && (Obj.tag __callable_raw_208 = Obj.closure_tag || Obj.tag __callable_raw_208 = Obj.infix_tag) then __typed_function_206 else invalid_arg "Cannot call null") __typed_argument_207) in if (let __enum_eq_left_209 = mappedInner in let __enum_eq_right_210 = inner in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_209) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_210)) && (let __enum_eq_left_211 = mappedType in let __enum_eq_right_212 = hx_type in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_left_211) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __enum_eq_right_212)) then let __assign_213 = Obj.magic expression in (
+      tempResult := __assign_213;
+      __assign_213
+    ) else let __assign_214 = Obj.magic (let __enum_arg_215 = Obj.magic mappedInner in let __enum_arg_216 = Obj.magic mappedType in Reflaxe_ocaml_ast_OcamlExpr.EAnnot (Stdlib.Sys.opaque_identity __enum_arg_215, __enum_arg_216)) in (
+      tempResult := __assign_214;
+      __assign_214
     ));
   !tempResult
 )
 
-let mapExprTree = fun expression mapExpression mapPattern mapType -> let work = Obj.magic (let __arr_208 = HxArray.create () in (
-  ignore (HxArray.push __arr_208 (let __enum_arg_209 = Obj.magic expression in VisitExpression (Stdlib.Sys.opaque_identity __enum_arg_209)));
-  __arr_208
-)) in let results = Obj.magic (let __arr_210 = HxArray.create () in __arr_210) in let children = Obj.magic (let __arr_211 = HxArray.create () in __arr_211) in (
-  ignore (try while HxArray.length work > 0 do ignore (let current = let __array_receiver_212 = Obj.magic work in HxArray.pop __array_receiver_212 () in (
+let mapExprTree = fun expression mapExpression mapPattern mapType -> let work = Obj.magic (let __arr_298 = HxArray.create () in (
+  ignore (HxArray.push __arr_298 (let __enum_arg_299 = Obj.magic expression in VisitExpression (Stdlib.Sys.opaque_identity __enum_arg_299)));
+  __arr_298
+)) in let results = Obj.magic (let __arr_300 = HxArray.create () in __arr_300) in let children = Obj.magic (let __arr_301 = HxArray.create () in __arr_301) in (
+  ignore (try while HxArray.length work > 0 do ignore (let current = let __array_receiver_302 = Obj.magic work in HxArray.pop __array_receiver_302 () in (
     ignore (if current == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_break) else ());
-    match let __enum_idx_327 = current in if __enum_idx_327 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_327 with
+    match let __enum_idx_426 = current in if __enum_idx_426 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_426 with
       | VisitExpression _ -> 0
       | RebuildExpression (_, _) -> 1
       | VisitPattern _ -> 2
       | RebuildPattern (_, _) -> 3
       | VisitTypeExpression _ -> 4
       | RebuildTypeExpression (_, _) -> 5 with
-      | 0 -> ignore (let _g = Obj.magic (let __enum_param_214 = current in if __enum_param_214 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_214 with
-        | VisitExpression __enum_param_213 -> __enum_param_213
+      | 0 -> ignore (let _g = Obj.magic (let __enum_param_304 = current in if __enum_param_304 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_304 with
+        | VisitExpression __enum_param_303 -> __enum_param_303
         | _ -> failwith "Unexpected enum parameter") in let currentExpression = Obj.magic _g in (
-        ignore (let __array_receiver_215 = Obj.magic children in let __array_arg_0_216 = 0 in HxArray.resize __array_receiver_215 __array_arg_0_216);
+        ignore (let __array_receiver_305 = Obj.magic children in let __array_arg_0_306 = 0 in HxArray.resize __array_receiver_305 __array_arg_0_306);
         ignore (mapExprImmediate (Obj.magic currentExpression) (fun child -> (
-          ignore (let __array_receiver_217 = Obj.magic children in let __array_arg_0_218 = Obj.magic (let __enum_arg_219 = Obj.magic child in VisitExpression (Stdlib.Sys.opaque_identity __enum_arg_219)) in HxArray.push __array_receiver_217 __array_arg_0_218);
+          ignore (let __array_receiver_307 = Obj.magic children in let __array_arg_0_308 = Obj.magic (let __enum_arg_309 = Obj.magic child in VisitExpression (Stdlib.Sys.opaque_identity __enum_arg_309)) in HxArray.push __array_receiver_307 __array_arg_0_308);
           child
         )) (fun child -> (
-          ignore (let __array_receiver_220 = Obj.magic children in let __array_arg_0_221 = Obj.magic (let __enum_arg_222 = Obj.magic child in VisitPattern (Stdlib.Sys.opaque_identity __enum_arg_222)) in HxArray.push __array_receiver_220 __array_arg_0_221);
+          ignore (let __array_receiver_310 = Obj.magic children in let __array_arg_0_311 = Obj.magic (let __enum_arg_312 = Obj.magic child in VisitPattern (Stdlib.Sys.opaque_identity __enum_arg_312)) in HxArray.push __array_receiver_310 __array_arg_0_311);
           child
         )) (fun child -> (
-          ignore (let __array_receiver_223 = Obj.magic children in let __array_arg_0_224 = Obj.magic (let __enum_arg_225 = Obj.magic child in VisitTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_225)) in HxArray.push __array_receiver_223 __array_arg_0_224);
+          ignore (let __array_receiver_313 = Obj.magic children in let __array_arg_0_314 = Obj.magic (let __enum_arg_315 = Obj.magic child in VisitTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_315)) in HxArray.push __array_receiver_313 __array_arg_0_314);
           child
         )));
-        ignore (let __array_receiver_226 = Obj.magic work in let __array_arg_0_227 = Obj.magic (let __enum_arg_228 = Obj.magic currentExpression in let __enum_arg_229 = HxArray.length children in RebuildExpression (Stdlib.Sys.opaque_identity __enum_arg_228, __enum_arg_229)) in HxArray.push __array_receiver_226 __array_arg_0_227);
+        ignore (let __array_receiver_316 = Obj.magic work in let __array_arg_0_317 = Obj.magic (let __enum_arg_318 = Obj.magic currentExpression in let __enum_arg_319 = HxArray.length children in RebuildExpression (Stdlib.Sys.opaque_identity __enum_arg_318, __enum_arg_319)) in HxArray.push __array_receiver_316 __array_arg_0_317);
         pushMapChildren (Obj.magic work) (Obj.magic children)
       ))
-      | 1 -> ignore (let _g = Obj.magic (let __enum_param_231 = current in if __enum_param_231 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_231 with
-        | RebuildExpression (__enum_param_230, _) -> __enum_param_230
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_233 = current in if __enum_param_233 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_233 with
-        | RebuildExpression (_, __enum_param_232) -> __enum_param_232
+      | 1 -> ignore (let _g = Obj.magic (let __enum_param_321 = current in if __enum_param_321 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_321 with
+        | RebuildExpression (__enum_param_320, _) -> __enum_param_320
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_323 = current in if __enum_param_323 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_323 with
+        | RebuildExpression (_, __enum_param_322) -> __enum_param_322
         | _ -> failwith "Unexpected enum parameter" in let currentExpression = Obj.magic _g in let childCount = _g1 in let resultStart = checkedMapResultStart (Obj.magic results) childCount ("expression" : string) in let resultIndex = ref resultStart in let withMappedChildren = Obj.magic (mapExprImmediate (Obj.magic currentExpression) (fun _hx -> (
         ignore _hx;
         let tempResult3 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) in (
-          ignore (let _g2 = Obj.magic (let __array_read_receiver_234 = results in let __array_read_index_235 = let __old_236 = !resultIndex in let __new_237 = HxInt.add __old_236 1 in (
-            ignore (resultIndex := __new_237);
-            __old_236
-          ) in HxArray.get (Obj.magic __array_read_receiver_234) __array_read_index_235) in if (match _g2 with
+          ignore (let _g2 = Obj.magic (let __array_read_receiver_324 = results in let __array_read_index_325 = let __old_326 = !resultIndex in let __new_327 = HxInt.add __old_326 1 in (
+            ignore (resultIndex := __new_327);
+            __old_326
+          ) in HxArray.get (Obj.magic __array_read_receiver_324) __array_read_index_325) in if (match _g2 with
             | MappedExpression _ -> 0
             | MappedPattern _ -> 1
             | MappedTypeExpression _ -> 2) = 0 then let _g3 = Obj.magic (match _g2 with
-            | MappedExpression __enum_param_238 -> __enum_param_238
-            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_239 = Obj.magic child in (
-            tempResult3 := __assign_239;
-            __assign_239
+            | MappedExpression __enum_param_328 -> __enum_param_328
+            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_329 = Obj.magic child in (
+            tempResult3 := __assign_329;
+            __assign_329
           ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST mapper received a non-expression child while rebuilding an expression.") ["Dynamic"]);
           !tempResult3
         )
       )) (fun _hx -> (
         ignore _hx;
         let tempResult4 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) in (
-          ignore (let _g2 = Obj.magic (let __array_read_receiver_240 = results in let __array_read_index_241 = let __old_242 = !resultIndex in let __new_243 = HxInt.add __old_242 1 in (
-            ignore (resultIndex := __new_243);
-            __old_242
-          ) in HxArray.get (Obj.magic __array_read_receiver_240) __array_read_index_241) in if (match _g2 with
+          ignore (let _g2 = Obj.magic (let __array_read_receiver_330 = results in let __array_read_index_331 = let __old_332 = !resultIndex in let __new_333 = HxInt.add __old_332 1 in (
+            ignore (resultIndex := __new_333);
+            __old_332
+          ) in HxArray.get (Obj.magic __array_read_receiver_330) __array_read_index_331) in if (match _g2 with
             | MappedExpression _ -> 0
             | MappedPattern _ -> 1
             | MappedTypeExpression _ -> 2) = 1 then let _g3 = Obj.magic (match _g2 with
-            | MappedPattern __enum_param_244 -> __enum_param_244
-            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_245 = Obj.magic child in (
-            tempResult4 := __assign_245;
-            __assign_245
+            | MappedPattern __enum_param_334 -> __enum_param_334
+            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_335 = Obj.magic child in (
+            tempResult4 := __assign_335;
+            __assign_335
           ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST mapper received a non-pattern child while rebuilding an expression.") ["Dynamic"]);
           !tempResult4
         )
       )) (fun _hx -> (
         ignore _hx;
         let tempResult5 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) in (
-          ignore (let _g2 = Obj.magic (let __array_read_receiver_246 = results in let __array_read_index_247 = let __old_248 = !resultIndex in let __new_249 = HxInt.add __old_248 1 in (
-            ignore (resultIndex := __new_249);
-            __old_248
-          ) in HxArray.get (Obj.magic __array_read_receiver_246) __array_read_index_247) in if (match _g2 with
+          ignore (let _g2 = Obj.magic (let __array_read_receiver_336 = results in let __array_read_index_337 = let __old_338 = !resultIndex in let __new_339 = HxInt.add __old_338 1 in (
+            ignore (resultIndex := __new_339);
+            __old_338
+          ) in HxArray.get (Obj.magic __array_read_receiver_336) __array_read_index_337) in if (match _g2 with
             | MappedExpression _ -> 0
             | MappedPattern _ -> 1
             | MappedTypeExpression _ -> 2) = 2 then let _g3 = Obj.magic (match _g2 with
-            | MappedTypeExpression __enum_param_250 -> __enum_param_250
-            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_251 = Obj.magic child in (
-            tempResult5 := __assign_251;
-            __assign_251
+            | MappedTypeExpression __enum_param_340 -> __enum_param_340
+            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_341 = Obj.magic child in (
+            tempResult5 := __assign_341;
+            __assign_341
           ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST mapper received a non-type child while rebuilding an expression.") ["Dynamic"]);
           !tempResult5
         )
       ))) in (
-        ignore (let __call_arg_0_252 = !resultIndex in let __call_arg_1_253 = HxArray.length results in let __call_arg_2_254 = "expression" in checkConsumedMapResults __call_arg_0_252 __call_arg_1_253 __call_arg_2_254);
-        ignore (let __array_receiver_255 = Obj.magic results in let __array_arg_0_256 = resultStart in HxArray.resize __array_receiver_255 __array_arg_0_256);
-        let __array_receiver_257 = Obj.magic results in let __array_arg_0_258 = Obj.magic (let __enum_arg_259 = Obj.magic (mapExpression (Obj.magic withMappedChildren)) in MappedExpression (Stdlib.Sys.opaque_identity __enum_arg_259)) in HxArray.push __array_receiver_257 __array_arg_0_258
+        ignore (let __call_arg_0_342 = !resultIndex in let __call_arg_1_343 = HxArray.length results in let __call_arg_2_344 = "expression" in checkConsumedMapResults __call_arg_0_342 __call_arg_1_343 __call_arg_2_344);
+        ignore (let __array_receiver_345 = Obj.magic results in let __array_arg_0_346 = resultStart in HxArray.resize __array_receiver_345 __array_arg_0_346);
+        let __array_receiver_347 = Obj.magic results in let __array_arg_0_348 = Obj.magic (let __enum_arg_352 = Obj.magic (let __typed_function_349 = mapExpression in let __typed_argument_350 = Obj.magic withMappedChildren in (let __callable_raw_351 = Obj.repr __typed_function_349 in if Obj.is_block __callable_raw_351 && (Obj.tag __callable_raw_351 = Obj.closure_tag || Obj.tag __callable_raw_351 = Obj.infix_tag) then __typed_function_349 else invalid_arg "Cannot call null") __typed_argument_350) in MappedExpression (Stdlib.Sys.opaque_identity __enum_arg_352)) in HxArray.push __array_receiver_347 __array_arg_0_348
       ))
-      | 2 -> ignore (let _g = Obj.magic (let __enum_param_261 = current in if __enum_param_261 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_261 with
-        | VisitPattern __enum_param_260 -> __enum_param_260
+      | 2 -> ignore (let _g = Obj.magic (let __enum_param_354 = current in if __enum_param_354 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_354 with
+        | VisitPattern __enum_param_353 -> __enum_param_353
         | _ -> failwith "Unexpected enum parameter") in let currentPattern = Obj.magic _g in (
-        ignore (let __array_receiver_262 = Obj.magic children in let __array_arg_0_263 = 0 in HxArray.resize __array_receiver_262 __array_arg_0_263);
+        ignore (let __array_receiver_355 = Obj.magic children in let __array_arg_0_356 = 0 in HxArray.resize __array_receiver_355 __array_arg_0_356);
         ignore (mapPatternImmediate (Obj.magic currentPattern) (fun child -> (
-          ignore (let __array_receiver_264 = Obj.magic children in let __array_arg_0_265 = Obj.magic (let __enum_arg_266 = Obj.magic child in VisitPattern (Stdlib.Sys.opaque_identity __enum_arg_266)) in HxArray.push __array_receiver_264 __array_arg_0_265);
+          ignore (let __array_receiver_357 = Obj.magic children in let __array_arg_0_358 = Obj.magic (let __enum_arg_359 = Obj.magic child in VisitPattern (Stdlib.Sys.opaque_identity __enum_arg_359)) in HxArray.push __array_receiver_357 __array_arg_0_358);
           child
         )) (fun child -> (
-          ignore (let __array_receiver_267 = Obj.magic children in let __array_arg_0_268 = Obj.magic (let __enum_arg_269 = Obj.magic child in VisitTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_269)) in HxArray.push __array_receiver_267 __array_arg_0_268);
+          ignore (let __array_receiver_360 = Obj.magic children in let __array_arg_0_361 = Obj.magic (let __enum_arg_362 = Obj.magic child in VisitTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_362)) in HxArray.push __array_receiver_360 __array_arg_0_361);
           child
         )));
-        ignore (let __array_receiver_270 = Obj.magic work in let __array_arg_0_271 = Obj.magic (let __enum_arg_272 = Obj.magic currentPattern in let __enum_arg_273 = HxArray.length children in RebuildPattern (Stdlib.Sys.opaque_identity __enum_arg_272, __enum_arg_273)) in HxArray.push __array_receiver_270 __array_arg_0_271);
+        ignore (let __array_receiver_363 = Obj.magic work in let __array_arg_0_364 = Obj.magic (let __enum_arg_365 = Obj.magic currentPattern in let __enum_arg_366 = HxArray.length children in RebuildPattern (Stdlib.Sys.opaque_identity __enum_arg_365, __enum_arg_366)) in HxArray.push __array_receiver_363 __array_arg_0_364);
         pushMapChildren (Obj.magic work) (Obj.magic children)
       ))
-      | 3 -> ignore (let _g = Obj.magic (let __enum_param_275 = current in if __enum_param_275 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_275 with
-        | RebuildPattern (__enum_param_274, _) -> __enum_param_274
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_277 = current in if __enum_param_277 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_277 with
-        | RebuildPattern (_, __enum_param_276) -> __enum_param_276
+      | 3 -> ignore (let _g = Obj.magic (let __enum_param_368 = current in if __enum_param_368 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_368 with
+        | RebuildPattern (__enum_param_367, _) -> __enum_param_367
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_370 = current in if __enum_param_370 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_370 with
+        | RebuildPattern (_, __enum_param_369) -> __enum_param_369
         | _ -> failwith "Unexpected enum parameter" in let currentPattern = Obj.magic _g in let childCount = _g1 in let resultStart = checkedMapResultStart (Obj.magic results) childCount ("pattern" : string) in let resultIndex = ref resultStart in let withMappedChildren = Obj.magic (mapPatternImmediate (Obj.magic currentPattern) (fun _hx -> (
         ignore _hx;
         let tempResult8 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlPat.ocamlpat) in (
-          ignore (let _g2 = Obj.magic (let __array_read_receiver_278 = results in let __array_read_index_279 = let __old_280 = !resultIndex in let __new_281 = HxInt.add __old_280 1 in (
-            ignore (resultIndex := __new_281);
-            __old_280
-          ) in HxArray.get (Obj.magic __array_read_receiver_278) __array_read_index_279) in if (match _g2 with
+          ignore (let _g2 = Obj.magic (let __array_read_receiver_371 = results in let __array_read_index_372 = let __old_373 = !resultIndex in let __new_374 = HxInt.add __old_373 1 in (
+            ignore (resultIndex := __new_374);
+            __old_373
+          ) in HxArray.get (Obj.magic __array_read_receiver_371) __array_read_index_372) in if (match _g2 with
             | MappedExpression _ -> 0
             | MappedPattern _ -> 1
             | MappedTypeExpression _ -> 2) = 1 then let _g3 = Obj.magic (match _g2 with
-            | MappedPattern __enum_param_282 -> __enum_param_282
-            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_283 = Obj.magic child in (
-            tempResult8 := __assign_283;
-            __assign_283
+            | MappedPattern __enum_param_375 -> __enum_param_375
+            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_376 = Obj.magic child in (
+            tempResult8 := __assign_376;
+            __assign_376
           ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST mapper received a non-pattern child while rebuilding a pattern.") ["Dynamic"]);
           !tempResult8
         )
       )) (fun _hx -> (
         ignore _hx;
         let tempResult9 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) in (
-          ignore (let _g2 = Obj.magic (let __array_read_receiver_284 = results in let __array_read_index_285 = let __old_286 = !resultIndex in let __new_287 = HxInt.add __old_286 1 in (
-            ignore (resultIndex := __new_287);
-            __old_286
-          ) in HxArray.get (Obj.magic __array_read_receiver_284) __array_read_index_285) in if (match _g2 with
+          ignore (let _g2 = Obj.magic (let __array_read_receiver_377 = results in let __array_read_index_378 = let __old_379 = !resultIndex in let __new_380 = HxInt.add __old_379 1 in (
+            ignore (resultIndex := __new_380);
+            __old_379
+          ) in HxArray.get (Obj.magic __array_read_receiver_377) __array_read_index_378) in if (match _g2 with
             | MappedExpression _ -> 0
             | MappedPattern _ -> 1
             | MappedTypeExpression _ -> 2) = 2 then let _g3 = Obj.magic (match _g2 with
-            | MappedTypeExpression __enum_param_288 -> __enum_param_288
-            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_289 = Obj.magic child in (
-            tempResult9 := __assign_289;
-            __assign_289
+            | MappedTypeExpression __enum_param_381 -> __enum_param_381
+            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_382 = Obj.magic child in (
+            tempResult9 := __assign_382;
+            __assign_382
           ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST mapper received a non-type child while rebuilding a pattern.") ["Dynamic"]);
           !tempResult9
         )
       ))) in (
-        ignore (let __call_arg_0_290 = !resultIndex in let __call_arg_1_291 = HxArray.length results in let __call_arg_2_292 = "pattern" in checkConsumedMapResults __call_arg_0_290 __call_arg_1_291 __call_arg_2_292);
-        ignore (let __array_receiver_293 = Obj.magic results in let __array_arg_0_294 = resultStart in HxArray.resize __array_receiver_293 __array_arg_0_294);
-        let __array_receiver_295 = Obj.magic results in let __array_arg_0_296 = Obj.magic (let __enum_arg_297 = Obj.magic (mapPattern (Obj.magic withMappedChildren)) in MappedPattern (Stdlib.Sys.opaque_identity __enum_arg_297)) in HxArray.push __array_receiver_295 __array_arg_0_296
+        ignore (let __call_arg_0_383 = !resultIndex in let __call_arg_1_384 = HxArray.length results in let __call_arg_2_385 = "pattern" in checkConsumedMapResults __call_arg_0_383 __call_arg_1_384 __call_arg_2_385);
+        ignore (let __array_receiver_386 = Obj.magic results in let __array_arg_0_387 = resultStart in HxArray.resize __array_receiver_386 __array_arg_0_387);
+        let __array_receiver_388 = Obj.magic results in let __array_arg_0_389 = Obj.magic (let __enum_arg_393 = Obj.magic (let __typed_function_390 = mapPattern in let __typed_argument_391 = Obj.magic withMappedChildren in (let __callable_raw_392 = Obj.repr __typed_function_390 in if Obj.is_block __callable_raw_392 && (Obj.tag __callable_raw_392 = Obj.closure_tag || Obj.tag __callable_raw_392 = Obj.infix_tag) then __typed_function_390 else invalid_arg "Cannot call null") __typed_argument_391) in MappedPattern (Stdlib.Sys.opaque_identity __enum_arg_393)) in HxArray.push __array_receiver_388 __array_arg_0_389
       ))
-      | 4 -> ignore (let _g = Obj.magic (let __enum_param_299 = current in if __enum_param_299 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_299 with
-        | VisitTypeExpression __enum_param_298 -> __enum_param_298
+      | 4 -> ignore (let _g = Obj.magic (let __enum_param_395 = current in if __enum_param_395 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_395 with
+        | VisitTypeExpression __enum_param_394 -> __enum_param_394
         | _ -> failwith "Unexpected enum parameter") in let currentType = Obj.magic _g in (
-        ignore (let __array_receiver_300 = Obj.magic children in let __array_arg_0_301 = 0 in HxArray.resize __array_receiver_300 __array_arg_0_301);
+        ignore (let __array_receiver_396 = Obj.magic children in let __array_arg_0_397 = 0 in HxArray.resize __array_receiver_396 __array_arg_0_397);
         ignore (mapTypeImmediate (Obj.magic currentType) (fun child -> (
-          ignore (let __array_receiver_302 = Obj.magic children in let __array_arg_0_303 = Obj.magic (let __enum_arg_304 = Obj.magic child in VisitTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_304)) in HxArray.push __array_receiver_302 __array_arg_0_303);
+          ignore (let __array_receiver_398 = Obj.magic children in let __array_arg_0_399 = Obj.magic (let __enum_arg_400 = Obj.magic child in VisitTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_400)) in HxArray.push __array_receiver_398 __array_arg_0_399);
           child
         )));
-        ignore (let __array_receiver_305 = Obj.magic work in let __array_arg_0_306 = Obj.magic (let __enum_arg_307 = Obj.magic currentType in let __enum_arg_308 = HxArray.length children in RebuildTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_307, __enum_arg_308)) in HxArray.push __array_receiver_305 __array_arg_0_306);
+        ignore (let __array_receiver_401 = Obj.magic work in let __array_arg_0_402 = Obj.magic (let __enum_arg_403 = Obj.magic currentType in let __enum_arg_404 = HxArray.length children in RebuildTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_403, __enum_arg_404)) in HxArray.push __array_receiver_401 __array_arg_0_402);
         pushMapChildren (Obj.magic work) (Obj.magic children)
       ))
-      | 5 -> ignore (let _g = Obj.magic (let __enum_param_310 = current in if __enum_param_310 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_310 with
-        | RebuildTypeExpression (__enum_param_309, _) -> __enum_param_309
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_312 = current in if __enum_param_312 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_312 with
-        | RebuildTypeExpression (_, __enum_param_311) -> __enum_param_311
+      | 5 -> ignore (let _g = Obj.magic (let __enum_param_406 = current in if __enum_param_406 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_406 with
+        | RebuildTypeExpression (__enum_param_405, _) -> __enum_param_405
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_408 = current in if __enum_param_408 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_408 with
+        | RebuildTypeExpression (_, __enum_param_407) -> __enum_param_407
         | _ -> failwith "Unexpected enum parameter" in let currentType = Obj.magic _g in let childCount = _g1 in let resultStart = checkedMapResultStart (Obj.magic results) childCount ("type" : string) in let resultIndex = ref resultStart in let withMappedChildren = Obj.magic (mapTypeImmediate (Obj.magic currentType) (fun _hx -> (
         ignore _hx;
         let tempResult11 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr) in (
-          ignore (let _g2 = Obj.magic (let __array_read_receiver_313 = results in let __array_read_index_314 = let __old_315 = !resultIndex in let __new_316 = HxInt.add __old_315 1 in (
-            ignore (resultIndex := __new_316);
-            __old_315
-          ) in HxArray.get (Obj.magic __array_read_receiver_313) __array_read_index_314) in if (match _g2 with
+          ignore (let _g2 = Obj.magic (let __array_read_receiver_409 = results in let __array_read_index_410 = let __old_411 = !resultIndex in let __new_412 = HxInt.add __old_411 1 in (
+            ignore (resultIndex := __new_412);
+            __old_411
+          ) in HxArray.get (Obj.magic __array_read_receiver_409) __array_read_index_410) in if (match _g2 with
             | MappedExpression _ -> 0
             | MappedPattern _ -> 1
             | MappedTypeExpression _ -> 2) = 2 then let _g3 = Obj.magic (match _g2 with
-            | MappedTypeExpression __enum_param_317 -> __enum_param_317
-            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_318 = Obj.magic child in (
-            tempResult11 := __assign_318;
-            __assign_318
+            | MappedTypeExpression __enum_param_413 -> __enum_param_413
+            | _ -> failwith "Unexpected enum parameter") in let child = Obj.magic _g3 in let __assign_414 = Obj.magic child in (
+            tempResult11 := __assign_414;
+            __assign_414
           ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST mapper received a non-type child while rebuilding a type.") ["Dynamic"]);
           !tempResult11
         )
       ))) in (
-        ignore (let __call_arg_0_319 = !resultIndex in let __call_arg_1_320 = HxArray.length results in let __call_arg_2_321 = "type" in checkConsumedMapResults __call_arg_0_319 __call_arg_1_320 __call_arg_2_321);
-        ignore (let __array_receiver_322 = Obj.magic results in let __array_arg_0_323 = resultStart in HxArray.resize __array_receiver_322 __array_arg_0_323);
-        let __array_receiver_324 = Obj.magic results in let __array_arg_0_325 = Obj.magic (let __enum_arg_326 = Obj.magic (mapType (Obj.magic withMappedChildren)) in MappedTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_326)) in HxArray.push __array_receiver_324 __array_arg_0_325
+        ignore (let __call_arg_0_415 = !resultIndex in let __call_arg_1_416 = HxArray.length results in let __call_arg_2_417 = "type" in checkConsumedMapResults __call_arg_0_415 __call_arg_1_416 __call_arg_2_417);
+        ignore (let __array_receiver_418 = Obj.magic results in let __array_arg_0_419 = resultStart in HxArray.resize __array_receiver_418 __array_arg_0_419);
+        let __array_receiver_420 = Obj.magic results in let __array_arg_0_421 = Obj.magic (let __enum_arg_425 = Obj.magic (let __typed_function_422 = mapType in let __typed_argument_423 = Obj.magic withMappedChildren in (let __callable_raw_424 = Obj.repr __typed_function_422 in if Obj.is_block __callable_raw_424 && (Obj.tag __callable_raw_424 = Obj.closure_tag || Obj.tag __callable_raw_424 = Obj.infix_tag) then __typed_function_422 else invalid_arg "Cannot call null") __typed_argument_423) in MappedTypeExpression (Stdlib.Sys.opaque_identity __enum_arg_425)) in HxArray.push __array_receiver_420 __array_arg_0_421
       ))
       | _ -> ignore ()
   )) done with
     | HxRuntime.Hx_break -> ());
-  ignore (if HxArray.length results <> 1 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_328 = "OCaml AST mapper produced " in let __string_part_329 = string_of_int (HxArray.length results) in let __string_part_330 = " root results; expected one expression." in (__string_part_328 ^ __string_part_329) ^ __string_part_330)) ["Dynamic"] else ());
+  ignore (if HxArray.length results <> 1 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_427 = "OCaml AST mapper produced " in let __string_part_428 = string_of_int (HxArray.length results) in let __string_part_429 = " root results; expected one expression." in (__string_part_427 ^ __string_part_428) ^ __string_part_429)) ["Dynamic"] else ());
   let tempResult12 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) in (
-    ignore (let _g = Obj.magic (let __array_read_receiver_331 = results in let __array_read_index_332 = 0 in HxArray.get (Obj.magic __array_read_receiver_331) __array_read_index_332) in if (match _g with
+    ignore (let _g = Obj.magic (let __array_read_receiver_430 = results in let __array_read_index_431 = 0 in HxArray.get (Obj.magic __array_read_receiver_430) __array_read_index_431) in if (match _g with
       | MappedExpression _ -> 0
       | MappedPattern _ -> 1
       | MappedTypeExpression _ -> 2) = 0 then let _g2 = Obj.magic (match _g with
-      | MappedExpression __enum_param_333 -> __enum_param_333
-      | _ -> failwith "Unexpected enum parameter") in let mapped = Obj.magic _g2 in let __assign_334 = Obj.magic mapped in (
-      tempResult12 := __assign_334;
-      __assign_334
+      | MappedExpression __enum_param_432 -> __enum_param_432
+      | _ -> failwith "Unexpected enum parameter") in let mapped = Obj.magic _g2 in let __assign_433 = Obj.magic mapped in (
+      tempResult12 := __assign_433;
+      __assign_433
     ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml AST mapper produced a non-expression root.") ["Dynamic"]);
     !tempResult12
   )
 )
 
-let walkPre = fun work visitExpression visitPattern visitType -> ignore (let children = Obj.magic (let __arr_362 = HxArray.create () in __arr_362) in try while HxArray.length work > 0 do ignore (let current = let __array_receiver_363 = Obj.magic work in HxArray.pop __array_receiver_363 () in (
+let walkPre = fun work visitExpression visitPattern visitType -> ignore (let children = Obj.magic (let __arr_473 = HxArray.create () in __arr_473) in try while HxArray.length work > 0 do ignore (let current = let __array_receiver_474 = Obj.magic work in HxArray.pop __array_receiver_474 () in (
   ignore (if current == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_break) else ());
-  ignore (let __array_receiver_364 = Obj.magic children in let __array_arg_0_365 = 0 in HxArray.resize __array_receiver_364 __array_arg_0_365);
-  ignore (match let __enum_idx_390 = current in if __enum_idx_390 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_390 with
+  ignore (let __array_receiver_475 = Obj.magic children in let __array_arg_0_476 = 0 in HxArray.resize __array_receiver_475 __array_arg_0_476);
+  ignore (match let __enum_idx_510 = current in if __enum_idx_510 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_510 with
     | Expression _ -> 0
     | Pattern _ -> 1
     | TypeExpression _ -> 2 with
-    | 0 -> ignore (let _g = Obj.magic (let __enum_param_367 = current in if __enum_param_367 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_367 with
-      | Expression __enum_param_366 -> __enum_param_366
+    | 0 -> ignore (let _g = Obj.magic (let __enum_param_478 = current in if __enum_param_478 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_478 with
+      | Expression __enum_param_477 -> __enum_param_477
       | _ -> failwith "Unexpected enum parameter") in let expression = Obj.magic _g in (
-      ignore (visitExpression (Obj.magic expression));
+      ignore (let __typed_function_479 = visitExpression in let __typed_argument_480 = Obj.magic expression in (let __callable_raw_481 = Obj.repr __typed_function_479 in if Obj.is_block __callable_raw_481 && (Obj.tag __callable_raw_481 = Obj.closure_tag || Obj.tag __callable_raw_481 = Obj.infix_tag) then __typed_function_479 else invalid_arg "Cannot call null") __typed_argument_480);
       mapExprImmediate (Obj.magic expression) (fun child -> (
-        ignore (let __array_receiver_368 = Obj.magic children in let __array_arg_0_369 = Obj.magic (let __enum_arg_370 = Obj.magic child in Expression (Stdlib.Sys.opaque_identity __enum_arg_370)) in HxArray.push __array_receiver_368 __array_arg_0_369);
+        ignore (let __array_receiver_482 = Obj.magic children in let __array_arg_0_483 = Obj.magic (let __enum_arg_484 = Obj.magic child in Expression (Stdlib.Sys.opaque_identity __enum_arg_484)) in HxArray.push __array_receiver_482 __array_arg_0_483);
         child
       )) (fun child -> (
-        ignore (let __array_receiver_371 = Obj.magic children in let __array_arg_0_372 = Obj.magic (let __enum_arg_373 = Obj.magic child in Pattern (Stdlib.Sys.opaque_identity __enum_arg_373)) in HxArray.push __array_receiver_371 __array_arg_0_372);
+        ignore (let __array_receiver_485 = Obj.magic children in let __array_arg_0_486 = Obj.magic (let __enum_arg_487 = Obj.magic child in Pattern (Stdlib.Sys.opaque_identity __enum_arg_487)) in HxArray.push __array_receiver_485 __array_arg_0_486);
         child
       )) (fun child -> (
-        ignore (let __array_receiver_374 = Obj.magic children in let __array_arg_0_375 = Obj.magic (let __enum_arg_376 = Obj.magic child in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_376)) in HxArray.push __array_receiver_374 __array_arg_0_375);
+        ignore (let __array_receiver_488 = Obj.magic children in let __array_arg_0_489 = Obj.magic (let __enum_arg_490 = Obj.magic child in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_490)) in HxArray.push __array_receiver_488 __array_arg_0_489);
         child
       ))
     ))
-    | 1 -> ignore (let _g = Obj.magic (let __enum_param_378 = current in if __enum_param_378 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_378 with
-      | Pattern __enum_param_377 -> __enum_param_377
+    | 1 -> ignore (let _g = Obj.magic (let __enum_param_492 = current in if __enum_param_492 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_492 with
+      | Pattern __enum_param_491 -> __enum_param_491
       | _ -> failwith "Unexpected enum parameter") in let pattern = Obj.magic _g in (
-      ignore (visitPattern (Obj.magic pattern));
+      ignore (let __typed_function_493 = visitPattern in let __typed_argument_494 = Obj.magic pattern in (let __callable_raw_495 = Obj.repr __typed_function_493 in if Obj.is_block __callable_raw_495 && (Obj.tag __callable_raw_495 = Obj.closure_tag || Obj.tag __callable_raw_495 = Obj.infix_tag) then __typed_function_493 else invalid_arg "Cannot call null") __typed_argument_494);
       mapPatternImmediate (Obj.magic pattern) (fun child -> (
-        ignore (let __array_receiver_379 = Obj.magic children in let __array_arg_0_380 = Obj.magic (let __enum_arg_381 = Obj.magic child in Pattern (Stdlib.Sys.opaque_identity __enum_arg_381)) in HxArray.push __array_receiver_379 __array_arg_0_380);
+        ignore (let __array_receiver_496 = Obj.magic children in let __array_arg_0_497 = Obj.magic (let __enum_arg_498 = Obj.magic child in Pattern (Stdlib.Sys.opaque_identity __enum_arg_498)) in HxArray.push __array_receiver_496 __array_arg_0_497);
         child
       )) (fun child -> (
-        ignore (let __array_receiver_382 = Obj.magic children in let __array_arg_0_383 = Obj.magic (let __enum_arg_384 = Obj.magic child in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_384)) in HxArray.push __array_receiver_382 __array_arg_0_383);
+        ignore (let __array_receiver_499 = Obj.magic children in let __array_arg_0_500 = Obj.magic (let __enum_arg_501 = Obj.magic child in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_501)) in HxArray.push __array_receiver_499 __array_arg_0_500);
         child
       ))
     ))
-    | 2 -> ignore (let _g = Obj.magic (let __enum_param_386 = current in if __enum_param_386 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_386 with
-      | TypeExpression __enum_param_385 -> __enum_param_385
+    | 2 -> ignore (let _g = Obj.magic (let __enum_param_503 = current in if __enum_param_503 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_503 with
+      | TypeExpression __enum_param_502 -> __enum_param_502
       | _ -> failwith "Unexpected enum parameter") in let hx_type = Obj.magic _g in (
-      ignore (visitType (Obj.magic hx_type));
+      ignore (let __typed_function_504 = visitType in let __typed_argument_505 = Obj.magic hx_type in (let __callable_raw_506 = Obj.repr __typed_function_504 in if Obj.is_block __callable_raw_506 && (Obj.tag __callable_raw_506 = Obj.closure_tag || Obj.tag __callable_raw_506 = Obj.infix_tag) then __typed_function_504 else invalid_arg "Cannot call null") __typed_argument_505);
       mapTypeImmediate (Obj.magic hx_type) (fun child -> (
-        ignore (let __array_receiver_387 = Obj.magic children in let __array_arg_0_388 = Obj.magic (let __enum_arg_389 = Obj.magic child in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_389)) in HxArray.push __array_receiver_387 __array_arg_0_388);
+        ignore (let __array_receiver_507 = Obj.magic children in let __array_arg_0_508 = Obj.magic (let __enum_arg_509 = Obj.magic child in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_509)) in HxArray.push __array_receiver_507 __array_arg_0_508);
         child
       ))
     ))
     | _ -> ignore ());
   let index = ref (HxArray.length children) in while !index > 0 do ignore ((
-    ignore (let __old_391 = !index in let __new_392 = HxInt.add __old_391 (-1) in (
-      ignore (index := __new_392);
-      __old_391
+    ignore (let __old_511 = !index in let __new_512 = HxInt.add __old_511 (-1) in (
+      ignore (index := __new_512);
+      __old_511
     ));
-    let __array_receiver_393 = Obj.magic work in let __array_arg_0_394 = Obj.magic (let __array_read_receiver_395 = children in let __array_read_index_396 = !index in HxArray.get (Obj.magic __array_read_receiver_395) __array_read_index_396) in HxArray.push __array_receiver_393 __array_arg_0_394
+    let __array_receiver_513 = Obj.magic work in let __array_arg_0_514 = Obj.magic (let __array_read_receiver_515 = children in let __array_read_index_516 = !index in HxArray.get (Obj.magic __array_read_receiver_515) __array_read_index_516) in HxArray.push __array_receiver_513 __array_arg_0_514
   )) done
 )) done with
   | HxRuntime.Hx_break -> ())
 
-let walkExprPre = fun expression visitExpression visitPattern visitType -> ignore (walkPre (Obj.magic (let __arr_353 = HxArray.create () in (
-  ignore (HxArray.push __arr_353 (let __enum_arg_354 = Obj.magic expression in Expression (Stdlib.Sys.opaque_identity __enum_arg_354)));
-  __arr_353
+let walkExprPre = fun expression visitExpression visitPattern visitType -> ignore (walkPre (Obj.magic (let __arr_452 = HxArray.create () in (
+  ignore (HxArray.push __arr_452 (let __enum_arg_453 = Obj.magic expression in Expression (Stdlib.Sys.opaque_identity __enum_arg_453)));
+  __arr_452
 ))) visitExpression visitPattern visitType)
 
-let walkPatternPre = fun pattern visitPattern visitType -> ignore (walkPre (Obj.magic (let __arr_355 = HxArray.create () in (
-  ignore (HxArray.push __arr_355 (let __enum_arg_356 = Obj.magic pattern in Pattern (Stdlib.Sys.opaque_identity __enum_arg_356)));
-  __arr_355
+let walkPatternPre = fun pattern visitPattern visitType -> ignore (walkPre (Obj.magic (let __arr_454 = HxArray.create () in (
+  ignore (HxArray.push __arr_454 (let __enum_arg_455 = Obj.magic pattern in Pattern (Stdlib.Sys.opaque_identity __enum_arg_455)));
+  __arr_454
 ))) (fun _hx -> (
   ignore _hx;
   ignore ()
 )) visitPattern visitType)
 
-let walkTypePre = fun hx_type visitType -> ignore (walkPre (Obj.magic (let __arr_357 = HxArray.create () in (
-  ignore (HxArray.push __arr_357 (let __enum_arg_358 = Obj.magic hx_type in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_358)));
-  __arr_357
+let walkTypePre = fun hx_type visitType -> ignore (walkPre (Obj.magic (let __arr_456 = HxArray.create () in (
+  ignore (HxArray.push __arr_456 (let __enum_arg_457 = Obj.magic hx_type in TypeExpression (Stdlib.Sys.opaque_identity __enum_arg_457)));
+  __arr_456
 ))) (fun _hx -> (
   ignore _hx;
   ignore ()
@@ -813,27 +813,27 @@ let walkTypePre = fun hx_type visitType -> ignore (walkPre (Obj.magic (let __arr
 )) visitType)
 
 let foldExpr = fun expression initial foldExpression foldPattern foldType -> let result = ref initial in (
-  ignore (walkExprPre (Obj.magic expression) (fun current -> ignore (let __assign_359 = Obj.magic (foldExpression (Obj.magic (!result)) (Obj.magic current)) in (
-    result := __assign_359;
-    __assign_359
-  ))) (fun current -> ignore (let __assign_360 = Obj.magic (foldPattern (Obj.magic (!result)) (Obj.magic current)) in (
-    result := __assign_360;
-    __assign_360
-  ))) (fun current -> ignore (let __assign_361 = Obj.magic (foldType (Obj.magic (!result)) (Obj.magic current)) in (
-    result := __assign_361;
-    __assign_361
+  ignore (walkExprPre (Obj.magic expression) (fun current -> ignore (let __assign_458 = Obj.magic (let __typed_function_459 = foldExpression in let __typed_argument_460 = Obj.magic (!result) in let __typed_argument_461 = Obj.magic current in (let __callable_raw_462 = Obj.repr __typed_function_459 in if Obj.is_block __callable_raw_462 && (Obj.tag __callable_raw_462 = Obj.closure_tag || Obj.tag __callable_raw_462 = Obj.infix_tag) then __typed_function_459 else invalid_arg "Cannot call null") __typed_argument_460 __typed_argument_461) in (
+    result := __assign_458;
+    __assign_458
+  ))) (fun current -> ignore (let __assign_463 = Obj.magic (let __typed_function_464 = foldPattern in let __typed_argument_465 = Obj.magic (!result) in let __typed_argument_466 = Obj.magic current in (let __callable_raw_467 = Obj.repr __typed_function_464 in if Obj.is_block __callable_raw_467 && (Obj.tag __callable_raw_467 = Obj.closure_tag || Obj.tag __callable_raw_467 = Obj.infix_tag) then __typed_function_464 else invalid_arg "Cannot call null") __typed_argument_465 __typed_argument_466) in (
+    result := __assign_463;
+    __assign_463
+  ))) (fun current -> ignore (let __assign_468 = Obj.magic (let __typed_function_469 = foldType in let __typed_argument_470 = Obj.magic (!result) in let __typed_argument_471 = Obj.magic current in (let __callable_raw_472 = Obj.repr __typed_function_469 in if Obj.is_block __callable_raw_472 && (Obj.tag __callable_raw_472 = Obj.closure_tag || Obj.tag __callable_raw_472 = Obj.infix_tag) then __typed_function_469 else invalid_arg "Cannot call null") __typed_argument_470 __typed_argument_471) in (
+    result := __assign_468;
+    __assign_468
   ))));
   Obj.magic (!result)
 )
 
-let mapMatch = fun original scrutinee cases mapExpression mapPattern -> (try let mappedScrutinee = Obj.magic (mapExpression (Obj.magic scrutinee)) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in (
-  ignore (if (let __enum_eq_left_444 = mappedScrutinee in let __enum_eq_right_445 = scrutinee in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_444) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_445)) && Obj.repr mappedCases == Obj.repr cases then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_446 = Obj.magic mappedScrutinee in let __enum_arg_447 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.EMatch (Stdlib.Sys.opaque_identity __enum_arg_446, __enum_arg_447)
+let mapMatch = fun original scrutinee cases mapExpression mapPattern -> (try let mappedScrutinee = Obj.magic (let __typed_function_597 = mapExpression in let __typed_argument_598 = Obj.magic scrutinee in (let __callable_raw_599 = Obj.repr __typed_function_597 in if Obj.is_block __callable_raw_599 && (Obj.tag __callable_raw_599 = Obj.closure_tag || Obj.tag __callable_raw_599 = Obj.infix_tag) then __typed_function_597 else invalid_arg "Cannot call null") __typed_argument_598) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in (
+  ignore (if (let __enum_eq_left_600 = mappedScrutinee in let __enum_eq_right_601 = scrutinee in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_600) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_601)) && Obj.repr mappedCases == Obj.repr cases then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_602 = Obj.magic mappedScrutinee in let __enum_arg_603 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.EMatch (Stdlib.Sys.opaque_identity __enum_arg_602, __enum_arg_603)
 ) with
-  | HxRuntime.Hx_return __ret_448 -> (Obj.obj __ret_448 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_604 -> (Obj.obj __ret_604 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
-let mapTry = fun original body cases mapExpression mapPattern -> (try let mappedBody = Obj.magic (mapExpression (Obj.magic body)) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in (
-  ignore (if (let __enum_eq_left_449 = mappedBody in let __enum_eq_right_450 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_449) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_450)) && Obj.repr mappedCases == Obj.repr cases then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
-  let __enum_arg_451 = Obj.magic mappedBody in let __enum_arg_452 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.ETry (Stdlib.Sys.opaque_identity __enum_arg_451, __enum_arg_452)
+let mapTry = fun original body cases mapExpression mapPattern -> (try let mappedBody = Obj.magic (let __typed_function_605 = mapExpression in let __typed_argument_606 = Obj.magic body in (let __callable_raw_607 = Obj.repr __typed_function_605 in if Obj.is_block __callable_raw_607 && (Obj.tag __callable_raw_607 = Obj.closure_tag || Obj.tag __callable_raw_607 = Obj.infix_tag) then __typed_function_605 else invalid_arg "Cannot call null") __typed_argument_606) in let mappedCases = Obj.magic (mapMatchCases (Obj.magic cases) mapExpression mapPattern) in (
+  ignore (if (let __enum_eq_left_608 = mappedBody in let __enum_eq_right_609 = body in HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_left_608) == HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr __enum_eq_right_609)) && Obj.repr mappedCases == Obj.repr cases then Stdlib.raise (HxRuntime.Hx_return (Obj.repr original)) else ());
+  let __enum_arg_610 = Obj.magic mappedBody in let __enum_arg_611 = Obj.magic mappedCases in Reflaxe_ocaml_ast_OcamlExpr.ETry (Stdlib.Sys.opaque_identity __enum_arg_610, __enum_arg_611)
 ) with
-  | HxRuntime.Hx_return __ret_453 -> (Obj.obj __ret_453 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_612 -> (Obj.obj __ret_612 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)

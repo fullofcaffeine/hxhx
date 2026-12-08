@@ -44,7 +44,7 @@ let inheritsKeepSub = fun owner providers -> let visited = Obj.magic (HxMap.crea
               ));
               let provider = Obj.magic (!tempMaybeTypedClass) in (
                 ignore (if provider == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_66 = "feature class reference has no exact program provider: " in let __string_part_67 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_66 ^ __string_part_67)) ["Dynamic"] else ());
-                if (!visit) (Obj.magic provider) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+                if let __typed_function_68 = !visit in let __typed_argument_69 = Obj.magic provider in (let __callable_raw_70 = Obj.repr __typed_function_68 in if Obj.is_block __callable_raw_70 && (Obj.tag __callable_raw_70 = Obj.closure_tag || Obj.tag __callable_raw_70 = Obj.infix_tag) then __typed_function_68 else invalid_arg "Cannot call null") __typed_argument_69 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
               )
             )
           )
@@ -53,11 +53,11 @@ let inheritsKeepSub = fun owner providers -> let visited = Obj.magic (HxMap.crea
       )
     )
   ) with
-    | HxRuntime.Hx_return __ret_68 -> (Obj.obj __ret_68 : bool) : bool)) in (
+    | HxRuntime.Hx_return __ret_71 -> (Obj.obj __ret_71 : bool) : bool)) in (
     visit := __assign_56;
     __assign_56
   ));
-  (!visit) (Obj.magic owner)
+  let __typed_function_72 = !visit in let __typed_argument_73 = Obj.magic owner in (let __callable_raw_74 = Obj.repr __typed_function_72 in if Obj.is_block __callable_raw_74 && (Obj.tag __callable_raw_74 = Obj.closure_tag || Obj.tag __callable_raw_74 = Obj.infix_tag) then __typed_function_72 else invalid_arg "Cannot call null") __typed_argument_73
 )
 
 let select = fun input -> let tempBool = ref (false : bool) in (

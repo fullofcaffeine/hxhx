@@ -34,7 +34,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -49,7 +49,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -499,7 +499,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -514,7 +514,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -1312,7 +1312,7 @@ let printTypedFunctionSummary = fun rootTyped output -> ignore (let fns = Obj.ma
       ));
       let __array_receiver_515 = Obj.magic paramParts in let __array_arg_0_516 = (let __string_part_517 = HxString.toStdString (TySymbol.getName (Obj.magic p) ()) in let __string_part_518 = ":" in let __string_part_519 = HxString.toStdString (TyType.toString (Obj.magic (TySymbol.getType (Obj.magic p) ())) ()) in (__string_part_517 ^ __string_part_518) ^ __string_part_519 : string) in HxArray.push __array_receiver_515 __array_arg_0_516
     )) done);
-    Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) (let __string_part_520 = "typed_fn[" in let __string_part_521 = string_of_int i in let __string_part_522 = "]=" in let __string_part_523 = HxString.toStdString (TyFunctionEnv.getName (Obj.magic tf) ()) in let __string_part_524 = " args=" in let __string_part_525 = HxString.toStdString (HxArray.join paramParts "," (fun x -> x)) in let __string_part_526 = " locals=" in let __string_part_527 = HxString.toStdString (HxArray.join localsParts "," (fun x -> x)) in let __string_part_528 = " ret=" in let __string_part_529 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic tf) ())) ()) in let __string_part_530 = " inferred=" in let __string_part_531 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnExprType (Obj.magic tf) ())) ()) in ((((((((((__string_part_520 ^ __string_part_521) ^ __string_part_522) ^ __string_part_523) ^ __string_part_524) ^ __string_part_525) ^ __string_part_526) ^ __string_part_527) ^ __string_part_528) ^ __string_part_529) ^ __string_part_530) ^ __string_part_531 : string)
+    Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) (let __string_part_520 = "typed_fn[" in let __string_part_521 = string_of_int i in let __string_part_522 = "]=" in let __string_part_523 = HxString.toStdString (TyFunctionEnv.getName (Obj.magic tf) ()) in let __string_part_524 = " args=" in let __string_part_525 = HxString.toStdString (HxArray.join paramParts "," (HxString.toStdString)) in let __string_part_526 = " locals=" in let __string_part_527 = HxString.toStdString (HxArray.join localsParts "," (HxString.toStdString)) in let __string_part_528 = " ret=" in let __string_part_529 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic tf) ())) ()) in let __string_part_530 = " inferred=" in let __string_part_531 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnExprType (Obj.magic tf) ())) ()) in ((((((((((__string_part_520 ^ __string_part_521) ^ __string_part_522) ^ __string_part_523) ^ __string_part_524) ^ __string_part_525) ^ __string_part_526) ^ __string_part_527) ^ __string_part_528) ^ __string_part_529) ^ __string_part_530) ^ __string_part_531 : string)
   )
 )) done)
 
@@ -1393,7 +1393,7 @@ let formatDynamicException = fun (error : Obj.t) -> (try (
           __assign_566
         )
       ) else Stdlib.raise (__exn_570));
-    let reflectedMessage = Obj.magic (!tempMaybeVar) in (
+    let reflectedMessage = Obj.repr (Obj.magic (!tempMaybeVar)) in (
       ignore (if reflectedMessage != Obj.magic (HxRuntime.hx_null) then ignore (let message = ("<unsupported>" : string) in if (let __string_receiver_574 = message in HxString.length __string_receiver_574) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr message)) else ()) else ());
       HxDynamic.toStdString error
     )

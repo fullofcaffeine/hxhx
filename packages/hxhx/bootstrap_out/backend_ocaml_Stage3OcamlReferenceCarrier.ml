@@ -4,33 +4,33 @@
 
 let __reflaxe_ocaml__ = ()
 
-let functionCarrier = fun hx_type renderType -> (try let rendered = (renderType (Obj.magic hx_type) : string) in (
-  ignore (if let __string_eq_left_4 = rendered in let __string_eq_right_5 = "_" in not (HxString.equals __string_eq_left_4 __string_eq_right_5) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr rendered)) else ());
+let functionCarrier = fun hx_type renderType -> (try let rendered = (let __typed_function_7 = renderType in let __typed_argument_8 = Obj.magic hx_type in (let __callable_raw_9 = Obj.repr __typed_function_7 in if Obj.is_block __callable_raw_9 && (Obj.tag __callable_raw_9 = Obj.closure_tag || Obj.tag __callable_raw_9 = Obj.infix_tag) then __typed_function_7 else invalid_arg "Cannot call null") __typed_argument_8 : string) in (
+  ignore (if let __string_eq_left_10 = rendered in let __string_eq_right_11 = "_" in not (HxString.equals __string_eq_left_10 __string_eq_right_11) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr rendered)) else ());
   let parameters = Obj.magic (TyType.getFunctionParameters (Obj.magic hx_type) ()) in let parts = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length parameters do ignore (let parameter = let __array_read_receiver_6 = parameters in let __array_read_index_7 = !_g in HxArray.get (Obj.magic __array_read_receiver_6) __array_read_index_7 in (
-      ignore (let __old_8 = !_g in let __new_9 = HxInt.add __old_8 1 in (
-        ignore (_g := __new_9);
-        __new_9
+    ignore (while !_g < HxArray.length parameters do ignore (let parameter = let __array_read_receiver_12 = parameters in let __array_read_index_13 = !_g in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13 in (
+      ignore (let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
+        ignore (_g := __new_15);
+        __new_15
       ));
       ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isOptional") || HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") || Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      let __array_receiver_10 = Obj.magic parts in let __array_arg_0_11 = (renderType (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) : string) in HxArray.push __array_receiver_10 __array_arg_0_11
+      let __array_receiver_16 = Obj.magic parts in let __array_arg_0_17 = (let __typed_function_18 = renderType in let __typed_argument_19 = Obj.magic (Obj.obj (HxAnon.get parameter "type")) in (let __callable_raw_20 = Obj.repr __typed_function_18 in if Obj.is_block __callable_raw_20 && (Obj.tag __callable_raw_20 = Obj.closure_tag || Obj.tag __callable_raw_20 = Obj.infix_tag) then __typed_function_18 else invalid_arg "Cannot call null") __typed_argument_19 : string) in HxArray.push __array_receiver_16 __array_arg_0_17
     )) done);
-    ignore (if HxArray.length parts = 0 then ignore (let __array_receiver_12 = Obj.magic parts in let __array_arg_0_13 = ("unit" : string) in HxArray.push __array_receiver_12 __array_arg_0_13) else ());
+    ignore (if HxArray.length parts = 0 then ignore (let __array_receiver_21 = Obj.magic parts in let __array_arg_0_22 = ("unit" : string) in HxArray.push __array_receiver_21 __array_arg_0_22) else ());
     let result = Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()) in (
       ignore (if Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic result) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      ignore (let __array_receiver_14 = Obj.magic parts in let __array_arg_0_15 = (renderType (Obj.magic result) : string) in HxArray.push __array_receiver_14 __array_arg_0_15);
-      let __string_part_16 = "(" in let __string_part_17 = HxString.toStdString (HxArray.join parts " -> " (fun x -> x)) in let __string_part_18 = ")" in (__string_part_16 ^ __string_part_17) ^ __string_part_18
+      ignore (let __array_receiver_23 = Obj.magic parts in let __array_arg_0_24 = (let __typed_function_25 = renderType in let __typed_argument_26 = Obj.magic result in (let __callable_raw_27 = Obj.repr __typed_function_25 in if Obj.is_block __callable_raw_27 && (Obj.tag __callable_raw_27 = Obj.closure_tag || Obj.tag __callable_raw_27 = Obj.infix_tag) then __typed_function_25 else invalid_arg "Cannot call null") __typed_argument_26 : string) in HxArray.push __array_receiver_23 __array_arg_0_24);
+      let __string_part_28 = "(" in let __string_part_29 = HxString.toStdString (HxArray.join parts " -> " (HxString.toStdString)) in let __string_part_30 = ")" in (__string_part_28 ^ __string_part_29) ^ __string_part_30
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : string) : string)
+  | HxRuntime.Hx_return __ret_31 -> (Obj.obj __ret_31 : string) : string)
 
 let select = fun hx_type classes renderType -> (try (
   ignore (if hx_type == Obj.magic (HxRuntime.hx_null) || TyType.hasUnknownComponent (Obj.magic hx_type) () || TyType.isNullable (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic revealed) ()) in let isArray = identity != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_1 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_2 = "Array" in HxString.equals __string_eq_left_1 __string_eq_right_2) in (
     ignore (if not (isArray) && (classes == Obj.magic (HxRuntime.hx_null) || not (Backend_ocaml_Stage3OcamlClassStorage.usesIdentity (Obj.magic classes) (Obj.magic revealed))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     ignore (if TyType.isFunction (Obj.magic revealed) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (functionCarrier (Obj.magic revealed) renderType))) else ());
-    renderType (Obj.magic revealed)
+    let __typed_function_3 = renderType in let __typed_argument_4 = Obj.magic revealed in (let __callable_raw_5 = Obj.repr __typed_function_3 in if Obj.is_block __callable_raw_5 && (Obj.tag __callable_raw_5 = Obj.closure_tag || Obj.tag __callable_raw_5 = Obj.infix_tag) then __typed_function_3 else invalid_arg "Cannot call null") __typed_argument_4
   )
 ) with
-  | HxRuntime.Hx_return __ret_3 -> (Obj.obj __ret_3 : string) : string)
+  | HxRuntime.Hx_return __ret_6 -> (Obj.obj __ret_6 : string) : string)

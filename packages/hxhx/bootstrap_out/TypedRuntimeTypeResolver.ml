@@ -62,32 +62,68 @@ let visiblePath = fun expression environment context namespace -> (try let name 
   ignore (if name == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (if let __enum_eq_left_12 = namespace in let __enum_eq_right_13 = TypedRuntimeTypeNamespace.ValueExpression in HxEnum.unbox_or_obj "TypedRuntimeTypeNamespace" (Obj.repr __enum_eq_left_12) == HxEnum.unbox_or_obj "TypedRuntimeTypeNamespace" (Obj.repr __enum_eq_right_13) then ignore (let parts = Obj.magic (let __string_receiver_14 = name in let __string_argument_0_15 = "." in HxString.split __string_receiver_14 __string_argument_0_15) in (
     ignore (if TyFunctionEnv.resolveSymbol (Obj.magic environment) (let __array_read_receiver_16 = parts in let __array_read_index_17 = 0 in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17 : string) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    if HxArray.length parts = 1 then ignore (if hasMember (Obj.magic (TyperContext.currentClass (Obj.magic context) ())) (name : string) || TyperContext.importedStaticField (Obj.magic context) (name : string) != Obj.magic (HxRuntime.hx_null) || TyperContext.importedStaticMethod (Obj.magic context) (name : string) != Obj.magic (HxRuntime.hx_null) || hasModuleEnumValue (Obj.magic context) (name : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()) else ignore (let member = (let __array_receiver_18 = Obj.magic parts in HxArray.pop __array_receiver_18 () : string) in if hasMember (Obj.magic (TyperContext.resolveType (Obj.magic context) (HxArray.join parts "." (fun x -> x) : string))) (member : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ())
+    if HxArray.length parts = 1 then ignore (if hasMember (Obj.magic (TyperContext.currentClass (Obj.magic context) ())) (name : string) || TyperContext.importedStaticField (Obj.magic context) (name : string) != Obj.magic (HxRuntime.hx_null) || TyperContext.importedStaticMethod (Obj.magic context) (name : string) != Obj.magic (HxRuntime.hx_null) || hasModuleEnumValue (Obj.magic context) (name : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()) else ignore (let member = (let __array_receiver_18 = Obj.magic parts in HxArray.pop __array_receiver_18 () : string) in if hasMember (Obj.magic (TyperContext.resolveType (Obj.magic context) (HxArray.join parts "." (HxString.toStdString) : string))) (member : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ())
   )) else ());
   name
 ) with
   | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : string) : string)
 
-let resolveQualifier = fun expression environment context -> let name = (visiblePath (Obj.magic expression) (Obj.magic environment) (Obj.magic context) (Obj.magic (TypedRuntimeTypeNamespace.ValueExpression)) : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
-  ignore (if name == Obj.magic (HxRuntime.hx_null) then let __assign_20 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempResult := __assign_20;
-    __assign_20
-  ) else let __assign_21 = Obj.magic (Obj.magic (TyperContext.resolveType (Obj.magic context) (name : string))) in (
-    tempResult := __assign_21;
-    __assign_21
-  ));
+let rec staticsAlias = fun expression environment -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
+  ignore (match expression with
+    | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in let __assign_24 = Obj.magic (Obj.magic (staticsAlias (Obj.magic inner) (Obj.magic environment))) in (
+        tempResult := __assign_24;
+        __assign_24
+      )
+    )
+    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let tempMaybeTySymbol = ref (Obj.magic (HxRuntime.hx_null) : TySymbol.t) in (
+      ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_25 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeTySymbol := __assign_25;
+        __assign_25
+      ) else let __assign_26 = Obj.magic (Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string))) in (
+        tempMaybeTySymbol := __assign_26;
+        __assign_26
+      ));
+      let symbol = Obj.magic (!tempMaybeTySymbol) in if symbol == Obj.magic (HxRuntime.hx_null) then let __assign_27 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_27;
+        __assign_27
+      ) else let __assign_28 = Obj.magic (Obj.magic (TySymbol.getStaticsOwner (Obj.magic symbol) ())) in (
+        tempResult := __assign_28;
+        __assign_28
+      )
+    )
+    | _ -> let __assign_23 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_23;
+      __assign_23
+    ));
   !tempResult
 )
 
+let resolveQualifier = fun expression environment context -> (try let alias = Obj.magic (staticsAlias (Obj.magic expression) (Obj.magic environment)) in (
+  ignore (if alias != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr alias)) else ());
+  let name = (visiblePath (Obj.magic expression) (Obj.magic environment) (Obj.magic context) (Obj.magic (TypedRuntimeTypeNamespace.ValueExpression)) : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
+    ignore (if name == Obj.magic (HxRuntime.hx_null) then let __assign_20 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_20;
+      __assign_20
+    ) else let __assign_21 = Obj.magic (Obj.magic (TyperContext.resolveType (Obj.magic context) (name : string))) in (
+      tempResult := __assign_21;
+      __assign_21
+    ));
+    !tempResult
+  )
+) with
+  | HxRuntime.Hx_return __ret_22 -> (Obj.obj __ret_22 : TyNominalInfo.t) : TyNominalInfo.t)
+
 let resolve = fun expression environment context namespace -> (try let path__local = (visiblePath (Obj.magic expression) (Obj.magic environment) (Obj.magic context) (Obj.magic namespace) : string) in (
   ignore (if path__local == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let selected = Obj.magic (TyperContext.resolveType (Obj.magic context) (path__local : string)) in let name = let __call_arg_0_22 = path__local in HxRootedPath.unrooted __call_arg_0_22 in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if selected == Obj.magic (HxRuntime.hx_null) then let __assign_23 = (name : string) in (
-      tempString := __assign_23;
-      __assign_23
-    ) else let __assign_24 = (TyNominalTypeId.getCanonicalName (Obj.magic ((Obj.magic selected : TyNominalInfo.t).getIdentity (Obj.magic selected) ())) () : string) in (
-      tempString := __assign_24;
-      __assign_24
+  let selected = Obj.magic (TyperContext.resolveType (Obj.magic context) (path__local : string)) in let name = let __call_arg_0_29 = path__local in HxRootedPath.unrooted __call_arg_0_29 in let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if selected == Obj.magic (HxRuntime.hx_null) then let __assign_30 = (name : string) in (
+      tempString := __assign_30;
+      __assign_30
+    ) else let __assign_31 = (TyNominalTypeId.getCanonicalName (Obj.magic ((Obj.magic selected : TyNominalInfo.t).getIdentity (Obj.magic selected) ())) () : string) in (
+      tempString := __assign_31;
+      __assign_31
     ));
     let canonical = (!tempString : string) in (
       ignore (match canonical with
@@ -101,13 +137,13 @@ let resolve = fun expression environment context namespace -> (try let path__loc
         | "String" -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedRuntimeTypeTarget.create (Obj.magic (TypedRuntimeTypeKind.StringCore)) (name : string))))
         | _ -> ignore ());
       ignore (if selected == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      ignore (if (Obj.magic selected : TyNominalInfo.t).getIsEnum (Obj.magic selected) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedRuntimeTypeTarget.create (Obj.magic (let __enum_arg_25 = Obj.magic ((Obj.magic selected : TyNominalInfo.t).getIdentity (Obj.magic selected) ()) in TypedRuntimeTypeKind.EnumDeclaration (Stdlib.Sys.opaque_identity __enum_arg_25))) (name : string)))) else ());
-      ignore (if not (let __isOfTypeValue_26 = Obj.repr selected in HxType.isOfType __isOfTypeValue_26 (HxType.class_ "TyClassInfo")) || (Obj.magic selected : TyNominalInfo.t).getIsEnum (Obj.magic selected) () then (
-        ignore (if let __enum_eq_left_27 = namespace in let __enum_eq_right_28 = TypedRuntimeTypeNamespace.TypeOperand in HxEnum.unbox_or_obj "TypedRuntimeTypeNamespace" (Obj.repr __enum_eq_left_27) == HxEnum.unbox_or_obj "TypedRuntimeTypeNamespace" (Obj.repr __enum_eq_right_28) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_29 = "unsupported runtime type target: " in let __string_part_30 = HxString.toStdString ((Obj.magic selected : TyNominalInfo.t).getFullName (Obj.magic selected) ()) in __string_part_29 ^ __string_part_30)) ["Dynamic"] else ());
+      ignore (if (Obj.magic selected : TyNominalInfo.t).getIsEnum (Obj.magic selected) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedRuntimeTypeTarget.create (Obj.magic (let __enum_arg_32 = Obj.magic ((Obj.magic selected : TyNominalInfo.t).getIdentity (Obj.magic selected) ()) in TypedRuntimeTypeKind.EnumDeclaration (Stdlib.Sys.opaque_identity __enum_arg_32))) (name : string)))) else ());
+      ignore (if not (let __isOfTypeValue_33 = Obj.repr selected in HxType.isOfType __isOfTypeValue_33 (HxType.class_ "TyClassInfo")) || (Obj.magic selected : TyNominalInfo.t).getIsEnum (Obj.magic selected) () then (
+        ignore (if let __enum_eq_left_34 = namespace in let __enum_eq_right_35 = TypedRuntimeTypeNamespace.TypeOperand in HxEnum.unbox_or_obj "TypedRuntimeTypeNamespace" (Obj.repr __enum_eq_left_34) == HxEnum.unbox_or_obj "TypedRuntimeTypeNamespace" (Obj.repr __enum_eq_right_35) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_36 = "unsupported runtime type target: " in let __string_part_37 = HxString.toStdString ((Obj.magic selected : TyNominalInfo.t).getFullName (Obj.magic selected) ()) in __string_part_36 ^ __string_part_37)) ["Dynamic"] else ());
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
       ) else ());
-      TypedRuntimeTypeTarget.create (Obj.magic (let __enum_arg_31 = Obj.magic ((Obj.magic selected : TyNominalInfo.t).getIdentity (Obj.magic selected) ()) in TypedRuntimeTypeKind.Nominal (Stdlib.Sys.opaque_identity __enum_arg_31))) (name : string)
+      TypedRuntimeTypeTarget.create (Obj.magic (let __enum_arg_38 = Obj.magic ((Obj.magic selected : TyNominalInfo.t).getIdentity (Obj.magic selected) ()) in TypedRuntimeTypeKind.Nominal (Stdlib.Sys.opaque_identity __enum_arg_38))) (name : string)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_32 -> (Obj.obj __ret_32 : TypedRuntimeTypeTarget.t) : TypedRuntimeTypeTarget.t)
+  | HxRuntime.Hx_return __ret_39 -> (Obj.obj __ret_39 : TypedRuntimeTypeTarget.t) : TypedRuntimeTypeTarget.t)

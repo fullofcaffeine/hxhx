@@ -38,7 +38,7 @@ let buildBuiltinRegistrations = fun () -> let registrations = Obj.magic (HxArray
 
 let builtinRegistrations = Obj.magic (buildBuiltinRegistrations ())
 
-let dynamicRegistrations = Obj.magic (let __arr_86 = HxArray.create () in __arr_86)
+let dynamicRegistrations = Obj.magic (let __arr_89 = HxArray.create () in __arr_89)
 
 let allRegistrations = fun () -> let __array_receiver_25 = Obj.magic builtinRegistrations in let __array_arg_0_26 = Obj.magic dynamicRegistrations in HxArray.concat __array_receiver_25 __array_arg_0_26
 
@@ -143,7 +143,7 @@ let createForTarget = fun targetId -> let candidates = Obj.magic (sortedForTarge
   ignore (if HxArray.length candidates = 0 then let __assign_71 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
     tempResult := __assign_71;
     __assign_71
-  ) else let __assign_72 = Obj.magic (Obj.magic ((Obj.obj (HxAnon.get (let __array_read_receiver_73 = candidates in let __array_read_index_74 = 0 in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74) "create") : unit -> _) ())) in (
+  ) else let __assign_72 = Obj.magic (Obj.magic (let __typed_function_75 = (Obj.obj (HxAnon.get (let __array_read_receiver_73 = candidates in let __array_read_index_74 = 0 in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74) "create") : unit -> _) in let __typed_argument_76 = () in (let __callable_raw_77 = Obj.repr __typed_function_75 in if Obj.is_block __callable_raw_77 && (Obj.tag __callable_raw_77 = Obj.closure_tag || Obj.tag __callable_raw_77 = Obj.infix_tag) then __typed_function_75 else invalid_arg "Cannot call null") __typed_argument_76)) in (
     tempResult := __assign_72;
     __assign_72
   ));
@@ -153,20 +153,20 @@ let createForTarget = fun targetId -> let candidates = Obj.magic (sortedForTarge
 let requireForTarget = fun targetId -> (try let backend = Obj.magic (createForTarget (targetId : string)) in (
   ignore (if backend != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr backend)) else ());
   let supported = Obj.magic (supportedTargetIds ()) in (
-    ignore (let __array_receiver_75 = Obj.magic supported in let __array_arg_0_76 = fun a b -> let tempResult = ref (0 : int) in (
-      ignore (if a < b then let __assign_77 = -1 in (
-        tempResult := __assign_77;
-        __assign_77
-      ) else if a > b then let __assign_78 = 1 in (
-        tempResult := __assign_78;
-        __assign_78
-      ) else let __assign_79 = 0 in (
-        tempResult := __assign_79;
-        __assign_79
+    ignore (let __array_receiver_78 = Obj.magic supported in let __array_arg_0_79 = fun a b -> let tempResult = ref (0 : int) in (
+      ignore (if a < b then let __assign_80 = -1 in (
+        tempResult := __assign_80;
+        __assign_80
+      ) else if a > b then let __assign_81 = 1 in (
+        tempResult := __assign_81;
+        __assign_81
+      ) else let __assign_82 = 0 in (
+        tempResult := __assign_82;
+        __assign_82
       ));
       !tempResult
-    ) in HxArray.sort __array_receiver_75 __array_arg_0_76);
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_80 = "unknown Stage3 backend: " in let __string_part_81 = HxString.toStdString targetId in let __string_part_82 = " (supported: " in let __string_part_83 = HxString.toStdString (HxArray.join supported ", " (fun x -> x)) in let __string_part_84 = ")" in (((__string_part_80 ^ __string_part_81) ^ __string_part_82) ^ __string_part_83) ^ __string_part_84)) ["Dynamic"]
+    ) in HxArray.sort __array_receiver_78 __array_arg_0_79);
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_83 = "unknown Stage3 backend: " in let __string_part_84 = HxString.toStdString targetId in let __string_part_85 = " (supported: " in let __string_part_86 = HxString.toStdString (HxArray.join supported ", " (HxString.toStdString)) in let __string_part_87 = ")" in (((__string_part_83 ^ __string_part_84) ^ __string_part_85) ^ __string_part_86) ^ __string_part_87)) ["Dynamic"]
   )
 ) with
-  | HxRuntime.Hx_return __ret_85 -> (Obj.obj __ret_85 : Backend_IBackend.t) : Backend_IBackend.t)
+  | HxRuntime.Hx_return __ret_88 -> (Obj.obj __ret_88 : Backend_IBackend.t) : Backend_IBackend.t)

@@ -21,43 +21,43 @@ let rec dependsOnExactDynamicLocal = fun expression locals -> let tempResult = r
   ignore (match expression with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_20 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
-        tempResult := __assign_20;
-        __assign_20
+      let inner = Obj.magic _g in let __assign_21 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
+        tempResult := __assign_21;
+        __assign_21
       )
     )
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let local = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic locals) (name : string)) in let __assign_21 = local != Obj.magic (HxRuntime.hx_null) && TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (TyLocalBinding.getType (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic local) ())) ())) ())) () in (
-      tempResult := __assign_21;
-      __assign_21
+    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let local = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic locals) (name : string)) in let __assign_22 = local != Obj.magic (HxRuntime.hx_null) && TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (TyLocalBinding.getType (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic local) ())) ())) ())) () in (
+      tempResult := __assign_22;
+      __assign_22
     )
     | HxExpr.EMacroExpr (_p0, _p1) -> let _g = Obj.magic _p0 in (
-      ignore _p1;
-      let inner = Obj.magic _g in let __assign_22 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
-        tempResult := __assign_22;
-        __assign_22
-      )
-    )
-    | HxExpr.ECast (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
       let inner = Obj.magic _g in let __assign_23 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
         tempResult := __assign_23;
         __assign_23
       )
     )
-    | HxExpr.ECheckType (_p0, _p1) -> let _g = Obj.magic _p0 in (
+    | HxExpr.ECast (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
       let inner = Obj.magic _g in let __assign_24 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
         tempResult := __assign_24;
         __assign_24
       )
     )
-    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_25 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
-      tempResult := __assign_25;
-      __assign_25
+    | HxExpr.ECheckType (_p0, _p1) -> let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in let __assign_25 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
+        tempResult := __assign_25;
+        __assign_25
+      )
     )
-    | _ -> let __assign_19 = false in (
-      tempResult := __assign_19;
-      __assign_19
+    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_26 = dependsOnExactDynamicLocal (Obj.magic inner) (Obj.magic locals) in (
+      tempResult := __assign_26;
+      __assign_26
+    )
+    | _ -> let __assign_20 = false in (
+      tempResult := __assign_20;
+      __assign_20
     ));
   !tempResult
 )
@@ -80,7 +80,7 @@ let body = fun projection statements -> (
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -95,7 +95,7 @@ let body = fun projection statements -> (
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -132,7 +132,7 @@ let body = fun projection statements -> (
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -147,7 +147,7 @@ let body = fun projection statements -> (
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -177,23 +177,23 @@ let body = fun projection statements -> (
         | HxExpr.EField (__enum_param_7, _) -> __enum_param_7
         | _ -> failwith "Unexpected enum parameter") in let _g3 = (match _g with
         | HxExpr.EField (_, __enum_param_8) -> __enum_param_8
-        | _ -> failwith "Unexpected enum parameter" : string) in let receiver = Obj.magic _g2 in let field = (_g3 : string) in let arguments = Obj.magic _g1 in if dependsOnExactDynamicLocal (Obj.magic receiver) (Obj.magic locals) then let __assign_9 = Obj.magic (let __enum_arg_14 = Obj.magic (let __enum_arg_10 = ("$hxhx:cs-dynamic-field-call" : string) in HxExpr.EUnsupported (Stdlib.Sys.opaque_identity __enum_arg_10)) in let __enum_arg_15 = Obj.magic (let __arr_11 = HxArray.create () in (
+        | _ -> failwith "Unexpected enum parameter" : string) in let receiver = Obj.magic _g2 in let field = (_g3 : string) in let arguments = Obj.magic _g1 in if dependsOnExactDynamicLocal (Obj.magic receiver) (Obj.magic locals) then let __assign_9 = Obj.magic (let __enum_arg_15 = Obj.magic (let __enum_arg_10 = ("$hxhx:cs-dynamic-field-call" : string) in HxExpr.EUnsupported (Stdlib.Sys.opaque_identity __enum_arg_10)) in let __enum_arg_16 = Obj.magic (let __arr_11 = HxArray.create () in (
         ignore (HxArray.push __arr_11 receiver);
-        ignore (HxArray.push __arr_11 (let __enum_arg_12 = (field : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_12)));
-        ignore (HxArray.push __arr_11 (let __enum_arg_13 = Obj.magic arguments in HxExpr.EArrayDecl (Stdlib.Sys.opaque_identity __enum_arg_13)));
+        ignore (HxArray.push __arr_11 (let __enum_arg_12 = (field : string) in let __enum_arg_13 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_12, __enum_arg_13)));
+        ignore (HxArray.push __arr_11 (let __enum_arg_14 = Obj.magic arguments in HxExpr.EArrayDecl (Stdlib.Sys.opaque_identity __enum_arg_14)));
         __arr_11
-      )) in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_14, __enum_arg_15)) in (
+      )) in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_15, __enum_arg_16)) in (
         tempResult := __assign_9;
         __assign_9
-      ) else let __assign_16 = Obj.magic expression in (
-        tempResult := __assign_16;
-        __assign_16
       ) else let __assign_17 = Obj.magic expression in (
         tempResult := __assign_17;
         __assign_17
       ) else let __assign_18 = Obj.magic expression in (
         tempResult := __assign_18;
         __assign_18
+      ) else let __assign_19 = Obj.magic expression in (
+        tempResult := __assign_19;
+        __assign_19
       ));
       !tempResult
     ))

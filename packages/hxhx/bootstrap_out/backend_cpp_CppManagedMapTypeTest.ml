@@ -116,25 +116,25 @@ let render = fun input indent -> let matches = matchesFamily (Obj.magic (Obj.obj
     ignore (HxArray.push __represented_array_41 __represented_array_element_1_43);
     __represented_array_41
   )
-)) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (TypedBackendRuntimeTypeOccurrence.getValue (Obj.magic (Obj.obj (HxAnon.get input "occurrence"))) ()))) (operand : string) (HxString.toStdString indent ^ "  " : string)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_50 = _g1 in let __array_read_index_51 = !_g in HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51 : string) in (
-    ignore (let __old_52 = !_g in let __new_53 = HxInt.add __old_52 1 in (
-      ignore (_g := __new_53);
-      __new_53
+)) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_50 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_51 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (TypedBackendRuntimeTypeOccurrence.getValue (Obj.magic (Obj.obj (HxAnon.get input "occurrence"))) ())) in let __typed_argument_52 = (operand : string) in let __typed_argument_53 = (HxString.toStdString indent ^ "  " : string) in (let __callable_raw_54 = Obj.repr __typed_function_50 in if Obj.is_block __callable_raw_54 && (Obj.tag __callable_raw_54 = Obj.closure_tag || Obj.tag __callable_raw_54 = Obj.infix_tag) then __typed_function_50 else invalid_arg "Cannot call null") __typed_argument_51 __typed_argument_52 __typed_argument_53) in (
+  ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_55 = _g1 in let __array_read_index_56 = !_g in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56 : string) in (
+    ignore (let __old_57 = !_g in let __new_58 = HxInt.add __old_57 1 in (
+      ignore (_g := __new_58);
+      __new_58
     ));
-    let __array_receiver_54 = Obj.magic lines in let __array_arg_0_55 = (line : string) in HxArray.push __array_receiver_54 __array_arg_0_55
+    let __array_receiver_59 = Obj.magic lines in let __array_arg_0_60 = (line : string) in HxArray.push __array_receiver_59 __array_arg_0_60
   )) done);
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if matches then let __assign_56 = HxString.toStdString operand ^ ".get().kind() != hxhx::managed::ValueKind::Null" in (
-      tempString := __assign_56;
-      __assign_56
-    ) else let __assign_57 = "false" in (
-      tempString := __assign_57;
-      __assign_57
+    ignore (if matches then let __assign_61 = HxString.toStdString operand ^ ".get().kind() != hxhx::managed::ValueKind::Null" in (
+      tempString := __assign_61;
+      __assign_61
+    ) else let __assign_62 = "false" in (
+      tempString := __assign_62;
+      __assign_62
     ));
     let test = !tempString in (
-      ignore (let __array_receiver_58 = Obj.magic lines in let __array_arg_0_59 = (let __string_part_60 = HxString.toStdString indent in let __string_part_61 = "  " in let __string_part_62 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_63 = ".set(hxhx::managed::Value::boolean(" in let __string_part_64 = HxString.toStdString test in let __string_part_65 = "));" in ((((__string_part_60 ^ __string_part_61) ^ __string_part_62) ^ __string_part_63) ^ __string_part_64) ^ __string_part_65 : string) in HxArray.push __array_receiver_58 __array_arg_0_59);
-      ignore (let __array_receiver_66 = Obj.magic lines in let __array_arg_0_67 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_66 __array_arg_0_67);
+      ignore (let __array_receiver_63 = Obj.magic lines in let __array_arg_0_64 = (let __string_part_65 = HxString.toStdString indent in let __string_part_66 = "  " in let __string_part_67 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_68 = ".set(hxhx::managed::Value::boolean(" in let __string_part_69 = HxString.toStdString test in let __string_part_70 = "));" in ((((__string_part_65 ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70 : string) in HxArray.push __array_receiver_63 __array_arg_0_64);
+      ignore (let __array_receiver_71 = Obj.magic lines in let __array_arg_0_72 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_71 __array_arg_0_72);
       lines
     )
   )

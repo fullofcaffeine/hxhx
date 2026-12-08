@@ -84,58 +84,58 @@ let writeWaitStdioReply = fun reply -> ignore (let payload = (Hxhx_CompilationSe
 
 let runWaitStdio = fun baseArgs runOne error -> (try let input = Obj.magic (Sys_io_Stdio.stdin ()) in (
   ignore ((Obj.magic input : Haxe_io_Input.t).set_bigEndian (Obj.magic input) false);
-  let serverCache = Obj.magic (Hxhx_CompilationServerSourceCache.create (HxRuntime.hx_null)) in let dependencyCatalog = Obj.magic (Hxhx_CompilationServerDependencyCatalog.create (HxRuntime.hx_null)) in let requestId = ref 0 in let rec __while_loop_52 = fun () -> (
+  let serverCache = Obj.magic (Hxhx_CompilationServerSourceCache.create (HxRuntime.hx_null)) in let dependencyCatalog = Obj.magic (Hxhx_CompilationServerDependencyCatalog.create (HxRuntime.hx_null)) in let requestId = ref 0 in let rec __while_loop_55 = fun () -> (
     ignore (let frameLen = ref 0 in (
-      ignore (try ignore (let __assign_43 = (Obj.magic input : Haxe_io_Input.t).readInt32 (Obj.magic input) () in (
-        frameLen := __assign_43;
-        __assign_43
+      ignore (try ignore (let __assign_45 = (Obj.magic input : Haxe_io_Input.t).readInt32 (Obj.magic input) () in (
+        frameLen := __assign_45;
+        __assign_45
       )) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_39 -> Stdlib.raise (HxRuntime.Hx_return __ret_39)
+        | HxRuntime.Hx_return __ret_41 -> Stdlib.raise (HxRuntime.Hx_return __ret_41)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_40, __exn_tags_41) -> if HxRuntime.tags_has __exn_tags_41 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_40 : Haxe_io_Eof.t) in (
+        | HxRuntime.Hx_exception (__exn_v_42, __exn_tags_43) -> if HxRuntime.tags_has __exn_tags_43 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_42 : Haxe_io_Eof.t) in (
           ignore _hx;
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
-        ) else if HxRuntime.tags_has __exn_tags_41 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_40) : Haxe_io_Error.error) in (
+        ) else if HxRuntime.tags_has __exn_tags_43 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_42) : Haxe_io_Error.error) in (
           ignore e;
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_33 = error in let __call_arg_0_34 = let __string_part_35 = "wait-stdio failed to read frame length: " in let __string_part_36 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_35 ^ __string_part_36 in __call_callee_33 __call_arg_0_34)))
-        ) else if HxRuntime.tags_has __exn_tags_41 "String" then let e = (Obj.obj __exn_v_40 : string) in (
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_33 = error in let __call_arg_0_35 = let __string_part_36 = "wait-stdio failed to read frame length: " in let __string_part_37 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_36 ^ __string_part_37 in (let __callable_raw_34 = Obj.repr __call_callee_33 in if Obj.is_block __callable_raw_34 && (Obj.tag __callable_raw_34 = Obj.closure_tag || Obj.tag __callable_raw_34 = Obj.infix_tag) then __call_callee_33 else invalid_arg "Cannot call null") __call_arg_0_35)))
+        ) else if HxRuntime.tags_has __exn_tags_43 "String" then let e = (Obj.obj __exn_v_42 : string) in (
           ignore e;
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_37 = error in let __call_arg_0_38 = "wait-stdio failed to read frame length: " ^ HxString.toStdString e in __call_callee_37 __call_arg_0_38)))
-        ) else HxRuntime.hx_throw_typed __exn_v_40 __exn_tags_41
-        | __exn_42 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_42) : Haxe_io_Eof.t) in (
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_38 = error in let __call_arg_0_40 = "wait-stdio failed to read frame length: " ^ HxString.toStdString e in (let __callable_raw_39 = Obj.repr __call_callee_38 in if Obj.is_block __callable_raw_39 && (Obj.tag __callable_raw_39 = Obj.closure_tag || Obj.tag __callable_raw_39 = Obj.infix_tag) then __call_callee_38 else invalid_arg "Cannot call null") __call_arg_0_40)))
+        ) else HxRuntime.hx_throw_typed __exn_v_42 __exn_tags_43
+        | __exn_44 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_44) : Haxe_io_Eof.t) in (
           ignore _hx;
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
-        ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_42)) : Haxe_io_Error.error) in (
+        ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_44)) : Haxe_io_Error.error) in (
           ignore e;
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_33 = error in let __call_arg_0_34 = let __string_part_35 = "wait-stdio failed to read frame length: " in let __string_part_36 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_35 ^ __string_part_36 in __call_callee_33 __call_arg_0_34)))
-        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_42) : string) in (
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_33 = error in let __call_arg_0_35 = let __string_part_36 = "wait-stdio failed to read frame length: " in let __string_part_37 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_36 ^ __string_part_37 in (let __callable_raw_34 = Obj.repr __call_callee_33 in if Obj.is_block __callable_raw_34 && (Obj.tag __callable_raw_34 = Obj.closure_tag || Obj.tag __callable_raw_34 = Obj.infix_tag) then __call_callee_33 else invalid_arg "Cannot call null") __call_arg_0_35)))
+        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_44) : string) in (
           ignore e;
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_37 = error in let __call_arg_0_38 = "wait-stdio failed to read frame length: " ^ HxString.toStdString e in __call_callee_37 __call_arg_0_38)))
-        ) else Stdlib.raise (__exn_42));
-      let lengthProblem = (let __call_arg_0_44 = !frameLen in Hxhx_CompilationServerProtocol.requestLengthProblem __call_arg_0_44 : string) in (
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_38 = error in let __call_arg_0_40 = "wait-stdio failed to read frame length: " ^ HxString.toStdString e in (let __callable_raw_39 = Obj.repr __call_callee_38 in if Obj.is_block __callable_raw_39 && (Obj.tag __callable_raw_39 = Obj.closure_tag || Obj.tag __callable_raw_39 = Obj.infix_tag) then __call_callee_38 else invalid_arg "Cannot call null") __call_arg_0_40)))
+        ) else Stdlib.raise (__exn_44));
+      let lengthProblem = (let __call_arg_0_46 = !frameLen in Hxhx_CompilationServerProtocol.requestLengthProblem __call_arg_0_46 : string) in (
         ignore (if lengthProblem != Obj.magic (HxRuntime.hx_null) then (
           ignore (writeWaitStdioReply (Obj.magic (Hxhx_CompilationServerReply.message ("hxhx(stage3): wait-stdio rejected " ^ HxString.toStdString lengthProblem : string) true (Obj.magic (HxRuntime.hx_null)))));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr 2))
         ) else ());
         let tempBytes = ref (Obj.magic (HxRuntime.hx_null) : HxBytes.t) in (
-          ignore (try let __assign_51 = Obj.magic ((Obj.magic input : Haxe_io_Input.t).read (Obj.magic input) (!frameLen)) in (
-            tempBytes := __assign_51;
-            __assign_51
+          ignore (try let __assign_54 = Obj.magic ((Obj.magic input : Haxe_io_Input.t).read (Obj.magic input) (!frameLen)) in (
+            tempBytes := __assign_54;
+            __assign_54
           ) with
             | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
             | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-            | HxRuntime.Hx_return __ret_47 -> Stdlib.raise (HxRuntime.Hx_return __ret_47)
+            | HxRuntime.Hx_return __ret_50 -> Stdlib.raise (HxRuntime.Hx_return __ret_50)
             | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-            | HxRuntime.Hx_exception (__exn_v_48, __exn_tags_49) -> if HxRuntime.tags_has __exn_tags_49 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_48 : Haxe_io_Eof.t) in (
+            | HxRuntime.Hx_exception (__exn_v_51, __exn_tags_52) -> if HxRuntime.tags_has __exn_tags_52 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_51 : Haxe_io_Eof.t) in (
               ignore _hx;
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_45 = error in let __call_arg_0_46 = "wait-stdio request frame truncated" in __call_callee_45 __call_arg_0_46)))
-            ) else HxRuntime.hx_throw_typed __exn_v_48 __exn_tags_49
-            | __exn_50 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_50) : Haxe_io_Eof.t) in (
+              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_47 = error in let __call_arg_0_49 = "wait-stdio request frame truncated" in (let __callable_raw_48 = Obj.repr __call_callee_47 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __call_callee_47 else invalid_arg "Cannot call null") __call_arg_0_49)))
+            ) else HxRuntime.hx_throw_typed __exn_v_51 __exn_tags_52
+            | __exn_53 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_53) : Haxe_io_Eof.t) in (
               ignore _hx;
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_45 = error in let __call_arg_0_46 = "wait-stdio request frame truncated" in __call_callee_45 __call_arg_0_46)))
-            ) else Stdlib.raise (__exn_50));
+              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_47 = error in let __call_arg_0_49 = "wait-stdio request frame truncated" in (let __callable_raw_48 = Obj.repr __call_callee_47 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __call_callee_47 else invalid_arg "Cannot call null") __call_arg_0_49)))
+            ) else Stdlib.raise (__exn_53));
           let frame = Obj.magic (!tempBytes) in (
             ignore (requestId := HxInt.add (!requestId) 1);
             let request = Obj.magic (Hxhx_CompilationServerRequestCodec.decode (!requestId) (Obj.magic baseArgs) (Obj.magic frame)) in let reply = Obj.magic (Hxhx_CompilationServerRequestDispatcher.dispatch (Obj.magic request) runOne (Obj.magic serverCache) (Obj.magic dependencyCatalog)) in (
@@ -146,40 +146,40 @@ let runWaitStdio = fun baseArgs runOne error -> (try let input = Obj.magic (Sys_
         )
       )
     ));
-    __while_loop_52 ()
-  ) in __while_loop_52 ()
+    __while_loop_55 ()
+  ) in __while_loop_55 ()
 ) with
-  | HxRuntime.Hx_return __ret_53 -> (Obj.obj __ret_53 : int) : int)
+  | HxRuntime.Hx_return __ret_56 -> (Obj.obj __ret_56 : int) : int)
 
 let runWaitSocket = fun mode baseArgs runOne error -> let requestId = ref 0 in let serverCache = Obj.magic (Hxhx_CompilationServerSourceCache.create (HxRuntime.hx_null)) in let dependencyCatalog = Obj.magic (Hxhx_CompilationServerDependencyCatalog.create (HxRuntime.hx_null)) in let stopAfterReply = Hxhx_CompilationServerStopSignal.create () in let handleRequest = fun payload -> (
   ignore (requestId := HxInt.add (!requestId) 1);
   let request = Obj.magic (Hxhx_CompilationServerRequestCodec.decodeString (!requestId) (Obj.magic baseArgs) (payload : string)) in let reply = Obj.magic (Hxhx_CompilationServerRequestDispatcher.dispatch (Obj.magic request) runOne (Obj.magic serverCache) (Obj.magic dependencyCatalog)) in (
-    ignore (let __call_receiver_54 = stopAfterReply in let __call_arg_0_55 = (Obj.magic reply : Hxhx_CompilationServerReply.t).stopServer in Hxhx_CompilationServerStopSignal.record __call_receiver_54 __call_arg_0_55);
+    ignore (let __call_receiver_57 = stopAfterReply in let __call_arg_0_58 = (Obj.magic reply : Hxhx_CompilationServerReply.t).stopServer in Hxhx_CompilationServerStopSignal.record __call_receiver_57 __call_arg_0_58);
     Hxhx_CompilationServerRequestCodec.encodeSocketReply (Obj.magic reply)
   )
-) in let shouldStop = fun () -> let __call_receiver_56 = stopAfterReply in Hxhx_CompilationServerStopSignal.take __call_receiver_56 () in let tempResult = ref (0 : int) in (
-  ignore (try let __assign_64 = HxHxCompilerServer.waitSocket (mode : string) 67108864 handleRequest shouldStop in (
-    tempResult := __assign_64;
-    __assign_64
+) in let shouldStop = fun () -> let __call_receiver_59 = stopAfterReply in Hxhx_CompilationServerStopSignal.take __call_receiver_59 () in let tempResult = ref (0 : int) in (
+  ignore (try let __assign_68 = HxHxCompilerServer.waitSocket (mode : string) 67108864 handleRequest shouldStop in (
+    tempResult := __assign_68;
+    __assign_68
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_60 -> Stdlib.raise (HxRuntime.Hx_return __ret_60)
+    | HxRuntime.Hx_return __ret_64 -> Stdlib.raise (HxRuntime.Hx_return __ret_64)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_61, __exn_tags_62) -> if HxRuntime.tags_has __exn_tags_62 "String" then let e = (Obj.obj __exn_v_61 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_65, __exn_tags_66) -> if HxRuntime.tags_has __exn_tags_66 "String" then let e = (Obj.obj __exn_v_65 : string) in (
       ignore e;
-      let __assign_57 = let __call_callee_58 = error in let __call_arg_0_59 = "wait socket failed: " ^ HxString.toStdString e in __call_callee_58 __call_arg_0_59 in (
-        tempResult := __assign_57;
-        __assign_57
+      let __assign_60 = let __call_callee_61 = error in let __call_arg_0_63 = "wait socket failed: " ^ HxString.toStdString e in (let __callable_raw_62 = Obj.repr __call_callee_61 in if Obj.is_block __callable_raw_62 && (Obj.tag __callable_raw_62 = Obj.closure_tag || Obj.tag __callable_raw_62 = Obj.infix_tag) then __call_callee_61 else invalid_arg "Cannot call null") __call_arg_0_63 in (
+        tempResult := __assign_60;
+        __assign_60
       )
-    ) else HxRuntime.hx_throw_typed __exn_v_61 __exn_tags_62
-    | __exn_63 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_63) : string) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_65 __exn_tags_66
+    | __exn_67 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_67) : string) in (
       ignore e;
-      let __assign_57 = let __call_callee_58 = error in let __call_arg_0_59 = "wait socket failed: " ^ HxString.toStdString e in __call_callee_58 __call_arg_0_59 in (
-        tempResult := __assign_57;
-        __assign_57
+      let __assign_60 = let __call_callee_61 = error in let __call_arg_0_63 = "wait socket failed: " ^ HxString.toStdString e in (let __callable_raw_62 = Obj.repr __call_callee_61 in if Obj.is_block __callable_raw_62 && (Obj.tag __callable_raw_62 = Obj.closure_tag || Obj.tag __callable_raw_62 = Obj.infix_tag) then __call_callee_61 else invalid_arg "Cannot call null") __call_arg_0_63 in (
+        tempResult := __assign_60;
+        __assign_60
       )
-    ) else Stdlib.raise (__exn_63));
+    ) else Stdlib.raise (__exn_67));
   !tempResult
 )
 
@@ -188,58 +188,58 @@ let readConnectDisplayStdin = fun args -> (try (
   let input = Obj.magic (Sys_io_Stdio.stdin ()) in (
     ignore ((Obj.magic input : Haxe_io_Input.t).set_bigEndian (Obj.magic input) false);
     let tempNumber = ref (0 : int) in (
-      ignore (try let __assign_71 = (Obj.magic input : Haxe_io_Input.t).readInt32 (Obj.magic input) () in (
-        tempNumber := __assign_71;
-        __assign_71
+      ignore (try let __assign_75 = (Obj.magic input : Haxe_io_Input.t).readInt32 (Obj.magic input) () in (
+        tempNumber := __assign_75;
+        __assign_75
       ) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_67 -> Stdlib.raise (HxRuntime.Hx_return __ret_67)
+        | HxRuntime.Hx_return __ret_71 -> Stdlib.raise (HxRuntime.Hx_return __ret_71)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_68, __exn_tags_69) -> if HxRuntime.tags_has __exn_tags_69 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_68 : Haxe_io_Eof.t) in (
+        | HxRuntime.Hx_exception (__exn_v_72, __exn_tags_73) -> if HxRuntime.tags_has __exn_tags_73 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_72 : Haxe_io_Eof.t) in (
           ignore _hx;
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
-        ) else if HxRuntime.tags_has __exn_tags_69 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_68) : Haxe_io_Error.error) in (
+        ) else if HxRuntime.tags_has __exn_tags_73 "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_72) : Haxe_io_Error.error) in (
           ignore e;
-          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_65 = "connect failed to read display-stdin frame length: " in let __string_part_66 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_65 ^ __string_part_66)) ["Dynamic"]
-        ) else if HxRuntime.tags_has __exn_tags_69 "String" then let e = (Obj.obj __exn_v_68 : string) in (
+          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_69 = "connect failed to read display-stdin frame length: " in let __string_part_70 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_69 ^ __string_part_70)) ["Dynamic"]
+        ) else if HxRuntime.tags_has __exn_tags_73 "String" then let e = (Obj.obj __exn_v_72 : string) in (
           ignore e;
           HxType.hx_throw_typed_rtti (Obj.repr ("connect failed to read display-stdin frame length: " ^ HxString.toStdString e)) ["Dynamic"]
-        ) else HxRuntime.hx_throw_typed __exn_v_68 __exn_tags_69
-        | __exn_70 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_70) : Haxe_io_Eof.t) in (
+        ) else HxRuntime.hx_throw_typed __exn_v_72 __exn_tags_73
+        | __exn_74 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_74) : Haxe_io_Eof.t) in (
           ignore _hx;
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
-        ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_70)) : Haxe_io_Error.error) in (
+        ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let e = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_74)) : Haxe_io_Error.error) in (
           ignore e;
-          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_65 = "connect failed to read display-stdin frame length: " in let __string_part_66 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_65 ^ __string_part_66)) ["Dynamic"]
-        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_70) : string) in (
+          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_69 = "connect failed to read display-stdin frame length: " in let __string_part_70 = HxString.toStdString (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr e))) in __string_part_69 ^ __string_part_70)) ["Dynamic"]
+        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_74) : string) in (
           ignore e;
           HxType.hx_throw_typed_rtti (Obj.repr ("connect failed to read display-stdin frame length: " ^ HxString.toStdString e)) ["Dynamic"]
-        ) else Stdlib.raise (__exn_70));
+        ) else Stdlib.raise (__exn_74));
       let frameLen = !tempNumber in (
         ignore (if frameLen <= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-        let lengthProblem = (let __call_arg_0_72 = frameLen in Hxhx_CompilationServerProtocol.requestLengthProblem __call_arg_0_72 : string) in (
+        let lengthProblem = (let __call_arg_0_76 = frameLen in Hxhx_CompilationServerProtocol.requestLengthProblem __call_arg_0_76 : string) in (
           ignore (if lengthProblem != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("connect rejected display-stdin " ^ HxString.toStdString lengthProblem)) ["Dynamic"] else ());
           let tempBytes = ref (Obj.magic (HxRuntime.hx_null) : HxBytes.t) in (
-            ignore (try let __assign_77 = Obj.magic ((Obj.magic input : Haxe_io_Input.t).read (Obj.magic input) frameLen) in (
-              tempBytes := __assign_77;
-              __assign_77
+            ignore (try let __assign_81 = Obj.magic ((Obj.magic input : Haxe_io_Input.t).read (Obj.magic input) frameLen) in (
+              tempBytes := __assign_81;
+              __assign_81
             ) with
               | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
               | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-              | HxRuntime.Hx_return __ret_73 -> Stdlib.raise (HxRuntime.Hx_return __ret_73)
+              | HxRuntime.Hx_return __ret_77 -> Stdlib.raise (HxRuntime.Hx_return __ret_77)
               | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-              | HxRuntime.Hx_exception (__exn_v_74, __exn_tags_75) -> if HxRuntime.tags_has __exn_tags_75 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_74 : Haxe_io_Eof.t) in (
+              | HxRuntime.Hx_exception (__exn_v_78, __exn_tags_79) -> if HxRuntime.tags_has __exn_tags_79 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_78 : Haxe_io_Eof.t) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr "connect display-stdin frame truncated") ["Dynamic"]
-              ) else HxRuntime.hx_throw_typed __exn_v_74 __exn_tags_75
-              | __exn_76 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_76) : Haxe_io_Eof.t) in (
+              ) else HxRuntime.hx_throw_typed __exn_v_78 __exn_tags_79
+              | __exn_80 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_80) : Haxe_io_Eof.t) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr "connect display-stdin frame truncated") ["Dynamic"]
-              ) else Stdlib.raise (__exn_76));
+              ) else Stdlib.raise (__exn_80));
             let frame = Obj.magic (!tempBytes) in (
-              ignore (if (let __bytes_receiver_78 = frame in HxBytes.length __bytes_receiver_78) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-              ignore (if (let __bytes_access_receiver_79 = frame in let __bytes_access_arg_0_80 = 0 in HxBytes.get __bytes_access_receiver_79 __bytes_access_arg_0_80) = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __bytes_receiver_81 = frame in let __bytes_arg_0_82 = 1 in let __bytes_arg_1_83 = HxInt.sub (let __bytes_receiver_84 = frame in HxBytes.length __bytes_receiver_84) 1 in HxBytes.sub __bytes_receiver_81 __bytes_arg_0_82 __bytes_arg_1_83))) else ());
+              ignore (if (let __bytes_receiver_82 = frame in HxBytes.length __bytes_receiver_82) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+              ignore (if (let __bytes_access_receiver_83 = frame in let __bytes_access_arg_0_84 = 0 in HxBytes.get __bytes_access_receiver_83 __bytes_access_arg_0_84) = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __bytes_receiver_85 = frame in let __bytes_arg_0_86 = 1 in let __bytes_arg_1_87 = HxInt.sub (let __bytes_receiver_88 = frame in HxBytes.length __bytes_receiver_88) 1 in HxBytes.sub __bytes_receiver_85 __bytes_arg_0_86 __bytes_arg_1_87))) else ());
               frame
             )
           )
@@ -248,106 +248,106 @@ let readConnectDisplayStdin = fun args -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_85 -> (Obj.obj __ret_85 : HxBytes.t) : HxBytes.t)
+  | HxRuntime.Hx_return __ret_89 -> (Obj.obj __ret_89 : HxBytes.t) : HxBytes.t)
 
 let encodeConnectRequest = fun args stdinBytes -> let out = Obj.magic (StringBuf.create ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length args do ignore (let arg = (let __array_read_receiver_86 = args in let __array_read_index_87 = !_g in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87 : string) in (
-    ignore (let __old_88 = !_g in let __new_89 = HxInt.add __old_88 1 in (
-      ignore (_g := __new_89);
-      __new_89
+  ignore (while !_g < HxArray.length args do ignore (let arg = (let __array_read_receiver_90 = args in let __array_read_index_91 = !_g in HxArray.get (Obj.magic __array_read_receiver_90) __array_read_index_91 : string) in (
+    ignore (let __old_92 = !_g in let __new_93 = HxInt.add __old_92 1 in (
+      ignore (_g := __new_93);
+      __new_93
     ));
     ignore (StringBuf.add (Obj.magic out) (Obj.repr arg));
     StringBuf.add (Obj.magic out) (Obj.repr "\n")
   )) done);
   ignore (if stdinBytes != Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (StringBuf.addChar (Obj.magic out) 1);
-    StringBuf.add (Obj.magic out) (Obj.repr (let __bytes_receiver_input_90 = stdinBytes in let __bytes_receiver_91 = if HxRuntime.is_null (Obj.repr __bytes_receiver_input_90) then HxRuntime.hx_throw_typed (Obj.repr "Null Access") ["String"; "Dynamic"] else __bytes_receiver_input_90 in let __bytes_arg_0_92 = 0 in let __bytes_arg_1_93 = let __bytes_receiver_input_94 = stdinBytes in let __bytes_receiver_95 = if HxRuntime.is_null (Obj.repr __bytes_receiver_input_94) then HxRuntime.hx_throw_typed (Obj.repr "Null Access") ["String"; "Dynamic"] else __bytes_receiver_input_94 in HxBytes.length __bytes_receiver_95 in HxBytes.getString __bytes_receiver_91 __bytes_arg_0_92 __bytes_arg_1_93 ()))
+    StringBuf.add (Obj.magic out) (Obj.repr (let __bytes_receiver_input_94 = stdinBytes in let __bytes_receiver_95 = if HxRuntime.is_null (Obj.repr __bytes_receiver_input_94) then HxRuntime.hx_throw_typed (Obj.repr "Null Access") ["String"; "Dynamic"] else __bytes_receiver_input_94 in let __bytes_arg_0_96 = 0 in let __bytes_arg_1_97 = let __bytes_receiver_input_98 = stdinBytes in let __bytes_receiver_99 = if HxRuntime.is_null (Obj.repr __bytes_receiver_input_98) then HxRuntime.hx_throw_typed (Obj.repr "Null Access") ["String"; "Dynamic"] else __bytes_receiver_input_98 in HxBytes.length __bytes_receiver_99 in HxBytes.getString __bytes_receiver_95 __bytes_arg_0_96 __bytes_arg_1_97 ()))
   )) else ());
   StringBuf.toString (Obj.magic out) ()
 )
 
 let processConnectResponse = fun (response : string) -> (try (
-  ignore (if response == HxString.hx_null_string || (let __string_receiver_96 = response in HxString.length __string_receiver_96) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let hasError = ref false in let _g = ref 0 in let _g1 = Obj.magic (let __string_receiver_97 = response in let __string_argument_0_98 = "\n" in HxString.split __string_receiver_97 __string_argument_0_98) in (
-    ignore (while !_g < HxArray.length _g1 do try ignore (let line = (let __array_read_receiver_99 = _g1 in let __array_read_index_100 = !_g in HxArray.get (Obj.magic __array_read_receiver_99) __array_read_index_100 : string) in (
-      ignore (let __old_101 = !_g in let __new_102 = HxInt.add __old_101 1 in (
-        ignore (_g := __new_102);
-        __new_102
+  ignore (if response == HxString.hx_null_string || (let __string_receiver_100 = response in HxString.length __string_receiver_100) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let hasError = ref false in let _g = ref 0 in let _g1 = Obj.magic (let __string_receiver_101 = response in let __string_argument_0_102 = "\n" in HxString.split __string_receiver_101 __string_argument_0_102) in (
+    ignore (while !_g < HxArray.length _g1 do try ignore (let line = (let __array_read_receiver_103 = _g1 in let __array_read_index_104 = !_g in HxArray.get (Obj.magic __array_read_receiver_103) __array_read_index_104 : string) in (
+      ignore (let __old_105 = !_g in let __new_106 = HxInt.add __old_105 1 in (
+        ignore (_g := __new_106);
+        __new_106
       ));
-      ignore (if (let __string_receiver_103 = line in HxString.length __string_receiver_103) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-      let _g2 = let __string_receiver_104 = line in let __string_argument_0_105 = 0 in HxString.charCodeAt __string_receiver_104 __string_argument_0_105 in if _g2 == HxRuntime.hx_null then ignore (let __obj_106 = Sys_io_Stdio.stderr () in (Obj.magic __obj_106 : Haxe_io_Output.t).writeString (Obj.magic __obj_106) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null))) else ignore (let __switch_116 = _g2 in if __switch_116 == HxRuntime.hx_null then ignore (let __obj_107 = Sys_io_Stdio.stderr () in (Obj.magic __obj_107 : Haxe_io_Output.t).writeString (Obj.magic __obj_107) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null))) else match Obj.obj __switch_116 with
-        | 1 -> ignore (let parts = Obj.magic (let __string_receiver_117 = line in let __string_argument_0_118 = "" in HxString.split __string_receiver_117 __string_argument_0_118) in if HxArray.length parts > 1 then ignore (let printed = (HxArray.join (let __array_receiver_119 = Obj.magic parts in let __array_arg_0_120 = 1 in HxArray.slice_default __array_receiver_119 __array_arg_0_120) "\n" (fun x -> x) : string) in if (let __string_receiver_121 = printed in HxString.length __string_receiver_121) > 0 then ignore (let value = Obj.repr printed in (
+      ignore (if (let __string_receiver_107 = line in HxString.length __string_receiver_107) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      let _g2 = let __string_receiver_108 = line in let __string_argument_0_109 = 0 in HxString.charCodeAt __string_receiver_108 __string_argument_0_109 in if _g2 == HxRuntime.hx_null then ignore (let __obj_110 = Sys_io_Stdio.stderr () in (Obj.magic __obj_110 : Haxe_io_Output.t).writeString (Obj.magic __obj_110) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null))) else ignore (let __switch_120 = _g2 in if __switch_120 == HxRuntime.hx_null then ignore (let __obj_111 = Sys_io_Stdio.stderr () in (Obj.magic __obj_111 : Haxe_io_Output.t).writeString (Obj.magic __obj_111) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null))) else match Obj.obj __switch_120 with
+        | 1 -> ignore (let parts = Obj.magic (let __string_receiver_121 = line in let __string_argument_0_122 = "" in HxString.split __string_receiver_121 __string_argument_0_122) in if HxArray.length parts > 1 then ignore (let printed = (HxArray.join (let __array_receiver_123 = Obj.magic parts in let __array_arg_0_124 = 1 in HxArray.slice_default __array_receiver_123 __array_arg_0_124) "\n" (HxString.toStdString) : string) in if (let __string_receiver_125 = printed in HxString.length __string_receiver_125) > 0 then ignore (let value = Obj.repr printed in (
           ignore (HxSys.printValue value);
-          if not (let __call_arg_0_122 = printed in let __call_arg_1_123 = "\n" in StringTools.endsWith __call_arg_0_122 __call_arg_1_123) then ignore (let value = Obj.repr "\n" in HxSys.printValue value) else ()
+          if not (let __call_arg_0_126 = printed in let __call_arg_1_127 = "\n" in StringTools.endsWith __call_arg_0_126 __call_arg_1_127) then ignore (let value = Obj.repr "\n" in HxSys.printValue value) else ()
         )) else ()) else ())
-        | 2 -> ignore (let __assign_124 = true in (
-          hasError := __assign_124;
-          __assign_124
+        | 2 -> ignore (let __assign_128 = true in (
+          hasError := __assign_128;
+          __assign_128
         ))
-        | _ -> ignore (let __obj_107 = Sys_io_Stdio.stderr () in (Obj.magic __obj_107 : Haxe_io_Output.t).writeString (Obj.magic __obj_107) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null))))
+        | _ -> ignore (let __obj_111 = Sys_io_Stdio.stderr () in (Obj.magic __obj_111 : Haxe_io_Output.t).writeString (Obj.magic __obj_111) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null))))
     )) with
       | HxRuntime.Hx_continue -> () done);
-    ignore (let __obj_125 = Sys_io_Stdio.stdout () in (Obj.magic __obj_125 : Haxe_io_Output.t).flush (Obj.magic __obj_125) ());
-    ignore (let __obj_126 = Sys_io_Stdio.stderr () in (Obj.magic __obj_126 : Haxe_io_Output.t).flush (Obj.magic __obj_126) ());
+    ignore (let __obj_129 = Sys_io_Stdio.stdout () in (Obj.magic __obj_129 : Haxe_io_Output.t).flush (Obj.magic __obj_129) ());
+    ignore (let __obj_130 = Sys_io_Stdio.stderr () in (Obj.magic __obj_130 : Haxe_io_Output.t).flush (Obj.magic __obj_130) ());
     !hasError
   )
 ) with
-  | HxRuntime.Hx_return __ret_127 -> (Obj.obj __ret_127 : bool) : bool)
+  | HxRuntime.Hx_return __ret_131 -> (Obj.obj __ret_131 : bool) : bool)
 
 let runConnect = fun connectMode requestArgs error -> (try let tempMaybeBytes = ref (Obj.magic (HxRuntime.hx_null) : HxBytes.t) in (
-  ignore (try let __assign_134 = Obj.magic (Obj.magic (readConnectDisplayStdin (Obj.magic requestArgs))) in (
-    tempMaybeBytes := __assign_134;
-    __assign_134
+  ignore (try let __assign_139 = Obj.magic (Obj.magic (readConnectDisplayStdin (Obj.magic requestArgs))) in (
+    tempMaybeBytes := __assign_139;
+    __assign_139
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_130 -> Stdlib.raise (HxRuntime.Hx_return __ret_130)
+    | HxRuntime.Hx_return __ret_135 -> Stdlib.raise (HxRuntime.Hx_return __ret_135)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_131, __exn_tags_132) -> if HxRuntime.tags_has __exn_tags_132 "String" then let e = (Obj.obj __exn_v_131 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_136, __exn_tags_137) -> if HxRuntime.tags_has __exn_tags_137 "String" then let e = (Obj.obj __exn_v_136 : string) in (
       ignore e;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_128 = error in let __call_arg_0_129 = e in __call_callee_128 __call_arg_0_129)))
-    ) else HxRuntime.hx_throw_typed __exn_v_131 __exn_tags_132
-    | __exn_133 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_133) : string) in (
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_132 = error in let __call_arg_0_134 = e in (let __callable_raw_133 = Obj.repr __call_callee_132 in if Obj.is_block __callable_raw_133 && (Obj.tag __callable_raw_133 = Obj.closure_tag || Obj.tag __callable_raw_133 = Obj.infix_tag) then __call_callee_132 else invalid_arg "Cannot call null") __call_arg_0_134)))
+    ) else HxRuntime.hx_throw_typed __exn_v_136 __exn_tags_137
+    | __exn_138 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_138) : string) in (
       ignore e;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_128 = error in let __call_arg_0_129 = e in __call_callee_128 __call_arg_0_129)))
-    ) else Stdlib.raise (__exn_133));
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_132 = error in let __call_arg_0_134 = e in (let __callable_raw_133 = Obj.repr __call_callee_132 in if Obj.is_block __callable_raw_133 && (Obj.tag __callable_raw_133 = Obj.closure_tag || Obj.tag __callable_raw_133 = Obj.infix_tag) then __call_callee_132 else invalid_arg "Cannot call null") __call_arg_0_134)))
+    ) else Stdlib.raise (__exn_138));
   let stdinBytes = Obj.magic (!tempMaybeBytes) in let argsWithCwd = Obj.magic (HxArray.create ()) in (
-    ignore (let __array_receiver_135 = Obj.magic argsWithCwd in let __array_arg_0_136 = ("--cwd" : string) in HxArray.push __array_receiver_135 __array_arg_0_136);
-    ignore (let __array_receiver_137 = Obj.magic argsWithCwd in let __array_arg_0_138 = (HxSys.getCwd () : string) in HxArray.push __array_receiver_137 __array_arg_0_138);
+    ignore (let __array_receiver_140 = Obj.magic argsWithCwd in let __array_arg_0_141 = ("--cwd" : string) in HxArray.push __array_receiver_140 __array_arg_0_141);
+    ignore (let __array_receiver_142 = Obj.magic argsWithCwd in let __array_arg_0_143 = (HxSys.getCwd () : string) in HxArray.push __array_receiver_142 __array_arg_0_143);
     let _g = ref 0 in (
-      ignore (while !_g < HxArray.length requestArgs do ignore (let arg = (let __array_read_receiver_139 = requestArgs in let __array_read_index_140 = !_g in HxArray.get (Obj.magic __array_read_receiver_139) __array_read_index_140 : string) in (
-        ignore (let __old_141 = !_g in let __new_142 = HxInt.add __old_141 1 in (
-          ignore (_g := __new_142);
-          __new_142
+      ignore (while !_g < HxArray.length requestArgs do ignore (let arg = (let __array_read_receiver_144 = requestArgs in let __array_read_index_145 = !_g in HxArray.get (Obj.magic __array_read_receiver_144) __array_read_index_145 : string) in (
+        ignore (let __old_146 = !_g in let __new_147 = HxInt.add __old_146 1 in (
+          ignore (_g := __new_147);
+          __new_147
         ));
-        let __array_receiver_143 = Obj.magic argsWithCwd in let __array_arg_0_144 = (arg : string) in HxArray.push __array_receiver_143 __array_arg_0_144
+        let __array_receiver_148 = Obj.magic argsWithCwd in let __array_arg_0_149 = (arg : string) in HxArray.push __array_receiver_148 __array_arg_0_149
       )) done);
-      let payload = (encodeConnectRequest (Obj.magic argsWithCwd) (Obj.magic stdinBytes) : string) in let payloadBytes = let __bytes_receiver_145 = let __bytes_producer_arg_0_146 = payload in HxBytes.ofString __bytes_producer_arg_0_146 () in HxBytes.length __bytes_receiver_145 in let lengthProblem = (let __call_arg_0_147 = payloadBytes in Hxhx_CompilationServerProtocol.requestLengthProblem __call_arg_0_147 : string) in (
-        ignore (if lengthProblem != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_148 = error in let __call_arg_0_149 = "connect rejected " ^ HxString.toStdString lengthProblem in __call_callee_148 __call_arg_0_149))) else ());
+      let payload = (encodeConnectRequest (Obj.magic argsWithCwd) (Obj.magic stdinBytes) : string) in let payloadBytes = let __bytes_receiver_150 = let __bytes_producer_arg_0_151 = payload in HxBytes.ofString __bytes_producer_arg_0_151 () in HxBytes.length __bytes_receiver_150 in let lengthProblem = (let __call_arg_0_152 = payloadBytes in Hxhx_CompilationServerProtocol.requestLengthProblem __call_arg_0_152 : string) in (
+        ignore (if lengthProblem != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_153 = error in let __call_arg_0_155 = "connect rejected " ^ HxString.toStdString lengthProblem in (let __callable_raw_154 = Obj.repr __call_callee_153 in if Obj.is_block __callable_raw_154 && (Obj.tag __callable_raw_154 = Obj.closure_tag || Obj.tag __callable_raw_154 = Obj.infix_tag) then __call_callee_153 else invalid_arg "Cannot call null") __call_arg_0_155))) else ());
         try let response = (HxHxCompilerServer.connect (connectMode : string) (payload : string) : string) in let tempResult = ref (0 : int) in (
-          ignore (if let __call_arg_0_156 = response in processConnectResponse __call_arg_0_156 then let __assign_157 = 1 in (
-            tempResult := __assign_157;
-            __assign_157
-          ) else let __assign_158 = 0 in (
-            tempResult := __assign_158;
-            __assign_158
+          ignore (if let __call_arg_0_163 = response in processConnectResponse __call_arg_0_163 then let __assign_164 = 1 in (
+            tempResult := __assign_164;
+            __assign_164
+          ) else let __assign_165 = 0 in (
+            tempResult := __assign_165;
+            __assign_165
           ));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
         ) with
           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-          | HxRuntime.Hx_return __ret_152 -> Stdlib.raise (HxRuntime.Hx_return __ret_152)
+          | HxRuntime.Hx_return __ret_159 -> Stdlib.raise (HxRuntime.Hx_return __ret_159)
           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-          | HxRuntime.Hx_exception (__exn_v_153, __exn_tags_154) -> if HxRuntime.tags_has __exn_tags_154 "String" then let e = (Obj.obj __exn_v_153 : string) in (
+          | HxRuntime.Hx_exception (__exn_v_160, __exn_tags_161) -> if HxRuntime.tags_has __exn_tags_161 "String" then let e = (Obj.obj __exn_v_160 : string) in (
             ignore e;
-            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_150 = error in let __call_arg_0_151 = ((("connect failed on " ^ HxString.toStdString connectMode) ^ " (") ^ HxString.toStdString e) ^ ")" in __call_callee_150 __call_arg_0_151)))
-          ) else HxRuntime.hx_throw_typed __exn_v_153 __exn_tags_154
-          | __exn_155 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_155) : string) in (
+            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_156 = error in let __call_arg_0_158 = ((("connect failed on " ^ HxString.toStdString connectMode) ^ " (") ^ HxString.toStdString e) ^ ")" in (let __callable_raw_157 = Obj.repr __call_callee_156 in if Obj.is_block __callable_raw_157 && (Obj.tag __callable_raw_157 = Obj.closure_tag || Obj.tag __callable_raw_157 = Obj.infix_tag) then __call_callee_156 else invalid_arg "Cannot call null") __call_arg_0_158)))
+          ) else HxRuntime.hx_throw_typed __exn_v_160 __exn_tags_161
+          | __exn_162 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_162) : string) in (
             ignore e;
-            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_150 = error in let __call_arg_0_151 = ((("connect failed on " ^ HxString.toStdString connectMode) ^ " (") ^ HxString.toStdString e) ^ ")" in __call_callee_150 __call_arg_0_151)))
-          ) else Stdlib.raise (__exn_155)
+            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_callee_156 = error in let __call_arg_0_158 = ((("connect failed on " ^ HxString.toStdString connectMode) ^ " (") ^ HxString.toStdString e) ^ ")" in (let __callable_raw_157 = Obj.repr __call_callee_156 in if Obj.is_block __callable_raw_157 && (Obj.tag __callable_raw_157 = Obj.closure_tag || Obj.tag __callable_raw_157 = Obj.infix_tag) then __call_callee_156 else invalid_arg "Cannot call null") __call_arg_0_158)))
+          ) else Stdlib.raise (__exn_162)
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_159 -> (Obj.obj __ret_159 : int) : int)
+  | HxRuntime.Hx_return __ret_166 -> (Obj.obj __ret_166 : int) : int)

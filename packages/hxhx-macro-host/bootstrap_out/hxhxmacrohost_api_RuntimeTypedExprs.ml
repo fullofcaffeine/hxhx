@@ -141,7 +141,7 @@ let extractTypePathCandidate = fun e -> (try let stripped = stripTypePathWrapper
     ignore (if HxArray.length parts = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let tail = (let __array_read_receiver_319 = parts in let __array_read_index_320 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_319) __array_read_index_320 : string) in (
       ignore (if not (let __call_arg_0_321 = tail in looksLikeTypeName __call_arg_0_321) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      HxArray.join parts "." (fun x -> x)
+      HxArray.join parts "." (HxString.toStdString)
     )
   )
 ) with
@@ -1147,7 +1147,7 @@ let rec renderMetadata = fun meta -> let tempString = ref (HxString.hx_null_stri
       ));
       let __array_receiver_579 = Obj.magic _g in let __array_arg_0_580 = (renderRawExpr param : string) in HxArray.push __array_receiver_579 __array_arg_0_580
     )) done);
-    let tempArray = Obj.magic _g in let __assign_581 = let __string_part_582 = "(" in let __string_part_583 = HxString.toStdString (HxArray.join tempArray ", " (fun x -> x)) in let __string_part_584 = ")" in (__string_part_582 ^ __string_part_583) ^ __string_part_584 in (
+    let tempArray = Obj.magic _g in let __assign_581 = let __string_part_582 = "(" in let __string_part_583 = HxString.toStdString (HxArray.join tempArray ", " (HxString.toStdString)) in let __string_part_584 = ")" in (__string_part_582 ^ __string_part_583) ^ __string_part_584 in (
       tempString := __assign_581;
       __assign_581
     )
@@ -1224,7 +1224,7 @@ and renderRawExpr = fun e -> (try (
           ));
           let __array_receiver_619 = Obj.magic _g3 in let __array_arg_0_620 = (let __string_part_621 = HxString.toStdString (Obj.obj (HxAnon.get field "field")) in let __string_part_622 = ": " in let __string_part_623 = HxString.toStdString (renderRawExpr (Obj.obj (HxAnon.get field "expr"))) in (__string_part_621 ^ __string_part_622) ^ __string_part_623 : string) in HxArray.push __array_receiver_619 __array_arg_0_620
         )) done);
-        let tempArray = Obj.magic _g3 in let __assign_624 = (let __string_part_625 = "{" in let __string_part_626 = HxString.toStdString (HxArray.join tempArray ", " (fun x -> x)) in let __string_part_627 = "}" in (__string_part_625 ^ __string_part_626) ^ __string_part_627 : string) in (
+        let tempArray = Obj.magic _g3 in let __assign_624 = (let __string_part_625 = "{" in let __string_part_626 = HxString.toStdString (HxArray.join tempArray ", " (HxString.toStdString)) in let __string_part_627 = "}" in (__string_part_625 ^ __string_part_626) ^ __string_part_627 : string) in (
           tempResult := __assign_624;
           __assign_624
         )
@@ -1237,7 +1237,7 @@ and renderRawExpr = fun e -> (try (
           ));
           let __array_receiver_633 = Obj.magic _g3 in let __array_arg_0_634 = (renderRawExpr item : string) in HxArray.push __array_receiver_633 __array_arg_0_634
         )) done);
-        let tempArray1 = Obj.magic _g3 in let __assign_635 = (let __string_part_636 = "[" in let __string_part_637 = HxString.toStdString (HxArray.join tempArray1 ", " (fun x -> x)) in let __string_part_638 = "]" in (__string_part_636 ^ __string_part_637) ^ __string_part_638 : string) in (
+        let tempArray1 = Obj.magic _g3 in let __assign_635 = (let __string_part_636 = "[" in let __string_part_637 = HxString.toStdString (HxArray.join tempArray1 ", " (HxString.toStdString)) in let __string_part_638 = "]" in (__string_part_636 ^ __string_part_637) ^ __string_part_638 : string) in (
           tempResult := __assign_635;
           __assign_635
         )
@@ -1250,7 +1250,7 @@ and renderRawExpr = fun e -> (try (
           ));
           let __array_receiver_644 = Obj.magic _g3 in let __array_arg_0_645 = (renderRawExpr arg : string) in HxArray.push __array_receiver_644 __array_arg_0_645
         )) done);
-        let tempArray2 = Obj.magic _g3 in let __assign_646 = (let __string_part_647 = HxString.toStdString (renderRawExpr callee) in let __string_part_648 = "(" in let __string_part_649 = HxString.toStdString (HxArray.join tempArray2 ", " (fun x -> x)) in let __string_part_650 = ")" in ((__string_part_647 ^ __string_part_648) ^ __string_part_649) ^ __string_part_650 : string) in (
+        let tempArray2 = Obj.magic _g3 in let __assign_646 = (let __string_part_647 = HxString.toStdString (renderRawExpr callee) in let __string_part_648 = "(" in let __string_part_649 = HxString.toStdString (HxArray.join tempArray2 ", " (HxString.toStdString)) in let __string_part_650 = ")" in ((__string_part_647 ^ __string_part_648) ^ __string_part_649) ^ __string_part_650 : string) in (
           tempResult := __assign_646;
           __assign_646
         )
@@ -1285,7 +1285,7 @@ and renderRawExpr = fun e -> (try (
             )
           )
         )) done);
-        let tempArray3 = Obj.magic _g3 in let pieces = Obj.magic tempArray3 in let __assign_670 = (let __string_part_671 = "var " in let __string_part_672 = HxString.toStdString (HxArray.join pieces ", " (fun x -> x)) in __string_part_671 ^ __string_part_672 : string) in (
+        let tempArray3 = Obj.magic _g3 in let pieces = Obj.magic tempArray3 in let __assign_670 = (let __string_part_671 = "var " in let __string_part_672 = HxString.toStdString (HxArray.join pieces ", " (HxString.toStdString)) in __string_part_671 ^ __string_part_672 : string) in (
           tempResult := __assign_670;
           __assign_670
         )
@@ -1298,7 +1298,7 @@ and renderRawExpr = fun e -> (try (
           ));
           let __array_receiver_678 = Obj.magic _g3 in let __array_arg_0_679 = (renderRawExpr item : string) in HxArray.push __array_receiver_678 __array_arg_0_679
         )) done);
-        let tempArray4 = Obj.magic _g3 in let __assign_680 = (let __string_part_681 = "{ " in let __string_part_682 = HxString.toStdString (HxArray.join tempArray4 "; " (fun x -> x)) in let __string_part_683 = " }" in (__string_part_681 ^ __string_part_682) ^ __string_part_683 : string) in (
+        let tempArray4 = Obj.magic _g3 in let __assign_680 = (let __string_part_681 = "{ " in let __string_part_682 = HxString.toStdString (HxArray.join tempArray4 "; " (HxString.toStdString)) in let __string_part_683 = " }" in (__string_part_681 ^ __string_part_682) ^ __string_part_683 : string) in (
           tempResult := __assign_680;
           __assign_680
         )
@@ -1383,7 +1383,7 @@ and renderComplexType = fun ct -> let tempResult = ref (HxString.hx_null_string 
         ));
         let __array_receiver_717 = Obj.magic _g2 in let __array_arg_0_718 = (renderComplexType (Obj.magic arg) : string) in HxArray.push __array_receiver_717 __array_arg_0_718
       )) done);
-      let tempArray = Obj.magic _g2 in let __assign_719 = (let __string_part_720 = HxString.toStdString (HxArray.join tempArray " -> " (fun x -> x)) in let __string_part_721 = " -> " in let __string_part_722 = HxString.toStdString (renderComplexType (Obj.magic ret)) in (__string_part_720 ^ __string_part_721) ^ __string_part_722 : string) in (
+      let tempArray = Obj.magic _g2 in let __assign_719 = (let __string_part_720 = HxString.toStdString (HxArray.join tempArray " -> " (HxString.toStdString)) in let __string_part_721 = " -> " in let __string_part_722 = HxString.toStdString (renderComplexType (Obj.magic ret)) in (__string_part_720 ^ __string_part_721) ^ __string_part_722 : string) in (
         tempResult := __assign_719;
         __assign_719
       )
@@ -1437,7 +1437,7 @@ and renderTypePath = fun tp -> (try (
     let fullName = (HxArray.join (let __array_receiver_740 = Obj.magic (!tempArray) in let __array_arg_0_741 = Obj.magic (let __represented_array_742 = HxArray.create () in let __represented_array_element_0_743 = Obj.obj (HxAnon.get tp "name") in (
       ignore (HxArray.push __represented_array_742 __represented_array_element_0_743);
       __represented_array_742
-    )) in HxArray.concat __array_receiver_740 __array_arg_0_741) "." (fun x -> x) : string) in let tempString = ref (HxString.hx_null_string : string) in (
+    )) in HxArray.concat __array_receiver_740 __array_arg_0_741) "." (HxString.toStdString) : string) in let tempString = ref (HxString.hx_null_string : string) in (
       ignore (if Obj.obj (HxAnon.get tp "sub") == Obj.magic (HxRuntime.hx_null) then let __assign_744 = "" in (
         tempString := __assign_744;
         __assign_744
@@ -1457,7 +1457,7 @@ and renderTypePath = fun tp -> (try (
             ));
             let __array_receiver_754 = Obj.magic _g in let __array_arg_0_755 = (renderTypeParam (Obj.magic param) : string) in HxArray.push __array_receiver_754 __array_arg_0_755
           )) done);
-          let tempArray1 = Obj.magic _g in let __assign_756 = let __string_part_757 = "<" in let __string_part_758 = HxString.toStdString (HxArray.join tempArray1 ", " (fun x -> x)) in let __string_part_759 = ">" in (__string_part_757 ^ __string_part_758) ^ __string_part_759 in (
+          let tempArray1 = Obj.magic _g in let __assign_756 = let __string_part_757 = "<" in let __string_part_758 = HxString.toStdString (HxArray.join tempArray1 ", " (HxString.toStdString)) in let __string_part_759 = ">" in (__string_part_757 ^ __string_part_758) ^ __string_part_759 in (
             tempString1 := __assign_756;
             __assign_756
           )
@@ -1546,7 +1546,7 @@ let rec toString = fun e -> (
           ));
           let __array_receiver_119 = Obj.magic _g3 in let __array_arg_0_120 = (let __string_part_121 = HxString.toStdString (Obj.obj (HxAnon.get field "name")) in let __string_part_122 = ": " in let __string_part_123 = HxString.toStdString (toString (Obj.obj (HxAnon.get field "expr"))) in (__string_part_121 ^ __string_part_122) ^ __string_part_123 : string) in HxArray.push __array_receiver_119 __array_arg_0_120
         )) done);
-        let tempArray = Obj.magic _g3 in let __assign_124 = (let __string_part_125 = "{" in let __string_part_126 = HxString.toStdString (HxArray.join tempArray ", " (fun x -> x)) in let __string_part_127 = "}" in (__string_part_125 ^ __string_part_126) ^ __string_part_127 : string) in (
+        let tempArray = Obj.magic _g3 in let __assign_124 = (let __string_part_125 = "{" in let __string_part_126 = HxString.toStdString (HxArray.join tempArray ", " (HxString.toStdString)) in let __string_part_127 = "}" in (__string_part_125 ^ __string_part_126) ^ __string_part_127 : string) in (
           tempResult := __assign_124;
           __assign_124
         )
@@ -1559,7 +1559,7 @@ let rec toString = fun e -> (
           ));
           let __array_receiver_133 = Obj.magic _g3 in let __array_arg_0_134 = (toString item : string) in HxArray.push __array_receiver_133 __array_arg_0_134
         )) done);
-        let tempArray1 = Obj.magic _g3 in let __assign_135 = (let __string_part_136 = "[" in let __string_part_137 = HxString.toStdString (HxArray.join tempArray1 ", " (fun x -> x)) in let __string_part_138 = "]" in (__string_part_136 ^ __string_part_137) ^ __string_part_138 : string) in (
+        let tempArray1 = Obj.magic _g3 in let __assign_135 = (let __string_part_136 = "[" in let __string_part_137 = HxString.toStdString (HxArray.join tempArray1 ", " (HxString.toStdString)) in let __string_part_138 = "]" in (__string_part_136 ^ __string_part_137) ^ __string_part_138 : string) in (
           tempResult := __assign_135;
           __assign_135
         )
@@ -1572,7 +1572,7 @@ let rec toString = fun e -> (
           ));
           let __array_receiver_144 = Obj.magic _g3 in let __array_arg_0_145 = (toString arg : string) in HxArray.push __array_receiver_144 __array_arg_0_145
         )) done);
-        let tempArray2 = Obj.magic _g3 in let __assign_146 = (let __string_part_147 = HxString.toStdString (toString callee) in let __string_part_148 = "(" in let __string_part_149 = HxString.toStdString (HxArray.join tempArray2 ", " (fun x -> x)) in let __string_part_150 = ")" in ((__string_part_147 ^ __string_part_148) ^ __string_part_149) ^ __string_part_150 : string) in (
+        let tempArray2 = Obj.magic _g3 in let __assign_146 = (let __string_part_147 = HxString.toStdString (toString callee) in let __string_part_148 = "(" in let __string_part_149 = HxString.toStdString (HxArray.join tempArray2 ", " (HxString.toStdString)) in let __string_part_150 = ")" in ((__string_part_147 ^ __string_part_148) ^ __string_part_149) ^ __string_part_150 : string) in (
           tempResult := __assign_146;
           __assign_146
         )
@@ -1615,7 +1615,7 @@ let rec toString = fun e -> (
           ));
           let __array_receiver_168 = Obj.magic _g3 in let __array_arg_0_169 = (toString item : string) in HxArray.push __array_receiver_168 __array_arg_0_169
         )) done);
-        let tempArray3 = Obj.magic _g3 in let __assign_170 = (let __string_part_171 = "{ " in let __string_part_172 = HxString.toStdString (HxArray.join tempArray3 "; " (fun x -> x)) in let __string_part_173 = " }" in (__string_part_171 ^ __string_part_172) ^ __string_part_173 : string) in (
+        let tempArray3 = Obj.magic _g3 in let __assign_170 = (let __string_part_171 = "{ " in let __string_part_172 = HxString.toStdString (HxArray.join tempArray3 "; " (HxString.toStdString)) in let __string_part_173 = " }" in (__string_part_171 ^ __string_part_172) ^ __string_part_173 : string) in (
           tempResult := __assign_170;
           __assign_170
         )
@@ -1707,7 +1707,7 @@ and renderTypedArrowFunction = fun hx_fun -> let tempArray = ref (Obj.magic (HxR
         ));
         let __array_receiver_561 = Obj.magic _g in let __array_arg_0_562 = (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get arg "v")) "name") : string) in HxArray.push __array_receiver_561 __array_arg_0_562
       )) done);
-      let __string_part_563 = "(" in let __string_part_564 = HxString.toStdString (HxArray.join _g ", " (fun x -> x)) in let __string_part_565 = ") -> " in let __string_part_566 = HxString.toStdString (toString (stripArrowReturn (Obj.repr body))) in ((__string_part_563 ^ __string_part_564) ^ __string_part_565) ^ __string_part_566
+      let __string_part_563 = "(" in let __string_part_564 = HxString.toStdString (HxArray.join _g ", " (HxString.toStdString)) in let __string_part_565 = ") -> " in let __string_part_566 = HxString.toStdString (toString (stripArrowReturn (Obj.repr body))) in ((__string_part_563 ^ __string_part_564) ^ __string_part_565) ^ __string_part_566
     )
   )
 )

@@ -131,7 +131,7 @@ let run = fun () -> ignore (let preferredFixtureRoot = "workloads/hih-compiler/f
                                 ignore (HxArray.push __arr_53 "@:build(Macro.build()) class ParserCaseMod {}");
                                 ignore (HxArray.push __arr_53 "@:build(Macro.build()) class ParserCaseModCompanion {}");
                                 __arr_53
-                              )) "\n" (fun x -> x) : string) ("pack" : string) ("ParserCaseMod" : string) false));
+                              )) "\n" (HxString.toStdString) : string) ("pack" : string) ("ParserCaseMod" : string) false));
                               ignore (HxArray.push __arr_52 (FrontendFixture.create ("fixtures/parser/pack/ParserCaseWithStatic.hx" : string) (HxArray.join (let __arr_54 = HxArray.create () in (
                                 ignore (HxArray.push __arr_54 "package pack;");
                                 ignore (HxArray.push __arr_54 "");
@@ -142,7 +142,7 @@ let run = fun () -> ignore (let preferredFixtureRoot = "workloads/hih-compiler/f
                                 ignore (HxArray.push __arr_54 "@:build(Macro.build())");
                                 ignore (HxArray.push __arr_54 "class ParserCaseWithStaticMarker {}");
                                 __arr_54
-                              )) "\n" (fun x -> x) : string) ("pack" : string) ("ParserCaseWithStatic" : string) false));
+                              )) "\n" (HxString.toStdString) : string) ("pack" : string) ("ParserCaseWithStatic" : string) false));
                               __arr_52
                             )) in let _g = ref 0 in (
                               ignore (while !_g < HxArray.length parserFixtures do ignore (let case_ = Obj.magic (let __array_read_receiver_55 = parserFixtures in let __array_read_index_56 = !_g in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56) in (

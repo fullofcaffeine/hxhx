@@ -12,7 +12,7 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -27,7 +27,7 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -70,7 +70,7 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -85,7 +85,7 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -126,7 +126,7 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -141,7 +141,7 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -219,12 +219,12 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
       ignore (let __array_receiver_18 = Obj.magic sources in let __array_arg_0_19 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))) in HxArray.push __array_receiver_18 __array_arg_0_19);
       ignore (let __array_receiver_20 = Obj.magic expected in let __array_arg_0_21 = Obj.magic (TyType.fromHintText ("Int" : string)) in HxArray.push __array_receiver_20 __array_arg_0_21);
       let __array_receiver_22 = Obj.magic expected in let __array_arg_0_23 = Obj.magic (TyType.fromHintText ("Int" : string)) in HxArray.push __array_receiver_22 __array_arg_0_23
-    )) else ()) else ignore (if leftUnknown then ignore (let peer = Obj.magic (knownPeer (Obj.magic (Obj.obj (HxAnon.get input "rightType")))) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
-      ignore (let __array_receiver_24 = Obj.magic sources in let __array_arg_0_25 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left"))) in HxArray.push __array_receiver_24 __array_arg_0_25);
-      let __array_receiver_26 = Obj.magic expected in let __array_arg_0_27 = Obj.magic peer in HxArray.push __array_receiver_26 __array_arg_0_27
-    )) else ()) else ignore (if rightUnknown then ignore (let peer = Obj.magic (knownPeer (Obj.magic (Obj.obj (HxAnon.get input "leftType")))) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
-      ignore (let __array_receiver_28 = Obj.magic sources in let __array_arg_0_29 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))) in HxArray.push __array_receiver_28 __array_arg_0_29);
-      let __array_receiver_30 = Obj.magic expected in let __array_arg_0_31 = Obj.magic peer in HxArray.push __array_receiver_30 __array_arg_0_31
+    )) else ()) else ignore (if leftUnknown then ignore (let peer = Obj.magic (let __typed_function_24 = knownPeer in let __typed_argument_25 = Obj.magic (Obj.obj (HxAnon.get input "rightType")) in (let __callable_raw_26 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
+      ignore (let __array_receiver_27 = Obj.magic sources in let __array_arg_0_28 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left"))) in HxArray.push __array_receiver_27 __array_arg_0_28);
+      let __array_receiver_29 = Obj.magic expected in let __array_arg_0_30 = Obj.magic peer in HxArray.push __array_receiver_29 __array_arg_0_30
+    )) else ()) else ignore (if rightUnknown then ignore (let peer = Obj.magic (let __typed_function_31 = knownPeer in let __typed_argument_32 = Obj.magic (Obj.obj (HxAnon.get input "leftType")) in (let __callable_raw_33 = Obj.repr __typed_function_31 in if Obj.is_block __callable_raw_33 && (Obj.tag __callable_raw_33 = Obj.closure_tag || Obj.tag __callable_raw_33 = Obj.infix_tag) then __typed_function_31 else invalid_arg "Cannot call null") __typed_argument_32) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
+      ignore (let __array_receiver_34 = Obj.magic sources in let __array_arg_0_35 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))) in HxArray.push __array_receiver_34 __array_arg_0_35);
+      let __array_receiver_36 = Obj.magic expected in let __array_arg_0_37 = Obj.magic peer in HxArray.push __array_receiver_36 __array_arg_0_37
     )) else ()) else ())));
     if HxArray.length sources <> 0 && not (TyFunctionInference.constrain (Obj.magic inference) (Obj.magic sources) (Obj.magic expected) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) (Obj.magic (Obj.obj (HxAnon.get input "index")))) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) ("comparison operands conflict with their inferred types" : string))) ["Dynamic"] else ()
   )

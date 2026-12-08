@@ -79,7 +79,7 @@ let nativeJsBrowserExternRef = fun fullName -> (try (
         )
       )
     )
-  )) "" (fun x -> x)
+  )) "" (HxString.toStdString)
 ) with
   | HxRuntime.Hx_return __ret_36 -> (Obj.obj __ret_36 : string) : string)
 

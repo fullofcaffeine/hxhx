@@ -27,7 +27,7 @@ let project = fun slots operands omittedValue operandCount -> (
           __old_15
         ))
         | TyCallArgumentSlot.Supplied _p0 -> ignore (let _g2 = _p0 in let index = _g2 in let __call_callee_17 = supply in let __call_arg_0_18 = index in Stdlib.fst __call_callee_17 __call_arg_0_18)
-        | TyCallArgumentSlot.RestElements _p0 -> ignore (let _g2 = _p0 in let indices = _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length indices do ignore (let index = let __array_read_receiver_19 = indices in let __array_read_index_20 = !_g3 in HxArray.get __array_read_receiver_19 __array_read_index_20 in (
+        | TyCallArgumentSlot.RestElements _p0 -> ignore (let _g2 = _p0 in let indices = _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length indices do ignore (let index = let __array_read_receiver_19 = indices in let __array_read_index_20 = !_g3 in HxArray.get_int __array_read_receiver_19 __array_read_index_20 in (
           ignore (let __old_21 = !_g3 in let __new_22 = HxInt.add __old_21 1 in (
             ignore (_g3 := __new_22);
             __new_22

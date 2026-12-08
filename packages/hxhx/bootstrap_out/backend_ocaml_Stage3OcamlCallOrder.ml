@@ -11,7 +11,7 @@ let render = fun input -> (
       ignore (_g1 := __new_3);
       __old_2
     ) in let __array_receiver_4 = Obj.magic _g in let __array_arg_0_5 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_call_argument_" ^ string_of_int index : string) : string) in HxArray.push __array_receiver_4 __array_arg_0_5) done);
-    let body = ref (let __string_part_6 = HxString.toStdString callee in let __string_part_7 = " " in let __string_part_8 = HxString.toStdString (HxArray.join _g " " (fun x -> x)) in (__string_part_6 ^ __string_part_7) ^ __string_part_8) in let index = ref (HxArray.length (Obj.obj (HxAnon.get input "arguments"))) in (
+    let body = ref (let __string_part_6 = HxString.toStdString callee in let __string_part_7 = " " in let __string_part_8 = HxString.toStdString (HxArray.join _g " " (HxString.toStdString)) in (__string_part_6 ^ __string_part_7) ^ __string_part_8) in let index = ref (HxArray.length (Obj.obj (HxAnon.get input "arguments"))) in (
       ignore (try while true do ignore ((
         ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_9 = !index in let __new_10 = HxInt.add __old_9 (-1) in (
           ignore (index := __new_10);

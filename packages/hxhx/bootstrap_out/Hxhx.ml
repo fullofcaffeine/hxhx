@@ -54,6 +54,7 @@ module Stage3DiagnosticsSupport = Hxhx_Stage3DiagnosticsSupport
 module Stage3EmitSupport = Hxhx_Stage3EmitSupport
 module Stage3ExprMacroPass = Hxhx_Stage3ExprMacroPass
 module Stage3HookSupport = Hxhx_Stage3HookSupport
+module Stage3InitMacroPlugins = Hxhx_Stage3InitMacroPlugins
 module Stage3JsPreparation = Hxhx_Stage3JsPreparation
 module Stage3MacroFileDependencySupport = Hxhx_Stage3MacroFileDependencySupport
 module Stage3MacroHostSupport = Hxhx_Stage3MacroHostSupport

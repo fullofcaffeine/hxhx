@@ -334,17 +334,17 @@ let file = fun path kind contents -> let __anonymous_value_188 = HxAnon.create (
 
 let targetValueName = fun (moduleId : string) (typeName : string) (memberName : string) -> (let __call_arg_0_195 = let __call_arg_0_196 = moduleId in let __call_arg_1_197 = typeName in let __call_arg_2_198 = memberName in Reflaxe_ocaml_OcamlNameTools.scopedValueName __call_arg_0_196 __call_arg_1_197 __call_arg_2_198 in Reflaxe_ocaml_OcamlNameTools.normalizeValueIdentifier __call_arg_0_195 : string)
 
-let moduleName = fun (moduleId : string) -> (let normalized = (HxArray.join (let __string_receiver_202 = moduleId in let __string_argument_0_203 = "." in HxString.split __string_receiver_202 __string_argument_0_203) "_" (fun x -> x) : string) in (
+let moduleName = fun (moduleId : string) -> (let normalized = (HxArray.join (let __string_receiver_202 = moduleId in let __string_argument_0_203 = "." in HxString.split __string_receiver_202 __string_argument_0_203) "_" (HxString.toStdString) : string) in (
   ignore (if (let __string_receiver_204 = normalized in HxString.length __string_receiver_204) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target program core requires a module name") ["Dynamic"] else ());
   let first = let __string_receiver_205 = normalized in let __string_argument_0_206 = 0 in HxString.charCodeAt __string_receiver_205 __string_argument_0_206 in (
     ignore (if first == HxRuntime.hx_null then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target program core cannot inspect its normalized module name") ["Dynamic"] else ());
     let tempResult = ref (HxString.hx_null_string : string) in (
-      ignore (if (let __nullable_207 = first in let __nullable_208 = 97 in if __nullable_207 == HxRuntime.hx_null then false else Obj.obj __nullable_207 >= __nullable_208) && (let __nullable_209 = first in let __nullable_210 = 122 in if __nullable_209 == HxRuntime.hx_null then false else Obj.obj __nullable_209 <= __nullable_210) then let __assign_211 = (let __string_part_214 = HxString.toStdString (HxString.fromCharCode (HxInt.sub (HxRuntime.nullable_int_unwrap first) 32)) in let __string_part_215 = HxString.toStdString (let __string_receiver_212 = normalized in let __string_argument_0_213 = 1 in HxString.substr __string_receiver_212 __string_argument_0_213 (-1)) in __string_part_214 ^ __string_part_215 : string) in (
+      ignore (if (let __nullable_207 = first in let __nullable_208 = 97 in if __nullable_207 == HxRuntime.hx_null then false else Obj.obj __nullable_207 >= __nullable_208) && (let __nullable_209 = first in let __nullable_210 = 122 in if __nullable_209 == HxRuntime.hx_null then false else Obj.obj __nullable_209 <= __nullable_210) then let __assign_211 = (let __string_part_215 = HxString.toStdString (HxString.fromCharCode (HxInt.sub (let __nullable_int_212 = first in if __nullable_int_212 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_212) 32)) in let __string_part_216 = HxString.toStdString (let __string_receiver_213 = normalized in let __string_argument_0_214 = 1 in HxString.substr __string_receiver_213 __string_argument_0_214 (-1)) in __string_part_215 ^ __string_part_216 : string) in (
         tempResult := __assign_211;
         __assign_211
-      ) else let __assign_216 = (normalized : string) in (
-        tempResult := __assign_216;
-        __assign_216
+      ) else let __assign_217 = (normalized : string) in (
+        tempResult := __assign_217;
+        __assign_217
       ));
       !tempResult
     )
@@ -354,15 +354,15 @@ let moduleName = fun (moduleId : string) -> (let normalized = (HxArray.join (let
 let moduleFile = fun (moduleId : string) -> (let __string_part_200 = HxString.toStdString (let __call_arg_0_199 = moduleId in moduleName __call_arg_0_199) in let __string_part_201 = ".ml" in __string_part_200 ^ __string_part_201 : string)
 
 let compareText = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_217 = -1 in (
-    tempResult := __assign_217;
-    __assign_217
-  ) else if left > right then let __assign_218 = 1 in (
+  ignore (if left < right then let __assign_218 = -1 in (
     tempResult := __assign_218;
     __assign_218
-  ) else let __assign_219 = 0 in (
+  ) else if left > right then let __assign_219 = 1 in (
     tempResult := __assign_219;
     __assign_219
+  ) else let __assign_220 = 0 in (
+    tempResult := __assign_220;
+    __assign_220
   ));
   !tempResult
 ) : int)
@@ -473,7 +473,7 @@ let lower = fun request runtimeSources -> (
                       )
                     )
                   )
-                )) "\n" (fun x -> x)) in let __string_part_91 = "\n" in __string_part_90 ^ __string_part_91 in let tempString = ref (HxString.hx_null_string : string) in (
+                )) "\n" (HxString.toStdString)) in let __string_part_91 = "\n" in __string_part_90 ^ __string_part_91 in let tempString = ref (HxString.hx_null_string : string) in (
                   ignore (if HxArray.length runtimeFiles = 0 then let __assign_92 = "" in (
                     tempString := __assign_92;
                     __assign_92
@@ -505,7 +505,7 @@ let lower = fun request runtimeSources -> (
                         )
                       )
                     )
-                  )) "\n" (fun x -> x)) in let __string_part_104 = "\n" in __string_part_103 ^ __string_part_104 in let files = Obj.magic (let __arr_105 = HxArray.create () in (
+                  )) "\n" (HxString.toStdString)) in let __string_part_104 = "\n" in __string_part_103 ^ __string_part_104 in let files = Obj.magic (let __arr_105 = HxArray.create () in (
                     ignore (HxArray.push __arr_105 (file (modulePath : string) ("haxe-module-source" : string) (moduleContents : string)));
                     ignore (HxArray.push __arr_105 (file ("reflaxe_ocaml_entry" ^ ".ml" : string) ("entry-source" : string) (entryContents : string)));
                     ignore (HxArray.push __arr_105 (file ("dune-project" : string) ("dune-project" : string) (duneProject : string)));

@@ -350,6 +350,6 @@ let render = fun self () -> (
         )
       )
     )) done);
-    HxArray.join lines "\n" (fun x -> x)
+    HxArray.join lines "\n" (HxString.toStdString)
   )
 )

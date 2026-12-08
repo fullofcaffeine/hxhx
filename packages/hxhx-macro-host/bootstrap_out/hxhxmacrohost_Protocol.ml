@@ -15,7 +15,7 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhxmacrohost.Pro
 
 let escapePayload = fun (s : string) -> (try (
   ignore (if s == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  HxArray.join (let __string_receiver_1 = HxArray.join (let __string_receiver_3 = HxArray.join (let __string_receiver_5 = HxArray.join (let __string_receiver_7 = s in let __string_argument_0_8 = "\\" in HxString.split __string_receiver_7 __string_argument_0_8) "\\\\" (fun x -> x) in let __string_argument_0_6 = "\n" in HxString.split __string_receiver_5 __string_argument_0_6) "\\n" (fun x -> x) in let __string_argument_0_4 = "\r" in HxString.split __string_receiver_3 __string_argument_0_4) "\\r" (fun x -> x) in let __string_argument_0_2 = "\t" in HxString.split __string_receiver_1 __string_argument_0_2) "\\t" (fun x -> x)
+  HxArray.join (let __string_receiver_1 = HxArray.join (let __string_receiver_3 = HxArray.join (let __string_receiver_5 = HxArray.join (let __string_receiver_7 = s in let __string_argument_0_8 = "\\" in HxString.split __string_receiver_7 __string_argument_0_8) "\\\\" (HxString.toStdString) in let __string_argument_0_6 = "\n" in HxString.split __string_receiver_5 __string_argument_0_6) "\\n" (HxString.toStdString) in let __string_argument_0_4 = "\r" in HxString.split __string_receiver_3 __string_argument_0_4) "\\r" (HxString.toStdString) in let __string_argument_0_2 = "\t" in HxString.split __string_receiver_1 __string_argument_0_2) "\\t" (HxString.toStdString)
 ) with
   | HxRuntime.Hx_return __ret_9 -> (Obj.obj __ret_9 : string) : string)
 
@@ -172,10 +172,10 @@ let kvParse = fun tail -> (try let out = HxMap.create_string () in (
                 ignore (i := __new_116);
                 __old_115
               ));
-              ignore (if len == HxRuntime.hx_null || (let __nullable_117 = len in let __nullable_118 = 0 in if __nullable_117 == HxRuntime.hx_null then false else Obj.obj __nullable_117 < __nullable_118) || HxInt.add (!i) (HxRuntime.nullable_int_unwrap len) > (let __string_receiver_119 = tail in HxString.length __string_receiver_119) then Stdlib.raise (HxRuntime.Hx_break) else ());
-              let enc = (let __string_receiver_120 = tail in let __string_argument_0_121 = !i in let __string_argument_1_122 = len in HxString.substr __string_receiver_120 __string_argument_0_121 (if __string_argument_1_122 == HxRuntime.hx_null then -1 else Obj.obj __string_argument_1_122) : string) in (
-                ignore (i := HxInt.add (!i) (HxRuntime.nullable_int_unwrap len));
-                let value = let __call_arg_0_123 = enc in unescapePayload __call_arg_0_123 in HxMap.set_string (Obj.magic out) (key : string) value
+              ignore (if len == HxRuntime.hx_null || (let __nullable_117 = len in let __nullable_118 = 0 in if __nullable_117 == HxRuntime.hx_null then false else Obj.obj __nullable_117 < __nullable_118) || HxInt.add (!i) (let __nullable_int_119 = len in if __nullable_int_119 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_119) > (let __string_receiver_120 = tail in HxString.length __string_receiver_120) then Stdlib.raise (HxRuntime.Hx_break) else ());
+              let enc = (let __string_receiver_121 = tail in let __string_argument_0_122 = !i in let __string_argument_1_123 = len in HxString.substr __string_receiver_121 __string_argument_0_122 (if __string_argument_1_123 == HxRuntime.hx_null then -1 else Obj.obj __string_argument_1_123) : string) in (
+                ignore (i := HxInt.add (!i) (let __nullable_int_124 = len in if __nullable_int_124 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_124));
+                let value = let __call_arg_0_125 = enc in unescapePayload __call_arg_0_125 in HxMap.set_string (Obj.magic out) (key : string) value
               )
             )
           )
@@ -187,50 +187,50 @@ let kvParse = fun tail -> (try let out = HxMap.create_string () in (
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_124 -> (Obj.obj __ret_124 : string HxMap.string_map) : string HxMap.string_map)
+  | HxRuntime.Hx_return __ret_126 -> (Obj.obj __ret_126 : string HxMap.string_map) : string HxMap.string_map)
 
 let kvGet = fun (tail : string) (key : string) -> (let m = kvParse (tail : string) in let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if HxMap.exists_string (Obj.magic m) (key : string) then let __assign_125 = (HxMap.get_string (Obj.magic m) (key : string) : string) in (
-    tempResult := __assign_125;
-    __assign_125
-  ) else let __assign_126 = ("" : string) in (
-    tempResult := __assign_126;
-    __assign_126
+  ignore (if HxMap.exists_string (Obj.magic m) (key : string) then let __assign_127 = (HxMap.get_string (Obj.magic m) (key : string) : string) in (
+    tempResult := __assign_127;
+    __assign_127
+  ) else let __assign_128 = ("" : string) in (
+    tempResult := __assign_128;
+    __assign_128
   ));
   !tempResult
 ) : string)
 
 let splitN = fun s n -> let head = Obj.magic (HxArray.create ()) in let i = ref 0 in let start = ref 0 in (
-  ignore (while HxArray.length head < n && !i <= (let __string_receiver_127 = s in HxString.length __string_receiver_127) do try ignore ((
-    ignore (if !i = (let __string_receiver_128 = s in HxString.length __string_receiver_128) || (let __nullable_131 = let __string_receiver_129 = s in let __string_argument_0_130 = !i in HxString.charCodeAt __string_receiver_129 __string_argument_0_130 in if __nullable_131 == HxRuntime.hx_null then false else Obj.obj __nullable_131 = 32) then ignore ((
-      ignore (if !i > !start then ignore (let __array_receiver_132 = Obj.magic head in let __array_arg_0_133 = (let __string_receiver_134 = s in let __string_argument_0_135 = !start in let __string_argument_1_136 = HxInt.sub (!i) (!start) in HxString.substr __string_receiver_134 __string_argument_0_135 __string_argument_1_136 : string) in HxArray.push __array_receiver_132 __array_arg_0_133) else ());
-      ignore (while !i < (let __string_receiver_137 = s in HxString.length __string_receiver_137) && (let __nullable_140 = let __string_receiver_138 = s in let __string_argument_0_139 = !i in HxString.charCodeAt __string_receiver_138 __string_argument_0_139 in if __nullable_140 == HxRuntime.hx_null then false else Obj.obj __nullable_140 = 32) do ignore (let __old_141 = !i in let __new_142 = HxInt.add __old_141 1 in (
-        ignore (i := __new_142);
-        __old_141
+  ignore (while HxArray.length head < n && !i <= (let __string_receiver_129 = s in HxString.length __string_receiver_129) do try ignore ((
+    ignore (if !i = (let __string_receiver_130 = s in HxString.length __string_receiver_130) || (let __nullable_133 = let __string_receiver_131 = s in let __string_argument_0_132 = !i in HxString.charCodeAt __string_receiver_131 __string_argument_0_132 in if __nullable_133 == HxRuntime.hx_null then false else Obj.obj __nullable_133 = 32) then ignore ((
+      ignore (if !i > !start then ignore (let __array_receiver_134 = Obj.magic head in let __array_arg_0_135 = (let __string_receiver_136 = s in let __string_argument_0_137 = !start in let __string_argument_1_138 = HxInt.sub (!i) (!start) in HxString.substr __string_receiver_136 __string_argument_0_137 __string_argument_1_138 : string) in HxArray.push __array_receiver_134 __array_arg_0_135) else ());
+      ignore (while !i < (let __string_receiver_139 = s in HxString.length __string_receiver_139) && (let __nullable_142 = let __string_receiver_140 = s in let __string_argument_0_141 = !i in HxString.charCodeAt __string_receiver_140 __string_argument_0_141 in if __nullable_142 == HxRuntime.hx_null then false else Obj.obj __nullable_142 = 32) do ignore (let __old_143 = !i in let __new_144 = HxInt.add __old_143 1 in (
+        ignore (i := __new_144);
+        __old_143
       )) done);
-      ignore (let __assign_143 = !i in (
-        start := __assign_143;
-        __assign_143
+      ignore (let __assign_145 = !i in (
+        start := __assign_145;
+        __assign_145
       ));
       Stdlib.raise (HxRuntime.Hx_continue)
     )) else ());
-    let __old_144 = !i in let __new_145 = HxInt.add __old_144 1 in (
-      ignore (i := __new_145);
-      __old_144
+    let __old_146 = !i in let __new_147 = HxInt.add __old_146 1 in (
+      ignore (i := __new_147);
+      __old_146
     )
   )) with
     | HxRuntime.Hx_continue -> () done);
-  ignore (while HxArray.length head < n do ignore (let __array_receiver_146 = Obj.magic head in let __array_arg_0_147 = ("" : string) in HxArray.push __array_receiver_146 __array_arg_0_147) done);
+  ignore (while HxArray.length head < n do ignore (let __array_receiver_148 = Obj.magic head in let __array_arg_0_149 = ("" : string) in HxArray.push __array_receiver_148 __array_arg_0_149) done);
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if !start <= (let __string_receiver_148 = s in HxString.length __string_receiver_148) then let __assign_149 = (let __string_receiver_150 = s in let __string_argument_0_151 = !start in HxString.substr __string_receiver_150 __string_argument_0_151 (-1) : string) in (
-      tempString := __assign_149;
-      __assign_149
-    ) else let __assign_152 = ("" : string) in (
-      tempString := __assign_152;
-      __assign_152
+    ignore (if !start <= (let __string_receiver_150 = s in HxString.length __string_receiver_150) then let __assign_151 = (let __string_receiver_152 = s in let __string_argument_0_153 = !start in HxString.substr __string_receiver_152 __string_argument_0_153 (-1) : string) in (
+      tempString := __assign_151;
+      __assign_151
+    ) else let __assign_154 = ("" : string) in (
+      tempString := __assign_154;
+      __assign_154
     ));
     let tail = (!tempString : string) in (
-      ignore (let __array_receiver_153 = Obj.magic head in let __array_arg_0_154 = (tail : string) in HxArray.push __array_receiver_153 __array_arg_0_154);
+      ignore (let __array_receiver_155 = Obj.magic head in let __array_arg_0_156 = (tail : string) in HxArray.push __array_receiver_155 __array_arg_0_156);
       head
     )
   )

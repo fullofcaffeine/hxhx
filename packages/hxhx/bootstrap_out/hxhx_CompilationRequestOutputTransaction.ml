@@ -14,7 +14,7 @@ let status = fun self () -> (Obj.magic self : t).state
 
 let removeEmptyFileBundle = fun self () -> ignore (ignore (if (Obj.magic self : t).fileBundleRoot != Obj.magic (HxRuntime.hx_null) && HxFileSystem.exists (Obj.obj (HxAnon.get ((Obj.magic self : t).fileBundleRoot) "stagedPath") : string) then ignore (HxFileSystem.deleteDirectory (Obj.obj (HxAnon.get ((Obj.magic self : t).fileBundleRoot) "stagedPath") : string)) else ()))
 
-let captureProblem = fun label action problems -> ignore (try ignore (let __call_callee_223 = action in __call_callee_223 ()) with
+let captureProblem = fun label action problems -> ignore (try ignore (let __call_callee_223 = action in (let __callable_raw_224 = Obj.repr __call_callee_223 in if Obj.is_block __callable_raw_224 && (Obj.tag __callable_raw_224 = Obj.closure_tag || Obj.tag __callable_raw_224 = Obj.infix_tag) then __call_callee_223 else invalid_arg "Cannot call null") ()) with
   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
   | HxRuntime.Hx_return __ret_219 -> Stdlib.raise (HxRuntime.Hx_return __ret_219)
@@ -42,7 +42,7 @@ let captureProblem = fun label action problems -> ignore (try ignore (let __call
 
 let removeCreatedParents = fun created problems -> ignore (let index = ref (HxArray.length created) in while !index > 0 do try ignore ((
   ignore (index := HxInt.sub (!index) 1);
-  let directory = (let __array_read_receiver_238 = created in let __array_read_index_239 = !index in HxArray.get (Obj.magic __array_read_receiver_238) __array_read_index_239 : string) in (
+  let directory = (let __array_read_receiver_239 = created in let __array_read_index_240 = !index in HxArray.get (Obj.magic __array_read_receiver_239) __array_read_index_240 : string) in (
     ignore (if not (HxFileSystem.exists (directory : string)) || not (HxFileSystem.isDirectory (directory : string)) || HxArray.length (HxFileSystem.readDirectory (directory : string)) > 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
     captureProblem ("delete transaction-created directory " ^ HxString.toStdString directory : string) (fun () -> ignore (HxFileSystem.deleteDirectory (directory : string))) (Obj.magic problems)
   )
@@ -52,18 +52,18 @@ let removeCreatedParents = fun created problems -> ignore (let index = ref (HxAr
 let rec deleteTree = fun (path : string) -> ignore (try ignore ((
   ignore (if not (HxFileSystem.exists (path : string)) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   if HxFileSystem.isDirectory (path : string) then ignore (let _g = ref 0 in let _g1 = Obj.magic (HxFileSystem.readDirectory (path : string)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_240 = _g1 in let __array_read_index_241 = !_g in HxArray.get (Obj.magic __array_read_receiver_240) __array_read_index_241 : string) in (
-      ignore (let __old_242 = !_g in let __new_243 = HxInt.add __old_242 1 in (
-        ignore (_g := __new_243);
-        __new_243
+    ignore (while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_241 = _g1 in let __array_read_index_242 = !_g in HxArray.get (Obj.magic __array_read_receiver_241) __array_read_index_242 : string) in (
+      ignore (let __old_243 = !_g in let __new_244 = HxInt.add __old_243 1 in (
+        ignore (_g := __new_244);
+        __new_244
       ));
-      let __call_arg_0_244 = Haxe_io_Path.join (Obj.magic (let __represented_array_245 = HxArray.create () in let __represented_array_element_0_246 = path in (
-        ignore (HxArray.push __represented_array_245 __represented_array_element_0_246);
-        let __represented_array_element_1_247 = entry in (
-          ignore (HxArray.push __represented_array_245 __represented_array_element_1_247);
-          __represented_array_245
+      let __call_arg_0_245 = Haxe_io_Path.join (Obj.magic (let __represented_array_246 = HxArray.create () in let __represented_array_element_0_247 = path in (
+        ignore (HxArray.push __represented_array_246 __represented_array_element_0_247);
+        let __represented_array_element_1_248 = entry in (
+          ignore (HxArray.push __represented_array_246 __represented_array_element_1_248);
+          __represented_array_246
         )
-      ))) in deleteTree __call_arg_0_244
+      ))) in deleteTree __call_arg_0_245
     )) done);
     HxFileSystem.deleteDirectory (path : string)
   )) else ignore (HxFileSystem.deleteFile (path : string))
@@ -122,17 +122,17 @@ let close = fun self () -> ignore (ignore ((
   cleanupRetainedBackups (Obj.magic self) ()
 )))
 
-let absolute = fun (path : string) -> (let __call_arg_0_259 = HxFileSystem.absolutePath (path : string) in Haxe_io_Path.normalize __call_arg_0_259 : string)
+let absolute = fun (path : string) -> (let __call_arg_0_260 = HxFileSystem.absolutePath (path : string) in Haxe_io_Path.normalize __call_arg_0_260 : string)
 
-let normalizedParent = fun (path : string) -> (let parent = let __call_arg_0_254 = path in Haxe_io_Path.directory __call_arg_0_254 in let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if parent == HxString.hx_null_string || (let __string_receiver_255 = parent in HxString.length __string_receiver_255) = 0 then let __assign_256 = "." in (
-    tempString := __assign_256;
-    __assign_256
-  ) else let __assign_257 = parent in (
+let normalizedParent = fun (path : string) -> (let parent = let __call_arg_0_255 = path in Haxe_io_Path.directory __call_arg_0_255 in let tempString = ref (HxString.hx_null_string : string) in (
+  ignore (if parent == HxString.hx_null_string || (let __string_receiver_256 = parent in HxString.length __string_receiver_256) = 0 then let __assign_257 = "." in (
     tempString := __assign_257;
     __assign_257
+  ) else let __assign_258 = parent in (
+    tempString := __assign_258;
+    __assign_258
   ));
-  let __call_arg_0_258 = !tempString in absolute __call_arg_0_258
+  let __call_arg_0_259 = !tempString in absolute __call_arg_0_259
 ) : string)
 
 let ensureDirectory = fun path created -> ignore (try ignore ((
@@ -142,52 +142,52 @@ let ensureDirectory = fun path created -> ignore (try ignore ((
   ) else ());
   let missing = Obj.magic (HxArray.create ()) in let cursor = ref (path : string) in (
     ignore (while not (HxFileSystem.exists (!cursor : string)) do ignore ((
-      ignore (let __array_receiver_224 = Obj.magic missing in let __array_arg_0_225 = (!cursor : string) in HxArray.push __array_receiver_224 __array_arg_0_225);
-      let parent = let __call_arg_0_226 = !cursor in normalizedParent __call_arg_0_226 in (
-        ignore (if let __string_eq_left_227 = parent in let __string_eq_right_228 = !cursor in HxString.equals __string_eq_left_227 __string_eq_right_228 then HxType.hx_throw_typed_rtti (Obj.repr ("compiler output path has no existing directory ancestor: " ^ HxString.toStdString path)) ["Dynamic"] else ());
-        let __assign_229 = (parent : string) in (
-          cursor := __assign_229;
-          __assign_229
+      ignore (let __array_receiver_225 = Obj.magic missing in let __array_arg_0_226 = (!cursor : string) in HxArray.push __array_receiver_225 __array_arg_0_226);
+      let parent = let __call_arg_0_227 = !cursor in normalizedParent __call_arg_0_227 in (
+        ignore (if let __string_eq_left_228 = parent in let __string_eq_right_229 = !cursor in HxString.equals __string_eq_left_228 __string_eq_right_229 then HxType.hx_throw_typed_rtti (Obj.repr ("compiler output path has no existing directory ancestor: " ^ HxString.toStdString path)) ["Dynamic"] else ());
+        let __assign_230 = (parent : string) in (
+          cursor := __assign_230;
+          __assign_230
         )
       )
     )) done);
     ignore (if not (HxFileSystem.isDirectory (!cursor : string)) then HxType.hx_throw_typed_rtti (Obj.repr ("compiler output ancestor is not a directory: " ^ HxString.toStdString (!cursor))) ["Dynamic"] else ());
-    ignore (let __array_receiver_230 = Obj.magic missing in HxArray.reverse __array_receiver_230 ());
-    let _g = ref 0 in while !_g < HxArray.length missing do ignore (let directory = (let __array_read_receiver_231 = missing in let __array_read_index_232 = !_g in HxArray.get (Obj.magic __array_read_receiver_231) __array_read_index_232 : string) in (
-      ignore (let __old_233 = !_g in let __new_234 = HxInt.add __old_233 1 in (
-        ignore (_g := __new_234);
-        __new_234
+    ignore (let __array_receiver_231 = Obj.magic missing in HxArray.reverse __array_receiver_231 ());
+    let _g = ref 0 in while !_g < HxArray.length missing do ignore (let directory = (let __array_read_receiver_232 = missing in let __array_read_index_233 = !_g in HxArray.get (Obj.magic __array_read_receiver_232) __array_read_index_233 : string) in (
+      ignore (let __old_234 = !_g in let __new_235 = HxInt.add __old_234 1 in (
+        ignore (_g := __new_235);
+        __new_235
       ));
       ignore (HxFileSystem.createDirectory (directory : string));
-      let __array_receiver_235 = Obj.magic created in let __array_arg_0_236 = (directory : string) in HxArray.push __array_receiver_235 __array_arg_0_236
+      let __array_receiver_236 = Obj.magic created in let __array_arg_0_237 = (directory : string) in HxArray.push __array_receiver_236 __array_arg_0_237
     )) done
   )
 )) with
   | HxRuntime.Hx_return_void -> ())
 
-let nearestExistingDirectory = fun (path : string) -> (let cursor = ref (let __call_arg_0_249 = path in absolute __call_arg_0_249) in (
-  ignore (while not (HxFileSystem.exists (!cursor : string)) do ignore (let parent = let __call_arg_0_250 = !cursor in normalizedParent __call_arg_0_250 in (
-    ignore (if let __string_eq_left_251 = parent in let __string_eq_right_252 = !cursor in HxString.equals __string_eq_left_251 __string_eq_right_252 then HxType.hx_throw_typed_rtti (Obj.repr ("compiler output path has no existing directory ancestor: " ^ HxString.toStdString path)) ["Dynamic"] else ());
-    let __assign_253 = parent in (
-      cursor := __assign_253;
-      __assign_253
+let nearestExistingDirectory = fun (path : string) -> (let cursor = ref (let __call_arg_0_250 = path in absolute __call_arg_0_250) in (
+  ignore (while not (HxFileSystem.exists (!cursor : string)) do ignore (let parent = let __call_arg_0_251 = !cursor in normalizedParent __call_arg_0_251 in (
+    ignore (if let __string_eq_left_252 = parent in let __string_eq_right_253 = !cursor in HxString.equals __string_eq_left_252 __string_eq_right_253 then HxType.hx_throw_typed_rtti (Obj.repr ("compiler output path has no existing directory ancestor: " ^ HxString.toStdString path)) ["Dynamic"] else ());
+    let __assign_254 = parent in (
+      cursor := __assign_254;
+      __assign_254
     )
   )) done);
   ignore (if not (HxFileSystem.isDirectory (!cursor : string)) then HxType.hx_throw_typed_rtti (Obj.repr ("compiler output ancestor is not a directory: " ^ HxString.toStdString (!cursor))) ["Dynamic"] else ());
   !cursor
 ) : string)
 
-let isWindowsDriveRoot = fun (path : string) -> ((let __string_receiver_273 = path in HxString.length __string_receiver_273) = 3 && (let __string_eq_left_274 = let __string_receiver_276 = path in let __string_argument_0_277 = 1 in HxString.charAt __string_receiver_276 __string_argument_0_277 in let __string_eq_right_275 = ":" in HxString.equals __string_eq_left_274 __string_eq_right_275) && (let __string_eq_left_278 = let __string_receiver_280 = path in let __string_argument_0_281 = 2 in HxString.charAt __string_receiver_280 __string_argument_0_281 in let __string_eq_right_279 = "/" in HxString.equals __string_eq_left_278 __string_eq_right_279) : bool)
+let isWindowsDriveRoot = fun (path : string) -> ((let __string_receiver_274 = path in HxString.length __string_receiver_274) = 3 && (let __string_eq_left_275 = let __string_receiver_277 = path in let __string_argument_0_278 = 1 in HxString.charAt __string_receiver_277 __string_argument_0_278 in let __string_eq_right_276 = ":" in HxString.equals __string_eq_left_275 __string_eq_right_276) && (let __string_eq_left_279 = let __string_receiver_281 = path in let __string_argument_0_282 = 2 in HxString.charAt __string_receiver_281 __string_argument_0_282 in let __string_eq_right_280 = "/" in HxString.equals __string_eq_left_279 __string_eq_right_280) : bool)
 
-let comparisonPath = fun (path : string) -> (let normalized = ref (let __call_arg_0_260 = let __call_arg_0_261 = path in absolute __call_arg_0_261 in let __call_arg_1_262 = "\\" in let __call_arg_2_263 = "/" in StringTools.replace __call_arg_0_260 __call_arg_1_262 __call_arg_2_263 : string) in (
-  ignore (while (let __string_receiver_264 = !normalized in HxString.length __string_receiver_264) > 1 && not (let __call_arg_0_265 = !normalized in isWindowsDriveRoot __call_arg_0_265) && (let __call_arg_0_266 = !normalized in let __call_arg_1_267 = "/" in StringTools.endsWith __call_arg_0_266 __call_arg_1_267) do ignore (let __assign_268 = (let __string_receiver_269 = !normalized in let __string_argument_0_270 = 0 in let __string_argument_1_271 = HxInt.sub (let __string_receiver_272 = !normalized in HxString.length __string_receiver_272) 1 in HxString.substr __string_receiver_269 __string_argument_0_270 __string_argument_1_271 : string) in (
-    normalized := __assign_268;
-    __assign_268
+let comparisonPath = fun (path : string) -> (let normalized = ref (let __call_arg_0_261 = let __call_arg_0_262 = path in absolute __call_arg_0_262 in let __call_arg_1_263 = "\\" in let __call_arg_2_264 = "/" in StringTools.replace __call_arg_0_261 __call_arg_1_263 __call_arg_2_264 : string) in (
+  ignore (while (let __string_receiver_265 = !normalized in HxString.length __string_receiver_265) > 1 && not (let __call_arg_0_266 = !normalized in isWindowsDriveRoot __call_arg_0_266) && (let __call_arg_0_267 = !normalized in let __call_arg_1_268 = "/" in StringTools.endsWith __call_arg_0_267 __call_arg_1_268) do ignore (let __assign_269 = (let __string_receiver_270 = !normalized in let __string_argument_0_271 = 0 in let __string_argument_1_272 = HxInt.sub (let __string_receiver_273 = !normalized in HxString.length __string_receiver_273) 1 in HxString.substr __string_receiver_270 __string_argument_0_271 __string_argument_1_272 : string) in (
+    normalized := __assign_269;
+    __assign_269
   )) done);
   !normalized
 ) : string)
 
-let isWithin = fun (path : string) (parent : string) -> (let childValue = let __call_arg_0_282 = path in comparisonPath __call_arg_0_282 in let parentValue = let __call_arg_0_283 = parent in comparisonPath __call_arg_0_283 in (let __string_eq_left_284 = childValue in let __string_eq_right_285 = parentValue in HxString.equals __string_eq_left_284 __string_eq_right_285) || (let __call_arg_0_286 = childValue in let __call_arg_1_287 = HxString.toStdString parentValue ^ "/" in StringTools.startsWith __call_arg_0_286 __call_arg_1_287) : bool)
+let isWithin = fun (path : string) (parent : string) -> (let childValue = let __call_arg_0_283 = path in comparisonPath __call_arg_0_283 in let parentValue = let __call_arg_0_284 = parent in comparisonPath __call_arg_0_284 in (let __string_eq_left_285 = childValue in let __string_eq_right_286 = parentValue in HxString.equals __string_eq_left_285 __string_eq_right_286) || (let __call_arg_0_287 = childValue in let __call_arg_1_288 = HxString.toStdString parentValue ^ "/" in StringTools.startsWith __call_arg_0_287 __call_arg_1_288) : bool)
 
 let findContainingRoot = fun self (path : string) -> (try let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).directoryRoots) in (
   ignore (while !_g < HxArray.length _g1 do ignore (let root = let __array_read_receiver_119 = _g1 in let __array_read_index_120 = !_g in HxArray.get (Obj.magic __array_read_receiver_119) __array_read_index_120 in (
@@ -201,26 +201,26 @@ let findContainingRoot = fun self (path : string) -> (try let _g = ref 0 in let 
 ) with
   | HxRuntime.Hx_return __ret_125 -> (Obj.obj __ret_125 : Obj.t) : Obj.t)
 
-let relativeTo = fun (path : string) (parent : string) -> (try let childValue = let __call_arg_0_288 = path in comparisonPath __call_arg_0_288 in let parentValue = let __call_arg_0_289 = parent in comparisonPath __call_arg_0_289 in (
-  ignore (if let __string_eq_left_290 = childValue in let __string_eq_right_291 = parentValue in HxString.equals __string_eq_left_290 __string_eq_right_291 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  ignore (if not (let __call_arg_0_292 = childValue in let __call_arg_1_293 = HxString.toStdString parentValue ^ "/" in StringTools.startsWith __call_arg_0_292 __call_arg_1_293) then HxType.hx_throw_typed_rtti (Obj.repr ((("" ^ HxString.toStdString path) ^ " is not inside ") ^ HxString.toStdString parent)) ["Dynamic"] else ());
-  let __string_receiver_294 = childValue in let __string_argument_0_295 = HxInt.add (let __string_receiver_296 = parentValue in HxString.length __string_receiver_296) 1 in HxString.substr __string_receiver_294 __string_argument_0_295 (-1)
+let relativeTo = fun (path : string) (parent : string) -> (try let childValue = let __call_arg_0_289 = path in comparisonPath __call_arg_0_289 in let parentValue = let __call_arg_0_290 = parent in comparisonPath __call_arg_0_290 in (
+  ignore (if let __string_eq_left_291 = childValue in let __string_eq_right_292 = parentValue in HxString.equals __string_eq_left_291 __string_eq_right_292 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  ignore (if not (let __call_arg_0_293 = childValue in let __call_arg_1_294 = HxString.toStdString parentValue ^ "/" in StringTools.startsWith __call_arg_0_293 __call_arg_1_294) then HxType.hx_throw_typed_rtti (Obj.repr ((("" ^ HxString.toStdString path) ^ " is not inside ") ^ HxString.toStdString parent)) ["Dynamic"] else ());
+  let __string_receiver_295 = childValue in let __string_argument_0_296 = HxInt.add (let __string_receiver_297 = parentValue in HxString.length __string_receiver_297) 1 in HxString.substr __string_receiver_295 __string_argument_0_296 (-1)
 ) with
-  | HxRuntime.Hx_return __ret_297 -> (Obj.obj __ret_297 : string) : string)
+  | HxRuntime.Hx_return __ret_298 -> (Obj.obj __ret_298 : string) : string)
 
 let appendRelative = fun (parent : string) (relative : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if (let __string_receiver_298 = relative in HxString.length __string_receiver_298) = 0 then let __assign_299 = (parent : string) in (
-    tempResult := __assign_299;
-    __assign_299
-  ) else let __assign_300 = (Haxe_io_Path.join (Obj.magic (let __represented_array_301 = HxArray.create () in let __represented_array_element_0_302 = parent in (
-    ignore (HxArray.push __represented_array_301 __represented_array_element_0_302);
-    let __represented_array_element_1_303 = relative in (
-      ignore (HxArray.push __represented_array_301 __represented_array_element_1_303);
-      __represented_array_301
-    )
-  ))) : string) in (
+  ignore (if (let __string_receiver_299 = relative in HxString.length __string_receiver_299) = 0 then let __assign_300 = (parent : string) in (
     tempResult := __assign_300;
     __assign_300
+  ) else let __assign_301 = (Haxe_io_Path.join (Obj.magic (let __represented_array_302 = HxArray.create () in let __represented_array_element_0_303 = parent in (
+    ignore (HxArray.push __represented_array_302 __represented_array_element_0_303);
+    let __represented_array_element_1_304 = relative in (
+      ignore (HxArray.push __represented_array_302 __represented_array_element_1_304);
+      __represented_array_302
+    )
+  ))) : string) in (
+    tempResult := __assign_301;
+    __assign_301
   ));
   !tempResult
 ) : string)
@@ -274,43 +274,43 @@ let mapFile = fun self (finalPath : string) -> (try let root = findContainingRoo
   | HxRuntime.Hx_return __ret_118 -> (Obj.obj __ret_118 : string) : string)
 
 let comparePathNames = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_313 = -1 in (
-    tempResult := __assign_313;
-    __assign_313
-  ) else if left > right then let __assign_314 = 1 in (
+  ignore (if left < right then let __assign_314 = -1 in (
     tempResult := __assign_314;
     __assign_314
-  ) else let __assign_315 = 0 in (
+  ) else if left > right then let __assign_315 = 1 in (
     tempResult := __assign_315;
     __assign_315
+  ) else let __assign_316 = 0 in (
+    tempResult := __assign_316;
+    __assign_316
   ));
   !tempResult
 ) : int)
 
-let compareShortestPathFirst = fun (left : string) (right : string) -> (try let leftValue = let __call_arg_0_304 = left in comparisonPath __call_arg_0_304 in let rightValue = let __call_arg_0_305 = right in comparisonPath __call_arg_0_305 in (
-  ignore (if (let __string_receiver_306 = leftValue in HxString.length __string_receiver_306) <> (let __string_receiver_307 = rightValue in HxString.length __string_receiver_307) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxInt.sub (let __string_receiver_308 = leftValue in HxString.length __string_receiver_308) (let __string_receiver_309 = rightValue in HxString.length __string_receiver_309)))) else ());
-  let __call_arg_0_310 = leftValue in let __call_arg_1_311 = rightValue in comparePathNames __call_arg_0_310 __call_arg_1_311
+let compareShortestPathFirst = fun (left : string) (right : string) -> (try let leftValue = let __call_arg_0_305 = left in comparisonPath __call_arg_0_305 in let rightValue = let __call_arg_0_306 = right in comparisonPath __call_arg_0_306 in (
+  ignore (if (let __string_receiver_307 = leftValue in HxString.length __string_receiver_307) <> (let __string_receiver_308 = rightValue in HxString.length __string_receiver_308) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxInt.sub (let __string_receiver_309 = leftValue in HxString.length __string_receiver_309) (let __string_receiver_310 = rightValue in HxString.length __string_receiver_310)))) else ());
+  let __call_arg_0_311 = leftValue in let __call_arg_1_312 = rightValue in comparePathNames __call_arg_0_311 __call_arg_1_312
 ) with
-  | HxRuntime.Hx_return __ret_312 -> (Obj.obj __ret_312 : int) : int)
+  | HxRuntime.Hx_return __ret_313 -> (Obj.obj __ret_313 : int) : int)
 
-let pathToken = fun (value : string) -> (let out = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_316 = value in HxString.length __string_receiver_316 in (
-  ignore (while !_g < _g1 do ignore (let index = let __old_317 = !_g in let __new_318 = HxInt.add __old_317 1 in (
-    ignore (_g := __new_318);
-    __old_317
-  ) in let code = let __string_receiver_319 = value in let __string_argument_0_320 = index in HxString.charCodeAt __string_receiver_319 __string_argument_0_320 in let tempNumber = ref (0 : int) in (
-    ignore (if (let __nullable_321 = code in let __nullable_322 = 48 in if __nullable_321 == HxRuntime.hx_null then false else Obj.obj __nullable_321 >= __nullable_322) && (let __nullable_323 = code in let __nullable_324 = 57 in if __nullable_323 == HxRuntime.hx_null then false else Obj.obj __nullable_323 <= __nullable_324) || (let __nullable_325 = code in let __nullable_326 = 65 in if __nullable_325 == HxRuntime.hx_null then false else Obj.obj __nullable_325 >= __nullable_326) && (let __nullable_327 = code in let __nullable_328 = 90 in if __nullable_327 == HxRuntime.hx_null then false else Obj.obj __nullable_327 <= __nullable_328) || (let __nullable_329 = code in let __nullable_330 = 97 in if __nullable_329 == HxRuntime.hx_null then false else Obj.obj __nullable_329 >= __nullable_330) && (let __nullable_331 = code in let __nullable_332 = 122 in if __nullable_331 == HxRuntime.hx_null then false else Obj.obj __nullable_331 <= __nullable_332) then let __assign_333 = let __nullable_int_334 = code in if __nullable_int_334 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_334 in (
-      tempNumber := __assign_333;
-      __assign_333
-    ) else let __assign_335 = 95 in (
-      tempNumber := __assign_335;
-      __assign_335
+let pathToken = fun (value : string) -> (let out = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_317 = value in HxString.length __string_receiver_317 in (
+  ignore (while !_g < _g1 do ignore (let index = let __old_318 = !_g in let __new_319 = HxInt.add __old_318 1 in (
+    ignore (_g := __new_319);
+    __old_318
+  ) in let code = let __string_receiver_320 = value in let __string_argument_0_321 = index in HxString.charCodeAt __string_receiver_320 __string_argument_0_321 in let tempNumber = ref (0 : int) in (
+    ignore (if (let __nullable_322 = code in let __nullable_323 = 48 in if __nullable_322 == HxRuntime.hx_null then false else Obj.obj __nullable_322 >= __nullable_323) && (let __nullable_324 = code in let __nullable_325 = 57 in if __nullable_324 == HxRuntime.hx_null then false else Obj.obj __nullable_324 <= __nullable_325) || (let __nullable_326 = code in let __nullable_327 = 65 in if __nullable_326 == HxRuntime.hx_null then false else Obj.obj __nullable_326 >= __nullable_327) && (let __nullable_328 = code in let __nullable_329 = 90 in if __nullable_328 == HxRuntime.hx_null then false else Obj.obj __nullable_328 <= __nullable_329) || (let __nullable_330 = code in let __nullable_331 = 97 in if __nullable_330 == HxRuntime.hx_null then false else Obj.obj __nullable_330 >= __nullable_331) && (let __nullable_332 = code in let __nullable_333 = 122 in if __nullable_332 == HxRuntime.hx_null then false else Obj.obj __nullable_332 <= __nullable_333) then let __assign_334 = let __nullable_int_335 = code in if __nullable_int_335 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_335 in (
+      tempNumber := __assign_334;
+      __assign_334
+    ) else let __assign_336 = 95 in (
+      tempNumber := __assign_336;
+      __assign_336
     ));
     StringBuf.addChar (Obj.magic out) (!tempNumber)
   )) done);
   StringBuf.toString (Obj.magic out) ()
 ) : string)
 
-let hx_PROCESS_TOKEN = (let __call_arg_0_336 = let __string_part_337 = HxString.toStdString (HxRuntime.float_toStdString (Date.getTime (Obj.magic (Date.now ())) ())) in let __string_part_338 = "-" in let __string_part_339 = HxString.toStdString (HxRuntime.float_toStdString (HxSys.time ())) in (__string_part_337 ^ __string_part_338) ^ __string_part_339 in pathToken __call_arg_0_336 : string)
+let hx_PROCESS_TOKEN = (let __call_arg_0_337 = let __string_part_338 = HxString.toStdString (HxRuntime.float_toStdString (Date.getTime (Obj.magic (Date.now ())) ())) in let __string_part_339 = "-" in let __string_part_340 = HxString.toStdString (HxRuntime.float_toStdString (HxSys.time ())) in (__string_part_338 ^ __string_part_339) ^ __string_part_340 in pathToken __call_arg_0_337 : string)
 
 let createStagingPath = fun self (preferredParent : string) (index : int) -> let stagingParent = let __call_arg_0_130 = preferredParent in nearestExistingDirectory __call_arg_0_130 in let stagedPath = (Haxe_io_Path.join (Obj.magic (let __represented_array_131 = HxArray.create () in let __represented_array_element_0_132 = stagingParent in (
   ignore (HxArray.push __represented_array_131 __represented_array_element_0_132);
@@ -555,7 +555,7 @@ let publish = fun self () -> ignore (ignore ((
         ignore (if HxArray.length rollbackProblems = 0 then let __assign_66 = "" in (
           tempString := __assign_66;
           __assign_66
-        ) else let __assign_67 = let __string_part_68 = "; rollback: " in let __string_part_69 = HxString.toStdString (HxArray.join rollbackProblems "; " (fun x -> x)) in __string_part_68 ^ __string_part_69 in (
+        ) else let __assign_67 = let __string_part_68 = "; rollback: " in let __string_part_69 = HxString.toStdString (HxArray.join rollbackProblems "; " (HxString.toStdString)) in __string_part_68 ^ __string_part_69 in (
           tempString := __assign_67;
           __assign_67
         ));

@@ -57,7 +57,7 @@ let traceCallSig = fun modName fnName args required fixed hasRest needsReceiver 
           tempString3 := __assign_26;
           __assign_26
         ));
-        let __obj_42 = Sys_io_Stdio.stderr () in (Obj.magic __obj_42 : Haxe_io_Output.t).writeString (Obj.magic __obj_42) (let __string_part_27 = "callsig " in let __string_part_28 = HxString.toStdString modName in let __string_part_29 = "." in let __string_part_30 = HxString.toStdString fnName in let __string_part_31 = " required=" in let __string_part_32 = string_of_int required in let __string_part_33 = " fixed=" in let __string_part_34 = string_of_int fixed in let __string_part_35 = " hasRest=" in let __string_part_36 = HxString.toStdString (!tempString2) in let __string_part_37 = " needsReceiver=" in let __string_part_38 = HxString.toStdString (!tempString3) in let __string_part_39 = " args=[" in let __string_part_40 = HxString.toStdString (HxArray.join parts "," (fun x -> x)) in let __string_part_41 = "]\n" in (((((((((((((__string_part_27 ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41 : string) (Obj.magic (HxRuntime.hx_null))
+        let __obj_42 = Sys_io_Stdio.stderr () in (Obj.magic __obj_42 : Haxe_io_Output.t).writeString (Obj.magic __obj_42) (let __string_part_27 = "callsig " in let __string_part_28 = HxString.toStdString modName in let __string_part_29 = "." in let __string_part_30 = HxString.toStdString fnName in let __string_part_31 = " required=" in let __string_part_32 = string_of_int required in let __string_part_33 = " fixed=" in let __string_part_34 = string_of_int fixed in let __string_part_35 = " hasRest=" in let __string_part_36 = HxString.toStdString (!tempString2) in let __string_part_37 = " needsReceiver=" in let __string_part_38 = HxString.toStdString (!tempString3) in let __string_part_39 = " args=[" in let __string_part_40 = HxString.toStdString (HxArray.join parts "," (HxString.toStdString)) in let __string_part_41 = "]\n" in (((((((((((((__string_part_27 ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41 : string) (Obj.magic (HxRuntime.hx_null))
       )
     )
   )) with
@@ -414,7 +414,7 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
                         ignore (if metadata == Obj.magic (HxRuntime.hx_null) then let __assign_132 = ("" : string) in (
                           tempString3 := __assign_132;
                           __assign_132
-                        ) else let __assign_133 = (HxArray.join metadata "|" (fun x -> Std.string (Obj.repr x)) : string) in (
+                        ) else let __assign_133 = (HxArray.join metadata "|" (HxString.toStdString) : string) in (
                           tempString3 := __assign_133;
                           __assign_133
                         ));

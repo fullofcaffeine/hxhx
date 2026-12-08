@@ -197,7 +197,7 @@ let buildNekoPath = fun entries previous -> let sep = nekoPathSeparator () in le
     ));
     if (let __string_receiver_277 = part in HxString.length __string_receiver_277) > 0 && (let __array_receiver_278 = Obj.magic parts in let __array_arg_0_279 = (part : string) in HxArray.indexOf_default __array_receiver_278 __array_arg_0_279) = -1 then ignore (let __array_receiver_280 = Obj.magic parts in let __array_arg_0_281 = (part : string) in HxArray.push __array_receiver_280 __array_arg_0_281) else ()
   )) done) else ());
-  HxArray.join parts sep (fun x -> x)
+  HxArray.join parts sep (HxString.toStdString)
 )
 
 let restoreEnv = fun (name : string) (value : string) -> ignore (let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (

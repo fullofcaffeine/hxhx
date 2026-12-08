@@ -229,7 +229,7 @@ let compare = fun previous current -> (
               ignore (if HxArray.length changedNames = 0 then let __assign_54 = ("<selection>" : string) in (
                 tempString2 := __assign_54;
                 __assign_54
-              ) else let __assign_55 = (HxArray.join changedNames "," (fun x -> x) : string) in (
+              ) else let __assign_55 = (HxArray.join changedNames "," (HxString.toStdString) : string) in (
                 tempString2 := __assign_55;
                 __assign_55
               ));
@@ -310,7 +310,7 @@ let compare = fun previous current -> (
           ignore (_g := __new_83);
           __new_83
         ));
-        mark ((Obj.magic hx_module : CompilerTypedModuleRevision.t).modulePath : string) 0 (Obj.magic (let __represented_array_84 = HxArray.create () in let __represented_array_element_0_85 = let __string_part_86 = "program-configuration-changed:" in let __string_part_87 = HxString.toStdString (HxArray.join programConfigurationChanges "," (fun x -> x)) in __string_part_86 ^ __string_part_87 in (
+        mark ((Obj.magic hx_module : CompilerTypedModuleRevision.t).modulePath : string) 0 (Obj.magic (let __represented_array_84 = HxArray.create () in let __represented_array_element_0_85 = let __string_part_86 = "program-configuration-changed:" in let __string_part_87 = HxString.toStdString (HxArray.join programConfigurationChanges "," (HxString.toStdString)) in __string_part_86 ^ __string_part_87 in (
           ignore (HxArray.push __represented_array_84 __represented_array_element_0_85);
           __represented_array_84
         ))) (Obj.magic strengthByModule) (Obj.magic reasonByModule) (Obj.magic queue)
