@@ -17,50 +17,50 @@ let create = fun services2 -> let self = ({ __hx_type = HxType.instance_marker "
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppKnownStdlibSignatures"; services = Obj.magic HxRuntime.hx_null } : t)
 
 let preludeMethodReturnType = fun self (className : string) (methodName : string) -> (try let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if className == HxString.hx_null_string then let __assign_236 = ("" : string) in (
-    tempString := __assign_236;
-    __assign_236
-  ) else let __assign_237 = (className : string) in (
-    tempString := __assign_237;
-    __assign_237
+  ignore (if className == HxString.hx_null_string then let __assign_431 = ("" : string) in (
+    tempString := __assign_431;
+    __assign_431
+  ) else let __assign_432 = (className : string) in (
+    tempString := __assign_432;
+    __assign_432
   ));
-  let owner = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) (!tempString : string) : string) : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if methodName == HxString.hx_null_string then let __assign_238 = ("" : string) in (
-      tempString1 := __assign_238;
-      __assign_238
-    ) else let __assign_239 = (methodName : string) in (
-      tempString1 := __assign_239;
-      __assign_239
+  let owner = (let __typed_function_436 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) in let __typed_argument_437 = (let __typed_function_433 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) in let __typed_argument_434 = (!tempString : string) in (let __callable_raw_435 = Obj.repr __typed_function_433 in if Obj.is_block __callable_raw_435 && (Obj.tag __callable_raw_435 = Obj.closure_tag || Obj.tag __callable_raw_435 = Obj.infix_tag) then __typed_function_433 else invalid_arg "Cannot call null") __typed_argument_434 : string) in (let __callable_raw_438 = Obj.repr __typed_function_436 in if Obj.is_block __callable_raw_438 && (Obj.tag __callable_raw_438 = Obj.closure_tag || Obj.tag __callable_raw_438 = Obj.infix_tag) then __typed_function_436 else invalid_arg "Cannot call null") __typed_argument_437 : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
+    ignore (if methodName == HxString.hx_null_string then let __assign_439 = ("" : string) in (
+      tempString1 := __assign_439;
+      __assign_439
+    ) else let __assign_440 = (methodName : string) in (
+      tempString1 := __assign_440;
+      __assign_440
     ));
-    let hx_method = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) (!tempString1 : string) : string) in (
-      ignore (if (let __string_eq_left_240 = owner in let __string_eq_right_241 = "Timer" in HxString.equals __string_eq_left_240 __string_eq_right_241) && (let __string_eq_left_242 = hx_method in let __string_eq_right_243 = "stamp" in HxString.equals __string_eq_left_242 __string_eq_right_243) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "double")) else ());
-      ignore (if (let __string_eq_left_244 = owner in let __string_eq_right_245 = "Timer" in HxString.equals __string_eq_left_244 __string_eq_right_245) && (let __string_eq_left_246 = hx_method in let __string_eq_right_247 = "delay" in HxString.equals __string_eq_left_246 __string_eq_right_247) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "std::shared_ptr<Timer>")) else ());
-      ignore (if (let __string_eq_left_248 = owner in let __string_eq_right_249 = "Timer" in HxString.equals __string_eq_left_248 __string_eq_right_249) && (let __string_eq_left_250 = hx_method in let __string_eq_right_251 = "stop" in HxString.equals __string_eq_left_250 __string_eq_right_251) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
-      ignore (if (let __string_eq_left_252 = owner in let __string_eq_right_253 = "Http" in HxString.equals __string_eq_left_252 __string_eq_right_253) && ((let __string_eq_left_254 = hx_method in let __string_eq_right_255 = "setPostData" in HxString.equals __string_eq_left_254 __string_eq_right_255) || (let __string_eq_left_256 = hx_method in let __string_eq_right_257 = "setPostBytes" in HxString.equals __string_eq_left_256 __string_eq_right_257) || (let __string_eq_left_258 = hx_method in let __string_eq_right_259 = "request" in HxString.equals __string_eq_left_258 __string_eq_right_259)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
-      ignore (if (let __string_eq_left_260 = owner in let __string_eq_right_261 = "Lock" in HxString.equals __string_eq_left_260 __string_eq_right_261) && ((let __string_eq_left_262 = hx_method in let __string_eq_right_263 = "acquire" in HxString.equals __string_eq_left_262 __string_eq_right_263) || (let __string_eq_left_264 = hx_method in let __string_eq_right_265 = "release" in HxString.equals __string_eq_left_264 __string_eq_right_265)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
-      ignore (if (let __string_eq_left_266 = owner in let __string_eq_right_267 = "Lock" in HxString.equals __string_eq_left_266 __string_eq_right_267) && (let __string_eq_left_268 = hx_method in let __string_eq_right_269 = "wait" in HxString.equals __string_eq_left_268 __string_eq_right_269) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
-      ignore (if (let __string_eq_left_270 = owner in let __string_eq_right_271 = "Mutex" in HxString.equals __string_eq_left_270 __string_eq_right_271) && ((let __string_eq_left_272 = hx_method in let __string_eq_right_273 = "acquire" in HxString.equals __string_eq_left_272 __string_eq_right_273) || (let __string_eq_left_274 = hx_method in let __string_eq_right_275 = "release" in HxString.equals __string_eq_left_274 __string_eq_right_275)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
-      ignore (if (let __string_eq_left_276 = owner in let __string_eq_right_277 = "Mutex" in HxString.equals __string_eq_left_276 __string_eq_right_277) && (let __string_eq_left_278 = hx_method in let __string_eq_right_279 = "tryAcquire" in HxString.equals __string_eq_left_278 __string_eq_right_279) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
-      ignore (if (let __string_eq_left_280 = owner in let __string_eq_right_281 = "MainLoop" in HxString.equals __string_eq_left_280 __string_eq_right_281) && (let __string_eq_left_282 = hx_method in let __string_eq_right_283 = "add" in HxString.equals __string_eq_left_282 __string_eq_right_283) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "std::shared_ptr<MainEvent>")) else ());
-      ignore (if (let __string_eq_left_284 = owner in let __string_eq_right_285 = "MainLoop" in HxString.equals __string_eq_left_284 __string_eq_right_285) && (let __string_eq_left_286 = hx_method in let __string_eq_right_287 = "hasEvents" in HxString.equals __string_eq_left_286 __string_eq_right_287) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
-      ignore (if (let __string_eq_left_288 = owner in let __string_eq_right_289 = "MainLoop" in HxString.equals __string_eq_left_288 __string_eq_right_289) && (let __string_eq_left_290 = hx_method in let __string_eq_right_291 = "tick" in HxString.equals __string_eq_left_290 __string_eq_right_291) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "double")) else ());
-      ignore (if (let __string_eq_left_292 = owner in let __string_eq_right_293 = "MainLoop" in HxString.equals __string_eq_left_292 __string_eq_right_293) && (let __string_eq_left_294 = hx_method in let __string_eq_right_295 = "sortEvents" in HxString.equals __string_eq_left_294 __string_eq_right_295) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
-      ignore (if (let __string_eq_left_296 = owner in let __string_eq_right_297 = "MainEvent" in HxString.equals __string_eq_left_296 __string_eq_right_297) && ((let __string_eq_left_298 = hx_method in let __string_eq_right_299 = "delay" in HxString.equals __string_eq_left_298 __string_eq_right_299) || (let __string_eq_left_300 = hx_method in let __string_eq_right_301 = "stop" in HxString.equals __string_eq_left_300 __string_eq_right_301) || (let __string_eq_left_302 = hx_method in let __string_eq_right_303 = "wakeup" in HxString.equals __string_eq_left_302 __string_eq_right_303)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
-      ignore (if (let __string_eq_left_304 = owner in let __string_eq_right_305 = "EntryPoint" in HxString.equals __string_eq_left_304 __string_eq_right_305) && ((let __string_eq_left_306 = hx_method in let __string_eq_right_307 = "wakeup" in HxString.equals __string_eq_left_306 __string_eq_right_307) || (let __string_eq_left_308 = hx_method in let __string_eq_right_309 = "runInMainThread" in HxString.equals __string_eq_left_308 __string_eq_right_309) || (let __string_eq_left_310 = hx_method in let __string_eq_right_311 = "addThread" in HxString.equals __string_eq_left_310 __string_eq_right_311)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
-      ignore (if (let __string_eq_left_312 = owner in let __string_eq_right_313 = "EntryPoint" in HxString.equals __string_eq_left_312 __string_eq_right_313) && (let __string_eq_left_314 = hx_method in let __string_eq_right_315 = "processEvents" in HxString.equals __string_eq_left_314 __string_eq_right_315) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "double")) else ());
+    let hx_method = (let __typed_function_441 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) in let __typed_argument_442 = (!tempString1 : string) in (let __callable_raw_443 = Obj.repr __typed_function_441 in if Obj.is_block __callable_raw_443 && (Obj.tag __callable_raw_443 = Obj.closure_tag || Obj.tag __callable_raw_443 = Obj.infix_tag) then __typed_function_441 else invalid_arg "Cannot call null") __typed_argument_442 : string) in (
+      ignore (if (let __string_eq_left_444 = owner in let __string_eq_right_445 = "Timer" in HxString.equals __string_eq_left_444 __string_eq_right_445) && (let __string_eq_left_446 = hx_method in let __string_eq_right_447 = "stamp" in HxString.equals __string_eq_left_446 __string_eq_right_447) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "double")) else ());
+      ignore (if (let __string_eq_left_448 = owner in let __string_eq_right_449 = "Timer" in HxString.equals __string_eq_left_448 __string_eq_right_449) && (let __string_eq_left_450 = hx_method in let __string_eq_right_451 = "delay" in HxString.equals __string_eq_left_450 __string_eq_right_451) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "std::shared_ptr<Timer>")) else ());
+      ignore (if (let __string_eq_left_452 = owner in let __string_eq_right_453 = "Timer" in HxString.equals __string_eq_left_452 __string_eq_right_453) && (let __string_eq_left_454 = hx_method in let __string_eq_right_455 = "stop" in HxString.equals __string_eq_left_454 __string_eq_right_455) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
+      ignore (if (let __string_eq_left_456 = owner in let __string_eq_right_457 = "Http" in HxString.equals __string_eq_left_456 __string_eq_right_457) && ((let __string_eq_left_458 = hx_method in let __string_eq_right_459 = "setPostData" in HxString.equals __string_eq_left_458 __string_eq_right_459) || (let __string_eq_left_460 = hx_method in let __string_eq_right_461 = "setPostBytes" in HxString.equals __string_eq_left_460 __string_eq_right_461) || (let __string_eq_left_462 = hx_method in let __string_eq_right_463 = "request" in HxString.equals __string_eq_left_462 __string_eq_right_463)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
+      ignore (if (let __string_eq_left_464 = owner in let __string_eq_right_465 = "Lock" in HxString.equals __string_eq_left_464 __string_eq_right_465) && ((let __string_eq_left_466 = hx_method in let __string_eq_right_467 = "acquire" in HxString.equals __string_eq_left_466 __string_eq_right_467) || (let __string_eq_left_468 = hx_method in let __string_eq_right_469 = "release" in HxString.equals __string_eq_left_468 __string_eq_right_469)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
+      ignore (if (let __string_eq_left_470 = owner in let __string_eq_right_471 = "Lock" in HxString.equals __string_eq_left_470 __string_eq_right_471) && (let __string_eq_left_472 = hx_method in let __string_eq_right_473 = "wait" in HxString.equals __string_eq_left_472 __string_eq_right_473) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
+      ignore (if (let __string_eq_left_474 = owner in let __string_eq_right_475 = "Mutex" in HxString.equals __string_eq_left_474 __string_eq_right_475) && ((let __string_eq_left_476 = hx_method in let __string_eq_right_477 = "acquire" in HxString.equals __string_eq_left_476 __string_eq_right_477) || (let __string_eq_left_478 = hx_method in let __string_eq_right_479 = "release" in HxString.equals __string_eq_left_478 __string_eq_right_479)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
+      ignore (if (let __string_eq_left_480 = owner in let __string_eq_right_481 = "Mutex" in HxString.equals __string_eq_left_480 __string_eq_right_481) && (let __string_eq_left_482 = hx_method in let __string_eq_right_483 = "tryAcquire" in HxString.equals __string_eq_left_482 __string_eq_right_483) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
+      ignore (if (let __string_eq_left_484 = owner in let __string_eq_right_485 = "MainLoop" in HxString.equals __string_eq_left_484 __string_eq_right_485) && (let __string_eq_left_486 = hx_method in let __string_eq_right_487 = "add" in HxString.equals __string_eq_left_486 __string_eq_right_487) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "std::shared_ptr<MainEvent>")) else ());
+      ignore (if (let __string_eq_left_488 = owner in let __string_eq_right_489 = "MainLoop" in HxString.equals __string_eq_left_488 __string_eq_right_489) && (let __string_eq_left_490 = hx_method in let __string_eq_right_491 = "hasEvents" in HxString.equals __string_eq_left_490 __string_eq_right_491) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
+      ignore (if (let __string_eq_left_492 = owner in let __string_eq_right_493 = "MainLoop" in HxString.equals __string_eq_left_492 __string_eq_right_493) && (let __string_eq_left_494 = hx_method in let __string_eq_right_495 = "tick" in HxString.equals __string_eq_left_494 __string_eq_right_495) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "double")) else ());
+      ignore (if (let __string_eq_left_496 = owner in let __string_eq_right_497 = "MainLoop" in HxString.equals __string_eq_left_496 __string_eq_right_497) && (let __string_eq_left_498 = hx_method in let __string_eq_right_499 = "sortEvents" in HxString.equals __string_eq_left_498 __string_eq_right_499) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
+      ignore (if (let __string_eq_left_500 = owner in let __string_eq_right_501 = "MainEvent" in HxString.equals __string_eq_left_500 __string_eq_right_501) && ((let __string_eq_left_502 = hx_method in let __string_eq_right_503 = "delay" in HxString.equals __string_eq_left_502 __string_eq_right_503) || (let __string_eq_left_504 = hx_method in let __string_eq_right_505 = "stop" in HxString.equals __string_eq_left_504 __string_eq_right_505) || (let __string_eq_left_506 = hx_method in let __string_eq_right_507 = "wakeup" in HxString.equals __string_eq_left_506 __string_eq_right_507)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
+      ignore (if (let __string_eq_left_508 = owner in let __string_eq_right_509 = "EntryPoint" in HxString.equals __string_eq_left_508 __string_eq_right_509) && ((let __string_eq_left_510 = hx_method in let __string_eq_right_511 = "wakeup" in HxString.equals __string_eq_left_510 __string_eq_right_511) || (let __string_eq_left_512 = hx_method in let __string_eq_right_513 = "runInMainThread" in HxString.equals __string_eq_left_512 __string_eq_right_513) || (let __string_eq_left_514 = hx_method in let __string_eq_right_515 = "addThread" in HxString.equals __string_eq_left_514 __string_eq_right_515)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "void")) else ());
+      ignore (if (let __string_eq_left_516 = owner in let __string_eq_right_517 = "EntryPoint" in HxString.equals __string_eq_left_516 __string_eq_right_517) && (let __string_eq_left_518 = hx_method in let __string_eq_right_519 = "processEvents" in HxString.equals __string_eq_left_518 __string_eq_right_519) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "double")) else ());
       ""
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_316 -> (Obj.obj __ret_316 : string) : string)
+  | HxRuntime.Hx_return __ret_520 -> (Obj.obj __ret_520 : string) : string)
 
-let concreteClassReferenceCppType = fun self (typeHint : string) (scope : Obj.t) (classLookup : Obj.t) -> let lookup = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "lookupForScope") : _ -> _ -> _) scope classLookup in let cls = Obj.magic ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "lookupClassForTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope lookup) in let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if cls == Obj.magic (HxRuntime.hx_null) then let __assign_317 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) (typeHint : string) : string) : string) in (
-    tempString := __assign_317;
-    __assign_317
-  ) else let __assign_318 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "renderedClassName") : _ -> _ -> _) (Obj.magic cls) lookup : string) in (
-    tempString := __assign_318;
-    __assign_318
+let concreteClassReferenceCppType = fun self (typeHint : string) (scope : Obj.t) (classLookup : Obj.t) -> let lookup = let __typed_function_521 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "lookupForScope") : _ -> _ -> _) in let __typed_argument_522 = scope in let __typed_argument_523 = classLookup in (let __callable_raw_524 = Obj.repr __typed_function_521 in if Obj.is_block __callable_raw_524 && (Obj.tag __callable_raw_524 = Obj.closure_tag || Obj.tag __callable_raw_524 = Obj.infix_tag) then __typed_function_521 else invalid_arg "Cannot call null") __typed_argument_522 __typed_argument_523 in let cls = Obj.magic (let __typed_function_525 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "lookupClassForTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_526 = (typeHint : string) in let __typed_argument_527 = scope in let __typed_argument_528 = lookup in (let __callable_raw_529 = Obj.repr __typed_function_525 in if Obj.is_block __callable_raw_529 && (Obj.tag __callable_raw_529 = Obj.closure_tag || Obj.tag __callable_raw_529 = Obj.infix_tag) then __typed_function_525 else invalid_arg "Cannot call null") __typed_argument_526 __typed_argument_527 __typed_argument_528) in let tempString = ref (HxString.hx_null_string : string) in (
+  ignore (if cls == Obj.magic (HxRuntime.hx_null) then let __assign_530 = (let __typed_function_534 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) in let __typed_argument_535 = (let __typed_function_531 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) in let __typed_argument_532 = (typeHint : string) in (let __callable_raw_533 = Obj.repr __typed_function_531 in if Obj.is_block __callable_raw_533 && (Obj.tag __callable_raw_533 = Obj.closure_tag || Obj.tag __callable_raw_533 = Obj.infix_tag) then __typed_function_531 else invalid_arg "Cannot call null") __typed_argument_532 : string) in (let __callable_raw_536 = Obj.repr __typed_function_534 in if Obj.is_block __callable_raw_536 && (Obj.tag __callable_raw_536 = Obj.closure_tag || Obj.tag __callable_raw_536 = Obj.infix_tag) then __typed_function_534 else invalid_arg "Cannot call null") __typed_argument_535 : string) in (
+    tempString := __assign_530;
+    __assign_530
+  ) else let __assign_537 = (let __typed_function_538 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "renderedClassName") : _ -> _ -> _) in let __typed_argument_539 = Obj.magic cls in let __typed_argument_540 = lookup in (let __callable_raw_541 = Obj.repr __typed_function_538 in if Obj.is_block __callable_raw_541 && (Obj.tag __callable_raw_541 = Obj.closure_tag || Obj.tag __callable_raw_541 = Obj.infix_tag) then __typed_function_538 else invalid_arg "Cannot call null") __typed_argument_539 __typed_argument_540 : string) in (
+    tempString := __assign_537;
+    __assign_537
   ));
   let rendered = (!tempString : string) in ("std::shared_ptr<" ^ HxString.toStdString rendered) ^ ">"
 )
@@ -73,1347 +73,1347 @@ let methodReturnCppType = fun self (className : string) (methodName : string) (t
     tempString := __assign_3;
     __assign_3
   ));
-  let owner = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) (!tempString : string) : string) : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if methodName == HxString.hx_null_string then let __assign_4 = ("" : string) in (
-      tempString1 := __assign_4;
-      __assign_4
-    ) else let __assign_5 = (methodName : string) in (
-      tempString1 := __assign_5;
-      __assign_5
+  let owner = (let __typed_function_7 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) in let __typed_argument_8 = (let __typed_function_4 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) in let __typed_argument_5 = (!tempString : string) in (let __callable_raw_6 = Obj.repr __typed_function_4 in if Obj.is_block __callable_raw_6 && (Obj.tag __callable_raw_6 = Obj.closure_tag || Obj.tag __callable_raw_6 = Obj.infix_tag) then __typed_function_4 else invalid_arg "Cannot call null") __typed_argument_5 : string) in (let __callable_raw_9 = Obj.repr __typed_function_7 in if Obj.is_block __callable_raw_9 && (Obj.tag __callable_raw_9 = Obj.closure_tag || Obj.tag __callable_raw_9 = Obj.infix_tag) then __typed_function_7 else invalid_arg "Cannot call null") __typed_argument_8 : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
+    ignore (if methodName == HxString.hx_null_string then let __assign_10 = ("" : string) in (
+      tempString1 := __assign_10;
+      __assign_10
+    ) else let __assign_11 = (methodName : string) in (
+      tempString1 := __assign_11;
+      __assign_11
     ));
-    let hx_method = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) (!tempString1 : string) : string) in let preludeReturn = (preludeMethodReturnType (Obj.magic self) (owner : string) (hx_method : string) : string) in (
-      ignore (if (let __string_receiver_6 = preludeReturn in HxString.length __string_receiver_6) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr preludeReturn)) else ());
-      ignore (if (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "isStringIteratorHelper") : _ -> _) (owner : string) then ignore ((
-        ignore (if (let __string_eq_left_7 = owner in let __string_eq_right_8 = "StringIteratorUnicode" in HxString.equals __string_eq_left_7 __string_eq_right_8) && (let __string_eq_left_9 = hx_method in let __string_eq_right_10 = "unicodeIterator" in HxString.equals __string_eq_left_9 __string_eq_right_10) || (let __string_eq_left_11 = owner in let __string_eq_right_12 = "StringKeyValueIteratorUnicode" in HxString.equals __string_eq_left_11 __string_eq_right_12) && (let __string_eq_left_13 = hx_method in let __string_eq_right_14 = "unicodeKeyValueIterator" in HxString.equals __string_eq_left_13 __string_eq_right_14) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) (owner : string) scope classLookup))) else ());
-        ignore (if let __string_eq_left_15 = hx_method in let __string_eq_right_16 = "hasNext" in HxString.equals __string_eq_left_15 __string_eq_right_16 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
-        if let __string_eq_left_17 = hx_method in let __string_eq_right_18 = "next" in HxString.equals __string_eq_left_17 __string_eq_right_18 then let tempResult = ref (HxString.hx_null_string : string) in (
-          ignore (if (let __string_eq_left_19 = owner in let __string_eq_right_20 = "StringIterator" in HxString.equals __string_eq_left_19 __string_eq_right_20) || (let __string_eq_left_21 = owner in let __string_eq_right_22 = "StringIteratorUnicode" in HxString.equals __string_eq_left_21 __string_eq_right_22) then let __assign_23 = "int" in (
-            tempResult := __assign_23;
-            __assign_23
-          ) else let __assign_24 = "auto" in (
-            tempResult := __assign_24;
-            __assign_24
+    let hx_method = (let __typed_function_12 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) in let __typed_argument_13 = (!tempString1 : string) in (let __callable_raw_14 = Obj.repr __typed_function_12 in if Obj.is_block __callable_raw_14 && (Obj.tag __callable_raw_14 = Obj.closure_tag || Obj.tag __callable_raw_14 = Obj.infix_tag) then __typed_function_12 else invalid_arg "Cannot call null") __typed_argument_13 : string) in let preludeReturn = (preludeMethodReturnType (Obj.magic self) (owner : string) (hx_method : string) : string) in (
+      ignore (if (let __string_receiver_15 = preludeReturn in HxString.length __string_receiver_15) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr preludeReturn)) else ());
+      ignore (if let __typed_function_16 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "isStringIteratorHelper") : _ -> _) in let __typed_argument_17 = (owner : string) in (let __callable_raw_18 = Obj.repr __typed_function_16 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __typed_function_16 else invalid_arg "Cannot call null") __typed_argument_17 then ignore ((
+        ignore (if (let __string_eq_left_19 = owner in let __string_eq_right_20 = "StringIteratorUnicode" in HxString.equals __string_eq_left_19 __string_eq_right_20) && (let __string_eq_left_21 = hx_method in let __string_eq_right_22 = "unicodeIterator" in HxString.equals __string_eq_left_21 __string_eq_right_22) || (let __string_eq_left_23 = owner in let __string_eq_right_24 = "StringKeyValueIteratorUnicode" in HxString.equals __string_eq_left_23 __string_eq_right_24) && (let __string_eq_left_25 = hx_method in let __string_eq_right_26 = "unicodeKeyValueIterator" in HxString.equals __string_eq_left_25 __string_eq_right_26) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_27 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_28 = (owner : string) in let __typed_argument_29 = scope in let __typed_argument_30 = classLookup in (let __callable_raw_31 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_31 && (Obj.tag __callable_raw_31 = Obj.closure_tag || Obj.tag __callable_raw_31 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28 __typed_argument_29 __typed_argument_30))) else ());
+        ignore (if let __string_eq_left_32 = hx_method in let __string_eq_right_33 = "hasNext" in HxString.equals __string_eq_left_32 __string_eq_right_33 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ());
+        if let __string_eq_left_34 = hx_method in let __string_eq_right_35 = "next" in HxString.equals __string_eq_left_34 __string_eq_right_35 then let tempResult = ref (HxString.hx_null_string : string) in (
+          ignore (if (let __string_eq_left_36 = owner in let __string_eq_right_37 = "StringIterator" in HxString.equals __string_eq_left_36 __string_eq_right_37) || (let __string_eq_left_38 = owner in let __string_eq_right_39 = "StringIteratorUnicode" in HxString.equals __string_eq_left_38 __string_eq_right_39) then let __assign_40 = "int" in (
+            tempResult := __assign_40;
+            __assign_40
+          ) else let __assign_41 = "auto" in (
+            tempResult := __assign_41;
+            __assign_41
           ));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
         ) else ()
       )) else ());
-      ignore (if let __string_eq_left_25 = owner in let __string_eq_right_26 = "BalancedTree" in HxString.equals __string_eq_left_25 __string_eq_right_26 then let treeNode = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("TreeNode<K,V>" : string) scope classLookup : string) in let tempResult1 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_42 = owner in let __string_eq_right_43 = "BalancedTree" in HxString.equals __string_eq_left_42 __string_eq_right_43 then let treeNode = (let __typed_function_44 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_45 = ("TreeNode<K,V>" : string) in let __typed_argument_46 = scope in let __typed_argument_47 = classLookup in (let __callable_raw_48 = Obj.repr __typed_function_44 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __typed_function_44 else invalid_arg "Cannot call null") __typed_argument_45 __typed_argument_46 __typed_argument_47 : string) in let tempResult1 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "balance" | "merge" | "minBinding" | "removeLoop" | "removeMinBinding" | "setLoop" -> let __assign_33 = (treeNode : string) in (
-            tempResult1 := __assign_33;
-            __assign_33
+          | "balance" | "merge" | "minBinding" | "removeLoop" | "removeMinBinding" | "setLoop" -> let __assign_60 = (treeNode : string) in (
+            tempResult1 := __assign_60;
+            __assign_60
           )
-          | "compare" -> let __assign_34 = ("int" : string) in (
-            tempResult1 := __assign_34;
-            __assign_34
+          | "compare" -> let __assign_61 = ("int" : string) in (
+            tempResult1 := __assign_61;
+            __assign_61
           )
           | _ -> let tempString2 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_27 = ("" : string) in (
-              tempString2 := __assign_27;
-              __assign_27
-            ) else let __assign_28 = (typeHint : string) in (
-              tempString2 := __assign_28;
-              __assign_28
+            ignore (if typeHint == HxString.hx_null_string then let __assign_49 = ("" : string) in (
+              tempString2 := __assign_49;
+              __assign_49
+            ) else let __assign_50 = (typeHint : string) in (
+              tempString2 := __assign_50;
+              __assign_50
             ));
-            if (let __string_receiver_29 = let __call_arg_0_30 = !tempString2 in StringTools.trim __call_arg_0_30 in HxString.length __string_receiver_29) > 0 then let __assign_31 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult1 := __assign_31;
-              __assign_31
-            ) else let __assign_32 = ("" : string) in (
-              tempResult1 := __assign_32;
-              __assign_32
+            if (let __string_receiver_51 = let __call_arg_0_52 = !tempString2 in StringTools.trim __call_arg_0_52 in HxString.length __string_receiver_51) > 0 then let __assign_53 = (let __typed_function_54 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_55 = (typeHint : string) in let __typed_argument_56 = scope in let __typed_argument_57 = classLookup in (let __callable_raw_58 = Obj.repr __typed_function_54 in if Obj.is_block __callable_raw_58 && (Obj.tag __callable_raw_58 = Obj.closure_tag || Obj.tag __callable_raw_58 = Obj.infix_tag) then __typed_function_54 else invalid_arg "Cannot call null") __typed_argument_55 __typed_argument_56 __typed_argument_57 : string) in (
+              tempResult1 := __assign_53;
+              __assign_53
+            ) else let __assign_59 = ("" : string) in (
+              tempResult1 := __assign_59;
+              __assign_59
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
       ) else ());
-      ignore (if let __string_eq_left_35 = owner in let __string_eq_right_36 = "Template" in HxString.equals __string_eq_left_35 __string_eq_right_36 then let tempResult2 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_62 = owner in let __string_eq_right_63 = "Template" in HxString.equals __string_eq_left_62 __string_eq_right_63 then let tempResult2 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "parse" | "parseBlock" -> let __assign_43 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("TemplateExpr" : string) scope classLookup : string) in (
-            tempResult2 := __assign_43;
-            __assign_43
+          | "parse" | "parseBlock" -> let __assign_75 = (let __typed_function_76 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_77 = ("TemplateExpr" : string) in let __typed_argument_78 = scope in let __typed_argument_79 = classLookup in (let __callable_raw_80 = Obj.repr __typed_function_76 in if Obj.is_block __callable_raw_80 && (Obj.tag __callable_raw_80 = Obj.closure_tag || Obj.tag __callable_raw_80 = Obj.infix_tag) then __typed_function_76 else invalid_arg "Cannot call null") __typed_argument_77 __typed_argument_78 __typed_argument_79 : string) in (
+            tempResult2 := __assign_75;
+            __assign_75
           )
-          | "parseExpr" -> let __assign_44 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Void->Dynamic" : string) scope classLookup : string) in (
-            tempResult2 := __assign_44;
-            __assign_44
+          | "parseExpr" -> let __assign_81 = (let __typed_function_82 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_83 = ("Void->Dynamic" : string) in let __typed_argument_84 = scope in let __typed_argument_85 = classLookup in (let __callable_raw_86 = Obj.repr __typed_function_82 in if Obj.is_block __callable_raw_86 && (Obj.tag __callable_raw_86 = Obj.closure_tag || Obj.tag __callable_raw_86 = Obj.infix_tag) then __typed_function_82 else invalid_arg "Cannot call null") __typed_argument_83 __typed_argument_84 __typed_argument_85 : string) in (
+            tempResult2 := __assign_81;
+            __assign_81
           )
-          | "parseTokens" -> let __assign_45 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("List<Token>" : string) scope classLookup : string) in (
-            tempResult2 := __assign_45;
-            __assign_45
+          | "parseTokens" -> let __assign_87 = (let __typed_function_88 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_89 = ("List<Token>" : string) in let __typed_argument_90 = scope in let __typed_argument_91 = classLookup in (let __callable_raw_92 = Obj.repr __typed_function_88 in if Obj.is_block __callable_raw_92 && (Obj.tag __callable_raw_92 = Obj.closure_tag || Obj.tag __callable_raw_92 = Obj.infix_tag) then __typed_function_88 else invalid_arg "Cannot call null") __typed_argument_89 __typed_argument_90 __typed_argument_91 : string) in (
+            tempResult2 := __assign_87;
+            __assign_87
           )
           | _ -> let tempString3 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_37 = ("" : string) in (
-              tempString3 := __assign_37;
-              __assign_37
-            ) else let __assign_38 = (typeHint : string) in (
-              tempString3 := __assign_38;
-              __assign_38
+            ignore (if typeHint == HxString.hx_null_string then let __assign_64 = ("" : string) in (
+              tempString3 := __assign_64;
+              __assign_64
+            ) else let __assign_65 = (typeHint : string) in (
+              tempString3 := __assign_65;
+              __assign_65
             ));
-            if (let __string_receiver_39 = let __call_arg_0_40 = !tempString3 in StringTools.trim __call_arg_0_40 in HxString.length __string_receiver_39) > 0 then let __assign_41 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult2 := __assign_41;
-              __assign_41
-            ) else let __assign_42 = ("" : string) in (
-              tempResult2 := __assign_42;
-              __assign_42
+            if (let __string_receiver_66 = let __call_arg_0_67 = !tempString3 in StringTools.trim __call_arg_0_67 in HxString.length __string_receiver_66) > 0 then let __assign_68 = (let __typed_function_69 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_70 = (typeHint : string) in let __typed_argument_71 = scope in let __typed_argument_72 = classLookup in (let __callable_raw_73 = Obj.repr __typed_function_69 in if Obj.is_block __callable_raw_73 && (Obj.tag __callable_raw_73 = Obj.closure_tag || Obj.tag __callable_raw_73 = Obj.infix_tag) then __typed_function_69 else invalid_arg "Cannot call null") __typed_argument_70 __typed_argument_71 __typed_argument_72 : string) in (
+              tempResult2 := __assign_68;
+              __assign_68
+            ) else let __assign_74 = ("" : string) in (
+              tempResult2 := __assign_74;
+              __assign_74
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult2)))
       ) else ());
-      ignore (if let __string_eq_left_46 = owner in let __string_eq_right_47 = "Bytes" in HxString.equals __string_eq_left_46 __string_eq_right_47 then let tempResult3 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_93 = owner in let __string_eq_right_94 = "Bytes" in HxString.equals __string_eq_left_93 __string_eq_right_94 then let tempResult3 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "compare" | "fastGet" | "get" | "getInt32" | "getUInt16" -> let __assign_54 = ("int" : string) in (
-            tempResult3 := __assign_54;
-            __assign_54
+          | "compare" | "fastGet" | "get" | "getInt32" | "getUInt16" -> let __assign_106 = ("int" : string) in (
+            tempResult3 := __assign_106;
+            __assign_106
           )
-          | "getData" -> let __assign_55 = ("std::vector<int>" : string) in (
-            tempResult3 := __assign_55;
-            __assign_55
+          | "getData" -> let __assign_107 = ("std::vector<int>" : string) in (
+            tempResult3 := __assign_107;
+            __assign_107
           )
-          | "getDouble" | "getFloat" -> let __assign_56 = ("double" : string) in (
-            tempResult3 := __assign_56;
-            __assign_56
+          | "getDouble" | "getFloat" -> let __assign_108 = ("double" : string) in (
+            tempResult3 := __assign_108;
+            __assign_108
           )
-          | "getInt64" -> let __assign_57 = ("long long" : string) in (
-            tempResult3 := __assign_57;
-            __assign_57
+          | "getInt64" -> let __assign_109 = ("long long" : string) in (
+            tempResult3 := __assign_109;
+            __assign_109
           )
-          | "alloc" | "ofData" | "ofHex" | "ofString" | "sub" -> let __assign_58 = (concreteClassReferenceCppType (Obj.magic self) ("Bytes" : string) scope classLookup : string) in (
-            tempResult3 := __assign_58;
-            __assign_58
+          | "alloc" | "ofData" | "ofHex" | "ofString" | "sub" -> let __assign_110 = (concreteClassReferenceCppType (Obj.magic self) ("Bytes" : string) scope classLookup : string) in (
+            tempResult3 := __assign_110;
+            __assign_110
           )
-          | "blit" | "fill" | "set" | "setDouble" | "setFloat" | "setInt32" | "setInt64" | "setUInt16" -> let __assign_59 = ("void" : string) in (
-            tempResult3 := __assign_59;
-            __assign_59
+          | "blit" | "fill" | "set" | "setDouble" | "setFloat" | "setInt32" | "setInt64" | "setUInt16" -> let __assign_111 = ("void" : string) in (
+            tempResult3 := __assign_111;
+            __assign_111
           )
-          | "getString" | "readString" | "toHex" | "toString" -> let __assign_60 = ("std::string" : string) in (
-            tempResult3 := __assign_60;
-            __assign_60
+          | "getString" | "readString" | "toHex" | "toString" -> let __assign_112 = ("std::string" : string) in (
+            tempResult3 := __assign_112;
+            __assign_112
           )
           | _ -> let tempString4 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_48 = ("" : string) in (
-              tempString4 := __assign_48;
-              __assign_48
-            ) else let __assign_49 = (typeHint : string) in (
-              tempString4 := __assign_49;
-              __assign_49
+            ignore (if typeHint == HxString.hx_null_string then let __assign_95 = ("" : string) in (
+              tempString4 := __assign_95;
+              __assign_95
+            ) else let __assign_96 = (typeHint : string) in (
+              tempString4 := __assign_96;
+              __assign_96
             ));
-            if (let __string_receiver_50 = let __call_arg_0_51 = !tempString4 in StringTools.trim __call_arg_0_51 in HxString.length __string_receiver_50) > 0 then let __assign_52 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult3 := __assign_52;
-              __assign_52
-            ) else let __assign_53 = ("" : string) in (
-              tempResult3 := __assign_53;
-              __assign_53
+            if (let __string_receiver_97 = let __call_arg_0_98 = !tempString4 in StringTools.trim __call_arg_0_98 in HxString.length __string_receiver_97) > 0 then let __assign_99 = (let __typed_function_100 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_101 = (typeHint : string) in let __typed_argument_102 = scope in let __typed_argument_103 = classLookup in (let __callable_raw_104 = Obj.repr __typed_function_100 in if Obj.is_block __callable_raw_104 && (Obj.tag __callable_raw_104 = Obj.closure_tag || Obj.tag __callable_raw_104 = Obj.infix_tag) then __typed_function_100 else invalid_arg "Cannot call null") __typed_argument_101 __typed_argument_102 __typed_argument_103 : string) in (
+              tempResult3 := __assign_99;
+              __assign_99
+            ) else let __assign_105 = ("" : string) in (
+              tempResult3 := __assign_105;
+              __assign_105
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult3)))
       ) else ());
-      ignore (if let __string_eq_left_61 = owner in let __string_eq_right_62 = "BytesBuffer" in HxString.equals __string_eq_left_61 __string_eq_right_62 then let tempResult4 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_113 = owner in let __string_eq_right_114 = "BytesBuffer" in HxString.equals __string_eq_left_113 __string_eq_right_114 then let tempResult4 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "add" | "addByte" | "addBytes" | "addDouble" | "addFloat" | "addInt32" | "addInt64" | "addString" -> let __assign_69 = ("void" : string) in (
-            tempResult4 := __assign_69;
-            __assign_69
+          | "add" | "addByte" | "addBytes" | "addDouble" | "addFloat" | "addInt32" | "addInt64" | "addString" -> let __assign_126 = ("void" : string) in (
+            tempResult4 := __assign_126;
+            __assign_126
           )
-          | "getBytes" -> let __assign_70 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in (
-            tempResult4 := __assign_70;
-            __assign_70
+          | "getBytes" -> let __assign_127 = (let __typed_function_128 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_129 = ("Bytes" : string) in let __typed_argument_130 = scope in let __typed_argument_131 = classLookup in (let __callable_raw_132 = Obj.repr __typed_function_128 in if Obj.is_block __callable_raw_132 && (Obj.tag __callable_raw_132 = Obj.closure_tag || Obj.tag __callable_raw_132 = Obj.infix_tag) then __typed_function_128 else invalid_arg "Cannot call null") __typed_argument_129 __typed_argument_130 __typed_argument_131 : string) in (
+            tempResult4 := __assign_127;
+            __assign_127
           )
-          | "get_length" -> let __assign_71 = ("int" : string) in (
-            tempResult4 := __assign_71;
-            __assign_71
+          | "get_length" -> let __assign_133 = ("int" : string) in (
+            tempResult4 := __assign_133;
+            __assign_133
           )
           | _ -> let tempString5 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_63 = ("" : string) in (
-              tempString5 := __assign_63;
-              __assign_63
-            ) else let __assign_64 = (typeHint : string) in (
-              tempString5 := __assign_64;
-              __assign_64
+            ignore (if typeHint == HxString.hx_null_string then let __assign_115 = ("" : string) in (
+              tempString5 := __assign_115;
+              __assign_115
+            ) else let __assign_116 = (typeHint : string) in (
+              tempString5 := __assign_116;
+              __assign_116
             ));
-            if (let __string_receiver_65 = let __call_arg_0_66 = !tempString5 in StringTools.trim __call_arg_0_66 in HxString.length __string_receiver_65) > 0 then let __assign_67 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult4 := __assign_67;
-              __assign_67
-            ) else let __assign_68 = ("" : string) in (
-              tempResult4 := __assign_68;
-              __assign_68
+            if (let __string_receiver_117 = let __call_arg_0_118 = !tempString5 in StringTools.trim __call_arg_0_118 in HxString.length __string_receiver_117) > 0 then let __assign_119 = (let __typed_function_120 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_121 = (typeHint : string) in let __typed_argument_122 = scope in let __typed_argument_123 = classLookup in (let __callable_raw_124 = Obj.repr __typed_function_120 in if Obj.is_block __callable_raw_124 && (Obj.tag __callable_raw_124 = Obj.closure_tag || Obj.tag __callable_raw_124 = Obj.infix_tag) then __typed_function_120 else invalid_arg "Cannot call null") __typed_argument_121 __typed_argument_122 __typed_argument_123 : string) in (
+              tempResult4 := __assign_119;
+              __assign_119
+            ) else let __assign_125 = ("" : string) in (
+              tempResult4 := __assign_125;
+              __assign_125
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult4)))
       ) else ());
-      ignore (if let __string_eq_left_72 = owner in let __string_eq_right_73 = "Input" in HxString.equals __string_eq_left_72 __string_eq_right_73 then let tempResult5 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_134 = owner in let __string_eq_right_135 = "Input" in HxString.equals __string_eq_left_134 __string_eq_right_135 then let tempResult5 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "read" | "readAll" -> let __assign_80 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in (
-            tempResult5 := __assign_80;
-            __assign_80
+          | "read" | "readAll" -> let __assign_147 = (let __typed_function_148 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_149 = ("Bytes" : string) in let __typed_argument_150 = scope in let __typed_argument_151 = classLookup in (let __callable_raw_152 = Obj.repr __typed_function_148 in if Obj.is_block __callable_raw_152 && (Obj.tag __callable_raw_152 = Obj.closure_tag || Obj.tag __callable_raw_152 = Obj.infix_tag) then __typed_function_148 else invalid_arg "Cannot call null") __typed_argument_149 __typed_argument_150 __typed_argument_151 : string) in (
+            tempResult5 := __assign_147;
+            __assign_147
           )
-          | "readDouble" | "readFloat" -> let __assign_81 = ("double" : string) in (
-            tempResult5 := __assign_81;
-            __assign_81
+          | "readDouble" | "readFloat" -> let __assign_153 = ("double" : string) in (
+            tempResult5 := __assign_153;
+            __assign_153
           )
-          | "close" | "readFullBytes" -> let __assign_82 = ("void" : string) in (
-            tempResult5 := __assign_82;
-            __assign_82
+          | "close" | "readFullBytes" -> let __assign_154 = ("void" : string) in (
+            tempResult5 := __assign_154;
+            __assign_154
           )
-          | "readByte" | "readBytes" | "readInt16" | "readInt24" | "readInt32" | "readInt8" | "readUInt16" | "readUInt24" -> let __assign_83 = ("int" : string) in (
-            tempResult5 := __assign_83;
-            __assign_83
+          | "readByte" | "readBytes" | "readInt16" | "readInt24" | "readInt32" | "readInt8" | "readUInt16" | "readUInt24" -> let __assign_155 = ("int" : string) in (
+            tempResult5 := __assign_155;
+            __assign_155
           )
-          | "readLine" | "readString" | "readUntil" -> let __assign_84 = ("std::string" : string) in (
-            tempResult5 := __assign_84;
-            __assign_84
+          | "readLine" | "readString" | "readUntil" -> let __assign_156 = ("std::string" : string) in (
+            tempResult5 := __assign_156;
+            __assign_156
           )
-          | "set_bigEndian" -> let __assign_85 = ("bool" : string) in (
-            tempResult5 := __assign_85;
-            __assign_85
+          | "set_bigEndian" -> let __assign_157 = ("bool" : string) in (
+            tempResult5 := __assign_157;
+            __assign_157
           )
           | _ -> let tempString6 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_74 = ("" : string) in (
-              tempString6 := __assign_74;
-              __assign_74
-            ) else let __assign_75 = (typeHint : string) in (
-              tempString6 := __assign_75;
-              __assign_75
+            ignore (if typeHint == HxString.hx_null_string then let __assign_136 = ("" : string) in (
+              tempString6 := __assign_136;
+              __assign_136
+            ) else let __assign_137 = (typeHint : string) in (
+              tempString6 := __assign_137;
+              __assign_137
             ));
-            if (let __string_receiver_76 = let __call_arg_0_77 = !tempString6 in StringTools.trim __call_arg_0_77 in HxString.length __string_receiver_76) > 0 then let __assign_78 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult5 := __assign_78;
-              __assign_78
-            ) else let __assign_79 = ("" : string) in (
-              tempResult5 := __assign_79;
-              __assign_79
+            if (let __string_receiver_138 = let __call_arg_0_139 = !tempString6 in StringTools.trim __call_arg_0_139 in HxString.length __string_receiver_138) > 0 then let __assign_140 = (let __typed_function_141 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_142 = (typeHint : string) in let __typed_argument_143 = scope in let __typed_argument_144 = classLookup in (let __callable_raw_145 = Obj.repr __typed_function_141 in if Obj.is_block __callable_raw_145 && (Obj.tag __callable_raw_145 = Obj.closure_tag || Obj.tag __callable_raw_145 = Obj.infix_tag) then __typed_function_141 else invalid_arg "Cannot call null") __typed_argument_142 __typed_argument_143 __typed_argument_144 : string) in (
+              tempResult5 := __assign_140;
+              __assign_140
+            ) else let __assign_146 = ("" : string) in (
+              tempResult5 := __assign_146;
+              __assign_146
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult5)))
       ) else ());
-      ignore (if let __string_eq_left_86 = owner in let __string_eq_right_87 = "Output" in HxString.equals __string_eq_left_86 __string_eq_right_87 then let tempResult6 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_158 = owner in let __string_eq_right_159 = "Output" in HxString.equals __string_eq_left_158 __string_eq_right_159 then let tempResult6 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "set_bigEndian" -> let __assign_94 = ("bool" : string) in (
-            tempResult6 := __assign_94;
-            __assign_94
+          | "set_bigEndian" -> let __assign_171 = ("bool" : string) in (
+            tempResult6 := __assign_171;
+            __assign_171
           )
-          | "writeBytes" -> let __assign_95 = ("int" : string) in (
-            tempResult6 := __assign_95;
-            __assign_95
+          | "writeBytes" -> let __assign_172 = ("int" : string) in (
+            tempResult6 := __assign_172;
+            __assign_172
           )
-          | "close" | "flush" | "prepare" | "write" | "writeByte" | "writeDouble" | "writeFloat" | "writeFullBytes" | "writeInput" | "writeInt16" | "writeInt24" | "writeInt32" | "writeInt8" | "writeString" | "writeUInt16" | "writeUInt24" -> let __assign_96 = ("void" : string) in (
-            tempResult6 := __assign_96;
-            __assign_96
+          | "close" | "flush" | "prepare" | "write" | "writeByte" | "writeDouble" | "writeFloat" | "writeFullBytes" | "writeInput" | "writeInt16" | "writeInt24" | "writeInt32" | "writeInt8" | "writeString" | "writeUInt16" | "writeUInt24" -> let __assign_173 = ("void" : string) in (
+            tempResult6 := __assign_173;
+            __assign_173
           )
           | _ -> let tempString7 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_88 = ("" : string) in (
-              tempString7 := __assign_88;
-              __assign_88
-            ) else let __assign_89 = (typeHint : string) in (
-              tempString7 := __assign_89;
-              __assign_89
+            ignore (if typeHint == HxString.hx_null_string then let __assign_160 = ("" : string) in (
+              tempString7 := __assign_160;
+              __assign_160
+            ) else let __assign_161 = (typeHint : string) in (
+              tempString7 := __assign_161;
+              __assign_161
             ));
-            if (let __string_receiver_90 = let __call_arg_0_91 = !tempString7 in StringTools.trim __call_arg_0_91 in HxString.length __string_receiver_90) > 0 then let __assign_92 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult6 := __assign_92;
-              __assign_92
-            ) else let __assign_93 = ("" : string) in (
-              tempResult6 := __assign_93;
-              __assign_93
+            if (let __string_receiver_162 = let __call_arg_0_163 = !tempString7 in StringTools.trim __call_arg_0_163 in HxString.length __string_receiver_162) > 0 then let __assign_164 = (let __typed_function_165 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_166 = (typeHint : string) in let __typed_argument_167 = scope in let __typed_argument_168 = classLookup in (let __callable_raw_169 = Obj.repr __typed_function_165 in if Obj.is_block __callable_raw_169 && (Obj.tag __callable_raw_169 = Obj.closure_tag || Obj.tag __callable_raw_169 = Obj.infix_tag) then __typed_function_165 else invalid_arg "Cannot call null") __typed_argument_166 __typed_argument_167 __typed_argument_168 : string) in (
+              tempResult6 := __assign_164;
+              __assign_164
+            ) else let __assign_170 = ("" : string) in (
+              tempResult6 := __assign_170;
+              __assign_170
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult6)))
       ) else ());
-      ignore (if (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "isTypeResolverHelper") : _ -> _) (owner : string) then let tempResult7 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __typed_function_174 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "isTypeResolverHelper") : _ -> _) in let __typed_argument_175 = (owner : string) in (let __callable_raw_176 = Obj.repr __typed_function_174 in if Obj.is_block __callable_raw_176 && (Obj.tag __callable_raw_176 = Obj.closure_tag || Obj.tag __callable_raw_176 = Obj.infix_tag) then __typed_function_174 else invalid_arg "Cannot call null") __typed_argument_175 then let tempResult7 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "resolveClass" -> let __assign_103 = ("std::shared_ptr<Class>" : string) in (
-            tempResult7 := __assign_103;
-            __assign_103
+          | "resolveClass" -> let __assign_188 = ("std::shared_ptr<Class>" : string) in (
+            tempResult7 := __assign_188;
+            __assign_188
           )
-          | "resolveEnum" -> let __assign_104 = ("std::shared_ptr<Enum>" : string) in (
-            tempResult7 := __assign_104;
-            __assign_104
+          | "resolveEnum" -> let __assign_189 = ("std::shared_ptr<Enum>" : string) in (
+            tempResult7 := __assign_189;
+            __assign_189
           )
           | _ -> let tempString8 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_97 = ("" : string) in (
-              tempString8 := __assign_97;
-              __assign_97
-            ) else let __assign_98 = (typeHint : string) in (
-              tempString8 := __assign_98;
-              __assign_98
+            ignore (if typeHint == HxString.hx_null_string then let __assign_177 = ("" : string) in (
+              tempString8 := __assign_177;
+              __assign_177
+            ) else let __assign_178 = (typeHint : string) in (
+              tempString8 := __assign_178;
+              __assign_178
             ));
-            if (let __string_receiver_99 = let __call_arg_0_100 = !tempString8 in StringTools.trim __call_arg_0_100 in HxString.length __string_receiver_99) > 0 then let __assign_101 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult7 := __assign_101;
-              __assign_101
-            ) else let __assign_102 = ("" : string) in (
-              tempResult7 := __assign_102;
-              __assign_102
+            if (let __string_receiver_179 = let __call_arg_0_180 = !tempString8 in StringTools.trim __call_arg_0_180 in HxString.length __string_receiver_179) > 0 then let __assign_181 = (let __typed_function_182 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_183 = (typeHint : string) in let __typed_argument_184 = scope in let __typed_argument_185 = classLookup in (let __callable_raw_186 = Obj.repr __typed_function_182 in if Obj.is_block __callable_raw_186 && (Obj.tag __callable_raw_186 = Obj.closure_tag || Obj.tag __callable_raw_186 = Obj.infix_tag) then __typed_function_182 else invalid_arg "Cannot call null") __typed_argument_183 __typed_argument_184 __typed_argument_185 : string) in (
+              tempResult7 := __assign_181;
+              __assign_181
+            ) else let __assign_187 = ("" : string) in (
+              tempResult7 := __assign_187;
+              __assign_187
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult7)))
       ) else ());
-      ignore (if let __string_eq_left_105 = owner in let __string_eq_right_106 = "BaseCode" in HxString.equals __string_eq_left_105 __string_eq_right_106 then let tempResult8 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_190 = owner in let __string_eq_right_191 = "BaseCode" in HxString.equals __string_eq_left_190 __string_eq_right_191 then let tempResult8 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "decode" | "decodeString" | "encode" | "encodeString" -> let __assign_113 = ("std::string" : string) in (
-            tempResult8 := __assign_113;
-            __assign_113
+          | "decode" | "decodeString" | "encode" | "encodeString" -> let __assign_203 = ("std::string" : string) in (
+            tempResult8 := __assign_203;
+            __assign_203
           )
-          | "decodeBytes" | "encodeBytes" -> let __assign_114 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in (
-            tempResult8 := __assign_114;
-            __assign_114
+          | "decodeBytes" | "encodeBytes" -> let __assign_204 = (let __typed_function_205 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_206 = ("Bytes" : string) in let __typed_argument_207 = scope in let __typed_argument_208 = classLookup in (let __callable_raw_209 = Obj.repr __typed_function_205 in if Obj.is_block __callable_raw_209 && (Obj.tag __callable_raw_209 = Obj.closure_tag || Obj.tag __callable_raw_209 = Obj.infix_tag) then __typed_function_205 else invalid_arg "Cannot call null") __typed_argument_206 __typed_argument_207 __typed_argument_208 : string) in (
+            tempResult8 := __assign_204;
+            __assign_204
           )
-          | "initTable" -> let __assign_115 = ("void" : string) in (
-            tempResult8 := __assign_115;
-            __assign_115
+          | "initTable" -> let __assign_210 = ("void" : string) in (
+            tempResult8 := __assign_210;
+            __assign_210
           )
           | _ -> let tempString9 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_107 = ("" : string) in (
-              tempString9 := __assign_107;
-              __assign_107
-            ) else let __assign_108 = (typeHint : string) in (
-              tempString9 := __assign_108;
-              __assign_108
+            ignore (if typeHint == HxString.hx_null_string then let __assign_192 = ("" : string) in (
+              tempString9 := __assign_192;
+              __assign_192
+            ) else let __assign_193 = (typeHint : string) in (
+              tempString9 := __assign_193;
+              __assign_193
             ));
-            if (let __string_receiver_109 = let __call_arg_0_110 = !tempString9 in StringTools.trim __call_arg_0_110 in HxString.length __string_receiver_109) > 0 then let __assign_111 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult8 := __assign_111;
-              __assign_111
-            ) else let __assign_112 = ("" : string) in (
-              tempResult8 := __assign_112;
-              __assign_112
+            if (let __string_receiver_194 = let __call_arg_0_195 = !tempString9 in StringTools.trim __call_arg_0_195 in HxString.length __string_receiver_194) > 0 then let __assign_196 = (let __typed_function_197 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_198 = (typeHint : string) in let __typed_argument_199 = scope in let __typed_argument_200 = classLookup in (let __callable_raw_201 = Obj.repr __typed_function_197 in if Obj.is_block __callable_raw_201 && (Obj.tag __callable_raw_201 = Obj.closure_tag || Obj.tag __callable_raw_201 = Obj.infix_tag) then __typed_function_197 else invalid_arg "Cannot call null") __typed_argument_198 __typed_argument_199 __typed_argument_200 : string) in (
+              tempResult8 := __assign_196;
+              __assign_196
+            ) else let __assign_202 = ("" : string) in (
+              tempResult8 := __assign_202;
+              __assign_202
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult8)))
       ) else ());
-      ignore (if let __string_eq_left_116 = owner in let __string_eq_right_117 = "Base64" in HxString.equals __string_eq_left_116 __string_eq_right_117 then let tempResult9 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_211 = owner in let __string_eq_right_212 = "Base64" in HxString.equals __string_eq_left_211 __string_eq_right_212 then let tempResult9 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "decode" | "urlDecode" -> let __assign_124 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in (
-            tempResult9 := __assign_124;
-            __assign_124
+          | "decode" | "urlDecode" -> let __assign_224 = (let __typed_function_225 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_226 = ("Bytes" : string) in let __typed_argument_227 = scope in let __typed_argument_228 = classLookup in (let __callable_raw_229 = Obj.repr __typed_function_225 in if Obj.is_block __callable_raw_229 && (Obj.tag __callable_raw_229 = Obj.closure_tag || Obj.tag __callable_raw_229 = Obj.infix_tag) then __typed_function_225 else invalid_arg "Cannot call null") __typed_argument_226 __typed_argument_227 __typed_argument_228 : string) in (
+            tempResult9 := __assign_224;
+            __assign_224
           )
-          | "encode" | "urlEncode" -> let __assign_125 = ("std::string" : string) in (
-            tempResult9 := __assign_125;
-            __assign_125
+          | "encode" | "urlEncode" -> let __assign_230 = ("std::string" : string) in (
+            tempResult9 := __assign_230;
+            __assign_230
           )
           | _ -> let tempString10 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_118 = ("" : string) in (
-              tempString10 := __assign_118;
-              __assign_118
-            ) else let __assign_119 = (typeHint : string) in (
-              tempString10 := __assign_119;
-              __assign_119
+            ignore (if typeHint == HxString.hx_null_string then let __assign_213 = ("" : string) in (
+              tempString10 := __assign_213;
+              __assign_213
+            ) else let __assign_214 = (typeHint : string) in (
+              tempString10 := __assign_214;
+              __assign_214
             ));
-            if (let __string_receiver_120 = let __call_arg_0_121 = !tempString10 in StringTools.trim __call_arg_0_121 in HxString.length __string_receiver_120) > 0 then let __assign_122 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult9 := __assign_122;
-              __assign_122
-            ) else let __assign_123 = ("" : string) in (
-              tempResult9 := __assign_123;
-              __assign_123
+            if (let __string_receiver_215 = let __call_arg_0_216 = !tempString10 in StringTools.trim __call_arg_0_216 in HxString.length __string_receiver_215) > 0 then let __assign_217 = (let __typed_function_218 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_219 = (typeHint : string) in let __typed_argument_220 = scope in let __typed_argument_221 = classLookup in (let __callable_raw_222 = Obj.repr __typed_function_218 in if Obj.is_block __callable_raw_222 && (Obj.tag __callable_raw_222 = Obj.closure_tag || Obj.tag __callable_raw_222 = Obj.infix_tag) then __typed_function_218 else invalid_arg "Cannot call null") __typed_argument_219 __typed_argument_220 __typed_argument_221 : string) in (
+              tempResult9 := __assign_217;
+              __assign_217
+            ) else let __assign_223 = ("" : string) in (
+              tempResult9 := __assign_223;
+              __assign_223
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult9)))
       ) else ());
-      ignore (if let __string_eq_left_126 = owner in let __string_eq_right_127 = "Resource" in HxString.equals __string_eq_left_126 __string_eq_right_127 then let tempResult10 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_231 = owner in let __string_eq_right_232 = "Resource" in HxString.equals __string_eq_left_231 __string_eq_right_232 then let tempResult10 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "__init__" -> let __assign_134 = ("void" : string) in (
-            tempResult10 := __assign_134;
-            __assign_134
+          | "__init__" -> let __assign_244 = ("void" : string) in (
+            tempResult10 := __assign_244;
+            __assign_244
           )
-          | "getBytes" -> let __assign_135 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in (
-            tempResult10 := __assign_135;
-            __assign_135
+          | "getBytes" -> let __assign_245 = (let __typed_function_246 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_247 = ("Bytes" : string) in let __typed_argument_248 = scope in let __typed_argument_249 = classLookup in (let __callable_raw_250 = Obj.repr __typed_function_246 in if Obj.is_block __callable_raw_250 && (Obj.tag __callable_raw_250 = Obj.closure_tag || Obj.tag __callable_raw_250 = Obj.infix_tag) then __typed_function_246 else invalid_arg "Cannot call null") __typed_argument_247 __typed_argument_248 __typed_argument_249 : string) in (
+            tempResult10 := __assign_245;
+            __assign_245
           )
-          | "getString" -> let __assign_136 = ("std::string" : string) in (
-            tempResult10 := __assign_136;
-            __assign_136
+          | "getString" -> let __assign_251 = ("std::string" : string) in (
+            tempResult10 := __assign_251;
+            __assign_251
           )
-          | "listNames" -> let __assign_137 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Array<String>" : string) scope classLookup : string) in (
-            tempResult10 := __assign_137;
-            __assign_137
+          | "listNames" -> let __assign_252 = (let __typed_function_253 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_254 = ("Array<String>" : string) in let __typed_argument_255 = scope in let __typed_argument_256 = classLookup in (let __callable_raw_257 = Obj.repr __typed_function_253 in if Obj.is_block __callable_raw_257 && (Obj.tag __callable_raw_257 = Obj.closure_tag || Obj.tag __callable_raw_257 = Obj.infix_tag) then __typed_function_253 else invalid_arg "Cannot call null") __typed_argument_254 __typed_argument_255 __typed_argument_256 : string) in (
+            tempResult10 := __assign_252;
+            __assign_252
           )
           | _ -> let tempString11 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_128 = ("" : string) in (
-              tempString11 := __assign_128;
-              __assign_128
-            ) else let __assign_129 = (typeHint : string) in (
-              tempString11 := __assign_129;
-              __assign_129
+            ignore (if typeHint == HxString.hx_null_string then let __assign_233 = ("" : string) in (
+              tempString11 := __assign_233;
+              __assign_233
+            ) else let __assign_234 = (typeHint : string) in (
+              tempString11 := __assign_234;
+              __assign_234
             ));
-            if (let __string_receiver_130 = let __call_arg_0_131 = !tempString11 in StringTools.trim __call_arg_0_131 in HxString.length __string_receiver_130) > 0 then let __assign_132 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult10 := __assign_132;
-              __assign_132
-            ) else let __assign_133 = ("" : string) in (
-              tempResult10 := __assign_133;
-              __assign_133
+            if (let __string_receiver_235 = let __call_arg_0_236 = !tempString11 in StringTools.trim __call_arg_0_236 in HxString.length __string_receiver_235) > 0 then let __assign_237 = (let __typed_function_238 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_239 = (typeHint : string) in let __typed_argument_240 = scope in let __typed_argument_241 = classLookup in (let __callable_raw_242 = Obj.repr __typed_function_238 in if Obj.is_block __callable_raw_242 && (Obj.tag __callable_raw_242 = Obj.closure_tag || Obj.tag __callable_raw_242 = Obj.infix_tag) then __typed_function_238 else invalid_arg "Cannot call null") __typed_argument_239 __typed_argument_240 __typed_argument_241 : string) in (
+              tempResult10 := __assign_237;
+              __assign_237
+            ) else let __assign_243 = ("" : string) in (
+              tempResult10 := __assign_243;
+              __assign_243
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult10)))
       ) else ());
-      ignore (if let __string_eq_left_138 = owner in let __string_eq_right_139 = "Json" in HxString.equals __string_eq_left_138 __string_eq_right_139 then let tempResult11 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_258 = owner in let __string_eq_right_259 = "Json" in HxString.equals __string_eq_left_258 __string_eq_right_259 then let tempResult11 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "parse" -> let __assign_146 = ("std::any" : string) in (
-            tempResult11 := __assign_146;
-            __assign_146
+          | "parse" -> let __assign_271 = ("std::any" : string) in (
+            tempResult11 := __assign_271;
+            __assign_271
           )
-          | "stringify" -> let __assign_147 = ("std::string" : string) in (
-            tempResult11 := __assign_147;
-            __assign_147
+          | "stringify" -> let __assign_272 = ("std::string" : string) in (
+            tempResult11 := __assign_272;
+            __assign_272
           )
           | _ -> let tempString12 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_140 = ("" : string) in (
-              tempString12 := __assign_140;
-              __assign_140
-            ) else let __assign_141 = (typeHint : string) in (
-              tempString12 := __assign_141;
-              __assign_141
+            ignore (if typeHint == HxString.hx_null_string then let __assign_260 = ("" : string) in (
+              tempString12 := __assign_260;
+              __assign_260
+            ) else let __assign_261 = (typeHint : string) in (
+              tempString12 := __assign_261;
+              __assign_261
             ));
-            if (let __string_receiver_142 = let __call_arg_0_143 = !tempString12 in StringTools.trim __call_arg_0_143 in HxString.length __string_receiver_142) > 0 then let __assign_144 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult11 := __assign_144;
-              __assign_144
-            ) else let __assign_145 = ("" : string) in (
-              tempResult11 := __assign_145;
-              __assign_145
+            if (let __string_receiver_262 = let __call_arg_0_263 = !tempString12 in StringTools.trim __call_arg_0_263 in HxString.length __string_receiver_262) > 0 then let __assign_264 = (let __typed_function_265 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_266 = (typeHint : string) in let __typed_argument_267 = scope in let __typed_argument_268 = classLookup in (let __callable_raw_269 = Obj.repr __typed_function_265 in if Obj.is_block __callable_raw_269 && (Obj.tag __callable_raw_269 = Obj.closure_tag || Obj.tag __callable_raw_269 = Obj.infix_tag) then __typed_function_265 else invalid_arg "Cannot call null") __typed_argument_266 __typed_argument_267 __typed_argument_268 : string) in (
+              tempResult11 := __assign_264;
+              __assign_264
+            ) else let __assign_270 = ("" : string) in (
+              tempResult11 := __assign_270;
+              __assign_270
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult11)))
       ) else ());
-      ignore (if let __string_eq_left_148 = owner in let __string_eq_right_149 = "JsonParser" in HxString.equals __string_eq_left_148 __string_eq_right_149 then let tempResult12 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_273 = owner in let __string_eq_right_274 = "JsonParser" in HxString.equals __string_eq_left_273 __string_eq_right_274 then let tempResult12 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "invalidChar" | "invalidNumber" -> let __assign_156 = ("void" : string) in (
-            tempResult12 := __assign_156;
-            __assign_156
+          | "invalidChar" | "invalidNumber" -> let __assign_286 = ("void" : string) in (
+            tempResult12 := __assign_286;
+            __assign_286
           )
-          | "nextChar" -> let __assign_157 = ("int" : string) in (
-            tempResult12 := __assign_157;
-            __assign_157
+          | "nextChar" -> let __assign_287 = ("int" : string) in (
+            tempResult12 := __assign_287;
+            __assign_287
           )
-          | "doParse" | "parse" | "parseNumber" | "parseRec" -> let __assign_158 = ("std::any" : string) in (
-            tempResult12 := __assign_158;
-            __assign_158
+          | "doParse" | "parse" | "parseNumber" | "parseRec" -> let __assign_288 = ("std::any" : string) in (
+            tempResult12 := __assign_288;
+            __assign_288
           )
-          | "parseString" -> let __assign_159 = ("std::string" : string) in (
-            tempResult12 := __assign_159;
-            __assign_159
+          | "parseString" -> let __assign_289 = ("std::string" : string) in (
+            tempResult12 := __assign_289;
+            __assign_289
           )
           | _ -> let tempString13 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_150 = ("" : string) in (
-              tempString13 := __assign_150;
-              __assign_150
-            ) else let __assign_151 = (typeHint : string) in (
-              tempString13 := __assign_151;
-              __assign_151
+            ignore (if typeHint == HxString.hx_null_string then let __assign_275 = ("" : string) in (
+              tempString13 := __assign_275;
+              __assign_275
+            ) else let __assign_276 = (typeHint : string) in (
+              tempString13 := __assign_276;
+              __assign_276
             ));
-            if (let __string_receiver_152 = let __call_arg_0_153 = !tempString13 in StringTools.trim __call_arg_0_153 in HxString.length __string_receiver_152) > 0 then let __assign_154 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult12 := __assign_154;
-              __assign_154
-            ) else let __assign_155 = ("" : string) in (
-              tempResult12 := __assign_155;
-              __assign_155
+            if (let __string_receiver_277 = let __call_arg_0_278 = !tempString13 in StringTools.trim __call_arg_0_278 in HxString.length __string_receiver_277) > 0 then let __assign_279 = (let __typed_function_280 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_281 = (typeHint : string) in let __typed_argument_282 = scope in let __typed_argument_283 = classLookup in (let __callable_raw_284 = Obj.repr __typed_function_280 in if Obj.is_block __callable_raw_284 && (Obj.tag __callable_raw_284 = Obj.closure_tag || Obj.tag __callable_raw_284 = Obj.infix_tag) then __typed_function_280 else invalid_arg "Cannot call null") __typed_argument_281 __typed_argument_282 __typed_argument_283 : string) in (
+              tempResult12 := __assign_279;
+              __assign_279
+            ) else let __assign_285 = ("" : string) in (
+              tempResult12 := __assign_285;
+              __assign_285
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult12)))
       ) else ());
-      ignore (if let __string_eq_left_160 = owner in let __string_eq_right_161 = "JsonPrinter" in HxString.equals __string_eq_left_160 __string_eq_right_161 then let tempResult13 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_290 = owner in let __string_eq_right_291 = "JsonPrinter" in HxString.equals __string_eq_left_290 __string_eq_right_291 then let tempResult13 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "print" -> let __assign_168 = ("std::string" : string) in (
-            tempResult13 := __assign_168;
-            __assign_168
+          | "print" -> let __assign_303 = ("std::string" : string) in (
+            tempResult13 := __assign_303;
+            __assign_303
           )
-          | "add" | "addChar" | "classString" | "fieldsString" | "newl" | "objString" | "quote" | "quoteUtf8" | "write" -> let __assign_169 = ("void" : string) in (
-            tempResult13 := __assign_169;
-            __assign_169
+          | "add" | "addChar" | "classString" | "fieldsString" | "newl" | "objString" | "quote" | "quoteUtf8" | "write" -> let __assign_304 = ("void" : string) in (
+            tempResult13 := __assign_304;
+            __assign_304
           )
           | _ -> let tempString14 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_162 = ("" : string) in (
-              tempString14 := __assign_162;
-              __assign_162
-            ) else let __assign_163 = (typeHint : string) in (
-              tempString14 := __assign_163;
-              __assign_163
+            ignore (if typeHint == HxString.hx_null_string then let __assign_292 = ("" : string) in (
+              tempString14 := __assign_292;
+              __assign_292
+            ) else let __assign_293 = (typeHint : string) in (
+              tempString14 := __assign_293;
+              __assign_293
             ));
-            if (let __string_receiver_164 = let __call_arg_0_165 = !tempString14 in StringTools.trim __call_arg_0_165 in HxString.length __string_receiver_164) > 0 then let __assign_166 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult13 := __assign_166;
-              __assign_166
-            ) else let __assign_167 = ("" : string) in (
-              tempResult13 := __assign_167;
-              __assign_167
+            if (let __string_receiver_294 = let __call_arg_0_295 = !tempString14 in StringTools.trim __call_arg_0_295 in HxString.length __string_receiver_294) > 0 then let __assign_296 = (let __typed_function_297 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_298 = (typeHint : string) in let __typed_argument_299 = scope in let __typed_argument_300 = classLookup in (let __callable_raw_301 = Obj.repr __typed_function_297 in if Obj.is_block __callable_raw_301 && (Obj.tag __callable_raw_301 = Obj.closure_tag || Obj.tag __callable_raw_301 = Obj.infix_tag) then __typed_function_297 else invalid_arg "Cannot call null") __typed_argument_298 __typed_argument_299 __typed_argument_300 : string) in (
+              tempResult13 := __assign_296;
+              __assign_296
+            ) else let __assign_302 = ("" : string) in (
+              tempResult13 := __assign_302;
+              __assign_302
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult13)))
       ) else ());
-      ignore (if let __string_eq_left_170 = owner in let __string_eq_right_171 = "Unserializer" in HxString.equals __string_eq_left_170 __string_eq_right_171 then let tempResult14 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_305 = owner in let __string_eq_right_306 = "Unserializer" in HxString.equals __string_eq_left_305 __string_eq_right_306 then let tempResult14 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "fastCharAt" | "fastSubstr" -> let __assign_178 = ("std::string" : string) in (
-            tempResult14 := __assign_178;
-            __assign_178
+          | "fastCharAt" | "fastSubstr" -> let __assign_318 = ("std::string" : string) in (
+            tempResult14 := __assign_318;
+            __assign_318
           )
-          | "initCodes" -> let __assign_179 = ("std::vector<int>" : string) in (
-            tempResult14 := __assign_179;
-            __assign_179
+          | "initCodes" -> let __assign_319 = ("std::vector<int>" : string) in (
+            tempResult14 := __assign_319;
+            __assign_319
           )
-          | "fastCharCodeAt" | "fastLength" | "get" | "readDigits" -> let __assign_180 = ("int" : string) in (
-            tempResult14 := __assign_180;
-            __assign_180
+          | "fastCharCodeAt" | "fastLength" | "get" | "readDigits" -> let __assign_320 = ("int" : string) in (
+            tempResult14 := __assign_320;
+            __assign_320
           )
-          | "run" | "unserialize" -> let __assign_181 = ("std::any" : string) in (
-            tempResult14 := __assign_181;
-            __assign_181
+          | "run" | "unserialize" -> let __assign_321 = ("std::any" : string) in (
+            tempResult14 := __assign_321;
+            __assign_321
           )
           | _ -> let tempString15 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_172 = ("" : string) in (
-              tempString15 := __assign_172;
-              __assign_172
-            ) else let __assign_173 = (typeHint : string) in (
-              tempString15 := __assign_173;
-              __assign_173
+            ignore (if typeHint == HxString.hx_null_string then let __assign_307 = ("" : string) in (
+              tempString15 := __assign_307;
+              __assign_307
+            ) else let __assign_308 = (typeHint : string) in (
+              tempString15 := __assign_308;
+              __assign_308
             ));
-            if (let __string_receiver_174 = let __call_arg_0_175 = !tempString15 in StringTools.trim __call_arg_0_175 in HxString.length __string_receiver_174) > 0 then let __assign_176 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult14 := __assign_176;
-              __assign_176
-            ) else let __assign_177 = ("" : string) in (
-              tempResult14 := __assign_177;
-              __assign_177
+            if (let __string_receiver_309 = let __call_arg_0_310 = !tempString15 in StringTools.trim __call_arg_0_310 in HxString.length __string_receiver_309) > 0 then let __assign_311 = (let __typed_function_312 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_313 = (typeHint : string) in let __typed_argument_314 = scope in let __typed_argument_315 = classLookup in (let __callable_raw_316 = Obj.repr __typed_function_312 in if Obj.is_block __callable_raw_316 && (Obj.tag __callable_raw_316 = Obj.closure_tag || Obj.tag __callable_raw_316 = Obj.infix_tag) then __typed_function_312 else invalid_arg "Cannot call null") __typed_argument_313 __typed_argument_314 __typed_argument_315 : string) in (
+              tempResult14 := __assign_311;
+              __assign_311
+            ) else let __assign_317 = ("" : string) in (
+              tempResult14 := __assign_317;
+              __assign_317
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult14)))
       ) else ());
-      ignore (if (let __string_eq_left_182 = owner in let __string_eq_right_183 = "Parser" in HxString.equals __string_eq_left_182 __string_eq_right_183) && (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "isXmlParserSupportClass") : _ -> _ -> _ -> _) (className : string) scope classLookup then let tempResult15 = ref (HxString.hx_null_string : string) in (
-        ignore (if let __string_eq_left_184 = hx_method in let __string_eq_right_185 = "parse" in HxString.equals __string_eq_left_184 __string_eq_right_185 then let __assign_186 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Xml" : string) scope classLookup : string) in (
-          tempResult15 := __assign_186;
-          __assign_186
+      ignore (if (let __string_eq_left_322 = owner in let __string_eq_right_323 = "Parser" in HxString.equals __string_eq_left_322 __string_eq_right_323) && (let __typed_function_324 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "isXmlParserSupportClass") : _ -> _ -> _ -> _) in let __typed_argument_325 = (className : string) in let __typed_argument_326 = scope in let __typed_argument_327 = classLookup in (let __callable_raw_328 = Obj.repr __typed_function_324 in if Obj.is_block __callable_raw_328 && (Obj.tag __callable_raw_328 = Obj.closure_tag || Obj.tag __callable_raw_328 = Obj.infix_tag) then __typed_function_324 else invalid_arg "Cannot call null") __typed_argument_325 __typed_argument_326 __typed_argument_327) then let tempResult15 = ref (HxString.hx_null_string : string) in (
+        ignore (if let __string_eq_left_329 = hx_method in let __string_eq_right_330 = "parse" in HxString.equals __string_eq_left_329 __string_eq_right_330 then let __assign_331 = (let __typed_function_332 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_333 = ("Xml" : string) in let __typed_argument_334 = scope in let __typed_argument_335 = classLookup in (let __callable_raw_336 = Obj.repr __typed_function_332 in if Obj.is_block __callable_raw_336 && (Obj.tag __callable_raw_336 = Obj.closure_tag || Obj.tag __callable_raw_336 = Obj.infix_tag) then __typed_function_332 else invalid_arg "Cannot call null") __typed_argument_333 __typed_argument_334 __typed_argument_335 : string) in (
+          tempResult15 := __assign_331;
+          __assign_331
         ) else let tempString16 = ref (HxString.hx_null_string : string) in (
-          ignore (if typeHint == HxString.hx_null_string then let __assign_187 = ("" : string) in (
-            tempString16 := __assign_187;
-            __assign_187
-          ) else let __assign_188 = (typeHint : string) in (
-            tempString16 := __assign_188;
-            __assign_188
+          ignore (if typeHint == HxString.hx_null_string then let __assign_337 = ("" : string) in (
+            tempString16 := __assign_337;
+            __assign_337
+          ) else let __assign_338 = (typeHint : string) in (
+            tempString16 := __assign_338;
+            __assign_338
           ));
-          if (let __string_receiver_189 = let __call_arg_0_190 = !tempString16 in StringTools.trim __call_arg_0_190 in HxString.length __string_receiver_189) > 0 then let __assign_191 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-            tempResult15 := __assign_191;
-            __assign_191
-          ) else let __assign_192 = ("" : string) in (
-            tempResult15 := __assign_192;
-            __assign_192
+          if (let __string_receiver_339 = let __call_arg_0_340 = !tempString16 in StringTools.trim __call_arg_0_340 in HxString.length __string_receiver_339) > 0 then let __assign_341 = (let __typed_function_342 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_343 = (typeHint : string) in let __typed_argument_344 = scope in let __typed_argument_345 = classLookup in (let __callable_raw_346 = Obj.repr __typed_function_342 in if Obj.is_block __callable_raw_346 && (Obj.tag __callable_raw_346 = Obj.closure_tag || Obj.tag __callable_raw_346 = Obj.infix_tag) then __typed_function_342 else invalid_arg "Cannot call null") __typed_argument_343 __typed_argument_344 __typed_argument_345 : string) in (
+            tempResult15 := __assign_341;
+            __assign_341
+          ) else let __assign_347 = ("" : string) in (
+            tempResult15 := __assign_347;
+            __assign_347
           )
         ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult15)))
       ) else ());
-      ignore (if let __string_eq_left_193 = owner in let __string_eq_right_194 = "Xml" in HxString.equals __string_eq_left_193 __string_eq_right_194 then let tempResult16 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_348 = owner in let __string_eq_right_349 = "Xml" in HxString.equals __string_eq_left_348 __string_eq_right_349 then let tempResult16 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "attributes" -> let __assign_201 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Iterator<String>" : string) scope classLookup : string) in (
-            tempResult16 := __assign_201;
-            __assign_201
+          | "attributes" -> let __assign_361 = (let __typed_function_362 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_363 = ("Iterator<String>" : string) in let __typed_argument_364 = scope in let __typed_argument_365 = classLookup in (let __callable_raw_366 = Obj.repr __typed_function_362 in if Obj.is_block __callable_raw_366 && (Obj.tag __callable_raw_366 = Obj.closure_tag || Obj.tag __callable_raw_366 = Obj.infix_tag) then __typed_function_362 else invalid_arg "Cannot call null") __typed_argument_363 __typed_argument_364 __typed_argument_365 : string) in (
+            tempResult16 := __assign_361;
+            __assign_361
           )
-          | "elements" | "elementsNamed" | "iterator" -> let __assign_202 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Iterator<Xml>" : string) scope classLookup : string) in (
-            tempResult16 := __assign_202;
-            __assign_202
+          | "elements" | "elementsNamed" | "iterator" -> let __assign_367 = (let __typed_function_368 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_369 = ("Iterator<Xml>" : string) in let __typed_argument_370 = scope in let __typed_argument_371 = classLookup in (let __callable_raw_372 = Obj.repr __typed_function_368 in if Obj.is_block __callable_raw_372 && (Obj.tag __callable_raw_372 = Obj.closure_tag || Obj.tag __callable_raw_372 = Obj.infix_tag) then __typed_function_368 else invalid_arg "Cannot call null") __typed_argument_369 __typed_argument_370 __typed_argument_371 : string) in (
+            tempResult16 := __assign_367;
+            __assign_367
           )
-          | "addChild" | "ensureElementType" | "insertChild" | "remove" | "set" -> let __assign_203 = ("void" : string) in (
-            tempResult16 := __assign_203;
-            __assign_203
+          | "addChild" | "ensureElementType" | "insertChild" | "remove" | "set" -> let __assign_373 = ("void" : string) in (
+            tempResult16 := __assign_373;
+            __assign_373
           )
-          | "createCData" | "createComment" | "createDocType" | "createDocument" | "createElement" | "createPCData" | "createProcessingInstruction" | "firstChild" | "firstElement" | "parse" -> let __assign_204 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Xml" : string) scope classLookup : string) in (
-            tempResult16 := __assign_204;
-            __assign_204
+          | "createCData" | "createComment" | "createDocType" | "createDocument" | "createElement" | "createPCData" | "createProcessingInstruction" | "firstChild" | "firstElement" | "parse" -> let __assign_374 = (let __typed_function_375 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_376 = ("Xml" : string) in let __typed_argument_377 = scope in let __typed_argument_378 = classLookup in (let __callable_raw_379 = Obj.repr __typed_function_375 in if Obj.is_block __callable_raw_379 && (Obj.tag __callable_raw_379 = Obj.closure_tag || Obj.tag __callable_raw_379 = Obj.infix_tag) then __typed_function_375 else invalid_arg "Cannot call null") __typed_argument_376 __typed_argument_377 __typed_argument_378 : string) in (
+            tempResult16 := __assign_374;
+            __assign_374
           )
-          | "exists" | "removeChild" -> let __assign_205 = ("bool" : string) in (
-            tempResult16 := __assign_205;
-            __assign_205
+          | "exists" | "removeChild" -> let __assign_380 = ("bool" : string) in (
+            tempResult16 := __assign_380;
+            __assign_380
           )
-          | "get" | "get_nodeName" | "get_nodeValue" | "set_nodeName" | "set_nodeValue" | "toString" -> let __assign_206 = ("std::string" : string) in (
-            tempResult16 := __assign_206;
-            __assign_206
+          | "get" | "get_nodeName" | "get_nodeValue" | "set_nodeName" | "set_nodeValue" | "toString" -> let __assign_381 = ("std::string" : string) in (
+            tempResult16 := __assign_381;
+            __assign_381
           )
           | _ -> let tempString17 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_195 = ("" : string) in (
-              tempString17 := __assign_195;
-              __assign_195
-            ) else let __assign_196 = (typeHint : string) in (
-              tempString17 := __assign_196;
-              __assign_196
+            ignore (if typeHint == HxString.hx_null_string then let __assign_350 = ("" : string) in (
+              tempString17 := __assign_350;
+              __assign_350
+            ) else let __assign_351 = (typeHint : string) in (
+              tempString17 := __assign_351;
+              __assign_351
             ));
-            if (let __string_receiver_197 = let __call_arg_0_198 = !tempString17 in StringTools.trim __call_arg_0_198 in HxString.length __string_receiver_197) > 0 then let __assign_199 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult16 := __assign_199;
-              __assign_199
-            ) else let __assign_200 = ("" : string) in (
-              tempResult16 := __assign_200;
-              __assign_200
+            if (let __string_receiver_352 = let __call_arg_0_353 = !tempString17 in StringTools.trim __call_arg_0_353 in HxString.length __string_receiver_352) > 0 then let __assign_354 = (let __typed_function_355 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_356 = (typeHint : string) in let __typed_argument_357 = scope in let __typed_argument_358 = classLookup in (let __callable_raw_359 = Obj.repr __typed_function_355 in if Obj.is_block __callable_raw_359 && (Obj.tag __callable_raw_359 = Obj.closure_tag || Obj.tag __callable_raw_359 = Obj.infix_tag) then __typed_function_355 else invalid_arg "Cannot call null") __typed_argument_356 __typed_argument_357 __typed_argument_358 : string) in (
+              tempResult16 := __assign_354;
+              __assign_354
+            ) else let __assign_360 = ("" : string) in (
+              tempResult16 := __assign_360;
+              __assign_360
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult16)))
       ) else ());
-      ignore (if let __string_eq_left_207 = owner in let __string_eq_right_208 = "Md5" in HxString.equals __string_eq_left_207 __string_eq_right_208 then let tempResult17 = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_382 = owner in let __string_eq_right_383 = "Md5" in HxString.equals __string_eq_left_382 __string_eq_right_383 then let tempResult17 = ref (HxString.hx_null_string : string) in (
         ignore (match hx_method with
-          | "bytes2blks" | "doEncode" | "str2blks" -> let __assign_215 = ("std::vector<int>" : string) in (
-            tempResult17 := __assign_215;
-            __assign_215
+          | "bytes2blks" | "doEncode" | "str2blks" -> let __assign_395 = ("std::vector<int>" : string) in (
+            tempResult17 := __assign_395;
+            __assign_395
           )
-          | "encode" | "hex" -> let __assign_216 = ("std::string" : string) in (
-            tempResult17 := __assign_216;
-            __assign_216
+          | "encode" | "hex" -> let __assign_396 = ("std::string" : string) in (
+            tempResult17 := __assign_396;
+            __assign_396
           )
-          | "addme" | "bitAND" | "bitOR" | "bitXOR" | "cmn" | "ff" | "gg" | "hh" | "ii" | "rol" -> let __assign_217 = ("int" : string) in (
-            tempResult17 := __assign_217;
-            __assign_217
+          | "addme" | "bitAND" | "bitOR" | "bitXOR" | "cmn" | "ff" | "gg" | "hh" | "ii" | "rol" -> let __assign_397 = ("int" : string) in (
+            tempResult17 := __assign_397;
+            __assign_397
           )
-          | "make" -> let __assign_218 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in (
-            tempResult17 := __assign_218;
-            __assign_218
+          | "make" -> let __assign_398 = (let __typed_function_399 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_400 = ("Bytes" : string) in let __typed_argument_401 = scope in let __typed_argument_402 = classLookup in (let __callable_raw_403 = Obj.repr __typed_function_399 in if Obj.is_block __callable_raw_403 && (Obj.tag __callable_raw_403 = Obj.closure_tag || Obj.tag __callable_raw_403 = Obj.infix_tag) then __typed_function_399 else invalid_arg "Cannot call null") __typed_argument_400 __typed_argument_401 __typed_argument_402 : string) in (
+            tempResult17 := __assign_398;
+            __assign_398
           )
           | _ -> let tempString18 = ref (HxString.hx_null_string : string) in (
-            ignore (if typeHint == HxString.hx_null_string then let __assign_209 = ("" : string) in (
-              tempString18 := __assign_209;
-              __assign_209
-            ) else let __assign_210 = (typeHint : string) in (
-              tempString18 := __assign_210;
-              __assign_210
+            ignore (if typeHint == HxString.hx_null_string then let __assign_384 = ("" : string) in (
+              tempString18 := __assign_384;
+              __assign_384
+            ) else let __assign_385 = (typeHint : string) in (
+              tempString18 := __assign_385;
+              __assign_385
             ));
-            if (let __string_receiver_211 = let __call_arg_0_212 = !tempString18 in StringTools.trim __call_arg_0_212 in HxString.length __string_receiver_211) > 0 then let __assign_213 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-              tempResult17 := __assign_213;
-              __assign_213
-            ) else let __assign_214 = ("" : string) in (
-              tempResult17 := __assign_214;
-              __assign_214
+            if (let __string_receiver_386 = let __call_arg_0_387 = !tempString18 in StringTools.trim __call_arg_0_387 in HxString.length __string_receiver_386) > 0 then let __assign_388 = (let __typed_function_389 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_390 = (typeHint : string) in let __typed_argument_391 = scope in let __typed_argument_392 = classLookup in (let __callable_raw_393 = Obj.repr __typed_function_389 in if Obj.is_block __callable_raw_393 && (Obj.tag __callable_raw_393 = Obj.closure_tag || Obj.tag __callable_raw_393 = Obj.infix_tag) then __typed_function_389 else invalid_arg "Cannot call null") __typed_argument_390 __typed_argument_391 __typed_argument_392 : string) in (
+              tempResult17 := __assign_388;
+              __assign_388
+            ) else let __assign_394 = ("" : string) in (
+              tempResult17 := __assign_394;
+              __assign_394
             )
           ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult17)))
       ) else ());
-      ignore (if (let __string_eq_left_219 = owner in let __string_eq_right_220 = "EReg" in HxString.equals __string_eq_left_219 __string_eq_right_220) && (let __string_eq_left_221 = hx_method in let __string_eq_right_222 = "matchedPos" in HxString.equals __string_eq_left_221 __string_eq_right_222) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("{pos:Int,len:Int}" : string) scope classLookup))) else ());
-      ignore (if (let __string_eq_left_223 = owner in let __string_eq_right_224 = "Exception" in HxString.equals __string_eq_left_223 __string_eq_right_224) && ((let __string_eq_left_225 = hx_method in let __string_eq_right_226 = "caught" in HxString.equals __string_eq_left_225 __string_eq_right_226) || (let __string_eq_left_227 = hx_method in let __string_eq_right_228 = "thrown" in HxString.equals __string_eq_left_227 __string_eq_right_228)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "std::shared_ptr<Exception>")) else ());
+      ignore (if (let __string_eq_left_404 = owner in let __string_eq_right_405 = "EReg" in HxString.equals __string_eq_left_404 __string_eq_right_405) && (let __string_eq_left_406 = hx_method in let __string_eq_right_407 = "matchedPos" in HxString.equals __string_eq_left_406 __string_eq_right_407) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_408 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_409 = ("{pos:Int,len:Int}" : string) in let __typed_argument_410 = scope in let __typed_argument_411 = classLookup in (let __callable_raw_412 = Obj.repr __typed_function_408 in if Obj.is_block __callable_raw_412 && (Obj.tag __callable_raw_412 = Obj.closure_tag || Obj.tag __callable_raw_412 = Obj.infix_tag) then __typed_function_408 else invalid_arg "Cannot call null") __typed_argument_409 __typed_argument_410 __typed_argument_411))) else ());
+      ignore (if (let __string_eq_left_413 = owner in let __string_eq_right_414 = "Exception" in HxString.equals __string_eq_left_413 __string_eq_right_414) && ((let __string_eq_left_415 = hx_method in let __string_eq_right_416 = "caught" in HxString.equals __string_eq_left_415 __string_eq_right_416) || (let __string_eq_left_417 = hx_method in let __string_eq_right_418 = "thrown" in HxString.equals __string_eq_left_417 __string_eq_right_418)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "std::shared_ptr<Exception>")) else ());
       let tempResult18 = ref (HxString.hx_null_string : string) in let tempString19 = ref (HxString.hx_null_string : string) in (
-        ignore (if typeHint == HxString.hx_null_string then let __assign_229 = ("" : string) in (
-          tempString19 := __assign_229;
-          __assign_229
-        ) else let __assign_230 = (typeHint : string) in (
-          tempString19 := __assign_230;
-          __assign_230
+        ignore (if typeHint == HxString.hx_null_string then let __assign_419 = ("" : string) in (
+          tempString19 := __assign_419;
+          __assign_419
+        ) else let __assign_420 = (typeHint : string) in (
+          tempString19 := __assign_420;
+          __assign_420
         ));
-        ignore (if (let __string_receiver_231 = let __call_arg_0_232 = !tempString19 in StringTools.trim __call_arg_0_232 in HxString.length __string_receiver_231) > 0 then let __assign_233 = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) (typeHint : string) scope classLookup : string) in (
-          tempResult18 := __assign_233;
-          __assign_233
-        ) else let __assign_234 = ("" : string) in (
-          tempResult18 := __assign_234;
-          __assign_234
+        ignore (if (let __string_receiver_421 = let __call_arg_0_422 = !tempString19 in StringTools.trim __call_arg_0_422 in HxString.length __string_receiver_421) > 0 then let __assign_423 = (let __typed_function_424 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppReturnTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_425 = (typeHint : string) in let __typed_argument_426 = scope in let __typed_argument_427 = classLookup in (let __callable_raw_428 = Obj.repr __typed_function_424 in if Obj.is_block __callable_raw_428 && (Obj.tag __callable_raw_428 = Obj.closure_tag || Obj.tag __callable_raw_428 = Obj.infix_tag) then __typed_function_424 else invalid_arg "Cannot call null") __typed_argument_425 __typed_argument_426 __typed_argument_427 : string) in (
+          tempResult18 := __assign_423;
+          __assign_423
+        ) else let __assign_429 = ("" : string) in (
+          tempResult18 := __assign_429;
+          __assign_429
         ));
         !tempResult18
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_235 -> (Obj.obj __ret_235 : string) : string)
+  | HxRuntime.Hx_return __ret_430 -> (Obj.obj __ret_430 : string) : string)
 
 let preludeMethodParamTypes = fun self (className : string) (methodName : string) -> (try let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if className == HxString.hx_null_string then let __assign_319 = ("" : string) in (
-    tempString := __assign_319;
-    __assign_319
-  ) else let __assign_320 = (className : string) in (
-    tempString := __assign_320;
-    __assign_320
+  ignore (if className == HxString.hx_null_string then let __assign_542 = ("" : string) in (
+    tempString := __assign_542;
+    __assign_542
+  ) else let __assign_543 = (className : string) in (
+    tempString := __assign_543;
+    __assign_543
   ));
-  let owner = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) (!tempString : string) : string) : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if methodName == HxString.hx_null_string then let __assign_321 = ("" : string) in (
-      tempString1 := __assign_321;
-      __assign_321
-    ) else let __assign_322 = (methodName : string) in (
-      tempString1 := __assign_322;
-      __assign_322
+  let owner = (let __typed_function_547 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) in let __typed_argument_548 = (let __typed_function_544 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) in let __typed_argument_545 = (!tempString : string) in (let __callable_raw_546 = Obj.repr __typed_function_544 in if Obj.is_block __callable_raw_546 && (Obj.tag __callable_raw_546 = Obj.closure_tag || Obj.tag __callable_raw_546 = Obj.infix_tag) then __typed_function_544 else invalid_arg "Cannot call null") __typed_argument_545 : string) in (let __callable_raw_549 = Obj.repr __typed_function_547 in if Obj.is_block __callable_raw_549 && (Obj.tag __callable_raw_549 = Obj.closure_tag || Obj.tag __callable_raw_549 = Obj.infix_tag) then __typed_function_547 else invalid_arg "Cannot call null") __typed_argument_548 : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
+    ignore (if methodName == HxString.hx_null_string then let __assign_550 = ("" : string) in (
+      tempString1 := __assign_550;
+      __assign_550
+    ) else let __assign_551 = (methodName : string) in (
+      tempString1 := __assign_551;
+      __assign_551
     ));
-    let hx_method = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) (!tempString1 : string) : string) in (
-      ignore (if (let __string_eq_left_323 = owner in let __string_eq_right_324 = "Timer" in HxString.equals __string_eq_left_323 __string_eq_right_324) && (let __string_eq_left_325 = hx_method in let __string_eq_right_326 = "delay" in HxString.equals __string_eq_left_325 __string_eq_right_326) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_327 = HxArray.create () in let __represented_array_element_0_328 = "std::function<void()>" in (
-        ignore (HxArray.push __represented_array_327 __represented_array_element_0_328);
-        let __represented_array_element_1_329 = "double" in (
-          ignore (HxArray.push __represented_array_327 __represented_array_element_1_329);
-          __represented_array_327
+    let hx_method = (let __typed_function_552 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) in let __typed_argument_553 = (!tempString1 : string) in (let __callable_raw_554 = Obj.repr __typed_function_552 in if Obj.is_block __callable_raw_554 && (Obj.tag __callable_raw_554 = Obj.closure_tag || Obj.tag __callable_raw_554 = Obj.infix_tag) then __typed_function_552 else invalid_arg "Cannot call null") __typed_argument_553 : string) in (
+      ignore (if (let __string_eq_left_555 = owner in let __string_eq_right_556 = "Timer" in HxString.equals __string_eq_left_555 __string_eq_right_556) && (let __string_eq_left_557 = hx_method in let __string_eq_right_558 = "delay" in HxString.equals __string_eq_left_557 __string_eq_right_558) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_559 = HxArray.create () in let __represented_array_element_0_560 = "std::function<void()>" in (
+        ignore (HxArray.push __represented_array_559 __represented_array_element_0_560);
+        let __represented_array_element_1_561 = "double" in (
+          ignore (HxArray.push __represented_array_559 __represented_array_element_1_561);
+          __represented_array_559
         )
       )))) else ());
-      ignore (if (let __string_eq_left_330 = owner in let __string_eq_right_331 = "MainLoop" in HxString.equals __string_eq_left_330 __string_eq_right_331) && (let __string_eq_left_332 = hx_method in let __string_eq_right_333 = "add" in HxString.equals __string_eq_left_332 __string_eq_right_333) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_334 = HxArray.create () in let __represented_array_element_0_335 = "std::function<void()>" in (
-        ignore (HxArray.push __represented_array_334 __represented_array_element_0_335);
-        let __represented_array_element_1_336 = "int" in (
-          ignore (HxArray.push __represented_array_334 __represented_array_element_1_336);
-          __represented_array_334
+      ignore (if (let __string_eq_left_562 = owner in let __string_eq_right_563 = "MainLoop" in HxString.equals __string_eq_left_562 __string_eq_right_563) && (let __string_eq_left_564 = hx_method in let __string_eq_right_565 = "add" in HxString.equals __string_eq_left_564 __string_eq_right_565) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_566 = HxArray.create () in let __represented_array_element_0_567 = "std::function<void()>" in (
+        ignore (HxArray.push __represented_array_566 __represented_array_element_0_567);
+        let __represented_array_element_1_568 = "int" in (
+          ignore (HxArray.push __represented_array_566 __represented_array_element_1_568);
+          __represented_array_566
         )
       )))) else ());
-      ignore (if (let __string_eq_left_337 = owner in let __string_eq_right_338 = "EntryPoint" in HxString.equals __string_eq_left_337 __string_eq_right_338) && ((let __string_eq_left_339 = hx_method in let __string_eq_right_340 = "runInMainThread" in HxString.equals __string_eq_left_339 __string_eq_right_340) || (let __string_eq_left_341 = hx_method in let __string_eq_right_342 = "addThread" in HxString.equals __string_eq_left_341 __string_eq_right_342)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_343 = HxArray.create () in let __represented_array_element_0_344 = "std::function<void()>" in (
-        ignore (HxArray.push __represented_array_343 __represented_array_element_0_344);
-        __represented_array_343
+      ignore (if (let __string_eq_left_569 = owner in let __string_eq_right_570 = "EntryPoint" in HxString.equals __string_eq_left_569 __string_eq_right_570) && ((let __string_eq_left_571 = hx_method in let __string_eq_right_572 = "runInMainThread" in HxString.equals __string_eq_left_571 __string_eq_right_572) || (let __string_eq_left_573 = hx_method in let __string_eq_right_574 = "addThread" in HxString.equals __string_eq_left_573 __string_eq_right_574)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_575 = HxArray.create () in let __represented_array_element_0_576 = "std::function<void()>" in (
+        ignore (HxArray.push __represented_array_575 __represented_array_element_0_576);
+        __represented_array_575
       )))) else ());
-      ignore (if (let __string_eq_left_345 = owner in let __string_eq_right_346 = "Http" in HxString.equals __string_eq_left_345 __string_eq_right_346) && (let __string_eq_left_347 = hx_method in let __string_eq_right_348 = "setPostData" in HxString.equals __string_eq_left_347 __string_eq_right_348) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_349 = HxArray.create () in let __represented_array_element_0_350 = "std::string" in (
-        ignore (HxArray.push __represented_array_349 __represented_array_element_0_350);
-        __represented_array_349
+      ignore (if (let __string_eq_left_577 = owner in let __string_eq_right_578 = "Http" in HxString.equals __string_eq_left_577 __string_eq_right_578) && (let __string_eq_left_579 = hx_method in let __string_eq_right_580 = "setPostData" in HxString.equals __string_eq_left_579 __string_eq_right_580) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_581 = HxArray.create () in let __represented_array_element_0_582 = "std::string" in (
+        ignore (HxArray.push __represented_array_581 __represented_array_element_0_582);
+        __represented_array_581
       )))) else ());
-      let __represented_array_351 = HxArray.create () in __represented_array_351
+      let __represented_array_583 = HxArray.create () in __represented_array_583
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_352 -> (Obj.obj __ret_352 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_584 -> (Obj.obj __ret_584 : string HxArray.t) : string HxArray.t)
 
 let methodParamCppTypes = fun self (className : string) (methodName : string) (scope : Obj.t) (classLookup : Obj.t) (providedArgCount : int) -> let providedArgCount = if Obj.repr providedArgCount == HxRuntime.hx_null then -1 else providedArgCount in let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if className == HxString.hx_null_string then let __assign_353 = ("" : string) in (
-    tempString := __assign_353;
-    __assign_353
-  ) else let __assign_354 = (className : string) in (
-    tempString := __assign_354;
-    __assign_354
+  ignore (if className == HxString.hx_null_string then let __assign_585 = ("" : string) in (
+    tempString := __assign_585;
+    __assign_585
+  ) else let __assign_586 = (className : string) in (
+    tempString := __assign_586;
+    __assign_586
   ));
-  let owner = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) (!tempString : string) : string) : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if methodName == HxString.hx_null_string then let __assign_355 = ("" : string) in (
-      tempString1 := __assign_355;
-      __assign_355
-    ) else let __assign_356 = (methodName : string) in (
-      tempString1 := __assign_356;
-      __assign_356
+  let owner = (let __typed_function_590 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeTypePath") : _ -> _) in let __typed_argument_591 = (let __typed_function_587 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "typeBaseName") : _ -> _) in let __typed_argument_588 = (!tempString : string) in (let __callable_raw_589 = Obj.repr __typed_function_587 in if Obj.is_block __callable_raw_589 && (Obj.tag __callable_raw_589 = Obj.closure_tag || Obj.tag __callable_raw_589 = Obj.infix_tag) then __typed_function_587 else invalid_arg "Cannot call null") __typed_argument_588 : string) in (let __callable_raw_592 = Obj.repr __typed_function_590 in if Obj.is_block __callable_raw_592 && (Obj.tag __callable_raw_592 = Obj.closure_tag || Obj.tag __callable_raw_592 = Obj.infix_tag) then __typed_function_590 else invalid_arg "Cannot call null") __typed_argument_591 : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
+    ignore (if methodName == HxString.hx_null_string then let __assign_593 = ("" : string) in (
+      tempString1 := __assign_593;
+      __assign_593
+    ) else let __assign_594 = (methodName : string) in (
+      tempString1 := __assign_594;
+      __assign_594
     ));
-    let hx_method = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) (!tempString1 : string) : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+    let hx_method = (let __typed_function_595 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "sanitizeIdentifier") : _ -> _) in let __typed_argument_596 = (!tempString1 : string) in (let __callable_raw_597 = Obj.repr __typed_function_595 in if Obj.is_block __callable_raw_597 && (Obj.tag __callable_raw_597 = Obj.closure_tag || Obj.tag __callable_raw_597 = Obj.infix_tag) then __typed_function_595 else invalid_arg "Cannot call null") __typed_argument_596 : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
       ignore (match owner with
-        | "Base64" -> (let bytesType = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in match hx_method with
-          | "decode" | "urlDecode" -> let __assign_361 = Obj.magic (let __represented_array_362 = HxArray.create () in let __represented_array_element_0_363 = "std::string" in (
-            ignore (HxArray.push __represented_array_362 __represented_array_element_0_363);
-            let __represented_array_element_1_364 = "bool" in (
-              ignore (HxArray.push __represented_array_362 __represented_array_element_1_364);
-              __represented_array_362
+        | "Base64" -> (let bytesType = (let __typed_function_600 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_601 = ("Bytes" : string) in let __typed_argument_602 = scope in let __typed_argument_603 = classLookup in (let __callable_raw_604 = Obj.repr __typed_function_600 in if Obj.is_block __callable_raw_604 && (Obj.tag __callable_raw_604 = Obj.closure_tag || Obj.tag __callable_raw_604 = Obj.infix_tag) then __typed_function_600 else invalid_arg "Cannot call null") __typed_argument_601 __typed_argument_602 __typed_argument_603 : string) in match hx_method with
+          | "decode" | "urlDecode" -> let __assign_607 = Obj.magic (let __represented_array_608 = HxArray.create () in let __represented_array_element_0_609 = "std::string" in (
+            ignore (HxArray.push __represented_array_608 __represented_array_element_0_609);
+            let __represented_array_element_1_610 = "bool" in (
+              ignore (HxArray.push __represented_array_608 __represented_array_element_1_610);
+              __represented_array_608
             )
           )) in (
-            tempResult := __assign_361;
-            __assign_361
+            tempResult := __assign_607;
+            __assign_607
           )
-          | "encode" | "urlEncode" -> let __assign_365 = Obj.magic (let __represented_array_366 = HxArray.create () in let __represented_array_element_0_367 = bytesType in (
-            ignore (HxArray.push __represented_array_366 __represented_array_element_0_367);
-            let __represented_array_element_1_368 = "bool" in (
-              ignore (HxArray.push __represented_array_366 __represented_array_element_1_368);
-              __represented_array_366
+          | "encode" | "urlEncode" -> let __assign_611 = Obj.magic (let __represented_array_612 = HxArray.create () in let __represented_array_element_0_613 = bytesType in (
+            ignore (HxArray.push __represented_array_612 __represented_array_element_0_613);
+            let __represented_array_element_1_614 = "bool" in (
+              ignore (HxArray.push __represented_array_612 __represented_array_element_1_614);
+              __represented_array_612
             )
           )) in (
-            tempResult := __assign_365;
-            __assign_365
+            tempResult := __assign_611;
+            __assign_611
           )
-          | _ -> let __assign_359 = Obj.magic (let __represented_array_360 = HxArray.create () in __represented_array_360) in (
-            tempResult := __assign_359;
-            __assign_359
-          ))
-        | "BaseCode" -> (let bytesType = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in match hx_method with
-          | "decode" | "encode" -> let __assign_371 = Obj.magic (let __represented_array_372 = HxArray.create () in let __represented_array_element_0_373 = "std::string" in (
-            ignore (HxArray.push __represented_array_372 __represented_array_element_0_373);
-            let __represented_array_element_1_374 = "std::string" in (
-              ignore (HxArray.push __represented_array_372 __represented_array_element_1_374);
-              __represented_array_372
-            )
-          )) in (
-            tempResult := __assign_371;
-            __assign_371
-          )
-          | "decodeBytes" | "encodeBytes" -> let __assign_375 = Obj.magic (let __represented_array_376 = HxArray.create () in let __represented_array_element_0_377 = bytesType in (
-            ignore (HxArray.push __represented_array_376 __represented_array_element_0_377);
-            __represented_array_376
-          )) in (
-            tempResult := __assign_375;
-            __assign_375
-          )
-          | "decodeString" | "encodeString" -> let __assign_378 = Obj.magic (let __represented_array_379 = HxArray.create () in let __represented_array_element_0_380 = "std::string" in (
-            ignore (HxArray.push __represented_array_379 __represented_array_element_0_380);
-            __represented_array_379
-          )) in (
-            tempResult := __assign_378;
-            __assign_378
-          )
-          | _ -> let __assign_369 = Obj.magic (let __represented_array_370 = HxArray.create () in __represented_array_370) in (
-            tempResult := __assign_369;
-            __assign_369
-          ))
-        | "Bytes" -> (match hx_method with
-          | "alloc" -> let __assign_383 = Obj.magic (let __represented_array_384 = HxArray.create () in let __represented_array_element_0_385 = "int" in (
-            ignore (HxArray.push __represented_array_384 __represented_array_element_0_385);
-            __represented_array_384
-          )) in (
-            tempResult := __assign_383;
-            __assign_383
-          )
-          | "blit" -> let __assign_386 = Obj.magic (let __represented_array_387 = HxArray.create () in let __represented_array_element_0_388 = "int" in (
-            ignore (HxArray.push __represented_array_387 __represented_array_element_0_388);
-            let __represented_array_element_1_389 = concreteClassReferenceCppType (Obj.magic self) ("Bytes" : string) scope classLookup in (
-              ignore (HxArray.push __represented_array_387 __represented_array_element_1_389);
-              let __represented_array_element_2_390 = "int" in (
-                ignore (HxArray.push __represented_array_387 __represented_array_element_2_390);
-                let __represented_array_element_3_391 = "int" in (
-                  ignore (HxArray.push __represented_array_387 __represented_array_element_3_391);
-                  __represented_array_387
-                )
-              )
-            )
-          )) in (
-            tempResult := __assign_386;
-            __assign_386
-          )
-          | "compare" -> let __assign_392 = Obj.magic (let __represented_array_393 = HxArray.create () in let __represented_array_element_0_394 = concreteClassReferenceCppType (Obj.magic self) ("Bytes" : string) scope classLookup in (
-            ignore (HxArray.push __represented_array_393 __represented_array_element_0_394);
-            __represented_array_393
-          )) in (
-            tempResult := __assign_392;
-            __assign_392
-          )
-          | "fastGet" -> let __assign_395 = Obj.magic (let __represented_array_396 = HxArray.create () in let __represented_array_element_0_397 = "std::vector<int>" in (
-            ignore (HxArray.push __represented_array_396 __represented_array_element_0_397);
-            let __represented_array_element_1_398 = "int" in (
-              ignore (HxArray.push __represented_array_396 __represented_array_element_1_398);
-              __represented_array_396
-            )
-          )) in (
-            tempResult := __assign_395;
-            __assign_395
-          )
-          | "fill" -> let __assign_399 = Obj.magic (let __represented_array_400 = HxArray.create () in let __represented_array_element_0_401 = "int" in (
-            ignore (HxArray.push __represented_array_400 __represented_array_element_0_401);
-            let __represented_array_element_1_402 = "int" in (
-              ignore (HxArray.push __represented_array_400 __represented_array_element_1_402);
-              let __represented_array_element_2_403 = "int" in (
-                ignore (HxArray.push __represented_array_400 __represented_array_element_2_403);
-                __represented_array_400
-              )
-            )
-          )) in (
-            tempResult := __assign_399;
-            __assign_399
-          )
-          | "get" | "getDouble" | "getFloat" | "getInt32" | "getInt64" | "getUInt16" -> let __assign_404 = Obj.magic (let __represented_array_405 = HxArray.create () in let __represented_array_element_0_406 = "int" in (
-            ignore (HxArray.push __represented_array_405 __represented_array_element_0_406);
-            __represented_array_405
-          )) in (
-            tempResult := __assign_404;
-            __assign_404
-          )
-          | "getString" -> let __assign_407 = Obj.magic (let __represented_array_408 = HxArray.create () in let __represented_array_element_0_409 = "int" in (
-            ignore (HxArray.push __represented_array_408 __represented_array_element_0_409);
-            let __represented_array_element_1_410 = "int" in (
-              ignore (HxArray.push __represented_array_408 __represented_array_element_1_410);
-              let __represented_array_element_2_411 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Encoding" : string) scope classLookup in (
-                ignore (HxArray.push __represented_array_408 __represented_array_element_2_411);
-                __represented_array_408
-              )
-            )
-          )) in (
-            tempResult := __assign_407;
-            __assign_407
-          )
-          | "ofData" -> let __assign_412 = Obj.magic (let __represented_array_413 = HxArray.create () in let __represented_array_element_0_414 = "std::vector<int>" in (
-            ignore (HxArray.push __represented_array_413 __represented_array_element_0_414);
-            __represented_array_413
-          )) in (
-            tempResult := __assign_412;
-            __assign_412
-          )
-          | "ofHex" -> let __assign_415 = Obj.magic (let __represented_array_416 = HxArray.create () in let __represented_array_element_0_417 = "std::string" in (
-            ignore (HxArray.push __represented_array_416 __represented_array_element_0_417);
-            __represented_array_416
-          )) in (
-            tempResult := __assign_415;
-            __assign_415
-          )
-          | "ofString" -> if providedArgCount = 1 then let __assign_418 = Obj.magic (let __represented_array_419 = HxArray.create () in let __represented_array_element_0_420 = "std::string" in (
-            ignore (HxArray.push __represented_array_419 __represented_array_element_0_420);
-            __represented_array_419
-          )) in (
-            tempResult := __assign_418;
-            __assign_418
-          ) else let __assign_421 = Obj.magic (let __represented_array_422 = HxArray.create () in let __represented_array_element_0_423 = "std::string" in (
-            ignore (HxArray.push __represented_array_422 __represented_array_element_0_423);
-            let __represented_array_element_1_424 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Encoding" : string) scope classLookup in (
-              ignore (HxArray.push __represented_array_422 __represented_array_element_1_424);
-              __represented_array_422
-            )
-          )) in (
-            tempResult := __assign_421;
-            __assign_421
-          )
-          | "readString" -> let __assign_425 = Obj.magic (let __represented_array_426 = HxArray.create () in let __represented_array_element_0_427 = "int" in (
-            ignore (HxArray.push __represented_array_426 __represented_array_element_0_427);
-            let __represented_array_element_1_428 = "int" in (
-              ignore (HxArray.push __represented_array_426 __represented_array_element_1_428);
-              __represented_array_426
-            )
-          )) in (
-            tempResult := __assign_425;
-            __assign_425
-          )
-          | "setDouble" | "setFloat" -> let __assign_429 = Obj.magic (let __represented_array_430 = HxArray.create () in let __represented_array_element_0_431 = "int" in (
-            ignore (HxArray.push __represented_array_430 __represented_array_element_0_431);
-            let __represented_array_element_1_432 = "double" in (
-              ignore (HxArray.push __represented_array_430 __represented_array_element_1_432);
-              __represented_array_430
-            )
-          )) in (
-            tempResult := __assign_429;
-            __assign_429
-          )
-          | "set" | "setInt32" | "setUInt16" -> let __assign_433 = Obj.magic (let __represented_array_434 = HxArray.create () in let __represented_array_element_0_435 = "int" in (
-            ignore (HxArray.push __represented_array_434 __represented_array_element_0_435);
-            let __represented_array_element_1_436 = "int" in (
-              ignore (HxArray.push __represented_array_434 __represented_array_element_1_436);
-              __represented_array_434
-            )
-          )) in (
-            tempResult := __assign_433;
-            __assign_433
-          )
-          | "setInt64" -> let __assign_437 = Obj.magic (let __represented_array_438 = HxArray.create () in let __represented_array_element_0_439 = "int" in (
-            ignore (HxArray.push __represented_array_438 __represented_array_element_0_439);
-            let __represented_array_element_1_440 = "long long" in (
-              ignore (HxArray.push __represented_array_438 __represented_array_element_1_440);
-              __represented_array_438
-            )
-          )) in (
-            tempResult := __assign_437;
-            __assign_437
-          )
-          | "sub" -> let __assign_441 = Obj.magic (let __represented_array_442 = HxArray.create () in let __represented_array_element_0_443 = "int" in (
-            ignore (HxArray.push __represented_array_442 __represented_array_element_0_443);
-            let __represented_array_element_1_444 = "int" in (
-              ignore (HxArray.push __represented_array_442 __represented_array_element_1_444);
-              __represented_array_442
-            )
-          )) in (
-            tempResult := __assign_441;
-            __assign_441
-          )
-          | _ -> let __assign_381 = Obj.magic (let __represented_array_382 = HxArray.create () in __represented_array_382) in (
-            tempResult := __assign_381;
-            __assign_381
-          ))
-        | "BytesBuffer" -> (match hx_method with
-          | "add" -> let __assign_447 = Obj.magic (let __represented_array_448 = HxArray.create () in let __represented_array_element_0_449 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup in (
-            ignore (HxArray.push __represented_array_448 __represented_array_element_0_449);
-            __represented_array_448
-          )) in (
-            tempResult := __assign_447;
-            __assign_447
-          )
-          | "addBytes" -> let __assign_450 = Obj.magic (let __represented_array_451 = HxArray.create () in let __represented_array_element_0_452 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup in (
-            ignore (HxArray.push __represented_array_451 __represented_array_element_0_452);
-            let __represented_array_element_1_453 = "int" in (
-              ignore (HxArray.push __represented_array_451 __represented_array_element_1_453);
-              let __represented_array_element_2_454 = "int" in (
-                ignore (HxArray.push __represented_array_451 __represented_array_element_2_454);
-                __represented_array_451
-              )
-            )
-          )) in (
-            tempResult := __assign_450;
-            __assign_450
-          )
-          | "addDouble" | "addFloat" -> let __assign_455 = Obj.magic (let __represented_array_456 = HxArray.create () in let __represented_array_element_0_457 = "double" in (
-            ignore (HxArray.push __represented_array_456 __represented_array_element_0_457);
-            __represented_array_456
-          )) in (
-            tempResult := __assign_455;
-            __assign_455
-          )
-          | "addByte" | "addInt32" -> let __assign_458 = Obj.magic (let __represented_array_459 = HxArray.create () in let __represented_array_element_0_460 = "int" in (
-            ignore (HxArray.push __represented_array_459 __represented_array_element_0_460);
-            __represented_array_459
-          )) in (
-            tempResult := __assign_458;
-            __assign_458
-          )
-          | "addInt64" -> let __assign_461 = Obj.magic (let __represented_array_462 = HxArray.create () in let __represented_array_element_0_463 = "long long" in (
-            ignore (HxArray.push __represented_array_462 __represented_array_element_0_463);
-            __represented_array_462
-          )) in (
-            tempResult := __assign_461;
-            __assign_461
-          )
-          | "addString" -> let __assign_464 = Obj.magic (let __represented_array_465 = HxArray.create () in let __represented_array_element_0_466 = "std::string" in (
-            ignore (HxArray.push __represented_array_465 __represented_array_element_0_466);
-            let __represented_array_element_1_467 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Encoding" : string) scope classLookup in (
-              ignore (HxArray.push __represented_array_465 __represented_array_element_1_467);
-              __represented_array_465
-            )
-          )) in (
-            tempResult := __assign_464;
-            __assign_464
-          )
-          | _ -> let __assign_445 = Obj.magic (let __represented_array_446 = HxArray.create () in __represented_array_446) in (
-            tempResult := __assign_445;
-            __assign_445
-          ))
-        | "Input" -> (match hx_method with
-          | "readAll" -> let __assign_470 = Obj.magic (let __represented_array_471 = HxArray.create () in let __represented_array_element_0_472 = "std::optional<int>" in (
-            ignore (HxArray.push __represented_array_471 __represented_array_element_0_472);
-            __represented_array_471
-          )) in (
-            tempResult := __assign_470;
-            __assign_470
-          )
-          | "readBytes" | "readFullBytes" -> let __assign_473 = Obj.magic (let __represented_array_474 = HxArray.create () in let __represented_array_element_0_475 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup in (
-            ignore (HxArray.push __represented_array_474 __represented_array_element_0_475);
-            let __represented_array_element_1_476 = "int" in (
-              ignore (HxArray.push __represented_array_474 __represented_array_element_1_476);
-              let __represented_array_element_2_477 = "int" in (
-                ignore (HxArray.push __represented_array_474 __represented_array_element_2_477);
-                __represented_array_474
-              )
-            )
-          )) in (
-            tempResult := __assign_473;
-            __assign_473
-          )
-          | "readString" -> let __assign_478 = Obj.magic (let __represented_array_479 = HxArray.create () in let __represented_array_element_0_480 = "int" in (
-            ignore (HxArray.push __represented_array_479 __represented_array_element_0_480);
-            let __represented_array_element_1_481 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Encoding" : string) scope classLookup in (
-              ignore (HxArray.push __represented_array_479 __represented_array_element_1_481);
-              __represented_array_479
-            )
-          )) in (
-            tempResult := __assign_478;
-            __assign_478
-          )
-          | "read" | "readUntil" -> let __assign_482 = Obj.magic (let __represented_array_483 = HxArray.create () in let __represented_array_element_0_484 = "int" in (
-            ignore (HxArray.push __represented_array_483 __represented_array_element_0_484);
-            __represented_array_483
-          )) in (
-            tempResult := __assign_482;
-            __assign_482
-          )
-          | "set_bigEndian" -> let __assign_485 = Obj.magic (let __represented_array_486 = HxArray.create () in let __represented_array_element_0_487 = "bool" in (
-            ignore (HxArray.push __represented_array_486 __represented_array_element_0_487);
-            __represented_array_486
-          )) in (
-            tempResult := __assign_485;
-            __assign_485
-          )
-          | _ -> let __assign_468 = Obj.magic (let __represented_array_469 = HxArray.create () in __represented_array_469) in (
-            tempResult := __assign_468;
-            __assign_468
-          ))
-        | "JsonParser" -> (match hx_method with
-          | "invalidNumber" | "parseNumber" -> let __assign_490 = Obj.magic (let __represented_array_491 = HxArray.create () in let __represented_array_element_0_492 = "int" in (
-            ignore (HxArray.push __represented_array_491 __represented_array_element_0_492);
-            __represented_array_491
-          )) in (
-            tempResult := __assign_490;
-            __assign_490
-          )
-          | "parse" -> let __assign_493 = Obj.magic (let __represented_array_494 = HxArray.create () in let __represented_array_element_0_495 = "std::string" in (
-            ignore (HxArray.push __represented_array_494 __represented_array_element_0_495);
-            __represented_array_494
-          )) in (
-            tempResult := __assign_493;
-            __assign_493
-          )
-          | _ -> let __assign_488 = Obj.magic (let __represented_array_489 = HxArray.create () in __represented_array_489) in (
-            tempResult := __assign_488;
-            __assign_488
-          ))
-        | "JsonPrinter" -> (let jsonPrinterReplacerType = "std::function<std::string(std::string, std::string)>" in match hx_method with
-          | "addChar" -> let __assign_498 = Obj.magic (let __represented_array_499 = HxArray.create () in let __represented_array_element_0_500 = "int" in (
-            ignore (HxArray.push __represented_array_499 __represented_array_element_0_500);
-            __represented_array_499
-          )) in (
-            tempResult := __assign_498;
-            __assign_498
-          )
-          | "fieldsString" -> let __assign_501 = Obj.magic (let __represented_array_502 = HxArray.create () in let __represented_array_element_0_503 = "std::any" in (
-            ignore (HxArray.push __represented_array_502 __represented_array_element_0_503);
-            let __represented_array_element_1_504 = "std::vector<std::string>" in (
-              ignore (HxArray.push __represented_array_502 __represented_array_element_1_504);
-              __represented_array_502
-            )
-          )) in (
-            tempResult := __assign_501;
-            __assign_501
-          )
-          | "classString" | "objString" -> let __assign_505 = Obj.magic (let __represented_array_506 = HxArray.create () in let __represented_array_element_0_507 = "std::any" in (
-            ignore (HxArray.push __represented_array_506 __represented_array_element_0_507);
-            __represented_array_506
-          )) in (
-            tempResult := __assign_505;
-            __assign_505
-          )
-          | "print" -> let __assign_508 = Obj.magic (let __represented_array_509 = HxArray.create () in let __represented_array_element_0_510 = "std::any" in (
-            ignore (HxArray.push __represented_array_509 __represented_array_element_0_510);
-            let __represented_array_element_1_511 = ("std::optional<" ^ HxString.toStdString jsonPrinterReplacerType) ^ ">" in (
-              ignore (HxArray.push __represented_array_509 __represented_array_element_1_511);
-              let __represented_array_element_2_512 = "std::optional<std::string>" in (
-                ignore (HxArray.push __represented_array_509 __represented_array_element_2_512);
-                __represented_array_509
-              )
-            )
-          )) in (
-            tempResult := __assign_508;
-            __assign_508
-          )
-          | "add" | "quote" | "quoteUtf8" -> let __assign_513 = Obj.magic (let __represented_array_514 = HxArray.create () in let __represented_array_element_0_515 = "std::string" in (
-            ignore (HxArray.push __represented_array_514 __represented_array_element_0_515);
-            __represented_array_514
-          )) in (
-            tempResult := __assign_513;
-            __assign_513
-          )
-          | "write" -> let __assign_516 = Obj.magic (let __represented_array_517 = HxArray.create () in let __represented_array_element_0_518 = "std::any" in (
-            ignore (HxArray.push __represented_array_517 __represented_array_element_0_518);
-            let __represented_array_element_1_519 = "std::any" in (
-              ignore (HxArray.push __represented_array_517 __represented_array_element_1_519);
-              __represented_array_517
-            )
-          )) in (
-            tempResult := __assign_516;
-            __assign_516
-          )
-          | _ -> let __assign_496 = Obj.magic (let __represented_array_497 = HxArray.create () in __represented_array_497) in (
-            tempResult := __assign_496;
-            __assign_496
-          ))
-        | "Md5" -> (let bytesType = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup : string) in match hx_method with
-          | "encode" -> let __assign_522 = Obj.magic (let __represented_array_523 = HxArray.create () in let __represented_array_element_0_524 = "std::string" in (
-            ignore (HxArray.push __represented_array_523 __represented_array_element_0_524);
-            __represented_array_523
-          )) in (
-            tempResult := __assign_522;
-            __assign_522
-          )
-          | "make" -> let __assign_525 = Obj.magic (let __represented_array_526 = HxArray.create () in let __represented_array_element_0_527 = bytesType in (
-            ignore (HxArray.push __represented_array_526 __represented_array_element_0_527);
-            __represented_array_526
-          )) in (
-            tempResult := __assign_525;
-            __assign_525
-          )
-          | _ -> let __assign_520 = Obj.magic (let __represented_array_521 = HxArray.create () in __represented_array_521) in (
-            tempResult := __assign_520;
-            __assign_520
-          ))
-        | "DefaultResolver" | "NullResolver" | "TypeResolver" -> (match hx_method with
-          | "resolveClass" | "resolveEnum" -> let __assign_530 = Obj.magic (let __represented_array_531 = HxArray.create () in let __represented_array_element_0_532 = "std::string" in (
-            ignore (HxArray.push __represented_array_531 __represented_array_element_0_532);
-            __represented_array_531
-          )) in (
-            tempResult := __assign_530;
-            __assign_530
-          )
-          | _ -> let __assign_528 = Obj.magic (let __represented_array_529 = HxArray.create () in __represented_array_529) in (
-            tempResult := __assign_528;
-            __assign_528
-          ))
-        | "Output" -> (match hx_method with
-          | "prepare" | "writeByte" | "writeInt16" | "writeInt24" | "writeInt32" | "writeInt8" | "writeUInt16" | "writeUInt24" -> let __assign_535 = Obj.magic (let __represented_array_536 = HxArray.create () in let __represented_array_element_0_537 = "int" in (
-            ignore (HxArray.push __represented_array_536 __represented_array_element_0_537);
-            __represented_array_536
-          )) in (
-            tempResult := __assign_535;
-            __assign_535
-          )
-          | "set_bigEndian" -> let __assign_538 = Obj.magic (let __represented_array_539 = HxArray.create () in let __represented_array_element_0_540 = "bool" in (
-            ignore (HxArray.push __represented_array_539 __represented_array_element_0_540);
-            __represented_array_539
-          )) in (
-            tempResult := __assign_538;
-            __assign_538
-          )
-          | "write" -> let __assign_541 = Obj.magic (let __represented_array_542 = HxArray.create () in let __represented_array_element_0_543 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup in (
-            ignore (HxArray.push __represented_array_542 __represented_array_element_0_543);
-            __represented_array_542
-          )) in (
-            tempResult := __assign_541;
-            __assign_541
-          )
-          | "writeDouble" | "writeFloat" -> let __assign_544 = Obj.magic (let __represented_array_545 = HxArray.create () in let __represented_array_element_0_546 = "double" in (
-            ignore (HxArray.push __represented_array_545 __represented_array_element_0_546);
-            __represented_array_545
-          )) in (
-            tempResult := __assign_544;
-            __assign_544
-          )
-          | "writeBytes" | "writeFullBytes" -> let __assign_547 = Obj.magic (let __represented_array_548 = HxArray.create () in let __represented_array_element_0_549 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Bytes" : string) scope classLookup in (
-            ignore (HxArray.push __represented_array_548 __represented_array_element_0_549);
-            let __represented_array_element_1_550 = "int" in (
-              ignore (HxArray.push __represented_array_548 __represented_array_element_1_550);
-              let __represented_array_element_2_551 = "int" in (
-                ignore (HxArray.push __represented_array_548 __represented_array_element_2_551);
-                __represented_array_548
-              )
-            )
-          )) in (
-            tempResult := __assign_547;
-            __assign_547
-          )
-          | "writeInput" -> let __assign_552 = Obj.magic (let __represented_array_553 = HxArray.create () in let __represented_array_element_0_554 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Input" : string) scope classLookup in (
-            ignore (HxArray.push __represented_array_553 __represented_array_element_0_554);
-            let __represented_array_element_1_555 = "std::optional<int>" in (
-              ignore (HxArray.push __represented_array_553 __represented_array_element_1_555);
-              __represented_array_553
-            )
-          )) in (
-            tempResult := __assign_552;
-            __assign_552
-          )
-          | "writeString" -> let __assign_556 = Obj.magic (let __represented_array_557 = HxArray.create () in let __represented_array_element_0_558 = "std::string" in (
-            ignore (HxArray.push __represented_array_557 __represented_array_element_0_558);
-            let __represented_array_element_1_559 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Encoding" : string) scope classLookup in (
-              ignore (HxArray.push __represented_array_557 __represented_array_element_1_559);
-              __represented_array_557
-            )
-          )) in (
-            tempResult := __assign_556;
-            __assign_556
-          )
-          | _ -> let __assign_533 = Obj.magic (let __represented_array_534 = HxArray.create () in __represented_array_534) in (
-            tempResult := __assign_533;
-            __assign_533
-          ))
-        | "Resource" -> (match hx_method with
-          | "getBytes" | "getString" -> let __assign_562 = Obj.magic (let __represented_array_563 = HxArray.create () in let __represented_array_element_0_564 = "std::string" in (
-            ignore (HxArray.push __represented_array_563 __represented_array_element_0_564);
-            __represented_array_563
-          )) in (
-            tempResult := __assign_562;
-            __assign_562
-          )
-          | _ -> let __assign_560 = Obj.magic (let __represented_array_561 = HxArray.create () in __represented_array_561) in (
-            tempResult := __assign_560;
-            __assign_560
-          ))
-        | "Runner" -> (let utestTargetType = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "utestTestObjectCppType") : _ -> _ -> _) scope classLookup : string) in if (let __string_receiver_565 = utestTargetType in HxString.length __string_receiver_565) = 0 then let __assign_566 = Obj.magic (let __represented_array_567 = HxArray.create () in __represented_array_567) in (
-          tempResult := __assign_566;
-          __assign_566
-        ) else match hx_method with
-          | "addCase" | "addCaseOld" | "isMethod" -> let __assign_570 = Obj.magic (let __represented_array_571 = HxArray.create () in let __represented_array_element_0_572 = utestTargetType in (
-            ignore (HxArray.push __represented_array_571 __represented_array_element_0_572);
-            __represented_array_571
-          )) in (
-            tempResult := __assign_570;
-            __assign_570
-          )
-          | _ -> let __assign_568 = Obj.magic (let __represented_array_569 = HxArray.create () in __represented_array_569) in (
-            tempResult := __assign_568;
-            __assign_568
-          ))
-        | "Test" -> (match hx_method with
-          | "exc" | "unspec" -> let __assign_575 = Obj.magic (let __represented_array_576 = HxArray.create () in let __represented_array_element_0_577 = "std::function<void()>" in (
-            ignore (HxArray.push __represented_array_576 __represented_array_element_0_577);
-            let __represented_array_element_1_578 = "std::optional<PosInfos>" in (
-              ignore (HxArray.push __represented_array_576 __represented_array_element_1_578);
-              __represented_array_576
-            )
-          )) in (
-            tempResult := __assign_575;
-            __assign_575
-          )
-          | _ -> let __assign_573 = Obj.magic (let __represented_array_574 = HxArray.create () in __represented_array_574) in (
-            tempResult := __assign_573;
-            __assign_573
-          ))
-        | "Type" -> (match hx_method with
-          | "allEnums" | "getEnumConstructs" | "getEnumName" -> let __assign_581 = Obj.magic (let __represented_array_582 = HxArray.create () in let __represented_array_element_0_583 = "std::shared_ptr<Enum>" in (
-            ignore (HxArray.push __represented_array_582 __represented_array_element_0_583);
-            __represented_array_582
-          )) in (
-            tempResult := __assign_581;
-            __assign_581
-          )
-          | "createEnum" -> let __assign_584 = Obj.magic (let __represented_array_585 = HxArray.create () in let __represented_array_element_0_586 = "std::shared_ptr<Enum>" in (
-            ignore (HxArray.push __represented_array_585 __represented_array_element_0_586);
-            let __represented_array_element_1_587 = "std::string" in (
-              ignore (HxArray.push __represented_array_585 __represented_array_element_1_587);
-              let __represented_array_element_2_588 = "std::vector<std::any>" in (
-                ignore (HxArray.push __represented_array_585 __represented_array_element_2_588);
-                __represented_array_585
-              )
-            )
-          )) in (
-            tempResult := __assign_584;
-            __assign_584
-          )
-          | "createEnumIndex" -> let __assign_589 = Obj.magic (let __represented_array_590 = HxArray.create () in let __represented_array_element_0_591 = "std::shared_ptr<Enum>" in (
-            ignore (HxArray.push __represented_array_590 __represented_array_element_0_591);
-            let __represented_array_element_1_592 = "int" in (
-              ignore (HxArray.push __represented_array_590 __represented_array_element_1_592);
-              __represented_array_590
-            )
-          )) in (
-            tempResult := __assign_589;
-            __assign_589
-          )
-          | "resolveClass" | "resolveEnum" -> let __assign_593 = Obj.magic (let __represented_array_594 = HxArray.create () in let __represented_array_element_0_595 = "std::string" in (
-            ignore (HxArray.push __represented_array_594 __represented_array_element_0_595);
-            __represented_array_594
-          )) in (
-            tempResult := __assign_593;
-            __assign_593
-          )
-          | _ -> let __assign_579 = Obj.magic (let __represented_array_580 = HxArray.create () in __represented_array_580) in (
-            tempResult := __assign_579;
-            __assign_579
-          ))
-        | "Unserializer" -> (match hx_method with
-          | "fastCharAt" | "fastCharCodeAt" -> let __assign_598 = Obj.magic (let __represented_array_599 = HxArray.create () in let __represented_array_element_0_600 = "std::string" in (
-            ignore (HxArray.push __represented_array_599 __represented_array_element_0_600);
-            let __represented_array_element_1_601 = "int" in (
-              ignore (HxArray.push __represented_array_599 __represented_array_element_1_601);
-              __represented_array_599
-            )
-          )) in (
-            tempResult := __assign_598;
-            __assign_598
-          )
-          | "fastLength" -> let __assign_602 = Obj.magic (let __represented_array_603 = HxArray.create () in let __represented_array_element_0_604 = "std::string" in (
-            ignore (HxArray.push __represented_array_603 __represented_array_element_0_604);
-            __represented_array_603
-          )) in (
-            tempResult := __assign_602;
-            __assign_602
-          )
-          | "fastSubstr" -> let __assign_605 = Obj.magic (let __represented_array_606 = HxArray.create () in let __represented_array_element_0_607 = "std::string" in (
-            ignore (HxArray.push __represented_array_606 __represented_array_element_0_607);
-            let __represented_array_element_1_608 = "int" in (
-              ignore (HxArray.push __represented_array_606 __represented_array_element_1_608);
-              let __represented_array_element_2_609 = "int" in (
-                ignore (HxArray.push __represented_array_606 __represented_array_element_2_609);
-                __represented_array_606
-              )
-            )
-          )) in (
+          | _ -> let __assign_605 = Obj.magic (let __represented_array_606 = HxArray.create () in __represented_array_606) in (
             tempResult := __assign_605;
             __assign_605
-          )
-          | "unserializeObject" -> let __assign_610 = Obj.magic (let __represented_array_611 = HxArray.create () in let __represented_array_element_0_612 = "std::any" in (
-            ignore (HxArray.push __represented_array_611 __represented_array_element_0_612);
-            __represented_array_611
-          )) in (
-            tempResult := __assign_610;
-            __assign_610
-          )
-          | _ -> let __assign_596 = Obj.magic (let __represented_array_597 = HxArray.create () in __represented_array_597) in (
-            tempResult := __assign_596;
-            __assign_596
           ))
-        | "Xml" -> (let xmlType = ((Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) ("Xml" : string) scope classLookup : string) in match hx_method with
-          | "createCData" | "createComment" | "createDocType" | "createElement" | "createPCData" | "createProcessingInstruction" | "elementsNamed" | "exists" | "get" | "parse" | "remove" | "set_nodeName" | "set_nodeValue" -> let __assign_615 = Obj.magic (let __represented_array_616 = HxArray.create () in let __represented_array_element_0_617 = "std::string" in (
-            ignore (HxArray.push __represented_array_616 __represented_array_element_0_617);
-            __represented_array_616
-          )) in (
-            tempResult := __assign_615;
-            __assign_615
-          )
-          | "insertChild" -> let __assign_618 = Obj.magic (let __represented_array_619 = HxArray.create () in let __represented_array_element_0_620 = xmlType in (
-            ignore (HxArray.push __represented_array_619 __represented_array_element_0_620);
-            let __represented_array_element_1_621 = "int" in (
-              ignore (HxArray.push __represented_array_619 __represented_array_element_1_621);
-              __represented_array_619
-            )
-          )) in (
-            tempResult := __assign_618;
-            __assign_618
-          )
-          | "addChild" | "removeChild" -> let __assign_622 = Obj.magic (let __represented_array_623 = HxArray.create () in let __represented_array_element_0_624 = xmlType in (
+        | "BaseCode" -> (let bytesType = (let __typed_function_615 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_616 = ("Bytes" : string) in let __typed_argument_617 = scope in let __typed_argument_618 = classLookup in (let __callable_raw_619 = Obj.repr __typed_function_615 in if Obj.is_block __callable_raw_619 && (Obj.tag __callable_raw_619 = Obj.closure_tag || Obj.tag __callable_raw_619 = Obj.infix_tag) then __typed_function_615 else invalid_arg "Cannot call null") __typed_argument_616 __typed_argument_617 __typed_argument_618 : string) in match hx_method with
+          | "decode" | "encode" -> let __assign_622 = Obj.magic (let __represented_array_623 = HxArray.create () in let __represented_array_element_0_624 = "std::string" in (
             ignore (HxArray.push __represented_array_623 __represented_array_element_0_624);
-            __represented_array_623
+            let __represented_array_element_1_625 = "std::string" in (
+              ignore (HxArray.push __represented_array_623 __represented_array_element_1_625);
+              __represented_array_623
+            )
           )) in (
             tempResult := __assign_622;
             __assign_622
           )
-          | "set" -> let __assign_625 = Obj.magic (let __represented_array_626 = HxArray.create () in let __represented_array_element_0_627 = "std::string" in (
-            ignore (HxArray.push __represented_array_626 __represented_array_element_0_627);
-            let __represented_array_element_1_628 = "std::string" in (
-              ignore (HxArray.push __represented_array_626 __represented_array_element_1_628);
-              __represented_array_626
+          | "decodeBytes" | "encodeBytes" -> let __assign_626 = Obj.magic (let __represented_array_627 = HxArray.create () in let __represented_array_element_0_628 = bytesType in (
+            ignore (HxArray.push __represented_array_627 __represented_array_element_0_628);
+            __represented_array_627
+          )) in (
+            tempResult := __assign_626;
+            __assign_626
+          )
+          | "decodeString" | "encodeString" -> let __assign_629 = Obj.magic (let __represented_array_630 = HxArray.create () in let __represented_array_element_0_631 = "std::string" in (
+            ignore (HxArray.push __represented_array_630 __represented_array_element_0_631);
+            __represented_array_630
+          )) in (
+            tempResult := __assign_629;
+            __assign_629
+          )
+          | _ -> let __assign_620 = Obj.magic (let __represented_array_621 = HxArray.create () in __represented_array_621) in (
+            tempResult := __assign_620;
+            __assign_620
+          ))
+        | "Bytes" -> (match hx_method with
+          | "alloc" -> let __assign_634 = Obj.magic (let __represented_array_635 = HxArray.create () in let __represented_array_element_0_636 = "int" in (
+            ignore (HxArray.push __represented_array_635 __represented_array_element_0_636);
+            __represented_array_635
+          )) in (
+            tempResult := __assign_634;
+            __assign_634
+          )
+          | "blit" -> let __assign_637 = Obj.magic (let __represented_array_638 = HxArray.create () in let __represented_array_element_0_639 = "int" in (
+            ignore (HxArray.push __represented_array_638 __represented_array_element_0_639);
+            let __represented_array_element_1_640 = concreteClassReferenceCppType (Obj.magic self) ("Bytes" : string) scope classLookup in (
+              ignore (HxArray.push __represented_array_638 __represented_array_element_1_640);
+              let __represented_array_element_2_641 = "int" in (
+                ignore (HxArray.push __represented_array_638 __represented_array_element_2_641);
+                let __represented_array_element_3_642 = "int" in (
+                  ignore (HxArray.push __represented_array_638 __represented_array_element_3_642);
+                  __represented_array_638
+                )
+              )
             )
           )) in (
-            tempResult := __assign_625;
-            __assign_625
+            tempResult := __assign_637;
+            __assign_637
           )
-          | _ -> let __assign_613 = Obj.magic (let __represented_array_614 = HxArray.create () in __represented_array_614) in (
-            tempResult := __assign_613;
-            __assign_613
+          | "compare" -> let __assign_643 = Obj.magic (let __represented_array_644 = HxArray.create () in let __represented_array_element_0_645 = concreteClassReferenceCppType (Obj.magic self) ("Bytes" : string) scope classLookup in (
+            ignore (HxArray.push __represented_array_644 __represented_array_element_0_645);
+            __represented_array_644
+          )) in (
+            tempResult := __assign_643;
+            __assign_643
+          )
+          | "fastGet" -> let __assign_646 = Obj.magic (let __represented_array_647 = HxArray.create () in let __represented_array_element_0_648 = "std::vector<int>" in (
+            ignore (HxArray.push __represented_array_647 __represented_array_element_0_648);
+            let __represented_array_element_1_649 = "int" in (
+              ignore (HxArray.push __represented_array_647 __represented_array_element_1_649);
+              __represented_array_647
+            )
+          )) in (
+            tempResult := __assign_646;
+            __assign_646
+          )
+          | "fill" -> let __assign_650 = Obj.magic (let __represented_array_651 = HxArray.create () in let __represented_array_element_0_652 = "int" in (
+            ignore (HxArray.push __represented_array_651 __represented_array_element_0_652);
+            let __represented_array_element_1_653 = "int" in (
+              ignore (HxArray.push __represented_array_651 __represented_array_element_1_653);
+              let __represented_array_element_2_654 = "int" in (
+                ignore (HxArray.push __represented_array_651 __represented_array_element_2_654);
+                __represented_array_651
+              )
+            )
+          )) in (
+            tempResult := __assign_650;
+            __assign_650
+          )
+          | "get" | "getDouble" | "getFloat" | "getInt32" | "getInt64" | "getUInt16" -> let __assign_655 = Obj.magic (let __represented_array_656 = HxArray.create () in let __represented_array_element_0_657 = "int" in (
+            ignore (HxArray.push __represented_array_656 __represented_array_element_0_657);
+            __represented_array_656
+          )) in (
+            tempResult := __assign_655;
+            __assign_655
+          )
+          | "getString" -> let __assign_658 = Obj.magic (let __represented_array_659 = HxArray.create () in let __represented_array_element_0_660 = "int" in (
+            ignore (HxArray.push __represented_array_659 __represented_array_element_0_660);
+            let __represented_array_element_1_661 = "int" in (
+              ignore (HxArray.push __represented_array_659 __represented_array_element_1_661);
+              let __represented_array_element_2_662 = let __typed_function_663 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_664 = ("Encoding" : string) in let __typed_argument_665 = scope in let __typed_argument_666 = classLookup in (let __callable_raw_667 = Obj.repr __typed_function_663 in if Obj.is_block __callable_raw_667 && (Obj.tag __callable_raw_667 = Obj.closure_tag || Obj.tag __callable_raw_667 = Obj.infix_tag) then __typed_function_663 else invalid_arg "Cannot call null") __typed_argument_664 __typed_argument_665 __typed_argument_666 in (
+                ignore (HxArray.push __represented_array_659 __represented_array_element_2_662);
+                __represented_array_659
+              )
+            )
+          )) in (
+            tempResult := __assign_658;
+            __assign_658
+          )
+          | "ofData" -> let __assign_668 = Obj.magic (let __represented_array_669 = HxArray.create () in let __represented_array_element_0_670 = "std::vector<int>" in (
+            ignore (HxArray.push __represented_array_669 __represented_array_element_0_670);
+            __represented_array_669
+          )) in (
+            tempResult := __assign_668;
+            __assign_668
+          )
+          | "ofHex" -> let __assign_671 = Obj.magic (let __represented_array_672 = HxArray.create () in let __represented_array_element_0_673 = "std::string" in (
+            ignore (HxArray.push __represented_array_672 __represented_array_element_0_673);
+            __represented_array_672
+          )) in (
+            tempResult := __assign_671;
+            __assign_671
+          )
+          | "ofString" -> if providedArgCount = 1 then let __assign_674 = Obj.magic (let __represented_array_675 = HxArray.create () in let __represented_array_element_0_676 = "std::string" in (
+            ignore (HxArray.push __represented_array_675 __represented_array_element_0_676);
+            __represented_array_675
+          )) in (
+            tempResult := __assign_674;
+            __assign_674
+          ) else let __assign_677 = Obj.magic (let __represented_array_678 = HxArray.create () in let __represented_array_element_0_679 = "std::string" in (
+            ignore (HxArray.push __represented_array_678 __represented_array_element_0_679);
+            let __represented_array_element_1_680 = let __typed_function_681 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_682 = ("Encoding" : string) in let __typed_argument_683 = scope in let __typed_argument_684 = classLookup in (let __callable_raw_685 = Obj.repr __typed_function_681 in if Obj.is_block __callable_raw_685 && (Obj.tag __callable_raw_685 = Obj.closure_tag || Obj.tag __callable_raw_685 = Obj.infix_tag) then __typed_function_681 else invalid_arg "Cannot call null") __typed_argument_682 __typed_argument_683 __typed_argument_684 in (
+              ignore (HxArray.push __represented_array_678 __represented_array_element_1_680);
+              __represented_array_678
+            )
+          )) in (
+            tempResult := __assign_677;
+            __assign_677
+          )
+          | "readString" -> let __assign_686 = Obj.magic (let __represented_array_687 = HxArray.create () in let __represented_array_element_0_688 = "int" in (
+            ignore (HxArray.push __represented_array_687 __represented_array_element_0_688);
+            let __represented_array_element_1_689 = "int" in (
+              ignore (HxArray.push __represented_array_687 __represented_array_element_1_689);
+              __represented_array_687
+            )
+          )) in (
+            tempResult := __assign_686;
+            __assign_686
+          )
+          | "setDouble" | "setFloat" -> let __assign_690 = Obj.magic (let __represented_array_691 = HxArray.create () in let __represented_array_element_0_692 = "int" in (
+            ignore (HxArray.push __represented_array_691 __represented_array_element_0_692);
+            let __represented_array_element_1_693 = "double" in (
+              ignore (HxArray.push __represented_array_691 __represented_array_element_1_693);
+              __represented_array_691
+            )
+          )) in (
+            tempResult := __assign_690;
+            __assign_690
+          )
+          | "set" | "setInt32" | "setUInt16" -> let __assign_694 = Obj.magic (let __represented_array_695 = HxArray.create () in let __represented_array_element_0_696 = "int" in (
+            ignore (HxArray.push __represented_array_695 __represented_array_element_0_696);
+            let __represented_array_element_1_697 = "int" in (
+              ignore (HxArray.push __represented_array_695 __represented_array_element_1_697);
+              __represented_array_695
+            )
+          )) in (
+            tempResult := __assign_694;
+            __assign_694
+          )
+          | "setInt64" -> let __assign_698 = Obj.magic (let __represented_array_699 = HxArray.create () in let __represented_array_element_0_700 = "int" in (
+            ignore (HxArray.push __represented_array_699 __represented_array_element_0_700);
+            let __represented_array_element_1_701 = "long long" in (
+              ignore (HxArray.push __represented_array_699 __represented_array_element_1_701);
+              __represented_array_699
+            )
+          )) in (
+            tempResult := __assign_698;
+            __assign_698
+          )
+          | "sub" -> let __assign_702 = Obj.magic (let __represented_array_703 = HxArray.create () in let __represented_array_element_0_704 = "int" in (
+            ignore (HxArray.push __represented_array_703 __represented_array_element_0_704);
+            let __represented_array_element_1_705 = "int" in (
+              ignore (HxArray.push __represented_array_703 __represented_array_element_1_705);
+              __represented_array_703
+            )
+          )) in (
+            tempResult := __assign_702;
+            __assign_702
+          )
+          | _ -> let __assign_632 = Obj.magic (let __represented_array_633 = HxArray.create () in __represented_array_633) in (
+            tempResult := __assign_632;
+            __assign_632
           ))
-        | _ -> let __assign_357 = Obj.magic (let __represented_array_358 = HxArray.create () in __represented_array_358) in (
-          tempResult := __assign_357;
-          __assign_357
+        | "BytesBuffer" -> (match hx_method with
+          | "add" -> let __assign_708 = Obj.magic (let __represented_array_709 = HxArray.create () in let __represented_array_element_0_710 = let __typed_function_711 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_712 = ("Bytes" : string) in let __typed_argument_713 = scope in let __typed_argument_714 = classLookup in (let __callable_raw_715 = Obj.repr __typed_function_711 in if Obj.is_block __callable_raw_715 && (Obj.tag __callable_raw_715 = Obj.closure_tag || Obj.tag __callable_raw_715 = Obj.infix_tag) then __typed_function_711 else invalid_arg "Cannot call null") __typed_argument_712 __typed_argument_713 __typed_argument_714 in (
+            ignore (HxArray.push __represented_array_709 __represented_array_element_0_710);
+            __represented_array_709
+          )) in (
+            tempResult := __assign_708;
+            __assign_708
+          )
+          | "addBytes" -> let __assign_716 = Obj.magic (let __represented_array_717 = HxArray.create () in let __represented_array_element_0_718 = let __typed_function_719 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_720 = ("Bytes" : string) in let __typed_argument_721 = scope in let __typed_argument_722 = classLookup in (let __callable_raw_723 = Obj.repr __typed_function_719 in if Obj.is_block __callable_raw_723 && (Obj.tag __callable_raw_723 = Obj.closure_tag || Obj.tag __callable_raw_723 = Obj.infix_tag) then __typed_function_719 else invalid_arg "Cannot call null") __typed_argument_720 __typed_argument_721 __typed_argument_722 in (
+            ignore (HxArray.push __represented_array_717 __represented_array_element_0_718);
+            let __represented_array_element_1_724 = "int" in (
+              ignore (HxArray.push __represented_array_717 __represented_array_element_1_724);
+              let __represented_array_element_2_725 = "int" in (
+                ignore (HxArray.push __represented_array_717 __represented_array_element_2_725);
+                __represented_array_717
+              )
+            )
+          )) in (
+            tempResult := __assign_716;
+            __assign_716
+          )
+          | "addDouble" | "addFloat" -> let __assign_726 = Obj.magic (let __represented_array_727 = HxArray.create () in let __represented_array_element_0_728 = "double" in (
+            ignore (HxArray.push __represented_array_727 __represented_array_element_0_728);
+            __represented_array_727
+          )) in (
+            tempResult := __assign_726;
+            __assign_726
+          )
+          | "addByte" | "addInt32" -> let __assign_729 = Obj.magic (let __represented_array_730 = HxArray.create () in let __represented_array_element_0_731 = "int" in (
+            ignore (HxArray.push __represented_array_730 __represented_array_element_0_731);
+            __represented_array_730
+          )) in (
+            tempResult := __assign_729;
+            __assign_729
+          )
+          | "addInt64" -> let __assign_732 = Obj.magic (let __represented_array_733 = HxArray.create () in let __represented_array_element_0_734 = "long long" in (
+            ignore (HxArray.push __represented_array_733 __represented_array_element_0_734);
+            __represented_array_733
+          )) in (
+            tempResult := __assign_732;
+            __assign_732
+          )
+          | "addString" -> let __assign_735 = Obj.magic (let __represented_array_736 = HxArray.create () in let __represented_array_element_0_737 = "std::string" in (
+            ignore (HxArray.push __represented_array_736 __represented_array_element_0_737);
+            let __represented_array_element_1_738 = let __typed_function_739 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_740 = ("Encoding" : string) in let __typed_argument_741 = scope in let __typed_argument_742 = classLookup in (let __callable_raw_743 = Obj.repr __typed_function_739 in if Obj.is_block __callable_raw_743 && (Obj.tag __callable_raw_743 = Obj.closure_tag || Obj.tag __callable_raw_743 = Obj.infix_tag) then __typed_function_739 else invalid_arg "Cannot call null") __typed_argument_740 __typed_argument_741 __typed_argument_742 in (
+              ignore (HxArray.push __represented_array_736 __represented_array_element_1_738);
+              __represented_array_736
+            )
+          )) in (
+            tempResult := __assign_735;
+            __assign_735
+          )
+          | _ -> let __assign_706 = Obj.magic (let __represented_array_707 = HxArray.create () in __represented_array_707) in (
+            tempResult := __assign_706;
+            __assign_706
+          ))
+        | "Input" -> (match hx_method with
+          | "readAll" -> let __assign_746 = Obj.magic (let __represented_array_747 = HxArray.create () in let __represented_array_element_0_748 = "std::optional<int>" in (
+            ignore (HxArray.push __represented_array_747 __represented_array_element_0_748);
+            __represented_array_747
+          )) in (
+            tempResult := __assign_746;
+            __assign_746
+          )
+          | "readBytes" | "readFullBytes" -> let __assign_749 = Obj.magic (let __represented_array_750 = HxArray.create () in let __represented_array_element_0_751 = let __typed_function_752 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_753 = ("Bytes" : string) in let __typed_argument_754 = scope in let __typed_argument_755 = classLookup in (let __callable_raw_756 = Obj.repr __typed_function_752 in if Obj.is_block __callable_raw_756 && (Obj.tag __callable_raw_756 = Obj.closure_tag || Obj.tag __callable_raw_756 = Obj.infix_tag) then __typed_function_752 else invalid_arg "Cannot call null") __typed_argument_753 __typed_argument_754 __typed_argument_755 in (
+            ignore (HxArray.push __represented_array_750 __represented_array_element_0_751);
+            let __represented_array_element_1_757 = "int" in (
+              ignore (HxArray.push __represented_array_750 __represented_array_element_1_757);
+              let __represented_array_element_2_758 = "int" in (
+                ignore (HxArray.push __represented_array_750 __represented_array_element_2_758);
+                __represented_array_750
+              )
+            )
+          )) in (
+            tempResult := __assign_749;
+            __assign_749
+          )
+          | "readString" -> let __assign_759 = Obj.magic (let __represented_array_760 = HxArray.create () in let __represented_array_element_0_761 = "int" in (
+            ignore (HxArray.push __represented_array_760 __represented_array_element_0_761);
+            let __represented_array_element_1_762 = let __typed_function_763 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_764 = ("Encoding" : string) in let __typed_argument_765 = scope in let __typed_argument_766 = classLookup in (let __callable_raw_767 = Obj.repr __typed_function_763 in if Obj.is_block __callable_raw_767 && (Obj.tag __callable_raw_767 = Obj.closure_tag || Obj.tag __callable_raw_767 = Obj.infix_tag) then __typed_function_763 else invalid_arg "Cannot call null") __typed_argument_764 __typed_argument_765 __typed_argument_766 in (
+              ignore (HxArray.push __represented_array_760 __represented_array_element_1_762);
+              __represented_array_760
+            )
+          )) in (
+            tempResult := __assign_759;
+            __assign_759
+          )
+          | "read" | "readUntil" -> let __assign_768 = Obj.magic (let __represented_array_769 = HxArray.create () in let __represented_array_element_0_770 = "int" in (
+            ignore (HxArray.push __represented_array_769 __represented_array_element_0_770);
+            __represented_array_769
+          )) in (
+            tempResult := __assign_768;
+            __assign_768
+          )
+          | "set_bigEndian" -> let __assign_771 = Obj.magic (let __represented_array_772 = HxArray.create () in let __represented_array_element_0_773 = "bool" in (
+            ignore (HxArray.push __represented_array_772 __represented_array_element_0_773);
+            __represented_array_772
+          )) in (
+            tempResult := __assign_771;
+            __assign_771
+          )
+          | _ -> let __assign_744 = Obj.magic (let __represented_array_745 = HxArray.create () in __represented_array_745) in (
+            tempResult := __assign_744;
+            __assign_744
+          ))
+        | "JsonParser" -> (match hx_method with
+          | "invalidNumber" | "parseNumber" -> let __assign_776 = Obj.magic (let __represented_array_777 = HxArray.create () in let __represented_array_element_0_778 = "int" in (
+            ignore (HxArray.push __represented_array_777 __represented_array_element_0_778);
+            __represented_array_777
+          )) in (
+            tempResult := __assign_776;
+            __assign_776
+          )
+          | "parse" -> let __assign_779 = Obj.magic (let __represented_array_780 = HxArray.create () in let __represented_array_element_0_781 = "std::string" in (
+            ignore (HxArray.push __represented_array_780 __represented_array_element_0_781);
+            __represented_array_780
+          )) in (
+            tempResult := __assign_779;
+            __assign_779
+          )
+          | _ -> let __assign_774 = Obj.magic (let __represented_array_775 = HxArray.create () in __represented_array_775) in (
+            tempResult := __assign_774;
+            __assign_774
+          ))
+        | "JsonPrinter" -> (let jsonPrinterReplacerType = "std::function<std::string(std::string, std::string)>" in match hx_method with
+          | "addChar" -> let __assign_784 = Obj.magic (let __represented_array_785 = HxArray.create () in let __represented_array_element_0_786 = "int" in (
+            ignore (HxArray.push __represented_array_785 __represented_array_element_0_786);
+            __represented_array_785
+          )) in (
+            tempResult := __assign_784;
+            __assign_784
+          )
+          | "fieldsString" -> let __assign_787 = Obj.magic (let __represented_array_788 = HxArray.create () in let __represented_array_element_0_789 = "std::any" in (
+            ignore (HxArray.push __represented_array_788 __represented_array_element_0_789);
+            let __represented_array_element_1_790 = "std::vector<std::string>" in (
+              ignore (HxArray.push __represented_array_788 __represented_array_element_1_790);
+              __represented_array_788
+            )
+          )) in (
+            tempResult := __assign_787;
+            __assign_787
+          )
+          | "classString" | "objString" -> let __assign_791 = Obj.magic (let __represented_array_792 = HxArray.create () in let __represented_array_element_0_793 = "std::any" in (
+            ignore (HxArray.push __represented_array_792 __represented_array_element_0_793);
+            __represented_array_792
+          )) in (
+            tempResult := __assign_791;
+            __assign_791
+          )
+          | "print" -> let __assign_794 = Obj.magic (let __represented_array_795 = HxArray.create () in let __represented_array_element_0_796 = "std::any" in (
+            ignore (HxArray.push __represented_array_795 __represented_array_element_0_796);
+            let __represented_array_element_1_797 = ("std::optional<" ^ HxString.toStdString jsonPrinterReplacerType) ^ ">" in (
+              ignore (HxArray.push __represented_array_795 __represented_array_element_1_797);
+              let __represented_array_element_2_798 = "std::optional<std::string>" in (
+                ignore (HxArray.push __represented_array_795 __represented_array_element_2_798);
+                __represented_array_795
+              )
+            )
+          )) in (
+            tempResult := __assign_794;
+            __assign_794
+          )
+          | "add" | "quote" | "quoteUtf8" -> let __assign_799 = Obj.magic (let __represented_array_800 = HxArray.create () in let __represented_array_element_0_801 = "std::string" in (
+            ignore (HxArray.push __represented_array_800 __represented_array_element_0_801);
+            __represented_array_800
+          )) in (
+            tempResult := __assign_799;
+            __assign_799
+          )
+          | "write" -> let __assign_802 = Obj.magic (let __represented_array_803 = HxArray.create () in let __represented_array_element_0_804 = "std::any" in (
+            ignore (HxArray.push __represented_array_803 __represented_array_element_0_804);
+            let __represented_array_element_1_805 = "std::any" in (
+              ignore (HxArray.push __represented_array_803 __represented_array_element_1_805);
+              __represented_array_803
+            )
+          )) in (
+            tempResult := __assign_802;
+            __assign_802
+          )
+          | _ -> let __assign_782 = Obj.magic (let __represented_array_783 = HxArray.create () in __represented_array_783) in (
+            tempResult := __assign_782;
+            __assign_782
+          ))
+        | "Md5" -> (let bytesType = (let __typed_function_806 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_807 = ("Bytes" : string) in let __typed_argument_808 = scope in let __typed_argument_809 = classLookup in (let __callable_raw_810 = Obj.repr __typed_function_806 in if Obj.is_block __callable_raw_810 && (Obj.tag __callable_raw_810 = Obj.closure_tag || Obj.tag __callable_raw_810 = Obj.infix_tag) then __typed_function_806 else invalid_arg "Cannot call null") __typed_argument_807 __typed_argument_808 __typed_argument_809 : string) in match hx_method with
+          | "encode" -> let __assign_813 = Obj.magic (let __represented_array_814 = HxArray.create () in let __represented_array_element_0_815 = "std::string" in (
+            ignore (HxArray.push __represented_array_814 __represented_array_element_0_815);
+            __represented_array_814
+          )) in (
+            tempResult := __assign_813;
+            __assign_813
+          )
+          | "make" -> let __assign_816 = Obj.magic (let __represented_array_817 = HxArray.create () in let __represented_array_element_0_818 = bytesType in (
+            ignore (HxArray.push __represented_array_817 __represented_array_element_0_818);
+            __represented_array_817
+          )) in (
+            tempResult := __assign_816;
+            __assign_816
+          )
+          | _ -> let __assign_811 = Obj.magic (let __represented_array_812 = HxArray.create () in __represented_array_812) in (
+            tempResult := __assign_811;
+            __assign_811
+          ))
+        | "DefaultResolver" | "NullResolver" | "TypeResolver" -> (match hx_method with
+          | "resolveClass" | "resolveEnum" -> let __assign_821 = Obj.magic (let __represented_array_822 = HxArray.create () in let __represented_array_element_0_823 = "std::string" in (
+            ignore (HxArray.push __represented_array_822 __represented_array_element_0_823);
+            __represented_array_822
+          )) in (
+            tempResult := __assign_821;
+            __assign_821
+          )
+          | _ -> let __assign_819 = Obj.magic (let __represented_array_820 = HxArray.create () in __represented_array_820) in (
+            tempResult := __assign_819;
+            __assign_819
+          ))
+        | "Output" -> (match hx_method with
+          | "prepare" | "writeByte" | "writeInt16" | "writeInt24" | "writeInt32" | "writeInt8" | "writeUInt16" | "writeUInt24" -> let __assign_826 = Obj.magic (let __represented_array_827 = HxArray.create () in let __represented_array_element_0_828 = "int" in (
+            ignore (HxArray.push __represented_array_827 __represented_array_element_0_828);
+            __represented_array_827
+          )) in (
+            tempResult := __assign_826;
+            __assign_826
+          )
+          | "set_bigEndian" -> let __assign_829 = Obj.magic (let __represented_array_830 = HxArray.create () in let __represented_array_element_0_831 = "bool" in (
+            ignore (HxArray.push __represented_array_830 __represented_array_element_0_831);
+            __represented_array_830
+          )) in (
+            tempResult := __assign_829;
+            __assign_829
+          )
+          | "write" -> let __assign_832 = Obj.magic (let __represented_array_833 = HxArray.create () in let __represented_array_element_0_834 = let __typed_function_835 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_836 = ("Bytes" : string) in let __typed_argument_837 = scope in let __typed_argument_838 = classLookup in (let __callable_raw_839 = Obj.repr __typed_function_835 in if Obj.is_block __callable_raw_839 && (Obj.tag __callable_raw_839 = Obj.closure_tag || Obj.tag __callable_raw_839 = Obj.infix_tag) then __typed_function_835 else invalid_arg "Cannot call null") __typed_argument_836 __typed_argument_837 __typed_argument_838 in (
+            ignore (HxArray.push __represented_array_833 __represented_array_element_0_834);
+            __represented_array_833
+          )) in (
+            tempResult := __assign_832;
+            __assign_832
+          )
+          | "writeDouble" | "writeFloat" -> let __assign_840 = Obj.magic (let __represented_array_841 = HxArray.create () in let __represented_array_element_0_842 = "double" in (
+            ignore (HxArray.push __represented_array_841 __represented_array_element_0_842);
+            __represented_array_841
+          )) in (
+            tempResult := __assign_840;
+            __assign_840
+          )
+          | "writeBytes" | "writeFullBytes" -> let __assign_843 = Obj.magic (let __represented_array_844 = HxArray.create () in let __represented_array_element_0_845 = let __typed_function_846 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_847 = ("Bytes" : string) in let __typed_argument_848 = scope in let __typed_argument_849 = classLookup in (let __callable_raw_850 = Obj.repr __typed_function_846 in if Obj.is_block __callable_raw_850 && (Obj.tag __callable_raw_850 = Obj.closure_tag || Obj.tag __callable_raw_850 = Obj.infix_tag) then __typed_function_846 else invalid_arg "Cannot call null") __typed_argument_847 __typed_argument_848 __typed_argument_849 in (
+            ignore (HxArray.push __represented_array_844 __represented_array_element_0_845);
+            let __represented_array_element_1_851 = "int" in (
+              ignore (HxArray.push __represented_array_844 __represented_array_element_1_851);
+              let __represented_array_element_2_852 = "int" in (
+                ignore (HxArray.push __represented_array_844 __represented_array_element_2_852);
+                __represented_array_844
+              )
+            )
+          )) in (
+            tempResult := __assign_843;
+            __assign_843
+          )
+          | "writeInput" -> let __assign_853 = Obj.magic (let __represented_array_854 = HxArray.create () in let __represented_array_element_0_855 = let __typed_function_856 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_857 = ("Input" : string) in let __typed_argument_858 = scope in let __typed_argument_859 = classLookup in (let __callable_raw_860 = Obj.repr __typed_function_856 in if Obj.is_block __callable_raw_860 && (Obj.tag __callable_raw_860 = Obj.closure_tag || Obj.tag __callable_raw_860 = Obj.infix_tag) then __typed_function_856 else invalid_arg "Cannot call null") __typed_argument_857 __typed_argument_858 __typed_argument_859 in (
+            ignore (HxArray.push __represented_array_854 __represented_array_element_0_855);
+            let __represented_array_element_1_861 = "std::optional<int>" in (
+              ignore (HxArray.push __represented_array_854 __represented_array_element_1_861);
+              __represented_array_854
+            )
+          )) in (
+            tempResult := __assign_853;
+            __assign_853
+          )
+          | "writeString" -> let __assign_862 = Obj.magic (let __represented_array_863 = HxArray.create () in let __represented_array_element_0_864 = "std::string" in (
+            ignore (HxArray.push __represented_array_863 __represented_array_element_0_864);
+            let __represented_array_element_1_865 = let __typed_function_866 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_867 = ("Encoding" : string) in let __typed_argument_868 = scope in let __typed_argument_869 = classLookup in (let __callable_raw_870 = Obj.repr __typed_function_866 in if Obj.is_block __callable_raw_870 && (Obj.tag __callable_raw_870 = Obj.closure_tag || Obj.tag __callable_raw_870 = Obj.infix_tag) then __typed_function_866 else invalid_arg "Cannot call null") __typed_argument_867 __typed_argument_868 __typed_argument_869 in (
+              ignore (HxArray.push __represented_array_863 __represented_array_element_1_865);
+              __represented_array_863
+            )
+          )) in (
+            tempResult := __assign_862;
+            __assign_862
+          )
+          | _ -> let __assign_824 = Obj.magic (let __represented_array_825 = HxArray.create () in __represented_array_825) in (
+            tempResult := __assign_824;
+            __assign_824
+          ))
+        | "Resource" -> (match hx_method with
+          | "getBytes" | "getString" -> let __assign_873 = Obj.magic (let __represented_array_874 = HxArray.create () in let __represented_array_element_0_875 = "std::string" in (
+            ignore (HxArray.push __represented_array_874 __represented_array_element_0_875);
+            __represented_array_874
+          )) in (
+            tempResult := __assign_873;
+            __assign_873
+          )
+          | _ -> let __assign_871 = Obj.magic (let __represented_array_872 = HxArray.create () in __represented_array_872) in (
+            tempResult := __assign_871;
+            __assign_871
+          ))
+        | "Runner" -> (let utestTargetType = (let __typed_function_876 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "utestTestObjectCppType") : _ -> _ -> _) in let __typed_argument_877 = scope in let __typed_argument_878 = classLookup in (let __callable_raw_879 = Obj.repr __typed_function_876 in if Obj.is_block __callable_raw_879 && (Obj.tag __callable_raw_879 = Obj.closure_tag || Obj.tag __callable_raw_879 = Obj.infix_tag) then __typed_function_876 else invalid_arg "Cannot call null") __typed_argument_877 __typed_argument_878 : string) in if (let __string_receiver_880 = utestTargetType in HxString.length __string_receiver_880) = 0 then let __assign_881 = Obj.magic (let __represented_array_882 = HxArray.create () in __represented_array_882) in (
+          tempResult := __assign_881;
+          __assign_881
+        ) else match hx_method with
+          | "addCase" | "addCaseOld" | "isMethod" -> let __assign_885 = Obj.magic (let __represented_array_886 = HxArray.create () in let __represented_array_element_0_887 = utestTargetType in (
+            ignore (HxArray.push __represented_array_886 __represented_array_element_0_887);
+            __represented_array_886
+          )) in (
+            tempResult := __assign_885;
+            __assign_885
+          )
+          | _ -> let __assign_883 = Obj.magic (let __represented_array_884 = HxArray.create () in __represented_array_884) in (
+            tempResult := __assign_883;
+            __assign_883
+          ))
+        | "Test" -> (match hx_method with
+          | "exc" | "unspec" -> let __assign_890 = Obj.magic (let __represented_array_891 = HxArray.create () in let __represented_array_element_0_892 = "std::function<void()>" in (
+            ignore (HxArray.push __represented_array_891 __represented_array_element_0_892);
+            let __represented_array_element_1_893 = "std::optional<PosInfos>" in (
+              ignore (HxArray.push __represented_array_891 __represented_array_element_1_893);
+              __represented_array_891
+            )
+          )) in (
+            tempResult := __assign_890;
+            __assign_890
+          )
+          | _ -> let __assign_888 = Obj.magic (let __represented_array_889 = HxArray.create () in __represented_array_889) in (
+            tempResult := __assign_888;
+            __assign_888
+          ))
+        | "Type" -> (match hx_method with
+          | "allEnums" | "getEnumConstructs" | "getEnumName" -> let __assign_896 = Obj.magic (let __represented_array_897 = HxArray.create () in let __represented_array_element_0_898 = "std::shared_ptr<Enum>" in (
+            ignore (HxArray.push __represented_array_897 __represented_array_element_0_898);
+            __represented_array_897
+          )) in (
+            tempResult := __assign_896;
+            __assign_896
+          )
+          | "createEnum" -> let __assign_899 = Obj.magic (let __represented_array_900 = HxArray.create () in let __represented_array_element_0_901 = "std::shared_ptr<Enum>" in (
+            ignore (HxArray.push __represented_array_900 __represented_array_element_0_901);
+            let __represented_array_element_1_902 = "std::string" in (
+              ignore (HxArray.push __represented_array_900 __represented_array_element_1_902);
+              let __represented_array_element_2_903 = "std::vector<std::any>" in (
+                ignore (HxArray.push __represented_array_900 __represented_array_element_2_903);
+                __represented_array_900
+              )
+            )
+          )) in (
+            tempResult := __assign_899;
+            __assign_899
+          )
+          | "createEnumIndex" -> let __assign_904 = Obj.magic (let __represented_array_905 = HxArray.create () in let __represented_array_element_0_906 = "std::shared_ptr<Enum>" in (
+            ignore (HxArray.push __represented_array_905 __represented_array_element_0_906);
+            let __represented_array_element_1_907 = "int" in (
+              ignore (HxArray.push __represented_array_905 __represented_array_element_1_907);
+              __represented_array_905
+            )
+          )) in (
+            tempResult := __assign_904;
+            __assign_904
+          )
+          | "resolveClass" | "resolveEnum" -> let __assign_908 = Obj.magic (let __represented_array_909 = HxArray.create () in let __represented_array_element_0_910 = "std::string" in (
+            ignore (HxArray.push __represented_array_909 __represented_array_element_0_910);
+            __represented_array_909
+          )) in (
+            tempResult := __assign_908;
+            __assign_908
+          )
+          | _ -> let __assign_894 = Obj.magic (let __represented_array_895 = HxArray.create () in __represented_array_895) in (
+            tempResult := __assign_894;
+            __assign_894
+          ))
+        | "Unserializer" -> (match hx_method with
+          | "fastCharAt" | "fastCharCodeAt" -> let __assign_913 = Obj.magic (let __represented_array_914 = HxArray.create () in let __represented_array_element_0_915 = "std::string" in (
+            ignore (HxArray.push __represented_array_914 __represented_array_element_0_915);
+            let __represented_array_element_1_916 = "int" in (
+              ignore (HxArray.push __represented_array_914 __represented_array_element_1_916);
+              __represented_array_914
+            )
+          )) in (
+            tempResult := __assign_913;
+            __assign_913
+          )
+          | "fastLength" -> let __assign_917 = Obj.magic (let __represented_array_918 = HxArray.create () in let __represented_array_element_0_919 = "std::string" in (
+            ignore (HxArray.push __represented_array_918 __represented_array_element_0_919);
+            __represented_array_918
+          )) in (
+            tempResult := __assign_917;
+            __assign_917
+          )
+          | "fastSubstr" -> let __assign_920 = Obj.magic (let __represented_array_921 = HxArray.create () in let __represented_array_element_0_922 = "std::string" in (
+            ignore (HxArray.push __represented_array_921 __represented_array_element_0_922);
+            let __represented_array_element_1_923 = "int" in (
+              ignore (HxArray.push __represented_array_921 __represented_array_element_1_923);
+              let __represented_array_element_2_924 = "int" in (
+                ignore (HxArray.push __represented_array_921 __represented_array_element_2_924);
+                __represented_array_921
+              )
+            )
+          )) in (
+            tempResult := __assign_920;
+            __assign_920
+          )
+          | "unserializeObject" -> let __assign_925 = Obj.magic (let __represented_array_926 = HxArray.create () in let __represented_array_element_0_927 = "std::any" in (
+            ignore (HxArray.push __represented_array_926 __represented_array_element_0_927);
+            __represented_array_926
+          )) in (
+            tempResult := __assign_925;
+            __assign_925
+          )
+          | _ -> let __assign_911 = Obj.magic (let __represented_array_912 = HxArray.create () in __represented_array_912) in (
+            tempResult := __assign_911;
+            __assign_911
+          ))
+        | "Xml" -> (let xmlType = (let __typed_function_928 = (Obj.obj (HxAnon.get ((Obj.magic self : t).services) "cppTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_929 = ("Xml" : string) in let __typed_argument_930 = scope in let __typed_argument_931 = classLookup in (let __callable_raw_932 = Obj.repr __typed_function_928 in if Obj.is_block __callable_raw_932 && (Obj.tag __callable_raw_932 = Obj.closure_tag || Obj.tag __callable_raw_932 = Obj.infix_tag) then __typed_function_928 else invalid_arg "Cannot call null") __typed_argument_929 __typed_argument_930 __typed_argument_931 : string) in match hx_method with
+          | "createCData" | "createComment" | "createDocType" | "createElement" | "createPCData" | "createProcessingInstruction" | "elementsNamed" | "exists" | "get" | "parse" | "remove" | "set_nodeName" | "set_nodeValue" -> let __assign_935 = Obj.magic (let __represented_array_936 = HxArray.create () in let __represented_array_element_0_937 = "std::string" in (
+            ignore (HxArray.push __represented_array_936 __represented_array_element_0_937);
+            __represented_array_936
+          )) in (
+            tempResult := __assign_935;
+            __assign_935
+          )
+          | "insertChild" -> let __assign_938 = Obj.magic (let __represented_array_939 = HxArray.create () in let __represented_array_element_0_940 = xmlType in (
+            ignore (HxArray.push __represented_array_939 __represented_array_element_0_940);
+            let __represented_array_element_1_941 = "int" in (
+              ignore (HxArray.push __represented_array_939 __represented_array_element_1_941);
+              __represented_array_939
+            )
+          )) in (
+            tempResult := __assign_938;
+            __assign_938
+          )
+          | "addChild" | "removeChild" -> let __assign_942 = Obj.magic (let __represented_array_943 = HxArray.create () in let __represented_array_element_0_944 = xmlType in (
+            ignore (HxArray.push __represented_array_943 __represented_array_element_0_944);
+            __represented_array_943
+          )) in (
+            tempResult := __assign_942;
+            __assign_942
+          )
+          | "set" -> let __assign_945 = Obj.magic (let __represented_array_946 = HxArray.create () in let __represented_array_element_0_947 = "std::string" in (
+            ignore (HxArray.push __represented_array_946 __represented_array_element_0_947);
+            let __represented_array_element_1_948 = "std::string" in (
+              ignore (HxArray.push __represented_array_946 __represented_array_element_1_948);
+              __represented_array_946
+            )
+          )) in (
+            tempResult := __assign_945;
+            __assign_945
+          )
+          | _ -> let __assign_933 = Obj.magic (let __represented_array_934 = HxArray.create () in __represented_array_934) in (
+            tempResult := __assign_933;
+            __assign_933
+          ))
+        | _ -> let __assign_598 = Obj.magic (let __represented_array_599 = HxArray.create () in __represented_array_599) in (
+          tempResult := __assign_598;
+          __assign_598
         ));
       !tempResult
     )

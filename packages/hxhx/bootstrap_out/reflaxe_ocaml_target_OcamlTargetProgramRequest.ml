@@ -82,7 +82,7 @@ let validateRevisionOne = fun mainClass2 fieldInitializers2 functions2 -> ignore
         ignore (_g := __new_90);
         __new_90
       ));
-      let key = ((Obj.magic field : Reflaxe_ocaml_target_OcamlTargetFieldInitializerFact.t).sourceFieldName : string) in HxMap.set_string (Obj.magic fieldsByName) (key : string) field
+      let key = ((Obj.magic field : Reflaxe_ocaml_target_OcamlTargetFieldInitializerFact.t).sourceFieldName : string) in HxMap.set_string (Obj.magic fieldsByName) (key : string) (Obj.magic field)
     )) done);
     let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetDeclarationRequest.ocamltargetclassfact_copyFields (Obj.magic mainClass2) ()) in (
       ignore (while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_91 = _g1 in let __array_read_index_92 = !_g in HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92) in (
@@ -110,7 +110,7 @@ let validateRevisionOne = fun mainClass2 fieldInitializers2 functions2 -> ignore
               ignore (_g := __new_113);
               __new_113
             ));
-            let key = ((Obj.magic fn : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t).sourceFunctionName : string) in HxMap.set_string (Obj.magic functionsByName) (key : string) fn
+            let key = ((Obj.magic fn : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t).sourceFunctionName : string) in HxMap.set_string (Obj.magic functionsByName) (key : string) (Obj.magic fn)
           )) done);
           let _g = ref 0 in (
             ignore (while !_g < HxArray.length functions2 do ignore (let fn = Obj.magic (let __array_read_receiver_114 = functions2 in let __array_read_index_115 = !_g in HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115) in (

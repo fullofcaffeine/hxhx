@@ -18,7 +18,6 @@ module JsIntrinsicCallable = Backend_js_JsIntrinsicCallable
 module JsIterationCaptureStorage = Backend_js_JsIterationCaptureStorage
 module JsKeyValueIteration = Backend_js_JsKeyValueIteration
 module JsLambdaEmitter = Backend_js_JsLambdaEmitter
-module JsMacroQuotation = Backend_js_JsMacroQuotation
 module JsMethodValueSupport = Backend_js_JsMethodValueSupport
 module JsNameMangler = Backend_js_JsNameMangler
 module JsProgramBindings = Backend_js_JsProgramBindings

@@ -19,19 +19,19 @@ let read = fun input indent -> (
       ignore (HxArray.push __represented_array_19 __represented_array_element_1_21);
       __represented_array_19
     )
-  )) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderReceiver") : _ -> _ -> _ -> _) (Obj.magic (Obj.obj (HxAnon.get input "occurrence"))) (receiver : string) (HxString.toStdString indent ^ "  " : string)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_28 = _g1 in let __array_read_index_29 = !_g in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29 : string) in (
-      ignore (let __old_30 = !_g in let __new_31 = HxInt.add __old_30 1 in (
-        ignore (_g := __new_31);
-        __new_31
+  )) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_28 = (Obj.obj (HxAnon.get input "renderReceiver") : _ -> _ -> _ -> _) in let __typed_argument_29 = Obj.magic (Obj.obj (HxAnon.get input "occurrence")) in let __typed_argument_30 = (receiver : string) in let __typed_argument_31 = (HxString.toStdString indent ^ "  " : string) in (let __callable_raw_32 = Obj.repr __typed_function_28 in if Obj.is_block __callable_raw_32 && (Obj.tag __callable_raw_32 = Obj.closure_tag || Obj.tag __callable_raw_32 = Obj.infix_tag) then __typed_function_28 else invalid_arg "Cannot call null") __typed_argument_29 __typed_argument_30 __typed_argument_31) in (
+    ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_33 = _g1 in let __array_read_index_34 = !_g in HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34 : string) in (
+      ignore (let __old_35 = !_g in let __new_36 = HxInt.add __old_35 1 in (
+        ignore (_g := __new_36);
+        __new_36
       ));
-      let __array_receiver_32 = Obj.magic lines in let __array_arg_0_33 = (line : string) in HxArray.push __array_receiver_32 __array_arg_0_33
+      let __array_receiver_37 = Obj.magic lines in let __array_arg_0_38 = (line : string) in HxArray.push __array_receiver_37 __array_arg_0_38
     )) done);
-    ignore (let __array_receiver_34 = Obj.magic lines in let __array_arg_0_35 = (((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString receiver) ^ ".get().kind() == hxhx::managed::ValueKind::Null) throw std::invalid_argument(\"array length has no array\");" : string) in HxArray.push __array_receiver_34 __array_arg_0_35);
-    ignore (let __array_receiver_36 = Obj.magic lines in let __array_arg_0_37 = (((((HxString.toStdString indent ^ "  const auto ") ^ HxString.toStdString size) ^ " = ") ^ HxString.toStdString receiver) ^ ".get().asManaged().as<hxhx::managed::ArrayPayload>()->size();" : string) in HxArray.push __array_receiver_36 __array_arg_0_37);
-    ignore (let __array_receiver_38 = Obj.magic lines in let __array_arg_0_39 = (((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString size) ^ " > static_cast<std::size_t>(2147483647)) throw std::length_error(\"array length exceeds Haxe Int capacity\");" : string) in HxArray.push __array_receiver_38 __array_arg_0_39);
-    ignore (let __array_receiver_40 = Obj.magic lines in let __array_arg_0_41 = (let __string_part_42 = HxString.toStdString indent in let __string_part_43 = "  " in let __string_part_44 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_45 = ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(" in let __string_part_46 = HxString.toStdString size in let __string_part_47 = ")));" in ((((__string_part_42 ^ __string_part_43) ^ __string_part_44) ^ __string_part_45) ^ __string_part_46) ^ __string_part_47 : string) in HxArray.push __array_receiver_40 __array_arg_0_41);
-    ignore (let __array_receiver_48 = Obj.magic lines in let __array_arg_0_49 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_48 __array_arg_0_49);
+    ignore (let __array_receiver_39 = Obj.magic lines in let __array_arg_0_40 = (((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString receiver) ^ ".get().kind() == hxhx::managed::ValueKind::Null) throw std::invalid_argument(\"array length has no array\");" : string) in HxArray.push __array_receiver_39 __array_arg_0_40);
+    ignore (let __array_receiver_41 = Obj.magic lines in let __array_arg_0_42 = (((((HxString.toStdString indent ^ "  const auto ") ^ HxString.toStdString size) ^ " = ") ^ HxString.toStdString receiver) ^ ".get().asManaged().as<hxhx::managed::ArrayPayload>()->size();" : string) in HxArray.push __array_receiver_41 __array_arg_0_42);
+    ignore (let __array_receiver_43 = Obj.magic lines in let __array_arg_0_44 = (((HxString.toStdString indent ^ "  if (") ^ HxString.toStdString size) ^ " > static_cast<std::size_t>(2147483647)) throw std::length_error(\"array length exceeds Haxe Int capacity\");" : string) in HxArray.push __array_receiver_43 __array_arg_0_44);
+    ignore (let __array_receiver_45 = Obj.magic lines in let __array_arg_0_46 = (let __string_part_47 = HxString.toStdString indent in let __string_part_48 = "  " in let __string_part_49 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_50 = ".set(hxhx::managed::Value::integer(static_cast<std::int32_t>(" in let __string_part_51 = HxString.toStdString size in let __string_part_52 = ")));" in ((((__string_part_47 ^ __string_part_48) ^ __string_part_49) ^ __string_part_50) ^ __string_part_51) ^ __string_part_52 : string) in HxArray.push __array_receiver_45 __array_arg_0_46);
+    ignore (let __array_receiver_53 = Obj.magic lines in let __array_arg_0_54 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_53 __array_arg_0_54);
     lines
   )
 )

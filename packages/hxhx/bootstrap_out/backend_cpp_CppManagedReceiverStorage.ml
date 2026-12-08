@@ -9,20 +9,20 @@ let __reflaxe_ocaml__ = ()
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedReceiverStorage"; plan = Obj.magic HxRuntime.hx_null; input = HxString.hx_null_string; prefix = HxString.hx_null_string; captured = false; writable = false } : t)
 
 let reference = fun self () -> (
-  ignore ((Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) ());
+  ignore (let __typed_function_68 = (Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) in let __typed_argument_69 = () in (let __callable_raw_70 = Obj.repr __typed_function_68 in if Obj.is_block __callable_raw_70 && (Obj.tag __callable_raw_70 = Obj.closure_tag || Obj.tag __callable_raw_70 = Obj.infix_tag) then __typed_function_68 else invalid_arg "Cannot call null") __typed_argument_69);
   ignore (if not ((Obj.magic self : t).captured) && not ((Obj.magic self : t).writable) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver has no captured binding cell") ["Dynamic"] else ());
-  let __string_part_56 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_57 = "cell.get()" in __string_part_56 ^ __string_part_57
+  let __string_part_71 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_72 = "cell.get()" in __string_part_71 ^ __string_part_72
 )
 
 let value = fun self () -> (
-  ignore ((Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) ());
+  ignore (let __typed_function_59 = (Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) in let __typed_argument_60 = () in (let __callable_raw_61 = Obj.repr __typed_function_59 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __typed_function_59 else invalid_arg "Cannot call null") __typed_argument_60);
   let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if (Obj.magic self : t).writable || (Obj.magic self : t).captured then let __assign_50 = let __string_part_51 = HxString.toStdString (reference (Obj.magic self) ()) in let __string_part_52 = "->read()" in __string_part_51 ^ __string_part_52 in (
-      tempResult := __assign_50;
-      __assign_50
-    ) else let __assign_53 = let __string_part_54 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_55 = "value.get()" in __string_part_54 ^ __string_part_55 in (
-      tempResult := __assign_53;
-      __assign_53
+    ignore (if (Obj.magic self : t).writable || (Obj.magic self : t).captured then let __assign_62 = let __string_part_63 = HxString.toStdString (reference (Obj.magic self) ()) in let __string_part_64 = "->read()" in __string_part_63 ^ __string_part_64 in (
+      tempResult := __assign_62;
+      __assign_62
+    ) else let __assign_65 = let __string_part_66 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_67 = "value.get()" in __string_part_66 ^ __string_part_67 in (
+      tempResult := __assign_65;
+      __assign_65
     ));
     !tempResult
   )
@@ -33,27 +33,27 @@ let identifier = fun (value__local : string) -> (value__local != Obj.magic (HxRu
 let create = fun projection plan2 input2 prefix2 -> let self = ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedReceiverStorage"; plan = Obj.magic HxRuntime.hx_null; input = HxString.hx_null_string; prefix = HxString.hx_null_string; captured = false; writable = false } : t) in (
   ignore (ignore ((
     ignore (if projection == Obj.magic (HxRuntime.hx_null) || plan2 == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_1 = input2 in identifier __call_arg_0_1) || not (let __call_arg_0_2 = prefix2 in identifier __call_arg_0_2) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver requires an exact entry and allocated symbols") ["Dynamic"] else ());
-    let hidden = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic ((Obj.magic ((Obj.obj (HxAnon.get plan2 "requireFunction") : _ -> _) (Obj.magic (let __enum_arg_3 = Obj.magic projection in Backend_cpp_CppManagedFunctionOwner.Root (Stdlib.Sys.opaque_identity __enum_arg_3)))) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi)) ()) in (
-      ignore (let __place_receiver_4 = self in let __place_rhs_5 = let __array_receiver_6 = Obj.magic hidden in let __array_arg_0_7 = Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverCell) in HxArray.contains __array_receiver_6 __array_arg_0_7 in (
-        (__place_receiver_4 : t).writable <- __place_rhs_5;
-        __place_rhs_5
+    let hidden = Obj.magic (Backend_cpp_CppManagedClosureAbi.getHiddenParameters (Obj.magic ((Obj.magic (let __typed_function_4 = (Obj.obj (HxAnon.get plan2 "requireFunction") : _ -> _) in let __typed_argument_5 = Obj.magic (let __enum_arg_3 = Obj.magic projection in Backend_cpp_CppManagedFunctionOwner.Root (Stdlib.Sys.opaque_identity __enum_arg_3)) in (let __callable_raw_6 = Obj.repr __typed_function_4 in if Obj.is_block __callable_raw_6 && (Obj.tag __callable_raw_6 = Obj.closure_tag || Obj.tag __callable_raw_6 = Obj.infix_tag) then __typed_function_4 else invalid_arg "Cannot call null") __typed_argument_5) : Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_t).abi)) ()) in (
+      ignore (let __place_receiver_7 = self in let __place_rhs_8 = let __array_receiver_9 = Obj.magic hidden in let __array_arg_0_10 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverCell)))) in HxArray.contains __array_receiver_9 __array_arg_0_10 in (
+        (__place_receiver_7 : t).writable <- __place_rhs_8;
+        __place_rhs_8
       ));
-      ignore (if not (let __array_receiver_8 = Obj.magic hidden in let __array_arg_0_9 = Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverValue) in HxArray.contains __array_receiver_8 __array_arg_0_9) && not ((Obj.magic self : t).writable) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver storage requires an instance entry") ["Dynamic"] else ());
-      ignore (let __assign_10 = Obj.magic plan2 in (
-        (Obj.magic self : t).plan <- __assign_10;
-        __assign_10
+      ignore (if not (let __array_receiver_11 = Obj.magic hidden in let __array_arg_0_12 = Obj.magic (HxEnum.box_if_needed "backend.cpp.CppManagedHiddenParameter" (Obj.repr (Obj.magic (Backend_cpp_CppManagedClosureAbi.ReceiverValue)))) in HxArray.contains __array_receiver_11 __array_arg_0_12) && not ((Obj.magic self : t).writable) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver storage requires an instance entry") ["Dynamic"] else ());
+      ignore (let __assign_13 = Obj.magic plan2 in (
+        (Obj.magic self : t).plan <- __assign_13;
+        __assign_13
       ));
-      ignore (let __assign_11 = (input2 : string) in (
-        (Obj.magic self : t).input <- __assign_11;
-        __assign_11
+      ignore (let __assign_14 = (input2 : string) in (
+        (Obj.magic self : t).input <- __assign_14;
+        __assign_14
       ));
-      ignore (let __assign_12 = (prefix2 : string) in (
-        (Obj.magic self : t).prefix <- __assign_12;
-        __assign_12
+      ignore (let __assign_15 = (prefix2 : string) in (
+        (Obj.magic self : t).prefix <- __assign_15;
+        __assign_15
       ));
-      let __place_receiver_13 = self in let __place_rhs_14 = HxArray.length (let __array_receiver_15 = Obj.magic (TypedCapturePlan.getFunctions (Obj.magic (TypedBackendCaptureCatalog.getPlan (Obj.magic (TypedBackendFunctionProjection.requireCaptureCatalog (Obj.magic projection) ())) ())) ()) in let __array_arg_0_16 = fun fn -> (Obj.magic fn : TypedCaptureFunction.t).capturesReceiver in HxArray.filter __array_receiver_15 __array_arg_0_16) <> 0 in (
-        (__place_receiver_13 : t).captured <- __place_rhs_14;
-        __place_rhs_14
+      let __place_receiver_16 = self in let __place_rhs_17 = HxArray.length (let __array_receiver_18 = Obj.magic (TypedCapturePlan.getFunctions (Obj.magic (TypedBackendCaptureCatalog.getPlan (Obj.magic (TypedBackendFunctionProjection.requireCaptureCatalog (Obj.magic projection) ())) ())) ()) in let __array_arg_0_19 = fun fn -> (Obj.magic fn : TypedCaptureFunction.t).capturesReceiver in HxArray.filter __array_receiver_18 __array_arg_0_19) <> 0 in (
+        (__place_receiver_16 : t).captured <- __place_rhs_17;
+        __place_rhs_17
       )
     )
   )));
@@ -61,30 +61,30 @@ let create = fun projection plan2 input2 prefix2 -> let self = ({ __hx_type = Hx
 )
 
 let renderRoot = fun self (heap : string) -> (
-  ignore ((Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) ());
-  ignore (if not (let __call_arg_0_17 = heap in identifier __call_arg_0_17) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver ingress requires a stable heap symbol") ["Dynamic"] else ());
+  ignore (let __typed_function_20 = (Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) in let __typed_argument_21 = () in (let __callable_raw_22 = Obj.repr __typed_function_20 in if Obj.is_block __callable_raw_22 && (Obj.tag __callable_raw_22 = Obj.closure_tag || Obj.tag __callable_raw_22 = Obj.infix_tag) then __typed_function_20 else invalid_arg "Cannot call null") __typed_argument_21);
+  ignore (if not (let __call_arg_0_23 = heap in identifier __call_arg_0_23) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver ingress requires a stable heap symbol") ["Dynamic"] else ());
   let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if (Obj.magic self : t).writable then let __assign_18 = let __string_part_19 = "hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_20 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_21 = "cell(" in let __string_part_22 = HxString.toStdString heap in let __string_part_23 = ", " in let __string_part_24 = HxString.toStdString ((Obj.magic self : t).input) in let __string_part_25 = ");" in (((((__string_part_19 ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23) ^ __string_part_24) ^ __string_part_25 in (
-      tempResult := __assign_18;
-      __assign_18
-    ) else let __assign_26 = let __string_part_27 = "hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_28 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_29 = "value(" in let __string_part_30 = HxString.toStdString heap in let __string_part_31 = ", " in let __string_part_32 = HxString.toStdString ((Obj.magic self : t).input) in let __string_part_33 = ");" in (((((__string_part_27 ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33 in (
-      tempResult := __assign_26;
-      __assign_26
+    ignore (if (Obj.magic self : t).writable then let __assign_24 = let __string_part_25 = "hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_26 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_27 = "cell(" in let __string_part_28 = HxString.toStdString heap in let __string_part_29 = ", " in let __string_part_30 = HxString.toStdString ((Obj.magic self : t).input) in let __string_part_31 = ");" in (((((__string_part_25 ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31 in (
+      tempResult := __assign_24;
+      __assign_24
+    ) else let __assign_32 = let __string_part_33 = "hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_34 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_35 = "value(" in let __string_part_36 = HxString.toStdString heap in let __string_part_37 = ", " in let __string_part_38 = HxString.toStdString ((Obj.magic self : t).input) in let __string_part_39 = ");" in (((((__string_part_33 ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39 in (
+      tempResult := __assign_32;
+      __assign_32
     ));
     !tempResult
   )
 )
 
 let renderCapture = fun self (heap : string) -> (
-  ignore ((Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) ());
-  ignore (if not (let __call_arg_0_34 = heap in identifier __call_arg_0_34) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver capture requires a stable heap symbol") ["Dynamic"] else ());
+  ignore (let __typed_function_40 = (Obj.obj (HxAnon.get ((Obj.magic self : t).plan) "assertCurrent") : unit -> _) in let __typed_argument_41 = () in (let __callable_raw_42 = Obj.repr __typed_function_40 in if Obj.is_block __callable_raw_42 && (Obj.tag __callable_raw_42 = Obj.closure_tag || Obj.tag __callable_raw_42 = Obj.infix_tag) then __typed_function_40 else invalid_arg "Cannot call null") __typed_argument_41);
+  ignore (if not (let __call_arg_0_43 = heap in identifier __call_arg_0_43) then HxType.hx_throw_typed_rtti (Obj.repr "managed receiver capture requires a stable heap symbol") ["Dynamic"] else ());
   let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if (Obj.magic self : t).writable || not ((Obj.magic self : t).captured) then let __assign_35 = "" in (
-      tempResult := __assign_35;
-      __assign_35
-    ) else let __assign_36 = let __string_part_37 = "hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_38 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_39 = "cell(" in let __string_part_40 = HxString.toStdString heap in let __string_part_41 = ");\n" in let __string_part_42 = HxString.toStdString heap in let __string_part_43 = ".allocateInto(" in let __string_part_44 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_45 = "cell, hxhx::managed::CellWriteMode::Once);\n" in let __string_part_46 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_47 = "cell.get()->write(" in let __string_part_48 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_49 = "value.get());" in (((((((((((__string_part_37 ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44) ^ __string_part_45) ^ __string_part_46) ^ __string_part_47) ^ __string_part_48) ^ __string_part_49 in (
-      tempResult := __assign_36;
-      __assign_36
+    ignore (if (Obj.magic self : t).writable || not ((Obj.magic self : t).captured) then let __assign_44 = "" in (
+      tempResult := __assign_44;
+      __assign_44
+    ) else let __assign_45 = let __string_part_46 = "hxhx::managed::Root<hxhx::managed::Ref<hxhx::managed::CellPayload>> " in let __string_part_47 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_48 = "cell(" in let __string_part_49 = HxString.toStdString heap in let __string_part_50 = ");\n" in let __string_part_51 = HxString.toStdString heap in let __string_part_52 = ".allocateInto(" in let __string_part_53 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_54 = "cell, hxhx::managed::CellWriteMode::Once);\n" in let __string_part_55 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_56 = "cell.get()->write(" in let __string_part_57 = HxString.toStdString ((Obj.magic self : t).prefix) in let __string_part_58 = "value.get());" in (((((((((((__string_part_46 ^ __string_part_47) ^ __string_part_48) ^ __string_part_49) ^ __string_part_50) ^ __string_part_51) ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55) ^ __string_part_56) ^ __string_part_57) ^ __string_part_58 in (
+      tempResult := __assign_45;
+      __assign_45
     ));
     !tempResult
   )

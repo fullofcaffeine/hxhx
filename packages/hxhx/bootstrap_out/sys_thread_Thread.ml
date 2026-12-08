@@ -29,12 +29,12 @@ let spawn = fun job -> create (HxThread.thread_create job)
 
 let runWithEventLoop = fun job -> ignore (try ignore (let thread = Obj.magic (current ()) in let existingLoop = Obj.magic (Obj.obj (HxThread.thread_get_events ((Obj.magic thread : t).handle))) in (
   ignore (if existingLoop != Obj.magic (HxRuntime.hx_null) then (
-    ignore (let __call_callee_3 = job in __call_callee_3 ());
+    ignore (let __call_callee_3 = job in (let __callable_raw_4 = Obj.repr __call_callee_3 in if Obj.is_block __callable_raw_4 && (Obj.tag __callable_raw_4 = Obj.closure_tag || Obj.tag __callable_raw_4 = Obj.infix_tag) then __call_callee_3 else invalid_arg "Cannot call null") ());
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
   let created = Obj.magic (Sys_thread_EventLoop.create ()) in (
     ignore (HxThread.thread_set_events ((Obj.magic thread : t).handle) (Obj.repr created));
-    ignore (let __call_callee_4 = job in __call_callee_4 ());
+    ignore (let __call_callee_5 = job in (let __callable_raw_6 = Obj.repr __call_callee_5 in if Obj.is_block __callable_raw_6 && (Obj.tag __callable_raw_6 = Obj.closure_tag || Obj.tag __callable_raw_6 = Obj.infix_tag) then __call_callee_5 else invalid_arg "Cannot call null") ());
     ignore (Sys_thread_EventLoop.loop (Obj.magic created) ());
     HxThread.thread_set_events ((Obj.magic thread : t).handle) (HxRuntime.hx_null)
   )

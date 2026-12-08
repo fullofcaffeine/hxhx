@@ -43,15 +43,15 @@ let create = fun program inheritance -> let self = ({ __hx_type = HxType.instanc
                 ignore (_g4 := __new_16);
                 __new_16
               ));
-              ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functions)) fn true);
-              if HxRuntime.unbox_bool_or_obj (HxAnon.get node "abstractReceiver") then ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).methods)) (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic fn) ()) fn) else ()
+              ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functions)) fn (Obj.magic (HxRuntime.box_bool true)));
+              if HxRuntime.unbox_bool_or_obj (HxAnon.get node "abstractReceiver") then ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).methods)) (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic fn) ()) (Obj.magic fn)) else ()
             )) done);
             let _g4 = ref 0 in let _g5 = Obj.magic (TypedBackendClassProjection.getFieldInitializers (Obj.magic owner) ()) in while !_g4 < HxArray.length _g5 do ignore (let field = Obj.magic (let __array_read_receiver_17 = _g5 in let __array_read_index_18 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_17) __array_read_index_18) in (
               ignore (let __old_19 = !_g4 in let __new_20 = HxInt.add __old_19 1 in (
                 ignore (_g4 := __new_20);
                 __new_20
               ));
-              HxMap.set_object (Obj.magic ((Obj.magic self : t).initializers)) field true
+              HxMap.set_object (Obj.magic ((Obj.magic self : t).initializers)) field (Obj.magic (HxRuntime.box_bool true))
             )) done
           )
         )
@@ -93,10 +93,10 @@ let constructorReference = fun self (occurrence : TypedBackendConstructorOccurre
 let scope = fun self (construct : HxExpr.hxexpr -> TypedBackendConstructorOccurrence.t) (call : HxExpr.hxexpr -> TypedBackendInstanceCallOccurrence.t) (requireExpression : HxExpr.hxexpr -> unit) -> let _gthis = Obj.magic self in let __anon_25 = HxAnon.create () in (
   ignore (HxAnon.set __anon_25 "isAbstractOwner" (Obj.repr (fun owner -> let _this = Obj.magic ((Obj.magic _gthis : t).abstracts) in let tempResult = HxMap.exists_string (Obj.magic _this) (owner : string) in tempResult)));
   ignore (HxAnon.set __anon_25 "constructorReference" (Obj.repr (fun expression -> (
-    ignore (requireExpression (Obj.magic expression));
-    constructorReference (Obj.magic _gthis) (Obj.magic (construct (Obj.magic expression)))
+    ignore (let __typed_function_26 = requireExpression in let __typed_argument_27 = Obj.magic expression in (let __callable_raw_28 = Obj.repr __typed_function_26 in if Obj.is_block __callable_raw_28 && (Obj.tag __callable_raw_28 = Obj.closure_tag || Obj.tag __callable_raw_28 = Obj.infix_tag) then __typed_function_26 else invalid_arg "Cannot call null") __typed_argument_27);
+    constructorReference (Obj.magic _gthis) (Obj.magic (let __typed_function_29 = construct in let __typed_argument_30 = Obj.magic expression in (let __callable_raw_31 = Obj.repr __typed_function_29 in if Obj.is_block __callable_raw_31 && (Obj.tag __callable_raw_31 = Obj.closure_tag || Obj.tag __callable_raw_31 = Obj.infix_tag) then __typed_function_29 else invalid_arg "Cannot call null") __typed_argument_30))
   ))));
-  ignore (HxAnon.set __anon_25 "requireCall" (Obj.repr (fun expression -> let result = Obj.magic (call (Obj.magic expression)) in (
+  ignore (HxAnon.set __anon_25 "requireCall" (Obj.repr (fun expression -> let result = Obj.magic (let __typed_function_32 = call in let __typed_argument_33 = Obj.magic expression in (let __callable_raw_34 = Obj.repr __typed_function_32 in if Obj.is_block __callable_raw_34 && (Obj.tag __callable_raw_34 = Obj.closure_tag || Obj.tag __callable_raw_34 = Obj.infix_tag) then __typed_function_32 else invalid_arg "Cannot call null") __typed_argument_33) in (
     ignore (if result == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "JavaScript instance call is not an exact executable occurrence") ["Dynamic"] else ());
     result
   ))));

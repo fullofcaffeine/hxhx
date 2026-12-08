@@ -19,7 +19,7 @@ let parseGeneratedMembers = fun members -> (try (
     ignore (HxAnon.set __anon_1 "fields" (Obj.repr (let __arr_3 = HxArray.create () in __arr_3)));
     __anon_1
   )))) else ());
-  let combined = (HxArray.join members "\n" (fun x -> x) : string) in let fake = ("class __HxHxBuildFields {\n" ^ HxString.toStdString combined) ^ "\n}\n" in let parser = Obj.magic (HxParser.create (fake : string) (Obj.magic (HxRuntime.hx_null))) in let decl = Obj.magic (HxParser.parseModule (Obj.magic parser) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let cls = Obj.magic (HxModuleDecl.getMainClass (Obj.magic decl)) in let __anon_4 = HxAnon.create () in (
+  let combined = (HxArray.join members "\n" (HxString.toStdString) : string) in let fake = ("class __HxHxBuildFields {\n" ^ HxString.toStdString combined) ^ "\n}\n" in let parser = Obj.magic (HxParser.create (fake : string) (Obj.magic (HxRuntime.hx_null))) in let decl = Obj.magic (HxParser.parseModule (Obj.magic parser) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let cls = Obj.magic (HxModuleDecl.getMainClass (Obj.magic decl)) in let __anon_4 = HxAnon.create () in (
     ignore (HxAnon.set __anon_4 "functions" (Obj.repr (HxClassDecl.getFunctions (Obj.magic cls))));
     ignore (HxAnon.set __anon_4 "fields" (Obj.repr (HxClassDecl.getFields (Obj.magic cls))));
     __anon_4
@@ -36,7 +36,7 @@ let applyGeneratedMembers = fun hx_module members -> (try (
         ignore (_g := __new_9);
         __new_9
       ));
-      let key = (HxFunctionDecl.getName (Obj.magic fn) : string) in HxMap.set_string (Obj.magic generatedFunctionNames) (key : string) true
+      let key = (HxFunctionDecl.getName (Obj.magic fn) : string) in HxMap.set_string (Obj.magic generatedFunctionNames) (key : string) (Obj.magic (HxRuntime.box_bool true))
     )) done);
     let generatedFieldNames = HxMap.create_string () in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get generated "fields")) in (
       ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_10 = _g1 in let __array_read_index_11 = !_g in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11) in (
@@ -44,7 +44,7 @@ let applyGeneratedMembers = fun hx_module members -> (try (
           ignore (_g := __new_13);
           __new_13
         ));
-        let key = (HxFieldDecl.getName (Obj.magic field) : string) in HxMap.set_string (Obj.magic generatedFieldNames) (key : string) true
+        let key = (HxFieldDecl.getName (Obj.magic field) : string) in HxMap.set_string (Obj.magic generatedFieldNames) (key : string) (Obj.magic (HxRuntime.box_bool true))
       )) done);
       let mergedFunctions = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFunctions (Obj.magic oldClass)) in (
         ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_14 = _g1 in let __array_read_index_15 = !_g in HxArray.get (Obj.magic __array_read_receiver_14) __array_read_index_15) in (
@@ -130,7 +130,7 @@ let dispatchOnTypeNotFoundHooks = fun macroSession typePath output -> (try (
       ignore (while !_g < _g1 do ignore (let i = let __old_52 = !_g in let __new_53 = HxInt.add __old_52 1 in (
         ignore (_g := __new_53);
         __old_52
-      ) in if let __method_receiver_54 = macroSession in let __method_callable_55 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_54) "runTypeNotFoundHook" "method-dispatch:087126a8c85829d906c1804b2481f2b9970991d968b17b4dc3e2dc28afa1b4e7") : int -> string -> bool) in let __method_argument_56 = let __array_read_receiver_58 = hooks in let __array_read_index_59 = i in HxArray.get __array_read_receiver_58 __array_read_index_59 in let __method_argument_57 = (typePath : string) in __method_callable_55 __method_argument_56 __method_argument_57 then (
+      ) in if let __method_receiver_54 = macroSession in let __method_callable_55 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_54) "runTypeNotFoundHook" "method-dispatch:087126a8c85829d906c1804b2481f2b9970991d968b17b4dc3e2dc28afa1b4e7") : int -> string -> bool) in let __method_argument_56 = let __array_read_receiver_58 = hooks in let __array_read_index_59 = i in HxArray.get_int __array_read_receiver_58 __array_read_index_59 in let __method_argument_57 = (typePath : string) in __method_callable_55 __method_argument_56 __method_argument_57 then (
         ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ((("hook_onTypeNotFound[" ^ string_of_int i) ^ "]=") ^ HxString.toStdString typePath : string));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
       ) else ()) done);

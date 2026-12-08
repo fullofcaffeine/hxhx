@@ -78,9 +78,9 @@ let isAutoMetalized = fun self (regionKey : string) -> let tempShortCircuit = re
 
 let normalizeToken = fun (raw : string) -> (try (
   ignore (if raw == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let __call_arg_0_85 = raw in StringTools.trim __call_arg_0_85
+  let __call_arg_0_86 = raw in StringTools.trim __call_arg_0_86
 ) with
-  | HxRuntime.Hx_return __ret_86 -> (Obj.obj __ret_86 : string) : string)
+  | HxRuntime.Hx_return __ret_87 -> (Obj.obj __ret_87 : string) : string)
 
 let markLoweringUsed = fun self (regionKey : string) (lowering : string) -> ignore (ignore (try ignore (let tempShortCircuit = ref (false : bool) in (
   ignore (if (Obj.magic self : t).plannerEnabled && regionKey != HxString.hx_null_string then let _this = Obj.magic ((Obj.magic self : t).autoMetalizedRegionKeys) in let __assign_21 = HxMap.exists_string (Obj.magic _this) (regionKey : string) in (
@@ -99,9 +99,9 @@ let markLoweringUsed = fun self (regionKey : string) (lowering : string) -> igno
           used := __assign_27;
           __assign_27
         ));
-        let _this = Obj.magic ((Obj.magic self : t).usedLoweringsByRegionKey) in HxMap.set_string (Obj.magic _this) (regionKey : string) (Obj.magic (!used))
+        let _this = Obj.magic ((Obj.magic self : t).usedLoweringsByRegionKey) in HxMap.set_string (Obj.magic _this) (regionKey : string) (Obj.obj (Obj.magic (!used)))
       )) else ());
-      HxMap.set_string (Obj.magic (Obj.magic (!used))) (normalizedLowering : string) true
+      HxMap.set_string (Obj.magic (Obj.magic (!used))) (normalizedLowering : string) (Obj.magic (HxRuntime.box_bool true))
     )
   )
 )) with
@@ -109,43 +109,43 @@ let markLoweringUsed = fun self (regionKey : string) (lowering : string) -> igno
 
 let normalizeReason = fun (raw : string) -> (try (
   ignore (if raw == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let __call_arg_0_87 = let __call_arg_0_88 = let __call_arg_0_89 = raw in let __call_arg_1_90 = "\r" in let __call_arg_2_91 = " " in StringTools.replace __call_arg_0_89 __call_arg_1_90 __call_arg_2_91 in let __call_arg_1_92 = "\n" in let __call_arg_2_93 = " " in StringTools.replace __call_arg_0_88 __call_arg_1_92 __call_arg_2_93 in StringTools.trim __call_arg_0_87
+  let __call_arg_0_88 = let __call_arg_0_89 = let __call_arg_0_90 = raw in let __call_arg_1_91 = "\r" in let __call_arg_2_92 = " " in StringTools.replace __call_arg_0_90 __call_arg_1_91 __call_arg_2_92 in let __call_arg_1_93 = "\n" in let __call_arg_2_94 = " " in StringTools.replace __call_arg_0_89 __call_arg_1_93 __call_arg_2_94 in StringTools.trim __call_arg_0_88
 ) with
-  | HxRuntime.Hx_return __ret_94 -> (Obj.obj __ret_94 : string) : string)
+  | HxRuntime.Hx_return __ret_95 -> (Obj.obj __ret_95 : string) : string)
 
 let compareStrings = fun (a : string) (b : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if a < b then let __assign_113 = -1 in (
-    tempResult := __assign_113;
-    __assign_113
-  ) else if a > b then let __assign_114 = 1 in (
+  ignore (if a < b then let __assign_114 = -1 in (
     tempResult := __assign_114;
     __assign_114
-  ) else let __assign_115 = 0 in (
+  ) else if a > b then let __assign_115 = 1 in (
     tempResult := __assign_115;
     __assign_115
+  ) else let __assign_116 = 0 in (
+    tempResult := __assign_116;
+    __assign_116
   ));
   !tempResult
 ) : int)
 
 let sortedKeys = fun map -> (try let keys = Obj.magic (HxArray.create ()) in (
-  ignore (if let __map_eq_left_95 = map in let __map_eq_right_96 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_95 == Obj.repr __map_eq_right_96 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr keys)) else ());
+  ignore (if let __map_eq_left_96 = map in let __map_eq_right_97 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_96 == Obj.repr __map_eq_right_97 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr keys)) else ());
   let key = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic map))) in (
-    ignore (while let __iterator_receiver_97 = key in HxIterator.hasNext __iterator_receiver_97 do ignore (let key2 = (let __iterator_receiver_98 = key in HxIterator.next __iterator_receiver_98 : string) in let __array_receiver_99 = Obj.magic keys in let __array_arg_0_100 = (key2 : string) in HxArray.push __array_receiver_99 __array_arg_0_100) done);
-    ignore (let __array_receiver_101 = Obj.magic keys in let __array_arg_0_102 = compareStrings in HxArray.sort __array_receiver_101 __array_arg_0_102);
+    ignore (while let __iterator_receiver_98 = key in HxIterator.hasNext __iterator_receiver_98 do ignore (let key2 = (let __iterator_receiver_99 = key in HxIterator.next __iterator_receiver_99 : string) in let __array_receiver_100 = Obj.magic keys in let __array_arg_0_101 = (key2 : string) in HxArray.push __array_receiver_100 __array_arg_0_101) done);
+    ignore (let __array_receiver_102 = Obj.magic keys in let __array_arg_0_103 = compareStrings in HxArray.sort __array_receiver_102 __array_arg_0_103);
     keys
   )
 ) with
-  | HxRuntime.Hx_return __ret_103 -> (Obj.obj __ret_103 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_104 -> (Obj.obj __ret_104 : string HxArray.t) : string HxArray.t)
 
 let sortedCountKeys = fun map -> (try let keys = Obj.magic (HxArray.create ()) in (
-  ignore (if let __map_eq_left_104 = map in let __map_eq_right_105 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_104 == Obj.repr __map_eq_right_105 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr keys)) else ());
+  ignore (if let __map_eq_left_105 = map in let __map_eq_right_106 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_105 == Obj.repr __map_eq_right_106 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr keys)) else ());
   let key = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic map))) in (
-    ignore (while let __iterator_receiver_106 = key in HxIterator.hasNext __iterator_receiver_106 do ignore (let key2 = (let __iterator_receiver_107 = key in HxIterator.next __iterator_receiver_107 : string) in let __array_receiver_108 = Obj.magic keys in let __array_arg_0_109 = (key2 : string) in HxArray.push __array_receiver_108 __array_arg_0_109) done);
-    ignore (let __array_receiver_110 = Obj.magic keys in let __array_arg_0_111 = compareStrings in HxArray.sort __array_receiver_110 __array_arg_0_111);
+    ignore (while let __iterator_receiver_107 = key in HxIterator.hasNext __iterator_receiver_107 do ignore (let key2 = (let __iterator_receiver_108 = key in HxIterator.next __iterator_receiver_108 : string) in let __array_receiver_109 = Obj.magic keys in let __array_arg_0_110 = (key2 : string) in HxArray.push __array_receiver_109 __array_arg_0_110) done);
+    ignore (let __array_receiver_111 = Obj.magic keys in let __array_arg_0_112 = compareStrings in HxArray.sort __array_receiver_111 __array_arg_0_112);
     keys
   )
 ) with
-  | HxRuntime.Hx_return __ret_112 -> (Obj.obj __ret_112 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_113 -> (Obj.obj __ret_113 : string HxArray.t) : string HxArray.t)
 
 let toReport = fun self () -> let regions = Obj.magic (HxArray.create ()) in let excludedCodeCounts = Obj.magic (HxMap.create_string ()) in let autoMetalizedCount = ref 0 in let excludedCount = ref 0 in let usedMetalStyleCount = ref 0 in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).orderedSeeds) in (
   ignore (while !_g < HxArray.length _g1 do ignore (let seed = let __array_read_receiver_29 = _g1 in let __array_read_index_30 = !_g in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30 in (
@@ -194,7 +194,7 @@ let toReport = fun self () -> let regions = Obj.magic (HxArray.create ()) in let
                   ignore (if previous == HxRuntime.hx_null then let __assign_57 = 1 in (
                     tempNumber := __assign_57;
                     __assign_57
-                  ) else let __assign_58 = HxInt.add (HxRuntime.nullable_int_unwrap previous) 1 in (
+                  ) else let __assign_58 = HxInt.add (let __nullable_int_59 = previous in if __nullable_int_59 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_59) 1 in (
                     tempNumber := __assign_58;
                     __assign_58
                   ));
@@ -203,32 +203,32 @@ let toReport = fun self () -> let regions = Obj.magic (HxArray.create ()) in let
               )) done
             )) else ());
             let tempMaybeHxMap = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).usedLoweringsByRegionKey) in let key = (Obj.obj (HxAnon.get seed "regionKey") : string) in (
-              ignore (let __assign_59 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic _this) (key : string))) in (
-                tempMaybeHxMap := __assign_59;
-                __assign_59
+              ignore (let __assign_60 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic _this) (key : string))) in (
+                tempMaybeHxMap := __assign_60;
+                __assign_60
               ));
               let usedLowerings = Obj.magic (sortedKeys (Obj.obj (Obj.magic (!tempMaybeHxMap)))) in (
                 ignore (if HxArray.length usedLowerings > 0 then ignore (usedMetalStyleCount := HxInt.add (!usedMetalStyleCount) 1) else ());
                 let tempString = ref (HxString.hx_null_string : string) in (
-                  ignore (if autoMetalized then let __assign_60 = "auto_metalized" in (
-                    tempString := __assign_60;
-                    __assign_60
-                  ) else let __assign_61 = "excluded" in (
+                  ignore (if autoMetalized then let __assign_61 = "auto_metalized" in (
                     tempString := __assign_61;
                     __assign_61
+                  ) else let __assign_62 = "excluded" in (
+                    tempString := __assign_62;
+                    __assign_62
                   ));
-                  let __array_receiver_62 = Obj.magic regions in let __array_arg_0_63 = let __anon_64 = HxAnon.create () in (
-                    ignore (HxAnon.set __anon_64 "regionKey" (Obj.repr (Obj.obj (HxAnon.get seed "regionKey"))));
-                    ignore (HxAnon.set __anon_64 "filePath" (Obj.repr (Obj.obj (HxAnon.get seed "filePath"))));
-                    ignore (HxAnon.set __anon_64 "className" (Obj.repr (Obj.obj (HxAnon.get seed "className"))));
-                    ignore (HxAnon.set __anon_64 "functionName" (Obj.repr (Obj.obj (HxAnon.get seed "functionName"))));
-                    ignore (HxAnon.set __anon_64 "context" (Obj.repr (Obj.obj (HxAnon.get seed "context"))));
-                    ignore (HxAnon.set __anon_64 "status" (Obj.repr (!tempString)));
-                    ignore (HxAnon.set __anon_64 "reasonCodes" (Obj.repr reasonCodes));
-                    ignore (HxAnon.set __anon_64 "exclusionReasons" (Obj.repr exclusionReasons));
-                    ignore (HxAnon.set __anon_64 "usedMetalStyleLowerings" (Obj.repr usedLowerings));
-                    __anon_64
-                  ) in HxArray.push __array_receiver_62 __array_arg_0_63
+                  let __array_receiver_63 = Obj.magic regions in let __array_arg_0_64 = let __anon_65 = HxAnon.create () in (
+                    ignore (HxAnon.set __anon_65 "regionKey" (Obj.repr (Obj.obj (HxAnon.get seed "regionKey"))));
+                    ignore (HxAnon.set __anon_65 "filePath" (Obj.repr (Obj.obj (HxAnon.get seed "filePath"))));
+                    ignore (HxAnon.set __anon_65 "className" (Obj.repr (Obj.obj (HxAnon.get seed "className"))));
+                    ignore (HxAnon.set __anon_65 "functionName" (Obj.repr (Obj.obj (HxAnon.get seed "functionName"))));
+                    ignore (HxAnon.set __anon_65 "context" (Obj.repr (Obj.obj (HxAnon.get seed "context"))));
+                    ignore (HxAnon.set __anon_65 "status" (Obj.repr (!tempString)));
+                    ignore (HxAnon.set __anon_65 "reasonCodes" (Obj.repr reasonCodes));
+                    ignore (HxAnon.set __anon_65 "exclusionReasons" (Obj.repr exclusionReasons));
+                    ignore (HxAnon.set __anon_65 "usedMetalStyleLowerings" (Obj.repr usedLowerings));
+                    __anon_65
+                  ) in HxArray.push __array_receiver_63 __array_arg_0_64
                 )
               )
             )
@@ -238,48 +238,48 @@ let toReport = fun self () -> let regions = Obj.magic (HxArray.create ()) in let
     )
   )) done);
   let excludedByCode = Obj.magic (HxArray.create ()) in let sortedCodes = Obj.magic (sortedCountKeys (Obj.magic excludedCodeCounts)) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length sortedCodes do ignore (let code = (let __array_read_receiver_65 = sortedCodes in let __array_read_index_66 = !_g in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66 : string) in (
-      ignore (let __old_67 = !_g in let __new_68 = HxInt.add __old_67 1 in (
-        ignore (_g := __new_68);
-        __new_68
+    ignore (while !_g < HxArray.length sortedCodes do ignore (let code = (let __array_read_receiver_66 = sortedCodes in let __array_read_index_67 = !_g in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67 : string) in (
+      ignore (let __old_68 = !_g in let __new_69 = HxInt.add __old_68 1 in (
+        ignore (_g := __new_69);
+        __new_69
       ));
       let count = HxMap.get_string (Obj.magic excludedCodeCounts) (code : string) in let tempNumber1 = ref (0 : int) in (
-        ignore (if count == HxRuntime.hx_null then let __assign_69 = 0 in (
-          tempNumber1 := __assign_69;
-          __assign_69
-        ) else let __assign_70 = let __nullable_int_71 = count in if __nullable_int_71 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_71 in (
+        ignore (if count == HxRuntime.hx_null then let __assign_70 = 0 in (
           tempNumber1 := __assign_70;
           __assign_70
+        ) else let __assign_71 = let __nullable_int_72 = count in if __nullable_int_72 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_72 in (
+          tempNumber1 := __assign_71;
+          __assign_71
         ));
-        let __array_receiver_72 = Obj.magic excludedByCode in let __array_arg_0_73 = let __anonymous_value_74 = HxAnon.create () in (
-          let __anonymous_field_value_75 = code in ignore (HxAnon.set __anonymous_value_74 "code" (Obj.repr __anonymous_field_value_75));
-          let __anonymous_field_value_76 = !tempNumber1 in ignore (HxAnon.set __anonymous_value_74 "count" (Obj.repr __anonymous_field_value_76));
-          __anonymous_value_74
-        ) in HxArray.push __array_receiver_72 __array_arg_0_73
+        let __array_receiver_73 = Obj.magic excludedByCode in let __array_arg_0_74 = let __anonymous_value_75 = HxAnon.create () in (
+          let __anonymous_field_value_76 = code in ignore (HxAnon.set __anonymous_value_75 "code" (Obj.repr __anonymous_field_value_76));
+          let __anonymous_field_value_77 = !tempNumber1 in ignore (HxAnon.set __anonymous_value_75 "count" (Obj.repr __anonymous_field_value_77));
+          __anonymous_value_75
+        ) in HxArray.push __array_receiver_73 __array_arg_0_74
       )
     )) done);
     let tempString1 = ref (HxString.hx_null_string : string) in (
-      ignore (if (Obj.magic self : t).plannerEnabled then let __assign_77 = "portable_auto_metalization" in (
-        tempString1 := __assign_77;
-        __assign_77
-      ) else let __assign_78 = "disabled_non_portable_profile" in (
+      ignore (if (Obj.magic self : t).plannerEnabled then let __assign_78 = "portable_auto_metalization" in (
         tempString1 := __assign_78;
         __assign_78
+      ) else let __assign_79 = "disabled_non_portable_profile" in (
+        tempString1 := __assign_79;
+        __assign_79
       ));
-      let __anon_79 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_79 "schemaVersion" (Obj.repr 1));
-        ignore (HxAnon.set __anon_79 "profile" (Obj.repr ((Obj.magic self : t).profile)));
-        ignore (HxAnon.set __anon_79 "plannerMode" (Obj.repr (!tempString1)));
-        ignore (HxAnon.set __anon_79 "summary" (let __anonymous_value_80 = HxAnon.create () in (
-          let __anonymous_field_value_81 = HxArray.length ((Obj.magic self : t).orderedSeeds) in ignore (HxAnon.set __anonymous_value_80 "totalRegions" (Obj.repr __anonymous_field_value_81));
-          let __anonymous_field_value_82 = !autoMetalizedCount in ignore (HxAnon.set __anonymous_value_80 "autoMetalizedRegions" (Obj.repr __anonymous_field_value_82));
-          let __anonymous_field_value_83 = !excludedCount in ignore (HxAnon.set __anonymous_value_80 "excludedRegions" (Obj.repr __anonymous_field_value_83));
-          let __anonymous_field_value_84 = !usedMetalStyleCount in ignore (HxAnon.set __anonymous_value_80 "usedMetalStyleRegions" (Obj.repr __anonymous_field_value_84));
-          __anonymous_value_80
+      let __anon_80 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_80 "schemaVersion" (Obj.repr 1));
+        ignore (HxAnon.set __anon_80 "profile" (Obj.repr ((Obj.magic self : t).profile)));
+        ignore (HxAnon.set __anon_80 "plannerMode" (Obj.repr (!tempString1)));
+        ignore (HxAnon.set __anon_80 "summary" (let __anonymous_value_81 = HxAnon.create () in (
+          let __anonymous_field_value_82 = HxArray.length ((Obj.magic self : t).orderedSeeds) in ignore (HxAnon.set __anonymous_value_81 "totalRegions" (Obj.repr __anonymous_field_value_82));
+          let __anonymous_field_value_83 = !autoMetalizedCount in ignore (HxAnon.set __anonymous_value_81 "autoMetalizedRegions" (Obj.repr __anonymous_field_value_83));
+          let __anonymous_field_value_84 = !excludedCount in ignore (HxAnon.set __anonymous_value_81 "excludedRegions" (Obj.repr __anonymous_field_value_84));
+          let __anonymous_field_value_85 = !usedMetalStyleCount in ignore (HxAnon.set __anonymous_value_81 "usedMetalStyleRegions" (Obj.repr __anonymous_field_value_85));
+          __anonymous_value_81
         )));
-        ignore (HxAnon.set __anon_79 "excludedByCode" (Obj.repr excludedByCode));
-        ignore (HxAnon.set __anon_79 "regions" (Obj.repr regions));
-        __anon_79
+        ignore (HxAnon.set __anon_80 "excludedByCode" (Obj.repr excludedByCode));
+        ignore (HxAnon.set __anon_80 "regions" (Obj.repr regions));
+        __anon_80
       )
     )
   )

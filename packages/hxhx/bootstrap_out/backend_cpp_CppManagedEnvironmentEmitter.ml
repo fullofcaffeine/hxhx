@@ -73,7 +73,7 @@ let renderConstruction = fun self (input : Obj.t) -> let closure = Obj.magic (le
                 ignore (cellField (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get capture "binding"))));
                 let identity = (TyLocalBinding.getCanonicalIdentity (Obj.magic (Obj.obj (HxAnon.get capture "binding"))) () : string) in (
                   ignore (if HxMap.exists_string (Obj.magic supplied) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "managed construction repeats a captured binding") ["Dynamic"] else ());
-                  let value = (Obj.obj (HxAnon.get capture "reference") : string) in HxMap.set_string (Obj.magic supplied) (identity : string) value
+                  let value = (Obj.obj (HxAnon.get capture "reference") : string) in HxMap.set_string (Obj.magic supplied) (identity : string) (value : string)
                 )
               )) done);
               let _g = Obj.magic (let __arr_33 = HxArray.create () in __arr_33) in let _g1 = ref 0 in let _g2 = Obj.magic (Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_getCells (Obj.magic closure) ()) in (
@@ -105,10 +105,10 @@ let renderConstruction = fun self (input : Obj.t) -> let closure = Obj.magic (le
                     )) done);
                     let environment = HxString.toStdString prefix ^ "environment" in (
                       ignore (let __array_receiver_60 = Obj.magic lines in let __array_arg_0_61 = (let __string_part_62 = "  hxhx::managed::Root<hxhx::managed::Ref<" in let __string_part_63 = HxString.toStdString ((Obj.magic self : t).nativeName) in let __string_part_64 = ">> " in let __string_part_65 = HxString.toStdString environment in let __string_part_66 = "(" in let __string_part_67 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_68 = ");" in (((((__string_part_62 ^ __string_part_63) ^ __string_part_64) ^ __string_part_65) ^ __string_part_66) ^ __string_part_67) ^ __string_part_68 : string) in HxArray.push __array_receiver_60 __array_arg_0_61);
-                      ignore (let __array_receiver_69 = Obj.magic lines in let __array_arg_0_70 = (let __string_part_71 = "  " in let __string_part_72 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_73 = ".allocateInto(" in let __string_part_74 = HxString.toStdString environment in let __string_part_75 = ", " in let __string_part_76 = HxString.toStdString ((Obj.magic self : t).nativeName) in let __string_part_77 = "::Captures{" in let __string_part_78 = HxString.toStdString (HxArray.join fields ", " (fun x -> x)) in let __string_part_79 = "});" in (((((((__string_part_71 ^ __string_part_72) ^ __string_part_73) ^ __string_part_74) ^ __string_part_75) ^ __string_part_76) ^ __string_part_77) ^ __string_part_78) ^ __string_part_79 : string) in HxArray.push __array_receiver_69 __array_arg_0_70);
+                      ignore (let __array_receiver_69 = Obj.magic lines in let __array_arg_0_70 = (let __string_part_71 = "  " in let __string_part_72 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_73 = ".allocateInto(" in let __string_part_74 = HxString.toStdString environment in let __string_part_75 = ", " in let __string_part_76 = HxString.toStdString ((Obj.magic self : t).nativeName) in let __string_part_77 = "::Captures{" in let __string_part_78 = HxString.toStdString (HxArray.join fields ", " (HxString.toStdString)) in let __string_part_79 = "});" in (((((((__string_part_71 ^ __string_part_72) ^ __string_part_73) ^ __string_part_74) ^ __string_part_75) ^ __string_part_76) ^ __string_part_77) ^ __string_part_78) ^ __string_part_79 : string) in HxArray.push __array_receiver_69 __array_arg_0_70);
                       ignore (let __array_receiver_80 = Obj.magic lines in let __array_arg_0_81 = (let __string_part_82 = "  " in let __string_part_83 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_84 = ".allocateInto(" in let __string_part_85 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_86 = ", " in let __string_part_87 = HxString.toStdString (Obj.obj (HxAnon.get input "entry")) in let __string_part_88 = ", hxhx::managed::ErasedRef(" in let __string_part_89 = HxString.toStdString environment in let __string_part_90 = ".get()));" in (((((((__string_part_82 ^ __string_part_83) ^ __string_part_84) ^ __string_part_85) ^ __string_part_86) ^ __string_part_87) ^ __string_part_88) ^ __string_part_89) ^ __string_part_90 : string) in HxArray.push __array_receiver_80 __array_arg_0_81);
                       ignore (let __array_receiver_91 = Obj.magic lines in let __array_arg_0_92 = ("}" : string) in HxArray.push __array_receiver_91 __array_arg_0_92);
-                      HxArray.join lines "\n" (fun x -> x)
+                      HxArray.join lines "\n" (HxString.toStdString)
                     )
                   )
                 )
@@ -164,7 +164,7 @@ let render = fun self () -> let closure = Obj.magic (let __method_receiver_93 = 
         ignore (let __array_receiver_148 = Obj.magic lines in let __array_arg_0_149 = ("  }" : string) in HxArray.push __array_receiver_148 __array_arg_0_149);
         ignore (let __array_receiver_150 = Obj.magic lines in let __array_arg_0_151 = ("};" : string) in HxArray.push __array_receiver_150 __array_arg_0_151);
         ignore (let __array_receiver_152 = Obj.magic lines in let __array_arg_0_153 = ("}" : string) in HxArray.push __array_receiver_152 __array_arg_0_153);
-        HxArray.join lines "\n" (fun x -> x)
+        HxArray.join lines "\n" (HxString.toStdString)
       )
     )
   )

@@ -66,6 +66,6 @@ let renderWrite = fun self (input : Obj.t) -> (
   )) in (
     ignore (if Obj.obj (HxAnon.get input "destination") != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_56 = Obj.magic lines in let __array_arg_0_57 = (let __string_part_58 = "  " in let __string_part_59 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_60 = ".set(" in let __string_part_61 = HxString.toStdString value in let __string_part_62 = ".get());" in (((__string_part_58 ^ __string_part_59) ^ __string_part_60) ^ __string_part_61) ^ __string_part_62 : string) in HxArray.push __array_receiver_56 __array_arg_0_57) else ());
     ignore (let __array_receiver_63 = Obj.magic lines in let __array_arg_0_64 = ("}" : string) in HxArray.push __array_receiver_63 __array_arg_0_64);
-    HxArray.join lines "\n" (fun x -> x)
+    HxArray.join lines "\n" (HxString.toStdString)
   )
 )

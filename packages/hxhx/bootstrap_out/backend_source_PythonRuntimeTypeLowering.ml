@@ -33,155 +33,155 @@ let rec typeArgument = fun facts expression -> let tempResult = ref (Obj.magic (
   ignore (match expression with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_28 = Obj.magic (typeArgument facts (Obj.magic inner)) in (
-        tempResult := __assign_28;
-        __assign_28
+      let inner = Obj.magic _g in let __assign_34 = Obj.magic (typeArgument facts (Obj.magic inner)) in (
+        tempResult := __assign_34;
+        __assign_34
       )
     )
     | HxExpr.ECast (_p0, _p1) -> (
       ignore _p0;
       ignore _p1;
-      let conversion = Obj.magic ((Obj.obj (HxAnon.get facts "findCast") : _ -> _) (Obj.magic expression)) in (
+      let conversion = Obj.magic (let __typed_function_35 = (Obj.obj (HxAnon.get facts "findCast") : _ -> _) in let __typed_argument_36 = Obj.magic expression in (let __callable_raw_37 = Obj.repr __typed_function_35 in if Obj.is_block __callable_raw_37 && (Obj.tag __callable_raw_37 = Obj.closure_tag || Obj.tag __callable_raw_37 = Obj.infix_tag) then __typed_function_35 else invalid_arg "Cannot call null") __typed_argument_36) in (
         ignore (if conversion == Obj.magic (HxRuntime.hx_null) || not (TypedBackendCastOccurrence.isRepresentationPreserving (Obj.magic conversion) ()) then HxType.hx_throw_typed_rtti (Obj.repr "Python Std.isOfType requires a certified type-value conversion") ["Dynamic"] else ());
-        let __assign_29 = Obj.magic (typeArgument facts (Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic conversion) ()))) in (
-          tempResult := __assign_29;
-          __assign_29
+        let __assign_38 = Obj.magic (typeArgument facts (Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic conversion) ()))) in (
+          tempResult := __assign_38;
+          __assign_38
         )
       )
     )
-    | _ -> if TypedRuntimeTypeSource.isMarker (Obj.magic expression) then let __assign_27 = Obj.magic expression in (
-      tempResult := __assign_27;
-      __assign_27
+    | _ -> if TypedRuntimeTypeSource.isMarker (Obj.magic expression) then let __assign_33 = Obj.magic expression in (
+      tempResult := __assign_33;
+      __assign_33
     ) else HxType.hx_throw_typed_rtti (Obj.repr "Python source target does not support runtime type operands in Std.isOfType with a computed type argument") ["Dynamic"]);
   !tempResult
 )
 
-let unsupported = fun target -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_30 = "Python source target does not support runtime type operands: " in let __string_part_31 = HxString.toStdString (TypedRuntimeTypeTarget.getSemanticKey (Obj.magic target) ()) in __string_part_30 ^ __string_part_31)) ["Dynamic"]
+let unsupported = fun target -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_39 = "Python source target does not support runtime type operands: " in let __string_part_40 = HxString.toStdString (TypedRuntimeTypeTarget.getSemanticKey (Obj.magic target) ()) in __string_part_39 ^ __string_part_40)) ["Dynamic"]
 
 let emittedClass = fun self (target : TypedRuntimeTypeTarget.t) (identity : TyNominalTypeId.t) -> let _this = Obj.magic ((Obj.magic self : t).classes) in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let tempMaybeString = (HxMap.get_string (Obj.magic _this) (key : string) : string) in let name = (tempMaybeString : string) in let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if name == Obj.magic (HxRuntime.hx_null) then let __assign_25 = (unsupported (Obj.magic target) : string) in (
-    tempResult := __assign_25;
-    __assign_25
-  ) else let __assign_26 = (name : string) in (
-    tempResult := __assign_26;
-    __assign_26
+  ignore (if name == Obj.magic (HxRuntime.hx_null) then let __assign_31 = (Obj.obj (unsupported (Obj.magic target)) : string) in (
+    tempResult := __assign_31;
+    __assign_31
+  ) else let __assign_32 = (name : string) in (
+    tempResult := __assign_32;
+    __assign_32
   ));
   !tempResult
 )
 
 let check = fun self (target : TypedRuntimeTypeTarget.t) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : pythonruntimetypecheck) in (
   ignore (let _g = Obj.magic (TypedRuntimeTypeTarget.getKind (Obj.magic target) ()) in match _g with
-    | TypedRuntimeTypeKind.Nominal _p0 -> let _g2 = Obj.magic _p0 in let identity = Obj.magic _g2 in let __assign_15 = Obj.magic (let __enum_arg_16 = (emittedClass (Obj.magic self) (Obj.magic target) (Obj.magic identity) : string) in EmittedClass (Stdlib.Sys.opaque_identity __enum_arg_16)) in (
-      tempResult := __assign_15;
-      __assign_15
-    )
-    | TypedRuntimeTypeKind.EnumDeclaration _p0 -> (
-      ignore _p0;
-      let __assign_17 = Obj.magic (unsupported (Obj.magic target)) in (
-        tempResult := __assign_17;
-        __assign_17
-      )
-    )
-    | TypedRuntimeTypeKind.ArrayCore -> let __assign_18 = Obj.magic ArrayValue in (
-      tempResult := __assign_18;
-      __assign_18
-    )
-    | TypedRuntimeTypeKind.StringCore -> let __assign_19 = Obj.magic StringValue in (
-      tempResult := __assign_19;
-      __assign_19
-    )
-    | TypedRuntimeTypeKind.IntCore -> let __assign_20 = Obj.magic IntValue in (
-      tempResult := __assign_20;
-      __assign_20
-    )
-    | TypedRuntimeTypeKind.FloatCore -> let __assign_21 = Obj.magic FloatValue in (
+    | TypedRuntimeTypeKind.Nominal _p0 -> let _g2 = Obj.magic _p0 in let identity = Obj.magic _g2 in let __assign_21 = Obj.magic (let __enum_arg_22 = (emittedClass (Obj.magic self) (Obj.magic target) (Obj.magic identity) : string) in EmittedClass (Stdlib.Sys.opaque_identity __enum_arg_22)) in (
       tempResult := __assign_21;
       __assign_21
     )
-    | TypedRuntimeTypeKind.BoolCore -> let __assign_22 = Obj.magic BoolValue in (
-      tempResult := __assign_22;
-      __assign_22
+    | TypedRuntimeTypeKind.EnumDeclaration _p0 -> (
+      ignore _p0;
+      let __assign_23 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.source.PythonRuntimeTypeCheck" (unsupported (Obj.magic target)))) in (
+        tempResult := __assign_23;
+        __assign_23
+      )
     )
-    | TypedRuntimeTypeKind.DynamicCore -> let __assign_23 = Obj.magic DynamicValue in (
-      tempResult := __assign_23;
-      __assign_23
-    )
-    | TypedRuntimeTypeKind.ClassCore | TypedRuntimeTypeKind.EnumCore -> let __assign_24 = Obj.magic (unsupported (Obj.magic target)) in (
+    | TypedRuntimeTypeKind.ArrayCore -> let __assign_24 = Obj.magic ArrayValue in (
       tempResult := __assign_24;
       __assign_24
+    )
+    | TypedRuntimeTypeKind.StringCore -> let __assign_25 = Obj.magic StringValue in (
+      tempResult := __assign_25;
+      __assign_25
+    )
+    | TypedRuntimeTypeKind.IntCore -> let __assign_26 = Obj.magic IntValue in (
+      tempResult := __assign_26;
+      __assign_26
+    )
+    | TypedRuntimeTypeKind.FloatCore -> let __assign_27 = Obj.magic FloatValue in (
+      tempResult := __assign_27;
+      __assign_27
+    )
+    | TypedRuntimeTypeKind.BoolCore -> let __assign_28 = Obj.magic BoolValue in (
+      tempResult := __assign_28;
+      __assign_28
+    )
+    | TypedRuntimeTypeKind.DynamicCore -> let __assign_29 = Obj.magic DynamicValue in (
+      tempResult := __assign_29;
+      __assign_29
+    )
+    | TypedRuntimeTypeKind.ClassCore | TypedRuntimeTypeKind.EnumCore -> let __assign_30 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.source.PythonRuntimeTypeCheck" (unsupported (Obj.magic target)))) in (
+      tempResult := __assign_30;
+      __assign_30
     ));
   !tempResult
 )
 
 let encode = fun check__local value -> let tempArray = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr HxArray.t) in (
   ignore (match check__local with
-    | IntValue -> let __assign_32 = Obj.magic (let __arr_33 = HxArray.create () in (
-      ignore (HxArray.push __arr_33 (let __enum_arg_34 = ("int" : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_34)));
-      __arr_33
-    )) in (
-      tempArray := __assign_32;
-      __assign_32
-    )
-    | FloatValue -> let __assign_35 = Obj.magic (let __arr_36 = HxArray.create () in (
-      ignore (HxArray.push __arr_36 (let __enum_arg_37 = ("float" : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_37)));
-      __arr_36
-    )) in (
-      tempArray := __assign_35;
-      __assign_35
-    )
-    | BoolValue -> let __assign_38 = Obj.magic (let __arr_39 = HxArray.create () in (
-      ignore (HxArray.push __arr_39 (let __enum_arg_40 = ("bool" : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_40)));
-      __arr_39
-    )) in (
-      tempArray := __assign_38;
-      __assign_38
-    )
-    | StringValue -> let __assign_41 = Obj.magic (let __arr_42 = HxArray.create () in (
-      ignore (HxArray.push __arr_42 (let __enum_arg_43 = ("string" : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_43)));
+    | IntValue -> let __assign_41 = Obj.magic (let __arr_42 = HxArray.create () in (
+      ignore (HxArray.push __arr_42 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_43 = ("int" : string) in let __enum_arg_44 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_43, __enum_arg_44)))))));
       __arr_42
     )) in (
       tempArray := __assign_41;
       __assign_41
     )
-    | DynamicValue -> let __assign_44 = Obj.magic (let __arr_45 = HxArray.create () in (
-      ignore (HxArray.push __arr_45 (let __enum_arg_46 = ("dynamic" : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_46)));
-      __arr_45
+    | FloatValue -> let __assign_45 = Obj.magic (let __arr_46 = HxArray.create () in (
+      ignore (HxArray.push __arr_46 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_47 = ("float" : string) in let __enum_arg_48 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_47, __enum_arg_48)))))));
+      __arr_46
     )) in (
-      tempArray := __assign_44;
-      __assign_44
+      tempArray := __assign_45;
+      __assign_45
     )
-    | ArrayValue -> let __assign_47 = Obj.magic (let __arr_48 = HxArray.create () in (
-      ignore (HxArray.push __arr_48 (let __enum_arg_49 = ("array" : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_49)));
-      __arr_48
+    | BoolValue -> let __assign_49 = Obj.magic (let __arr_50 = HxArray.create () in (
+      ignore (HxArray.push __arr_50 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_51 = ("bool" : string) in let __enum_arg_52 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_51, __enum_arg_52)))))));
+      __arr_50
     )) in (
-      tempArray := __assign_47;
-      __assign_47
+      tempArray := __assign_49;
+      __assign_49
     )
-    | EmittedClass _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_50 = Obj.magic (let __arr_51 = HxArray.create () in (
-      ignore (HxArray.push __arr_51 (let __enum_arg_52 = ("class" : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_52)));
-      ignore (HxArray.push __arr_51 (let __enum_arg_53 = (name : string) in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_53)));
-      __arr_51
+    | StringValue -> let __assign_53 = Obj.magic (let __arr_54 = HxArray.create () in (
+      ignore (HxArray.push __arr_54 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_55 = ("string" : string) in let __enum_arg_56 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_55, __enum_arg_56)))))));
+      __arr_54
     )) in (
-      tempArray := __assign_50;
-      __assign_50
+      tempArray := __assign_53;
+      __assign_53
+    )
+    | DynamicValue -> let __assign_57 = Obj.magic (let __arr_58 = HxArray.create () in (
+      ignore (HxArray.push __arr_58 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_59 = ("dynamic" : string) in let __enum_arg_60 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_59, __enum_arg_60)))))));
+      __arr_58
+    )) in (
+      tempArray := __assign_57;
+      __assign_57
+    )
+    | ArrayValue -> let __assign_61 = Obj.magic (let __arr_62 = HxArray.create () in (
+      ignore (HxArray.push __arr_62 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_63 = ("array" : string) in let __enum_arg_64 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_63, __enum_arg_64)))))));
+      __arr_62
+    )) in (
+      tempArray := __assign_61;
+      __assign_61
+    )
+    | EmittedClass _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_65 = Obj.magic (let __arr_66 = HxArray.create () in (
+      ignore (HxArray.push __arr_66 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_67 = ("class" : string) in let __enum_arg_68 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_67, __enum_arg_68)))))));
+      ignore (HxArray.push __arr_66 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_69 = (name : string) in let __enum_arg_70 = HxRuntime.hx_null in HxExpr.EString (Stdlib.Sys.opaque_identity __enum_arg_69, __enum_arg_70)))))));
+      __arr_66
+    )) in (
+      tempArray := __assign_65;
+      __assign_65
     ));
   let payload = Obj.magic (!tempArray) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr HxArray.t) in (
-    ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_54 = Obj.magic payload in (
-      tempArray1 := __assign_54;
-      __assign_54
-    ) else let __assign_55 = Obj.magic (let __array_receiver_56 = Obj.magic payload in let __array_arg_0_57 = Obj.magic (let __arr_58 = HxArray.create () in (
-      ignore (HxArray.push __arr_58 value);
-      __arr_58
-    )) in HxArray.concat __array_receiver_56 __array_arg_0_57) in (
-      tempArray1 := __assign_55;
-      __assign_55
+    ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_71 = Obj.magic payload in (
+      tempArray1 := __assign_71;
+      __assign_71
+    ) else let __assign_72 = Obj.magic (let __array_receiver_73 = Obj.magic payload in let __array_arg_0_74 = Obj.magic (let __arr_75 = HxArray.create () in (
+      ignore (HxArray.push __arr_75 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" value))))));
+      __arr_75
+    )) in HxArray.concat __array_receiver_73 __array_arg_0_74) in (
+      tempArray1 := __assign_72;
+      __assign_72
     ));
-    let __enum_arg_60 = Obj.magic (let __enum_arg_59 = ("$hxhx:python-runtime-type" : string) in HxExpr.EUnsupported (Stdlib.Sys.opaque_identity __enum_arg_59)) in let __enum_arg_61 = Obj.magic (!tempArray1) in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_60, __enum_arg_61)
+    let __enum_arg_77 = Obj.magic (let __enum_arg_76 = ("$hxhx:python-runtime-type" : string) in HxExpr.EUnsupported (Stdlib.Sys.opaque_identity __enum_arg_76)) in let __enum_arg_78 = Obj.magic (!tempArray1) in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_77, __enum_arg_78)
   )
 )
 
 let rewrite = fun self (facts : Obj.t) (original : HxExpr.hxexpr) (rebuilt : HxExpr.hxexpr) -> (try Obj.repr ((
-  ignore (if TypedRuntimeTypeSource.isMarker (Obj.magic original) then let occurrence = Obj.magic ((Obj.obj (HxAnon.get facts "requireRuntimeType") : _ -> _) (Obj.magic original)) in (
+  ignore (if TypedRuntimeTypeSource.isMarker (Obj.magic original) then let occurrence = Obj.magic (let __typed_function_2 = (Obj.obj (HxAnon.get facts "requireRuntimeType") : _ -> _) in let __typed_argument_3 = Obj.magic original in (let __callable_raw_4 = Obj.repr __typed_function_2 in if Obj.is_block __callable_raw_4 && (Obj.tag __callable_raw_4 = Obj.closure_tag || Obj.tag __callable_raw_4 = Obj.infix_tag) then __typed_function_2 else invalid_arg "Cannot call null") __typed_argument_3) in (
     ignore (TypedBackendRuntimeTypeOccurrence.assertCurrent (Obj.magic occurrence) ());
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
       ignore (if (match rebuilt with
@@ -191,7 +191,7 @@ let rewrite = fun self (facts : Obj.t) (original : HxExpr.hxexpr) (rebuilt : HxE
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -206,7 +206,7 @@ let rewrite = fun self (facts : Obj.t) (original : HxExpr.hxexpr) (rebuilt : HxE
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -234,18 +234,18 @@ let rewrite = fun self (facts : Obj.t) (original : HxExpr.hxexpr) (rebuilt : HxE
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then (
         ignore (match rebuilt with
-          | HxExpr.ECall (__enum_param_2, _) -> __enum_param_2
+          | HxExpr.ECall (__enum_param_5, _) -> __enum_param_5
           | _ -> failwith "Unexpected enum parameter");
         let _g2 = Obj.magic (match rebuilt with
-          | HxExpr.ECall (_, __enum_param_3) -> __enum_param_3
+          | HxExpr.ECall (_, __enum_param_6) -> __enum_param_6
           | _ -> failwith "Unexpected enum parameter") in match HxArray.length _g2 with
-          | 0 -> if TypedBackendRuntimeTypeOccurrence.getValue (Obj.magic occurrence) () == Obj.magic (HxRuntime.hx_null) then let __assign_4 = Obj.magic (Obj.repr (encode (Obj.magic (check (Obj.magic self) (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())))) (Obj.magic (HxRuntime.hx_null)))) in (
-            tempResult := __assign_4;
-            __assign_4
-          ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type marker lost its evaluated value") ["Dynamic"]
-          | 1 -> let _g3 = Obj.magic (let __array_read_receiver_5 = _g2 in let __array_read_index_6 = 0 in HxArray.get (Obj.magic __array_read_receiver_5) __array_read_index_6) in let value = Obj.magic _g3 in if TypedBackendRuntimeTypeOccurrence.getValue (Obj.magic occurrence) () != Obj.magic (HxRuntime.hx_null) then let __assign_7 = Obj.magic (Obj.repr (encode (Obj.magic (check (Obj.magic self) (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())))) (Obj.repr value))) in (
+          | 0 -> if TypedBackendRuntimeTypeOccurrence.getValue (Obj.magic occurrence) () == Obj.magic (HxRuntime.hx_null) then let __assign_7 = Obj.magic (Obj.repr (encode (Obj.magic (check (Obj.magic self) (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())))) (Obj.magic (HxRuntime.hx_null)))) in (
             tempResult := __assign_7;
             __assign_7
+          ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type marker lost its evaluated value") ["Dynamic"]
+          | 1 -> let _g3 = Obj.magic (let __array_read_receiver_8 = _g2 in let __array_read_index_9 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_8) __array_read_index_9)))) in let value = Obj.magic _g3 in if TypedBackendRuntimeTypeOccurrence.getValue (Obj.magic occurrence) () != Obj.magic (HxRuntime.hx_null) then let __assign_10 = Obj.magic (Obj.repr (encode (Obj.magic (check (Obj.magic self) (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())))) (Obj.repr value))) in (
+            tempResult := __assign_10;
+            __assign_10
           ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type marker lost its evaluated value") ["Dynamic"]
           | _ -> HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type marker lost its evaluated value") ["Dynamic"]
       ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type marker lost its evaluated value") ["Dynamic"]);
@@ -253,43 +253,43 @@ let rewrite = fun self (facts : Obj.t) (original : HxExpr.hxexpr) (rebuilt : HxE
     )
   ) else ());
   let call = TypedExactStaticCallSource.decode (Obj.magic original) in (
-    ignore (if call == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_8 = Obj.obj (HxAnon.get call "declaration") in let __string_eq_right_9 = "Std#static:isOfType(required:dynamic,required:dynamic)->primitive:Bool#0" in not (HxString.equals __string_eq_left_8 __string_eq_right_9)) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
+    ignore (if call == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_11 = Obj.obj (HxAnon.get call "declaration") in let __string_eq_right_12 = "Std#static:isOfType(required:dynamic,required:dynamic)->primitive:Bool#0" in not (HxString.equals __string_eq_left_11 __string_eq_right_12)) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
     let lowered = TypedExactStaticCallSource.decode (Obj.magic rebuilt) in (
       ignore (if HxArray.length (Obj.obj (HxAnon.get call "arguments")) <> 2 || lowered == Obj.magic (HxRuntime.hx_null) || HxArray.length (Obj.obj (HxAnon.get lowered "arguments")) <> 2 then HxType.hx_throw_typed_rtti (Obj.repr "Python Std.isOfType requires its value and type arguments") ["Dynamic"] else ());
-      let occurrence = Obj.magic ((Obj.obj (HxAnon.get facts "requireRuntimeType") : _ -> _) (Obj.magic (typeArgument facts (Obj.magic (let __array_read_receiver_10 = Obj.obj (HxAnon.get call "arguments") in let __array_read_index_11 = 1 in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11))))) in (
+      let occurrence = Obj.magic (let __typed_function_15 = (Obj.obj (HxAnon.get facts "requireRuntimeType") : _ -> _) in let __typed_argument_16 = Obj.magic (typeArgument facts (Obj.magic (let __array_read_receiver_13 = Obj.obj (HxAnon.get call "arguments") in let __array_read_index_14 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14)))))) in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16) in (
         ignore (if TypedBackendRuntimeTypeOccurrence.getValue (Obj.magic occurrence) () != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Python Std.isOfType requires a class value as its type argument") ["Dynamic"] else ());
-        encode (Obj.magic (check (Obj.magic self) (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())))) (Obj.repr (let __array_read_receiver_12 = Obj.obj (HxAnon.get lowered "arguments") in let __array_read_index_13 = 0 in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13))
+        encode (Obj.magic (check (Obj.magic self) (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())))) (Obj.repr (let __array_read_receiver_18 = Obj.obj (HxAnon.get lowered "arguments") in let __array_read_index_19 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19)))))
       )
     )
   )
 )) with
-  | HxRuntime.Hx_return __ret_14 -> (__ret_14 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_20 -> (__ret_20 : Obj.t) : Obj.t)
 
 let coreCheck = fun tag -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : pythonruntimetypecheck) in (
   ignore (match tag with
-    | "array" -> let __assign_102 = Obj.magic ArrayValue in (
-      tempResult := __assign_102;
-      __assign_102
+    | "array" -> let __assign_124 = Obj.magic ArrayValue in (
+      tempResult := __assign_124;
+      __assign_124
     )
-    | "bool" -> let __assign_103 = Obj.magic BoolValue in (
-      tempResult := __assign_103;
-      __assign_103
+    | "bool" -> let __assign_125 = Obj.magic BoolValue in (
+      tempResult := __assign_125;
+      __assign_125
     )
-    | "dynamic" -> let __assign_104 = Obj.magic DynamicValue in (
-      tempResult := __assign_104;
-      __assign_104
+    | "dynamic" -> let __assign_126 = Obj.magic DynamicValue in (
+      tempResult := __assign_126;
+      __assign_126
     )
-    | "float" -> let __assign_105 = Obj.magic FloatValue in (
-      tempResult := __assign_105;
-      __assign_105
+    | "float" -> let __assign_127 = Obj.magic FloatValue in (
+      tempResult := __assign_127;
+      __assign_127
     )
-    | "int" -> let __assign_106 = Obj.magic IntValue in (
-      tempResult := __assign_106;
-      __assign_106
+    | "int" -> let __assign_128 = Obj.magic IntValue in (
+      tempResult := __assign_128;
+      __assign_128
     )
-    | "string" -> let __assign_107 = Obj.magic StringValue in (
-      tempResult := __assign_107;
-      __assign_107
+    | "string" -> let __assign_129 = Obj.magic StringValue in (
+      tempResult := __assign_129;
+      __assign_129
     )
     | _ -> HxType.hx_throw_typed_rtti (Obj.repr ("Python runtime type operation has an unknown check: " ^ HxString.toStdString tag)) ["Dynamic"]);
   !tempResult
@@ -303,7 +303,7 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -318,7 +318,7 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -345,9 +345,9 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then let _g = Obj.magic (match expression with
-    | HxExpr.ECall (__enum_param_62, _) -> __enum_param_62
+    | HxExpr.ECall (__enum_param_79, _) -> __enum_param_79
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match expression with
-    | HxExpr.ECall (_, __enum_param_63) -> __enum_param_63
+    | HxExpr.ECall (_, __enum_param_80) -> __enum_param_80
     | _ -> failwith "Unexpected enum parameter") in if (match _g with
     | HxExpr.EParenthesized (_, _) -> 0
     | HxExpr.ESourceTry (_, _, _) -> 1
@@ -355,7 +355,7 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -370,7 +370,7 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -397,21 +397,21 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 36 then let _g2 = (match _g with
-    | HxExpr.EUnsupported __enum_param_64 -> __enum_param_64
-    | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_65 = _g2 in let __string_eq_right_66 = "$hxhx:python-runtime-type" in HxString.equals __string_eq_left_65 __string_eq_right_66 then let payload = Obj.magic _g1 in let __assign_67 = Obj.magic payload in (
-    tempArray := __assign_67;
-    __assign_67
+    | HxExpr.EUnsupported __enum_param_81 -> __enum_param_81
+    | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_82 = _g2 in let __string_eq_right_83 = "$hxhx:python-runtime-type" in HxString.equals __string_eq_left_82 __string_eq_right_83 then let payload = Obj.magic _g1 in let __assign_84 = Obj.magic payload in (
+    tempArray := __assign_84;
+    __assign_84
   ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
   let payload = Obj.magic (!tempArray) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (match HxArray.length payload with
-      | 1 -> let _g = Obj.magic (let __array_read_receiver_68 = payload in let __array_read_index_69 = 0 in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69) in if (match _g with
+      | 1 -> let _g = Obj.magic (let __array_read_receiver_85 = payload in let __array_read_index_86 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86)))) in if (match _g with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
         | HxExpr.ESourceFor (_, _, _, _) -> 2
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -426,7 +426,70 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
+        | HxExpr.ENew (_, _) -> 22
+        | HxExpr.EUnop (_, _, _) -> 23
+        | HxExpr.EBinop (_, _, _) -> 24
+        | HxExpr.ETernary (_, _, _) -> 25
+        | HxExpr.ESourceIf (_, _, _, _) -> 26
+        | HxExpr.EThrow (_, _) -> 27
+        | HxExpr.EAnon (_, _) -> 28
+        | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+        | HxExpr.EArrayDecl _ -> 30
+        | HxExpr.EArrayAccess (_, _) -> 31
+        | HxExpr.ERange (_, _) -> 32
+        | HxExpr.ECast (_, _) -> 33
+        | HxExpr.ECheckType (_, _) -> 34
+        | HxExpr.EUntyped _ -> 35
+        | HxExpr.EUnsupported _ -> 36
+        | HxExpr.EReturn _ -> 37
+        | HxExpr.EVars _ -> 38
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EWhile (_, _, _, _, _) -> 40
+        | HxExpr.EBreak _ -> 41
+        | HxExpr.EContinue _ -> 42
+        | HxExpr.EDiscardThen (_, _) -> 43
+        | HxExpr.ESourceGroup (_, _) -> 44
+        | HxExpr.ESourceFunction (_, _, _, _) -> 45
+        | HxExpr.EPrivateAccess (_, _) -> 46
+        | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g1 = (match _g with
+        | HxExpr.EString (__enum_param_87, _) -> __enum_param_87
+        | _ -> failwith "Unexpected enum parameter" : string) in (
+        ignore (match _g with
+          | HxExpr.EString (_, __enum_param_88) -> __enum_param_88
+          | _ -> failwith "Unexpected enum parameter");
+        let tag = (_g1 : string) in let __assign_89 = Obj.magic (let __anon_90 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_90 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (coreCheck (tag : string)))));
+          ignore (HxAnon.set __anon_90 "value" (HxEnum.box_if_needed "HxExpr" (Obj.magic (HxRuntime.hx_null))));
+          __anon_90
+        )) in (
+          tempResult := __assign_89;
+          __assign_89
+        )
+      ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"]
+      | 2 -> let _g = Obj.magic (let __array_read_receiver_91 = payload in let __array_read_index_92 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92)))) in let _g1 = Obj.magic (let __array_read_receiver_93 = payload in let __array_read_index_94 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94)))) in if (match _g with
+        | HxExpr.EParenthesized (_, _) -> 0
+        | HxExpr.ESourceTry (_, _, _) -> 1
+        | HxExpr.ESourceFor (_, _, _, _) -> 2
+        | HxExpr.ELoweredControl (_, _, _, _) -> 3
+        | HxExpr.ENull -> 4
+        | HxExpr.EBool _ -> 5
+        | HxExpr.EString (_, _) -> 6
+        | HxExpr.EInt _ -> 7
+        | HxExpr.EFloat _ -> 8
+        | HxExpr.EEnumValue _ -> 9
+        | HxExpr.EThis -> 10
+        | HxExpr.ESuper -> 11
+        | HxExpr.EIdent _ -> 12
+        | HxExpr.EField (_, _) -> 13
+        | HxExpr.ENullSafeField (_, _) -> 14
+        | HxExpr.ECall (_, _) -> 15
+        | HxExpr.EMacroExpr (_, _) -> 16
+        | HxExpr.EMacroType _ -> 17
+        | HxExpr.ELambda (_, _, _) -> 18
+        | HxExpr.ETryCatchRaw _ -> 19
+        | HxExpr.ESwitchRaw _ -> 20
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -453,23 +516,97 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g2 = (match _g with
-        | HxExpr.EString __enum_param_70 -> __enum_param_70
-        | _ -> failwith "Unexpected enum parameter" : string) in let tag = (_g2 : string) in let __assign_71 = Obj.magic (let __anon_72 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_72 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (coreCheck (tag : string)))));
-        ignore (HxAnon.set __anon_72 "value" (HxEnum.box_if_needed "HxExpr" (Obj.magic (HxRuntime.hx_null))));
-        __anon_72
-      )) in (
-        tempResult := __assign_71;
-        __assign_71
+        | HxExpr.EString (__enum_param_95, _) -> __enum_param_95
+        | _ -> failwith "Unexpected enum parameter" : string) in (
+        ignore (match _g with
+          | HxExpr.EString (_, __enum_param_96) -> __enum_param_96
+          | _ -> failwith "Unexpected enum parameter");
+        if let __string_eq_left_97 = _g2 in let __string_eq_right_98 = "class" in HxString.equals __string_eq_left_97 __string_eq_right_98 then if (match _g1 with
+          | HxExpr.EParenthesized (_, _) -> 0
+          | HxExpr.ESourceTry (_, _, _) -> 1
+          | HxExpr.ESourceFor (_, _, _, _) -> 2
+          | HxExpr.ELoweredControl (_, _, _, _) -> 3
+          | HxExpr.ENull -> 4
+          | HxExpr.EBool _ -> 5
+          | HxExpr.EString (_, _) -> 6
+          | HxExpr.EInt _ -> 7
+          | HxExpr.EFloat _ -> 8
+          | HxExpr.EEnumValue _ -> 9
+          | HxExpr.EThis -> 10
+          | HxExpr.ESuper -> 11
+          | HxExpr.EIdent _ -> 12
+          | HxExpr.EField (_, _) -> 13
+          | HxExpr.ENullSafeField (_, _) -> 14
+          | HxExpr.ECall (_, _) -> 15
+          | HxExpr.EMacroExpr (_, _) -> 16
+          | HxExpr.EMacroType _ -> 17
+          | HxExpr.ELambda (_, _, _) -> 18
+          | HxExpr.ETryCatchRaw _ -> 19
+          | HxExpr.ESwitchRaw _ -> 20
+          | HxExpr.ESwitch (_, _, _, _) -> 21
+          | HxExpr.ENew (_, _) -> 22
+          | HxExpr.EUnop (_, _, _) -> 23
+          | HxExpr.EBinop (_, _, _) -> 24
+          | HxExpr.ETernary (_, _, _) -> 25
+          | HxExpr.ESourceIf (_, _, _, _) -> 26
+          | HxExpr.EThrow (_, _) -> 27
+          | HxExpr.EAnon (_, _) -> 28
+          | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+          | HxExpr.EArrayDecl _ -> 30
+          | HxExpr.EArrayAccess (_, _) -> 31
+          | HxExpr.ERange (_, _) -> 32
+          | HxExpr.ECast (_, _) -> 33
+          | HxExpr.ECheckType (_, _) -> 34
+          | HxExpr.EUntyped _ -> 35
+          | HxExpr.EUnsupported _ -> 36
+          | HxExpr.EReturn _ -> 37
+          | HxExpr.EVars _ -> 38
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EWhile (_, _, _, _, _) -> 40
+          | HxExpr.EBreak _ -> 41
+          | HxExpr.EContinue _ -> 42
+          | HxExpr.EDiscardThen (_, _) -> 43
+          | HxExpr.ESourceGroup (_, _) -> 44
+          | HxExpr.ESourceFunction (_, _, _, _) -> 45
+          | HxExpr.EPrivateAccess (_, _) -> 46
+          | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g4 = (match _g1 with
+          | HxExpr.EString (__enum_param_99, _) -> __enum_param_99
+          | _ -> failwith "Unexpected enum parameter" : string) in (
+          ignore (match _g1 with
+            | HxExpr.EString (_, __enum_param_100) -> __enum_param_100
+            | _ -> failwith "Unexpected enum parameter");
+          let name = (_g4 : string) in let __assign_101 = Obj.magic (let __anon_102 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_102 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (let __enum_arg_103 = (name : string) in EmittedClass (Stdlib.Sys.opaque_identity __enum_arg_103)))));
+            ignore (HxAnon.set __anon_102 "value" (HxEnum.box_if_needed "HxExpr" (Obj.magic (HxRuntime.hx_null))));
+            __anon_102
+          )) in (
+            tempResult := __assign_101;
+            __assign_101
+          )
+        ) else let tag = (_g2 : string) in let value = Obj.magic _g1 in let __assign_104 = Obj.magic (let __anon_105 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_105 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (coreCheck (tag : string)))));
+          ignore (HxAnon.set __anon_105 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+          __anon_105
+        )) in (
+          tempResult := __assign_104;
+          __assign_104
+        ) else let tag = (_g2 : string) in let value = Obj.magic _g1 in let __assign_106 = Obj.magic (let __anon_107 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_107 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (coreCheck (tag : string)))));
+          ignore (HxAnon.set __anon_107 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+          __anon_107
+        )) in (
+          tempResult := __assign_106;
+          __assign_106
+        )
       ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"]
-      | 2 -> let _g = Obj.magic (let __array_read_receiver_73 = payload in let __array_read_index_74 = 0 in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74) in let _g1 = Obj.magic (let __array_read_receiver_75 = payload in let __array_read_index_76 = 1 in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76) in if (match _g with
+      | 3 -> let _g = Obj.magic (let __array_read_receiver_108 = payload in let __array_read_index_109 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_108) __array_read_index_109)))) in let _g1 = Obj.magic (let __array_read_receiver_110 = payload in let __array_read_index_111 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111)))) in let _g2 = Obj.magic (let __array_read_receiver_112 = payload in let __array_read_index_113 = 2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113)))) in if (match _g with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
         | HxExpr.ESourceFor (_, _, _, _) -> 2
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -484,129 +621,7 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
-        | HxExpr.ESourceIf (_, _, _, _) -> 26
-        | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
-        | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-        | HxExpr.EArrayDecl _ -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
-        | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-        | HxExpr.EWhile (_, _, _, _, _) -> 40
-        | HxExpr.EBreak _ -> 41
-        | HxExpr.EContinue _ -> 42
-        | HxExpr.EDiscardThen (_, _) -> 43
-        | HxExpr.ESourceGroup (_, _) -> 44
-        | HxExpr.ESourceFunction (_, _, _, _) -> 45
-        | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g2 = (match _g with
-        | HxExpr.EString __enum_param_77 -> __enum_param_77
-        | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_78 = _g2 in let __string_eq_right_79 = "class" in HxString.equals __string_eq_left_78 __string_eq_right_79 then if (match _g1 with
-        | HxExpr.EParenthesized (_, _) -> 0
-        | HxExpr.ESourceTry (_, _, _) -> 1
-        | HxExpr.ESourceFor (_, _, _, _) -> 2
-        | HxExpr.ELoweredControl (_, _, _, _) -> 3
-        | HxExpr.ENull -> 4
-        | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
-        | HxExpr.EInt _ -> 7
-        | HxExpr.EFloat _ -> 8
-        | HxExpr.EEnumValue _ -> 9
-        | HxExpr.EThis -> 10
-        | HxExpr.ESuper -> 11
-        | HxExpr.EIdent _ -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
-        | HxExpr.ECall (_, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
-        | HxExpr.ELambda (_, _, _) -> 18
-        | HxExpr.ETryCatchRaw _ -> 19
-        | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
-        | HxExpr.ESourceIf (_, _, _, _) -> 26
-        | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
-        | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-        | HxExpr.EArrayDecl _ -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
-        | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-        | HxExpr.EWhile (_, _, _, _, _) -> 40
-        | HxExpr.EBreak _ -> 41
-        | HxExpr.EContinue _ -> 42
-        | HxExpr.EDiscardThen (_, _) -> 43
-        | HxExpr.ESourceGroup (_, _) -> 44
-        | HxExpr.ESourceFunction (_, _, _, _) -> 45
-        | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g3 = (match _g1 with
-        | HxExpr.EString __enum_param_80 -> __enum_param_80
-        | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g3 : string) in let __assign_81 = Obj.magic (let __anon_82 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_82 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (let __enum_arg_83 = (name : string) in EmittedClass (Stdlib.Sys.opaque_identity __enum_arg_83)))));
-        ignore (HxAnon.set __anon_82 "value" (HxEnum.box_if_needed "HxExpr" (Obj.magic (HxRuntime.hx_null))));
-        __anon_82
-      )) in (
-        tempResult := __assign_81;
-        __assign_81
-      ) else let tag = (_g2 : string) in let value = Obj.magic _g1 in let __assign_84 = Obj.magic (let __anon_85 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_85 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (coreCheck (tag : string)))));
-        ignore (HxAnon.set __anon_85 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-        __anon_85
-      )) in (
-        tempResult := __assign_84;
-        __assign_84
-      ) else let tag = (_g2 : string) in let value = Obj.magic _g1 in let __assign_86 = Obj.magic (let __anon_87 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_87 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (coreCheck (tag : string)))));
-        ignore (HxAnon.set __anon_87 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-        __anon_87
-      )) in (
-        tempResult := __assign_86;
-        __assign_86
-      ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"]
-      | 3 -> let _g = Obj.magic (let __array_read_receiver_88 = payload in let __array_read_index_89 = 0 in HxArray.get (Obj.magic __array_read_receiver_88) __array_read_index_89) in let _g1 = Obj.magic (let __array_read_receiver_90 = payload in let __array_read_index_91 = 1 in HxArray.get (Obj.magic __array_read_receiver_90) __array_read_index_91) in let _g2 = Obj.magic (let __array_read_receiver_92 = payload in let __array_read_index_93 = 2 in HxArray.get (Obj.magic __array_read_receiver_92) __array_read_index_93) in if (match _g with
-        | HxExpr.EParenthesized (_, _) -> 0
-        | HxExpr.ESourceTry (_, _, _) -> 1
-        | HxExpr.ESourceFor (_, _, _, _) -> 2
-        | HxExpr.ELoweredControl (_, _, _, _) -> 3
-        | HxExpr.ENull -> 4
-        | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
-        | HxExpr.EInt _ -> 7
-        | HxExpr.EFloat _ -> 8
-        | HxExpr.EEnumValue _ -> 9
-        | HxExpr.EThis -> 10
-        | HxExpr.ESuper -> 11
-        | HxExpr.EIdent _ -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
-        | HxExpr.ECall (_, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
-        | HxExpr.ELambda (_, _, _) -> 18
-        | HxExpr.ETryCatchRaw _ -> 19
-        | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -633,73 +648,83 @@ let decode = fun expression -> (try let tempArray = ref (Obj.magic (HxRuntime.hx
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g3 = (match _g with
-        | HxExpr.EString __enum_param_94 -> __enum_param_94
-        | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_95 = _g3 in let __string_eq_right_96 = "class" in HxString.equals __string_eq_left_95 __string_eq_right_96 then if (match _g1 with
-        | HxExpr.EParenthesized (_, _) -> 0
-        | HxExpr.ESourceTry (_, _, _) -> 1
-        | HxExpr.ESourceFor (_, _, _, _) -> 2
-        | HxExpr.ELoweredControl (_, _, _, _) -> 3
-        | HxExpr.ENull -> 4
-        | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
-        | HxExpr.EInt _ -> 7
-        | HxExpr.EFloat _ -> 8
-        | HxExpr.EEnumValue _ -> 9
-        | HxExpr.EThis -> 10
-        | HxExpr.ESuper -> 11
-        | HxExpr.EIdent _ -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
-        | HxExpr.ECall (_, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
-        | HxExpr.ELambda (_, _, _) -> 18
-        | HxExpr.ETryCatchRaw _ -> 19
-        | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
-        | HxExpr.ESourceIf (_, _, _, _) -> 26
-        | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
-        | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-        | HxExpr.EArrayDecl _ -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
-        | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-        | HxExpr.EWhile (_, _, _, _, _) -> 40
-        | HxExpr.EBreak _ -> 41
-        | HxExpr.EContinue _ -> 42
-        | HxExpr.EDiscardThen (_, _) -> 43
-        | HxExpr.ESourceGroup (_, _) -> 44
-        | HxExpr.ESourceFunction (_, _, _, _) -> 45
-        | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g4 = (match _g1 with
-        | HxExpr.EString __enum_param_97 -> __enum_param_97
-        | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g4 : string) in let value = Obj.magic _g2 in let __assign_98 = Obj.magic (let __anon_99 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_99 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (let __enum_arg_100 = (name : string) in EmittedClass (Stdlib.Sys.opaque_identity __enum_arg_100)))));
-        ignore (HxAnon.set __anon_99 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-        __anon_99
-      )) in (
-        tempResult := __assign_98;
-        __assign_98
-      ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"]
+        | HxExpr.EString (__enum_param_114, _) -> __enum_param_114
+        | _ -> failwith "Unexpected enum parameter" : string) in (
+        ignore (match _g with
+          | HxExpr.EString (_, __enum_param_115) -> __enum_param_115
+          | _ -> failwith "Unexpected enum parameter");
+        if let __string_eq_left_116 = _g3 in let __string_eq_right_117 = "class" in HxString.equals __string_eq_left_116 __string_eq_right_117 then if (match _g1 with
+          | HxExpr.EParenthesized (_, _) -> 0
+          | HxExpr.ESourceTry (_, _, _) -> 1
+          | HxExpr.ESourceFor (_, _, _, _) -> 2
+          | HxExpr.ELoweredControl (_, _, _, _) -> 3
+          | HxExpr.ENull -> 4
+          | HxExpr.EBool _ -> 5
+          | HxExpr.EString (_, _) -> 6
+          | HxExpr.EInt _ -> 7
+          | HxExpr.EFloat _ -> 8
+          | HxExpr.EEnumValue _ -> 9
+          | HxExpr.EThis -> 10
+          | HxExpr.ESuper -> 11
+          | HxExpr.EIdent _ -> 12
+          | HxExpr.EField (_, _) -> 13
+          | HxExpr.ENullSafeField (_, _) -> 14
+          | HxExpr.ECall (_, _) -> 15
+          | HxExpr.EMacroExpr (_, _) -> 16
+          | HxExpr.EMacroType _ -> 17
+          | HxExpr.ELambda (_, _, _) -> 18
+          | HxExpr.ETryCatchRaw _ -> 19
+          | HxExpr.ESwitchRaw _ -> 20
+          | HxExpr.ESwitch (_, _, _, _) -> 21
+          | HxExpr.ENew (_, _) -> 22
+          | HxExpr.EUnop (_, _, _) -> 23
+          | HxExpr.EBinop (_, _, _) -> 24
+          | HxExpr.ETernary (_, _, _) -> 25
+          | HxExpr.ESourceIf (_, _, _, _) -> 26
+          | HxExpr.EThrow (_, _) -> 27
+          | HxExpr.EAnon (_, _) -> 28
+          | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+          | HxExpr.EArrayDecl _ -> 30
+          | HxExpr.EArrayAccess (_, _) -> 31
+          | HxExpr.ERange (_, _) -> 32
+          | HxExpr.ECast (_, _) -> 33
+          | HxExpr.ECheckType (_, _) -> 34
+          | HxExpr.EUntyped _ -> 35
+          | HxExpr.EUnsupported _ -> 36
+          | HxExpr.EReturn _ -> 37
+          | HxExpr.EVars _ -> 38
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EWhile (_, _, _, _, _) -> 40
+          | HxExpr.EBreak _ -> 41
+          | HxExpr.EContinue _ -> 42
+          | HxExpr.EDiscardThen (_, _) -> 43
+          | HxExpr.ESourceGroup (_, _) -> 44
+          | HxExpr.ESourceFunction (_, _, _, _) -> 45
+          | HxExpr.EPrivateAccess (_, _) -> 46
+          | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g5 = (match _g1 with
+          | HxExpr.EString (__enum_param_118, _) -> __enum_param_118
+          | _ -> failwith "Unexpected enum parameter" : string) in (
+          ignore (match _g1 with
+            | HxExpr.EString (_, __enum_param_119) -> __enum_param_119
+            | _ -> failwith "Unexpected enum parameter");
+          let name = (_g5 : string) in let value = Obj.magic _g2 in let __assign_120 = Obj.magic (let __anon_121 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_121 "check" (HxEnum.box_if_needed "backend.source.PythonRuntimeTypeCheck" (Obj.repr (let __enum_arg_122 = (name : string) in EmittedClass (Stdlib.Sys.opaque_identity __enum_arg_122)))));
+            ignore (HxAnon.set __anon_121 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+            __anon_121
+          )) in (
+            tempResult := __assign_120;
+            __assign_120
+          )
+        ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"]
+      ) else HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"]
       | _ -> HxType.hx_throw_typed_rtti (Obj.repr "Python runtime type operation has malformed target data") ["Dynamic"]);
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_101 -> (Obj.obj __ret_101 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_123 -> (Obj.obj __ret_123 : Obj.t) : Obj.t)
 
 let render = fun operation operand -> (try (
-  ignore (if (let __structural_receiver_108 = operation in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_108 "value"))) == Obj.magic (HxRuntime.hx_null) then let tempResult = ref (HxString.hx_null_string : string) in (
+  ignore (if (let __structural_receiver_130 = operation in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_130 "value"))) == Obj.magic (HxRuntime.hx_null) then let tempResult = ref (HxString.hx_null_string : string) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.source.PythonRuntimeTypeCheck" (HxAnon.get operation "check"))) in if (match _g with
       | IntValue -> 0
       | FloatValue -> 1
@@ -708,44 +733,44 @@ let render = fun operation operand -> (try (
       | DynamicValue -> 4
       | ArrayValue -> 5
       | EmittedClass _ -> 6) = 6 then let _g2 = (match _g with
-      | EmittedClass __enum_param_109 -> __enum_param_109
-      | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g2 : string) in let __assign_110 = (name : string) in (
-      tempResult := __assign_110;
-      __assign_110
+      | EmittedClass __enum_param_131 -> __enum_param_131
+      | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g2 : string) in let __assign_132 = (name : string) in (
+      tempResult := __assign_132;
+      __assign_132
     ) else HxType.hx_throw_typed_rtti (Obj.repr "Python source target does not support runtime type operands as core type values outside a direct Std.isOfType argument") ["Dynamic"]);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
-  let value = (operand (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (let __structural_receiver_111 = operation in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_111 "value"))))) : string) in let tempResult1 = ref (HxString.hx_null_string : string) in (
+  let value = (let __typed_function_134 = operand in let __typed_argument_135 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (let __structural_receiver_133 = operation in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_133 "value")))) in (let __callable_raw_136 = Obj.repr __typed_function_134 in if Obj.is_block __callable_raw_136 && (Obj.tag __callable_raw_136 = Obj.closure_tag || Obj.tag __callable_raw_136 = Obj.infix_tag) then __typed_function_134 else invalid_arg "Cannot call null") __typed_argument_135 : string) in let tempResult1 = ref (HxString.hx_null_string : string) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.source.PythonRuntimeTypeCheck" (HxAnon.get operation "check"))) in match _g with
-      | IntValue -> let __assign_112 = ("hxhx_is_int_value(" ^ HxString.toStdString value) ^ ")" in (
-        tempResult1 := __assign_112;
-        __assign_112
+      | IntValue -> let __assign_137 = ("hxhx_is_int_value(" ^ HxString.toStdString value) ^ ")" in (
+        tempResult1 := __assign_137;
+        __assign_137
       )
-      | FloatValue -> let __assign_113 = ("hxhx_is_float_value(" ^ HxString.toStdString value) ^ ")" in (
-        tempResult1 := __assign_113;
-        __assign_113
+      | FloatValue -> let __assign_138 = ("hxhx_is_float_value(" ^ HxString.toStdString value) ^ ")" in (
+        tempResult1 := __assign_138;
+        __assign_138
       )
-      | BoolValue -> let __assign_114 = ("isinstance(" ^ HxString.toStdString value) ^ ", bool)" in (
-        tempResult1 := __assign_114;
-        __assign_114
+      | BoolValue -> let __assign_139 = ("isinstance(" ^ HxString.toStdString value) ^ ", bool)" in (
+        tempResult1 := __assign_139;
+        __assign_139
       )
-      | StringValue -> let __assign_115 = ("isinstance(" ^ HxString.toStdString value) ^ ", str)" in (
-        tempResult1 := __assign_115;
-        __assign_115
+      | StringValue -> let __assign_140 = ("isinstance(" ^ HxString.toStdString value) ^ ", str)" in (
+        tempResult1 := __assign_140;
+        __assign_140
       )
-      | DynamicValue -> let __assign_116 = ("(" ^ HxString.toStdString value) ^ " is not None)" in (
-        tempResult1 := __assign_116;
-        __assign_116
+      | DynamicValue -> let __assign_141 = ("(" ^ HxString.toStdString value) ^ " is not None)" in (
+        tempResult1 := __assign_141;
+        __assign_141
       )
-      | ArrayValue -> let __assign_117 = ("isinstance(" ^ HxString.toStdString value) ^ ", list)" in (
-        tempResult1 := __assign_117;
-        __assign_117
+      | ArrayValue -> let __assign_142 = ("isinstance(" ^ HxString.toStdString value) ^ ", list)" in (
+        tempResult1 := __assign_142;
+        __assign_142
       )
-      | EmittedClass _p0 -> let _g2 = (_p0 : string) in let name = (_g2 : string) in let __assign_118 = ((("isinstance(" ^ HxString.toStdString value) ^ ", ") ^ HxString.toStdString name) ^ ")" in (
-        tempResult1 := __assign_118;
-        __assign_118
+      | EmittedClass _p0 -> let _g2 = (_p0 : string) in let name = (_g2 : string) in let __assign_143 = ((("isinstance(" ^ HxString.toStdString value) ^ ", ") ^ HxString.toStdString name) ^ ")" in (
+        tempResult1 := __assign_143;
+        __assign_143
       ));
     !tempResult1
   )
 ) with
-  | HxRuntime.Hx_return __ret_119 -> (Obj.obj __ret_119 : string) : string)
+  | HxRuntime.Hx_return __ret_144 -> (Obj.obj __ret_144 : string) : string)

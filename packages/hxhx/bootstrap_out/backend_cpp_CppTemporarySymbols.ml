@@ -21,7 +21,7 @@ let create = fun locals -> let self = ({ __hx_type = HxType.instance_marker "bac
         ignore (_g := __new_6);
         __new_6
       ));
-      HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (symbol__local : string) true
+      HxMap.set_string (Obj.magic ((Obj.magic self : t).occupied)) (symbol__local : string) (Obj.magic (HxRuntime.box_bool true))
     )) done
   )));
   self
@@ -49,9 +49,9 @@ let symbol = fun self (preferred : string) -> (try let _this = Obj.magic ((Obj.m
     )) done with
       | HxRuntime.Hx_break -> ());
     let _this = Obj.magic ((Obj.magic self : t).occupied) in (
-      ignore (HxMap.set_string (Obj.magic _this) (!emitted : string) true);
+      ignore (HxMap.set_string (Obj.magic _this) (!emitted : string) (Obj.magic (HxRuntime.box_bool true)));
       let _this = Obj.magic ((Obj.magic self : t).symbols) in (
-        ignore (HxMap.set_string (Obj.magic _this) (preferred : string) (!emitted));
+        ignore (HxMap.set_string (Obj.magic _this) (preferred : string) (!emitted : string));
         !emitted
       )
     )

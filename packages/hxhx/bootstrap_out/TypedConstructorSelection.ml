@@ -36,25 +36,25 @@ let select = fun index constructed arguments sources score -> (try (
                     ignore _p0;
                     Stdlib.raise (HxRuntime.Hx_continue)
                   ));
-                let ranked = Obj.magic (!tempArray1) in let candidateScore = score (Obj.magic applied) (Obj.magic ranked) (Obj.magic (TyMethodGenericBinding.inferableTypeParameters (Obj.magic declaration))) in (
+                let ranked = Obj.magic (!tempArray1) in let candidateScore = let __typed_function_10 = score in let __typed_argument_11 = Obj.magic applied in let __typed_argument_12 = Obj.magic ranked in let __typed_argument_13 = Obj.magic (TyMethodGenericBinding.inferableTypeParameters (Obj.magic declaration)) in (let __callable_raw_14 = Obj.repr __typed_function_10 in if Obj.is_block __callable_raw_14 && (Obj.tag __callable_raw_14 = Obj.closure_tag || Obj.tag __callable_raw_14 = Obj.infix_tag) then __typed_function_10 else invalid_arg "Cannot call null") __typed_argument_11 __typed_argument_12 __typed_argument_13 in (
                   ignore (if candidateScore < 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   ignore (if not (TyMetadataOverloadOrder.accept (Obj.magic declaration) (Obj.magic selectedGroups)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   if candidateScore > !bestScore then ignore ((
-                    ignore (let __assign_10 = candidateScore in (
-                      bestScore := __assign_10;
-                      __assign_10
+                    ignore (let __assign_15 = candidateScore in (
+                      bestScore := __assign_15;
+                      __assign_15
                     ));
-                    ignore (let __assign_11 = Obj.magic (Obj.magic declaration) in (
-                      best := __assign_11;
-                      __assign_11
+                    ignore (let __assign_16 = Obj.magic (Obj.magic declaration) in (
+                      best := __assign_16;
+                      __assign_16
                     ));
-                    let __assign_12 = false in (
-                      tied := __assign_12;
-                      __assign_12
+                    let __assign_17 = false in (
+                      tied := __assign_17;
+                      __assign_17
                     )
-                  )) else ignore (if candidateScore = !bestScore then ignore (let __assign_13 = true in (
-                    tied := __assign_13;
-                    __assign_13
+                  )) else ignore (if candidateScore = !bestScore then ignore (let __assign_18 = true in (
+                    tied := __assign_18;
+                    __assign_18
                   )) else ())
                 )
               )
@@ -62,17 +62,17 @@ let select = fun index constructed arguments sources score -> (try (
           )) with
             | HxRuntime.Hx_continue -> () done);
           let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedConstructorApplication.t) in (
-            ignore (if !tied || !best == Obj.magic (HxRuntime.hx_null) then let __assign_14 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempResult := __assign_14;
-              __assign_14
-            ) else let __assign_15 = Obj.magic (Obj.magic (TypedConstructorApplication.create (Obj.magic owner) (Obj.magic (!best)) (Obj.magic constructed) (let __anon_16 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_16 "index" (Obj.repr index));
-              ignore (HxAnon.set __anon_16 "arguments" (Obj.repr sources));
-              ignore (HxAnon.set __anon_16 "types" (Obj.repr arguments));
-              __anon_16
+            ignore (if !tied || !best == Obj.magic (HxRuntime.hx_null) then let __assign_19 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempResult := __assign_19;
+              __assign_19
+            ) else let __assign_20 = Obj.magic (Obj.magic (TypedConstructorApplication.create (Obj.magic owner) (Obj.magic (!best)) (Obj.magic constructed) (let __anon_21 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_21 "index" (Obj.repr index));
+              ignore (HxAnon.set __anon_21 "arguments" (Obj.repr sources));
+              ignore (HxAnon.set __anon_21 "types" (Obj.repr arguments));
+              __anon_21
             )) (Obj.magic path))) in (
-              tempResult := __assign_15;
-              __assign_15
+              tempResult := __assign_20;
+              __assign_20
             ));
             !tempResult
           )
@@ -81,4 +81,4 @@ let select = fun index constructed arguments sources score -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : TypedConstructorApplication.t) : TypedConstructorApplication.t)
+  | HxRuntime.Hx_return __ret_22 -> (Obj.obj __ret_22 : TypedConstructorApplication.t) : TypedConstructorApplication.t)

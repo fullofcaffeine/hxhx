@@ -96,6 +96,6 @@ let defineValue = fun self (name : string) -> (try (
   | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : string) : string)
 
 let ensureOcamlProfileDefine = fun self () -> let profile = (Backend_OcamlProfile.fromDefineValue (defineValue (Obj.magic self) ("ocaml_profile" : string) : string) : string) in let _this = Obj.magic ((Obj.magic self : t).defines) in (
-  ignore (HxMap.set_string (Obj.magic _this) ("ocaml_profile" : string) profile);
+  ignore (HxMap.set_string (Obj.magic _this) ("ocaml_profile" : string) (profile : string));
   profile
 )

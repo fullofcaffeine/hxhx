@@ -19,12 +19,12 @@ let addRawDefine = fun dst raw -> ignore (try ignore ((
     ignore (if (let __string_receiver_4 = s in HxString.length __string_receiver_4) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
     let eq = let __string_receiver_5 = s in let __string_argument_0_6 = "=" in HxString.indexOf __string_receiver_5 __string_argument_0_6 0 in (
       ignore (if eq = -1 then (
-        ignore (HxMap.set_string (Obj.magic dst) (s : string) "1");
+        ignore (HxMap.set_string (Obj.magic dst) (s : string) ("1" : string));
         Stdlib.raise (HxRuntime.Hx_return_void)
       ) else ());
       let name = let __call_arg_0_7 = let __string_receiver_8 = s in let __string_argument_0_9 = 0 in let __string_argument_1_10 = eq in HxString.substr __string_receiver_8 __string_argument_0_9 __string_argument_1_10 in StringTools.trim __call_arg_0_7 in (
         ignore (if (let __string_receiver_11 = name in HxString.length __string_receiver_11) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-        let value = (let __string_receiver_12 = s in let __string_argument_0_13 = HxInt.add eq 1 in HxString.substr __string_receiver_12 __string_argument_0_13 (-1) : string) in HxMap.set_string (Obj.magic dst) (name : string) value
+        let value = (let __string_receiver_12 = s in let __string_argument_0_13 = HxInt.add eq 1 in HxString.substr __string_receiver_12 __string_argument_0_13 (-1) : string) in HxMap.set_string (Obj.magic dst) (name : string) (value : string)
       )
     )
   )
@@ -48,6 +48,6 @@ let fromRawDefines = fun rawDefines -> (try let out = Obj.magic (HxMap.create_st
 
 let mergeInto = fun dst src -> ignore (try ignore ((
   ignore (if (let __map_eq_left_20 = dst in let __map_eq_right_21 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_20 == Obj.repr __map_eq_right_21) || (let __map_eq_left_22 = src in let __map_eq_right_23 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_22 == Obj.repr __map_eq_right_23) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let k = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic src))) in while let __iterator_receiver_24 = k in HxIterator.hasNext __iterator_receiver_24 do ignore (let k2 = (let __iterator_receiver_25 = k in HxIterator.next __iterator_receiver_25 : string) in let value = (HxMap.get_string (Obj.magic src) (k2 : string) : string) in HxMap.set_string (Obj.magic dst) (k2 : string) value) done
+  let k = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic src))) in while let __iterator_receiver_24 = k in HxIterator.hasNext __iterator_receiver_24 do ignore (let k2 = (let __iterator_receiver_25 = k in HxIterator.next __iterator_receiver_25 : string) in let value = (HxMap.get_string (Obj.magic src) (k2 : string) : string) in HxMap.set_string (Obj.magic dst) (k2 : string) (value : string)) done
 )) with
   | HxRuntime.Hx_return_void -> ())

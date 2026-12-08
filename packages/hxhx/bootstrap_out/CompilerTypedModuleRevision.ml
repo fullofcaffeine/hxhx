@@ -96,7 +96,7 @@ let addBools = fun out values -> ignore (let tempMaybeString = ref (Obj.magic (H
     __assign_384
   ));
   ignore (let __array_receiver_385 = Obj.magic out in let __array_arg_0_386 = (!tempMaybeString : string) in HxArray.push __array_receiver_385 __array_arg_0_386);
-  if values != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_387 = values in let __array_read_index_388 = !_g in HxArray.get (Obj.magic __array_read_receiver_387) __array_read_index_388 in (
+  if values != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = let __array_read_receiver_387 = values in let __array_read_index_388 = !_g in HxArray.get_bool (Obj.magic __array_read_receiver_387) __array_read_index_388 in (
     ignore (let __old_389 = !_g in let __new_390 = HxInt.add __old_389 1 in (
       ignore (_g := __new_390);
       __new_390
@@ -492,7 +492,7 @@ let uniqueSorted = fun values -> let seen = Obj.magic (HxMap.create_string ()) i
         tempString := __assign_410;
         __assign_410
       ));
-      HxMap.set_string (Obj.magic seen) (!tempString : string) true
+      HxMap.set_string (Obj.magic seen) (!tempString : string) (Obj.magic (HxRuntime.box_bool true))
     )
   )) done);
   let _g = Obj.magic (let __represented_array_411 = HxArray.create () in __represented_array_411) in let value = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic seen))) in (

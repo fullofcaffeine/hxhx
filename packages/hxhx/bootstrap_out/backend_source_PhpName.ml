@@ -93,7 +93,7 @@ let rec typePath = fun (path : string) -> (try (
       ));
       let __array_receiver_30 = Obj.magic _g in let __array_arg_0_31 = (let __call_arg_0_32 = part in typeIdentifier __call_arg_0_32 : string) in HxArray.push __array_receiver_30 __array_arg_0_31
     )) done);
-    let tempArray = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxArray.join tempArray "\\" (fun x -> x))))
+    let tempArray = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxArray.join tempArray "\\" (HxString.toStdString))))
   ) else ());
   let parts = Obj.magic (let __string_receiver_33 = path in let __string_argument_0_34 = "." in HxString.split __string_receiver_33 __string_argument_0_34) in let __call_arg_0_35 = let __array_read_receiver_36 = parts in let __array_read_index_37 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37 in typeIdentifier __call_arg_0_35
 ) with

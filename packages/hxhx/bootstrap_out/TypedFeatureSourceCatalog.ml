@@ -12,13 +12,13 @@ let isStandardLibrary = fun self (owner : MacroExpandedProgram.t) (hx_module : T
   ignore (if Obj.repr owner != Obj.repr ((Obj.magic self : t).program) then HxType.hx_throw_typed_rtti (Obj.repr "feature source catalog belongs to another typed program") ["Dynamic"] else ());
   let _this = Obj.magic ((Obj.magic self : t).standardModules) in let tempBool = HxMap.exists_object (Obj.magic _this) hx_module in (
     ignore (if not (tempBool) then HxType.hx_throw_typed_rtti (Obj.repr "feature source catalog does not own this typed module") ["Dynamic"] else ());
-    let _this = Obj.magic ((Obj.magic self : t).standardModules) in let tempResult = HxMap.get_object (Obj.magic _this) hx_module in let __nullable_bool_29 = tempResult in if __nullable_bool_29 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_29
+    let _this = Obj.magic ((Obj.magic self : t).standardModules) in let tempResult = let __nullable_bool_29 = Obj.repr (HxMap.get_object (Obj.magic _this) hx_module) in if __nullable_bool_29 == HxRuntime.hx_null then __nullable_bool_29 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_29) in let __nullable_bool_30 = tempResult in if __nullable_bool_30 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_30
   )
 )
 
 let absolute = fun (path : string) -> ((
-  ignore (if path == HxString.hx_null_string || not (let __call_arg_0_30 = path in Haxe_io_Path.isAbsolute __call_arg_0_30) then HxType.hx_throw_typed_rtti (Obj.repr "feature source classification requires absolute configured paths") ["Dynamic"] else ());
-  let __call_arg_0_31 = path in Haxe_io_Path.normalize __call_arg_0_31
+  ignore (if path == HxString.hx_null_string || not (let __call_arg_0_31 = path in Haxe_io_Path.isAbsolute __call_arg_0_31) then HxType.hx_throw_typed_rtti (Obj.repr "feature source classification requires absolute configured paths") ["Dynamic"] else ());
+  let __call_arg_0_32 = path in Haxe_io_Path.normalize __call_arg_0_32
 ) : string)
 
 let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "TypedFeatureSourceCatalog"; program = Obj.magic HxRuntime.hx_null; standardModules = Obj.magic HxRuntime.hx_null } : t) in (
@@ -42,7 +42,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
         ignore (if (Obj.magic origin : CompilerModuleOrigin.t).selectedClassPathIndex >= HxArray.length roots then HxType.hx_throw_typed_rtti (Obj.repr "feature source classification has no selected classpath slot") ["Dynamic"] else ());
         let selected = let __call_arg_0_10 = Haxe_io_Path.join (Obj.magic (let __represented_array_11 = HxArray.create () in let __represented_array_element_0_12 = let __array_read_receiver_13 = roots in let __array_read_index_14 = (Obj.magic origin : CompilerModuleOrigin.t).selectedClassPathIndex in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14 in (
           ignore (HxArray.push __represented_array_11 __represented_array_element_0_12);
-          let __represented_array_element_1_15 = let __string_part_18 = HxString.toStdString (HxArray.join (let __string_receiver_16 = (Obj.magic origin : CompilerModuleOrigin.t).sourceModulePath in let __string_argument_0_17 = "." in HxString.split __string_receiver_16 __string_argument_0_17) "/" (fun x -> x)) in let __string_part_19 = ".hx" in __string_part_18 ^ __string_part_19 in (
+          let __represented_array_element_1_15 = let __string_part_18 = HxString.toStdString (HxArray.join (let __string_receiver_16 = (Obj.magic origin : CompilerModuleOrigin.t).sourceModulePath in let __string_argument_0_17 = "." in HxString.split __string_receiver_16 __string_argument_0_17) "/" (HxString.toStdString)) in let __string_part_19 = ".hx" in __string_part_18 ^ __string_part_19 in (
             ignore (HxArray.push __represented_array_11 __represented_array_element_1_15);
             __represented_array_11
           )
@@ -56,7 +56,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
               tempString := __assign_26;
               __assign_26
             ));
-            let prefix = !tempString in let _this = Obj.magic ((Obj.magic self : t).standardModules) in let value = let __call_arg_0_27 = selected in let __call_arg_1_28 = prefix in StringTools.startsWith __call_arg_0_27 __call_arg_1_28 in HxMap.set_object (Obj.magic _this) hx_module value
+            let prefix = !tempString in let _this = Obj.magic ((Obj.magic self : t).standardModules) in let value = let __call_arg_0_27 = selected in let __call_arg_1_28 = prefix in StringTools.startsWith __call_arg_0_27 __call_arg_1_28 in HxMap.set_object (Obj.magic _this) hx_module (Obj.magic (HxRuntime.box_bool value))
           )
         )
       )

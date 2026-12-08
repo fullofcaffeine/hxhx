@@ -13,40 +13,40 @@ let selects = fun op left right casts -> (try (
     )) done);
     TyType.isPrimitive (Obj.magic (!hx_type)) ()
   ) in (
-    ignore (if primitive (Obj.magic left) || primitive (Obj.magic right) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    ignore (if (let __typed_function_6 = primitive in let __typed_argument_7 = Obj.magic left in (let __callable_raw_8 = Obj.repr __typed_function_6 in if Obj.is_block __callable_raw_8 && (Obj.tag __callable_raw_8 = Obj.closure_tag || Obj.tag __callable_raw_8 = Obj.infix_tag) then __typed_function_6 else invalid_arg "Cannot call null") __typed_argument_7) || (let __typed_function_9 = primitive in let __typed_argument_10 = Obj.magic right in (let __callable_raw_11 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     let erased = fun hx_type -> let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if casts == Obj.magic (HxRuntime.hx_null) then let __assign_6 = Obj.magic hx_type in (
-        tempTyType := __assign_6;
-        __assign_6
-      ) else let __assign_7 = Obj.magic (Backend_cpp_CppManagedCastPlan.representationType (Obj.magic casts) (Obj.magic hx_type)) in (
-        tempTyType := __assign_7;
-        __assign_7
+      ignore (if casts == Obj.magic (HxRuntime.hx_null) then let __assign_12 = Obj.magic hx_type in (
+        tempTyType := __assign_12;
+        __assign_12
+      ) else let __assign_13 = Obj.magic (Backend_cpp_CppManagedCastPlan.representationType (Obj.magic casts) (Obj.magic hx_type)) in (
+        tempTyType := __assign_13;
+        __assign_13
       ));
       let represented = ref (Obj.magic (!tempTyType)) in (
-        ignore (while TyType.getNullableInner (Obj.magic (!represented)) () != Obj.magic (HxRuntime.hx_null) do ignore (let __assign_8 = Obj.magic (TyType.getNullableInner (Obj.magic (!represented)) ()) in (
-          represented := __assign_8;
-          __assign_8
+        ignore (while TyType.getNullableInner (Obj.magic (!represented)) () != Obj.magic (HxRuntime.hx_null) do ignore (let __assign_14 = Obj.magic (TyType.getNullableInner (Obj.magic (!represented)) ()) in (
+          represented := __assign_14;
+          __assign_14
         )) done);
         TyType.isDynamic (Obj.magic (!represented)) ()
       )
-    ) in erased (Obj.magic left) && erased (Obj.magic right)
+    ) in (let __typed_function_15 = erased in let __typed_argument_16 = Obj.magic left in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16) && (let __typed_function_18 = erased in let __typed_argument_19 = Obj.magic right in (let __callable_raw_20 = Obj.repr __typed_function_18 in if Obj.is_block __callable_raw_20 && (Obj.tag __callable_raw_20 = Obj.closure_tag || Obj.tag __callable_raw_20 = Obj.infix_tag) then __typed_function_18 else invalid_arg "Cannot call null") __typed_argument_19)
   )
 ) with
-  | HxRuntime.Hx_return __ret_9 -> (Obj.obj __ret_9 : bool) : bool)
+  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : bool) : bool)
 
 let compute = fun op left right destination indent heap conversion -> (
-  ignore (if (let __string_eq_left_10 = op in let __string_eq_right_11 = "==" in not (HxString.equals __string_eq_left_10 __string_eq_right_11)) && (let __string_eq_left_12 = op in let __string_eq_right_13 = "!=" in not (HxString.equals __string_eq_left_12 __string_eq_right_13)) then HxType.hx_throw_typed_rtti (Obj.repr "managed Dynamic comparison requires equality or inequality") ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_22 = op in let __string_eq_right_23 = "==" in not (HxString.equals __string_eq_left_22 __string_eq_right_23)) && (let __string_eq_left_24 = op in let __string_eq_right_25 = "!=" in not (HxString.equals __string_eq_left_24 __string_eq_right_25)) then HxType.hx_throw_typed_rtti (Obj.repr "managed Dynamic comparison requires equality or inequality") ["Dynamic"] else ());
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if let __string_eq_left_14 = op in let __string_eq_right_15 = "!=" in HxString.equals __string_eq_left_14 __string_eq_right_15 then let __assign_16 = "true" in (
-      tempString := __assign_16;
-      __assign_16
-    ) else let __assign_17 = "false" in (
-      tempString := __assign_17;
-      __assign_17
+    ignore (if let __string_eq_left_26 = op in let __string_eq_right_27 = "!=" in HxString.equals __string_eq_left_26 __string_eq_right_27 then let __assign_28 = "true" in (
+      tempString := __assign_28;
+      __assign_28
+    ) else let __assign_29 = "false" in (
+      tempString := __assign_29;
+      __assign_29
     ));
-    let __represented_array_18 = HxArray.create () in let __represented_array_element_0_19 = (((((((((((HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::boolean(hxhx::managed::dynamicEquality(") ^ HxString.toStdString heap) ^ ", ") ^ HxString.toStdString left) ^ ", ") ^ HxString.toStdString right) ^ ", ") ^ HxString.toStdString (!tempString)) ^ ", ") ^ HxString.toStdString conversion) ^ ")));" in (
-      ignore (HxArray.push __represented_array_18 __represented_array_element_0_19);
-      __represented_array_18
+    let __represented_array_30 = HxArray.create () in let __represented_array_element_0_31 = (((((((((((HxString.toStdString indent ^ HxString.toStdString destination) ^ ".set(hxhx::managed::Value::boolean(hxhx::managed::dynamicEquality(") ^ HxString.toStdString heap) ^ ", ") ^ HxString.toStdString left) ^ ", ") ^ HxString.toStdString right) ^ ", ") ^ HxString.toStdString (!tempString)) ^ ", ") ^ HxString.toStdString conversion) ^ ")));" in (
+      ignore (HxArray.push __represented_array_30 __represented_array_element_0_31);
+      __represented_array_30
     )
   )
 )

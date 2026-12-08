@@ -88,10 +88,10 @@ let registerHooks = fun () -> ((
   "hooks=ok"
 ) : string)
 
-let fail = fun () -> (Hxhxmacrohost_MacroError.raise ("intentional macro host failure (for position payload tests)" : string) (let __anonymous_value_50 = HxAnon.create () in (
+let fail = fun () -> (Obj.obj (Hxhxmacrohost_MacroError.raise ("intentional macro host failure (for position payload tests)" : string) (let __anonymous_value_50 = HxAnon.create () in (
   let __anonymous_field_value_51 = "src/hxhxmacrohost/BuiltinMacros.hx" in ignore (HxAnon.set __anonymous_value_50 "fileName" (Obj.repr __anonymous_field_value_51));
   let __anonymous_field_value_52 = 159 in ignore (HxAnon.set __anonymous_value_50 "lineNumber" (Obj.repr __anonymous_field_value_52));
   let __anonymous_field_value_53 = "hxhxmacrohost.BuiltinMacros" in ignore (HxAnon.set __anonymous_value_50 "className" (Obj.repr __anonymous_field_value_53));
   let __anonymous_field_value_54 = "fail" in ignore (HxAnon.set __anonymous_value_50 "methodName" (Obj.repr __anonymous_field_value_54));
   __anonymous_value_50
-)) : string)
+))) : string)

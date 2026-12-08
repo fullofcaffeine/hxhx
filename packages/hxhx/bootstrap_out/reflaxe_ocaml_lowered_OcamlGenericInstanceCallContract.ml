@@ -47,7 +47,7 @@ let ocamlgenericinstancecallcontract_fields__runtimeHelpers = fun target -> let 
   ignore (while !_g < _g1 do ignore (let index = let __old_2 = !_g in let __new_3 = HxInt.add __old_2 1 in (
     ignore (_g := __new_3);
     __old_2
-  ) in let _g2 = ref 0 in let _g3 = Obj.magic (Reflaxe_ocaml_lowered_OcamlGenericCallConversion.runtimeHelpers (Obj.magic (let __array_read_receiver_4 = Obj.obj (HxAnon.get target "arguments") in let __array_read_index_5 = index in HxArray.get (Obj.magic __array_read_receiver_4) __array_read_index_5)) ("generic-call:argument:" ^ string_of_int index : string)) in while !_g2 < HxArray.length _g3 do ignore (let helper = let __array_read_receiver_6 = _g3 in let __array_read_index_7 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_6) __array_read_index_7 in (
+  ) in let _g2 = ref 0 in let _g3 = Obj.magic (Reflaxe_ocaml_lowered_OcamlGenericCallConversion.runtimeHelpers (Obj.magic (let __array_read_receiver_4 = Obj.obj (HxAnon.get target "arguments") in let __array_read_index_5 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_4) __array_read_index_5))))) ("generic-call:argument:" ^ string_of_int index : string)) in while !_g2 < HxArray.length _g3 do ignore (let helper = let __array_read_receiver_6 = _g3 in let __array_read_index_7 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_6) __array_read_index_7 in (
     ignore (let __old_8 = !_g2 in let __new_9 = HxInt.add __old_8 1 in (
       ignore (_g2 := __new_9);
       __new_9
@@ -55,7 +55,7 @@ let ocamlgenericinstancecallcontract_fields__runtimeHelpers = fun target -> let 
     let __array_receiver_10 = Obj.magic helpers in let __array_arg_0_11 = helper in HxArray.push __array_receiver_10 __array_arg_0_11
   )) done) done);
   let _g = ref 0 in let _g1 = ocamlgenericinstancecallcontract_fields__omittedIndices target in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let index = let __array_read_receiver_12 = _g1 in let __array_read_index_13 = !_g in HxArray.get __array_read_receiver_12 __array_read_index_13 in (
+    ignore (while !_g < HxArray.length _g1 do ignore (let index = let __array_read_receiver_12 = _g1 in let __array_read_index_13 = !_g in HxArray.get_int __array_read_receiver_12 __array_read_index_13 in (
       ignore (let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
         ignore (_g := __new_15);
         __new_15
@@ -105,22 +105,22 @@ let ocamlgenericinstancecallcontract_fields__nominalProofs = fun target -> let p
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.DynamicValue -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: explicit Dynamic belongs to the ordinary callable boundary, not this generic declaration proof") ["Dynamic"]
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in (
       ignore _p2;
-      let typeId = (_g : string) in let representationId = (_g1 : string) in add ("class" : string) (typeId : string) (representationId : string)
+      let typeId = (_g : string) in let representationId = (_g1 : string) in let __typed_function_86 = add in let __typed_argument_87 = ("class" : string) in let __typed_argument_88 = (typeId : string) in let __typed_argument_89 = (representationId : string) in (let __callable_raw_90 = Obj.repr __typed_function_86 in if Obj.is_block __callable_raw_90 && (Obj.tag __callable_raw_90 = Obj.closure_tag || Obj.tag __callable_raw_90 = Obj.infix_tag) then __typed_function_86 else invalid_arg "Cannot call null") __typed_argument_87 __typed_argument_88 __typed_argument_89
     ))
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NativeEnumArgument (_p0, _p1) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in let typeId = (_g : string) in let representationId = (_g1 : string) in (
       ignore (if not (enumArgument) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: enum proof is restricted to direct method arguments") ["Dynamic"] else ());
-      add ("enum-argument" : string) (typeId : string) (representationId : string)
+      let __typed_function_91 = add in let __typed_argument_92 = ("enum-argument" : string) in let __typed_argument_93 = (typeId : string) in let __typed_argument_94 = (representationId : string) in (let __callable_raw_95 = Obj.repr __typed_function_91 in if Obj.is_block __callable_raw_95 && (Obj.tag __callable_raw_95 = Obj.closure_tag || Obj.tag __callable_raw_95 = Obj.infix_tag) then __typed_function_91 else invalid_arg "Cannot call null") __typed_argument_92 __typed_argument_93 __typed_argument_94
     ))
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _p0 -> ignore (let _g = Obj.magic _p0 in let element = Obj.magic _g in (!visit) (Obj.magic element) (Obj.magic (HxRuntime.hx_null)))
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _p0 -> ignore (let _g = Obj.magic _p0 in let element = Obj.magic _g in let __typed_function_96 = !visit in let __typed_argument_97 = Obj.magic element in let __typed_argument_98 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_99 = Obj.repr __typed_function_96 in if Obj.is_block __callable_raw_99 && (Obj.tag __callable_raw_99 = Obj.closure_tag || Obj.tag __callable_raw_99 = Obj.infix_tag) then __typed_function_96 else invalid_arg "Cannot call null") __typed_argument_97 __typed_argument_98)
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let _g2 = ref 0 in (
-      ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_86 = arguments in let __array_read_index_87 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87) in (
-        ignore (let __old_88 = !_g2 in let __new_89 = HxInt.add __old_88 1 in (
-          ignore (_g2 := __new_89);
-          __new_89
+      ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_100 = arguments in let __array_read_index_101 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101)))) in (
+        ignore (let __old_102 = !_g2 in let __new_103 = HxInt.add __old_102 1 in (
+          ignore (_g2 := __new_103);
+          __new_103
         ));
-        (!visit) (Obj.magic argument) (Obj.magic (HxRuntime.hx_null))
+        let __typed_function_104 = !visit in let __typed_argument_105 = Obj.magic argument in let __typed_argument_106 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_107 = Obj.repr __typed_function_104 in if Obj.is_block __callable_raw_107 && (Obj.tag __callable_raw_107 = Obj.closure_tag || Obj.tag __callable_raw_107 = Obj.infix_tag) then __typed_function_104 else invalid_arg "Cannot call null") __typed_argument_105 __typed_argument_106
       )) done);
-      (!visit) (Obj.magic result) (Obj.magic (HxRuntime.hx_null))
+      let __typed_function_108 = !visit in let __typed_argument_109 = Obj.magic result in let __typed_argument_110 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_111 = Obj.repr __typed_function_108 in if Obj.is_block __callable_raw_111 && (Obj.tag __callable_raw_111 = Obj.closure_tag || Obj.tag __callable_raw_111 = Obj.infix_tag) then __typed_function_108 else invalid_arg "Cannot call null") __typed_argument_109 __typed_argument_110
     ))
     | _ -> ignore ())) in (
     visit := __assign_85;
@@ -140,62 +140,62 @@ let ocamlgenericinstancecallcontract_fields__nominalProofs = fun target -> let p
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _ -> 10
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, _) -> 11
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.EffectOnly -> 12) = 11 then ignore (let _g = Obj.magic (match shape with
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (__enum_param_90, _) -> __enum_param_90
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (__enum_param_112, _) -> __enum_param_112
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match shape with
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, __enum_param_91) -> __enum_param_91
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, __enum_param_113) -> __enum_param_113
     | _ -> failwith "Unexpected enum parameter") in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let _g2 = ref 0 in (
-    ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_92 = arguments in let __array_read_index_93 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_92) __array_read_index_93) in (
-      ignore (let __old_94 = !_g2 in let __new_95 = HxInt.add __old_94 1 in (
-        ignore (_g2 := __new_95);
-        __new_95
+    ignore (while !_g2 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_114 = arguments in let __array_read_index_115 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115)))) in (
+      ignore (let __old_116 = !_g2 in let __new_117 = HxInt.add __old_116 1 in (
+        ignore (_g2 := __new_117);
+        __new_117
       ));
-      (!visit) (Obj.magic argument) true
+      let __typed_function_118 = !visit in let __typed_argument_119 = Obj.magic argument in let __typed_argument_120 = true in (let __callable_raw_121 = Obj.repr __typed_function_118 in if Obj.is_block __callable_raw_121 && (Obj.tag __callable_raw_121 = Obj.closure_tag || Obj.tag __callable_raw_121 = Obj.infix_tag) then __typed_function_118 else invalid_arg "Cannot call null") __typed_argument_119 __typed_argument_120
     )) done);
-    (!visit) (Obj.magic result) (Obj.magic (HxRuntime.hx_null))
-  )) else ignore ((!visit) (Obj.magic shape) (Obj.magic (HxRuntime.hx_null)))) in (
-    ignore (visitMethod (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "declaration")))));
-    ignore (visitMethod (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "instantiation")))));
+    let __typed_function_122 = !visit in let __typed_argument_123 = Obj.magic result in let __typed_argument_124 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_125 = Obj.repr __typed_function_122 in if Obj.is_block __callable_raw_125 && (Obj.tag __callable_raw_125 = Obj.closure_tag || Obj.tag __callable_raw_125 = Obj.infix_tag) then __typed_function_122 else invalid_arg "Cannot call null") __typed_argument_123 __typed_argument_124
+  )) else ignore (let __typed_function_126 = !visit in let __typed_argument_127 = Obj.magic shape in let __typed_argument_128 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_129 = Obj.repr __typed_function_126 in if Obj.is_block __callable_raw_129 && (Obj.tag __callable_raw_129 = Obj.closure_tag || Obj.tag __callable_raw_129 = Obj.infix_tag) then __typed_function_126 else invalid_arg "Cannot call null") __typed_argument_127 __typed_argument_128)) in (
+    ignore (let __typed_function_130 = visitMethod in let __typed_argument_131 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "declaration"))) in (let __callable_raw_132 = Obj.repr __typed_function_130 in if Obj.is_block __callable_raw_132 && (Obj.tag __callable_raw_132 = Obj.closure_tag || Obj.tag __callable_raw_132 = Obj.infix_tag) then __typed_function_130 else invalid_arg "Cannot call null") __typed_argument_131);
+    ignore (let __typed_function_133 = visitMethod in let __typed_argument_134 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "instantiation"))) in (let __callable_raw_135 = Obj.repr __typed_function_133 in if Obj.is_block __callable_raw_135 && (Obj.tag __callable_raw_135 = Obj.closure_tag || Obj.tag __callable_raw_135 = Obj.infix_tag) then __typed_function_133 else invalid_arg "Cannot call null") __typed_argument_134);
     let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get target "argumentShapes")) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let shape = Obj.magic (let __array_read_receiver_96 = _g1 in let __array_read_index_97 = !_g in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97) in (
-        ignore (let __old_98 = !_g in let __new_99 = HxInt.add __old_98 1 in (
-          ignore (_g := __new_99);
-          __new_99
+      ignore (while !_g < HxArray.length _g1 do ignore (let shape = Obj.magic (let __array_read_receiver_136 = _g1 in let __array_read_index_137 = !_g in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_136) __array_read_index_137)))) in (
+        ignore (let __old_138 = !_g in let __new_139 = HxInt.add __old_138 1 in (
+          ignore (_g := __new_139);
+          __new_139
         ));
-        (!visit) (Obj.magic shape) true
+        let __typed_function_140 = !visit in let __typed_argument_141 = Obj.magic shape in let __typed_argument_142 = true in (let __callable_raw_143 = Obj.repr __typed_function_140 in if Obj.is_block __callable_raw_143 && (Obj.tag __callable_raw_143 = Obj.closure_tag || Obj.tag __callable_raw_143 = Obj.infix_tag) then __typed_function_140 else invalid_arg "Cannot call null") __typed_argument_141 __typed_argument_142
       )) done);
-      ignore ((!visit) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "resultShape")))) (Obj.magic (HxRuntime.hx_null)));
+      ignore (let __typed_function_144 = !visit in let __typed_argument_145 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "resultShape"))) in let __typed_argument_146 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_147 = Obj.repr __typed_function_144 in if Obj.is_block __callable_raw_147 && (Obj.tag __callable_raw_147 = Obj.closure_tag || Obj.tag __callable_raw_147 = Obj.infix_tag) then __typed_function_144 else invalid_arg "Cannot call null") __typed_argument_145 __typed_argument_146);
       proofs
     )
   )
 )
 
-let ocamlgenericinstancecallcontract_fields__fingerprint = fun target -> HxArray.join (let __represented_array_100 = HxArray.create () in let __represented_array_element_0_101 = Obj.obj (HxAnon.get target "moduleId") in (
-  ignore (HxArray.push __represented_array_100 __represented_array_element_0_101);
-  let __represented_array_element_1_102 = Obj.obj (HxAnon.get target "typeName") in (
-    ignore (HxArray.push __represented_array_100 __represented_array_element_1_102);
-    let __represented_array_element_2_103 = Obj.obj (HxAnon.get target "fieldName") in (
-      ignore (HxArray.push __represented_array_100 __represented_array_element_2_103);
-      let __represented_array_element_3_104 = Obj.obj (HxAnon.get target "receiverTypeId") in (
-        ignore (HxArray.push __represented_array_100 __represented_array_element_3_104);
-        let __represented_array_element_4_105 = Obj.obj (HxAnon.get target "receiverRepresentationId") in (
-          ignore (HxArray.push __represented_array_100 __represented_array_element_4_105);
-          let __represented_array_element_5_106 = HxArray.join (Obj.obj (HxAnon.get target "ownedParameterIds")) "," (fun x -> x) in (
-            ignore (HxArray.push __represented_array_100 __represented_array_element_5_106);
-            let __represented_array_element_6_107 = HxArray.join (Obj.obj (HxAnon.get target "optionalParameterIndices")) "," string_of_int in (
-              ignore (HxArray.push __represented_array_100 __represented_array_element_6_107);
-              let __represented_array_element_7_108 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "declaration")))) in (
-                ignore (HxArray.push __represented_array_100 __represented_array_element_7_108);
-                let __represented_array_element_8_109 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "instantiation")))) in (
-                  ignore (HxArray.push __represented_array_100 __represented_array_element_8_109);
-                  let __represented_array_element_9_110 = HxArray.join (let __array_receiver_111 = Obj.magic (Obj.obj (HxAnon.get target "argumentShapes")) in let __array_arg_0_112 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId in HxArray.map __array_receiver_111 __array_arg_0_112) ";" (fun x -> x) in (
-                    ignore (HxArray.push __represented_array_100 __represented_array_element_9_110);
-                    let __represented_array_element_10_113 = HxArray.join (let __array_receiver_114 = Obj.magic (Obj.obj (HxAnon.get target "arguments")) in let __array_arg_0_115 = fun value -> HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr value)) in HxArray.map __array_receiver_114 __array_arg_0_115) ";" (fun x -> x) in (
-                      ignore (HxArray.push __represented_array_100 __represented_array_element_10_113);
-                      let __represented_array_element_11_116 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "resultShape")))) in (
-                        ignore (HxArray.push __represented_array_100 __represented_array_element_11_116);
-                        let __represented_array_element_12_117 = HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (HxAnon.get target "result"))))) in (
-                          ignore (HxArray.push __represented_array_100 __represented_array_element_12_117);
-                          __represented_array_100
+let ocamlgenericinstancecallcontract_fields__fingerprint = fun target -> HxArray.join (let __represented_array_148 = HxArray.create () in let __represented_array_element_0_149 = Obj.obj (HxAnon.get target "moduleId") in (
+  ignore (HxArray.push __represented_array_148 __represented_array_element_0_149);
+  let __represented_array_element_1_150 = Obj.obj (HxAnon.get target "typeName") in (
+    ignore (HxArray.push __represented_array_148 __represented_array_element_1_150);
+    let __represented_array_element_2_151 = Obj.obj (HxAnon.get target "fieldName") in (
+      ignore (HxArray.push __represented_array_148 __represented_array_element_2_151);
+      let __represented_array_element_3_152 = Obj.obj (HxAnon.get target "receiverTypeId") in (
+        ignore (HxArray.push __represented_array_148 __represented_array_element_3_152);
+        let __represented_array_element_4_153 = Obj.obj (HxAnon.get target "receiverRepresentationId") in (
+          ignore (HxArray.push __represented_array_148 __represented_array_element_4_153);
+          let __represented_array_element_5_154 = HxArray.join (Obj.obj (HxAnon.get target "ownedParameterIds")) "," (HxString.toStdString) in (
+            ignore (HxArray.push __represented_array_148 __represented_array_element_5_154);
+            let __represented_array_element_6_155 = HxArray.join (Obj.obj (HxAnon.get target "optionalParameterIndices")) "," string_of_int in (
+              ignore (HxArray.push __represented_array_148 __represented_array_element_6_155);
+              let __represented_array_element_7_156 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "declaration")))) in (
+                ignore (HxArray.push __represented_array_148 __represented_array_element_7_156);
+                let __represented_array_element_8_157 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "instantiation")))) in (
+                  ignore (HxArray.push __represented_array_148 __represented_array_element_8_157);
+                  let __represented_array_element_9_158 = HxArray.join (let __array_receiver_159 = Obj.magic (Obj.obj (HxAnon.get target "argumentShapes")) in let __array_arg_0_160 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId in HxArray.map __array_receiver_159 (fun __arr_map_x_161 -> let __arr_map_arg_162 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_x_161)) in __array_arg_0_160 __arr_map_arg_162)) ";" (HxString.toStdString) in (
+                    ignore (HxArray.push __represented_array_148 __represented_array_element_9_158);
+                    let __represented_array_element_10_163 = HxArray.join (let __array_receiver_164 = Obj.magic (Obj.obj (HxAnon.get target "arguments")) in let __array_arg_0_165 = fun value -> HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr value)) in HxArray.map __array_receiver_164 (fun __arr_map_x_166 -> let __arr_map_arg_167 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr __arr_map_x_166)) in __array_arg_0_165 __arr_map_arg_167)) ";" (HxString.toStdString) in (
+                      ignore (HxArray.push __represented_array_148 __represented_array_element_10_163);
+                      let __represented_array_element_11_168 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "resultShape")))) in (
+                        ignore (HxArray.push __represented_array_148 __represented_array_element_11_168);
+                        let __represented_array_element_12_169 = HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (HxAnon.get target "result"))))) in (
+                          ignore (HxArray.push __represented_array_148 __represented_array_element_12_169);
+                          __represented_array_148
                         )
                       )
                     )
@@ -208,21 +208,21 @@ let ocamlgenericinstancecallcontract_fields__fingerprint = fun target -> HxArray
       )
     )
   )
-)) "|" (fun x -> x)
+)) "|" (HxString.toStdString)
 
 let rec ocamlgenericinstancecallcontract_fields__copyShape = fun value -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ocamlgenericvalueshape) in (
   ignore (match value with
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _p0 -> let _g = Obj.magic _p0 in let element = Obj.magic _g in let __assign_126 = Obj.magic (let __enum_arg_127 = Obj.magic (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic element)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue (Stdlib.Sys.opaque_identity __enum_arg_127)) in (
-      tempResult := __assign_126;
-      __assign_126
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _p0 -> let _g = Obj.magic _p0 in let element = Obj.magic _g in let __assign_184 = Obj.magic (let __enum_arg_185 = Obj.magic (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic element)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue (Stdlib.Sys.opaque_identity __enum_arg_185)) in (
+      tempResult := __assign_184;
+      __assign_184
     )
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_128 = Obj.magic (let __enum_arg_131 = Obj.magic (let __array_receiver_129 = Obj.magic arguments in let __array_arg_0_130 = ocamlgenericinstancecallcontract_fields__copyShape in HxArray.map __array_receiver_129 __array_arg_0_130) in let __enum_arg_132 = Obj.magic (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic result)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (Stdlib.Sys.opaque_identity __enum_arg_131, __enum_arg_132)) in (
-      tempResult := __assign_128;
-      __assign_128
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_186 = Obj.magic (let __enum_arg_192 = Obj.magic (let __array_receiver_187 = Obj.magic arguments in let __array_arg_0_188 = ocamlgenericinstancecallcontract_fields__copyShape in HxArray.map __array_receiver_187 (fun __arr_map_x_189 -> let __arr_map_arg_190 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_x_189)) in let __arr_map_res_191 = __array_arg_0_188 __arr_map_arg_190 in Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_res_191)))) in let __enum_arg_193 = Obj.magic (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic result)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (Stdlib.Sys.opaque_identity __enum_arg_192, __enum_arg_193)) in (
+      tempResult := __assign_186;
+      __assign_186
     )
-    | _ -> let __assign_125 = Obj.magic value in (
-      tempResult := __assign_125;
-      __assign_125
+    | _ -> let __assign_183 = Obj.magic value in (
+      tempResult := __assign_183;
+      __assign_183
     ));
   !tempResult
 )
@@ -237,37 +237,37 @@ let rec ocamlgenericinstancecallcontract_fields__copyConversion = fun value -> l
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.BoxNullableBoolean -> 5
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.UnboxNullableBoolean -> 6
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.AdaptFunction (_, _) -> 7) = 7 then let _g = Obj.magic (match value with
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.AdaptFunction (__enum_param_133, _) -> __enum_param_133
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.AdaptFunction (__enum_param_194, _) -> __enum_param_194
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match value with
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.AdaptFunction (_, __enum_param_134) -> __enum_param_134
-    | _ -> failwith "Unexpected enum parameter") in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_135 = Obj.magic (let __enum_arg_138 = Obj.magic (let __array_receiver_136 = Obj.magic arguments in let __array_arg_0_137 = ocamlgenericinstancecallcontract_fields__copyConversion in HxArray.map __array_receiver_136 __array_arg_0_137) in let __enum_arg_139 = Obj.magic (ocamlgenericinstancecallcontract_fields__copyConversion (Obj.magic result)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.AdaptFunction (Stdlib.Sys.opaque_identity __enum_arg_138, __enum_arg_139)) in (
-    tempResult := __assign_135;
-    __assign_135
-  ) else let __assign_140 = Obj.magic value in (
-    tempResult := __assign_140;
-    __assign_140
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.AdaptFunction (_, __enum_param_195) -> __enum_param_195
+    | _ -> failwith "Unexpected enum parameter") in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_196 = Obj.magic (let __enum_arg_202 = Obj.magic (let __array_receiver_197 = Obj.magic arguments in let __array_arg_0_198 = ocamlgenericinstancecallcontract_fields__copyConversion in HxArray.map __array_receiver_197 (fun __arr_map_x_199 -> let __arr_map_arg_200 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr __arr_map_x_199)) in let __arr_map_res_201 = __array_arg_0_198 __arr_map_arg_200 in Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr __arr_map_res_201)))) in let __enum_arg_203 = Obj.magic (ocamlgenericinstancecallcontract_fields__copyConversion (Obj.magic result)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.AdaptFunction (Stdlib.Sys.opaque_identity __enum_arg_202, __enum_arg_203)) in (
+    tempResult := __assign_196;
+    __assign_196
+  ) else let __assign_204 = Obj.magic value in (
+    tempResult := __assign_204;
+    __assign_204
   ));
   !tempResult
 )
 
-let ocamlgenericinstancecallcontract_fields__copy = fun target -> let __anon_118 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_118 "moduleId" (Obj.repr (Obj.obj (HxAnon.get target "moduleId"))));
-  ignore (HxAnon.set __anon_118 "typeName" (Obj.repr (Obj.obj (HxAnon.get target "typeName"))));
-  ignore (HxAnon.set __anon_118 "fieldName" (Obj.repr (Obj.obj (HxAnon.get target "fieldName"))));
-  ignore (HxAnon.set __anon_118 "receiverTypeId" (Obj.repr (Obj.obj (HxAnon.get target "receiverTypeId"))));
-  ignore (HxAnon.set __anon_118 "receiverRepresentationId" (Obj.repr (Obj.obj (HxAnon.get target "receiverRepresentationId"))));
-  ignore (HxAnon.set __anon_118 "ownedParameterIds" (Obj.repr (let __array_receiver_119 = Obj.magic (Obj.obj (HxAnon.get target "ownedParameterIds")) in HxArray.copy __array_receiver_119)));
-  ignore (HxAnon.set __anon_118 "optionalParameterIndices" (Obj.repr (let __array_receiver_120 = Obj.magic (Obj.obj (HxAnon.get target "optionalParameterIndices")) in HxArray.copy __array_receiver_120)));
-  ignore (HxAnon.set __anon_118 "declaration" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "declaration"))))))));
-  ignore (HxAnon.set __anon_118 "instantiation" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "instantiation"))))))));
-  ignore (HxAnon.set __anon_118 "argumentShapes" (Obj.repr (let __array_receiver_121 = Obj.magic (Obj.obj (HxAnon.get target "argumentShapes")) in let __array_arg_0_122 = ocamlgenericinstancecallcontract_fields__copyShape in HxArray.map __array_receiver_121 __array_arg_0_122)));
-  ignore (HxAnon.set __anon_118 "arguments" (Obj.repr (let __array_receiver_123 = Obj.magic (Obj.obj (HxAnon.get target "arguments")) in let __array_arg_0_124 = ocamlgenericinstancecallcontract_fields__copyConversion in HxArray.map __array_receiver_123 __array_arg_0_124)));
-  ignore (HxAnon.set __anon_118 "resultShape" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "resultShape"))))))));
-  ignore (HxAnon.set __anon_118 "result" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyConversion (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (HxAnon.get target "result"))))))));
-  __anon_118
+let ocamlgenericinstancecallcontract_fields__copy = fun target -> let __anon_170 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_170 "moduleId" (Obj.repr (Obj.obj (HxAnon.get target "moduleId"))));
+  ignore (HxAnon.set __anon_170 "typeName" (Obj.repr (Obj.obj (HxAnon.get target "typeName"))));
+  ignore (HxAnon.set __anon_170 "fieldName" (Obj.repr (Obj.obj (HxAnon.get target "fieldName"))));
+  ignore (HxAnon.set __anon_170 "receiverTypeId" (Obj.repr (Obj.obj (HxAnon.get target "receiverTypeId"))));
+  ignore (HxAnon.set __anon_170 "receiverRepresentationId" (Obj.repr (Obj.obj (HxAnon.get target "receiverRepresentationId"))));
+  ignore (HxAnon.set __anon_170 "ownedParameterIds" (Obj.repr (let __array_receiver_171 = Obj.magic (Obj.obj (HxAnon.get target "ownedParameterIds")) in HxArray.copy __array_receiver_171)));
+  ignore (HxAnon.set __anon_170 "optionalParameterIndices" (Obj.repr (let __array_receiver_172 = Obj.magic (Obj.obj (HxAnon.get target "optionalParameterIndices")) in HxArray.copy __array_receiver_172)));
+  ignore (HxAnon.set __anon_170 "declaration" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "declaration"))))))));
+  ignore (HxAnon.set __anon_170 "instantiation" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "instantiation"))))))));
+  ignore (HxAnon.set __anon_170 "argumentShapes" (Obj.repr (let __array_receiver_173 = Obj.magic (Obj.obj (HxAnon.get target "argumentShapes")) in let __array_arg_0_174 = ocamlgenericinstancecallcontract_fields__copyShape in HxArray.map __array_receiver_173 (fun __arr_map_x_175 -> let __arr_map_arg_176 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_x_175)) in let __arr_map_res_177 = __array_arg_0_174 __arr_map_arg_176 in Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_res_177))))));
+  ignore (HxAnon.set __anon_170 "arguments" (Obj.repr (let __array_receiver_178 = Obj.magic (Obj.obj (HxAnon.get target "arguments")) in let __array_arg_0_179 = ocamlgenericinstancecallcontract_fields__copyConversion in HxArray.map __array_receiver_178 (fun __arr_map_x_180 -> let __arr_map_arg_181 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr __arr_map_x_180)) in let __arr_map_res_182 = __array_arg_0_179 __arr_map_arg_181 in Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr __arr_map_res_182))))));
+  ignore (HxAnon.set __anon_170 "resultShape" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyShape (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "resultShape"))))))));
+  ignore (HxAnon.set __anon_170 "result" (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (ocamlgenericinstancecallcontract_fields__copyConversion (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (HxAnon.get target "result"))))))));
+  __anon_170
 )
 
-let ocamlgenericinstancecallcontract_fields__sameShape = fun left right -> let __string_eq_left_141 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic left) in let __string_eq_right_142 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic right) in HxString.equals __string_eq_left_141 __string_eq_right_142
+let ocamlgenericinstancecallcontract_fields__sameShape = fun left right -> let __string_eq_left_205 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic left) in let __string_eq_right_206 = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.shapeId (Obj.magic right) in HxString.equals __string_eq_left_205 __string_eq_right_206
 
 let ocamlgenericinstancecallcontract_fields__argumentShapeMatches = fun source destination -> (try (
   ignore (if ocamlgenericinstancecallcontract_fields__sameShape (Obj.magic source) (Obj.magic destination) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
@@ -286,11 +286,11 @@ let ocamlgenericinstancecallcontract_fields__argumentShapeMatches = fun source d
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _ -> 10
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, _) -> 11
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.EffectOnly -> 12) = 8 then let _g = (match source with
-      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (__enum_param_143, _, _) -> __enum_param_143
+      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (__enum_param_207, _, _) -> __enum_param_207
       | _ -> failwith "Unexpected enum parameter" : string) in let _g1 = (match source with
-      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, __enum_param_144, _) -> __enum_param_144
+      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, __enum_param_208, _) -> __enum_param_208
       | _ -> failwith "Unexpected enum parameter" : string) in let _g2 = match source with
-      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, _, __enum_param_145) -> __enum_param_145
+      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, _, __enum_param_209) -> __enum_param_209
       | _ -> failwith "Unexpected enum parameter" in if _g2 = false then if (match destination with
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Erased _ -> 0
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.DynamicValue -> 1
@@ -305,62 +305,62 @@ let ocamlgenericinstancecallcontract_fields__argumentShapeMatches = fun source d
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _ -> 10
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, _) -> 11
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.EffectOnly -> 12) = 8 then let _g3 = (match destination with
-      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (__enum_param_146, _, _) -> __enum_param_146
+      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (__enum_param_210, _, _) -> __enum_param_210
       | _ -> failwith "Unexpected enum parameter" : string) in let _g4 = (match destination with
-      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, __enum_param_147, _) -> __enum_param_147
+      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, __enum_param_211, _) -> __enum_param_211
       | _ -> failwith "Unexpected enum parameter" : string) in let _g5 = match destination with
-      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, _, __enum_param_148) -> __enum_param_148
-      | _ -> failwith "Unexpected enum parameter" in if _g5 = true then let destinationProof = (_g4 : string) in let destinationId = (_g3 : string) in let sourceId = (_g : string) in let sourceProof = (_g1 : string) in let __assign_149 = (let __string_eq_left_150 = sourceId in let __string_eq_right_151 = destinationId in HxString.equals __string_eq_left_150 __string_eq_right_151) && (let __string_eq_left_152 = sourceProof in let __string_eq_right_153 = destinationProof in HxString.equals __string_eq_left_152 __string_eq_right_153) in (
-      tempResult := __assign_149;
-      __assign_149
-    ) else let __assign_154 = false in (
-      tempResult := __assign_154;
-      __assign_154
-    ) else let __assign_155 = false in (
-      tempResult := __assign_155;
-      __assign_155
-    ) else let __assign_156 = false in (
-      tempResult := __assign_156;
-      __assign_156
-    ) else let __assign_157 = false in (
-      tempResult := __assign_157;
-      __assign_157
+      | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_, _, __enum_param_212) -> __enum_param_212
+      | _ -> failwith "Unexpected enum parameter" in if _g5 = true then let destinationProof = (_g4 : string) in let destinationId = (_g3 : string) in let sourceId = (_g : string) in let sourceProof = (_g1 : string) in let __assign_213 = (let __string_eq_left_214 = sourceId in let __string_eq_right_215 = destinationId in HxString.equals __string_eq_left_214 __string_eq_right_215) && (let __string_eq_left_216 = sourceProof in let __string_eq_right_217 = destinationProof in HxString.equals __string_eq_left_216 __string_eq_right_217) in (
+      tempResult := __assign_213;
+      __assign_213
+    ) else let __assign_218 = false in (
+      tempResult := __assign_218;
+      __assign_218
+    ) else let __assign_219 = false in (
+      tempResult := __assign_219;
+      __assign_219
+    ) else let __assign_220 = false in (
+      tempResult := __assign_220;
+      __assign_220
+    ) else let __assign_221 = false in (
+      tempResult := __assign_221;
+      __assign_221
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_158 -> (Obj.obj __ret_158 : bool) : bool)
+  | HxRuntime.Hx_return __ret_222 -> (Obj.obj __ret_222 : bool) : bool)
 
 let ocamlgenericinstancecallcontract_fields__admitsOmittedNull = fun shape -> let tempResult = ref (false : bool) in (
   ignore (match shape with
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Text _p0 -> (
       ignore _p0;
-      let __assign_160 = true in (
-        tempResult := __assign_160;
-        __assign_160
+      let __assign_224 = true in (
+        tempResult := __assign_224;
+        __assign_224
       )
     )
-    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Integer | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Boolean | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NullableInteger | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NullableBoolean -> let __assign_161 = true in (
-      tempResult := __assign_161;
-      __assign_161
+    | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Integer | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Boolean | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NullableInteger | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NullableBoolean -> let __assign_225 = true in (
+      tempResult := __assign_225;
+      __assign_225
     )
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.NominalValue (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
-      let __assign_162 = true in (
-        tempResult := __assign_162;
-        __assign_162
+      let __assign_226 = true in (
+        tempResult := __assign_226;
+        __assign_226
       )
     )
-    | _ -> let __assign_159 = false in (
-      tempResult := __assign_159;
-      __assign_159
+    | _ -> let __assign_223 = false in (
+      tempResult := __assign_223;
+      __assign_223
     ));
   !tempResult
 )
 
-let ocamlgenericinstancecallcontract_fields__sameConversion = fun left right -> left != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_163 = HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" left) in let __string_eq_right_164 = HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr right)) in HxString.equals __string_eq_left_163 __string_eq_right_164)
+let ocamlgenericinstancecallcontract_fields__sameConversion = fun left right -> left != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_227 = HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" left) in let __string_eq_right_228 = HxDynamic.toStdString (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr right)) in HxString.equals __string_eq_left_227 __string_eq_right_228)
 
 let ocamlgenericinstancecallcontract_fields__require = fun target -> ignore ((
   ignore (if target == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_36 = Obj.obj (HxAnon.get target "moduleId") in HxString.length __string_receiver_36) = 0 || (let __string_receiver_37 = Obj.obj (HxAnon.get target "typeName") in HxString.length __string_receiver_37) = 0 || (let __string_receiver_38 = Obj.obj (HxAnon.get target "fieldName") in HxString.length __string_receiver_38) = 0 || (let __string_receiver_39 = Obj.obj (HxAnon.get target "receiverTypeId") in HxString.length __string_receiver_39) = 0 || (let __string_receiver_40 = Obj.obj (HxAnon.get target "receiverRepresentationId") in HxString.length __string_receiver_40) = 0 || HxArray.length (Obj.obj (HxAnon.get target "ownedParameterIds")) = 0 || not (Reflaxe_ocaml_lowered_OcamlGenericCallConversion.matchInstantiation (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "declaration")))) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "instantiation")))) (Obj.magic (Obj.obj (HxAnon.get target "ownedParameterIds"))) (HxMap.create_string ())) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: incomplete method or inconsistent instantiation") ["Dynamic"] else ());
@@ -402,7 +402,7 @@ let ocamlgenericinstancecallcontract_fields__require = fun target -> ignore ((
     | _ -> failwith "Unexpected enum parameter") in let actualParameters = Obj.magic _g4 in let actualResult = Obj.magic _g5 in let result = Obj.magic _g3 in let parameters = Obj.magic _g2 in (
     ignore (if HxArray.length parameters < HxArray.length (Obj.obj (HxAnon.get target "arguments")) || HxArray.length actualParameters <> HxArray.length parameters || HxArray.length (Obj.obj (HxAnon.get target "arguments")) <> HxArray.length (Obj.obj (HxAnon.get target "argumentShapes")) || not (ocamlgenericinstancecallcontract_fields__sameShape (Obj.magic actualResult) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (HxAnon.get target "resultShape"))))) || not (ocamlgenericinstancecallcontract_fields__sameConversion (Reflaxe_ocaml_lowered_OcamlGenericCallConversion.crossing (Obj.magic result) (Obj.magic actualResult)) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (HxAnon.get target "result"))))) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: inconsistent argument or result crossing") ["Dynamic"] else ());
     let previousOptional = ref (-1) in let _g6 = ref 0 in let _g7 = Obj.obj (HxAnon.get target "optionalParameterIndices") in (
-      ignore (while !_g6 < HxArray.length _g7 do ignore (let index = let __array_read_receiver_45 = _g7 in let __array_read_index_46 = !_g6 in HxArray.get __array_read_receiver_45 __array_read_index_46 in (
+      ignore (while !_g6 < HxArray.length _g7 do ignore (let index = let __array_read_receiver_45 = _g7 in let __array_read_index_46 = !_g6 in HxArray.get_int __array_read_receiver_45 __array_read_index_46 in (
         ignore (let __old_47 = !_g6 in let __new_48 = HxInt.add __old_47 1 in (
           ignore (_g6 := __new_48);
           __new_48
@@ -417,11 +417,11 @@ let ocamlgenericinstancecallcontract_fields__require = fun target -> ignore ((
         ignore (while !_g6 < _g7 do ignore (let index = let __old_50 = !_g6 in let __new_51 = HxInt.add __old_50 1 in (
           ignore (_g6 := __new_51);
           __old_50
-        ) in if (let __array_receiver_52 = Obj.magic (Obj.obj (HxAnon.get target "optionalParameterIndices")) in let __array_arg_0_53 = index in HxArray.indexOf_default __array_receiver_52 __array_arg_0_53) < 0 || not (ocamlgenericinstancecallcontract_fields__admitsOmittedNull (Obj.magic (let __array_read_receiver_54 = parameters in let __array_read_index_55 = index in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55))) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: omitted slot lacks optional null admission") ["Dynamic"] else ()) done);
+        ) in if (let __array_receiver_52 = Obj.magic (Obj.obj (HxAnon.get target "optionalParameterIndices")) in let __array_arg_0_53 = index in HxArray.indexOf_default __array_receiver_52 __array_arg_0_53) < 0 || not (ocamlgenericinstancecallcontract_fields__admitsOmittedNull (Obj.magic (let __array_read_receiver_54 = parameters in let __array_read_index_55 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55)))))) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: omitted slot lacks optional null admission") ["Dynamic"] else ()) done);
         let _g6 = ref 0 in let _g7 = HxArray.length (Obj.obj (HxAnon.get target "arguments")) in while !_g6 < _g7 do ignore (let index = let __old_56 = !_g6 in let __new_57 = HxInt.add __old_56 1 in (
           ignore (_g6 := __new_57);
           __old_56
-        ) in if not (ocamlgenericinstancecallcontract_fields__argumentShapeMatches (Obj.magic (let __array_read_receiver_58 = Obj.obj (HxAnon.get target "argumentShapes") in let __array_read_index_59 = index in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59)) (Obj.magic (let __array_read_receiver_60 = actualParameters in let __array_read_index_61 = index in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61))) || not (ocamlgenericinstancecallcontract_fields__sameConversion (Reflaxe_ocaml_lowered_OcamlGenericCallConversion.crossing (Obj.magic (let __array_read_receiver_62 = actualParameters in let __array_read_index_63 = index in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63)) (Obj.magic (let __array_read_receiver_64 = parameters in let __array_read_index_65 = index in HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65))) (Obj.magic (let __array_read_receiver_66 = Obj.obj (HxAnon.get target "arguments") in let __array_read_index_67 = index in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67))) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: inconsistent argument conversion") ["Dynamic"] else ()) done
+        ) in if not (ocamlgenericinstancecallcontract_fields__argumentShapeMatches (Obj.magic (let __array_read_receiver_58 = Obj.obj (HxAnon.get target "argumentShapes") in let __array_read_index_59 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59))))) (Obj.magic (let __array_read_receiver_60 = actualParameters in let __array_read_index_61 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61)))))) || not (ocamlgenericinstancecallcontract_fields__sameConversion (Reflaxe_ocaml_lowered_OcamlGenericCallConversion.crossing (Obj.magic (let __array_read_receiver_62 = actualParameters in let __array_read_index_63 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63))))) (Obj.magic (let __array_read_receiver_64 = parameters in let __array_read_index_65 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65)))))) (Obj.magic (let __array_read_receiver_66 = Obj.obj (HxAnon.get target "arguments") in let __array_read_index_67 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67)))))) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: inconsistent argument conversion") ["Dynamic"] else ()) done
       )
     )
   )) else HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: missing function shape") ["Dynamic"]) else HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-generic-call:invalid-plan]: missing function shape") ["Dynamic"]

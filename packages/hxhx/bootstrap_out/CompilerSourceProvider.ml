@@ -46,58 +46,58 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "Compile
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "CompilerSourceProvider"; resolveModuleCallback = Obj.magic HxRuntime.hx_null; readSourceCallback = Obj.magic HxRuntime.hx_null; parseFilteredSourceCallback = Obj.magic HxRuntime.hx_null; readDirectoryCallback = Obj.magic HxRuntime.hx_null; isFileCallback = Obj.magic HxRuntime.hx_null; prepareFinishCallback = Obj.magic HxRuntime.hx_null; finishCallback = Obj.magic HxRuntime.hx_null; reportCallback = Obj.magic HxRuntime.hx_null } : t)
 
-let resolveModule = fun self (classPaths : string HxArray.t) (modulePath : string) -> (Obj.magic self : t).resolveModuleCallback (Obj.magic classPaths) (modulePath : string)
+let resolveModule = fun self (classPaths : string HxArray.t) (modulePath : string) -> let __typed_function_9 = (Obj.magic self : t).resolveModuleCallback in let __typed_argument_10 = Obj.magic classPaths in let __typed_argument_11 = (modulePath : string) in (let __callable_raw_12 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_12 && (Obj.tag __callable_raw_12 = Obj.closure_tag || Obj.tag __callable_raw_12 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10 __typed_argument_11
 
 let resolveModuleFile = fun self (classPaths : string HxArray.t) (modulePath : string) -> (Obj.magic (resolveModule (Obj.magic self) (Obj.magic classPaths) (modulePath : string)) : CompilerModuleResolution.t).filePath
 
-let readSource = fun self (filePath : string) -> (Obj.magic self : t).readSourceCallback (filePath : string)
+let readSource = fun self (filePath : string) -> let __typed_function_13 = (Obj.magic self : t).readSourceCallback in let __typed_argument_14 = (filePath : string) in (let __callable_raw_15 = Obj.repr __typed_function_13 in if Obj.is_block __callable_raw_15 && (Obj.tag __callable_raw_15 = Obj.closure_tag || Obj.tag __callable_raw_15 = Obj.infix_tag) then __typed_function_13 else invalid_arg "Cannot call null") __typed_argument_14
 
-let parseFilteredSource = fun self (input : Obj.t) -> (Obj.magic self : t).parseFilteredSourceCallback input
+let parseFilteredSource = fun self (input : Obj.t) -> let __typed_function_16 = (Obj.magic self : t).parseFilteredSourceCallback in let __typed_argument_17 = input in (let __callable_raw_18 = Obj.repr __typed_function_16 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __typed_function_16 else invalid_arg "Cannot call null") __typed_argument_17
 
-let readDirectory = fun self (path : string) -> (Obj.magic self : t).readDirectoryCallback (path : string)
+let readDirectory = fun self (path : string) -> let __typed_function_19 = (Obj.magic self : t).readDirectoryCallback in let __typed_argument_20 = (path : string) in (let __callable_raw_21 = Obj.repr __typed_function_19 in if Obj.is_block __callable_raw_21 && (Obj.tag __callable_raw_21 = Obj.closure_tag || Obj.tag __callable_raw_21 = Obj.infix_tag) then __typed_function_19 else invalid_arg "Cannot call null") __typed_argument_20
 
-let isFile = fun self (path : string) -> (Obj.magic self : t).isFileCallback (path : string)
+let isFile = fun self (path : string) -> let __typed_function_22 = (Obj.magic self : t).isFileCallback in let __typed_argument_23 = (path : string) in (let __callable_raw_24 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_24 && (Obj.tag __callable_raw_24 = Obj.closure_tag || Obj.tag __callable_raw_24 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23
 
-let prepareFinish = fun self (requestSucceeded : bool) -> ignore (ignore ((Obj.magic self : t).prepareFinishCallback requestSucceeded))
+let prepareFinish = fun self (requestSucceeded : bool) -> ignore (ignore (let __typed_function_25 = (Obj.magic self : t).prepareFinishCallback in let __typed_argument_26 = requestSucceeded in (let __callable_raw_27 = Obj.repr __typed_function_25 in if Obj.is_block __callable_raw_27 && (Obj.tag __callable_raw_27 = Obj.closure_tag || Obj.tag __callable_raw_27 = Obj.infix_tag) then __typed_function_25 else invalid_arg "Cannot call null") __typed_argument_26))
 
-let finish = fun self (requestSucceeded : bool) -> ignore (ignore ((Obj.magic self : t).finishCallback requestSucceeded))
+let finish = fun self (requestSucceeded : bool) -> ignore (ignore (let __typed_function_28 = (Obj.magic self : t).finishCallback in let __typed_argument_29 = requestSucceeded in (let __callable_raw_30 = Obj.repr __typed_function_28 in if Obj.is_block __callable_raw_30 && (Obj.tag __callable_raw_30 = Obj.closure_tag || Obj.tag __callable_raw_30 = Obj.infix_tag) then __typed_function_28 else invalid_arg "Cannot call null") __typed_argument_29))
 
-let report = fun self () -> (Obj.magic self : t).reportCallback ()
+let report = fun self () -> let __typed_function_31 = (Obj.magic self : t).reportCallback in let __typed_argument_32 = () in (let __callable_raw_33 = Obj.repr __typed_function_31 in if Obj.is_block __callable_raw_33 && (Obj.tag __callable_raw_33 = Obj.closure_tag || Obj.tag __callable_raw_33 = Obj.infix_tag) then __typed_function_31 else invalid_arg "Cannot call null") __typed_argument_32
 
 let fromCallbacks = fun resolveModule__local readSource__local parseFilteredSource__local readDirectory__local isFile__local prepareFinish__local finish__local report__local -> (
   ignore (if resolveModule__local == Obj.magic (HxRuntime.hx_null) || readSource__local == Obj.magic (HxRuntime.hx_null) || parseFilteredSource__local == Obj.magic (HxRuntime.hx_null) || readDirectory__local == Obj.magic (HxRuntime.hx_null) || isFile__local == Obj.magic (HxRuntime.hx_null) || finish__local == Obj.magic (HxRuntime.hx_null) || prepareFinish__local == Obj.magic (HxRuntime.hx_null) || report__local == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "compiler source provider callbacks must all be present") ["Dynamic"] else ());
   let provider = Obj.magic (create ()) in (
-    ignore (let __assign_9 = resolveModule__local in (
-      (Obj.magic provider : t).resolveModuleCallback <- __assign_9;
-      __assign_9
+    ignore (let __assign_34 = resolveModule__local in (
+      (Obj.magic provider : t).resolveModuleCallback <- __assign_34;
+      __assign_34
     ));
-    ignore (let __assign_10 = readSource__local in (
-      (Obj.magic provider : t).readSourceCallback <- __assign_10;
-      __assign_10
+    ignore (let __assign_35 = readSource__local in (
+      (Obj.magic provider : t).readSourceCallback <- __assign_35;
+      __assign_35
     ));
-    ignore (let __assign_11 = parseFilteredSource__local in (
-      (Obj.magic provider : t).parseFilteredSourceCallback <- __assign_11;
-      __assign_11
+    ignore (let __assign_36 = parseFilteredSource__local in (
+      (Obj.magic provider : t).parseFilteredSourceCallback <- __assign_36;
+      __assign_36
     ));
-    ignore (let __assign_12 = readDirectory__local in (
-      (Obj.magic provider : t).readDirectoryCallback <- __assign_12;
-      __assign_12
+    ignore (let __assign_37 = readDirectory__local in (
+      (Obj.magic provider : t).readDirectoryCallback <- __assign_37;
+      __assign_37
     ));
-    ignore (let __assign_13 = isFile__local in (
-      (Obj.magic provider : t).isFileCallback <- __assign_13;
-      __assign_13
+    ignore (let __assign_38 = isFile__local in (
+      (Obj.magic provider : t).isFileCallback <- __assign_38;
+      __assign_38
     ));
-    ignore (let __assign_14 = prepareFinish__local in (
-      (Obj.magic provider : t).prepareFinishCallback <- __assign_14;
-      __assign_14
+    ignore (let __assign_39 = prepareFinish__local in (
+      (Obj.magic provider : t).prepareFinishCallback <- __assign_39;
+      __assign_39
     ));
-    ignore (let __assign_15 = finish__local in (
-      (Obj.magic provider : t).finishCallback <- __assign_15;
-      __assign_15
+    ignore (let __assign_40 = finish__local in (
+      (Obj.magic provider : t).finishCallback <- __assign_40;
+      __assign_40
     ));
-    ignore (let __assign_16 = report__local in (
-      (Obj.magic provider : t).reportCallback <- __assign_16;
-      __assign_16
+    ignore (let __assign_41 = report__local in (
+      (Obj.magic provider : t).reportCallback <- __assign_41;
+      __assign_41
     ));
     provider
   )

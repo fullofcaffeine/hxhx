@@ -175,7 +175,7 @@ let decodeSnapshot = fun snapshot sourceLabel -> let tempString = ref (HxString.
               Stdlib.raise (HxRuntime.Hx_continue)
             )) else ());
             ignore (if !headerState = 1 then ignore ((
-              ignore (let __call_arg_0_112 = normalized in let __call_arg_1_113 = "abiVersion=" in let __call_arg_2_114 = "abiVersion" in let __call_arg_3_115 = 2 in let __call_arg_4_116 = !lineNumber in let __call_arg_5_117 = sourceLabel in requireHeaderInt __call_arg_0_112 __call_arg_1_113 __call_arg_2_114 __call_arg_3_115 __call_arg_4_116 __call_arg_5_117);
+              ignore (let __call_arg_0_112 = normalized in let __call_arg_1_113 = "abiVersion=" in let __call_arg_2_114 = "abiVersion" in let __call_arg_3_115 = 3 in let __call_arg_4_116 = !lineNumber in let __call_arg_5_117 = sourceLabel in requireHeaderInt __call_arg_0_112 __call_arg_1_113 __call_arg_2_114 __call_arg_3_115 __call_arg_4_116 __call_arg_5_117);
               ignore (let __assign_118 = 2 in (
                 headerState := __assign_118;
                 __assign_118
@@ -183,7 +183,7 @@ let decodeSnapshot = fun snapshot sourceLabel -> let tempString = ref (HxString.
               Stdlib.raise (HxRuntime.Hx_continue)
             )) else ());
             ignore (if !headerState = 2 then ignore ((
-              ignore (let __call_arg_0_119 = normalized in let __call_arg_1_120 = "macroApiVersion=" in let __call_arg_2_121 = "macroApiVersion" in let __call_arg_3_122 = 1 in let __call_arg_4_123 = !lineNumber in let __call_arg_5_124 = sourceLabel in requireHeaderInt __call_arg_0_119 __call_arg_1_120 __call_arg_2_121 __call_arg_3_122 __call_arg_4_123 __call_arg_5_124);
+              ignore (let __call_arg_0_119 = normalized in let __call_arg_1_120 = "macroApiVersion=" in let __call_arg_2_121 = "macroApiVersion" in let __call_arg_3_122 = 2 in let __call_arg_4_123 = !lineNumber in let __call_arg_5_124 = sourceLabel in requireHeaderInt __call_arg_0_119 __call_arg_1_120 __call_arg_2_121 __call_arg_3_122 __call_arg_4_123 __call_arg_5_124);
               ignore (let __assign_125 = 3 in (
                 headerState := __assign_125;
                 __assign_125
@@ -197,8 +197,8 @@ let decodeSnapshot = fun snapshot sourceLabel -> let tempString = ref (HxString.
     )) with
       | HxRuntime.Hx_continue -> () done);
     ignore (if !headerState = 0 then ignore (let __call_arg_0_128 = sourceLabel in let __call_arg_1_129 = ("snapshot is missing version header `" ^ "v3") ^ "`" in fail __call_arg_0_128 __call_arg_1_129) else ());
-    ignore (if !headerState = 1 then ignore (let __call_arg_0_130 = sourceLabel in let __call_arg_1_131 = ("snapshot is missing abiVersion header `abiVersion=" ^ string_of_int 2) ^ "`" in fail __call_arg_0_130 __call_arg_1_131) else ());
-    ignore (if !headerState = 2 then ignore (let __call_arg_0_132 = sourceLabel in let __call_arg_1_133 = ("snapshot is missing macroApiVersion header `macroApiVersion=" ^ string_of_int 1) ^ "`" in fail __call_arg_0_132 __call_arg_1_133) else ());
+    ignore (if !headerState = 1 then ignore (let __call_arg_0_130 = sourceLabel in let __call_arg_1_131 = ("snapshot is missing abiVersion header `abiVersion=" ^ string_of_int 3) ^ "`" in fail __call_arg_0_130 __call_arg_1_131) else ());
+    ignore (if !headerState = 2 then ignore (let __call_arg_0_132 = sourceLabel in let __call_arg_1_133 = ("snapshot is missing macroApiVersion header `macroApiVersion=" ^ string_of_int 2) ^ "`" in fail __call_arg_0_132 __call_arg_1_133) else ());
     rows
   )
 )
@@ -244,7 +244,7 @@ let declarationsForPluginInternal = fun snapshot pluginId sourceLabel allowEmpty
       ));
       ignore (if !tempBool then ignore (let __call_arg_0_188 = sourceLabel in let __call_arg_1_189 = let __string_part_190 = "duplicate declaration registration `" in let __string_part_191 = HxString.toStdString (Obj.obj (HxAnon.get row "declaration")) in let __string_part_192 = "` for plugin `" in let __string_part_193 = HxString.toStdString expectedPluginId in let __string_part_194 = "`" in (((__string_part_190 ^ __string_part_191) ^ __string_part_192) ^ __string_part_193) ^ __string_part_194 in fail __call_arg_0_188 __call_arg_1_189) else ());
       let key = (Obj.obj (HxAnon.get row "declaration") : string) in (
-        ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
+        ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
         let __array_receiver_195 = Obj.magic out in let __array_arg_0_196 = (Obj.obj (HxAnon.get row "declaration") : string) in HxArray.push __array_receiver_195 __array_arg_0_196
       )
     )

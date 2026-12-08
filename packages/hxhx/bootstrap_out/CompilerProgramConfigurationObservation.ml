@@ -27,8 +27,8 @@ let compareText = fun (left : string) (right : string) -> (let tempResult = ref 
 ) : int)
 
 let changedInputNames = fun self (previous : t) -> let names = Obj.magic (HxMap.create_string ()) in let _this = Obj.magic ((Obj.magic self : t).inputRevisionByName) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let name = tempIterator in (
-  ignore (while let __iterator_receiver_31 = name in HxIterator.hasNext __iterator_receiver_31 do ignore (let name2 = (let __iterator_receiver_32 = name in HxIterator.next __iterator_receiver_32 : string) in HxMap.set_string (Obj.magic names) (name2 : string) true) done);
-  ignore (if previous != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic previous : t).inputRevisionByName) in let tempIterator1 = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let name = tempIterator1 in while let __iterator_receiver_33 = name in HxIterator.hasNext __iterator_receiver_33 do ignore (let name2 = (let __iterator_receiver_34 = name in HxIterator.next __iterator_receiver_34 : string) in HxMap.set_string (Obj.magic names) (name2 : string) true) done) else ());
+  ignore (while let __iterator_receiver_31 = name in HxIterator.hasNext __iterator_receiver_31 do ignore (let name2 = (let __iterator_receiver_32 = name in HxIterator.next __iterator_receiver_32 : string) in HxMap.set_string (Obj.magic names) (name2 : string) (Obj.magic (HxRuntime.box_bool true))) done);
+  ignore (if previous != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic previous : t).inputRevisionByName) in let tempIterator1 = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let name = tempIterator1 in while let __iterator_receiver_33 = name in HxIterator.hasNext __iterator_receiver_33 do ignore (let name2 = (let __iterator_receiver_34 = name in HxIterator.next __iterator_receiver_34 : string) in HxMap.set_string (Obj.magic names) (name2 : string) (Obj.magic (HxRuntime.box_bool true))) done) else ());
   let changed = Obj.magic (HxArray.create ()) in let name = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic names))) in (
     ignore (while let __iterator_receiver_35 = name in HxIterator.hasNext __iterator_receiver_35 do ignore (let name2 = (let __iterator_receiver_36 = name in HxIterator.next __iterator_receiver_36 : string) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
       ignore (if previous == Obj.magic (HxRuntime.hx_null) then let __assign_37 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
@@ -90,7 +90,7 @@ let create = fun inputs2 -> let self = ({ __hx_type = HxType.instance_marker "Co
                 Stdlib.raise (HxRuntime.Hx_continue)
               )) else ());
               let _this = Obj.magic ((Obj.magic self : t).inputRevisionByName) in let key = ((Obj.magic input : CompilerProgramConfigurationInput.t).name : string) in let value = (CompilerProgramConfigurationInput.getObservedInputRevision (Obj.magic input) () : string) in (
-                ignore (HxMap.set_string (Obj.magic _this) (key : string) value);
+                ignore (HxMap.set_string (Obj.magic _this) (key : string) (value : string));
                 let __array_receiver_19 = Obj.magic ((Obj.magic self : t).inputs) in let __array_arg_0_20 = Obj.magic input in HxArray.push __array_receiver_19 __array_arg_0_20
               )
             )

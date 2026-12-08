@@ -105,11 +105,11 @@ let adapt = fun actual value names -> (try (
           ignore (if HxArray.length converted = 0 then let __assign_15 = " ()" in (
             tempString1 := __assign_15;
             __assign_15
-          ) else let __assign_16 = let __string_part_17 = " " in let __string_part_18 = HxString.toStdString (HxArray.join converted " " (fun x -> x)) in __string_part_17 ^ __string_part_18 in (
+          ) else let __assign_16 = let __string_part_17 = " " in let __string_part_18 = HxString.toStdString (HxArray.join converted " " (HxString.toStdString)) in __string_part_17 ^ __string_part_18 in (
             tempString1 := __assign_16;
             __assign_16
           ));
-          let call = HxString.toStdString closure ^ HxString.toStdString (!tempString1) in let wrapper = let __string_part_19 = "HxReflect.functionValue " in let __string_part_20 = string_of_int (HxArray.length parameters) in let __string_part_21 = " (fun (" in let __string_part_22 = HxString.toStdString arguments in let __string_part_23 = " : Obj.t HxArray.t) -> let " in let __string_part_24 = HxString.toStdString count in let __string_part_25 = " = HxArray.length " in let __string_part_26 = HxString.toStdString arguments in let __string_part_27 = " in if " in let __string_part_28 = HxString.toStdString count in let __string_part_29 = " > " in let __string_part_30 = string_of_int (HxArray.length parameters) in let __string_part_31 = " then HxRuntime.hx_throw_typed (Obj.repr \"Invalid number of arguments\") [\"String\"; \"Dynamic\"] else " in let __string_part_32 = HxString.toStdString (HxArray.join bindings "" (fun x -> x)) in let __string_part_33 = HxString.toStdString (result (Obj.magic (TyType.getFunctionReturn (Obj.magic functionType) ())) (call : string)) in let __string_part_34 = ")" in ((((((((((((((__string_part_19 ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34 in let tempString2 = ref (HxString.hx_null_string : string) in (
+          let call = HxString.toStdString closure ^ HxString.toStdString (!tempString1) in let wrapper = let __string_part_19 = "HxReflect.functionValue " in let __string_part_20 = string_of_int (HxArray.length parameters) in let __string_part_21 = " (fun (" in let __string_part_22 = HxString.toStdString arguments in let __string_part_23 = " : Obj.t HxArray.t) -> let " in let __string_part_24 = HxString.toStdString count in let __string_part_25 = " = HxArray.length " in let __string_part_26 = HxString.toStdString arguments in let __string_part_27 = " in if " in let __string_part_28 = HxString.toStdString count in let __string_part_29 = " > " in let __string_part_30 = string_of_int (HxArray.length parameters) in let __string_part_31 = " then HxRuntime.hx_throw_typed (Obj.repr \"Invalid number of arguments\") [\"String\"; \"Dynamic\"] else " in let __string_part_32 = HxString.toStdString (HxArray.join bindings "" (HxString.toStdString)) in let __string_part_33 = HxString.toStdString (result (Obj.magic (TyType.getFunctionReturn (Obj.magic functionType) ())) (call : string)) in let __string_part_34 = ")" in ((((((((((((((__string_part_19 ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34 in let tempString2 = ref (HxString.hx_null_string : string) in (
             ignore (if TyType.isNullable (Obj.magic actual) () then let __assign_35 = (("if HxRuntime.is_null (Obj.repr " ^ HxString.toStdString closure) ^ ") then HxRuntime.hx_null else ") ^ HxString.toStdString wrapper in (
               tempString2 := __assign_35;
               __assign_35
@@ -150,54 +150,54 @@ let requireAdapted = fun flows arguments adapted file writes -> ignore (let at =
       ignore (_g := __new_62);
       __new_62
     ));
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_63 = "stage3 emitter: " in let __string_part_64 = HxString.toStdString (at (Obj.magic (Obj.obj (HxAnon.get flow "position")))) in let __string_part_65 = "a function value cannot be stored as haxe.Constraints.Function in this " in let __string_part_66 = HxString.toStdString (Obj.obj (HxAnon.get flow "site")) in let __string_part_67 = " on the native OCaml route yet (haxe_ocaml-h9dw9)" in (((__string_part_63 ^ __string_part_64) ^ __string_part_65) ^ __string_part_66) ^ __string_part_67)) ["Dynamic"]
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_66 = "stage3 emitter: " in let __string_part_67 = HxString.toStdString (let __typed_function_63 = at in let __typed_argument_64 = Obj.magic (Obj.obj (HxAnon.get flow "position")) in (let __callable_raw_65 = Obj.repr __typed_function_63 in if Obj.is_block __callable_raw_65 && (Obj.tag __callable_raw_65 = Obj.closure_tag || Obj.tag __callable_raw_65 = Obj.infix_tag) then __typed_function_63 else invalid_arg "Cannot call null") __typed_argument_64) in let __string_part_68 = "a function value cannot be stored as haxe.Constraints.Function in this " in let __string_part_69 = HxString.toStdString (Obj.obj (HxAnon.get flow "site")) in let __string_part_70 = " on the native OCaml route yet (haxe_ocaml-h9dw9)" in (((__string_part_66 ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70)) ["Dynamic"]
   )) done);
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_68 = arguments in let __array_read_index_69 = !_g in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69) in (
-      ignore (let __old_70 = !_g in let __new_71 = HxInt.add __old_70 1 in (
-        ignore (_g := __new_71);
-        __new_71
+    ignore (while !_g < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_71 = arguments in let __array_read_index_72 = !_g in HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72) in (
+      ignore (let __old_73 = !_g in let __new_74 = HxInt.add __old_73 1 in (
+        ignore (_g := __new_74);
+        __new_74
       ));
-      if not (Lambda.exists (let __struct_obj_72 = adapted in let __struct_anon_73 = HxAnon.create () in (
-        ignore (HxAnon.set __struct_anon_73 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_72)));
-        __struct_anon_73
-      )) (fun claimed -> let __enum_eq_left_74 = claimed in let __enum_eq_right_75 = (Obj.magic argument : TypedBackendCallArgument.t).expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_74) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_75))) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_76 = "stage3 emitter: " in let __string_part_77 = HxString.toStdString (at (Obj.magic (Obj.magic (HxRuntime.hx_null)))) in let __string_part_78 = "a function value cannot be passed as haxe.Constraints.Function to this call on the native OCaml route yet (haxe_ocaml-h9dw9)" in (__string_part_76 ^ __string_part_77) ^ __string_part_78)) ["Dynamic"] else ()
+      if not (Lambda.exists (let __struct_obj_75 = adapted in let __struct_anon_76 = HxAnon.create () in (
+        ignore (HxAnon.set __struct_anon_76 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_75)));
+        __struct_anon_76
+      )) (let __generic_cb_79 = fun claimed -> let __enum_eq_left_77 = claimed in let __enum_eq_right_78 = (Obj.magic argument : TypedBackendCallArgument.t).expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_77) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_78) in fun __cb_p_0_80 -> let __cb_arg_0_81 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" __cb_p_0_80) in let __cb_res_82 = __generic_cb_79 __cb_arg_0_81 in __cb_res_82)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_86 = "stage3 emitter: " in let __string_part_87 = HxString.toStdString (let __typed_function_83 = at in let __typed_argument_84 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_85 = Obj.repr __typed_function_83 in if Obj.is_block __callable_raw_85 && (Obj.tag __callable_raw_85 = Obj.closure_tag || Obj.tag __callable_raw_85 = Obj.infix_tag) then __typed_function_83 else invalid_arg "Cannot call null") __typed_argument_84) in let __string_part_88 = "a function value cannot be passed as haxe.Constraints.Function to this call on the native OCaml route yet (haxe_ocaml-h9dw9)" in (__string_part_86 ^ __string_part_87) ^ __string_part_88)) ["Dynamic"] else ()
     )) done);
-    if writes != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length writes do ignore (let write = Obj.magic (let __array_read_receiver_79 = writes in let __array_read_index_80 = !_g in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80) in (
-      ignore (let __old_81 = !_g in let __new_82 = HxInt.add __old_81 1 in (
-        ignore (_g := __new_82);
-        __new_82
+    if writes != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length writes do ignore (let write = Obj.magic (let __array_read_receiver_89 = writes in let __array_read_index_90 = !_g in HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90) in (
+      ignore (let __old_91 = !_g in let __new_92 = HxInt.add __old_91 1 in (
+        ignore (_g := __new_92);
+        __new_92
       ));
-      if not (Lambda.exists (let __struct_obj_83 = adapted in let __struct_anon_84 = HxAnon.create () in (
-        ignore (HxAnon.set __struct_anon_84 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_83)));
-        __struct_anon_84
-      )) (fun claimed -> let __enum_eq_left_85 = claimed in let __enum_eq_right_86 = (Obj.magic write : TypedBackendLocalWrite.t).expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_85) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_86))) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_87 = "stage3 emitter: " in let __string_part_88 = HxString.toStdString (at (Obj.magic (Obj.magic (HxRuntime.hx_null)))) in let __string_part_89 = "a function value cannot be stored as haxe.Constraints.Function in this local value on the native OCaml route yet (haxe_ocaml-h9dw9)" in (__string_part_87 ^ __string_part_88) ^ __string_part_89)) ["Dynamic"] else ()
+      if not (Lambda.exists (let __struct_obj_93 = adapted in let __struct_anon_94 = HxAnon.create () in (
+        ignore (HxAnon.set __struct_anon_94 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_93)));
+        __struct_anon_94
+      )) (let __generic_cb_97 = fun claimed -> let __enum_eq_left_95 = claimed in let __enum_eq_right_96 = (Obj.magic write : TypedBackendLocalWrite.t).expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_95) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_96) in fun __cb_p_0_98 -> let __cb_arg_0_99 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" __cb_p_0_98) in let __cb_res_100 = __generic_cb_97 __cb_arg_0_99 in __cb_res_100)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_104 = "stage3 emitter: " in let __string_part_105 = HxString.toStdString (let __typed_function_101 = at in let __typed_argument_102 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_103 = Obj.repr __typed_function_101 in if Obj.is_block __callable_raw_103 && (Obj.tag __callable_raw_103 = Obj.closure_tag || Obj.tag __callable_raw_103 = Obj.infix_tag) then __typed_function_101 else invalid_arg "Cannot call null") __typed_argument_102) in let __string_part_106 = "a function value cannot be stored as haxe.Constraints.Function in this local value on the native OCaml route yet (haxe_ocaml-h9dw9)" in (__string_part_104 ^ __string_part_105) ^ __string_part_106)) ["Dynamic"] else ()
     )) done) else ()
   )
 ))
 
-let dynamicCall = fun callee arguments names -> let closure = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_dynamic_callee" : string) : string) in let _g = Obj.magic (let __represented_array_90 = HxArray.create () in __represented_array_90) in let _g1 = ref 0 in let _g2 = HxArray.length arguments in (
-  ignore (while !_g1 < _g2 do ignore (let index = let __old_91 = !_g1 in let __new_92 = HxInt.add __old_91 1 in (
-    ignore (_g1 := __new_92);
-    __old_91
-  ) in let __array_receiver_93 = Obj.magic _g in let __array_arg_0_94 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_dynamic_argument_" ^ string_of_int index : string) : string) in HxArray.push __array_receiver_93 __array_arg_0_94) done);
-  let tempArray = Obj.magic _g in let bound = Obj.magic tempArray in let _g = Obj.magic (let __represented_array_95 = HxArray.create () in __represented_array_95) in let _g1 = ref 0 in (
-    ignore (while !_g1 < HxArray.length bound do ignore (let name = (let __array_read_receiver_96 = bound in let __array_read_index_97 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97 : string) in (
-      ignore (let __old_98 = !_g1 in let __new_99 = HxInt.add __old_98 1 in (
-        ignore (_g1 := __new_99);
-        __new_99
+let dynamicCall = fun callee arguments names -> let closure = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_dynamic_callee" : string) : string) in let _g = Obj.magic (let __represented_array_107 = HxArray.create () in __represented_array_107) in let _g1 = ref 0 in let _g2 = HxArray.length arguments in (
+  ignore (while !_g1 < _g2 do ignore (let index = let __old_108 = !_g1 in let __new_109 = HxInt.add __old_108 1 in (
+    ignore (_g1 := __new_109);
+    __old_108
+  ) in let __array_receiver_110 = Obj.magic _g in let __array_arg_0_111 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_dynamic_argument_" ^ string_of_int index : string) : string) in HxArray.push __array_receiver_110 __array_arg_0_111) done);
+  let tempArray = Obj.magic _g in let bound = Obj.magic tempArray in let _g = Obj.magic (let __represented_array_112 = HxArray.create () in __represented_array_112) in let _g1 = ref 0 in (
+    ignore (while !_g1 < HxArray.length bound do ignore (let name = (let __array_read_receiver_113 = bound in let __array_read_index_114 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_113) __array_read_index_114 : string) in (
+      ignore (let __old_115 = !_g1 in let __new_116 = HxInt.add __old_115 1 in (
+        ignore (_g1 := __new_116);
+        __new_116
       ));
-      let __array_receiver_100 = Obj.magic _g in let __array_arg_0_101 = ("Obj.repr " ^ HxString.toStdString name : string) in HxArray.push __array_receiver_100 __array_arg_0_101
+      let __array_receiver_117 = Obj.magic _g in let __array_arg_0_118 = ("Obj.repr " ^ HxString.toStdString name : string) in HxArray.push __array_receiver_117 __array_arg_0_118
     )) done);
-    let tempArray1 = Obj.magic _g in let body = ref (let __string_part_102 = "HxReflect.callMethod HxRuntime.hx_null " in let __string_part_103 = HxString.toStdString closure in let __string_part_104 = " (HxBootArray.of_list [" in let __string_part_105 = HxString.toStdString (HxArray.join tempArray1 "; " (fun x -> x)) in let __string_part_106 = "])" in (((__string_part_102 ^ __string_part_103) ^ __string_part_104) ^ __string_part_105) ^ __string_part_106) in let index = ref (HxArray.length bound) in (
+    let tempArray1 = Obj.magic _g in let body = ref (let __string_part_119 = "HxReflect.callMethod HxRuntime.hx_null " in let __string_part_120 = HxString.toStdString closure in let __string_part_121 = " (HxBootArray.of_list [" in let __string_part_122 = HxString.toStdString (HxArray.join tempArray1 "; " (HxString.toStdString)) in let __string_part_123 = "])" in (((__string_part_119 ^ __string_part_120) ^ __string_part_121) ^ __string_part_122) ^ __string_part_123) in let index = ref (HxArray.length bound) in (
       ignore (try while true do ignore ((
-        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_107 = !index in let __new_108 = HxInt.add __old_107 (-1) in (
-          ignore (index := __new_108);
-          __old_107
+        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_124 = !index in let __new_125 = HxInt.add __old_124 (-1) in (
+          ignore (index := __new_125);
+          __old_124
         )) > 0))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-        let __assign_109 = let __string_part_114 = "let " in let __string_part_115 = HxString.toStdString (let __array_read_receiver_110 = bound in let __array_read_index_111 = !index in HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111) in let __string_part_116 = " = (" in let __string_part_117 = HxString.toStdString (let __array_read_receiver_112 = arguments in let __array_read_index_113 = !index in HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113) in let __string_part_118 = ") in " in let __string_part_119 = HxString.toStdString (!body) in ((((__string_part_114 ^ __string_part_115) ^ __string_part_116) ^ __string_part_117) ^ __string_part_118) ^ __string_part_119 in (
-          body := __assign_109;
-          __assign_109
+        let __assign_126 = let __string_part_131 = "let " in let __string_part_132 = HxString.toStdString (let __array_read_receiver_127 = bound in let __array_read_index_128 = !index in HxArray.get (Obj.magic __array_read_receiver_127) __array_read_index_128) in let __string_part_133 = " = (" in let __string_part_134 = HxString.toStdString (let __array_read_receiver_129 = arguments in let __array_read_index_130 = !index in HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130) in let __string_part_135 = ") in " in let __string_part_136 = HxString.toStdString (!body) in ((((__string_part_131 ^ __string_part_132) ^ __string_part_133) ^ __string_part_134) ^ __string_part_135) ^ __string_part_136 in (
+          body := __assign_126;
+          __assign_126
         )
       )) done with
         | HxRuntime.Hx_break -> ());

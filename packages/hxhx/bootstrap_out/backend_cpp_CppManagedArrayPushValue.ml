@@ -26,75 +26,75 @@ let create = fun classes2 -> let self = ({ __hx_type = HxType.instance_marker "b
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedArrayPushValue"; classes = Obj.magic HxRuntime.hx_null; entries = Obj.magic HxRuntime.hx_null; ordered = Obj.magic HxRuntime.hx_null } : t)
 
-let renderEntry = fun self (entry : Obj.t) -> let abi = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (Obj.obj (HxAnon.get entry "signature"))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let parameter = let __array_read_receiver_52 = Backend_cpp_CppManagedClosureAbi.getParameters (Obj.magic abi) () in let __array_read_index_53 = 0 in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53 in (
-  ignore (if let __enum_eq_left_54 = (Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).result in let __enum_eq_right_55 = Backend_cpp_CppManagedClosureAbi.RootedResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_54) != HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_55) then HxType.hx_throw_typed_rtti (Obj.repr "managed Array.push value requires the ordinary callable Int result transport") ["Dynamic"] else ());
+let renderEntry = fun self (entry : Obj.t) -> let abi = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (Obj.obj (HxAnon.get entry "signature"))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let parameter = let __array_read_receiver_57 = Backend_cpp_CppManagedClosureAbi.getParameters (Obj.magic abi) () in let __array_read_index_58 = 0 in HxArray.get (Obj.magic __array_read_receiver_57) __array_read_index_58 in (
+  ignore (if let __enum_eq_left_59 = (Obj.magic abi : Backend_cpp_CppManagedClosureAbi.t).result in let __enum_eq_right_60 = Backend_cpp_CppManagedClosureAbi.RootedResult in HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_left_59) != HxEnum.unbox_or_obj "backend.cpp.CppManagedResultStorage" (Obj.repr __enum_eq_right_60) then HxType.hx_throw_typed_rtti (Obj.repr "managed Array.push value requires the ordinary callable Int result transport") ["Dynamic"] else ());
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if let __enum_eq_left_56 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (HxAnon.get parameter "storage")) in let __enum_eq_right_57 = Backend_cpp_CppManagedClosureAbi.RootedParameter in HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_left_56) == HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_right_57) then let __assign_58 = ("hxhx_arg0" : string) in (
-      tempString := __assign_58;
-      __assign_58
-    ) else let __assign_59 = (Backend_cpp_CppManagedLeaf.box (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) ("hxhx_arg0" : string) : string) in (
-      tempString := __assign_59;
-      __assign_59
+    ignore (if let __enum_eq_left_61 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (HxAnon.get parameter "storage")) in let __enum_eq_right_62 = Backend_cpp_CppManagedClosureAbi.RootedParameter in HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_left_61) == HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_right_62) then let __assign_63 = ("hxhx_arg0" : string) in (
+      tempString := __assign_63;
+      __assign_63
+    ) else let __assign_64 = (Backend_cpp_CppManagedLeaf.box (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) ("hxhx_arg0" : string) : string) in (
+      tempString := __assign_64;
+      __assign_64
     ));
-    let value = (!tempString : string) in let lines = Obj.magic (let __represented_array_60 = HxArray.create () in let __represented_array_element_0_61 = let __string_part_62 = "inline " in let __string_part_63 = HxString.toStdString (Backend_cpp_CppManagedEntrySignature.render (Obj.magic abi) (Obj.obj (HxAnon.get entry "symbol") : string)) in let __string_part_64 = " {" in (__string_part_62 ^ __string_part_63) ^ __string_part_64 in (
-      ignore (HxArray.push __represented_array_60 __represented_array_element_0_61);
-      let __represented_array_element_1_65 = "  hxhx::managed::Root<hxhx::managed::Value> owner(hxhx_heap, hxhx::managed::Value::managed(hxhx_environment));" in (
-        ignore (HxArray.push __represented_array_60 __represented_array_element_1_65);
-        let __represented_array_element_2_66 = ("  hxhx::managed::Root<hxhx::managed::Value> element(hxhx_heap, " ^ HxString.toStdString value) ^ ");" in (
-          ignore (HxArray.push __represented_array_60 __represented_array_element_2_66);
-          __represented_array_60
+    let value = (!tempString : string) in let lines = Obj.magic (let __represented_array_65 = HxArray.create () in let __represented_array_element_0_66 = let __string_part_67 = "inline " in let __string_part_68 = HxString.toStdString (Backend_cpp_CppManagedEntrySignature.render (Obj.magic abi) (Obj.obj (HxAnon.get entry "symbol") : string)) in let __string_part_69 = " {" in (__string_part_67 ^ __string_part_68) ^ __string_part_69 in (
+      ignore (HxArray.push __represented_array_65 __represented_array_element_0_66);
+      let __represented_array_element_1_70 = "  hxhx::managed::Root<hxhx::managed::Value> owner(hxhx_heap, hxhx::managed::Value::managed(hxhx_environment));" in (
+        ignore (HxArray.push __represented_array_65 __represented_array_element_1_70);
+        let __represented_array_element_2_71 = ("  hxhx::managed::Root<hxhx::managed::Value> element(hxhx_heap, " ^ HxString.toStdString value) ^ ");" in (
+          ignore (HxArray.push __represented_array_65 __represented_array_element_2_71);
+          __represented_array_65
         )
       )
     )) in (
-      ignore (if (let __enum_eq_left_67 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (HxAnon.get parameter "storage")) in let __enum_eq_right_68 = Backend_cpp_CppManagedClosureAbi.RootedParameter in HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_left_67) == HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_right_68)) && Backend_cpp_CppManagedCallableRepresentation.scalar (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) (Obj.magic (TyType.nullable (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) (Obj.magic (HxRuntime.hx_null)))) ("element" : string) ("  " : string) (Obj.magic ((Obj.magic ((Obj.magic self : t).classes) : Backend_cpp_CppManagedClassStorage.t).casts))) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_69 = _g1 in let __array_read_index_70 = !_g in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70 : string) in (
-        ignore (let __old_71 = !_g in let __new_72 = HxInt.add __old_71 1 in (
-          ignore (_g := __new_72);
-          __new_72
+      ignore (if (let __enum_eq_left_72 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (HxAnon.get parameter "storage")) in let __enum_eq_right_73 = Backend_cpp_CppManagedClosureAbi.RootedParameter in HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_left_72) == HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_right_73)) && Backend_cpp_CppManagedCallableRepresentation.scalar (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedValueTransfer.convertRoot (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) (Obj.magic (TyType.nullable (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) (Obj.magic (HxRuntime.hx_null)))) ("element" : string) ("  " : string) (Obj.magic ((Obj.magic ((Obj.magic self : t).classes) : Backend_cpp_CppManagedClassStorage.t).casts))) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_74 = _g1 in let __array_read_index_75 = !_g in HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75 : string) in (
+        ignore (let __old_76 = !_g in let __new_77 = HxInt.add __old_76 1 in (
+          ignore (_g := __new_77);
+          __new_77
         ));
-        let __array_receiver_73 = Obj.magic lines in let __array_arg_0_74 = (line : string) in HxArray.push __array_receiver_73 __array_arg_0_74
+        let __array_receiver_78 = Obj.magic lines in let __array_arg_0_79 = (line : string) in HxArray.push __array_receiver_78 __array_arg_0_79
       )) done) else ());
-      let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedArrayAppend.publish (let __anonymous_value_75 = HxAnon.create () in (
-        let __anonymous_field_value_76 = "owner" in ignore (HxAnon.set __anonymous_value_75 "array" (Obj.repr __anonymous_field_value_76));
-        let __anonymous_field_value_77 = "element" in ignore (HxAnon.set __anonymous_value_75 "element" (Obj.repr __anonymous_field_value_77));
-        let __anonymous_field_value_78 = "array" in ignore (HxAnon.set __anonymous_value_75 "payload" (Obj.repr __anonymous_field_value_78));
-        let __anonymous_field_value_79 = "hxhx_result" in ignore (HxAnon.set __anonymous_value_75 "destination" (Obj.repr __anonymous_field_value_79));
-        __anonymous_value_75
+      let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedArrayAppend.publish (let __anonymous_value_80 = HxAnon.create () in (
+        let __anonymous_field_value_81 = "owner" in ignore (HxAnon.set __anonymous_value_80 "array" (Obj.repr __anonymous_field_value_81));
+        let __anonymous_field_value_82 = "element" in ignore (HxAnon.set __anonymous_value_80 "element" (Obj.repr __anonymous_field_value_82));
+        let __anonymous_field_value_83 = "array" in ignore (HxAnon.set __anonymous_value_80 "payload" (Obj.repr __anonymous_field_value_83));
+        let __anonymous_field_value_84 = "hxhx_result" in ignore (HxAnon.set __anonymous_value_80 "destination" (Obj.repr __anonymous_field_value_84));
+        __anonymous_value_80
       )) ("  " : string)) in (
-        ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_80 = _g1 in let __array_read_index_81 = !_g in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 : string) in (
-          ignore (let __old_82 = !_g in let __new_83 = HxInt.add __old_82 1 in (
-            ignore (_g := __new_83);
-            __new_83
+        ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_85 = _g1 in let __array_read_index_86 = !_g in HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86 : string) in (
+          ignore (let __old_87 = !_g in let __new_88 = HxInt.add __old_87 1 in (
+            ignore (_g := __new_88);
+            __new_88
           ));
-          let __array_receiver_84 = Obj.magic lines in let __array_arg_0_85 = (line : string) in HxArray.push __array_receiver_84 __array_arg_0_85
+          let __array_receiver_89 = Obj.magic lines in let __array_arg_0_90 = (line : string) in HxArray.push __array_receiver_89 __array_arg_0_90
         )) done);
-        ignore (let __array_receiver_86 = Obj.magic lines in let __array_arg_0_87 = ("}" : string) in HxArray.push __array_receiver_86 __array_arg_0_87);
-        ignore (let __array_receiver_88 = Obj.magic lines in let __array_arg_0_89 = (let __string_part_90 = "inline char " in let __string_part_91 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_92 = "_key;" in (__string_part_90 ^ __string_part_91) ^ __string_part_92 : string) in HxArray.push __array_receiver_88 __array_arg_0_89);
-        ignore (let __array_receiver_93 = Obj.magic lines in let __array_arg_0_94 = (let __string_part_95 = "inline hxhx::managed::Value " in let __string_part_96 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_97 = "_value(hxhx::managed::Heap& hxhx_heap, hxhx::managed::Value receiver) {" in (__string_part_95 ^ __string_part_96) ^ __string_part_97 : string) in HxArray.push __array_receiver_93 __array_arg_0_94);
-        ignore (let __array_receiver_98 = Obj.magic lines in let __array_arg_0_99 = ("  hxhx::managed::Root<hxhx::managed::Value> owner(hxhx_heap, receiver);" : string) in HxArray.push __array_receiver_98 __array_arg_0_99);
-        ignore (let __array_receiver_100 = Obj.magic lines in let __array_arg_0_101 = (let __string_part_102 = "  const auto cached = owner.get().asManaged().as<hxhx::managed::ArrayPayload>()->boundCallable(&" in let __string_part_103 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_104 = "_key);" in (__string_part_102 ^ __string_part_103) ^ __string_part_104 : string) in HxArray.push __array_receiver_100 __array_arg_0_101);
-        ignore (let __array_receiver_105 = Obj.magic lines in let __array_arg_0_106 = ("  if (cached.kind() != hxhx::managed::ValueKind::Null) return cached;" : string) in HxArray.push __array_receiver_105 __array_arg_0_106);
-        let payload = let __string_part_107 = "hxhx::managed::CallablePayload<" in let __string_part_108 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeSignature (Obj.magic abi) ()) in let __string_part_109 = ">" in (__string_part_107 ^ __string_part_108) ^ __string_part_109 in (
-          ignore (let __array_receiver_110 = Obj.magic lines in let __array_arg_0_111 = (("  hxhx::managed::Root<hxhx::managed::Ref<" ^ HxString.toStdString payload) ^ ">> value(hxhx_heap);" : string) in HxArray.push __array_receiver_110 __array_arg_0_111);
-          ignore (let __array_receiver_112 = Obj.magic lines in let __array_arg_0_113 = (let __string_part_114 = "  hxhx_heap.allocateInto(value, &" in let __string_part_115 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_116 = ", owner.get().asManaged());" in (__string_part_114 ^ __string_part_115) ^ __string_part_116 : string) in HxArray.push __array_receiver_112 __array_arg_0_113);
-          ignore (let __array_receiver_117 = Obj.magic lines in let __array_arg_0_118 = ("  const auto result = hxhx::managed::Value::managed(value.get());" : string) in HxArray.push __array_receiver_117 __array_arg_0_118);
-          ignore (let __array_receiver_119 = Obj.magic lines in let __array_arg_0_120 = (let __string_part_121 = "  owner.get().asManaged().as<hxhx::managed::ArrayPayload>()->storeBoundCallable(&" in let __string_part_122 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_123 = "_key, result);" in (__string_part_121 ^ __string_part_122) ^ __string_part_123 : string) in HxArray.push __array_receiver_119 __array_arg_0_120);
-          ignore (let __array_receiver_124 = Obj.magic lines in let __array_arg_0_125 = ("  return result;\n}" : string) in HxArray.push __array_receiver_124 __array_arg_0_125);
-          HxArray.join lines "\n" (fun x -> x)
+        ignore (let __array_receiver_91 = Obj.magic lines in let __array_arg_0_92 = ("}" : string) in HxArray.push __array_receiver_91 __array_arg_0_92);
+        ignore (let __array_receiver_93 = Obj.magic lines in let __array_arg_0_94 = (let __string_part_95 = "inline char " in let __string_part_96 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_97 = "_key;" in (__string_part_95 ^ __string_part_96) ^ __string_part_97 : string) in HxArray.push __array_receiver_93 __array_arg_0_94);
+        ignore (let __array_receiver_98 = Obj.magic lines in let __array_arg_0_99 = (let __string_part_100 = "inline hxhx::managed::Value " in let __string_part_101 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_102 = "_value(hxhx::managed::Heap& hxhx_heap, hxhx::managed::Value receiver) {" in (__string_part_100 ^ __string_part_101) ^ __string_part_102 : string) in HxArray.push __array_receiver_98 __array_arg_0_99);
+        ignore (let __array_receiver_103 = Obj.magic lines in let __array_arg_0_104 = ("  hxhx::managed::Root<hxhx::managed::Value> owner(hxhx_heap, receiver);" : string) in HxArray.push __array_receiver_103 __array_arg_0_104);
+        ignore (let __array_receiver_105 = Obj.magic lines in let __array_arg_0_106 = (let __string_part_107 = "  const auto cached = owner.get().asManaged().as<hxhx::managed::ArrayPayload>()->boundCallable(&" in let __string_part_108 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_109 = "_key);" in (__string_part_107 ^ __string_part_108) ^ __string_part_109 : string) in HxArray.push __array_receiver_105 __array_arg_0_106);
+        ignore (let __array_receiver_110 = Obj.magic lines in let __array_arg_0_111 = ("  if (cached.kind() != hxhx::managed::ValueKind::Null) return cached;" : string) in HxArray.push __array_receiver_110 __array_arg_0_111);
+        let payload = let __string_part_112 = "hxhx::managed::CallablePayload<" in let __string_part_113 = HxString.toStdString (Backend_cpp_CppManagedClosureAbi.nativeSignature (Obj.magic abi) ()) in let __string_part_114 = ">" in (__string_part_112 ^ __string_part_113) ^ __string_part_114 in (
+          ignore (let __array_receiver_115 = Obj.magic lines in let __array_arg_0_116 = (("  hxhx::managed::Root<hxhx::managed::Ref<" ^ HxString.toStdString payload) ^ ">> value(hxhx_heap);" : string) in HxArray.push __array_receiver_115 __array_arg_0_116);
+          ignore (let __array_receiver_117 = Obj.magic lines in let __array_arg_0_118 = (let __string_part_119 = "  hxhx_heap.allocateInto(value, &" in let __string_part_120 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_121 = ", owner.get().asManaged());" in (__string_part_119 ^ __string_part_120) ^ __string_part_121 : string) in HxArray.push __array_receiver_117 __array_arg_0_118);
+          ignore (let __array_receiver_122 = Obj.magic lines in let __array_arg_0_123 = ("  const auto result = hxhx::managed::Value::managed(value.get());" : string) in HxArray.push __array_receiver_122 __array_arg_0_123);
+          ignore (let __array_receiver_124 = Obj.magic lines in let __array_arg_0_125 = (let __string_part_126 = "  owner.get().asManaged().as<hxhx::managed::ArrayPayload>()->storeBoundCallable(&" in let __string_part_127 = HxString.toStdString (Obj.obj (HxAnon.get entry "symbol")) in let __string_part_128 = "_key, result);" in (__string_part_126 ^ __string_part_127) ^ __string_part_128 : string) in HxArray.push __array_receiver_124 __array_arg_0_125);
+          ignore (let __array_receiver_129 = Obj.magic lines in let __array_arg_0_130 = ("  return result;\n}" : string) in HxArray.push __array_receiver_129 __array_arg_0_130);
+          HxArray.join lines "\n" (HxString.toStdString)
         )
       )
     )
   )
 )
 
-let render = fun self () -> let _g = Obj.magic (let __represented_array_45 = HxArray.create () in __represented_array_45) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).ordered) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let entry = let __array_read_receiver_46 = _g2 in let __array_read_index_47 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47 in (
-    ignore (let __old_48 = !_g1 in let __new_49 = HxInt.add __old_48 1 in (
-      ignore (_g1 := __new_49);
-      __new_49
+let render = fun self () -> let _g = Obj.magic (let __represented_array_50 = HxArray.create () in __represented_array_50) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).ordered) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let entry = let __array_read_receiver_51 = _g2 in let __array_read_index_52 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_51) __array_read_index_52 in (
+    ignore (let __old_53 = !_g1 in let __new_54 = HxInt.add __old_53 1 in (
+      ignore (_g1 := __new_54);
+      __new_54
     ));
-    let __array_receiver_50 = Obj.magic _g in let __array_arg_0_51 = (renderEntry (Obj.magic self) entry : string) in HxArray.push __array_receiver_50 __array_arg_0_51
+    let __array_receiver_55 = Obj.magic _g in let __array_arg_0_56 = (renderEntry (Obj.magic self) entry : string) in HxArray.push __array_receiver_55 __array_arg_0_56
   )) done);
-  HxArray.join _g "\n" (fun x -> x)
+  HxArray.join _g "\n" (HxString.toStdString)
 )
 
 let require = fun occurrence context classes2 -> (
@@ -103,14 +103,14 @@ let require = fun occurrence context classes2 -> (
   let signature = Obj.magic (Backend_cpp_CppManagedCallContext.resolveType context (Obj.magic (TypedBackendMethodOccurrence.getCallableType (Obj.magic occurrence) ()))) in (
     ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic signature));
     let parameters = Obj.magic (TyType.getFunctionParameters (Obj.magic signature) ()) in (
-      ignore (if not (TyType.isFunction (Obj.magic signature) ()) || HxArray.length parameters <> 1 || HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_126 = parameters in let __array_read_index_127 = 0 in HxArray.get (Obj.magic __array_read_receiver_126) __array_read_index_127) "isOptional") || HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_128 = parameters in let __array_read_index_129 = 0 in HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129) "isRest") || (let __string_eq_left_130 = TyType.getSemanticKey (Obj.magic (TyType.getFunctionReturn (Obj.magic signature) ())) () in let __string_eq_right_131 = "primitive:Int" in not (HxString.equals __string_eq_left_130 __string_eq_right_131)) then HxType.hx_throw_typed_rtti (Obj.repr "managed Array.push value requires its exact applied callable signature") ["Dynamic"] else ());
+      ignore (if not (TyType.isFunction (Obj.magic signature) ()) || HxArray.length parameters <> 1 || HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_131 = parameters in let __array_read_index_132 = 0 in HxArray.get (Obj.magic __array_read_receiver_131) __array_read_index_132) "isOptional") || HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_133 = parameters in let __array_read_index_134 = 0 in HxArray.get (Obj.magic __array_read_receiver_133) __array_read_index_134) "isRest") || (let __string_eq_left_135 = TyType.getSemanticKey (Obj.magic (TyType.getFunctionReturn (Obj.magic signature) ())) () in let __string_eq_right_136 = "primitive:Int" in not (HxString.equals __string_eq_left_135 __string_eq_right_136)) then HxType.hx_throw_typed_rtti (Obj.repr "managed Array.push value requires its exact applied callable signature") ["Dynamic"] else ());
       let receiver = ref (Obj.magic (Backend_cpp_CppManagedCallContext.resolveType context (Obj.magic (TypedBackendMethodOccurrence.getReceiverType (Obj.magic occurrence) ())))) in (
-        ignore (Backend_cpp_CppManagedArrayAppend.requireTypes (Obj.magic (!receiver)) (Obj.magic (let __array_read_receiver_132 = TyType.getFunctionArguments (Obj.magic signature) () in let __array_read_index_133 = 0 in HxArray.get (Obj.magic __array_read_receiver_132) __array_read_index_133)) (Obj.magic ((Obj.magic classes2 : Backend_cpp_CppManagedClassStorage.t).casts)));
-        ignore (while TyType.getNullableInner (Obj.magic (!receiver)) () != Obj.magic (HxRuntime.hx_null) do ignore (let __assign_134 = Obj.magic (TyType.getNullableInner (Obj.magic (!receiver)) ()) in (
-          receiver := __assign_134;
-          __assign_134
+        ignore (Backend_cpp_CppManagedArrayAppend.requireTypes (Obj.magic (!receiver)) (Obj.magic (let __array_read_receiver_137 = TyType.getFunctionArguments (Obj.magic signature) () in let __array_read_index_138 = 0 in HxArray.get (Obj.magic __array_read_receiver_137) __array_read_index_138)) (Obj.magic ((Obj.magic classes2 : Backend_cpp_CppManagedClassStorage.t).casts)));
+        ignore (while TyType.getNullableInner (Obj.magic (!receiver)) () != Obj.magic (HxRuntime.hx_null) do ignore (let __assign_139 = Obj.magic (TyType.getNullableInner (Obj.magic (!receiver)) ()) in (
+          receiver := __assign_139;
+          __assign_139
         )) done);
-        ignore (if let __string_eq_left_135 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_137 = TyType.getTypeArguments (Obj.magic (!receiver)) () in let __array_read_index_138 = 0 in HxArray.get (Obj.magic __array_read_receiver_137) __array_read_index_138)) () in let __string_eq_right_136 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_139 = TyType.getFunctionArguments (Obj.magic signature) () in let __array_read_index_140 = 0 in HxArray.get (Obj.magic __array_read_receiver_139) __array_read_index_140)) () in not (HxString.equals __string_eq_left_135 __string_eq_right_136) then HxType.hx_throw_typed_rtti (Obj.repr "managed Array.push value changed its applied element type") ["Dynamic"] else ());
+        ignore (if let __string_eq_left_140 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_142 = TyType.getTypeArguments (Obj.magic (!receiver)) () in let __array_read_index_143 = 0 in HxArray.get (Obj.magic __array_read_receiver_142) __array_read_index_143)) () in let __string_eq_right_141 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_144 = TyType.getFunctionArguments (Obj.magic signature) () in let __array_read_index_145 = 0 in HxArray.get (Obj.magic __array_read_receiver_144) __array_read_index_145)) () in not (HxString.equals __string_eq_left_140 __string_eq_right_141) then HxType.hx_throw_typed_rtti (Obj.repr "managed Array.push value changed its applied element type") ["Dynamic"] else ());
         signature
       )
     )
@@ -140,7 +140,7 @@ let renderValue = fun self (input : Obj.t) (indent : string) -> let signature = 
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -155,7 +155,7 @@ let renderValue = fun self (input : Obj.t) (indent : string) -> let signature = 
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -198,16 +198,16 @@ let renderValue = fun self (input : Obj.t) (indent : string) -> let signature = 
         ignore (HxArray.push __represented_array_16 __represented_array_element_1_18);
         __represented_array_16
       )
-    )) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) (Obj.magic receiver) (root : string) (HxString.toStdString indent ^ "  " : string)) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_25 = _g1 in let __array_read_index_26 = !_g in HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26 : string) in (
-        ignore (let __old_27 = !_g in let __new_28 = HxInt.add __old_27 1 in (
-          ignore (_g := __new_28);
-          __new_28
+    )) in let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_25 = (Obj.obj (HxAnon.get input "renderValue") : _ -> _ -> _ -> _) in let __typed_argument_26 = Obj.magic receiver in let __typed_argument_27 = (root : string) in let __typed_argument_28 = (HxString.toStdString indent ^ "  " : string) in (let __callable_raw_29 = Obj.repr __typed_function_25 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __typed_function_25 else invalid_arg "Cannot call null") __typed_argument_26 __typed_argument_27 __typed_argument_28) in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_30 = _g1 in let __array_read_index_31 = !_g in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31 : string) in (
+        ignore (let __old_32 = !_g in let __new_33 = HxInt.add __old_32 1 in (
+          ignore (_g := __new_33);
+          __new_33
         ));
-        let __array_receiver_29 = Obj.magic lines in let __array_arg_0_30 = (line : string) in HxArray.push __array_receiver_29 __array_arg_0_30
+        let __array_receiver_34 = Obj.magic lines in let __array_arg_0_35 = (line : string) in HxArray.push __array_receiver_34 __array_arg_0_35
       )) done);
-      ignore (let __array_receiver_31 = Obj.magic lines in let __array_arg_0_32 = (let __string_part_33 = HxString.toStdString indent in let __string_part_34 = "  " in let __string_part_35 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_36 = ".set(" in let __string_part_37 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.magic (!entry)) "symbol")) in let __string_part_38 = "_value(" in let __string_part_39 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_40 = ", " in let __string_part_41 = HxString.toStdString root in let __string_part_42 = ".get()));" in ((((((((__string_part_33 ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42 : string) in HxArray.push __array_receiver_31 __array_arg_0_32);
-      ignore (let __array_receiver_43 = Obj.magic lines in let __array_arg_0_44 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_43 __array_arg_0_44);
+      ignore (let __array_receiver_36 = Obj.magic lines in let __array_arg_0_37 = (let __string_part_38 = HxString.toStdString indent in let __string_part_39 = "  " in let __string_part_40 = HxString.toStdString (Obj.obj (HxAnon.get input "destination")) in let __string_part_41 = ".set(" in let __string_part_42 = HxString.toStdString (Obj.obj (HxAnon.get (Obj.magic (!entry)) "symbol")) in let __string_part_43 = "_value(" in let __string_part_44 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_45 = ", " in let __string_part_46 = HxString.toStdString root in let __string_part_47 = ".get()));" in ((((((((__string_part_38 ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44) ^ __string_part_45) ^ __string_part_46) ^ __string_part_47 : string) in HxArray.push __array_receiver_36 __array_arg_0_37);
+      ignore (let __array_receiver_48 = Obj.magic lines in let __array_arg_0_49 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_48 __array_arg_0_49);
       lines
     )
   )

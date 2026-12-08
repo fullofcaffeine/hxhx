@@ -16,10 +16,10 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppMa
 let entriesFromElements = fun elements -> (try (
   ignore (if elements == Obj.magic (HxRuntime.hx_null) || HxArray.length elements = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let entries = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length elements do ignore (let element = Obj.magic (let __array_read_receiver_58 = elements in let __array_read_index_59 = !_g in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) in (
-      ignore (let __old_60 = !_g in let __new_61 = HxInt.add __old_60 1 in (
-        ignore (_g := __new_61);
-        __new_61
+    ignore (while !_g < HxArray.length elements do ignore (let element = Obj.magic (let __array_read_receiver_84 = elements in let __array_read_index_85 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_84) __array_read_index_85)))) in (
+      ignore (let __old_86 = !_g in let __new_87 = HxInt.add __old_86 1 in (
+        ignore (_g := __new_87);
+        __new_87
       ));
       if (match element with
         | HxExpr.EParenthesized (_, _) -> 0
@@ -28,7 +28,7 @@ let entriesFromElements = fun elements -> (try (
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -43,7 +43,7 @@ let entriesFromElements = fun elements -> (try (
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -70,103 +70,103 @@ let entriesFromElements = fun elements -> (try (
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 24 then ignore (let _g2 = (match element with
-        | HxExpr.EBinop (__enum_param_62, _, _) -> __enum_param_62
+        | HxExpr.EBinop (__enum_param_88, _, _) -> __enum_param_88
         | _ -> failwith "Unexpected enum parameter" : string) in let _g1 = Obj.magic (match element with
-        | HxExpr.EBinop (_, __enum_param_63, _) -> __enum_param_63
+        | HxExpr.EBinop (_, __enum_param_89, _) -> __enum_param_89
         | _ -> failwith "Unexpected enum parameter") in let _g3 = Obj.magic (match element with
-        | HxExpr.EBinop (_, _, __enum_param_64) -> __enum_param_64
-        | _ -> failwith "Unexpected enum parameter") in if let __string_eq_left_65 = _g2 in let __string_eq_right_66 = "=>" in HxString.equals __string_eq_left_65 __string_eq_right_66 then ignore (let key = Obj.magic _g1 in let value = Obj.magic _g3 in let __array_receiver_67 = Obj.magic entries in let __array_arg_0_68 = Obj.magic (let __arr_69 = HxArray.create () in (
-        ignore (HxArray.push __arr_69 key);
-        ignore (HxArray.push __arr_69 value);
-        __arr_69
-      )) in HxArray.push __array_receiver_67 __array_arg_0_68) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+        | HxExpr.EBinop (_, _, __enum_param_90) -> __enum_param_90
+        | _ -> failwith "Unexpected enum parameter") in if let __string_eq_left_91 = _g2 in let __string_eq_right_92 = "=>" in HxString.equals __string_eq_left_91 __string_eq_right_92 then ignore (let key = Obj.magic _g1 in let value = Obj.magic _g3 in let __array_receiver_93 = Obj.magic entries in let __array_arg_0_94 = Obj.magic (let __arr_95 = HxArray.create () in (
+        ignore (HxArray.push __arr_95 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic key)))));
+        ignore (HxArray.push __arr_95 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic value)))));
+        __arr_95
+      )) in HxArray.push __array_receiver_93 __array_arg_0_94) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
     )) done);
     entries
   )
 ) with
-  | HxRuntime.Hx_return __ret_70 -> (Obj.obj __ret_70 : HxExpr.hxexpr HxArray.t HxArray.t) : HxExpr.hxexpr HxArray.t HxArray.t)
+  | HxRuntime.Hx_return __ret_96 -> (Obj.obj __ret_96 : HxExpr.hxexpr HxArray.t HxArray.t) : HxExpr.hxexpr HxArray.t HxArray.t)
 
 let isElements = fun elements -> entriesFromElements (Obj.magic elements) != Obj.magic (HxRuntime.hx_null)
 
 let pairCppType = fun elements scope operandCppType -> (try let entries = Obj.magic (entriesFromElements (Obj.magic elements)) in (
   ignore (if entries == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "std::pair<std::string, std::string>")) else ());
-  let __string_part_20 = "std::pair<" in let __string_part_21 = HxString.toStdString (operandCppType (Obj.magic (let __array_read_receiver_12 = let __array_read_receiver_14 = entries in let __array_read_index_15 = 0 in HxArray.get (Obj.magic __array_read_receiver_14) __array_read_index_15 in let __array_read_index_13 = 0 in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13)) scope) in let __string_part_22 = ", " in let __string_part_23 = HxString.toStdString (operandCppType (Obj.magic (let __array_read_receiver_16 = let __array_read_receiver_18 = entries in let __array_read_index_19 = 0 in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19 in let __array_read_index_17 = 1 in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17)) scope) in let __string_part_24 = ">" in (((__string_part_20 ^ __string_part_21) ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
+  let __string_part_36 = "std::pair<" in let __string_part_37 = HxString.toStdString (let __typed_function_24 = operandCppType in let __typed_argument_25 = Obj.magic (let __array_read_receiver_20 = let __array_read_receiver_22 = entries in let __array_read_index_23 = 0 in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23 in let __array_read_index_21 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21)))) in let __typed_argument_26 = scope in (let __callable_raw_27 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_27 && (Obj.tag __callable_raw_27 = Obj.closure_tag || Obj.tag __callable_raw_27 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25 __typed_argument_26) in let __string_part_38 = ", " in let __string_part_39 = HxString.toStdString (let __typed_function_32 = operandCppType in let __typed_argument_33 = Obj.magic (let __array_read_receiver_28 = let __array_read_receiver_30 = entries in let __array_read_index_31 = 0 in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31 in let __array_read_index_29 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29)))) in let __typed_argument_34 = scope in (let __callable_raw_35 = Obj.repr __typed_function_32 in if Obj.is_block __callable_raw_35 && (Obj.tag __callable_raw_35 = Obj.closure_tag || Obj.tag __callable_raw_35 = Obj.infix_tag) then __typed_function_32 else invalid_arg "Cannot call null") __typed_argument_33 __typed_argument_34) in let __string_part_40 = ">" in (((__string_part_36 ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40
 ) with
-  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : string) : string)
+  | HxRuntime.Hx_return __ret_41 -> (Obj.obj __ret_41 : string) : string)
 
 let rec entriesFromExpr = fun expr -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr HxArray.t HxArray.t) in (
   ignore (match expr with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_52 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
-        tempResult := __assign_52;
-        __assign_52
+      let inner = Obj.magic _g in let __assign_78 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
+        tempResult := __assign_78;
+        __assign_78
       )
     )
     | HxExpr.EMacroExpr (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_53 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
-        tempResult := __assign_53;
-        __assign_53
+      let inner = Obj.magic _g in let __assign_79 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
+        tempResult := __assign_79;
+        __assign_79
       )
     )
-    | HxExpr.EArrayDecl _p0 -> let _g = Obj.magic _p0 in let elements = Obj.magic _g in let __assign_54 = Obj.magic (Obj.magic (entriesFromElements (Obj.magic elements))) in (
-      tempResult := __assign_54;
-      __assign_54
+    | HxExpr.EArrayDecl _p0 -> let _g = Obj.magic _p0 in let elements = Obj.magic _g in let __assign_80 = Obj.magic (Obj.magic (entriesFromElements (Obj.magic elements))) in (
+      tempResult := __assign_80;
+      __assign_80
     )
     | HxExpr.ECast (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_55 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
-        tempResult := __assign_55;
-        __assign_55
+      let inner = Obj.magic _g in let __assign_81 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
+        tempResult := __assign_81;
+        __assign_81
       )
     )
     | HxExpr.ECheckType (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_56 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
-        tempResult := __assign_56;
-        __assign_56
+      let inner = Obj.magic _g in let __assign_82 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
+        tempResult := __assign_82;
+        __assign_82
       )
     )
-    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_57 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
-      tempResult := __assign_57;
-      __assign_57
+    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_83 = Obj.magic (Obj.magic (entriesFromExpr (Obj.magic inner))) in (
+      tempResult := __assign_83;
+      __assign_83
     )
-    | _ -> let __assign_51 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_51;
-      __assign_51
+    | _ -> let __assign_77 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_77;
+      __assign_77
     ));
   !tempResult
 )
 
 let cppType = fun expr scope operandCppType -> (try let entries = Obj.magic (entriesFromExpr (Obj.magic expr)) in (
   ignore (if entries == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let keyType = (operandCppType (Obj.magic (let __array_read_receiver_1 = let __array_read_receiver_3 = entries in let __array_read_index_4 = 0 in HxArray.get (Obj.magic __array_read_receiver_3) __array_read_index_4 in let __array_read_index_2 = 0 in HxArray.get (Obj.magic __array_read_receiver_1) __array_read_index_2)) scope : string) in let valueType = (operandCppType (Obj.magic (let __array_read_receiver_5 = let __array_read_receiver_7 = entries in let __array_read_index_8 = 0 in HxArray.get (Obj.magic __array_read_receiver_7) __array_read_index_8 in let __array_read_index_6 = 1 in HxArray.get (Obj.magic __array_read_receiver_5) __array_read_index_6)) scope : string) in (
-    ignore (if (let __string_receiver_9 = keyType in HxString.length __string_receiver_9) = 0 || (let __string_receiver_10 = valueType in HxString.length __string_receiver_10) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let keyType = (let __typed_function_5 = operandCppType in let __typed_argument_6 = Obj.magic (let __array_read_receiver_1 = let __array_read_receiver_3 = entries in let __array_read_index_4 = 0 in HxArray.get (Obj.magic __array_read_receiver_3) __array_read_index_4 in let __array_read_index_2 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1) __array_read_index_2)))) in let __typed_argument_7 = scope in (let __callable_raw_8 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_8 && (Obj.tag __callable_raw_8 = Obj.closure_tag || Obj.tag __callable_raw_8 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6 __typed_argument_7 : string) in let valueType = (let __typed_function_13 = operandCppType in let __typed_argument_14 = Obj.magic (let __array_read_receiver_9 = let __array_read_receiver_11 = entries in let __array_read_index_12 = 0 in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12 in let __array_read_index_10 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10)))) in let __typed_argument_15 = scope in (let __callable_raw_16 = Obj.repr __typed_function_13 in if Obj.is_block __callable_raw_16 && (Obj.tag __callable_raw_16 = Obj.closure_tag || Obj.tag __callable_raw_16 = Obj.infix_tag) then __typed_function_13 else invalid_arg "Cannot call null") __typed_argument_14 __typed_argument_15 : string) in (
+    ignore (if (let __string_receiver_17 = keyType in HxString.length __string_receiver_17) = 0 || (let __string_receiver_18 = valueType in HxString.length __string_receiver_18) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
     ((("std::shared_ptr<Map<" ^ HxString.toStdString keyType) ^ ", ") ^ HxString.toStdString valueType) ^ ">>"
   )
 ) with
-  | HxRuntime.Hx_return __ret_11 -> (Obj.obj __ret_11 : string) : string)
+  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : string) : string)
 
 let renderInitExpr = fun expr keyType valueType scope valueExpr -> (try let entries = Obj.magic (entriesFromExpr (Obj.magic expr)) in (
-  ignore (if entries == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_26 = keyType in HxString.length __string_receiver_26) = 0 || (let __string_receiver_27 = valueType in HxString.length __string_receiver_27) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let out = Obj.magic (let __represented_array_28 = HxArray.create () in let __represented_array_element_0_29 = "([&]() {" in (
-    ignore (HxArray.push __represented_array_28 __represented_array_element_0_29);
-    let __represented_array_element_1_30 = ((("  auto __hxhx_map_literal = __hxhx_make_shared_Map<" ^ HxString.toStdString keyType) ^ ", ") ^ HxString.toStdString valueType) ^ ">();" in (
-      ignore (HxArray.push __represented_array_28 __represented_array_element_1_30);
-      __represented_array_28
+  ignore (if entries == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_42 = keyType in HxString.length __string_receiver_42) = 0 || (let __string_receiver_43 = valueType in HxString.length __string_receiver_43) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let out = Obj.magic (let __represented_array_44 = HxArray.create () in let __represented_array_element_0_45 = "([&]() {" in (
+    ignore (HxArray.push __represented_array_44 __represented_array_element_0_45);
+    let __represented_array_element_1_46 = ((("  auto __hxhx_map_literal = __hxhx_make_shared_Map<" ^ HxString.toStdString keyType) ^ ", ") ^ HxString.toStdString valueType) ^ ">();" in (
+      ignore (HxArray.push __represented_array_44 __represented_array_element_1_46);
+      __represented_array_44
     )
   )) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length entries do ignore (let entry = Obj.magic (let __array_read_receiver_31 = entries in let __array_read_index_32 = !_g in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32) in (
-      ignore (let __old_33 = !_g in let __new_34 = HxInt.add __old_33 1 in (
-        ignore (_g := __new_34);
-        __new_34
+    ignore (while !_g < HxArray.length entries do ignore (let entry = Obj.magic (let __array_read_receiver_47 = entries in let __array_read_index_48 = !_g in HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48) in (
+      ignore (let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
+        ignore (_g := __new_50);
+        __new_50
       ));
-      let __array_receiver_35 = Obj.magic out in let __array_arg_0_36 = (let __string_part_41 = "  __hxhx_map_literal->set(" in let __string_part_42 = HxString.toStdString (valueExpr (Obj.magic (let __array_read_receiver_37 = entry in let __array_read_index_38 = 0 in HxArray.get (Obj.magic __array_read_receiver_37) __array_read_index_38)) (keyType : string) scope) in let __string_part_43 = ", " in let __string_part_44 = HxString.toStdString (valueExpr (Obj.magic (let __array_read_receiver_39 = entry in let __array_read_index_40 = 1 in HxArray.get (Obj.magic __array_read_receiver_39) __array_read_index_40)) (valueType : string) scope) in let __string_part_45 = ");" in (((__string_part_41 ^ __string_part_42) ^ __string_part_43) ^ __string_part_44) ^ __string_part_45 : string) in HxArray.push __array_receiver_35 __array_arg_0_36
+      let __array_receiver_51 = Obj.magic out in let __array_arg_0_52 = (let __string_part_67 = "  __hxhx_map_literal->set(" in let __string_part_68 = HxString.toStdString (let __typed_function_55 = valueExpr in let __typed_argument_56 = Obj.magic (let __array_read_receiver_53 = entry in let __array_read_index_54 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_53) __array_read_index_54)))) in let __typed_argument_57 = (keyType : string) in let __typed_argument_58 = scope in (let __callable_raw_59 = Obj.repr __typed_function_55 in if Obj.is_block __callable_raw_59 && (Obj.tag __callable_raw_59 = Obj.closure_tag || Obj.tag __callable_raw_59 = Obj.infix_tag) then __typed_function_55 else invalid_arg "Cannot call null") __typed_argument_56 __typed_argument_57 __typed_argument_58) in let __string_part_69 = ", " in let __string_part_70 = HxString.toStdString (let __typed_function_62 = valueExpr in let __typed_argument_63 = Obj.magic (let __array_read_receiver_60 = entry in let __array_read_index_61 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61)))) in let __typed_argument_64 = (valueType : string) in let __typed_argument_65 = scope in (let __callable_raw_66 = Obj.repr __typed_function_62 in if Obj.is_block __callable_raw_66 && (Obj.tag __callable_raw_66 = Obj.closure_tag || Obj.tag __callable_raw_66 = Obj.infix_tag) then __typed_function_62 else invalid_arg "Cannot call null") __typed_argument_63 __typed_argument_64 __typed_argument_65) in let __string_part_71 = ");" in (((__string_part_67 ^ __string_part_68) ^ __string_part_69) ^ __string_part_70) ^ __string_part_71 : string) in HxArray.push __array_receiver_51 __array_arg_0_52
     )) done);
-    ignore (let __array_receiver_46 = Obj.magic out in let __array_arg_0_47 = ("  return __hxhx_map_literal;" : string) in HxArray.push __array_receiver_46 __array_arg_0_47);
-    ignore (let __array_receiver_48 = Obj.magic out in let __array_arg_0_49 = ("})()" : string) in HxArray.push __array_receiver_48 __array_arg_0_49);
-    HxArray.join out "\n" (fun x -> x)
+    ignore (let __array_receiver_72 = Obj.magic out in let __array_arg_0_73 = ("  return __hxhx_map_literal;" : string) in HxArray.push __array_receiver_72 __array_arg_0_73);
+    ignore (let __array_receiver_74 = Obj.magic out in let __array_arg_0_75 = ("})()" : string) in HxArray.push __array_receiver_74 __array_arg_0_75);
+    HxArray.join out "\n" (HxString.toStdString)
   )
 ) with
-  | HxRuntime.Hx_return __ret_50 -> (Obj.obj __ret_50 : string) : string)
+  | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : string) : string)

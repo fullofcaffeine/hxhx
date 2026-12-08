@@ -1,2 +1,2 @@
 # 1 "MacroReificationSyntax.ml"
-include MacroReificationLowering.MacroReificationSyntax
+include CompilerDiagnosticProbe.MacroReificationSyntax

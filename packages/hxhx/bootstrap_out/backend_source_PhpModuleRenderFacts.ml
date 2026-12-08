@@ -78,7 +78,7 @@ let normalize = fun (value : string) -> (let tempResult = ref (HxString.hx_null_
 
 let addExact = fun index key value kind owner -> ignore (let normalizedKey = let __call_arg_0_183 = key in normalize __call_arg_0_183 in let normalizedValue = let __call_arg_0_184 = value in normalize __call_arg_0_184 in (
   ignore (if (let __string_receiver_185 = normalizedKey in HxString.length __string_receiver_185) = 0 || (let __string_receiver_186 = normalizedValue in HxString.length __string_receiver_186) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ((("PHP module render facts contain an empty " ^ HxString.toStdString kind) ^ " for ") ^ HxString.toStdString owner)) ["Dynamic"] else ());
-  let previous = (HxMap.get_string (Obj.magic index) (normalizedKey : string) : string) in if previous == Obj.magic (HxRuntime.hx_null) then ignore (HxMap.set_string (Obj.magic index) (normalizedKey : string) normalizedValue) else ignore (if let __string_eq_left_187 = previous in let __string_eq_right_188 = normalizedValue in not (HxString.equals __string_eq_left_187 __string_eq_right_188) then let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+  let previous = (HxMap.get_string (Obj.magic index) (normalizedKey : string) : string) in if previous == Obj.magic (HxRuntime.hx_null) then ignore (HxMap.set_string (Obj.magic index) (normalizedKey : string) (normalizedValue : string)) else ignore (if let __string_eq_left_187 = previous in let __string_eq_right_188 = normalizedValue in not (HxString.equals __string_eq_left_187 __string_eq_right_188) then let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
     ignore (if (let __reflect_arg_0_189 = previous in let __reflect_arg_1_190 = normalizedValue in (fun (__reflect_left_191 : string) (__reflect_right_192 : string) -> let __reflect_left_null_193 = HxString.isNull __reflect_left_191 in let __reflect_right_null_194 = HxString.isNull __reflect_right_192 in if __reflect_left_null_193 then if __reflect_right_null_194 then 0 else -1 else if __reflect_right_null_194 then 1 else if __reflect_left_191 < __reflect_right_192 then -1 else if __reflect_left_191 > __reflect_right_192 then 1 else 0) __reflect_arg_0_189 __reflect_arg_1_190) <= 0 then let __assign_195 = Obj.magic (previous : string) in (
       tempMaybeString := __assign_195;
       __assign_195
@@ -229,7 +229,7 @@ let create = fun programFacts moduleRevision2 moduleIdentity2 contributions -> l
                     __new_48
                   ));
                   let identity = (TyNominalTypeId.getCanonicalName (Obj.magic provider) () : string) in if not (HxMap.exists_string (Obj.magic usingTypeIdentityIndex) (identity : string)) then ignore ((
-                    ignore (HxMap.set_string (Obj.magic usingTypeIdentityIndex) (identity : string) true);
+                    ignore (HxMap.set_string (Obj.magic usingTypeIdentityIndex) (identity : string) (Obj.magic (HxRuntime.box_bool true)));
                     let __array_receiver_49 = Obj.magic orderedUsingTypeIdentities in let __array_arg_0_50 = (identity : string) in HxArray.push __array_receiver_49 __array_arg_0_50
                   )) else ()
                 )) done) else ()

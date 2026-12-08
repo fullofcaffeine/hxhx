@@ -30,28 +30,28 @@ let ocamlprocessinput_readBytes__impl = fun (self : ocamlprocessinput_t) (buf : 
   ignore (if len <= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ());
   let i = ref 0 in (
     ignore (try ignore (while !i < len do ignore ((
-      ignore (let __bytes_access_receiver_9 = buf in let __bytes_access_arg_0_10 = HxInt.add pos (!i) in let __bytes_access_arg_1_11 = (Obj.magic self : ocamlprocessinput_t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_9 __bytes_access_arg_0_10 __bytes_access_arg_1_11);
-      let __old_12 = !i in let __new_13 = HxInt.add __old_12 1 in (
-        ignore (i := __new_13);
-        __old_12
+      ignore (let __bytes_access_receiver_12 = buf in let __bytes_access_arg_0_13 = HxInt.add pos (!i) in let __bytes_access_arg_1_14 = (Obj.magic self : ocamlprocessinput_t).readByte (Obj.magic self) () in HxBytes.set __bytes_access_receiver_12 __bytes_access_arg_0_13 __bytes_access_arg_1_14);
+      let __old_15 = !i in let __new_16 = HxInt.add __old_15 1 in (
+        ignore (i := __new_16);
+        __old_15
       )
     )) done) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_5 -> Stdlib.raise (HxRuntime.Hx_return __ret_5)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_6, __exn_tags_7) -> if HxRuntime.tags_has __exn_tags_7 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_6 : Haxe_io_Eof.t) in (
+      | HxRuntime.Hx_exception (__exn_v_6, __exn_tags_7) -> let __exn_is_value_exn_8 = HxRuntime.tags_has __exn_tags_7 "haxe.ValueException" in let __exn_unwrapped_v_9 = if __exn_is_value_exn_8 then (Obj.obj __exn_v_6 : Haxe_ValueException.t).value else __exn_v_6 in let __exn_unwrapped_tags_10 = if __exn_is_value_exn_8 then HxType.tags_for_value __exn_unwrapped_v_9 else __exn_tags_7 in if HxRuntime.tags_has __exn_unwrapped_tags_10 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_9 : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore (if !i = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ())
       ) else HxRuntime.hx_throw_typed __exn_v_6 __exn_tags_7
-      | __exn_8 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_8) : Haxe_io_Eof.t) in (
+      | __exn_11 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_11) : Haxe_io_Eof.t) in (
         ignore _hx;
         ignore (if !i = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ())
-      ) else Stdlib.raise (__exn_8));
+      ) else Stdlib.raise (__exn_11));
     !i
   )
 ) with
-  | HxRuntime.Hx_return __ret_14 -> (Obj.obj __ret_14 : int) : int)
+  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : int) : int)
 
 let ocamlprocessinput_readLine__impl = fun (self : ocamlprocessinput_t) () -> let s = (HxProcess.read_line ((Obj.magic self : ocamlprocessinput_t).handle) ((Obj.magic self : ocamlprocessinput_t).stream) : string) in (
   ignore (if s == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (Haxe_io_Eof.create ())) ["Dynamic"] else ());
@@ -193,17 +193,17 @@ let close = fun self () -> ignore (ignore (try ignore ((
   | HxRuntime.Hx_return_void -> ()))
 
 let exitCode = fun self () -> (try (
-  ignore (if (Obj.magic self : t).cachedExitCode != HxRuntime.hx_null then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.magic self : t).cachedExitCode))) else ());
+  ignore (if (Obj.magic self : t).cachedExitCode != HxRuntime.hx_null then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __nullable_int_17 = (Obj.magic self : t).cachedExitCode in if __nullable_int_17 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_17))) else ());
   ignore (close (Obj.magic self) ());
   let tempResult = ref (0 : int) in (
-    ignore (if (Obj.magic self : t).cachedExitCode == HxRuntime.hx_null then let __assign_17 = 0 in (
-      tempResult := __assign_17;
-      __assign_17
-    ) else let __assign_18 = let __nullable_int_19 = (Obj.magic self : t).cachedExitCode in if __nullable_int_19 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_19 in (
+    ignore (if (Obj.magic self : t).cachedExitCode == HxRuntime.hx_null then let __assign_18 = 0 in (
       tempResult := __assign_18;
       __assign_18
+    ) else let __assign_19 = let __nullable_int_20 = (Obj.magic self : t).cachedExitCode in if __nullable_int_20 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_20 in (
+      tempResult := __assign_19;
+      __assign_19
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : int) : int)
+  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : int) : int)

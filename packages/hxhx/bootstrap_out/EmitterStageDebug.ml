@@ -16,48 +16,48 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "EmitterStageDebug
 let traceCallSig = fun modName fnName args required fixed hasRest needsReceiver -> ignore (try ignore (let enabled = (HxSys.getEnv ("HXHX_TRACE_CALLSIG" : string) : string) in (
   ignore (if (let __string_eq_left_1 = enabled in let __string_eq_right_2 = "1" in not (HxString.equals __string_eq_left_1 __string_eq_right_2)) && (let __string_eq_left_3 = enabled in let __string_eq_right_4 = "true" in not (HxString.equals __string_eq_left_3 __string_eq_right_4)) && (let __string_eq_left_5 = enabled in let __string_eq_right_6 = "yes" in not (HxString.equals __string_eq_left_5 __string_eq_right_6)) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   try ignore (let parts = Obj.magic (HxArray.create ()) in (
-    ignore (if args != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length args do ignore (let a = Obj.magic (let __array_read_receiver_11 = args in let __array_read_index_12 = !_g in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12) in (
-      ignore (let __old_13 = !_g in let __new_14 = HxInt.add __old_13 1 in (
-        ignore (_g := __new_14);
-        __new_14
+    ignore (if args != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length args do ignore (let a = Obj.magic (let __array_read_receiver_14 = args in let __array_read_index_15 = !_g in HxArray.get (Obj.magic __array_read_receiver_14) __array_read_index_15) in (
+      ignore (let __old_16 = !_g in let __new_17 = HxInt.add __old_16 1 in (
+        ignore (_g := __new_17);
+        __new_17
       ));
       let nm = (HxFunctionArg.getName (Obj.magic a) : string) in let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if HxFunctionArg.getIsRest (Obj.magic a) then let __assign_15 = "rest" in (
-          tempString := __assign_15;
-          __assign_15
-        ) else let __assign_16 = "fixed" in (
-          tempString := __assign_16;
-          __assign_16
+        ignore (if HxFunctionArg.getIsRest (Obj.magic a) then let __assign_18 = "rest" in (
+          tempString := __assign_18;
+          __assign_18
+        ) else let __assign_19 = "fixed" in (
+          tempString := __assign_19;
+          __assign_19
         ));
-        let kind = !tempString in let hint = let __call_arg_0_17 = HxFunctionArg.getTypeHint (Obj.magic a) in StringTools.trim __call_arg_0_17 in let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if (let __string_receiver_18 = hint in HxString.length __string_receiver_18) = 0 then let __assign_19 = "" in (
-            tempString1 := __assign_19;
-            __assign_19
-          ) else let __assign_20 = ":" ^ HxString.toStdString hint in (
-            tempString1 := __assign_20;
-            __assign_20
+        let kind = !tempString in let hint = let __call_arg_0_20 = HxFunctionArg.getTypeHint (Obj.magic a) in StringTools.trim __call_arg_0_20 in let tempString1 = ref (HxString.hx_null_string : string) in (
+          ignore (if (let __string_receiver_21 = hint in HxString.length __string_receiver_21) = 0 then let __assign_22 = "" in (
+            tempString1 := __assign_22;
+            __assign_22
+          ) else let __assign_23 = ":" ^ HxString.toStdString hint in (
+            tempString1 := __assign_23;
+            __assign_23
           ));
-          let __array_receiver_21 = Obj.magic parts in let __array_arg_0_22 = (((HxString.toStdString nm ^ ":") ^ HxString.toStdString kind) ^ HxString.toStdString (!tempString1) : string) in HxArray.push __array_receiver_21 __array_arg_0_22
+          let __array_receiver_24 = Obj.magic parts in let __array_arg_0_25 = (((HxString.toStdString nm ^ ":") ^ HxString.toStdString kind) ^ HxString.toStdString (!tempString1) : string) in HxArray.push __array_receiver_24 __array_arg_0_25
         )
       )
     )) done) else ());
     let tempString2 = ref (HxString.hx_null_string : string) in (
-      ignore (if hasRest then let __assign_23 = "1" in (
-        tempString2 := __assign_23;
-        __assign_23
-      ) else let __assign_24 = "0" in (
-        tempString2 := __assign_24;
-        __assign_24
+      ignore (if hasRest then let __assign_26 = "1" in (
+        tempString2 := __assign_26;
+        __assign_26
+      ) else let __assign_27 = "0" in (
+        tempString2 := __assign_27;
+        __assign_27
       ));
       let tempString3 = ref (HxString.hx_null_string : string) in (
-        ignore (if needsReceiver then let __assign_25 = "1" in (
-          tempString3 := __assign_25;
-          __assign_25
-        ) else let __assign_26 = "0" in (
-          tempString3 := __assign_26;
-          __assign_26
+        ignore (if needsReceiver then let __assign_28 = "1" in (
+          tempString3 := __assign_28;
+          __assign_28
+        ) else let __assign_29 = "0" in (
+          tempString3 := __assign_29;
+          __assign_29
         ));
-        let __obj_42 = Sys_io_Stdio.stderr () in (Obj.magic __obj_42 : Haxe_io_Output.t).writeString (Obj.magic __obj_42) (let __string_part_27 = "callsig " in let __string_part_28 = HxString.toStdString modName in let __string_part_29 = "." in let __string_part_30 = HxString.toStdString fnName in let __string_part_31 = " required=" in let __string_part_32 = string_of_int required in let __string_part_33 = " fixed=" in let __string_part_34 = string_of_int fixed in let __string_part_35 = " hasRest=" in let __string_part_36 = HxString.toStdString (!tempString2) in let __string_part_37 = " needsReceiver=" in let __string_part_38 = HxString.toStdString (!tempString3) in let __string_part_39 = " args=[" in let __string_part_40 = HxString.toStdString (HxArray.join parts "," (fun x -> x)) in let __string_part_41 = "]\n" in (((((((((((((__string_part_27 ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41 : string) (Obj.magic (HxRuntime.hx_null))
+        let __obj_45 = Sys_io_Stdio.stderr () in (Obj.magic __obj_45 : Haxe_io_Output.t).writeString (Obj.magic __obj_45) (let __string_part_30 = "callsig " in let __string_part_31 = HxString.toStdString modName in let __string_part_32 = "." in let __string_part_33 = HxString.toStdString fnName in let __string_part_34 = " required=" in let __string_part_35 = string_of_int required in let __string_part_36 = " fixed=" in let __string_part_37 = string_of_int fixed in let __string_part_38 = " hasRest=" in let __string_part_39 = HxString.toStdString (!tempString2) in let __string_part_40 = " needsReceiver=" in let __string_part_41 = HxString.toStdString (!tempString3) in let __string_part_42 = " args=[" in let __string_part_43 = HxString.toStdString (HxArray.join parts "," (HxString.toStdString)) in let __string_part_44 = "]\n" in (((((((((((((__string_part_30 ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44 : string) (Obj.magic (HxRuntime.hx_null))
       )
     )
   )) with
@@ -65,26 +65,26 @@ let traceCallSig = fun modName fnName args required fixed hasRest needsReceiver 
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
     | HxRuntime.Hx_return __ret_7 -> Stdlib.raise (HxRuntime.Hx_return __ret_7)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_8, __exn_tags_9) -> if HxRuntime.tags_has __exn_tags_9 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_8) : Haxe_io_Error.error) in (
+    | HxRuntime.Hx_exception (__exn_v_8, __exn_tags_9) -> let __exn_is_value_exn_10 = HxRuntime.tags_has __exn_tags_9 "haxe.ValueException" in let __exn_unwrapped_v_11 = if __exn_is_value_exn_10 then (Obj.obj __exn_v_8 : Haxe_ValueException.t).value else __exn_v_8 in let __exn_unwrapped_tags_12 = if __exn_is_value_exn_10 then HxType.tags_for_value __exn_unwrapped_v_11 else __exn_tags_9 in if HxRuntime.tags_has __exn_unwrapped_tags_12 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_11) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has __exn_tags_9 "String" then let _hx = (Obj.obj __exn_v_8 : string) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_12 "String" then let _hx = (Obj.obj __exn_unwrapped_v_11 : string) in (
       ignore _hx;
       ignore ()
     ) else HxRuntime.hx_throw_typed __exn_v_8 __exn_tags_9
-    | __exn_10 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_10)) : Haxe_io_Error.error) in (
+    | __exn_13 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_13)) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_10) : string) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_13) : string) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_10)
+    ) else Stdlib.raise (__exn_13)
 )) with
   | HxRuntime.Hx_return_void -> ())
 
-let traceStage3Enabled = fun () -> let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in (let __string_eq_left_44 = enabled in let __string_eq_right_45 = "1" in HxString.equals __string_eq_left_44 __string_eq_right_45) || (let __string_eq_left_46 = enabled in let __string_eq_right_47 = "true" in HxString.equals __string_eq_left_46 __string_eq_right_47) || (let __string_eq_left_48 = enabled in let __string_eq_right_49 = "yes" in HxString.equals __string_eq_left_48 __string_eq_right_49)
+let traceStage3Enabled = fun () -> let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in (let __string_eq_left_47 = enabled in let __string_eq_right_48 = "1" in HxString.equals __string_eq_left_47 __string_eq_right_48) || (let __string_eq_left_49 = enabled in let __string_eq_right_50 = "true" in HxString.equals __string_eq_left_49 __string_eq_right_50) || (let __string_eq_left_51 = enabled in let __string_eq_right_52 = "yes" in HxString.equals __string_eq_left_51 __string_eq_right_52)
 
-let traceStage3Phase = fun (label : string) -> ignore (try ignore (let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in let tempBool = (let __string_eq_left_50 = enabled in let __string_eq_right_51 = "1" in HxString.equals __string_eq_left_50 __string_eq_right_51) || (let __string_eq_left_52 = enabled in let __string_eq_right_53 = "true" in HxString.equals __string_eq_left_52 __string_eq_right_53) || (let __string_eq_left_54 = enabled in let __string_eq_right_55 = "yes" in HxString.equals __string_eq_left_54 __string_eq_right_55) in (
+let traceStage3Phase = fun (label : string) -> ignore (try ignore (let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in let tempBool = (let __string_eq_left_53 = enabled in let __string_eq_right_54 = "1" in HxString.equals __string_eq_left_53 __string_eq_right_54) || (let __string_eq_left_55 = enabled in let __string_eq_right_56 = "true" in HxString.equals __string_eq_left_55 __string_eq_right_56) || (let __string_eq_left_57 = enabled in let __string_eq_right_58 = "yes" in HxString.equals __string_eq_left_57 __string_eq_right_58) in (
   ignore (if not (tempBool) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   try ignore (let stderr = Obj.magic (Sys_io_Stdio.stderr ()) in (
     ignore ((Obj.magic stderr : Haxe_io_Output.t).writeString (Obj.magic stderr) (("stage3_emit_phase=" ^ HxString.toStdString label) ^ "\n" : string) (Obj.magic (HxRuntime.hx_null)));
@@ -92,34 +92,34 @@ let traceStage3Phase = fun (label : string) -> ignore (try ignore (let enabled =
   )) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_56 -> Stdlib.raise (HxRuntime.Hx_return __ret_56)
+    | HxRuntime.Hx_return __ret_59 -> Stdlib.raise (HxRuntime.Hx_return __ret_59)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_57, __exn_tags_58) -> if HxRuntime.tags_has __exn_tags_58 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_57) : Haxe_io_Error.error) in (
+    | HxRuntime.Hx_exception (__exn_v_60, __exn_tags_61) -> let __exn_is_value_exn_62 = HxRuntime.tags_has __exn_tags_61 "haxe.ValueException" in let __exn_unwrapped_v_63 = if __exn_is_value_exn_62 then (Obj.obj __exn_v_60 : Haxe_ValueException.t).value else __exn_v_60 in let __exn_unwrapped_tags_64 = if __exn_is_value_exn_62 then HxType.tags_for_value __exn_unwrapped_v_63 else __exn_tags_61 in if HxRuntime.tags_has __exn_unwrapped_tags_64 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_63) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has __exn_tags_58 "String" then let _hx = (Obj.obj __exn_v_57 : string) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_64 "String" then let _hx = (Obj.obj __exn_unwrapped_v_63 : string) in (
       ignore _hx;
       ignore ()
-    ) else HxRuntime.hx_throw_typed __exn_v_57 __exn_tags_58
-    | __exn_59 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_59)) : Haxe_io_Error.error) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_60 __exn_tags_61
+    | __exn_65 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_65)) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_59) : string) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_65) : string) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_59)
+    ) else Stdlib.raise (__exn_65)
 )) with
   | HxRuntime.Hx_return_void -> ())
 
-let traceStage3Module = fun (label : string) (moduleName : string) (filePath : string) -> ignore (try ignore (let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in let tempBool = (let __string_eq_left_61 = enabled in let __string_eq_right_62 = "1" in HxString.equals __string_eq_left_61 __string_eq_right_62) || (let __string_eq_left_63 = enabled in let __string_eq_right_64 = "true" in HxString.equals __string_eq_left_63 __string_eq_right_64) || (let __string_eq_left_65 = enabled in let __string_eq_right_66 = "yes" in HxString.equals __string_eq_left_65 __string_eq_right_66) in (
+let traceStage3Module = fun (label : string) (moduleName : string) (filePath : string) -> ignore (try ignore (let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in let tempBool = (let __string_eq_left_67 = enabled in let __string_eq_right_68 = "1" in HxString.equals __string_eq_left_67 __string_eq_right_68) || (let __string_eq_left_69 = enabled in let __string_eq_right_70 = "true" in HxString.equals __string_eq_left_69 __string_eq_right_70) || (let __string_eq_left_71 = enabled in let __string_eq_right_72 = "yes" in HxString.equals __string_eq_left_71 __string_eq_right_72) in (
   ignore (if not (tempBool) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   try ignore (let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if filePath == Obj.magic (HxRuntime.hx_null) then let __assign_71 = Obj.magic ("<unknown>" : string) in (
-      tempMaybeString := __assign_71;
-      __assign_71
-    ) else let __assign_72 = Obj.magic (filePath : string) in (
-      tempMaybeString := __assign_72;
-      __assign_72
+    ignore (if filePath == Obj.magic (HxRuntime.hx_null) then let __assign_80 = Obj.magic ("<unknown>" : string) in (
+      tempMaybeString := __assign_80;
+      __assign_80
+    ) else let __assign_81 = Obj.magic (filePath : string) in (
+      tempMaybeString := __assign_81;
+      __assign_81
     ));
     let fileTag = (!tempMaybeString : string) in let stderr = Obj.magic (Sys_io_Stdio.stderr ()) in (
       ignore ((Obj.magic stderr : Haxe_io_Output.t).writeString (Obj.magic stderr) (((((("stage3_emit[" ^ HxString.toStdString label) ^ "]=") ^ HxString.toStdString moduleName) ^ " file=") ^ HxString.toStdString fileTag) ^ "\n" : string) (Obj.magic (HxRuntime.hx_null)));
@@ -128,50 +128,50 @@ let traceStage3Module = fun (label : string) (moduleName : string) (filePath : s
   )) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_67 -> Stdlib.raise (HxRuntime.Hx_return __ret_67)
+    | HxRuntime.Hx_return __ret_73 -> Stdlib.raise (HxRuntime.Hx_return __ret_73)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_68, __exn_tags_69) -> if HxRuntime.tags_has __exn_tags_69 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_68) : Haxe_io_Error.error) in (
+    | HxRuntime.Hx_exception (__exn_v_74, __exn_tags_75) -> let __exn_is_value_exn_76 = HxRuntime.tags_has __exn_tags_75 "haxe.ValueException" in let __exn_unwrapped_v_77 = if __exn_is_value_exn_76 then (Obj.obj __exn_v_74 : Haxe_ValueException.t).value else __exn_v_74 in let __exn_unwrapped_tags_78 = if __exn_is_value_exn_76 then HxType.tags_for_value __exn_unwrapped_v_77 else __exn_tags_75 in if HxRuntime.tags_has __exn_unwrapped_tags_78 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_77) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has __exn_tags_69 "String" then let _hx = (Obj.obj __exn_v_68 : string) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_78 "String" then let _hx = (Obj.obj __exn_unwrapped_v_77 : string) in (
       ignore _hx;
       ignore ()
-    ) else HxRuntime.hx_throw_typed __exn_v_68 __exn_tags_69
-    | __exn_70 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_70)) : Haxe_io_Error.error) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_74 __exn_tags_75
+    | __exn_79 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_79)) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_70) : string) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_79) : string) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_70)
+    ) else Stdlib.raise (__exn_79)
 )) with
   | HxRuntime.Hx_return_void -> ())
 
-let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try ignore (let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in let tempBool = (let __string_eq_left_74 = enabled in let __string_eq_right_75 = "1" in HxString.equals __string_eq_left_74 __string_eq_right_75) || (let __string_eq_left_76 = enabled in let __string_eq_right_77 = "true" in HxString.equals __string_eq_left_76 __string_eq_right_77) || (let __string_eq_left_78 = enabled in let __string_eq_right_79 = "yes" in HxString.equals __string_eq_left_78 __string_eq_right_79) in (
+let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try ignore (let enabled = (HxSys.getEnv ("HXHX_TRACE_STAGE3_MODULE_EMIT" : string) : string) in let tempBool = (let __string_eq_left_83 = enabled in let __string_eq_right_84 = "1" in HxString.equals __string_eq_left_83 __string_eq_right_84) || (let __string_eq_left_85 = enabled in let __string_eq_right_86 = "true" in HxString.equals __string_eq_left_85 __string_eq_right_86) || (let __string_eq_left_87 = enabled in let __string_eq_right_88 = "yes" in HxString.equals __string_eq_left_87 __string_eq_right_88) in (
   ignore (if not (tempBool) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if functionName == Obj.magic (HxRuntime.hx_null) then let __assign_80 = Obj.magic ("" : string) in (
-      tempMaybeString := __assign_80;
-      __assign_80
-    ) else let __assign_81 = Obj.magic (functionName : string) in (
-      tempMaybeString := __assign_81;
-      __assign_81
+    ignore (if functionName == Obj.magic (HxRuntime.hx_null) then let __assign_89 = Obj.magic ("" : string) in (
+      tempMaybeString := __assign_89;
+      __assign_89
+    ) else let __assign_90 = Obj.magic (functionName : string) in (
+      tempMaybeString := __assign_90;
+      __assign_90
     ));
-    let fn = (!tempMaybeString : string) in let traceEnv = (HxSys.getEnv ("HXHX_TRACE_STAGE3_STMT_LIST" : string) : string) in let traceAll = (let __string_eq_left_82 = traceEnv in let __string_eq_right_83 = "1" in HxString.equals __string_eq_left_82 __string_eq_right_83) || (let __string_eq_left_84 = traceEnv in let __string_eq_right_85 = "true" in HxString.equals __string_eq_left_84 __string_eq_right_85) || (let __string_eq_left_86 = traceEnv in let __string_eq_right_87 = "yes" in HxString.equals __string_eq_left_86 __string_eq_right_87) in (
-      ignore (if not (traceAll) && (let __string_eq_left_88 = fn in let __string_eq_right_89 = "emitToDir" in not (HxString.equals __string_eq_left_88 __string_eq_right_89)) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+    let fn = (!tempMaybeString : string) in let traceEnv = (HxSys.getEnv ("HXHX_TRACE_STAGE3_STMT_LIST" : string) : string) in let traceAll = (let __string_eq_left_91 = traceEnv in let __string_eq_right_92 = "1" in HxString.equals __string_eq_left_91 __string_eq_right_92) || (let __string_eq_left_93 = traceEnv in let __string_eq_right_94 = "true" in HxString.equals __string_eq_left_93 __string_eq_right_94) || (let __string_eq_left_95 = traceEnv in let __string_eq_right_96 = "yes" in HxString.equals __string_eq_left_95 __string_eq_right_96) in (
+      ignore (if not (traceAll) && (let __string_eq_left_97 = fn in let __string_eq_right_98 = "emitToDir" in not (HxString.equals __string_eq_left_97 __string_eq_right_98)) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
       let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
         ignore (match stmt with
           | HxStmt.SBlock (_p0, _p1, _p2) -> (
             ignore _p0;
             let _g2 = Obj.magic _p1 in (
               ignore _p2;
-              let pos = Obj.magic _g2 in let __assign_90 = Obj.magic (let __anon_91 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_91 "kind" (Obj.repr "SBlock"));
-                ignore (HxAnon.set __anon_91 "pos" (Obj.repr pos));
-                __anon_91
+              let pos = Obj.magic _g2 in let __assign_99 = Obj.magic (let __anon_100 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_100 "kind" (Obj.repr "SBlock"));
+                ignore (HxAnon.set __anon_100 "pos" (Obj.repr pos));
+                __anon_100
               )) in (
-                tempStruct := __assign_90;
-                __assign_90
+                tempStruct := __assign_99;
+                __assign_99
               )
             )
           )
@@ -181,13 +181,13 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
             ignore _p2;
             let _g4 = Obj.magic _p3 in (
               ignore _p4;
-              let pos = Obj.magic _g4 in let __assign_92 = Obj.magic (let __anon_93 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_93 "kind" (Obj.repr "SVar"));
-                ignore (HxAnon.set __anon_93 "pos" (Obj.repr pos));
-                __anon_93
+              let pos = Obj.magic _g4 in let __assign_101 = Obj.magic (let __anon_102 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_102 "kind" (Obj.repr "SVar"));
+                ignore (HxAnon.set __anon_102 "pos" (Obj.repr pos));
+                __anon_102
               )) in (
-                tempStruct := __assign_92;
-                __assign_92
+                tempStruct := __assign_101;
+                __assign_101
               )
             )
           )
@@ -197,13 +197,13 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
             ignore _p2;
             let _g4 = Obj.magic _p3 in (
               ignore _p4;
-              let pos = Obj.magic _g4 in let __assign_94 = Obj.magic (let __anon_95 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_95 "kind" (Obj.repr "SIf"));
-                ignore (HxAnon.set __anon_95 "pos" (Obj.repr pos));
-                __anon_95
+              let pos = Obj.magic _g4 in let __assign_103 = Obj.magic (let __anon_104 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_104 "kind" (Obj.repr "SIf"));
+                ignore (HxAnon.set __anon_104 "pos" (Obj.repr pos));
+                __anon_104
               )) in (
-                tempStruct := __assign_94;
-                __assign_94
+                tempStruct := __assign_103;
+                __assign_103
               )
             )
           )
@@ -211,13 +211,13 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
             ignore _p0;
             ignore _p1;
             ignore _p2;
-            let _g4 = Obj.magic _p3 in let pos = Obj.magic _g4 in let __assign_96 = Obj.magic (let __anon_97 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_97 "kind" (Obj.repr "SForIn"));
-              ignore (HxAnon.set __anon_97 "pos" (Obj.repr pos));
-              __anon_97
+            let _g4 = Obj.magic _p3 in let pos = Obj.magic _g4 in let __assign_105 = Obj.magic (let __anon_106 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_106 "kind" (Obj.repr "SForIn"));
+              ignore (HxAnon.set __anon_106 "pos" (Obj.repr pos));
+              __anon_106
             )) in (
-              tempStruct := __assign_96;
-              __assign_96
+              tempStruct := __assign_105;
+              __assign_105
             )
           )
           | HxStmt.SForKeyValue (_p0, _p1, _p2, _p3, _p4) -> (
@@ -225,37 +225,37 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
             ignore _p1;
             ignore _p2;
             ignore _p3;
-            let _g5 = Obj.magic _p4 in let pos = Obj.magic _g5 in let __assign_98 = Obj.magic (let __anon_99 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_99 "kind" (Obj.repr "SForKeyValue"));
-              ignore (HxAnon.set __anon_99 "pos" (Obj.repr pos));
-              __anon_99
+            let _g5 = Obj.magic _p4 in let pos = Obj.magic _g5 in let __assign_107 = Obj.magic (let __anon_108 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_108 "kind" (Obj.repr "SForKeyValue"));
+              ignore (HxAnon.set __anon_108 "pos" (Obj.repr pos));
+              __anon_108
             )) in (
-              tempStruct := __assign_98;
-              __assign_98
+              tempStruct := __assign_107;
+              __assign_107
             )
           )
           | HxStmt.SWhile (_p0, _p1, _p2) -> (
             ignore _p0;
             ignore _p1;
-            let _g3 = Obj.magic _p2 in let pos = Obj.magic _g3 in let __assign_100 = Obj.magic (let __anon_101 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_101 "kind" (Obj.repr "SWhile"));
-              ignore (HxAnon.set __anon_101 "pos" (Obj.repr pos));
-              __anon_101
+            let _g3 = Obj.magic _p2 in let pos = Obj.magic _g3 in let __assign_109 = Obj.magic (let __anon_110 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_110 "kind" (Obj.repr "SWhile"));
+              ignore (HxAnon.set __anon_110 "pos" (Obj.repr pos));
+              __anon_110
             )) in (
-              tempStruct := __assign_100;
-              __assign_100
+              tempStruct := __assign_109;
+              __assign_109
             )
           )
           | HxStmt.SDoWhile (_p0, _p1, _p2) -> (
             ignore _p0;
             ignore _p1;
-            let _g3 = Obj.magic _p2 in let pos = Obj.magic _g3 in let __assign_102 = Obj.magic (let __anon_103 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_103 "kind" (Obj.repr "SDoWhile"));
-              ignore (HxAnon.set __anon_103 "pos" (Obj.repr pos));
-              __anon_103
+            let _g3 = Obj.magic _p2 in let pos = Obj.magic _g3 in let __assign_111 = Obj.magic (let __anon_112 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_112 "kind" (Obj.repr "SDoWhile"));
+              ignore (HxAnon.set __anon_112 "pos" (Obj.repr pos));
+              __anon_112
             )) in (
-              tempStruct := __assign_102;
-              __assign_102
+              tempStruct := __assign_111;
+              __assign_111
             )
           )
           | HxStmt.SSwitch (_p0, _p1, _p2, _p3, _p4) -> (
@@ -264,13 +264,13 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
             ignore _p2;
             let _g4 = Obj.magic _p3 in (
               ignore _p4;
-              let pos = Obj.magic _g4 in let __assign_104 = Obj.magic (let __anon_105 = HxAnon.create () in (
-                ignore (HxAnon.set __anon_105 "kind" (Obj.repr "SSwitch"));
-                ignore (HxAnon.set __anon_105 "pos" (Obj.repr pos));
-                __anon_105
+              let pos = Obj.magic _g4 in let __assign_113 = Obj.magic (let __anon_114 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_114 "kind" (Obj.repr "SSwitch"));
+                ignore (HxAnon.set __anon_114 "pos" (Obj.repr pos));
+                __anon_114
               )) in (
-                tempStruct := __assign_104;
-                __assign_104
+                tempStruct := __assign_113;
+                __assign_113
               )
             )
           )
@@ -279,82 +279,82 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
             ignore _p1;
             ignore _p2;
             ignore _p3;
-            let _g5 = Obj.magic _p4 in let pos = Obj.magic _g5 in let __assign_106 = Obj.magic (let __anon_107 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_107 "kind" (Obj.repr "SGuardedSwitch"));
-              ignore (HxAnon.set __anon_107 "pos" (Obj.repr pos));
-              __anon_107
+            let _g5 = Obj.magic _p4 in let pos = Obj.magic _g5 in let __assign_115 = Obj.magic (let __anon_116 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_116 "kind" (Obj.repr "SGuardedSwitch"));
+              ignore (HxAnon.set __anon_116 "pos" (Obj.repr pos));
+              __anon_116
             )) in (
-              tempStruct := __assign_106;
-              __assign_106
+              tempStruct := __assign_115;
+              __assign_115
             )
           )
           | HxStmt.STry (_p0, _p1, _p2) -> (
             ignore _p0;
             ignore _p1;
-            let _g3 = Obj.magic _p2 in let pos = Obj.magic _g3 in let __assign_108 = Obj.magic (let __anon_109 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_109 "kind" (Obj.repr "STry"));
-              ignore (HxAnon.set __anon_109 "pos" (Obj.repr pos));
-              __anon_109
+            let _g3 = Obj.magic _p2 in let pos = Obj.magic _g3 in let __assign_117 = Obj.magic (let __anon_118 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_118 "kind" (Obj.repr "STry"));
+              ignore (HxAnon.set __anon_118 "pos" (Obj.repr pos));
+              __anon_118
             )) in (
-              tempStruct := __assign_108;
-              __assign_108
+              tempStruct := __assign_117;
+              __assign_117
             )
           )
-          | HxStmt.SBreak _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in let __assign_110 = Obj.magic (let __anon_111 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_111 "kind" (Obj.repr "SBreak"));
-            ignore (HxAnon.set __anon_111 "pos" (Obj.repr pos));
-            __anon_111
+          | HxStmt.SBreak _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in let __assign_119 = Obj.magic (let __anon_120 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_120 "kind" (Obj.repr "SBreak"));
+            ignore (HxAnon.set __anon_120 "pos" (Obj.repr pos));
+            __anon_120
           )) in (
-            tempStruct := __assign_110;
-            __assign_110
+            tempStruct := __assign_119;
+            __assign_119
           )
-          | HxStmt.SContinue _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in let __assign_112 = Obj.magic (let __anon_113 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_113 "kind" (Obj.repr "SContinue"));
-            ignore (HxAnon.set __anon_113 "pos" (Obj.repr pos));
-            __anon_113
+          | HxStmt.SContinue _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in let __assign_121 = Obj.magic (let __anon_122 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_122 "kind" (Obj.repr "SContinue"));
+            ignore (HxAnon.set __anon_122 "pos" (Obj.repr pos));
+            __anon_122
           )) in (
-            tempStruct := __assign_112;
-            __assign_112
+            tempStruct := __assign_121;
+            __assign_121
           )
           | HxStmt.SThrow (_p0, _p1) -> (
             ignore _p0;
-            let _g2 = Obj.magic _p1 in let pos = Obj.magic _g2 in let __assign_114 = Obj.magic (let __anon_115 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_115 "kind" (Obj.repr "SThrow"));
-              ignore (HxAnon.set __anon_115 "pos" (Obj.repr pos));
-              __anon_115
+            let _g2 = Obj.magic _p1 in let pos = Obj.magic _g2 in let __assign_123 = Obj.magic (let __anon_124 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_124 "kind" (Obj.repr "SThrow"));
+              ignore (HxAnon.set __anon_124 "pos" (Obj.repr pos));
+              __anon_124
             )) in (
-              tempStruct := __assign_114;
-              __assign_114
+              tempStruct := __assign_123;
+              __assign_123
             )
           )
-          | HxStmt.SReturnVoid _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in let __assign_116 = Obj.magic (let __anon_117 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_117 "kind" (Obj.repr "SReturnVoid"));
-            ignore (HxAnon.set __anon_117 "pos" (Obj.repr pos));
-            __anon_117
+          | HxStmt.SReturnVoid _p0 -> let _g = Obj.magic _p0 in let pos = Obj.magic _g in let __assign_125 = Obj.magic (let __anon_126 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_126 "kind" (Obj.repr "SReturnVoid"));
+            ignore (HxAnon.set __anon_126 "pos" (Obj.repr pos));
+            __anon_126
           )) in (
-            tempStruct := __assign_116;
-            __assign_116
+            tempStruct := __assign_125;
+            __assign_125
           )
           | HxStmt.SReturn (_p0, _p1) -> (
             ignore _p0;
-            let _g2 = Obj.magic _p1 in let pos = Obj.magic _g2 in let __assign_118 = Obj.magic (let __anon_119 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_119 "kind" (Obj.repr "SReturn"));
-              ignore (HxAnon.set __anon_119 "pos" (Obj.repr pos));
-              __anon_119
+            let _g2 = Obj.magic _p1 in let pos = Obj.magic _g2 in let __assign_127 = Obj.magic (let __anon_128 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_128 "kind" (Obj.repr "SReturn"));
+              ignore (HxAnon.set __anon_128 "pos" (Obj.repr pos));
+              __anon_128
             )) in (
-              tempStruct := __assign_118;
-              __assign_118
+              tempStruct := __assign_127;
+              __assign_127
             )
           )
           | HxStmt.SExpr (_p0, _p1) -> (
             ignore _p0;
-            let _g2 = Obj.magic _p1 in let pos = Obj.magic _g2 in let __assign_120 = Obj.magic (let __anon_121 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_121 "kind" (Obj.repr "SExpr"));
-              ignore (HxAnon.set __anon_121 "pos" (Obj.repr pos));
-              __anon_121
+            let _g2 = Obj.magic _p1 in let pos = Obj.magic _g2 in let __assign_129 = Obj.magic (let __anon_130 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_130 "kind" (Obj.repr "SExpr"));
+              ignore (HxAnon.set __anon_130 "pos" (Obj.repr pos));
+              __anon_130
             )) in (
-              tempStruct := __assign_120;
-              __assign_120
+              tempStruct := __assign_129;
+              __assign_129
             )
           )
           | HxStmt.STargetScope (_p0, _p1, _p2) -> (
@@ -364,20 +364,20 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
             HxType.hx_throw_typed_rtti (Obj.repr "native target scope is not valid in this source or target phase") ["Dynamic"]
           ));
         let kindAndPos = Obj.magic (!tempStruct) in let pos = Obj.magic (Obj.obj (HxAnon.get kindAndPos "pos")) in let tempNumber = ref (0 : int) in (
-          ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_122 = 0 in (
-            tempNumber := __assign_122;
-            __assign_122
-          ) else let __assign_123 = HxPos.getLine (Obj.magic pos) () in (
-            tempNumber := __assign_123;
-            __assign_123
+          ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_131 = 0 in (
+            tempNumber := __assign_131;
+            __assign_131
+          ) else let __assign_132 = HxPos.getLine (Obj.magic pos) () in (
+            tempNumber := __assign_132;
+            __assign_132
           ));
           let line = !tempNumber in let tempNumber1 = ref (0 : int) in (
-            ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_124 = 0 in (
-              tempNumber1 := __assign_124;
-              __assign_124
-            ) else let __assign_125 = HxPos.getColumn (Obj.magic pos) () in (
-              tempNumber1 := __assign_125;
-              __assign_125
+            ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_133 = 0 in (
+              tempNumber1 := __assign_133;
+              __assign_133
+            ) else let __assign_134 = HxPos.getColumn (Obj.magic pos) () in (
+              tempNumber1 := __assign_134;
+              __assign_134
             ));
             let col = !tempNumber1 in let tempString = ref (HxString.hx_null_string : string) in (
               ignore (match stmt with
@@ -385,16 +385,16 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
                   ignore _p1;
                   ignore _p2;
                   let stmts = Obj.magic _g in let tempString1 = ref (HxString.hx_null_string : string) in (
-                    ignore (if stmts == Obj.magic (HxRuntime.hx_null) then let __assign_127 = ("0" : string) in (
-                      tempString1 := __assign_127;
-                      __assign_127
-                    ) else let __assign_128 = (string_of_int (HxArray.length stmts) : string) in (
-                      tempString1 := __assign_128;
-                      __assign_128
+                    ignore (if stmts == Obj.magic (HxRuntime.hx_null) then let __assign_136 = ("0" : string) in (
+                      tempString1 := __assign_136;
+                      __assign_136
+                    ) else let __assign_137 = (string_of_int (HxArray.length stmts) : string) in (
+                      tempString1 := __assign_137;
+                      __assign_137
                     ));
-                    let __assign_129 = ":stmts=" ^ HxString.toStdString (!tempString1) in (
-                      tempString := __assign_129;
-                      __assign_129
+                    let __assign_138 = ":stmts=" ^ HxString.toStdString (!tempString1) in (
+                      tempString := __assign_138;
+                      __assign_138
                     )
                   )
                 )
@@ -403,24 +403,24 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
                   let _g4 = Obj.magic _p4 in let name = (_g : string) in let typeHint = (_g1 : string) in (
                     ignore _g2;
                     let metadata = Obj.magic _g4 in let tempString2 = ref (HxString.hx_null_string : string) in (
-                      ignore (if typeHint == HxString.hx_null_string then let __assign_130 = ("" : string) in (
-                        tempString2 := __assign_130;
-                        __assign_130
-                      ) else let __assign_131 = (typeHint : string) in (
-                        tempString2 := __assign_131;
-                        __assign_131
+                      ignore (if typeHint == HxString.hx_null_string then let __assign_139 = ("" : string) in (
+                        tempString2 := __assign_139;
+                        __assign_139
+                      ) else let __assign_140 = (typeHint : string) in (
+                        tempString2 := __assign_140;
+                        __assign_140
                       ));
                       let tempString3 = ref (HxString.hx_null_string : string) in (
-                        ignore (if metadata == Obj.magic (HxRuntime.hx_null) then let __assign_132 = ("" : string) in (
-                          tempString3 := __assign_132;
-                          __assign_132
-                        ) else let __assign_133 = (HxArray.join metadata "|" (fun x -> Std.string (Obj.repr x)) : string) in (
-                          tempString3 := __assign_133;
-                          __assign_133
+                        ignore (if metadata == Obj.magic (HxRuntime.hx_null) then let __assign_141 = ("" : string) in (
+                          tempString3 := __assign_141;
+                          __assign_141
+                        ) else let __assign_142 = (HxArray.join metadata "|" (HxString.toStdString) : string) in (
+                          tempString3 := __assign_142;
+                          __assign_142
                         ));
-                        let __assign_134 = ((((":name=" ^ HxString.toStdString name) ^ ":type=") ^ HxString.toStdString (!tempString2)) ^ ":metadata=") ^ HxString.toStdString (!tempString3) in (
-                          tempString := __assign_134;
-                          __assign_134
+                        let __assign_143 = ((((":name=" ^ HxString.toStdString name) ^ ":type=") ^ HxString.toStdString (!tempString2)) ^ ":metadata=") ^ HxString.toStdString (!tempString3) in (
+                          tempString := __assign_143;
+                          __assign_143
                         )
                       )
                     )
@@ -432,16 +432,16 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
                   ignore _g;
                   ignore _g1;
                   let elseBranch = _g2 in let tempString4 = ref (HxString.hx_null_string : string) in (
-                    ignore (if elseBranch == Obj.magic (HxRuntime.hx_null) then let __assign_135 = "0" in (
-                      tempString4 := __assign_135;
-                      __assign_135
-                    ) else let __assign_136 = "1" in (
-                      tempString4 := __assign_136;
-                      __assign_136
+                    ignore (if elseBranch == Obj.magic (HxRuntime.hx_null) then let __assign_144 = "0" in (
+                      tempString4 := __assign_144;
+                      __assign_144
+                    ) else let __assign_145 = "1" in (
+                      tempString4 := __assign_145;
+                      __assign_145
                     ));
-                    let __assign_137 = ":hasElse=" ^ HxString.toStdString (!tempString4) in (
-                      tempString := __assign_137;
-                      __assign_137
+                    let __assign_146 = ":hasElse=" ^ HxString.toStdString (!tempString4) in (
+                      tempString := __assign_146;
+                      __assign_146
                     )
                   )
                 )
@@ -450,9 +450,9 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
                   let name = (_g : string) in (
                     ignore _g1;
                     ignore _g2;
-                    let __assign_138 = ":name=" ^ HxString.toStdString name in (
-                      tempString := __assign_138;
-                      __assign_138
+                    let __assign_147 = ":name=" ^ HxString.toStdString name in (
+                      tempString := __assign_147;
+                      __assign_147
                     )
                   )
                 )
@@ -461,9 +461,9 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
                   let keyName = (_g : string) in let valueName = (_g1 : string) in (
                     ignore _g2;
                     ignore _g3;
-                    let __assign_139 = ((":key=" ^ HxString.toStdString keyName) ^ ":value=") ^ HxString.toStdString valueName in (
-                      tempString := __assign_139;
-                      __assign_139
+                    let __assign_148 = ((":key=" ^ HxString.toStdString keyName) ^ ":value=") ^ HxString.toStdString valueName in (
+                      tempString := __assign_148;
+                      __assign_148
                     )
                   )
                 )
@@ -472,33 +472,33 @@ let traceStage3StmtList = fun phase functionName idx total stmt -> ignore (try i
                   ignore _p4;
                   ignore _g;
                   let patterns = Obj.magic _g1 in let bodies = Obj.magic _g2 in let tempString5 = ref (HxString.hx_null_string : string) in (
-                    ignore (if patterns == Obj.magic (HxRuntime.hx_null) then let __assign_140 = ("0" : string) in (
-                      tempString5 := __assign_140;
-                      __assign_140
-                    ) else let __assign_141 = (string_of_int (HxArray.length patterns) : string) in (
-                      tempString5 := __assign_141;
-                      __assign_141
+                    ignore (if patterns == Obj.magic (HxRuntime.hx_null) then let __assign_149 = ("0" : string) in (
+                      tempString5 := __assign_149;
+                      __assign_149
+                    ) else let __assign_150 = (string_of_int (HxArray.length patterns) : string) in (
+                      tempString5 := __assign_150;
+                      __assign_150
                     ));
                     let tempString6 = ref (HxString.hx_null_string : string) in (
-                      ignore (if bodies == Obj.magic (HxRuntime.hx_null) then let __assign_142 = ("0" : string) in (
-                        tempString6 := __assign_142;
-                        __assign_142
-                      ) else let __assign_143 = (string_of_int (HxArray.length bodies) : string) in (
-                        tempString6 := __assign_143;
-                        __assign_143
+                      ignore (if bodies == Obj.magic (HxRuntime.hx_null) then let __assign_151 = ("0" : string) in (
+                        tempString6 := __assign_151;
+                        __assign_151
+                      ) else let __assign_152 = (string_of_int (HxArray.length bodies) : string) in (
+                        tempString6 := __assign_152;
+                        __assign_152
                       ));
-                      let __assign_144 = ((":patterns=" ^ HxString.toStdString (!tempString5)) ^ ":bodies=") ^ HxString.toStdString (!tempString6) in (
-                        tempString := __assign_144;
-                        __assign_144
+                      let __assign_153 = ((":patterns=" ^ HxString.toStdString (!tempString5)) ^ ":bodies=") ^ HxString.toStdString (!tempString6) in (
+                        tempString := __assign_153;
+                        __assign_153
                       )
                     )
                   )
                 )
-                | _ -> let __assign_126 = "" in (
-                  tempString := __assign_126;
-                  __assign_126
+                | _ -> let __assign_135 = "" in (
+                  tempString := __assign_135;
+                  __assign_135
                 ));
-              let detail = !tempString in let __call_arg_0_145 = let __string_part_146 = "stmt_list_" in let __string_part_147 = HxString.toStdString phase in let __string_part_148 = ":" in let __string_part_149 = HxString.toStdString fn in let __string_part_150 = ":" in let __string_part_151 = string_of_int idx in let __string_part_152 = "/" in let __string_part_153 = string_of_int total in let __string_part_154 = ":" in let __string_part_155 = HxString.toStdString (Obj.obj (HxAnon.get kindAndPos "kind")) in let __string_part_156 = ":line=" in let __string_part_157 = string_of_int line in let __string_part_158 = ":col=" in let __string_part_159 = string_of_int col in let __string_part_160 = HxString.toStdString detail in (((((((((((((__string_part_146 ^ __string_part_147) ^ __string_part_148) ^ __string_part_149) ^ __string_part_150) ^ __string_part_151) ^ __string_part_152) ^ __string_part_153) ^ __string_part_154) ^ __string_part_155) ^ __string_part_156) ^ __string_part_157) ^ __string_part_158) ^ __string_part_159) ^ __string_part_160 in traceStage3Phase __call_arg_0_145
+              let detail = !tempString in let __call_arg_0_154 = let __string_part_155 = "stmt_list_" in let __string_part_156 = HxString.toStdString phase in let __string_part_157 = ":" in let __string_part_158 = HxString.toStdString fn in let __string_part_159 = ":" in let __string_part_160 = string_of_int idx in let __string_part_161 = "/" in let __string_part_162 = string_of_int total in let __string_part_163 = ":" in let __string_part_164 = HxString.toStdString (Obj.obj (HxAnon.get kindAndPos "kind")) in let __string_part_165 = ":line=" in let __string_part_166 = string_of_int line in let __string_part_167 = ":col=" in let __string_part_168 = string_of_int col in let __string_part_169 = HxString.toStdString detail in (((((((((((((__string_part_155 ^ __string_part_156) ^ __string_part_157) ^ __string_part_158) ^ __string_part_159) ^ __string_part_160) ^ __string_part_161) ^ __string_part_162) ^ __string_part_163) ^ __string_part_164) ^ __string_part_165) ^ __string_part_166) ^ __string_part_167) ^ __string_part_168) ^ __string_part_169 in traceStage3Phase __call_arg_0_154
             )
           )
         )

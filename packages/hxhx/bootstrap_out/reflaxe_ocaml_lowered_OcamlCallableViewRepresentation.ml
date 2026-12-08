@@ -35,7 +35,7 @@ let rec valueType = fun shape allowVoid -> (try let tempResult = ref (Obj.magic 
           ignore (index := __new_31);
           __old_30
         )) > 0))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-        let argument = valueType (Obj.magic (let __array_read_receiver_32 = arguments in let __array_read_index_33 = !index in HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33)) false in (
+        let argument = valueType (Obj.magic (let __array_read_receiver_32 = arguments in let __array_read_index_33 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33))))) false in (
           ignore (if argument == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
           let __assign_34 = Obj.magic (Obj.repr (let __enum_arg_35 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" argument) in let __enum_arg_36 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.magic (!invocation))) in Reflaxe_ocaml_ast_OcamlTypeExpr.TArrow (Stdlib.Sys.opaque_identity __enum_arg_35, __enum_arg_36))) in (
             invocation := __assign_34;
@@ -84,12 +84,12 @@ let rec copyShape = fun shape -> let tempResult = ref (Obj.magic (HxRuntime.hx_n
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (__enum_param_43, _) -> __enum_param_43
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match shape with
     | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, __enum_param_44) -> __enum_param_44
-    | _ -> failwith "Unexpected enum parameter") in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_45 = Obj.magic (let __enum_arg_48 = Obj.magic (let __array_receiver_46 = Obj.magic arguments in let __array_arg_0_47 = copyShape in HxArray.map __array_receiver_46 __array_arg_0_47) in let __enum_arg_49 = Obj.magic (copyShape (Obj.magic result)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (Stdlib.Sys.opaque_identity __enum_arg_48, __enum_arg_49)) in (
+    | _ -> failwith "Unexpected enum parameter") in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_45 = Obj.magic (let __enum_arg_51 = Obj.magic (let __array_receiver_46 = Obj.magic arguments in let __array_arg_0_47 = copyShape in HxArray.map __array_receiver_46 (fun __arr_map_x_48 -> let __arr_map_arg_49 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_x_48)) in let __arr_map_res_50 = __array_arg_0_47 __arr_map_arg_49 in Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_res_50)))) in let __enum_arg_52 = Obj.magic (copyShape (Obj.magic result)) in Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (Stdlib.Sys.opaque_identity __enum_arg_51, __enum_arg_52)) in (
     tempResult := __assign_45;
     __assign_45
-  ) else let __assign_50 = Obj.magic shape in (
-    tempResult := __assign_50;
-    __assign_50
+  ) else let __assign_53 = Obj.magic shape in (
+    tempResult := __assign_53;
+    __assign_53
   ));
   !tempResult
 )
@@ -133,7 +133,7 @@ let describe = fun shape -> (
           __represented_array_5
         )
       )
-    )) "\n" (fun x -> x) in Haxe_crypto_Sha256.encode __call_arg_0_4) in __string_part_9 ^ __string_part_10)));
+    )) "\n" (HxString.toStdString) in Haxe_crypto_Sha256.encode __call_arg_0_4) in __string_part_9 ^ __string_part_10)));
     __anon_3
   )
 )

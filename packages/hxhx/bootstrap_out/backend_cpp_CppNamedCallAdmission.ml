@@ -22,7 +22,7 @@ let rec expression = fun value -> ignore (try ignore ((
             ignore (_g1 := __new_48);
             __new_48
           ));
-          let __array_receiver_49 = Obj.magic _g in let __array_arg_0_50 = Obj.magic (TyCallAlignment.Value) in HxArray.push __array_receiver_49 __array_arg_0_50
+          let __array_receiver_49 = Obj.magic _g in let __array_arg_0_50 = Obj.magic (HxEnum.box_if_needed "TyCallOperandKind" (Obj.repr (Obj.magic (TyCallAlignment.Value)))) in HxArray.push __array_receiver_49 __array_arg_0_50
         )) done);
         let tempArray2 = Obj.magic _g in let _g = Obj.magic (TyCallValidation.validate (Obj.magic signature) (Obj.magic operands) (Obj.magic tempArray2) (Obj.magic (TyAssignmentCompatibility.Unchecked))) in match _g with
           | TyCallAlignment.Aligned _p0 -> let _g2 = Obj.magic _p0 in let selected = Obj.magic _g2 in let __assign_51 = Obj.magic selected in (
@@ -42,7 +42,7 @@ let rec expression = fun value -> ignore (try ignore ((
         let _g = ref 0 in let _g1 = HxArray.length slots in while !_g < _g1 do ignore (let index = let __old_54 = !_g in let __new_55 = HxInt.add __old_54 1 in (
           ignore (_g := __new_55);
           __old_54
-        ) in let _g2 = Obj.magic (let __array_read_receiver_56 = slots in let __array_read_index_57 = index in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57) in if (match _g2 with
+        ) in let _g2 = Obj.magic (let __array_read_receiver_56 = slots in let __array_read_index_57 = index in Obj.obj (HxEnum.unbox_or_obj "TyCallArgumentSlot" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57)))) in if (match _g2 with
           | TyCallArgumentSlot.Omitted -> 0
           | TyCallArgumentSlot.Supplied _ -> 1
           | TyCallArgumentSlot.RestElements _ -> 2

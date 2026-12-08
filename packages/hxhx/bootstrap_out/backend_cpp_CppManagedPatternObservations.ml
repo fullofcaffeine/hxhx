@@ -55,7 +55,7 @@ let stored = fun self (hx_type__local : TyType.t) -> let tempTyType = ref (Obj.m
   )
 )
 
-let selection = fun self (pattern : HxSwitchPattern.hxswitchpattern) -> let selected = Obj.magic ((Obj.magic self : t).named (Obj.magic pattern)) in (
+let selection = fun self (pattern : HxSwitchPattern.hxswitchpattern) -> let selected = Obj.magic (let __typed_function_10 = (Obj.magic self : t).named in let __typed_argument_11 = Obj.magic pattern in (let __callable_raw_12 = Obj.repr __typed_function_10 in if Obj.is_block __callable_raw_12 && (Obj.tag __callable_raw_12 = Obj.closure_tag || Obj.tag __callable_raw_12 = Obj.infix_tag) then __typed_function_10 else invalid_arg "Cannot call null") __typed_argument_11) in (
   ignore (if selected == Obj.magic (HxRuntime.hx_null) || (Obj.magic self : t).enums == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed guarded enum requires its exact named pattern and program descriptor") ["Dynamic"] else ());
   selected
 )
@@ -65,40 +65,40 @@ let rec hx_type = fun self (column : int) -> (try (
   let this1 = (Obj.magic self : t).types in let tempMaybeTyType = Obj.magic (HxMap.get_int this1 column) in let previous = Obj.magic tempMaybeTyType in (
     ignore (if previous != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr previous)) else ());
     let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (let _g = Obj.magic (let __array_read_receiver_10 = (Obj.magic self : t).columns in let __array_read_index_11 = column in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11) in match _g with
-        | TypedGuardedPatternPlan.Input -> let __assign_12 = Obj.magic ((Obj.magic self : t).input) in (
-          tempTyType := __assign_12;
-          __assign_12
+      ignore (let _g = Obj.magic (let __array_read_receiver_13 = (Obj.magic self : t).columns in let __array_read_index_14 = column in Obj.obj (HxEnum.unbox_or_obj "GuardedPatternRead" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14)))) in match _g with
+        | TypedGuardedPatternPlan.Input -> let __assign_15 = Obj.magic ((Obj.magic self : t).input) in (
+          tempTyType := __assign_15;
+          __assign_15
         )
         | TypedGuardedPatternPlan.ArrayItem (_p0, _p1) -> let _g1 = _p0 in (
           ignore _p1;
-          let parent = _g1 in let __assign_13 = Obj.magic (Backend_cpp_CppManagedArrayRead.elementType (Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent)))) (Obj.magic (TyType.fromHintText ("Int" : string)))) in (
-            tempTyType := __assign_13;
-            __assign_13
+          let parent = _g1 in let __assign_16 = Obj.magic (Backend_cpp_CppManagedArrayRead.elementType (Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent)))) (Obj.magic (TyType.fromHintText ("Int" : string)))) in (
+            tempTyType := __assign_16;
+            __assign_16
           )
         )
-        | TypedGuardedPatternPlan.ObjectField (_p0, _p1) -> let _g1 = _p0 in let _g2 = (_p1 : string) in let parent = _g1 in let name = (_g2 : string) in let __assign_14 = Obj.magic (fieldType (Obj.magic self) parent (name : string)) in (
-          tempTyType := __assign_14;
-          __assign_14
+        | TypedGuardedPatternPlan.ObjectField (_p0, _p1) -> let _g1 = _p0 in let _g2 = (_p1 : string) in let parent = _g1 in let name = (_g2 : string) in let __assign_17 = Obj.magic (fieldType (Obj.magic self) parent (name : string)) in (
+          tempTyType := __assign_17;
+          __assign_17
         )
-        | TypedGuardedPatternPlan.EnumArgument (_p0, _p1, _p2) -> let _g1 = _p0 in let _g2 = Obj.magic _p1 in let _g3 = _p2 in let parent = _g1 in let pattern = Obj.magic _g2 in let index = _g3 in let exact = Obj.magic (selection (Obj.magic self) (Obj.magic pattern)) in let __assign_15 = Obj.magic (Backend_cpp_CppManagedEnumDescriptors.patternPayload (Obj.magic ((Obj.magic self : t).enums)) (Obj.magic exact) (Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent)))) index) in (
-          tempTyType := __assign_15;
-          __assign_15
+        | TypedGuardedPatternPlan.EnumArgument (_p0, _p1, _p2) -> let _g1 = _p0 in let _g2 = Obj.magic _p1 in let _g3 = _p2 in let parent = _g1 in let pattern = Obj.magic _g2 in let index = _g3 in let exact = Obj.magic (selection (Obj.magic self) (Obj.magic pattern)) in let __assign_18 = Obj.magic (Backend_cpp_CppManagedEnumDescriptors.patternPayload (Obj.magic ((Obj.magic self : t).enums)) (Obj.magic exact) (Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent)))) index) in (
+          tempTyType := __assign_18;
+          __assign_18
         ));
       let selected = Obj.magic (!tempTyType) in (
         ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic selected));
         let this1 = (Obj.magic self : t).types in (
-          ignore (HxMap.set_int this1 column selected);
+          ignore (HxMap.set_int this1 column (Obj.magic selected));
           selected
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_16 -> (Obj.obj __ret_16 : TyType.t) : TyType.t)
-and fieldType = fun self (parent : int) (name : string) -> let owner = Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent))) in let index = let __array_receiver_17 = Obj.magic (TyType.getAnonymousFieldNames (Obj.magic owner) ()) in let __array_arg_0_18 = (name : string) in HxArray.indexOf_default __array_receiver_17 __array_arg_0_18 in (
+  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : TyType.t) : TyType.t)
+and fieldType = fun self (parent : int) (name : string) -> let owner = Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent))) in let index = let __array_receiver_20 = Obj.magic (TyType.getAnonymousFieldNames (Obj.magic owner) ()) in let __array_arg_0_21 = (name : string) in HxArray.indexOf_default __array_receiver_20 __array_arg_0_21 in (
   ignore (if not (TyType.isAnonymous (Obj.magic owner) ()) || index < 0 then HxType.hx_throw_typed_rtti (Obj.repr "managed guarded field requires an exact anonymous field type") ["Dynamic"] else ());
-  let __array_read_receiver_19 = TyType.getAnonymousFieldTypes (Obj.magic owner) () in let __array_read_index_20 = index in HxArray.get (Obj.magic __array_read_receiver_19) __array_read_index_20
+  let __array_read_receiver_22 = TyType.getAnonymousFieldTypes (Obj.magic owner) () in let __array_read_index_23 = index in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23
 )
 
 let payload = fun (value : string) (name : string) -> (((HxString.toStdString value ^ ".asManaged().as<hxhx::managed::") ^ HxString.toStdString name) ^ ">()" : string)
@@ -108,23 +108,23 @@ let read = fun self (read__local : TypedGuardedPatternPlan.guardedpatternread) (
     | TypedGuardedPatternPlan.Input -> HxType.hx_throw_typed_rtti (Obj.repr "managed guarded switch cannot read its source twice") ["Dynamic"]
     | TypedGuardedPatternPlan.ArrayItem (_p0, _p1) -> let _g = _p0 in let _g1 = _p1 in let parent = _g in let index = _g1 in (
       ignore (Backend_cpp_CppManagedArrayRead.elementType (Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent)))) (Obj.magic (TyType.fromHintText ("Int" : string))));
-      let __assign_63 = let __string_part_70 = HxString.toStdString (let __call_arg_0_64 = let __string_part_67 = HxString.toStdString (let __call_callee_65 = value in let __call_arg_0_66 = parent in __call_callee_65 __call_arg_0_66) in let __string_part_68 = ".get()" in __string_part_67 ^ __string_part_68 in let __call_arg_1_69 = "ArrayPayload" in payload __call_arg_0_64 __call_arg_1_69) in let __string_part_71 = "->read(" in let __string_part_72 = string_of_int index in let __string_part_73 = ")" in ((__string_part_70 ^ __string_part_71) ^ __string_part_72) ^ __string_part_73 in (
-        tempResult := __assign_63;
-        __assign_63
+      let __assign_66 = let __string_part_74 = HxString.toStdString (let __call_arg_0_67 = let __string_part_71 = HxString.toStdString (let __call_callee_68 = value in let __call_arg_0_70 = parent in (let __callable_raw_69 = Obj.repr __call_callee_68 in if Obj.is_block __callable_raw_69 && (Obj.tag __callable_raw_69 = Obj.closure_tag || Obj.tag __callable_raw_69 = Obj.infix_tag) then __call_callee_68 else invalid_arg "Cannot call null") __call_arg_0_70) in let __string_part_72 = ".get()" in __string_part_71 ^ __string_part_72 in let __call_arg_1_73 = "ArrayPayload" in payload __call_arg_0_67 __call_arg_1_73) in let __string_part_75 = "->read(" in let __string_part_76 = string_of_int index in let __string_part_77 = ")" in ((__string_part_74 ^ __string_part_75) ^ __string_part_76) ^ __string_part_77 in (
+        tempResult := __assign_66;
+        __assign_66
       )
     )
     | TypedGuardedPatternPlan.ObjectField (_p0, _p1) -> let _g = _p0 in let _g1 = (_p1 : string) in let parent = _g in let name = (_g1 : string) in (
       ignore (fieldType (Obj.magic self) parent (name : string));
-      let record = let __call_arg_0_74 = let __string_part_77 = HxString.toStdString (let __call_callee_75 = value in let __call_arg_0_76 = parent in __call_callee_75 __call_arg_0_76) in let __string_part_78 = ".get()" in __string_part_77 ^ __string_part_78 in let __call_arg_1_79 = "RecordPayload" in payload __call_arg_0_74 __call_arg_1_79 in let field = (Backend_cpp_CppManagedText.literal (name : string) : string) in let __assign_80 = ((((((("(" ^ HxString.toStdString record) ^ "->contains(") ^ HxString.toStdString field) ^ ") ? ") ^ HxString.toStdString record) ^ "->read(") ^ HxString.toStdString field) ^ ") : hxhx::managed::Value{})" in (
-        tempResult := __assign_80;
-        __assign_80
+      let record = let __call_arg_0_78 = let __string_part_82 = HxString.toStdString (let __call_callee_79 = value in let __call_arg_0_81 = parent in (let __callable_raw_80 = Obj.repr __call_callee_79 in if Obj.is_block __callable_raw_80 && (Obj.tag __callable_raw_80 = Obj.closure_tag || Obj.tag __callable_raw_80 = Obj.infix_tag) then __call_callee_79 else invalid_arg "Cannot call null") __call_arg_0_81) in let __string_part_83 = ".get()" in __string_part_82 ^ __string_part_83 in let __call_arg_1_84 = "RecordPayload" in payload __call_arg_0_78 __call_arg_1_84 in let field = (Backend_cpp_CppManagedText.literal (name : string) : string) in let __assign_85 = ((((((("(" ^ HxString.toStdString record) ^ "->contains(") ^ HxString.toStdString field) ^ ") ? ") ^ HxString.toStdString record) ^ "->read(") ^ HxString.toStdString field) ^ ") : hxhx::managed::Value{})" in (
+        tempResult := __assign_85;
+        __assign_85
       )
     )
     | TypedGuardedPatternPlan.EnumArgument (_p0, _p1, _p2) -> let _g = _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let parent = _g in let pattern = Obj.magic _g1 in let index = _g2 in let exact = Obj.magic (selection (Obj.magic self) (Obj.magic pattern)) in (
       ignore (Backend_cpp_CppManagedEnumDescriptors.patternPayload (Obj.magic ((Obj.magic self : t).enums)) (Obj.magic exact) (Obj.magic (stored (Obj.magic self) (Obj.magic (hx_type (Obj.magic self) parent)))) index);
-      let __assign_81 = let __string_part_88 = HxString.toStdString (let __call_arg_0_82 = let __string_part_85 = HxString.toStdString (let __call_callee_83 = value in let __call_arg_0_84 = parent in __call_callee_83 __call_arg_0_84) in let __string_part_86 = ".get()" in __string_part_85 ^ __string_part_86 in let __call_arg_1_87 = "EnumPayload" in payload __call_arg_0_82 __call_arg_1_87) in let __string_part_89 = "->read(" in let __string_part_90 = string_of_int index in let __string_part_91 = ")" in ((__string_part_88 ^ __string_part_89) ^ __string_part_90) ^ __string_part_91 in (
-        tempResult := __assign_81;
-        __assign_81
+      let __assign_86 = let __string_part_94 = HxString.toStdString (let __call_arg_0_87 = let __string_part_91 = HxString.toStdString (let __call_callee_88 = value in let __call_arg_0_90 = parent in (let __callable_raw_89 = Obj.repr __call_callee_88 in if Obj.is_block __callable_raw_89 && (Obj.tag __callable_raw_89 = Obj.closure_tag || Obj.tag __callable_raw_89 = Obj.infix_tag) then __call_callee_88 else invalid_arg "Cannot call null") __call_arg_0_90) in let __string_part_92 = ".get()" in __string_part_91 ^ __string_part_92 in let __call_arg_1_93 = "EnumPayload" in payload __call_arg_0_87 __call_arg_1_93) in let __string_part_95 = "->read(" in let __string_part_96 = string_of_int index in let __string_part_97 = ")" in ((__string_part_94 ^ __string_part_95) ^ __string_part_96) ^ __string_part_97 in (
+        tempResult := __assign_86;
+        __assign_86
       )
     ));
   !tempResult
@@ -134,35 +134,35 @@ let layout = fun (value : string) (name : string) -> (((((HxString.toStdString v
 
 let test = fun self (root : string) (test__local : TypedGuardedPatternPlan.guardedpatterntest) -> let value = HxString.toStdString root ^ ".get()" in let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match test__local with
-    | TypedGuardedPatternPlan.IsNull -> let __assign_21 = HxString.toStdString value ^ ".kind() == hxhx::managed::ValueKind::Null" in (
-      tempResult := __assign_21;
-      __assign_21
+    | TypedGuardedPatternPlan.IsNull -> let __assign_24 = HxString.toStdString value ^ ".kind() == hxhx::managed::ValueKind::Null" in (
+      tempResult := __assign_24;
+      __assign_24
     )
-    | TypedGuardedPatternPlan.IsBool _p0 -> let _g = _p0 in let literal = _g in let __assign_22 = let __string_part_23 = HxString.toStdString value in let __string_part_24 = ".kind() == hxhx::managed::ValueKind::Boolean && " in let __string_part_25 = HxString.toStdString value in let __string_part_26 = ".asBoolean() == " in let __string_part_27 = HxString.toStdString (string_of_bool literal) in (((__string_part_23 ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27 in (
-      tempResult := __assign_22;
-      __assign_22
+    | TypedGuardedPatternPlan.IsBool _p0 -> let _g = _p0 in let literal = _g in let __assign_25 = let __string_part_26 = HxString.toStdString value in let __string_part_27 = ".kind() == hxhx::managed::ValueKind::Boolean && " in let __string_part_28 = HxString.toStdString value in let __string_part_29 = ".asBoolean() == " in let __string_part_30 = HxString.toStdString (string_of_bool literal) in (((__string_part_26 ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30 in (
+      tempResult := __assign_25;
+      __assign_25
     )
-    | TypedGuardedPatternPlan.IsInt _p0 -> let _g = _p0 in let literal = _g in let __assign_28 = ((((HxString.toStdString value ^ ".kind() == hxhx::managed::ValueKind::Integer && ") ^ HxString.toStdString value) ^ ".asInteger() == static_cast<std::int32_t>(") ^ string_of_int literal) ^ "LL)" in (
-      tempResult := __assign_28;
-      __assign_28
+    | TypedGuardedPatternPlan.IsInt _p0 -> let _g = _p0 in let literal = _g in let __assign_31 = ((((HxString.toStdString value ^ ".kind() == hxhx::managed::ValueKind::Integer && ") ^ HxString.toStdString value) ^ ".asInteger() == static_cast<std::int32_t>(") ^ string_of_int literal) ^ "LL)" in (
+      tempResult := __assign_31;
+      __assign_31
     )
     | TypedGuardedPatternPlan.IsFloat _p0 -> (
       ignore _p0;
       HxType.hx_throw_typed_rtti (Obj.repr "managed guarded switch does not support Float constant patterns yet (Bead haxe_ocaml-0ep0d)") ["Dynamic"]
     )
-    | TypedGuardedPatternPlan.IsString _p0 -> let _g = (_p0 : string) in let literal = (_g : string) in let __assign_29 = let __string_part_30 = HxString.toStdString value in let __string_part_31 = ".kind() == hxhx::managed::ValueKind::String && " in let __string_part_32 = HxString.toStdString value in let __string_part_33 = ".asString() == " in let __string_part_34 = HxString.toStdString (Backend_cpp_CppManagedText.literal (literal : string)) in (((__string_part_30 ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34 in (
-      tempResult := __assign_29;
-      __assign_29
+    | TypedGuardedPatternPlan.IsString _p0 -> let _g = (_p0 : string) in let literal = (_g : string) in let __assign_32 = let __string_part_33 = HxString.toStdString value in let __string_part_34 = ".kind() == hxhx::managed::ValueKind::String && " in let __string_part_35 = HxString.toStdString value in let __string_part_36 = ".asString() == " in let __string_part_37 = HxString.toStdString (Backend_cpp_CppManagedText.literal (literal : string)) in (((__string_part_33 ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37 in (
+      tempResult := __assign_32;
+      __assign_32
     )
-    | TypedGuardedPatternPlan.ArrayLength _p0 -> let _g = _p0 in let length = _g in let __assign_35 = let __string_part_40 = HxString.toStdString (let __call_arg_0_36 = value in let __call_arg_1_37 = "ArrayPayload" in layout __call_arg_0_36 __call_arg_1_37) in let __string_part_41 = " && " in let __string_part_42 = HxString.toStdString (let __call_arg_0_38 = value in let __call_arg_1_39 = "ArrayPayload" in payload __call_arg_0_38 __call_arg_1_39) in let __string_part_43 = "->size() == " in let __string_part_44 = string_of_int length in (((__string_part_40 ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44 in (
-      tempResult := __assign_35;
-      __assign_35
+    | TypedGuardedPatternPlan.ArrayLength _p0 -> let _g = _p0 in let length = _g in let __assign_38 = let __string_part_43 = HxString.toStdString (let __call_arg_0_39 = value in let __call_arg_1_40 = "ArrayPayload" in layout __call_arg_0_39 __call_arg_1_40) in let __string_part_44 = " && " in let __string_part_45 = HxString.toStdString (let __call_arg_0_41 = value in let __call_arg_1_42 = "ArrayPayload" in payload __call_arg_0_41 __call_arg_1_42) in let __string_part_46 = "->size() == " in let __string_part_47 = string_of_int length in (((__string_part_43 ^ __string_part_44) ^ __string_part_45) ^ __string_part_46) ^ __string_part_47 in (
+      tempResult := __assign_38;
+      __assign_38
     )
     | TypedGuardedPatternPlan.EnumConstructor (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let pattern = Obj.magic _g in let selected = Obj.magic _g1 in let exact = Obj.magic (selection (Obj.magic self) (Obj.magic pattern)) in (
-      ignore (if let __string_eq_left_45 = TypedNamedPattern.getSemanticKey (Obj.magic selected) () in let __string_eq_right_46 = TypedNamedPattern.getSemanticKey (Obj.magic exact) () in not (HxString.equals __string_eq_left_45 __string_eq_right_46) then HxType.hx_throw_typed_rtti (Obj.repr "managed guarded pattern differs from its exact constructor selection") ["Dynamic"] else ());
-      let target = Backend_cpp_CppManagedEnumDescriptors.patternTarget (Obj.magic ((Obj.magic self : t).enums)) (Obj.magic exact) in let __assign_47 = let __string_part_54 = HxString.toStdString (let __call_arg_0_48 = value in let __call_arg_1_49 = "EnumPayload" in layout __call_arg_0_48 __call_arg_1_49) in let __string_part_55 = " && &" in let __string_part_56 = HxString.toStdString (let __call_arg_0_50 = value in let __call_arg_1_51 = "EnumPayload" in payload __call_arg_0_50 __call_arg_1_51) in let __string_part_57 = "->descriptor() == &" in let __string_part_58 = HxString.toStdString (Obj.obj (HxAnon.get target "symbol")) in let __string_part_59 = " && " in let __string_part_60 = HxString.toStdString (let __call_arg_0_52 = value in let __call_arg_1_53 = "EnumPayload" in payload __call_arg_0_52 __call_arg_1_53) in let __string_part_61 = "->constructorIndex() == " in let __string_part_62 = string_of_int (Obj.obj (HxAnon.get target "index")) in (((((((__string_part_54 ^ __string_part_55) ^ __string_part_56) ^ __string_part_57) ^ __string_part_58) ^ __string_part_59) ^ __string_part_60) ^ __string_part_61) ^ __string_part_62 in (
-        tempResult := __assign_47;
-        __assign_47
+      ignore (if let __string_eq_left_48 = TypedNamedPattern.getSemanticKey (Obj.magic selected) () in let __string_eq_right_49 = TypedNamedPattern.getSemanticKey (Obj.magic exact) () in not (HxString.equals __string_eq_left_48 __string_eq_right_49) then HxType.hx_throw_typed_rtti (Obj.repr "managed guarded pattern differs from its exact constructor selection") ["Dynamic"] else ());
+      let target = Backend_cpp_CppManagedEnumDescriptors.patternTarget (Obj.magic ((Obj.magic self : t).enums)) (Obj.magic exact) in let __assign_50 = let __string_part_57 = HxString.toStdString (let __call_arg_0_51 = value in let __call_arg_1_52 = "EnumPayload" in layout __call_arg_0_51 __call_arg_1_52) in let __string_part_58 = " && &" in let __string_part_59 = HxString.toStdString (let __call_arg_0_53 = value in let __call_arg_1_54 = "EnumPayload" in payload __call_arg_0_53 __call_arg_1_54) in let __string_part_60 = "->descriptor() == &" in let __string_part_61 = HxString.toStdString (Obj.obj (HxAnon.get target "symbol")) in let __string_part_62 = " && " in let __string_part_63 = HxString.toStdString (let __call_arg_0_55 = value in let __call_arg_1_56 = "EnumPayload" in payload __call_arg_0_55 __call_arg_1_56) in let __string_part_64 = "->constructorIndex() == " in let __string_part_65 = string_of_int (Obj.obj (HxAnon.get target "index")) in (((((((__string_part_57 ^ __string_part_58) ^ __string_part_59) ^ __string_part_60) ^ __string_part_61) ^ __string_part_62) ^ __string_part_63) ^ __string_part_64) ^ __string_part_65 in (
+        tempResult := __assign_50;
+        __assign_50
       )
     ));
   !tempResult

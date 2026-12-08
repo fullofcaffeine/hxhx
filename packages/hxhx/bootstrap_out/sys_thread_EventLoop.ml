@@ -155,7 +155,7 @@ let invokeCallback = fun callback -> ignore (let __reflect_arg_0_65 = Obj.magic 
 
 let progress = fun self () -> (try let ready = Obj.magic (let __arr_25 = HxArray.create () in __arr_25) in let hasAnyTime = ref false in let nextAt = ref (HxRuntime.hx_null : Obj.t) in (
   ignore (Sys_thread_Mutex.acquire (Obj.magic ((Obj.magic self : t).mutex)) ());
-  ignore (while HxArray.length ((Obj.magic self : t).oneTimeEvents) > 0 do ignore (let event = let __array_receiver_26 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in HxArray.shift __array_receiver_26 () in if event != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_27 = Obj.magic ready in let __array_arg_0_28 = event in HxArray.push __array_receiver_27 __array_arg_0_28) else ()) done);
+  ignore (while HxArray.length ((Obj.magic self : t).oneTimeEvents) > 0 do ignore (let event = let __array_receiver_26 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in HxArray.shift __array_receiver_26 () in if event != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_27 = Obj.magic ready in let __array_arg_0_28 = (Obj.obj event : unit -> unit) in HxArray.push __array_receiver_27 __array_arg_0_28) else ()) done);
   let now = HxSys.time () in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).regularEvents) in (
     ignore (while !_g < HxArray.length _g1 do try ignore (let regular = Obj.magic (let __array_read_receiver_29 = _g1 in let __array_read_index_30 = !_g in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30) in (
       ignore (let __old_31 = !_g in let __new_32 = HxInt.add __old_31 1 in (

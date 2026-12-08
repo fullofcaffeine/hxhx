@@ -22,7 +22,7 @@ let authorizedBoolBox = fun fact carrier authorization -> (
 )
 
 let represent = fun value -> let __enum_arg_54 = Obj.magic (let __enum_arg_51 = Obj.magic (let __enum_arg_50 = ("Obj" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_50)) in let __enum_arg_52 = ("repr" : string) in Reflaxe_ocaml_ast_OcamlExpr.EField (Stdlib.Sys.opaque_identity __enum_arg_51, __enum_arg_52)) in let __enum_arg_55 = Obj.magic (let __arr_53 = HxArray.create () in (
-  ignore (HxArray.push __arr_53 value);
+  ignore (HxArray.push __arr_53 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic value)))));
   __arr_53
 )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_54, __enum_arg_55)
 
@@ -53,7 +53,7 @@ let buildNonNull = fun fact carrier authorization -> (
             __assign_14
           )
           | Reflaxe_ocaml_target_OcamlTargetLiteralCarrier.DynamicOrTypeParameter -> let __assign_15 = Obj.magic (let __enum_arg_17 = Obj.magic (authorizedBoolBox (Obj.magic fact) (Obj.magic carrier) (Obj.magic authorization)) in let __enum_arg_18 = Obj.magic (let __arr_16 = HxArray.create () in (
-            ignore (HxArray.push __arr_16 value);
+            ignore (HxArray.push __arr_16 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic value)))));
             __arr_16
           )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_17, __enum_arg_18)) in (
             tempResult := __assign_15;
@@ -65,7 +65,7 @@ let buildNonNull = fun fact carrier authorization -> (
             __assign_21
           )
           | Reflaxe_ocaml_target_OcamlTargetLiteralCarrier.NullableFloat -> let __assign_22 = Obj.magic (represent (Obj.magic (let __enum_arg_25 = Obj.magic (let __enum_arg_23 = ("float_of_int" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_23)) in let __enum_arg_26 = Obj.magic (let __arr_24 = HxArray.create () in (
-            ignore (HxArray.push __arr_24 value);
+            ignore (HxArray.push __arr_24 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic value)))));
             __arr_24
           )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_25, __enum_arg_26)))) in (
             tempResult := __assign_22;

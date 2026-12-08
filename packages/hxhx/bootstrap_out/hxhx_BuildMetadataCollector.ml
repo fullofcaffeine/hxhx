@@ -265,7 +265,7 @@ let collectBuildMacroExprs = fun source modulePath -> let out = Obj.magic (HxArr
         __assign_33
       ));
       let normalized = !tempString in if (let __string_receiver_35 = normalized in HxString.length __string_receiver_35) = 0 || HxMap.exists_string (Obj.magic seen) (normalized : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
-        ignore (HxMap.set_string (Obj.magic seen) (normalized : string) true);
+        ignore (HxMap.set_string (Obj.magic seen) (normalized : string) (Obj.magic (HxRuntime.box_bool true)));
         let __array_receiver_36 = Obj.magic out in let __array_arg_0_37 = (normalized : string) in HxArray.push __array_receiver_36 __array_arg_0_37
       ))
     ))
@@ -292,7 +292,7 @@ let collectBuildMacroExprs = fun source modulePath -> let out = Obj.magic (HxArr
             __assign_50
           ));
           let normalized = !tempString1 in if (let __string_receiver_52 = normalized in HxString.length __string_receiver_52) = 0 || HxMap.exists_string (Obj.magic seen) (normalized : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
-            ignore (HxMap.set_string (Obj.magic seen) (normalized : string) true);
+            ignore (HxMap.set_string (Obj.magic seen) (normalized : string) (Obj.magic (HxRuntime.box_bool true)));
             let __array_receiver_53 = Obj.magic out in let __array_arg_0_54 = (normalized : string) in HxArray.push __array_receiver_53 __array_arg_0_54
           ))
         ))

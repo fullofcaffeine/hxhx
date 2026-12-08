@@ -262,7 +262,7 @@ let publish = fun self (sources : Hxhx_CompilationServerCachedSource.t HxArray.t
       __new_50
     ));
     let _this = Obj.magic ((Obj.magic self : t).latestSourceRevisionByPath) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).logicalPath : string) in let value = ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).contentRevision : string) in (
-      ignore (HxMap.set_string (Obj.magic _this) (key : string) value);
+      ignore (HxMap.set_string (Obj.magic _this) (key : string) (value : string));
       let tempBool = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).sourceEntries) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).key : string) in (
         ignore (let __assign_51 = HxMap.exists_string (Obj.magic _this) (key : string) in (
           tempBool := __assign_51;
@@ -273,7 +273,7 @@ let publish = fun self (sources : Hxhx_CompilationServerCachedSource.t HxArray.t
           Stdlib.raise (HxRuntime.Hx_continue)
         )) else ());
         let _this = Obj.magic ((Obj.magic self : t).sourceEntries) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).key : string) in (
-          ignore (HxMap.set_string (Obj.magic _this) (key : string) entry);
+          ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic entry));
           ignore (let __place_receiver_54 = self in let __place_old_55 = (__place_receiver_54 : t).retainedBytesEstimate in let __place_rhs_56 = (Obj.magic entry : Hxhx_CompilationServerCachedSource.t).retainedBytesEstimate in let __place_new_57 = HxInt.add __place_old_55 __place_rhs_56 in (
             (__place_receiver_54 : t).retainedBytesEstimate <- __place_new_57;
             __place_new_57
@@ -291,7 +291,7 @@ let publish = fun self (sources : Hxhx_CompilationServerCachedSource.t HxArray.t
         __new_63
       ));
       let _this = Obj.magic ((Obj.magic self : t).latestParserInputByPath) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).logicalPath : string) in let value = ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).inputRevision : string) in (
-        ignore (HxMap.set_string (Obj.magic _this) (key : string) value);
+        ignore (HxMap.set_string (Obj.magic _this) (key : string) (value : string));
         let tempBool1 = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).parsedEntries) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).key : string) in (
           ignore (let __assign_64 = HxMap.exists_string (Obj.magic _this) (key : string) in (
             tempBool1 := __assign_64;
@@ -302,7 +302,7 @@ let publish = fun self (sources : Hxhx_CompilationServerCachedSource.t HxArray.t
             Stdlib.raise (HxRuntime.Hx_continue)
           )) else ());
           let _this = Obj.magic ((Obj.magic self : t).parsedEntries) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).key : string) in (
-            ignore (HxMap.set_string (Obj.magic _this) (key : string) entry);
+            ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic entry));
             ignore (let __place_receiver_67 = self in let __place_old_68 = (__place_receiver_67 : t).retainedBytesEstimate in let __place_rhs_69 = (Obj.magic entry : Hxhx_CompilationServerCachedParse.t).retainedBytesEstimate in let __place_new_70 = HxInt.add __place_old_68 __place_rhs_69 in (
               (__place_receiver_67 : t).retainedBytesEstimate <- __place_new_70;
               __place_new_70
@@ -320,9 +320,9 @@ let publish = fun self (sources : Hxhx_CompilationServerCachedSource.t HxArray.t
           __new_76
         ));
         let _this = Obj.magic ((Obj.magic self : t).latestResolutionKeyByLookup) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).lookupIdentity : string) in let value = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).key : string) in (
-          ignore (HxMap.set_string (Obj.magic _this) (key : string) value);
+          ignore (HxMap.set_string (Obj.magic _this) (key : string) (value : string));
           let _this = Obj.magic ((Obj.magic self : t).latestResolutionPathByLookup) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).lookupIdentity : string) in let value = let __call_arg_0_77 = (Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).filePath in pathToken __call_arg_0_77 in (
-            ignore (HxMap.set_string (Obj.magic _this) (key : string) value);
+            ignore (HxMap.set_string (Obj.magic _this) (key : string) (value : string));
             let tempBool2 = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).resolutionEntries) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).key : string) in (
               ignore (let __assign_78 = HxMap.exists_string (Obj.magic _this) (key : string) in (
                 tempBool2 := __assign_78;
@@ -333,7 +333,7 @@ let publish = fun self (sources : Hxhx_CompilationServerCachedSource.t HxArray.t
                 Stdlib.raise (HxRuntime.Hx_continue)
               )) else ());
               let _this = Obj.magic ((Obj.magic self : t).resolutionEntries) in let key = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).key : string) in (
-                ignore (HxMap.set_string (Obj.magic _this) (key : string) entry);
+                ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic entry));
                 ignore (let __place_receiver_81 = self in let __place_old_82 = (__place_receiver_81 : t).retainedBytesEstimate in let __place_rhs_83 = (Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).retainedBytesEstimate in let __place_new_84 = HxInt.add __place_old_82 __place_rhs_83 in (
                   (__place_receiver_81 : t).retainedBytesEstimate <- __place_new_84;
                   __place_new_84

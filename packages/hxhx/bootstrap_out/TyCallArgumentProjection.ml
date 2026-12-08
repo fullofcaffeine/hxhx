@@ -16,7 +16,7 @@ let project = fun slots operands omittedValue operandCount -> (
     )) done);
     let __array_receiver_5 = Obj.magic result in let __array_arg_0_6 = let __array_read_receiver_7 = operands in let __array_read_index_8 = index in HxArray.get (Obj.magic __array_read_receiver_7) __array_read_index_8 in HxArray.push __array_receiver_5 __array_arg_0_6
   )) in let __callable_origin_10 = __callback_input_9 in (__callable_origin_10, Obj.repr (ref ())) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length slots do ignore (let slot = Obj.magic (let __array_read_receiver_11 = slots in let __array_read_index_12 = !_g in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12) in (
+    ignore (while !_g < HxArray.length slots do ignore (let slot = Obj.magic (let __array_read_receiver_11 = slots in let __array_read_index_12 = !_g in Obj.obj (HxEnum.unbox_or_obj "TyCallArgumentSlot" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12)))) in (
       ignore (let __old_13 = !_g in let __new_14 = HxInt.add __old_13 1 in (
         ignore (_g := __new_14);
         __new_14
@@ -27,7 +27,7 @@ let project = fun slots operands omittedValue operandCount -> (
           __old_15
         ))
         | TyCallArgumentSlot.Supplied _p0 -> ignore (let _g2 = _p0 in let index = _g2 in let __call_callee_17 = supply in let __call_arg_0_18 = index in Stdlib.fst __call_callee_17 __call_arg_0_18)
-        | TyCallArgumentSlot.RestElements _p0 -> ignore (let _g2 = _p0 in let indices = _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length indices do ignore (let index = let __array_read_receiver_19 = indices in let __array_read_index_20 = !_g3 in HxArray.get __array_read_receiver_19 __array_read_index_20 in (
+        | TyCallArgumentSlot.RestElements _p0 -> ignore (let _g2 = _p0 in let indices = _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length indices do ignore (let index = let __array_read_receiver_19 = indices in let __array_read_index_20 = !_g3 in HxArray.get_int __array_read_receiver_19 __array_read_index_20 in (
           ignore (let __old_21 = !_g3 in let __new_22 = HxInt.add __old_21 1 in (
             ignore (_g3 := __new_22);
             __new_22

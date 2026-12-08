@@ -58,7 +58,7 @@ let create = fun program inheritance2 -> let self = ({ __hx_type = HxType.instan
               ignore (_g4 := __new_15);
               __new_15
             ));
-            ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functions)) fn true);
+            ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functions)) fn (Obj.magic (HxRuntime.box_bool true)));
             ignore (TypedBackendRuntimeTypeCatalog.assertMarkers (Obj.magic (TypedBackendFunctionProjection.getRuntimeTypeCatalog (Obj.magic fn) ())) (Obj.magic (TypedRuntimeTypeSource.inStatements (Obj.magic (TypedBackendFunctionProjection.getBody (Obj.magic fn) ())))));
             let _g6 = ref 0 in let _g7 = Obj.magic (TypedBackendRuntimeTypeCatalog.getEntries (Obj.magic (TypedBackendFunctionProjection.getRuntimeTypeCatalog (Obj.magic fn) ())) ()) in while !_g6 < HxArray.length _g7 do ignore (let entry = Obj.magic (let __array_read_receiver_16 = _g7 in let __array_read_index_17 = !_g6 in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17) in (
               ignore (let __old_18 = !_g6 in let __new_19 = HxInt.add __old_18 1 in (
@@ -73,7 +73,7 @@ let create = fun program inheritance2 -> let self = ({ __hx_type = HxType.instan
               ignore (_g4 := __new_23);
               __new_23
             ));
-            ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).initializers)) (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic field) ()) field);
+            ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).initializers)) (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic field) ()) (Obj.magic field));
             ignore (TypedBackendRuntimeTypeCatalog.assertMarkers (Obj.magic (TypedBackendFieldInitializerProjection.getRuntimeTypeCatalog (Obj.magic field) ())) (Obj.magic (TypedRuntimeTypeSource.inExpression (Obj.repr (TypedBackendFieldInitializerProjection.getExpression (Obj.magic field) ())))));
             let _g6 = ref 0 in let _g7 = Obj.magic (TypedBackendRuntimeTypeCatalog.getEntries (Obj.magic (TypedBackendFieldInitializerProjection.getRuntimeTypeCatalog (Obj.magic field) ())) ()) in while !_g6 < HxArray.length _g7 do ignore (let entry = Obj.magic (let __array_read_receiver_24 = _g7 in let __array_read_index_25 = !_g6 in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25) in (
               ignore (let __old_26 = !_g6 in let __new_27 = HxInt.add __old_26 1 in (

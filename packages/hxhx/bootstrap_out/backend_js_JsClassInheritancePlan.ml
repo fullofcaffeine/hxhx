@@ -108,27 +108,27 @@ let create = fun program2 -> let self = ({ __hx_type = HxType.instance_marker "b
                                           __assign_34
                                         )
                                       ))
-                                      | TypedBackendClassSemanticFacts.Callable _p0 -> ignore (let hx_method = _p0 in let __assign_36 = Obj.magic (let __array_receiver_37 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in let __array_arg_0_38 = fun argument -> HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional") in HxArray.map __array_receiver_37 __array_arg_0_38) in (
+                                      | TypedBackendClassSemanticFacts.Callable _p0 -> ignore (let hx_method = _p0 in let __assign_36 = Obj.magic (let __array_receiver_37 = Obj.magic (Obj.obj (HxAnon.get hx_method "arguments")) in let __array_arg_0_38 = fun argument -> HxRuntime.unbox_bool_or_obj (HxAnon.get argument "isOptional") in HxArray.map __array_receiver_37 (fun __arr_map_x_39 -> let __arr_map_arg_40 = __arr_map_x_39 in let __arr_map_res_41 = __array_arg_0_38 __arr_map_arg_40 in Obj.magic (HxRuntime.box_bool __arr_map_res_41))) in (
                                         node5 := __assign_36;
                                         __assign_36
                                       )));
-                                    let __array_receiver_39 = Obj.magic _g4 in let __array_arg_0_40 = let __anon_41 = HxAnon.create () in (
-                                      ignore (HxAnon.set __anon_41 "index" (Obj.repr constructor1));
-                                      ignore (HxAnon.set __anon_41 "name" (Obj.repr constructor2));
-                                      ignore (HxAnon.set __anon_41 "parameters" (Obj.repr (!node4)));
-                                      ignore (HxAnon.set __anon_41 "optional" (Obj.repr (!node5)));
-                                      __anon_41
-                                    ) in HxArray.push __array_receiver_39 __array_arg_0_40
+                                    let __array_receiver_42 = Obj.magic _g4 in let __array_arg_0_43 = let __anon_44 = HxAnon.create () in (
+                                      ignore (HxAnon.set __anon_44 "index" (Obj.repr constructor1));
+                                      ignore (HxAnon.set __anon_44 "name" (Obj.repr constructor2));
+                                      ignore (HxAnon.set __anon_44 "parameters" (Obj.repr (!node4)));
+                                      ignore (HxAnon.set __anon_44 "optional" (Obj.repr (!node5)));
+                                      __anon_44
+                                    ) in HxArray.push __array_receiver_42 __array_arg_0_43
                                   )
                                 )
                               )) done);
-                              let __assign_42 = Obj.magic (Obj.magic _g4) in (
-                                node3 := __assign_42;
-                                __assign_42
+                              let __assign_45 = Obj.magic (Obj.magic _g4) in (
+                                node3 := __assign_45;
+                                __assign_45
                               )
-                            )) else ignore (let __assign_43 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                              node3 := __assign_43;
-                              __assign_43
+                            )) else ignore (let __assign_46 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                              node3 := __assign_46;
+                              __assign_46
                             )));
                             let _g4 = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in let node4 = ref (false : bool) in (
                               ignore (if (match _g4 with
@@ -136,31 +136,31 @@ let create = fun program2 -> let self = ({ __hx_type = HxType.instance_marker "b
                                 | TypedBackendClassSemanticFacts.EnumValue -> 1
                                 | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 2 then ignore ((
                                 ignore (match _g4 with
-                                  | TypedBackendClassSemanticFacts.AbstractValue __enum_param_44 -> __enum_param_44
+                                  | TypedBackendClassSemanticFacts.AbstractValue __enum_param_47 -> __enum_param_47
                                   | _ -> failwith "Unexpected enum parameter");
-                                let __assign_45 = true in (
-                                  node4 := __assign_45;
-                                  __assign_45
+                                let __assign_48 = true in (
+                                  node4 := __assign_48;
+                                  __assign_48
                                 )
-                              )) else ignore (let __assign_46 = false in (
-                                node4 := __assign_46;
-                                __assign_46
+                              )) else ignore (let __assign_49 = false in (
+                                node4 := __assign_49;
+                                __assign_49
                               )));
-                              let node5 = let __anon_47 = HxAnon.create () in (
-                                ignore (HxAnon.set __anon_47 "identity" (Obj.repr identity));
-                                ignore (HxAnon.set __anon_47 "superIdentity" (Obj.repr node));
-                                ignore (HxAnon.set __anon_47 "fullName" (Obj.repr fullName));
-                                ignore (HxAnon.set __anon_47 "reference" (Obj.repr reference));
-                                ignore (HxAnon.set __anon_47 "isExtern" (HxRuntime.box_bool node1));
-                                ignore (HxAnon.set __anon_47 "usesHostPath" (HxRuntime.box_bool node2));
-                                ignore (HxAnon.set __anon_47 "enumConstructors" (Obj.repr (!node3)));
-                                ignore (HxAnon.set __anon_47 "abstractReceiver" (HxRuntime.box_bool (!node4)));
-                                __anon_47
+                              let node5 = let __anon_50 = HxAnon.create () in (
+                                ignore (HxAnon.set __anon_50 "identity" (Obj.repr identity));
+                                ignore (HxAnon.set __anon_50 "superIdentity" (Obj.repr node));
+                                ignore (HxAnon.set __anon_50 "fullName" (Obj.repr fullName));
+                                ignore (HxAnon.set __anon_50 "reference" (Obj.repr reference));
+                                ignore (HxAnon.set __anon_50 "isExtern" (HxRuntime.box_bool node1));
+                                ignore (HxAnon.set __anon_50 "usesHostPath" (HxRuntime.box_bool node2));
+                                ignore (HxAnon.set __anon_50 "enumConstructors" (Obj.repr (!node3)));
+                                ignore (HxAnon.set __anon_50 "abstractReceiver" (HxRuntime.box_bool (!node4)));
+                                __anon_50
                               ) in (
-                                ignore (HxMap.set_string (Obj.magic byReference) (reference : string) identity);
+                                ignore (HxMap.set_string (Obj.magic byReference) (reference : string) (identity : string));
                                 ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).byIdentity)) (identity : string) node5);
                                 ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).nodes)) owner node5);
-                                let __array_receiver_48 = Obj.magic sourceOrder in let __array_arg_0_49 = node5 in HxArray.push __array_receiver_48 __array_arg_0_49
+                                let __array_receiver_51 = Obj.magic sourceOrder in let __array_arg_0_52 = node5 in HxArray.push __array_receiver_51 __array_arg_0_52
                               )
                             )
                           )
@@ -174,33 +174,33 @@ let create = fun program2 -> let self = ({ __hx_type = HxType.instance_marker "b
           )) done
         )) done);
         let visiting = Obj.magic (HxMap.create_string ()) in let nextRank = ref 0 in let visit = ref (Obj.magic (HxRuntime.hx_null) : Obj.t -> unit) in (
-          ignore (let __assign_50 = Obj.magic (fun node -> ignore (try ignore ((
+          ignore (let __assign_53 = Obj.magic (fun node -> ignore (try ignore ((
             ignore (if HxMap.exists_string (Obj.magic ((Obj.magic _gthis : t).declarationRanks)) (Obj.obj (HxAnon.get node "identity") : string) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-            ignore (if HxMap.exists_string (Obj.magic visiting) (Obj.obj (HxAnon.get node "identity") : string) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_51 = "JavaScript superclass cycle at " in let __string_part_52 = HxString.toStdString (Obj.obj (HxAnon.get node "identity")) in __string_part_51 ^ __string_part_52)) ["Dynamic"] else ());
-            ignore (HxMap.set_string (Obj.magic visiting) (Obj.obj (HxAnon.get node "identity") : string) true);
+            ignore (if HxMap.exists_string (Obj.magic visiting) (Obj.obj (HxAnon.get node "identity") : string) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_54 = "JavaScript superclass cycle at " in let __string_part_55 = HxString.toStdString (Obj.obj (HxAnon.get node "identity")) in __string_part_54 ^ __string_part_55)) ["Dynamic"] else ());
+            ignore (HxMap.set_string (Obj.magic visiting) (Obj.obj (HxAnon.get node "identity") : string) (Obj.magic (HxRuntime.box_bool true)));
             ignore (if Obj.obj (HxAnon.get node "superIdentity") != Obj.magic (HxRuntime.hx_null) then ignore (let parent = HxMap.get_string (Obj.magic ((Obj.magic _gthis : t).byIdentity)) (Obj.obj (HxAnon.get node "superIdentity") : string) in (
-              ignore (if parent == Obj.magic (HxRuntime.hx_null) && not (HxRuntime.unbox_bool_or_obj (HxAnon.get node "isExtern")) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_53 = "JavaScript superclass has no emitted provider: " in let __string_part_54 = HxString.toStdString (Obj.obj (HxAnon.get node "superIdentity")) in __string_part_53 ^ __string_part_54)) ["Dynamic"] else ());
-              if parent != Obj.magic (HxRuntime.hx_null) then ignore ((!visit) parent) else ()
+              ignore (if parent == Obj.magic (HxRuntime.hx_null) && not (HxRuntime.unbox_bool_or_obj (HxAnon.get node "isExtern")) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_56 = "JavaScript superclass has no emitted provider: " in let __string_part_57 = HxString.toStdString (Obj.obj (HxAnon.get node "superIdentity")) in __string_part_56 ^ __string_part_57)) ["Dynamic"] else ());
+              if parent != Obj.magic (HxRuntime.hx_null) then ignore (let __typed_function_58 = !visit in let __typed_argument_59 = parent in (let __callable_raw_60 = Obj.repr __typed_function_58 in if Obj.is_block __callable_raw_60 && (Obj.tag __callable_raw_60 = Obj.closure_tag || Obj.tag __callable_raw_60 = Obj.infix_tag) then __typed_function_58 else invalid_arg "Cannot call null") __typed_argument_59) else ()
             )) else ());
             ignore (HxMap.remove_string (Obj.magic visiting) (Obj.obj (HxAnon.get node "identity") : string));
             ignore (nextRank := HxInt.add (!nextRank) 1);
             HxMap.set_string (Obj.magic ((Obj.magic _gthis : t).declarationRanks)) (Obj.obj (HxAnon.get node "identity") : string) (HxInt.sub (!nextRank) 1)
           )) with
             | HxRuntime.Hx_return_void -> ())) in (
-            visit := __assign_50;
-            __assign_50
+            visit := __assign_53;
+            __assign_53
           ));
           let _g = ref 0 in (
-            ignore (while !_g < HxArray.length sourceOrder do ignore (let node = let __array_read_receiver_56 = sourceOrder in let __array_read_index_57 = !_g in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57 in (
-              ignore (let __old_58 = !_g in let __new_59 = HxInt.add __old_58 1 in (
-                ignore (_g := __new_59);
-                __new_59
+            ignore (while !_g < HxArray.length sourceOrder do ignore (let node = let __array_read_receiver_62 = sourceOrder in let __array_read_index_63 = !_g in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63 in (
+              ignore (let __old_64 = !_g in let __new_65 = HxInt.add __old_64 1 in (
+                ignore (_g := __new_65);
+                __new_65
               ));
-              (!visit) node
+              let __typed_function_66 = !visit in let __typed_argument_67 = node in (let __callable_raw_68 = Obj.repr __typed_function_66 in if Obj.is_block __callable_raw_68 && (Obj.tag __callable_raw_68 = Obj.closure_tag || Obj.tag __callable_raw_68 = Obj.infix_tag) then __typed_function_66 else invalid_arg "Cannot call null") __typed_argument_67
             )) done);
-            let __assign_60 = Obj.magic (TypedBackendClassGraph.create (CompilerTypedProgramRevision.getCanonicalIdentity (Obj.magic (MacroExpandedProgram.getTypedProgramRevision (Obj.magic program2) ())) () : string) (Obj.magic classFacts)) in (
-              (Obj.magic self : t).graph <- __assign_60;
-              __assign_60
+            let __assign_69 = Obj.magic (TypedBackendClassGraph.create (CompilerTypedProgramRevision.getCanonicalIdentity (Obj.magic (MacroExpandedProgram.getTypedProgramRevision (Obj.magic program2) ())) () : string) (Obj.magic classFacts)) in (
+              (Obj.magic self : t).graph <- __assign_69;
+              __assign_69
             )
           )
         )
@@ -222,26 +222,26 @@ let requireClass = fun self (owner : TypedBackendClassProjection.t) -> let _this
   node
 )
 
-let declarationRank = fun self (owner : TypedBackendClassProjection.t) -> let _this = Obj.magic ((Obj.magic self : t).declarationRanks) in let key = (Obj.obj (HxAnon.get (requireClass (Obj.magic self) (Obj.magic owner)) "identity") : string) in let tempResult = HxMap.get_string (Obj.magic _this) (key : string) in let __nullable_int_61 = tempResult in if __nullable_int_61 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_61
+let declarationRank = fun self (owner : TypedBackendClassProjection.t) -> let _this = Obj.magic ((Obj.magic self : t).declarationRanks) in let key = (Obj.obj (HxAnon.get (requireClass (Obj.magic self) (Obj.magic owner)) "identity") : string) in let tempResult = HxMap.get_string (Obj.magic _this) (key : string) in let __nullable_int_70 = tempResult in if __nullable_int_70 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_70
 
 let requireRuntimeClass = fun self (identity : string) -> let _this = Obj.magic ((Obj.magic self : t).byIdentity) in let tempMaybeJsClassInheritanceNode = HxMap.get_string (Obj.magic _this) (identity : string) in let node = tempMaybeJsClassInheritanceNode in let facts = Obj.magic (TypedBackendClassGraph.findClassFacts (Obj.magic ((Obj.magic self : t).graph)) (identity : string)) in let tempShortCircuit = ref (false : bool) in (
-  ignore (if node == Obj.magic (HxRuntime.hx_null) || facts == Obj.magic (HxRuntime.hx_null) then let __assign_62 = true in (
-    tempShortCircuit := __assign_62;
-    __assign_62
+  ignore (if node == Obj.magic (HxRuntime.hx_null) || facts == Obj.magic (HxRuntime.hx_null) then let __assign_71 = true in (
+    tempShortCircuit := __assign_71;
+    __assign_71
   ) else let tempBool = ref (false : bool) in let _g = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in (
     ignore (if (match _g with
       | TypedBackendClassSemanticFacts.ClassInstance -> 0
       | TypedBackendClassSemanticFacts.EnumValue -> 1
-      | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_63 = true in (
-      tempBool := __assign_63;
-      __assign_63
-    ) else let __assign_64 = false in (
-      tempBool := __assign_64;
-      __assign_64
+      | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_72 = true in (
+      tempBool := __assign_72;
+      __assign_72
+    ) else let __assign_73 = false in (
+      tempBool := __assign_73;
+      __assign_73
     ));
-    let __assign_65 = not (!tempBool) in (
-      tempShortCircuit := __assign_65;
-      __assign_65
+    let __assign_74 = not (!tempBool) in (
+      tempShortCircuit := __assign_74;
+      __assign_74
     )
   ));
   ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr ("JavaScript runtime type has no exact class provider: " ^ HxString.toStdString identity)) ["Dynamic"] else ());
@@ -258,23 +258,23 @@ let interfaceReferences = fun self (owner : TypedBackendClassProjection.t) -> (t
   ignore (if (match _g with
     | TypedBackendClassSemanticFacts.ClassInstance -> 0
     | TypedBackendClassSemanticFacts.EnumValue -> 1
-    | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_66 = true in (
-    tempBool := __assign_66;
-    __assign_66
-  ) else let __assign_67 = false in (
-    tempBool := __assign_67;
-    __assign_67
+    | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_75 = true in (
+    tempBool := __assign_75;
+    __assign_75
+  ) else let __assign_76 = false in (
+    tempBool := __assign_76;
+    __assign_76
   ));
-  ignore (if not (!tempBool) || TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_68 = HxArray.create () in __represented_array_68))) else ());
-  let _g = Obj.magic (let __represented_array_69 = HxArray.create () in __represented_array_69) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedBackendClassGraph.requireAssignableTypes (Obj.magic ((Obj.magic self : t).graph)) (identity : string) (Obj.repr (fun fact -> not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic fact) ())))) in (
-    ignore (while !_g1 < HxArray.length _g2 do ignore (let node = let __array_read_receiver_70 = _g2 in let __array_read_index_71 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_70) __array_read_index_71 in (
-      ignore (let __old_72 = !_g1 in let __new_73 = HxInt.add __old_72 1 in (
-        ignore (_g1 := __new_73);
-        __new_73
+  ignore (if not (!tempBool) || TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_77 = HxArray.create () in __represented_array_77))) else ());
+  let _g = Obj.magic (let __represented_array_78 = HxArray.create () in __represented_array_78) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedBackendClassGraph.requireAssignableTypes (Obj.magic ((Obj.magic self : t).graph)) (identity : string) (Obj.repr (fun fact -> not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic fact) ())))) in (
+    ignore (while !_g1 < HxArray.length _g2 do ignore (let node = let __array_read_receiver_79 = _g2 in let __array_read_index_80 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80 in (
+      ignore (let __old_81 = !_g1 in let __new_82 = HxInt.add __old_81 1 in (
+        ignore (_g1 := __new_82);
+        __new_82
       ));
-      if HxRuntime.unbox_bool_or_obj (HxAnon.get node "isInterface") then ignore (let __array_receiver_74 = Obj.magic _g in let __array_arg_0_75 = (Obj.obj (HxAnon.get (requireRuntimeClass (Obj.magic self) (Obj.obj (HxAnon.get node "classIdentity") : string)) "reference") : string) in HxArray.push __array_receiver_74 __array_arg_0_75) else ()
+      if HxRuntime.unbox_bool_or_obj (HxAnon.get node "isInterface") then ignore (let __array_receiver_83 = Obj.magic _g in let __array_arg_0_84 = (Obj.obj (HxAnon.get (requireRuntimeClass (Obj.magic self) (Obj.obj (HxAnon.get node "classIdentity") : string)) "reference") : string) in HxArray.push __array_receiver_83 __array_arg_0_84) else ()
     )) done);
     let tempResult = Obj.magic _g in tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_85 -> (Obj.obj __ret_85 : string HxArray.t) : string HxArray.t)

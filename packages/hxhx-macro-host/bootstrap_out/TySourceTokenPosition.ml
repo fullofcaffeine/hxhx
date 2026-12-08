@@ -20,24 +20,24 @@ let tokens = fun source -> (try (
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
     | HxRuntime.Hx_return __ret_4 -> Stdlib.raise (HxRuntime.Hx_return __ret_4)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_5, __exn_tags_6) -> if HxRuntime.tags_has __exn_tags_6 "HxParseError" then let _hx = (Obj.obj __exn_v_5 : HxParseError.t) in (
+    | HxRuntime.Hx_exception (__exn_v_5, __exn_tags_6) -> let __exn_is_value_exn_7 = HxRuntime.tags_has __exn_tags_6 "haxe.ValueException" in let __exn_unwrapped_v_8 = if __exn_is_value_exn_7 then (Obj.obj __exn_v_5 : Haxe_ValueException.t).value else __exn_v_5 in let __exn_unwrapped_tags_9 = if __exn_is_value_exn_7 then HxType.tags_for_value __exn_unwrapped_v_8 else __exn_tags_6 in if HxRuntime.tags_has __exn_unwrapped_tags_9 "HxParseError" then let _hx = (Obj.obj __exn_unwrapped_v_8 : HxParseError.t) in (
       ignore _hx;
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_3 = HxArray.create () in __arr_3)))
     ) else HxRuntime.hx_throw_typed __exn_v_5 __exn_tags_6
-    | __exn_7 -> if HxRuntime.tags_has ["OcamlExn"] "HxParseError" then let _hx = (Obj.obj (Obj.repr __exn_7) : HxParseError.t) in (
+    | __exn_10 -> if HxRuntime.tags_has ["OcamlExn"] "HxParseError" then let _hx = (Obj.obj (Obj.repr __exn_10) : HxParseError.t) in (
       ignore _hx;
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_3 = HxArray.create () in __arr_3)))
-    ) else Stdlib.raise (__exn_7)
+    ) else Stdlib.raise (__exn_10)
 ) with
-  | HxRuntime.Hx_return __ret_8 -> (Obj.obj __ret_8 : HxToken.t HxArray.t) : HxToken.t HxArray.t)
+  | HxRuntime.Hx_return __ret_11 -> (Obj.obj __ret_11 : HxToken.t HxArray.t) : HxToken.t HxArray.t)
 
 let firstAtOrAfter = fun tokens__local offset -> let low = ref 0 in let high = ref (HxArray.length tokens__local) in (
-  ignore (while !low < !high do ignore (let middle = HxInt.shr (HxInt.add (!low) (!high)) 1 in if HxPos.getIndex (Obj.magic ((Obj.magic (let __array_read_receiver_63 = tokens__local in let __array_read_index_64 = middle in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64) : HxToken.t).pos)) () < offset then ignore (let __assign_65 = HxInt.add middle 1 in (
-    low := __assign_65;
-    __assign_65
-  )) else ignore (let __assign_66 = middle in (
-    high := __assign_66;
-    __assign_66
+  ignore (while !low < !high do ignore (let middle = HxInt.shr (HxInt.add (!low) (!high)) 1 in if HxPos.getIndex (Obj.magic ((Obj.magic (let __array_read_receiver_66 = tokens__local in let __array_read_index_67 = middle in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67) : HxToken.t).pos)) () < offset then ignore (let __assign_68 = HxInt.add middle 1 in (
+    low := __assign_68;
+    __assign_68
+  )) else ignore (let __assign_69 = middle in (
+    high := __assign_69;
+    __assign_69
   ))) done);
   !low
 )
@@ -45,30 +45,30 @@ let firstAtOrAfter = fun tokens__local offset -> let low = ref 0 in let high = r
 let afterParameterList = fun tokens__local start -> (try (
   ignore (if HxPos.getIndex (Obj.magic start) () < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr start)) else ());
   let depth = ref 0 in let _g = ref (firstAtOrAfter (Obj.magic tokens__local) (HxPos.getIndex (Obj.magic start) ())) in let _g1 = HxArray.length tokens__local in (
-    ignore (while !_g < _g1 do ignore (let index = let __old_21 = !_g in let __new_22 = HxInt.add __old_21 1 in (
-      ignore (_g := __new_22);
-      __old_21
-    ) in let _g2 = Obj.magic ((Obj.magic (let __array_read_receiver_23 = tokens__local in let __array_read_index_24 = index in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24) : HxToken.t).kind) in match _g2 with
-      | HxTokenKind.TLParen -> ignore (let __old_25 = !depth in let __new_26 = HxInt.add __old_25 1 in (
-        ignore (depth := __new_26);
-        __old_25
+    ignore (while !_g < _g1 do ignore (let index = let __old_24 = !_g in let __new_25 = HxInt.add __old_24 1 in (
+      ignore (_g := __new_25);
+      __old_24
+    ) in let _g2 = Obj.magic ((Obj.magic (let __array_read_receiver_26 = tokens__local in let __array_read_index_27 = index in HxArray.get (Obj.magic __array_read_receiver_26) __array_read_index_27) : HxToken.t).kind) in match _g2 with
+      | HxTokenKind.TLParen -> ignore (let __old_28 = !depth in let __new_29 = HxInt.add __old_28 1 in (
+        ignore (depth := __new_29);
+        __old_28
       ))
-      | HxTokenKind.TRParen -> ignore (if (let __old_27 = !depth in let __new_28 = HxInt.add __old_27 (-1) in (
-        ignore (depth := __new_28);
-        __new_28
-      )) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxPos.create (HxPos.getIndex (Obj.magic ((Obj.magic (let __array_read_receiver_29 = tokens__local in let __array_read_index_30 = index in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30) : HxToken.t).pos)) ()) (HxPos.getLine (Obj.magic start) ()) (HxPos.getColumn (Obj.magic start) ())))) else ())
+      | HxTokenKind.TRParen -> ignore (if (let __old_30 = !depth in let __new_31 = HxInt.add __old_30 (-1) in (
+        ignore (depth := __new_31);
+        __new_31
+      )) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxPos.create (HxPos.getIndex (Obj.magic ((Obj.magic (let __array_read_receiver_32 = tokens__local in let __array_read_index_33 = index in HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33) : HxToken.t).pos)) ()) (HxPos.getLine (Obj.magic start) ()) (HxPos.getColumn (Obj.magic start) ())))) else ())
       | _ -> ignore ()) done);
     start
   )
 ) with
-  | HxRuntime.Hx_return __ret_31 -> (Obj.obj __ret_31 : HxPos.t) : HxPos.t)
+  | HxRuntime.Hx_return __ret_34 -> (Obj.obj __ret_34 : HxPos.t) : HxPos.t)
 
 let hintStartsAt = fun tokens__local source start wanted -> (try let matched = ref 0 in let index = ref start in (
-  ignore (while !matched < (let __string_receiver_67 = wanted in HxString.length __string_receiver_67) do ignore (let tempShortCircuit = ref (false : bool) in (
-    ignore (if !index >= HxArray.length tokens__local then let __assign_68 = true in (
-      tempShortCircuit := __assign_68;
-      __assign_68
-    ) else let _g = Obj.magic ((Obj.magic (let __array_read_receiver_69 = tokens__local in let __array_read_index_70 = !index in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70) : HxToken.t).kind) in if (match _g with
+  ignore (while !matched < (let __string_receiver_70 = wanted in HxString.length __string_receiver_70) do ignore (let tempShortCircuit = ref (false : bool) in (
+    ignore (if !index >= HxArray.length tokens__local then let __assign_71 = true in (
+      tempShortCircuit := __assign_71;
+      __assign_71
+    ) else let _g = Obj.magic ((Obj.magic (let __array_read_receiver_72 = tokens__local in let __array_read_index_73 = !index in HxArray.get (Obj.magic __array_read_receiver_72) __array_read_index_73) : HxToken.t).kind) in if (match _g with
       | HxTokenKind.TEof -> 0
       | HxTokenKind.TIdent _ -> 1
       | HxTokenKind.TString (_, _) -> 2
@@ -84,77 +84,77 @@ let hintStartsAt = fun tokens__local source start wanted -> (try let matched = r
       | HxTokenKind.TColon -> 12
       | HxTokenKind.TDot -> 13
       | HxTokenKind.TComma -> 14
-      | HxTokenKind.TOther _ -> 15) = 0 then let __assign_71 = true in (
-      tempShortCircuit := __assign_71;
-      __assign_71
-    ) else let __assign_72 = false in (
-      tempShortCircuit := __assign_72;
-      __assign_72
+      | HxTokenKind.TOther _ -> 15) = 0 then let __assign_74 = true in (
+      tempShortCircuit := __assign_74;
+      __assign_74
+    ) else let __assign_75 = false in (
+      tempShortCircuit := __assign_75;
+      __assign_75
     ));
     ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let text = (let __string_receiver_73 = source in let __string_argument_0_74 = HxPos.getIndex (Obj.magic ((Obj.magic (let __array_read_receiver_75 = tokens__local in let __array_read_index_76 = !index in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76) : HxToken.t).pos)) () in let __string_argument_1_77 = (Obj.magic (let __array_read_receiver_78 = tokens__local in let __array_read_index_79 = !index in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) : HxToken.t).endIndex in HxString.substring __string_receiver_73 __string_argument_0_74 (if __string_argument_1_77 == HxRuntime.hx_null then HxString.length __string_receiver_73 else Obj.obj __string_argument_1_77) : string) in (
-      ignore (if (let __string_receiver_80 = text in HxString.length __string_receiver_80) = 0 || (let __string_eq_left_81 = let __string_receiver_83 = wanted in let __string_argument_0_84 = !matched in let __string_argument_1_85 = let __string_receiver_86 = text in HxString.length __string_receiver_86 in HxString.substr __string_receiver_83 __string_argument_0_84 __string_argument_1_85 in let __string_eq_right_82 = text in not (HxString.equals __string_eq_left_81 __string_eq_right_82)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-      ignore (matched := HxInt.add (!matched) (let __string_receiver_87 = text in HxString.length __string_receiver_87));
-      let __old_88 = !index in let __new_89 = HxInt.add __old_88 1 in (
-        ignore (index := __new_89);
-        __old_88
+    let text = (let __string_receiver_76 = source in let __string_argument_0_77 = HxPos.getIndex (Obj.magic ((Obj.magic (let __array_read_receiver_78 = tokens__local in let __array_read_index_79 = !index in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) : HxToken.t).pos)) () in let __string_argument_1_80 = (Obj.magic (let __array_read_receiver_81 = tokens__local in let __array_read_index_82 = !index in HxArray.get (Obj.magic __array_read_receiver_81) __array_read_index_82) : HxToken.t).endIndex in HxString.substring __string_receiver_76 __string_argument_0_77 (if __string_argument_1_80 == HxRuntime.hx_null then HxString.length __string_receiver_76 else Obj.obj __string_argument_1_80) : string) in (
+      ignore (if (let __string_receiver_83 = text in HxString.length __string_receiver_83) = 0 || (let __string_eq_left_84 = let __string_receiver_86 = wanted in let __string_argument_0_87 = !matched in let __string_argument_1_88 = let __string_receiver_89 = text in HxString.length __string_receiver_89 in HxString.substr __string_receiver_86 __string_argument_0_87 __string_argument_1_88 in let __string_eq_right_85 = text in not (HxString.equals __string_eq_left_84 __string_eq_right_85)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+      ignore (matched := HxInt.add (!matched) (let __string_receiver_90 = text in HxString.length __string_receiver_90));
+      let __old_91 = !index in let __new_92 = HxInt.add __old_91 1 in (
+        ignore (index := __new_92);
+        __old_91
       )
     )
   )) done);
   true
 ) with
-  | HxRuntime.Hx_return __ret_90 -> (Obj.obj __ret_90 : bool) : bool)
+  | HxRuntime.Hx_return __ret_93 -> (Obj.obj __ret_93 : bool) : bool)
 
 let typeHint = fun tokens__local source hint anchor -> (try (
-  ignore (if source == Obj.magic (HxRuntime.hx_null) || hint == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_9 = hint in HxString.length __string_receiver_9) = 0 || HxPos.getIndex (Obj.magic anchor) () < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr anchor)) else ());
+  ignore (if source == Obj.magic (HxRuntime.hx_null) || hint == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_12 = hint in HxString.length __string_receiver_12) = 0 || HxPos.getIndex (Obj.magic anchor) () < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr anchor)) else ());
   let wanted = (EReg.replace (Obj.magic (EReg.create ("\\s+" : string) ("g" : string))) (hint : string) ("" : string) : string) in let index = ref (firstAtOrAfter (Obj.magic tokens__local) (HxPos.getIndex (Obj.magic anchor) ())) in (
     ignore (try while true do ignore (let tempShortCircuit = ref (false : bool) in (
-      ignore (if !index < HxArray.length tokens__local then let tempBool = ref (false : bool) in let _g = Obj.magic ((Obj.magic (let __array_read_receiver_10 = tokens__local in let __array_read_index_11 = !index in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11) : HxToken.t).kind) in (
+      ignore (if !index < HxArray.length tokens__local then let tempBool = ref (false : bool) in let _g = Obj.magic ((Obj.magic (let __array_read_receiver_13 = tokens__local in let __array_read_index_14 = !index in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14) : HxToken.t).kind) in (
         ignore (match _g with
-          | HxTokenKind.TEof | HxTokenKind.TSemicolon -> let __assign_13 = true in (
-            tempBool := __assign_13;
-            __assign_13
+          | HxTokenKind.TEof | HxTokenKind.TSemicolon -> let __assign_16 = true in (
+            tempBool := __assign_16;
+            __assign_16
           )
-          | _ -> let __assign_12 = false in (
-            tempBool := __assign_12;
-            __assign_12
+          | _ -> let __assign_15 = false in (
+            tempBool := __assign_15;
+            __assign_15
           ));
-        let __assign_14 = not (!tempBool) in (
-          tempShortCircuit := __assign_14;
-          __assign_14
+        let __assign_17 = not (!tempBool) in (
+          tempShortCircuit := __assign_17;
+          __assign_17
         )
-      ) else let __assign_15 = false in (
-        tempShortCircuit := __assign_15;
-        __assign_15
+      ) else let __assign_18 = false in (
+        tempShortCircuit := __assign_18;
+        __assign_18
       ));
       ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempShortCircuit))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-      ignore (if hintStartsAt (Obj.magic tokens__local) (source : string) (!index) (wanted : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.magic (let __array_read_receiver_16 = tokens__local in let __array_read_index_17 = !index in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17) : HxToken.t).pos))) else ());
-      let __old_18 = !index in let __new_19 = HxInt.add __old_18 1 in (
-        ignore (index := __new_19);
-        __old_18
+      ignore (if hintStartsAt (Obj.magic tokens__local) (source : string) (!index) (wanted : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.magic (let __array_read_receiver_19 = tokens__local in let __array_read_index_20 = !index in HxArray.get (Obj.magic __array_read_receiver_19) __array_read_index_20) : HxToken.t).pos))) else ());
+      let __old_21 = !index in let __new_22 = HxInt.add __old_21 1 in (
+        ignore (index := __new_22);
+        __old_21
       )
     )) done with
       | HxRuntime.Hx_break -> ());
     anchor
   )
 ) with
-  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : HxPos.t) : HxPos.t)
+  | HxRuntime.Hx_return __ret_23 -> (Obj.obj __ret_23 : HxPos.t) : HxPos.t)
 
 let constructorArgumentsOpen = fun tokens__local newIndex path -> (try let index = ref (HxInt.add newIndex 1) in let written = Obj.magic (StringBuf.create ()) in (
   ignore (try while !index < HxArray.length tokens__local do ignore ((
-    ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_91 = tokens__local in let __array_read_index_92 = !index in HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92) : HxToken.t).kind) in match _g with
+    ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_94 = tokens__local in let __array_read_index_95 = !index in HxArray.get (Obj.magic __array_read_receiver_94) __array_read_index_95) : HxToken.t).kind) in match _g with
       | HxTokenKind.TIdent _p0 -> ignore (let _g2 = (_p0 : string) in let name = (_g2 : string) in StringBuf.add (Obj.magic written) (Obj.repr name))
       | HxTokenKind.TDot -> ignore (StringBuf.add (Obj.magic written) (Obj.repr "."))
       | _ -> Stdlib.raise (HxRuntime.Hx_break));
-    let __old_93 = !index in let __new_94 = HxInt.add __old_93 1 in (
-      ignore (index := __new_94);
-      __old_93
+    let __old_96 = !index in let __new_97 = HxInt.add __old_96 1 in (
+      ignore (index := __new_97);
+      __old_96
     )
   )) done with
     | HxRuntime.Hx_break -> ());
-  ignore (if path != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_95 = StringBuf.toString (Obj.magic written) () in let __string_eq_right_96 = path in not (HxString.equals __string_eq_left_95 __string_eq_right_96)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1))) else ());
+  ignore (if path != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_98 = StringBuf.toString (Obj.magic written) () in let __string_eq_right_99 = path in not (HxString.equals __string_eq_left_98 __string_eq_right_99)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1))) else ());
   let tempShortCircuit = ref (false : bool) in (
-    ignore (if !index < HxArray.length tokens__local then let _g = Obj.magic ((Obj.magic (let __array_read_receiver_97 = tokens__local in let __array_read_index_98 = !index in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98) : HxToken.t).kind) in if (match _g with
+    ignore (if !index < HxArray.length tokens__local then let _g = Obj.magic ((Obj.magic (let __array_read_receiver_100 = tokens__local in let __array_read_index_101 = !index in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101) : HxToken.t).kind) in if (match _g with
       | HxTokenKind.TEof -> 0
       | HxTokenKind.TIdent _ -> 1
       | HxTokenKind.TString (_, _) -> 2
@@ -171,39 +171,39 @@ let constructorArgumentsOpen = fun tokens__local newIndex path -> (try let index
       | HxTokenKind.TDot -> 13
       | HxTokenKind.TComma -> 14
       | HxTokenKind.TOther _ -> 15) = 15 then let _g2 = match _g with
-      | HxTokenKind.TOther __enum_param_99 -> __enum_param_99
-      | _ -> failwith "Unexpected enum parameter" in if _g2 = 60 then let __assign_100 = true in (
-      tempShortCircuit := __assign_100;
-      __assign_100
-    ) else let __assign_101 = false in (
-      tempShortCircuit := __assign_101;
-      __assign_101
-    ) else let __assign_102 = false in (
-      tempShortCircuit := __assign_102;
-      __assign_102
-    ) else let __assign_103 = false in (
+      | HxTokenKind.TOther __enum_param_102 -> __enum_param_102
+      | _ -> failwith "Unexpected enum parameter" in if _g2 = 60 then let __assign_103 = true in (
       tempShortCircuit := __assign_103;
       __assign_103
+    ) else let __assign_104 = false in (
+      tempShortCircuit := __assign_104;
+      __assign_104
+    ) else let __assign_105 = false in (
+      tempShortCircuit := __assign_105;
+      __assign_105
+    ) else let __assign_106 = false in (
+      tempShortCircuit := __assign_106;
+      __assign_106
     ));
     ignore (if !tempShortCircuit then let angle = ref 0 in let brace = ref 0 in (
       ignore (while !index < HxArray.length tokens__local do ignore ((
-        ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_104 = tokens__local in let __array_read_index_105 = !index in HxArray.get (Obj.magic __array_read_receiver_104) __array_read_index_105) : HxToken.t).kind) in match _g with
+        ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_107 = tokens__local in let __array_read_index_108 = !index in HxArray.get (Obj.magic __array_read_receiver_107) __array_read_index_108) : HxToken.t).kind) in match _g with
           | HxTokenKind.TEof -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1)))
-          | HxTokenKind.TLBrace -> ignore (let __old_106 = !brace in let __new_107 = HxInt.add __old_106 1 in (
-            ignore (brace := __new_107);
-            __old_106
+          | HxTokenKind.TLBrace -> ignore (let __old_109 = !brace in let __new_110 = HxInt.add __old_109 1 in (
+            ignore (brace := __new_110);
+            __old_109
           ))
-          | HxTokenKind.TRBrace -> ignore (let __old_108 = !brace in let __new_109 = HxInt.add __old_108 (-1) in (
-            ignore (brace := __new_109);
-            __old_108
+          | HxTokenKind.TRBrace -> ignore (let __old_111 = !brace in let __new_112 = HxInt.add __old_111 (-1) in (
+            ignore (brace := __new_112);
+            __old_111
           ))
           | HxTokenKind.TOther _p0 -> ignore (let _g2 = _p0 in match _g2 with
-            | 60 -> ignore (let __old_110 = !angle in let __new_111 = HxInt.add __old_110 1 in (
-              ignore (angle := __new_111);
-              __old_110
+            | 60 -> ignore (let __old_113 = !angle in let __new_114 = HxInt.add __old_113 1 in (
+              ignore (angle := __new_114);
+              __old_113
             ))
             | 62 -> ignore (let tempShortCircuit1 = ref (false : bool) in (
-              ignore (if !brace = 0 then let tempBool = ref (false : bool) in let _g3 = Obj.magic ((Obj.magic (let __array_read_receiver_112 = tokens__local in let __array_read_index_113 = HxInt.sub (!index) 1 in HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113) : HxToken.t).kind) in (
+              ignore (if !brace = 0 then let tempBool = ref (false : bool) in let _g3 = Obj.magic ((Obj.magic (let __array_read_receiver_115 = tokens__local in let __array_read_index_116 = HxInt.sub (!index) 1 in HxArray.get (Obj.magic __array_read_receiver_115) __array_read_index_116) : HxToken.t).kind) in (
                 ignore (if (match _g3 with
                   | HxTokenKind.TEof -> 0
                   | HxTokenKind.TIdent _ -> 1
@@ -221,35 +221,35 @@ let constructorArgumentsOpen = fun tokens__local newIndex path -> (try let index
                   | HxTokenKind.TDot -> 13
                   | HxTokenKind.TComma -> 14
                   | HxTokenKind.TOther _ -> 15) = 15 then let _g4 = match _g3 with
-                  | HxTokenKind.TOther __enum_param_114 -> __enum_param_114
-                  | _ -> failwith "Unexpected enum parameter" in if _g4 = 45 then let __assign_115 = true in (
-                  tempBool := __assign_115;
-                  __assign_115
-                ) else let __assign_116 = false in (
-                  tempBool := __assign_116;
-                  __assign_116
-                ) else let __assign_117 = false in (
-                  tempBool := __assign_117;
-                  __assign_117
-                ));
-                let __assign_118 = not (!tempBool) in (
-                  tempShortCircuit1 := __assign_118;
+                  | HxTokenKind.TOther __enum_param_117 -> __enum_param_117
+                  | _ -> failwith "Unexpected enum parameter" in if _g4 = 45 then let __assign_118 = true in (
+                  tempBool := __assign_118;
                   __assign_118
+                ) else let __assign_119 = false in (
+                  tempBool := __assign_119;
+                  __assign_119
+                ) else let __assign_120 = false in (
+                  tempBool := __assign_120;
+                  __assign_120
+                ));
+                let __assign_121 = not (!tempBool) in (
+                  tempShortCircuit1 := __assign_121;
+                  __assign_121
                 )
-              ) else let __assign_119 = false in (
-                tempShortCircuit1 := __assign_119;
-                __assign_119
+              ) else let __assign_122 = false in (
+                tempShortCircuit1 := __assign_122;
+                __assign_122
               ));
-              if !tempShortCircuit1 then ignore (if (let __old_120 = !angle in let __new_121 = HxInt.add __old_120 (-1) in (
-                ignore (angle := __new_121);
-                __new_121
+              if !tempShortCircuit1 then ignore (if (let __old_123 = !angle in let __new_124 = HxInt.add __old_123 (-1) in (
+                ignore (angle := __new_124);
+                __new_124
               )) = 0 then (
-                ignore (let __old_122 = !index in let __new_123 = HxInt.add __old_122 1 in (
-                  ignore (index := __new_123);
-                  __old_122
+                ignore (let __old_125 = !index in let __new_126 = HxInt.add __old_125 1 in (
+                  ignore (index := __new_126);
+                  __old_125
                 ));
                 let tempResult = ref (0 : int) in let tempShortCircuit2 = ref (false : bool) in (
-                  ignore (if !index < HxArray.length tokens__local then let _g3 = Obj.magic ((Obj.magic (let __array_read_receiver_124 = tokens__local in let __array_read_index_125 = !index in HxArray.get (Obj.magic __array_read_receiver_124) __array_read_index_125) : HxToken.t).kind) in if (match _g3 with
+                  ignore (if !index < HxArray.length tokens__local then let _g3 = Obj.magic ((Obj.magic (let __array_read_receiver_127 = tokens__local in let __array_read_index_128 = !index in HxArray.get (Obj.magic __array_read_receiver_127) __array_read_index_128) : HxToken.t).kind) in if (match _g3 with
                     | HxTokenKind.TEof -> 0
                     | HxTokenKind.TIdent _ -> 1
                     | HxTokenKind.TString (_, _) -> 2
@@ -265,22 +265,22 @@ let constructorArgumentsOpen = fun tokens__local newIndex path -> (try let index
                     | HxTokenKind.TColon -> 12
                     | HxTokenKind.TDot -> 13
                     | HxTokenKind.TComma -> 14
-                    | HxTokenKind.TOther _ -> 15) = 9 then let __assign_126 = true in (
-                    tempShortCircuit2 := __assign_126;
-                    __assign_126
-                  ) else let __assign_127 = false in (
-                    tempShortCircuit2 := __assign_127;
-                    __assign_127
-                  ) else let __assign_128 = false in (
-                    tempShortCircuit2 := __assign_128;
-                    __assign_128
-                  ));
-                  ignore (if !tempShortCircuit2 then let __assign_129 = !index in (
-                    tempResult := __assign_129;
+                    | HxTokenKind.TOther _ -> 15) = 9 then let __assign_129 = true in (
+                    tempShortCircuit2 := __assign_129;
                     __assign_129
-                  ) else let __assign_130 = -1 in (
-                    tempResult := __assign_130;
+                  ) else let __assign_130 = false in (
+                    tempShortCircuit2 := __assign_130;
                     __assign_130
+                  ) else let __assign_131 = false in (
+                    tempShortCircuit2 := __assign_131;
+                    __assign_131
+                  ));
+                  ignore (if !tempShortCircuit2 then let __assign_132 = !index in (
+                    tempResult := __assign_132;
+                    __assign_132
+                  ) else let __assign_133 = -1 in (
+                    tempResult := __assign_133;
+                    __assign_133
                   ));
                   Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
                 )
@@ -288,15 +288,15 @@ let constructorArgumentsOpen = fun tokens__local newIndex path -> (try let index
             ))
             | _ -> ignore ())
           | _ -> ignore ());
-        let __old_131 = !index in let __new_132 = HxInt.add __old_131 1 in (
-          ignore (index := __new_132);
-          __old_131
+        let __old_134 = !index in let __new_135 = HxInt.add __old_134 1 in (
+          ignore (index := __new_135);
+          __old_134
         )
       )) done);
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1)))
     ) else ());
     let tempResult1 = ref (0 : int) in let tempShortCircuit3 = ref (false : bool) in (
-      ignore (if !index < HxArray.length tokens__local then let _g = Obj.magic ((Obj.magic (let __array_read_receiver_133 = tokens__local in let __array_read_index_134 = !index in HxArray.get (Obj.magic __array_read_receiver_133) __array_read_index_134) : HxToken.t).kind) in if (match _g with
+      ignore (if !index < HxArray.length tokens__local then let _g = Obj.magic ((Obj.magic (let __array_read_receiver_136 = tokens__local in let __array_read_index_137 = !index in HxArray.get (Obj.magic __array_read_receiver_136) __array_read_index_137) : HxToken.t).kind) in if (match _g with
         | HxTokenKind.TEof -> 0
         | HxTokenKind.TIdent _ -> 1
         | HxTokenKind.TString (_, _) -> 2
@@ -312,31 +312,31 @@ let constructorArgumentsOpen = fun tokens__local newIndex path -> (try let index
         | HxTokenKind.TColon -> 12
         | HxTokenKind.TDot -> 13
         | HxTokenKind.TComma -> 14
-        | HxTokenKind.TOther _ -> 15) = 9 then let __assign_135 = true in (
-        tempShortCircuit3 := __assign_135;
-        __assign_135
-      ) else let __assign_136 = false in (
-        tempShortCircuit3 := __assign_136;
-        __assign_136
-      ) else let __assign_137 = false in (
-        tempShortCircuit3 := __assign_137;
-        __assign_137
-      ));
-      ignore (if !tempShortCircuit3 then let __assign_138 = !index in (
-        tempResult1 := __assign_138;
+        | HxTokenKind.TOther _ -> 15) = 9 then let __assign_138 = true in (
+        tempShortCircuit3 := __assign_138;
         __assign_138
-      ) else let __assign_139 = -1 in (
-        tempResult1 := __assign_139;
+      ) else let __assign_139 = false in (
+        tempShortCircuit3 := __assign_139;
         __assign_139
+      ) else let __assign_140 = false in (
+        tempShortCircuit3 := __assign_140;
+        __assign_140
+      ));
+      ignore (if !tempShortCircuit3 then let __assign_141 = !index in (
+        tempResult1 := __assign_141;
+        __assign_141
+      ) else let __assign_142 = -1 in (
+        tempResult1 := __assign_142;
+        __assign_142
       ));
       !tempResult1
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_140 -> (Obj.obj __ret_140 : int) : int)
+  | HxRuntime.Hx_return __ret_143 -> (Obj.obj __ret_143 : int) : int)
 
 let argumentStarts = fun tokens__local hx_open -> (try let index = ref (HxInt.add hx_open 1) in let tempShortCircuit = ref (false : bool) in (
-  ignore (if !index < HxArray.length tokens__local then let _g = Obj.magic ((Obj.magic (let __array_read_receiver_141 = tokens__local in let __array_read_index_142 = !index in HxArray.get (Obj.magic __array_read_receiver_141) __array_read_index_142) : HxToken.t).kind) in if (match _g with
+  ignore (if !index < HxArray.length tokens__local then let _g = Obj.magic ((Obj.magic (let __array_read_receiver_144 = tokens__local in let __array_read_index_145 = !index in HxArray.get (Obj.magic __array_read_receiver_144) __array_read_index_145) : HxToken.t).kind) in if (match _g with
     | HxTokenKind.TEof -> 0
     | HxTokenKind.TIdent _ -> 1
     | HxTokenKind.TString (_, _) -> 2
@@ -352,23 +352,23 @@ let argumentStarts = fun tokens__local hx_open -> (try let index = ref (HxInt.ad
     | HxTokenKind.TColon -> 12
     | HxTokenKind.TDot -> 13
     | HxTokenKind.TComma -> 14
-    | HxTokenKind.TOther _ -> 15) = 10 then let __assign_143 = true in (
-    tempShortCircuit := __assign_143;
-    __assign_143
-  ) else let __assign_144 = false in (
-    tempShortCircuit := __assign_144;
-    __assign_144
-  ) else let __assign_145 = false in (
-    tempShortCircuit := __assign_145;
-    __assign_145
+    | HxTokenKind.TOther _ -> 15) = 10 then let __assign_146 = true in (
+    tempShortCircuit := __assign_146;
+    __assign_146
+  ) else let __assign_147 = false in (
+    tempShortCircuit := __assign_147;
+    __assign_147
+  ) else let __assign_148 = false in (
+    tempShortCircuit := __assign_148;
+    __assign_148
   ));
-  ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_146 = HxArray.create () in __represented_array_146))) else ());
-  let starts = let __represented_array_147 = HxArray.create () in let __represented_array_element_0_148 = !index in (
-    ignore (HxArray.push __represented_array_147 __represented_array_element_0_148);
-    __represented_array_147
+  ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_149 = HxArray.create () in __represented_array_149))) else ());
+  let starts = let __represented_array_150 = HxArray.create () in let __represented_array_element_0_151 = !index in (
+    ignore (HxArray.push __represented_array_150 __represented_array_element_0_151);
+    __represented_array_150
   ) in let depth = ref 0 in (
     ignore (while !index < HxArray.length tokens__local do try ignore ((
-      ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_149 = tokens__local in let __array_read_index_150 = !index in HxArray.get (Obj.magic __array_read_receiver_149) __array_read_index_150) : HxToken.t).kind) in match _g with
+      ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_152 = tokens__local in let __array_read_index_153 = !index in HxArray.get (Obj.magic __array_read_receiver_152) __array_read_index_153) : HxToken.t).kind) in match _g with
         | HxTokenKind.TEof -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
         | HxTokenKind.TKeyword _p0 -> ignore (let _g2 = Obj.magic _p0 in if (match _g2 with
           | HxKeyword.KPackage -> 0
@@ -406,60 +406,60 @@ let argumentStarts = fun tokens__local hx_open -> (try let index = ref (HxInt.ad
           | HxKeyword.KTrue -> 32
           | HxKeyword.KFalse -> 33
           | HxKeyword.KNull -> 34) = 29 then ignore (let nested = constructorArgumentsOpen (Obj.magic tokens__local) (!index) (Obj.magic (HxRuntime.hx_null)) in if nested >= 0 then ignore ((
-          ignore (let __assign_151 = nested in (
-            index := __assign_151;
-            __assign_151
+          ignore (let __assign_154 = nested in (
+            index := __assign_154;
+            __assign_154
           ));
           Stdlib.raise (HxRuntime.Hx_continue)
         )) else ()) else ignore ())
-        | HxTokenKind.TLBrace | HxTokenKind.TLParen -> ignore (let __old_152 = !depth in let __new_153 = HxInt.add __old_152 1 in (
-          ignore (depth := __new_153);
-          __old_152
+        | HxTokenKind.TLBrace | HxTokenKind.TLParen -> ignore (let __old_155 = !depth in let __new_156 = HxInt.add __old_155 1 in (
+          ignore (depth := __new_156);
+          __old_155
         ))
-        | HxTokenKind.TRBrace -> ignore (let __old_154 = !depth in let __new_155 = HxInt.add __old_154 (-1) in (
-          ignore (depth := __new_155);
-          __old_154
+        | HxTokenKind.TRBrace -> ignore (let __old_157 = !depth in let __new_158 = HxInt.add __old_157 (-1) in (
+          ignore (depth := __new_158);
+          __old_157
         ))
-        | HxTokenKind.TRParen -> ignore (if !depth = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr starts)) else ignore (let __old_156 = !depth in let __new_157 = HxInt.add __old_156 (-1) in (
-          ignore (depth := __new_157);
-          __old_156
+        | HxTokenKind.TRParen -> ignore (if !depth = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr starts)) else ignore (let __old_159 = !depth in let __new_160 = HxInt.add __old_159 (-1) in (
+          ignore (depth := __new_160);
+          __old_159
         )))
-        | HxTokenKind.TComma -> ignore (if !depth = 0 then ignore (let __array_receiver_158 = Obj.magic starts in let __array_arg_0_159 = HxInt.add (!index) 1 in HxArray.push __array_receiver_158 __array_arg_0_159) else ignore ())
+        | HxTokenKind.TComma -> ignore (if !depth = 0 then ignore (let __array_receiver_161 = Obj.magic starts in let __array_arg_0_162 = HxInt.add (!index) 1 in HxArray.push __array_receiver_161 __array_arg_0_162) else ignore ())
         | HxTokenKind.TOther _p0 -> ignore (let _g2 = _p0 in match _g2 with
-          | 91 -> ignore (let __old_160 = !depth in let __new_161 = HxInt.add __old_160 1 in (
-            ignore (depth := __new_161);
-            __old_160
+          | 91 -> ignore (let __old_163 = !depth in let __new_164 = HxInt.add __old_163 1 in (
+            ignore (depth := __new_164);
+            __old_163
           ))
-          | 93 -> ignore (let __old_162 = !depth in let __new_163 = HxInt.add __old_162 (-1) in (
-            ignore (depth := __new_163);
-            __old_162
+          | 93 -> ignore (let __old_165 = !depth in let __new_166 = HxInt.add __old_165 (-1) in (
+            ignore (depth := __new_166);
+            __old_165
           ))
           | _ -> ignore ())
         | _ -> ignore ());
-      let __old_164 = !index in let __new_165 = HxInt.add __old_164 1 in (
-        ignore (index := __new_165);
-        __old_164
+      let __old_167 = !index in let __new_168 = HxInt.add __old_167 1 in (
+        ignore (index := __new_168);
+        __old_167
       )
     )) with
       | HxRuntime.Hx_continue -> () done);
     Obj.magic (HxRuntime.hx_null)
   )
 ) with
-  | HxRuntime.Hx_return __ret_166 -> (Obj.obj __ret_166 : int HxArray.t) : int HxArray.t)
+  | HxRuntime.Hx_return __ret_169 -> (Obj.obj __ret_169 : int HxArray.t) : int HxArray.t)
 
 let surplusConstructorArgument = fun tokens__local statement typePath argumentCount surplus -> (try (
   ignore (if statement == Obj.magic (HxRuntime.hx_null) || HxPos.getIndex (Obj.magic statement) () < 0 || surplus < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr statement)) else ());
-  let angle = let __string_receiver_32 = typePath in let __string_argument_0_33 = "<" in HxString.indexOf __string_receiver_32 __string_argument_0_33 0 in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if angle < 0 then let __assign_34 = (typePath : string) in (
-      tempString := __assign_34;
-      __assign_34
-    ) else let __assign_35 = (let __string_receiver_36 = typePath in let __string_argument_0_37 = 0 in let __string_argument_1_38 = angle in HxString.substring __string_receiver_36 __string_argument_0_37 __string_argument_1_38 : string) in (
-      tempString := __assign_35;
-      __assign_35
+  let angle = let __string_receiver_35 = typePath in let __string_argument_0_36 = "<" in HxString.indexOf __string_receiver_35 __string_argument_0_36 0 in let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if angle < 0 then let __assign_37 = (typePath : string) in (
+      tempString := __assign_37;
+      __assign_37
+    ) else let __assign_38 = (let __string_receiver_39 = typePath in let __string_argument_0_40 = 0 in let __string_argument_1_41 = angle in HxString.substring __string_receiver_39 __string_argument_0_40 __string_argument_1_41 : string) in (
+      tempString := __assign_38;
+      __assign_38
     ));
     let path = (!tempString : string) in let found = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : HxPos.t) in let matches = ref 0 in let depth = ref 0 in let index = ref (firstAtOrAfter (Obj.magic tokens__local) (HxPos.getIndex (Obj.magic statement) ())) in (
       ignore (try while !index < HxArray.length tokens__local do ignore ((
-        ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_39 = tokens__local in let __array_read_index_40 = !index in HxArray.get (Obj.magic __array_read_receiver_39) __array_read_index_40) : HxToken.t).kind) in match _g with
+        ignore (let _g = Obj.magic ((Obj.magic (let __array_read_receiver_42 = tokens__local in let __array_read_index_43 = !index in HxArray.get (Obj.magic __array_read_receiver_42) __array_read_index_43) : HxToken.t).kind) in match _g with
           | HxTokenKind.TEof -> Stdlib.raise (HxRuntime.Hx_break)
           | HxTokenKind.TKeyword _p0 -> ignore (let _g2 = Obj.magic _p0 in if (match _g2 with
             | HxKeyword.KPackage -> 0
@@ -497,61 +497,61 @@ let surplusConstructorArgument = fun tokens__local statement typePath argumentCo
             | HxKeyword.KTrue -> 32
             | HxKeyword.KFalse -> 33
             | HxKeyword.KNull -> 34) = 29 then ignore (let hx_open = constructorArgumentsOpen (Obj.magic tokens__local) (!index) (path : string) in let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : int HxArray.t) in (
-            ignore (if hx_open < 0 then let __assign_41 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeArray := __assign_41;
-              __assign_41
-            ) else let __assign_42 = Obj.magic (Obj.magic (argumentStarts (Obj.magic tokens__local) hx_open)) in (
-              tempMaybeArray := __assign_42;
-              __assign_42
+            ignore (if hx_open < 0 then let __assign_44 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeArray := __assign_44;
+              __assign_44
+            ) else let __assign_45 = Obj.magic (Obj.magic (argumentStarts (Obj.magic tokens__local) hx_open)) in (
+              tempMaybeArray := __assign_45;
+              __assign_45
             ));
             let starts = Obj.magic (!tempMaybeArray) in if starts != Obj.magic (HxRuntime.hx_null) && HxArray.length starts = argumentCount && surplus < HxArray.length starts then ignore ((
-              ignore (let __old_43 = !matches in let __new_44 = HxInt.add __old_43 1 in (
-                ignore (matches := __new_44);
-                __old_43
+              ignore (let __old_46 = !matches in let __new_47 = HxInt.add __old_46 1 in (
+                ignore (matches := __new_47);
+                __old_46
               ));
-              let __assign_45 = Obj.magic (Obj.magic ((Obj.magic (let __array_read_receiver_46 = tokens__local in let __array_read_index_47 = let __array_read_receiver_48 = starts in let __array_read_index_49 = surplus in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) : HxToken.t).pos)) in (
-                found := __assign_45;
-                __assign_45
+              let __assign_48 = Obj.magic (Obj.magic ((Obj.magic (let __array_read_receiver_49 = tokens__local in let __array_read_index_50 = let __array_read_receiver_51 = starts in let __array_read_index_52 = surplus in HxArray.get_int (Obj.magic __array_read_receiver_51) __array_read_index_52 in HxArray.get (Obj.magic __array_read_receiver_49) __array_read_index_50) : HxToken.t).pos)) in (
+                found := __assign_48;
+                __assign_48
               )
             )) else ()
           )) else ignore ())
-          | HxTokenKind.TLBrace | HxTokenKind.TLParen -> ignore (let __old_50 = !depth in let __new_51 = HxInt.add __old_50 1 in (
-            ignore (depth := __new_51);
-            __old_50
+          | HxTokenKind.TLBrace | HxTokenKind.TLParen -> ignore (let __old_53 = !depth in let __new_54 = HxInt.add __old_53 1 in (
+            ignore (depth := __new_54);
+            __old_53
           ))
-          | HxTokenKind.TRBrace | HxTokenKind.TRParen -> ignore (if (let __old_52 = !depth in let __new_53 = HxInt.add __old_52 (-1) in (
-            ignore (depth := __new_53);
-            __new_53
+          | HxTokenKind.TRBrace | HxTokenKind.TRParen -> ignore (if (let __old_55 = !depth in let __new_56 = HxInt.add __old_55 (-1) in (
+            ignore (depth := __new_56);
+            __new_56
           )) < 0 then Stdlib.raise (HxRuntime.Hx_break) else ())
           | HxTokenKind.TSemicolon -> ignore (if !depth = 0 then Stdlib.raise (HxRuntime.Hx_break) else ignore ())
           | HxTokenKind.TOther _p0 -> ignore (let _g2 = _p0 in match _g2 with
-            | 91 -> ignore (let __old_54 = !depth in let __new_55 = HxInt.add __old_54 1 in (
-              ignore (depth := __new_55);
-              __old_54
+            | 91 -> ignore (let __old_57 = !depth in let __new_58 = HxInt.add __old_57 1 in (
+              ignore (depth := __new_58);
+              __old_57
             ))
-            | 93 -> ignore (if (let __old_56 = !depth in let __new_57 = HxInt.add __old_56 (-1) in (
-              ignore (depth := __new_57);
-              __new_57
+            | 93 -> ignore (if (let __old_59 = !depth in let __new_60 = HxInt.add __old_59 (-1) in (
+              ignore (depth := __new_60);
+              __new_60
             )) < 0 then Stdlib.raise (HxRuntime.Hx_break) else ())
             | _ -> ignore ())
           | _ -> ignore ());
-        let __old_58 = !index in let __new_59 = HxInt.add __old_58 1 in (
-          ignore (index := __new_59);
-          __old_58
+        let __old_61 = !index in let __new_62 = HxInt.add __old_61 1 in (
+          ignore (index := __new_62);
+          __old_61
         )
       )) done with
         | HxRuntime.Hx_break -> ());
       let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
-        ignore (if !matches = 1 then let __assign_60 = Obj.magic (!found) in (
-          tempResult := __assign_60;
-          __assign_60
-        ) else let __assign_61 = Obj.magic statement in (
-          tempResult := __assign_61;
-          __assign_61
+        ignore (if !matches = 1 then let __assign_63 = Obj.magic (!found) in (
+          tempResult := __assign_63;
+          __assign_63
+        ) else let __assign_64 = Obj.magic statement in (
+          tempResult := __assign_64;
+          __assign_64
         ));
         !tempResult
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_62 -> (Obj.obj __ret_62 : HxPos.t) : HxPos.t)
+  | HxRuntime.Hx_return __ret_65 -> (Obj.obj __ret_65 : HxPos.t) : HxPos.t)

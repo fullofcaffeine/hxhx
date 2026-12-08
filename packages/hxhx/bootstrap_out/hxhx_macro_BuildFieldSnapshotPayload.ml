@@ -288,7 +288,7 @@ let encodeParsedModule = fun pm -> let decl = Obj.magic (ParsedModule.getDecl (O
             )
           )
         )) done);
-        HxArray.join parts " " (fun x -> x)
+        HxArray.join parts " " (HxString.toStdString)
       )
     )
   )

@@ -449,7 +449,7 @@ and parseObject = fun self () -> (try (
           ignore (let __call_receiver_44 = self in let __call_arg_0_45 = 58 in expectCode __call_receiver_44 __call_arg_0_45);
           ignore (let __call_receiver_46 = self in skipWhitespace __call_receiver_46 ());
           let value = let __call_receiver_47 = self in parseValue __call_receiver_47 () in (
-            ignore (HxMap.set_string (Obj.magic hx_object) (key : string) value);
+            ignore (HxMap.set_string (Obj.magic hx_object) (key : string) (Obj.magic (HxEnum.box_if_needed "hxhx.CompilerJsonValue" (Obj.repr (Obj.magic value)))));
             ignore (let __call_receiver_48 = self in skipWhitespace __call_receiver_48 ());
             ignore (if let __call_receiver_49 = self in let __call_arg_0_50 = 125 in consumeIf __call_receiver_49 __call_arg_0_50 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_51 = Obj.magic hx_object in Hxhx_CompilerJsonValue.JsonObject (Stdlib.Sys.opaque_identity __enum_arg_51)))) else ());
             let __call_receiver_52 = self in let __call_arg_0_53 = 44 in expectCode __call_receiver_52 __call_arg_0_53
@@ -471,7 +471,7 @@ and parseArray = fun self () -> (try (
       ignore ((
         ignore (let __call_receiver_64 = self in skipWhitespace __call_receiver_64 ());
         let value = let __call_receiver_65 = self in parseValue __call_receiver_65 () in (
-          ignore (let __array_receiver_66 = Obj.magic values in let __array_arg_0_67 = Obj.magic value in HxArray.push __array_receiver_66 __array_arg_0_67);
+          ignore (let __array_receiver_66 = Obj.magic values in let __array_arg_0_67 = Obj.magic (HxEnum.box_if_needed "hxhx.CompilerJsonValue" (Obj.repr (Obj.magic value))) in HxArray.push __array_receiver_66 __array_arg_0_67);
           ignore (let __call_receiver_68 = self in skipWhitespace __call_receiver_68 ());
           ignore (if let __call_receiver_69 = self in let __call_arg_0_70 = 93 in consumeIf __call_receiver_69 __call_arg_0_70 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_71 = Obj.magic values in Hxhx_CompilerJsonValue.JsonArray (Stdlib.Sys.opaque_identity __enum_arg_71)))) else ());
           let __call_receiver_72 = self in let __call_arg_0_73 = 44 in expectCode __call_receiver_72 __call_arg_0_73

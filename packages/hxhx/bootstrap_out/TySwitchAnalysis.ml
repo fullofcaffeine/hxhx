@@ -58,7 +58,7 @@ let analyze = fun self (cases : tyswitchcasecoverage HxArray.t) (requireNullCove
           hasMemberPattern := __assign_6;
           __assign_6
         ));
-        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) true) else ()
+        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) (Obj.magic (HxRuntime.box_bool true))) else ()
       ))
       | TyFieldConstant.IntValue _p0 -> ignore ((
         ignore _p0;
@@ -66,7 +66,7 @@ let analyze = fun self (cases : tyswitchcasecoverage HxArray.t) (requireNullCove
           hasMemberPattern := __assign_7;
           __assign_7
         ));
-        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) true) else ()
+        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) (Obj.magic (HxRuntime.box_bool true))) else ()
       ))
       | TyFieldConstant.StringValue _p0 -> ignore ((
         ignore _p0;
@@ -74,7 +74,7 @@ let analyze = fun self (cases : tyswitchcasecoverage HxArray.t) (requireNullCove
           hasMemberPattern := __assign_8;
           __assign_8
         ));
-        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) true) else ()
+        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) (Obj.magic (HxRuntime.box_bool true))) else ()
       ))
       | TyFieldConstant.BoolValue _p0 -> ignore ((
         ignore _p0;
@@ -82,61 +82,61 @@ let analyze = fun self (cases : tyswitchcasecoverage HxArray.t) (requireNullCove
           hasMemberPattern := __assign_9;
           __assign_9
         ));
-        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) true) else ()
+        if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () : string) in HxMap.set_string (Obj.magic covered) (key : string) (Obj.magic (HxRuntime.box_bool true))) else ()
       ))))
     | CatchAll -> ignore (if contributes then ignore (let __assign_10 = true in (
       catchAll := __assign_10;
       __assign_10
     )) else ())
-    | NullOnly -> ignore (if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldConstant.create (Obj.magic (TyFieldConstant.NullValue)))) () : string) in HxMap.set_string (Obj.magic covered) (key : string) true) else ())
-    | Guarded _p0 -> ignore (let _g = Obj.magic _p0 in let inner = Obj.magic _g in (!visit) (Obj.magic inner) false)
-    | Alternatives _p0 -> ignore (let _g = Obj.magic _p0 in let items = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_11 = items in let __array_read_index_12 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_11) __array_read_index_12) in (
-      ignore (let __old_13 = !_g2 in let __new_14 = HxInt.add __old_13 1 in (
-        ignore (_g2 := __new_14);
-        __new_14
+    | NullOnly -> ignore (if contributes then ignore (let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldConstant.create (Obj.magic (TyFieldConstant.NullValue)))) () : string) in HxMap.set_string (Obj.magic covered) (key : string) (Obj.magic (HxRuntime.box_bool true))) else ())
+    | Guarded _p0 -> ignore (let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __typed_function_11 = !visit in let __typed_argument_12 = Obj.magic inner in let __typed_argument_13 = false in (let __callable_raw_14 = Obj.repr __typed_function_11 in if Obj.is_block __callable_raw_14 && (Obj.tag __callable_raw_14 = Obj.closure_tag || Obj.tag __callable_raw_14 = Obj.infix_tag) then __typed_function_11 else invalid_arg "Cannot call null") __typed_argument_12 __typed_argument_13)
+    | Alternatives _p0 -> ignore (let _g = Obj.magic _p0 in let items = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_15 = items in let __array_read_index_16 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "TySwitchCaseCoverage" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_15) __array_read_index_16)))) in (
+      ignore (let __old_17 = !_g2 in let __new_18 = HxInt.add __old_17 1 in (
+        ignore (_g2 := __new_18);
+        __new_18
       ));
-      (!visit) (Obj.magic item) contributes
+      let __typed_function_19 = !visit in let __typed_argument_20 = Obj.magic item in let __typed_argument_21 = contributes in (let __callable_raw_22 = Obj.repr __typed_function_19 in if Obj.is_block __callable_raw_22 && (Obj.tag __callable_raw_22 = Obj.closure_tag || Obj.tag __callable_raw_22 = Obj.infix_tag) then __typed_function_19 else invalid_arg "Cannot call null") __typed_argument_20 __typed_argument_21
     )) done)
-    | UnmatchedConstant -> ignore (let __assign_15 = true in (
-      hasMemberPattern := __assign_15;
-      __assign_15
+    | UnmatchedConstant -> ignore (let __assign_23 = true in (
+      hasMemberPattern := __assign_23;
+      __assign_23
     ))
-    | Unsupported _p0 -> ignore (let _g = (_p0 : string) in let reason = (_g : string) in let __assign_16 = Obj.magic (reason : string) in (
-      unsupported := __assign_16;
-      __assign_16
+    | Unsupported _p0 -> ignore (let _g = (_p0 : string) in let reason = (_g : string) in let __assign_24 = Obj.magic (reason : string) in (
+      unsupported := __assign_24;
+      __assign_24
     )))) in (
     visit := __assign_2;
     __assign_2
   ));
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length cases do ignore (let pattern = Obj.magic (let __array_read_receiver_17 = cases in let __array_read_index_18 = !_g in HxArray.get (Obj.magic __array_read_receiver_17) __array_read_index_18) in (
-      ignore (let __old_19 = !_g in let __new_20 = HxInt.add __old_19 1 in (
-        ignore (_g := __new_20);
-        __new_20
+    ignore (while !_g < HxArray.length cases do ignore (let pattern = Obj.magic (let __array_read_receiver_25 = cases in let __array_read_index_26 = !_g in Obj.obj (HxEnum.unbox_or_obj "TySwitchCaseCoverage" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26)))) in (
+      ignore (let __old_27 = !_g in let __new_28 = HxInt.add __old_27 1 in (
+        ignore (_g := __new_28);
+        __new_28
       ));
-      (!visit) (Obj.magic pattern) true
+      let __typed_function_29 = !visit in let __typed_argument_30 = Obj.magic pattern in let __typed_argument_31 = true in (let __callable_raw_32 = Obj.repr __typed_function_29 in if Obj.is_block __callable_raw_32 && (Obj.tag __callable_raw_32 = Obj.closure_tag || Obj.tag __callable_raw_32 = Obj.infix_tag) then __typed_function_29 else invalid_arg "Cannot call null") __typed_argument_30 __typed_argument_31
     )) done);
-    ignore (if !unsupported != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_21 = (!unsupported : string) in Indeterminate (Stdlib.Sys.opaque_identity __enum_arg_21)))) else ());
+    ignore (if !unsupported != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_33 = (!unsupported : string) in Indeterminate (Stdlib.Sys.opaque_identity __enum_arg_33)))) else ());
     ignore (if !catchAll then Stdlib.raise (HxRuntime.Hx_return (Obj.repr Exhaustive)) else ());
     let tempShortCircuit = ref (false : bool) in (
-      ignore (if requireNullCoverage then let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldConstant.create (Obj.magic (TyFieldConstant.NullValue)))) () : string) in let tempBool = HxMap.exists_string (Obj.magic covered) (key : string) in let __assign_22 = not (tempBool) in (
-        tempShortCircuit := __assign_22;
-        __assign_22
-      ) else let __assign_23 = false in (
-        tempShortCircuit := __assign_23;
-        __assign_23
+      ignore (if requireNullCoverage then let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic (TyFieldConstant.create (Obj.magic (TyFieldConstant.NullValue)))) () : string) in let tempBool = HxMap.exists_string (Obj.magic covered) (key : string) in let __assign_34 = not (tempBool) in (
+        tempShortCircuit := __assign_34;
+        __assign_34
+      ) else let __assign_35 = false in (
+        tempShortCircuit := __assign_35;
+        __assign_35
       ));
       ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NonExhaustiveWildcard)) else ());
       let seen = Obj.magic (HxMap.create_string ()) in let missing = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (TyEnumAbstractDomain.getMembers (Obj.magic ((Obj.magic self : t).domain)) ()) in (
-        ignore (while !_g < HxArray.length _g1 do try ignore (let member = let __array_read_receiver_24 = _g1 in let __array_read_index_25 = !_g in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25 in (
-          ignore (let __old_26 = !_g in let __new_27 = HxInt.add __old_26 1 in (
-            ignore (_g := __new_27);
-            __new_27
+        ignore (while !_g < HxArray.length _g1 do try ignore (let member = let __array_read_receiver_36 = _g1 in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37 in (
+          ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
+            ignore (_g := __new_39);
+            __new_39
           ));
           let constant = Obj.magic (TyFieldInfo.getConstant (Obj.magic (Obj.obj (HxAnon.get member "field"))) ()) in (
             ignore (let _g2 = Obj.magic (TyFieldConstant.getKind (Obj.magic constant) ()) in match _g2 with
-              | TyFieldConstant.Ordinary -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_28 = ("enum domain contains an ordinary field" : string) in Indeterminate (Stdlib.Sys.opaque_identity __enum_arg_28))))
-              | TyFieldConstant.Unresolved _p0 -> let _g3 = (_p0 : string) in let reason = (_g3 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_29 = (reason : string) in Indeterminate (Stdlib.Sys.opaque_identity __enum_arg_29))))
+              | TyFieldConstant.Ordinary -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_40 = ("enum domain contains an ordinary field" : string) in Indeterminate (Stdlib.Sys.opaque_identity __enum_arg_40))))
+              | TyFieldConstant.Unresolved _p0 -> let _g3 = (_p0 : string) in let reason = (_g3 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_41 = (reason : string) in Indeterminate (Stdlib.Sys.opaque_identity __enum_arg_41))))
               | TyFieldConstant.NullValue -> ignore (if not (requireNullCoverage) then Stdlib.raise (HxRuntime.Hx_continue) else ())
               | TyFieldConstant.IntValue _p0 -> ignore ((
                 ignore _p0;
@@ -151,20 +151,20 @@ let analyze = fun self (cases : tyswitchcasecoverage HxArray.t) (requireNullCove
                 ()
               )));
             let key = (TyFieldConstant.getCanonicalIdentity (Obj.magic constant) () : string) in (
-              ignore (if not (HxMap.exists_string (Obj.magic seen) (key : string)) && not (HxMap.exists_string (Obj.magic covered) (key : string)) then ignore (let __array_receiver_30 = Obj.magic missing in let __array_arg_0_31 = Obj.magic (Obj.obj (HxAnon.get member "field")) in HxArray.push __array_receiver_30 __array_arg_0_31) else ());
-              HxMap.set_string (Obj.magic seen) (key : string) true
+              ignore (if not (HxMap.exists_string (Obj.magic seen) (key : string)) && not (HxMap.exists_string (Obj.magic covered) (key : string)) then ignore (let __array_receiver_42 = Obj.magic missing in let __array_arg_0_43 = Obj.magic (Obj.obj (HxAnon.get member "field")) in HxArray.push __array_receiver_42 __array_arg_0_43) else ());
+              HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true))
             )
           )
         )) with
           | HxRuntime.Hx_continue -> () done);
         ignore (if HxArray.length missing = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr Exhaustive)) else ());
         let tempResult = ref (Obj.magic (HxRuntime.hx_null) : tyswitchcoverageresult) in (
-          ignore (if !hasMemberPattern then let __assign_32 = Obj.magic (let __enum_arg_33 = Obj.magic missing in NonExhaustive (Stdlib.Sys.opaque_identity __enum_arg_33)) in (
-            tempResult := __assign_32;
-            __assign_32
-          ) else let __assign_34 = Obj.magic NonExhaustiveWildcard in (
-            tempResult := __assign_34;
-            __assign_34
+          ignore (if !hasMemberPattern then let __assign_44 = Obj.magic (let __enum_arg_45 = Obj.magic missing in NonExhaustive (Stdlib.Sys.opaque_identity __enum_arg_45)) in (
+            tempResult := __assign_44;
+            __assign_44
+          ) else let __assign_46 = Obj.magic NonExhaustiveWildcard in (
+            tempResult := __assign_46;
+            __assign_46
           ));
           !tempResult
         )
@@ -172,4 +172,4 @@ let analyze = fun self (cases : tyswitchcasecoverage HxArray.t) (requireNullCove
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_35 -> (Obj.obj __ret_35 : tyswitchcoverageresult) : tyswitchcoverageresult)
+  | HxRuntime.Hx_return __ret_47 -> (Obj.obj __ret_47 : tyswitchcoverageresult) : tyswitchcoverageresult)

@@ -373,7 +373,7 @@ let findManyFlagValues = fun args a b c -> let out = Obj.magic (HxArray.create (
   out
 )
 
-let summarizeArgs = fun args -> (try let joined = (HxArray.join args " " (fun x -> x) : string) in let maxLen = 160 in (
+let summarizeArgs = fun args -> (try let joined = (HxArray.join args " " (HxString.toStdString) : string) in let maxLen = 160 in (
   ignore (if (let __string_receiver_156 = joined in HxString.length __string_receiver_156) <= maxLen then Stdlib.raise (HxRuntime.Hx_return (Obj.repr joined)) else ());
   let __string_part_160 = HxString.toStdString (let __string_receiver_157 = joined in let __string_argument_0_158 = 0 in let __string_argument_1_159 = maxLen in HxString.substr __string_receiver_157 __string_argument_0_158 __string_argument_1_159) in let __string_part_161 = "..." in __string_part_160 ^ __string_part_161
 ) with

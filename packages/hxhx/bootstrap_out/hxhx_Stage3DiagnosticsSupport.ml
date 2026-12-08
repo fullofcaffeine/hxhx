@@ -34,7 +34,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -49,7 +49,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24
@@ -90,7 +90,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
             | HxExpr.ELoweredControl (_, _, _, __enum_param_22) -> __enum_param_22
             | _ -> failwith "Unexpected enum parameter");
           let values = Obj.magic _g3 in let count = ref 0 in let _g4 = ref 0 in (
-            ignore (while !_g4 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_24 = values in let __array_read_index_25 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25) in (
+            ignore (while !_g4 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_24 = values in let __array_read_index_25 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_24) __array_read_index_25)))) in (
               ignore (let __old_26 = !_g4 in let __new_27 = HxInt.add __old_26 1 in (
                 ignore (_g4 := __new_27);
                 __new_27
@@ -131,7 +131,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
         | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_42 = expr in if __enum_param_42 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_42 with
         | HxExpr.ECall (_, __enum_param_41) -> __enum_param_41
         | _ -> failwith "Unexpected enum parameter") in let callee = Obj.magic _g in let args = Obj.magic _g1 in let count = ref (countUnsupportedExprsInExpr (Obj.repr callee)) in let _g2 = ref 0 in (
-        ignore (while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_43 = args in let __array_read_index_44 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_43) __array_read_index_44) in (
+        ignore (while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_43 = args in let __array_read_index_44 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_43) __array_read_index_44)))) in (
           ignore (let __old_45 = !_g2 in let __new_46 = HxInt.add __old_45 1 in (
             ignore (_g2 := __new_46);
             __new_46
@@ -173,7 +173,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
         | _ -> failwith "Unexpected enum parameter") in (
         ignore _g;
         let args = Obj.magic _g1 in let count = ref 0 in let _g2 = ref 0 in (
-          ignore (while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_62 = args in let __array_read_index_63 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in (
+          ignore (while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_62 = args in let __array_read_index_63 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63)))) in (
             ignore (let __old_64 = !_g2 in let __new_65 = HxInt.add __old_64 1 in (
               ignore (_g2 := __new_65);
               __new_65
@@ -230,7 +230,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
         | _ -> failwith "Unexpected enum parameter") in (
         ignore _g;
         let values = Obj.magic _g1 in let count = ref 0 in let _g2 = ref 0 in (
-          ignore (while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_92 = values in let __array_read_index_93 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_92) __array_read_index_93) in (
+          ignore (while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_92 = values in let __array_read_index_93 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_92) __array_read_index_93)))) in (
             ignore (let __old_94 = !_g2 in let __new_95 = HxInt.add __old_94 1 in (
               ignore (_g2 := __new_95);
               __new_95
@@ -270,7 +270,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
       | 30 -> let _g = Obj.magic (let __enum_param_109 = expr in if __enum_param_109 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_109 with
         | HxExpr.EArrayDecl __enum_param_108 -> __enum_param_108
         | _ -> failwith "Unexpected enum parameter") in let values = Obj.magic _g in let count = ref 0 in let _g2 = ref 0 in (
-        ignore (while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_110 = values in let __array_read_index_111 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111) in (
+        ignore (while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_110 = values in let __array_read_index_111 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111)))) in (
           ignore (let __old_112 = !_g2 in let __new_113 = HxInt.add __old_112 1 in (
             ignore (_g2 := __new_113);
             __new_113
@@ -330,7 +330,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
       | 38 -> let _g = Obj.magic (let __enum_param_137 = expr in if __enum_param_137 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_137 with
         | HxExpr.EVars __enum_param_136 -> __enum_param_136
         | _ -> failwith "Unexpected enum parameter") in let declarations = Obj.magic _g in let count = ref 0 in let _g2 = ref 0 in (
-        ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_138 = declarations in let __array_read_index_139 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_138) __array_read_index_139) in (
+        ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_138 = declarations in let __array_read_index_139 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_138) __array_read_index_139)))) in (
           ignore (let __old_140 = !_g2 in let __new_141 = HxInt.add __old_140 1 in (
             ignore (_g2 := __new_141);
             __new_141
@@ -383,7 +383,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
           | _ -> failwith "Unexpected enum parameter") in let condition = Obj.magic _g in let body = Obj.magic _g1 in (
           ignore _g4;
           let count = ref (countUnsupportedExprsInExpr (Obj.repr condition)) in let _g5 = ref 0 in (
-            ignore (while !_g5 < HxArray.length body do ignore (let entry = Obj.magic (let __array_read_receiver_166 = body in let __array_read_index_167 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167) in (
+            ignore (while !_g5 < HxArray.length body do ignore (let entry = Obj.magic (let __array_read_receiver_166 = body in let __array_read_index_167 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167)))) in (
               ignore (let __old_168 = !_g5 in let __new_169 = HxInt.add __old_168 1 in (
                 ignore (_g5 := __new_169);
                 __new_169
@@ -430,7 +430,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
           | HxExpr.ESourceGroup (_, __enum_param_184) -> __enum_param_184
           | _ -> failwith "Unexpected enum parameter");
         let values = Obj.magic _g in let count = ref 0 in let _g2 = ref 0 in (
-          ignore (while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_186 = values in let __array_read_index_187 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187) in (
+          ignore (while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_186 = values in let __array_read_index_187 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187)))) in (
             ignore (let __old_188 = !_g2 in let __new_189 = HxInt.add __old_188 1 in (
               ignore (_g2 := __new_189);
               __new_189
@@ -456,7 +456,7 @@ let rec countUnsupportedExprsInExpr = fun expr -> (try (
             | HxExpr.ESourceFunction (_, _, _, __enum_param_197) -> __enum_param_197
             | _ -> failwith "Unexpected enum parameter");
           let body = Obj.magic _g2 in let defaults = Obj.magic _g1 in let count = ref (countUnsupportedExprsInExpr (Obj.repr body)) in let _g4 = ref 0 in (
-            ignore (while !_g4 < HxArray.length defaults do ignore (let value = Obj.magic (let __array_read_receiver_199 = defaults in let __array_read_index_200 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_199) __array_read_index_200) in (
+            ignore (while !_g4 < HxArray.length defaults do ignore (let value = Obj.magic (let __array_read_receiver_199 = defaults in let __array_read_index_200 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_199) __array_read_index_200)))) in (
               ignore (let __old_201 = !_g4 in let __new_202 = HxInt.add __old_201 1 in (
                 ignore (_g4 := __new_202);
                 __new_202
@@ -499,7 +499,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
     | HxExpr.EBool _ -> 5
-    | HxExpr.EString _ -> 6
+    | HxExpr.EString (_, _) -> 6
     | HxExpr.EInt _ -> 7
     | HxExpr.EFloat _ -> 8
     | HxExpr.EEnumValue _ -> 9
@@ -514,7 +514,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _) -> 21
+    | HxExpr.ESwitch (_, _, _, _) -> 21
     | HxExpr.ENew (_, _) -> 22
     | HxExpr.EUnop (_, _, _) -> 23
     | HxExpr.EBinop (_, _, _) -> 24
@@ -554,7 +554,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
         ignore (let __enum_param_218 = expr in if __enum_param_218 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_218 with
           | HxExpr.ELoweredControl (_, _, _, __enum_param_217) -> __enum_param_217
           | _ -> failwith "Unexpected enum parameter");
-        let values = Obj.magic _g3 in let _g4 = ref 0 in while !_g4 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_219 = values in let __array_read_index_220 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_219) __array_read_index_220) in (
+        let values = Obj.magic _g3 in let _g4 = ref 0 in while !_g4 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_219 = values in let __array_read_index_220 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_219) __array_read_index_220)))) in (
           ignore (let __old_221 = !_g4 in let __new_222 = HxInt.add __old_221 1 in (
             ignore (_g4 := __new_222);
             __new_222
@@ -585,7 +585,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
       | HxExpr.ECall (_, __enum_param_233) -> __enum_param_233
       | _ -> failwith "Unexpected enum parameter") in let callee = Obj.magic _g in let args = Obj.magic _g1 in (
       ignore (collectUnsupportedExprRawInExpr (Obj.repr callee) (Obj.magic out) max);
-      let _g2 = ref 0 in while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_235 = args in let __array_read_index_236 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_235) __array_read_index_236) in (
+      let _g2 = ref 0 in while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_235 = args in let __array_read_index_236 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_235) __array_read_index_236)))) in (
         ignore (let __old_237 = !_g2 in let __new_238 = HxInt.add __old_237 1 in (
           ignore (_g2 := __new_238);
           __new_238
@@ -616,7 +616,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
       | HxExpr.ENew (_, __enum_param_249) -> __enum_param_249
       | _ -> failwith "Unexpected enum parameter") in (
       ignore _g;
-      let args = Obj.magic _g1 in let _g2 = ref 0 in while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_251 = args in let __array_read_index_252 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_251) __array_read_index_252) in (
+      let args = Obj.magic _g1 in let _g2 = ref 0 in while !_g2 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_251 = args in let __array_read_index_252 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_251) __array_read_index_252)))) in (
         ignore (let __old_253 = !_g2 in let __new_254 = HxInt.add __old_253 1 in (
           ignore (_g2 := __new_254);
           __new_254
@@ -665,7 +665,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
       | HxExpr.EAnon (_, __enum_param_275) -> __enum_param_275
       | _ -> failwith "Unexpected enum parameter") in (
       ignore _g;
-      let values = Obj.magic _g1 in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_277 = values in let __array_read_index_278 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_277) __array_read_index_278) in (
+      let values = Obj.magic _g1 in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_277 = values in let __array_read_index_278 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_277) __array_read_index_278)))) in (
         ignore (let __old_279 = !_g2 in let __new_280 = HxInt.add __old_279 1 in (
           ignore (_g2 := __new_280);
           __new_280
@@ -691,7 +691,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
     ))
     | 30 -> ignore (let _g = Obj.magic (let __enum_param_290 = expr in if __enum_param_290 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_290 with
       | HxExpr.EArrayDecl __enum_param_289 -> __enum_param_289
-      | _ -> failwith "Unexpected enum parameter") in let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_291 = values in let __array_read_index_292 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_291) __array_read_index_292) in (
+      | _ -> failwith "Unexpected enum parameter") in let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_291 = values in let __array_read_index_292 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_291) __array_read_index_292)))) in (
       ignore (let __old_293 = !_g2 in let __new_294 = HxInt.add __old_293 1 in (
         ignore (_g2 := __new_294);
         __new_294
@@ -730,7 +730,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
       | _ -> failwith "Unexpected enum parameter" : string) in let raw = (_g : string) in if HxArray.length out < max then ignore (let __array_receiver_311 = Obj.magic out in let __array_arg_0_312 = (raw : string) in HxArray.push __array_receiver_311 __array_arg_0_312) else ())
     | 38 -> ignore (let _g = Obj.magic (let __enum_param_314 = expr in if __enum_param_314 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_314 with
       | HxExpr.EVars __enum_param_313 -> __enum_param_313
-      | _ -> failwith "Unexpected enum parameter") in let declarations = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_315 = declarations in let __array_read_index_316 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_315) __array_read_index_316) in (
+      | _ -> failwith "Unexpected enum parameter") in let declarations = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_315 = declarations in let __array_read_index_316 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_315) __array_read_index_316)))) in (
       ignore (let __old_317 = !_g2 in let __new_318 = HxInt.add __old_317 1 in (
         ignore (_g2 := __new_318);
         __new_318
@@ -775,7 +775,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
         | _ -> failwith "Unexpected enum parameter") in let condition = Obj.magic _g in let body = Obj.magic _g1 in (
         ignore _g4;
         ignore (collectUnsupportedExprRawInExpr (Obj.repr condition) (Obj.magic out) max);
-        let _g5 = ref 0 in while !_g5 < HxArray.length body do ignore (let entry = Obj.magic (let __array_read_receiver_341 = body in let __array_read_index_342 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_341) __array_read_index_342) in (
+        let _g5 = ref 0 in while !_g5 < HxArray.length body do ignore (let entry = Obj.magic (let __array_read_receiver_341 = body in let __array_read_index_342 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_341) __array_read_index_342)))) in (
           ignore (let __old_343 = !_g5 in let __new_344 = HxInt.add __old_343 1 in (
             ignore (_g5 := __new_344);
             __new_344
@@ -810,7 +810,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
       ignore (let __enum_param_356 = expr in if __enum_param_356 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_356 with
         | HxExpr.ESourceGroup (_, __enum_param_355) -> __enum_param_355
         | _ -> failwith "Unexpected enum parameter");
-      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_357 = values in let __array_read_index_358 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_357) __array_read_index_358) in (
+      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_357 = values in let __array_read_index_358 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_357) __array_read_index_358)))) in (
         ignore (let __old_359 = !_g2 in let __new_360 = HxInt.add __old_359 1 in (
           ignore (_g2 := __new_360);
           __new_360
@@ -832,7 +832,7 @@ let rec collectUnsupportedExprRawInExpr = fun expr out max -> ignore (try ignore
           | _ -> failwith "Unexpected enum parameter");
         let body = Obj.magic _g2 in let defaults = Obj.magic _g1 in (
           ignore (collectUnsupportedExprRawInExpr (Obj.repr body) (Obj.magic out) max);
-          let _g4 = ref 0 in while !_g4 < HxArray.length defaults do ignore (let value = Obj.magic (let __array_read_receiver_369 = defaults in let __array_read_index_370 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_369) __array_read_index_370) in (
+          let _g4 = ref 0 in while !_g4 < HxArray.length defaults do ignore (let value = Obj.magic (let __array_read_receiver_369 = defaults in let __array_read_index_370 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_369) __array_read_index_370)))) in (
             ignore (let __old_371 = !_g4 in let __new_372 = HxInt.add __old_371 1 in (
               ignore (_g4 := __new_372);
               __new_372
@@ -861,7 +861,7 @@ let rec collectUnsupportedExprRawInStmt = fun stmt out max -> ignore (try ignore
       ignore _p2;
       let stmts = Obj.magic _g in (
         ignore _g1;
-        let _g3 = ref 0 in while !_g3 < HxArray.length stmts do ignore (let child = Obj.magic (let __array_read_receiver_379 = stmts in let __array_read_index_380 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_379) __array_read_index_380) in (
+        let _g3 = ref 0 in while !_g3 < HxArray.length stmts do ignore (let child = Obj.magic (let __array_read_receiver_379 = stmts in let __array_read_index_380 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_379) __array_read_index_380)))) in (
           ignore (let __old_381 = !_g3 in let __new_382 = HxInt.add __old_381 1 in (
             ignore (_g3 := __new_382);
             __new_382
@@ -922,7 +922,7 @@ let rec collectUnsupportedExprRawInStmt = fun stmt out max -> ignore (try ignore
         let bodies = Obj.magic _g2 in (
           ignore _g3;
           ignore (collectUnsupportedExprRawInExpr (Obj.repr scrutinee) (Obj.magic out) max);
-          let _g5 = ref 0 in while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_383 = bodies in let __array_read_index_384 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_383) __array_read_index_384) in (
+          let _g5 = ref 0 in while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_383 = bodies in let __array_read_index_384 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_383) __array_read_index_384)))) in (
             ignore (let __old_385 = !_g5 in let __new_386 = HxInt.add __old_385 1 in (
               ignore (_g5 := __new_386);
               __new_386
@@ -1003,7 +1003,7 @@ let collectUnsupportedExprRawInModule = fun pm max -> let out = Obj.magic (HxArr
           ignore (_g2 := __new_403);
           __new_403
         ));
-        let _g4 = ref 0 in let _g5 = Obj.magic (HxFunctionDecl.getBody (Obj.magic fn)) in while !_g4 < HxArray.length _g5 do ignore (let stmt = Obj.magic (let __array_read_receiver_404 = _g5 in let __array_read_index_405 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_404) __array_read_index_405) in (
+        let _g4 = ref 0 in let _g5 = Obj.magic (HxFunctionDecl.getBody (Obj.magic fn)) in while !_g4 < HxArray.length _g5 do ignore (let stmt = Obj.magic (let __array_read_receiver_404 = _g5 in let __array_read_index_405 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_404) __array_read_index_405)))) in (
           ignore (let __old_406 = !_g4 in let __new_407 = HxInt.add __old_406 1 in (
             ignore (_g4 := __new_407);
             __new_407
@@ -1023,7 +1023,7 @@ let rec countUnsupportedExprsInStmt = fun stmt -> let tempResult = ref (0 : int)
       let stmts = Obj.magic _g in (
         ignore _g1;
         let count = ref 0 in let _g3 = ref 0 in (
-          ignore (while !_g3 < HxArray.length stmts do ignore (let child = Obj.magic (let __array_read_receiver_408 = stmts in let __array_read_index_409 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_408) __array_read_index_409) in (
+          ignore (while !_g3 < HxArray.length stmts do ignore (let child = Obj.magic (let __array_read_receiver_408 = stmts in let __array_read_index_409 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_408) __array_read_index_409)))) in (
             ignore (let __old_410 = !_g3 in let __new_411 = HxInt.add __old_410 1 in (
               ignore (_g3 := __new_411);
               __new_411
@@ -1110,7 +1110,7 @@ let rec countUnsupportedExprsInStmt = fun stmt -> let tempResult = ref (0 : int)
         let bodies = Obj.magic _g2 in (
           ignore _g3;
           let count = ref (countUnsupportedExprsInExpr (Obj.repr scrutinee)) in let _g5 = ref 0 in (
-            ignore (while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_421 = bodies in let __array_read_index_422 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_421) __array_read_index_422) in (
+            ignore (while !_g5 < HxArray.length bodies do ignore (let body = Obj.magic (let __array_read_receiver_421 = bodies in let __array_read_index_422 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_421) __array_read_index_422)))) in (
               ignore (let __old_423 = !_g5 in let __new_424 = HxInt.add __old_423 1 in (
                 ignore (_g5 := __new_424);
                 __new_424
@@ -1219,7 +1219,7 @@ let countUnsupportedExprsInModule = fun pm -> let count = ref 0 in let decl = Ob
           ignore (_g2 := __new_448);
           __new_448
         ));
-        let _g4 = ref 0 in let _g5 = Obj.magic (HxFunctionDecl.getBody (Obj.magic fn)) in while !_g4 < HxArray.length _g5 do ignore (let stmt = Obj.magic (let __array_read_receiver_449 = _g5 in let __array_read_index_450 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_449) __array_read_index_450) in (
+        let _g4 = ref 0 in let _g5 = Obj.magic (HxFunctionDecl.getBody (Obj.magic fn)) in while !_g4 < HxArray.length _g5 do ignore (let stmt = Obj.magic (let __array_read_receiver_449 = _g5 in let __array_read_index_450 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_449) __array_read_index_450)))) in (
           ignore (let __old_451 = !_g4 in let __new_452 = HxInt.add __old_451 1 in (
             ignore (_g4 := __new_452);
             __new_452
@@ -1233,7 +1233,7 @@ let countUnsupportedExprsInModule = fun pm -> let count = ref 0 in let decl = Ob
 )
 
 let countUnsupportedExprsInFunction = fun fn -> let count = ref 0 in let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getBody (Obj.magic fn)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let stmt = Obj.magic (let __array_read_receiver_453 = _g1 in let __array_read_index_454 = !_g in HxArray.get (Obj.magic __array_read_receiver_453) __array_read_index_454) in (
+  ignore (while !_g < HxArray.length _g1 do ignore (let stmt = Obj.magic (let __array_read_receiver_453 = _g1 in let __array_read_index_454 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_453) __array_read_index_454)))) in (
     ignore (let __old_455 = !_g in let __new_456 = HxInt.add __old_455 1 in (
       ignore (_g := __new_456);
       __new_456
@@ -1312,7 +1312,7 @@ let printTypedFunctionSummary = fun rootTyped output -> ignore (let fns = Obj.ma
       ));
       let __array_receiver_515 = Obj.magic paramParts in let __array_arg_0_516 = (let __string_part_517 = HxString.toStdString (TySymbol.getName (Obj.magic p) ()) in let __string_part_518 = ":" in let __string_part_519 = HxString.toStdString (TyType.toString (Obj.magic (TySymbol.getType (Obj.magic p) ())) ()) in (__string_part_517 ^ __string_part_518) ^ __string_part_519 : string) in HxArray.push __array_receiver_515 __array_arg_0_516
     )) done);
-    Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) (let __string_part_520 = "typed_fn[" in let __string_part_521 = string_of_int i in let __string_part_522 = "]=" in let __string_part_523 = HxString.toStdString (TyFunctionEnv.getName (Obj.magic tf) ()) in let __string_part_524 = " args=" in let __string_part_525 = HxString.toStdString (HxArray.join paramParts "," (fun x -> x)) in let __string_part_526 = " locals=" in let __string_part_527 = HxString.toStdString (HxArray.join localsParts "," (fun x -> x)) in let __string_part_528 = " ret=" in let __string_part_529 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic tf) ())) ()) in let __string_part_530 = " inferred=" in let __string_part_531 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnExprType (Obj.magic tf) ())) ()) in ((((((((((__string_part_520 ^ __string_part_521) ^ __string_part_522) ^ __string_part_523) ^ __string_part_524) ^ __string_part_525) ^ __string_part_526) ^ __string_part_527) ^ __string_part_528) ^ __string_part_529) ^ __string_part_530) ^ __string_part_531 : string)
+    Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) (let __string_part_520 = "typed_fn[" in let __string_part_521 = string_of_int i in let __string_part_522 = "]=" in let __string_part_523 = HxString.toStdString (TyFunctionEnv.getName (Obj.magic tf) ()) in let __string_part_524 = " args=" in let __string_part_525 = HxString.toStdString (HxArray.join paramParts "," (HxString.toStdString)) in let __string_part_526 = " locals=" in let __string_part_527 = HxString.toStdString (HxArray.join localsParts "," (HxString.toStdString)) in let __string_part_528 = " ret=" in let __string_part_529 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic tf) ())) ()) in let __string_part_530 = " inferred=" in let __string_part_531 = HxString.toStdString (TyType.toString (Obj.magic (TyFunctionEnv.getReturnExprType (Obj.magic tf) ())) ()) in ((((((((((__string_part_520 ^ __string_part_521) ^ __string_part_522) ^ __string_part_523) ^ __string_part_524) ^ __string_part_525) ^ __string_part_526) ^ __string_part_527) ^ __string_part_528) ^ __string_part_529) ^ __string_part_530) ^ __string_part_531 : string)
   )
 )) done)
 
@@ -1393,7 +1393,7 @@ let formatDynamicException = fun (error : Obj.t) -> (try (
           __assign_566
         )
       ) else Stdlib.raise (__exn_570));
-    let reflectedMessage = Obj.magic (!tempMaybeVar) in (
+    let reflectedMessage = Obj.repr (Obj.magic (!tempMaybeVar)) in (
       ignore (if reflectedMessage != Obj.magic (HxRuntime.hx_null) then ignore (let message = ("<unsupported>" : string) in if (let __string_receiver_574 = message in HxString.length __string_receiver_574) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr message)) else ()) else ());
       HxDynamic.toStdString error
     )

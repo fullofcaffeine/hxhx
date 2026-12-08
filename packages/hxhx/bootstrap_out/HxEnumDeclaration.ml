@@ -32,7 +32,7 @@ let create = fun constructors2 -> let self = ({ __hx_type = HxType.instance_mark
           ));
           ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr "enum declaration requires unique names and nonnegative constructor arities") ["Dynamic"] else ());
           let key = (Obj.obj (HxAnon.get constructor "name") : string) in (
-            ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
+            ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
             ignore (let __array_receiver_12 = Obj.magic ((Obj.magic self : t).constructors) in let __array_arg_0_13 = let __anonymous_value_14 = HxAnon.create () in (
               let __anonymous_field_value_15 = Obj.obj (HxAnon.get constructor "name") in ignore (HxAnon.set __anonymous_value_14 "name" (Obj.repr __anonymous_field_value_15));
               let __anonymous_field_value_16 = Obj.obj (HxAnon.get constructor "arity") in ignore (HxAnon.set __anonymous_value_14 "arity" (Obj.repr __anonymous_field_value_16));

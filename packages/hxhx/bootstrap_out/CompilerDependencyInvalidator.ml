@@ -17,7 +17,7 @@ let mark = fun modulePath strength reason strengthByModule reasonByModule queue 
   ignore (if previousStrength != HxRuntime.hx_null && (let __nullable_118 = previousStrength in let __nullable_119 = strength in if __nullable_118 == HxRuntime.hx_null then false else Obj.obj __nullable_118 >= __nullable_119) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   ignore (HxMap.set_string (Obj.magic strengthByModule) (modulePath : string) strength);
   let value = Obj.magic (let __array_receiver_120 = Obj.magic reason in HxArray.copy __array_receiver_120) in (
-    ignore (HxMap.set_string (Obj.magic reasonByModule) (modulePath : string) value);
+    ignore (HxMap.set_string (Obj.magic reasonByModule) (modulePath : string) (Obj.magic value));
     let __array_receiver_121 = Obj.magic queue in let __array_arg_0_122 = (modulePath : string) in HxArray.push __array_receiver_121 __array_arg_0_122
   )
 )) with
@@ -29,7 +29,7 @@ let moduleMap = fun snapshot -> let out = Obj.magic (HxMap.create_string ()) in 
       ignore (_g := __new_127);
       __new_127
     ));
-    let key = ((Obj.magic hx_module : CompilerTypedModuleRevision.t).modulePath : string) in HxMap.set_string (Obj.magic out) (key : string) hx_module
+    let key = ((Obj.magic hx_module : CompilerTypedModuleRevision.t).modulePath : string) in HxMap.set_string (Obj.magic out) (key : string) (Obj.magic hx_module)
   )) done);
   out
 )
@@ -49,9 +49,9 @@ let compareText = fun (left : string) (right : string) -> (let tempResult = ref 
 ) : int)
 
 let unionModuleNames = fun previous current -> let names = Obj.magic (HxMap.create_string ()) in let name = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic previous))) in (
-  ignore (while let __iterator_receiver_128 = name in HxIterator.hasNext __iterator_receiver_128 do ignore (let name2 = (let __iterator_receiver_129 = name in HxIterator.next __iterator_receiver_129 : string) in HxMap.set_string (Obj.magic names) (name2 : string) true) done);
+  ignore (while let __iterator_receiver_128 = name in HxIterator.hasNext __iterator_receiver_128 do ignore (let name2 = (let __iterator_receiver_129 = name in HxIterator.next __iterator_receiver_129 : string) in HxMap.set_string (Obj.magic names) (name2 : string) (Obj.magic (HxRuntime.box_bool true))) done);
   let name = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic current))) in (
-    ignore (while let __iterator_receiver_130 = name in HxIterator.hasNext __iterator_receiver_130 do ignore (let name2 = (let __iterator_receiver_131 = name in HxIterator.next __iterator_receiver_131 : string) in HxMap.set_string (Obj.magic names) (name2 : string) true) done);
+    ignore (while let __iterator_receiver_130 = name in HxIterator.hasNext __iterator_receiver_130 do ignore (let name2 = (let __iterator_receiver_131 = name in HxIterator.next __iterator_receiver_131 : string) in HxMap.set_string (Obj.magic names) (name2 : string) (Obj.magic (HxRuntime.box_bool true))) done);
     let out = Obj.magic (HxArray.create ()) in let name = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic names))) in (
       ignore (while let __iterator_receiver_132 = name in HxIterator.hasNext __iterator_receiver_132 do ignore (let name2 = (let __iterator_receiver_133 = name in HxIterator.next __iterator_receiver_133 : string) in let __array_receiver_134 = Obj.magic out in let __array_arg_0_135 = (name2 : string) in HxArray.push __array_receiver_134 __array_arg_0_135) done);
       ignore (let __array_receiver_136 = Obj.magic out in let __array_arg_0_137 = compareText in HxArray.sort __array_receiver_136 __array_arg_0_137);
@@ -91,7 +91,7 @@ let reverseEdgeMap = fun previous current -> let byKey = Obj.magic (HxMap.create
       ignore (_g := __new_141);
       __new_141
     ));
-    let key = (CompilerDependencyEdge.canonicalKey (Obj.magic edge) () : string) in HxMap.set_string (Obj.magic byKey) (key : string) edge
+    let key = (CompilerDependencyEdge.canonicalKey (Obj.magic edge) () : string) in HxMap.set_string (Obj.magic byKey) (key : string) (Obj.magic edge)
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic (CompilerDependencySnapshot.getEdges (Obj.magic current) ()) in (
     ignore (while !_g < HxArray.length _g1 do ignore (let edge = Obj.magic (let __array_read_receiver_142 = _g1 in let __array_read_index_143 = !_g in HxArray.get (Obj.magic __array_read_receiver_142) __array_read_index_143) in (
@@ -99,7 +99,7 @@ let reverseEdgeMap = fun previous current -> let byKey = Obj.magic (HxMap.create
         ignore (_g := __new_145);
         __new_145
       ));
-      let key = (CompilerDependencyEdge.canonicalKey (Obj.magic edge) () : string) in HxMap.set_string (Obj.magic byKey) (key : string) edge
+      let key = (CompilerDependencyEdge.canonicalKey (Obj.magic edge) () : string) in HxMap.set_string (Obj.magic byKey) (key : string) (Obj.magic edge)
     )) done);
     let reverse = Obj.magic (HxMap.create_string ()) in let edge = HxIterator.of_array (Obj.magic (HxMap.values_string (Obj.magic byKey))) in (
       ignore (while let __iterator_receiver_146 = edge in HxIterator.hasNext __iterator_receiver_146 do ignore (let edge2 = Obj.magic (let __iterator_receiver_147 = edge in HxIterator.next __iterator_receiver_147) in let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : CompilerDependencyEdge.t HxArray.t) in let key = ((Obj.magic edge2 : CompilerDependencyEdge.t).providerModule : string) in (
@@ -109,7 +109,7 @@ let reverseEdgeMap = fun previous current -> let byKey = Obj.magic (HxMap.create
         ));
         let edges = Obj.magic (!tempMaybeArray) in if edges == Obj.magic (HxRuntime.hx_null) then ignore (let created = Obj.magic (HxArray.create ()) in (
           ignore (let __array_receiver_149 = Obj.magic created in let __array_arg_0_150 = Obj.magic edge2 in HxArray.push __array_receiver_149 __array_arg_0_150);
-          let key = ((Obj.magic edge2 : CompilerDependencyEdge.t).providerModule : string) in HxMap.set_string (Obj.magic reverse) (key : string) created
+          let key = ((Obj.magic edge2 : CompilerDependencyEdge.t).providerModule : string) in HxMap.set_string (Obj.magic reverse) (key : string) (Obj.magic created)
         )) else ignore (let __array_receiver_151 = Obj.magic edges in let __array_arg_0_152 = Obj.magic edge2 in HxArray.push __array_receiver_151 __array_arg_0_152)
       )) done);
       let edges = HxIterator.of_array (Obj.magic (HxMap.values_string (Obj.magic reverse))) in (
@@ -131,30 +131,30 @@ let compare = fun previous current -> (
       let before = Obj.magic (HxMap.get_string (Obj.magic previousModules) (modulePath : string)) in let after = Obj.magic (HxMap.get_string (Obj.magic currentModules) (modulePath : string)) in (
         ignore (if before == Obj.magic (HxRuntime.hx_null) || after == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_5 = (Obj.magic before : CompilerTypedModuleRevision.t).sourceOriginRevision in let __string_eq_right_6 = (Obj.magic after : CompilerTypedModuleRevision.t).sourceOriginRevision in not (HxString.equals __string_eq_left_5 __string_eq_right_6)) then ignore ((
           ignore (let __array_receiver_7 = Obj.magic sourceOriginChanges in let __array_arg_0_8 = (modulePath : string) in HxArray.push __array_receiver_7 __array_arg_0_8);
-          HxMap.set_string (Obj.magic sourceOriginChanged) (modulePath : string) true
+          HxMap.set_string (Obj.magic sourceOriginChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))
         )) else ());
         ignore (if before != Obj.magic (HxRuntime.hx_null) && after != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_9 = CompilerConditionalCompilationObservation.getCanonicalIdentity (Obj.magic ((Obj.magic before : CompilerTypedModuleRevision.t).conditionalCompilation)) () in let __string_eq_right_10 = CompilerConditionalCompilationObservation.getCanonicalIdentity (Obj.magic ((Obj.magic after : CompilerTypedModuleRevision.t).conditionalCompilation)) () in not (HxString.equals __string_eq_left_9 __string_eq_right_10)) then ignore ((
           ignore (let __array_receiver_11 = Obj.magic conditionalCompilationChanges in let __array_arg_0_12 = (modulePath : string) in HxArray.push __array_receiver_11 __array_arg_0_12);
-          HxMap.set_string (Obj.magic conditionalCompilationChanged) (modulePath : string) true
+          HxMap.set_string (Obj.magic conditionalCompilationChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))
         )) else ());
         ignore (if before != Obj.magic (HxRuntime.hx_null) && after != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_13 = CompilerGeneratedDeclarationObservation.getCanonicalIdentity (Obj.magic ((Obj.magic before : CompilerTypedModuleRevision.t).generatedDeclarations)) () in let __string_eq_right_14 = CompilerGeneratedDeclarationObservation.getCanonicalIdentity (Obj.magic ((Obj.magic after : CompilerTypedModuleRevision.t).generatedDeclarations)) () in not (HxString.equals __string_eq_left_13 __string_eq_right_14)) then ignore ((
           ignore (let __array_receiver_15 = Obj.magic generatedDeclarationChanges in let __array_arg_0_16 = (modulePath : string) in HxArray.push __array_receiver_15 __array_arg_0_16);
-          HxMap.set_string (Obj.magic generatedDeclarationsChanged) (modulePath : string) true
+          HxMap.set_string (Obj.magic generatedDeclarationsChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))
         )) else ());
         ignore (if before != Obj.magic (HxRuntime.hx_null) && after != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_17 = CompilerMacroFileDependencyObservation.getCanonicalIdentity (Obj.magic ((Obj.magic before : CompilerTypedModuleRevision.t).macroFileDependencies)) () in let __string_eq_right_18 = CompilerMacroFileDependencyObservation.getCanonicalIdentity (Obj.magic ((Obj.magic after : CompilerTypedModuleRevision.t).macroFileDependencies)) () in not (HxString.equals __string_eq_left_17 __string_eq_right_18)) then ignore ((
           ignore (let __array_receiver_19 = Obj.magic macroFileDependencyChanges in let __array_arg_0_20 = (modulePath : string) in HxArray.push __array_receiver_19 __array_arg_0_20);
-          HxMap.set_string (Obj.magic macroFileDependenciesChanged) (modulePath : string) true
+          HxMap.set_string (Obj.magic macroFileDependenciesChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))
         )) else ());
         ignore (if before == Obj.magic (HxRuntime.hx_null) || after == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_21 = (Obj.magic before : CompilerTypedModuleRevision.t).publicInterfaceRevision in let __string_eq_right_22 = (Obj.magic after : CompilerTypedModuleRevision.t).publicInterfaceRevision in not (HxString.equals __string_eq_left_21 __string_eq_right_22)) then ignore ((
           ignore (let __array_receiver_23 = Obj.magic publicChanges in let __array_arg_0_24 = (modulePath : string) in HxArray.push __array_receiver_23 __array_arg_0_24);
-          HxMap.set_string (Obj.magic publicChanged) (modulePath : string) true
+          HxMap.set_string (Obj.magic publicChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))
         )) else ());
         ignore (if before == Obj.magic (HxRuntime.hx_null) || after == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_25 = (Obj.magic before : CompilerTypedModuleRevision.t).implementationRevision in let __string_eq_right_26 = (Obj.magic after : CompilerTypedModuleRevision.t).implementationRevision in not (HxString.equals __string_eq_left_25 __string_eq_right_26)) then ignore ((
           ignore (let __array_receiver_27 = Obj.magic implementationChanges in let __array_arg_0_28 = (modulePath : string) in HxArray.push __array_receiver_27 __array_arg_0_28);
-          HxMap.set_string (Obj.magic implementationChanged) (modulePath : string) true
+          HxMap.set_string (Obj.magic implementationChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))
         )) else ());
-        ignore (if before == Obj.magic (HxRuntime.hx_null) || after == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_29 = (Obj.magic before : CompilerTypedModuleRevision.t).sourceRevision in let __string_eq_right_30 = (Obj.magic after : CompilerTypedModuleRevision.t).sourceRevision in not (HxString.equals __string_eq_left_29 __string_eq_right_30)) then ignore (HxMap.set_string (Obj.magic sourceContentChanged) (modulePath : string) true) else ());
-        if before == Obj.magic (HxRuntime.hx_null) || after == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_31 = (Obj.magic before : CompilerTypedModuleRevision.t).sourceRevision in let __string_eq_right_32 = (Obj.magic after : CompilerTypedModuleRevision.t).sourceRevision in not (HxString.equals __string_eq_left_31 __string_eq_right_32)) || HxMap.exists_string (Obj.magic conditionalCompilationChanged) (modulePath : string) || HxMap.exists_string (Obj.magic generatedDeclarationsChanged) (modulePath : string) || HxMap.exists_string (Obj.magic macroFileDependenciesChanged) (modulePath : string) then ignore (HxMap.set_string (Obj.magic directSourceChanged) (modulePath : string) true) else ()
+        ignore (if before == Obj.magic (HxRuntime.hx_null) || after == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_29 = (Obj.magic before : CompilerTypedModuleRevision.t).sourceRevision in let __string_eq_right_30 = (Obj.magic after : CompilerTypedModuleRevision.t).sourceRevision in not (HxString.equals __string_eq_left_29 __string_eq_right_30)) then ignore (HxMap.set_string (Obj.magic sourceContentChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))) else ());
+        if before == Obj.magic (HxRuntime.hx_null) || after == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_31 = (Obj.magic before : CompilerTypedModuleRevision.t).sourceRevision in let __string_eq_right_32 = (Obj.magic after : CompilerTypedModuleRevision.t).sourceRevision in not (HxString.equals __string_eq_left_31 __string_eq_right_32)) || HxMap.exists_string (Obj.magic conditionalCompilationChanged) (modulePath : string) || HxMap.exists_string (Obj.magic generatedDeclarationsChanged) (modulePath : string) || HxMap.exists_string (Obj.magic macroFileDependenciesChanged) (modulePath : string) then ignore (HxMap.set_string (Obj.magic directSourceChanged) (modulePath : string) (Obj.magic (HxRuntime.box_bool true))) else ()
       )
     )) done);
     let reverseEdges = Obj.magic (reverseEdgeMap (Obj.magic previous) (Obj.magic current)) in let strengthByModule = Obj.magic (HxMap.create_string ()) in let reasonByModule = Obj.magic (HxMap.create_string ()) in let queue = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
@@ -229,7 +229,7 @@ let compare = fun previous current -> (
               ignore (if HxArray.length changedNames = 0 then let __assign_54 = ("<selection>" : string) in (
                 tempString2 := __assign_54;
                 __assign_54
-              ) else let __assign_55 = (HxArray.join changedNames "," (fun x -> x) : string) in (
+              ) else let __assign_55 = (HxArray.join changedNames "," (HxString.toStdString) : string) in (
                 tempString2 := __assign_55;
                 __assign_55
               ));
@@ -310,7 +310,7 @@ let compare = fun previous current -> (
           ignore (_g := __new_83);
           __new_83
         ));
-        mark ((Obj.magic hx_module : CompilerTypedModuleRevision.t).modulePath : string) 0 (Obj.magic (let __represented_array_84 = HxArray.create () in let __represented_array_element_0_85 = let __string_part_86 = "program-configuration-changed:" in let __string_part_87 = HxString.toStdString (HxArray.join programConfigurationChanges "," (fun x -> x)) in __string_part_86 ^ __string_part_87 in (
+        mark ((Obj.magic hx_module : CompilerTypedModuleRevision.t).modulePath : string) 0 (Obj.magic (let __represented_array_84 = HxArray.create () in let __represented_array_element_0_85 = let __string_part_86 = "program-configuration-changed:" in let __string_part_87 = HxString.toStdString (HxArray.join programConfigurationChanges "," (HxString.toStdString)) in __string_part_86 ^ __string_part_87 in (
           ignore (HxArray.push __represented_array_84 __represented_array_element_0_85);
           __represented_array_84
         ))) (Obj.magic strengthByModule) (Obj.magic reasonByModule) (Obj.magic queue)

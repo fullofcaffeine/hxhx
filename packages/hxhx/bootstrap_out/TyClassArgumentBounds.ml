@@ -57,7 +57,7 @@ let rec validate = fun hx_type index filePath position accepts -> ignore (try ig
                 ignore (_g2 := __new_24);
                 __new_24
               ));
-              let expected = Obj.magic (TyTypeSubstitution.apply (Obj.magic declared) (Obj.magic substitutions)) in if not (TyType.hasUnknownComponent (Obj.magic expected) ()) && not (accepts (Obj.magic expected) (Obj.magic supplied)) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (filePath : string) (Obj.magic position) (let __string_part_27 = "Constraint check failure for " in let __string_part_28 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in let __string_part_29 = "." in let __string_part_30 = HxString.toStdString (TyTypeParameterId.getName (Obj.magic (let __array_read_receiver_25 = parameters in let __array_read_index_26 = ordinal in HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26)) ()) in let __string_part_31 = ": " in let __string_part_32 = HxString.toStdString (TyType.getDisplay (Obj.magic supplied) ()) in let __string_part_33 = " should satisfy " in let __string_part_34 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in ((((((__string_part_27 ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31) ^ __string_part_32) ^ __string_part_33) ^ __string_part_34 : string))) ["Dynamic"] else ()
+              let expected = Obj.magic (TyTypeSubstitution.apply (Obj.magic declared) (Obj.magic substitutions)) in if not (TyType.hasUnknownComponent (Obj.magic expected) ()) && not (let __typed_function_25 = accepts in let __typed_argument_26 = Obj.magic expected in let __typed_argument_27 = Obj.magic supplied in (let __callable_raw_28 = Obj.repr __typed_function_25 in if Obj.is_block __callable_raw_28 && (Obj.tag __callable_raw_28 = Obj.closure_tag || Obj.tag __callable_raw_28 = Obj.infix_tag) then __typed_function_25 else invalid_arg "Cannot call null") __typed_argument_26 __typed_argument_27) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (filePath : string) (Obj.magic position) (let __string_part_31 = "Constraint check failure for " in let __string_part_32 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in let __string_part_33 = "." in let __string_part_34 = HxString.toStdString (TyTypeParameterId.getName (Obj.magic (let __array_read_receiver_29 = parameters in let __array_read_index_30 = ordinal in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30)) ()) in let __string_part_35 = ": " in let __string_part_36 = HxString.toStdString (TyType.getDisplay (Obj.magic supplied) ()) in let __string_part_37 = " should satisfy " in let __string_part_38 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in ((((((__string_part_31 ^ __string_part_32) ^ __string_part_33) ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38 : string))) ["Dynamic"] else ()
             )) done
           )) with
             | HxRuntime.Hx_continue -> () done
@@ -71,54 +71,54 @@ let rec validate = fun hx_type index filePath position accepts -> ignore (try ig
 let validateDeclarations = fun parsed modulePath index accepts -> ignore (try ignore ((
   ignore (if index == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let source = Obj.magic (ParsedModule.getDecl (Obj.magic parsed) ()) in let _g = ref 0 in let _g1 = Obj.magic (HxModuleDecl.getTypedefs (Obj.magic source)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let alias = Obj.magic (let __array_read_receiver_36 = _g1 in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
-      ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
-        ignore (_g := __new_39);
-        __new_39
+    ignore (while !_g < HxArray.length _g1 do ignore (let alias = Obj.magic (let __array_read_receiver_40 = _g1 in let __array_read_index_41 = !_g in HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41) in (
+      ignore (let __old_42 = !_g in let __new_43 = HxInt.add __old_42 1 in (
+        ignore (_g := __new_43);
+        __new_43
       ));
-      let context = let __anon_40 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_40 "packagePath" (Obj.repr (HxModuleDecl.getPackagePath (Obj.magic source))));
-        ignore (HxAnon.set __anon_40 "modulePath" (Obj.repr modulePath));
-        ignore (HxAnon.set __anon_40 "directives" (Obj.repr (HxModuleDecl.getDirectives (Obj.magic source))));
-        ignore (HxAnon.set __anon_40 "filePath" (Obj.repr (ParsedModule.getFilePath (Obj.magic parsed) ())));
-        ignore (HxAnon.set __anon_40 "position" (Obj.repr (HxTypedefDecl.getPos (Obj.magic alias) ())));
-        ignore (HxAnon.set __anon_40 "parameters" (Obj.repr (let __arr_41 = HxArray.create () in __arr_41)));
-        __anon_40
+      let context = let __anon_44 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_44 "packagePath" (Obj.repr (HxModuleDecl.getPackagePath (Obj.magic source))));
+        ignore (HxAnon.set __anon_44 "modulePath" (Obj.repr modulePath));
+        ignore (HxAnon.set __anon_44 "directives" (Obj.repr (HxModuleDecl.getDirectives (Obj.magic source))));
+        ignore (HxAnon.set __anon_44 "filePath" (Obj.repr (ParsedModule.getFilePath (Obj.magic parsed) ())));
+        ignore (HxAnon.set __anon_44 "position" (Obj.repr (HxTypedefDecl.getPos (Obj.magic alias) ())));
+        ignore (HxAnon.set __anon_44 "parameters" (Obj.repr (let __arr_45 = HxArray.create () in __arr_45)));
+        __anon_44
       ) in let declaration = Obj.magic (TyperIndex.resolveTypeDeclaration (Obj.magic index) (HxTypedefDecl.getName (Obj.magic alias) () : string) context (Obj.magic (HxRuntime.hx_null))) in (
         ignore (if declaration == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "registered typedef declaration is missing") ["Dynamic"] else ());
-        let applied = Obj.magic (TyType.unresolved (TyTypeDeclaration.getCanonicalName (Obj.magic declaration) () : string) (Obj.magic (let __array_receiver_42 = Obj.magic (TyTypeDeclaration.getParameterIds (Obj.magic declaration) ()) in let __array_arg_0_43 = TyType.typeParameter in HxArray.map __array_receiver_42 __array_arg_0_43)) (Obj.magic (HxRuntime.hx_null))) in validate (Obj.magic (TyResolvedTypeUse.getType (Obj.magic (TyperIndex.resolveTypeUse (Obj.magic index) (Obj.magic applied) context)) ())) (Obj.magic index) (ParsedModule.getFilePath (Obj.magic parsed) () : string) (Obj.magic (HxTypedefDecl.getPos (Obj.magic alias) ())) accepts
+        let applied = Obj.magic (TyType.unresolved (TyTypeDeclaration.getCanonicalName (Obj.magic declaration) () : string) (Obj.magic (let __array_receiver_46 = Obj.magic (TyTypeDeclaration.getParameterIds (Obj.magic declaration) ()) in let __array_arg_0_47 = TyType.typeParameter in HxArray.map __array_receiver_46 __array_arg_0_47)) (Obj.magic (HxRuntime.hx_null))) in validate (Obj.magic (TyResolvedTypeUse.getType (Obj.magic (TyperIndex.resolveTypeUse (Obj.magic index) (Obj.magic applied) context)) ())) (Obj.magic index) (ParsedModule.getFilePath (Obj.magic parsed) () : string) (Obj.magic (HxTypedefDecl.getPos (Obj.magic alias) ())) accepts
       )
     )) done);
-    let _g = ref 0 in let _g1 = Obj.magic (HxModuleDecl.getClasses (Obj.magic source)) in while !_g < HxArray.length _g1 do try ignore (let classSource = Obj.magic (let __array_read_receiver_44 = _g1 in let __array_read_index_45 = !_g in HxArray.get (Obj.magic __array_read_receiver_44) __array_read_index_45) in (
-      ignore (let __old_46 = !_g in let __new_47 = HxInt.add __old_46 1 in (
-        ignore (_g := __new_47);
-        __new_47
+    let _g = ref 0 in let _g1 = Obj.magic (HxModuleDecl.getClasses (Obj.magic source)) in while !_g < HxArray.length _g1 do try ignore (let classSource = Obj.magic (let __array_read_receiver_48 = _g1 in let __array_read_index_49 = !_g in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49) in (
+      ignore (let __old_50 = !_g in let __new_51 = HxInt.add __old_50 1 in (
+        ignore (_g := __new_51);
+        __new_51
       ));
       let owner = Obj.magic (TyperIndex.getForSourceClass (Obj.magic index) (Obj.magic classSource)) in (
         ignore (if owner == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
         let parameters = Obj.magic (TyNominalApplication.parameterIds (Obj.magic owner)) in let _g2 = ref 0 in let _g3 = Obj.magic ((Obj.magic owner : TyNominalInfo.t).getDeclarations (Obj.magic owner) ()) in (
-          ignore (while !_g2 < HxArray.length _g3 do ignore (let hx_method = Obj.magic (let __array_read_receiver_48 = _g3 in let __array_read_index_49 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49) in (
-            ignore (let __old_50 = !_g2 in let __new_51 = HxInt.add __old_50 1 in (
-              ignore (_g2 := __new_51);
-              __new_51
+          ignore (while !_g2 < HxArray.length _g3 do ignore (let hx_method = Obj.magic (let __array_read_receiver_52 = _g3 in let __array_read_index_53 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
+            ignore (let __old_54 = !_g2 in let __new_55 = HxInt.add __old_54 1 in (
+              ignore (_g2 := __new_55);
+              __new_55
             ));
-            let _g4 = ref 0 in let _g5 = Obj.magic (TyDeclarationInfo.getTypeParameterIds (Obj.magic hx_method) ()) in while !_g4 < HxArray.length _g5 do ignore (let parameter = Obj.magic (let __array_read_receiver_52 = _g5 in let __array_read_index_53 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
-              ignore (let __old_54 = !_g4 in let __new_55 = HxInt.add __old_54 1 in (
-                ignore (_g4 := __new_55);
-                __new_55
+            let _g4 = ref 0 in let _g5 = Obj.magic (TyDeclarationInfo.getTypeParameterIds (Obj.magic hx_method) ()) in while !_g4 < HxArray.length _g5 do ignore (let parameter = Obj.magic (let __array_read_receiver_56 = _g5 in let __array_read_index_57 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57) in (
+              ignore (let __old_58 = !_g4 in let __new_59 = HxInt.add __old_58 1 in (
+                ignore (_g4 := __new_59);
+                __new_59
               ));
-              let __array_receiver_56 = Obj.magic parameters in let __array_arg_0_57 = Obj.magic parameter in HxArray.push __array_receiver_56 __array_arg_0_57
+              let __array_receiver_60 = Obj.magic parameters in let __array_arg_0_61 = Obj.magic parameter in HxArray.push __array_receiver_60 __array_arg_0_61
             )) done
           )) done);
-          let _g2 = ref 0 in while !_g2 < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_58 = parameters in let __array_read_index_59 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) in (
-            ignore (let __old_60 = !_g2 in let __new_61 = HxInt.add __old_60 1 in (
-              ignore (_g2 := __new_61);
-              __new_61
+          let _g2 = ref 0 in while !_g2 < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_62 = parameters in let __array_read_index_63 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in (
+            ignore (let __old_64 = !_g2 in let __new_65 = HxInt.add __old_64 1 in (
+              ignore (_g2 := __new_65);
+              __new_65
             ));
-            let _g3 = ref 0 in let _g4 = Obj.magic (TyperIndex.getParameterBounds (Obj.magic index) (Obj.magic parameter)) in while !_g3 < HxArray.length _g4 do ignore (let bound = Obj.magic (let __array_read_receiver_62 = _g4 in let __array_read_index_63 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in (
-              ignore (let __old_64 = !_g3 in let __new_65 = HxInt.add __old_64 1 in (
-                ignore (_g3 := __new_65);
-                __new_65
+            let _g3 = ref 0 in let _g4 = Obj.magic (TyperIndex.getParameterBounds (Obj.magic index) (Obj.magic parameter)) in while !_g3 < HxArray.length _g4 do ignore (let bound = Obj.magic (let __array_read_receiver_66 = _g4 in let __array_read_index_67 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67) in (
+              ignore (let __old_68 = !_g3 in let __new_69 = HxInt.add __old_68 1 in (
+                ignore (_g3 := __new_69);
+                __new_69
               ));
               validate (Obj.magic bound) (Obj.magic index) (ParsedModule.getFilePath (Obj.magic parsed) () : string) (Obj.magic (HxPos.unknown ())) accepts
             )) done

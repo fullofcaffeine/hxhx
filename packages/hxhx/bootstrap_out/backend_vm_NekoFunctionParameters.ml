@@ -16,13 +16,13 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.vm.NekoFu
 let hasRest = fun arguments -> Lambda.exists (let __struct_obj_1 = arguments in let __struct_anon_2 = HxAnon.create () in (
   ignore (HxAnon.set __struct_anon_2 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_1)));
   __struct_anon_2
-)) (HxFunctionArg.getIsRest)
+)) (let __generic_cb_3 = HxFunctionArg.getIsRest in fun __cb_p_0_4 -> let __cb_arg_0_5 = Obj.obj __cb_p_0_4 in let __cb_res_6 = __generic_cb_3 __cb_arg_0_5 in __cb_res_6)
 
 let needsAdapter = fun arguments -> (try let _g = ref 0 in (
-  ignore (while !_g < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_3 = arguments in let __array_read_index_4 = !_g in HxArray.get (Obj.magic __array_read_receiver_3) __array_read_index_4) in (
-    ignore (let __old_5 = !_g in let __new_6 = HxInt.add __old_5 1 in (
-      ignore (_g := __new_6);
-      __new_6
+  ignore (while !_g < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_7 = arguments in let __array_read_index_8 = !_g in HxArray.get (Obj.magic __array_read_receiver_7) __array_read_index_8) in (
+    ignore (let __old_9 = !_g in let __new_10 = HxInt.add __old_9 1 in (
+      ignore (_g := __new_10);
+      __new_10
     ));
     ignore (if HxFunctionArg.getIsOptional (Obj.magic argument) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
     let _g2 = Obj.magic (HxFunctionArg.getDefaultValue (Obj.magic argument)) in match _g2 with
@@ -34,15 +34,15 @@ let needsAdapter = fun arguments -> (try let _g = ref 0 in (
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_7 -> (Obj.obj __ret_7 : bool) : bool)
+  | HxRuntime.Hx_return __ret_11 -> (Obj.obj __ret_11 : bool) : bool)
 
 let arrayName = fun parameterNames -> let base = "__hxhx_args" in let result = ref base in let suffix = ref 0 in (
-  ignore (while (let __array_receiver_8 = Obj.magic parameterNames in let __array_arg_0_9 = (!result : string) in HxArray.indexOf_default __array_receiver_8 __array_arg_0_9) >= 0 do ignore (let __assign_10 = let __string_part_13 = HxString.toStdString base in let __string_part_14 = "_" in let __string_part_15 = string_of_int (let __old_11 = !suffix in let __new_12 = HxInt.add __old_11 1 in (
-    ignore (suffix := __new_12);
-    __new_12
-  )) in (__string_part_13 ^ __string_part_14) ^ __string_part_15 in (
-    result := __assign_10;
-    __assign_10
+  ignore (while (let __array_receiver_12 = Obj.magic parameterNames in let __array_arg_0_13 = (!result : string) in HxArray.indexOf_default __array_receiver_12 __array_arg_0_13) >= 0 do ignore (let __assign_14 = let __string_part_17 = HxString.toStdString base in let __string_part_18 = "_" in let __string_part_19 = string_of_int (let __old_15 = !suffix in let __new_16 = HxInt.add __old_15 1 in (
+    ignore (suffix := __new_16);
+    __new_16
+  )) in (__string_part_17 ^ __string_part_18) ^ __string_part_19 in (
+    result := __assign_14;
+    __assign_14
   )) done);
   !result
 )

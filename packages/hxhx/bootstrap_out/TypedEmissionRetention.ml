@@ -51,7 +51,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
               ignore (_g2 := __new_18);
               __new_18
             ));
-            HxMap.set_object (Obj.magic owned) owner true
+            HxMap.set_object (Obj.magic owned) owner (Obj.magic (HxRuntime.box_bool true))
           )) done
         )) done);
         let functionOwners = Obj.magic (HxMap.create_object ()) in let fieldOwners = Obj.magic (HxMap.create_object ()) in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get input "reachable")) "classes")) in (
@@ -70,14 +70,14 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
               ));
               ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr "emission retention requires distinct owned classes") ["Dynamic"] else ());
               let _this = Obj.magic ((Obj.magic self : t).classes) in (
-                ignore (HxMap.set_object (Obj.magic _this) owner true);
+                ignore (HxMap.set_object (Obj.magic _this) owner (Obj.magic (HxRuntime.box_bool true)));
                 let _g2 = ref 0 in let _g3 = Obj.magic (TypedClass.getFunctions (Obj.magic owner) ()) in (
                   ignore (while !_g2 < HxArray.length _g3 do ignore (let fn = Obj.magic (let __array_read_receiver_25 = _g3 in let __array_read_index_26 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26) in (
                     ignore (let __old_27 = !_g2 in let __new_28 = HxInt.add __old_27 1 in (
                       ignore (_g2 := __new_28);
                       __new_28
                     ));
-                    HxMap.set_object (Obj.magic functionOwners) fn true
+                    HxMap.set_object (Obj.magic functionOwners) fn (Obj.magic (HxRuntime.box_bool true))
                   )) done);
                   let _g2 = ref 0 in let _g3 = Obj.magic (TypedClass.getFields (Obj.magic owner) ()) in while !_g2 < HxArray.length _g3 do ignore (let source = Obj.magic (let __array_read_receiver_29 = _g3 in let __array_read_index_30 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30) in (
                     ignore (let __old_31 = !_g2 in let __new_32 = HxInt.add __old_31 1 in (
@@ -86,7 +86,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
                     ));
                     let field = Obj.magic (let __obj_33 = TypedClass.getSemanticInfo (Obj.magic owner) () in (Obj.magic __obj_33 : TyNominalInfo.t).fieldInfo (Obj.magic __obj_33) (HxFieldDecl.getName (Obj.magic source) : string)) in (
                       ignore (if field == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "emission retention requires exact field declarations") ["Dynamic"] else ());
-                      HxMap.set_object (Obj.magic fieldOwners) field true
+                      HxMap.set_object (Obj.magic fieldOwners) field (Obj.magic (HxRuntime.box_bool true))
                     )
                   )) done
                 )
@@ -108,7 +108,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
                   __assign_39
                 ));
                 ignore (if !tempShortCircuit1 then HxType.hx_throw_typed_rtti (Obj.repr "emission retention requires distinct functions of retained classes") ["Dynamic"] else ());
-                let _this = Obj.magic ((Obj.magic self : t).functions) in HxMap.set_object (Obj.magic _this) fn true
+                let _this = Obj.magic ((Obj.magic self : t).functions) in HxMap.set_object (Obj.magic _this) fn (Obj.magic (HxRuntime.box_bool true))
               )
             )) done);
             let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get input "reachable")) "fields")) in while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_40 = _g1 in let __array_read_index_41 = !_g in HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41) in (
@@ -125,7 +125,7 @@ let create = fun input -> let self = ({ __hx_type = HxType.instance_marker "Type
                   __assign_45
                 ));
                 ignore (if !tempShortCircuit2 then HxType.hx_throw_typed_rtti (Obj.repr "emission retention requires distinct fields of retained classes") ["Dynamic"] else ());
-                let _this = Obj.magic ((Obj.magic self : t).fields) in HxMap.set_object (Obj.magic _this) field true
+                let _this = Obj.magic ((Obj.magic self : t).fields) in HxMap.set_object (Obj.magic _this) field (Obj.magic (HxRuntime.box_bool true))
               )
             )) done
           )

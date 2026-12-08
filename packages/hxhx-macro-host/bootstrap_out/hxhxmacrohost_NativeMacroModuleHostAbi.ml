@@ -244,7 +244,7 @@ let declarationsForPluginInternal = fun snapshot pluginId sourceLabel allowEmpty
       ));
       ignore (if !tempBool then ignore (let __call_arg_0_188 = sourceLabel in let __call_arg_1_189 = let __string_part_190 = "duplicate declaration registration `" in let __string_part_191 = HxString.toStdString (Obj.obj (HxAnon.get row "declaration")) in let __string_part_192 = "` for plugin `" in let __string_part_193 = HxString.toStdString expectedPluginId in let __string_part_194 = "`" in (((__string_part_190 ^ __string_part_191) ^ __string_part_192) ^ __string_part_193) ^ __string_part_194 in fail __call_arg_0_188 __call_arg_1_189) else ());
       let key = (Obj.obj (HxAnon.get row "declaration") : string) in (
-        ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
+        ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
         let __array_receiver_195 = Obj.magic out in let __array_arg_0_196 = (Obj.obj (HxAnon.get row "declaration") : string) in HxArray.push __array_receiver_195 __array_arg_0_196
       )
     )

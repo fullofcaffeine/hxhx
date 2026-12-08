@@ -21,4 +21,4 @@ let hx_LAYOUT_REVISION = (let __string_part_3 = "sha256:" in let __string_part_4
   ignore (HxArray.push __arr_2 "1|high|int|mutable");
   ignore (HxArray.push __arr_2 "2|low|int|mutable");
   __arr_2
-)) "\n" (fun x -> x) in Haxe_crypto_Sha256.encode __call_arg_0_1) in __string_part_3 ^ __string_part_4 : string)
+)) "\n" (HxString.toStdString) in Haxe_crypto_Sha256.encode __call_arg_0_1) in __string_part_3 ^ __string_part_4 : string)

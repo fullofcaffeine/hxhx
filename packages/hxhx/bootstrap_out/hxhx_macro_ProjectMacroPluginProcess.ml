@@ -64,115 +64,115 @@ let launch = fun program args timeoutSeconds -> let temporary = (HxSys.getEnv ("
 )
 
 let finish = fun started -> let process = Obj.magic (Obj.obj (HxAnon.get started "process")) in let output = Obj.magic (StringBuf.create ()) in (
-  ignore (try ignore (let rec __while_loop_35 = fun () -> (
+  ignore (try ignore (let rec __while_loop_38 = fun () -> (
     ignore ((
-      ignore (StringBuf.add (Obj.magic output) (Obj.repr (let __obj_34 = (Obj.magic process : Sys_io_Process.t).stdout in (Obj.magic __obj_34 : Haxe_io_Input.t).readLine (Obj.magic __obj_34) ())));
+      ignore (StringBuf.add (Obj.magic output) (Obj.repr (let __obj_37 = (Obj.magic process : Sys_io_Process.t).stdout in (Obj.magic __obj_37 : Haxe_io_Input.t).readLine (Obj.magic __obj_37) ())));
       StringBuf.add (Obj.magic output) (Obj.repr "\n")
     ));
-    __while_loop_35 ()
-  ) in __while_loop_35 ()) with
+    __while_loop_38 ()
+  ) in __while_loop_38 ()) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
     | HxRuntime.Hx_return __ret_30 -> Stdlib.raise (HxRuntime.Hx_return __ret_30)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_31, __exn_tags_32) -> if HxRuntime.tags_has __exn_tags_32 "haxe.io.Eof" then let _hx = (Obj.obj __exn_v_31 : Haxe_io_Eof.t) in (
+    | HxRuntime.Hx_exception (__exn_v_31, __exn_tags_32) -> let __exn_is_value_exn_33 = HxRuntime.tags_has __exn_tags_32 "haxe.ValueException" in let __exn_unwrapped_v_34 = if __exn_is_value_exn_33 then (Obj.obj __exn_v_31 : Haxe_ValueException.t).value else __exn_v_31 in let __exn_unwrapped_tags_35 = if __exn_is_value_exn_33 then HxType.tags_for_value __exn_unwrapped_v_34 else __exn_tags_32 in if HxRuntime.tags_has __exn_unwrapped_tags_35 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_34 : Haxe_io_Eof.t) in (
       ignore _hx;
       ignore ()
     ) else HxRuntime.hx_throw_typed __exn_v_31 __exn_tags_32
-    | __exn_33 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_33) : Haxe_io_Eof.t) in (
+    | __exn_36 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_36) : Haxe_io_Eof.t) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_33));
-  ignore (if let __string_eq_left_36 = HxSys.systemName () in let __string_eq_right_37 = "Windows" in HxString.equals __string_eq_left_36 __string_eq_right_37 then ignore (StringBuf.add (Obj.magic output) (Obj.repr (let __bytes_receiver_38 = let __obj_39 = (Obj.magic process : Sys_io_Process.t).stderr in (Obj.magic __obj_39 : Haxe_io_Input.t).readAll (Obj.magic __obj_39) (HxRuntime.hx_null) in HxBytes.toString __bytes_receiver_38 ()))) else ());
+    ) else Stdlib.raise (__exn_36));
+  ignore (if let __string_eq_left_39 = HxSys.systemName () in let __string_eq_right_40 = "Windows" in HxString.equals __string_eq_left_39 __string_eq_right_40 then ignore (StringBuf.add (Obj.magic output) (Obj.repr (let __bytes_receiver_41 = let __obj_42 = (Obj.magic process : Sys_io_Process.t).stderr in (Obj.magic __obj_42 : Haxe_io_Input.t).readAll (Obj.magic __obj_42) (HxRuntime.hx_null) in HxBytes.toString __bytes_receiver_41 ()))) else ());
   let code = Sys_io_Process.exitCode (Obj.magic process) () in (
     ignore (Sys_io_Process.close (Obj.magic process) ());
     let timedOut = HxFileSystem.exists (Obj.obj (HxAnon.get started "marker") : string) in (
       ignore (if timedOut then ignore (HxFileSystem.deleteFile (Obj.obj (HxAnon.get started "marker") : string)) else ());
-      let __anonymous_value_40 = HxAnon.create () in (
-        let __anonymous_field_value_41 = code in ignore (HxAnon.set __anonymous_value_40 "code" (Obj.repr __anonymous_field_value_41));
-        let __anonymous_field_value_42 = StringBuf.toString (Obj.magic output) () in ignore (HxAnon.set __anonymous_value_40 "output" (Obj.repr __anonymous_field_value_42));
-        let __anonymous_field_value_43 = timedOut in ignore (HxAnon.set __anonymous_value_40 "timedOut" (HxRuntime.box_bool __anonymous_field_value_43));
-        __anonymous_value_40
+      let __anonymous_value_43 = HxAnon.create () in (
+        let __anonymous_field_value_44 = code in ignore (HxAnon.set __anonymous_value_43 "code" (Obj.repr __anonymous_field_value_44));
+        let __anonymous_field_value_45 = StringBuf.toString (Obj.magic output) () in ignore (HxAnon.set __anonymous_value_43 "output" (Obj.repr __anonymous_field_value_45));
+        let __anonymous_field_value_46 = timedOut in ignore (HxAnon.set __anonymous_value_43 "timedOut" (HxRuntime.box_bool __anonymous_field_value_46));
+        __anonymous_value_43
       )
     )
   )
 )
 
 let run = fun program args timeoutSeconds -> let timeoutSeconds = if Obj.repr timeoutSeconds == HxRuntime.hx_null then 600.0 else timeoutSeconds in (try let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (try let __assign_60 = Obj.magic (launch (program : string) (Obj.magic args) timeoutSeconds) in (
-    tempStruct := __assign_60;
-    __assign_60
+  ignore (try let __assign_66 = Obj.magic (launch (program : string) (Obj.magic args) timeoutSeconds) in (
+    tempStruct := __assign_66;
+    __assign_66
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_56 -> Stdlib.raise (HxRuntime.Hx_return __ret_56)
+    | HxRuntime.Hx_return __ret_59 -> Stdlib.raise (HxRuntime.Hx_return __ret_59)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_57, __exn_tags_58) -> if HxRuntime.tags_has __exn_tags_58 "String" then let error = (Obj.obj __exn_v_57 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_60, __exn_tags_61) -> let __exn_is_value_exn_62 = HxRuntime.tags_has __exn_tags_61 "haxe.ValueException" in let __exn_unwrapped_v_63 = if __exn_is_value_exn_62 then (Obj.obj __exn_v_60 : Haxe_ValueException.t).value else __exn_v_60 in let __exn_unwrapped_tags_64 = if __exn_is_value_exn_62 then HxType.tags_for_value __exn_unwrapped_v_63 else __exn_tags_61 in if HxRuntime.tags_has __exn_unwrapped_tags_64 "String" then let error = (Obj.obj __exn_unwrapped_v_63 : string) in (
       ignore error;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_44 = HxAnon.create () in (
-        let __anonymous_field_value_45 = 127 in ignore (HxAnon.set __anonymous_value_44 "code" (Obj.repr __anonymous_field_value_45));
-        let __anonymous_field_value_46 = (("could not start `" ^ HxString.toStdString program) ^ "`: ") ^ HxString.toStdString error in ignore (HxAnon.set __anonymous_value_44 "output" (Obj.repr __anonymous_field_value_46));
-        let __anonymous_field_value_47 = false in ignore (HxAnon.set __anonymous_value_44 "timedOut" (HxRuntime.box_bool __anonymous_field_value_47));
-        __anonymous_value_44
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_47 = HxAnon.create () in (
+        let __anonymous_field_value_48 = 127 in ignore (HxAnon.set __anonymous_value_47 "code" (Obj.repr __anonymous_field_value_48));
+        let __anonymous_field_value_49 = (("could not start `" ^ HxString.toStdString program) ^ "`: ") ^ HxString.toStdString error in ignore (HxAnon.set __anonymous_value_47 "output" (Obj.repr __anonymous_field_value_49));
+        let __anonymous_field_value_50 = false in ignore (HxAnon.set __anonymous_value_47 "timedOut" (HxRuntime.box_bool __anonymous_field_value_50));
+        __anonymous_value_47
       ))))
-    ) else if true then let error = (if HxRuntime.tags_has __exn_tags_58 "haxe.Exception" then Obj.obj __exn_v_57 else Obj.magic (Haxe_ValueException.create __exn_v_57 (Obj.magic (HxRuntime.hx_null)) __exn_v_57) : Haxe_Exception.t) in (
+    ) else if true then let error = (if HxRuntime.tags_has __exn_tags_61 "haxe.Exception" then Obj.obj __exn_v_60 else Obj.magic (Haxe_ValueException.create __exn_v_60 (Obj.magic (HxRuntime.hx_null)) __exn_v_60) : Haxe_Exception.t) in (
       ignore error;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_48 = HxAnon.create () in (
-        let __anonymous_field_value_49 = 127 in ignore (HxAnon.set __anonymous_value_48 "code" (Obj.repr __anonymous_field_value_49));
-        let __anonymous_field_value_50 = let __string_part_51 = "could not start `" in let __string_part_52 = HxString.toStdString program in let __string_part_53 = "`: " in let __string_part_54 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in ((__string_part_51 ^ __string_part_52) ^ __string_part_53) ^ __string_part_54 in ignore (HxAnon.set __anonymous_value_48 "output" (Obj.repr __anonymous_field_value_50));
-        let __anonymous_field_value_55 = false in ignore (HxAnon.set __anonymous_value_48 "timedOut" (HxRuntime.box_bool __anonymous_field_value_55));
-        __anonymous_value_48
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_51 = HxAnon.create () in (
+        let __anonymous_field_value_52 = 127 in ignore (HxAnon.set __anonymous_value_51 "code" (Obj.repr __anonymous_field_value_52));
+        let __anonymous_field_value_53 = let __string_part_54 = "could not start `" in let __string_part_55 = HxString.toStdString program in let __string_part_56 = "`: " in let __string_part_57 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in ((__string_part_54 ^ __string_part_55) ^ __string_part_56) ^ __string_part_57 in ignore (HxAnon.set __anonymous_value_51 "output" (Obj.repr __anonymous_field_value_53));
+        let __anonymous_field_value_58 = false in ignore (HxAnon.set __anonymous_value_51 "timedOut" (HxRuntime.box_bool __anonymous_field_value_58));
+        __anonymous_value_51
       ))))
-    ) else HxRuntime.hx_throw_typed __exn_v_57 __exn_tags_58
-    | __exn_59 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_59) : string) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_60 __exn_tags_61
+    | __exn_65 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_65) : string) in (
       ignore error;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_44 = HxAnon.create () in (
-        let __anonymous_field_value_45 = 127 in ignore (HxAnon.set __anonymous_value_44 "code" (Obj.repr __anonymous_field_value_45));
-        let __anonymous_field_value_46 = (("could not start `" ^ HxString.toStdString program) ^ "`: ") ^ HxString.toStdString error in ignore (HxAnon.set __anonymous_value_44 "output" (Obj.repr __anonymous_field_value_46));
-        let __anonymous_field_value_47 = false in ignore (HxAnon.set __anonymous_value_44 "timedOut" (HxRuntime.box_bool __anonymous_field_value_47));
-        __anonymous_value_44
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_47 = HxAnon.create () in (
+        let __anonymous_field_value_48 = 127 in ignore (HxAnon.set __anonymous_value_47 "code" (Obj.repr __anonymous_field_value_48));
+        let __anonymous_field_value_49 = (("could not start `" ^ HxString.toStdString program) ^ "`: ") ^ HxString.toStdString error in ignore (HxAnon.set __anonymous_value_47 "output" (Obj.repr __anonymous_field_value_49));
+        let __anonymous_field_value_50 = false in ignore (HxAnon.set __anonymous_value_47 "timedOut" (HxRuntime.box_bool __anonymous_field_value_50));
+        __anonymous_value_47
       ))))
-    ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_59) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_59) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_59)) : Haxe_Exception.t) in (
+    ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_65) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_65) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_65)) : Haxe_Exception.t) in (
       ignore error;
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_48 = HxAnon.create () in (
-        let __anonymous_field_value_49 = 127 in ignore (HxAnon.set __anonymous_value_48 "code" (Obj.repr __anonymous_field_value_49));
-        let __anonymous_field_value_50 = let __string_part_51 = "could not start `" in let __string_part_52 = HxString.toStdString program in let __string_part_53 = "`: " in let __string_part_54 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in ((__string_part_51 ^ __string_part_52) ^ __string_part_53) ^ __string_part_54 in ignore (HxAnon.set __anonymous_value_48 "output" (Obj.repr __anonymous_field_value_50));
-        let __anonymous_field_value_55 = false in ignore (HxAnon.set __anonymous_value_48 "timedOut" (HxRuntime.box_bool __anonymous_field_value_55));
-        __anonymous_value_48
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_51 = HxAnon.create () in (
+        let __anonymous_field_value_52 = 127 in ignore (HxAnon.set __anonymous_value_51 "code" (Obj.repr __anonymous_field_value_52));
+        let __anonymous_field_value_53 = let __string_part_54 = "could not start `" in let __string_part_55 = HxString.toStdString program in let __string_part_56 = "`: " in let __string_part_57 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in ((__string_part_54 ^ __string_part_55) ^ __string_part_56) ^ __string_part_57 in ignore (HxAnon.set __anonymous_value_51 "output" (Obj.repr __anonymous_field_value_53));
+        let __anonymous_field_value_58 = false in ignore (HxAnon.set __anonymous_value_51 "timedOut" (HxRuntime.box_bool __anonymous_field_value_58));
+        __anonymous_value_51
       ))))
-    ) else Stdlib.raise (__exn_59));
+    ) else Stdlib.raise (__exn_65));
   let started = Obj.magic (!tempStruct) in finish started
 ) with
-  | HxRuntime.Hx_return __ret_61 -> (Obj.obj __ret_61 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_67 -> (Obj.obj __ret_67 : Obj.t) : Obj.t)
 
 let isAlive = fun (pid : int) -> (try (
-  ignore (if let __string_eq_left_62 = HxSys.systemName () in let __string_eq_right_63 = "Windows" in HxString.equals __string_eq_left_62 __string_eq_right_63 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  let probe = run ("kill" : string) (Obj.magic (let __represented_array_64 = HxArray.create () in let __represented_array_element_0_65 = "-0" in (
-    ignore (HxArray.push __represented_array_64 __represented_array_element_0_65);
-    let __represented_array_element_1_66 = string_of_int pid in (
-      ignore (HxArray.push __represented_array_64 __represented_array_element_1_66);
-      __represented_array_64
+  ignore (if let __string_eq_left_68 = HxSys.systemName () in let __string_eq_right_69 = "Windows" in HxString.equals __string_eq_left_68 __string_eq_right_69 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  let probe = run ("kill" : string) (Obj.magic (let __represented_array_70 = HxArray.create () in let __represented_array_element_0_71 = "-0" in (
+    ignore (HxArray.push __represented_array_70 __represented_array_element_0_71);
+    let __represented_array_element_1_72 = string_of_int pid in (
+      ignore (HxArray.push __represented_array_70 __represented_array_element_1_72);
+      __represented_array_70
     )
-  ))) 10.0 in Obj.obj (HxAnon.get probe "code") = 0 || (let __string_receiver_67 = let __string_receiver_69 = Obj.obj (HxAnon.get probe "output") in HxString.toLowerCase __string_receiver_69 () in let __string_argument_0_68 = "not permitted" in HxString.indexOf __string_receiver_67 __string_argument_0_68 0) >= 0
+  ))) 10.0 in Obj.obj (HxAnon.get probe "code") = 0 || (let __string_receiver_73 = let __string_receiver_75 = Obj.obj (HxAnon.get probe "output") in HxString.toLowerCase __string_receiver_75 () in let __string_argument_0_74 = "not permitted" in HxString.indexOf __string_receiver_73 __string_argument_0_74 0) >= 0
 ) with
-  | HxRuntime.Hx_return __ret_70 -> (Obj.obj __ret_70 : bool) : bool)
+  | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : bool) : bool)
 
-let tail = fun (output : string) (count : int) -> (let _g = Obj.magic (let __represented_array_71 = HxArray.create () in __represented_array_71) in let _g1 = ref 0 in let _g2 = Obj.magic (let __string_receiver_72 = output in let __string_argument_0_73 = "\n" in HxString.split __string_receiver_72 __string_argument_0_73) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let line = (let __array_read_receiver_74 = _g2 in let __array_read_index_75 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75 : string) in (
-    ignore (let __old_76 = !_g1 in let __new_77 = HxInt.add __old_76 1 in (
-      ignore (_g1 := __new_77);
-      __new_77
+let tail = fun (output : string) (count : int) -> (let _g = Obj.magic (let __represented_array_77 = HxArray.create () in __represented_array_77) in let _g1 = ref 0 in let _g2 = Obj.magic (let __string_receiver_78 = output in let __string_argument_0_79 = "\n" in HxString.split __string_receiver_78 __string_argument_0_79) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let line = (let __array_read_receiver_80 = _g2 in let __array_read_index_81 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 : string) in (
+    ignore (let __old_82 = !_g1 in let __new_83 = HxInt.add __old_82 1 in (
+      ignore (_g1 := __new_83);
+      __new_83
     ));
-    if (let __string_receiver_78 = let __call_arg_0_79 = line in StringTools.trim __call_arg_0_79 in HxString.length __string_receiver_78) > 0 then ignore (let __array_receiver_80 = Obj.magic _g in let __array_arg_0_81 = (line : string) in HxArray.push __array_receiver_80 __array_arg_0_81) else ()
+    if (let __string_receiver_84 = let __call_arg_0_85 = line in StringTools.trim __call_arg_0_85 in HxString.length __string_receiver_84) > 0 then ignore (let __array_receiver_86 = Obj.magic _g in let __array_arg_0_87 = (line : string) in HxArray.push __array_receiver_86 __array_arg_0_87) else ()
   )) done);
   let tempNumber = ref (0 : int) in (
-    ignore (if HxArray.length _g > count then let __assign_82 = HxInt.sub (HxArray.length _g) count in (
-      tempNumber := __assign_82;
-      __assign_82
-    ) else let __assign_83 = 0 in (
-      tempNumber := __assign_83;
-      __assign_83
+    ignore (if HxArray.length _g > count then let __assign_88 = HxInt.sub (HxArray.length _g) count in (
+      tempNumber := __assign_88;
+      __assign_88
+    ) else let __assign_89 = 0 in (
+      tempNumber := __assign_89;
+      __assign_89
     ));
-    HxArray.join (let __array_receiver_84 = Obj.magic _g in let __array_arg_0_85 = !tempNumber in HxArray.slice_default __array_receiver_84 __array_arg_0_85) "\n" (fun x -> x)
+    HxArray.join (let __array_receiver_90 = Obj.magic _g in let __array_arg_0_91 = !tempNumber in HxArray.slice_default __array_receiver_90 __array_arg_0_91) "\n" (HxString.toStdString)
   )
 ) : string)

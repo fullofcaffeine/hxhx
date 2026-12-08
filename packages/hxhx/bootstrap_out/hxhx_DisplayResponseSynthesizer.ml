@@ -105,66 +105,66 @@ let readDisplaySource = fun displayRequest stdinBytes -> (try let query = parseD
   ignore (if not (HxFileSystem.exists (Obj.obj (HxAnon.get query "sourcePath") : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   ignore (if HxFileSystem.isDirectory (Obj.obj (HxAnon.get query "sourcePath") : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (try let path = (Obj.obj (HxAnon.get query "sourcePath") : string) in let __assign_76 = (HxFile.getContent (path : string) : string) in (
-      tempResult := __assign_76;
-      __assign_76
+    ignore (try let path = (Obj.obj (HxAnon.get query "sourcePath") : string) in let __assign_79 = (HxFile.getContent (path : string) : string) in (
+      tempResult := __assign_79;
+      __assign_79
     ) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_72 -> Stdlib.raise (HxRuntime.Hx_return __ret_72)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_73, __exn_tags_74) -> if HxRuntime.tags_has __exn_tags_74 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_v_73) : Haxe_io_Error.error) in (
+      | HxRuntime.Hx_exception (__exn_v_73, __exn_tags_74) -> let __exn_is_value_exn_75 = HxRuntime.tags_has __exn_tags_74 "haxe.ValueException" in let __exn_unwrapped_v_76 = if __exn_is_value_exn_75 then (Obj.obj __exn_v_73 : Haxe_ValueException.t).value else __exn_v_73 in let __exn_unwrapped_tags_77 = if __exn_is_value_exn_75 then HxType.tags_for_value __exn_unwrapped_v_76 else __exn_tags_74 in if HxRuntime.tags_has __exn_unwrapped_tags_77 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_76) : Haxe_io_Error.error) in (
         ignore _hx;
         let __assign_70 = ("" : string) in (
           tempResult := __assign_70;
           __assign_70
         )
-      ) else if HxRuntime.tags_has __exn_tags_74 "String" then let _hx = (Obj.obj __exn_v_73 : string) in (
+      ) else if HxRuntime.tags_has __exn_unwrapped_tags_77 "String" then let _hx = (Obj.obj __exn_unwrapped_v_76 : string) in (
         ignore _hx;
         let __assign_71 = ("" : string) in (
           tempResult := __assign_71;
           __assign_71
         )
       ) else HxRuntime.hx_throw_typed __exn_v_73 __exn_tags_74
-      | __exn_75 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_75)) : Haxe_io_Error.error) in (
+      | __exn_78 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_78)) : Haxe_io_Error.error) in (
         ignore _hx;
         let __assign_70 = ("" : string) in (
           tempResult := __assign_70;
           __assign_70
         )
-      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_75) : string) in (
+      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_78) : string) in (
         ignore _hx;
         let __assign_71 = ("" : string) in (
           tempResult := __assign_71;
           __assign_71
         )
-      ) else Stdlib.raise (__exn_75));
+      ) else Stdlib.raise (__exn_78));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_77 -> (Obj.obj __ret_77 : string) : string)
+  | HxRuntime.Hx_return __ret_80 -> (Obj.obj __ret_80 : string) : string)
 
 let isIdentStart = fun code -> code >= 65 && code <= 90 || code >= 97 && code <= 122 || code = 95
 
 let isIdentContinue = fun code -> code >= 65 && code <= 90 || code >= 97 && code <= 122 || code = 95 || code >= 48 && code <= 57
 
 let tokenizeDisplaySource = fun source -> (try let out = Obj.magic (HxArray.create ()) in (
-  ignore (if source == HxString.hx_null_string || (let __string_receiver_78 = source in HxString.length __string_receiver_78) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
+  ignore (if source == HxString.hx_null_string || (let __string_receiver_81 = source in HxString.length __string_receiver_81) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
   let index = ref 0 in (
-    ignore (while !index < (let __string_receiver_79 = source in HxString.length __string_receiver_79) do try ignore (let code = let __string_receiver_80 = source in let __string_argument_0_81 = !index in HxString.charCodeAt __string_receiver_80 __string_argument_0_81 in (
-      ignore (if (let __nullable_82 = code in if __nullable_82 == HxRuntime.hx_null then false else Obj.obj __nullable_82 = 32) || (let __nullable_83 = code in if __nullable_83 == HxRuntime.hx_null then false else Obj.obj __nullable_83 = 9) || (let __nullable_84 = code in if __nullable_84 == HxRuntime.hx_null then false else Obj.obj __nullable_84 = 13) || (let __nullable_85 = code in if __nullable_85 == HxRuntime.hx_null then false else Obj.obj __nullable_85 = 10) then ignore ((
+    ignore (while !index < (let __string_receiver_82 = source in HxString.length __string_receiver_82) do try ignore (let code = let __string_receiver_83 = source in let __string_argument_0_84 = !index in HxString.charCodeAt __string_receiver_83 __string_argument_0_84 in (
+      ignore (if (let __nullable_85 = code in if __nullable_85 == HxRuntime.hx_null then false else Obj.obj __nullable_85 = 32) || (let __nullable_86 = code in if __nullable_86 == HxRuntime.hx_null then false else Obj.obj __nullable_86 = 9) || (let __nullable_87 = code in if __nullable_87 == HxRuntime.hx_null then false else Obj.obj __nullable_87 = 13) || (let __nullable_88 = code in if __nullable_88 == HxRuntime.hx_null then false else Obj.obj __nullable_88 = 10) then ignore ((
         ignore (index := HxInt.add (!index) 1);
         Stdlib.raise (HxRuntime.Hx_continue)
       )) else ());
-      ignore (if (let __nullable_86 = code in if __nullable_86 == HxRuntime.hx_null then false else Obj.obj __nullable_86 = 47) && HxInt.add (!index) 1 < (let __string_receiver_87 = source in HxString.length __string_receiver_87) && (let __nullable_90 = let __string_receiver_88 = source in let __string_argument_0_89 = HxInt.add (!index) 1 in HxString.charCodeAt __string_receiver_88 __string_argument_0_89 in if __nullable_90 == HxRuntime.hx_null then false else Obj.obj __nullable_90 = 47) then ignore ((
+      ignore (if (let __nullable_89 = code in if __nullable_89 == HxRuntime.hx_null then false else Obj.obj __nullable_89 = 47) && HxInt.add (!index) 1 < (let __string_receiver_90 = source in HxString.length __string_receiver_90) && (let __nullable_93 = let __string_receiver_91 = source in let __string_argument_0_92 = HxInt.add (!index) 1 in HxString.charCodeAt __string_receiver_91 __string_argument_0_92 in if __nullable_93 == HxRuntime.hx_null then false else Obj.obj __nullable_93 = 47) then ignore ((
         ignore (index := HxInt.add (!index) 2);
-        ignore (while !index < (let __string_receiver_91 = source in HxString.length __string_receiver_91) && not (let __nullable_94 = let __string_receiver_92 = source in let __string_argument_0_93 = !index in HxString.charCodeAt __string_receiver_92 __string_argument_0_93 in if __nullable_94 == HxRuntime.hx_null then false else Obj.obj __nullable_94 = 10) do ignore (index := HxInt.add (!index) 1) done);
+        ignore (while !index < (let __string_receiver_94 = source in HxString.length __string_receiver_94) && not (let __nullable_97 = let __string_receiver_95 = source in let __string_argument_0_96 = !index in HxString.charCodeAt __string_receiver_95 __string_argument_0_96 in if __nullable_97 == HxRuntime.hx_null then false else Obj.obj __nullable_97 = 10) do ignore (index := HxInt.add (!index) 1) done);
         Stdlib.raise (HxRuntime.Hx_continue)
       )) else ());
-      ignore (if (let __nullable_95 = code in if __nullable_95 == HxRuntime.hx_null then false else Obj.obj __nullable_95 = 47) && HxInt.add (!index) 1 < (let __string_receiver_96 = source in HxString.length __string_receiver_96) && (let __nullable_99 = let __string_receiver_97 = source in let __string_argument_0_98 = HxInt.add (!index) 1 in HxString.charCodeAt __string_receiver_97 __string_argument_0_98 in if __nullable_99 == HxRuntime.hx_null then false else Obj.obj __nullable_99 = 42) then ignore ((
+      ignore (if (let __nullable_98 = code in if __nullable_98 == HxRuntime.hx_null then false else Obj.obj __nullable_98 = 47) && HxInt.add (!index) 1 < (let __string_receiver_99 = source in HxString.length __string_receiver_99) && (let __nullable_102 = let __string_receiver_100 = source in let __string_argument_0_101 = HxInt.add (!index) 1 in HxString.charCodeAt __string_receiver_100 __string_argument_0_101 in if __nullable_102 == HxRuntime.hx_null then false else Obj.obj __nullable_102 = 42) then ignore ((
         ignore (index := HxInt.add (!index) 2);
-        ignore (try while HxInt.add (!index) 1 < (let __string_receiver_100 = source in HxString.length __string_receiver_100) do ignore ((
-          ignore (if (let __nullable_103 = let __string_receiver_101 = source in let __string_argument_0_102 = !index in HxString.charCodeAt __string_receiver_101 __string_argument_0_102 in if __nullable_103 == HxRuntime.hx_null then false else Obj.obj __nullable_103 = 42) && (let __nullable_106 = let __string_receiver_104 = source in let __string_argument_0_105 = HxInt.add (!index) 1 in HxString.charCodeAt __string_receiver_104 __string_argument_0_105 in if __nullable_106 == HxRuntime.hx_null then false else Obj.obj __nullable_106 = 47) then ignore ((
+        ignore (try while HxInt.add (!index) 1 < (let __string_receiver_103 = source in HxString.length __string_receiver_103) do ignore ((
+          ignore (if (let __nullable_106 = let __string_receiver_104 = source in let __string_argument_0_105 = !index in HxString.charCodeAt __string_receiver_104 __string_argument_0_105 in if __nullable_106 == HxRuntime.hx_null then false else Obj.obj __nullable_106 = 42) && (let __nullable_109 = let __string_receiver_107 = source in let __string_argument_0_108 = HxInt.add (!index) 1 in HxString.charCodeAt __string_receiver_107 __string_argument_0_108 in if __nullable_109 == HxRuntime.hx_null then false else Obj.obj __nullable_109 = 47) then ignore ((
             ignore (index := HxInt.add (!index) 2);
             Stdlib.raise (HxRuntime.Hx_break)
           )) else ());
@@ -173,62 +173,62 @@ let tokenizeDisplaySource = fun source -> (try let out = Obj.magic (HxArray.crea
           | HxRuntime.Hx_break -> ());
         Stdlib.raise (HxRuntime.Hx_continue)
       )) else ());
-      ignore (if (let __nullable_107 = code in if __nullable_107 == HxRuntime.hx_null then false else Obj.obj __nullable_107 = 34) || (let __nullable_108 = code in if __nullable_108 == HxRuntime.hx_null then false else Obj.obj __nullable_108 = 39) then ignore (let quote = code in let start = !index in (
+      ignore (if (let __nullable_110 = code in if __nullable_110 == HxRuntime.hx_null then false else Obj.obj __nullable_110 = 34) || (let __nullable_111 = code in if __nullable_111 == HxRuntime.hx_null then false else Obj.obj __nullable_111 = 39) then ignore (let quote = code in let start = !index in (
         ignore (index := HxInt.add (!index) 1);
-        ignore (try while !index < (let __string_receiver_109 = source in HxString.length __string_receiver_109) do try ignore (let current = let __string_receiver_110 = source in let __string_argument_0_111 = !index in HxString.charCodeAt __string_receiver_110 __string_argument_0_111 in (
-          ignore (if let __nullable_112 = current in if __nullable_112 == HxRuntime.hx_null then false else Obj.obj __nullable_112 = 92 then ignore ((
+        ignore (try while !index < (let __string_receiver_112 = source in HxString.length __string_receiver_112) do try ignore (let current = let __string_receiver_113 = source in let __string_argument_0_114 = !index in HxString.charCodeAt __string_receiver_113 __string_argument_0_114 in (
+          ignore (if let __nullable_115 = current in if __nullable_115 == HxRuntime.hx_null then false else Obj.obj __nullable_115 = 92 then ignore ((
             ignore (index := HxInt.add (!index) 2);
             Stdlib.raise (HxRuntime.Hx_continue)
           )) else ());
           ignore (index := HxInt.add (!index) 1);
-          if let __nullable_113 = current in let __nullable_114 = quote in if __nullable_113 == HxRuntime.hx_null then __nullable_113 == HxRuntime.hx_null && __nullable_114 == HxRuntime.hx_null else not (__nullable_114 == HxRuntime.hx_null) && Obj.obj __nullable_113 = Obj.obj __nullable_114 then Stdlib.raise (HxRuntime.Hx_break) else ()
+          if let __nullable_116 = current in let __nullable_117 = quote in if __nullable_116 == HxRuntime.hx_null then __nullable_116 == HxRuntime.hx_null && __nullable_117 == HxRuntime.hx_null else not (__nullable_117 == HxRuntime.hx_null) && Obj.obj __nullable_116 = Obj.obj __nullable_117 then Stdlib.raise (HxRuntime.Hx_break) else ()
         )) with
           | HxRuntime.Hx_continue -> () done with
           | HxRuntime.Hx_break -> ());
-        ignore (let __array_receiver_115 = Obj.magic out in let __array_arg_0_116 = let __anonymous_value_117 = HxAnon.create () in (
-          let __anonymous_field_value_118 = let __string_receiver_119 = source in let __string_argument_0_120 = start in let __string_argument_1_121 = HxInt.sub (!index) start in HxString.substr __string_receiver_119 __string_argument_0_120 __string_argument_1_121 in ignore (HxAnon.set __anonymous_value_117 "text" (Obj.repr __anonymous_field_value_118));
-          let __anonymous_field_value_122 = start in ignore (HxAnon.set __anonymous_value_117 "start" (Obj.repr __anonymous_field_value_122));
-          let __anonymous_field_value_123 = !index in ignore (HxAnon.set __anonymous_value_117 "end" (Obj.repr __anonymous_field_value_123));
-          let __anonymous_field_value_124 = false in ignore (HxAnon.set __anonymous_value_117 "isIdent" (HxRuntime.box_bool __anonymous_field_value_124));
-          __anonymous_value_117
-        ) in HxArray.push __array_receiver_115 __array_arg_0_116);
+        ignore (let __array_receiver_118 = Obj.magic out in let __array_arg_0_119 = let __anonymous_value_120 = HxAnon.create () in (
+          let __anonymous_field_value_121 = let __string_receiver_122 = source in let __string_argument_0_123 = start in let __string_argument_1_124 = HxInt.sub (!index) start in HxString.substr __string_receiver_122 __string_argument_0_123 __string_argument_1_124 in ignore (HxAnon.set __anonymous_value_120 "text" (Obj.repr __anonymous_field_value_121));
+          let __anonymous_field_value_125 = start in ignore (HxAnon.set __anonymous_value_120 "start" (Obj.repr __anonymous_field_value_125));
+          let __anonymous_field_value_126 = !index in ignore (HxAnon.set __anonymous_value_120 "end" (Obj.repr __anonymous_field_value_126));
+          let __anonymous_field_value_127 = false in ignore (HxAnon.set __anonymous_value_120 "isIdent" (HxRuntime.box_bool __anonymous_field_value_127));
+          __anonymous_value_120
+        ) in HxArray.push __array_receiver_118 __array_arg_0_119);
         Stdlib.raise (HxRuntime.Hx_continue)
       )) else ());
-      let tempBool = ref (false : bool) in let code2 = let __nullable_int_125 = code in if __nullable_int_125 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_125 in (
-        ignore (let __assign_126 = code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122 || code2 = 95 in (
-          tempBool := __assign_126;
-          __assign_126
+      let tempBool = ref (false : bool) in let code2 = let __nullable_int_128 = code in if __nullable_int_128 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_128 in (
+        ignore (let __assign_129 = code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122 || code2 = 95 in (
+          tempBool := __assign_129;
+          __assign_129
         ));
         ignore (if !tempBool then ignore (let start = !index in (
           ignore (index := HxInt.add (!index) 1);
           ignore (try while true do ignore (let tempShortCircuit = ref (false : bool) in (
-            ignore (if !index < (let __string_receiver_127 = source in HxString.length __string_receiver_127) then let code2 = let __nullable_int_130 = let __string_receiver_128 = source in let __string_argument_0_129 = !index in HxString.charCodeAt __string_receiver_128 __string_argument_0_129 in if __nullable_int_130 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_130 in let __assign_131 = code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122 || code2 = 95 || code2 >= 48 && code2 <= 57 in (
-              tempShortCircuit := __assign_131;
-              __assign_131
-            ) else let __assign_132 = false in (
-              tempShortCircuit := __assign_132;
-              __assign_132
+            ignore (if !index < (let __string_receiver_130 = source in HxString.length __string_receiver_130) then let code2 = let __nullable_int_133 = let __string_receiver_131 = source in let __string_argument_0_132 = !index in HxString.charCodeAt __string_receiver_131 __string_argument_0_132 in if __nullable_int_133 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_133 in let __assign_134 = code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122 || code2 = 95 || code2 >= 48 && code2 <= 57 in (
+              tempShortCircuit := __assign_134;
+              __assign_134
+            ) else let __assign_135 = false in (
+              tempShortCircuit := __assign_135;
+              __assign_135
             ));
             ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempShortCircuit))) then Stdlib.raise (HxRuntime.Hx_break) else ());
             index := HxInt.add (!index) 1
           )) done with
             | HxRuntime.Hx_break -> ());
-          ignore (let __array_receiver_133 = Obj.magic out in let __array_arg_0_134 = let __anonymous_value_135 = HxAnon.create () in (
-            let __anonymous_field_value_136 = let __string_receiver_137 = source in let __string_argument_0_138 = start in let __string_argument_1_139 = HxInt.sub (!index) start in HxString.substr __string_receiver_137 __string_argument_0_138 __string_argument_1_139 in ignore (HxAnon.set __anonymous_value_135 "text" (Obj.repr __anonymous_field_value_136));
-            let __anonymous_field_value_140 = start in ignore (HxAnon.set __anonymous_value_135 "start" (Obj.repr __anonymous_field_value_140));
-            let __anonymous_field_value_141 = !index in ignore (HxAnon.set __anonymous_value_135 "end" (Obj.repr __anonymous_field_value_141));
-            let __anonymous_field_value_142 = true in ignore (HxAnon.set __anonymous_value_135 "isIdent" (HxRuntime.box_bool __anonymous_field_value_142));
-            __anonymous_value_135
-          ) in HxArray.push __array_receiver_133 __array_arg_0_134);
+          ignore (let __array_receiver_136 = Obj.magic out in let __array_arg_0_137 = let __anonymous_value_138 = HxAnon.create () in (
+            let __anonymous_field_value_139 = let __string_receiver_140 = source in let __string_argument_0_141 = start in let __string_argument_1_142 = HxInt.sub (!index) start in HxString.substr __string_receiver_140 __string_argument_0_141 __string_argument_1_142 in ignore (HxAnon.set __anonymous_value_138 "text" (Obj.repr __anonymous_field_value_139));
+            let __anonymous_field_value_143 = start in ignore (HxAnon.set __anonymous_value_138 "start" (Obj.repr __anonymous_field_value_143));
+            let __anonymous_field_value_144 = !index in ignore (HxAnon.set __anonymous_value_138 "end" (Obj.repr __anonymous_field_value_144));
+            let __anonymous_field_value_145 = true in ignore (HxAnon.set __anonymous_value_138 "isIdent" (HxRuntime.box_bool __anonymous_field_value_145));
+            __anonymous_value_138
+          ) in HxArray.push __array_receiver_136 __array_arg_0_137);
           Stdlib.raise (HxRuntime.Hx_continue)
         )) else ());
-        ignore (let __array_receiver_143 = Obj.magic out in let __array_arg_0_144 = let __anonymous_value_145 = HxAnon.create () in (
-          let __anonymous_field_value_146 = HxString.fromCharCode (let __nullable_int_147 = code in if __nullable_int_147 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_147) in ignore (HxAnon.set __anonymous_value_145 "text" (Obj.repr __anonymous_field_value_146));
-          let __anonymous_field_value_148 = !index in ignore (HxAnon.set __anonymous_value_145 "start" (Obj.repr __anonymous_field_value_148));
-          let __anonymous_field_value_149 = HxInt.add (!index) 1 in ignore (HxAnon.set __anonymous_value_145 "end" (Obj.repr __anonymous_field_value_149));
-          let __anonymous_field_value_150 = false in ignore (HxAnon.set __anonymous_value_145 "isIdent" (HxRuntime.box_bool __anonymous_field_value_150));
-          __anonymous_value_145
-        ) in HxArray.push __array_receiver_143 __array_arg_0_144);
+        ignore (let __array_receiver_146 = Obj.magic out in let __array_arg_0_147 = let __anonymous_value_148 = HxAnon.create () in (
+          let __anonymous_field_value_149 = HxString.fromCharCode (let __nullable_int_150 = code in if __nullable_int_150 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_150) in ignore (HxAnon.set __anonymous_value_148 "text" (Obj.repr __anonymous_field_value_149));
+          let __anonymous_field_value_151 = !index in ignore (HxAnon.set __anonymous_value_148 "start" (Obj.repr __anonymous_field_value_151));
+          let __anonymous_field_value_152 = HxInt.add (!index) 1 in ignore (HxAnon.set __anonymous_value_148 "end" (Obj.repr __anonymous_field_value_152));
+          let __anonymous_field_value_153 = false in ignore (HxAnon.set __anonymous_value_148 "isIdent" (HxRuntime.box_bool __anonymous_field_value_153));
+          __anonymous_value_148
+        ) in HxArray.push __array_receiver_146 __array_arg_0_147);
         index := HxInt.add (!index) 1
       )
     )) with
@@ -236,28 +236,28 @@ let tokenizeDisplaySource = fun source -> (try let out = Obj.magic (HxArray.crea
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_151 -> (Obj.obj __ret_151 : Obj.t HxArray.t) : Obj.t HxArray.t)
+  | HxRuntime.Hx_return __ret_154 -> (Obj.obj __ret_154 : Obj.t HxArray.t) : Obj.t HxArray.t)
 
 let findMatchingCloseToken = fun tokens openIndex openSymbol closeSymbol -> (try (
   ignore (if tokens == Obj.magic (HxRuntime.hx_null) || openIndex < 0 || openIndex >= HxArray.length tokens then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1))) else ());
   let depth = ref 0 in let _g = ref openIndex in let _g1 = HxArray.length tokens in (
-    ignore (while !_g < _g1 do ignore (let tokenIndex = let __old_152 = !_g in let __new_153 = HxInt.add __old_152 1 in (
-      ignore (_g := __new_153);
-      __old_152
-    ) in let token = let __array_read_receiver_154 = tokens in let __array_read_index_155 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_154) __array_read_index_155 in if let __string_eq_left_156 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_157 = openSymbol in HxString.equals __string_eq_left_156 __string_eq_right_157 then ignore (depth := HxInt.add (!depth) 1) else ignore (if let __string_eq_left_158 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_159 = closeSymbol in HxString.equals __string_eq_left_158 __string_eq_right_159 then ignore ((
+    ignore (while !_g < _g1 do ignore (let tokenIndex = let __old_155 = !_g in let __new_156 = HxInt.add __old_155 1 in (
+      ignore (_g := __new_156);
+      __old_155
+    ) in let token = let __array_read_receiver_157 = tokens in let __array_read_index_158 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_157) __array_read_index_158 in if let __string_eq_left_159 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_160 = openSymbol in HxString.equals __string_eq_left_159 __string_eq_right_160 then ignore (depth := HxInt.add (!depth) 1) else ignore (if let __string_eq_left_161 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_162 = closeSymbol in HxString.equals __string_eq_left_161 __string_eq_right_162 then ignore ((
       ignore (depth := HxInt.sub (!depth) 1);
       if !depth = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr tokenIndex)) else ()
     )) else ())) done);
     -1
   )
 ) with
-  | HxRuntime.Hx_return __ret_160 -> (Obj.obj __ret_160 : int) : int)
+  | HxRuntime.Hx_return __ret_163 -> (Obj.obj __ret_163 : int) : int)
 
 let countArgumentIndexBeforeToken = fun tokens openParenIndex boundaryIndex -> let depthParen = ref 0 in let depthBrace = ref 0 in let depthBracket = ref 0 in let depthAngle = ref 0 in let argumentIndex = ref 0 in let _g = ref (HxInt.add openParenIndex 1) in let _g1 = boundaryIndex in (
-  ignore (while !_g < _g1 do ignore (let tokenIndex = let __old_161 = !_g in let __new_162 = HxInt.add __old_161 1 in (
-    ignore (_g := __new_162);
-    __old_161
-  ) in let token = let __array_read_receiver_163 = tokens in let __array_read_index_164 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_163) __array_read_index_164 in let text = (Obj.obj (HxAnon.get token "text") : string) in match text with
+  ignore (while !_g < _g1 do ignore (let tokenIndex = let __old_164 = !_g in let __new_165 = HxInt.add __old_164 1 in (
+    ignore (_g := __new_165);
+    __old_164
+  ) in let token = let __array_read_receiver_166 = tokens in let __array_read_index_167 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167 in let text = (Obj.obj (HxAnon.get token "text") : string) in match text with
     | "(" -> ignore (depthParen := HxInt.add (!depthParen) 1)
     | ")" -> ignore (if !depthParen > 0 then ignore (depthParen := HxInt.sub (!depthParen) 1) else ())
     | "," -> ignore (if !depthParen = 0 && !depthBrace = 0 && !depthBracket = 0 && !depthAngle = 0 then ignore (argumentIndex := HxInt.add (!argumentIndex) 1) else ())
@@ -272,29 +272,29 @@ let countArgumentIndexBeforeToken = fun tokens openParenIndex boundaryIndex -> l
 )
 
 let findCallNameBeforeParen = fun tokens openParenIndex -> (try let tokenIndex = ref (HxInt.sub openParenIndex 1) in (
-  ignore (while !tokenIndex >= 0 do ignore (let token = let __array_read_receiver_165 = tokens in let __array_read_index_166 = !tokenIndex in HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166 in (
+  ignore (while !tokenIndex >= 0 do ignore (let token = let __array_read_receiver_168 = tokens in let __array_read_index_169 = !tokenIndex in HxArray.get (Obj.magic __array_read_receiver_168) __array_read_index_169 in (
     ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get token "isIdent") then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxAnon.get token "text")))) else ());
-    ignore (if (let __string_eq_left_167 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_168 = ")" in HxString.equals __string_eq_left_167 __string_eq_right_168) || (let __string_eq_left_169 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_170 = "}" in HxString.equals __string_eq_left_169 __string_eq_right_170) || (let __string_eq_left_171 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_172 = "]" in HxString.equals __string_eq_left_171 __string_eq_right_172) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+    ignore (if (let __string_eq_left_170 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_171 = ")" in HxString.equals __string_eq_left_170 __string_eq_right_171) || (let __string_eq_left_172 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_173 = "}" in HxString.equals __string_eq_left_172 __string_eq_right_173) || (let __string_eq_left_174 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_175 = "]" in HxString.equals __string_eq_left_174 __string_eq_right_175) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
     tokenIndex := HxInt.sub (!tokenIndex) 1
   )) done);
   ""
 ) with
-  | HxRuntime.Hx_return __ret_173 -> (Obj.obj __ret_173 : string) : string)
+  | HxRuntime.Hx_return __ret_176 -> (Obj.obj __ret_176 : string) : string)
 
 let extractArgTypeHintFromSegment = fun source tokens segmentStart segmentEnd -> (try (
   ignore (if segmentStart >= segmentEnd then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   let depthParenOuter = ref 0 in let depthBraceOuter = ref 0 in let depthBracketOuter = ref 0 in let depthAngleOuter = ref 0 in let colonIndex = ref (-1) in let _g = ref segmentStart in let _g1 = segmentEnd in (
-    ignore (try while !_g < _g1 do ignore (let tokenIndex = let __old_174 = !_g in let __new_175 = HxInt.add __old_174 1 in (
-      ignore (_g := __new_175);
-      __old_174
-    ) in let token = let __array_read_receiver_176 = tokens in let __array_read_index_177 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_176) __array_read_index_177 in (
+    ignore (try while !_g < _g1 do ignore (let tokenIndex = let __old_177 = !_g in let __new_178 = HxInt.add __old_177 1 in (
+      ignore (_g := __new_178);
+      __old_177
+    ) in let token = let __array_read_receiver_179 = tokens in let __array_read_index_180 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_179) __array_read_index_180 in (
       ignore (let _g2 = (Obj.obj (HxAnon.get token "text") : string) in match _g2 with
         | "(" -> ignore (depthParenOuter := HxInt.add (!depthParenOuter) 1)
         | ")" -> ignore (if !depthParenOuter > 0 then ignore (depthParenOuter := HxInt.sub (!depthParenOuter) 1) else ())
         | ":" -> ignore (if !depthParenOuter = 0 && !depthBraceOuter = 0 && !depthBracketOuter = 0 && !depthAngleOuter = 0 then ignore ((
-          ignore (let __assign_178 = tokenIndex in (
-            colonIndex := __assign_178;
-            __assign_178
+          ignore (let __assign_181 = tokenIndex in (
+            colonIndex := __assign_181;
+            __assign_181
           ));
           Stdlib.raise (HxRuntime.Hx_break)
         )) else ())
@@ -310,18 +310,18 @@ let extractArgTypeHintFromSegment = fun source tokens segmentStart segmentEnd ->
       | HxRuntime.Hx_break -> ());
     ignore (if !colonIndex < 0 || HxInt.add (!colonIndex) 1 >= segmentEnd then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
     let typeStartIndex = HxInt.add (!colonIndex) 1 in let depthParenInner = ref 0 in let depthBraceInner = ref 0 in let depthBracketInner = ref 0 in let depthAngleInner = ref 0 in let typeEndIndex = ref segmentEnd in let _g = ref typeStartIndex in let _g1 = segmentEnd in (
-      ignore (try while !_g < _g1 do ignore (let tokenIndex = let __old_179 = !_g in let __new_180 = HxInt.add __old_179 1 in (
-        ignore (_g := __new_180);
-        __old_179
-      ) in let token = let __array_read_receiver_181 = tokens in let __array_read_index_182 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_181) __array_read_index_182 in (
+      ignore (try while !_g < _g1 do ignore (let tokenIndex = let __old_182 = !_g in let __new_183 = HxInt.add __old_182 1 in (
+        ignore (_g := __new_183);
+        __old_182
+      ) in let token = let __array_read_receiver_184 = tokens in let __array_read_index_185 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_184) __array_read_index_185 in (
         ignore (let _g2 = (Obj.obj (HxAnon.get token "text") : string) in match _g2 with
           | "(" -> ignore (depthParenInner := HxInt.add (!depthParenInner) 1)
           | ")" -> ignore (if !depthParenInner > 0 then ignore (depthParenInner := HxInt.sub (!depthParenInner) 1) else ())
           | "<" -> ignore (depthAngleInner := HxInt.add (!depthAngleInner) 1)
           | "=" -> ignore (if !depthParenInner = 0 && !depthBraceInner = 0 && !depthBracketInner = 0 && !depthAngleInner = 0 then ignore ((
-            ignore (let __assign_183 = tokenIndex in (
-              typeEndIndex := __assign_183;
-              __assign_183
+            ignore (let __assign_186 = tokenIndex in (
+              typeEndIndex := __assign_186;
+              __assign_186
             ));
             Stdlib.raise (HxRuntime.Hx_break)
           )) else ())
@@ -335,61 +335,61 @@ let extractArgTypeHintFromSegment = fun source tokens segmentStart segmentEnd ->
       )) done with
         | HxRuntime.Hx_break -> ());
       ignore (if typeStartIndex >= !typeEndIndex then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-      let startPos = Obj.obj (HxAnon.get (let __array_read_receiver_184 = tokens in let __array_read_index_185 = typeStartIndex in HxArray.get (Obj.magic __array_read_receiver_184) __array_read_index_185) "start") in let endPos = Obj.obj (HxAnon.get (let __array_read_receiver_186 = tokens in let __array_read_index_187 = HxInt.sub (!typeEndIndex) 1 in HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187) "end") in (
-        ignore (if startPos < 0 || endPos <= startPos || endPos > (let __string_receiver_188 = source in HxString.length __string_receiver_188) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-        let __call_arg_0_189 = let __string_receiver_190 = source in let __string_argument_0_191 = startPos in let __string_argument_1_192 = HxInt.sub endPos startPos in HxString.substr __string_receiver_190 __string_argument_0_191 __string_argument_1_192 in StringTools.trim __call_arg_0_189
+      let startPos = Obj.obj (HxAnon.get (let __array_read_receiver_187 = tokens in let __array_read_index_188 = typeStartIndex in HxArray.get (Obj.magic __array_read_receiver_187) __array_read_index_188) "start") in let endPos = Obj.obj (HxAnon.get (let __array_read_receiver_189 = tokens in let __array_read_index_190 = HxInt.sub (!typeEndIndex) 1 in HxArray.get (Obj.magic __array_read_receiver_189) __array_read_index_190) "end") in (
+        ignore (if startPos < 0 || endPos <= startPos || endPos > (let __string_receiver_191 = source in HxString.length __string_receiver_191) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+        let __call_arg_0_192 = let __string_receiver_193 = source in let __string_argument_0_194 = startPos in let __string_argument_1_195 = HxInt.sub endPos startPos in HxString.substr __string_receiver_193 __string_argument_0_194 __string_argument_1_195 in StringTools.trim __call_arg_0_192
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_193 -> (Obj.obj __ret_193 : string) : string)
+  | HxRuntime.Hx_return __ret_196 -> (Obj.obj __ret_196 : string) : string)
 
 let findFunctionArgTypeHint = fun source tokens functionName argumentIndex -> (try (
-  ignore (if functionName == HxString.hx_null_string || (let __string_receiver_194 = functionName in HxString.length __string_receiver_194) = 0 || argumentIndex < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  ignore (if functionName == HxString.hx_null_string || (let __string_receiver_197 = functionName in HxString.length __string_receiver_197) = 0 || argumentIndex < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   let _g = ref 0 in let _g1 = HxArray.length tokens in (
-    ignore (while !_g < _g1 do try ignore (let tokenIndex = let __old_195 = !_g in let __new_196 = HxInt.add __old_195 1 in (
-      ignore (_g := __new_196);
-      __old_195
+    ignore (while !_g < _g1 do try ignore (let tokenIndex = let __old_198 = !_g in let __new_199 = HxInt.add __old_198 1 in (
+      ignore (_g := __new_199);
+      __old_198
     ) in (
-      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_197 = tokens in let __array_read_index_198 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_197) __array_read_index_198) "isIdent")) || (let __string_eq_left_199 = Obj.obj (HxAnon.get (let __array_read_receiver_201 = tokens in let __array_read_index_202 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_201) __array_read_index_202) "text") in let __string_eq_right_200 = "function" in not (HxString.equals __string_eq_left_199 __string_eq_right_200)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_200 = tokens in let __array_read_index_201 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_200) __array_read_index_201) "isIdent")) || (let __string_eq_left_202 = Obj.obj (HxAnon.get (let __array_read_receiver_204 = tokens in let __array_read_index_205 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_204) __array_read_index_205) "text") in let __string_eq_right_203 = "function" in not (HxString.equals __string_eq_left_202 __string_eq_right_203)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
       let nameIndex = ref (HxInt.add tokenIndex 1) in (
-        ignore (while !nameIndex < HxArray.length tokens && not (HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_203 = tokens in let __array_read_index_204 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_203) __array_read_index_204) "isIdent")) do ignore (nameIndex := HxInt.add (!nameIndex) 1) done);
+        ignore (while !nameIndex < HxArray.length tokens && not (HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_206 = tokens in let __array_read_index_207 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_206) __array_read_index_207) "isIdent")) do ignore (nameIndex := HxInt.add (!nameIndex) 1) done);
         ignore (if !nameIndex >= HxArray.length tokens then Stdlib.raise (HxRuntime.Hx_continue) else ());
-        ignore (if let __string_eq_left_205 = Obj.obj (HxAnon.get (let __array_read_receiver_207 = tokens in let __array_read_index_208 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_207) __array_read_index_208) "text") in let __string_eq_right_206 = functionName in not (HxString.equals __string_eq_left_205 __string_eq_right_206) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+        ignore (if let __string_eq_left_208 = Obj.obj (HxAnon.get (let __array_read_receiver_210 = tokens in let __array_read_index_211 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_210) __array_read_index_211) "text") in let __string_eq_right_209 = functionName in not (HxString.equals __string_eq_left_208 __string_eq_right_209) then Stdlib.raise (HxRuntime.Hx_continue) else ());
         let openParenIndex = ref (HxInt.add (!nameIndex) 1) in (
-          ignore (while !openParenIndex < HxArray.length tokens && (let __string_eq_left_209 = Obj.obj (HxAnon.get (let __array_read_receiver_211 = tokens in let __array_read_index_212 = !openParenIndex in HxArray.get (Obj.magic __array_read_receiver_211) __array_read_index_212) "text") in let __string_eq_right_210 = "(" in not (HxString.equals __string_eq_left_209 __string_eq_right_210)) do ignore (openParenIndex := HxInt.add (!openParenIndex) 1) done);
+          ignore (while !openParenIndex < HxArray.length tokens && (let __string_eq_left_212 = Obj.obj (HxAnon.get (let __array_read_receiver_214 = tokens in let __array_read_index_215 = !openParenIndex in HxArray.get (Obj.magic __array_read_receiver_214) __array_read_index_215) "text") in let __string_eq_right_213 = "(" in not (HxString.equals __string_eq_left_212 __string_eq_right_213)) do ignore (openParenIndex := HxInt.add (!openParenIndex) 1) done);
           ignore (if !openParenIndex >= HxArray.length tokens then Stdlib.raise (HxRuntime.Hx_continue) else ());
           let closeParenIndex = findMatchingCloseToken (Obj.magic tokens) (!openParenIndex) ("(" : string) (")" : string) in (
             ignore (if closeParenIndex < 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
             let depthParen = ref 0 in let depthBrace = ref 0 in let depthBracket = ref 0 in let depthAngle = ref 0 in let currentArgument = ref 0 in let segmentStart = ref (HxInt.add (!openParenIndex) 1) in let foundSegmentStart = ref (-1) in let foundSegmentEnd = ref (-1) in let _g2 = ref (HxInt.add (!openParenIndex) 1) in let _g3 = HxInt.add closeParenIndex 1 in (
-              ignore (try while !_g2 < _g3 do try ignore (let segmentIndex = let __old_213 = !_g2 in let __new_214 = HxInt.add __old_213 1 in (
-                ignore (_g2 := __new_214);
-                __old_213
+              ignore (try while !_g2 < _g3 do try ignore (let segmentIndex = let __old_216 = !_g2 in let __new_217 = HxInt.add __old_216 1 in (
+                ignore (_g2 := __new_217);
+                __old_216
               ) in let boundary = segmentIndex = closeParenIndex in let tempMaybeStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                ignore (if boundary then let __assign_215 = Obj.magic (HxRuntime.hx_null) in (
-                  tempMaybeStruct := __assign_215;
-                  __assign_215
-                ) else let __assign_216 = Obj.magic (let __array_read_receiver_217 = tokens in let __array_read_index_218 = segmentIndex in HxArray.get (Obj.magic __array_read_receiver_217) __array_read_index_218) in (
-                  tempMaybeStruct := __assign_216;
-                  __assign_216
+                ignore (if boundary then let __assign_218 = Obj.magic (HxRuntime.hx_null) in (
+                  tempMaybeStruct := __assign_218;
+                  __assign_218
+                ) else let __assign_219 = Obj.magic (let __array_read_receiver_220 = tokens in let __array_read_index_221 = segmentIndex in HxArray.get (Obj.magic __array_read_receiver_220) __array_read_index_221) in (
+                  tempMaybeStruct := __assign_219;
+                  __assign_219
                 ));
-                let token = Obj.magic (!tempMaybeStruct) in let atTopLevelComma = not (boundary) && (let __string_eq_left_219 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_220 = "," in HxString.equals __string_eq_left_219 __string_eq_right_220) && !depthParen = 0 && !depthBrace = 0 && !depthBracket = 0 && !depthAngle = 0 in (
+                let token = Obj.magic (!tempMaybeStruct) in let atTopLevelComma = not (boundary) && (let __string_eq_left_222 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_223 = "," in HxString.equals __string_eq_left_222 __string_eq_right_223) && !depthParen = 0 && !depthBrace = 0 && !depthBracket = 0 && !depthAngle = 0 in (
                   ignore (if boundary || atTopLevelComma then ignore ((
                     ignore (if !currentArgument = argumentIndex then ignore ((
-                      ignore (let __assign_221 = !segmentStart in (
-                        foundSegmentStart := __assign_221;
-                        __assign_221
+                      ignore (let __assign_224 = !segmentStart in (
+                        foundSegmentStart := __assign_224;
+                        __assign_224
                       ));
-                      ignore (let __assign_222 = segmentIndex in (
-                        foundSegmentEnd := __assign_222;
-                        __assign_222
+                      ignore (let __assign_225 = segmentIndex in (
+                        foundSegmentEnd := __assign_225;
+                        __assign_225
                       ));
                       Stdlib.raise (HxRuntime.Hx_break)
                     )) else ());
                     ignore (currentArgument := HxInt.add (!currentArgument) 1);
-                    ignore (let __assign_223 = HxInt.add segmentIndex 1 in (
-                      segmentStart := __assign_223;
-                      __assign_223
+                    ignore (let __assign_226 = HxInt.add segmentIndex 1 in (
+                      segmentStart := __assign_226;
+                      __assign_226
                     ));
                     Stdlib.raise (HxRuntime.Hx_continue)
                   )) else ());
@@ -417,65 +417,65 @@ let findFunctionArgTypeHint = fun source tokens functionName argumentIndex -> (t
     ""
   )
 ) with
-  | HxRuntime.Hx_return __ret_224 -> (Obj.obj __ret_224 : string) : string)
+  | HxRuntime.Hx_return __ret_227 -> (Obj.obj __ret_227 : string) : string)
 
 let compactWhitespace = fun (text : string) -> (try (
-  ignore (if text == HxString.hx_null_string || (let __string_receiver_225 = text in HxString.length __string_receiver_225) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let out = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_226 = text in HxString.length __string_receiver_226 in (
-    ignore (while !_g < _g1 do try ignore (let index = let __old_227 = !_g in let __new_228 = HxInt.add __old_227 1 in (
-      ignore (_g := __new_228);
-      __old_227
-    ) in let code = let __string_receiver_229 = text in let __string_argument_0_230 = index in HxString.charCodeAt __string_receiver_229 __string_argument_0_230 in (
-      ignore (if (let __nullable_231 = code in if __nullable_231 == HxRuntime.hx_null then false else Obj.obj __nullable_231 = 32) || (let __nullable_232 = code in if __nullable_232 == HxRuntime.hx_null then false else Obj.obj __nullable_232 = 9) || (let __nullable_233 = code in if __nullable_233 == HxRuntime.hx_null then false else Obj.obj __nullable_233 = 13) || (let __nullable_234 = code in if __nullable_234 == HxRuntime.hx_null then false else Obj.obj __nullable_234 = 10) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-      StringBuf.addChar (Obj.magic out) (let __nullable_int_235 = code in if __nullable_int_235 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_235)
+  ignore (if text == HxString.hx_null_string || (let __string_receiver_228 = text in HxString.length __string_receiver_228) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let out = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_229 = text in HxString.length __string_receiver_229 in (
+    ignore (while !_g < _g1 do try ignore (let index = let __old_230 = !_g in let __new_231 = HxInt.add __old_230 1 in (
+      ignore (_g := __new_231);
+      __old_230
+    ) in let code = let __string_receiver_232 = text in let __string_argument_0_233 = index in HxString.charCodeAt __string_receiver_232 __string_argument_0_233 in (
+      ignore (if (let __nullable_234 = code in if __nullable_234 == HxRuntime.hx_null then false else Obj.obj __nullable_234 = 32) || (let __nullable_235 = code in if __nullable_235 == HxRuntime.hx_null then false else Obj.obj __nullable_235 = 9) || (let __nullable_236 = code in if __nullable_236 == HxRuntime.hx_null then false else Obj.obj __nullable_236 = 13) || (let __nullable_237 = code in if __nullable_237 == HxRuntime.hx_null then false else Obj.obj __nullable_237 = 10) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      StringBuf.addChar (Obj.magic out) (let __nullable_int_238 = code in if __nullable_int_238 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_238)
     )) with
       | HxRuntime.Hx_continue -> () done);
     StringBuf.toString (Obj.magic out) ()
   )
 ) with
-  | HxRuntime.Hx_return __ret_236 -> (Obj.obj __ret_236 : string) : string)
+  | HxRuntime.Hx_return __ret_239 -> (Obj.obj __ret_239 : string) : string)
 
-let extractExprOfInner = fun (typeHint : string) -> (try let compact = let __call_arg_0_237 = typeHint in compactWhitespace __call_arg_0_237 in (
-  ignore (if (let __string_receiver_238 = compact in HxString.length __string_receiver_238) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let marker = "ExprOf<" in let markerIndex = let __string_receiver_239 = compact in let __string_argument_0_240 = marker in HxString.indexOf __string_receiver_239 __string_argument_0_240 0 in (
+let extractExprOfInner = fun (typeHint : string) -> (try let compact = let __call_arg_0_240 = typeHint in compactWhitespace __call_arg_0_240 in (
+  ignore (if (let __string_receiver_241 = compact in HxString.length __string_receiver_241) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let marker = "ExprOf<" in let markerIndex = let __string_receiver_242 = compact in let __string_argument_0_243 = marker in HxString.indexOf __string_receiver_242 __string_argument_0_243 0 in (
     ignore (if markerIndex < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-    let innerStart = HxInt.add markerIndex (let __string_receiver_241 = marker in HxString.length __string_receiver_241) in let depth = ref 1 in let _g = ref innerStart in let _g1 = let __string_receiver_242 = compact in HxString.length __string_receiver_242 in (
-      ignore (while !_g < _g1 do ignore (let index = let __old_243 = !_g in let __new_244 = HxInt.add __old_243 1 in (
-        ignore (_g := __new_244);
-        __old_243
-      ) in let code = let __string_receiver_245 = compact in let __string_argument_0_246 = index in HxString.charCodeAt __string_receiver_245 __string_argument_0_246 in if let __nullable_247 = code in if __nullable_247 == HxRuntime.hx_null then false else Obj.obj __nullable_247 = 60 then ignore (depth := HxInt.add (!depth) 1) else ignore (if let __nullable_248 = code in if __nullable_248 == HxRuntime.hx_null then false else Obj.obj __nullable_248 = 62 then ignore ((
+    let innerStart = HxInt.add markerIndex (let __string_receiver_244 = marker in HxString.length __string_receiver_244) in let depth = ref 1 in let _g = ref innerStart in let _g1 = let __string_receiver_245 = compact in HxString.length __string_receiver_245 in (
+      ignore (while !_g < _g1 do ignore (let index = let __old_246 = !_g in let __new_247 = HxInt.add __old_246 1 in (
+        ignore (_g := __new_247);
+        __old_246
+      ) in let code = let __string_receiver_248 = compact in let __string_argument_0_249 = index in HxString.charCodeAt __string_receiver_248 __string_argument_0_249 in if let __nullable_250 = code in if __nullable_250 == HxRuntime.hx_null then false else Obj.obj __nullable_250 = 60 then ignore (depth := HxInt.add (!depth) 1) else ignore (if let __nullable_251 = code in if __nullable_251 == HxRuntime.hx_null then false else Obj.obj __nullable_251 = 62 then ignore ((
         ignore (depth := HxInt.sub (!depth) 1);
-        if !depth = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_249 = compact in let __string_argument_0_250 = innerStart in let __string_argument_1_251 = HxInt.sub index innerStart in HxString.substr __string_receiver_249 __string_argument_0_250 __string_argument_1_251))) else ()
+        if !depth = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_252 = compact in let __string_argument_0_253 = innerStart in let __string_argument_1_254 = HxInt.sub index innerStart in HxString.substr __string_receiver_252 __string_argument_0_253 __string_argument_1_254))) else ()
       )) else ())) done);
       ""
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_252 -> (Obj.obj __ret_252 : string) : string)
+  | HxRuntime.Hx_return __ret_255 -> (Obj.obj __ret_255 : string) : string)
 
 let parseStructFieldNames = fun structBody -> (try let fields = Obj.magic (HxArray.create ()) in let seen = HxMap.create_string () in let tokens = Obj.magic (tokenizeDisplaySource (structBody : string)) in (
   ignore (if HxArray.length tokens = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr fields)) else ());
   let depthParen = ref 0 in let depthBrace = ref 0 in let depthBracket = ref 0 in let depthAngle = ref 0 in let tokenIndex = ref 0 in (
-    ignore (while !tokenIndex < HxArray.length tokens do ignore (let token = let __array_read_receiver_253 = tokens in let __array_read_index_254 = !tokenIndex in HxArray.get (Obj.magic __array_read_receiver_253) __array_read_index_254 in let atTopLevel = !depthParen = 0 && !depthBrace = 0 && !depthBracket = 0 && !depthAngle = 0 in (
+    ignore (while !tokenIndex < HxArray.length tokens do ignore (let token = let __array_read_receiver_256 = tokens in let __array_read_index_257 = !tokenIndex in HxArray.get (Obj.magic __array_read_receiver_256) __array_read_index_257 in let atTopLevel = !depthParen = 0 && !depthBrace = 0 && !depthBracket = 0 && !depthAngle = 0 in (
       ignore (if atTopLevel then ignore (let nameIndex = ref (!tokenIndex) in (
-        ignore (if let __string_eq_left_255 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_256 = "?" in HxString.equals __string_eq_left_255 __string_eq_right_256 then ignore (nameIndex := HxInt.add (!nameIndex) 1) else ());
-        if !nameIndex < HxArray.length tokens && HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_257 = tokens in let __array_read_index_258 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_257) __array_read_index_258) "isIdent") then ignore (let nameToken = let __array_read_receiver_259 = tokens in let __array_read_index_260 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_259) __array_read_index_260 in let colonIndex = HxInt.add (!nameIndex) 1 in let tempShortCircuit = ref (false : bool) in (
-          ignore (if colonIndex < HxArray.length tokens && (let __string_eq_left_261 = Obj.obj (HxAnon.get (let __array_read_receiver_263 = tokens in let __array_read_index_264 = colonIndex in HxArray.get (Obj.magic __array_read_receiver_263) __array_read_index_264) "text") in let __string_eq_right_262 = ":" in HxString.equals __string_eq_left_261 __string_eq_right_262) then let tempBool = ref (false : bool) in let key = (Obj.obj (HxAnon.get nameToken "text") : string) in (
-            ignore (let __assign_265 = HxMap.exists_string (Obj.magic seen) (key : string) in (
-              tempBool := __assign_265;
-              __assign_265
+        ignore (if let __string_eq_left_258 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_259 = "?" in HxString.equals __string_eq_left_258 __string_eq_right_259 then ignore (nameIndex := HxInt.add (!nameIndex) 1) else ());
+        if !nameIndex < HxArray.length tokens && HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_260 = tokens in let __array_read_index_261 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_260) __array_read_index_261) "isIdent") then ignore (let nameToken = let __array_read_receiver_262 = tokens in let __array_read_index_263 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_262) __array_read_index_263 in let colonIndex = HxInt.add (!nameIndex) 1 in let tempShortCircuit = ref (false : bool) in (
+          ignore (if colonIndex < HxArray.length tokens && (let __string_eq_left_264 = Obj.obj (HxAnon.get (let __array_read_receiver_266 = tokens in let __array_read_index_267 = colonIndex in HxArray.get (Obj.magic __array_read_receiver_266) __array_read_index_267) "text") in let __string_eq_right_265 = ":" in HxString.equals __string_eq_left_264 __string_eq_right_265) then let tempBool = ref (false : bool) in let key = (Obj.obj (HxAnon.get nameToken "text") : string) in (
+            ignore (let __assign_268 = HxMap.exists_string (Obj.magic seen) (key : string) in (
+              tempBool := __assign_268;
+              __assign_268
             ));
-            let __assign_266 = not (!tempBool) in (
-              tempShortCircuit := __assign_266;
-              __assign_266
+            let __assign_269 = not (!tempBool) in (
+              tempShortCircuit := __assign_269;
+              __assign_269
             )
-          ) else let __assign_267 = false in (
-            tempShortCircuit := __assign_267;
-            __assign_267
+          ) else let __assign_270 = false in (
+            tempShortCircuit := __assign_270;
+            __assign_270
           ));
           if !tempShortCircuit then ignore (let key = (Obj.obj (HxAnon.get nameToken "text") : string) in (
-            ignore (HxMap.set_string (Obj.magic seen) (key : string) true);
-            let __array_receiver_268 = Obj.magic fields in let __array_arg_0_269 = (Obj.obj (HxAnon.get nameToken "text") : string) in HxArray.push __array_receiver_268 __array_arg_0_269
+            ignore (HxMap.set_string (Obj.magic seen) (key : string) (Obj.magic (HxRuntime.box_bool true)));
+            let __array_receiver_271 = Obj.magic fields in let __array_arg_0_272 = (Obj.obj (HxAnon.get nameToken "text") : string) in HxArray.push __array_receiver_271 __array_arg_0_272
           )) else ()
         )) else ()
       )) else ());
@@ -494,46 +494,46 @@ let parseStructFieldNames = fun structBody -> (try let fields = Obj.magic (HxArr
     fields
   )
 ) with
-  | HxRuntime.Hx_return __ret_270 -> (Obj.obj __ret_270 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_273 -> (Obj.obj __ret_273 : string HxArray.t) : string HxArray.t)
 
 let stripTypePath = fun (typePath : string) -> (try (
-  ignore (if typePath == HxString.hx_null_string || (let __string_receiver_271 = typePath in HxString.length __string_receiver_271) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let compact = let __call_arg_0_272 = typePath in compactWhitespace __call_arg_0_272 in let dotIndex = let __string_receiver_273 = compact in let __string_argument_0_274 = "." in HxString.lastIndexOf __string_receiver_273 __string_argument_0_274 (HxString.length __string_receiver_273) in let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if dotIndex < 0 then let __assign_275 = (compact : string) in (
-      tempResult := __assign_275;
-      __assign_275
-    ) else let __assign_276 = (let __string_receiver_277 = compact in let __string_argument_0_278 = HxInt.add dotIndex 1 in HxString.substr __string_receiver_277 __string_argument_0_278 (-1) : string) in (
-      tempResult := __assign_276;
-      __assign_276
+  ignore (if typePath == HxString.hx_null_string || (let __string_receiver_274 = typePath in HxString.length __string_receiver_274) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let compact = let __call_arg_0_275 = typePath in compactWhitespace __call_arg_0_275 in let dotIndex = let __string_receiver_276 = compact in let __string_argument_0_277 = "." in HxString.lastIndexOf __string_receiver_276 __string_argument_0_277 (HxString.length __string_receiver_276) in let tempResult = ref (HxString.hx_null_string : string) in (
+    ignore (if dotIndex < 0 then let __assign_278 = (compact : string) in (
+      tempResult := __assign_278;
+      __assign_278
+    ) else let __assign_279 = (let __string_receiver_280 = compact in let __string_argument_0_281 = HxInt.add dotIndex 1 in HxString.substr __string_receiver_280 __string_argument_0_281 (-1) : string) in (
+      tempResult := __assign_279;
+      __assign_279
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_279 -> (Obj.obj __ret_279 : string) : string)
+  | HxRuntime.Hx_return __ret_282 -> (Obj.obj __ret_282 : string) : string)
 
-let findTypedefStructBody = fun source tokens typeName -> (try let simpleName = let __call_arg_0_280 = typeName in stripTypePath __call_arg_0_280 in (
-  ignore (if (let __string_receiver_281 = simpleName in HxString.length __string_receiver_281) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+let findTypedefStructBody = fun source tokens typeName -> (try let simpleName = let __call_arg_0_283 = typeName in stripTypePath __call_arg_0_283 in (
+  ignore (if (let __string_receiver_284 = simpleName in HxString.length __string_receiver_284) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   let _g = ref 0 in let _g1 = HxArray.length tokens in (
-    ignore (while !_g < _g1 do try ignore (let tokenIndex = let __old_282 = !_g in let __new_283 = HxInt.add __old_282 1 in (
-      ignore (_g := __new_283);
-      __old_282
-    ) in let token = let __array_read_receiver_284 = tokens in let __array_read_index_285 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_284) __array_read_index_285 in (
-      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get token "isIdent")) || (let __string_eq_left_286 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_287 = "typedef" in not (HxString.equals __string_eq_left_286 __string_eq_right_287)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+    ignore (while !_g < _g1 do try ignore (let tokenIndex = let __old_285 = !_g in let __new_286 = HxInt.add __old_285 1 in (
+      ignore (_g := __new_286);
+      __old_285
+    ) in let token = let __array_read_receiver_287 = tokens in let __array_read_index_288 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_287) __array_read_index_288 in (
+      ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get token "isIdent")) || (let __string_eq_left_289 = Obj.obj (HxAnon.get token "text") in let __string_eq_right_290 = "typedef" in not (HxString.equals __string_eq_left_289 __string_eq_right_290)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
       let nameIndex = ref (HxInt.add tokenIndex 1) in (
-        ignore (while !nameIndex < HxArray.length tokens && not (HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_288 = tokens in let __array_read_index_289 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_288) __array_read_index_289) "isIdent")) do ignore (nameIndex := HxInt.add (!nameIndex) 1) done);
+        ignore (while !nameIndex < HxArray.length tokens && not (HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_291 = tokens in let __array_read_index_292 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_291) __array_read_index_292) "isIdent")) do ignore (nameIndex := HxInt.add (!nameIndex) 1) done);
         ignore (if !nameIndex >= HxArray.length tokens then Stdlib.raise (HxRuntime.Hx_continue) else ());
-        ignore (if let __string_eq_left_290 = Obj.obj (HxAnon.get (let __array_read_receiver_292 = tokens in let __array_read_index_293 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_292) __array_read_index_293) "text") in let __string_eq_right_291 = simpleName in not (HxString.equals __string_eq_left_290 __string_eq_right_291) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+        ignore (if let __string_eq_left_293 = Obj.obj (HxAnon.get (let __array_read_receiver_295 = tokens in let __array_read_index_296 = !nameIndex in HxArray.get (Obj.magic __array_read_receiver_295) __array_read_index_296) "text") in let __string_eq_right_294 = simpleName in not (HxString.equals __string_eq_left_293 __string_eq_right_294) then Stdlib.raise (HxRuntime.Hx_continue) else ());
         let equalsIndex = ref (HxInt.add (!nameIndex) 1) in (
-          ignore (while !equalsIndex < HxArray.length tokens && (let __string_eq_left_294 = Obj.obj (HxAnon.get (let __array_read_receiver_296 = tokens in let __array_read_index_297 = !equalsIndex in HxArray.get (Obj.magic __array_read_receiver_296) __array_read_index_297) "text") in let __string_eq_right_295 = "=" in not (HxString.equals __string_eq_left_294 __string_eq_right_295)) do ignore (equalsIndex := HxInt.add (!equalsIndex) 1) done);
+          ignore (while !equalsIndex < HxArray.length tokens && (let __string_eq_left_297 = Obj.obj (HxAnon.get (let __array_read_receiver_299 = tokens in let __array_read_index_300 = !equalsIndex in HxArray.get (Obj.magic __array_read_receiver_299) __array_read_index_300) "text") in let __string_eq_right_298 = "=" in not (HxString.equals __string_eq_left_297 __string_eq_right_298)) do ignore (equalsIndex := HxInt.add (!equalsIndex) 1) done);
           ignore (if !equalsIndex >= HxArray.length tokens then Stdlib.raise (HxRuntime.Hx_continue) else ());
           let braceIndex = ref (HxInt.add (!equalsIndex) 1) in (
-            ignore (while !braceIndex < HxArray.length tokens && (let __string_eq_left_298 = Obj.obj (HxAnon.get (let __array_read_receiver_300 = tokens in let __array_read_index_301 = !braceIndex in HxArray.get (Obj.magic __array_read_receiver_300) __array_read_index_301) "text") in let __string_eq_right_299 = "{" in not (HxString.equals __string_eq_left_298 __string_eq_right_299)) do ignore (braceIndex := HxInt.add (!braceIndex) 1) done);
+            ignore (while !braceIndex < HxArray.length tokens && (let __string_eq_left_301 = Obj.obj (HxAnon.get (let __array_read_receiver_303 = tokens in let __array_read_index_304 = !braceIndex in HxArray.get (Obj.magic __array_read_receiver_303) __array_read_index_304) "text") in let __string_eq_right_302 = "{" in not (HxString.equals __string_eq_left_301 __string_eq_right_302)) do ignore (braceIndex := HxInt.add (!braceIndex) 1) done);
             ignore (if !braceIndex >= HxArray.length tokens then Stdlib.raise (HxRuntime.Hx_continue) else ());
             let closeBraceIndex = findMatchingCloseToken (Obj.magic tokens) (!braceIndex) ("{" : string) ("}" : string) in (
               ignore (if closeBraceIndex < 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-              let startPos = Obj.obj (HxAnon.get (let __array_read_receiver_302 = tokens in let __array_read_index_303 = !braceIndex in HxArray.get (Obj.magic __array_read_receiver_302) __array_read_index_303) "end") in let endPos = Obj.obj (HxAnon.get (let __array_read_receiver_304 = tokens in let __array_read_index_305 = closeBraceIndex in HxArray.get (Obj.magic __array_read_receiver_304) __array_read_index_305) "start") in (
-                ignore (if endPos <= startPos || endPos > (let __string_receiver_306 = source in HxString.length __string_receiver_306) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_307 = source in let __string_argument_0_308 = startPos in let __string_argument_1_309 = HxInt.sub endPos startPos in HxString.substr __string_receiver_307 __string_argument_0_308 __string_argument_1_309)))
+              let startPos = Obj.obj (HxAnon.get (let __array_read_receiver_305 = tokens in let __array_read_index_306 = !braceIndex in HxArray.get (Obj.magic __array_read_receiver_305) __array_read_index_306) "end") in let endPos = Obj.obj (HxAnon.get (let __array_read_receiver_307 = tokens in let __array_read_index_308 = closeBraceIndex in HxArray.get (Obj.magic __array_read_receiver_307) __array_read_index_308) "start") in (
+                ignore (if endPos <= startPos || endPos > (let __string_receiver_309 = source in HxString.length __string_receiver_309) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_310 = source in let __string_argument_0_311 = startPos in let __string_argument_1_312 = HxInt.sub endPos startPos in HxString.substr __string_receiver_310 __string_argument_0_311 __string_argument_1_312)))
               )
             )
           )
@@ -544,91 +544,91 @@ let findTypedefStructBody = fun source tokens typeName -> (try let simpleName = 
     ""
   )
 ) with
-  | HxRuntime.Hx_return __ret_310 -> (Obj.obj __ret_310 : string) : string)
+  | HxRuntime.Hx_return __ret_313 -> (Obj.obj __ret_313 : string) : string)
 
 let xmlEscape = fun (text : string) -> (try (
-  ignore (if text == HxString.hx_null_string || (let __string_receiver_311 = text in HxString.length __string_receiver_311) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let out = let __call_arg_0_312 = text in let __call_arg_1_313 = "&" in let __call_arg_2_314 = "&amp;" in StringTools.replace __call_arg_0_312 __call_arg_1_313 __call_arg_2_314 in let out = let __call_arg_0_315 = out in let __call_arg_1_316 = "<" in let __call_arg_2_317 = "&lt;" in StringTools.replace __call_arg_0_315 __call_arg_1_316 __call_arg_2_317 in let out = let __call_arg_0_318 = out in let __call_arg_1_319 = ">" in let __call_arg_2_320 = "&gt;" in StringTools.replace __call_arg_0_318 __call_arg_1_319 __call_arg_2_320 in let out = let __call_arg_0_321 = out in let __call_arg_1_322 = "\"" in let __call_arg_2_323 = "&quot;" in StringTools.replace __call_arg_0_321 __call_arg_1_322 __call_arg_2_323 in out
+  ignore (if text == HxString.hx_null_string || (let __string_receiver_314 = text in HxString.length __string_receiver_314) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let out = let __call_arg_0_315 = text in let __call_arg_1_316 = "&" in let __call_arg_2_317 = "&amp;" in StringTools.replace __call_arg_0_315 __call_arg_1_316 __call_arg_2_317 in let out = let __call_arg_0_318 = out in let __call_arg_1_319 = "<" in let __call_arg_2_320 = "&lt;" in StringTools.replace __call_arg_0_318 __call_arg_1_319 __call_arg_2_320 in let out = let __call_arg_0_321 = out in let __call_arg_1_322 = ">" in let __call_arg_2_323 = "&gt;" in StringTools.replace __call_arg_0_321 __call_arg_1_322 __call_arg_2_323 in let out = let __call_arg_0_324 = out in let __call_arg_1_325 = "\"" in let __call_arg_2_326 = "&quot;" in StringTools.replace __call_arg_0_324 __call_arg_1_325 __call_arg_2_326 in out
 ) with
-  | HxRuntime.Hx_return __ret_324 -> (Obj.obj __ret_324 : string) : string)
+  | HxRuntime.Hx_return __ret_327 -> (Obj.obj __ret_327 : string) : string)
 
 let formatCompletionList = fun fields -> (try (
   ignore (if fields == Obj.magic (HxRuntime.hx_null) || HxArray.length fields = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<list></list>")) else ());
   let out = Obj.magic (StringBuf.create ()) in (
     ignore (StringBuf.add (Obj.magic out) (Obj.repr "<list>"));
     let _g = ref 0 in (
-      ignore (while !_g < HxArray.length fields do ignore (let field = (let __array_read_receiver_325 = fields in let __array_read_index_326 = !_g in HxArray.get (Obj.magic __array_read_receiver_325) __array_read_index_326 : string) in (
-        ignore (let __old_327 = !_g in let __new_328 = HxInt.add __old_327 1 in (
-          ignore (_g := __new_328);
-          __new_328
+      ignore (while !_g < HxArray.length fields do ignore (let field = (let __array_read_receiver_328 = fields in let __array_read_index_329 = !_g in HxArray.get (Obj.magic __array_read_receiver_328) __array_read_index_329 : string) in (
+        ignore (let __old_330 = !_g in let __new_331 = HxInt.add __old_330 1 in (
+          ignore (_g := __new_331);
+          __new_331
         ));
-        StringBuf.add (Obj.magic out) (Obj.repr (let __string_part_330 = "<i n=\"" in let __string_part_331 = HxString.toStdString (let __call_arg_0_329 = field in xmlEscape __call_arg_0_329) in let __string_part_332 = "\"/>" in (__string_part_330 ^ __string_part_331) ^ __string_part_332))
+        StringBuf.add (Obj.magic out) (Obj.repr (let __string_part_333 = "<i n=\"" in let __string_part_334 = HxString.toStdString (let __call_arg_0_332 = field in xmlEscape __call_arg_0_332) in let __string_part_335 = "\"/>" in (__string_part_333 ^ __string_part_334) ^ __string_part_335))
       )) done);
       ignore (StringBuf.add (Obj.magic out) (Obj.repr "</list>"));
       StringBuf.toString (Obj.magic out) ()
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_333 -> (Obj.obj __ret_333 : string) : string)
+  | HxRuntime.Hx_return __ret_336 -> (Obj.obj __ret_336 : string) : string)
 
 let synthesizeExprOfStructCompletion = fun (displayRequest : string) (displaySource : string) -> (try let query = parseDisplayRequestQuery (displayRequest : string) in (
   ignore (if Obj.obj (HxAnon.get query "cursorOffset") < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if Obj.obj (HxAnon.get query "mode") == HxString.hx_null_string then let __assign_334 = ("" : string) in (
-      tempString := __assign_334;
-      __assign_334
-    ) else let __assign_335 = (Obj.obj (HxAnon.get query "mode") : string) in (
-      tempString := __assign_335;
-      __assign_335
+    ignore (if Obj.obj (HxAnon.get query "mode") == HxString.hx_null_string then let __assign_337 = ("" : string) in (
+      tempString := __assign_337;
+      __assign_337
+    ) else let __assign_338 = (Obj.obj (HxAnon.get query "mode") : string) in (
+      tempString := __assign_338;
+      __assign_338
     ));
     let mode = (!tempString : string) in (
-      ignore (if (let __string_receiver_336 = mode in HxString.length __string_receiver_336) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+      ignore (if (let __string_receiver_339 = mode in HxString.length __string_receiver_339) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
       let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if displaySource == HxString.hx_null_string then let __assign_337 = ("" : string) in (
-          tempString1 := __assign_337;
-          __assign_337
-        ) else let __assign_338 = (displaySource : string) in (
-          tempString1 := __assign_338;
-          __assign_338
+        ignore (if displaySource == HxString.hx_null_string then let __assign_340 = ("" : string) in (
+          tempString1 := __assign_340;
+          __assign_340
+        ) else let __assign_341 = (displaySource : string) in (
+          tempString1 := __assign_341;
+          __assign_341
         ));
         let source = (!tempString1 : string) in (
-          ignore (if (let __string_receiver_339 = source in HxString.length __string_receiver_339) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+          ignore (if (let __string_receiver_342 = source in HxString.length __string_receiver_342) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
           let tokens = Obj.magic (tokenizeDisplaySource (source : string)) in (
             ignore (if HxArray.length tokens = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
             let stack = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = HxArray.length tokens in (
-              ignore (try while !_g < _g1 do ignore (let tokenIndex = let __old_340 = !_g in let __new_341 = HxInt.add __old_340 1 in (
-                ignore (_g := __new_341);
-                __old_340
-              ) in let token = let __array_read_receiver_342 = tokens in let __array_read_index_343 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_342) __array_read_index_343 in (
+              ignore (try while !_g < _g1 do ignore (let tokenIndex = let __old_343 = !_g in let __new_344 = HxInt.add __old_343 1 in (
+                ignore (_g := __new_344);
+                __old_343
+              ) in let token = let __array_read_receiver_345 = tokens in let __array_read_index_346 = tokenIndex in HxArray.get (Obj.magic __array_read_receiver_345) __array_read_index_346 in (
                 ignore (if Obj.obj (HxAnon.get token "start") >= Obj.obj (HxAnon.get query "cursorOffset") then Stdlib.raise (HxRuntime.Hx_break) else ());
                 let _g2 = (Obj.obj (HxAnon.get token "text") : string) in match _g2 with
-                  | ")" -> ignore (if HxArray.length stack > 0 && (let __string_eq_left_344 = Obj.obj (HxAnon.get (let __array_read_receiver_346 = stack in let __array_read_index_347 = HxInt.sub (HxArray.length stack) 1 in HxArray.get (Obj.magic __array_read_receiver_346) __array_read_index_347) "symbol") in let __string_eq_right_345 = "(" in HxString.equals __string_eq_left_344 __string_eq_right_345) then ignore (let __array_receiver_348 = Obj.magic stack in HxArray.pop __array_receiver_348 ()) else ())
-                  | "(" | "[" | "{" -> ignore (let __array_receiver_349 = Obj.magic stack in let __array_arg_0_350 = let __anonymous_value_351 = HxAnon.create () in (
-                    let __anonymous_field_value_352 = Obj.obj (HxAnon.get token "text") in ignore (HxAnon.set __anonymous_value_351 "symbol" (Obj.repr __anonymous_field_value_352));
-                    let __anonymous_field_value_353 = tokenIndex in ignore (HxAnon.set __anonymous_value_351 "tokenIndex" (Obj.repr __anonymous_field_value_353));
-                    __anonymous_value_351
-                  ) in HxArray.push __array_receiver_349 __array_arg_0_350)
-                  | "]" -> ignore (if HxArray.length stack > 0 && (let __string_eq_left_354 = Obj.obj (HxAnon.get (let __array_read_receiver_356 = stack in let __array_read_index_357 = HxInt.sub (HxArray.length stack) 1 in HxArray.get (Obj.magic __array_read_receiver_356) __array_read_index_357) "symbol") in let __string_eq_right_355 = "[" in HxString.equals __string_eq_left_354 __string_eq_right_355) then ignore (let __array_receiver_358 = Obj.magic stack in HxArray.pop __array_receiver_358 ()) else ())
-                  | "}" -> ignore (if HxArray.length stack > 0 && (let __string_eq_left_359 = Obj.obj (HxAnon.get (let __array_read_receiver_361 = stack in let __array_read_index_362 = HxInt.sub (HxArray.length stack) 1 in HxArray.get (Obj.magic __array_read_receiver_361) __array_read_index_362) "symbol") in let __string_eq_right_360 = "{" in HxString.equals __string_eq_left_359 __string_eq_right_360) then ignore (let __array_receiver_363 = Obj.magic stack in HxArray.pop __array_receiver_363 ()) else ())
+                  | ")" -> ignore (if HxArray.length stack > 0 && (let __string_eq_left_347 = Obj.obj (HxAnon.get (let __array_read_receiver_349 = stack in let __array_read_index_350 = HxInt.sub (HxArray.length stack) 1 in HxArray.get (Obj.magic __array_read_receiver_349) __array_read_index_350) "symbol") in let __string_eq_right_348 = "(" in HxString.equals __string_eq_left_347 __string_eq_right_348) then ignore (let __array_receiver_351 = Obj.magic stack in HxArray.pop __array_receiver_351 ()) else ())
+                  | "(" | "[" | "{" -> ignore (let __array_receiver_352 = Obj.magic stack in let __array_arg_0_353 = let __anonymous_value_354 = HxAnon.create () in (
+                    let __anonymous_field_value_355 = Obj.obj (HxAnon.get token "text") in ignore (HxAnon.set __anonymous_value_354 "symbol" (Obj.repr __anonymous_field_value_355));
+                    let __anonymous_field_value_356 = tokenIndex in ignore (HxAnon.set __anonymous_value_354 "tokenIndex" (Obj.repr __anonymous_field_value_356));
+                    __anonymous_value_354
+                  ) in HxArray.push __array_receiver_352 __array_arg_0_353)
+                  | "]" -> ignore (if HxArray.length stack > 0 && (let __string_eq_left_357 = Obj.obj (HxAnon.get (let __array_read_receiver_359 = stack in let __array_read_index_360 = HxInt.sub (HxArray.length stack) 1 in HxArray.get (Obj.magic __array_read_receiver_359) __array_read_index_360) "symbol") in let __string_eq_right_358 = "[" in HxString.equals __string_eq_left_357 __string_eq_right_358) then ignore (let __array_receiver_361 = Obj.magic stack in HxArray.pop __array_receiver_361 ()) else ())
+                  | "}" -> ignore (if HxArray.length stack > 0 && (let __string_eq_left_362 = Obj.obj (HxAnon.get (let __array_read_receiver_364 = stack in let __array_read_index_365 = HxInt.sub (HxArray.length stack) 1 in HxArray.get (Obj.magic __array_read_receiver_364) __array_read_index_365) "symbol") in let __string_eq_right_363 = "{" in HxString.equals __string_eq_left_362 __string_eq_right_363) then ignore (let __array_receiver_366 = Obj.magic stack in HxArray.pop __array_receiver_366 ()) else ())
                   | _ -> ignore ()
               )) done with
                 | HxRuntime.Hx_break -> ());
               let braceTokenIndex = ref (-1) in let parenTokenIndex = ref (-1) in let _g = ref 0 in let _g1 = HxArray.length stack in (
-                ignore (try while !_g < _g1 do try ignore (let stackIndex = let __old_364 = !_g in let __new_365 = HxInt.add __old_364 1 in (
-                  ignore (_g := __new_365);
-                  __old_364
-                ) in let frame = let __array_read_receiver_366 = stack in let __array_read_index_367 = HxInt.sub (HxInt.sub (HxArray.length stack) 1) stackIndex in HxArray.get (Obj.magic __array_read_receiver_366) __array_read_index_367 in (
-                  ignore (if !braceTokenIndex < 0 && (let __string_eq_left_368 = Obj.obj (HxAnon.get frame "symbol") in let __string_eq_right_369 = "{" in HxString.equals __string_eq_left_368 __string_eq_right_369) then ignore ((
-                    ignore (let __assign_370 = Obj.obj (HxAnon.get frame "tokenIndex") in (
-                      braceTokenIndex := __assign_370;
-                      __assign_370
+                ignore (try while !_g < _g1 do try ignore (let stackIndex = let __old_367 = !_g in let __new_368 = HxInt.add __old_367 1 in (
+                  ignore (_g := __new_368);
+                  __old_367
+                ) in let frame = let __array_read_receiver_369 = stack in let __array_read_index_370 = HxInt.sub (HxInt.sub (HxArray.length stack) 1) stackIndex in HxArray.get (Obj.magic __array_read_receiver_369) __array_read_index_370 in (
+                  ignore (if !braceTokenIndex < 0 && (let __string_eq_left_371 = Obj.obj (HxAnon.get frame "symbol") in let __string_eq_right_372 = "{" in HxString.equals __string_eq_left_371 __string_eq_right_372) then ignore ((
+                    ignore (let __assign_373 = Obj.obj (HxAnon.get frame "tokenIndex") in (
+                      braceTokenIndex := __assign_373;
+                      __assign_373
                     ));
                     Stdlib.raise (HxRuntime.Hx_continue)
                   )) else ());
-                  if !braceTokenIndex >= 0 && (let __string_eq_left_371 = Obj.obj (HxAnon.get frame "symbol") in let __string_eq_right_372 = "(" in HxString.equals __string_eq_left_371 __string_eq_right_372) && Obj.obj (HxAnon.get frame "tokenIndex") < !braceTokenIndex then ignore ((
-                    ignore (let __assign_373 = Obj.obj (HxAnon.get frame "tokenIndex") in (
-                      parenTokenIndex := __assign_373;
-                      __assign_373
+                  if !braceTokenIndex >= 0 && (let __string_eq_left_374 = Obj.obj (HxAnon.get frame "symbol") in let __string_eq_right_375 = "(" in HxString.equals __string_eq_left_374 __string_eq_right_375) && Obj.obj (HxAnon.get frame "tokenIndex") < !braceTokenIndex then ignore ((
+                    ignore (let __assign_376 = Obj.obj (HxAnon.get frame "tokenIndex") in (
+                      parenTokenIndex := __assign_376;
+                      __assign_376
                     ));
                     Stdlib.raise (HxRuntime.Hx_break)
                   )) else ()
@@ -637,20 +637,20 @@ let synthesizeExprOfStructCompletion = fun (displayRequest : string) (displaySou
                   | HxRuntime.Hx_break -> ());
                 ignore (if !braceTokenIndex < 0 || !parenTokenIndex < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
                 let functionName = (findCallNameBeforeParen (Obj.magic tokens) (!parenTokenIndex) : string) in (
-                  ignore (if (let __string_receiver_374 = functionName in HxString.length __string_receiver_374) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+                  ignore (if (let __string_receiver_377 = functionName in HxString.length __string_receiver_377) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
                   let argumentIndex = countArgumentIndexBeforeToken (Obj.magic tokens) (!parenTokenIndex) (!braceTokenIndex) in let argTypeHint = (findFunctionArgTypeHint (source : string) (Obj.magic tokens) (functionName : string) argumentIndex : string) in (
-                    ignore (if (let __string_receiver_375 = argTypeHint in HxString.length __string_receiver_375) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-                    let exprOfInner = let __call_arg_0_376 = argTypeHint in extractExprOfInner __call_arg_0_376 in (
-                      ignore (if (let __string_receiver_377 = exprOfInner in HxString.length __string_receiver_377) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+                    ignore (if (let __string_receiver_378 = argTypeHint in HxString.length __string_receiver_378) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+                    let exprOfInner = let __call_arg_0_379 = argTypeHint in extractExprOfInner __call_arg_0_379 in (
+                      ignore (if (let __string_receiver_380 = exprOfInner in HxString.length __string_receiver_380) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
                       let structBody = ref ("" : string) in (
-                        ignore (if (let __call_arg_0_378 = exprOfInner in let __call_arg_1_379 = "{" in StringTools.startsWith __call_arg_0_378 __call_arg_1_379) && (let __call_arg_0_380 = exprOfInner in let __call_arg_1_381 = "}" in StringTools.endsWith __call_arg_0_380 __call_arg_1_381) then ignore (let __assign_382 = (let __string_receiver_383 = exprOfInner in let __string_argument_0_384 = 1 in let __string_argument_1_385 = HxInt.sub (let __string_receiver_386 = exprOfInner in HxString.length __string_receiver_386) 2 in HxString.substr __string_receiver_383 __string_argument_0_384 __string_argument_1_385 : string) in (
-                          structBody := __assign_382;
-                          __assign_382
-                        )) else ignore (let __assign_387 = (findTypedefStructBody (source : string) (Obj.magic tokens) (exprOfInner : string) : string) in (
-                          structBody := __assign_387;
-                          __assign_387
+                        ignore (if (let __call_arg_0_381 = exprOfInner in let __call_arg_1_382 = "{" in StringTools.startsWith __call_arg_0_381 __call_arg_1_382) && (let __call_arg_0_383 = exprOfInner in let __call_arg_1_384 = "}" in StringTools.endsWith __call_arg_0_383 __call_arg_1_384) then ignore (let __assign_385 = (let __string_receiver_386 = exprOfInner in let __string_argument_0_387 = 1 in let __string_argument_1_388 = HxInt.sub (let __string_receiver_389 = exprOfInner in HxString.length __string_receiver_389) 2 in HxString.substr __string_receiver_386 __string_argument_0_387 __string_argument_1_388 : string) in (
+                          structBody := __assign_385;
+                          __assign_385
+                        )) else ignore (let __assign_390 = (findTypedefStructBody (source : string) (Obj.magic tokens) (exprOfInner : string) : string) in (
+                          structBody := __assign_390;
+                          __assign_390
                         )));
-                        ignore (if (let __string_receiver_388 = !structBody in HxString.length __string_receiver_388) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+                        ignore (if (let __string_receiver_391 = !structBody in HxString.length __string_receiver_391) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
                         let fields = Obj.magic (parseStructFieldNames (!structBody : string)) in (
                           ignore (if HxArray.length fields = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
                           formatCompletionList (Obj.magic fields)
@@ -667,28 +667,28 @@ let synthesizeExprOfStructCompletion = fun (displayRequest : string) (displaySou
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_389 -> (Obj.obj __ret_389 : string) : string)
+  | HxRuntime.Hx_return __ret_392 -> (Obj.obj __ret_392 : string) : string)
 
-let synthesize = fun (displayRequest : string) (displaySource : string) -> (try let exprOfCompletion = let __call_arg_0_390 = displayRequest in let __call_arg_1_391 = displaySource in synthesizeExprOfStructCompletion __call_arg_0_390 __call_arg_1_391 in (
-  ignore (if (let __string_receiver_392 = exprOfCompletion in HxString.length __string_receiver_392) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr exprOfCompletion)) else ());
+let synthesize = fun (displayRequest : string) (displaySource : string) -> (try let exprOfCompletion = let __call_arg_0_393 = displayRequest in let __call_arg_1_394 = displaySource in synthesizeExprOfStructCompletion __call_arg_0_393 __call_arg_1_394 in (
+  ignore (if (let __string_receiver_395 = exprOfCompletion in HxString.length __string_receiver_395) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr exprOfCompletion)) else ());
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if displayRequest == HxString.hx_null_string then let __assign_393 = ("" : string) in (
-      tempString := __assign_393;
-      __assign_393
-    ) else let __assign_394 = (displayRequest : string) in (
-      tempString := __assign_394;
-      __assign_394
+    ignore (if displayRequest == HxString.hx_null_string then let __assign_396 = ("" : string) in (
+      tempString := __assign_396;
+      __assign_396
+    ) else let __assign_397 = (displayRequest : string) in (
+      tempString := __assign_397;
+      __assign_397
     ));
     let req = (!tempString : string) in (
-      ignore (if let __call_arg_0_395 = req in let __call_arg_1_396 = "@diagnostics" in StringTools.endsWith __call_arg_0_395 __call_arg_1_396 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "[{\"diagnostics\":[]}]")) else ());
-      ignore (if let __call_arg_0_397 = req in let __call_arg_1_398 = "@module-symbols" in StringTools.endsWith __call_arg_0_397 __call_arg_1_398 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "[{\"symbols\":[]}]")) else ());
-      ignore (if let __call_arg_0_399 = req in let __call_arg_1_400 = "@signature" in StringTools.endsWith __call_arg_0_399 __call_arg_1_400 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "{\"signatures\":[],\"activeSignature\":0,\"activeParameter\":0}")) else ());
-      ignore (if let __call_arg_0_401 = req in let __call_arg_1_402 = "@toplevel" in StringTools.endsWith __call_arg_0_401 __call_arg_1_402 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<il></il>")) else ());
-      ignore (if let __call_arg_0_403 = req in let __call_arg_1_404 = "@type" in StringTools.endsWith __call_arg_0_403 __call_arg_1_404 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<type>Dynamic</type>")) else ());
-      ignore (if let __call_arg_0_405 = req in let __call_arg_1_406 = "@position" in StringTools.endsWith __call_arg_0_405 __call_arg_1_406 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<list></list>")) else ());
-      ignore (if let __call_arg_0_407 = req in let __call_arg_1_408 = "@usage" in StringTools.endsWith __call_arg_0_407 __call_arg_1_408 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<list></list>")) else ());
+      ignore (if let __call_arg_0_398 = req in let __call_arg_1_399 = "@diagnostics" in StringTools.endsWith __call_arg_0_398 __call_arg_1_399 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "[{\"diagnostics\":[]}]")) else ());
+      ignore (if let __call_arg_0_400 = req in let __call_arg_1_401 = "@module-symbols" in StringTools.endsWith __call_arg_0_400 __call_arg_1_401 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "[{\"symbols\":[]}]")) else ());
+      ignore (if let __call_arg_0_402 = req in let __call_arg_1_403 = "@signature" in StringTools.endsWith __call_arg_0_402 __call_arg_1_403 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "{\"signatures\":[],\"activeSignature\":0,\"activeParameter\":0}")) else ());
+      ignore (if let __call_arg_0_404 = req in let __call_arg_1_405 = "@toplevel" in StringTools.endsWith __call_arg_0_404 __call_arg_1_405 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<il></il>")) else ());
+      ignore (if let __call_arg_0_406 = req in let __call_arg_1_407 = "@type" in StringTools.endsWith __call_arg_0_406 __call_arg_1_407 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<type>Dynamic</type>")) else ());
+      ignore (if let __call_arg_0_408 = req in let __call_arg_1_409 = "@position" in StringTools.endsWith __call_arg_0_408 __call_arg_1_409 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<list></list>")) else ());
+      ignore (if let __call_arg_0_410 = req in let __call_arg_1_411 = "@usage" in StringTools.endsWith __call_arg_0_410 __call_arg_1_411 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<list></list>")) else ());
       "<list></list>"
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_409 -> (Obj.obj __ret_409 : string) : string)
+  | HxRuntime.Hx_return __ret_412 -> (Obj.obj __ret_412 : string) : string)

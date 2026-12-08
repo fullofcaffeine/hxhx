@@ -14,13 +14,13 @@ let __reflaxe_ocaml__ = ()
 
 let listnode_create = fun item2 next2 -> let self = ({ __hx_type = HxType.instance_marker "haxe.ds._List.ListNode"; item = Obj.magic HxRuntime.hx_null; next = Obj.magic HxRuntime.hx_null } : listnode_t) in (
   ignore (ignore ((
-    ignore (let __assign_1 = Obj.magic item2 in (
-      (Obj.magic self : listnode_t).item <- __assign_1;
+    ignore (let __recv_2 = self in let __assign_1 = item2 in (
+      (Obj.magic __recv_2 : listnode_t).item <- __assign_1;
       __assign_1
     ));
-    let __assign_2 = Obj.magic next2 in (
-      (Obj.magic self : listnode_t).next <- __assign_2;
-      __assign_2
+    let __assign_3 = Obj.magic next2 in (
+      (Obj.magic self : listnode_t).next <- __assign_3;
+      __assign_3
     )
   )));
   self

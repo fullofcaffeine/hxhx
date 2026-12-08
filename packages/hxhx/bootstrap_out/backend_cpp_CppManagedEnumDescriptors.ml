@@ -44,7 +44,7 @@ let create = fun program2 -> let self = ({ __hx_type = HxType.instance_marker "b
       let _g = ref 0 in let _g1 = HxArray.length ((Obj.magic self : t).owners) in while !_g < _g1 do ignore (let index = let __old_18 = !_g in let __new_19 = HxInt.add __old_18 1 in (
         ignore (_g := __new_19);
         __old_18
-      ) in HxMap.set_object (Obj.magic ((Obj.magic self : t).symbols)) (let __array_read_receiver_20 = (Obj.magic self : t).owners in let __array_read_index_21 = index in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21) ("hxhx_enum_" ^ string_of_int index)) done
+      ) in HxMap.set_object (Obj.magic ((Obj.magic self : t).symbols)) (let __array_read_receiver_20 = (Obj.magic self : t).owners in let __array_read_index_21 = index in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21) ("hxhx_enum_" ^ string_of_int index : string)) done
     )
   )));
   self
@@ -350,6 +350,6 @@ let render = fun self () -> (
         )
       )
     )) done);
-    HxArray.join lines "\n" (fun x -> x)
+    HxArray.join lines "\n" (HxString.toStdString)
   )
 )

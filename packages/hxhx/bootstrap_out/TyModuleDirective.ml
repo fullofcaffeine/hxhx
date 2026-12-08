@@ -227,7 +227,7 @@ let canonicalIdentity = fun self () -> let _g = Obj.magic (let __represented_arr
     ));
     let __array_receiver_55 = Obj.magic _g in let __array_arg_0_56 = (TyNominalTypeId.getCanonicalName (Obj.magic provider) () : string) in HxArray.push __array_receiver_55 __array_arg_0_56
   )) done);
-  let tempArray = Obj.magic _g in let providerNames = Obj.magic tempArray in let providerSet = (HxArray.join providerNames "," (fun x -> x) : string) in let tempString = ref (HxString.hx_null_string : string) in (
+  let tempArray = Obj.magic _g in let providerNames = Obj.magic tempArray in let providerSet = (HxArray.join providerNames "," (HxString.toStdString) : string) in let tempString = ref (HxString.hx_null_string : string) in (
     ignore (let _g = Obj.magic ((Obj.magic self : t).kind) in match _g with
       | TyModuleDirectiveKind.TypeImport -> let __assign_57 = "types:" ^ HxString.toStdString providerSet in (
         tempString := __assign_57;

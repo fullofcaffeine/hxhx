@@ -74,7 +74,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
             let __array_receiver_27 = Obj.magic _g2 in let __array_arg_0_28 = Obj.magic provider in HxArray.push __array_receiver_27 __array_arg_0_28
           )) done
         )) done);
-        ignore (HxMap.set_object (Obj.magic _this) projection _g2);
+        ignore (HxMap.set_object (Obj.magic _this) projection (Obj.magic _g2));
         ignore (let __array_receiver_29 = Obj.magic ((Obj.magic self : t).modules) in let __array_arg_0_30 = let __anon_31 = HxAnon.create () in (
           ignore (HxAnon.set __anon_31 "projection" (Obj.repr projection));
           ignore (HxAnon.set __anon_31 "sourcePath" (Obj.repr (ParsedModule.getFilePath (Obj.magic (TypedModule.getParsed (Obj.magic typed) ())) ())));
@@ -88,7 +88,7 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
           ));
           let declaration = Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic cls) ()) in (
             ignore (if HxMap.exists_object (Obj.magic ((Obj.magic self : t).classes)) declaration then HxType.hx_throw_typed_rtti (Obj.repr "C++ typed program contains a duplicate class projection") ["Dynamic"] else ());
-            ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).classes)) declaration cls);
+            ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).classes)) declaration (Obj.magic cls));
             let _g4 = ref 0 in let _g5 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic cls) ()) in (
               ignore (while !_g4 < HxArray.length _g5 do ignore (let fn = Obj.magic (let __array_read_receiver_36 = _g5 in let __array_read_index_37 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
                 ignore (let __old_38 = !_g4 in let __new_39 = HxInt.add __old_38 1 in (
@@ -97,9 +97,9 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let identity = (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn) () : string) in (
                   ignore (if HxMap.exists_object (Obj.magic ((Obj.magic self : t).functions)) (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) || HxMap.exists_string (Obj.magic executableIdentities) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr ("C++ typed program contains duplicate executable " ^ HxString.toStdString identity)) ["Dynamic"] else ());
-                  ignore (HxMap.set_string (Obj.magic executableIdentities) (identity : string) true);
-                  ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functions)) (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) fn);
-                  ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functionOwners)) (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) declaration);
+                  ignore (HxMap.set_string (Obj.magic executableIdentities) (identity : string) (Obj.magic (HxRuntime.box_bool true)));
+                  ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functions)) (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) (Obj.magic fn));
+                  ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).functionOwners)) (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) (Obj.magic declaration));
                   let _g6 = ref 0 in let _g7 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()))) in while !_g6 < HxArray.length _g7 do ignore (let argument = Obj.magic (let __array_read_receiver_40 = _g7 in let __array_read_index_41 = !_g6 in HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41) in (
                     ignore (let __old_42 = !_g6 in let __new_43 = HxInt.add __old_42 1 in (
                       ignore (_g6 := __new_43);
@@ -121,9 +121,9 @@ let create = fun program -> let self = ({ __hx_type = HxType.instance_marker "ba
                 ));
                 let identity = (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic hx_initializer) () : string) in (
                   ignore (if HxMap.exists_object (Obj.magic ((Obj.magic self : t).initializers)) (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()) || HxMap.exists_string (Obj.magic executableIdentities) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr ("C++ typed program contains duplicate executable " ^ HxString.toStdString identity)) ["Dynamic"] else ());
-                  ignore (HxMap.set_string (Obj.magic executableIdentities) (identity : string) true);
-                  ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).initializers)) (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()) hx_initializer);
-                  HxMap.set_object (Obj.magic ((Obj.magic self : t).initializerOwners)) (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()) declaration
+                  ignore (HxMap.set_string (Obj.magic executableIdentities) (identity : string) (Obj.magic (HxRuntime.box_bool true)));
+                  ignore (HxMap.set_object (Obj.magic ((Obj.magic self : t).initializers)) (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()) (Obj.magic hx_initializer));
+                  HxMap.set_object (Obj.magic ((Obj.magic self : t).initializerOwners)) (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()) (Obj.magic declaration)
                 )
               )) done
             )
@@ -222,7 +222,7 @@ let requireClassIdentity = fun self (identity : string) -> (
         ));
         let canonical = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic cls) ())) () : string) in (
           ignore (if HxMap.exists_string (Obj.magic indexed) (canonical : string) then HxType.hx_throw_typed_rtti (Obj.repr ("C++ typed program contains duplicate class identity " ^ HxString.toStdString canonical)) ["Dynamic"] else ());
-          let value = Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic cls) ()) in HxMap.set_string (Obj.magic indexed) (canonical : string) value
+          let value = Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic cls) ()) in HxMap.set_string (Obj.magic indexed) (canonical : string) (Obj.magic value)
         )
       )) done
     )) done);

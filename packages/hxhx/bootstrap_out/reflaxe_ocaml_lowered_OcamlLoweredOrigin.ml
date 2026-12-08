@@ -66,7 +66,7 @@ let normalizeSourcePath = fun (path : string) -> (try (
                   tempNumber := __assign_68;
                   __assign_68
                 ));
-                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_71 = "external-source/" in let __string_part_72 = HxString.toStdString (HxArray.join (let __array_receiver_69 = Obj.magic parts in let __array_arg_0_70 = !tempNumber in HxArray.slice_default __array_receiver_69 __array_arg_0_70) "/" (fun x -> x)) in __string_part_71 ^ __string_part_72)))
+                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_71 = "external-source/" in let __string_part_72 = HxString.toStdString (HxArray.join (let __array_receiver_69 = Obj.magic parts in let __array_arg_0_70 = !tempNumber in HxArray.slice_default __array_receiver_69 __array_arg_0_70) "/" (HxString.toStdString)) in __string_part_71 ^ __string_part_72)))
               )
             )
           ) else ());
@@ -79,7 +79,7 @@ let normalizeSourcePath = fun (path : string) -> (try (
                 tempNumber1 := __assign_85;
                 __assign_85
               ));
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_88 = "external-source/" in let __string_part_89 = HxString.toStdString (HxArray.join (let __array_receiver_86 = Obj.magic usefulParts in let __array_arg_0_87 = !tempNumber1 in HxArray.slice_default __array_receiver_86 __array_arg_0_87) "/" (fun x -> x)) in __string_part_88 ^ __string_part_89)))
+              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_88 = "external-source/" in let __string_part_89 = HxString.toStdString (HxArray.join (let __array_receiver_86 = Obj.magic usefulParts in let __array_arg_0_87 = !tempNumber1 in HxArray.slice_default __array_receiver_86 __array_arg_0_87) "/" (HxString.toStdString)) in __string_part_88 ^ __string_part_89)))
             ) else ());
             !normalized
           )

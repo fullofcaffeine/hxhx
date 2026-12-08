@@ -11,6 +11,6 @@ let render = fun kind target indent body -> (
     let keyword = "unsafe" in let __array_receiver_3 = Obj.magic (let __represented_array_4 = HxArray.create () in let __represented_array_element_0_5 = HxString.toStdString indent ^ HxString.toStdString keyword in (
       ignore (HxArray.push __represented_array_4 __represented_array_element_0_5);
       __represented_array_4
-    )) in let __array_arg_0_6 = Obj.magic (body ()) in HxArray.concat __array_receiver_3 __array_arg_0_6
+    )) in let __array_arg_0_6 = Obj.magic (let __typed_function_7 = body in let __typed_argument_8 = () in (let __callable_raw_9 = Obj.repr __typed_function_7 in if Obj.is_block __callable_raw_9 && (Obj.tag __callable_raw_9 = Obj.closure_tag || Obj.tag __callable_raw_9 = Obj.infix_tag) then __typed_function_7 else invalid_arg "Cannot call null") __typed_argument_8) in HxArray.concat __array_receiver_3 __array_arg_0_6
   )
 )

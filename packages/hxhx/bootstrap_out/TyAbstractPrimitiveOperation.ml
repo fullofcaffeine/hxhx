@@ -147,14 +147,14 @@ let success = fun name -> let __anon_40 = HxAnon.create () in (
 )
 
 let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
-  ignore (if isAbstractKind (Obj.magic (let __array_read_receiver_50 = kinds in let __array_read_index_51 = 0 in HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51)) then let __assign_52 = 0 in (
+  ignore (if isAbstractKind (Obj.magic (let __array_read_receiver_50 = kinds in let __array_read_index_51 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51))))) then let __assign_52 = 0 in (
     tempNumber := __assign_52;
     __assign_52
   ) else let __assign_53 = 1 in (
     tempNumber := __assign_53;
     __assign_53
   ));
-  let abstractSide = !tempNumber in let otherSide = HxInt.sub 1 abstractSide in let other = Obj.magic (let __array_read_receiver_54 = kinds in let __array_read_index_55 = otherSide in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55) in let tempBool = ref (false : bool) in (
+  let abstractSide = !tempNumber in let otherSide = HxInt.sub 1 abstractSide in let other = Obj.magic (let __array_read_receiver_54 = kinds in let __array_read_index_55 = otherSide in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55)))) in let tempBool = ref (false : bool) in (
     ignore (if (match other with
       | IntValue -> 0
       | FloatValue -> 1
@@ -208,7 +208,7 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
           __assign_61
         ));
         ignore (if !tempBool2 || isAbstractKind (Obj.magic other) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_66 = "Cannot add " in let __string_part_67 = HxString.toStdString (let __array_read_receiver_62 = shown in let __array_read_index_63 = 0 in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in let __string_part_68 = " and " in let __string_part_69 = HxString.toStdString (let __array_read_receiver_64 = shown in let __array_read_index_65 = 1 in HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65) in ((__string_part_66 ^ __string_part_67) ^ __string_part_68) ^ __string_part_69 : string)))) else ());
-        let subject = Obj.magic (let __array_read_receiver_70 = kinds in let __array_read_index_71 = abstractSide in HxArray.get (Obj.magic __array_read_receiver_70) __array_read_index_71) in let tempBool3 = ref (false : bool) in (
+        let subject = Obj.magic (let __array_read_receiver_70 = kinds in let __array_read_index_71 = abstractSide in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_70) __array_read_index_71)))) in let tempBool3 = ref (false : bool) in (
           ignore (if (match other with
             | IntValue -> 0
             | FloatValue -> 1
@@ -304,14 +304,14 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
   | HxRuntime.Hx_return __ret_92 -> (Obj.obj __ret_92 : Obj.t) : Obj.t)
 
 let arithmetic = fun op kinds shown -> (try let floating = ref (let __string_eq_left_93 = op in let __string_eq_right_94 = "/" in HxString.equals __string_eq_left_93 __string_eq_right_94) in (
-  ignore (let _g = Obj.magic (let __array_read_receiver_95 = kinds in let __array_read_index_96 = 0 in HxArray.get (Obj.magic __array_read_receiver_95) __array_read_index_96) in match _g with
+  ignore (let _g = Obj.magic (let __array_read_receiver_95 = kinds in let __array_read_index_96 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_95) __array_read_index_96)))) in match _g with
     | IntValue | IntAbstract -> ignore ()
     | FloatValue | DynamicValue | CoreFloatAbstract -> ignore (let __assign_101 = true in (
       floating := __assign_101;
       __assign_101
     ))
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_99 = HxString.toStdString (let __array_read_receiver_97 = shown in let __array_read_index_98 = 0 in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98) in let __string_part_100 = " should be Int" in __string_part_99 ^ __string_part_100 : string)))));
-  ignore (let _g = Obj.magic (let __array_read_receiver_102 = kinds in let __array_read_index_103 = 1 in HxArray.get (Obj.magic __array_read_receiver_102) __array_read_index_103) in match _g with
+  ignore (let _g = Obj.magic (let __array_read_receiver_102 = kinds in let __array_read_index_103 = 1 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_102) __array_read_index_103)))) in match _g with
     | IntValue | IntAbstract -> ignore ()
     | FloatValue | DynamicValue | CoreFloatAbstract -> ignore (let __assign_108 = true in (
       floating := __assign_108;
@@ -332,10 +332,10 @@ let arithmetic = fun op kinds shown -> (try let floating = ref (let __string_eq_
   | HxRuntime.Hx_return __ret_111 -> (Obj.obj __ret_111 : Obj.t) : Obj.t)
 
 let bitwise = fun kinds shown -> (try (
-  ignore (let _g = Obj.magic (let __array_read_receiver_112 = kinds in let __array_read_index_113 = 0 in HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113) in match _g with
+  ignore (let _g = Obj.magic (let __array_read_receiver_112 = kinds in let __array_read_index_113 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113)))) in match _g with
     | IntValue | DynamicValue | IntAbstract -> ignore ()
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_116 = HxString.toStdString (let __array_read_receiver_114 = shown in let __array_read_index_115 = 0 in HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115) in let __string_part_117 = " should be Int" in __string_part_116 ^ __string_part_117 : string)))));
-  ignore (let _g = Obj.magic (let __array_read_receiver_118 = kinds in let __array_read_index_119 = 1 in HxArray.get (Obj.magic __array_read_receiver_118) __array_read_index_119) in match _g with
+  ignore (let _g = Obj.magic (let __array_read_receiver_118 = kinds in let __array_read_index_119 = 1 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_118) __array_read_index_119)))) in match _g with
     | IntValue | DynamicValue | IntAbstract -> ignore ()
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_122 = HxString.toStdString (let __array_read_receiver_120 = shown in let __array_read_index_121 = 1 in HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121) in let __string_part_123 = " should be Int" in __string_part_122 ^ __string_part_123 : string)))));
   success ("Int" : string)
@@ -377,8 +377,8 @@ let operation = fun index op left right -> (try (
         __represented_array_41
       )
     )) in let kinds = Obj.magic (let __arr_44 = HxArray.create () in (
-      ignore (HxArray.push __arr_44 leftKind);
-      ignore (HxArray.push __arr_44 rightKind);
+      ignore (HxArray.push __arr_44 (HxEnum.box_if_needed "_TyAbstractPrimitiveOperation.TyOperandKind" leftKind));
+      ignore (HxArray.push __arr_44 (HxEnum.box_if_needed "_TyAbstractPrimitiveOperation.TyOperandKind" rightKind));
       __arr_44
     )) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
       ignore (match op with

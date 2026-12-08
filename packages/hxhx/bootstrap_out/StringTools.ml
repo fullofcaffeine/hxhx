@@ -30,7 +30,7 @@ let htmlEscape = fun (s : string) (quotes : Obj.t) -> (let buf = Obj.magic (Stri
   StringBuf.toString (Obj.magic buf) ()
 ) : string)
 
-let htmlUnescape = fun (s : string) -> (HxArray.join (let __string_receiver_17 = HxArray.join (let __string_receiver_19 = HxArray.join (let __string_receiver_21 = HxArray.join (let __string_receiver_23 = HxArray.join (let __string_receiver_25 = s in let __string_argument_0_26 = "&gt;" in HxString.split __string_receiver_25 __string_argument_0_26) ">" (fun x -> x) in let __string_argument_0_24 = "&lt;" in HxString.split __string_receiver_23 __string_argument_0_24) "<" (fun x -> x) in let __string_argument_0_22 = "&quot;" in HxString.split __string_receiver_21 __string_argument_0_22) "\"" (fun x -> x) in let __string_argument_0_20 = "&#039;" in HxString.split __string_receiver_19 __string_argument_0_20) "'" (fun x -> x) in let __string_argument_0_18 = "&amp;" in HxString.split __string_receiver_17 __string_argument_0_18) "&" (fun x -> x) : string)
+let htmlUnescape = fun (s : string) -> (HxArray.join (let __string_receiver_17 = HxArray.join (let __string_receiver_19 = HxArray.join (let __string_receiver_21 = HxArray.join (let __string_receiver_23 = HxArray.join (let __string_receiver_25 = s in let __string_argument_0_26 = "&gt;" in HxString.split __string_receiver_25 __string_argument_0_26) ">" (HxString.toStdString) in let __string_argument_0_24 = "&lt;" in HxString.split __string_receiver_23 __string_argument_0_24) "<" (HxString.toStdString) in let __string_argument_0_22 = "&quot;" in HxString.split __string_receiver_21 __string_argument_0_22) "\"" (HxString.toStdString) in let __string_argument_0_20 = "&#039;" in HxString.split __string_receiver_19 __string_argument_0_20) "'" (HxString.toStdString) in let __string_argument_0_18 = "&amp;" in HxString.split __string_receiver_17 __string_argument_0_18) "&" (HxString.toStdString) : string)
 
 let contains = fun s value -> (let __string_receiver_27 = s in let __string_argument_0_28 = value in HxString.indexOf __string_receiver_27 __string_argument_0_28 0) <> -1
 
@@ -81,7 +81,7 @@ let rpad = fun (s : string) (c : string) (l : int) -> (try (
 ) with
   | HxRuntime.Hx_return __ret_68 -> (Obj.obj __ret_68 : string) : string)
 
-let replace = fun (s : string) (sub : string) (by : string) -> (HxArray.join (let __string_receiver_69 = s in let __string_argument_0_70 = sub in HxString.split __string_receiver_69 __string_argument_0_70) by (fun x -> x) : string)
+let replace = fun (s : string) (sub : string) (by : string) -> (HxArray.join (let __string_receiver_69 = s in let __string_argument_0_70 = sub in HxString.split __string_receiver_69 __string_argument_0_70) by (HxString.toStdString) : string)
 
 let hex = fun (n : int) (digits : Obj.t) -> let n = ref n in (let s = ref "" in let hexChars = "0123456789ABCDEF" in (
   ignore (let rec __do_while_loop_76 = fun () -> (
@@ -254,7 +254,7 @@ let _quoteUnixArgOcaml = fun (argument : string) -> (try (
     )) else ()) done with
       | HxRuntime.Hx_break -> ());
     ignore (if !safe then Stdlib.raise (HxRuntime.Hx_return (Obj.repr argument)) else ());
-    let __string_part_167 = "'" in let __string_part_168 = HxString.toStdString (HxArray.join (let __string_receiver_165 = argument in let __string_argument_0_166 = "'" in HxString.split __string_receiver_165 __string_argument_0_166) "'\"'\"'" (fun x -> x)) in let __string_part_169 = "'" in (__string_part_167 ^ __string_part_168) ^ __string_part_169
+    let __string_part_167 = "'" in let __string_part_168 = HxString.toStdString (HxArray.join (let __string_receiver_165 = argument in let __string_argument_0_166 = "'" in HxString.split __string_receiver_165 __string_argument_0_166) "'\"'\"'" (HxString.toStdString)) in let __string_part_169 = "'" in (__string_part_167 ^ __string_part_168) ^ __string_part_169
   )
 ) with
   | HxRuntime.Hx_return __ret_170 -> (Obj.obj __ret_170 : string) : string)
@@ -306,13 +306,13 @@ let _winMetaCharactersOcaml = Obj.magic (let __arr_194 = HxArray.create () in (
   __arr_194
 ))
 
-let _quoteWinArgOcaml = fun (argument : string) (escapeMetaCharacters : bool) -> (let quoted = ref (let __string_part_173 = "\"" in let __string_part_174 = HxString.toStdString (HxArray.join (let __string_receiver_171 = argument in let __string_argument_0_172 = "\"" in HxString.split __string_receiver_171 __string_argument_0_172) "\\\"" (fun x -> x)) in let __string_part_175 = "\"" in (__string_part_173 ^ __string_part_174) ^ __string_part_175 : string) in (
-  ignore (if escapeMetaCharacters then ignore (let _g = ref 0 in let _g1 = _winMetaCharactersOcaml in while !_g < HxArray.length _g1 do ignore (let charCode = let __array_read_receiver_176 = _g1 in let __array_read_index_177 = !_g in HxArray.get __array_read_receiver_176 __array_read_index_177 in (
+let _quoteWinArgOcaml = fun (argument : string) (escapeMetaCharacters : bool) -> (let quoted = ref (let __string_part_173 = "\"" in let __string_part_174 = HxString.toStdString (HxArray.join (let __string_receiver_171 = argument in let __string_argument_0_172 = "\"" in HxString.split __string_receiver_171 __string_argument_0_172) "\\\"" (HxString.toStdString)) in let __string_part_175 = "\"" in (__string_part_173 ^ __string_part_174) ^ __string_part_175 : string) in (
+  ignore (if escapeMetaCharacters then ignore (let _g = ref 0 in let _g1 = _winMetaCharactersOcaml in while !_g < HxArray.length _g1 do ignore (let charCode = let __array_read_receiver_176 = _g1 in let __array_read_index_177 = !_g in HxArray.get_int __array_read_receiver_176 __array_read_index_177 in (
     ignore (let __old_178 = !_g in let __new_179 = HxInt.add __old_178 1 in (
       ignore (_g := __new_179);
       __new_179
     ));
-    let token = (HxString.fromCharCode charCode : string) in let __assign_180 = (HxArray.join (let __string_receiver_181 = !quoted in let __string_argument_0_182 = token in HxString.split __string_receiver_181 __string_argument_0_182) ("^" ^ HxString.toStdString token) (fun x -> x) : string) in (
+    let token = (HxString.fromCharCode charCode : string) in let __assign_180 = (HxArray.join (let __string_receiver_181 = !quoted in let __string_argument_0_182 = token in HxString.split __string_receiver_181 __string_argument_0_182) ("^" ^ HxString.toStdString token) (HxString.toStdString) : string) in (
       quoted := __assign_180;
       __assign_180
     )

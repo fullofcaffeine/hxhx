@@ -94,7 +94,7 @@ let rec runtimeHelpers = fun conversion role -> let tempResult = ref (Obj.magic 
       ignore (while !_g2 < _g3 do ignore (let index = let __old_26 = !_g2 in let __new_27 = HxInt.add __old_26 1 in (
         ignore (_g2 := __new_27);
         __old_26
-      ) in let _g4 = ref 0 in let _g5 = Obj.magic (runtimeHelpers (Obj.magic (let __array_read_receiver_28 = arguments in let __array_read_index_29 = index in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29)) ((("" ^ HxString.toStdString role) ^ "/argument:") ^ string_of_int index : string)) in while !_g4 < HxArray.length _g5 do ignore (let helper = let __array_read_receiver_30 = _g5 in let __array_read_index_31 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31 in (
+      ) in let _g4 = ref 0 in let _g5 = Obj.magic (runtimeHelpers (Obj.magic (let __array_read_receiver_28 = arguments in let __array_read_index_29 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29))))) ((("" ^ HxString.toStdString role) ^ "/argument:") ^ string_of_int index : string)) in while !_g4 < HxArray.length _g5 do ignore (let helper = let __array_read_receiver_30 = _g5 in let __array_read_index_31 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31 in (
         ignore (let __old_32 = !_g4 in let __new_33 = HxInt.add __old_32 1 in (
           ignore (_g4 := __new_33);
           __new_33
@@ -167,13 +167,13 @@ let rec shapeId = fun value -> let tempResult = ref (HxString.hx_null_string : s
       tempResult := __assign_159;
       __assign_159
     )
-    | FunctionValue (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_163 = let __string_part_166 = "(" in let __string_part_167 = HxString.toStdString (HxArray.join (let __array_receiver_164 = Obj.magic arguments in let __array_arg_0_165 = shapeId in HxArray.map __array_receiver_164 __array_arg_0_165) "," (fun x -> x)) in let __string_part_168 = ")->" in let __string_part_169 = HxString.toStdString (shapeId (Obj.magic result)) in ((__string_part_166 ^ __string_part_167) ^ __string_part_168) ^ __string_part_169 in (
+    | FunctionValue (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let arguments = Obj.magic _g in let result = Obj.magic _g1 in let __assign_163 = let __string_part_168 = "(" in let __string_part_169 = HxString.toStdString (HxArray.join (let __array_receiver_164 = Obj.magic arguments in let __array_arg_0_165 = shapeId in HxArray.map __array_receiver_164 (fun __arr_map_x_166 -> let __arr_map_arg_167 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr __arr_map_x_166)) in __array_arg_0_165 __arr_map_arg_167)) "," (HxString.toStdString)) in let __string_part_170 = ")->" in let __string_part_171 = HxString.toStdString (shapeId (Obj.magic result)) in ((__string_part_168 ^ __string_part_169) ^ __string_part_170) ^ __string_part_171 in (
       tempResult := __assign_163;
       __assign_163
     )
-    | EffectOnly -> let __assign_170 = "Void" in (
-      tempResult := __assign_170;
-      __assign_170
+    | EffectOnly -> let __assign_172 = "Void" in (
+      tempResult := __assign_172;
+      __assign_172
     ));
   !tempResult
 )
@@ -187,7 +187,7 @@ let rec matchInstantiation = fun declared instantiated ownedParameterIds substit
       tempResult := __assign_53;
       __assign_53
     ) else (
-      ignore (HxMap.set_string (Obj.magic substitutions) (parameter : string) identity);
+      ignore (HxMap.set_string (Obj.magic substitutions) (parameter : string) (identity : string));
       let __assign_54 = true in (
         tempResult := __assign_54;
         __assign_54
@@ -227,7 +227,7 @@ and allArgumentsMatch = fun declared actual owned substitutions -> (try let _g =
   ignore (while !_g < _g1 do ignore (let index = let __old_61 = !_g in let __new_62 = HxInt.add __old_61 1 in (
     ignore (_g := __new_62);
     __old_61
-  ) in if not (matchInstantiation (Obj.magic (let __array_read_receiver_63 = declared in let __array_read_index_64 = index in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64)) (Obj.magic (let __array_read_receiver_65 = actual in let __array_read_index_66 = index in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66)) (Obj.magic owned) substitutions) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
+  ) in if not (matchInstantiation (Obj.magic (let __array_read_receiver_63 = declared in let __array_read_index_64 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64))))) (Obj.magic (let __array_read_receiver_65 = actual in let __array_read_index_66 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66))))) (Obj.magic owned) substitutions) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
   true
 ) with
   | HxRuntime.Hx_return __ret_67 -> (Obj.obj __ret_67 : bool) : bool)
@@ -524,10 +524,10 @@ let rec crossing = fun source destination -> (try (
         ignore (while !_g4 < _g5 do ignore (let index = let __old_127 = !_g4 in let __new_128 = HxInt.add __old_127 1 in (
           ignore (_g4 := __new_128);
           __old_127
-        ) in let argument = crossing (Obj.magic (let __array_read_receiver_129 = destinationArguments in let __array_read_index_130 = index in HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130)) (Obj.magic (let __array_read_receiver_131 = sourceArguments in let __array_read_index_132 = index in HxArray.get (Obj.magic __array_read_receiver_131) __array_read_index_132)) in if argument == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_133 = false in (
+        ) in let argument = crossing (Obj.magic (let __array_read_receiver_129 = destinationArguments in let __array_read_index_130 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130))))) (Obj.magic (let __array_read_receiver_131 = sourceArguments in let __array_read_index_132 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_131) __array_read_index_132))))) in if argument == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_133 = false in (
           supported := __assign_133;
           __assign_133
-        )) else ignore (let __array_receiver_134 = Obj.magic arguments in let __array_arg_0_135 = Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" argument) in HxArray.push __array_receiver_134 __array_arg_0_135)) done);
+        )) else ignore (let __array_receiver_134 = Obj.magic arguments in let __array_arg_0_135 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.lowered.OcamlGenericValueConversion" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" argument)))) in HxArray.push __array_receiver_134 __array_arg_0_135)) done);
         let result = crossing (Obj.magic sourceResult) (Obj.magic destinationResult) in if not (!supported) || result == Obj.magic (HxRuntime.hx_null) then let __assign_136 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
           tempResult := __assign_136;
           __assign_136
@@ -552,25 +552,25 @@ let isArrayElement = fun value -> let tempResult = ref (false : bool) in (
   ignore (match value with
     | Text _p0 -> (
       ignore _p0;
-      let __assign_172 = true in (
-        tempResult := __assign_172;
-        __assign_172
-      )
-    )
-    | Integer | Boolean | NullableInteger | NullableBoolean -> let __assign_173 = true in (
-      tempResult := __assign_173;
-      __assign_173
-    )
-    | ArrayValue _p0 -> (
-      ignore _p0;
       let __assign_174 = true in (
         tempResult := __assign_174;
         __assign_174
       )
     )
-    | _ -> let __assign_171 = false in (
-      tempResult := __assign_171;
-      __assign_171
+    | Integer | Boolean | NullableInteger | NullableBoolean -> let __assign_175 = true in (
+      tempResult := __assign_175;
+      __assign_175
+    )
+    | ArrayValue _p0 -> (
+      ignore _p0;
+      let __assign_176 = true in (
+        tempResult := __assign_176;
+        __assign_176
+      )
+    )
+    | _ -> let __assign_173 = false in (
+      tempResult := __assign_173;
+      __assign_173
     ));
   !tempResult
 )

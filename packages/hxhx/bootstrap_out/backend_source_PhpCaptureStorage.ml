@@ -36,7 +36,7 @@ let create = fun catalog2 locals2 -> let self = ({ __hx_type = HxType.instance_m
             ignore (_g2 := __new_12);
             __new_12
           ));
-          HxMap.set_string (Obj.magic identities) (TyLocalBinding.getCanonicalIdentity (Obj.magic binding) () : string) true
+          HxMap.set_string (Obj.magic identities) (TyLocalBinding.getCanonicalIdentity (Obj.magic binding) () : string) (Obj.magic (HxRuntime.box_bool true))
         )) done
       )) done);
       let reserved = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = Obj.magic (TypedBackendLocalCatalog.getEntries (Obj.magic locals2) ()) in (
@@ -45,7 +45,7 @@ let create = fun catalog2 locals2 -> let self = ({ __hx_type = HxType.instance_m
             ignore (_g := __new_16);
             __new_16
           ));
-          HxMap.set_string (Obj.magic reserved) (let __call_arg_0_17 = TypedBackendLocalProjection.getProjectedName (Obj.magic local) () in Backend_source_PhpName.valueIdentifier __call_arg_0_17 : string) true
+          HxMap.set_string (Obj.magic reserved) (let __call_arg_0_17 = TypedBackendLocalProjection.getProjectedName (Obj.magic local) () in Backend_source_PhpName.valueIdentifier __call_arg_0_17 : string) (Obj.magic (HxRuntime.box_bool true))
         )) done);
         let next = ref 0 in let _g = ref 0 in let _g1 = Obj.magic (TypedCapturePlan.getBindings (Obj.magic plan) ()) in while !_g < HxArray.length _g1 do ignore (let entry = Obj.magic (let __array_read_receiver_18 = _g1 in let __array_read_index_19 = !_g in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19) in (
           ignore (let __old_20 = !_g in let __new_21 = HxInt.add __old_20 1 in (
@@ -54,7 +54,7 @@ let create = fun catalog2 locals2 -> let self = ({ __hx_type = HxType.instance_m
           ));
           if HxMap.exists_string (Obj.magic identities) (TyLocalBinding.getCanonicalIdentity (Obj.magic ((Obj.magic entry : TypedCaptureBinding.t).binding)) () : string) then ignore (let name = let __call_arg_0_22 = TypedBackendLocalCatalog.projectedName (Obj.magic locals2) (Obj.magic ((Obj.magic entry : TypedCaptureBinding.t).binding)) in Backend_source_PhpName.valueIdentifier __call_arg_0_22 in (
             ignore (if HxMap.exists_string (Obj.magic ((Obj.magic self : t).captured)) (name : string) then HxType.hx_throw_typed_rtti (Obj.repr "PHP capture storage repeats one target binding") ["Dynamic"] else ());
-            ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).captured)) (name : string) entry);
+            ignore (HxMap.set_string (Obj.magic ((Obj.magic self : t).captured)) (name : string) (Obj.magic entry));
             let carrier = ref (HxString.hx_null_string : string) in (
               ignore (let rec __do_while_loop_28 = fun () -> (
                 ignore (let __assign_23 = let __string_part_26 = "__hxhx_capture_iteration_" in let __string_part_27 = string_of_int (let __old_24 = !next in let __new_25 = HxInt.add __old_24 1 in (
@@ -66,8 +66,8 @@ let create = fun catalog2 locals2 -> let self = ({ __hx_type = HxType.instance_m
                 ));
                 if HxMap.exists_string (Obj.magic reserved) (!carrier : string) then __do_while_loop_28 () else ()
               ) in __do_while_loop_28 ());
-              ignore (HxMap.set_string (Obj.magic reserved) (!carrier : string) true);
-              HxMap.set_string (Obj.magic ((Obj.magic self : t).carriers)) (name : string) (!carrier)
+              ignore (HxMap.set_string (Obj.magic reserved) (!carrier : string) (Obj.magic (HxRuntime.box_bool true)));
+              HxMap.set_string (Obj.magic ((Obj.magic self : t).carriers)) (name : string) (!carrier : string)
             )
           )) else ()
         )) done
@@ -126,7 +126,7 @@ let iterationCarrier = fun self (name : string) -> let target = let __call_arg_0
 )
 
 let forFunction = fun projection -> let found = ref false in let _g = ref 0 in let _g1 = Obj.magic (TypedBackendFunctionProjection.getBody (Obj.magic projection) ()) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let statement = Obj.magic (let __array_read_receiver_52 = _g1 in let __array_read_index_53 = !_g in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
+  ignore (while !_g < HxArray.length _g1 do ignore (let statement = Obj.magic (let __array_read_receiver_52 = _g1 in let __array_read_index_53 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53)))) in (
     ignore (let __old_54 = !_g in let __new_55 = HxInt.add __old_54 1 in (
       ignore (_g := __new_55);
       __new_55
@@ -139,7 +139,7 @@ let forFunction = fun projection -> let found = ref false in let _g = ref 0 in l
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
         | HxExpr.EBool _ -> 5
-        | HxExpr.EString _ -> 6
+        | HxExpr.EString (_, _) -> 6
         | HxExpr.EInt _ -> 7
         | HxExpr.EFloat _ -> 8
         | HxExpr.EEnumValue _ -> 9
@@ -154,7 +154,7 @@ let forFunction = fun projection -> let found = ref false in let _g = ref 0 in l
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _) -> 21
+        | HxExpr.ESwitch (_, _, _, _) -> 21
         | HxExpr.ENew (_, _) -> 22
         | HxExpr.EUnop (_, _, _) -> 23
         | HxExpr.EBinop (_, _, _) -> 24
@@ -228,7 +228,7 @@ let forInitializer = fun projection -> let found = ref false in (
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
       | HxExpr.EBool _ -> 5
-      | HxExpr.EString _ -> 6
+      | HxExpr.EString (_, _) -> 6
       | HxExpr.EInt _ -> 7
       | HxExpr.EFloat _ -> 8
       | HxExpr.EEnumValue _ -> 9
@@ -243,7 +243,7 @@ let forInitializer = fun projection -> let found = ref false in (
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _) -> 21
+      | HxExpr.ESwitch (_, _, _, _) -> 21
       | HxExpr.ENew (_, _) -> 22
       | HxExpr.EUnop (_, _, _) -> 23
       | HxExpr.EBinop (_, _, _) -> 24

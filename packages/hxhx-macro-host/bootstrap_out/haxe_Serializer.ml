@@ -245,7 +245,7 @@ and serialize = fun self (v : Obj.t) -> ignore (ignore (try ignore (let _g = Obj
               ignore (while !_g3 < _g1 do ignore (let i2 = let __old_59 = !_g3 in let __new_60 = HxInt.add __old_59 1 in (
                 ignore (_g3 := __new_60);
                 __old_59
-              ) in let hx_val = let __string_receiver_61 = !hx_BASE64 in let __string_argument_0_62 = i2 in HxString.charCodeAt __string_receiver_61 __string_argument_0_62 in let __assign_63 = hx_val in HxArray.set (Obj.magic (Obj.magic (!b64))) i2 __assign_63) done);
+              ) in let hx_val = let __string_receiver_61 = !hx_BASE64 in let __string_argument_0_62 = i2 in HxString.charCodeAt __string_receiver_61 __string_argument_0_62 in let __assign_63 = hx_val in HxArray.set (Obj.magic (Obj.obj (Obj.magic (!b64)))) i2 __assign_63) done);
               let __assign_64 = Obj.repr (Obj.magic (!b64)) in (
                 hx_BASE64_CODES := __assign_64;
                 __assign_64
@@ -263,10 +263,10 @@ and serialize = fun self (v : Obj.t) -> ignore (ignore (try ignore (let _g = Obj
           ignore (i := __new_76);
           __old_75
         ) in HxBytes.get __bytes_access_receiver_73 __bytes_access_arg_0_74 in (
-          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_79 = let __array_read_receiver_77 = Obj.magic (!b64) in let __array_read_index_78 = HxInt.shr b1 2 in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78 in if __nullable_int_79 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_79));
-          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_82 = let __array_read_receiver_80 = Obj.magic (!b64) in let __array_read_index_81 = HxInt.logand (HxInt.logor (HxInt.shl b1 4) (HxInt.shr b2 4)) 63 in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 in if __nullable_int_82 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_82));
-          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_85 = let __array_read_receiver_83 = Obj.magic (!b64) in let __array_read_index_84 = HxInt.logand (HxInt.logor (HxInt.shl b2 2) (HxInt.shr b3 6)) 63 in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84 in if __nullable_int_85 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_85));
-          StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_88 = let __array_read_receiver_86 = Obj.magic (!b64) in let __array_read_index_87 = HxInt.logand b3 63 in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87 in if __nullable_int_88 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_88)
+          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_79 = let __array_read_receiver_77 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_78 = HxInt.shr b1 2 in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78 in if __nullable_int_79 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_79));
+          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_82 = let __array_read_receiver_80 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_81 = HxInt.logand (HxInt.logor (HxInt.shl b1 4) (HxInt.shr b2 4)) 63 in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 in if __nullable_int_82 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_82));
+          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_85 = let __array_read_receiver_83 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_84 = HxInt.logand (HxInt.logor (HxInt.shl b2 2) (HxInt.shr b3 6)) 63 in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84 in if __nullable_int_85 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_85));
+          StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_88 = let __array_read_receiver_86 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_87 = HxInt.logand b3 63 in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87 in if __nullable_int_88 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_88)
         )) done);
         if !i = max then ignore (let b1 = let __bytes_access_receiver_89 = v2 in let __bytes_access_arg_0_90 = let __old_91 = !i in let __new_92 = HxInt.add __old_91 1 in (
           ignore (i := __new_92);
@@ -275,15 +275,15 @@ and serialize = fun self (v : Obj.t) -> ignore (ignore (try ignore (let _g = Obj
           ignore (i := __new_96);
           __old_95
         ) in HxBytes.get __bytes_access_receiver_93 __bytes_access_arg_0_94 in (
-          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_99 = let __array_read_receiver_97 = Obj.magic (!b64) in let __array_read_index_98 = HxInt.shr b1 2 in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98 in if __nullable_int_99 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_99));
-          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_102 = let __array_read_receiver_100 = Obj.magic (!b64) in let __array_read_index_101 = HxInt.logand (HxInt.logor (HxInt.shl b1 4) (HxInt.shr b2 4)) 63 in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101 in if __nullable_int_102 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_102));
-          StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_105 = let __array_read_receiver_103 = Obj.magic (!b64) in let __array_read_index_104 = HxInt.logand (HxInt.shl b2 2) 63 in HxArray.get (Obj.magic __array_read_receiver_103) __array_read_index_104 in if __nullable_int_105 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_105)
+          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_99 = let __array_read_receiver_97 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_98 = HxInt.shr b1 2 in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98 in if __nullable_int_99 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_99));
+          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_102 = let __array_read_receiver_100 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_101 = HxInt.logand (HxInt.logor (HxInt.shl b1 4) (HxInt.shr b2 4)) 63 in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101 in if __nullable_int_102 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_102));
+          StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_105 = let __array_read_receiver_103 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_104 = HxInt.logand (HxInt.shl b2 2) 63 in HxArray.get (Obj.magic __array_read_receiver_103) __array_read_index_104 in if __nullable_int_105 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_105)
         )) else ignore (if !i = HxInt.add max 1 then ignore (let b1 = let __bytes_access_receiver_106 = v2 in let __bytes_access_arg_0_107 = let __old_108 = !i in let __new_109 = HxInt.add __old_108 1 in (
           ignore (i := __new_109);
           __old_108
         ) in HxBytes.get __bytes_access_receiver_106 __bytes_access_arg_0_107 in (
-          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_112 = let __array_read_receiver_110 = Obj.magic (!b64) in let __array_read_index_111 = HxInt.shr b1 2 in HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111 in if __nullable_int_112 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_112));
-          StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_115 = let __array_read_receiver_113 = Obj.magic (!b64) in let __array_read_index_114 = HxInt.logand (HxInt.shl b1 4) 63 in HxArray.get (Obj.magic __array_read_receiver_113) __array_read_index_114 in if __nullable_int_115 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_115)
+          ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_112 = let __array_read_receiver_110 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_111 = HxInt.shr b1 2 in HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111 in if __nullable_int_112 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_112));
+          StringBuf.addChar (Obj.magic ((Obj.magic self : t).buf)) (let __nullable_int_115 = let __array_read_receiver_113 = Obj.obj (Obj.magic (!b64)) in let __array_read_index_114 = HxInt.logand (HxInt.shl b1 4) 63 in HxArray.get (Obj.magic __array_read_receiver_113) __array_read_index_114 in if __nullable_int_115 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_115)
         )) else ())
       )
     )) else ignore ((

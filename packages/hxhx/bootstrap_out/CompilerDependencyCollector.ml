@@ -217,7 +217,7 @@ let declarationDependencyKind = fun declaration -> (try (
 
 let addEdge = fun edgeByKey consumerModule providerModule phase kind factIdentity -> ignore (try ignore ((
   ignore (if providerModule == HxString.hx_null_string || (let __string_receiver_247 = let __call_arg_0_248 = providerModule in StringTools.trim __call_arg_0_248 in HxString.length __string_receiver_247) = 0 || (let __string_eq_left_249 = consumerModule in let __string_eq_right_250 = providerModule in HxString.equals __string_eq_left_249 __string_eq_right_250) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let edge = Obj.magic (CompilerDependencyEdge.create (consumerModule : string) (providerModule : string) (Obj.magic phase) (Obj.magic kind) (factIdentity : string)) in let key = (CompilerDependencyEdge.canonicalKey (Obj.magic edge) () : string) in HxMap.set_string (Obj.magic edgeByKey) (key : string) edge
+  let edge = Obj.magic (CompilerDependencyEdge.create (consumerModule : string) (providerModule : string) (Obj.magic phase) (Obj.magic kind) (factIdentity : string)) in let key = (CompilerDependencyEdge.canonicalKey (Obj.magic edge) () : string) in HxMap.set_string (Obj.magic edgeByKey) (key : string) (Obj.magic edge)
 )) with
   | HxRuntime.Hx_return_void -> ())
 
@@ -602,17 +602,17 @@ let collect = fun modules index programConfiguration macroFileDependencies -> le
         __assign_8
       ));
       let contribution = Obj.magic (CompilerTypedModuleRevision.fromTypedModule (Obj.magic hx_module) (Obj.magic (!tempMaybeCompilerMacroFileDependencyObservation))) in let key = ((Obj.magic contribution : CompilerTypedModuleRevision.t).modulePath : string) in (
-        ignore (HxMap.set_string (Obj.magic observedModules) (key : string) true);
+        ignore (HxMap.set_string (Obj.magic observedModules) (key : string) (Obj.magic (HxRuntime.box_bool true)));
         let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : CompilerTypedModuleRevision.t HxArray.t) in let key = ((Obj.magic contribution : CompilerTypedModuleRevision.t).modulePath : string) in (
           ignore (let __assign_9 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic contributionsByModule) (key : string))) in (
             tempMaybeArray := __assign_9;
             __assign_9
           ));
           let existing = Obj.magic (!tempMaybeArray) in (
-            ignore (if existing == Obj.magic (HxRuntime.hx_null) then ignore (let key = ((Obj.magic contribution : CompilerTypedModuleRevision.t).modulePath : string) in HxMap.set_string (Obj.magic contributionsByModule) (key : string) (let __arr_10 = HxArray.create () in (
+            ignore (if existing == Obj.magic (HxRuntime.hx_null) then ignore (let key = ((Obj.magic contribution : CompilerTypedModuleRevision.t).modulePath : string) in HxMap.set_string (Obj.magic contributionsByModule) (key : string) (Obj.magic (let __arr_10 = HxArray.create () in (
               ignore (HxArray.push __arr_10 contribution);
               __arr_10
-            ))) else ignore (let __array_receiver_11 = Obj.magic existing in let __array_arg_0_12 = Obj.magic contribution in HxArray.push __array_receiver_11 __array_arg_0_12));
+            )))) else ignore (let __array_receiver_11 = Obj.magic existing in let __array_arg_0_12 = Obj.magic contribution in HxArray.push __array_receiver_11 __array_arg_0_12));
             collectModuleEdges (Obj.magic hx_module) ((Obj.magic contribution : CompilerTypedModuleRevision.t).modulePath : string) (Obj.magic index) (Obj.magic edgeByKey)
           )
         )
