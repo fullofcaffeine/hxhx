@@ -94,8 +94,8 @@ class SourceFunctionBodyRewriter {
 				EField(expressionNode(receiver, transform), field);
 			case ENullSafeField(receiver, field):
 				ENullSafeField(expressionNode(receiver, transform), field);
-			case ECall(callee, arguments):
-				ECall(expressionNode(callee, transform), [for (argument in arguments) expressionNode(argument, transform)]);
+			case ECall(callee, arguments, range):
+				ECall(expressionNode(callee, transform), [for (argument in arguments) expressionNode(argument, transform)], range);
 			case EMacroExpr(inner, wrappers):
 				EMacroExpr(expressionNode(inner, transform), wrappers == null ? [] : wrappers.copy());
 			case ELambda(arguments, lambdaBody, signature):
@@ -117,8 +117,8 @@ class SourceFunctionBodyRewriter {
 			case EArrayComprehension(name, iterable, guardExpression, yieldExpression):
 				EArrayComprehension(name, expressionNode(iterable, transform), nullableExpression(guardExpression, transform),
 					expressionNode(yieldExpression, transform));
-			case EArrayDecl(values):
-				EArrayDecl([for (item in values) expressionNode(item, transform)]);
+			case EArrayDecl(values, range):
+				EArrayDecl([for (item in values) expressionNode(item, transform)], range);
 			case EArrayAccess(array, index):
 				EArrayAccess(expressionNode(array, transform), expressionNode(index, transform));
 			case ERange(start, end):

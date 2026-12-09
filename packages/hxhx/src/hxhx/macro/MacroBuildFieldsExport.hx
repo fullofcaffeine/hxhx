@@ -435,7 +435,8 @@ class MacroBuildFieldsExport {
 				} catch (error:String) {
 					throw new MacroContextExportError("macro build fields export: could not parse metadata argument `" + clean + "`: " + error);
 				};
-				params.push(exportExpr(exporter, parsed, pos));
+				final metaExporter = new MacroSyntaxExport(new MacroSyntaxPositions(pos.file.length > 0 ? pos.file : "<unknown>"), null, false, true);
+				params.push(exportExpr(metaExporter, parsed, pos));
 			}
 			out.push({name: name, params: params, pos: pos});
 		}

@@ -61,12 +61,12 @@ class M14MacroQuotationExportTest {
 		if (fromModule != expected)
 			throw "authored module `macro class` regex/interpolation mismatch:\n  got:      " + fromModule + "\n  expected: " + expected;
 		final fromExpr = new haxe.macro.Printer().printExpr(new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx"))
-			.quotation(HxParser.parseCompleteExprText(quoteCode, true), position));
+			.quotation(HxParser.parseCompleteExprText(quoteCode, true, false, "Probe.hx"), position));
 		if (fromExpr != expected)
 			throw "authored expr `macro class` regex/interpolation mismatch:\n  got:      " + fromExpr + "\n  expected: " + expected;
 		// Ordinary (non-authored) parsing keeps lowered `new EReg(...)` and string concatenation.
 		final ordinary = new haxe.macro.Printer().printExpr(new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx"))
-			.quotation(HxParser.parseExprText(quoteCode), position));
+			.quotation(HxParser.parseExprText(quoteCode, "Probe.hx"), position));
 		if (ordinary.indexOf("CRegexp") >= 0 || ordinary.indexOf("SingleQuotes") >= 0)
 			throw "ordinary `macro class` should not retain authored CRegexp/SingleQuotes: " + ordinary;
 	}
@@ -74,7 +74,7 @@ class M14MacroQuotationExportTest {
 	static function checkNoSliceRelativePositions():Void {
 		final code = "macro class PosCheck { function f<T:{a:Int}>(x:{b:String}):{c:Bool} { var v:{d:Int, ?e:String} = null; var ext:{ > Base, k:Int } = null; var c = (v : {d:Int}); var d = cast(v, (Int -> {d:Int})); var ok = (v is Array<{d:Int}>); try v catch (err:{d:Int}) v; return function<U:{m:Int}>(p:{n:String}):{c:Bool} return null; } }";
 		final position:Position = {file: "Probe.hx", min: 420, max: 420};
-		final exported = new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx")).quotation(HxParser.parseExprText(code), position);
+		final exported = new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx")).quotation(HxParser.parseExprText(code, "Probe.hx"), position);
 		final printed = new haxe.macro.Printer().printExpr(exported);
 		final matcher = ~/min : (-?[0-9]+), max : (-?[0-9]+)/;
 		var cursor = printed;
@@ -108,7 +108,7 @@ class M14MacroQuotationExportTest {
 		final position:Position = {file: "Probe.txt", min: 0, max: 0};
 		var caught:Null<String> = null;
 		try {
-			new MacroSyntaxExport(new MacroSyntaxPositions("Probe.txt")).quotation(HxParser.parseExprText(code), position);
+			new MacroSyntaxExport(new MacroSyntaxPositions("Probe.txt")).quotation(HxParser.parseExprText(code, "Probe.txt"), position);
 		} catch (error:String) {
 			caught = error;
 		}
@@ -124,7 +124,7 @@ class M14MacroQuotationExportTest {
 		// Non-quoted switch export keeps `$fn` as a plain identifier (`inMacroQuote == false`).
 		final nonQuotedSource = "switch (x) { case $fn(_) => 0: 1; }";
 		final nonQuotedPos = new MacroSyntaxPositions("NonQuoted.hx");
-		final nonQuotedExported = new MacroSyntaxExport(nonQuotedPos).quotation(HxParser.parseExprText(nonQuotedSource),
+		final nonQuotedExported = new MacroSyntaxExport(nonQuotedPos).quotation(HxParser.parseExprText(nonQuotedSource, "NonQuoted.hx"),
 			{file: "NonQuoted.hx", min: 100, max: 100});
 		final nonQuotedPrinted = StringTools.replace(StringTools.replace(new haxe.macro.Printer().printExpr(nonQuotedExported), "\n", " "), "\t", "");
 		if (nonQuotedPrinted.indexOf("case $fn(_) => 0:") < 0)
@@ -133,7 +133,7 @@ class M14MacroQuotationExportTest {
 		// Reparsed extractor nodes must inherit the enclosing arm position, never 0-based slice offsets.
 		final padded = "/* padding */ (switch (x) { case (_ : Int) => 0: 1; case (f(_)) => 0: 2; })";
 		final positions = new MacroSyntaxPositions("Padded.hx");
-		final exported = new MacroSyntaxExport(positions).argument(HxParser.parseExprText(padded), 0);
+		final exported = new MacroSyntaxExport(positions).argument(HxParser.parseExprText(padded, "Padded.hx"), 0);
 		if (positions.resolve({file: "Padded.hx", min: 0, max: 0}) != null)
 			throw "extractor reparse polluted call positions with slice-relative offset 0";
 		function requireAllAt(expr:Expr, expected:Position, label:String):Void {
@@ -170,7 +170,7 @@ class M14MacroQuotationExportTest {
 			final upstream = StringTools.trim(lines[index + 1]).substr("=> ".length);
 			index += 2;
 			final position:Position = {file: "Probe.txt", min: 0, max: 0};
-			final exported = new MacroSyntaxExport(new MacroSyntaxPositions("Probe.txt")).quotation(HxParser.parseExprText(code), position);
+			final exported = new MacroSyntaxExport(new MacroSyntaxPositions("Probe.txt")).quotation(HxParser.parseExprText(code, "Probe.txt"), position);
 			final printed = new haxe.macro.Printer().printExpr(exported);
 			if (masked(printed) != masked(upstream))
 				failures.push(code + "\n  hxhx:     " + printed + "\n  upstream: " + upstream);

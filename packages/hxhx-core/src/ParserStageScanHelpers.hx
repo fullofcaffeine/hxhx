@@ -184,10 +184,26 @@ class ParserStageScanHelpers {
 		return out;
 	}
 
-	public static function scanModuleStaticFields(source:String):Array<HxFieldDecl> {
+	public static function scanModuleStaticFields(source:String, ?filePath:String, ?originalSource:String):Array<HxFieldDecl> {
 		final out = new Array<HxFieldDecl>();
 		if (source == null || source.length == 0)
 			return out;
+		final effectiveFile = filePath == null || filePath.length == 0 ? "?" : filePath;
+		final offsetSource = originalSource != null && originalSource.length == source.length ? originalSource : source;
+		var offsetCursor = new HxSourceOffsetCursor(offsetSource);
+		var offsetCursorHost = 0;
+		function rangeForSpan(spanStart:Int, spanEnd:Int):Null<HxSourceRange> {
+			if (spanStart < 0 || spanEnd < spanStart || spanEnd > offsetSource.length)
+				return null;
+			if (spanStart < offsetCursorHost) {
+				offsetCursor = new HxSourceOffsetCursor(offsetSource);
+				offsetCursorHost = 0;
+			}
+			final min = offsetCursor.advance(spanStart);
+			final max = offsetCursor.advance(spanEnd);
+			offsetCursorHost = spanEnd;
+			return new HxSourceRange(effectiveFile, min, max);
+		}
 
 		var braceDepth = 0;
 		var i = 0;
@@ -217,9 +233,10 @@ class ParserStageScanHelpers {
 				continue;
 
 			final name = nameTok.text;
-			final initText = scanFieldInitializer(source, nameTok.nextPos);
-			out.push(new HxFieldDecl(name, HxVisibility.Public, true, "", parseModuleStaticInitExpr(initText), [], null, null, t.text == "final", "", "",
-				initText));
+			final initSpan = scanFieldInitializerSpan(source, nameTok.nextPos);
+			final initRange = rangeForSpan(initSpan.start, initSpan.end);
+			out.push(new HxFieldDecl(name, HxVisibility.Public, true, "", parseModuleStaticInitExpr(initSpan.text, initRange, effectiveFile), [], null, null,
+				t.text == "final", "", "", initSpan.text));
 			i = scanFieldDeclarationEnd(source, nameTok.nextPos);
 		}
 
@@ -934,7 +951,8 @@ class ParserStageScanHelpers {
 		  indexing and bring-up emission.
 		- Leaves operator binding and other advanced abstract semantics to the typer.
 	**/
-	public static function scanModuleLocalHelperAbstracts(source:String, mainTypeName:Null<String>, authoredSyntax:Bool = false):Array<HxClassDecl> {
+	public static function scanModuleLocalHelperAbstracts(source:String, mainTypeName:Null<String>, authoredSyntax:Bool = false, ?filePath:String,
+			?originalSource:String):Array<HxClassDecl> {
 		final out = new Array<HxClassDecl>();
 		if (source == null || source.length == 0)
 			return out;
@@ -1066,7 +1084,7 @@ class ParserStageScanHelpers {
 				headerTok = scanNextToken(source, headerTok.nextPos);
 			}
 			if (headerTok.text == "{") {
-				final scanned = scanClassBodyForStatics(source, headerTok.nextPos, authoredSyntax);
+				final scanned = scanClassBodyForStatics(source, headerTok.nextPos, authoredSyntax, filePath, originalSource);
 				i = scanned.nextPos;
 				fields = scanned.fields;
 				functions = scanned.functions;
@@ -1562,10 +1580,26 @@ class ParserStageScanHelpers {
 		classes and abstracts. Bodies and source ranges belong to the declaration;
 		later compiler phases decide whether their behavior is supported.
 	**/
-	public static function scanClassBodyForStatics(source:String, start:Int,
-			authoredSyntax:Bool = false):{nextPos:Int, fields:Array<HxFieldDecl>, functions:Array<HxFunctionDecl>} {
+	public static function scanClassBodyForStatics(source:String, start:Int, authoredSyntax:Bool = false, ?filePath:String,
+			?originalSource:String):{nextPos:Int, fields:Array<HxFieldDecl>, functions:Array<HxFunctionDecl>} {
 		final fields = new Array<HxFieldDecl>();
 		final functions = new Array<HxFunctionDecl>();
+		final effectiveFile = filePath == null || filePath.length == 0 ? "?" : filePath;
+		final offsetSource = originalSource != null && originalSource.length == source.length ? originalSource : source;
+		var offsetCursor = new HxSourceOffsetCursor(offsetSource);
+		var offsetCursorHost = 0;
+		function rangeForSpan(spanStart:Int, spanEnd:Int):Null<HxSourceRange> {
+			if (spanStart < 0 || spanEnd < spanStart || spanEnd > offsetSource.length)
+				return null;
+			if (spanStart < offsetCursorHost) {
+				offsetCursor = new HxSourceOffsetCursor(offsetSource);
+				offsetCursorHost = 0;
+			}
+			final min = offsetCursor.advance(spanStart);
+			final max = offsetCursor.advance(spanEnd);
+			offsetCursorHost = spanEnd;
+			return new HxSourceRange(effectiveFile, min, max);
+		}
 
 		var depth = 1; // we start just after `{`
 		var i = start;
@@ -1687,19 +1721,39 @@ class ParserStageScanHelpers {
 			return {hint: parts.join(""), nextPos: j};
 		}
 
-		function scanDefaultValueUntil(startPos:Int):{text:String, nextPos:Int} {
+		function scanDefaultValueUntil(startPos:Int):{
+			text:String,
+			nextPos:Int,
+			start:Int,
+			end:Int
+		} {
 			final parts = new Array<String>();
 			var j = startPos;
+			var spanStart = -1;
+			var spanEnd = -1;
 			var parenDepth = 0;
 			var bracketDepth = 0;
 			var braceDepth = 0;
 			while (true) {
 				final tok = scanNextToken(source, j);
 				if (tok.text.length == 0)
-					return {text: StringTools.trim(parts.join("")), nextPos: j};
+					return {
+						text: StringTools.trim(parts.join("")),
+						nextPos: j,
+						start: spanStart,
+						end: spanEnd
+					};
 				final atTop = parenDepth == 0 && bracketDepth == 0 && braceDepth == 0;
 				if (atTop && (tok.text == "," || tok.text == ")" || tok.text == "{" || tok.text == ";"))
-					return {text: StringTools.trim(parts.join("")), nextPos: j};
+					return {
+						text: StringTools.trim(parts.join("")),
+						nextPos: j,
+						start: spanStart,
+						end: spanEnd
+					};
+				if (spanStart < 0)
+					spanStart = tok.startPos;
+				spanEnd = tok.nextPos;
 				parts.push(tok.text);
 				j = tok.nextPos;
 				switch (tok.text) {
@@ -1770,22 +1824,22 @@ class ParserStageScanHelpers {
 			}
 		}
 
-		function scannedDefaultValueFromText(text:String):HxDefaultValue {
+		function scannedDefaultValueFromText(text:String, ?range:HxSourceRange):HxDefaultValue {
 			final trimmed = StringTools.trim(text == null ? "" : text);
 			if (trimmed.length == 0)
 				return HxDefaultValue.NoDefault;
 			if (trimmed == "null")
 				return HxDefaultValue.Default(HxExpr.ENull);
 			if (trimmed == "true")
-				return HxDefaultValue.Default(HxExpr.EBool(true));
+				return HxDefaultValue.Default(HxExpr.EBool(true, range));
 			if (trimmed == "false")
-				return HxDefaultValue.Default(HxExpr.EBool(false));
+				return HxDefaultValue.Default(HxExpr.EBool(false, range));
 			if ((StringTools.startsWith(trimmed, "\"") && StringTools.endsWith(trimmed, "\""))
 				|| (StringTools.startsWith(trimmed, "'") && StringTools.endsWith(trimmed, "'")))
-				return HxDefaultValue.Default(HxExpr.EString(trimmed.substr(1, trimmed.length - 2)));
+				return HxDefaultValue.Default(HxExpr.EString(trimmed.substr(1, trimmed.length - 2), null, range));
 			final intValue = Std.parseInt(trimmed);
 			if (intValue != null && Std.string(intValue) == trimmed)
-				return HxDefaultValue.Default(HxExpr.EInt(intValue));
+				return HxDefaultValue.Default(HxExpr.EInt(intValue, range));
 			return HxDefaultValue.Default(HxExpr.ENull);
 		}
 
@@ -1957,10 +2011,11 @@ class ParserStageScanHelpers {
 							continue;
 						final accessors = scanFieldPropertyAccessors(source, ft.nextPos);
 						final typeHint = scanFieldTypeHint(source, ft.nextPos);
-						final initText = scanFieldInitializer(source, ft.nextPos);
-						fields.push(new HxFieldDecl(name, fieldVis, wantStatic, typeHint, parseModuleStaticInitExpr(initText), pendingMetadata.copy(),
-							posFromIndex(source, declarationStart), posFromIndex(source, scanFieldDeclarationEnd(source, ft.nextPos)), t.text == "final",
-							accessors.getter, accessors.setter, initText));
+						final initSpan = scanFieldInitializerSpan(source, ft.nextPos);
+						final initRange = rangeForSpan(initSpan.start, initSpan.end);
+						fields.push(new HxFieldDecl(name, fieldVis, wantStatic, typeHint, parseModuleStaticInitExpr(initSpan.text, initRange, effectiveFile),
+							pendingMetadata.copy(), posFromIndex(source, declarationStart), posFromIndex(source, scanFieldDeclarationEnd(source, ft.nextPos)),
+							t.text == "final", accessors.getter, accessors.setter, initSpan.text));
 					}
 
 					sawStatic = false;
@@ -2089,7 +2144,7 @@ class ParserStageScanHelpers {
 							if (defaultTok.text == "=") {
 								final scannedDefault = scanDefaultValueUntil(defaultTok.nextPos);
 								defaultValueText = scannedDefault.text;
-								defaultValue = scannedDefaultValueFromText(defaultValueText);
+								defaultValue = scannedDefaultValueFromText(defaultValueText, rangeForSpan(scannedDefault.start, scannedDefault.end));
 								i = scannedDefault.nextPos;
 							}
 							// Scanned helper declarations share the method parser's rest
@@ -2236,7 +2291,7 @@ class ParserStageScanHelpers {
 		return {getter: getter.text, setter: setter.text};
 	}
 
-	static function scanFieldInitializer(source:String, start:Int):String {
+	static function scanFieldInitializerSpan(source:String, start:Int):{text:String, start:Int, end:Int} {
 		var i = start;
 		var parenDepth = 0;
 		var bracketDepth = 0;
@@ -2263,21 +2318,32 @@ class ParserStageScanHelpers {
 					braceDepth += 1;
 				case "}".code:
 					if (braceDepth == 0)
-						return "";
+						return {text: "", start: -1, end: -1};
 					braceDepth -= 1;
 				case "=".code:
 					if (parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 && equalsAt < 0)
 						equalsAt = i;
 				case ",".code | ";".code:
 					if (parenDepth == 0 && bracketDepth == 0 && braceDepth == 0) {
-						return equalsAt < 0 ? "" : StringTools.trim(source.substring(equalsAt + 1, i));
+						if (equalsAt < 0)
+							return {text: "", start: -1, end: -1};
+						var s = equalsAt + 1;
+						var e = i;
+						while (s < e && isSpaceChar(source.charCodeAt(s)))
+							s += 1;
+						while (e > s && isSpaceChar(source.charCodeAt(e - 1)))
+							e -= 1;
+						return {text: source.substring(s, e), start: s, end: e};
 					}
 				case _:
 			}
 			i += 1;
 		}
-		return "";
+		return {text: "", start: -1, end: -1};
 	}
+
+	static function isSpaceChar(c:Int):Bool
+		return c == 32 || c == 9 || c == 10 || c == 13;
 
 	static function scanFieldDeclarationEnd(source:String, start:Int):Int {
 		var i = start;
@@ -2334,7 +2400,7 @@ class ParserStageScanHelpers {
 		return i;
 	}
 
-	static function parseSimpleInitExpr(raw:String):Null<HxExpr> {
+	static function parseSimpleInitExpr(raw:String, ?range:HxSourceRange):Null<HxExpr> {
 		final text = raw == null ? "" : StringTools.trim(raw);
 		if (text.length == 0)
 			return null;
@@ -2343,19 +2409,19 @@ class ParserStageScanHelpers {
 		if (text == "null")
 			return ENull;
 		if (text == "true")
-			return EBool(true);
+			return EBool(true, range);
 		if (text == "false")
-			return EBool(false);
+			return EBool(false, range);
 		if (text.length >= 2 && StringTools.startsWith(text, "\"") && StringTools.endsWith(text, "\""))
-			return EString(text.substr(1, text.length - 2));
+			return EString(text.substr(1, text.length - 2), null, range);
 		final intRe = ~/^-?[0-9]+$/;
 		if (intRe.match(text))
-			return EInt(Std.parseInt(text));
+			return EInt(Std.parseInt(text), range);
 		return null;
 	}
 
-	static function parseModuleStaticInitExpr(raw:String):Null<HxExpr> {
-		final simple = parseSimpleInitExpr(raw);
+	static function parseModuleStaticInitExpr(raw:String, ?range:HxSourceRange, ?filePath:String):Null<HxExpr> {
+		final simple = parseSimpleInitExpr(raw, range);
 		if (simple != null)
 			return simple;
 		final text = raw == null ? "" : StringTools.trim(raw);
@@ -2364,7 +2430,7 @@ class ParserStageScanHelpers {
 		if (StringTools.startsWith(text, "untyped ") || StringTools.startsWith(text, "if "))
 			return null;
 		try {
-			final expr = HxParser.parseExprText(text);
+			final expr = HxParser.parseExprText(text, filePath);
 			return hasUnsupportedExpr(expr) ? null : expr;
 		} catch (_:HxParseError) {
 			return null;

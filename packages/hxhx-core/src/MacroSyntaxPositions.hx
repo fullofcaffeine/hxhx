@@ -4,23 +4,22 @@ import haxe.macro.Expr.Position;
 	Source positions shared by the export and import of one expression-macro call.
 
 	A macro receives `haxe.macro.Expr` values whose `pos` says where each piece of syntax was
-	written. hxhx's parser records a start offset, line, and column (`HxPos`) on some expression
-	nodes only, and it keeps no end offset on any expression node. This class therefore makes two
-	honest promises and no others:
+	written. During the migration (`docs/00-project/MACRO_SOURCE_POSITIONS_PLAN.md`), syntax nodes
+	carry one of two parser-owned position representations:
 
-	- Export: a node that owns a known `HxPos` gets `{file: <call file>, min: start, max: start}`.
-	  The span is zero-width because the end is not known; it is never widened by guessing.
-	  Callers decide what a node without its own position receives (see `MacroSyntaxExport`).
-	- Import: when the macro returns a position this call exported, the original `HxPos` (with its
-	  line and column) is restored. Any other position, for example one the macro created or one
-	  in another file, cannot be mapped to a line and column without the source text, so the
-	  importer receives `null` and applies its own documented fallback.
-
-	Exact per-node source ranges are owned by `haxe_ocaml-9sj5p.2`.
+	- Exact ranges (`HxSourceRange`): admitted D9 expression nodes (`EBool`, `EString`, `EInt`,
+	  `EFloat`, `EIdent`, `ECall`, `EArrayDecl`) export `{file: range.file, min: range.min,
+	  max: range.max}` via `exportRange`, using original-source Unicode code-point offsets with an
+	  exclusive end.
+	- Start-only positions (`HxPos`): legacy positioned nodes export a zero-width span
+	  `{file: <call file>, min: start, max: start}` via `export`; it is never widened by guessing.
+	- Import: `resolve` keys exported positions by `min + ":" + max` within `file` and restores the
+	  recorded `HxPos`. Any other position returns `null` so the importer applies its documented
+	  fallback.
 **/
 class MacroSyntaxPositions {
 	final file:String;
-	final exported:Map<Int, HxPos>;
+	final exported:Map<String, HxPos>;
 	var first:Null<HxPos>;
 
 	public function new(file:String) {
@@ -34,6 +33,9 @@ class MacroSyntaxPositions {
 	public function getFile():String
 		return file;
 
+	static inline function key(min:Int, max:Int):String
+		return min + ":" + max;
+
 	/** True when the parser recorded where this node starts; `HxPos.unknown()` has line 0. */
 	public static function isKnown(position:Null<HxPos>):Bool
 		return position != null && position.getLine() > 0;
@@ -43,18 +45,32 @@ class MacroSyntaxPositions {
 		if (!isKnown(position))
 			throw "macro syntax export: a source position was requested for syntax whose start is unknown";
 		final index = position.getIndex();
-		if (!exported.exists(index))
-			exported.set(index, position);
+		final spanKey = key(index, index);
+		if (!exported.exists(spanKey))
+			exported.set(spanKey, position);
 		if (first == null)
 			first = position;
 		return {file: file, min: index, max: index};
 	}
 
+	/** Public position for an exact `HxSourceRange` recorded by the parser. Rejects unknown ranges. */
+	public function exportRange(range:Null<HxSourceRange>):Position {
+		if (range == null || range.isUnknown())
+			throw "macro syntax export: a source position was requested for syntax whose range is unknown";
+		final spanKey = key(range.min, range.max);
+		final anchor = new HxPos(range.min, 1, 1);
+		if (!exported.exists(spanKey))
+			exported.set(spanKey, anchor);
+		if (first == null)
+			first = anchor;
+		return {file: range.file, min: range.min, max: range.max};
+	}
+
 	/** The original `HxPos` for a position this call exported, or null for any other position. */
 	public function resolve(position:Null<Position>):Null<HxPos> {
-		if (position == null || position.file != file || position.min != position.max)
+		if (position == null || position.file != file)
 			return null;
-		return exported.get(position.min);
+		return exported.get(key(position.min, position.max));
 	}
 
 	/** The first exported position (the first argument's start), used as the import fallback. */

@@ -200,7 +200,7 @@ class MacroBodyExport {
 		} catch (error:HxParseError) {
 			throw failure("extractor `" + text + "` could not be read: " + error.message);
 		}
-		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), (expression, child) -> splice(expression, child));
+		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), (expression, child) -> splice(expression, child), false, true);
 		return placed(exporter.quotation(parsed, position), position);
 	}
 

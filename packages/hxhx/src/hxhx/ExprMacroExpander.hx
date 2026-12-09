@@ -607,7 +607,7 @@ class ExprMacroExpander {
 			case ENullSafeField(obj, field):
 				final ro = rewriteExpr(obj, rewriter, plainContext, scope, depth, returnHint);
 				ro != obj ? ENullSafeField(ro, field) : e;
-			case ECall(callee, args):
+			case ECall(callee, args, range):
 				switch rewriter(e, context, scope.snapshot()) {
 					case Consume(replacement):
 						replacement == e ? e : rewriteExpr(replacement, rewriter, context, scope, depth + 1, returnHint);
@@ -621,7 +621,7 @@ class ExprMacroExpander {
 								changed = true;
 							arguments.push(rewritten);
 						}
-						final call:HxExpr = changed ? ECall(receiver, arguments) : e;
+						final call:HxExpr = changed ? ECall(receiver, arguments, range) : e;
 						final replacement = afterChildren(call);
 						replacement == call ? call : rewriteExpr(replacement, rewriter, context, scope, depth + 1, returnHint);
 				}
@@ -667,7 +667,7 @@ class ExprMacroExpander {
 					outValues.push(rv);
 				}
 				changed ? EAnon(outNames, outValues) : e;
-			case EArrayDecl(values):
+			case EArrayDecl(values, range):
 				final out = new Array<HxExpr>();
 				var changed = false;
 				for (v in values) {
@@ -676,7 +676,7 @@ class ExprMacroExpander {
 						changed = true;
 					out.push(rv);
 				}
-				changed ? EArrayDecl(out) : e;
+				changed ? EArrayDecl(out, range) : e;
 			case EArrayComprehension(name, iterable, guardExpr, yieldExpr):
 				final ri = rewriteExpr(iterable, rewriter, plainContext, scope, depth, returnHint);
 				final bindingScope = scope.child([name]);

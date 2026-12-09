@@ -381,7 +381,7 @@ class MacroContextHostServices {
 				} catch (error:String) {
 					throw new MacroContextParseError(error);
 				}
-				final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(position.file.length > 0 ? position.file : filePath));
+				final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(position.file.length > 0 ? position.file : filePath), null, false, true);
 				return try {
 					exporter.quotation(parsed, position);
 				} catch (error:String) {

@@ -7,18 +7,19 @@ import haxe.macro.Expr;
 	function kind, grouping, optional markers, and default placement across hosts.
 	It reads source facts only; inferred types cannot create written annotations.
  */
-function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<ComplexType>, ?parseMetadata:Array<String>->Metadata):Null<ExprDef> {
+function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<ComplexType>, ?parseMetadata:Array<String>->Metadata,
+		?parentPosition:Position):Null<ExprDef> {
 	return switch source {
 		case EParenthesized(inner, _): EParenthesis(convert(inner));
 		case EPrivateAccess(inner, _):
 			final child = convert(inner);
-			EMeta({name: ":privateAccess", params: [], pos: child.pos}, child);
+			EMeta({name: ":privateAccess", params: [], pos: parentPosition != null ? parentPosition : child.pos}, child);
 		case HxExpr.EBinop(token, left, right): EBinop(HxMacroBinaryOperator.parse(token), convert(left), convert(right));
 		case ERange(left, right): EBinop(OpInterval, convert(left), convert(right));
 		case HxExpr.EWhile(condition, body, bodyIsBlock, _, kind):
 			final convertedCondition = convert(condition);
 			final convertedBody:Expr = if (bodyIsBlock) {
-				{expr: EBlock([for (entry in body) convert(entry)]), pos: convertedCondition.pos};
+				{expr: EBlock([for (entry in body) convert(entry)]), pos: parentPosition != null ? parentPosition : convertedCondition.pos};
 			} else {
 				if (body.length != 1)
 					throw "source loop without braces requires one body expression";
@@ -36,7 +37,7 @@ function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<
 			]);
 		case ESourceFor(binding, iterable, body, _):
 			final convertedIterable = convert(iterable);
-			final position = convertedIterable.pos;
+			final position = parentPosition != null ? parentPosition : convertedIterable.pos;
 			final iterator:Expr = switch binding {
 				case Value(name):
 					{expr: EBinop(OpIn, {expr: EConst(CIdent(name)), pos: position}, convertedIterable), pos: position};
@@ -89,7 +90,8 @@ function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<
 				args: arguments,
 				ret: writtenResult == null ? null : parseType(writtenResult),
 				expr: convertedBody,
-				params: HxMacroTypeSyntax.parameterDeclarations(facts.getGenerics().getParameters(), convertedBody.pos, parseMetadata)
+				params: HxMacroTypeSyntax.parameterDeclarations(facts.getGenerics().getParameters(),
+					parentPosition != null ? parentPosition : convertedBody.pos, parseMetadata)
 			});
 		case _:
 			null;

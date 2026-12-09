@@ -35,16 +35,18 @@ class ParserStage {
 		if (input == null || input.originalSource == null || input.filteredSource == null)
 			throw "parser requires original and filtered source text";
 		final source = input.filteredSource;
+		final path = input.filePath == null || input.filePath.length == 0 ? "<memory>" : input.filePath;
 		final expectedMainClass = expectedMainClassFromFile(input.filePath);
 		final decl = enrichPureParserDecl(source, expectedMainClass,
-			new HxParser(source, authoredSyntax).parseModule(expectedMainClass, input.originalSource), authoredSyntax);
-		final path = input.filePath == null || input.filePath.length == 0 ? "<memory>" : input.filePath;
+			new HxParser(source, authoredSyntax, path, input.originalSource).parseModule(expectedMainClass, input.originalSource), authoredSyntax, path,
+			input.originalSource);
 		return new ParsedModule(source, decl, path);
 	}
 
-	static function enrichPureParserDecl(source:String, expectedMainClass:Null<String>, parsed:HxModuleDecl, authoredSyntax:Bool = false):HxModuleDecl {
+	static function enrichPureParserDecl(source:String, expectedMainClass:Null<String>, parsed:HxModuleDecl, authoredSyntax:Bool = false, ?filePath:String,
+			?originalSource:String):HxModuleDecl {
 		final enumDecls = ParserStageScanHelpers.scanModuleLocalHelperEnums(source, null, authoredSyntax);
-		final abstractDecls = ParserStageScanHelpers.scanModuleLocalHelperAbstracts(source, null, authoredSyntax);
+		final abstractDecls = ParserStageScanHelpers.scanModuleLocalHelperAbstracts(source, null, authoredSyntax, filePath, originalSource);
 		if ((enumDecls == null || enumDecls.length == 0) && (abstractDecls == null || abstractDecls.length == 0))
 			return parsed;
 
@@ -302,6 +304,6 @@ class ParserStage {
 		compiler process now has exactly one parser.
 	**/
 	public static function cacheConfigurationRevision():String {
-		return "hxhx-parser-schema-v12|frontend=haxe";
+		return "hxhx-parser-schema-v13|frontend=haxe";
 	}
 }

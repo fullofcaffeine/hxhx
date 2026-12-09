@@ -48,6 +48,13 @@ class MacroSyntaxImport {
 		return anchor == null ? HxPos.unknown() : anchor;
 	}
 
+	static function rangeOf(expression:Null<Expr>):Null<HxSourceRange> {
+		if (expression == null || expression.pos == null)
+			return null;
+		final info = expression.pos;
+		return info.file == null ? null : new HxSourceRange(info.file, info.min, info.max);
+	}
+
 	function optional(expression:Null<Expr>):Null<HxExpr>
 		return expression == null ? null : convert(expression, false);
 
@@ -72,7 +79,7 @@ class MacroSyntaxImport {
 			throw failure("an expression has no definition");
 		return switch definition {
 			case EConst(constant):
-				constantOf(constant, false);
+				constantOf(constant, false, rangeOf(expression));
 			case EArray(array, index):
 				EArrayAccess(convert(array, false), convert(index, false));
 			case EBinop(OpInterval, left, right):
@@ -95,9 +102,9 @@ class MacroSyntaxImport {
 				}
 				EAnon(names, fieldValues);
 			case EArrayDecl(entries):
-				EArrayDecl(values(entries));
+				EArrayDecl(values(entries), rangeOf(expression));
 			case ECall(callee, arguments):
-				ECall(convert(callee, false), values(arguments));
+				ECall(convert(callee, false), values(arguments), rangeOf(expression));
 			case ENew(path, arguments):
 				ENew(typePathText(path), values(arguments));
 			case EUnop(op, postFix, inner):
@@ -161,15 +168,15 @@ class MacroSyntaxImport {
 			case ECheckType(inner, type):
 				ECheckType(convert(inner, false), typeText(type));
 			case EMeta(entry, inner) if (entry.name == ":markup"):
-				markup(entry, inner);
+				markup(entry, inner, rangeOf(expression));
 			case EMeta(entry, inner):
 				if (entry.params != null && entry.params.length != 0)
 					throw failure("metadata `@" + entry.name + "` with arguments on an expression is not imported yet");
 				// The parser keeps the written name, colon included (haxe_ocaml-1d2zn).
 				entry.name == ":privateAccess" ? EPrivateAccess(convert(inner, false),
-					position(expression)) : ECall(EIdent("__hxhx_expr_meta"), [EString(entry.name), EString(""), convert(inner, false)]);
+					position(expression)) : ECall(EIdent("__hxhx_expr_meta"), [EString(entry.name), EString(""), convert(inner, false)], rangeOf(expression));
 			case EIs(value, type):
-				HxExpr.EBinop("is", convert(value, false), isOperand(type));
+				HxExpr.EBinop("is", convert(value, false), isOperand(type, rangeOf(expression)));
 		};
 	}
 
@@ -179,19 +186,19 @@ class MacroSyntaxImport {
 		after `is`; a type with arguments is `__hxhx_is_type_arguments` with its compact text.
 		Non-`TPath` complex types are not imported yet and fail closed.
 	**/
-	static function isOperand(type:Null<ComplexType>):HxExpr {
+	function isOperand(type:Null<ComplexType>, ?range:HxSourceRange):HxExpr {
 		if (type == null)
 			throw failure("the `is` operator is missing its type");
 		return switch type {
 			case TPath(path) if (path.params == null || path.params.length == 0):
 				final text = typePathText(path);
 				try {
-					HxParser.parseCompleteExprText(text);
+					HxParser.parseCompleteExprText(text, false, false, positions.getFile());
 				} catch (error:HxParseError) {
 					throw failure("the `is` type `" + text + "` could not be read: " + error.message);
 				}
 			case TPath(_):
-				ECall(EIdent("__hxhx_is_type_arguments"), [EString(typeText(type))]);
+				ECall(EIdent("__hxhx_is_type_arguments"), [EString(typeText(type))], range);
 			case _:
 				throw failure("the type of an `is` operator must be a type path");
 		};
@@ -703,12 +710,16 @@ class MacroSyntaxImport {
 		name keeps its colon (`HxParser.parseMarkupLiteral`); this is that exact form, so a literal a
 		macro returns unchanged types as the written one.
 	**/
-	function markup(entry:MetadataEntry, inner:Expr):HxExpr {
+	function markup(entry:MetadataEntry, inner:Expr, ?range:HxSourceRange):HxExpr {
 		if (entry.params != null && entry.params.length != 0)
 			throw failure("`@:markup` with arguments is not imported yet; the parser gives a markup literal none");
 		return switch inner == null ? null : inner.expr {
 			case EConst(CString(text, kind)):
-				ECall(EIdent("__hxhx_expr_meta"), [EString(":markup"), EString(""), constantOf(CString(text, kind), false)]);
+				ECall(EIdent("__hxhx_expr_meta"), [
+					EString(":markup"),
+					EString(""),
+					constantOf(CString(text, kind), false, rangeOf(inner))
+				], range);
 			case _:
 				throw failure("`@:markup` on an expression that is not a string is not imported yet");
 		};
@@ -719,7 +730,7 @@ class MacroSyntaxImport {
 		if (owner == null || owner.expr == null)
 			throw failure("a field access has no owner");
 		return switch owner.expr {
-			case EConst(constant): constantOf(constant, true);
+			case EConst(constant): constantOf(constant, true, rangeOf(owner));
 			case _: convert(owner, false);
 		};
 	}
@@ -731,7 +742,7 @@ class MacroSyntaxImport {
 		imports as `EFloat`. A hex literal keeps its 32-bit bits, and a wider
 		one is rejected as upstream rejects it.
 	**/
-	static function integerConstant(written:String):HxExpr {
+	static function integerConstant(written:String, ?range:HxSourceRange):HxExpr {
 		final text = StringTools.replace(written, "_", "");
 		final negative = StringTools.startsWith(text, "-");
 		final magnitude = negative ? text.substr(1) : text;
@@ -741,47 +752,47 @@ class MacroSyntaxImport {
 				throw failure("integer literal `" + written + "` is an invalid hexadecimal integer");
 			// Negate within 32 bits: `-0x80000000` stays the minimum Int (a native host
 			// with wider integers must not produce 2147483648).
-			return EInt(negative && value != -2147483647 - 1 ? -value : value);
+			return EInt(negative && value != -2147483647 - 1 ? -value : value, range);
 		}
 		if (negative && magnitude == "2147483648")
-			return EInt(-2147483647 - 1);
+			return EInt(-2147483647 - 1, range);
 		final value = HxIntegerLiteral.decimal(magnitude);
 		if (value != null)
-			return EInt(negative ? -value : value);
+			return EInt(negative ? -value : value, range);
 		if (!HxIntegerLiteral.isDecimalDigits(magnitude))
 			throw failure("integer literal `" + written + "` is not a valid Int");
 		final number = Std.parseFloat(magnitude);
-		return EFloat(negative ? -number : number);
+		return EFloat(negative ? -number : number, range);
 	}
 
 	/** Match the parser: `true`, `false`, `null`, `this`, `super` are literals; `Upper` names alone are enum values. */
-	static function constantOf(constant:Constant, fieldOwner:Bool):HxExpr {
+	static function constantOf(constant:Constant, fieldOwner:Bool, ?range:HxSourceRange):HxExpr {
 		return switch constant {
 			case CInt(text, suffix):
 				if (suffix != null)
 					throw failure("integer literal suffix `" + suffix + "` is not imported yet");
-				integerConstant(text);
+				integerConstant(text, range);
 			case CFloat(text, suffix):
 				if (suffix != null)
 					throw failure("float literal suffix `" + suffix + "` is not imported yet");
 				final value = Std.parseFloat(text);
 				if (Math.isNaN(value))
 					throw failure("float literal `" + text + "` is not a valid Float");
-				EFloat(value);
+				EFloat(value, range);
 			case CString(text, kind):
 				if (kind == SingleQuotes && text.indexOf("$") >= 0)
 					throw failure("single-quoted strings with interpolation are not imported yet");
-				EString(text);
+				EString(text, null, range);
 			case CRegexp(pattern, options):
-				ENew("EReg", [EString(pattern), EString(options)]);
+				ENew("EReg", [EString(pattern, null, range), EString(options, null, range)]);
 			case CIdent(name):
 				switch name {
 					case "null": ENull;
-					case "true": EBool(true);
-					case "false": EBool(false);
+					case "true": EBool(true, range);
+					case "false": EBool(false, range);
 					case "this": EThis;
 					case "super": ESuper;
-					case _: !fieldOwner && isEnumValueName(identifier(name)) ? EEnumValue(name) : EIdent(name);
+					case _: !fieldOwner && isEnumValueName(identifier(name)) ? EEnumValue(name) : EIdent(name, range);
 				}
 		};
 	}
@@ -895,7 +906,7 @@ class MacroSyntaxImport {
 				return ESourceFor(KeyValue(loopName(key), loopName(value)), convert(iterable, false), convert(body, false), position(expression));
 			case _:
 		}
-		return ECall(EIdent("__hxhx_for_expression"), [convert(iterator, false), convert(body, false)]);
+		return ECall(EIdent("__hxhx_for_expression"), [convert(iterator, false), convert(body, false)], rangeOf(expression));
 	}
 
 	static function isLoopName(binding:Null<Expr>):Bool {

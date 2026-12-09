@@ -26,7 +26,7 @@ class MacroPatternLowering {
 	/** The pattern of `case macro <quoted>:`; `wrappers` are the quote's modifiers (`untyped`). */
 	public static function pattern(quoted:HxExpr, wrappers:Array<String>):HxSwitchPattern {
 		final root:haxe.macro.Expr.Position = {file: "", min: 0, max: 0};
-		final construction = MacroReificationLowering.exportQuotation(quoted, wrappers, new MacroSyntaxPositions("<macro pattern>"), root);
+		final construction = MacroReificationLowering.exportQuotation(quoted, wrappers, new MacroSyntaxPositions("<macro pattern>"), root, true);
 		return switch construction {
 			case ECheckType(inner, _): of(inner);
 			case other: of(other);
