@@ -1,14 +1,11 @@
 import haxe.macro.Expr;
 import hxhx.CompilationRequestContext;
 import hxhx.Stage3Compiler;
-import hxhx.macro.MacroContextHostServices;
-import hxhx.macro.MacroState;
-import hxhxmacrohost.MacroTypeWire;
 import sys.FileSystem;
 import sys.io.File;
 
 /**
-	Comprehensive Stage3 OCaml, `MacroTypeWire`, and `CallableProgram` verification for function-typed
+	Comprehensive Stage3 OCaml and `CallableProgram` verification for function-typed
 	enum payloads (`TLazy` shape and general callable enum constructors/patterns).
 
 	Covers:
@@ -27,7 +24,7 @@ import sys.io.File;
 	- `Stage3OcamlCallableSelection` isolation when enum function payloads exist separately vs
 	  rejecting factories/consumers wired into function-typed enum payloads.
 	- Fail-closed diagnostics for rest-parameter and `?Bool` function payloads, `haxe.Constraints.Function`,
-	  `Stage3OcamlEnums.call` ownership checks, and `MacroTypeWire` `TLazy` forcing/cycle/depth guards.
+	  and `Stage3OcamlEnums.call` ownership checks.
 **/
 class M14Stage3EnumFunctionPayloadTest {
 	static function main():Void {
@@ -38,7 +35,6 @@ class M14Stage3EnumFunctionPayloadTest {
 			verifyCallableSelectionAndProgram(root);
 			verifyOwnershipControls(root);
 			verifyNegatives(root);
-			verifyMacroTypeWireLazy(root);
 		} catch (error:haxe.Exception) {
 			deleteRecursive(root);
 			throw error;
@@ -304,65 +300,6 @@ class M14Stage3EnumFunctionPayloadTest {
 				+ ">, got:\n"
 				+ built.output);
 		}
-	}
-
-	static function verifyMacroTypeWireLazy(root:String):Void {
-		final wireDir = root + "/macro_wire";
-		FileSystem.createDirectory(wireDir);
-		final mainPath = wireDir + "/Main.hx";
-		final source = [
-			"class Main {",
-			"\tpublic static var n:Int = 1;",
-			"\tpublic static var s:String = \"x\";",
-			"}"
-		].join("\n");
-		File.saveContent(mainPath, source);
-		final typer = M14MacroContextTypeTest.typerAt(mainPath);
-		MacroState.reset();
-		final services = MacroContextHostServices.forCall(mainPath, null, typer);
-		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
-
-		final intType = wire.typeof(macro Main.n);
-		final strType = wire.typeof(macro Main.s);
-		final lazyInt:haxe.macro.Type = TLazy(() -> intType);
-		final nestedLazyStr:haxe.macro.Type = TLazy(() -> TLazy(() -> strType));
-		require(wire.toString(lazyInt) == "Int", "MacroTypeWire must force TLazy(() -> Int)");
-		require(wire.toString(nestedLazyStr) == "String", "MacroTypeWire must force nested TLazy");
-
-		// A shared TLazy node in two non-cyclic DAG positions must succeed cleanly.
-		final namedDag:haxe.macro.Type = TFun([{name: "a", opt: false, t: lazyInt}], lazyInt);
-		require(wire.toString(namedDag) == "(a : Int) -> Int", "MacroTypeWire must allow non-cyclic named DAG TLazy reuse: " + wire.toString(namedDag));
-		final unnamedDag:haxe.macro.Type = TFun([{name: "", opt: false, t: lazyInt}], lazyInt);
-		require(wire.toString(unnamedDag) == "Int -> Int", "MacroTypeWire must allow non-cyclic DAG TLazy reuse: " + wire.toString(unnamedDag));
-
-		// Error guards: null thunk, resolved null, direct cycle, and exceeded nesting depth.
-		requireThrown(() -> wire.toString(TLazy(null)), "TLazy thunk cannot be null", "null thunk");
-		requireThrown(() -> wire.toString(TLazy(() -> null)), "TLazy thunk returned null", "null result");
-		var cyclic:Null<haxe.macro.Type> = null;
-		cyclic = TLazy(() -> cyclic);
-		requireThrown(() -> wire.toString(cyclic), "cyclic plugin-local TLazy", "cyclic thunk");
-
-		var deep:haxe.macro.Type = intType;
-		for (_ in 0...70) {
-			final next = deep;
-			deep = TLazy(() -> next);
-		}
-		requireThrown(() -> wire.toString(deep), "TLazy nesting exceeds depth limit", "deep TLazy chain");
-	}
-
-	static function requireThrown(run:Void->Void, expectedFragment:String, label:String):Void {
-		var message:Null<String> = null;
-		try {
-			run();
-		} catch (error:String) {
-			message = error;
-		}
-		require(message != null && message.indexOf(expectedFragment) >= 0,
-			label
-			+ ": expected exception containing <"
-			+ expectedFragment
-			+ ">, got: "
-			+ message);
 	}
 
 	static function macroTypeProbeSource():String {

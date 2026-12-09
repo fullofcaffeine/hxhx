@@ -24,8 +24,8 @@ enum Message {
 	  The plugin build puts this class's classpath (`packages/hxhx-core/macro_plugin_std`) before
 	  the standard library, so project macros compile against it instead.
 	- Types (`typeof`, `typeExpr`, `follow`) are the compiler's: the plugin holds `haxe.macro.Type` values whose
-	  `Ref`s are compiler handles (`hxhxmacrohost.MacroTypeWire`). The compiler never sends an
-	  unforced `TLazy`, and plugin-local `TLazy` thunks sent back are forced cleanly across the wire.
+	  `Ref`s are compiler handles (`hxhxmacrohost.MacroTypeWire`). The Stage3 emitter cannot build
+	  `TLazy`, and no plugin needs to: the compiler never sends one.
 
 	What (Context PRs 1 to 4 + pure-Haxe makeExpr)
 	- Local: `makePosition` and `getPosInfos` build and read the `{file, min, max}` record that

@@ -25,11 +25,11 @@ import haxe.macro.Type;
 	- `getClass(t)` / `getEnum(t)`: extracts the referenced `ClassType` / `EnumType`, or throws
 	  upstream's `"Class instance expected"` / `"Enum instance expected"` message.
 	- `applyTypeParameters(t, typeParameters, concreteTypes)`: recursively substitutes occurrences
-	  of `typeParameters` in `t` with `concreteTypes` using upstream Haxe 4.3.7 semantics,
-	  including forcing `TLazy` thunks with null and cycle protection.
+	  of `typeParameters` in `t` with `concreteTypes` using upstream Haxe 4.3.7 semantics, without
+	  binding or constructing `TLazy` so Stage3 OCaml plugins compile cleanly.
 	- `map(t, f)`: pure-Haxe shallow subtype mapper matching upstream Haxe 4.3.7 across `TMono`,
-	  `TEnum`, `TInst`, `TType`, `TAbstract`, `TFun`, `TDynamic`, `TAnonymous`, and `TLazy`
-	  (forcing `TLazy(ft)` once and passing the resolved type to `f`).
+	  `TEnum`, `TInst`, `TType`, `TAbstract`, `TFun`, `TDynamic`, and `TAnonymous`, while keeping
+	  `TLazy(_)` as a wildcard no-op to honor the Stage3 OCaml enum-plan gate (`haxe_ocaml-fmiag`).
 **/
 class TypeTools {
 	/** Format `t` using the compiler's type printer (`type.toString` host request). */
@@ -89,8 +89,11 @@ class TypeTools {
 		- Returns `t` unchanged when `typeParameters.length == 0` or `t == null`.
 		- Performs simultaneous substitution across `TMono`, `TEnum`, `TInst`, `TType`, `TFun`,
 		  `TAnonymous`, `TDynamic`, `TLazy`, and `TAbstract`.
-		- Bound `TMono` and `TLazy` values are unwrapped and substituted (matching upstream);
-		  unbound `TMono` values and null/cyclic `TLazy` thunks stay unchanged.
+		- Bound `TMono` values are unwrapped and substituted (matching upstream); unbound `TMono`
+		  values stay unchanged.
+		- `TLazy(_)` is matched with a wildcard and returned unchanged because the Stage3 OCaml
+		  enum representation forbids binding or constructing `TLazy`'s function payload, and the
+		  compiler forces lazy types before sending them to plugins.
 	**/
 	public static function applyTypeParameters(t:Type, typeParameters:Array<TypeParameter>, concreteTypes:Array<Type>):Type {
 		if (typeParameters.length != concreteTypes.length) {
@@ -109,8 +112,9 @@ class TypeTools {
 		- Macro code passes a plugin-side closure `f:Type->Type` (for example calling `Context.getType`
 		  while rewriting anonymous fields), so mapping must execute inside the plugin rather than
 		  through an interpreter `Context.load("map_anon_ref", 2)` call.
-		- `TLazy(ft)`: forces `ft()` once and applies `f` to the resolved type, matching upstream
-		  Haxe 4.3.7 (`std/haxe/macro/TypeTools.map`).
+		- Upstream `std/haxe/macro/TypeTools.map` also binds `case TLazy(ft): ft()`. Native Stage3
+		  OCaml plugins forbid binding or constructing `TLazy`'s function payload (`haxe_ocaml-fmiag`),
+		  and the compiler forces lazy types before sending them over `MacroTypeWire`.
 
 		Behavior and invariants
 		- Returns `null` when `t == null`.
@@ -125,7 +129,7 @@ class TypeTools {
 		  preserving `status` and copying every `ClassField` with `type: f(field.type)` so compiler
 		  refs are never mutated. Acyclic plugin-constructed `TAnonymous` values also round-trip back
 		  over `MacroTypeWire` via inline `TAnonymousInline` encoding.
-		- `TLazy(ft)`: forces `ft()` and returns `f(ft())` (`null` if `ft()` resolves to `null`).
+		- `TLazy(_)`: wildcard no-op returning `t` unchanged without binding `TLazy`.
 	**/
 	public static function map(t:Type, f:Type->Type):Type {
 		if (t == null)
@@ -196,11 +200,8 @@ class TypeTools {
 					final mapped = f(inner);
 					mapped == inner ? t : TDynamic(mapped);
 				}
-			case TLazy(ft):
-				if (ft == null)
-					throw "Invalid null TLazy resolver";
-				final resolved = ft();
-				resolved == null ? null : f(resolved);
+			case TLazy(_):
+				t;
 		};
 	}
 
@@ -241,22 +242,18 @@ class TypeTools {
 	  that did not already match by physical `Ref` identity.
 	- Saves and restores `didChange` around every compound node so unchanged subtrees (in particular
 	  unchanged `TAnonymous` records) retain their original compiler-issued `Ref` handles.
-	- Tracks active `TMono`, `TLazy`, and `TAnonymous` entries to terminate cleanly on cyclic type
-	  graphs, tying back substituted `TAnonymous` cycles through `AnonTieSlot`.
+	- Tracks active `TMono` and `TAnonymous` refs to terminate cleanly on cyclic type graphs, tying
+	  back substituted `TAnonymous` cycles through `AnonTieSlot`.
 	- Uses statement `switch` with per-variant helpers to keep Stage3 OCaml emission small and fast.
 **/
 private class TypeParameterSubstitution {
-	static inline final MAX_LAZY_DEPTH = 64;
-
 	final paramRefs:Array<Ref<ClassType>>;
 	final paramConcretes:Array<Type>;
 	final paramClasses:Array<ClassType>;
 	final activeMonoRefs:Array<Ref<Null<Type>>>;
-	final activeLazy:Array<Void->Type>;
 	final activeAnonRefs:Array<Ref<AnonType>>;
 	final activeAnonPlaceholders:Array<Type>;
 	var classesLoaded:Bool = false;
-	var lazyDepth:Int = 0;
 	var didChange:Bool = false;
 
 	public function new(typeParameters:Array<TypeParameter>, concreteTypes:Array<Type>) {
@@ -264,7 +261,6 @@ private class TypeParameterSubstitution {
 		paramConcretes = [];
 		paramClasses = [];
 		activeMonoRefs = [];
-		activeLazy = [];
 		activeAnonRefs = [];
 		activeAnonPlaceholders = [];
 		for (index in 0...typeParameters.length) {
@@ -300,34 +296,9 @@ private class TypeParameterSubstitution {
 				return applyAnonymous(t, an);
 			case TDynamic(inner):
 				return applyDynamic(t, inner);
-			case TLazy(ft):
-				return applyLazy(t, ft);
+			case TLazy(_):
+				return t;
 		}
-	}
-
-	function applyLazy(original:Type, ft:Void->Type):Type {
-		if (ft == null || hasLazy(ft) || lazyDepth >= MAX_LAZY_DEPTH)
-			return original;
-		activeLazy.push(ft);
-		lazyDepth++;
-		final resolved = ft();
-		if (resolved == null) {
-			lazyDepth--;
-			activeLazy.pop();
-			return original;
-		}
-		didChange = true;
-		final mapped = apply(resolved);
-		lazyDepth--;
-		activeLazy.pop();
-		return mapped;
-	}
-
-	function hasLazy(candidate:Void->Type):Bool {
-		for (seen in activeLazy)
-			if (seen == candidate)
-				return true;
-		return false;
 	}
 
 	function applyMono(original:Type, tm:Ref<Null<Type>>):Type {

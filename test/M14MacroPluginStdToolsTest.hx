@@ -11,9 +11,9 @@ import sys.io.Process;
 	   - `PositionTools` (`make`, `getInfos`, `here`, `toLocation` explicit error)
 	   - `TypedExprTools` (`with`, `iter`, `map`, `mapWithType`, `toString` explicit error)
 	   - `ComplexTypeTools` (`toString`, `toType` null + `Context.resolveType` delegation)
-	   - `TypeTools.map` and `TypeTools.applyTypeParameters` across all `haxe.macro.Type`
-		 constructors (including `TAnonymous` non-mutation, unchanged-identity preservation, `TMono`,
-		 `TFun`, `TDynamic`, and shallow/cycle-guarded `TLazy(ft)` forcing)
+	   - `TypeTools.map` across all `haxe.macro.Type` constructors (including `TAnonymous`
+		 non-mutation, unchanged-identity preservation, `TMono`, `TFun`, `TDynamic`, and `TLazy(_)`
+		 wildcard safety)
 	   - `Context.makeExpr` for `null`, `Bool`, positive/negative `Int` (including `Int32` min),
 		 positive/negative `Float` (including `0.0`, `1.0`, `NaN`, `±Infinity`), `String`, nested
 		 `Array`, `TObject` anonymous objects (sorted fields + `Quoted`/`Unquoted` `QuoteStatus`),
@@ -25,7 +25,7 @@ import sys.io.Process;
 	   `ExprTools`, and `Printer` compile cleanly against the real
 	   `packages/hxhx-core/macro_plugin_std` (including real `Context.hx`).
 	4. hxhx `MacroCompilationContext` (`macro=1`, `eval=1`) preprocessing + parsing check and
-	   governance invariant checks (`TLazy(ft)` forcing, zero `Context.load` / `Context.sExpr`).
+	   governance invariant checks (`TLazy(_)` wildcard only, zero `Context.load` / `Context.sExpr`).
 **/
 class M14MacroPluginStdToolsTest {
 	static function main():Void {
@@ -297,11 +297,12 @@ class M14MacroPluginStdToolsTest {
 		}
 	}
 
-	/** Verify governance boundaries (`TLazy(ft)` forcing, zero `Context.load`, zero `Context.sExpr`). */
+	/** Verify governance boundaries (`TLazy` wildcard, zero `Context.load`, zero `Context.sExpr`). */
 	static function checkGovernanceInvariants():Void {
 		final typeToolsCode = stripComments(File.getContent("packages/hxhx-core/macro_plugin_std/haxe/macro/TypeTools.hx"));
-		require(typeToolsCode.indexOf("case TLazy(ft):") >= 0, "TypeTools.hx must handle `case TLazy(ft):` forcing");
-		require(typeToolsCode.indexOf("TLazy(_)") < 0, "TypeTools.hx must not leave an unforced `TLazy(_)` wildcard");
+		require(typeToolsCode.indexOf("case TLazy(_):") >= 0, "TypeTools.hx must match `case TLazy(_):` wildcard");
+		final lazyBinderPattern = ~/TLazy\s*\(\s*[^_\s)]/;
+		require(!lazyBinderPattern.match(typeToolsCode), "TypeTools.hx must never bind or construct TLazy(f) (`haxe_ocaml-fmiag`)");
 
 		for (relPath in [
 			"packages/hxhx-core/macro_plugin_std/haxe/macro/PositionTools.hx",
@@ -537,21 +538,8 @@ class M14MacroPluginStdToolsTest {
 			"\t\t\t\trequire(origAnonRef.get().fields[0].type == tInt, \"TAnonymous non-mutation\");",
 			"\t\t\tcase _: throw \"TAnonymous\";",
 			"\t\t}",
-			"\t\tvar lazyCalls = 0;",
-			"\t\tfinal lazyType:Type = TLazy(() -> { lazyCalls++; return tInt; });",
-			"\t\trequire(TypeTools.map(lazyType, item -> item == tInt ? tFloat : item) == tFloat && lazyCalls == 1, \"TypeTools.map forces TLazy once\");",
-			"\t\tfinal shallowNestedLazy:Type = TLazy(() -> lazyType);",
-			"\t\tvar visitedLazyTag = false;",
-			"\t\tfinal mappedShallow = TypeTools.map(shallowNestedLazy, inner -> { visitedLazyTag = switch inner { case TLazy(_): true; case _: false; }; return tStr; });",
-			"\t\trequire(mappedShallow == tStr && visitedLazyTag && lazyCalls == 1, \"TypeTools.map passes resolved inner TLazy shallowly\");",
-			"\t\trequire(TypeTools.map(TLazy(() -> null), _ -> throw \"resolved null\") == null, \"TypeTools.map TLazy(() -> null)\");",
-			"\t\trequire(expectThrown(() -> TypeTools.map(TLazy(null), item -> item)).indexOf(\"Invalid null TLazy\") >= 0, \"TypeTools.map TLazy(null)\");",
-			"\t\tfinal tp:TypeParameter = {name: \"T\", t: fakeClass(\"T\"), defaultType: null};",
-			"\t\tfinal substitutedLazy = TypeTools.applyTypeParameters(TLazy(() -> tp.t), [tp], [tStr]);",
-			"\t\trequire(substitutedLazy == tStr, \"TypeTools.applyTypeParameters unwraps TLazy\");",
-			"\t\tvar cyclicLazy:Type = null;",
-			"\t\tcyclicLazy = TLazy(() -> cyclicLazy);",
-			"\t\trequire(TypeTools.applyTypeParameters(cyclicLazy, [tp], [tStr]) == cyclicLazy, \"TypeTools.applyTypeParameters guards cyclic TLazy\");",
+			"\t\tfinal lazyType:Type = TLazy(() -> throw \"TLazy must not be forced\");",
+			"\t\trequire(TypeTools.map(lazyType, _ -> throw \"TLazy\") == lazyType, \"TLazy wildcard safety\");",
 			"\t}",
 			"\tstatic function checkContextMakeExpr():Void {",
 			"\t\tfinal pos = PositionTools.make({min: 7, max: 19, file: \"make_expr.hx\"});",
