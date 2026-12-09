@@ -66,14 +66,14 @@ class Stage3ProjectMacroPlugins {
 
 	public static function expand(resolved:Array<ResolvedModule>, setup:Stage3ExprMacroPassSetup, session:Null<MacroRuntimeSession>, allowlist:Array<String>,
 			openLoader:TyperIndex->ModuleLoader, unavailableReason:Null<String>, inputs:Stage3ProjectMacroPluginInputs, output:CompilationRequestOutput,
-			?rerunCheckpoint:Stage3ProjectMacroRerunCheckpoint):Stage3ExprMacroPassResult {
+			?rerunCheckpoint:Stage3ProjectMacroRerunCheckpoint, isMacroCompilation:Bool = false):Stage3ExprMacroPassResult {
 		if (session == null)
 			return Stage3ExprMacroPass.expand(resolved, setup, session, allowlist, openLoader);
 		var index = setup.index;
 		final dispatch = new ProjectMacroCallDispatch(session, unavailableReason, declaration -> {
 			final owner = index.getRegisteredModule(declaration.getModulePath());
 			return owner != null && isStandardLibraryFile(ResolvedModule.getFilePath(owner), inputs.standardRoot);
-		});
+		}, isMacroCompilation);
 		final first = Stage3ExprMacroPass.expand(resolved, setup, dispatch.session(), allowlist, openLoader);
 		index = first.index;
 		if (dispatch.recorded.length == 0)
@@ -92,6 +92,7 @@ class Stage3ProjectMacroPlugins {
 			dispatch.finishRecording(failure, failure == null ? declarations : []);
 			final roundSetup:Stage3ExprMacroPassSetup = round == 1 ? {index: first.index, loader: first.loader} : freshSetup(first, openLoader,
 				initialTypeNotFoundAttempts);
+			index = roundSetup.index;
 			final second = Stage3ExprMacroPass.expand(first.modules, roundSetup, dispatch.session(), allowlist, openLoader);
 			if (failure != null || dispatch.missing.length == 0) {
 				output.stdoutLine("macro_plugin_rounds=" + round);
@@ -228,10 +229,14 @@ class Stage3ProjectMacroPlugins {
 		Standard-library macros (`isStandardLibraryFile`, judged by the declaration's owner file under
 		`standardRoot`) keep the call-site contract and the target lowering.
 	**/
+	static function isMacroInMacroReason(reason:Null<String>):Bool
+		return reason != null && StringTools.startsWith(reason, "macro-in-macro:");
+
 	public static function unexecutedError(unexecuted:Array<hxhx.ExprMacroExpander.ExprMacroUnexecutedCall>, standardRoot:String):Null<String> {
 		final lines = [
 			for (entry in unexecuted)
-				if (!isUnexecutedOptOut(entry) && !isStandardLibraryFile(entry.ownerFilePath, standardRoot)) entry.filePath
+				if (!isUnexecutedOptOut(entry)
+					&& (isMacroInMacroReason(entry.reason) || !isStandardLibraryFile(entry.ownerFilePath, standardRoot))) entry.filePath
 					+ ": expression macro "
 					+ entry.declaration
 					+ " was not executed: "
@@ -356,13 +361,16 @@ private class ProjectMacroCallDispatch {
 	final target:MacroRuntimeSession;
 	final unavailableReason:Null<String>;
 	final isStandardLibraryDeclaration:TyDeclarationInfo->Bool;
+	final isMacroCompilation:Bool;
 	var recording = true;
 	var failure:Null<String> = null;
 
-	public function new(target:MacroRuntimeSession, unavailableReason:Null<String>, isStandardLibraryDeclaration:TyDeclarationInfo->Bool) {
+	public function new(target:MacroRuntimeSession, unavailableReason:Null<String>, isStandardLibraryDeclaration:TyDeclarationInfo->Bool,
+			isMacroCompilation:Bool) {
 		this.target = target;
 		this.unavailableReason = unavailableReason;
 		this.isStandardLibraryDeclaration = isStandardLibraryDeclaration;
+		this.isMacroCompilation = isMacroCompilation;
 	}
 
 	public function finishRecording(failure:Null<String>, provided:Array<String>):Void {
@@ -389,10 +397,14 @@ private class ProjectMacroCallDispatch {
 	function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult {
 		final declaration = request.getDeclaration();
 		final key = declaration.getOwner().getCanonicalName() + "." + declaration.getSignature().getName();
-		if (isStandardLibraryDeclaration(declaration))
+		if (isStandardLibraryDeclaration(declaration)) {
+			final stdlibResult = hxhx.macro.StdlibExprMacros.tryExpand(key, request, isMacroCompilation);
+			if (stdlibResult != null)
+				return stdlibResult;
 			return Unavailable("standard-library macro `"
 				+ key
 				+ "` is not a project macro; ordinary typing checks the call and the target backend lowers it");
+		}
 		final source = declaration.getSourceDeclaration();
 		final unsupported = source == null ? "project macro declaration `" + key +
 			"` has no source declaration" : backend.ocaml.Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape(key, source);

@@ -135,6 +135,78 @@ class M14Stage3ExprMacroPassDriverTest {
 		require(chain.stdout.indexOf("MacroChain.inner: macro-in-macro") >= 0,
 			"a macro-to-macro call was not reported as macro-in-macro:\n" + chain.stdout + chain.stderr);
 
+		// Calling `haxe.macro.Compiler.getDefine` inside a macro compilation must ALSO fail as
+		// macro-in-macro (never exempted just because Compiler.hx lives under stdlib).
+		final chainGetDefine = compile("MacroChainGetDefine", "--hxhx-macro-classpath", root + "/chain");
+		require(chainGetDefine.code != 0
+			&& chainGetDefine.stdout.indexOf("expression macro haxe.macro.Compiler.getDefine was not executed: macro-in-macro:") >= 0,
+			"macro-in-macro Compiler.getDefine was exempted or succeeded:\n"
+			+ chainGetDefine.stdout
+			+ chainGetDefine.stderr);
+
+		// Compiler-evaluated stdlib expression macro: `haxe.macro.Compiler.getDefine` expands
+		// compiler-side without building a plugin, across aliased/qualified/dashed/dotted/init
+		// defines, while local shadowing stays ordinary and utest-shaped EReg patterns type cleanly.
+		final getDefine = compile("CompilerGetDefine", null, null, [
+			"-D",
+			"BARE_FLAG",
+			"-D",
+			"EMPTY_FLAG=",
+			"-D",
+			"VAL_FLAG=hello",
+			"-D",
+			"my-flag=dashed",
+			"-D",
+			"a-b.c-d=dotted",
+			"-D",
+			"UTEST_PATTERN=^ok",
+			"--macro",
+			"BuiltinMacros.smoke()"
+		]);
+		require(getDefine.code == 0
+			&& getDefine.stdout.indexOf("was not executed") < 0
+			&& getDefine.stdout.indexOf("expr_macro_unexecuted") < 0
+			&& getDefine.stdout.indexOf("project_macro_plugin=") < 0
+			&& getDefine.stdout.indexOf("recorded for the project macro plugin") < 0
+			&& getDefine.stdout.indexOf("expr_macros_expanded=10\n") >= 0,
+			"Compiler.getDefine did not expand cleanly without plugins:\n"
+			+ getDefine.stdout
+			+ getDefine.stderr);
+
+		final directGetDefine = compile("CompilerGetDefineDirectImport", null, null, ["-D", "VAL_FLAG=hello"]);
+		require(directGetDefine.code == 0
+			&& directGetDefine.stdout.indexOf("expr_macros_expanded=1\n") >= 0
+			&& directGetDefine.stdout.indexOf("was not executed") < 0,
+			"imported Compiler.getDefine did not expand cleanly:\n"
+			+ directGetDefine.stdout
+			+ directGetDefine.stderr);
+
+		// Negative diagnostics for `Compiler.getDefine` match upstream Haxe 4.3.7 error messages.
+		for (entry in [
+			{main: "CompilerGetDefineNonConstant", lines: ["haxe.macro.Expr should be String", "... For function argument 'key'"]},
+			{main: "CompilerGetDefineConcat", lines: ["haxe.macro.Expr should be String", "... For function argument 'key'"]},
+			{main: "CompilerGetDefineWrongConstant", lines: ["Int should be String", "... For function argument 'key'"]},
+			{main: "CompilerGetDefineTooFew", lines: ["Not enough arguments, expected key:String"]},
+			{main: "CompilerGetDefineTooMany", lines: ["Too many arguments"]},
+			{main: "CompilerGetDefineNull", lines: ["Uncaught exception Null Access"]},
+			{main: "CompilerGetDefineParenNull", lines: ["Uncaught exception Null Access"]}
+		]) {
+			final result = compile(entry.main);
+			final output = result.stdout + result.stderr;
+			require(result.code != 0 && output.indexOf("was not executed") < 0,
+				entry.main + " did not fail directly at Compiler.getDefine arguments:\n" + output);
+			for (line in entry.lines)
+				require(output.indexOf(line) >= 0, entry.main + " did not report `" + line + "`:\n" + output);
+		}
+
+		// User class shadowing `haxe.macro.Compiler` is never hijacked as a stdlib macro.
+		final shadowedCompiler = compile("ShadowedCompilerMain", "-cp", root + "/shadow_compiler");
+		require(shadowedCompiler.code != 0
+			&& shadowedCompiler.stdout.indexOf("expression macro haxe.macro.Compiler.getDefine was not executed: the compilation server does not load project macro plugins yet") >= 0,
+			"user-shadowed haxe.macro.Compiler was treated as stdlib:\n"
+			+ shadowedCompiler.stdout
+			+ shadowedCompiler.stderr);
+
 		// A compile with no project macros still runs the pass (the built-in date macros are always
 		// allowlisted) and walks standard-library switch scopes it cannot prove. That coverage count is a
 		// trace diagnostic: ordinary output must not change, and HXHX_TRACE_EXPR_MACROS=1 still shows it.

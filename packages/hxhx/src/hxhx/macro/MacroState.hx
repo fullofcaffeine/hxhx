@@ -448,10 +448,29 @@ class MacroState {
 			target.push(value);
 	}
 
+	/**
+		Normalize a compiler define name using upstream Haxe's `-` to `_` conversion while
+		preserving dotted segments such as `target.unicode`.
+	**/
+	public static function normalizeDefineName(name:String):String {
+		if (name == null)
+			return "";
+		return StringTools.replace(name, "-", "_");
+	}
+
 	public static function setDefine(name:String, value:String):Void {
 		if (name == null || name.length == 0)
 			return;
-		defines.set(name, value == null ? "" : value);
+		final v = value == null ? "" : value;
+		final normalized = normalizeDefineName(name);
+		if (normalized.length == 0)
+			return;
+		defines.set(normalized, v);
+		if (name != normalized)
+			defines.set(name, v);
+		final dashed = StringTools.replace(normalized, "_", "-");
+		if (dashed != name && dashed != normalized && defines.exists(dashed))
+			defines.set(dashed, v);
 	}
 
 	/**
@@ -459,7 +478,8 @@ class MacroState {
 
 		Why
 		- Real compilations have an initial define set (CLI `-D`, target defaults, etc.).
-		- Macros expect `Context.defined*` to reflect those defines.
+		- Macros expect `Context.defined*` and `Compiler.getDefine` to reflect those defines,
+		  including upstream `-` to `_` define-name equivalence.
 
 		What
 		- Accepts a list of raw `-D` strings in either form:
@@ -484,15 +504,18 @@ class MacroState {
 			} else if (eq == 0) {
 				// Ignore invalid `=VALUE` forms.
 			} else {
-				setDefine(s.substr(0, eq), s.substr(eq + 1));
+				final name = StringTools.trim(s.substr(0, eq));
+				if (name.length > 0)
+					setDefine(name, s.substr(eq + 1));
 			}
 		}
 	}
 
 	public static function defined(name:String):Bool {
-		if (name == null || name.length == 0)
+		final normalized = normalizeDefineName(name);
+		if (normalized.length == 0)
 			return false;
-		return defines.exists(name);
+		return defines.exists(normalized) || defines.exists(name);
 	}
 
 	/**
@@ -515,15 +538,26 @@ class MacroState {
 	}
 
 	/** Whether the calling compilation defines `name` (see `setCompilationDefines`). */
-	public static function contextDefined(name:String):Bool
-		return name != null && name.length > 0 && (defines.exists(name) || compilationDefines.exists(name));
+	public static function contextDefined(name:String):Bool {
+		final normalized = normalizeDefineName(name);
+		return normalized.length > 0
+			&& (defines.exists(normalized)
+				|| defines.exists(name)
+				|| compilationDefines.exists(normalized)
+				|| compilationDefines.exists(name));
+	}
 
 	/** The calling compilation's value of `name`, or null when it is not defined. */
 	public static function contextDefinedValue(name:String):Null<String> {
-		if (name == null || name.length == 0)
+		final normalized = normalizeDefineName(name);
+		if (normalized.length == 0)
 			return null;
+		if (defines.exists(normalized))
+			return defines.get(normalized);
 		if (defines.exists(name))
 			return defines.get(name);
+		if (compilationDefines.exists(normalized))
+			return compilationDefines.get(normalized);
 		return compilationDefines.exists(name) ? compilationDefines.get(name) : null;
 	}
 
@@ -538,10 +572,15 @@ class MacroState {
 	}
 
 	public static function definedValue(name:String):String {
-		if (name == null || name.length == 0)
+		final normalized = normalizeDefineName(name);
+		if (normalized.length == 0)
 			return "";
-		final v = defines.get(name);
-		return v == null ? "" : v;
+		if (defines.exists(normalized)) {
+			final v = defines.get(normalized);
+			return v == null ? "" : v;
+		}
+		final raw = defines.get(name);
+		return raw == null ? "" : raw;
 	}
 
 	/**

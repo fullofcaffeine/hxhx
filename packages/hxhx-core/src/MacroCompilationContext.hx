@@ -75,8 +75,35 @@ class MacroCompilationContext {
 		return new MacroCompilationContext(roots);
 	}
 
+	/** Whether any configured classpath compiles macro code (`forMacroClassPaths`). */
+	public function hasMacroRoots():Bool {
+		for (root in roots)
+			if (root.isMacro)
+				return true;
+		return false;
+	}
+
+	/**
+		Whether `modulePath` / `filePath` must stay out of macro defines (`macro`/`eval`) during
+		an ordinary target compile (`!hasMacroRoots()`). `haxe.macro.Compiler` selects target-facing
+		`macro` functions like `getDefine` and `includeFile` under `#if !macro` and guards internal
+		eval/neko bindings under `#if (neko || (macro && hl) || (macro && eval))`.
+	**/
+	static function isTargetCompileExcludedMacroModule(modulePath:Null<String>, filePath:Null<String>):Bool {
+		if (modulePath == "haxe.macro.Compiler")
+			return true;
+		if (filePath != null && filePath.length > 0) {
+			final file = slashes(Path.normalize(filePath));
+			if (file == "haxe/macro/Compiler.hx" || StringTools.endsWith(file, "/haxe/macro/Compiler.hx"))
+				return true;
+		}
+		return false;
+	}
+
 	/** Whether the module in `filePath` (`modulePath` may be empty) is compiled as macro code. */
 	public function isMacroModule(modulePath:Null<String>, filePath:Null<String>):Bool {
+		if (!hasMacroRoots() && isTargetCompileExcludedMacroModule(modulePath, filePath))
+			return false;
 		if (modulePath != null && StringTools.startsWith(modulePath, "haxe.macro."))
 			return true;
 		if (filePath == null || filePath.length == 0)
@@ -101,13 +128,8 @@ class MacroCompilationContext {
 		compile, `TyperStage` types a macro function as its declaration only
 		(`TypedFunction.isBodyOmitted`), except hxhx's own `isBundledSourcesMacro`.
 	**/
-	public function typesMacroBodies(modulePath:Null<String>, filePath:Null<String>):Bool {
-		var macroCompilation = false;
-		for (root in roots)
-			if (root.isMacro)
-				macroCompilation = true;
-		return macroCompilation && isMacroModule(modulePath, filePath);
-	}
+	public function typesMacroBodies(modulePath:Null<String>, filePath:Null<String>):Bool
+		return hasMacroRoots() && isMacroModule(modulePath, filePath);
 
 	/**
 		hxhx's own `CompilerBundledSourcesMacro.files()`, which embeds standard-library sources when

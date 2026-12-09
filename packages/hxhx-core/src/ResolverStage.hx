@@ -536,8 +536,9 @@ class ResolverStage {
 			// do not widen the module graph (and accidentally pull in platform-only modules
 			// like `unit.TestJava` during `--interp` bring-up).
 			final traceDeps = traceResolverDepsEnabled();
+			final depSource = TyMacroTargetView.sourceWithoutOmittedMacroBodies(filteredSource, decl, filePath, macroDefines, canonicalModulePath);
 			if (resolveImplicitSamePackageTypesEnabled()) {
-				for (dep in implicitSamePackageDeps(filteredSource, canonicalModulePath, decl)) {
+				for (dep in implicitSamePackageDeps(depSource, canonicalModulePath, decl)) {
 					final exists = sources.resolveModuleFile(classPaths, dep) != null;
 					if (traceDeps)
 						Sys.println("resolver_samepkg_dep module=" + canonicalModulePath + " dep=" + dep + " exists=" + (exists ? "1" : "0"));
@@ -546,7 +547,7 @@ class ResolverStage {
 				}
 			}
 
-			for (dep in implicitQualifiedTypeDeps(filteredSource, effectiveDefines)) {
+			for (dep in implicitQualifiedTypeDeps(depSource, effectiveDefines)) {
 				final exists = sources.resolveModuleFile(classPaths, dep) != null;
 				if (traceDeps)
 					Sys.println("resolver_qualified_dep module=" + canonicalModulePath + " dep=" + dep + " exists=" + (exists ? "1" : "0"));
@@ -554,7 +555,7 @@ class ResolverStage {
 					deps.push(dep);
 			}
 
-			for (dep in implicitUtestAddCasesDeps(filteredSource, classPaths, sources)) {
+			for (dep in implicitUtestAddCasesDeps(depSource, classPaths, sources)) {
 				final exists = sources.resolveModuleFile(classPaths, dep) != null;
 				if (traceDeps)
 					Sys.println("resolver_utest_addcases_dep module=" + canonicalModulePath + " dep=" + dep + " exists=" + (exists ? "1" : "0"));

@@ -227,10 +227,13 @@ class ModuleLoader extends LazyTypeLoader {
 		// Body-only link dependencies are independent of the now-final signatures.
 		if (expandDependencies)
 			for (entry in work)
-				if (pending.indexOf(entry) >= 0)
-					for (dependency in depsForParsedModule(entry.parsed.getSource(), entry.parsed.getDecl(), moduleDefines(entry.modulePath, entry.filePath)))
+				if (pending.indexOf(entry) >= 0) {
+					final depSource = TyMacroTargetView.sourceWithoutOmittedMacroBodies(entry.parsed.getSource(), entry.parsed.getDecl(), entry.filePath,
+						macroContext, entry.modulePath);
+					for (dependency in depsForParsedModule(depSource, entry.parsed.getDecl(), moduleDefines(entry.modulePath, entry.filePath)))
 						if (resolveModuleFile(dependency) != null)
 							loadModuleByPath(dependency);
+				}
 	}
 
 	/** Load aliases and nominal declarations through the same contextual search. */

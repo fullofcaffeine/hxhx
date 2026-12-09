@@ -630,7 +630,7 @@ class Stage3Compiler {
 		};
 		final macroPass = try {
 			Stage3ProjectMacroPlugins.expand(resolvedForTyping, macroSetup, expressionMacroSession, exprMacros, openModuleLoader,
-				projectMacroPluginsUnavailable, projectMacroInputs, requestOutput, macroRerunCheckpoint);
+				projectMacroPluginsUnavailable, projectMacroInputs, requestOutput, macroRerunCheckpoint, g.macroClassPaths.length > 0);
 		} catch (e:TyperError) {
 			closeMacroSession();
 			final rawDiagnostic = rawTyperDiagnostic(e);
