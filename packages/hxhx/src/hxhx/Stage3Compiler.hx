@@ -671,6 +671,12 @@ class Stage3Compiler {
 			closeMacroSession();
 			return error(unexecutedError);
 		}
+		#if hxhx_stage0_no_expr_macros
+		final lazyExpander:Null<Stage3LazyExprMacroExpander> = null;
+		#else
+		final lazyExpander = expressionMacroSession == null ? null : new Stage3LazyExprMacroExpander(typerIndex, moduleLoader, expressionMacroSession,
+			exprMacros, macroPass.providedDeclarations, projectMacroPluginsUnavailable, projectMacroInputs, requestOutput, g.macroClassPaths.length > 0);
+		#end
 
 		// Stage3 diagnostic mode: type the full resolved graph (best-effort), then stop.
 		//
@@ -880,9 +886,32 @@ class Stage3Compiler {
 				closeMacroSession();
 				return error("type failed: " + ResolvedModule.getFilePath(m) + ": " + formatDynamicException(e));
 			}
-			for (nm in moduleLoader.drainNewModules()) {
-				resolvedForTyping.push(nm);
-				toType.push(nm);
+			final drained = moduleLoader.drainNewModules();
+			if (drained.length > 0) {
+				final expanded = try {
+					lazyExpander != null ? lazyExpander.expandBatch(drained) : drained;
+				} catch (failure:Stage3BuildMacroPreparationError) {
+					closeMacroSession();
+					if (failure.cancelled)
+						return CompilationRequestContext.CANCELLED_EXIT_CODE;
+					return error(failure.message);
+				} catch (e:TyperError) {
+					closeMacroSession();
+					final rawDiagnostic = rawTyperDiagnostic(e);
+					if (rawDiagnostic != null)
+						return haxeDiagnosticError(rawDiagnostic);
+					return error("expression macro expansion failed: " + formatException(e));
+				} catch (e:String) {
+					closeMacroSession();
+					return error("expression macro expansion failed: " + e);
+				} catch (e:haxe.Exception) {
+					closeMacroSession();
+					return error("expression macro expansion failed: " + formatDynamicException(e));
+				}
+				for (nm in expanded) {
+					resolvedForTyping.push(nm);
+					toType.push(nm);
+				}
 			}
 		}
 		// Caller inference is request-owned; refresh earlier modules before hooks
@@ -896,6 +925,7 @@ class Stage3Compiler {
 					if (!requestContext.checkpoint("typing"))
 						throw new Stage3BuildMacroPreparationError("typing cancelled", true);
 				},
+				expandDiscovered: lazyExpander == null ? null : modules -> lazyExpander.expandBatch(modules),
 				onDiscovered: source -> resolvedForTyping.push(source)
 			});
 		} catch (failure:Stage3BuildMacroPreparationError) {

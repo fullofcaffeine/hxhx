@@ -2,7 +2,8 @@
 	Finish a program's method input evidence before exposing its final typed modules.
 	Later callers can constrain declarations in modules already traversed. Rebuild
 	those snapshots from their original sources, without mutating retained copies.
-	New dependencies enter the same worklist. Repeated sweeps stop once no input
+	New dependencies enter the same worklist (optionally expanded for lazy expression
+	macros via `expandDiscovered` before typing). Repeated sweeps stop once no input
 	evidence changes; the input owner only fills previously unknown slots.
  */
 function finish(input:{
@@ -10,6 +11,7 @@ function finish(input:{
 	index:TyperIndex,
 	?loader:ModuleLoader,
 	?beforeModule:() -> Void,
+	?expandDiscovered:Array<ResolvedModule>->Array<ResolvedModule>,
 	?onDiscovered:ResolvedModule->Void
 }):Array<TypedModule> {
 	final result = input.modules.copy();
@@ -28,8 +30,13 @@ function finish(input:{
 			result[position] = TyperStage.typeResolvedModule(prior.source, input.index, input.loader, prior.deferProgramLowering);
 			changed = true;
 		}
-		if (input.loader != null)
-			for (source in input.loader.drainNewModules()) {
+		if (input.loader != null) {
+			final raw = [
+				for (source in input.loader.drainNewModules())
+					if (!known.exists(ResolvedModule.getModulePath(source))) source
+			];
+			final discovered = raw.length > 0 && input.expandDiscovered != null ? input.expandDiscovered(raw) : raw;
+			for (source in discovered) {
 				final path = ResolvedModule.getModulePath(source);
 				if (known.exists(path))
 					continue;
@@ -41,6 +48,7 @@ function finish(input:{
 				result.push(TyperStage.typeResolvedModule(source, input.index, input.loader, true));
 				changed = true;
 			}
+		}
 	} while (changed);
 	return result;
 }

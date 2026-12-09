@@ -28,6 +28,20 @@ typedef Stage3ProjectMacroRerunCheckpoint = {
 }
 
 /**
+	Reusable dispatch handle for lazy-loaded module expression-macro expansion during typing.
+
+	Wraps `ProjectMacroCallDispatch` in non-recording mode so compiler-evaluated standard-library
+	macros (`StdlibExprMacros`) and already-loaded project macros execute immediately while newly
+	encountered project declarations accumulate in `drainMissing()` for additive plugin loading.
+**/
+typedef Stage3ProjectMacroLazyDispatch = {
+	final session:MacroRuntimeSession;
+	final drainMissing:() -> Array<String>;
+	final addProvided:(declarations:Array<String>) -> Void;
+	final recordFailure:(declarations:Array<String>, reason:String) -> Void;
+}
+
+/**
 	Runs the pre-typing expression macro pass so that selected project macros execute.
 
 	Why
@@ -103,7 +117,8 @@ class Stage3ProjectMacroPlugins {
 					loader: second.loader,
 					expandedCount: first.expandedCount + second.expandedCount,
 					unexecuted: second.unexecuted,
-					lexicalGaps: second.lexicalGaps
+					lexicalGaps: second.lexicalGaps,
+					providedDeclarations: failure == null ? declarations.copy() : []
 				};
 			}
 			if (round == MAX_ROUNDS)
@@ -286,6 +301,70 @@ class Stage3ProjectMacroPlugins {
 		}
 	}
 
+	/**
+		Reuse or build an incremental project-macro plugin for declarations first discovered inside
+		lazily loaded modules during typing, and load it additively without closing earlier
+		expression-macro workers or dropping their registered hooks.
+
+		Returns `null` on success or the reason the plugin could not be provided.
+	**/
+	public static function provideAdditional(declarations:Array<String>, session:MacroRuntimeSession, inputs:Stage3ProjectMacroPluginInputs,
+			output:CompilationRequestOutput, label:String):Null<String> {
+		final sorted = new Array<String>();
+		for (key in declarations)
+			if (key != null && key.length > 0 && sorted.indexOf(key) < 0)
+				sorted.push(key);
+		sorted.sort((left, right) -> left < right ? -1 : (left > right ? 1 : 0));
+		try {
+			final result = ProjectMacroPluginCache.ensure(request(sorted, inputs, output));
+			switch (result.outcome) {
+				case Reused:
+					CompilationRequestOutput.writeStdoutLine(output, "project_macro_plugin=reused");
+				case Built(reason):
+					CompilationRequestOutput.writeStdoutLine(output, "project_macro_plugin=built");
+					CompilationRequestOutput.writeStdoutLine(output, "project_macro_plugin_reason=" + StringTools.replace(reason, "\n", " "));
+			}
+			CompilationRequestOutput.writeStdoutLine(output,
+				"macro_plugin_round["
+				+ label
+				+ "]=declarations="
+				+ sorted.length
+				+ " plugin="
+				+ (result.outcome.match(Reused) ? "reused" : "built"));
+			CompilationRequestOutput.writeStdoutLine(output, "project_macro_plugin_receipt=" + result.receiptPath);
+			final loaded = session.loadAdditionalProjectMacroPlugin != null ? session.loadAdditionalProjectMacroPlugin(result.activation.artifactPath,
+				result.activation.pluginId) : session.loadProjectMacroPlugin(result.activation.artifactPath, result.activation.pluginId);
+			if (loaded.join(",") != sorted.join(","))
+				return "the project macro plugin registered `" + loaded.join(",") + "` instead of `" + sorted.join(",") + "`";
+			return null;
+		} catch (error:String) {
+			return error;
+		} catch (error:haxe.Exception) {
+			return error.message;
+		}
+	}
+
+	/**
+		Create a non-recording `ProjectMacroCallDispatch` seeded with declarations already provided
+		by earlier plugins, for expanding expression macros inside lazily loaded modules during
+		typing (`Stage3LazyExprMacroExpander`).
+	**/
+	public static function createLazyDispatch(session:MacroRuntimeSession, providedDeclarations:Array<String>, unavailableReason:Null<String>,
+			isStandardLibraryDeclaration:TyDeclarationInfo->Bool, isMacroCompilation:Bool):Stage3ProjectMacroLazyDispatch {
+		final dispatch = new ProjectMacroCallDispatch(session, unavailableReason, isStandardLibraryDeclaration, isMacroCompilation);
+		dispatch.finishRecording(null, providedDeclarations == null ? [] : providedDeclarations);
+		return {
+			session: dispatch.session(),
+			drainMissing: () -> {
+				final out = dispatch.missing.copy();
+				dispatch.missing.resize(0);
+				return out;
+			},
+			addProvided: declarations -> dispatch.addProvided(declarations),
+			recordFailure: (declarations, reason) -> dispatch.recordFailure(declarations, reason)
+		};
+	}
+
 	/** Each plugin tool run's limit: `HXHX_MACRO_PLUGIN_BUILD_TIMEOUT` seconds, 1800 by default. */
 	static function buildTimeoutSeconds():Float {
 		final configured = Sys.getEnv("HXHX_MACRO_PLUGIN_BUILD_TIMEOUT");
@@ -357,6 +436,7 @@ private class ProjectMacroCallDispatch {
 	public final missing = new Array<String>();
 
 	var provided = new Array<String>();
+	final failedByDeclaration = new haxe.ds.StringMap<String>();
 
 	final target:MacroRuntimeSession;
 	final unavailableReason:Null<String>;
@@ -380,6 +460,22 @@ private class ProjectMacroCallDispatch {
 		this.failure = failure;
 	}
 
+	public function addProvided(declarations:Array<String>):Void {
+		for (key in declarations) {
+			if (key == null || key.length == 0)
+				continue;
+			if (provided.indexOf(key) < 0)
+				provided.push(key);
+			failedByDeclaration.remove(key);
+		}
+	}
+
+	public function recordFailure(declarations:Array<String>, reason:String):Void {
+		for (key in declarations)
+			if (key != null && key.length > 0)
+				failedByDeclaration.set(key, reason);
+	}
+
 	public function session():MacroRuntimeSession {
 		return {
 			run: target.run,
@@ -388,6 +484,11 @@ private class ProjectMacroCallDispatch {
 			expandExpr: target.expandExpr,
 			expandSelected: expandSelected,
 			loadProjectMacroPlugin: target.loadProjectMacroPlugin,
+			loadAdditionalProjectMacroPlugin: (artifactPath, pluginId) -> {
+				if (target.loadAdditionalProjectMacroPlugin != null)
+					return target.loadAdditionalProjectMacroPlugin(artifactPath, pluginId);
+				return target.loadProjectMacroPlugin(artifactPath, pluginId);
+			},
 			loadInitMacroPlugin: target.loadInitMacroPlugin,
 			runInitDeclaration: target.runInitDeclaration,
 			close: target.close
@@ -419,6 +520,8 @@ private class ProjectMacroCallDispatch {
 				recorded.push(key);
 			return Unavailable(Stage3ProjectMacroPlugins.RECORDED_REASON);
 		}
+		if (failedByDeclaration.exists(key))
+			return Unavailable("the project macro plugin is unavailable: " + failedByDeclaration.get(key));
 		if (failure != null && recorded.indexOf(key) >= 0)
 			return Unavailable("the project macro plugin is unavailable: " + failure);
 		if (failure == null && provided.indexOf(key) < 0) {

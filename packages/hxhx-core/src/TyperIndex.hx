@@ -71,9 +71,9 @@ class TyperIndex {
 	public function getFieldInitializerTypes():TyFieldInitializerTypes
 		return fieldInitializerTypes;
 
-	/** Combined monotonic revision across caller method-input and null-initialized field refinements. */
+	/** Combined monotonic revision across caller method-input, null-initialized field, and lazy AST rebind refinements. */
 	public function getInferenceRevision():Int
-		return methodInputs.getRevision() + fieldInitializerTypes.getRevision();
+		return methodInputs.getRevision() + fieldInitializerTypes.getRevision() + methodBodyResults.getRebindRevision();
 
 	/** Track the inference evidence used by this exact immutable module snapshot. */
 	public function recordTypedInputRevision(module:TypedModule, source:ResolvedModule, deferProgramLowering:Bool):Void {
@@ -1296,6 +1296,136 @@ class TyperIndex {
 		}
 		indexModule(module, macroContext);
 		publishedModules.set(modulePath, true);
+	}
+
+	/**
+		Rebind one already-registered module to its expression-macro-expanded AST in place without
+		rebuilding `TyperIndex`.
+
+		Why
+		- Lazily loaded modules enter `TyperIndex` when typing first discovers them, before lazy
+		  expression-macro expansion rewrites calls inside their method bodies, default arguments,
+		  or field initializers.
+		- Rebuilding the index mid-typing would discard `TyNominalInfo`, `TyNominalTypeId`,
+		  `TyDeclarationId`, `TyFunSig`, `TyMethodInputState`, and already-typed `TypedModule`
+		  snapshots. Rebinding updates only the source-AST pointers and invalidates cached body or
+		  field-initializer inference so callers re-check against the expanded syntax.
+
+		Invariants
+		- Validates canonical module path, file path, current registration identity, class list,
+		  field list per class, and function list per class before mutating any index map.
+	**/
+	public function rebindExpandedModule(oldModule:ResolvedModule, newModule:ResolvedModule):Void {
+		if (oldModule == null || newModule == null)
+			throw "cannot rebind null module in type index";
+		if (oldModule == newModule)
+			return;
+		final oldParsed = ResolvedModule.getParsed(oldModule);
+		final newParsed = ResolvedModule.getParsed(newModule);
+		if (oldParsed == null || newParsed == null)
+			throw "cannot rebind module without parsed AST in type index";
+		final oldFilePath = ResolvedModule.getFilePath(oldModule);
+		final newFilePath = ResolvedModule.getFilePath(newModule);
+		if (oldFilePath != newFilePath)
+			throw "cannot rebind expanded module with different file path: " + oldFilePath + " vs " + newFilePath;
+		final oldDecl = oldParsed.getDecl();
+		final newDecl = newParsed.getDecl();
+		final oldPath = canonicalModulePath(HxModuleDecl.getPackagePath(oldDecl), expectedModuleNameFromFile(oldFilePath));
+		final newPath = canonicalModulePath(HxModuleDecl.getPackagePath(newDecl), expectedModuleNameFromFile(newFilePath));
+		if (oldPath != newPath)
+			throw "cannot rebind expanded module with different canonical path: " + oldPath + " vs " + newPath;
+		if (registeredModules.get(oldPath) != oldModule)
+			throw "cannot rebind expanded module not currently registered in type index: " + oldPath;
+		final oldClasses = HxModuleDecl.getClasses(oldDecl);
+		final newClasses = HxModuleDecl.getClasses(newDecl);
+		if (oldClasses.length != newClasses.length)
+			throw "cannot rebind expanded module with changed class count for " + oldPath;
+
+		final published = publishedModules.exists(oldPath);
+		final classInfos = new Array<Null<TyNominalInfo>>();
+		final fnDeclarations = new Array<Array<Null<TyDeclarationInfo>>>();
+		for (i in 0...oldClasses.length) {
+			final oldCls = oldClasses[i];
+			final newCls = newClasses[i];
+			final oldName = HxClassDecl.getName(oldCls);
+			final newName = HxClassDecl.getName(newCls);
+			if (oldName != newName)
+				throw "cannot rebind expanded module with mismatched class name in " + oldPath + ": " + oldName + " vs " + newName;
+			final oldFields = HxClassDecl.getFields(oldCls);
+			final newFields = HxClassDecl.getFields(newCls);
+			if (oldFields.length != newFields.length)
+				throw "cannot rebind expanded module with changed field count in " + oldPath + "." + oldName;
+			for (f in 0...oldFields.length)
+				if (HxFieldDecl.getName(oldFields[f]) != HxFieldDecl.getName(newFields[f]))
+					throw "cannot rebind expanded module with mismatched field name in " + oldPath + "." + oldName;
+			final oldFns = HxClassDecl.getFunctions(oldCls);
+			final newFns = HxClassDecl.getFunctions(newCls);
+			if (oldFns.length != newFns.length)
+				throw "cannot rebind expanded module with changed function count in " + oldPath + "." + oldName;
+			final indexedClass = published && oldName != null && oldName.length > 0;
+			final info = indexedClass ? bySourceClass.get(oldCls) : null;
+			if (indexedClass && info == null)
+				throw "cannot rebind expanded module missing indexed class " + oldPath + "." + oldName;
+			classInfos.push(info);
+			final decls = new Array<Null<TyDeclarationInfo>>();
+			for (j in 0...oldFns.length) {
+				final oldFn = oldFns[j];
+				final newFn = newFns[j];
+				if (HxFunctionDecl.getName(oldFn) != HxFunctionDecl.getName(newFn)
+					|| HxFunctionDecl.getIsStatic(oldFn) != HxFunctionDecl.getIsStatic(newFn)
+					|| HxFunctionDecl.getIsModuleLevel(oldFn) != HxFunctionDecl.getIsModuleLevel(newFn))
+					throw "cannot rebind expanded module with mismatched function in "
+						+ oldPath
+						+ "."
+						+ oldName
+						+ "."
+						+ HxFunctionDecl.getName(oldFn);
+				final decl = info == null ? null : info.declarationForSource(oldFn);
+				if (info != null && decl == null)
+					throw "cannot rebind expanded module missing indexed function "
+						+ oldPath
+						+ "."
+						+ oldName
+						+ "."
+						+ HxFunctionDecl.getName(oldFn);
+				decls.push(decl);
+			}
+			fnDeclarations.push(decls);
+		}
+
+		registeredModules.set(oldPath, newModule);
+		var astChanged = false;
+		for (i in 0...oldClasses.length) {
+			final oldCls = oldClasses[i];
+			final newCls = newClasses[i];
+			final info = classInfos[i];
+			if (info == null)
+				continue;
+			if (oldCls != newCls) {
+				bySourceClass.remove(oldCls);
+				bySourceClass.set(newCls, info);
+				astChanged = true;
+			}
+			final oldFields = HxClassDecl.getFields(oldCls);
+			final newFields = HxClassDecl.getFields(newCls);
+			for (f in 0...oldFields.length)
+				if (oldFields[f] != newFields[f]) {
+					final fieldInfo = info.fieldInfo(HxFieldDecl.getName(oldFields[f]));
+					if (fieldInfo != null)
+						fieldInitializerTypes.rebind(fieldInfo, newFields[f]);
+					astChanged = true;
+				}
+			final oldFns = HxClassDecl.getFunctions(oldCls);
+			final newFns = HxClassDecl.getFunctions(newCls);
+			final decls = fnDeclarations[i];
+			for (j in 0...oldFns.length)
+				if (oldFns[j] != newFns[j]) {
+					decls[j].rebindSourceDeclaration(newFns[j]);
+					astChanged = true;
+				}
+		}
+		if (astChanged)
+			methodBodyResults.noteSourceRebind();
 	}
 
 	/**
