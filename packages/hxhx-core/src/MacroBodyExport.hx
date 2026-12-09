@@ -29,9 +29,9 @@ class MacroBodyExport {
 	final positions:MacroSyntaxPositions;
 	final expressions:MacroSyntaxExport;
 
-	public function new(positions:MacroSyntaxPositions) {
+	public function new(positions:MacroSyntaxPositions, ignoreOwnPositions:Bool = false) {
 		this.positions = positions;
-		expressions = new MacroSyntaxExport(positions, (expression, child) -> splice(expression, child));
+		expressions = new MacroSyntaxExport(positions, (expression, child) -> splice(expression, child), false, ignoreOwnPositions);
 	}
 
 	/** Convert one function body; `braced` says whether the source wrote it inside `{ }`. */

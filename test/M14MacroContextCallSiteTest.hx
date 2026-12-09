@@ -137,7 +137,7 @@ class M14MacroContextCallSiteTest {
 		final rawArgs:Array<HxExpr> = [
 			HxParser.parseCompleteExprText("1 + 2"),
 			HxParser.parseCompleteExprText('"hi"'),
-			HxExpr.EParenthesized(HxExpr.EIdent("flag"), new HxPos(25, 1, 26))
+			HxExpr.EParenthesized(HxExpr.EIdent("flag", new HxSourceRange("ArgCaller.hx", 26, 30)), new HxPos(25, 1, 26))
 		];
 
 		// Direct callArguments argument on forCall (expression-macro path).
