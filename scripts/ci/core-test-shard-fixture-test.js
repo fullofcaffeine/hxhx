@@ -269,7 +269,7 @@ async function main() {
   checkCommandFailureReporting()
   await checkParallelShardExecution()
   const plan = loadPlan(repoRoot)
-  assert(plan.aggregateCommands.length === 363, `expected 363 npm test commands, found ${plan.aggregateCommands.length}`)
+  assert(plan.aggregateCommands.length === 364, `expected 364 npm test commands, found ${plan.aggregateCommands.length}`)
 
   const expectedAggregateJobs = [
     'guards',
@@ -302,7 +302,7 @@ async function main() {
     'compiler-focused-4': 7,
     'compiler-focused-cpp-closure-storage': 2,
     'compiler-focused-5': 19,
-    'compiler-focused-macro-plugins': 6,
+    'compiler-focused-macro-plugins': 7,
     'compiler-focused-6': 13,
     'compiler-focused-7': 4,
     'compiler-focused-8': 14,

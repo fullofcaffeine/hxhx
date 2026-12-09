@@ -364,7 +364,7 @@ class MacroContextHostServices {
 				return id;
 			},
 			registerModuleDependency: (modulePath, externFile) -> MacroState.registerModuleDependency(modulePath, externFile),
-			compilerDefine: (flag, value) -> MacroState.setDefine(defineName(flag), value == null ? "1" : value),
+			compilerDefine: (flag, value) -> MacroState.setDefine(flag, value == null ? "1" : value),
 			compilerAddClassPath: path -> MacroState.addClassPath(path),
 			compilerInclude: (pack, rec, ignored, classPaths, strict) -> includePackageOrModule(pack, rec, ignored, classPaths, strict, baseClassPaths),
 			compilerAddGlobalMetadata: (pathFilter, metadata, recursive, toTypes,

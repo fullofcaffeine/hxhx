@@ -548,9 +548,8 @@ private class MacroClient {
 						replyErr(id, method + ": missing name");
 						return;
 					}
-					final payload = MacroProtocol.encodeLen("d", MacroState.defined(name) ? "1" : "0")
-						+ " "
-						+ MacroProtocol.encodeLen("v", MacroState.definedValue(name));
+					final val = MacroState.contextDefinedValue(name);
+					final payload = MacroProtocol.encodeLen("d", val != null ? "1" : "0") + " " + MacroProtocol.encodeLen("v", val == null ? "" : val);
 					replyOk(id, MacroProtocol.encodeLen("v", payload));
 				case "compiler.getConfiguration":
 					final config = MacroState.getCompilerConfigurationSnapshot();
@@ -675,10 +674,11 @@ private class MacroClient {
 					replyOk(id, MacroProtocol.encodeLen("v", "ok"));
 				case "context.defined":
 					final name = MacroProtocol.kvGet(tail, "n");
-					replyOk(id, MacroProtocol.encodeLen("v", MacroState.defined(name) ? "1" : "0"));
+					replyOk(id, MacroProtocol.encodeLen("v", MacroState.contextDefined(name) ? "1" : "0"));
 				case "context.definedValue":
 					final name = MacroProtocol.kvGet(tail, "n");
-					replyOk(id, MacroProtocol.encodeLen("v", MacroState.definedValue(name)));
+					final val = MacroState.contextDefinedValue(name);
+					replyOk(id, MacroProtocol.encodeLen("v", val == null ? "" : val));
 				case "context.currentPos":
 					final pos = MacroState.getCurrentPos();
 					final payload = MacroProtocol.encodeLen("f", pos.file) + " " + MacroProtocol.encodeLen("mi", Std.string(pos.min)) + " "

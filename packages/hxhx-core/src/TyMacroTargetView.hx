@@ -67,6 +67,86 @@ final class TyMacroTargetView {
 		return "Dynamic";
 	}
 
+	/**
+		Return `source` with omitted macro function bodies replaced by spaces (preserving line
+		breaks and offsets) for implicit dependency scanning, without mutating parsed syntax.
+
+		Why
+		- In non-macro compiles, `macro` function bodies (such as `haxe.macro.Compiler.getDefine`
+		  referencing `haxe.macro.Context`) are never typed or emitted (`typesMacroBodies` is false).
+		- Heuristic qualified-type scanning (`HxImplicitDependencies`, `ResolverStage`, `ModuleLoader`)
+		  runs on filtered source text; blanking omitted macro bodies keeps target compiles from
+		  pulling macro-only modules like `haxe.macro.Context` and `eval.vm.Context`.
+	**/
+	public static function sourceWithoutOmittedMacroBodies(source:String, decl:HxModuleDecl, filePath:Null<String>,
+			macroContext:Null<MacroCompilationContext>, modulePath:Null<String>):String {
+		if (source == null || source.length == 0 || decl == null)
+			return source;
+		if (macroContext != null && macroContext.typesMacroBodies(modulePath, filePath))
+			return source;
+		final spans = new Array<{start:Int, end:Int}>();
+		for (cls in HxModuleDecl.getClasses(decl)) {
+			final className = HxClassDecl.getName(cls);
+			for (fn in HxClassDecl.getFunctions(cls)) {
+				if (!applies(fn, className, filePath))
+					continue;
+				final span = omittedBodySpan(source, fn);
+				if (span != null)
+					spans.push(span);
+			}
+		}
+		if (spans.length == 0)
+			return source;
+		spans.sort((a, b) -> a.start < b.start ? -1 : (a.start > b.start ? 1 : 0));
+		final out = new StringBuf();
+		var cursor = 0;
+		for (span in spans) {
+			final start = span.start < cursor ? cursor : span.start;
+			final end = span.end > source.length ? source.length : span.end;
+			if (end <= start)
+				continue;
+			if (start > cursor)
+				out.addSub(source, cursor, start - cursor);
+			for (i in start...end) {
+				final c = source.charCodeAt(i);
+				out.addChar(c == "\n".code ? "\n".code : (c == "\r".code ? "\r".code : " ".code));
+			}
+			cursor = end;
+		}
+		if (cursor < source.length)
+			out.addSub(source, cursor, source.length - cursor);
+		return out.toString();
+	}
+
+	static function omittedBodySpan(source:String, fn:HxFunctionDecl):Null<{start:Int, end:Int}> {
+		final bodyText = HxFunctionDecl.getBodyText(fn);
+		if (bodyText == null || bodyText.length == 0)
+			return null;
+		final fnStartPos = HxFunctionDecl.getPos(fn);
+		final fnEndPos = HxFunctionDecl.getEndPos(fn);
+		final fnStart = !isKnownPos(fnStartPos) || fnStartPos.getIndex() < 0 ? 0 : fnStartPos.getIndex();
+		final rawEnd = !isKnownPos(fnEndPos) || fnEndPos.getIndex() < 0 ? source.length : fnEndPos.getIndex();
+		final fnEnd = rawEnd > source.length ? source.length : rawEnd;
+		if (fnEnd <= fnStart)
+			return null;
+		final directIdx = source.lastIndexOf(bodyText, fnEnd);
+		if (directIdx >= fnStart && directIdx + bodyText.length <= fnEnd)
+			return {start: directIdx, end: directIdx + bodyText.length};
+		if (!HxFunctionDecl.getBodyBraced(fn) && StringTools.startsWith(bodyText, "return ")) {
+			final tail = bodyText.substr(7);
+			if (tail.length > 0) {
+				final tailIdx = source.lastIndexOf(tail, fnEnd);
+				if (tailIdx >= fnStart && tailIdx + tail.length <= fnEnd)
+					return {start: tailIdx, end: tailIdx + tail.length};
+			}
+		}
+		return null;
+	}
+
+	/** Keep macro-body blanking free of `MacroSyntaxPositions` (`haxe.macro.Expr.Position`), which is opaque in `#if macro` / `hxhx-macro-host` builds. */
+	static inline function isKnownPos(position:Null<HxPos>):Bool
+		return position != null && position.getLine() > 0;
+
 	/** Whether the written type `hint` is `haxe.PosInfos`, which a macro function may not declare. */
 	public static function rejectsTypeHint(hint:Null<String>):Bool
 		return hint != null && StringTools.trim(hint) == "haxe.PosInfos";

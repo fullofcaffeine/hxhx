@@ -52,7 +52,14 @@ class M14MacroContextWireTest {
 	static function main():Void {
 		// The compilation's defines, as `Stage3Compiler` seeds them from `-D`.
 		MacroState.reset();
-		MacroState.seedFromCliDefines(["probe_flag", "probe_dashed", "probe_value=forty-two"]);
+		MacroState.seedFromCliDefines([
+			"probe_flag",
+			"probe-dashed",
+			"probe-value=forty-two",
+			"dot-a.dot-b=dotted-val",
+			"dash-only",
+			"empty-cli="
+		]);
 		final call = position("src/Main.hx", 41, 41);
 		final services = MacroContextHostServices.forCall("src/Main.hx", new HxPos(41, 3, 15));
 		final answer = (request:String) -> MacroContextHostServices.handle(services, request);
@@ -61,10 +68,28 @@ class M14MacroContextWireTest {
 		require(samePosition(MacroContextWire.readPosition(answer(MacroContextWire.requestCurrentPos())), call), "currentPos");
 		require(MacroContextWire.readBool(answer(MacroContextWire.requestDefined("probe_flag"))), "defined(probe_flag)");
 		require(MacroContextWire.readBool(answer(MacroContextWire.requestDefined("probe-dashed"))), "defined(probe-dashed) converts `-` to `_`");
+		require(MacroContextWire.readBool(answer(MacroContextWire.requestDefined("probe_dashed"))), "CLI `-D probe-dashed` populates `probe_dashed`");
 		require(!MacroContextWire.readBool(answer(MacroContextWire.requestDefined("probe_missing"))), "defined(probe_missing)");
-		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("probe_value"))) == "forty-two", "definedValue");
+		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("probe_value"))) == "forty-two",
+			"definedValue from dashed CLI `-D probe-value`");
+		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("probe-value"))) == "forty-two", "definedValue dashed query");
+		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("dot_a.dot_b"))) == "dotted-val"
+			&& MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("dot-a.dot-b"))) == "dotted-val",
+			"dotted CLI define preserves dots while normalizing `-` to `_`");
+		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("dash_only"))) == "1"
+			&& MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("dash-only"))) == "1",
+			"bare dashed CLI define");
+		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("empty_cli"))) == "",
+			"empty dashed CLI define preserves empty string");
 		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("probe_flag"))) == "1", "definedValue of a flag");
 		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("probe_missing"))) == null, "an undefined value is null");
+
+		// HxDefineMap dual-key insertion & override ordering: `-` -> `_` while preserving dots.
+		final rawMap = HxDefineMap.fromRawDefines(["my-flag=old", "my_flag=new", "bare-dash", "empty-dash=", "dot-x.y-z=ok"]);
+		require(rawMap.get("my_flag") == "new" && rawMap.get("my-flag") == "new", "HxDefineMap override synchronizes dashed and underscored keys");
+		require(rawMap.get("bare-dash") == "1" && rawMap.get("bare_dash") == "1", "HxDefineMap bare dashed define");
+		require(rawMap.get("empty-dash") == "" && rawMap.get("empty_dash") == "", "HxDefineMap empty dashed define");
+		require(rawMap.get("dot-x.y-z") == "ok" && rawMap.get("dot_x.y_z") == "ok", "HxDefineMap preserves dots");
 
 		// warning, info, and registerModuleDependency record into MacroState cleanly.
 		final msgPos = position("src/Warn.hx", 12, 18);
@@ -112,8 +137,14 @@ class M14MacroContextWireTest {
 		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerDefine("HXHX-INIT-FLAG", null)));
 		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerDefine("HXHX_INIT_VAL", "hello")));
 		require(MacroContextWire.readBool(answer(MacroContextWire.requestDefined("HXHX_INIT_FLAG")))
+			&& MacroContextWire.readBool(answer(MacroContextWire.requestDefined("HXHX-INIT-FLAG")))
 			&& MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("HXHX_INIT_VAL"))) == "hello",
 			"Compiler.define visible immediately to Context.defined/definedValue");
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerDefine("cli-override", "old")));
+		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerDefine("cli_override", "new")));
+		require(MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("cli-override"))) == "new"
+			&& MacroContextWire.readOptionalString(answer(MacroContextWire.requestDefinedValue("cli_override"))) == "new",
+			"Compiler.define override synchronizes dashed and underscored keys");
 		MacroContextWire.readUnit(answer(MacroContextWire.requestCompilerAddClassPath("extra/src")));
 		require(MacroState.listClassPaths().indexOf("extra/src") >= 0, "Compiler.addClassPath");
 		verifyCompilerInclude(call);
