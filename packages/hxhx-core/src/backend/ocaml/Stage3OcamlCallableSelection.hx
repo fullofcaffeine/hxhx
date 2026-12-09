@@ -222,6 +222,44 @@ private class CallableUseScan {
 			candidate.usesViews = true;
 		var visit:TypedExpr->Void = null;
 		var value:(TypedExpr, Null<OcamlGenericValueShape>) -> Void = null;
+		function isFunctionOrNullable(type:Null<TyType>):Bool
+			return type != null && TyAliasExpansion.revealNonNullable(type).isFunction();
+		function enumSignatureHasFunctionPayload(signature:TyType):Bool {
+			if (!signature.isFunction())
+				return false;
+			if (isFunctionOrNullable(signature.getFunctionReturn()))
+				return true;
+			for (parameter in signature.getFunctionParameters())
+				if (isFunctionOrNullable(parameter.type))
+					return true;
+			return false;
+		}
+		function checkSwitchPatterns(bindings:Array<TyLocalBinding>, patterns:Array<HxSwitchPattern>, switchPatterns:Null<TypedSwitchPatterns>):Void {
+			for (binding in bindings)
+				if (isFunctionOrNullable(binding.getType()))
+					candidate.rejected = true;
+			if (switchPatterns == null)
+				return;
+			final named = TypedSwitchPatterns.named(patterns);
+			final selections = switchPatterns.getSelections();
+			final count = named.length < selections.length ? named.length : selections.length;
+			for (index in 0...count) {
+				final selection = selections[index];
+				if (selection == null)
+					continue;
+				switch [named[index], selection.getKind()] {
+					case [PEnumExtract(_, arguments), Constructor(_, _, _, _)]:
+						final argTypes = selection.getArgumentTypes();
+						if (argTypes != null)
+							for (position in 0...arguments.length)
+								if (position < argTypes.length
+									&& !arguments[position].match(PWildcard)
+									&& isFunctionOrNullable(argTypes[position]))
+									candidate.rejected = true;
+					case _:
+				}
+			}
+		}
 		function nested(current:TypedExpr):Void {
 			final type = TyAliasExpansion.reveal(current.getType());
 			final children = current.getExpressions();
@@ -269,6 +307,8 @@ private class CallableUseScan {
 			final boundary = (returned != null && isFunction(returned))
 				|| Lambda.exists(parameters, parameter -> isFunction(parameter.type));
 			final declaration = callee.getDeclaration();
+			if (declaration != null && declaration.getIsEnumConstructor() && enumSignatureHasFunctionPayload(signature))
+				candidate.rejected = true;
 			// A call result can retain its producer declaration. Invoking that result
 			// consumes a callback value; it is not another direct call to the producer.
 			if ((callee.getTag() == NameRead || callee.getTag() == FieldRead) && declaration != null && declaration.getIsStatic()) {
@@ -355,10 +395,20 @@ private class CallableUseScan {
 					for (child in children)
 						value(child, valueShape(child.getType()));
 				case Lambda | SourceFunction: nested(current);
-				case NameRead | FieldRead if (needsBoundary(valueShape(current.getType()))):
+				case NameRead | FieldRead:
 					final declaration = current.getDeclaration();
-					if (declaration != null)
-						connect(declaration.getIdentity().getCanonicalKey());
+					if (declaration != null
+						&& declaration.getIsEnumConstructor()
+						&& enumSignatureHasFunctionPayload(TyAliasExpansion.reveal(current.getType())))
+						candidate.rejected = true;
+					if (needsBoundary(valueShape(current.getType()))) {
+						if (declaration != null)
+							connect(declaration.getIdentity().getCanonicalKey());
+					}
+					for (child in children)
+						visit(child);
+				case SwitchExpr | ControlSwitch | ControlPatternAttempts:
+					checkSwitchPatterns(current.getLocalBindings(), current.getPatterns(), current.getSwitchPatterns());
 					for (child in children)
 						visit(child);
 				case RuntimeTypeValue:
@@ -380,6 +430,10 @@ private class CallableUseScan {
 					local(current.getLocalBindings(), expressions);
 				case Return if (expressions.length == 1 && isFunction(result)):
 					value(expressions[0], valueShape(result));
+				case Switch:
+					checkSwitchPatterns(current.getLocalBindings(), current.getPatterns(), current.getSwitchPatterns());
+					for (child in expressions)
+						visit(child);
 				case _:
 					for (child in expressions)
 						visit(child);

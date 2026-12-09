@@ -13,9 +13,22 @@ import backend.ocaml.Stage3OcamlValueConversion.convert;
 function adapt(argument:TypedBackendCallArgument, value:String, names:Stage3OcamlLocalNames):Null<String> {
 	if (argument == null || argument.expectedType == null)
 		return null;
-	final actual = argument.type;
-	final expected = argument.expectedType;
-	if (!actual.isFunction() || !expected.isFunction() || actual.getSemanticKey() == expected.getSemanticKey())
+	return adaptTypes(argument.type, argument.expectedType, value, names);
+}
+
+/**
+	Adapt a function expression of `actualType` to `expectedType`, revealing typedef aliases and
+	skipping recursive-typedef representations already proved identical by `TyAliasEquivalence`.
+**/
+function adaptTypes(actualType:TyType, expectedType:TyType, value:String, names:Null<Stage3OcamlLocalNames>):Null<String> {
+	if (actualType == null || expectedType == null)
+		return null;
+	final actual = TyAliasExpansion.reveal(actualType);
+	final expected = TyAliasExpansion.reveal(expectedType);
+	if (!actual.isFunction()
+		|| !expected.isFunction()
+		|| actual.getSemanticKey() == expected.getSemanticKey()
+		|| TyAliasEquivalence.equivalentTypes(actual, expected))
 		return null;
 	if (actual.hasUnknownComponent()
 		|| expected.hasUnknownComponent()

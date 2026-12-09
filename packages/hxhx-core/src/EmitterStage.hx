@@ -1584,6 +1584,61 @@ class EmitterStage {
 		return out;
 	}
 
+	static function extendPatternBindingTypes(ty:Map<String, TyType>, pattern:HxSwitchPattern):Map<String, TyType> {
+		final out:Map<String, TyType> = new Map();
+		final keys:Null<Iterator<String>> = ty == null ? null : ty.keys();
+		if (keys != null)
+			for (k in keys) {
+				final existing = ty.get(k);
+				if (existing != null)
+					out.set(k, existing);
+			}
+		for (name in collectStage3PatternBindingNames(pattern)) {
+			final exact = exactFunctionLocalType(name);
+			out.set(name, exact != null ? exact : TyType.fromHintText("Dynamic"));
+		}
+		return out;
+	}
+
+	static function collectMutablePatternBindings(pattern:HxSwitchPattern, assigned:Map<String, Bool>, out:Map<String, Bool>):Array<String> {
+		final added = new Array<String>();
+		for (name in collectStage3PatternBindingNames(pattern)) {
+			if (assigned.get(name) == true) {
+				if (out != null)
+					out.set(name, true);
+				if (added.indexOf(name) < 0)
+					added.push(name);
+			}
+		}
+		return added;
+	}
+
+	static function withPatternMutableRefs(names:Array<String>, render:Void->String):String {
+		if (names == null || names.length == 0)
+			return render();
+		final previous = currentMutableLocalRefNames == null ? [] : currentMutableLocalRefNames.copy();
+		if (currentMutableLocalRefNames == null)
+			currentMutableLocalRefNames = [];
+		for (name in names)
+			if (currentMutableLocalRefNames.indexOf(name) < 0)
+				currentMutableLocalRefNames.push(name);
+		var result = "";
+		try {
+			result = render();
+		} catch (error:haxe.io.Error) {
+			currentMutableLocalRefNames = previous;
+			throw error;
+		} catch (error:String) {
+			currentMutableLocalRefNames = previous;
+			throw error;
+		} catch (error:haxe.Exception) {
+			currentMutableLocalRefNames = previous;
+			throw error;
+		}
+		currentMutableLocalRefNames = previous;
+		return result;
+	}
+
 	/**
 		Why:
 		Static/module field access is a large hot branch while Stage3 full-emits
@@ -5807,32 +5862,20 @@ class EmitterStage {
 				final switchName = currentFunctionLocalOcamlNames.internalName("__hx_switch");
 				final sw = exprToOcaml(scrutinee, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee);
 				final branches = new Array<String>();
+				final mutablePatternNames = new Map<String, Bool>();
 				if (patterns != null && exprs != null) {
 					final count = patterns.length < exprs.length ? patterns.length : exprs.length;
 					for (i in 0...count) {
 						final idx = i;
 						final pattern = patterns[idx];
 						final branchExpr = exprs[idx];
-						final localTy = switch (pattern) {
-							case PBind(name):
-								extendTyByIdentForStage3(tyByIdent, name, TyType.fromHintText("Dynamic"));
-							case PCapture(name, _inner):
-								extendTyByIdentForStage3(tyByIdent, name, TyType.fromHintText("Dynamic"));
-							case PArray(_items):
-								extendTyByIdentManyForStage3(tyByIdent, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-							case PExtractor(_, _), PGuard(_, _), PUnsupportedPattern(_):
-								extendTyByIdentManyForStage3(tyByIdent, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-							case PEnumExtract(_name, _args):
-								extendTyByIdentManyForStage3(tyByIdent, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-							case PObject(_fieldNames, _fieldPatterns):
-								extendTyByIdentManyForStage3(tyByIdent, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-							case POr(_):
-								extendTyByIdentManyForStage3(tyByIdent, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-							case _:
-								extendTyByIdentManyForStage3(tyByIdent, null, TyType.fromHintText("Dynamic"));
-						};
-						final body = exprToOcaml(branchExpr, arityByIdent, localTy, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass,
-							callSigByCallee);
+						final localTy = extendPatternBindingTypes(tyByIdent, pattern);
+						final assigned = new Map<String, Bool>();
+						collectAssignedNamesInExprRec(branchExpr, assigned);
+						final caseMutables = collectMutablePatternBindings(pattern, assigned, mutablePatternNames);
+						final body = withPatternMutableRefs(caseMutables,
+							() -> exprToOcaml(branchExpr, arityByIdent, localTy, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass,
+								callSigByCallee));
 						// Switch expressions can legitimately unify unrelated branch types in Haxe
 						// (e.g. `case OpAdd: Int`, `case OpEq: Bool`), but OCaml requires a single
 						// expression type for the whole `if ... then ... else ...` chain.
@@ -5856,8 +5899,9 @@ class EmitterStage {
 					dialect: backendDialect,
 					quote: escapeOcamlString,
 					names: currentFunctionLocalOcamlNames,
-					checkConstructor: (selected, arguments) -> if (currentEnums != null) currentEnums.requireBindable(selected, arguments)
-				});
+					checkConstructor: (selected, arguments) -> if (currentEnums != null) currentEnums.requireBindable(selected, arguments),
+					bindValue: currentEnums == null ? null : (type, value) -> currentEnums.bindingValue(type, value, ocamlTypeFromTy),
+					mutable: name -> currentMutableLocalRefNames.indexOf(name) >= 0 || mutablePatternNames.get(name) == true});
 				"(let " + switchName + " = (" + sw + ") in " + chain + ")";
 			case ESwitchRaw(_raw):
 				// Stage 3 bring-up: preserve switch shape during parsing/typing, but do not attempt to
@@ -7319,6 +7363,15 @@ class EmitterStage {
 			final erasedReturnTyCtx = cast tyCtx;
 			return switch (s) {
 				case SGuardedSwitch(scrutinee, enabled, plan, bodies, _):
+					final planPatterns = plan.getPatterns();
+					final mutableByCase = new Array<Array<String>>();
+					final mutablePatternNames = new Map<String, Bool>();
+					for (index in 0...bodies.length) {
+						final assigned = new Map<String, Bool>();
+						collectAssignedNamesInStmtRec(bodies[index], assigned);
+						final pattern = index < planPatterns.length ? planPatterns[index] : HxSwitchPattern.PWildcard;
+						mutableByCase.push(collectMutablePatternBindings(pattern, assigned, mutablePatternNames));
+					}
 					backend.ocaml.Stage3OcamlGuardedSwitch.render({
 						plan: plan,
 						value: exprToOcaml(scrutinee, arityByIdent, tyCtx, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee),
@@ -7327,9 +7380,13 @@ class EmitterStage {
 						dialect: backendDialect,
 						quote: escapeOcamlString,
 						enums: currentEnums,
-						body: index -> stmtToUnit(bodies[index], tyCtx),
-						mutable: name -> currentMutableLocalRefNames.indexOf(name) >= 0
-					});
+						renderType: ocamlTypeFromTy,
+						body: index -> {
+							final casePattern = index < planPatterns.length ? planPatterns[index] : HxSwitchPattern.PWildcard;
+							final caseTy = extendPatternBindingTypes(tyCtx, casePattern);
+							withPatternMutableRefs(index < mutableByCase.length ? mutableByCase[index] : [], () -> stmtToUnit(bodies[index], caseTy));
+						},
+						mutable: name -> currentMutableLocalRefNames.indexOf(name) >= 0 || mutablePatternNames.get(name) == true});
 				case STargetScope(_, _, _): throw "native target scope is not valid in this source or target phase";
 				case SBlock(ss, _pos):
 					stmtListToOcaml(ss, allowedValueIdents, returnExc, arityByIdent, tyCtx, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass,
@@ -7375,31 +7432,18 @@ class EmitterStage {
 					final sw = exprToOcaml(scrutinee, arityByIdent, erasedTyCtx, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass,
 						callSigByCallee);
 					final branches = new Array<String>();
+					final mutablePatternNames = new Map<String, Bool>();
 					if (patterns != null && bodies != null) {
 						final count = patterns.length < bodies.length ? patterns.length : bodies.length;
 						for (i in 0...count) {
 							final idx = i;
 							final pattern = patterns[idx];
 							final body = bodies[idx];
-							final caseTy = switch (pattern) {
-								case PBind(name):
-									extendTyByIdentLocal(tyCtx, name, TyType.fromHintText("Dynamic"));
-								case PCapture(name, _inner):
-									extendTyByIdentLocal(tyCtx, name, TyType.fromHintText("Dynamic"));
-								case PArray(_items):
-									extendTyByIdentManyForStage3(tyCtx, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-								case PExtractor(_, _), PGuard(_, _), PUnsupportedPattern(_):
-									extendTyByIdentManyForStage3(tyCtx, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-								case PEnumExtract(_name, _args):
-									extendTyByIdentManyForStage3(tyCtx, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-								case PObject(_fieldNames, _fieldPatterns):
-									extendTyByIdentManyForStage3(tyCtx, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-								case POr(_):
-									extendTyByIdentManyForStage3(tyCtx, collectStage3PatternBindingNames(pattern), TyType.fromHintText("Dynamic"));
-								case _:
-									cloneTyCtxLocal(tyCtx);
-							};
-							final bodyUnit = stmtToUnit(body, cast caseTy);
+							final caseTy = extendPatternBindingTypes(tyCtx, pattern);
+							final assigned = new Map<String, Bool>();
+							collectAssignedNamesInStmtRec(body, assigned);
+							final caseMutables = collectMutablePatternBindings(pattern, assigned, mutablePatternNames);
+							final bodyUnit = withPatternMutableRefs(caseMutables, () -> stmtToUnit(body, cast caseTy));
 							final thenUnit = switch (pattern) {
 								case _:
 									"(" + bodyUnit + ")";
@@ -7417,8 +7461,9 @@ class EmitterStage {
 						dialect: backendDialect,
 						quote: escapeOcamlString,
 						names: currentFunctionLocalOcamlNames,
-						checkConstructor: (selected, arguments) -> if (currentEnums != null) currentEnums.requireBindable(selected, arguments)
-					});
+						checkConstructor: (selected, arguments) -> if (currentEnums != null) currentEnums.requireBindable(selected, arguments),
+						bindValue: currentEnums == null ? null : (type, value) -> currentEnums.bindingValue(type, value, ocamlTypeFromTy),
+						mutable: name -> currentMutableLocalRefNames.indexOf(name) >= 0 || mutablePatternNames.get(name) == true});
 					"(let " + switchName + " = (" + sw + ") in " + chain + ")";
 				case SIf(cond, thenBranch, elseBranch, _pos):
 					final thenUnit = stmtToUnit(thenBranch, tyCtx);
@@ -8705,7 +8750,8 @@ class EmitterStage {
 		currentClassStorage = null;
 		currentCallables = null;
 		currentCallableFunction = null;
-		currentEnums = new backend.ocaml.Stage3OcamlEnums(ocamlValueIdent, escapeOcamlString);
+		currentEnums = new backend.ocaml.Stage3OcamlEnums(ocamlValueIdent, escapeOcamlString, ocamlTypeFromTy,
+			type -> backend.ocaml.Stage3OcamlReferenceCarrier.select(type, currentClassStorage, ocamlTypeFromTy));
 		var result:String;
 		try {
 			result = emitToDirWithEnumOwner(p, outDir, buildExecutable, ocamlProfile);

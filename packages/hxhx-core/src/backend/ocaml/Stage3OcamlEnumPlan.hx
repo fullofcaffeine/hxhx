@@ -24,10 +24,17 @@ enum Stage3OcamlEnumPayload {
 	NullableValue(value:Stage3OcamlEnumPayload);
 
 	/**
-		A function payload has no native representation. The constructor stays declared (its slot is
-		`Obj.t`), so a program that only mentions the enum still builds, but building the
-		constructor or binding this payload fails with `message` (`Stage3OcamlEnums`). For
-		example, a project-macro plugin compiles `haxe.macro.Type` and never builds `TLazy`.
+		A function payload is stored boxed as `Obj.t` inside the variant slot and
+		read back at its OCaml arrow type when pattern-matched.
+	**/
+	FunctionValue(signature:TyType);
+
+	/**
+		An unsupported payload shape (for example a function payload with rest
+		parameters or incomplete component types). The constructor stays declared
+		(its slot is `Obj.t`), so a program that only mentions the enum still
+		builds, while constructing it or binding this payload fails with `message`
+		(`Stage3OcamlEnums`).
 	**/
 	Unrepresentable(message:String);
 }
@@ -121,6 +128,7 @@ class Stage3OcamlEnumPlan {
 
 	/** Optional arguments store null when omitted, even when their declared type is a primitive. */
 	static function payload(type:TyType, declaration:String, optional:Bool):Stage3OcamlEnumPayload {
+		final revealed = TyAliasExpansion.reveal(type);
 		final concrete = TyAliasExpansion.revealNonNullable(type);
 		final nominal = concrete.getNominalIdentity();
 		if (nominal != null
@@ -128,7 +136,11 @@ class Stage3OcamlEnumPlan {
 			&& concrete.getTypeArguments().length == 1
 			&& !concrete.hasUnknownComponent()) {
 			final value = ArrayValue(concrete);
-			return optional || TyAliasExpansion.reveal(type).isNullWrapped() ? NullableValue(value) : value;
+			return optional || revealed.isNullWrapped() ? NullableValue(value) : value;
+		}
+		if (concrete.isFunction()) {
+			final value = requiredPayload(concrete, declaration);
+			return optional || revealed.isNullWrapped() ? NullableValue(value) : value;
 		}
 		final value = requiredPayload(type.unwrapNull(), declaration);
 		return optional || type.isNullWrapped() ? NullableValue(value) : value;
@@ -136,11 +148,18 @@ class Stage3OcamlEnumPlan {
 
 	static function requiredPayload(type:TyType, declaration:String):Stage3OcamlEnumPayload {
 		final record = TyAliasExpansion.reveal(type);
-		// No new runtime representation: the failure moves to where the payload is used.
-		if (record.isFunction())
-			return Unrepresentable(unrepresentableMessage(declaration, type));
+		if (record.isFunction()) {
+			if (record.hasUnknownComponent())
+				return Unrepresentable(unrepresentableMessage(declaration, type));
+			for (parameter in record.getFunctionParameters())
+				if (parameter.isRest)
+					return Unrepresentable("OCaml enum rest-parameter function payload is not implemented: " + declaration + " / " + type.getDisplay());
+			return FunctionValue(record);
+		}
 		if (record.isAnonymous() && !record.hasUnknownComponent())
 			return AnonymousRecord(record.getSemanticKey());
+		if (TyFunctionConstraint.isFunctionConstraint(record))
+			return Unrepresentable(unrepresentableMessage(declaration, type));
 		if (type.isDynamic())
 			return DynamicValue;
 		if (type.getSemanticKey() == TyType.fromHintText("Int").getSemanticKey())

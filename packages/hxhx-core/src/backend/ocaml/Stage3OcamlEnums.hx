@@ -13,23 +13,49 @@ import TypedExactEnumConstructorSource.TypedExactEnumConstructorCall;
 	singletons and payload constructors separately.
 
 	The native payload contract covers Int, Bool, String, Dynamic, anonymous records,
-	typed arrays, runtime type values, and boxed ordinary enums,
-	including their optional and nullable forms. Other payload representations fail
-	explicitly until their typed conversion is implemented. A function payload
-	(`Unrepresentable`) fails where it is used: a constructor call, or a pattern that
-	binds or tests that payload. Declaring the enum, or matching the constructor with
-	`_` in that position, still builds.
+	typed arrays, runtime type values, function closures (when parameters use supported
+	null/carrier types), and boxed ordinary enums, including their optional and nullable forms.
+	Unsupported payload representations (such as rest-parameter function payloads or
+	unknown component types, `Unrepresentable`) fail where they are used: a constructor call, or
+	a pattern that binds or tests that payload. Declaring the enum, or matching the constructor
+	with `_` in that position, still builds.
 **/
 class Stage3OcamlEnums {
 	final owners:Map<String, Stage3OcamlEnumPlan> = new Map();
 	final byDeclaration:Map<HxClassDecl, Stage3OcamlEnumPlan> = new Map();
 	final valueName:String->String;
 	final quote:String->String;
+	final renderType:TyType->String;
+	final referenceCarrier:Null<TyType->Null<String>>;
 	var nextCall:Int = 0;
 
-	public function new(valueName:String->String, quote:String->String) {
+	public function new(valueName:String->String, quote:String->String, ?renderType:TyType->String, ?referenceCarrier:TyType->Null<String>) {
 		this.valueName = valueName;
 		this.quote = quote;
+		this.renderType = renderType == null ? _ -> "_" : renderType;
+		this.referenceCarrier = referenceCarrier;
+	}
+
+	function resolveReferenceCarrier(type:TyType):Null<String> {
+		return referenceCarrier != null ? referenceCarrier(type) : Stage3OcamlReferenceCarrier.select(type, null, renderType);
+	}
+
+	function runtimeEnumBox(type:TyType):Bool
+		return runtimeName(type) != null;
+
+	function checkFunctionOptionalParameters(storage:Stage3OcamlEnumPayload):Void {
+		switch storage {
+			case FunctionValue(signature) | NullableValue(FunctionValue(signature)):
+				final error = Stage3OcamlEnumFunctions.unsupportedOptionalParameter(signature, runtimeEnumBox, resolveReferenceCarrier);
+				if (error != null)
+					throw error;
+			case _:
+		}
+	}
+
+	/** Format the OCaml pattern-binding expression for an extracted payload or capture variable. */
+	public function bindingValue(type:TyType, captureValue:String, ?renderType:TyType->String):String {
+		return Stage3OcamlEnumFunctions.bindingExpression(type, captureValue, runtimeName, renderType == null ? this.renderType : renderType);
 	}
 
 	/** Register only declarations whose parser and semantic enum identities agree. */
@@ -131,6 +157,7 @@ class Stage3OcamlEnums {
 			case RuntimeTypeValue: "Obj.t";
 			case AnonymousRecord(_): "Obj.t";
 			case ArrayValue(_): "Obj.t";
+			case FunctionValue(_): "Obj.t";
 			case EnumBox(identity):
 				if (!owners.exists(identity))
 					throw "OCaml enum payload representation is not implemented: " + declaration + " / " + identity;
@@ -244,6 +271,8 @@ class Stage3OcamlEnums {
 					final failure = Stage3OcamlEnumPlan.unrepresentable(payloads[position].storage);
 					if (failure != null && !arguments[position].match(PWildcard))
 						throw failure;
+					if (!arguments[position].match(PWildcard))
+						checkFunctionOptionalParameters(payloads[position].storage);
 				}
 			case _:
 		}
@@ -316,6 +345,7 @@ class Stage3OcamlEnums {
 				final failure = Stage3OcamlEnumPlan.unrepresentable(payload.storage);
 				if (failure != null)
 					throw failure;
+				checkFunctionOptionalParameters(payload.storage);
 			}
 			final operands = selected.arguments.copy();
 			while (operands.length < constructor.payloads.length) {
@@ -370,6 +400,19 @@ class Stage3OcamlEnums {
 								// The typed object owner already stores fields, including Bool,
 								// inside this carrier. Preserve the object instead of rebuilding it.
 								rendered;
+							}
+						case FunctionValue(expectedFn), NullableValue(FunctionValue(expectedFn)):
+							if (index >= selected.arguments.length || operands[index].match(ENull)) {
+								"Obj.repr (" + rendered + ")";
+							} else {
+								final fact = argumentFacts(operands[index]);
+								if (fact == null
+									|| fact.expression != operands[index]
+									|| fact.expectedType == null
+									|| !TyAliasEquivalence.equivalentTypes(TyAliasExpansion.revealNonNullable(fact.expectedType), expectedFn)
+									|| fact.type.hasUnknownComponent())
+									throw "OCaml function enum argument requires its exact typed operand and destination";
+								Stage3OcamlEnumFunctions.adaptArgument(expectedFn, fact.type, rendered, names, runtimeName, renderType);
 							}
 						case DynamicValue, NullableValue(DynamicValue):
 							// Literal or omitted null has one runtime carrier. Other values
