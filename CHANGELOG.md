@@ -1,3 +1,11 @@
+## [0.49.1](https://github.com/fullofcaffeine/hxhx/compare/v0.49.0...v0.49.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **hxhx-core:** reveal typedef aliases in TypedIteratorProtocol.structuralCall ([#380](https://github.com/fullofcaffeine/hxhx/issues/380)) ([bc74ea3](https://github.com/fullofcaffeine/hxhx/commit/bc74ea310d2cc15d503f2eb98c34babe445474e8))
+* **reflaxe.ocaml:** align generic container and callback carriers (haxe_ocaml-9cqxj.9) ([#382](https://github.com/fullofcaffeine/hxhx/issues/382)) ([7693a60](https://github.com/fullofcaffeine/hxhx/commit/7693a60d9bd34ddea33e56063f5f3657628fcff9))
+
 # [0.49.0](https://github.com/fullofcaffeine/hxhx/compare/v0.48.0...v0.49.0) (2026-12-08)
 
 
