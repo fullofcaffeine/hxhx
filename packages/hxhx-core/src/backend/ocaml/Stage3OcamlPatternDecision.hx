@@ -21,6 +21,8 @@ private typedef PatternContext = {
 	final freshName:Void->String;
 	final names:Stage3OcamlLocalNames;
 	final fallback:String;
+	final bindValue:(TyType, String) -> String;
+	final mutable:Null<String->Bool>;
 }
 
 /** Inputs belong to one projected switch and its enclosing local catalog. */
@@ -36,6 +38,12 @@ typedef PatternSelection = {
 
 	/** Rejects a constructor pattern whose payloads the request's enums cannot read (`Stage3OcamlEnums.requireBindable`). */
 	final checkConstructor:(TypedNamedPattern, Array<HxSwitchPattern>) -> Void;
+
+	/** Restores an extracted or captured pattern value for its exact local binding type. */
+	final ?bindValue:(TyType, String) -> String;
+
+	/** Reports whether a pattern-bound local name is assigned in its case body and needs an OCaml `ref`. */
+	final ?mutable:String->Bool;
 }
 
 /**
@@ -56,12 +64,15 @@ function select(input:PatternSelection):String {
 		for (i in 0...input.patterns.length)
 			{patterns: [constantPattern(input.patterns[i], input.namedPattern, input.checkConstructor)], branch: input.branches[i], bindings: ""}
 	];
+	final defaultBind:(TyType, String) -> String = (type, value) -> Stage3OcamlEnumFunctions.bindingExpression(type, value, _ -> null, _ -> "_");
 	return compileRows(rows, [{value: input.value, bound: true, nonNull: false}], {
 		dialect: input.dialect,
 		quote: input.quote,
 		freshName: () -> input.names.internalName("__hx_pattern_value_" + nextTemporary++),
 		names: input.names,
-		fallback: input.fallback
+		fallback: input.fallback,
+		bindValue: input.bindValue == null ? defaultBind : input.bindValue,
+		mutable: input.mutable
 	});
 }
 
@@ -180,9 +191,11 @@ private function captureBindings(row:PatternRow, columns:Array<PatternColumn>, c
 		if (type == null)
 			throw "OCaml pattern binding requires its exact local type";
 		// Record fields retain boxed Boolean identity; root/array Bool values can
-		// already be native. Restore Bool only when the typed binding requires it.
-		final restored = type.getSemanticKey() == "primitive:Bool" ? "HxRuntime.unbox_bool_or_obj (Obj.repr (" + value + "))" : "Obj.magic (" + value + ")";
-		bindings += "let " + context.names.targetName(name) + " = " + restored + " in ";
+		// already be native. Function payloads restore their arrow type; other
+		// bindings keep their erased cast. Mutated pattern locals use an OCaml `ref`.
+		final restored = context.bindValue(type, value);
+		final boundValue = context.mutable != null && context.mutable(name) ? "ref (" + restored + ")" : restored;
+		bindings += "let " + context.names.targetName(name) + " = " + boundValue + " in ";
 	}
 	function strip(pattern:HxSwitchPattern, value:String):HxSwitchPattern {
 		return switch pattern {

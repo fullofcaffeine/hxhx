@@ -2349,15 +2349,17 @@ class TyperStage {
 		// an abstract conversion, below an exact or concrete signature match.
 		if (TyFunctionConstraint.accepts(expected, actual))
 			return 1;
-		if (expected.isFunction() || actual.isFunction()) {
+		final expFn = TyAliasExpansion.reveal(expected);
+		final actFn = TyAliasExpansion.reveal(actual);
+		if (expFn.isFunction() || actFn.isFunction()) {
 			// Explicit Dynamic admits callable values in either direction, but must
 			// not outrank a concrete signature or erase that signature's argument facts.
-			if (expected.isDynamic() || actual.isDynamic())
+			if (expFn.isDynamic() || actFn.isDynamic())
 				return 0;
-			if (!expected.isFunction() || !actual.isFunction())
+			if (!expFn.isFunction() || !actFn.isFunction())
 				return -1;
-			final expectedArguments = expected.getFunctionArguments();
-			final actualArguments = actual.getFunctionArguments();
+			final expectedArguments = expFn.getFunctionArguments();
+			final actualArguments = actFn.getFunctionArguments();
 			if (expectedArguments.length != actualArguments.length)
 				return -1;
 			var score = 0;
@@ -2367,10 +2369,12 @@ class TyperStage {
 					return -1;
 				score += argumentScore;
 			}
-			final expectedReturn = expected.getFunctionReturn();
-			final actualReturn = actual.getFunctionReturn();
+			final expectedReturn = expFn.getFunctionReturn();
+			final actualReturn = actFn.getFunctionReturn();
 			if (expectedReturn == null || actualReturn == null)
 				return -1;
+			if (expectedReturn.isVoid())
+				return score + (actualReturn.isVoid() ? 4 : 1);
 			final returnScore = overloadArgScore(expectedReturn, actualReturn, methodTypeParameters, semanticIndex);
 			return returnScore < 0 ? -1 : score + returnScore;
 		}

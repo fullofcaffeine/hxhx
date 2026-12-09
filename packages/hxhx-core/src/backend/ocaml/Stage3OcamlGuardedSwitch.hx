@@ -13,6 +13,7 @@ typedef GuardedSwitchInput = {
 	final enums:Stage3OcamlEnums;
 	final body:Int->String;
 	final mutable:String->Bool;
+	final ?renderType:TyType->String;
 }
 
 /**
@@ -74,8 +75,9 @@ function render(input:GuardedSwitchInput):String {
 				final type = input.names.findType(name);
 				if (type == null)
 					throw "OCaml guarded capture requires its exact local type";
-				var value = type.getSemanticKey() == "primitive:Bool" ? "HxRuntime.unbox_bool_or_obj (Obj.repr " + capture.value + ")" : "Obj.magic "
-					+ capture.value;
+				var value = input.enums != null ? input.enums.bindingValue(type, capture.value,
+					input.renderType) : Stage3OcamlEnumFunctions.bindingExpression(type, capture.value, _ -> null,
+						input.renderType == null ? _ -> "_" : input.renderType);
 				if (input.mutable(name))
 					value = "ref (" + value + ")";
 				body = "(let " + input.names.targetName(name) + " = " + value + " in " + body + ")";

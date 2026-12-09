@@ -9,7 +9,7 @@ package backend.ocaml;
 	Stage3OcamlNullablePrimitive describes.
  */
 function convert(actual:TyType, expected:TyType, value:String, names:Null<Stage3OcamlLocalNames>):String {
-	if (actual.getSemanticKey() == expected.getSemanticKey())
+	if (actual.getSemanticKey() == expected.getSemanticKey() || TyAliasEquivalence.equivalentTypes(actual, expected))
 		return value;
 	final nullableDestination = Stage3OcamlNullablePrimitive.innerPrimitive(expected);
 	if (nullableDestination != null)
