@@ -628,13 +628,19 @@ class Stage3OcamlGenericMethods {
 				final param0Shape = resolveExtensionReceiverShape(signature.parameters[0].shape, receiverShape, method.owned, substitutions);
 				if (param0Shape == null)
 					throw "native generic extension receiver has an inconsistent instantiation: " + receiverType.getDisplay();
-				final tailShapes = switch tailApplied {
+				final tailShapes:Array<Stage3GenericShape> = switch tailApplied {
 					case FunctionValue(ps, _, _): [for (p in ps) p.shape];
 					case _: [];
 				};
+				final projectedTypes:Array<TyType> = [receiverType];
+				for (argType in TypedCallArgumentSource.types(binding))
+					projectedTypes.push(argType);
+				final appliedParamShapes:Array<Stage3GenericShape> = [param0Shape];
+				for (shape in tailShapes)
+					appliedParamShapes.push(shape);
 				{
-					projectedTypes: [receiverType].concat(TypedCallArgumentSource.types(binding)),
-					appliedParamShapes: [param0Shape].concat(tailShapes)
+					projectedTypes: projectedTypes,
+					appliedParamShapes: appliedParamShapes
 				};
 			} else {
 				final instantiation = Stage3OcamlGenericShapes.classifyAppliedSignature(applied, enums, classes, method.signature);

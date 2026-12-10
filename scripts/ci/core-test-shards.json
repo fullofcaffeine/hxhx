@@ -281,6 +281,7 @@
     "test:m14:stage3-sys-file-ops": "compiler-focused-7",
     "test:m14:stage3-runtime-exception-catch": "compiler-focused-8",
     "test:m14:stage3-inline-structural-methods": "compiler-focused-7",
+    "test:m14:stage3-generic-lambda": "compiler-focused-7",
     "test:m14:inline-structural-method-typing": "compiler-focused-7",
     "test:m14:stage3-underscore-bindings": "compiler-focused-7",
     "test:m14:stage3-member-length": "compiler-foundation",

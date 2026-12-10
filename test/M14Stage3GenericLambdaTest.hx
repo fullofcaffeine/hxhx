@@ -49,13 +49,10 @@ class M14Stage3GenericLambdaTest {
 			verifyPositionOptionalSentinelUnderMacroDefine(root);
 			final t2 = haxe.Timer.stamp();
 			Sys.println("TIMING_MACRO_POS=" + formatSeconds(t2 - t1));
-			verifyGenericLambdaRuntimeParity(root);
+			verifyGenericLambdaAndPrinterRuntimeParity(root);
 			final t3 = haxe.Timer.stamp();
-			Sys.println("TIMING_PARITY=" + formatSeconds(t3 - t2));
-			verifyRealMacroPrinterRuntimeParity(root);
-			final t4 = haxe.Timer.stamp();
-			Sys.println("TIMING_PRINTER=" + formatSeconds(t4 - t3));
-			Sys.println("TIMING_TOTAL=" + formatSeconds(t4 - t0));
+			Sys.println("TIMING_PARITY_AND_PRINTER=" + formatSeconds(t3 - t2));
+			Sys.println("TIMING_TOTAL=" + formatSeconds(t3 - t0));
 		} catch (error:haxe.Exception) {
 			deleteRecursive(root);
 			throw error;
@@ -64,36 +61,23 @@ class M14Stage3GenericLambdaTest {
 		Sys.println("M14_STAGE3_GENERIC_LAMBDA:PASS");
 	}
 
-	static function verifyGenericLambdaRuntimeParity(root:String):Void {
-		final srcDir = root + "/lambda_parity/src";
+	static function verifyGenericLambdaAndPrinterRuntimeParity(root:String):Void {
+		final srcDir = root + "/lambda_printer_parity/src";
+		final stubDir = writePrinterContextStub(root + "/lambda_printer_parity");
 		FileSystem.createDirectory(srcDir);
 		File.saveContent(srcDir + "/Main.hx", genericLambdaParitySource());
+		File.saveContent(srcDir + "/PrinterParity.hx", realMacroPrinterSource());
 		final expected = runUpstream(srcDir);
-		final built = compileWithStage3(root + "/lambda_parity", srcDir);
-		require(built.code == 0, "Stage3 compilation of generic Lambda parity suite failed:\n" + built.output);
-		require(built.output.indexOf("Warning 20") < 0, "Unexpected OCaml Warning 20 in generic Lambda parity build:\n" + built.output);
-		final actual = runBinary(root + "/lambda_parity/out/out.exe");
-		require(actual == expected, "generic Lambda output differs from upstream haxe:\n--- actual ---\n"
+		final built = compileWithStage3(root + "/lambda_printer_parity", srcDir, ["-cp", stubDir]);
+		require(built.code == 0, "Stage3 compilation of generic Lambda + haxe.macro.Printer parity suite failed:\n" + built.output);
+		require(built.output.indexOf("Warning 20") < 0, "Unexpected OCaml Warning 20 in generic Lambda + haxe.macro.Printer parity build:\n" + built.output);
+		final actual = runBinary(root + "/lambda_printer_parity/out/out.exe");
+		require(actual == expected,
+			"generic Lambda + haxe.macro.Printer output differs from upstream haxe:\n--- actual ---\n"
 			+ actual
 			+ "\n--- expected ---\n"
 			+ expected);
 		Sys.println("M14_STAGE3_GENERIC_LAMBDA_PARITY:PASS");
-	}
-
-	static function verifyRealMacroPrinterRuntimeParity(root:String):Void {
-		final srcDir = root + "/printer_parity/src";
-		final stubDir = writePrinterContextStub(root + "/printer_parity");
-		FileSystem.createDirectory(srcDir);
-		File.saveContent(srcDir + "/Main.hx", realMacroPrinterSource());
-		final expected = runUpstream(srcDir);
-		final built = compileWithStage3(root + "/printer_parity", srcDir, ["-cp", stubDir]);
-		require(built.code == 0, "Stage3 compilation of haxe.macro.Printer parity suite failed:\n" + built.output);
-		require(built.output.indexOf("Warning 20") < 0, "Unexpected OCaml Warning 20 in haxe.macro.Printer parity build:\n" + built.output);
-		final actual = runBinary(root + "/printer_parity/out/out.exe");
-		require(actual == expected, "haxe.macro.Printer output differs from upstream haxe:\n--- actual ---\n"
-			+ actual
-			+ "\n--- expected ---\n"
-			+ expected);
 		Sys.println("M14_STAGE3_GENERIC_LAMBDA_PRINTER:PASS");
 	}
 
@@ -409,6 +393,7 @@ class M14Stage3GenericLambdaTest {
 			"\t\ttestFindAndMapFilter();",
 			"\t\ttestOptionalGenerics();",
 			"\t\ttestNumericWidening();",
+			"\t\tPrinterParity.run();",
 			"\t}",
 			"",
 			"\tstatic function testEnums():Void {",
@@ -650,12 +635,12 @@ class M14Stage3GenericLambdaTest {
 			"import haxe.macro.Expr;",
 			"import haxe.macro.Printer;",
 			"",
-			"class Main {",
+			"class PrinterParity {",
 			"\tstatic function pos(min:Int, max:Int):Position {",
 			"\t\treturn {file: \"Test.hx\", min: min, max: max};",
 			"\t}",
 			"",
-			"\tstatic function main():Void {",
+			"\tpublic static function run():Void {",
 			"\t\tfinal printer = new Printer(\"  \");",
 			"\t\tfinal p0 = pos(0, 10);",
 			"\t\tfinal eIdent:Expr = {expr: EConst(CIdent(\"answer\")), pos: pos(0, 6)};",
