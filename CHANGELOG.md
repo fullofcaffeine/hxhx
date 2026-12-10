@@ -1,3 +1,14 @@
+# [0.50.0](https://github.com/fullofcaffeine/hxhx/compare/v0.49.1...v0.50.0) (2026-12-10)
+
+
+### Features
+
+* **hxhx:** evaluate stdlib Compiler.getDefine and normalize defines (haxe_ocaml-9sj5p.8) ([#386](https://github.com/fullofcaffeine/hxhx/issues/386)) ([2cf0b39](https://github.com/fullofcaffeine/hxhx/commit/2cf0b399cd6bbb22c22c63619578df7ff28d8804))
+* **hxhx:** expand expression macros in lazily loaded Stage3 modules (haxe_ocaml-9sj5p.8) ([#389](https://github.com/fullofcaffeine/hxhx/issues/389)) ([2d977c8](https://github.com/fullofcaffeine/hxhx/commit/2d977c8e2f67218996a562c3c84592daf26a0f76))
+* **hxhx:** preserve exact HxSourceRange positions on D9 HxExpr nodes (haxe_ocaml-9sj5p.2) ([#388](https://github.com/fullofcaffeine/hxhx/issues/388)) ([cc4f215](https://github.com/fullofcaffeine/hxhx/commit/cc4f2151fa0f5d984adaa722eb7c335f2986e180))
+* **hxhx:** preserve exact HxSourceRange positions on remaining 19 HxExpr nodes (haxe_ocaml-9sj5p.2) ([#391](https://github.com/fullofcaffeine/hxhx/issues/391)) ([f934d11](https://github.com/fullofcaffeine/hxhx/commit/f934d11604eae1e3e555e8ce5e1a4a396ab96ce9))
+* **hxhx:** support Stage3 function-typed enum payloads (haxe_ocaml-9sj5p.8) ([#385](https://github.com/fullofcaffeine/hxhx/issues/385)) ([15a71dc](https://github.com/fullofcaffeine/hxhx/commit/15a71dcc97a9c2228db100f89d56c11b8e9c747e))
+
 ## [0.49.1](https://github.com/fullofcaffeine/hxhx/compare/v0.49.0...v0.49.1) (2026-12-09)
 
 
