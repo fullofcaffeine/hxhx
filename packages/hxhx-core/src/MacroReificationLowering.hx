@@ -196,7 +196,7 @@ class MacroReificationLowering {
 			while (index > 0) {
 				index--;
 				if (wrappers[index] == "untyped")
-					expression = EUntyped(expression);
+					expression = EUntyped(expression, new HxSourceRange(root.file == null ? "?" : root.file, root.min, root.max));
 			}
 		}
 		final exported = new MacroSyntaxExport(positions, splice, true, ignoreOwnPositions).quotation(expression, root);

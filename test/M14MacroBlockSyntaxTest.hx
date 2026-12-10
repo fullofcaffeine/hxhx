@@ -13,14 +13,29 @@ import sys.io.File;
 class M14MacroBlockSyntaxTest {
 	static final root = "test/fixtures/macro_block_syntax";
 
-	static function functionBody(source:String, name:String, authored:Bool):String {
+	static function functionBodyStmts(source:String, name:String, authored:Bool):Array<HxStmt> {
 		final path = root + "/Main.hx";
 		final decl = (authored ? ParserStage.parseAuthored(source, path) : ParserStage.parse(source, path)).getDecl();
 		for (cls in HxModuleDecl.getClasses(decl))
 			for (fn in HxClassDecl.getFunctions(cls))
 				if (HxFunctionDecl.getName(fn) == name)
-					return Std.string(HxFunctionDecl.getBody(fn));
+					return HxFunctionDecl.getBody(fn);
 		throw "missing function " + name;
+	}
+
+	static function functionBody(source:String, name:String, authored:Bool):String {
+		return Std.string(functionBodyStmts(source, name, authored));
+	}
+
+	static function statementBranchStartsWithMacroType(stmts:Array<HxStmt>):Bool {
+		for (stmt in stmts) {
+			switch stmt {
+				case SIf(EBinop("==", EIdent("t", _), ENull, _), SBlock([SExpr(EMacroType(_, _), _), _], _, _), null, _, _):
+					return true;
+				case _:
+			}
+		}
+		return false;
 	}
 
 	static function require(condition:Bool, message:String):Void {
@@ -46,8 +61,9 @@ class M14MacroBlockSyntaxTest {
 			require(pick.indexOf("EMacroType(") >= 0, label + ": the block must hold the type quotation: " + pick);
 			require(pick.indexOf("EAnon") < 0, label + ": the block must not be an object literal: " + pick);
 			// The same block as a statement.
-			final statement = functionBody(source, "statement", authored);
-			require(statement.indexOf("EAnon") < 0 && statement.indexOf("ENull),SBlock([SExpr(EMacroType(") >= 0,
+			final statementStmts = functionBodyStmts(source, "statement", authored);
+			final statement = Std.string(statementStmts);
+			require(statement.indexOf("EAnon") < 0 && statementBranchStartsWithMacroType(statementStmts),
 				label + ": the statement must be a block holding the type quotation: " + statement);
 			// An identifier followed by `:` still starts an object literal.
 			final object = functionBody(source, "object", authored);

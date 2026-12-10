@@ -108,8 +108,8 @@ class ParsedModuleIntegrity {
 	}
 
 	/**
-		Record every D9 `HxSourceRange` across statements and expressions so cached-module reuse
-		catches range mutations even while `TypedBodyFingerprint` stays range-invariant (D5).
+		Record every admitted `HxSourceRange` across statements and expressions so cached-module
+		reuse catches range mutations even while `TypedBodyFingerprint` stays range-invariant (D5).
 	**/
 	static function addSourceRange(out:StringBuf, range:Null<HxSourceRange>):Void {
 		if (range == null) {
@@ -156,7 +156,8 @@ class ParsedModuleIntegrity {
 			return;
 		}
 		switch (expression) {
-			case EBool(_, range) | EString(_, _, range) | EInt(_, range) | EFloat(_, range) | EIdent(_, range):
+			case EBool(_, range) | EString(_, _, range) | EInt(_, range) | EFloat(_, range) | EIdent(_, range) | EEnumValue(_, range) | EMacroType(_, range) |
+				ERegexLiteral(_, _, range):
 				addSourceRange(out, range);
 			case ECall(callee, args, range):
 				addSourceRange(out, range);
@@ -165,17 +166,24 @@ class ParsedModuleIntegrity {
 			case EArrayDecl(values, range):
 				addSourceRange(out, range);
 				addExpressionListRanges(out, values);
-			case EParenthesized(inner, _) | EPrivateAccess(inner, _) | EThrow(inner, _) | EMacroExpr(inner, _) | ELambda(_, inner, _) | EUnop(_, _, inner) |
-				ECast(inner, _) | ECheckType(inner, _) | EUntyped(inner):
+			case EMacroExpr(inner, _, range) | EUnop(_, _, inner, range) | ECast(inner, _, range) | ECheckType(inner, _, range) | EUntyped(inner, range) |
+				EReturn(inner, range):
+				addSourceRange(out, range);
 				addExpressionRanges(out, inner);
-			case EReturn(inner):
+			case EParenthesized(inner, _) | EPrivateAccess(inner, _) | EThrow(inner, _) | ELambda(_, inner, _):
 				addExpressionRanges(out, inner);
-			case EField(owner, _) | ENullSafeField(owner, _):
+			case EField(owner, _, range) | ENullSafeField(owner, _, range):
+				addSourceRange(out, range);
 				addExpressionRanges(out, owner);
-			case EBinop(_, left, right) | EArrayAccess(left, right) | ERange(left, right) | EDiscardThen(left, right):
+			case EBinop(_, left, right, range) | EArrayAccess(left, right, range) | ERange(left, right, range):
+				addSourceRange(out, range);
 				addExpressionRanges(out, left);
 				addExpressionRanges(out, right);
-			case ETernary(condition, whenTrue, whenFalse):
+			case EDiscardThen(left, right):
+				addExpressionRanges(out, left);
+				addExpressionRanges(out, right);
+			case ETernary(condition, whenTrue, whenFalse, range):
+				addSourceRange(out, range);
 				addExpressionRanges(out, condition);
 				addExpressionRanges(out, whenTrue);
 				addExpressionRanges(out, whenFalse);
@@ -186,7 +194,10 @@ class ParsedModuleIntegrity {
 			case ESourceFor(_, iterable, body, _):
 				addExpressionRanges(out, iterable);
 				addExpressionRanges(out, body);
-			case ESourceTry(_, bodies, _) | ESourceGroup(bodies, _) | ENew(_, bodies) | EAnon(_, bodies) | EVars(bodies):
+			case ENew(_, bodies, range) | EAnon(_, bodies, range) | EVars(bodies, range):
+				addSourceRange(out, range);
+				addExpressionListRanges(out, bodies);
+			case ESourceTry(_, bodies, _) | ESourceGroup(bodies, _):
 				addExpressionListRanges(out, bodies);
 			case ELoweredControl(kind, _, expressions, _):
 				switch (kind) {
@@ -205,7 +216,8 @@ class ParsedModuleIntegrity {
 			case EWhile(condition, body, _, _, _):
 				addExpressionRanges(out, condition);
 				addExpressionListRanges(out, body);
-			case ESwitch(scrutinee, patterns, branches, _):
+			case ESwitch(scrutinee, patterns, branches, _, range):
+				addSourceRange(out, range);
 				addExpressionRanges(out, scrutinee);
 				addPatternListRanges(out, patterns);
 				addExpressionListRanges(out, branches);
@@ -213,8 +225,7 @@ class ParsedModuleIntegrity {
 				addExpressionRanges(out, iterable);
 				addExpressionRanges(out, guardExpr);
 				addExpressionRanges(out, yieldExpr);
-			case ENull | EEnumValue(_) | EThis | ESuper | EMacroType(_) | ETryCatchRaw(_) | ESwitchRaw(_) | EUnsupported(_) | EBreak(_) | EContinue(_) |
-				ERegexLiteral(_, _):
+			case ENull | EThis | ESuper | ETryCatchRaw(_) | ESwitchRaw(_) | EUnsupported(_) | EBreak(_) | EContinue(_):
 		}
 	}
 

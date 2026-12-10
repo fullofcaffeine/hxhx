@@ -556,14 +556,14 @@ class ExprMacroExpander {
 			case EThrow(value, position):
 				final rewritten = rewriteExpr(value, rewriter, plainContext, scope, depth, returnHint);
 				rewritten != value ? EThrow(rewritten, position) : e;
-			case EReturn(value):
+			case EReturn(value, range):
 				if (value == null) {
 					e;
 				} else {
 					final rewritten = rewriteExpr(value, rewriter, withExpectedHint(plainContext, returnHint), scope, depth, returnHint);
-					rewritten != value ? EReturn(rewritten) : e;
+					rewritten != value ? EReturn(rewritten, range) : e;
 				}
-			case EVars(declarations):
+			case EVars(declarations, range):
 				var changed = false;
 				final rewrittenDeclarations = new Array<HxExpr>();
 				for (declaration in declarations) {
@@ -576,7 +576,7 @@ class ExprMacroExpander {
 						HxExprVarDecl.getPosition(declaration), HxExprVarDecl.getIsFinal(declaration), HxExprVarDecl.getIsStatic(declaration)));
 					scope.declare(HxExprVarDecl.getName(declaration));
 				}
-				changed ? EVars(rewrittenDeclarations) : e;
+				changed ? EVars(rewrittenDeclarations, range) : e;
 			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic):
 				final declContext = withExpectedHint(plainContext, typeHint);
 				final rewritten = initializer == null ? null : rewriteExpr(initializer, rewriter, declContext, scope, depth, returnHint);
@@ -601,12 +601,12 @@ class ExprMacroExpander {
 					changed = true;
 				changed ? EWhile(rewrittenCondition, rewrittenBody, bodyIsBlock, position, loopKind) : e;
 			case EBreak(_) | EContinue(_): e;
-			case EField(obj, field):
+			case EField(obj, field, range):
 				final ro = rewriteExpr(obj, rewriter, plainContext, scope, depth, returnHint);
-				ro != obj ? EField(ro, field) : e;
-			case ENullSafeField(obj, field):
+				ro != obj ? EField(ro, field, range) : e;
+			case ENullSafeField(obj, field, range):
 				final ro = rewriteExpr(obj, rewriter, plainContext, scope, depth, returnHint);
-				ro != obj ? ENullSafeField(ro, field) : e;
+				ro != obj ? ENullSafeField(ro, field, range) : e;
 			case ECall(callee, args, range):
 				switch rewriter(e, context, scope.snapshot()) {
 					case Consume(replacement):
@@ -625,7 +625,7 @@ class ExprMacroExpander {
 						final replacement = afterChildren(call);
 						replacement == call ? call : rewriteExpr(replacement, rewriter, context, scope, depth + 1, returnHint);
 				}
-			case ENew(typePath, args):
+			case ENew(typePath, args, range):
 				final out = new Array<HxExpr>();
 				var changed = false;
 				for (a in args) {
@@ -634,27 +634,27 @@ class ExprMacroExpander {
 						changed = true;
 					out.push(ra);
 				}
-				changed ? ENew(typePath, out) : e;
-			case EUnop(op, fixity, expr):
+				changed ? ENew(typePath, out, range) : e;
+			case EUnop(op, fixity, expr, range):
 				final re = rewriteExpr(expr, rewriter, plainContext, scope, depth, returnHint);
-				re != expr ? EUnop(op, fixity, re) : e;
-			case EBinop(op, left, right):
+				re != expr ? EUnop(op, fixity, re, range) : e;
+			case EBinop(op, left, right, range):
 				final rl = rewriteExpr(left, rewriter, plainContext, scope, depth, returnHint);
 				final rr = rewriteExpr(right, rewriter, plainContext, scope, depth, returnHint);
-				(rl != left || rr != right) ? EBinop(op, rl, rr) : e;
+				(rl != left || rr != right) ? EBinop(op, rl, rr, range) : e;
 			case EDiscardThen(effect, continuation):
 				final rewrittenEffect = rewriteExpr(effect, rewriter, plainContext, scope, depth, returnHint);
 				final rewrittenContinuation = rewriteExpr(continuation, rewriter, context, scope, depth, returnHint);
 				(rewrittenEffect != effect || rewrittenContinuation != continuation) ? EDiscardThen(rewrittenEffect, rewrittenContinuation) : e;
-			case ETernary(cond, thenExpr, elseExpr):
+			case ETernary(cond, thenExpr, elseExpr, range):
 				final rc = rewriteExpr(cond, rewriter, plainContext, scope, depth, returnHint);
 				final rt = rewriteExpr(thenExpr, rewriter, context, scope.child(), depth, returnHint);
 				final re = rewriteExpr(elseExpr, rewriter, context, scope.child(), depth, returnHint);
-				(rc != cond || rt != thenExpr || re != elseExpr) ? ETernary(rc, rt, re) : e;
+				(rc != cond || rt != thenExpr || re != elseExpr) ? ETernary(rc, rt, re, range) : e;
 			case ETryCatchRaw(_raw):
 				scope.markUnavailable(context.filePath, "source macro traversal requires structured catch bindings");
 				e;
-			case EAnon(fieldNames, fieldValues):
+			case EAnon(fieldNames, fieldValues, range):
 				var changed = false;
 				final outNames = new Array<String>();
 				final outValues = new Array<HxExpr>();
@@ -666,7 +666,7 @@ class ExprMacroExpander {
 					outNames.push(fieldNames[i]);
 					outValues.push(rv);
 				}
-				changed ? EAnon(outNames, outValues) : e;
+				changed ? EAnon(outNames, outValues, range) : e;
 			case EArrayDecl(values, range):
 				final out = new Array<HxExpr>();
 				var changed = false;
@@ -683,23 +683,23 @@ class ExprMacroExpander {
 				final rg = guardExpr == null ? null : rewriteExpr(guardExpr, rewriter, plainContext, bindingScope, depth, returnHint);
 				final ry = rewriteExpr(yieldExpr, rewriter, plainContext, bindingScope, depth, returnHint);
 				(ri != iterable || rg != guardExpr || ry != yieldExpr) ? EArrayComprehension(name, ri, rg, ry) : e;
-			case EArrayAccess(arr, idx):
+			case EArrayAccess(arr, idx, range):
 				final ra = rewriteExpr(arr, rewriter, plainContext, scope, depth, returnHint);
 				final ri = rewriteExpr(idx, rewriter, plainContext, scope, depth, returnHint);
-				(ra != arr || ri != idx) ? EArrayAccess(ra, ri) : e;
-			case ERange(start, end):
+				(ra != arr || ri != idx) ? EArrayAccess(ra, ri, range) : e;
+			case ERange(start, end, range):
 				final rs = rewriteExpr(start, rewriter, plainContext, scope, depth, returnHint);
 				final re = rewriteExpr(end, rewriter, plainContext, scope, depth, returnHint);
-				(rs != start || re != end) ? ERange(rs, re) : e;
-			case ECast(expr, hint):
+				(rs != start || re != end) ? ERange(rs, re, range) : e;
+			case ECast(expr, hint, range):
 				final re = rewriteExpr(expr, rewriter, plainContext, scope, depth, returnHint);
-				re != expr ? ECast(re, hint) : e;
-			case ECheckType(expr, hint):
+				re != expr ? ECast(re, hint, range) : e;
+			case ECheckType(expr, hint, range):
 				final re = rewriteExpr(expr, rewriter, withExpectedHint(plainContext, hint), scope, depth, returnHint);
-				re != expr ? ECheckType(re, hint) : e;
-			case EUntyped(expr):
+				re != expr ? ECheckType(re, hint, range) : e;
+			case EUntyped(expr, range):
 				final re = rewriteExpr(expr, rewriter, plainContext, scope, depth, returnHint);
-				re != expr ? EUntyped(re) : e;
+				re != expr ? EUntyped(re, range) : e;
 			case EMacroExpr(expr, wrappers):
 				// Quoted syntax is data, not an ordinary call in the enclosing scope.
 				e;

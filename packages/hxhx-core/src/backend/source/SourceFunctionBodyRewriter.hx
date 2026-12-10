@@ -90,53 +90,53 @@ class SourceFunctionBodyRewriter {
 				ESourceFunction(facts, expressionNode(body, transform), [for (entry in defaults) expressionNode(entry, transform)], position);
 			case ELoweredControl(kind, target, children, position):
 				ELoweredControl(kind, target, [for (child in children) expressionNode(child, transform)], position);
-			case EField(receiver, field):
-				EField(expressionNode(receiver, transform), field);
-			case ENullSafeField(receiver, field):
-				ENullSafeField(expressionNode(receiver, transform), field);
+			case EField(receiver, field, range):
+				EField(expressionNode(receiver, transform), field, range);
+			case ENullSafeField(receiver, field, range):
+				ENullSafeField(expressionNode(receiver, transform), field, range);
 			case ECall(callee, arguments, range):
 				ECall(expressionNode(callee, transform), [for (argument in arguments) expressionNode(argument, transform)], range);
-			case EMacroExpr(inner, wrappers):
-				EMacroExpr(expressionNode(inner, transform), wrappers == null ? [] : wrappers.copy());
+			case EMacroExpr(inner, wrappers, range):
+				EMacroExpr(expressionNode(inner, transform), wrappers == null ? [] : wrappers.copy(), range);
 			case ELambda(arguments, lambdaBody, signature):
 				ELambda(arguments == null ? [] : arguments.copy(), expressionNode(lambdaBody, transform), signature);
-			case ESwitch(scrutinee, patterns, expressions):
+			case ESwitch(scrutinee, patterns, expressions, defaultArm, range):
 				ESwitch(expressionNode(scrutinee, transform), patterns == null ? [] : patterns.copy(),
-					expressions == null ? [] : [for (item in expressions) expressionNode(item, transform)]);
-			case ENew(typePath, arguments):
-				ENew(typePath, [for (argument in arguments) expressionNode(argument, transform)]);
-			case EUnop(op, fixity, inner):
-				EUnop(op, fixity, expressionNode(inner, transform));
-			case EBinop(op, left, right):
-				EBinop(op, expressionNode(left, transform), expressionNode(right, transform));
-			case ETernary(condition, thenExpression, elseExpression):
-				ETernary(expressionNode(condition, transform), expressionNode(thenExpression, transform), expressionNode(elseExpression, transform));
-			case EAnon(fieldNames, fieldValues):
+					expressions == null ? [] : [for (item in expressions) expressionNode(item, transform)], defaultArm, range);
+			case ENew(typePath, arguments, range):
+				ENew(typePath, [for (argument in arguments) expressionNode(argument, transform)], range);
+			case EUnop(op, fixity, inner, range):
+				EUnop(op, fixity, expressionNode(inner, transform), range);
+			case EBinop(op, left, right, range):
+				EBinop(op, expressionNode(left, transform), expressionNode(right, transform), range);
+			case ETernary(condition, thenExpression, elseExpression, range):
+				ETernary(expressionNode(condition, transform), expressionNode(thenExpression, transform), expressionNode(elseExpression, transform), range);
+			case EAnon(fieldNames, fieldValues, range):
 				EAnon(fieldNames == null ? [] : fieldNames.copy(),
-					fieldValues == null ? [] : [for (fieldValue in fieldValues) expressionNode(fieldValue, transform)]);
+					fieldValues == null ? [] : [for (fieldValue in fieldValues) expressionNode(fieldValue, transform)], range);
 			case EArrayComprehension(name, iterable, guardExpression, yieldExpression):
 				EArrayComprehension(name, expressionNode(iterable, transform), nullableExpression(guardExpression, transform),
 					expressionNode(yieldExpression, transform));
 			case EArrayDecl(values, range):
 				EArrayDecl([for (item in values) expressionNode(item, transform)], range);
-			case EArrayAccess(array, index):
-				EArrayAccess(expressionNode(array, transform), expressionNode(index, transform));
-			case ERange(start, end):
-				ERange(expressionNode(start, transform), expressionNode(end, transform));
+			case EArrayAccess(array, index, range):
+				EArrayAccess(expressionNode(array, transform), expressionNode(index, transform), range);
+			case ERange(start, end, range):
+				ERange(expressionNode(start, transform), expressionNode(end, transform), range);
 			case EDiscardThen(effect, continuation):
 				EDiscardThen(expressionNode(effect, transform), expressionNode(continuation, transform));
-			case ECast(inner, typeHint):
-				ECast(expressionNode(inner, transform), typeHint);
-			case ECheckType(inner, typeHint):
-				ECheckType(expressionNode(inner, transform), typeHint);
-			case EUntyped(inner):
-				EUntyped(expressionNode(inner, transform));
+			case ECast(inner, typeHint, range):
+				ECast(expressionNode(inner, transform), typeHint, range);
+			case ECheckType(inner, typeHint, range):
+				ECheckType(expressionNode(inner, transform), typeHint, range);
+			case EUntyped(inner, range):
+				EUntyped(expressionNode(inner, transform), range);
 			case EParenthesized(inner, position):
 				EParenthesized(expressionNode(inner, transform), position);
-			case EReturn(inner):
-				EReturn(nullableExpression(inner, transform));
-			case EVars(declarations):
-				EVars([for (declaration in declarations) expressionNode(declaration, transform)]);
+			case EReturn(inner, range):
+				EReturn(nullableExpression(inner, transform), range);
+			case EVars(declarations, range):
+				EVars([for (declaration in declarations) expressionNode(declaration, transform)], range);
 			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic):
 				EVariableDeclaration(name, typeHint, nullableExpression(initializer, transform), position, isFinal, isStatic);
 			case EWhile(condition, body, bodyIsBlock, position, loopKind):

@@ -109,7 +109,7 @@ class M14SourceFunctionTypingTest {
 		// quoted `return` is the data `{expr: EReturn({expr: EConst(CInt("7"))}), pos}`, not a
 		// return statement: nothing inside it may target the enclosing function.
 		final quotedRange = new HxSourceRange("SourceControlFixture.hx", 1, 2);
-		final quoted = typeBody(ESourceGroup([EMacroExpr(EReturn(EInt(7, quotedRange)), []), EReturn(null)], position), "Void");
+		final quoted = typeBody(ESourceGroup([EMacroExpr(EReturn(EInt(7, quotedRange), quotedRange), []), EReturn(null)], position), "Void");
 		final group = quoted.getExpressions()[0];
 		final quote = group.getExpressions()[0];
 		if (quote.getTag() != Anonymous || quote.getTexts().join(",") != "expr,pos")
@@ -123,7 +123,7 @@ class M14SourceFunctionTypingTest {
 		final real = group.getExpressions()[1];
 		if (real.getTag() != ReturnExpr || real.getControlTarget() != quoted.getControlTarget())
 			throw "the unquoted return no longer targets its function";
-		reject(ESourceGroup([EMacroExpr(EReturn(EInt(7, quotedRange)), [])], position), "Int", "Missing return");
+		reject(ESourceGroup([EMacroExpr(EReturn(EInt(7, quotedRange), quotedRange), [])], position), "Int", "Missing return");
 		Sys.putEnv("HXHX_TYPER_STRICT", oldStrict == null ? "" : oldStrict);
 		Sys.println("SOURCE_FUNCTION_TYPING:PASS");
 	}

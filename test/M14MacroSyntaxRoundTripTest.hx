@@ -599,7 +599,8 @@ class M14MacroSyntaxRoundTripTest {
 		final syntheticRange = new HxSourceRange(file, 0, 1);
 		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(file));
 		final unguarded = exporter.quotation(EArrayComprehension("x", EIdent("xs", syntheticRange), null,
-			EBinop("*", EIdent("x", syntheticRange), EInt(2, syntheticRange))), pos);
+			EBinop("*", EIdent("x", syntheticRange), EInt(2, syntheticRange), syntheticRange)),
+			pos);
 		switch unguarded.expr {
 			case EArrayDecl([
 				{expr: EFor({expr: EBinop(OpIn, {expr: EConst(CIdent("x"))}, {expr: EConst(CIdent("xs"))})}, {expr: EBinop(OpMult, _, _)})}
@@ -608,7 +609,7 @@ class M14MacroSyntaxRoundTripTest {
 				throw "unguarded EArrayComprehension export mismatch: " + Std.string(unguarded.expr);
 		}
 		final guarded = exporter.quotation(EArrayComprehension("x", EIdent("xs", syntheticRange),
-			EBinop(">", EIdent("x", syntheticRange), EInt(0, syntheticRange)), EIdent("x", syntheticRange)),
+			EBinop(">", EIdent("x", syntheticRange), EInt(0, syntheticRange), syntheticRange), EIdent("x", syntheticRange)),
 			pos);
 		switch guarded.expr {
 			case EArrayDecl([
