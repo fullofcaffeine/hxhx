@@ -520,7 +520,8 @@ class Stage3Compiler {
 		final roots = roots0.concat(hxhx.macro.MacroState.listIncludedModules())
 			.concat(backend.ocaml.Stage3OcamlMacroPluginEntry.ownerTypePathsFor(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE),
 				definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.INIT_DECLARATIONS_DEFINE),
-				backend.ocaml.Stage3OcamlMacroPluginEntry.hookRunnerEnabled(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE))));
+				backend.ocaml.Stage3OcamlMacroPluginEntry.hookRunnerEnabled(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE)),
+				definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.BUILD_DECLARATIONS_DEFINE)));
 		if (!requestContext.checkpoint("resolution"))
 			return CompilationRequestContext.CANCELLED_EXIT_CODE;
 		// Drain modules defined by `--macro` initialization (`Context.defineModule` / `defineType`)

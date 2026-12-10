@@ -60,5 +60,46 @@ typedef MacroRuntimeSession = {
 	**/
 	function runInitDeclaration(declarationKey:String, arguments:Array<haxe.macro.Expr.ExprDef>):String;
 
+	/**
+		Load one validated project-macro plugin for `@:build` / `@:autoBuild` macros into this
+		session and return the declarations it registered, in order.
+
+		Build plugins run in a dedicated additive worker pool separate from expression-macro
+		workers so multi-round expression-macro reloads never terminate live build-macro workers.
+	**/
+	@:optional final loadBuildMacroPlugin:(artifactPath:String, pluginId:String) -> Array<String>;
+
+	/**
+		Invoke one `@:build` / `@:autoBuild` macro declaration registered by a loaded build-macro
+		plugin with authored call-site arguments and build-target context.
+
+		Returns `null` when the build macro returned `null` (keep existing fields unchanged), or
+		the replacement `Array<haxe.macro.Expr.Field>` otherwise.
+	**/
+	@:optional final runBuildDeclaration:(declarationKey:String, arguments:Array<HxExpr>,
+		callSiteContext:BuildMacroCallContext) -> Null < Array < haxe.macro.Expr.Field >>;
+
 	function close():Void;
+}
+
+/**
+	Call-site context passed when invoking a project `@:build` / `@:autoBuild` macro declaration
+	through `MacroRuntimeSession.runBuildDeclaration` / `InProcMacroSession.runBuildDeclaration`.
+**/
+typedef BuildMacroCallContext = {
+	/** Source file of the type being built (used for `Context.currentPos` and diagnostics). */
+	final filePath:String;
+
+	/** Optional source position anchor for `Context.currentPos` (for example the `@:build` or class start). */
+	final ?anchor:HxPos;
+
+	/** Typer and build-target context (`localType`, `buildTargetClass`, optional `buildFields`, optional `metadataOverlay`). */
+	final typer:MacroCallTyper;
+
+	/**
+		Optional parsed declaration of the build macro method itself; when provided, call arguments
+		are validated and bound against its declared `Expr` vs constant parameter types before
+		wire encoding.
+	**/
+	final ?declaration:HxFunctionDecl;
 }

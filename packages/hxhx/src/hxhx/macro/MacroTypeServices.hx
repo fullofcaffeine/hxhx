@@ -2,6 +2,8 @@ package hxhx.macro;
 
 import TyAnonymousField.TyAnonymousFieldKind;
 import haxe.macro.Expr;
+import hxhx.macro.MacroBuildFieldsExport.MacroContextExportError;
+import hxhx.macro.MacroDefinitionImport.MacroDefinitionError;
 import hxhxmacrohost.MacroContextWire;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireReader;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
@@ -49,10 +51,11 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  implicit casts of an abstract.
 	- A declaration's position is its source range when the parser recorded one; otherwise the
 	  file's start. A method's position is where it is declared.
-	- Metadata carries names only (`:overload` is omitted on typed `ClassField`s, matching Haxe
-	  4.3.7). Class fields list variables before methods. An abstract has no operators, array access,
-	  or `impl`. A class has no constructor, `init`, or overrides. A variable's position is its
-	  declaration's.
+	- Metadata preserves parsed argument expressions (`MacroBuildFieldsExport.parseMetadataEntries`)
+	  and reflects request-local `BaseType.meta.add`/`remove` mutations (`MacroTypeMetadataOverlay`).
+	  `:overload` is omitted on typed `ClassField`s, matching Haxe 4.3.7. Class fields list
+	  variables before methods. An abstract has no operators, array access, or `impl`. A class has
+	  no constructor, `init`, or overrides. A variable's position is its declaration's.
 	- An optional function argument has type `Null<T>`, as upstream gives `?x:T`.
 **/
 class MacroTypeServices {
@@ -62,14 +65,114 @@ class MacroTypeServices {
 	final callFile:String;
 	final explicitLocalType:Null<TyType>;
 	final explicitExpectedType:Null<TyType>;
+	final metadataOverlay:MacroTypeMetadataOverlay;
 
-	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType) {
+	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
+			?metadataOverlay:MacroTypeMetadataOverlay) {
 		this.context = context;
 		this.loader = loader;
 		this.index = context.getIndex();
 		this.callFile = callFile;
 		this.explicitLocalType = localType;
 		this.explicitExpectedType = expectedType;
+		this.metadataOverlay = metadataOverlay == null ? new MacroTypeMetadataOverlay() : metadataOverlay;
+	}
+
+	/** Return the request-local metadata overlay owned or shared by this service instance. */
+	public function getMetadataOverlay():MacroTypeMetadataOverlay
+		return metadataOverlay;
+
+	/**
+		Return the effective `Metadata` entries for nominal type `fullName`, combining parsed
+		declaration metadata with any request-local `meta.add` / `meta.remove` overlay mutations.
+	**/
+	public function getClassMetadataEntries(fullName:String):Metadata {
+		final info = index.getByFullName(fullName);
+		if (info == null)
+			return metadataOverlay.applyToMetadata(fullName, []);
+		final source = sourceClass(info);
+		final rawMeta = source == null ? [] : HxClassDecl.getMetadata(source);
+		return effectiveMetadata(info.getFullName(), rawMeta, declarationPosition(info));
+	}
+
+	/**
+		Return raw parser metadata strings for `fullName` after applying any recorded
+		`meta.add` / `meta.remove` overlay mutations to `original` (preserving non-`@` markers).
+	**/
+	public function getEffectiveRawMetadata(fullName:String, original:Array<String>):Array<String>
+		return metadataOverlay.applyToRawMetadata(fullName, original, "type `" + fullName + "`");
+
+	/** Record `BaseType.meta.add(name, params, pos)` on compiler type `handle`. */
+	public function addTypeMetadata(handle:Int, name:String, params:Array<Expr>, pos:Position):Void {
+		if (name == null || StringTools.trim(name).length == 0)
+			throw "metadata name cannot be empty";
+		final typeKey = mutableMetadataKey(handle);
+		final safeParams = params == null ? [] : params.copy();
+		try {
+			MacroDefinitionImport.formatMetadataEntry({name: name, params: safeParams, pos: pos}, "type `" + typeKey + "`");
+		} catch (error:MacroDefinitionError) {
+			if (error.kind == MacroContextWire.INVALID)
+				throw error.message;
+			throw new MacroTypeUnsupported(error.message);
+		}
+		metadataOverlay.add(typeKey, name, safeParams, pos);
+	}
+
+	/** Record `BaseType.meta.remove(name)` on compiler type `handle`. */
+	public function removeTypeMetadata(handle:Int, name:String):Void {
+		if (name == null || StringTools.trim(name).length == 0)
+			throw "metadata name cannot be empty";
+		final typeKey = mutableMetadataKey(handle);
+		metadataOverlay.remove(typeKey, name);
+	}
+
+	/** Wire handler for `MacroContextWire.TYPE_META_ADD`. */
+	public function metaAdd(reader:MacroSyntaxWireReader):String {
+		final handle = reader.int();
+		final name = reader.string();
+		final params = reader.exprs();
+		final position = reader.position();
+		reader.finish();
+		try {
+			addTypeMetadata(handle, name, params, position);
+		} catch (error:MacroTypeUnsupported) {
+			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+		} catch (error:String) {
+			return MacroContextWire.respondError(MacroContextWire.INVALID, error);
+		}
+		return MacroContextWire.respondUnit();
+	}
+
+	/** Wire handler for `MacroContextWire.TYPE_META_REMOVE`. */
+	public function metaRemove(reader:MacroSyntaxWireReader):String {
+		final handle = reader.int();
+		final name = reader.string();
+		reader.finish();
+		try {
+			removeTypeMetadata(handle, name);
+		} catch (error:MacroTypeUnsupported) {
+			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+		} catch (error:String) {
+			return MacroContextWire.respondError(MacroContextWire.INVALID, error);
+		}
+		return MacroContextWire.respondUnit();
+	}
+
+	function mutableMetadataKey(handle:Int):String {
+		return switch MacroTypeHandles.get(handle) {
+			case Nominal(info):
+				info.getFullName();
+			case Primitive(name, info):
+				info != null ? info.getFullName() : (name == "String" ? "String" : "StdTypes." + name);
+			case NullAbstract(info):
+				info != null ? info.getFullName() : "StdTypes.Null";
+			case Alias(definition):
+				definition.getCanonicalName();
+			case TypeParameter(_):
+				throw new MacroTypeUnsupported("mutating metadata on a type parameter handle is not supported in hxhx yet");
+			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _):
+				throw "type handle " + handle + " does not name a BaseType with mutable metadata";
+		};
 	}
 
 	/** Return the nominal `TyType` for `info` instantiated with its own declared type parameters. */
@@ -781,9 +884,10 @@ class MacroTypeServices {
 				writer.string("typedef");
 				final declaration = definition.getDeclaration();
 				final resolution = declaration.getContext();
+				final position = positionOf(resolution.filePath, resolution.position);
 				writeBase(writer, resolution.packagePath.length == 0 ? [] : resolution.packagePath.split("."), declaration.getShortName(),
-					declaration.getModulePath(), positionOf(resolution.filePath, resolution.position), declaration.getVisibility() == HxVisibility.Private,
-					false, definition.getParameterIds(), []);
+					declaration.getModulePath(), position, declaration.getVisibility() == HxVisibility.Private, false, definition.getParameterIds(),
+					effectiveMetadata(definition.getCanonicalName(), [], position));
 				writeType(writer, definition.getBody());
 			case Anonymous(type):
 				writer.string("anonymous");
@@ -904,9 +1008,10 @@ class MacroTypeServices {
 	**/
 	function primitiveRecord(writer:MacroSyntaxWireWriter, name:String):Void {
 		final module = name == "String" ? "String" : "StdTypes";
+		final position = unknownPosition();
 		if (name == "String") {
 			writer.string("class");
-			writeBase(writer, [], name, module, unknownPosition(), false, true, [], []);
+			writeBase(writer, [], name, module, position, false, true, [], effectiveMetadata("String", [], position));
 			writer.string("KNormal");
 			writer.bool(false);
 			writer.bool(false);
@@ -921,14 +1026,14 @@ class MacroTypeServices {
 		if (name == "Null") {
 			final parameter = new TyTypeParameterId("abstract:Null", 0, "T");
 			final value = TyType.typeParameter(parameter);
-			writeBase(writer, [], name, module, unknownPosition(), false, false, [parameter], ["@:coreType"]);
+			writeBase(writer, [], name, module, position, false, false, [parameter], effectiveMetadata("StdTypes.Null", ["@:coreType"], position));
 			writeType(writer, value);
 			writer.absent();
 			writeTypes(writer, [value]);
 			writeTypes(writer, [value]);
 			return;
 		}
-		writeBase(writer, [], name, module, unknownPosition(), false, false, [], ["@:coreType"]);
+		writeBase(writer, [], name, module, position, false, false, [], effectiveMetadata("StdTypes." + name, ["@:coreType"], position));
 		writeType(writer, TyType.fromHintText(name));
 		writer.absent();
 		writer.count(0);
@@ -937,12 +1042,14 @@ class MacroTypeServices {
 
 	function nominalBase(writer:MacroSyntaxWireWriter, info:TyNominalInfo, parameters:Array<TyTypeParameterId>, isExtern:Bool):Void {
 		final source = sourceClass(info);
-		writeBase(writer, packOf(info.getModulePath()), info.getShortName(), info.getModulePath(), declarationPosition(info),
-			info.getVisibility() == HxVisibility.Private, isExtern, parameters, source == null ? [] : HxClassDecl.getMetadata(source));
+		final position = declarationPosition(info);
+		final rawMeta = source == null ? [] : HxClassDecl.getMetadata(source);
+		writeBase(writer, packOf(info.getModulePath()), info.getShortName(), info.getModulePath(), position, info.getVisibility() == HxVisibility.Private,
+			isExtern, parameters, effectiveMetadata(info.getFullName(), rawMeta, position));
 	}
 
 	function writeBase(writer:MacroSyntaxWireWriter, pack:Array<String>, name:String, module:String, position:Position, isPrivate:Bool, isExtern:Bool,
-			parameters:Array<TyTypeParameterId>, metadata:Array<String>):Void {
+			parameters:Array<TyTypeParameterId>, metadata:Metadata):Void {
 		writer.strings(pack);
 		writer.string(name);
 		writer.string(module);
@@ -950,9 +1057,12 @@ class MacroTypeServices {
 		writer.bool(isPrivate);
 		writer.bool(isExtern);
 		writeTypeParameters(writer, parameters);
-		writer.optionalMetadata(metadataEntries(metadata, position));
+		writer.optionalMetadata(metadata);
 		writer.absent();
 	}
+
+	function effectiveMetadata(typeKey:String, rawMeta:Array<String>, position:Position):Metadata
+		return metadataOverlay.applyToMetadata(typeKey, metadataEntries(rawMeta, position));
 
 	function writeTypeParameters(writer:MacroSyntaxWireWriter, parameters:Array<TyTypeParameterId>):Void {
 		writer.count(parameters.length);
@@ -963,20 +1073,32 @@ class MacroTypeServices {
 		}
 	}
 
-	/** Source metadata such as `@:coreType`; hxhx's own markers are left out. Names only. */
+	/**
+		Source metadata such as `@:coreType`, `@:depends(A, B)`, `@:timeout(500)`, or `@:forward(new)`.
+
+		Non-`@` markers are omitted. Each entry is parsed via `MacroBuildFieldsExport.parseMetadataEntries`;
+		if an exotic stdlib metadata argument cannot be parsed as a standalone expression, that entry
+		degrades cleanly to `{name: name, params: [], pos: position}` rather than aborting `Context.getType`
+		or `Ref.get`.
+	**/
 	static function metadataEntries(metadata:Array<String>, position:Position):Metadata {
 		final out:Metadata = [];
+		if (metadata == null)
+			return out;
 		for (entry in metadata) {
 			if (entry == null)
 				continue;
-			var text = StringTools.trim(entry);
-			if (!StringTools.startsWith(text, "@"))
+			final trimmed = StringTools.trim(entry);
+			if (!StringTools.startsWith(trimmed, "@"))
 				continue;
-			text = text.substr(1);
-			final open = text.indexOf("(");
-			final name = open < 0 ? text : text.substr(0, open);
-			if (name.length > 0)
-				out.push({name: name, params: [], pos: position});
+			try {
+				for (parsed in MacroBuildFieldsExport.parseMetadataEntries([entry], position))
+					out.push(parsed);
+			} catch (_:MacroContextExportError) {
+				final fallbackName = MacroTypeMetadataOverlay.rawMetadataName(trimmed);
+				if (fallbackName != null)
+					out.push({name: fallbackName, params: [], pos: position});
+			}
 		}
 		return out;
 	}
@@ -1060,13 +1182,20 @@ class MacroTypeServices {
 			writeRef(writer, MacroTypeHandles.issue(null, Overloads(info, overloads)), "overloads");
 	}
 
-	/** Filter out `@:overload`, which Haxe 4.3.7 consumes into `ClassField.overloads` rather than `meta`. */
+	/** Filter out `@:overload` before parsing, matching Haxe 4.3.7 where `@:overload` lives on `ClassField.overloads`. */
 	static function methodMetadataEntries(metadata:Array<String>, position:Position):Metadata {
-		final out:Metadata = [];
-		for (entry in metadataEntries(metadata, position))
-			if (entry.name != ":overload")
-				out.push(entry);
-		return out;
+		if (metadata == null || metadata.length == 0)
+			return [];
+		final filtered = new Array<String>();
+		for (entry in metadata) {
+			if (entry == null)
+				continue;
+			final trimmed = StringTools.trim(entry);
+			if (trimmed == "@:overload" || StringTools.startsWith(trimmed, "@:overload("))
+				continue;
+			filtered.push(entry);
+		}
+		return metadataEntries(filtered, position);
 	}
 
 	static function access(writer:MacroSyntaxWireWriter, accessor:String, isFinal:Bool):Void {

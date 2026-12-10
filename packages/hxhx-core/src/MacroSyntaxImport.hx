@@ -40,6 +40,10 @@ class MacroSyntaxImport {
 	public function result(expression:Expr):HxExpr
 		return convert(expression, false);
 
+	/** Import a direct statement-position expression (so a named local function stays a `Declaration`). */
+	public function statementExpr(expression:Expr):HxExpr
+		return convert(expression, true);
+
 	function position(expression:Expr):HxPos {
 		final restored = positions.resolve(expression.pos);
 		if (restored != null)

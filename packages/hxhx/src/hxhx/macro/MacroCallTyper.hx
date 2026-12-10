@@ -16,6 +16,8 @@ import haxe.macro.Expr.Field;
 	  both remain `null` so `Context.getBuildFields()` returns `null`, matching Haxe 4.3.7.
 	- `callArguments`, when provided, supplies raw call-site argument syntax for
 	  `Context.getCallArguments()`.
+	- `metadataOverlay`, when provided, shares request-local `BaseType.meta.add`/`remove`
+	  mutations across macro calls and lets build-macro preparation flush them onto rebuilt types.
 **/
 typedef MacroCallTyper = {
 	final context:TyperContext;
@@ -25,4 +27,5 @@ typedef MacroCallTyper = {
 	final ?buildTargetClass:HxClassDecl;
 	final ?buildFields:Array<Field>;
 	final ?callArguments:Array<HxExpr>;
+	final ?metadataOverlay:MacroTypeMetadataOverlay;
 }

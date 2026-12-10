@@ -26,6 +26,9 @@ typedef ProjectMacroPluginRequest = {
 	/** Optional `pack.Type.method` keys for `--macro` init macros in registration order. */
 	final ?initDeclarations:Array<String>;
 
+	/** Optional `pack.Type.method` keys for `@:build` / `@:autoBuild` macros in registration order. */
+	final ?buildDeclarations:Array<String>;
+
 	/** When true, register `MacroDeclarationPlugin.HOOK_DISPATCH_KEY` to execute compiler hooks. */
 	final ?hookRunner:Bool;
 
@@ -189,11 +192,14 @@ class ProjectMacroPluginCache {
 		return Sha256.encode(CompilerCacheIdentity.encode(parts));
 	}
 
-	/** Every declaration key the plugin registers (expression macros, init macros, and hook runner). */
+	/** Every declaration key the plugin registers (expression macros, init macros, build macros, and hook runner). */
 	public static function registeredDeclarations(request:ProjectMacroPluginRequest):Array<String> {
 		final out = request.declarations == null ? [] : request.declarations.copy();
 		if (request.initDeclarations != null)
 			for (key in request.initDeclarations)
+				out.push(key);
+		if (request.buildDeclarations != null)
+			for (key in request.buildDeclarations)
 				out.push(key);
 		if (request.hookRunner == true)
 			out.push(hxhxmacrohost.MacroDeclarationPlugin.HOOK_DISPATCH_KEY);
@@ -271,6 +277,7 @@ class ProjectMacroPluginCache {
 		function list(values:Array<String>):String
 			return CompilerCacheIdentity.encode([for (value in values) value]);
 		final initList = request.initDeclarations == null ? [] : request.initDeclarations;
+		final buildList = request.buildDeclarations == null ? [] : request.buildDeclarations;
 		final parts:Array<Null<String>> = [
 			KEY_SCHEMA,
 			request.compilerIdentity,
@@ -290,6 +297,10 @@ class ProjectMacroPluginCache {
 		if (initList.length > 0 || request.hookRunner == true) {
 			parts.push(list(initList));
 			parts.push(request.hookRunner == true ? "hook-runner:1" : "hook-runner:0");
+		}
+		if (buildList.length > 0) {
+			parts.push("build-macros");
+			parts.push(list(buildList));
 		}
 		return Sha256.encode(CompilerCacheIdentity.encode(parts));
 	}
@@ -406,6 +417,10 @@ class ProjectMacroPluginCache {
 		if (request.initDeclarations != null && request.initDeclarations.length > 0) {
 			args.push("-D");
 			args.push(backend.ocaml.Stage3OcamlMacroPluginEntry.INIT_DECLARATIONS_DEFINE + "=" + request.initDeclarations.join(","));
+		}
+		if (request.buildDeclarations != null && request.buildDeclarations.length > 0) {
+			args.push("-D");
+			args.push(backend.ocaml.Stage3OcamlMacroPluginEntry.BUILD_DECLARATIONS_DEFINE + "=" + request.buildDeclarations.join(","));
 		}
 		if (request.hookRunner == true) {
 			args.push("-D");

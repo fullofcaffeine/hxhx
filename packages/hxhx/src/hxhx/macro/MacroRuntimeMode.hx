@@ -45,6 +45,8 @@ class MacroRuntimeMode {
 					loadAdditionalProjectMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
 					loadInitMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
 					runInitDeclaration: externalHostCannotRunInitDeclaration,
+					loadBuildMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
+					runBuildDeclaration: externalHostCannotRunBuildDeclaration,
 					close: impl.close
 				};
 				#end
@@ -64,6 +66,15 @@ class MacroRuntimeMode {
 
 	static function externalHostCannotRunInitDeclaration(declarationKey:String, arguments:Array<haxe.macro.Expr.ExprDef>):String {
 		throw "the external macro host cannot run project init macro declaration `"
+			+ declarationKey
+			+ "` ("
+			+ (arguments == null ? 0 : arguments.length)
+			+ " args)";
+	}
+
+	static function externalHostCannotRunBuildDeclaration(declarationKey:String, arguments:Array<HxExpr>,
+			callSiteContext:MacroRuntimeSession.BuildMacroCallContext):Null<Array<haxe.macro.Expr.Field>> {
+		throw "the external macro host cannot run project build macro declaration `"
 			+ declarationKey
 			+ "` ("
 			+ (arguments == null ? 0 : arguments.length)

@@ -377,15 +377,16 @@ class Stage3ProjectMacroPlugins {
 	}
 
 	/**
-		Build a `ProjectMacroPluginRequest` shared by expression-macro and `--macro` init plugins.
+		Build a `ProjectMacroPluginRequest` shared by expression-macro, `--macro` init, and
+		`@:build` / `@:autoBuild` plugins.
 
 		Callers pass expression-macro keys in `declarations`, `--macro` init keys in
-		`initDeclarations`, and `hookRunner = true` when the plugin must register
-		`MacroDeclarationPlugin.HOOK_DISPATCH_KEY` to execute `Context.onAfterTyping` /
-		`onGenerate` / `onAfterGenerate` callbacks.
+		`initDeclarations`, optional `@:build` / `@:autoBuild` keys in `buildDeclarations`, and
+		`hookRunner = true` when the plugin must register `MacroDeclarationPlugin.HOOK_DISPATCH_KEY`
+		to execute `Context.onAfterTyping` / `onGenerate` / `onAfterGenerate` callbacks.
 	**/
 	public static function buildPluginRequest(declarations:Array<String>, initDeclarations:Array<String>, hookRunner:Bool,
-			inputs:Stage3ProjectMacroPluginInputs, ?output:CompilationRequestOutput):ProjectMacroPluginRequest {
+			inputs:Stage3ProjectMacroPluginInputs, ?output:CompilationRequestOutput, ?buildDeclarations:Array<String>):ProjectMacroPluginRequest {
 		final repoRoot = Stage3PathSupport.inferRepoRootForScripts();
 		if (repoRoot.length == 0)
 			throw "cannot locate the hxhx sources that project macro plugins are built with (set HXHX_REPO_ROOT)";
@@ -395,6 +396,7 @@ class Stage3ProjectMacroPlugins {
 		return {
 			declarations: declarations,
 			initDeclarations: initDeclarations,
+			buildDeclarations: buildDeclarations,
 			hookRunner: hookRunner,
 			macroClassPaths: inputs.macroClassPaths,
 			classPaths: inputs.classPaths,
@@ -491,6 +493,8 @@ private class ProjectMacroCallDispatch {
 			},
 			loadInitMacroPlugin: target.loadInitMacroPlugin,
 			runInitDeclaration: target.runInitDeclaration,
+			loadBuildMacroPlugin: target.loadBuildMacroPlugin,
+			runBuildDeclaration: target.runBuildDeclaration,
 			close: target.close
 		};
 	}

@@ -1,6 +1,7 @@
 package hxhx.macro;
 
 import hxhx.macro.ExprMacroDispatch;
+import hxhx.macro.MacroRuntimeSession.BuildMacroCallContext;
 import hxhx.macro.ProjectMacroPluginWorkerClient;
 import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginClientStarter;
 import hxhx.macro.ProjectMacroPluginWorkerClient.ProjectMacroPluginSessionClient;
@@ -40,6 +41,9 @@ class InProcMacroSession {
 	final declarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final initPluginClients:Array<ProjectMacroPluginSessionClient>;
 	final initDeclarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
+	final buildPluginClients:Array<ProjectMacroPluginSessionClient>;
+	final buildPluginById:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
+	final buildDeclarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final hookWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final pluginStarter:ProjectMacroPluginClientStarter;
 	final baseClassPaths:Null<Array<String>>;
@@ -52,6 +56,9 @@ class InProcMacroSession {
 		declarationWorkers = new haxe.ds.StringMap();
 		initPluginClients = [];
 		initDeclarationWorkers = new haxe.ds.StringMap();
+		buildPluginClients = [];
+		buildPluginById = new haxe.ds.StringMap();
+		buildDeclarationWorkers = new haxe.ds.StringMap();
 		hookWorkers = new haxe.ds.StringMap();
 		this.pluginStarter = pluginStarter != null ? pluginStarter : ProjectMacroPluginWorkerClient.start;
 		this.baseClassPaths = baseClassPaths == null ? null : baseClassPaths.copy();
@@ -357,6 +364,94 @@ class InProcMacroSession {
 	}
 
 	/**
+		Load one validated project-macro plugin for `@:build` / `@:autoBuild` macros into its own
+		additive worker pool, completely separate from `exprPluginClients` and `initPluginClients`.
+
+		Keeping build workers in a dedicated pool ensures that `closePluginClient()` during
+		multi-round expression-macro reloads never terminates live build workers or discards hooks
+		registered by build macros, while `close()` tears down every pool cleanly.
+	**/
+	public function loadBuildNativeModule(modulePath:String, pluginId:String):Array<String> {
+		final existing = buildPluginById.get(pluginId);
+		if (existing != null)
+			return existing.declarations.copy();
+		final started = pluginStarter(modulePath, pluginId);
+		buildPluginClients.push(started);
+		buildPluginById.set(pluginId, started);
+		for (declaration in started.declarations)
+			buildDeclarationWorkers.set(declaration, started);
+		return started.declarations.copy();
+	}
+
+	/** Whether a loaded build-macro worker currently provides `declarationKey`. */
+	public function hasBuildDeclaration(declarationKey:String):Bool
+		return declarationKey != null && buildDeclarationWorkers.exists(declarationKey);
+
+	/**
+		Invoke one `@:build` / `@:autoBuild` declaration registered by a loaded build-macro plugin.
+
+		Exports authored call-site arguments (binding against `callSiteContext.declaration` when
+		supplied so constant vs `Expr` parameters follow upstream rules), wires
+		`MacroContextHostServices` with `callSiteContext.typer` (providing `getLocalClass`,
+		`getLocalType`, `getBuildFields`, `MetaAccess.add`/`remove`, etc.), and decodes the
+		`Null<Array<Field>>` build result (`null` preserves fields unchanged).
+	**/
+	public function runBuildDeclaration(key:String, arguments:Array<HxExpr>, callSiteContext:BuildMacroCallContext):Null<Array<haxe.macro.Expr.Field>> {
+		final activeClient = buildDeclarationWorkers.get(key);
+		if (activeClient == null)
+			throw "no loaded project build macro plugin provides declaration `" + key + "`";
+		final filePath = callSiteContext != null
+			&& callSiteContext.filePath != null
+			&& callSiteContext.filePath.length > 0 ? callSiteContext.filePath : "<build>";
+		final anchor = callSiteContext == null ? null : callSiteContext.anchor;
+		final typer = callSiteContext == null ? null : callSiteContext.typer;
+		final callSite = filePath + ": build macro " + key + ": ";
+		final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
+			hookWorkers.set(kind + ":" + id, activeClient);
+		};
+		try {
+			final rawArgs = arguments == null ? [] : arguments;
+			final anchorStart = anchor == null || !MacroSyntaxPositions.isKnown(anchor) ? 0 : anchor.getIndex();
+			final fallbackPos:haxe.macro.Expr.Position = {file: filePath, min: anchorStart, max: anchorStart};
+			final wireArguments:Array<haxe.macro.Expr> = if (callSiteContext != null && callSiteContext.declaration != null) {
+				final positions = new MacroSyntaxPositions(filePath);
+				final exporter = new MacroSyntaxExport(positions);
+				final bound = ProjectMacroArguments.bindBuild(key, callSiteContext.declaration, rawArgs, filePath);
+				[
+					for (entry in bound)
+						switch entry {
+							case Syntax(expression):
+								exporter.quotation(expression, fallbackPos);
+							case Constant(value):
+								{expr: value, pos: fallbackPos};
+						}
+				];
+			} else {
+				MacroBuildFieldsExport.exportCallArguments(rawArgs, filePath, anchor);
+			};
+			final payload = MacroSyntaxWire.encodeArguments(wireArguments);
+			// Pass `null` for callArguments so `@:build` / `@:autoBuild` calls observe `null` from
+			// `Context.getCallArguments()` (matching Haxe 4.3.7), while `@:genericBuild` still
+			// surfaces `typer.callArguments` when supplied by the typer.
+			final services = MacroContextHostServices.forCall(filePath, anchor, typer, baseClassPaths, onHookRegistered, null);
+			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			if (MacroSyntaxWire.isFailure(response)) {
+				final failure = MacroSyntaxWire.decodeFailureDetails(response);
+				if (failure.position != null)
+					throw reportedAt(failure.message, failure.position, filePath);
+				throw "the macro failed: " + failure.message;
+			}
+			return MacroSyntaxWire.decodeBuildResult(response);
+		} catch (error:TyperError) {
+			throw error;
+		} catch (error:String) {
+			throw StringTools.startsWith(error, callSite) ? error : callSite + error;
+		} catch (error:haxe.Exception) {
+			throw StringTools.startsWith(error.message, callSite) ? error.message : callSite + error.message;
+		}
+	}
+
+	/**
 		Load one validated project-macro plugin into a fresh self-spawned `hxhx` worker process,
 		closing any earlier expression-macro workers first (`haxe_ocaml-xc4n6`).
 
@@ -414,9 +509,20 @@ class InProcMacroSession {
 		initDeclarationWorkers.clear();
 	}
 
+	function closeBuildPluginClients():Void {
+		for (active in buildPluginClients) {
+			removeHooksOwnedBy(active);
+			active.close();
+		}
+		buildPluginClients.resize(0);
+		buildPluginById.clear();
+		buildDeclarationWorkers.clear();
+	}
+
 	public function close():Void {
 		closePluginClient();
 		closeInitPluginClients();
+		closeBuildPluginClients();
 		hookWorkers.clear();
 	}
 

@@ -151,7 +151,7 @@ class MacroBuildFieldsExport {
 		final pos = spanPosition(filePath, HxFieldDecl.getPos(field), HxFieldDecl.getEndPos(field));
 		final rawMeta = HxFieldDecl.getMetadata(field);
 		final access = buildAccess(HxFieldDecl.getVisibility(field), HxFieldDecl.getIsStatic(field), HxFieldDecl.getIsFinal(field), defaultPublic, rawMeta);
-		final meta = parseMetadataEntries(rawMeta, exporter, pos);
+		final meta = parseMetadataEntries(rawMeta, pos);
 		final fieldType = typeOrNull(HxFieldDecl.getTypeHint(field), exporter, pos);
 		final init = HxFieldDecl.getInit(field);
 		final initExpr = init == null ? null : exportExpr(exporter, init, pos);
@@ -173,7 +173,7 @@ class MacroBuildFieldsExport {
 		final pos = spanPosition(filePath, HxFunctionDecl.getPos(fn), HxFunctionDecl.getEndPos(fn));
 		final rawMeta = HxFunctionDecl.getMetadata(fn);
 		final access = buildAccess(HxFunctionDecl.getVisibility(fn), HxFunctionDecl.getIsStatic(fn), false, defaultPublic, rawMeta);
-		final meta = parseMetadataEntries(rawMeta, exporter, pos);
+		final meta = parseMetadataEntries(rawMeta, pos);
 		final args = new Array<FunctionArg>();
 		for (argument in HxFunctionDecl.getArgs(fn)) {
 			final parsedType = typeOrNull(HxFunctionArg.getTypeHint(argument), exporter, pos);
@@ -186,7 +186,7 @@ class MacroBuildFieldsExport {
 				case NoDefault: null;
 				case Default(defaultExpr): exportExpr(exporter, defaultExpr, pos);
 			};
-			final argMeta = parseMetadataEntries(HxFunctionArg.getMetadata(argument), exporter, pos);
+			final argMeta = parseMetadataEntries(HxFunctionArg.getMetadata(argument), pos);
 			args.push({
 				name: HxFunctionArg.getName(argument),
 				opt: HxFunctionArg.getIsOptional(argument),
@@ -218,6 +218,15 @@ class MacroBuildFieldsExport {
 			return null;
 		final statements = HxFunctionDecl.getBody(fn);
 		if (HxFunctionDecl.getBodyBraced(fn) || statements.length != 1) {
+			if (statements.length == 1) {
+				switch statements[0] {
+					case SExpr(ESourceGroup(_, _), _):
+						// Macro-imported braced function bodies store their outer `EBlock` directly
+						// as `SExpr(ESourceGroup(...))`; export it directly to avoid double-wrapping.
+						return exportStmt(statements[0], filePath, fallbackPos, exporter);
+					case _:
+				}
+			}
 			return {
 				expr: EBlock([for (stmt in statements) exportStmt(stmt, filePath, fallbackPos, exporter)]),
 				pos: fallbackPos
@@ -241,9 +250,9 @@ class MacroBuildFieldsExport {
 							namePos: p,
 							type: typeOrNull(typeHint, exporter, p),
 							expr: init == null ? null : exportExpr(exporter, init, p),
-							isFinal: false,
-							isStatic: false,
-							meta: parseMetadataEntries(rawMeta, exporter, p)
+							isFinal: rawMeta.indexOf("__hxhx_local_final") >= 0,
+							isStatic: rawMeta.indexOf("__hxhx_local_static") >= 0,
+							meta: parseMetadataEntries(rawMeta, p)
 						}
 					]),
 					pos: p
@@ -401,7 +410,15 @@ class MacroBuildFieldsExport {
 		return out;
 	}
 
-	static function parseMetadataEntries(rawMeta:Array<String>, exporter:MacroSyntaxExport, pos:Position):Metadata {
+	/**
+		Parse raw parser metadata strings (such as `@:timeout(500)` or `@:depends(A, B)`) into public
+		`haxe.macro.Expr.Metadata` entries with parsed argument expressions.
+
+		Non-metadata entries (modifier tags like `"override"`, `"inline"`, or internal compiler
+		markers like `"__hxhx_local_static"`) do not start with `@` and are skipped. Shared by both
+		build-field export (`Context.getBuildFields`) and type-metadata export (`BaseType.meta`).
+	**/
+	public static function parseMetadataEntries(rawMeta:Array<String>, pos:Position):Metadata {
 		final out:Metadata = [];
 		if (rawMeta == null)
 			return out;
@@ -428,19 +445,82 @@ class MacroBuildFieldsExport {
 				final clean = StringTools.trim(part);
 				if (clean.length == 0)
 					continue;
-				final parsed = try {
-					HxParser.parseCompleteExprText(clean);
-				} catch (error:HxParseError) {
-					throw new MacroContextExportError("macro build fields export: could not parse metadata argument `" + clean + "`: " + error.message);
-				} catch (error:String) {
-					throw new MacroContextExportError("macro build fields export: could not parse metadata argument `" + clean + "`: " + error);
-				};
-				final metaExporter = new MacroSyntaxExport(new MacroSyntaxPositions(pos.file.length > 0 ? pos.file : "<unknown>"), null, false, true);
-				params.push(exportExpr(metaExporter, parsed, pos));
+				params.push(parseMetadataArgument(name, clean, pos));
 			}
 			out.push({name: name, params: params, pos: pos});
 		}
 		return out;
+	}
+
+	/**
+		Parse one metadata parameter expression, handling Haxe metadata forms that are not standalone
+		expressions in `HxParser`:
+		- Bare keyword identifiers such as `@:forward(new)` -> `EConst(CIdent("new"))`, matching
+		  upstream Haxe 4.3.7.
+		- Bodyless extern overload signatures `@:overload(function(x:Int):Void)` -> `EFunction` with
+		  `expr: null`.
+	**/
+	static function parseMetadataArgument(metaName:String, clean:String, pos:Position):Expr {
+		if (isBareMetadataKeyword(clean))
+			return {expr: EConst(CIdent(clean)), pos: pos};
+		final metaExporter = new MacroSyntaxExport(new MacroSyntaxPositions(pos.file.length > 0 ? pos.file : "<unknown>"), null, false, true);
+		try {
+			return exportExpr(metaExporter, HxParser.parseCompleteExprText(clean), pos);
+		} catch (error:MacroContextExportError) {
+			final overloadSignature = tryParseBodylessOverload(metaName, clean, metaExporter, pos);
+			if (overloadSignature != null)
+				return overloadSignature;
+			throw error;
+		} catch (error:HxParseError) {
+			final overloadSignature = tryParseBodylessOverload(metaName, clean, metaExporter, pos);
+			if (overloadSignature != null)
+				return overloadSignature;
+			throw new MacroContextExportError("macro build fields export: could not parse metadata argument `" + clean + "`: " + error.message);
+		} catch (error:String) {
+			final overloadSignature = tryParseBodylessOverload(metaName, clean, metaExporter, pos);
+			if (overloadSignature != null)
+				return overloadSignature;
+			throw new MacroContextExportError("macro build fields export: could not parse metadata argument `" + clean + "`: " + error);
+		}
+	}
+
+	static function tryParseBodylessOverload(metaName:String, clean:String, exporter:MacroSyntaxExport, pos:Position):Null<Expr> {
+		if (metaName != ":overload" || !StringTools.startsWith(clean, "function") || StringTools.endsWith(clean, "}"))
+			return null;
+		final parsed = try {
+			HxParser.parseCompleteExprText(clean + " {}");
+		} catch (_:HxParseError) {
+			return null;
+		} catch (_:String) {
+			return null;
+		};
+		final exported = exportExpr(exporter, parsed, pos);
+		return switch exported.expr {
+			case EFunction(kind, fn):
+				{
+					expr: EFunction(kind, {
+						args: fn.args,
+						ret: fn.ret,
+						expr: null,
+						params: fn.params
+					}),
+					pos: exported.pos
+				};
+			case _:
+				null;
+		};
+	}
+
+	static function isBareMetadataKeyword(text:String):Bool {
+		return switch text {
+			case "new" | "default" | "function" | "var" | "final" | "static" | "public" | "private" | "override" | "inline" | "dynamic" | "macro" | "extern" |
+				"class" | "interface" | "enum" | "typedef" | "abstract" | "extends" | "implements" | "import" | "using" | "package" | "if" | "else" |
+				"switch" | "case" | "for" | "while" | "do" | "try" | "catch" | "return" | "break" | "continue" | "throw" | "cast" | "untyped" | "in" |
+				"operator" | "overload":
+				true;
+			case _:
+				false;
+		};
 	}
 
 	static function splitTopLevelCommas(text:String):Array<String> {
@@ -488,7 +568,7 @@ class MacroBuildFieldsExport {
 		} catch (error:HxParseError) {
 			throw new MacroContextExportError("macro build fields export: written type `" + text + "` could not be read: " + error.message);
 		};
-		return HxMacroTypeSyntax.convert(parsed, pos, entries -> parseMetadataEntries(entries, exporter, pos));
+		return HxMacroTypeSyntax.convert(parsed, pos, entries -> parseMetadataEntries(entries, pos));
 	}
 
 	static function exportExpr(exporter:MacroSyntaxExport, expression:HxExpr, pos:Position):Expr {
