@@ -9,12 +9,16 @@ import haxe.macro.Expr;
 	`EBlock` that contains the nested `EBlock`. The parser keeps that structure as
 	`ESourceFunction` and `ESourceGroup`; this exporter maps it to the public enum.
 
-	Positions: a node with its own known `HxPos` gets a zero-width position at its start in the
-	call file (`MacroSyntaxPositions`). A node without its own position, such as an identifier or
-	a `return`, reuses the position of its nearest enclosing node that has one. That reuse is an
-	approximation, documented in `docs/00-project/EXPRESSION_MACRO_ARGUMENT_PLAN.md` and owned by
-	`haxe_ocaml-9sj5p.2`. An argument whose root has no known position fails explicitly, because
-	nothing in it could be placed in the source.
+	Positions:
+	- Admitted D9 nodes (`EBool`, `EString`, `EInt`, `EFloat`, `EIdent`, `ECall`, `EArrayDecl`)
+	  own an exact `HxSourceRange` (`{file, min, max}` in original-source Unicode code points,
+	  exclusive end) and fail export by node name when their range is missing or unknown.
+	- Legacy positioned nodes (`ESourceGroup`, `ESourceFunction`, `EWhile`, etc.) export their
+	  zero-width `HxPos` start.
+	- Kinds not yet admitted are listed explicitly in `inheritsParentPosition` (Contract C1 in
+	  `docs/00-project/MACRO_SOURCE_POSITIONS_PLAN.md`) and inherit their nearest enclosing node's
+	  position until later PRs admit them and remove that list.
+	- An argument whose root has neither an admitted range nor a known `HxPos` fails explicitly.
 
 	Failure policy: syntax that has no public macro form in this exporter (pattern switches,
 	comprehensions, unparsed raw text, lowered sequences without source groups) throws a
@@ -54,14 +58,22 @@ class MacroSyntaxExport {
 	public function quotation(expression:HxExpr, inherited:Position):Expr
 		return convert(expression, inherited);
 
-	/** Export the argument at `index`; its root syntax must own a known source position. */
+	/** Export the argument at `index`; its root syntax must own a known source range or start position. */
 	public function argument(expression:HxExpr, index:Int):Expr {
+		if (expression == null)
+			throw failure("argument " + index + ": missing expression");
+		final admitted = admittedRange(expression);
+		if (admitted != null) {
+			if (admitted.range == null || admitted.range.isUnknown())
+				throw failure("argument " + index + ": " + admitted.name + " has no recorded source position");
+			return convert(expression, positions.exportRange(admitted.range));
+		}
 		final own = ownPosition(expression);
 		if (own == null)
 			throw failure("argument "
 				+ index
 				+ " has no recorded source position; only syntax that starts a group, function, loop, branch,"
-				+ " parenthesis, or declaration owns one");
+				+ " parenthesis, declaration, literal, identifier, array, or call owns one");
 		return convert(expression, positions.export(own));
 	}
 
@@ -72,9 +84,32 @@ class MacroSyntaxExport {
 	function convert(expression:HxExpr, inherited:Position):Expr {
 		if (expression == null)
 			throw failure("missing expression");
-		final own = ignoreOwnPositions ? null : ownPosition(expression);
-		final position = own == null ? inherited : positions.export(own);
-		return {expr: definition(expression, position), pos: position};
+		if (ignoreOwnPositions)
+			return {expr: definition(expression, inherited), pos: inherited};
+		final admitted = admittedRange(expression);
+		if (admitted != null) {
+			if (admitted.range != null && !admitted.range.isUnknown()) {
+				final position = positions.exportRange(admitted.range);
+				return {expr: definition(expression, position), pos: position};
+			}
+			if (splice != null) {
+				final spliced = splice(expression, value -> child(value, inherited));
+				if (spliced != null)
+					return {expr: spliced, pos: inherited};
+			}
+			throw failure(admitted.name + " has no recorded source position");
+		}
+		final own = ownPosition(expression);
+		if (own != null) {
+			final position = positions.export(own);
+			return {expr: definition(expression, position), pos: position};
+		}
+		if (inheritsParentPosition(expression))
+			return {expr: definition(expression, inherited), pos: inherited};
+		// Remaining non-admitted `ownPosition` nodes whose legacy `HxPos` is unknown (for example an
+		// empty synthetic `ESourceGroup([], HxPos.unknown())`) also inherit `inherited` until later
+		// migration steps admit them to `HxSourceRange`.
+		return {expr: definition(expression, inherited), pos: inherited};
 	}
 
 	/** Expression metadata arguments as written (`Off`, `a, f(b, c)`), split at top-level commas. */
@@ -117,7 +152,7 @@ class MacroSyntaxExport {
 			case EPrivateAccess(_, _) | EParenthesized(_, _) | ESourceGroup(_, _) | ESourceFunction(_, _, _, _) | ESourceIf(_, _, _, _) |
 				ESourceFor(_, _, _, _) | ESourceTry(_, _, _) | HxExpr.EThrow(_, _) | HxExpr.EWhile(_, _, _, _, _):
 				final converted = HxSourceMacroSyntax.definition(expression, value -> child(value, position), hint -> typeOrNull(hint, position),
-					writtenMetadata);
+					writtenMetadata, position);
 				if (converted == null)
 					throw failure("authored control syntax has no public macro form");
 				converted;
@@ -155,8 +190,17 @@ class MacroSyntaxExport {
 				EConst(CFloat(raw, suffix));
 			// Both parse forms keep the name as written (`:keep` against `keep`, haxe_ocaml-1d2zn).
 			case ECall(EIdent(marker), [EString(name), EString(argumentText), inner]) if (marker == HxAuthoredSyntax.META || marker == "__hxhx_expr_meta"):
-				EMeta({name: name, params: [for (argument in metadataArguments(argumentText)) child(argument, position)], pos: position},
-					child(inner, position));
+				// Metadata arguments are re-parsed from a trimmed slice whose offsets are 0-based;
+				// export them with `ignoreOwnPositions = true` so they inherit `position` cleanly.
+				final metaExporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, inMacroQuote, true);
+				EMeta({
+					name: name,
+					params: [
+						for (argument in metadataArguments(argumentText))
+							metaExporter.quotation(argument, position)
+					],
+					pos: position
+				}, child(inner, position));
 			case ECall(EIdent("__hxhx_for_expression"), [iterator, body]):
 				// `for (1) "foo"`: upstream keeps any head expression (grammar.mly, the `for` case of `expr`).
 				EFor(child(iterator, position), child(body, position));
@@ -246,7 +290,11 @@ class MacroSyntaxExport {
 			case EMacroExpr(quoted, wrappers):
 				// Upstream reifies a quotation while it parses (`reify_expr`, `src/syntax/grammar.mly`
 				// lines 1275-1294), so a macro receives the syntax that builds the quoted `Expr`.
-				child(MacroReificationLowering.exportQuotation(quoted, wrappers, positions, position, ignoreOwnPositions), position).expr;
+				// The generated construction tree is synthetic (quoted nodes' own positions are
+				// already embedded in its `{file, min, max}` records), so export it with
+				// `ignoreOwnPositions = true`.
+				final constructed = MacroReificationLowering.exportQuotation(quoted, wrappers, positions, position, ignoreOwnPositions);
+				new MacroSyntaxExport(positions, null, false, true).quotation(constructed, position).expr;
 		};
 	}
 
@@ -466,6 +514,51 @@ class MacroSyntaxExport {
 			case Negate: OpNeg;
 			case LogicalNot: OpNot;
 			case BitwiseNot: OpNegBits;
+		};
+	}
+
+	/**
+		Admitted D9 expression constructors that own an exact `HxSourceRange`.
+		Missing or unknown ranges on these nodes fail macro export explicitly by constructor name.
+	**/
+	static function admittedRange(expression:HxExpr):Null<{name:String, range:Null<HxSourceRange>}> {
+		return switch expression {
+			case EBool(_, range): {name: "EBool", range: range};
+			case EString(_, _, range): {name: "EString", range: range};
+			case EInt(_, range): {name: "EInt", range: range};
+			case EFloat(_, range): {name: "EFloat", range: range};
+			case EIdent(_, range): {name: "EIdent", range: range};
+			case ECall(_, _, range): {name: "ECall", range: range};
+			case EArrayDecl(_, range): {name: "EArrayDecl", range: range};
+			case _: null;
+		};
+	}
+
+	/**
+		Contract C1 migration table: expression constructors not yet admitted to `HxSourceRange`
+		inherit their enclosing node's position through this single named list. Exhaustive over
+		`HxExpr` so new constructors must declare their position policy explicitly.
+	**/
+	static function inheritsParentPosition(expression:HxExpr):Bool {
+		return switch expression {
+			case ENull | EThis | ESuper | EEnumValue(_) | EField(_, _) | ENullSafeField(_, _):
+				true;
+			case EMacroExpr(_, _) | EMacroType(_) | ELambda(_, _, _) | ETryCatchRaw(_) | ESwitchRaw(_) | ESwitch(_, _, _, _):
+				true;
+			case ENew(_, _) | EUnop(_, _, _) | EBinop(_, _, _) | ETernary(_, _, _) | EAnon(_, _) | EArrayComprehension(_, _, _, _):
+				true;
+			case EArrayAccess(_, _) | ERange(_, _) | ECast(_, _) | ECheckType(_, _) | EUntyped(_) | EUnsupported(_):
+				true;
+			case EReturn(_) | EVars(_) | EDiscardThen(_, _) | ERegexLiteral(_, _):
+				true;
+			case EBool(_, _) | EString(_, _, _) | EInt(_, _) | EFloat(_, _) | EIdent(_, _) | ECall(_, _, _) | EArrayDecl(_, _):
+				false;
+			case EParenthesized(_, _) | ESourceTry(_, _, _) | ESourceFor(_, _, _, _) | ELoweredControl(_, _, _, _):
+				false;
+			case ESourceIf(_, _, _, _) | HxExpr.EThrow(_, _) | EVariableDeclaration(_, _, _, _, _, _):
+				false;
+			case HxExpr.EWhile(_, _, _, _, _) | EBreak(_) | EContinue(_) | ESourceGroup(_, _) | ESourceFunction(_, _, _, _) | EPrivateAccess(_, _):
+				false;
 		};
 	}
 

@@ -484,7 +484,7 @@ class M14MacroSyntaxRoundTripTest {
 		sys.FileSystem.createDirectory(".tmp");
 		for (text in code) {
 			sys.io.File.saveContent(file, text);
-			roundTrip(file, HxParser.parseExprText(text));
+			roundTrip(file, HxParser.parseExprText(text, file));
 		}
 		final p:Position = {file: file, min: 0, max: 0};
 		requireFailure("structure method body", "", "has a body", () -> {
@@ -511,7 +511,7 @@ class M14MacroSyntaxRoundTripTest {
 		sys.FileSystem.createDirectory(".tmp");
 		for (text in ["(@myMeta x)", "(@:keep x)", "(@:keep @probe x)", "(@:privateAccess x)"]) {
 			sys.io.File.saveContent(file, text);
-			roundTrip(file, HxParser.parseExprText(text));
+			roundTrip(file, HxParser.parseExprText(text, file));
 		}
 		final colon = HxParser.parseExprText("@:keep x");
 		final plain = HxParser.parseExprText("@keep x");
@@ -544,7 +544,7 @@ class M14MacroSyntaxRoundTripTest {
 		sys.FileSystem.createDirectory(".tmp");
 		for (text in code) {
 			sys.io.File.saveContent(file, text);
-			roundTrip(file, HxParser.parseExprText(text));
+			roundTrip(file, HxParser.parseExprText(text, file));
 		}
 		final p:Position = {file: file, min: 0, max: 0};
 		final markup = (params:Array<Expr>, inner:Expr) -> new MacroSyntaxImport(new MacroSyntaxPositions(file)).result({
@@ -590,14 +590,16 @@ class M14MacroSyntaxRoundTripTest {
 		sys.FileSystem.createDirectory(".tmp");
 		for (text in cases) {
 			sys.io.File.saveContent(file, text);
-			final parsed = HxParser.parseExprText(text);
+			final parsed = HxParser.parseExprText(text, file);
 			final wrapped = HxExpr.ESourceGroup([parsed], new HxPos(0, 1, 1));
 			roundTrip(file, wrapped);
 		}
 		// Direct legacy `EArrayComprehension` export (guarded and unguarded).
 		final pos:Position = {file: file, min: 0, max: 0};
+		final syntheticRange = new HxSourceRange(file, 0, 1);
 		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(file));
-		final unguarded = exporter.quotation(EArrayComprehension("x", EIdent("xs"), null, EBinop("*", EIdent("x"), EInt(2))), pos);
+		final unguarded = exporter.quotation(EArrayComprehension("x", EIdent("xs", syntheticRange), null,
+			EBinop("*", EIdent("x", syntheticRange), EInt(2, syntheticRange))), pos);
 		switch unguarded.expr {
 			case EArrayDecl([
 				{expr: EFor({expr: EBinop(OpIn, {expr: EConst(CIdent("x"))}, {expr: EConst(CIdent("xs"))})}, {expr: EBinop(OpMult, _, _)})}
@@ -605,7 +607,9 @@ class M14MacroSyntaxRoundTripTest {
 			case _:
 				throw "unguarded EArrayComprehension export mismatch: " + Std.string(unguarded.expr);
 		}
-		final guarded = exporter.quotation(EArrayComprehension("x", EIdent("xs"), EBinop(">", EIdent("x"), EInt(0)), EIdent("x")), pos);
+		final guarded = exporter.quotation(EArrayComprehension("x", EIdent("xs", syntheticRange),
+			EBinop(">", EIdent("x", syntheticRange), EInt(0, syntheticRange)), EIdent("x", syntheticRange)),
+			pos);
 		switch guarded.expr {
 			case EArrayDecl([
 				{

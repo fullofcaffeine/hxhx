@@ -100,12 +100,28 @@ class HxParser {
 	**/
 	final authoredSyntax:Bool;
 
-	public function new(source:String, authoredSyntax:Bool = false) {
+	final filePath:String;
+	var exprOffsets:HxSourceOffsetCursor;
+	var lastTokenEndIndex:Int = 0;
+
+	public function new(source:String, authoredSyntax:Bool = false, ?filePath:String, ?originalSource:String) {
 		this.authoredSyntax = authoredSyntax;
 		this.source = source == null ? "" : source;
+		this.filePath = filePath == null || filePath.length == 0 ? "?" : filePath;
+		final offsetSource = originalSource != null && originalSource.length == this.source.length ? originalSource : this.source;
+		this.exprOffsets = new HxSourceOffsetCursor(offsetSource);
 		lex = new HxLexer(source);
 		cur = lex.next();
 	}
+
+	inline function offsetAt(hostIndex:Int):Int
+		return exprOffsets.advance(hostIndex);
+
+	inline function makeRange(startOffset:Int, endHostIndex:Int):HxSourceRange
+		return new HxSourceRange(filePath, startOffset, offsetAt(endHostIndex));
+
+	inline function tokenRangeFrom(startOffset:Int, token:HxToken):HxSourceRange
+		return makeRange(startOffset, token.endIndex != null ? token.endIndex : token.pos.getIndex());
 
 	/**
 		The pattern upstream's `CRegexp` holds: Haxe 4.3.7's lexer decodes `\/`, `\r`, `\n` and
@@ -271,8 +287,8 @@ class HxParser {
 		How
 		- Reuses the same lexer + `parseExpr` routine as module parsing, but stops at EOF.
 	**/
-	public static function parseExprText(source:String):HxExpr {
-		final p = new HxParser(source);
+	public static function parseExprText(source:String, ?filePath:String):HxExpr {
+		final p = new HxParser(source, false, filePath);
 		final e = p.parseExpr(() -> p.cur.kind.match(TEof));
 		return e;
 	}
@@ -285,8 +301,8 @@ class HxParser {
 		`authoredSyntax` keeps upstream syntax as written, as `parseAuthored` does for modules.
 		`inMacroQuote` enables macro reification splices (`$v{}`, `$e{}`, `$x`, ...) while parsing.
 	**/
-	public static function parseCompleteExprText(source:String, authoredSyntax:Bool = false, inMacroQuote:Bool = false):HxExpr {
-		final parser = new HxParser(source, authoredSyntax);
+	public static function parseCompleteExprText(source:String, authoredSyntax:Bool = false, inMacroQuote:Bool = false, ?filePath:String):HxExpr {
+		final parser = new HxParser(source, authoredSyntax, filePath);
 		final expression = parser.withMacroQuoteContext(inMacroQuote, () -> parser.parseExpr(() -> parser.cur.kind.match(TEof)));
 		if (!parser.cur.kind.match(TEof))
 			parser.fail("Unexpected trailing input after expression");
@@ -501,12 +517,14 @@ class HxParser {
 			case ESourceFunction(facts, body, defaults, position):
 				ESourceFunction(facts, rebaseFunctionBodyExprValue(body, base, bodyStartIndex),
 					[for (value in defaults) rebaseFunctionBodyExprValue(value, base, bodyStartIndex)], rebaseFunctionBodyPos(position, base, bodyStartIndex));
-			case ECall(EIdent(name), args) if (StringTools.startsWith(name, "__hxhx_trace_at_")):
+			case ECall(EIdent(name, calleeRange), args, callRange) if (StringTools.startsWith(name, "__hxhx_trace_at_")):
 				final line = Std.parseInt(name.substr("__hxhx_trace_at_".length));
 				final rebased = line == null ? 0 : base.getLine() + line - 2;
-				ECall(EIdent("__hxhx_trace_at_" + Std.string(rebased)), [for (arg in args) rebaseFunctionBodyExprValue(arg, base, bodyStartIndex)]);
-			case ECall(callee, args):
-				ECall(rebaseFunctionBodyExprValue(callee, base, bodyStartIndex), [for (arg in args) rebaseFunctionBodyExprValue(arg, base, bodyStartIndex)]);
+				ECall(EIdent("__hxhx_trace_at_" + Std.string(rebased), calleeRange),
+					[for (arg in args) rebaseFunctionBodyExprValue(arg, base, bodyStartIndex)], callRange);
+			case ECall(callee, args, range):
+				ECall(rebaseFunctionBodyExprValue(callee, base, bodyStartIndex), [for (arg in args) rebaseFunctionBodyExprValue(arg, base, bodyStartIndex)],
+					range);
 			case EDiscardThen(effect, continuation):
 				EDiscardThen(rebaseFunctionBodyExprValue(effect, base, bodyStartIndex), rebaseFunctionBodyExprValue(continuation, base, bodyStartIndex));
 			case EReturn(value):
@@ -541,8 +559,8 @@ class HxParser {
 				EUnop(op, fixity, rebaseFunctionBodyExprValue(value, base, bodyStartIndex));
 			case ELambda(args, body, signature):
 				ELambda(args, rebaseFunctionBodyExprValue(body, base, bodyStartIndex), signature);
-			case EArrayDecl(values):
-				EArrayDecl([for (value in values) rebaseFunctionBodyExprValue(value, base, bodyStartIndex)]);
+			case EArrayDecl(values, range):
+				EArrayDecl([for (value in values) rebaseFunctionBodyExprValue(value, base, bodyStartIndex)], range);
 			case EArrayAccess(left, right):
 				EArrayAccess(rebaseFunctionBodyExprValue(left, base, bodyStartIndex), rebaseFunctionBodyExprValue(right, base, bodyStartIndex));
 			case ECast(inner, hint):
@@ -597,8 +615,8 @@ class HxParser {
 			case ESourceFunction(facts, body, defaults, position):
 				ESourceFunction(facts, offsetFunctionBodyExprColumns(body, delta), [for (value in defaults) offsetFunctionBodyExprColumns(value, delta)],
 					offsetFunctionBodyPosColumn(position, delta));
-			case ECall(callee, args):
-				ECall(offsetFunctionBodyExprColumns(callee, delta), [for (arg in args) offsetFunctionBodyExprColumns(arg, delta)]);
+			case ECall(callee, args, range):
+				ECall(offsetFunctionBodyExprColumns(callee, delta), [for (arg in args) offsetFunctionBodyExprColumns(arg, delta)], range);
 			case EDiscardThen(effect, continuation):
 				EDiscardThen(offsetFunctionBodyExprColumns(effect, delta), offsetFunctionBodyExprColumns(continuation, delta));
 			case EReturn(value):
@@ -646,8 +664,8 @@ class HxParser {
 			case EArrayComprehension(name, iterable, guard, value):
 				EArrayComprehension(name, offsetFunctionBodyExprColumns(iterable, delta), offsetFunctionBodyExprColumns(guard, delta),
 					offsetFunctionBodyExprColumns(value, delta));
-			case EArrayDecl(values):
-				EArrayDecl([for (value in values) offsetFunctionBodyExprColumns(value, delta)]);
+			case EArrayDecl(values, range):
+				EArrayDecl([for (value in values) offsetFunctionBodyExprColumns(value, delta)], range);
 			case EArrayAccess(array, index):
 				EArrayAccess(offsetFunctionBodyExprColumns(array, delta), offsetFunctionBodyExprColumns(index, delta));
 			case ERange(start, end):
@@ -871,6 +889,7 @@ class HxParser {
 	inline function bump():Void {
 		consumedSemicolon = cur.kind.match(TSemicolon);
 		consumedRBrace = cur.kind.match(TRBrace);
+		lastTokenEndIndex = cur.endIndex != null ? cur.endIndex : cur.pos.getIndex();
 		if (peeked1 != null) {
 			cur = peeked1;
 			peeked1 = peeked2;
@@ -1888,11 +1907,15 @@ class HxParser {
 					bump();
 					ENull;
 				} else if (k == KTrue) {
+					final tok = cur;
+					final start = offsetAt(currentIndex());
 					bump();
-					EBool(true);
+					EBool(true, tokenRangeFrom(start, tok));
 				} else if (k == KFalse) {
+					final tok = cur;
+					final start = offsetAt(currentIndex());
 					bump();
-					EBool(false);
+					EBool(false, tokenRangeFrom(start, tok));
 				} else if (k == KThis) {
 					bump();
 					EThis;
@@ -1911,14 +1934,18 @@ class HxParser {
 						|| cur.kind.match(TRBrace) || cur.kind.match(TEof));
 					EReturn(value);
 				} else if (k == KInline) {
+					final start = offsetAt(currentIndex());
 					bump();
 					// Upstream keeps a call-site `inline expr` as `@:inline expr`; authored parsing keeps it.
-					cur.kind.match(TKeyword(KFunction)) ? parseFunctionExpr(Value, true) : authoredSyntax ? ECall(EIdent(HxAuthoredSyntax.META), [
-						EString(":inline"),
-						EString(""),
-						parseUnaryExpr(() -> cur.kind.match(TSemicolon) || cur.kind.match(TRParen) || cur.kind.match(TRBrace) || cur.kind.match(TComma)
-							|| cur.kind.match(TEof))
-					]) : parsePrimaryExpr();
+					if (cur.kind.match(TKeyword(KFunction))) {
+						parseFunctionExpr(Value, true);
+					} else if (authoredSyntax) {
+						final inner = parseUnaryExpr(() -> cur.kind.match(TSemicolon) || cur.kind.match(TRParen) || cur.kind.match(TRBrace)
+							|| cur.kind.match(TComma) || cur.kind.match(TEof));
+						ECall(EIdent(HxAuthoredSyntax.META), [EString(":inline"), EString(""), inner], makeRange(start, lastTokenEndIndex));
+					} else {
+						parsePrimaryExpr();
+					}
 				} else if (k == KNew) {
 					bump();
 					var typePath = readConstructorTypePath();
@@ -1959,8 +1986,10 @@ class HxParser {
 				} else if (k == KThrow) {
 					parseThrowExpr(() -> false);
 				} else if (k == KAs) {
+					final tok = cur;
+					final start = offsetAt(currentIndex());
 					bump();
-					EIdent("as");
+					EIdent("as", tokenRangeFrom(start, tok));
 				} else {
 					// Best-effort: capture the keyword as a string.
 					final raw = keywordText(k);
@@ -1968,30 +1997,38 @@ class HxParser {
 					bump();
 					EUnsupported(detail);
 				}
-			case TString(s, interpolate): bump(); // The literal-only code operation checks decoded source text before interpolation.
+			case TString(s, interpolate): final tok = cur; final start = offsetAt(currentIndex()); bump(); final range = tokenRangeFrom(start,
+					tok); // The literal-only code operation checks decoded source text before interpolation.
 				// Keep its field-access syntax intact for macro quotation and later typing.
 				final literalCode = cur.kind.match(TDot) && peekKind().match(TIdent("code")); interpolate && !literalCode ? (authoredSyntax
-					&& s.indexOf("$") >= 0 ? EString(s, true) : parseInterpolatedStringExpr(s)) : EString(s);
+					&& s.indexOf("$") >= 0 ? EString(s, true, range) : parseInterpolatedStringExpr(s, range)) : EString(s, null, range);
 			case TInt(v):
 				requireValidHexLiteral();
+				final tok = cur;
+				final start = offsetAt(currentIndex());
 				final raw = cur.numericText;
 				final suffix = cur.numericSuffix;
 				bump();
-				intLiteralExpr(v, raw, suffix);
+				intLiteralExpr(v, raw, suffix, tokenRangeFrom(start, tok));
 			case TFloat(v):
+				final tok = cur;
+				final start = offsetAt(currentIndex());
 				final raw = cur.numericText;
 				final suffix = cur.numericSuffix;
 				bump();
+				final range = tokenRangeFrom(start, tok);
 				// Ordinary code reads the value; a quotation must keep the written suffix
 				// (`1.5f64`), which only `MacroSyntaxExport` consumes.
 				inMacroQuote
 				&& raw != null
 				&& suffix != null
-				&& suffix.length > 0 ? ECall(EIdent("__hxhx_float_literal"), [EString(raw), EString(suffix)]) : EFloat(v);
+				&& suffix.length > 0 ? ECall(EIdent("__hxhx_float_literal"), [EString(raw), EString(suffix)], range) : EFloat(v, range);
 			case TRegex(pattern, flags):
 				bump();
 				authoredSyntax ? ERegexLiteral(authoredRegexPattern(pattern), flags) : ENew("EReg", [EString(pattern), EString(flags)]);
 			case TIdent(name):
+				final tok = cur;
+				final start = offsetAt(currentIndex());
 				bump();
 				// Stage 3 bring-up: treat some uppercase-start identifiers as enum-like value
 				// tags (e.g. `Macro`), but keep others as normal identifiers.
@@ -2018,7 +2055,8 @@ class HxParser {
 					}
 					return false;
 				}
-				(isUpperStart(name) && !cur.kind.match(TDot) && hasLowerAlpha(name) && name.indexOf("_") == -1) ? EEnumValue(name) : EIdent(name);
+				(isUpperStart(name) && !cur.kind.match(TDot) && hasLowerAlpha(name) && name.indexOf("_") == -1) ? EEnumValue(name) : EIdent(name,
+					tokenRangeFrom(start, tok));
 			case TOther(c) if (c == "[".code):
 				parseArrayDeclExpr();
 			case TOther(c) if (c == "$".code):
@@ -2105,6 +2143,7 @@ class HxParser {
 		//   `$i{name}(...)` to build calls to generated fields.
 		// - Model unbraced expression splices (`$value`, `$receiver.field`) as expression
 		//   splice markers and let normal postfix parsing consume field/call suffixes.
+		final startOffset = offsetAt(currentIndex());
 		if (!acceptOtherChar("$"))
 			return EUnsupported("$");
 		final dollarName = switch (cur.kind) {
@@ -2113,8 +2152,13 @@ class HxParser {
 			case _: "";
 		}
 		if (dollarName.length > 0 && !peekKind().match(TLBrace)) {
+			final identTok = cur;
+			final identStart = offsetAt(currentIndex());
 			bump();
-			return inMacroQuote ? ECall(EIdent("__hxhx_macro_expr_splice"), [EIdent(dollarName)]) : EIdent("$" + dollarName);
+			final identRange = tokenRangeFrom(identStart, identTok);
+			final spliceRange = makeRange(startOffset, lastTokenEndIndex);
+			return inMacroQuote ? ECall(EIdent("__hxhx_macro_expr_splice", spliceRange), [EIdent(dollarName, identRange)],
+				spliceRange) : EIdent("$" + dollarName, spliceRange);
 		}
 		if (!inMacroQuote)
 			fail("Reification is not allowed outside of a macro expression");
@@ -2136,15 +2180,16 @@ class HxParser {
 				() -> parseUnaryExpr(() -> cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TRBrace) || cur.kind.match(TSemicolon)
 					|| cur.kind.match(TEof)));
 		}
+		final spliceRange = makeRange(startOffset, lastTokenEndIndex);
 		return switch (spliceKind) {
 			case "i":
-				ECall(EIdent("__hxhx_macro_ident_splice"), [payload]);
+				ECall(EIdent("__hxhx_macro_ident_splice", spliceRange), [payload], spliceRange);
 			case "b":
-				ECall(EIdent("__hxhx_macro_block_splice"), [payload]);
+				ECall(EIdent("__hxhx_macro_block_splice", spliceRange), [payload], spliceRange);
 			case "e":
-				ECall(EIdent("__hxhx_macro_expr_splice"), [payload]);
+				ECall(EIdent("__hxhx_macro_expr_splice", spliceRange), [payload], spliceRange);
 			case other:
-				ECall(EIdent("__hxhx_macro_" + other + "_splice"), [payload]);
+				ECall(EIdent("__hxhx_macro_" + other + "_splice", spliceRange), [payload], spliceRange);
 		}
 	}
 
@@ -2358,16 +2403,16 @@ class HxParser {
 		return result;
 	}
 
-	function intLiteralExpr(value:Int, raw:Null<String>, suffix:Null<String>):HxExpr {
+	function intLiteralExpr(value:Int, raw:Null<String>, suffix:Null<String>, ?range:HxSourceRange):HxExpr {
 		if (raw == null || suffix == null)
-			return EInt(value);
+			return EInt(value, range);
 		final normalizedSuffix = suffix.toLowerCase();
 		if (normalizedSuffix == "i32" || normalizedSuffix == "u32" || normalizedSuffix == "i64" || normalizedSuffix == "u64")
-			return ECall(EIdent("__hxhx_int_literal"), [EString(raw), EString(normalizedSuffix)]);
-		return EInt(value);
+			return ECall(EIdent("__hxhx_int_literal"), [EString(raw), EString(normalizedSuffix)], range);
+		return EInt(value, range);
 	}
 
-	function parseInterpolatedStringExpr(s:String):HxExpr {
+	function parseInterpolatedStringExpr(s:String, ?range:HxSourceRange):HxExpr {
 		// String interpolation (bring-up subset):
 		// - `$ident`
 		// - `${ident}`
@@ -2378,9 +2423,9 @@ class HxParser {
 		// - If we keep the `$...` text literal, programs still compile but their control-flow
 		//   diagnostics become misleading, which hurts Gate bring-up.
 		if (s == null)
-			return EString("");
+			return EString("", null, range);
 		if (s.indexOf("$") == -1)
-			return EString(s);
+			return EString(s, null, range);
 
 		function isIdentStart(c:Int):Bool {
 			return (c >= "A".code && c <= "Z".code) || (c >= "a".code && c <= "z".code) || c == "_".code;
@@ -2523,6 +2568,7 @@ class HxParser {
 		// Best-effort: if we don't find the closing `]`, return the partial list.
 		if (!cur.kind.match(TOther("[".code)))
 			return EArrayDecl([]);
+		final startOffset = offsetAt(currentIndex());
 		bump(); // '['
 
 		inline function isFatArrowStart():Bool {
@@ -2536,7 +2582,7 @@ class HxParser {
 			if (!cur.kind.match(TOther("]".code)))
 				fail("Expected ']' after comprehension");
 			bump();
-			return EArrayDecl([loop]);
+			return EArrayDecl([loop], makeRange(startOffset, lastTokenEndIndex));
 		}
 
 		final values = new Array<HxExpr>();
@@ -2545,7 +2591,7 @@ class HxParser {
 
 		if (cur.kind.match(TOther("]".code))) {
 			bump();
-			return EArrayDecl(values);
+			return EArrayDecl(values, makeRange(startOffset, lastTokenEndIndex));
 		}
 		while (!cur.kind.match(TEof)) {
 			if (cur.kind.match(TOther("#".code))) {
@@ -2590,17 +2636,20 @@ class HxParser {
 				break;
 			}
 		}
+		final range = makeRange(startOffset, lastTokenEndIndex);
 		if (sawMapEntry)
-			return EArrayDecl(mapEntries);
-		return EArrayDecl(values);
+			return EArrayDecl(mapEntries, range);
+		return EArrayDecl(values, range);
 	}
 
 	function parseCallArg(stop:() -> Bool):HxExpr {
 		if (cur.kind.match(TDot) && peekKind().match(TDot) && peekKind2().match(TDot)) {
+			final startOffset = offsetAt(currentIndex());
 			bump();
 			bump();
 			bump();
-			return ECall(EIdent("__hxhx_spread"), [parseExpr(stop)]);
+			final inner = parseExpr(stop);
+			return ECall(EIdent("__hxhx_spread"), [inner], makeRange(startOffset, lastTokenEndIndex));
 		}
 		return parseExpr(stop);
 	}
@@ -2744,15 +2793,20 @@ class HxParser {
 		(`MacroSyntaxExport`).
 	**/
 	function parseMarkupLiteral():HxExpr {
-		final text = lex.readMarkupLiteral(currentIndex());
+		final startIndex = currentIndex();
+		final startOffset = offsetAt(startIndex);
+		final text = lex.readMarkupLiteral(startIndex);
+		final endIndex = startIndex + text.length;
+		lastTokenEndIndex = endIndex;
 		peeked1 = null;
 		peeked2 = null;
 		peeked3 = null;
 		consumedSemicolon = false;
 		consumedRBrace = false;
 		cur = lex.next();
+		final range = makeRange(startOffset, endIndex);
 		final marker = authoredSyntax ? HxAuthoredSyntax.META : "__hxhx_expr_meta";
-		return ECall(EIdent(marker), [EString(":markup"), EString(""), EString(text)]);
+		return ECall(EIdent(marker), [EString(":markup"), EString(""), EString(text, null, range)], range);
 	}
 
 	/** Preserve a named function's declaration placement when it appears as a body entry. */
@@ -2865,10 +2919,11 @@ class HxParser {
 	}
 
 	function parsePostfixExpr(stop:() -> Bool):HxExpr {
-		return parsePostfixSuffix(parsePrimaryExpr(), stop);
+		final startOffset = offsetAt(currentIndex());
+		return parsePostfixSuffix(parsePrimaryExpr(), startOffset, stop);
 	}
 
-	function parsePostfixSuffix(seed:HxExpr, stop:() -> Bool):HxExpr {
+	function parsePostfixSuffix(seed:HxExpr, seedStartOffset:Int, stop:() -> Bool):HxExpr {
 		// Function values need parentheses before postfix operations. Their own
 		// non-braced bodies have already parsed any returned calls or indexing.
 		if (seed.match(ESourceFunction(_, _, _, _)))
@@ -2923,7 +2978,7 @@ class HxParser {
 					final args = new Array<HxExpr>();
 					if (cur.kind.match(TRParen)) {
 						bump();
-						e = ECall(e, args);
+						e = ECall(e, args, makeRange(seedStartOffset, lastTokenEndIndex));
 						continue;
 					}
 					while (true) {
@@ -2936,7 +2991,7 @@ class HxParser {
 						expect(TRParen, "')'");
 						break;
 					}
-					e = ECall(e, args);
+					e = ECall(e, args, makeRange(seedStartOffset, lastTokenEndIndex));
 				case TOther(c) if (c == "[".code):
 					// Array access: `e[index]`.
 					bump(); // '['
@@ -3004,11 +3059,13 @@ class HxParser {
 					name:String,
 					args:String,
 					position:HxPos,
+					startOffset:Int,
 					privateAccess:Bool,
 					compiler:Bool
 				}>();
 				while (cur.kind.match(TOther("@".code))) {
 					final position = cur.getPos();
+					final startOffset = offsetAt(currentIndex());
 					bump();
 					final compilerMetadata = cur.kind.match(TColon);
 					if (compilerMetadata)
@@ -3022,11 +3079,13 @@ class HxParser {
 						name: meta.name,
 						args: argsText,
 						position: position,
+						startOffset: startOffset,
 						privateAccess: compilerMetadata && meta.name == "privateAccess",
 						compiler: compilerMetadata
 					});
 				}
 				var inner = parseUnaryExpr(stop);
+				final endIndex = lastTokenEndIndex;
 				var i = metadata.length - 1;
 				while (i >= 0) {
 					final entry = metadata[i];
@@ -3036,11 +3095,12 @@ class HxParser {
 					final writtenName = (entry.compiler ? ":" : "") + entry.name;
 					inner = entry.privateAccess ? EPrivateAccess(inner,
 						entry.position) : ECall(EIdent(authoredSyntax ? HxAuthoredSyntax.META : "__hxhx_expr_meta"),
-							[EString(writtenName), EString(entry.args), inner]);
+							[EString(writtenName), EString(entry.args), inner], makeRange(entry.startOffset, endIndex));
 					i--;
 				}
 				inner;
 			case TKeyword(k) if (k == KCast):
+				final seedStart = offsetAt(currentIndex());
 				bump();
 				// `cast expr` or `cast(expr, Type)`
 				var castExpr:HxExpr = null;
@@ -3063,16 +3123,18 @@ class HxParser {
 				} else {
 					castExpr = ECast(parseUnaryExpr(stop), "");
 				}
-				parsePostfixSuffix(castExpr, stop);
+				parsePostfixSuffix(castExpr, seedStart, stop);
 			case TKeyword(k) if (k == KUntyped):
+				final seedStart = offsetAt(currentIndex());
 				bump();
-				parsePostfixSuffix(EUntyped(parseUnaryExpr(stop)), stop);
+				parsePostfixSuffix(EUntyped(parseUnaryExpr(stop)), seedStart, stop);
 			case TOther(c) if ((c == "+".code || c == "-".code) && nextIsAdjacentOther(c)):
 				final op = (c == "+".code) ? HxUnaryOperator.Increment : HxUnaryOperator.Decrement;
 				bump();
 				bump();
 				EUnop(op, HxUnaryFixity.Prefix, parseUnaryExpr(stop));
 			case TOther(c) if (c == "!".code || c == "-".code || c == "~".code):
+				final startOffset = offsetAt(currentIndex());
 				final op = switch (c) {
 					case "!".code: HxUnaryOperator.LogicalNot;
 					case "-".code: HxUnaryOperator.Negate;
@@ -3088,8 +3150,9 @@ class HxParser {
 					&& cur.kind.match(TFloat(_))
 					&& cur.numericText == "2147483648"
 					&& (cur.numericSuffix == null || cur.numericSuffix.length == 0)) {
+					final tok = cur;
 					bump();
-					EInt(-2147483647 - 1);
+					EInt(-2147483647 - 1, tokenRangeFrom(startOffset, tok));
 				} else {
 					EUnop(op, HxUnaryFixity.Prefix, parseUnaryExpr(stop));
 				}
@@ -3220,6 +3283,7 @@ class HxParser {
 	}
 
 	function parseMacroQuoteIfPayload(stop:() -> Bool):HxExpr {
+		final startOffset = offsetAt(currentIndex());
 		bump(); // `if`
 		expect(TLParen, "'('");
 		final cond = parseExpr(() -> cur.kind.match(TRParen) || cur.kind.match(TEof));
@@ -3238,7 +3302,7 @@ class HxParser {
 		} else {
 			HxExpr.EIdent("__hxhx_macro_missing_else");
 		}
-		return HxExpr.ECall(HxExpr.EIdent("__hxhx_macro_if"), [cond, thenExpr, elseExpr]);
+		return HxExpr.ECall(HxExpr.EIdent("__hxhx_macro_if"), [cond, thenExpr, elseExpr], makeRange(startOffset, lastTokenEndIndex));
 	}
 
 	function peekBinop(stop:() -> Bool):Null<{op:String, len:Int}> {
@@ -3366,6 +3430,7 @@ class HxParser {
 	}
 
 	function parseBinaryExpr(minPrec:Int, stop:() -> Bool):HxExpr {
+		final leftStart = offsetAt(currentIndex());
 		var left = parseUnaryExpr(stop);
 
 		while (true) {
@@ -3385,7 +3450,7 @@ class HxParser {
 			if (op == "is") {
 				// Upstream reads a type path after `is` (grammar.mly `expr_next`), then continues
 				// postfix parsing on the `EIs` result (`x is T<Int>.toString()`, `x is T()`, `x is T[0]`).
-				left = parsePostfixSuffix(binaryExpression(op, left, parseIsTypeOperand()), stop);
+				left = parsePostfixSuffix(binaryExpression(op, left, parseIsTypeOperand()), leftStart, stop);
 				continue;
 			}
 			final nextMin = isRightAssoc(op) ? prec : (prec + 1);
@@ -3402,7 +3467,10 @@ class HxParser {
 		adjacent `<=` or `<<` operators as type arguments.
 	**/
 	function parseIsTypeOperand():HxExpr {
+		final firstTok = cur;
+		final firstStart = offsetAt(currentIndex());
 		final first = readIdent("type name after is");
+		final firstRange = tokenRangeFrom(firstStart, firstTok);
 		final segments = [first];
 		var sawTypeName = isUppercaseStart(first);
 		var sawSubType = false;
@@ -3435,11 +3503,11 @@ class HxParser {
 				}
 				return true;
 			});
-			return ECall(EIdent("__hxhx_is_type_arguments"), [EString(segments.join(".") + angleText)]);
+			return ECall(EIdent("__hxhx_is_type_arguments"), [EString(segments.join(".") + angleText)], makeRange(firstStart, lastTokenEndIndex));
 		}
 		if (segments.length == 1 && isUppercaseStart(first) && hasLowercaseAscii(first) && first.indexOf("_") == -1)
 			return EEnumValue(first);
-		var pathExpr:HxExpr = EIdent(first);
+		var pathExpr:HxExpr = EIdent(first, firstRange);
 		for (index in 1...segments.length)
 			pathExpr = EField(pathExpr, segments[index]);
 		return pathExpr;
@@ -3691,8 +3759,8 @@ class HxParser {
 
 	static function markTraceExpressionLine(expr:HxExpr, line:Int):HxExpr {
 		return switch (expr) {
-			case ECall(EIdent("trace"), args) if (line > 0):
-				ECall(EIdent("__hxhx_trace_at_" + Std.string(line)), args);
+			case ECall(EIdent("trace", calleeRange), args, callRange) if (line > 0):
+				ECall(EIdent("__hxhx_trace_at_" + Std.string(line), calleeRange), args, callRange);
 			case _:
 				expr;
 		};
@@ -3829,6 +3897,7 @@ class HxParser {
 	**/
 	function parseSourceForExpr(stop:() -> Bool):HxExpr {
 		final position = cur.getPos();
+		final startOffset = offsetAt(currentIndex());
 		expect(TKeyword(KFor), "'for'");
 		expect(TLParen, "'(' after for");
 		if (!startsForBinding()) {
@@ -3837,7 +3906,7 @@ class HxParser {
 			if (stop() || cur.kind.match(TEof))
 				fail("Expected for body");
 			final loopBody = parseAuthoredControl(() -> parseExpr(stop));
-			return ECall(EIdent("__hxhx_for_expression"), [iterator, loopBody]);
+			return ECall(EIdent("__hxhx_for_expression"), [iterator, loopBody], makeRange(startOffset, lastTokenEndIndex));
 		}
 		final first = readIdent("for binding");
 		final binding:HxForBinding = if (cur.kind.match(TOther("=".code)) && peekKind().match(TOther(">".code))) {
@@ -5128,6 +5197,8 @@ class HxParser {
 		final positionSource = originalSource == null ? source : originalSource;
 		if (positionSource.length != source.length)
 			throw "parser requires original and filtered source with equal host-string lengths";
+		if (originalSource != null)
+			exprOffsets = new HxSourceOffsetCursor(positionSource);
 		final classOffsets = new HxSourceOffsetCursor(positionSource);
 		var packagePath = "";
 		final directives = new Array<HxModuleDirective>();

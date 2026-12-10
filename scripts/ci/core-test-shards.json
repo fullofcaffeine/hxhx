@@ -251,6 +251,7 @@
     "test:m14:stage3-macro-define-diagnostic-privacy": "compiler-focused-2",
     "test:m14:macro-host-runtime-api": "macro-host-integration",
     "test:m14:macro-syntax-round-trip": "compiler-focused-2",
+    "test:m14:macro-source-positions": "compiler-focused-macro-plugins",
     "test:m14:macro-syntax-wire-native": "compiler-focused-macro-plugins",
     "test:m14:macro-compilation-context": "compiler-focused-macro-plugins",
     "test:m14:project-macro-plugin-cache": "compiler-focused-macro-plugins",

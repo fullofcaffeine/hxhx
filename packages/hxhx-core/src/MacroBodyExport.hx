@@ -29,9 +29,9 @@ class MacroBodyExport {
 	final positions:MacroSyntaxPositions;
 	final expressions:MacroSyntaxExport;
 
-	public function new(positions:MacroSyntaxPositions) {
+	public function new(positions:MacroSyntaxPositions, ignoreOwnPositions:Bool = false) {
 		this.positions = positions;
-		expressions = new MacroSyntaxExport(positions, (expression, child) -> splice(expression, child));
+		expressions = new MacroSyntaxExport(positions, (expression, child) -> splice(expression, child), false, ignoreOwnPositions);
 	}
 
 	/** Convert one function body; `braced` says whether the source wrote it inside `{ }`. */
@@ -200,7 +200,7 @@ class MacroBodyExport {
 		} catch (error:HxParseError) {
 			throw failure("extractor `" + text + "` could not be read: " + error.message);
 		}
-		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), (expression, child) -> splice(expression, child));
+		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), (expression, child) -> splice(expression, child), false, true);
 		return placed(exporter.quotation(parsed, position), position);
 	}
 

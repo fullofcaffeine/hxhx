@@ -44,7 +44,7 @@ class M14MacroReificationLoweringTest {
 	}
 
 	static function lower(source:String, inMacroContext:Bool = false):HxExpr {
-		return switch HxParser.parseExprText(source) {
+		return switch HxParser.parseExprText(source, FILE) {
 			case EMacroExpr(inner, wrappers): MacroReificationLowering.lowerExpression(inner, wrappers, FILE, ANCHOR, probe, inMacroContext);
 			case EMacroType(text): MacroReificationLowering.lowerType(text, FILE, ANCHOR);
 			case other: throw "not a quotation: " + Std.string(other);
@@ -53,6 +53,9 @@ class M14MacroReificationLoweringTest {
 
 	static function position(index:Int):String
 		return 'cast({file: "' + FILE + '", min: ' + index + ', max: ' + index + '}, haxe.macro.Expr.Position)';
+
+	static function rangePos(min:Int, max:Int):String
+		return 'cast({file: "' + FILE + '", min: ' + min + ', max: ' + max + '}, haxe.macro.Expr.Position)';
 
 	static function expand(expected:String):String {
 		var text = StringTools.replace(expected, "@P", position(ANCHOR.getIndex()));
@@ -193,6 +196,9 @@ class M14MacroReificationLoweringTest {
 	static function constant(definition:String):String
 		return "{expr: ExprDef.EConst( Constant." + definition + "), pos: @P}";
 
+	static function constantAt(definition:String, min:Int, max:Int):String
+		return "{expr: ExprDef.EConst( Constant." + definition + "), pos: " + rangePos(min, max) + "}";
+
 	/**
 		Type `class <moduleName> { static function run(<parameters>) <body> }` against the standard
 		library, optionally inside a macro compilation and/or with the plugin support classpath.
@@ -332,47 +338,54 @@ class M14MacroReificationLoweringTest {
 			"Std" => "Float"
 		];
 
-		// Constants, identifiers, and nesting through every exported form share the quote's position.
-		expect("int", "macro 1", constant('CInt("1", null)'));
-		expect("string", "macro \"x\"", constant('CString("x", StringLiteralKind.DoubleQuotes)'));
-		expect("ident", "macro foo", constant('CIdent("foo")'));
-		expect("binop", "macro a + 1", "{expr: ExprDef.EBinop( Binop.OpAdd, "
-			+ constant('CIdent("a")')
+		// Admitted D9 nodes (literals, identifiers, arrays, calls) carry their exact written ranges;
+		// other nodes inherit their enclosing position until admitted in later steps.
+		expect("int", "macro 1", constantAt('CInt("1", null)', 6, 7));
+		expect("string", "macro \"x\"", constantAt('CString("x", StringLiteralKind.DoubleQuotes)', 6, 9));
+		expect("ident", "macro foo", constantAt('CIdent("foo")', 6, 9));
+		expect("binop", "macro a + 1",
+			"{expr: ExprDef.EBinop( Binop.OpAdd, "
+			+ constantAt('CIdent("a")', 6, 7)
 			+ ", "
-			+ constant('CInt("1", null)')
+			+ constantAt('CInt("1", null)', 10, 11)
 			+ "), pos: @P}");
-		expect("field", "macro a.b", "{expr: ExprDef.EField(" + constant('CIdent("a")') + ', "b", EFieldKind.Normal), pos: @P}');
-		expect("call", "macro f(a)", "{expr: ExprDef.ECall("
-			+ constant('CIdent("f")')
+		expect("field", "macro a.b", "{expr: ExprDef.EField(" + constantAt('CIdent("a")', 6, 7) + ', "b", EFieldKind.Normal), pos: @P}');
+		expect("call", "macro f(a)",
+			"{expr: ExprDef.ECall("
+			+ constantAt('CIdent("f")', 6, 7)
 			+ ", ["
-			+ constant('CIdent("a")')
-			+ "]), pos: @P}");
-		expect("if without else", "macro if (c) 1", "{expr: ExprDef.EIf("
-			+ constant('CIdent("c")')
+			+ constantAt('CIdent("a")', 8, 9)
+			+ "]), pos: "
+			+ rangePos(6, 10)
+			+ "}");
+		expect("if without else", "macro if (c) 1",
+			"{expr: ExprDef.EIf("
+			+ constantAt('CIdent("c")', 10, 11)
 			+ ", "
-			+ constant('CInt("1", null)')
-			+ ", null), pos: @P}");
-		expect("untyped", "macro untyped x", "{expr: ExprDef.EUntyped(" + constant('CIdent("x")') + "), pos: @P}");
-		expect("unary", "macro !x", "{expr: ExprDef.EUnop( Unop.OpNot, false, " + constant('CIdent("x")') + "), pos: @P}");
+			+ constantAt('CInt("1", null)', 13, 14)
+			+ ", null), pos: "
+			+ rangePos(6, 14)
+			+ "}");
+		expect("untyped", "macro untyped x", "{expr: ExprDef.EUntyped(" + constantAt('CIdent("x")', 14, 15) + "), pos: @P}");
+		expect("unary", "macro !x", "{expr: ExprDef.EUnop( Unop.OpNot, false, " + constantAt('CIdent("x")', 7, 8) + "), pos: @P}");
 
-		// A brace group owns its own parser position (index 6 in this text); its children inherit it.
-		expect("block", "macro { 1; }",
-			'{expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ position(6)
-			+ "}]), pos: "
+		// A brace group owns its own parser position (index 6 in this text); its literal child keeps its range.
+		expect("block", "macro { 1; }", "{expr: ExprDef.EBlock(["
+			+ constantAt('CInt("1", null)', 8, 9)
+			+ "]), pos: "
 			+ position(6)
 			+ "}");
 
 		// `$v{}` selects the constant from the payload's static type.
-		expect("value int", "macro $v{n}", constant("CInt(Std.string(n), null)"));
-		expect("value float", "macro $v{f}", constant("CFloat(Std.string(f), null)"));
-		expect("value string", "macro $v{s}", constant("CString(s, StringLiteralKind.DoubleQuotes)"));
-		expect("value bool", "macro $v{b}", constant('CIdent(b ? "true" : "false")'));
-		expect("value null", "macro $v{null}", constant('CIdent("null")'));
-		expect("value nullable (macro)", "macro $v{maybe}", "hxhxmacrohost.MacroReificationValues.nullableInt(maybe, @P)", true);
+		expect("value int", "macro $v{n}", constantAt("CInt(Std.string(n), null)", 6, 11));
+		expect("value float", "macro $v{f}", constantAt("CFloat(Std.string(f), null)", 6, 11));
+		expect("value string", "macro $v{s}", constantAt("CString(s, StringLiteralKind.DoubleQuotes)", 6, 11));
+		expect("value bool", "macro $v{b}", constantAt('CIdent(b ? "true" : "false")', 6, 11));
+		expect("value null", "macro $v{null}", constantAt('CIdent("null")', 6, 14));
+		expect("value nullable (macro)", "macro $v{maybe}", "hxhxmacrohost.MacroReificationValues.nullableInt(maybe, " + rangePos(6, 15) + ")", true);
 		// The helper reads a nullable payload once; a call payload must not be repeated.
-		expect("value nullable call (macro)", "macro $v{next()}", "hxhxmacrohost.MacroReificationValues.nullableInt(next(), @P)", true);
-		expect("value array (macro)", "macro $v{words}", "hxhxmacrohost.MacroReificationValues.strings(words, @P)", true);
+		expect("value nullable call (macro)", "macro $v{next()}", "hxhxmacrohost.MacroReificationValues.nullableInt(next(), " + rangePos(6, 16) + ")", true);
+		expect("value array (macro)", "macro $v{words}", "hxhxmacrohost.MacroReificationValues.strings(words, " + rangePos(6, 15) + ")", true);
 		// Outside a macro context, helper-backed `$v{}` fails like upstream rather than naming `hxhxmacrohost`.
 		expectFailure("value nullable outside macro context", "macro $v{maybe}", "Class<haxe.macro.Context> has no field makeExpr", false,
 			"hxhxmacrohost.MacroReificationValues");
@@ -393,8 +406,8 @@ class M14MacroReificationLoweringTest {
 			case other:
 				throw "constructor root: unexpected shape " + Std.string(other);
 		}
-		expect("value named haxe", "macro $v{haxe}", constant("CInt(Std.string(haxe), null)"));
-		expect("value named Std", "macro $v{Std}", constant("CFloat(Std.string(Std), null)"));
+		expect("value named haxe", "macro $v{haxe}", constantAt("CInt(Std.string(haxe), null)", 6, 14));
+		expect("value named Std", "macro $v{Std}", constantAt("CFloat(Std.string(Std), null)", 6, 13));
 		switch lower("macro $v{Std}") {
 			case EAnon(_, [
 				ECall(_, [
@@ -412,33 +425,46 @@ class M14MacroReificationLoweringTest {
 		}
 
 		// Identifier, expression, block, array, field, and type-path splices.
-		expect("ident splice", "macro $i{name}", "{expr: ExprDef.EConst( Constant.CIdent(name)), pos: @P}");
+		expect("ident splice", "macro $i{name}", "{expr: ExprDef.EConst( Constant.CIdent(name)), pos: " + rangePos(6, 14) + "}");
 		expect("expr splice", "macro $e{e}", "e");
-		expect("bare splice", "macro $e + 1", "{expr: ExprDef.EBinop( Binop.OpAdd, e, " + constant('CInt("1", null)') + "), pos: @P}");
-		expect("block splice", "macro $b{es}", "{expr: ExprDef.EBlock(es), pos: @P}");
-		expect("array splice alone", "macro [$a{es}]", "{expr: ExprDef.EArrayDecl(es), pos: @P}");
-		expect("array splice as sole argument", "macro f($a{es})", "{expr: ExprDef.ECall(" + constant('CIdent("f")') + ", es), pos: @P}");
+		expect("bare splice", "macro $e + 1", "{expr: ExprDef.EBinop( Binop.OpAdd, e, " + constantAt('CInt("1", null)', 11, 12) + "), pos: @P}");
+		expect("block splice", "macro $b{es}", "{expr: ExprDef.EBlock(es), pos: " + rangePos(6, 12) + "}");
+		expect("array splice alone", "macro [$a{es}]", "{expr: ExprDef.EArrayDecl(es), pos: " + rangePos(6, 14) + "}");
+		expect("array splice as sole argument", "macro f($a{es})",
+			"{expr: ExprDef.ECall("
+			+ constantAt('CIdent("f")', 6, 7)
+			+ ", es), pos: "
+			+ rangePos(6, 15)
+			+ "}");
 		expect("array splice beside an argument", "macro f(0, $a{es})",
 			"{expr: ExprDef.ECall("
-			+ constant('CIdent("f")')
+			+ constantAt('CIdent("f")', 6, 7)
 			+ ", ["
-			+ constant('CInt("0", null)')
-			+ ", {expr: ExprDef.EArrayDecl(es), pos: @P}]), pos: @P}");
-		expect("array splice in place", "macro $a{es}", "{expr: ExprDef.EArrayDecl(es), pos: @P}");
+			+ constantAt('CInt("0", null)', 8, 9)
+			+ ", {expr: ExprDef.EArrayDecl(es), pos: "
+			+ rangePos(11, 17)
+			+ "}]), pos: "
+			+ rangePos(6, 18)
+			+ "}");
+		expect("array splice in place", "macro $a{es}", "{expr: ExprDef.EArrayDecl(es), pos: " + rangePos(6, 12) + "}");
 		expect("array splice as sole block entry", "macro { $a{es}; }", "{expr: ExprDef.EBlock(es), pos: " + position(6) + "}");
 		expect("spread", "macro f(...xs)",
 			"{expr: ExprDef.ECall("
-			+ constant('CIdent("f")')
+			+ constantAt('CIdent("f")', 6, 7)
 			+ ", [{expr: ExprDef.EUnop( Unop.OpSpread, false, "
-			+ constant('CIdent("xs")')
-			+ "), pos: @P}]), pos: @P}");
-		expect("int suffix", "macro 1i32", constant('CInt("1", "i32")'));
-		expect("float suffix", "macro 1.5f64", constant('CFloat("1.5", "f64")'));
-		expect("field splice", "macro o.$name", "{expr: ExprDef.EField(" + constant('CIdent("o")') + ", name, EFieldKind.Normal), pos: @P}");
-		expect("type path splice", "macro new $tp(1)", "{expr: ExprDef.ENew(tp, [" + constant('CInt("1", null)') + "]), pos: @P}");
+			+ constantAt('CIdent("xs")', 11, 13)
+			+ "), pos: "
+			+ rangePos(8, 13)
+			+ "}]), pos: "
+			+ rangePos(6, 14)
+			+ "}");
+		expect("int suffix", "macro 1i32", constantAt('CInt("1", "i32")', 6, 10));
+		expect("float suffix", "macro 1.5f64", constantAt('CFloat("1.5", "f64")', 6, 12));
+		expect("field splice", "macro o.$name", "{expr: ExprDef.EField(" + constantAt('CIdent("o")', 6, 7) + ", name, EFieldKind.Normal), pos: @P}");
+		expect("type path splice", "macro new $tp(1)", "{expr: ExprDef.ENew(tp, [" + constantAt('CInt("1", null)', 14, 15) + "]), pos: @P}");
 		expect("type path splice with type arguments", "macro new $tp<Int>(1)",
 			'{expr: ExprDef.ENew({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType( ComplexType.TPath({pack: [], name: "Int", params: [], sub: null}))]}, [' +
-			constant('CInt("1", null)') + "]), pos: @P}");
+			constantAt('CInt("1", null)', 19, 20) + "]), pos: @P}");
 		expect("type path splice with spliced type argument", "macro new $tp<$t>()",
 			"{expr: ExprDef.ENew({pack: tp.pack, name: tp.name, sub: tp.sub, params: [ TypeParam.TPType(t)]}, []), pos: @P}");
 		expect("type path splice with nested parameterized splice", "macro new $tp<$inner<Int>>()",
@@ -461,20 +487,18 @@ class M14MacroReificationLoweringTest {
 			+ ", isStatic: false, meta: []}";
 		expect("var name splice", "macro var $vname = $e", "{expr: ExprDef.EVars([" + varDecl("vname", 10, "null", "e", false) + "]), pos: @P}");
 		expect("final name splice", "macro final $vname = 1",
-			"{expr: ExprDef.EVars([" + varDecl("vname", 12, "null", '{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: ' + position(12) + "}",
-				true) + "]), pos: @P}");
+			"{expr: ExprDef.EVars([" + varDecl("vname", 12, "null", constantAt('CInt("1", null)', 21, 22), true) + "]), pos: @P}");
 		expect("multi var name splice", "macro var $a = 1, $b:Int = 2",
 			"{expr: ExprDef.EVars(["
-			+ varDecl("a", 10, "null", '{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: ' + position(10) + "}", false)
+			+ varDecl("a", 10, "null", constantAt('CInt("1", null)', 15, 16), false)
 			+ ", "
-			+ varDecl("b", 18, ' ComplexType.TPath({pack: [], name: "Int", params: [], sub: null})',
-				'{expr: ExprDef.EConst( Constant.CInt("2", null)), pos: ' + position(18) + "}", false)
+			+ varDecl("b", 18, ' ComplexType.TPath({pack: [], name: "Int", params: [], sub: null})', constantAt('CInt("2", null)', 27, 28), false)
 			+ "]), pos: @P}");
 		expect("mixed var name splice", "macro var $a = 1, b = 2",
 			"{expr: ExprDef.EVars(["
-			+ varDecl("a", 10, "null", '{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: ' + position(10) + "}", false)
+			+ varDecl("a", 10, "null", constantAt('CInt("1", null)', 15, 16), false)
 			+ ", "
-			+ varDecl('"b"', 18, "null", '{expr: ExprDef.EConst( Constant.CInt("2", null)), pos: ' + position(18) + "}", false)
+			+ varDecl('"b"', 18, "null", constantAt('CInt("2", null)', 22, 23), false)
 			+ "]), pos: @P}");
 		expect("var name splice without initializer", "macro var $vname",
 			"{expr: ExprDef.EVars([" + varDecl("vname", 10, "null", "null", false) + "]), pos: @P}");
@@ -502,7 +526,8 @@ class M14MacroReificationLoweringTest {
 		expect("pos on a call", "macro @:pos(p) f(1)",
 			'{expr: ExprDef.ECall({expr: ExprDef.EConst( Constant.CIdent("f")), pos: p}, [{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: p}]), pos: p}');
 		expect("pos on an operand", "macro @:pos(p) 1 + 2",
-			'{expr: ExprDef.EBinop( Binop.OpAdd, {expr: ExprDef.EConst( Constant.CInt("1", null)), pos: p}, ' + constant('CInt("2", null)') + "), pos: @P}");
+			'{expr: ExprDef.EBinop( Binop.OpAdd, {expr: ExprDef.EConst( Constant.CInt("1", null)), pos: p}, ' + constantAt('CInt("2", null)', 19,
+				20) + "), pos: @P}");
 
 		// Type quotations.
 		final path = (name:String) -> ' ComplexType.TPath({pack: [], name: "' + name + '", params: [], sub: null})';
@@ -601,14 +626,14 @@ class M14MacroReificationLoweringTest {
 		expect("macro final var", "macro final x = 1",
 			'{expr: ExprDef.EVars([{name: "x", namePos: '
 			+ position(12)
-			+ ', type: null, expr: {expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ position(12)
-			+ "}, isFinal: true, isStatic: false, meta: []}]), pos: @P}");
+			+ ", type: null, expr: "
+			+ constantAt('CInt("1", null)', 16, 17)
+			+ ", isFinal: true, isStatic: false, meta: []}]), pos: @P}");
 		expect("macro abstract expr", "macro abstract + 1",
 			"{expr: ExprDef.EBinop( Binop.OpAdd, "
-			+ constant('CIdent("abstract")')
+			+ constantAt('CIdent("abstract")', 6, 14)
 			+ ", "
-			+ constant('CInt("1", null)')
+			+ constantAt('CInt("1", null)', 17, 18)
 			+ "), pos: @P}");
 		expectCompleteParseFailure("macro extern class", "macro extern class Foo {}");
 		expectCompleteParseFailure("macro final class", "macro final class Foo {}");
@@ -618,7 +643,7 @@ class M14MacroReificationLoweringTest {
 		expectFailure("macro class unbraced method missing semicolon before rbrace", "macro class C { function f() return 1 }", "';'");
 		lower("macro class C { function f() return { 1; } var x = 2; }");
 		// Authored mode propagates into `MacroClassQuotation` so regex literals and single-quoted interpolated strings stay authored.
-		final authoredClassExpr = switch HxParser.parseCompleteExprText("macro class C { var r = ~/foo\\/bar/g; var s = 'hi $x'; }", true) {
+		final authoredClassExpr = switch HxParser.parseCompleteExprText("macro class C { var r = ~/foo\\/bar/g; var s = 'hi $x'; }", true, false, FILE) {
 			case EMacroExpr(inner, wrappers): MacroReificationLowering.lowerExpression(inner, wrappers, FILE, ANCHOR, probe, false);
 			case other: throw "expected authored macro class quote, got " + Std.string(other);
 		};
@@ -647,10 +672,10 @@ class M14MacroReificationLoweringTest {
 		// Path splice (`$p{parts}`) lowers to a self-contained target-neutral loop matching
 		// `haxe.macro.MacroStringTools.toFieldExpr(parts, pos)` without pulling macro-only stdlib
 		// helpers into non-macro builds; multiple splices in one quote get distinct temp suffixes.
-		expectExpr("path splice", "macro $p{parts}", expectedPathSplice("parts", "@P"));
+		expectExpr("path splice", "macro $p{parts}", expectedPathSplice("parts", rangePos(6, 15)));
 		expectExpr("path splice field", "macro $p{parts}.foo", HxExpr.EAnon(["expr", "pos"], [
 			HxExpr.ECall(rootPaths(HxParser.parseExprText(expand(" ExprDef.EField"))), [
-				expectedPathSplice("parts", "@P"),
+				expectedPathSplice("parts", rangePos(6, 15)),
 				HxExpr.EString("foo"),
 				rootPaths(HxParser.parseExprText(expand(" EFieldKind.Normal")))
 			]),
@@ -659,21 +684,34 @@ class M14MacroReificationLoweringTest {
 		expectExpr("path splice positioned", "macro @:pos(p) $p{parts}", expectedPathSplice("parts", "p"));
 		expectExpr("path splice multiple", "macro [$p{parts}, $p{other}]", HxExpr.EAnon(["expr", "pos"], [
 			HxExpr.ECall(rootPaths(HxParser.parseExprText(expand(" ExprDef.EArrayDecl"))), [
-				HxExpr.EArrayDecl([expectedPathSplice("parts", "@P"), expectedPathSplice("other", "@P", "_1")])
+				HxExpr.EArrayDecl([
+					expectedPathSplice("parts", rangePos(7, 16)),
+					expectedPathSplice("other", rangePos(18, 27), "_1")
+				])
 			]),
-			rootPaths(HxParser.parseExprText(expand("@P")))
+			rootPaths(HxParser.parseExprText(expand(rangePos(6, 28))))
 		]));
 
 		// Explicit failures.
 		// Expression metadata keeps its written name, colon or not (haxe_ocaml-1d2zn).
 		expect("expression metadata", "macro @:keep 1",
-			'{expr: ExprDef.EMeta({name: ":keep", params: [], pos: @P}, ' + constant('CInt("1", null)') + "), pos: @P}");
+			'{expr: ExprDef.EMeta({name: ":keep", params: [], pos: '
+			+ rangePos(6, 14)
+			+ "}, "
+			+ constantAt('CInt("1", null)', 13, 14)
+			+ "), pos: "
+			+ rangePos(6, 14)
+			+ "}");
 		expect("colon-less metadata", "macro @probe(1) x",
 			'{expr: ExprDef.EMeta({name: "probe", params: ['
-			+ constant('CInt("1", null)')
-			+ '], pos: @P}, '
-			+ constant('CIdent("x")')
-			+ "), pos: @P}");
+			+ constantAt('CInt("1", null)', 6, 17)
+			+ "], pos: "
+			+ rangePos(6, 17)
+			+ "}, "
+			+ constantAt('CIdent("x")', 16, 17)
+			+ "), pos: "
+			+ rangePos(6, 17)
+			+ "}");
 		expectFailure("value of a structure", "macro $v{obj}", "this payload has type {a:Int}");
 		expectFailure("value of unknown type", "macro $v{mystery}", "requires a payload whose type is known");
 		// Quoted comprehensions and switches (including extractor patterns) export to upstream's public forms (haxe_ocaml-9sj5p.5.5).
@@ -683,57 +721,63 @@ class M14MacroReificationLoweringTest {
 		expect("for comprehension", "macro [for (x in xs) x * 2]",
 			'{expr: ExprDef.EArrayDecl([{expr: ExprDef.EFor({expr: ExprDef.EBinop( Binop.OpIn, {expr: ExprDef.EConst( Constant.CIdent("x")), pos: '
 			+ p7
-			+ '}, {expr: ExprDef.EConst( Constant.CIdent("xs")), pos: '
+			+ "}, "
+			+ constantAt('CIdent("xs")', 17, 19)
+			+ "), pos: "
 			+ p7
-			+ '}), pos: '
+			+ "}, {expr: ExprDef.EBinop( Binop.OpMult, "
+			+ constantAt('CIdent("x")', 21, 22)
+			+ ", "
+			+ constantAt('CInt("2", null)', 25, 26)
+			+ "), pos: "
 			+ p7
-			+ '}, {expr: ExprDef.EBinop( Binop.OpMult, {expr: ExprDef.EConst( Constant.CIdent("x")), pos: '
+			+ "}), pos: "
 			+ p7
-			+ '}, {expr: ExprDef.EConst( Constant.CInt("2", null)), pos: '
-			+ p7
-			+ '}), pos: '
-			+ p7
-			+ '}), pos: '
-			+ p7
-			+ '}]), pos: @P}');
+			+ "}]), pos: "
+			+ rangePos(6, 27)
+			+ "}");
 		expect("guarded comprehension", "macro [for (x in xs) if (x > 0) x * 2]",
 			'{expr: ExprDef.EArrayDecl([{expr: ExprDef.EFor({expr: ExprDef.EBinop( Binop.OpIn, {expr: ExprDef.EConst( Constant.CIdent("x")), pos: '
 			+ p7
-			+ '}, {expr: ExprDef.EConst( Constant.CIdent("xs")), pos: '
+			+ "}, "
+			+ constantAt('CIdent("xs")', 17, 19)
+			+ "), pos: "
 			+ p7
-			+ '}), pos: '
+			+ "}, {expr: ExprDef.EIf({expr: ExprDef.EBinop( Binop.OpGt, "
+			+ constantAt('CIdent("x")', 25, 26)
+			+ ", "
+			+ constantAt('CInt("0", null)', 29, 30)
+			+ "), pos: "
+			+ p21
+			+ "}, {expr: ExprDef.EBinop( Binop.OpMult, "
+			+ constantAt('CIdent("x")', 32, 33)
+			+ ", "
+			+ constantAt('CInt("2", null)', 36, 37)
+			+ "), pos: "
+			+ p21
+			+ "}, null), pos: "
+			+ p21
+			+ "}), pos: "
 			+ p7
-			+ '}, {expr: ExprDef.EIf({expr: ExprDef.EBinop( Binop.OpGt, {expr: ExprDef.EConst( Constant.CIdent("x")), pos: '
-			+ p21
-			+ '}, {expr: ExprDef.EConst( Constant.CInt("0", null)), pos: '
-			+ p21
-			+ '}), pos: '
-			+ p21
-			+ '}, {expr: ExprDef.EBinop( Binop.OpMult, {expr: ExprDef.EConst( Constant.CIdent("x")), pos: '
-			+ p21
-			+ '}, {expr: ExprDef.EConst( Constant.CInt("2", null)), pos: '
-			+ p21
-			+ '}), pos: '
-			+ p21
-			+ '}, null), pos: '
-			+ p21
-			+ '}), pos: '
-			+ p7
-			+ '}]), pos: @P}');
+			+ "}]), pos: "
+			+ rangePos(6, 38)
+			+ "}");
 		expect("while comprehension", "macro [while (c) next()]",
-			'{expr: ExprDef.EArrayDecl([{expr: ExprDef.EWhile({expr: ExprDef.EConst( Constant.CIdent("c")), pos: '
+			"{expr: ExprDef.EArrayDecl([{expr: ExprDef.EWhile("
+			+ constantAt('CIdent("c")', 14, 15)
+			+ ", {expr: ExprDef.ECall("
+			+ constantAt('CIdent("next")', 17, 21)
+			+ ", []), pos: "
+			+ rangePos(17, 23)
+			+ "}, true), pos: "
 			+ p7
-			+ '}, {expr: ExprDef.ECall({expr: ExprDef.EConst( Constant.CIdent("next")), pos: '
-			+ p7
-			+ '}, []), pos: '
-			+ p7
-			+ '}, true), pos: '
-			+ p7
-			+ '}]), pos: @P}');
+			+ "}]), pos: "
+			+ rangePos(6, 24)
+			+ "}");
 		lower("macro switch x { case 1: 2; case 3, 4: case _ if (y): 5; default: 6; }");
 		expect("switch extractor", "macro switch x { case _.length => 0: 1; }",
-			'{expr: ExprDef.ESwitch('
-			+ constant('CIdent("x")')
+			"{expr: ExprDef.ESwitch("
+			+ constantAt('CIdent("x")', 13, 14)
 			+ ', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.EField({expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
 			+ p37
 			+ '}, "length", EFieldKind.Normal), pos: '
@@ -742,17 +786,17 @@ class M14MacroReificationLoweringTest {
 			+ p37
 			+ '}), pos: '
 			+ p37
-			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ p37
-			+ '}]), pos: '
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock(['
+			+ constantAt('CInt("1", null)', 37, 38)
+			+ ']), pos: '
 			+ p37
 			+ '}}], null), pos: @P}');
 		// Splices inside switch extractors lower cleanly, and parenthesized extractors inherit the arm position (not slice offset 0).
 		final p35 = position(35);
 		final p38 = position(38);
 		expect("switch extractor $v splice", "macro switch x { case f($v{n}) => 0: 1; }",
-			'{expr: ExprDef.ESwitch('
-			+ constant('CIdent("x")')
+			"{expr: ExprDef.ESwitch("
+			+ constantAt('CIdent("x")', 13, 14)
 			+ ', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.ECall({expr: ExprDef.EConst( Constant.CIdent("f")), pos: '
 			+ p37
 			+ '}, [{expr: ExprDef.EConst( Constant.CInt(Std.string(n), null)), pos: '
@@ -763,14 +807,14 @@ class M14MacroReificationLoweringTest {
 			+ p37
 			+ '}), pos: '
 			+ p37
-			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ p37
-			+ '}]), pos: '
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock(['
+			+ constantAt('CInt("1", null)', 37, 38)
+			+ ']), pos: '
 			+ p37
 			+ '}}], null), pos: @P}');
 		expect("switch extractor $e splice", "macro switch x { case $e{fn}(_) => 0: 1; }",
-			'{expr: ExprDef.ESwitch('
-			+ constant('CIdent("x")')
+			"{expr: ExprDef.ESwitch("
+			+ constantAt('CIdent("x")', 13, 14)
 			+ ', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.ECall(fn, [{expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
 			+ p38
 			+ '}]), pos: '
@@ -779,14 +823,14 @@ class M14MacroReificationLoweringTest {
 			+ p38
 			+ '}), pos: '
 			+ p38
-			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ p38
-			+ '}]), pos: '
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock(['
+			+ constantAt('CInt("1", null)', 38, 39)
+			+ ']), pos: '
 			+ p38
 			+ '}}], null), pos: @P}');
 		expect("switch extractor bare $ splice", "macro switch x { case $fn(_) => 0: 1; }",
-			'{expr: ExprDef.ESwitch('
-			+ constant('CIdent("x")')
+			"{expr: ExprDef.ESwitch("
+			+ constantAt('CIdent("x")', 13, 14)
 			+ ', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.ECall(fn, [{expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
 			+ p35
 			+ '}]), pos: '
@@ -795,14 +839,14 @@ class M14MacroReificationLoweringTest {
 			+ p35
 			+ '}), pos: '
 			+ p35
-			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ p35
-			+ '}]), pos: '
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock(['
+			+ constantAt('CInt("1", null)', 35, 36)
+			+ ']), pos: '
 			+ p35
 			+ '}}], null), pos: @P}');
 		expect("switch extractor parenthesized normalized pos", "macro switch x { case (f(_)) => 0: 1; }",
-			'{expr: ExprDef.ESwitch('
-			+ constant('CIdent("x")')
+			"{expr: ExprDef.ESwitch("
+			+ constantAt('CIdent("x")', 13, 14)
 			+
 			', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.EParenthesis({expr: ExprDef.ECall({expr: ExprDef.EConst( Constant.CIdent("f")), pos: '
 			+ p35
@@ -816,14 +860,14 @@ class M14MacroReificationLoweringTest {
 			+ p35
 			+ '}), pos: '
 			+ p35
-			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ p35
-			+ '}]), pos: '
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock(['
+			+ constantAt('CInt("1", null)', 35, 36)
+			+ ']), pos: '
 			+ p35
 			+ '}}], null), pos: @P}');
 		expect("switch extractor check-type normalized pos", "macro switch x { case (_ : Int) => 0: 1; }",
-			'{expr: ExprDef.ESwitch('
-			+ constant('CIdent("x")')
+			"{expr: ExprDef.ESwitch("
+			+ constantAt('CIdent("x")', 13, 14)
 			+
 			', [{values: [{expr: ExprDef.EBinop( Binop.OpArrow, {expr: ExprDef.EParenthesis({expr: ExprDef.ECheckType({expr: ExprDef.EConst( Constant.CIdent("_")), pos: '
 			+ p38
@@ -837,9 +881,9 @@ class M14MacroReificationLoweringTest {
 			+ p38
 			+ '}), pos: '
 			+ p38
-			+ '}], guard: null, expr: {expr: ExprDef.EBlock([{expr: ExprDef.EConst( Constant.CInt("1", null)), pos: '
-			+ p38
-			+ '}]), pos: '
+			+ '}], guard: null, expr: {expr: ExprDef.EBlock(['
+			+ constantAt('CInt("1", null)', 38, 39)
+			+ ']), pos: '
 			+ p38
 			+ '}}], null), pos: @P}');
 

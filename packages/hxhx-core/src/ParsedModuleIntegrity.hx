@@ -65,7 +65,9 @@ class ParsedModuleIntegrity {
 			addStrings(out, HxFieldDecl.getMetadata(field));
 			addPosition(out, HxFieldDecl.getPos(field));
 			addPosition(out, HxFieldDecl.getEndPos(field));
-			add(out, TypedBodyFingerprint.forExpression(HxFieldDecl.getInit(field)));
+			final init = HxFieldDecl.getInit(field);
+			add(out, TypedBodyFingerprint.forExpression(init));
+			addExpressionRanges(out, init);
 		}
 
 		final functions = HxClassDecl.getFunctions(parsedClass);
@@ -96,9 +98,173 @@ class ParsedModuleIntegrity {
 						add(out, "no-default");
 					case Default(expression):
 						add(out, TypedBodyFingerprint.forExpression(expression));
+						addExpressionRanges(out, expression);
 				}
 			}
-			add(out, TypedBodyFingerprint.forStatements(HxFunctionDecl.getBody(fn)));
+			final body = HxFunctionDecl.getBody(fn);
+			add(out, TypedBodyFingerprint.forStatements(body));
+			addStatementRanges(out, body);
+		}
+	}
+
+	/**
+		Record every D9 `HxSourceRange` across statements and expressions so cached-module reuse
+		catches range mutations even while `TypedBodyFingerprint` stays range-invariant (D5).
+	**/
+	static function addSourceRange(out:StringBuf, range:Null<HxSourceRange>):Void {
+		if (range == null) {
+			add(out, "no-range");
+			return;
+		}
+		add(out, range.file);
+		add(out, Std.string(range.min));
+		add(out, Std.string(range.max));
+	}
+
+	static function addExpressionListRanges(out:StringBuf, expressions:Null<Array<HxExpr>>):Void {
+		add(out, expressions == null ? "-1" : Std.string(expressions.length));
+		if (expressions != null)
+			for (expression in expressions)
+				addExpressionRanges(out, expression);
+	}
+
+	static function addPatternListRanges(out:StringBuf, patterns:Null<Array<HxSwitchPattern>>):Void {
+		add(out, patterns == null ? "-1" : Std.string(patterns.length));
+		if (patterns != null)
+			for (pattern in patterns)
+				addPatternRanges(out, pattern);
+	}
+
+	static function addPatternRanges(out:StringBuf, pattern:Null<HxSwitchPattern>):Void {
+		if (pattern == null)
+			return;
+		switch (pattern) {
+			case PGuard(inner, guard):
+				addPatternRanges(out, inner);
+				addExpressionRanges(out, guard);
+			case PEnumExtract(_, arguments, _) | PArray(arguments) | POr(arguments, _) | PObject(_, arguments):
+				addPatternListRanges(out, arguments);
+			case PCapture(_, inner) | PExtractor(_, inner) | PUnsupportedPattern(inner):
+				addPatternRanges(out, inner);
+			case PNull | PWildcard | PBool(_) | PString(_) | PInt(_, _) | PFloat(_) | PEnumValue(_, _) | PBind(_):
+		}
+	}
+
+	static function addExpressionRanges(out:StringBuf, expression:Null<HxExpr>):Void {
+		if (expression == null) {
+			add(out, "null-expr");
+			return;
+		}
+		switch (expression) {
+			case EBool(_, range) | EString(_, _, range) | EInt(_, range) | EFloat(_, range) | EIdent(_, range):
+				addSourceRange(out, range);
+			case ECall(callee, args, range):
+				addSourceRange(out, range);
+				addExpressionRanges(out, callee);
+				addExpressionListRanges(out, args);
+			case EArrayDecl(values, range):
+				addSourceRange(out, range);
+				addExpressionListRanges(out, values);
+			case EParenthesized(inner, _) | EPrivateAccess(inner, _) | EThrow(inner, _) | EMacroExpr(inner, _) | ELambda(_, inner, _) | EUnop(_, _, inner) |
+				ECast(inner, _) | ECheckType(inner, _) | EUntyped(inner):
+				addExpressionRanges(out, inner);
+			case EReturn(inner):
+				addExpressionRanges(out, inner);
+			case EField(owner, _) | ENullSafeField(owner, _):
+				addExpressionRanges(out, owner);
+			case EBinop(_, left, right) | EArrayAccess(left, right) | ERange(left, right) | EDiscardThen(left, right):
+				addExpressionRanges(out, left);
+				addExpressionRanges(out, right);
+			case ETernary(condition, whenTrue, whenFalse):
+				addExpressionRanges(out, condition);
+				addExpressionRanges(out, whenTrue);
+				addExpressionRanges(out, whenFalse);
+			case ESourceIf(condition, whenTrue, whenFalse, _):
+				addExpressionRanges(out, condition);
+				addExpressionRanges(out, whenTrue);
+				addExpressionRanges(out, whenFalse);
+			case ESourceFor(_, iterable, body, _):
+				addExpressionRanges(out, iterable);
+				addExpressionRanges(out, body);
+			case ESourceTry(_, bodies, _) | ESourceGroup(bodies, _) | ENew(_, bodies) | EAnon(_, bodies) | EVars(bodies):
+				addExpressionListRanges(out, bodies);
+			case ELoweredControl(kind, _, expressions, _):
+				switch (kind) {
+					case Switch(patterns, _):
+						addPatternListRanges(out, patterns);
+					case PatternAttempts(plan):
+						addPatternListRanges(out, plan.getPatterns());
+					case _:
+				}
+				addExpressionListRanges(out, expressions);
+			case ESourceFunction(_, body, defaults, _):
+				addExpressionRanges(out, body);
+				addExpressionListRanges(out, defaults);
+			case EVariableDeclaration(_, _, initializer, _, _, _):
+				addExpressionRanges(out, initializer);
+			case EWhile(condition, body, _, _, _):
+				addExpressionRanges(out, condition);
+				addExpressionListRanges(out, body);
+			case ESwitch(scrutinee, patterns, branches, _):
+				addExpressionRanges(out, scrutinee);
+				addPatternListRanges(out, patterns);
+				addExpressionListRanges(out, branches);
+			case EArrayComprehension(_, iterable, guardExpr, yieldExpr):
+				addExpressionRanges(out, iterable);
+				addExpressionRanges(out, guardExpr);
+				addExpressionRanges(out, yieldExpr);
+			case ENull | EEnumValue(_) | EThis | ESuper | EMacroType(_) | ETryCatchRaw(_) | ESwitchRaw(_) | EUnsupported(_) | EBreak(_) | EContinue(_) |
+				ERegexLiteral(_, _):
+		}
+	}
+
+	static function addStatementRanges(out:StringBuf, statements:Null<Array<HxStmt>>):Void {
+		add(out, statements == null ? "-1" : Std.string(statements.length));
+		if (statements != null)
+			for (statement in statements)
+				addStatementRange(out, statement);
+	}
+
+	static function addStatementRange(out:StringBuf, statement:Null<HxStmt>):Void {
+		if (statement == null)
+			return;
+		switch (statement) {
+			case SGuardedSwitch(scrutinee, enabled, plan, bodies, _):
+				addExpressionRanges(out, scrutinee);
+				addExpressionRanges(out, enabled);
+				addPatternListRanges(out, plan.getPatterns());
+				addStatementRanges(out, bodies);
+			case STargetScope(_, body, _):
+				addStatementRange(out, body);
+			case SBlock(statements, _, _):
+				addStatementRanges(out, statements);
+			case SVar(_, _, initializer, _, _):
+				addExpressionRanges(out, initializer);
+			case SIf(condition, whenTrue, whenFalse, _, _):
+				addExpressionRanges(out, condition);
+				addStatementRange(out, whenTrue);
+				addStatementRange(out, whenFalse);
+			case SForIn(_, iterable, body, _) | SForKeyValue(_, _, iterable, body, _):
+				addExpressionRanges(out, iterable);
+				addStatementRange(out, body);
+			case SWhile(condition, body, _):
+				addExpressionRanges(out, condition);
+				addStatementRange(out, body);
+			case SDoWhile(body, condition, _):
+				addStatementRange(out, body);
+				addExpressionRanges(out, condition);
+			case SSwitch(scrutinee, patterns, bodies, _, _):
+				addExpressionRanges(out, scrutinee);
+				addPatternListRanges(out, patterns);
+				addStatementRanges(out, bodies);
+			case STry(body, catches, _):
+				addStatementRange(out, body);
+				if (catches != null)
+					for (entry in catches)
+						addStatementRange(out, entry.body);
+			case SThrow(expression, _) | SReturn(expression, _) | SExpr(expression, _):
+				addExpressionRanges(out, expression);
+			case SBreak(_) | SContinue(_) | SReturnVoid(_):
 		}
 	}
 

@@ -19,7 +19,7 @@ class M14InterpolationSyntaxTest {
 	static function body(source:String, name:String, authored:Bool):String {
 		final path = root + "/Main.hx";
 		final decl = (authored ? ParserStage.parseAuthored(source, path) : ParserStage.parse(source, path)).getDecl();
-		final export = new MacroBodyExport(new MacroSyntaxPositions(path));
+		final export = new MacroBodyExport(new MacroSyntaxPositions(path), !authored);
 		final position:Position = {file: path, min: 0, max: 0};
 		for (cls in HxModuleDecl.getClasses(decl))
 			for (fn in HxClassDecl.getFunctions(cls))

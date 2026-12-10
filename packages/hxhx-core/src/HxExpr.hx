@@ -31,18 +31,19 @@ enum HxExpr {
 	ELoweredControl(kind:HxLoweredControlKind, targetIdentity:String, expressions:Array<HxExpr>, position:HxPos);
 
 	ENull;
-	EBool(value:Bool);
+	EBool(value:Bool, ?range:HxSourceRange);
 
 	/**
 		`singleQuoted` marks a single-quoted string that contains `$`: upstream Haxe 4.3.7 keeps it
 		as `CString(value, SingleQuotes)` and expands the interpolation during typing. Only
 		authored parsing (`ParserStage.parseAuthored`, the parse oracle) sets it; ordinary
 		parsing still expands `'a ${x}'` into concatenation while parsing (haxe_ocaml-ac5i9.1).
+		`range` records the written source span in original-source Unicode code points (exclusive end).
 	**/
-	EString(value:String, ?singleQuoted:Bool);
+	EString(value:String, ?singleQuoted:Bool, ?range:HxSourceRange);
 
-	EInt(value:Int);
-	EFloat(value:Float);
+	EInt(value:Int, ?range:HxSourceRange);
+	EFloat(value:Float, ?range:HxSourceRange);
 
 	/**
 		Bare enum-like value reference (Stage 3 bring-up).
@@ -87,7 +88,7 @@ enum HxExpr {
 	**/
 	ESuper;
 
-	EIdent(name:String);
+	EIdent(name:String, ?range:HxSourceRange);
 	EField(obj:HxExpr, field:String);
 
 	/**
@@ -99,7 +100,7 @@ enum HxExpr {
 	**/
 	ENullSafeField(obj:HxExpr, field:String);
 
-	ECall(callee:HxExpr, args:Array<HxExpr>);
+	ECall(callee:HxExpr, args:Array<HxExpr>, ?range:HxSourceRange);
 
 	/**
 		Expression-position macro quote: `macro expr`.
@@ -368,7 +369,7 @@ enum HxExpr {
 		- We keep this representation minimal: just the ordered element list.
 		- Stage3 typer treats this as `Array<Dynamic>` for now.
 	**/
-	EArrayDecl(values:Array<HxExpr>);
+	EArrayDecl(values:Array<HxExpr>, ?range:HxSourceRange);
 
 	/**
 		Array access: `arr[index]`.
