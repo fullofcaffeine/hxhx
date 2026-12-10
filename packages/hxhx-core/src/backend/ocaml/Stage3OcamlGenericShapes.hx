@@ -875,10 +875,8 @@ class Stage3OcamlGenericShapes {
 				return Ok(PromoteAndBoxFloat);
 			case [Scalar(NullableInteger), Erased(_, _)] if (isFloatLike(appliedDestination)):
 				return Ok(NullableIntToNullableFloat);
-			case [Erased(_, false), Scalar(Floating)] if (appliedSource != null && appliedSource.match(Scalar(Integer))):
-				return Ok(UnboxIntToFloat);
-			case [Erased(_, true), Scalar(Floating)] if (appliedSource != null && appliedSource.match(Scalar(Integer))):
-				return Ok(UnwrapNullableIntToFloat);
+			case [Erased(_, nullable), Scalar(Floating)] if (appliedSource != null && appliedSource.match(Scalar(Integer))):
+				return Ok(nullable ? UnwrapNullableIntToFloat : UnboxIntToFloat);
 			case [Erased(_, _), Scalar(Floating)] if (appliedSource != null && appliedSource.match(Scalar(NullableInteger))):
 				return Ok(UnwrapNullableIntToFloat);
 			case [Erased(_, _), NullableFloat] if (appliedSource != null
