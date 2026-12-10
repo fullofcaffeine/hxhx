@@ -6,16 +6,16 @@ let __reflaxe_ocaml__ = ()
 
 let renderPrimitive = fun symbol arity arguments -> (
   ignore (if HxArray.length arguments <> arity then let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if arity = 1 then let __assign_12 = " argument" in (
-      tempString := __assign_12;
-      __assign_12
-    ) else let __assign_13 = " arguments" in (
+    ignore (if arity = 1 then let __assign_13 = " argument" in (
       tempString := __assign_13;
       __assign_13
+    ) else let __assign_14 = " arguments" in (
+      tempString := __assign_14;
+      __assign_14
     ));
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_14 = "Neko primitive " in let __string_part_15 = HxString.toStdString symbol in let __string_part_16 = " requires " in let __string_part_17 = string_of_int arity in let __string_part_18 = HxString.toStdString (!tempString) in let __string_part_19 = ", got " in let __string_part_20 = string_of_int (HxArray.length arguments) in (((((__string_part_14 ^ __string_part_15) ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20)) ["Dynamic"]
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_15 = "Neko primitive " in let __string_part_16 = HxString.toStdString symbol in let __string_part_17 = " requires " in let __string_part_18 = string_of_int arity in let __string_part_19 = HxString.toStdString (!tempString) in let __string_part_20 = ", got " in let __string_part_21 = string_of_int (HxArray.length arguments) in (((((__string_part_15 ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21)) ["Dynamic"]
   ) else ());
-  let __string_part_21 = HxString.toStdString symbol in let __string_part_22 = "(" in let __string_part_23 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_24 = ")" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
+  let __string_part_22 = HxString.toStdString symbol in let __string_part_23 = "(" in let __string_part_24 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_25 = ")" in ((__string_part_22 ^ __string_part_23) ^ __string_part_24) ^ __string_part_25
 )
 
 let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
@@ -25,17 +25,17 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -50,7 +50,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -68,34 +68,39 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g = (match callee with
-    | HxExpr.EIdent __enum_param_1 -> __enum_param_1
-    | _ -> failwith "Unexpected enum parameter" : string) in match _g with
-    | "$ablit" | "__dollar__ablit" -> let __assign_3 = Obj.magic (renderPrimitive ("$ablit" : string) 5 (Obj.magic arguments) : string) in (
-      tempResult := __assign_3;
-      __assign_3
-    )
-    | "$amake" | "__dollar__amake" -> let __assign_4 = Obj.magic (renderPrimitive ("$amake" : string) 1 (Obj.magic arguments) : string) in (
-      tempResult := __assign_4;
-      __assign_4
-    )
-    | "$array" | "__dollar__array" -> let __assign_5 = Obj.magic (let __string_part_6 = "$array(" in let __string_part_7 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_8 = ")" in (__string_part_6 ^ __string_part_7) ^ __string_part_8 : string) in (
-      tempResult := __assign_5;
-      __assign_5
-    )
-    | "$asize" | "__dollar__asize" -> let __assign_9 = Obj.magic (renderPrimitive ("$asize" : string) 1 (Obj.magic arguments) : string) in (
-      tempResult := __assign_9;
-      __assign_9
-    )
-    | "$asub" | "__dollar__asub" -> let __assign_10 = Obj.magic (renderPrimitive ("$asub" : string) 3 (Obj.magic arguments) : string) in (
-      tempResult := __assign_10;
-      __assign_10
-    )
-    | _ -> let __assign_2 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_2;
-      __assign_2
-    ) else let __assign_11 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_11;
-    __assign_11
+    | HxExpr.EIdent (__enum_param_1, _) -> __enum_param_1
+    | _ -> failwith "Unexpected enum parameter" : string) in (
+    ignore (match callee with
+      | HxExpr.EIdent (_, __enum_param_2) -> __enum_param_2
+      | _ -> failwith "Unexpected enum parameter");
+    match _g with
+      | "$ablit" | "__dollar__ablit" -> let __assign_4 = Obj.magic (renderPrimitive ("$ablit" : string) 5 (Obj.magic arguments) : string) in (
+        tempResult := __assign_4;
+        __assign_4
+      )
+      | "$amake" | "__dollar__amake" -> let __assign_5 = Obj.magic (renderPrimitive ("$amake" : string) 1 (Obj.magic arguments) : string) in (
+        tempResult := __assign_5;
+        __assign_5
+      )
+      | "$array" | "__dollar__array" -> let __assign_6 = Obj.magic (let __string_part_7 = "$array(" in let __string_part_8 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_9 = ")" in (__string_part_7 ^ __string_part_8) ^ __string_part_9 : string) in (
+        tempResult := __assign_6;
+        __assign_6
+      )
+      | "$asize" | "__dollar__asize" -> let __assign_10 = Obj.magic (renderPrimitive ("$asize" : string) 1 (Obj.magic arguments) : string) in (
+        tempResult := __assign_10;
+        __assign_10
+      )
+      | "$asub" | "__dollar__asub" -> let __assign_11 = Obj.magic (renderPrimitive ("$asub" : string) 3 (Obj.magic arguments) : string) in (
+        tempResult := __assign_11;
+        __assign_11
+      )
+      | _ -> let __assign_3 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_3;
+        __assign_3
+      )
+  ) else let __assign_12 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_12;
+    __assign_12
   ));
   !tempResult
 )

@@ -51,17 +51,17 @@ let fromExpression = fun program expression -> (try let call = TypedExactCallSou
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -76,7 +76,7 @@ let fromExpression = fun program expression -> (try let call = TypedExactCallSou
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -94,10 +94,13 @@ let fromExpression = fun program expression -> (try let call = TypedExactCallSou
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then let _g = Obj.magic (match expression with
-    | HxExpr.ECall (__enum_param_8, _) -> __enum_param_8
+    | HxExpr.ECall (__enum_param_8, _, _) -> __enum_param_8
     | _ -> failwith "Unexpected enum parameter") in (
     ignore (match expression with
-      | HxExpr.ECall (_, __enum_param_9) -> __enum_param_9
+      | HxExpr.ECall (_, __enum_param_9, _) -> __enum_param_9
+      | _ -> failwith "Unexpected enum parameter");
+    ignore (match expression with
+      | HxExpr.ECall (_, _, __enum_param_10) -> __enum_param_10
       | _ -> failwith "Unexpected enum parameter");
     if (match _g with
       | HxExpr.EParenthesized (_, _) -> 0
@@ -105,17 +108,17 @@ let fromExpression = fun program expression -> (try let call = TypedExactCallSou
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
-      | HxExpr.EBool _ -> 5
-      | HxExpr.EString (_, _) -> 6
-      | HxExpr.EInt _ -> 7
-      | HxExpr.EFloat _ -> 8
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
       | HxExpr.EEnumValue _ -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
-      | HxExpr.EIdent _ -> 12
+      | HxExpr.EIdent (_, _) -> 12
       | HxExpr.EField (_, _) -> 13
       | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _) -> 15
+      | HxExpr.ECall (_, _, _) -> 15
       | HxExpr.EMacroExpr (_, _) -> 16
       | HxExpr.EMacroType _ -> 17
       | HxExpr.ELambda (_, _, _) -> 18
@@ -130,7 +133,7 @@ let fromExpression = fun program expression -> (try let call = TypedExactCallSou
       | HxExpr.EThrow (_, _) -> 27
       | HxExpr.EAnon (_, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl _ -> 30
+      | HxExpr.EArrayDecl (_, _) -> 30
       | HxExpr.EArrayAccess (_, _) -> 31
       | HxExpr.ERange (_, _) -> 32
       | HxExpr.ECast (_, _) -> 33
@@ -147,15 +150,20 @@ let fromExpression = fun program expression -> (try let call = TypedExactCallSou
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g2 = (match _g with
-      | HxExpr.EIdent __enum_param_10 -> __enum_param_10
-      | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_11 = _g2 in let __string_eq_right_12 = "__hxhx_exact_instance_call" in HxString.equals __string_eq_left_11 __string_eq_right_12 then HxType.hx_throw_typed_rtti (Obj.repr "Neko exact instance call contains a malformed typed payload") ["Dynamic"] else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+      | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g3 = (match _g with
+      | HxExpr.EIdent (__enum_param_11, _) -> __enum_param_11
+      | _ -> failwith "Unexpected enum parameter" : string) in (
+      ignore (match _g with
+        | HxExpr.EIdent (_, __enum_param_12) -> __enum_param_12
+        | _ -> failwith "Unexpected enum parameter");
+      if let __string_eq_left_13 = _g3 in let __string_eq_right_14 = "__hxhx_exact_instance_call" in HxString.equals __string_eq_left_13 __string_eq_right_14 then HxType.hx_throw_typed_rtti (Obj.repr "Neko exact instance call contains a malformed typed payload") ["Dynamic"] else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+    ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
   ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  ignore (if (let __string_receiver_13 = Obj.obj (HxAnon.get call "owner") in HxString.length __string_receiver_13) = 0 || (let __string_receiver_14 = Obj.obj (HxAnon.get call "declaration") in HxString.length __string_receiver_14) = 0 || (let __string_receiver_15 = Obj.obj (HxAnon.get call "method") in HxString.length __string_receiver_15) = 0 || (let __string_receiver_16 = Obj.obj (HxAnon.get call "resultType") in HxString.length __string_receiver_16) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "Neko exact instance call contains empty typed identities") ["Dynamic"] else ());
+  ignore (if (let __string_receiver_15 = Obj.obj (HxAnon.get call "owner") in HxString.length __string_receiver_15) = 0 || (let __string_receiver_16 = Obj.obj (HxAnon.get call "declaration") in HxString.length __string_receiver_16) = 0 || (let __string_receiver_17 = Obj.obj (HxAnon.get call "method") in HxString.length __string_receiver_17) = 0 || (let __string_receiver_18 = Obj.obj (HxAnon.get call "resultType") in HxString.length __string_receiver_18) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "Neko exact instance call contains empty typed identities") ["Dynamic"] else ());
   ignore (if program == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Neko exact instance call requires its typed program") ["Dynamic"] else ());
   let selected2 = Backend_vm_NekoTypedProgramProjection.requireFunction (Obj.magic program) (Obj.obj (HxAnon.get call "owner") : string) (Obj.obj (HxAnon.get call "declaration") : string) in let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic (Obj.obj (HxAnon.get selected2 "body"))) ()) in (
-    ignore (if HxFunctionDecl.getIsStatic (Obj.magic declaration) || (let __string_eq_left_17 = HxFunctionDecl.getName (Obj.magic declaration) in let __string_eq_right_18 = Obj.obj (HxAnon.get call "method") in not (HxString.equals __string_eq_left_17 __string_eq_right_18)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_19 = "Neko exact instance call conflicts with declaration " in let __string_part_20 = HxString.toStdString (Obj.obj (HxAnon.get call "declaration")) in __string_part_19 ^ __string_part_20)) ["Dynamic"] else ());
+    ignore (if HxFunctionDecl.getIsStatic (Obj.magic declaration) || (let __string_eq_left_19 = HxFunctionDecl.getName (Obj.magic declaration) in let __string_eq_right_20 = Obj.obj (HxAnon.get call "method") in not (HxString.equals __string_eq_left_19 __string_eq_right_20)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_21 = "Neko exact instance call conflicts with declaration " in let __string_part_22 = HxString.toStdString (Obj.obj (HxAnon.get call "declaration")) in __string_part_21 ^ __string_part_22)) ["Dynamic"] else ());
     create selected2 call
   )
 ) with
-  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : t) : t)
+  | HxRuntime.Hx_return __ret_23 -> (Obj.obj __ret_23 : t) : t)

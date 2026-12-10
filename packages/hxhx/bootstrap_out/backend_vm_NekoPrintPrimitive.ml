@@ -11,17 +11,17 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -36,7 +36,7 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -54,18 +54,23 @@ let renderCall = fun callee arguments -> let tempResult = ref (Obj.magic (HxRunt
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g = (match callee with
-    | HxExpr.EIdent __enum_param_1 -> __enum_param_1
-    | _ -> failwith "Unexpected enum parameter" : string) in match _g with
-    | "$print" | "__dollar__print" -> let __assign_3 = Obj.magic (let __string_part_4 = "$print(" in let __string_part_5 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_6 = ")" in (__string_part_4 ^ __string_part_5) ^ __string_part_6 : string) in (
-      tempResult := __assign_3;
-      __assign_3
-    )
-    | _ -> let __assign_2 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_2;
-      __assign_2
-    ) else let __assign_7 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_7;
-    __assign_7
+    | HxExpr.EIdent (__enum_param_1, _) -> __enum_param_1
+    | _ -> failwith "Unexpected enum parameter" : string) in (
+    ignore (match callee with
+      | HxExpr.EIdent (_, __enum_param_2) -> __enum_param_2
+      | _ -> failwith "Unexpected enum parameter");
+    match _g with
+      | "$print" | "__dollar__print" -> let __assign_4 = Obj.magic (let __string_part_5 = "$print(" in let __string_part_6 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_7 = ")" in (__string_part_5 ^ __string_part_6) ^ __string_part_7 : string) in (
+        tempResult := __assign_4;
+        __assign_4
+      )
+      | _ -> let __assign_3 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_3;
+        __assign_3
+      )
+  ) else let __assign_8 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_8;
+    __assign_8
   ));
   !tempResult
 )

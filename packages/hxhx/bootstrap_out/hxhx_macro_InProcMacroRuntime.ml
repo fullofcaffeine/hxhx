@@ -20,6 +20,7 @@ let openSession = fun baseClassPaths -> let impl = Obj.magic (Hxhx_macro_InProcM
   ignore (HxAnon.set __anon_1 "expandExpr" (Obj.repr (fun a0 -> Hxhx_macro_InProcMacroSession.expandExpr impl a0)));
   ignore (HxAnon.set __anon_1 "expandSelected" (Obj.repr (fun a0 -> Hxhx_macro_InProcMacroSession.expandSelected impl a0)));
   ignore (HxAnon.set __anon_1 "loadProjectMacroPlugin" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.loadNativeModule impl a0 a1)));
+  ignore (HxAnon.set __anon_1 "loadAdditionalProjectMacroPlugin" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.loadAdditionalNativeModule impl a0 a1)));
   ignore (HxAnon.set __anon_1 "loadInitMacroPlugin" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.loadInitNativeModule impl a0 a1)));
   ignore (HxAnon.set __anon_1 "runInitDeclaration" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.runInitDeclaration impl a0 a1)));
   ignore (HxAnon.set __anon_1 "close" (Obj.repr (fun () -> Hxhx_macro_InProcMacroSession.close impl ())));

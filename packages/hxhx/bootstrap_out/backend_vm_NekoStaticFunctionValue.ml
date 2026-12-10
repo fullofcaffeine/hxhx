@@ -7,15 +7,18 @@ let __reflaxe_ocaml__ = ()
 let fromExpression = fun context expression -> (try (
   ignore (if context == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (match expression with
-    | HxExpr.EIdent _p0 -> ignore (let _g = (_p0 : string) in let name = (_g : string) in let tempShortCircuit = ref (false : bool) in (
-      ignore (if let __map_eq_left_1 = Obj.obj (HxAnon.get context "locals") in let __map_eq_right_2 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1 == Obj.repr __map_eq_right_2 then let __assign_3 = true in (
-        tempShortCircuit := __assign_3;
-        __assign_3
-      ) else let _this = Obj.magic (Obj.obj (HxAnon.get context "locals")) in let tempBool = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_4 = not (tempBool) in (
-        tempShortCircuit := __assign_4;
-        __assign_4
-      ));
-      if !tempShortCircuit then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+    | HxExpr.EIdent (_p0, _p1) -> ignore (let _g = (_p0 : string) in (
+      ignore _p1;
+      let name = (_g : string) in let tempShortCircuit = ref (false : bool) in (
+        ignore (if let __map_eq_left_1 = Obj.obj (HxAnon.get context "locals") in let __map_eq_right_2 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1 == Obj.repr __map_eq_right_2 then let __assign_3 = true in (
+          tempShortCircuit := __assign_3;
+          __assign_3
+        ) else let _this = Obj.magic (Obj.obj (HxAnon.get context "locals")) in let tempBool = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_4 = not (tempBool) in (
+          tempShortCircuit := __assign_4;
+          __assign_4
+        ));
+        if !tempShortCircuit then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+      )
     ))
     | HxExpr.EField (_p0, _p1) -> ignore ((
       ignore _p0;

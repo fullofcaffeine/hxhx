@@ -106,7 +106,7 @@ let close = fun self () -> ignore (ignore (try ignore ((
   ));
   let closeFailure = ref (Obj.magic (HxRuntime.hx_null) : string) in (
     ignore (if (Obj.magic self : t).session != Obj.magic (HxRuntime.hx_null) then ignore ((
-      ignore (try ignore (let __method_receiver_131 = (Obj.magic self : t).session in let __method_callable_132 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_131) "close" "method-dispatch:0a55c5f44d3a5eb00569b4c678aba338e7d2754ca423d5184dcfbad960f41b91") : unit -> unit) in __method_callable_132 ()) with
+      ignore (try ignore (let __typed_function_131 = (Obj.obj (HxAnon.get ((Obj.magic self : t).session) "close") : unit -> _) in let __typed_argument_132 = () in (let __callable_raw_133 = Obj.repr __typed_function_131 in if Obj.is_block __callable_raw_133 && (Obj.tag __callable_raw_133 = Obj.closure_tag || Obj.tag __callable_raw_133 = Obj.infix_tag) then __typed_function_131 else invalid_arg "Cannot call null") __typed_argument_132) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
         | HxRuntime.Hx_return __ret_124 -> Stdlib.raise (HxRuntime.Hx_return __ret_124)
@@ -137,12 +137,12 @@ let close = fun self () -> ignore (ignore (try ignore ((
             __assign_123
           ))
         ) else Stdlib.raise (__exn_130));
-      let __assign_133 = Obj.magic (HxRuntime.hx_null) in (
-        (Obj.magic self : t).session <- __assign_133;
-        __assign_133
+      let __assign_134 = Obj.magic (HxRuntime.hx_null) in (
+        (Obj.magic self : t).session <- __assign_134;
+        __assign_134
       )
     )) else ());
-    ignore (if (let __string_eq_left_134 = (Obj.magic self : t).runtimeMode in let __string_eq_right_135 = "external-host" in HxString.equals __string_eq_left_134 __string_eq_right_135) && not ((Obj.magic self : t).hadConfiguredExternalHost) then ignore (let v = (Obj.magic (HxRuntime.hx_null) : string) in if v == Obj.magic (HxRuntime.hx_null) then ignore (HxSys.removeEnv ("HXHX_MACRO_HOST_EXE" : string)) else ignore (HxSys.putEnvValue ("HXHX_MACRO_HOST_EXE" : string) (v : string))) else ());
+    ignore (if (let __string_eq_left_135 = (Obj.magic self : t).runtimeMode in let __string_eq_right_136 = "external-host" in HxString.equals __string_eq_left_135 __string_eq_right_136) && not ((Obj.magic self : t).hadConfiguredExternalHost) then ignore (let v = (Obj.magic (HxRuntime.hx_null) : string) in if v == Obj.magic (HxRuntime.hx_null) then ignore (HxSys.removeEnv ("HXHX_MACRO_HOST_EXE" : string)) else ignore (HxSys.putEnvValue ("HXHX_MACRO_HOST_EXE" : string) (v : string))) else ());
     if !closeFailure != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (!closeFailure)) ["Dynamic"] else ()
   )
 )) with
@@ -156,27 +156,27 @@ let expressionsFor = fun self (hx_module : ResolvedModule.t) -> (
 let ensureRequestMayRunMacros = fun self () -> ignore (ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic ((Obj.magic self : t).requestContext)) ("macros" : string)) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("build-macro preparation was cancelled" : string) true)) ["Dynamic"] else ()))
 
 let nonBuiltinEntrypoints = fun expressions -> let result = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length expressions do ignore (let expression = (let __array_read_receiver_168 = expressions in let __array_read_index_169 = !_g in HxArray.get (Obj.magic __array_read_receiver_168) __array_read_index_169 : string) in (
-    ignore (let __old_170 = !_g in let __new_171 = HxInt.add __old_170 1 in (
-      ignore (_g := __new_171);
-      __new_171
+  ignore (while !_g < HxArray.length expressions do ignore (let expression = (let __array_read_receiver_169 = expressions in let __array_read_index_170 = !_g in HxArray.get (Obj.magic __array_read_receiver_169) __array_read_index_170 : string) in (
+    ignore (let __old_171 = !_g in let __new_172 = HxInt.add __old_171 1 in (
+      ignore (_g := __new_172);
+      __new_172
     ));
-    if not (let __call_arg_0_172 = expression in Hxhx_Stage3MacroHostSupport.isBuiltinMacroExpr __call_arg_0_172) && (let __array_receiver_173 = Obj.magic result in let __array_arg_0_174 = (expression : string) in HxArray.indexOf_default __array_receiver_173 __array_arg_0_174) = -1 then ignore (let __array_receiver_175 = Obj.magic result in let __array_arg_0_176 = (expression : string) in HxArray.push __array_receiver_175 __array_arg_0_176) else ()
+    if not (let __call_arg_0_173 = expression in Hxhx_Stage3MacroHostSupport.isBuiltinMacroExpr __call_arg_0_173) && (let __array_receiver_174 = Obj.magic result in let __array_arg_0_175 = (expression : string) in HxArray.indexOf_default __array_receiver_174 __array_arg_0_175) = -1 then ignore (let __array_receiver_176 = Obj.magic result in let __array_arg_0_177 = (expression : string) in HxArray.push __array_receiver_176 __array_arg_0_177) else ()
   )) done);
   result
 )
 
 let validateAutoBuiltEntrypoints = fun self (expressions : string HxArray.t) -> ignore (ignore (try ignore ((
   ignore (if not ((Obj.magic self : t).autoBuiltExternalHost) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let _g = ref 0 in let _g1 = Obj.magic (nonBuiltinEntrypoints (Obj.magic expressions)) in while !_g < HxArray.length _g1 do ignore (let entrypoint = (let __array_read_receiver_162 = _g1 in let __array_read_index_163 = !_g in HxArray.get (Obj.magic __array_read_receiver_162) __array_read_index_163 : string) in (
-    ignore (let __old_164 = !_g in let __new_165 = HxInt.add __old_164 1 in (
-      ignore (_g := __new_165);
-      __new_165
+  let _g = ref 0 in let _g1 = Obj.magic (nonBuiltinEntrypoints (Obj.magic expressions)) in while !_g < HxArray.length _g1 do ignore (let entrypoint = (let __array_read_receiver_163 = _g1 in let __array_read_index_164 = !_g in HxArray.get (Obj.magic __array_read_receiver_163) __array_read_index_164 : string) in (
+    ignore (let __old_165 = !_g in let __new_166 = HxInt.add __old_165 1 in (
+      ignore (_g := __new_166);
+      __new_166
     ));
     let tempBool = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).autoBuiltEntrypoints) in (
-      ignore (let __assign_166 = HxMap.exists_string (Obj.magic _this) (entrypoint : string) in (
-        tempBool := __assign_166;
-        __assign_166
+      ignore (let __assign_167 = HxMap.exists_string (Obj.magic _this) (entrypoint : string) in (
+        tempBool := __assign_167;
+        __assign_167
       ));
       if not (!tempBool) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create (("a lazily discovered @:build entrypoint was not compiled into the active macro host: " ^ HxString.toStdString entrypoint) ^ "; configure a macro host containing all project entrypoints or rerun without macro-host auto-build" : string) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"] else ()
     )
@@ -189,51 +189,51 @@ let ensureSession = fun self (expressions : string HxArray.t) -> ignore (ignore 
     ignore (validateAutoBuiltEntrypoints (Obj.magic self) (Obj.magic expressions));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if (let __string_eq_left_137 = (Obj.magic self : t).runtimeMode in let __string_eq_right_138 = "external-host" in HxString.equals __string_eq_left_137 __string_eq_right_138) && not ((Obj.magic self : t).hadConfiguredExternalHost) && Hxhx_Stage3MacroHostSupport.shouldAutoBuildMacroHost () then ignore (let entrypoints = Obj.magic (nonBuiltinEntrypoints (Obj.magic expressions)) in let repoRoot = Hxhx_Stage3PathSupport.inferRepoRootForScripts () in (
-    ignore (if (let __string_receiver_139 = repoRoot in HxString.length __string_receiver_139) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("macro host auto-build enabled, but repo root could not be inferred (set HXHX_REPO_ROOT)" : string) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_138 = (Obj.magic self : t).runtimeMode in let __string_eq_right_139 = "external-host" in HxString.equals __string_eq_left_138 __string_eq_right_139) && not ((Obj.magic self : t).hadConfiguredExternalHost) && Hxhx_Stage3MacroHostSupport.shouldAutoBuildMacroHost () then ignore (let entrypoints = Obj.magic (nonBuiltinEntrypoints (Obj.magic expressions)) in let repoRoot = Hxhx_Stage3PathSupport.inferRepoRootForScripts () in (
+    ignore (if (let __string_receiver_140 = repoRoot in HxString.length __string_receiver_140) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("macro host auto-build enabled, but repo root could not be inferred (set HXHX_REPO_ROOT)" : string) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"] else ());
     try ignore (let executable = (Hxhx_Stage3MacroHostSupport.buildMacroHostExe (repoRoot : string) (Obj.magic ((Obj.magic self : t).macroHostClassPaths)) (Obj.magic entrypoints) : string) in (
       ignore (if executable == Obj.magic (HxRuntime.hx_null) then ignore (HxSys.removeEnv ("HXHX_MACRO_HOST_EXE" : string)) else ignore (HxSys.putEnvValue ("HXHX_MACRO_HOST_EXE" : string) (executable : string)));
-      ignore (let __place_receiver_147 = self in let __place_rhs_148 = true in (
-        (__place_receiver_147 : t).autoBuiltExternalHost <- __place_rhs_148;
-        __place_rhs_148
+      ignore (let __place_receiver_148 = self in let __place_rhs_149 = true in (
+        (__place_receiver_148 : t).autoBuiltExternalHost <- __place_rhs_149;
+        __place_rhs_149
       ));
-      let _g = ref 0 in while !_g < HxArray.length entrypoints do ignore (let entrypoint = (let __array_read_receiver_149 = entrypoints in let __array_read_index_150 = !_g in HxArray.get (Obj.magic __array_read_receiver_149) __array_read_index_150 : string) in (
-        ignore (let __old_151 = !_g in let __new_152 = HxInt.add __old_151 1 in (
-          ignore (_g := __new_152);
-          __new_152
+      let _g = ref 0 in while !_g < HxArray.length entrypoints do ignore (let entrypoint = (let __array_read_receiver_150 = entrypoints in let __array_read_index_151 = !_g in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151 : string) in (
+        ignore (let __old_152 = !_g in let __new_153 = HxInt.add __old_152 1 in (
+          ignore (_g := __new_153);
+          __new_153
         ));
         let _this = Obj.magic ((Obj.magic self : t).autoBuiltEntrypoints) in HxMap.set_string (Obj.magic _this) (entrypoint : string) (Obj.magic (HxRuntime.box_bool true))
       )) done
     )) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_140 -> Stdlib.raise (HxRuntime.Hx_return __ret_140)
+      | HxRuntime.Hx_return __ret_141 -> Stdlib.raise (HxRuntime.Hx_return __ret_141)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_141, __exn_tags_142) -> let __exn_is_value_exn_143 = HxRuntime.tags_has __exn_tags_142 "haxe.ValueException" in let __exn_unwrapped_v_144 = if __exn_is_value_exn_143 then (Obj.obj __exn_v_141 : Haxe_ValueException.t).value else __exn_v_141 in let __exn_unwrapped_tags_145 = if __exn_is_value_exn_143 then HxType.tags_for_value __exn_unwrapped_v_144 else __exn_tags_142 in if HxRuntime.tags_has __exn_unwrapped_tags_145 "String" then let error = (Obj.obj __exn_unwrapped_v_144 : string) in (
+      | HxRuntime.Hx_exception (__exn_v_142, __exn_tags_143) -> let __exn_is_value_exn_144 = HxRuntime.tags_has __exn_tags_143 "haxe.ValueException" in let __exn_unwrapped_v_145 = if __exn_is_value_exn_144 then (Obj.obj __exn_v_142 : Haxe_ValueException.t).value else __exn_v_142 in let __exn_unwrapped_tags_146 = if __exn_is_value_exn_144 then HxType.tags_for_value __exn_unwrapped_v_145 else __exn_tags_143 in if HxRuntime.tags_has __exn_unwrapped_tags_146 "String" then let error = (Obj.obj __exn_unwrapped_v_145 : string) in (
         ignore error;
         HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("macro host auto-build failed (build macros): " ^ HxString.toStdString error : string) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-      ) else HxRuntime.hx_throw_typed __exn_v_141 __exn_tags_142
-      | __exn_146 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_146) : string) in (
+      ) else HxRuntime.hx_throw_typed __exn_v_142 __exn_tags_143
+      | __exn_147 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_147) : string) in (
         ignore error;
         HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("macro host auto-build failed (build macros): " ^ HxString.toStdString error : string) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-      ) else Stdlib.raise (__exn_146)
+      ) else Stdlib.raise (__exn_147)
   )) else ());
-  try ignore (let __assign_160 = Obj.magic (Hxhx_macro_MacroRuntimeMode.openSession ((Obj.magic self : t).runtimeMode : string) (Obj.magic ((Obj.magic self : t).macroHostClassPaths))) in (
-    (Obj.magic self : t).session <- __assign_160;
-    __assign_160
+  try ignore (let __assign_161 = Obj.magic (Hxhx_macro_MacroRuntimeMode.openSession ((Obj.magic self : t).runtimeMode : string) (Obj.magic ((Obj.magic self : t).macroHostClassPaths))) in (
+    (Obj.magic self : t).session <- __assign_161;
+    __assign_161
   )) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_153 -> Stdlib.raise (HxRuntime.Hx_return __ret_153)
+    | HxRuntime.Hx_return __ret_154 -> Stdlib.raise (HxRuntime.Hx_return __ret_154)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_154, __exn_tags_155) -> let __exn_is_value_exn_156 = HxRuntime.tags_has __exn_tags_155 "haxe.ValueException" in let __exn_unwrapped_v_157 = if __exn_is_value_exn_156 then (Obj.obj __exn_v_154 : Haxe_ValueException.t).value else __exn_v_154 in let __exn_unwrapped_tags_158 = if __exn_is_value_exn_156 then HxType.tags_for_value __exn_unwrapped_v_157 else __exn_tags_155 in if HxRuntime.tags_has __exn_unwrapped_tags_158 "String" then let error = (Obj.obj __exn_unwrapped_v_157 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_155, __exn_tags_156) -> let __exn_is_value_exn_157 = HxRuntime.tags_has __exn_tags_156 "haxe.ValueException" in let __exn_unwrapped_v_158 = if __exn_is_value_exn_157 then (Obj.obj __exn_v_155 : Haxe_ValueException.t).value else __exn_v_155 in let __exn_unwrapped_tags_159 = if __exn_is_value_exn_157 then HxType.tags_for_value __exn_unwrapped_v_158 else __exn_tags_156 in if HxRuntime.tags_has __exn_unwrapped_tags_159 "String" then let error = (Obj.obj __exn_unwrapped_v_158 : string) in (
       ignore error;
       HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("macro runtime required for @:build, but could not be started: " ^ HxString.toStdString error : string) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-    ) else HxRuntime.hx_throw_typed __exn_v_154 __exn_tags_155
-    | __exn_159 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_159) : string) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_155 __exn_tags_156
+    | __exn_160 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_160) : string) in (
       ignore error;
       HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_Stage3BuildMacroPreparationError.create ("macro runtime required for @:build, but could not be started: " ^ HxString.toStdString error : string) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-    ) else Stdlib.raise (__exn_159)
+    ) else Stdlib.raise (__exn_160)
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
@@ -278,7 +278,7 @@ let prepare = fun self (hx_module : ResolvedModule.t) -> (try (
           ignore (ensureRequestMayRunMacros (Obj.magic self) ());
           let expression = (let __array_read_receiver_80 = expressions in let __array_read_index_81 = index in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 : string) in (
             ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ((((("build_macro[" ^ HxString.toStdString modulePath) ^ "][") ^ string_of_int index) ^ "]=") ^ HxString.toStdString expression : string));
-            try ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_96 = "build_macro_run[" in let __string_part_97 = HxString.toStdString modulePath in let __string_part_98 = "][" in let __string_part_99 = string_of_int index in let __string_part_100 = "]=" in let __string_part_101 = HxString.toStdString (let __method_receiver_93 = (Obj.magic self : t).session in let __method_callable_94 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_93) "run" "method-dispatch:3ded3735df7f6a23df988f0a92cfa08665b2816cd8f61e5f4a25877abb3a1e15") : string -> string) in let __method_argument_95 = (expression : string) in __method_callable_94 __method_argument_95) in ((((__string_part_96 ^ __string_part_97) ^ __string_part_98) ^ __string_part_99) ^ __string_part_100) ^ __string_part_101 : string)) with
+            try ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_96 = "build_macro_run[" in let __string_part_97 = HxString.toStdString modulePath in let __string_part_98 = "][" in let __string_part_99 = string_of_int index in let __string_part_100 = "]=" in let __string_part_101 = HxString.toStdString (let __typed_function_93 = (Obj.obj (HxAnon.get ((Obj.magic self : t).session) "run") : _ -> _) in let __typed_argument_94 = (expression : string) in (let __callable_raw_95 = Obj.repr __typed_function_93 in if Obj.is_block __callable_raw_95 && (Obj.tag __callable_raw_95 = Obj.closure_tag || Obj.tag __callable_raw_95 = Obj.infix_tag) then __typed_function_93 else invalid_arg "Cannot call null") __typed_argument_94) in ((((__string_part_96 ^ __string_part_97) ^ __string_part_98) ^ __string_part_99) ^ __string_part_100) ^ __string_part_101 : string)) with
               | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
               | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
               | HxRuntime.Hx_return __ret_86 -> Stdlib.raise (HxRuntime.Hx_return __ret_86)

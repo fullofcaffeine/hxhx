@@ -38,17 +38,17 @@ let expression = fun self (original : HxExpr.hxexpr) (rebuilt : HxExpr.hxexpr) -
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -63,7 +63,7 @@ let expression = fun self (original : HxExpr.hxexpr) (rebuilt : HxExpr.hxexpr) -
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -90,17 +90,17 @@ let expression = fun self (original : HxExpr.hxexpr) (rebuilt : HxExpr.hxexpr) -
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -115,7 +115,7 @@ let expression = fun self (original : HxExpr.hxexpr) (rebuilt : HxExpr.hxexpr) -
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -151,19 +151,19 @@ let expression = fun self (original : HxExpr.hxexpr) (rebuilt : HxExpr.hxexpr) -
       )) else ()
     )) done with
       | HxRuntime.Hx_break -> ());
-    if !selected then let __assign_25 = Obj.magic (let __enum_arg_30 = Obj.magic nextReceiver in let __enum_arg_31 = Obj.magic (let __enum_arg_27 = ("+" : string) in let __enum_arg_28 = Obj.magic nextIndex in let __enum_arg_29 = Obj.magic (let __enum_arg_26 = 1 in HxExpr.EInt (Stdlib.Sys.opaque_identity __enum_arg_26)) in HxExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_27, __enum_arg_28, __enum_arg_29)) in HxExpr.EArrayAccess (Stdlib.Sys.opaque_identity __enum_arg_30, __enum_arg_31)) in (
+    if !selected then let __assign_25 = Obj.magic (let __enum_arg_31 = Obj.magic nextReceiver in let __enum_arg_32 = Obj.magic (let __enum_arg_28 = ("+" : string) in let __enum_arg_29 = Obj.magic nextIndex in let __enum_arg_30 = Obj.magic (let __enum_arg_26 = 1 in let __enum_arg_27 = Obj.magic (HxRuntime.hx_null) in HxExpr.EInt (Stdlib.Sys.opaque_identity __enum_arg_26, __enum_arg_27)) in HxExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_28, __enum_arg_29, __enum_arg_30)) in HxExpr.EArrayAccess (Stdlib.Sys.opaque_identity __enum_arg_31, __enum_arg_32)) in (
       tempResult := __assign_25;
       __assign_25
-    ) else let __assign_32 = Obj.magic rebuilt in (
-      tempResult := __assign_32;
-      __assign_32
+    ) else let __assign_33 = Obj.magic rebuilt in (
+      tempResult := __assign_33;
+      __assign_33
     )
-  ) else let __assign_33 = Obj.magic rebuilt in (
-    tempResult := __assign_33;
-    __assign_33
   ) else let __assign_34 = Obj.magic rebuilt in (
     tempResult := __assign_34;
     __assign_34
+  ) else let __assign_35 = Obj.magic rebuilt in (
+    tempResult := __assign_35;
+    __assign_35
   ));
   !tempResult
 )

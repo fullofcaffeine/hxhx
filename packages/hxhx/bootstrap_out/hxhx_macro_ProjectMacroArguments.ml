@@ -42,33 +42,43 @@ let rec constantOf = fun expression -> let tempResult = ref (Obj.magic (HxRuntim
       tempResult := __assign_86;
       __assign_86
     )
-    | HxExpr.EBool _p0 -> let _g = _p0 in let value = _g in let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if value then let __assign_88 = "true" in (
-        tempString := __assign_88;
-        __assign_88
-      ) else let __assign_89 = "false" in (
-        tempString := __assign_89;
-        __assign_89
-      ));
-      let __assign_90 = Obj.magic (Obj.repr (let __enum_arg_93 = ("Bool" : string) in let __enum_arg_94 = Obj.magic (let __enum_arg_92 = Obj.magic (let __enum_arg_91 = (!tempString : string) in Haxe_macro_Expr.CIdent (Stdlib.Sys.opaque_identity __enum_arg_91)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_92)) in Value (Stdlib.Sys.opaque_identity __enum_arg_93, __enum_arg_94))) in (
-        tempResult := __assign_90;
-        __assign_90
+    | HxExpr.EBool (_p0, _p1) -> let _g = _p0 in (
+      ignore _p1;
+      let value = _g in let tempString = ref (HxString.hx_null_string : string) in (
+        ignore (if value then let __assign_88 = "true" in (
+          tempString := __assign_88;
+          __assign_88
+        ) else let __assign_89 = "false" in (
+          tempString := __assign_89;
+          __assign_89
+        ));
+        let __assign_90 = Obj.magic (Obj.repr (let __enum_arg_93 = ("Bool" : string) in let __enum_arg_94 = Obj.magic (let __enum_arg_92 = Obj.magic (let __enum_arg_91 = (!tempString : string) in Haxe_macro_Expr.CIdent (Stdlib.Sys.opaque_identity __enum_arg_91)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_92)) in Value (Stdlib.Sys.opaque_identity __enum_arg_93, __enum_arg_94))) in (
+          tempResult := __assign_90;
+          __assign_90
+        )
       )
     )
-    | HxExpr.EString (_p0, _p1) -> let _g = (_p0 : string) in (
+    | HxExpr.EString (_p0, _p1, _p2) -> let _g = (_p0 : string) in (
       ignore _p1;
+      ignore _p2;
       let value = (_g : string) in let __assign_95 = Obj.magic (Obj.repr (let __enum_arg_99 = ("String" : string) in let __enum_arg_100 = Obj.magic (let __enum_arg_98 = Obj.magic (let __enum_arg_96 = (value : string) in let __enum_arg_97 = Obj.repr (Haxe_macro_Expr.DoubleQuotes) in Haxe_macro_Expr.CString (Stdlib.Sys.opaque_identity __enum_arg_96, __enum_arg_97)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_98)) in Value (Stdlib.Sys.opaque_identity __enum_arg_99, __enum_arg_100))) in (
         tempResult := __assign_95;
         __assign_95
       )
     )
-    | HxExpr.EInt _p0 -> let _g = _p0 in let value = _g in let __assign_101 = Obj.magic (Obj.repr (let __enum_arg_105 = ("Int" : string) in let __enum_arg_106 = Obj.magic (let __enum_arg_104 = Obj.magic (let __enum_arg_102 = (string_of_int value : string) in let __enum_arg_103 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_102, __enum_arg_103)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_104)) in Value (Stdlib.Sys.opaque_identity __enum_arg_105, __enum_arg_106))) in (
-      tempResult := __assign_101;
-      __assign_101
+    | HxExpr.EInt (_p0, _p1) -> let _g = _p0 in (
+      ignore _p1;
+      let value = _g in let __assign_101 = Obj.magic (Obj.repr (let __enum_arg_105 = ("Int" : string) in let __enum_arg_106 = Obj.magic (let __enum_arg_104 = Obj.magic (let __enum_arg_102 = (string_of_int value : string) in let __enum_arg_103 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_102, __enum_arg_103)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_104)) in Value (Stdlib.Sys.opaque_identity __enum_arg_105, __enum_arg_106))) in (
+        tempResult := __assign_101;
+        __assign_101
+      )
     )
-    | HxExpr.EFloat _p0 -> let _g = _p0 in let value = _g in let __assign_107 = Obj.magic (Obj.repr (let __enum_arg_111 = ("Float" : string) in let __enum_arg_112 = Obj.magic (let __enum_arg_110 = Obj.magic (let __enum_arg_108 = (HxRuntime.float_toStdString value : string) in let __enum_arg_109 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CFloat (Stdlib.Sys.opaque_identity __enum_arg_108, __enum_arg_109)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_110)) in Value (Stdlib.Sys.opaque_identity __enum_arg_111, __enum_arg_112))) in (
-      tempResult := __assign_107;
-      __assign_107
+    | HxExpr.EFloat (_p0, _p1) -> let _g = _p0 in (
+      ignore _p1;
+      let value = _g in let __assign_107 = Obj.magic (Obj.repr (let __enum_arg_111 = ("Float" : string) in let __enum_arg_112 = Obj.magic (let __enum_arg_110 = Obj.magic (let __enum_arg_108 = (HxRuntime.float_toStdString value : string) in let __enum_arg_109 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CFloat (Stdlib.Sys.opaque_identity __enum_arg_108, __enum_arg_109)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_110)) in Value (Stdlib.Sys.opaque_identity __enum_arg_111, __enum_arg_112))) in (
+        tempResult := __assign_107;
+        __assign_107
+      )
     )
     | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if (match _g with
       | HxUnaryOperator.Increment -> 0
@@ -78,13 +88,19 @@ let rec constantOf = fun expression -> let tempResult = ref (Obj.magic (HxRuntim
       | HxUnaryOperator.BitwiseNot -> 4) = 2 then if (match _g1 with
       | HxUnaryFixity.Prefix -> 0
       | HxUnaryFixity.Postfix -> 1) = 0 then match _g2 with
-      | HxExpr.EInt _p0 -> let _g3 = _p0 in let value = _g3 in let __assign_114 = Obj.magic (Obj.repr (let __enum_arg_118 = ("Int" : string) in let __enum_arg_119 = Obj.magic (let __enum_arg_117 = Obj.magic (let __enum_arg_115 = (string_of_int (HxInt.neg value) : string) in let __enum_arg_116 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_115, __enum_arg_116)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_117)) in Value (Stdlib.Sys.opaque_identity __enum_arg_118, __enum_arg_119))) in (
-        tempResult := __assign_114;
-        __assign_114
+      | HxExpr.EInt (_p0, _p1) -> let _g3 = _p0 in (
+        ignore _p1;
+        let value = _g3 in let __assign_114 = Obj.magic (Obj.repr (let __enum_arg_118 = ("Int" : string) in let __enum_arg_119 = Obj.magic (let __enum_arg_117 = Obj.magic (let __enum_arg_115 = (string_of_int (HxInt.neg value) : string) in let __enum_arg_116 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_115, __enum_arg_116)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_117)) in Value (Stdlib.Sys.opaque_identity __enum_arg_118, __enum_arg_119))) in (
+          tempResult := __assign_114;
+          __assign_114
+        )
       )
-      | HxExpr.EFloat _p0 -> let _g3 = _p0 in let value = _g3 in let __assign_120 = Obj.magic (Obj.repr (let __enum_arg_124 = ("Float" : string) in let __enum_arg_125 = Obj.magic (let __enum_arg_123 = Obj.magic (let __enum_arg_121 = (HxRuntime.float_toStdString (-.value) : string) in let __enum_arg_122 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CFloat (Stdlib.Sys.opaque_identity __enum_arg_121, __enum_arg_122)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_123)) in Value (Stdlib.Sys.opaque_identity __enum_arg_124, __enum_arg_125))) in (
-        tempResult := __assign_120;
-        __assign_120
+      | HxExpr.EFloat (_p0, _p1) -> let _g3 = _p0 in (
+        ignore _p1;
+        let value = _g3 in let __assign_120 = Obj.magic (Obj.repr (let __enum_arg_124 = ("Float" : string) in let __enum_arg_125 = Obj.magic (let __enum_arg_123 = Obj.magic (let __enum_arg_121 = (HxRuntime.float_toStdString (-.value) : string) in let __enum_arg_122 = Obj.magic (HxRuntime.hx_null) in Haxe_macro_Expr.CFloat (Stdlib.Sys.opaque_identity __enum_arg_121, __enum_arg_122)) in Haxe_macro_Expr.EConst (Stdlib.Sys.opaque_identity __enum_arg_123)) in Value (Stdlib.Sys.opaque_identity __enum_arg_124, __enum_arg_125))) in (
+          tempResult := __assign_120;
+          __assign_120
+        )
       )
       | _ -> let __assign_113 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
         tempResult := __assign_113;
@@ -106,12 +122,15 @@ let rec constantOf = fun expression -> let tempResult = ref (Obj.magic (HxRuntim
         __assign_134
       )
     )
-    | HxExpr.EArrayDecl _p0 -> let _g = Obj.magic _p0 in let values = Obj.magic _g in if HxArray.length (let __array_receiver_135 = Obj.magic values in let __array_arg_0_136 = fun value -> constantOf (Obj.magic value) == Obj.magic (HxRuntime.hx_null) in HxArray.filter __array_receiver_135 (fun __arr_cb_x_137 -> let __arr_cb_arg_138 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_cb_x_137)) in __array_arg_0_136 __arr_cb_arg_138)) = 0 then let __assign_139 = Obj.magic (Obj.repr (let __enum_arg_140 = ("an array constant" : string) in NotSupported (Stdlib.Sys.opaque_identity __enum_arg_140))) in (
-      tempResult := __assign_139;
-      __assign_139
-    ) else let __assign_141 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_141;
-      __assign_141
+    | HxExpr.EArrayDecl (_p0, _p1) -> let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let values = Obj.magic _g in if HxArray.length (let __array_receiver_135 = Obj.magic values in let __array_arg_0_136 = fun value -> constantOf (Obj.magic value) == Obj.magic (HxRuntime.hx_null) in HxArray.filter __array_receiver_135 (fun __arr_cb_x_137 -> let __arr_cb_arg_138 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_cb_x_137)) in __array_arg_0_136 __arr_cb_arg_138)) = 0 then let __assign_139 = Obj.magic (Obj.repr (let __enum_arg_140 = ("an array constant" : string) in NotSupported (Stdlib.Sys.opaque_identity __enum_arg_140))) in (
+        tempResult := __assign_139;
+        __assign_139
+      ) else let __assign_141 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_141;
+        __assign_141
+      )
     )
     | _ -> let __assign_84 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
       tempResult := __assign_84;

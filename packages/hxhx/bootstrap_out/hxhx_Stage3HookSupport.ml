@@ -18,7 +18,7 @@ let runHookPhase = fun session phase hookIds output -> (try let _g = ref 0 in le
     ignore (_g := __new_2);
     __old_1
   ) in (
-    ignore (try ignore (let __method_receiver_21 = session in let __method_callable_22 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_21) "runHook" "method-dispatch:757fbc78f91aa12c8bb35436f58da126fcc36e72ec865ee275ead6a8b511cce5") : string -> int -> unit) in let __method_argument_23 = (phase : string) in let __method_argument_24 = let __array_read_receiver_25 = hookIds in let __array_read_index_26 = i in HxArray.get_int (Obj.magic __array_read_receiver_25) __array_read_index_26 in __method_callable_22 __method_argument_23 __method_argument_24) with
+    ignore (try ignore (let __typed_function_23 = (Obj.obj (HxAnon.get session "runHook") : _ -> _ -> _) in let __typed_argument_24 = (phase : string) in let __typed_argument_25 = let __array_read_receiver_21 = hookIds in let __array_read_index_22 = i in HxArray.get_int (Obj.magic __array_read_receiver_21) __array_read_index_22 in (let __callable_raw_26 = Obj.repr __typed_function_23 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __typed_function_23 else invalid_arg "Cannot call null") __typed_argument_24 __typed_argument_25) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_14 -> Stdlib.raise (HxRuntime.Hx_return __ret_14)

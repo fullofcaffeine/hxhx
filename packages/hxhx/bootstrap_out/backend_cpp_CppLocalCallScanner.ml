@@ -19,23 +19,23 @@ let rec exprCallsLocal = fun expr local -> (try (
     ignore (if expr == Obj.magic (HxRuntime.hx_null) then let __assign_32 = false in (
       tempResult := __assign_32;
       __assign_32
-    ) else match let __enum_idx_140 = expr in if __enum_idx_140 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_140 with
+    ) else match let __enum_idx_145 = expr in if __enum_idx_145 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_145 with
       | HxExpr.EParenthesized (_, _) -> 0
       | HxExpr.ESourceTry (_, _, _) -> 1
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
-      | HxExpr.EBool _ -> 5
-      | HxExpr.EString (_, _) -> 6
-      | HxExpr.EInt _ -> 7
-      | HxExpr.EFloat _ -> 8
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
       | HxExpr.EEnumValue _ -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
-      | HxExpr.EIdent _ -> 12
+      | HxExpr.EIdent (_, _) -> 12
       | HxExpr.EField (_, _) -> 13
       | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _) -> 15
+      | HxExpr.ECall (_, _, _) -> 15
       | HxExpr.EMacroExpr (_, _) -> 16
       | HxExpr.EMacroType _ -> 17
       | HxExpr.ELambda (_, _, _) -> 18
@@ -50,7 +50,7 @@ let rec exprCallsLocal = fun expr local -> (try (
       | HxExpr.EThrow (_, _) -> 27
       | HxExpr.EAnon (_, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl _ -> 30
+      | HxExpr.EArrayDecl (_, _) -> 30
       | HxExpr.EArrayAccess (_, _) -> 31
       | HxExpr.ERange (_, _) -> 32
       | HxExpr.ECast (_, _) -> 33
@@ -91,231 +91,246 @@ let rec exprCallsLocal = fun expr local -> (try (
         )
       )
       | 15 -> let _g = Obj.magic (let __enum_param_45 = expr in if __enum_param_45 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_45 with
-        | HxExpr.ECall (__enum_param_44, _) -> __enum_param_44
+        | HxExpr.ECall (__enum_param_44, _, _) -> __enum_param_44
         | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_47 = expr in if __enum_param_47 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_47 with
-        | HxExpr.ECall (_, __enum_param_46) -> __enum_param_46
-        | _ -> failwith "Unexpected enum parameter") in if (match _g with
-        | HxExpr.EParenthesized (_, _) -> 0
-        | HxExpr.ESourceTry (_, _, _) -> 1
-        | HxExpr.ESourceFor (_, _, _, _) -> 2
-        | HxExpr.ELoweredControl (_, _, _, _) -> 3
-        | HxExpr.ENull -> 4
-        | HxExpr.EBool _ -> 5
-        | HxExpr.EString (_, _) -> 6
-        | HxExpr.EInt _ -> 7
-        | HxExpr.EFloat _ -> 8
-        | HxExpr.EEnumValue _ -> 9
-        | HxExpr.EThis -> 10
-        | HxExpr.ESuper -> 11
-        | HxExpr.EIdent _ -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
-        | HxExpr.ECall (_, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
-        | HxExpr.ELambda (_, _, _) -> 18
-        | HxExpr.ETryCatchRaw _ -> 19
-        | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
-        | HxExpr.ESourceIf (_, _, _, _) -> 26
-        | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
-        | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-        | HxExpr.EArrayDecl _ -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
-        | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-        | HxExpr.EWhile (_, _, _, _, _) -> 40
-        | HxExpr.EBreak _ -> 41
-        | HxExpr.EContinue _ -> 42
-        | HxExpr.EDiscardThen (_, _) -> 43
-        | HxExpr.ESourceGroup (_, _) -> 44
-        | HxExpr.ESourceFunction (_, _, _, _) -> 45
-        | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g2 = (match _g with
-        | HxExpr.EIdent __enum_param_48 -> __enum_param_48
-        | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g2 : string) in let args = Obj.magic _g1 in let __assign_49 = (let __string_eq_left_50 = name in let __string_eq_right_51 = local in HxString.equals __string_eq_left_50 __string_eq_right_51) || exprListCallsLocal (Obj.magic args) (local : string) in (
-        tempResult := __assign_49;
-        __assign_49
-      ) else let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_52 = exprCallsLocal (Obj.repr callee) (local : string) || exprListCallsLocal (Obj.magic args) (local : string) in (
-        tempResult := __assign_52;
-        __assign_52
-      )
-      | 16 -> let _g = Obj.magic (let __enum_param_54 = expr in if __enum_param_54 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_54 with
-        | HxExpr.EMacroExpr (__enum_param_53, _) -> __enum_param_53
+        | HxExpr.ECall (_, __enum_param_46, _) -> __enum_param_46
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_56 = expr in if __enum_param_56 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_56 with
-          | HxExpr.EMacroExpr (_, __enum_param_55) -> __enum_param_55
+        ignore (let __enum_param_49 = expr in if __enum_param_49 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_49 with
+          | HxExpr.ECall (_, _, __enum_param_48) -> __enum_param_48
           | _ -> failwith "Unexpected enum parameter");
-        let inner = Obj.magic _g in let __assign_57 = exprCallsLocal (Obj.repr inner) (local : string) in (
-          tempResult := __assign_57;
-          __assign_57
+        if (match _g with
+          | HxExpr.EParenthesized (_, _) -> 0
+          | HxExpr.ESourceTry (_, _, _) -> 1
+          | HxExpr.ESourceFor (_, _, _, _) -> 2
+          | HxExpr.ELoweredControl (_, _, _, _) -> 3
+          | HxExpr.ENull -> 4
+          | HxExpr.EBool (_, _) -> 5
+          | HxExpr.EString (_, _, _) -> 6
+          | HxExpr.EInt (_, _) -> 7
+          | HxExpr.EFloat (_, _) -> 8
+          | HxExpr.EEnumValue _ -> 9
+          | HxExpr.EThis -> 10
+          | HxExpr.ESuper -> 11
+          | HxExpr.EIdent (_, _) -> 12
+          | HxExpr.EField (_, _) -> 13
+          | HxExpr.ENullSafeField (_, _) -> 14
+          | HxExpr.ECall (_, _, _) -> 15
+          | HxExpr.EMacroExpr (_, _) -> 16
+          | HxExpr.EMacroType _ -> 17
+          | HxExpr.ELambda (_, _, _) -> 18
+          | HxExpr.ETryCatchRaw _ -> 19
+          | HxExpr.ESwitchRaw _ -> 20
+          | HxExpr.ESwitch (_, _, _, _) -> 21
+          | HxExpr.ENew (_, _) -> 22
+          | HxExpr.EUnop (_, _, _) -> 23
+          | HxExpr.EBinop (_, _, _) -> 24
+          | HxExpr.ETernary (_, _, _) -> 25
+          | HxExpr.ESourceIf (_, _, _, _) -> 26
+          | HxExpr.EThrow (_, _) -> 27
+          | HxExpr.EAnon (_, _) -> 28
+          | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+          | HxExpr.EArrayDecl (_, _) -> 30
+          | HxExpr.EArrayAccess (_, _) -> 31
+          | HxExpr.ERange (_, _) -> 32
+          | HxExpr.ECast (_, _) -> 33
+          | HxExpr.ECheckType (_, _) -> 34
+          | HxExpr.EUntyped _ -> 35
+          | HxExpr.EUnsupported _ -> 36
+          | HxExpr.EReturn _ -> 37
+          | HxExpr.EVars _ -> 38
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EWhile (_, _, _, _, _) -> 40
+          | HxExpr.EBreak _ -> 41
+          | HxExpr.EContinue _ -> 42
+          | HxExpr.EDiscardThen (_, _) -> 43
+          | HxExpr.ESourceGroup (_, _) -> 44
+          | HxExpr.ESourceFunction (_, _, _, _) -> 45
+          | HxExpr.EPrivateAccess (_, _) -> 46
+          | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g3 = (match _g with
+          | HxExpr.EIdent (__enum_param_50, _) -> __enum_param_50
+          | _ -> failwith "Unexpected enum parameter" : string) in (
+          ignore (match _g with
+            | HxExpr.EIdent (_, __enum_param_51) -> __enum_param_51
+            | _ -> failwith "Unexpected enum parameter");
+          let name = (_g3 : string) in let args = Obj.magic _g1 in let __assign_52 = (let __string_eq_left_53 = name in let __string_eq_right_54 = local in HxString.equals __string_eq_left_53 __string_eq_right_54) || exprListCallsLocal (Obj.magic args) (local : string) in (
+            tempResult := __assign_52;
+            __assign_52
+          )
+        ) else let callee = Obj.magic _g in let args = Obj.magic _g1 in let __assign_55 = exprCallsLocal (Obj.repr callee) (local : string) || exprListCallsLocal (Obj.magic args) (local : string) in (
+          tempResult := __assign_55;
+          __assign_55
+        )
+      )
+      | 16 -> let _g = Obj.magic (let __enum_param_57 = expr in if __enum_param_57 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_57 with
+        | HxExpr.EMacroExpr (__enum_param_56, _) -> __enum_param_56
+        | _ -> failwith "Unexpected enum parameter") in (
+        ignore (let __enum_param_59 = expr in if __enum_param_59 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_59 with
+          | HxExpr.EMacroExpr (_, __enum_param_58) -> __enum_param_58
+          | _ -> failwith "Unexpected enum parameter");
+        let inner = Obj.magic _g in let __assign_60 = exprCallsLocal (Obj.repr inner) (local : string) in (
+          tempResult := __assign_60;
+          __assign_60
         )
       )
       | 18 -> (
-        ignore (let __enum_param_59 = expr in if __enum_param_59 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_59 with
-          | HxExpr.ELambda (__enum_param_58, _, _) -> __enum_param_58
+        ignore (let __enum_param_62 = expr in if __enum_param_62 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_62 with
+          | HxExpr.ELambda (__enum_param_61, _, _) -> __enum_param_61
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_61 = expr in if __enum_param_61 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_61 with
-          | HxExpr.ELambda (_, __enum_param_60, _) -> __enum_param_60
+        let _g2 = Obj.magic (let __enum_param_64 = expr in if __enum_param_64 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_64 with
+          | HxExpr.ELambda (_, __enum_param_63, _) -> __enum_param_63
           | _ -> failwith "Unexpected enum parameter") in (
-          ignore (let __enum_param_63 = expr in if __enum_param_63 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_63 with
-            | HxExpr.ELambda (_, _, __enum_param_62) -> __enum_param_62
+          ignore (let __enum_param_66 = expr in if __enum_param_66 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_66 with
+            | HxExpr.ELambda (_, _, __enum_param_65) -> __enum_param_65
             | _ -> failwith "Unexpected enum parameter");
-          let body = Obj.magic _g2 in let __assign_64 = exprCallsLocal (Obj.repr body) (local : string) in (
-            tempResult := __assign_64;
-            __assign_64
+          let body = Obj.magic _g2 in let __assign_67 = exprCallsLocal (Obj.repr body) (local : string) in (
+            tempResult := __assign_67;
+            __assign_67
           )
         )
       )
-      | 21 -> let _g = Obj.magic (let __enum_param_66 = expr in if __enum_param_66 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_66 with
-        | HxExpr.ESwitch (__enum_param_65, _, _, _) -> __enum_param_65
+      | 21 -> let _g = Obj.magic (let __enum_param_69 = expr in if __enum_param_69 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_69 with
+        | HxExpr.ESwitch (__enum_param_68, _, _, _) -> __enum_param_68
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_68 = expr in if __enum_param_68 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_68 with
-          | HxExpr.ESwitch (_, __enum_param_67, _, _) -> __enum_param_67
+        ignore (let __enum_param_71 = expr in if __enum_param_71 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_71 with
+          | HxExpr.ESwitch (_, __enum_param_70, _, _) -> __enum_param_70
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_70 = expr in if __enum_param_70 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_70 with
-          | HxExpr.ESwitch (_, _, __enum_param_69, _) -> __enum_param_69
+        let _g2 = Obj.magic (let __enum_param_73 = expr in if __enum_param_73 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_73 with
+          | HxExpr.ESwitch (_, _, __enum_param_72, _) -> __enum_param_72
           | _ -> failwith "Unexpected enum parameter") in (
-          ignore (let __enum_param_72 = expr in if __enum_param_72 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_72 with
-            | HxExpr.ESwitch (_, _, _, __enum_param_71) -> __enum_param_71
+          ignore (let __enum_param_75 = expr in if __enum_param_75 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_75 with
+            | HxExpr.ESwitch (_, _, _, __enum_param_74) -> __enum_param_74
             | _ -> failwith "Unexpected enum parameter");
-          let scrutinee = Obj.magic _g in let exprs = Obj.magic _g2 in let __assign_73 = exprCallsLocal (Obj.repr scrutinee) (local : string) || exprListCallsLocal (Obj.magic exprs) (local : string) in (
-            tempResult := __assign_73;
-            __assign_73
+          let scrutinee = Obj.magic _g in let exprs = Obj.magic _g2 in let __assign_76 = exprCallsLocal (Obj.repr scrutinee) (local : string) || exprListCallsLocal (Obj.magic exprs) (local : string) in (
+            tempResult := __assign_76;
+            __assign_76
           )
         )
       )
       | 23 -> (
-        ignore (let __enum_param_75 = expr in if __enum_param_75 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_75 with
-          | HxExpr.EUnop (__enum_param_74, _, _) -> __enum_param_74
+        ignore (let __enum_param_78 = expr in if __enum_param_78 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_78 with
+          | HxExpr.EUnop (__enum_param_77, _, _) -> __enum_param_77
           | _ -> failwith "Unexpected enum parameter");
-        ignore (let __enum_param_77 = expr in if __enum_param_77 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_77 with
-          | HxExpr.EUnop (_, __enum_param_76, _) -> __enum_param_76
+        ignore (let __enum_param_80 = expr in if __enum_param_80 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_80 with
+          | HxExpr.EUnop (_, __enum_param_79, _) -> __enum_param_79
           | _ -> failwith "Unexpected enum parameter");
-        let _g3 = Obj.magic (let __enum_param_79 = expr in if __enum_param_79 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_79 with
-          | HxExpr.EUnop (_, _, __enum_param_78) -> __enum_param_78
-          | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g3 in let __assign_80 = exprCallsLocal (Obj.repr inner) (local : string) in (
-          tempResult := __assign_80;
-          __assign_80
+        let _g3 = Obj.magic (let __enum_param_82 = expr in if __enum_param_82 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_82 with
+          | HxExpr.EUnop (_, _, __enum_param_81) -> __enum_param_81
+          | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g3 in let __assign_83 = exprCallsLocal (Obj.repr inner) (local : string) in (
+          tempResult := __assign_83;
+          __assign_83
         )
       )
       | 24 -> (
-        ignore (let __enum_param_82 = expr in if __enum_param_82 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_82 with
-          | HxExpr.EBinop (__enum_param_81, _, _) -> __enum_param_81
+        ignore (let __enum_param_85 = expr in if __enum_param_85 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_85 with
+          | HxExpr.EBinop (__enum_param_84, _, _) -> __enum_param_84
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_84 = expr in if __enum_param_84 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_84 with
-          | HxExpr.EBinop (_, __enum_param_83, _) -> __enum_param_83
-          | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_86 = expr in if __enum_param_86 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_86 with
-          | HxExpr.EBinop (_, _, __enum_param_85) -> __enum_param_85
-          | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g2 in let right = Obj.magic _g1 in let __assign_87 = exprCallsLocal (Obj.repr left) (local : string) || exprCallsLocal (Obj.repr right) (local : string) in (
-          tempResult := __assign_87;
-          __assign_87
+        let _g2 = Obj.magic (let __enum_param_87 = expr in if __enum_param_87 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_87 with
+          | HxExpr.EBinop (_, __enum_param_86, _) -> __enum_param_86
+          | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_89 = expr in if __enum_param_89 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_89 with
+          | HxExpr.EBinop (_, _, __enum_param_88) -> __enum_param_88
+          | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g2 in let right = Obj.magic _g1 in let __assign_90 = exprCallsLocal (Obj.repr left) (local : string) || exprCallsLocal (Obj.repr right) (local : string) in (
+          tempResult := __assign_90;
+          __assign_90
         )
       )
-      | 25 -> let _g = Obj.magic (let __enum_param_89 = expr in if __enum_param_89 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_89 with
-        | HxExpr.ETernary (__enum_param_88, _, _) -> __enum_param_88
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_91 = expr in if __enum_param_91 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_91 with
-        | HxExpr.ETernary (_, __enum_param_90, _) -> __enum_param_90
-        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_93 = expr in if __enum_param_93 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_93 with
-        | HxExpr.ETernary (_, _, __enum_param_92) -> __enum_param_92
-        | _ -> failwith "Unexpected enum parameter") in let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in let __assign_94 = exprCallsLocal (Obj.repr cond) (local : string) || exprCallsLocal (Obj.repr thenExpr) (local : string) || exprCallsLocal (Obj.repr elseExpr) (local : string) in (
-        tempResult := __assign_94;
-        __assign_94
+      | 25 -> let _g = Obj.magic (let __enum_param_92 = expr in if __enum_param_92 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_92 with
+        | HxExpr.ETernary (__enum_param_91, _, _) -> __enum_param_91
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_94 = expr in if __enum_param_94 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_94 with
+        | HxExpr.ETernary (_, __enum_param_93, _) -> __enum_param_93
+        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_96 = expr in if __enum_param_96 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_96 with
+        | HxExpr.ETernary (_, _, __enum_param_95) -> __enum_param_95
+        | _ -> failwith "Unexpected enum parameter") in let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in let __assign_97 = exprCallsLocal (Obj.repr cond) (local : string) || exprCallsLocal (Obj.repr thenExpr) (local : string) || exprCallsLocal (Obj.repr elseExpr) (local : string) in (
+        tempResult := __assign_97;
+        __assign_97
       )
       | 28 -> (
-        ignore (let __enum_param_96 = expr in if __enum_param_96 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_96 with
-          | HxExpr.EAnon (__enum_param_95, _) -> __enum_param_95
+        ignore (let __enum_param_99 = expr in if __enum_param_99 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_99 with
+          | HxExpr.EAnon (__enum_param_98, _) -> __enum_param_98
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_98 = expr in if __enum_param_98 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_98 with
-          | HxExpr.EAnon (_, __enum_param_97) -> __enum_param_97
-          | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g2 in let __assign_99 = exprListCallsLocal (Obj.magic fieldValues) (local : string) in (
-          tempResult := __assign_99;
-          __assign_99
+        let _g2 = Obj.magic (let __enum_param_101 = expr in if __enum_param_101 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_101 with
+          | HxExpr.EAnon (_, __enum_param_100) -> __enum_param_100
+          | _ -> failwith "Unexpected enum parameter") in let fieldValues = Obj.magic _g2 in let __assign_102 = exprListCallsLocal (Obj.magic fieldValues) (local : string) in (
+          tempResult := __assign_102;
+          __assign_102
         )
       )
       | 29 -> (
-        ignore (let __enum_param_101 = expr in if __enum_param_101 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_101 with
-          | HxExpr.EArrayComprehension (__enum_param_100, _, _, _) -> __enum_param_100
+        ignore (let __enum_param_104 = expr in if __enum_param_104 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_104 with
+          | HxExpr.EArrayComprehension (__enum_param_103, _, _, _) -> __enum_param_103
           | _ -> failwith "Unexpected enum parameter");
-        let _g2 = Obj.magic (let __enum_param_103 = expr in if __enum_param_103 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_103 with
-          | HxExpr.EArrayComprehension (_, __enum_param_102, _, _) -> __enum_param_102
-          | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_105 = expr in if __enum_param_105 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_105 with
-          | HxExpr.EArrayComprehension (_, _, __enum_param_104, _) -> __enum_param_104
-          | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_107 = expr in if __enum_param_107 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_107 with
-          | HxExpr.EArrayComprehension (_, _, _, __enum_param_106) -> __enum_param_106
-          | _ -> failwith "Unexpected enum parameter") in let iterable = Obj.magic _g2 in let guardExpr = _g1 in let yieldExpr = Obj.magic _g3 in let __assign_108 = exprCallsLocal (Obj.repr iterable) (local : string) || exprCallsLocal guardExpr (local : string) || exprCallsLocal (Obj.repr yieldExpr) (local : string) in (
-          tempResult := __assign_108;
-          __assign_108
+        let _g2 = Obj.magic (let __enum_param_106 = expr in if __enum_param_106 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_106 with
+          | HxExpr.EArrayComprehension (_, __enum_param_105, _, _) -> __enum_param_105
+          | _ -> failwith "Unexpected enum parameter") in let _g1 = let __enum_param_108 = expr in if __enum_param_108 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_108 with
+          | HxExpr.EArrayComprehension (_, _, __enum_param_107, _) -> __enum_param_107
+          | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_110 = expr in if __enum_param_110 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_110 with
+          | HxExpr.EArrayComprehension (_, _, _, __enum_param_109) -> __enum_param_109
+          | _ -> failwith "Unexpected enum parameter") in let iterable = Obj.magic _g2 in let guardExpr = _g1 in let yieldExpr = Obj.magic _g3 in let __assign_111 = exprCallsLocal (Obj.repr iterable) (local : string) || exprCallsLocal guardExpr (local : string) || exprCallsLocal (Obj.repr yieldExpr) (local : string) in (
+          tempResult := __assign_111;
+          __assign_111
         )
       )
-      | 30 -> let _g = Obj.magic (let __enum_param_110 = expr in if __enum_param_110 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_110 with
-        | HxExpr.EArrayDecl __enum_param_109 -> __enum_param_109
-        | _ -> failwith "Unexpected enum parameter") in let values = Obj.magic _g in let __assign_111 = exprListCallsLocal (Obj.magic values) (local : string) in (
-        tempResult := __assign_111;
-        __assign_111
+      | 30 -> let _g = Obj.magic (let __enum_param_113 = expr in if __enum_param_113 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_113 with
+        | HxExpr.EArrayDecl (__enum_param_112, _) -> __enum_param_112
+        | _ -> failwith "Unexpected enum parameter") in (
+        ignore (let __enum_param_115 = expr in if __enum_param_115 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_115 with
+          | HxExpr.EArrayDecl (_, __enum_param_114) -> __enum_param_114
+          | _ -> failwith "Unexpected enum parameter");
+        let values = Obj.magic _g in let __assign_116 = exprListCallsLocal (Obj.magic values) (local : string) in (
+          tempResult := __assign_116;
+          __assign_116
+        )
       )
-      | 31 -> let _g = Obj.magic (let __enum_param_113 = expr in if __enum_param_113 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_113 with
-        | HxExpr.EArrayAccess (__enum_param_112, _) -> __enum_param_112
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_115 = expr in if __enum_param_115 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_115 with
-        | HxExpr.EArrayAccess (_, __enum_param_114) -> __enum_param_114
-        | _ -> failwith "Unexpected enum parameter") in let array = Obj.magic _g in let index = Obj.magic _g1 in let __assign_116 = exprCallsLocal (Obj.repr array) (local : string) || exprCallsLocal (Obj.repr index) (local : string) in (
-        tempResult := __assign_116;
-        __assign_116
-      )
-      | 32 -> let _g = Obj.magic (let __enum_param_118 = expr in if __enum_param_118 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_118 with
-        | HxExpr.ERange (__enum_param_117, _) -> __enum_param_117
+      | 31 -> let _g = Obj.magic (let __enum_param_118 = expr in if __enum_param_118 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_118 with
+        | HxExpr.EArrayAccess (__enum_param_117, _) -> __enum_param_117
         | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_120 = expr in if __enum_param_120 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_120 with
-        | HxExpr.ERange (_, __enum_param_119) -> __enum_param_119
-        | _ -> failwith "Unexpected enum parameter") in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_121 = exprCallsLocal (Obj.repr start) (local : string) || exprCallsLocal (Obj.repr hx_end) (local : string) in (
+        | HxExpr.EArrayAccess (_, __enum_param_119) -> __enum_param_119
+        | _ -> failwith "Unexpected enum parameter") in let array = Obj.magic _g in let index = Obj.magic _g1 in let __assign_121 = exprCallsLocal (Obj.repr array) (local : string) || exprCallsLocal (Obj.repr index) (local : string) in (
         tempResult := __assign_121;
         __assign_121
       )
-      | 33 -> let _g = Obj.magic (let __enum_param_123 = expr in if __enum_param_123 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_123 with
-        | HxExpr.ECast (__enum_param_122, _) -> __enum_param_122
-        | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_125 = expr in if __enum_param_125 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_125 with
-          | HxExpr.ECast (_, __enum_param_124) -> __enum_param_124
-          | _ -> failwith "Unexpected enum parameter");
-        let inner = Obj.magic _g in let __assign_126 = exprCallsLocal (Obj.repr inner) (local : string) in (
-          tempResult := __assign_126;
-          __assign_126
-        )
+      | 32 -> let _g = Obj.magic (let __enum_param_123 = expr in if __enum_param_123 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_123 with
+        | HxExpr.ERange (__enum_param_122, _) -> __enum_param_122
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_125 = expr in if __enum_param_125 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_125 with
+        | HxExpr.ERange (_, __enum_param_124) -> __enum_param_124
+        | _ -> failwith "Unexpected enum parameter") in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_126 = exprCallsLocal (Obj.repr start) (local : string) || exprCallsLocal (Obj.repr hx_end) (local : string) in (
+        tempResult := __assign_126;
+        __assign_126
       )
-      | 34 -> let _g = Obj.magic (let __enum_param_128 = expr in if __enum_param_128 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_128 with
-        | HxExpr.ECheckType (__enum_param_127, _) -> __enum_param_127
+      | 33 -> let _g = Obj.magic (let __enum_param_128 = expr in if __enum_param_128 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_128 with
+        | HxExpr.ECast (__enum_param_127, _) -> __enum_param_127
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (let __enum_param_130 = expr in if __enum_param_130 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_130 with
-          | HxExpr.ECheckType (_, __enum_param_129) -> __enum_param_129
+          | HxExpr.ECast (_, __enum_param_129) -> __enum_param_129
           | _ -> failwith "Unexpected enum parameter");
         let inner = Obj.magic _g in let __assign_131 = exprCallsLocal (Obj.repr inner) (local : string) in (
           tempResult := __assign_131;
           __assign_131
         )
       )
-      | 35 -> let _g = Obj.magic (let __enum_param_133 = expr in if __enum_param_133 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_133 with
-        | HxExpr.EUntyped __enum_param_132 -> __enum_param_132
-        | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g in let __assign_134 = exprCallsLocal (Obj.repr inner) (local : string) in (
-        tempResult := __assign_134;
-        __assign_134
+      | 34 -> let _g = Obj.magic (let __enum_param_133 = expr in if __enum_param_133 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_133 with
+        | HxExpr.ECheckType (__enum_param_132, _) -> __enum_param_132
+        | _ -> failwith "Unexpected enum parameter") in (
+        ignore (let __enum_param_135 = expr in if __enum_param_135 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_135 with
+          | HxExpr.ECheckType (_, __enum_param_134) -> __enum_param_134
+          | _ -> failwith "Unexpected enum parameter");
+        let inner = Obj.magic _g in let __assign_136 = exprCallsLocal (Obj.repr inner) (local : string) in (
+          tempResult := __assign_136;
+          __assign_136
+        )
       )
-      | 43 -> let _g = Obj.magic (let __enum_param_136 = expr in if __enum_param_136 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_136 with
-        | HxExpr.EDiscardThen (__enum_param_135, _) -> __enum_param_135
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_138 = expr in if __enum_param_138 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_138 with
-        | HxExpr.EDiscardThen (_, __enum_param_137) -> __enum_param_137
-        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_139 = exprCallsLocal (Obj.repr left) (local : string) || exprCallsLocal (Obj.repr right) (local : string) in (
+      | 35 -> let _g = Obj.magic (let __enum_param_138 = expr in if __enum_param_138 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_138 with
+        | HxExpr.EUntyped __enum_param_137 -> __enum_param_137
+        | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g in let __assign_139 = exprCallsLocal (Obj.repr inner) (local : string) in (
         tempResult := __assign_139;
         __assign_139
+      )
+      | 43 -> let _g = Obj.magic (let __enum_param_141 = expr in if __enum_param_141 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_141 with
+        | HxExpr.EDiscardThen (__enum_param_140, _) -> __enum_param_140
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_143 = expr in if __enum_param_143 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_143 with
+        | HxExpr.EDiscardThen (_, __enum_param_142) -> __enum_param_142
+        | _ -> failwith "Unexpected enum parameter") in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_144 = exprCallsLocal (Obj.repr left) (local : string) || exprCallsLocal (Obj.repr right) (local : string) in (
+        tempResult := __assign_144;
+        __assign_144
       )
       | _ -> let __assign_33 = false in (
         tempResult := __assign_33;
@@ -324,21 +339,21 @@ let rec exprCallsLocal = fun expr local -> (try (
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_141 -> (Obj.obj __ret_141 : bool) : bool)
+  | HxRuntime.Hx_return __ret_146 -> (Obj.obj __ret_146 : bool) : bool)
 and exprListCallsLocal = fun exprs local -> (try (
   ignore (if exprs == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length exprs do ignore (let expr = Obj.magic (let __array_read_receiver_142 = exprs in let __array_read_index_143 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_142) __array_read_index_143)))) in (
-      ignore (let __old_144 = !_g in let __new_145 = HxInt.add __old_144 1 in (
-        ignore (_g := __new_145);
-        __new_145
+    ignore (while !_g < HxArray.length exprs do ignore (let expr = Obj.magic (let __array_read_receiver_147 = exprs in let __array_read_index_148 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_147) __array_read_index_148)))) in (
+      ignore (let __old_149 = !_g in let __new_150 = HxInt.add __old_149 1 in (
+        ignore (_g := __new_150);
+        __new_150
       ));
       if exprCallsLocal (Obj.repr expr) (local : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done);
     false
   )
 ) with
-  | HxRuntime.Hx_return __ret_146 -> (Obj.obj __ret_146 : bool) : bool)
+  | HxRuntime.Hx_return __ret_151 -> (Obj.obj __ret_151 : bool) : bool)
 
 let rec stmtListCallsLocal = fun stmts local -> (try (
   ignore (if stmts == Obj.magic (HxRuntime.hx_null) || local == HxString.hx_null_string || (let __string_receiver_1 = local in HxString.length __string_receiver_1) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());

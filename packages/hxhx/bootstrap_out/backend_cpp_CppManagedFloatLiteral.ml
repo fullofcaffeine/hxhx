@@ -13,9 +13,12 @@ let rec value = fun expression -> let tempResult = ref (HxRuntime.hx_null : Obj.
         __assign_2
       )
     )
-    | HxExpr.EFloat _p0 -> let _g = _p0 in let number = _g in let __assign_3 = Obj.magic (Obj.repr number) in (
-      tempResult := __assign_3;
-      __assign_3
+    | HxExpr.EFloat (_p0, _p1) -> let _g = _p0 in (
+      ignore _p1;
+      let number = _g in let __assign_3 = Obj.magic (Obj.repr number) in (
+        tempResult := __assign_3;
+        __assign_3
+      )
     )
     | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if (match _g with
       | HxUnaryOperator.Increment -> 0

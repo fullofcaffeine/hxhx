@@ -67,9 +67,10 @@ let rec nonNullText = fun expr -> let tempResult = ref (false : bool) in (
         __assign_20
       )
     )
-    | HxExpr.EString (_p0, _p1) -> (
+    | HxExpr.EString (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_21 = true in (
         tempResult := __assign_21;
         __assign_21

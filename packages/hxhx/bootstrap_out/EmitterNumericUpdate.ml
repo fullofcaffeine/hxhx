@@ -24,12 +24,15 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "EmitterNumericUpd
 
 let isStandardInt64Provider = fun owner -> let tempResult = ref (false : bool) in (
   ignore (match owner with
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in if let __string_eq_left_2 = _g in let __string_eq_right_3 = "Int64" in HxString.equals __string_eq_left_2 __string_eq_right_3 then let __assign_4 = true in (
-      tempResult := __assign_4;
-      __assign_4
-    ) else let __assign_5 = false in (
-      tempResult := __assign_5;
-      __assign_5
+    | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
+      ignore _p1;
+      if let __string_eq_left_2 = _g in let __string_eq_right_3 = "Int64" in HxString.equals __string_eq_left_2 __string_eq_right_3 then let __assign_4 = true in (
+        tempResult := __assign_4;
+        __assign_4
+      ) else let __assign_5 = false in (
+        tempResult := __assign_5;
+        __assign_5
+      )
     )
     | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in if (match _g with
       | HxExpr.EParenthesized (_, _) -> 0
@@ -37,17 +40,17 @@ let isStandardInt64Provider = fun owner -> let tempResult = ref (false : bool) i
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
-      | HxExpr.EBool _ -> 5
-      | HxExpr.EString (_, _) -> 6
-      | HxExpr.EInt _ -> 7
-      | HxExpr.EFloat _ -> 8
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
       | HxExpr.EEnumValue _ -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
-      | HxExpr.EIdent _ -> 12
+      | HxExpr.EIdent (_, _) -> 12
       | HxExpr.EField (_, _) -> 13
       | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _) -> 15
+      | HxExpr.ECall (_, _, _) -> 15
       | HxExpr.EMacroExpr (_, _) -> 16
       | HxExpr.EMacroType _ -> 17
       | HxExpr.ELambda (_, _, _) -> 18
@@ -62,7 +65,7 @@ let isStandardInt64Provider = fun owner -> let tempResult = ref (false : bool) i
       | HxExpr.EThrow (_, _) -> 27
       | HxExpr.EAnon (_, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl _ -> 30
+      | HxExpr.EArrayDecl (_, _) -> 30
       | HxExpr.EArrayAccess (_, _) -> 31
       | HxExpr.ERange (_, _) -> 32
       | HxExpr.ECast (_, _) -> 33
@@ -80,19 +83,24 @@ let isStandardInt64Provider = fun owner -> let tempResult = ref (false : bool) i
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g2 = (match _g with
-      | HxExpr.EIdent __enum_param_6 -> __enum_param_6
-      | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_7 = _g2 in let __string_eq_right_8 = "haxe" in HxString.equals __string_eq_left_7 __string_eq_right_8 then if let __string_eq_left_9 = _g1 in let __string_eq_right_10 = "Int64" in HxString.equals __string_eq_left_9 __string_eq_right_10 then let __assign_11 = true in (
-      tempResult := __assign_11;
-      __assign_11
-    ) else let __assign_12 = false in (
-      tempResult := __assign_12;
-      __assign_12
-    ) else let __assign_13 = false in (
-      tempResult := __assign_13;
-      __assign_13
-    ) else let __assign_14 = false in (
-      tempResult := __assign_14;
-      __assign_14
+      | HxExpr.EIdent (__enum_param_6, _) -> __enum_param_6
+      | _ -> failwith "Unexpected enum parameter" : string) in (
+      ignore (match _g with
+        | HxExpr.EIdent (_, __enum_param_7) -> __enum_param_7
+        | _ -> failwith "Unexpected enum parameter");
+      if let __string_eq_left_8 = _g2 in let __string_eq_right_9 = "haxe" in HxString.equals __string_eq_left_8 __string_eq_right_9 then if let __string_eq_left_10 = _g1 in let __string_eq_right_11 = "Int64" in HxString.equals __string_eq_left_10 __string_eq_right_11 then let __assign_12 = true in (
+        tempResult := __assign_12;
+        __assign_12
+      ) else let __assign_13 = false in (
+        tempResult := __assign_13;
+        __assign_13
+      ) else let __assign_14 = false in (
+        tempResult := __assign_14;
+        __assign_14
+      )
+    ) else let __assign_15 = false in (
+      tempResult := __assign_15;
+      __assign_15
     )
     | _ -> let __assign_1 = false in (
       tempResult := __assign_1;
@@ -103,72 +111,72 @@ let isStandardInt64Provider = fun owner -> let tempResult = ref (false : bool) i
 
 let operation = fun kind increment -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match kind with
-    | IntStep -> if increment then let __assign_15 = "HxInt.add" in (
-      tempResult := __assign_15;
-      __assign_15
-    ) else let __assign_16 = "HxInt.sub" in (
+    | IntStep -> if increment then let __assign_16 = "HxInt.add" in (
       tempResult := __assign_16;
       __assign_16
-    )
-    | FloatStep -> if increment then let __assign_17 = "( +. )" in (
+    ) else let __assign_17 = "HxInt.sub" in (
       tempResult := __assign_17;
       __assign_17
-    ) else let __assign_18 = "( -. )" in (
+    )
+    | FloatStep -> if increment then let __assign_18 = "( +. )" in (
       tempResult := __assign_18;
       __assign_18
-    )
-    | Int64Step -> if increment then let __assign_19 = "Haxe_Int64.add" in (
+    ) else let __assign_19 = "( -. )" in (
       tempResult := __assign_19;
       __assign_19
-    ) else let __assign_20 = "Haxe_Int64.sub" in (
+    )
+    | Int64Step -> if increment then let __assign_20 = "Haxe_Int64.add" in (
       tempResult := __assign_20;
       __assign_20
+    ) else let __assign_21 = "Haxe_Int64.sub" in (
+      tempResult := __assign_21;
+      __assign_21
     ));
   !tempResult
 )
 
 let one = fun kind -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match kind with
-    | IntStep -> let __assign_21 = "1" in (
-      tempResult := __assign_21;
-      __assign_21
-    )
-    | FloatStep -> let __assign_22 = "1.0" in (
+    | IntStep -> let __assign_22 = "1" in (
       tempResult := __assign_22;
       __assign_22
     )
-    | Int64Step -> let __assign_23 = "(Haxe_Int64.ofInt (1))" in (
+    | FloatStep -> let __assign_23 = "1.0" in (
       tempResult := __assign_23;
       __assign_23
+    )
+    | Int64Step -> let __assign_24 = "(Haxe_Int64.ofInt (1))" in (
+      tempResult := __assign_24;
+      __assign_24
     ));
   !tempResult
 )
 
-let local = fun input -> let read = let __string_part_24 = "(!" in let __string_part_25 = HxString.toStdString (Obj.obj (HxAnon.get input "ident")) in let __string_part_26 = ")" in (__string_part_24 ^ __string_part_25) ^ __string_part_26 in let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if Obj.obj (HxAnon.get input "carrier") == Obj.magic (HxRuntime.hx_null) then let __assign_27 = (read : string) in (
-    tempString := __assign_27;
-    __assign_27
-  ) else let __assign_28 = (Backend_ocaml_Stage3OcamlNullablePrimitive.unwrap (Obj.obj (HxAnon.get input "carrier") : string) (read : string) : string) in (
+let local = fun input -> let read = let __string_part_25 = "(!" in let __string_part_26 = HxString.toStdString (Obj.obj (HxAnon.get input "ident")) in let __string_part_27 = ")" in (__string_part_25 ^ __string_part_26) ^ __string_part_27 in let tempString = ref (HxString.hx_null_string : string) in (
+  ignore (if Obj.obj (HxAnon.get input "carrier") == Obj.magic (HxRuntime.hx_null) then let __assign_28 = (read : string) in (
     tempString := __assign_28;
     __assign_28
+  ) else let __assign_29 = (Backend_ocaml_Stage3OcamlNullablePrimitive.unwrap (Obj.obj (HxAnon.get input "carrier") : string) (read : string) : string) in (
+    tempString := __assign_29;
+    __assign_29
   ));
   let old = (!tempString : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if Obj.obj (HxAnon.get input "carrier") == Obj.magic (HxRuntime.hx_null) then let __assign_29 = ("__hx_next" : string) in (
-      tempString1 := __assign_29;
-      __assign_29
-    ) else let __assign_30 = (Backend_ocaml_Stage3OcamlNullablePrimitive.box (Obj.obj (HxAnon.get input "carrier") : string) ("__hx_next" : string) : string) in (
+    ignore (if Obj.obj (HxAnon.get input "carrier") == Obj.magic (HxRuntime.hx_null) then let __assign_30 = ("__hx_next" : string) in (
       tempString1 := __assign_30;
       __assign_30
+    ) else let __assign_31 = (Backend_ocaml_Stage3OcamlNullablePrimitive.box (Obj.obj (HxAnon.get input "carrier") : string) ("__hx_next" : string) : string) in (
+      tempString1 := __assign_31;
+      __assign_31
     ));
     let stored = (!tempString1 : string) in let tempString2 = ref (HxString.hx_null_string : string) in (
-      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "postfix") then let __assign_31 = "__hx_old" in (
-        tempString2 := __assign_31;
-        __assign_31
-      ) else let __assign_32 = "__hx_next" in (
+      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "postfix") then let __assign_32 = "__hx_old" in (
         tempString2 := __assign_32;
         __assign_32
+      ) else let __assign_33 = "__hx_next" in (
+        tempString2 := __assign_33;
+        __assign_33
       ));
-      let __string_part_33 = "(let __hx_old = " in let __string_part_34 = HxString.toStdString old in let __string_part_35 = " in let __hx_next = " in let __string_part_36 = HxString.toStdString (operation (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "EmitterNumericUpdateKind" (HxAnon.get input "kind")))) (HxRuntime.unbox_bool_or_obj (HxAnon.get input "increment"))) in let __string_part_37 = " __hx_old " in let __string_part_38 = HxString.toStdString (one (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "EmitterNumericUpdateKind" (HxAnon.get input "kind"))))) in let __string_part_39 = " in (" in let __string_part_40 = HxString.toStdString (Obj.obj (HxAnon.get input "ident")) in let __string_part_41 = " := " in let __string_part_42 = HxString.toStdString stored in let __string_part_43 = "; " in let __string_part_44 = HxString.toStdString (!tempString2) in let __string_part_45 = "))" in (((((((((((__string_part_33 ^ __string_part_34) ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44) ^ __string_part_45
+      let __string_part_34 = "(let __hx_old = " in let __string_part_35 = HxString.toStdString old in let __string_part_36 = " in let __hx_next = " in let __string_part_37 = HxString.toStdString (operation (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "EmitterNumericUpdateKind" (HxAnon.get input "kind")))) (HxRuntime.unbox_bool_or_obj (HxAnon.get input "increment"))) in let __string_part_38 = " __hx_old " in let __string_part_39 = HxString.toStdString (one (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "EmitterNumericUpdateKind" (HxAnon.get input "kind"))))) in let __string_part_40 = " in (" in let __string_part_41 = HxString.toStdString (Obj.obj (HxAnon.get input "ident")) in let __string_part_42 = " := " in let __string_part_43 = HxString.toStdString stored in let __string_part_44 = "; " in let __string_part_45 = HxString.toStdString (!tempString2) in let __string_part_46 = "))" in (((((((((((__string_part_34 ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44) ^ __string_part_45) ^ __string_part_46
     )
   )
 )

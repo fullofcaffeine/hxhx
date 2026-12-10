@@ -131,28 +131,43 @@ let render = fun input -> (
           let name = (!tempString1 : string) in let hx_type = Obj.magic (Backend_ocaml_Stage3OcamlLocalNames.findType (Obj.magic (Obj.obj (HxAnon.get input "names"))) (name : string)) in (
             ignore (if hx_type == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml guarded capture requires its exact local type") ["Dynamic"] else ());
             let tempString2 = ref (HxString.hx_null_string : string) in (
-              ignore (if let __string_eq_left_84 = TyType.getSemanticKey (Obj.magic hx_type) () in let __string_eq_right_85 = "primitive:Bool" in HxString.equals __string_eq_left_84 __string_eq_right_85 then let __assign_86 = let __string_part_88 = "HxRuntime.unbox_bool_or_obj (Obj.repr " in let __string_part_89 = HxString.toStdString (let __structural_receiver_87 = capture in Obj.obj (HxAnon.get __structural_receiver_87 "value")) in let __string_part_90 = ")" in (__string_part_88 ^ __string_part_89) ^ __string_part_90 in (
-                tempString2 := __assign_86;
-                __assign_86
-              ) else let __assign_91 = let __string_part_93 = "Obj.magic " in let __string_part_94 = HxString.toStdString (let __structural_receiver_92 = capture in Obj.obj (HxAnon.get __structural_receiver_92 "value")) in __string_part_93 ^ __string_part_94 in (
-                tempString2 := __assign_91;
-                __assign_91
+              ignore (if Obj.obj (HxAnon.get input "enums") != Obj.magic (HxRuntime.hx_null) then let __assign_84 = (Backend_ocaml_Stage3OcamlEnums.bindingValue (Obj.magic (Obj.obj (HxAnon.get input "enums"))) (Obj.magic hx_type) (let __structural_receiver_85 = capture in Obj.obj (HxAnon.get __structural_receiver_85 "value") : string) (Obj.obj (HxAnon.get input "renderType")) : string) in (
+                tempString2 := __assign_84;
+                __assign_84
+              ) else let tempMaybeFunction = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+                ignore (if Obj.obj (HxAnon.get input "renderType") == Obj.magic (HxRuntime.hx_null) then let __assign_86 = Obj.magic (Obj.magic (Obj.repr (fun _hx -> (
+                  ignore _hx;
+                  "_"
+                )))) in (
+                  tempMaybeFunction := __assign_86;
+                  __assign_86
+                ) else let __assign_87 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get input "renderType"))) in (
+                  tempMaybeFunction := __assign_87;
+                  __assign_87
+                ));
+                let __assign_88 = (Backend_ocaml_Stage3OcamlEnumFunctions.bindingExpression (Obj.magic hx_type) (let __structural_receiver_89 = capture in Obj.obj (HxAnon.get __structural_receiver_89 "value") : string) (Obj.repr (fun _hx -> (
+                  ignore _hx;
+                  Obj.magic (HxRuntime.hx_null)
+                ))) (Obj.magic (!tempMaybeFunction)) : string) in (
+                  tempString2 := __assign_88;
+                  __assign_88
+                )
               ));
-              let value = ref (!tempString2) in (
-                ignore (if let __typed_function_95 = (Obj.obj (HxAnon.get input "mutable") : _ -> _) in let __typed_argument_96 = (name : string) in (let __callable_raw_97 = Obj.repr __typed_function_95 in if Obj.is_block __callable_raw_97 && (Obj.tag __callable_raw_97 = Obj.closure_tag || Obj.tag __callable_raw_97 = Obj.infix_tag) then __typed_function_95 else invalid_arg "Cannot call null") __typed_argument_96 then ignore (let __assign_98 = ("ref (" ^ HxString.toStdString (!value)) ^ ")" in (
-                  value := __assign_98;
-                  __assign_98
+              let value = ref (!tempString2 : string) in (
+                ignore (if let __typed_function_90 = (Obj.obj (HxAnon.get input "mutable") : _ -> _) in let __typed_argument_91 = (name : string) in (let __callable_raw_92 = Obj.repr __typed_function_90 in if Obj.is_block __callable_raw_92 && (Obj.tag __callable_raw_92 = Obj.closure_tag || Obj.tag __callable_raw_92 = Obj.infix_tag) then __typed_function_90 else invalid_arg "Cannot call null") __typed_argument_91 then ignore (let __assign_93 = (("ref (" ^ HxString.toStdString (!value)) ^ ")" : string) in (
+                  value := __assign_93;
+                  __assign_93
                 )) else ());
-                let __assign_99 = (let __string_part_100 = "(let " in let __string_part_101 = HxString.toStdString (Backend_ocaml_Stage3OcamlLocalNames.targetName (Obj.magic (Obj.obj (HxAnon.get input "names"))) (name : string)) in let __string_part_102 = " = " in let __string_part_103 = HxString.toStdString (!value) in let __string_part_104 = " in " in let __string_part_105 = HxString.toStdString (!body) in let __string_part_106 = ")" in (((((__string_part_100 ^ __string_part_101) ^ __string_part_102) ^ __string_part_103) ^ __string_part_104) ^ __string_part_105) ^ __string_part_106 : string) in (
-                  body := __assign_99;
-                  __assign_99
+                let __assign_94 = (let __string_part_95 = "(let " in let __string_part_96 = HxString.toStdString (Backend_ocaml_Stage3OcamlLocalNames.targetName (Obj.magic (Obj.obj (HxAnon.get input "names"))) (name : string)) in let __string_part_97 = " = " in let __string_part_98 = HxString.toStdString (!value) in let __string_part_99 = " in " in let __string_part_100 = HxString.toStdString (!body) in let __string_part_101 = ")" in (((((__string_part_95 ^ __string_part_96) ^ __string_part_97) ^ __string_part_98) ^ __string_part_99) ^ __string_part_100) ^ __string_part_101 : string) in (
+                  body := __assign_94;
+                  __assign_94
                 )
               )
             )
           )
         )
       )) done);
-      let tempResult2 = let __string_part_107 = "(let () = " in let __string_part_108 = HxString.toStdString (!body) in let __string_part_109 = " in if " in let __string_part_110 = HxString.toStdString (Obj.obj (HxAnon.get input "enabled")) in let __string_part_111 = " then " in let __string_part_112 = HxString.toStdString rejected in let __string_part_113 = " else ())" in (((((__string_part_107 ^ __string_part_108) ^ __string_part_109) ^ __string_part_110) ^ __string_part_111) ^ __string_part_112) ^ __string_part_113 in tempResult2
+      let tempResult2 = let __string_part_102 = "(let () = " in let __string_part_103 = HxString.toStdString (!body) in let __string_part_104 = " in if " in let __string_part_105 = HxString.toStdString (Obj.obj (HxAnon.get input "enabled")) in let __string_part_106 = " then " in let __string_part_107 = HxString.toStdString rejected in let __string_part_108 = " else ())" in (((((__string_part_102 ^ __string_part_103) ^ __string_part_104) ^ __string_part_105) ^ __string_part_106) ^ __string_part_107) ^ __string_part_108 in tempResult2
     ))));
     __anon_2
   ))

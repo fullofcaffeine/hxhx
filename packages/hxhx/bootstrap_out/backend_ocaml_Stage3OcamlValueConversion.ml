@@ -28,7 +28,7 @@ let checkedExtraction = fun value category carrier names -> (
 )
 
 let convert = fun actual expected value names -> (try (
-  ignore (if let __string_eq_left_1 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_2 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_1 __string_eq_right_2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
+  ignore (if (let __string_eq_left_1 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_2 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_1 __string_eq_right_2) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
   let nullableDestination = (Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic expected) : string) in (
     ignore (if nullableDestination != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_ocaml_Stage3OcamlNullablePrimitive.store (Obj.magic actual) (nullableDestination : string) (value : string)))) else ());
     let nullableSource = (Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic actual) : string) in (
@@ -78,17 +78,17 @@ let untypedValue = fun facts value names -> (try let tempShortCircuit = ref (fal
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
-      | HxExpr.EBool _ -> 5
-      | HxExpr.EString (_, _) -> 6
-      | HxExpr.EInt _ -> 7
-      | HxExpr.EFloat _ -> 8
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
       | HxExpr.EEnumValue _ -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
-      | HxExpr.EIdent _ -> 12
+      | HxExpr.EIdent (_, _) -> 12
       | HxExpr.EField (_, _) -> 13
       | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _) -> 15
+      | HxExpr.ECall (_, _, _) -> 15
       | HxExpr.EMacroExpr (_, _) -> 16
       | HxExpr.EMacroType _ -> 17
       | HxExpr.ELambda (_, _, _) -> 18
@@ -103,7 +103,7 @@ let untypedValue = fun facts value names -> (try let tempShortCircuit = ref (fal
       | HxExpr.EThrow (_, _) -> 27
       | HxExpr.EAnon (_, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl _ -> 30
+      | HxExpr.EArrayDecl (_, _) -> 30
       | HxExpr.EArrayAccess (_, _) -> 31
       | HxExpr.ERange (_, _) -> 32
       | HxExpr.ECast (_, _) -> 33

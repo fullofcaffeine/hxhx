@@ -49,6 +49,7 @@
 		"HxSourceFunctionGenerics.ml",
 		"HxSourceMacroSyntax.ml",
 		"HxSourceOffsetCursor.ml",
+		"HxSourceRange.ml",
 		"HxStmt.ml",
 		"HxStringEscape.ml",
 		"HxSwitchPattern.ml",

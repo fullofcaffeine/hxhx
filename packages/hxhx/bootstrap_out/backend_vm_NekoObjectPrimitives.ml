@@ -11,17 +11,17 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -36,7 +36,7 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -54,54 +54,59 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g = (match callee with
-    | HxExpr.EIdent __enum_param_1 -> __enum_param_1
-    | _ -> failwith "Unexpected enum parameter" : string) in match _g with
-    | "$hash" | "__dollar__hash" -> let __assign_3 = Obj.magic (let __anonymous_value_4 = HxAnon.create () in (
-      let __anonymous_field_value_5 = "$hash" in ignore (HxAnon.set __anonymous_value_4 "symbol" (Obj.repr __anonymous_field_value_5));
-      let __anonymous_field_value_6 = 1 in ignore (HxAnon.set __anonymous_value_4 "arity" (Obj.repr __anonymous_field_value_6));
-      __anonymous_value_4
-    )) in (
-      tempMaybeStruct := __assign_3;
-      __assign_3
-    )
-    | "$objset" | "__dollar__objset" -> let __assign_7 = Obj.magic (let __anonymous_value_8 = HxAnon.create () in (
-      let __anonymous_field_value_9 = "$objset" in ignore (HxAnon.set __anonymous_value_8 "symbol" (Obj.repr __anonymous_field_value_9));
-      let __anonymous_field_value_10 = 3 in ignore (HxAnon.set __anonymous_value_8 "arity" (Obj.repr __anonymous_field_value_10));
-      __anonymous_value_8
-    )) in (
-      tempMaybeStruct := __assign_7;
-      __assign_7
-    )
-    | "$typeof" | "__dollar__typeof" -> let __assign_11 = Obj.magic (let __anonymous_value_12 = HxAnon.create () in (
-      let __anonymous_field_value_13 = "$typeof" in ignore (HxAnon.set __anonymous_value_12 "symbol" (Obj.repr __anonymous_field_value_13));
-      let __anonymous_field_value_14 = 1 in ignore (HxAnon.set __anonymous_value_12 "arity" (Obj.repr __anonymous_field_value_14));
-      __anonymous_value_12
-    )) in (
-      tempMaybeStruct := __assign_11;
-      __assign_11
-    )
-    | _ -> let __assign_2 = Obj.magic (HxRuntime.hx_null) in (
-      tempMaybeStruct := __assign_2;
-      __assign_2
-    ) else let __assign_15 = Obj.magic (HxRuntime.hx_null) in (
-    tempMaybeStruct := __assign_15;
-    __assign_15
+    | HxExpr.EIdent (__enum_param_1, _) -> __enum_param_1
+    | _ -> failwith "Unexpected enum parameter" : string) in (
+    ignore (match callee with
+      | HxExpr.EIdent (_, __enum_param_2) -> __enum_param_2
+      | _ -> failwith "Unexpected enum parameter");
+    match _g with
+      | "$hash" | "__dollar__hash" -> let __assign_4 = Obj.magic (let __anonymous_value_5 = HxAnon.create () in (
+        let __anonymous_field_value_6 = "$hash" in ignore (HxAnon.set __anonymous_value_5 "symbol" (Obj.repr __anonymous_field_value_6));
+        let __anonymous_field_value_7 = 1 in ignore (HxAnon.set __anonymous_value_5 "arity" (Obj.repr __anonymous_field_value_7));
+        __anonymous_value_5
+      )) in (
+        tempMaybeStruct := __assign_4;
+        __assign_4
+      )
+      | "$objset" | "__dollar__objset" -> let __assign_8 = Obj.magic (let __anonymous_value_9 = HxAnon.create () in (
+        let __anonymous_field_value_10 = "$objset" in ignore (HxAnon.set __anonymous_value_9 "symbol" (Obj.repr __anonymous_field_value_10));
+        let __anonymous_field_value_11 = 3 in ignore (HxAnon.set __anonymous_value_9 "arity" (Obj.repr __anonymous_field_value_11));
+        __anonymous_value_9
+      )) in (
+        tempMaybeStruct := __assign_8;
+        __assign_8
+      )
+      | "$typeof" | "__dollar__typeof" -> let __assign_12 = Obj.magic (let __anonymous_value_13 = HxAnon.create () in (
+        let __anonymous_field_value_14 = "$typeof" in ignore (HxAnon.set __anonymous_value_13 "symbol" (Obj.repr __anonymous_field_value_14));
+        let __anonymous_field_value_15 = 1 in ignore (HxAnon.set __anonymous_value_13 "arity" (Obj.repr __anonymous_field_value_15));
+        __anonymous_value_13
+      )) in (
+        tempMaybeStruct := __assign_12;
+        __assign_12
+      )
+      | _ -> let __assign_3 = Obj.magic (HxRuntime.hx_null) in (
+        tempMaybeStruct := __assign_3;
+        __assign_3
+      )
+  ) else let __assign_16 = Obj.magic (HxRuntime.hx_null) in (
+    tempMaybeStruct := __assign_16;
+    __assign_16
   ));
   let selected = Obj.magic (!tempMaybeStruct) in (
     ignore (if selected == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    ignore (if HxArray.length arguments <> Obj.obj (HxAnon.get selected "arity") then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_16 = "Neko " in let __string_part_17 = HxString.toStdString (Obj.obj (HxAnon.get selected "symbol")) in let __string_part_18 = " requires " in let __string_part_19 = string_of_int (Obj.obj (HxAnon.get selected "arity")) in let __string_part_20 = " operands" in (((__string_part_16 ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20)) ["Dynamic"] else ());
-    let __string_part_21 = HxString.toStdString (Obj.obj (HxAnon.get selected "symbol")) in let __string_part_22 = "(" in let __string_part_23 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_24 = ")" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
+    ignore (if HxArray.length arguments <> Obj.obj (HxAnon.get selected "arity") then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_17 = "Neko " in let __string_part_18 = HxString.toStdString (Obj.obj (HxAnon.get selected "symbol")) in let __string_part_19 = " requires " in let __string_part_20 = string_of_int (Obj.obj (HxAnon.get selected "arity")) in let __string_part_21 = " operands" in (((__string_part_17 ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21)) ["Dynamic"] else ());
+    let __string_part_22 = HxString.toStdString (Obj.obj (HxAnon.get selected "symbol")) in let __string_part_23 = "(" in let __string_part_24 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_25 = ")" in ((__string_part_22 ^ __string_part_23) ^ __string_part_24) ^ __string_part_25
   )
 ) with
-  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : string) : string)
+  | HxRuntime.Hx_return __ret_26 -> (Obj.obj __ret_26 : string) : string)
 
 let renderValue = fun name -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if (let __string_eq_left_26 = name in let __string_eq_right_27 = "__dollar__tobject" in HxString.equals __string_eq_left_26 __string_eq_right_27) || (let __string_eq_left_28 = name in let __string_eq_right_29 = "$tobject" in HxString.equals __string_eq_left_28 __string_eq_right_29) then let __assign_30 = Obj.magic ("$tobject" : string) in (
-    tempResult := __assign_30;
-    __assign_30
-  ) else let __assign_31 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+  ignore (if (let __string_eq_left_27 = name in let __string_eq_right_28 = "__dollar__tobject" in HxString.equals __string_eq_left_27 __string_eq_right_28) || (let __string_eq_left_29 = name in let __string_eq_right_30 = "$tobject" in HxString.equals __string_eq_left_29 __string_eq_right_30) then let __assign_31 = Obj.magic ("$tobject" : string) in (
     tempResult := __assign_31;
     __assign_31
+  ) else let __assign_32 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_32;
+    __assign_32
   ));
   !tempResult
 )

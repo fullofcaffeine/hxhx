@@ -208,15 +208,19 @@ let isErased = fun self (projection : TypedBackendFunctionProjection.t) (input :
 let render = fun self (input : Obj.t) -> (try let _gthis = Obj.magic self in (
   ignore (if (Obj.magic self : t).methodCount = 0 || (Obj.obj (HxAnon.get input "lookup") : _ -> _) == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get input "names") == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "expression"))) in match _g with
-    | HxExpr.EIdent _p0 -> ignore (let _g2 = (_p0 : string) in let name = (_g2 : string) in if Backend_ocaml_Stage3OcamlLocalNames.findType (Obj.magic (Obj.obj (HxAnon.get input "names"))) (name : string) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ())
+    | HxExpr.EIdent (_p0, _p1) -> ignore (let _g1 = (_p0 : string) in (
+      ignore _p1;
+      let name = (_g1 : string) in if Backend_ocaml_Stage3OcamlLocalNames.findType (Obj.magic (Obj.obj (HxAnon.get input "names"))) (name : string) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()
+    ))
     | HxExpr.EField (_p0, _p1) -> ignore ((
       ignore _p0;
       ignore _p1;
       ()
     ))
-    | HxExpr.ECall (_p0, _p1) -> ignore ((
+    | HxExpr.ECall (_p0, _p1, _p2) -> ignore ((
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let selectedStatic = TypedExactStaticCallSource.decode (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "expression")))) in let selectedInstance = TypedExactCallSource.decodeInstance (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "expression")))) in let tempMaybeMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
         ignore (if selectedStatic != Obj.magic (HxRuntime.hx_null) then let __assign_74 = Obj.magic (Obj.obj (HxAnon.get selectedStatic "declaration") : string) in (
           tempMaybeMaybeString := __assign_74;
@@ -312,17 +316,17 @@ let render = fun self (input : Obj.t) -> (try let _gthis = Obj.magic self in (
                         | HxExpr.ESourceFor (_, _, _, _) -> 2
                         | HxExpr.ELoweredControl (_, _, _, _) -> 3
                         | HxExpr.ENull -> 4
-                        | HxExpr.EBool _ -> 5
-                        | HxExpr.EString (_, _) -> 6
-                        | HxExpr.EInt _ -> 7
-                        | HxExpr.EFloat _ -> 8
+                        | HxExpr.EBool (_, _) -> 5
+                        | HxExpr.EString (_, _, _) -> 6
+                        | HxExpr.EInt (_, _) -> 7
+                        | HxExpr.EFloat (_, _) -> 8
                         | HxExpr.EEnumValue _ -> 9
                         | HxExpr.EThis -> 10
                         | HxExpr.ESuper -> 11
-                        | HxExpr.EIdent _ -> 12
+                        | HxExpr.EIdent (_, _) -> 12
                         | HxExpr.EField (_, _) -> 13
                         | HxExpr.ENullSafeField (_, _) -> 14
-                        | HxExpr.ECall (_, _) -> 15
+                        | HxExpr.ECall (_, _, _) -> 15
                         | HxExpr.EMacroExpr (_, _) -> 16
                         | HxExpr.EMacroType _ -> 17
                         | HxExpr.ELambda (_, _, _) -> 18
@@ -337,7 +341,7 @@ let render = fun self (input : Obj.t) -> (try let _gthis = Obj.magic self in (
                         | HxExpr.EThrow (_, _) -> 27
                         | HxExpr.EAnon (_, _) -> 28
                         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-                        | HxExpr.EArrayDecl _ -> 30
+                        | HxExpr.EArrayDecl (_, _) -> 30
                         | HxExpr.EArrayAccess (_, _) -> 31
                         | HxExpr.ERange (_, _) -> 32
                         | HxExpr.ECast (_, _) -> 33
@@ -454,17 +458,17 @@ let render = fun self (input : Obj.t) -> (try let _gthis = Obj.magic self in (
               | HxExpr.ESourceFor (_, _, _, _) -> 2
               | HxExpr.ELoweredControl (_, _, _, _) -> 3
               | HxExpr.ENull -> 4
-              | HxExpr.EBool _ -> 5
-              | HxExpr.EString (_, _) -> 6
-              | HxExpr.EInt _ -> 7
-              | HxExpr.EFloat _ -> 8
+              | HxExpr.EBool (_, _) -> 5
+              | HxExpr.EString (_, _, _) -> 6
+              | HxExpr.EInt (_, _) -> 7
+              | HxExpr.EFloat (_, _) -> 8
               | HxExpr.EEnumValue _ -> 9
               | HxExpr.EThis -> 10
               | HxExpr.ESuper -> 11
-              | HxExpr.EIdent _ -> 12
+              | HxExpr.EIdent (_, _) -> 12
               | HxExpr.EField (_, _) -> 13
               | HxExpr.ENullSafeField (_, _) -> 14
-              | HxExpr.ECall (_, _) -> 15
+              | HxExpr.ECall (_, _, _) -> 15
               | HxExpr.EMacroExpr (_, _) -> 16
               | HxExpr.EMacroType _ -> 17
               | HxExpr.ELambda (_, _, _) -> 18
@@ -479,7 +483,7 @@ let render = fun self (input : Obj.t) -> (try let _gthis = Obj.magic self in (
               | HxExpr.EThrow (_, _) -> 27
               | HxExpr.EAnon (_, _) -> 28
               | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-              | HxExpr.EArrayDecl _ -> 30
+              | HxExpr.EArrayDecl (_, _) -> 30
               | HxExpr.EArrayAccess (_, _) -> 31
               | HxExpr.ERange (_, _) -> 32
               | HxExpr.ECast (_, _) -> 33

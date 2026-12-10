@@ -16,17 +16,17 @@ let bindingKeyword = fun projectedName value catalog -> (try (
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
-      | HxExpr.EBool _ -> 5
-      | HxExpr.EString (_, _) -> 6
-      | HxExpr.EInt _ -> 7
-      | HxExpr.EFloat _ -> 8
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
       | HxExpr.EEnumValue _ -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
-      | HxExpr.EIdent _ -> 12
+      | HxExpr.EIdent (_, _) -> 12
       | HxExpr.EField (_, _) -> 13
       | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _) -> 15
+      | HxExpr.ECall (_, _, _) -> 15
       | HxExpr.EMacroExpr (_, _) -> 16
       | HxExpr.EMacroType _ -> 17
       | HxExpr.ELambda (_, _, _) -> 18
@@ -41,7 +41,7 @@ let bindingKeyword = fun projectedName value catalog -> (try (
       | HxExpr.EThrow (_, _) -> 27
       | HxExpr.EAnon (_, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl _ -> 30
+      | HxExpr.EArrayDecl (_, _) -> 30
       | HxExpr.EArrayAccess (_, _) -> 31
       | HxExpr.ERange (_, _) -> 32
       | HxExpr.ECast (_, _) -> 33
@@ -95,17 +95,17 @@ let bindingKeyword = fun projectedName value catalog -> (try (
         | HxExpr.ESourceFor (_, _, _, _) -> 2
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
-        | HxExpr.EBool _ -> 5
-        | HxExpr.EString (_, _) -> 6
-        | HxExpr.EInt _ -> 7
-        | HxExpr.EFloat _ -> 8
+        | HxExpr.EBool (_, _) -> 5
+        | HxExpr.EString (_, _, _) -> 6
+        | HxExpr.EInt (_, _) -> 7
+        | HxExpr.EFloat (_, _) -> 8
         | HxExpr.EEnumValue _ -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
-        | HxExpr.EIdent _ -> 12
+        | HxExpr.EIdent (_, _) -> 12
         | HxExpr.EField (_, _) -> 13
         | HxExpr.ENullSafeField (_, _) -> 14
-        | HxExpr.ECall (_, _) -> 15
+        | HxExpr.ECall (_, _, _) -> 15
         | HxExpr.EMacroExpr (_, _) -> 16
         | HxExpr.EMacroType _ -> 17
         | HxExpr.ELambda (_, _, _) -> 18
@@ -120,7 +120,7 @@ let bindingKeyword = fun projectedName value catalog -> (try (
         | HxExpr.EThrow (_, _) -> 27
         | HxExpr.EAnon (_, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-        | HxExpr.EArrayDecl _ -> 30
+        | HxExpr.EArrayDecl (_, _) -> 30
         | HxExpr.EArrayAccess (_, _) -> 31
         | HxExpr.ERange (_, _) -> 32
         | HxExpr.ECast (_, _) -> 33
@@ -166,17 +166,17 @@ let bindingKeyword = fun projectedName value catalog -> (try (
             | HxExpr.ESourceFor (_, _, _, _) -> 2
             | HxExpr.ELoweredControl (_, _, _, _) -> 3
             | HxExpr.ENull -> 4
-            | HxExpr.EBool _ -> 5
-            | HxExpr.EString (_, _) -> 6
-            | HxExpr.EInt _ -> 7
-            | HxExpr.EFloat _ -> 8
+            | HxExpr.EBool (_, _) -> 5
+            | HxExpr.EString (_, _, _) -> 6
+            | HxExpr.EInt (_, _) -> 7
+            | HxExpr.EFloat (_, _) -> 8
             | HxExpr.EEnumValue _ -> 9
             | HxExpr.EThis -> 10
             | HxExpr.ESuper -> 11
-            | HxExpr.EIdent _ -> 12
+            | HxExpr.EIdent (_, _) -> 12
             | HxExpr.EField (_, _) -> 13
             | HxExpr.ENullSafeField (_, _) -> 14
-            | HxExpr.ECall (_, _) -> 15
+            | HxExpr.ECall (_, _, _) -> 15
             | HxExpr.EMacroExpr (_, _) -> 16
             | HxExpr.EMacroType _ -> 17
             | HxExpr.ELambda (_, _, _) -> 18
@@ -191,7 +191,7 @@ let bindingKeyword = fun projectedName value catalog -> (try (
             | HxExpr.EThrow (_, _) -> 27
             | HxExpr.EAnon (_, _) -> 28
             | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-            | HxExpr.EArrayDecl _ -> 30
+            | HxExpr.EArrayDecl (_, _) -> 30
             | HxExpr.EArrayAccess (_, _) -> 31
             | HxExpr.ERange (_, _) -> 32
             | HxExpr.ECast (_, _) -> 33
@@ -209,18 +209,23 @@ let bindingKeyword = fun projectedName value catalog -> (try (
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
             | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then ignore (let _g = (match expression with
-            | HxExpr.EIdent __enum_param_26 -> __enum_param_26
-            | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g : string) in if let __string_eq_left_27 = name in let __string_eq_right_28 = projectedName in HxString.equals __string_eq_left_27 __string_eq_right_28 then ignore (let __assign_29 = true in (
-            selfRead := __assign_29;
-            __assign_29
-          )) else ignore ()) else ignore ())));
-          let tempResult = ref (HxString.hx_null_string : string) in (
-            ignore (if !selfRead then let __assign_30 = "let rec " in (
-              tempResult := __assign_30;
+            | HxExpr.EIdent (__enum_param_26, _) -> __enum_param_26
+            | _ -> failwith "Unexpected enum parameter" : string) in (
+            ignore (match expression with
+              | HxExpr.EIdent (_, __enum_param_27) -> __enum_param_27
+              | _ -> failwith "Unexpected enum parameter");
+            let name = (_g : string) in if let __string_eq_left_28 = name in let __string_eq_right_29 = projectedName in HxString.equals __string_eq_left_28 __string_eq_right_29 then ignore (let __assign_30 = true in (
+              selfRead := __assign_30;
               __assign_30
-            ) else let __assign_31 = "let " in (
+            )) else ignore ()
+          )) else ignore ())));
+          let tempResult = ref (HxString.hx_null_string : string) in (
+            ignore (if !selfRead then let __assign_31 = "let rec " in (
               tempResult := __assign_31;
               __assign_31
+            ) else let __assign_32 = "let " in (
+              tempResult := __assign_32;
+              __assign_32
             ));
             !tempResult
           )
@@ -229,4 +234,4 @@ let bindingKeyword = fun projectedName value catalog -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_32 -> (Obj.obj __ret_32 : string) : string)
+  | HxRuntime.Hx_return __ret_33 -> (Obj.obj __ret_33 : string) : string)

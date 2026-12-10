@@ -28,3 +28,4 @@ module ProjectMacroPluginProcess = Hxhx_macro_ProjectMacroPluginProcess
 module ProjectMacroPluginWorker = Hxhx_macro_ProjectMacroPluginWorker
 module ProjectMacroPluginWorkerClient = Hxhx_macro_ProjectMacroPluginWorkerClient
 module ProjectMacroPluginWorkerProtocol = Hxhx_macro_ProjectMacroPluginWorkerProtocol
+module StdlibExprMacros = Hxhx_macro_StdlibExprMacros
