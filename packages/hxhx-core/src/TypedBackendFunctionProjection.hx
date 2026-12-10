@@ -13,6 +13,7 @@ class TypedBackendFunctionProjection {
 	final source:TypedFunction;
 	final lowered:TypedFunction;
 	var captureCatalog:Null<TypedBackendCaptureCatalog> = null;
+	var emitSessionVerified:Bool = false;
 	final stableIdentity:String;
 	final bodyRevision:String;
 	final declaration:HxFunctionDecl;
@@ -196,21 +197,72 @@ class TypedBackendFunctionProjection {
 	public function getDeclaration():HxFunctionDecl
 		return declaration;
 
+	/**
+		Run one read-only emission pass over this function projection with entry
+		and exit freshness validation.
+
+		Why
+		- Re-hashing and re-walking a large function body (such as
+		  `haxe.macro.Printer.printExpr` or `printTypeDefinition`) on every
+		  per-expression lookup makes emission quadratic in function size.
+		- Validating `requireCaptureCatalog()` on entry and again on exit proves
+		  that neither the typed body nor the projected `HxFunctionDecl` was
+		  mutated during emission, while keeping every lookup's exact object-identity
+		  check intact. Direct callers outside `emitVerified` still run the full
+		  check on every call.
+	**/
+	@:allow(EmitterStage)
+	function emitVerified<T>(run:Void->T):T {
+		final catalog = requireCaptureCatalog();
+		final previous = emitSessionVerified;
+		function restore():Void {
+			emitSessionVerified = previous;
+			catalog.setSessionVerified(previous);
+		}
+		emitSessionVerified = true;
+		catalog.setSessionVerified(true);
+		var result:T;
+		try {
+			result = run();
+		} catch (error:haxe.io.Error) {
+			restore();
+			throw error;
+		} catch (error:String) {
+			restore();
+			throw error;
+		} catch (error:haxe.Exception) {
+			restore();
+			throw error;
+		}
+		restore();
+		if (!previous)
+			requireCaptureCatalog();
+		return result;
+	}
+
+	/** Verify an expression already matched in one of this projection's own catalogs. */
+	function verifyKnownExpression(expression:HxExpr):Void {
+		if (!emitSessionVerified)
+			requireExpression(expression);
+	}
+
 	/** A case must belong to this current executable body before its declaration can guide emission. */
 	public function findNamedPattern(pattern:HxSwitchPattern):Null<TypedNamedPattern> {
 		for (entry in namedPatterns)
 			if (entry.pattern == pattern) {
-				requireCaptureCatalog().assertCurrent();
-				entry.assertCurrent(stableIdentity, bodyRevision);
-				var present = false;
-				function visit(candidate:HxSwitchPattern):Void {
-					if (candidate == pattern)
-						present = true;
+				if (!emitSessionVerified) {
+					requireCaptureCatalog();
+					entry.assertCurrent(stableIdentity, bodyRevision);
+					var present = false;
+					function visit(candidate:HxSwitchPattern):Void {
+						if (candidate == pattern)
+							present = true;
+					}
+					TypedBackendSourceWalk.functionDeclaration(declaration, expression -> TypedBackendNamedPattern.inExpression(expression, visit),
+						statement -> TypedBackendNamedPattern.inStatement(statement, visit));
+					if (!present)
+						throw "named pattern is absent from its executable function";
 				}
-				TypedBackendSourceWalk.functionDeclaration(declaration, expression -> TypedBackendNamedPattern.inExpression(expression, visit),
-					statement -> TypedBackendNamedPattern.inStatement(statement, visit));
-				if (!present)
-					throw "named pattern is absent from its executable function";
 				return entry.selection;
 			}
 		return null;
@@ -218,7 +270,7 @@ class TypedBackendFunctionProjection {
 
 	/** Require an original expression after validating this projection against its current typed owner. */
 	public function requireExpression(expression:HxExpr):Void {
-		requireCaptureCatalog().assertCurrent();
+		requireCaptureCatalog();
 		var present = false;
 		TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
 			if (value == expression)
@@ -245,7 +297,7 @@ class TypedBackendFunctionProjection {
 
 	/** Return only the original conditional entry operands of this exact projection. */
 	public function getDefaults():Array<TypedBackendFunctionDefault> {
-		requireCaptureCatalog().assertCurrent();
+		requireCaptureCatalog();
 		for (value in defaults)
 			switch HxFunctionArg.getDefaultValue(HxFunctionDecl.getArgs(declaration)[value.slot]) {
 				case Default(expression) if (expression == value.expression):
@@ -378,17 +430,19 @@ class TypedBackendFunctionProjection {
 	public function findInstanceCall(expression:HxExpr):Null<TypedBackendInstanceCallOccurrence> {
 		for (entry in instanceCalls)
 			if (entry.getExpression() == expression) {
-				source.assertParsedBodyCurrent();
-				if (CompilerTypedTreeRevision.functionBody(source) != bodyRevision)
-					throw "instance call owner changed after projection";
-				var present = false;
-				TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
-					if (value == expression)
-						present = true;
-				}, _ -> {});
-				if (!present)
-					throw "instance call is absent from the current projection";
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				if (!emitSessionVerified) {
+					source.assertParsedBodyCurrent();
+					if (CompilerTypedTreeRevision.functionBody(source) != bodyRevision)
+						throw "instance call owner changed after projection";
+					var present = false;
+					TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
+						if (value == expression)
+							present = true;
+					}, _ -> {});
+					if (!present)
+						throw "instance call is absent from the current projection";
+					entry.assertCurrent(stableIdentity, bodyRevision);
+				}
 				return entry;
 			}
 		return null;
@@ -410,17 +464,19 @@ class TypedBackendFunctionProjection {
 	public function findLambda(expression:HxExpr):Null<TypedBackendLambdaOccurrence> {
 		for (entry in lambdas)
 			if (entry.expression == expression) {
-				source.assertParsedBodyCurrent();
-				if (CompilerTypedTreeRevision.functionBody(source) != bodyRevision)
-					throw "lambda owner changed after projection";
-				entry.assertCurrent(stableIdentity, bodyRevision);
-				var present = false;
-				TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
-					if (value == expression)
-						present = true;
-				}, _ -> {});
-				if (!present)
-					throw "lambda is absent from its function projection";
+				if (!emitSessionVerified) {
+					source.assertParsedBodyCurrent();
+					if (CompilerTypedTreeRevision.functionBody(source) != bodyRevision)
+						throw "lambda owner changed after projection";
+					entry.assertCurrent(stableIdentity, bodyRevision);
+					var present = false;
+					TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
+						if (value == expression)
+							present = true;
+					}, _ -> {});
+					if (!present)
+						throw "lambda is absent from its function projection";
+				}
 				return entry;
 			}
 		return null;
@@ -430,17 +486,19 @@ class TypedBackendFunctionProjection {
 	public function findCallArgument(expression:HxExpr):Null<TypedBackendCallArgument> {
 		for (entry in callArguments)
 			if (entry.expression == expression) {
-				source.assertParsedBodyCurrent();
-				if (CompilerTypedTreeRevision.functionBody(source) != bodyRevision)
-					throw "call argument owner changed after projection";
-				entry.assertCurrent(stableIdentity, bodyRevision);
-				var present = false;
-				TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
-					if (value == expression)
-						present = true;
-				}, _ -> {});
-				if (!present)
-					throw "call argument is absent from its function projection";
+				if (!emitSessionVerified) {
+					source.assertParsedBodyCurrent();
+					if (CompilerTypedTreeRevision.functionBody(source) != bodyRevision)
+						throw "call argument owner changed after projection";
+					entry.assertCurrent(stableIdentity, bodyRevision);
+					var present = false;
+					TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
+						if (value == expression)
+							present = true;
+					}, _ -> {});
+					if (!present)
+						throw "call argument is absent from its function projection";
+				}
 				return entry;
 			}
 		return null;
@@ -450,15 +508,17 @@ class TypedBackendFunctionProjection {
 	public function findObjectAccess(expression:HxExpr):Null<TypedBackendObjectAccess> {
 		for (entry in objectAccesses)
 			if (entry.expression == expression) {
-				requireCaptureCatalog().assertCurrent();
-				entry.assertCurrent(stableIdentity, bodyRevision);
-				var present = false;
-				TypedBackendSourceWalk.functionDeclaration(declaration, node -> {
-					if (node == expression)
-						present = true;
-				}, _ -> {});
-				if (!present)
-					throw "object access is absent from its function projection";
+				if (!emitSessionVerified) {
+					requireCaptureCatalog();
+					entry.assertCurrent(stableIdentity, bodyRevision);
+					var present = false;
+					TypedBackendSourceWalk.functionDeclaration(declaration, node -> {
+						if (node == expression)
+							present = true;
+					}, _ -> {});
+					if (!present)
+						throw "object access is absent from its function projection";
+				}
 				return entry;
 			}
 		return null;
@@ -468,8 +528,9 @@ class TypedBackendFunctionProjection {
 	public function findArrayAccess(expression:HxExpr):Null<TypedBackendArrayAccess> {
 		for (entry in arrayAccesses)
 			if (entry.expression == expression) {
-				requireExpression(expression);
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				verifyKnownExpression(expression);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		return null;
@@ -479,8 +540,9 @@ class TypedBackendFunctionProjection {
 	public function findCondition(expression:HxExpr):Null<TypedBackendCondition> {
 		for (entry in conditions)
 			if (entry.expression == expression) {
-				requireExpression(expression);
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				verifyKnownExpression(expression);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		return null;
@@ -490,8 +552,9 @@ class TypedBackendFunctionProjection {
 	public function findBitwise(expression:HxExpr):Null<TypedBackendBitwiseOccurrence> {
 		for (entry in bitwiseOperations)
 			if (entry.expression == expression) {
-				requireExpression(expression);
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				verifyKnownExpression(expression);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		return null;
@@ -505,7 +568,7 @@ class TypedBackendFunctionProjection {
 				// The emitter asks for the same operator many times while it classifies
 				// nested operands. The projected body cannot change, so walking it once
 				// per entry proves membership; later lookups reuse that proof.
-				if (!verifiedArithmetic[index]) {
+				if (!emitSessionVerified && !verifiedArithmetic[index]) {
 					requireExpression(expression);
 					entry.assertCurrent(stableIdentity, bodyRevision);
 					verifiedArithmetic[index] = true;
@@ -520,8 +583,9 @@ class TypedBackendFunctionProjection {
 	public function findTrace(expression:HxExpr):Null<TypedBackendTraceOccurrence> {
 		for (entry in traces)
 			if (entry.expression == expression) {
-				requireExpression(expression);
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				verifyKnownExpression(expression);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		return null;
@@ -539,7 +603,7 @@ class TypedBackendFunctionProjection {
 			if (type != null) {
 				// The emitter asks for every operand of long chains. The projected
 				// body cannot change, so one membership walk per entry suffices.
-				if (!verifiedStringConcats[index]) {
+				if (!emitSessionVerified && !verifiedStringConcats[index]) {
 					requireExpression(entry.expression);
 					entry.assertCurrent(stableIdentity, bodyRevision);
 					verifiedStringConcats[index] = true;
@@ -566,8 +630,9 @@ class TypedBackendFunctionProjection {
 	public function findEquality(expression:HxExpr):Null<TypedBackendEqualityOccurrence> {
 		for (entry in equalities)
 			if (entry.expression == expression) {
-				requireExpression(expression);
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				verifyKnownExpression(expression);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		return null;
@@ -575,17 +640,20 @@ class TypedBackendFunctionProjection {
 
 	/** Return facts only for the original field object still present in this body. */
 	public function findField(expression:HxExpr):Null<TypedBackendFieldOccurrence> {
-		source.assertParsedBodyCurrent();
+		if (!emitSessionVerified)
+			source.assertParsedBodyCurrent();
 		for (entry in fields)
 			if (entry.getExpression() == expression) {
-				entry.assertCurrent(stableIdentity, bodyRevision);
-				var found = false;
-				TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
-					if (value == expression)
-						found = true;
-				}, _ -> {});
-				if (!found)
-					throw "field occurrence is absent from the current function projection";
+				if (!emitSessionVerified) {
+					entry.assertCurrent(stableIdentity, bodyRevision);
+					var found = false;
+					TypedBackendSourceWalk.functionDeclaration(declaration, value -> {
+						if (value == expression)
+							found = true;
+					}, _ -> {});
+					if (!found)
+						throw "field occurrence is absent from the current function projection";
+				}
 				return entry;
 			}
 		return null;
@@ -593,11 +661,13 @@ class TypedBackendFunctionProjection {
 
 	/** Method facts belong to this exact executable object, not an equal-looking copied field read. */
 	public function findMethodUse(expression:HxExpr):Null<TypedBackendMethodOccurrence> {
-		source.assertParsedBodyCurrent();
+		if (!emitSessionVerified)
+			source.assertParsedBodyCurrent();
 		for (entry in methods)
 			if (entry.getExpression() == expression) {
-				requireExpression(expression);
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				verifyKnownExpression(expression);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		return null;
@@ -616,8 +686,9 @@ class TypedBackendFunctionProjection {
 	function findConversion(expression:HxExpr):Null<TypedBackendCastOccurrence> {
 		for (entry in casts)
 			if (entry.getExpression() == expression) {
-				requireExpression(expression);
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				verifyKnownExpression(expression);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		return null;
@@ -625,10 +696,12 @@ class TypedBackendFunctionProjection {
 
 	/** Consumers first verify lexical occurrence ownership, then request the retained type. */
 	public function requireAggregate(expression:HxExpr):TypedBackendAggregateOccurrence {
-		requireCaptureCatalog().assertCurrent();
+		if (!emitSessionVerified)
+			requireCaptureCatalog();
 		for (entry in aggregates)
 			if (entry.getExpression() == expression) {
-				entry.assertCurrent(stableIdentity, bodyRevision);
+				if (!emitSessionVerified)
+					entry.assertCurrent(stableIdentity, bodyRevision);
 				return entry;
 			}
 		throw "aggregate is not an exact occurrence in this function projection";
@@ -686,7 +759,7 @@ class TypedBackendFunctionProjection {
 
 	/** Ordinary statement returns belong to this typed method, never to a generated closure. */
 	public function requireRootControlIdentity():String {
-		requireCaptureCatalog().assertCurrent();
+		requireCaptureCatalog();
 		final environment = lowered.getEnvironment();
 		final target = environment == null ? null : environment.getRootControlTarget();
 		if (target == null)
@@ -696,21 +769,25 @@ class TypedBackendFunctionProjection {
 
 	/** A target may use only control facts retained for this exact current statement. */
 	public function requireStatementControl(statement:HxStmt):TypedBackendStatementControl {
-		requireCaptureCatalog().assertCurrent();
-		var present = false;
-		function visit(candidate:HxStmt):Void {
-			if (candidate == statement)
-				present = true;
-			TypedBackendSourceWalk.statementChildren(candidate, _ -> {}, visit);
+		if (!emitSessionVerified) {
+			requireCaptureCatalog();
+			var present = false;
+			function visit(candidate:HxStmt):Void {
+				if (candidate == statement)
+					present = true;
+				TypedBackendSourceWalk.statementChildren(candidate, _ -> {}, visit);
+			}
+			for (candidate in getBody())
+				visit(candidate);
+			if (!present)
+				throw "statement control is absent from this exact function projection";
 		}
-		for (candidate in getBody())
-			visit(candidate);
-		if (present)
-			for (entry in statementControls)
-				if (entry.statement == statement) {
+		for (entry in statementControls)
+			if (entry.statement == statement) {
+				if (!emitSessionVerified)
 					entry.assertCurrent(stableIdentity, bodyRevision);
-					return entry;
-				}
+				return entry;
+			}
 		throw "statement control is absent from this exact function projection";
 	}
 

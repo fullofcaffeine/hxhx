@@ -18,11 +18,16 @@ package backend.ocaml;
 	- The payload holds the returned value itself, so reading it back keeps the
 	  value's identity and representation. Abstracts, Float and nullable scalars
 	  are not references here: their storage differs from their declared type.
+	- `haxe.macro.Expr.Position` is an opaque `@:coreType` abstract under
+	  `-D macro` whose runtime representation is an `HxAnon` `{file, min, max}`
+	  pointer (`Obj.t`), so it is accepted as an `Obj.t` reference carrier.
  */
 function select(type:TyType, classes:Null<Stage3OcamlClassStorage>, renderType:TyType->String):Null<String> {
 	if (type == null || type.hasUnknownComponent() || type.isNullable())
 		return null;
 	final revealed = TyAliasExpansion.reveal(type);
+	if (isOpaqueCoreReference(revealed))
+		return "Obj.t";
 	final identity = revealed.getNominalIdentity();
 	final isArray = identity != null && identity.getCanonicalName() == "Array";
 	if (!isArray && (classes == null || !classes.usesIdentity(revealed)))
@@ -30,6 +35,19 @@ function select(type:TyType, classes:Null<Stage3OcamlClassStorage>, renderType:T
 	if (revealed.isFunction())
 		return functionCarrier(revealed, renderType);
 	return renderType(revealed);
+}
+
+/**
+	True when `type` is an opaque `@:coreType` reference that Stage3 carries as
+	a heap pointer / `Obj.t` (specifically `haxe.macro.Expr.Position` with zero
+	type arguments, matching `Stage3OcamlEnumPlan` and `Stage3OcamlEnumFunctions`).
+ */
+function isOpaqueCoreReference(type:Null<TyType>):Bool {
+	if (type == null || type.hasUnknownComponent())
+		return false;
+	final revealed = TyAliasExpansion.reveal(type);
+	final identity = revealed.getNominalIdentity();
+	return identity != null && identity.getCanonicalName() == "haxe.macro.Expr.Position" && revealed.getTypeArguments().length == 0;
 }
 
 /**

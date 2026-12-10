@@ -112,8 +112,20 @@ class Stage3OcamlClassStorage {
 	public function exceptionModule():Null<String>
 		return modules.get("haxe.Exception");
 
-	/** Follow abstracts to the type that holds their values at run time. */
-	function backingType(type:TyType):TyType {
+	/** The nominal kind recorded for a declaration in this request, or null when unknown. */
+	public function nominalKind(identity:String):Null<TypedBackendClassSemanticFacts.TypedBackendNominalKind>
+		return nominalKinds.get(identity);
+
+	/** Whether this request emits `identity` as a generated class or interface (excluding externs and runtime modules). */
+	public function hasGeneratedNominal(identity:String):Bool
+		return nominals.exists(identity);
+
+	/** Whether this request emits `identity` as a concrete generated class (excluding interfaces, externs, and runtime modules). */
+	public function hasGeneratedClass(identity:String):Bool
+		return owners.exists(identity);
+
+	/** Follow non-enum abstracts to the type that holds their values at run time. */
+	public function backingType(type:TyType):TyType {
 		final seen:Map<String, Bool> = [];
 		var current = type;
 		while (true) {
@@ -451,11 +463,14 @@ class Stage3OcamlClassStorage {
 		return "(" + result + ")";
 	}
 
-	/** Class values compare by identity; primitive and target-owned values keep their own rules. */
+	/** Class values, opaque core references, anonymous structures, and functions compare by physical identity. */
 	public function usesIdentity(type:TyType):Bool {
 		final value = TyAliasExpansion.revealNonNullable(type);
 		final identity = value.getNominalIdentity();
-		return value.isAnonymous() || value.isFunction() || (identity != null && owners.exists(identity.getCanonicalName()));
+		return value.isAnonymous()
+			|| value.isFunction()
+			|| Stage3OcamlReferenceCarrier.isOpaqueCoreReference(value)
+			|| (identity != null && owners.exists(identity.getCanonicalName()));
 	}
 
 	/** Read the selected declaration once, retaining the occurrence's applied result type. */

@@ -45,6 +45,7 @@ class TypedBackendCaptureCatalog {
 	final callableTypes:StringMap<TyType> = new StringMap();
 	final ascriptions:Array<ProjectedCallableAscription> = [];
 	final callableExpressions:Array<ProjectedCallableExpression> = [];
+	var sessionVerified:Bool = false;
 
 	public function new(owner:TypedCaptureProjectionOwner, locals:TypedBackendLocalCatalog) {
 		this.owner = owner;
@@ -188,8 +189,21 @@ class TypedBackendCaptureCatalog {
 			throw "capture catalog belongs to another function or source revision";
 	}
 
+	/**
+		Scoped emission-session marker owned exclusively by `TypedBackendFunctionProjection.emitVerified`.
+		The projection validates `assertCurrent()` once on entry and once again on exit so an
+		unmutated read-only function emission runs in O(N) instead of re-hashing the whole function
+		body on every expression lookup.
+	**/
+	@:allow(TypedBackendFunctionProjection)
+	function setSessionVerified(active:Bool):Void {
+		sessionVerified = active;
+	}
+
 	/** Mutation of either semantic input or the published body invalidates this catalog. */
 	public function assertCurrent():Void {
+		if (sessionVerified)
+			return;
 		switch owner {
 			case FunctionBody(source, lowered, _):
 				source.assertParsedBodyCurrent();

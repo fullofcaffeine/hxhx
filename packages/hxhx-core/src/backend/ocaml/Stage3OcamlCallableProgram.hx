@@ -26,10 +26,10 @@ class Stage3OcamlCallableProgram {
 	public final externs:Stage3OcamlExternBindings;
 	public final generics:Stage3OcamlGenericMethods;
 
-	public function new(modules:Array<TypedModule>) {
+	public function new(modules:Array<TypedModule>, ?enums:Stage3OcamlEnums, ?classes:Stage3OcamlClassStorage) {
 		this.modules = modules.copy();
 		externs = new Stage3OcamlExternBindings(modules);
-		generics = new Stage3OcamlGenericMethods(modules);
+		generics = new Stage3OcamlGenericMethods(modules, enums, classes);
 		revision = currentRevision();
 		registry = new OcamlRepresentationRegistry();
 		registry.beginProgram(revision);

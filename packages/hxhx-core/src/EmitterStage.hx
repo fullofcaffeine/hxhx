@@ -5397,6 +5397,23 @@ class EmitterStage {
 						names: currentFunctionLocalOcamlNames
 					});
 				if (equality != null
+					&& currentCallables != null
+					&& currentTypedInitializer == null
+					&& currentTypedFunction != null
+					&& (currentCallables.generics.isErased(currentTypedFunction, equality.leftType)
+						|| currentCallables.generics.isErased(currentTypedFunction, equality.rightType))) {
+					final left = exprToOcaml(a, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee);
+					final right = exprToOcaml(b, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee);
+					return currentCallables.generics.renderEquality({
+						facts: equality,
+						left: left,
+						right: right,
+						leftStable: stage3OperandIsStable(a),
+						rightStable: stage3OperandIsStable(b),
+						names: currentFunctionLocalOcamlNames
+					});
+				}
+				if (equality != null
 					&& currentClassStorage != null
 					&& (currentClassStorage.usesIdentity(equality.leftType) || currentClassStorage.usesIdentity(equality.rightType))) {
 					final left = exprToOcaml(a, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee);
@@ -5444,6 +5461,17 @@ class EmitterStage {
 						&& recordedArithmetic.resultType.getSemanticKey() == "primitive:Float")
 						return "HxDynamic.floatValue (" + dynamicBinary + ")";
 					return dynamicBinary;
+				}
+				if (op == "+"
+					&& (sides != null ? sides.concatenates : stage3IsStringExpr(a, tyByIdentRaw) || stage3IsStringExpr(b, tyByIdentRaw))) {
+					// Emit string concatenation before eager `la`/`rb` rendering; otherwise
+					// `exprToOcamlForConcatStage3` renders both sides a second time, making
+					// N-term `+` chains (such as `haxe.macro.Printer.printTypeDefinition`) O(2^N).
+					return backend.ocaml.Stage3OcamlOrderedOperands.concat(exprToOcamlForConcatStage3(a, arityByIdent, tyByIdent, staticImportByIdent,
+						currentPackagePath, moduleNameByPkgAndClass, callSigByCallee),
+						exprToOcamlForConcatStage3(b, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass,
+							callSigByCallee),
+						stage3OperandIsStable(a), stage3OperandIsStable(b), currentFunctionLocalOcamlNames);
 				}
 				// Stage 3 expansion: support a small set of binary ops so `if` conditions can
 				// become meaningful (avoid the earlier "everything is true" collapse).
@@ -5682,13 +5710,6 @@ class EmitterStage {
 							case _:
 								"(Obj.magic 0)";
 						}
-					case "+" if (sides != null ? sides.concatenates : stage3IsStringExpr(a, tyByIdentRaw)
-						|| stage3IsStringExpr(b, tyByIdentRaw)):
-						backend.ocaml.Stage3OcamlOrderedOperands.concat(exprToOcamlForConcatStage3(a, arityByIdent, tyByIdent, staticImportByIdent,
-							currentPackagePath, moduleNameByPkgAndClass, callSigByCallee),
-							exprToOcamlForConcatStage3(b, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass,
-								callSigByCallee),
-							stage3OperandIsStable(a), stage3OperandIsStable(b), currentFunctionLocalOcamlNames);
 					case "/":
 						if (stage3IsInt64Expr(a, tyByIdentRaw) || stage3IsInt64Expr(b, tyByIdentRaw)) {
 							int64DivModField("quotient");
@@ -5990,11 +6011,16 @@ class EmitterStage {
 				final value = exprToOcaml(expr, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee);
 				final occurrence = currentTypedInitializer != null ? currentTypedInitializer.findCast(e) : currentTypedFunction == null ? null : currentTypedFunction.findCast(e);
 				// A selected operand conversion already produced the annotation's
-				// destination. Keep its existing native view without wrapping it twice.
-				if (occurrence != null
-					&& occurrence.isAnnotation()
-					&& occurrence.getSourceType().getSemanticKey() == occurrence.getTargetType().getSemanticKey())
-					return value;
+				// destination. Keep its existing native view without wrapping it twice,
+				// but still convert nullable-primitive / Int->Float check-type annotations
+				// such as `(0.0 : Null<Float>)` or `(2 : Null<Int>)` into their OCaml carrier.
+				if (occurrence != null && occurrence.isAnnotation()) {
+					if (occurrence.getSourceType().getSemanticKey() == occurrence.getTargetType().getSemanticKey())
+						return value;
+					final adapted = backend.ocaml.Stage3OcamlNullablePrimitive.annotation(occurrence.getSourceType(), occurrence.getTargetType(), value);
+					if (adapted != null)
+						return adapted;
+				}
 				// A hint-free `cast value` names no destination in its syntax; typing
 				// selected one from the surrounding context, as in `(cast value : String)`.
 				final stringCast = occurrence != null
@@ -8126,21 +8152,23 @@ class EmitterStage {
 		- They are returned as generated root units so repeat emits into the same output directory
 		  still compile the shim modules.
 	**/
-	static function emitStage3BootstrapShimsForStage3(outAbs:String):Array<String> {
+	static function emitStage3BootstrapShimsForStage3(outAbs:String, emitLambdaShim:Bool = true):Array<String> {
 		final generatedPaths = new Array<String>();
 
-		generatedPaths.push(writeStage3ShimIfMissing(outAbs, "Lambda",
-			"(* hxhx(stage3) bootstrap shim: Lambda *)\n"
-			+ "let array it =\n"
-			+ "  HxBootArray.of_list (HxBootArray.to_list (Obj.magic it))\n"
-			+ "let list it =\n"
-			+ "  HxBootArray.to_list (Obj.magic it)\n"
-			+ "let fold it f first =\n"
-			+ "  Stdlib.List.fold_left (fun acc x -> f x acc) first (list it)\n"
-			+ "let has _ _ = false\n"
-			+ "let exists _ _ = false\n"
-			+ "let iter _ _ = ()\n"
-			+ "let count _ = 0\n"));
+		if (emitLambdaShim) {
+			generatedPaths.push(writeStage3ShimIfMissing(outAbs, "Lambda",
+				"(* hxhx(stage3) bootstrap shim: Lambda *)\n"
+				+ "let array it =\n"
+				+ "  HxBootArray.of_list (HxBootArray.to_list (Obj.magic it))\n"
+				+ "let list it =\n"
+				+ "  HxBootArray.to_list (Obj.magic it)\n"
+				+ "let fold it f first =\n"
+				+ "  Stdlib.List.fold_left (fun acc x -> f x acc) first (list it)\n"
+				+ "let has _ _ = false\n"
+				+ "let exists _ _ = false\n"
+				+ "let iter _ _ = ()\n"
+				+ "let count _ = 0\n"));
+		}
 
 		generatedPaths.push(writeStage3TemplateShimIfMissing(outAbs, "HxBootArray"));
 		generatedPaths.push(writeStage3TemplateShimIfMissing(outAbs, "HxBootProcess"));
@@ -8806,7 +8834,6 @@ class EmitterStage {
 		}
 
 		final typedModules = backend.ocaml.OcamlFieldUpdateLowering.lowerModules(uniqueTypedModules(typedModulesRaw));
-		currentCallables = new backend.ocaml.Stage3OcamlCallableProgram(typedModules);
 		currentClassStorage = new backend.ocaml.Stage3OcamlClassStorage();
 		EmitterStageDebug.traceStage3Phase("after_typed_modules_unique:" + typedModules.length);
 
@@ -8826,6 +8853,21 @@ class EmitterStage {
 			return ocamlModuleNameFromTypePathParts(parts);
 		}
 
+		// When the typed compilation includes stdlib `Lambda.hx`, emit the real Haxe
+		// module instead of substituting the bring-up placeholder shim.
+		var hasTypedLambda = false;
+		for (tm in typedModules) {
+			final projection = tm.getBackendProjection();
+			final decl = projection.getDeclaration();
+			for (cls in projection.getClasses()) {
+				final outputModule = moduleNameForDecl(decl, moduleTypeNameFor(tm), HxClassDecl.getName(cls.getDeclaration()));
+				if (outputModule == "Lambda" && !HxClassDecl.getIsExtern(cls.getDeclaration()))
+					hasTypedLambda = true;
+			}
+		}
+		if (hasTypedLambda)
+			runtimeModuleNames.remove("Lambda");
+
 		for (tm in typedModules) {
 			final projection = tm.getBackendProjection();
 			final decl = projection.getDeclaration();
@@ -8837,6 +8879,7 @@ class EmitterStage {
 			}
 		}
 		currentEnums.validate();
+		currentCallables = new backend.ocaml.Stage3OcamlCallableProgram(typedModules, currentEnums, currentClassStorage);
 		requireStage3XmlShimSurface(typedModules, moduleNameForDecl, runtimeModuleNames);
 		currentRuntimeTypes = new backend.ocaml.Stage3OcamlRuntimeTypes(typedModules, currentClassStorage);
 
@@ -8852,7 +8895,7 @@ class EmitterStage {
 		copyStage3RuntimeForStage3(outAbs, runtimeSrcDir, runtimePaths);
 		EmitterStageDebug.traceStage3Phase("emitToDir_after_runtime_copy:" + runtimePaths.length);
 		EmitterStageDebug.traceStage3Phase("emitToDir_before_bootstrap_shims");
-		for (shimPath in emitStage3BootstrapShimsForStage3(outAbs))
+		for (shimPath in emitStage3BootstrapShimsForStage3(outAbs, !hasTypedLambda))
 			generatedPaths.push(shimPath);
 		EmitterStageDebug.traceStage3Phase("emitToDir_after_bootstrap_shims:" + generatedPaths.length);
 
@@ -9732,9 +9775,9 @@ class EmitterStage {
 							for (name in allowed.keys())
 								if (tyByIdent.get(name) == null)
 									tyByIdent.set(name, TyType.unknown());
-							final body = callableDirectReturn(parsedFn.getFirstReturnExpr(),
+							final body = tf.emitVerified(() -> callableDirectReturn(parsedFn.getFirstReturnExpr(),
 								returnExprToOcaml(parsedFn.getFirstReturnExpr(), allowed, tf.getReturnType(), arityByName, tyByIdent, staticImportByIdent,
-									HxModuleDecl.getPackagePath(decl), moduleNameByPkgAndClass, callSigByCallee));
+									HxModuleDecl.getPackagePath(decl), moduleNameByPkgAndClass, callSigByCallee)));
 
 							out.push("let " + ocamlValueIdent(nameRaw) + " " + ocamlArgs + " : " + retTy + " = " + body);
 							out.push("");
@@ -9936,46 +9979,50 @@ class EmitterStage {
 								hxhxStage3RunWaitStdioStage3OcamlBody();
 							} else if (durationBody != null) {
 								durationBody;
-							} else if (abstractConstructor != null) {
-								final exc = uniqueReturnExceptionName(nameRaw);
-								exceptions.push("exception " + exc + " of Obj.t");
-								final previousAbstractConstructor = currentAbstractConstructor;
-								currentAbstractConstructor = abstractConstructor;
-								final statements = stmtListToOcaml(HxFunctionDecl.getBody(parsedFn), allowed, exc, eraseBoundary(arityByName), tyByIdent,
-									eraseBoundary(staticImportByIdent), HxModuleDecl.getPackagePath(decl), eraseBoundary(moduleNameByPkgAndClass),
-									eraseBoundary(callSigByCallee), localTypeHints, fnReturnTypesByName, null,
-									[for (argument in args) argument.getProjectedName()]);
-								currentAbstractConstructor = previousAbstractConstructor;
-								abstractConstructor.render(statements, exc);
-							} else {final exc = uniqueReturnExceptionName(nameRaw);
-								exceptions.push("exception " + exc + " of Obj.t");
-								final stmts = HxFunctionDecl.getBody(parsedFn);
-								"((" //
-								+ "try (let _ = "
-								+ stmtListToOcaml(stmts, allowed, exc, eraseBoundary(arityByName), tyByIdent, eraseBoundary(staticImportByIdent),
-									HxModuleDecl.getPackagePath(decl), eraseBoundary(moduleNameByPkgAndClass), eraseBoundary(callSigByCallee), localTypeHints,
-									fnReturnTypesByName, null, [for (argument in args) argument.getProjectedName()])
-								+ " in (Obj.magic 0)) "
-								+ "with "
-								+ exc
-								+ " v -> (Obj.magic v)"
-								+ ") : "
-								+ retTy
-								+ ")";
+							} else {
+								tf.emitVerified(() -> {
+									final rawBody = if (abstractConstructor != null) {
+										final exc = uniqueReturnExceptionName(nameRaw);
+										exceptions.push("exception " + exc + " of Obj.t");
+										final previousAbstractConstructor = currentAbstractConstructor;
+										currentAbstractConstructor = abstractConstructor;
+										final statements = stmtListToOcaml(HxFunctionDecl.getBody(parsedFn), allowed, exc, eraseBoundary(arityByName),
+											tyByIdent, eraseBoundary(staticImportByIdent), HxModuleDecl.getPackagePath(decl),
+											eraseBoundary(moduleNameByPkgAndClass), eraseBoundary(callSigByCallee), localTypeHints, fnReturnTypesByName, null,
+											[for (argument in args) argument.getProjectedName()]);
+										currentAbstractConstructor = previousAbstractConstructor;
+										abstractConstructor.render(statements, exc);
+									} else {final exc = uniqueReturnExceptionName(nameRaw);
+										exceptions.push("exception " + exc + " of Obj.t");
+										final stmts = HxFunctionDecl.getBody(parsedFn);
+										"((" //
+										+ "try (let _ = "
+										+ stmtListToOcaml(stmts, allowed, exc, eraseBoundary(arityByName), tyByIdent, eraseBoundary(staticImportByIdent),
+											HxModuleDecl.getPackagePath(decl), eraseBoundary(moduleNameByPkgAndClass), eraseBoundary(callSigByCallee),
+											localTypeHints, fnReturnTypesByName, null, [for (argument in args) argument.getProjectedName()])
+										+ " in (Obj.magic 0)) "
+										+ "with "
+										+ exc
+										+ " v -> (Obj.magic v)"
+										+ ") : "
+										+ retTy
+										+ ")";
+									};
+									EmitterStageDebug.traceStage3Phase("emit_fn_after_body:" + outputModuleName + ":" + nameRaw);
+									backend.ocaml.Stage3OcamlFunctionDefaults.render({
+										projection: tf,
+										names: currentFunctionLocalOcamlNames,
+										body: rawBody,
+										emit: (expression, actual, expected) -> {
+											final value = stage3IsFloatParamHint(expected.getDisplay()) ? exprToOcamlAsFloatValueStage3(expression,
+												arityByName, tyByIdent, staticImportByIdent, HxModuleDecl.getPackagePath(decl), moduleNameByPkgAndClass,
+												callSigByCallee) : exprToOcaml(expression, arityByName, tyByIdent, staticImportByIdent,
+													HxModuleDecl.getPackagePath(decl), moduleNameByPkgAndClass, callSigByCallee);
+											return expected.isDynamic() ? backend.ocaml.Stage3OcamlObjects.store(actual, value) : value;
+										}
+									});
+								});
 							};
-							EmitterStageDebug.traceStage3Phase("emit_fn_after_body:" + outputModuleName + ":" + nameRaw);
-							body = backend.ocaml.Stage3OcamlFunctionDefaults.render({
-								projection: tf,
-								names: currentFunctionLocalOcamlNames,
-								body: body,
-								emit: (expression, actual, expected) -> {
-									final value = stage3IsFloatParamHint(expected.getDisplay()) ? exprToOcamlAsFloatValueStage3(expression, arityByName,
-										tyByIdent, staticImportByIdent, HxModuleDecl.getPackagePath(decl), moduleNameByPkgAndClass,
-										callSigByCallee) : exprToOcaml(expression, arityByName, tyByIdent, staticImportByIdent,
-											HxModuleDecl.getPackagePath(decl), moduleNameByPkgAndClass, callSigByCallee);
-									return expected.isDynamic() ? backend.ocaml.Stage3OcamlObjects.store(actual, value) : value;
-								}
-							});
 
 							final kw = i == 0 && !includeInitializers ? "let rec" : "and";
 							final emittedName = virtualDispatcher == null ? name : ocamlValueIdent(backend.ocaml.Stage3OcamlVirtualDispatch.directName(nameRaw));

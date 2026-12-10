@@ -365,3 +365,36 @@ function isCarrierParameter(bindingType:TyType):Bool {
 	final key = TyAliasExpansion.reveal(bindingType).getSemanticKey();
 	return key == INT || key == FLOAT;
 }
+
+/**
+	Adapt a typed check-type annotation (`(expr : T)`) when it crosses the
+	nullable `Int`/`Float` or `Int -> Float` carrier boundary.
+
+	Without this conversion, `(0.0 : Null<Float>)` or `(2 : Null<Int>)` leaves an
+	unboxed OCaml `float` or `int` where callers expect the `Obj.t` nullable
+	carrier, and `(2 : Float)` leaves an unboxed `int` where callers expect
+	`float`. Returns `null` when the annotation does not cross a numeric or
+	nullable-primitive carrier boundary.
+ */
+function annotation(source:TyType, target:TyType, value:String):Null<String> {
+	if (source == null || target == null)
+		return null;
+	final targetInner = innerPrimitive(target);
+	if (targetInner != null) {
+		final revealedSource = TyAliasExpansion.reveal(source);
+		final sourceKey = revealedSource.getSemanticKey();
+		if (revealedSource.isNullLiteral()
+			|| revealedSource.isDynamic()
+			|| innerPrimitive(revealedSource) != null
+			|| sourceKey == INT
+			|| sourceKey == FLOAT)
+			return store(source, targetInner, value);
+		return null;
+	}
+	if (Stage3OcamlNumericWidening.convertsToFloat(source, target))
+		return Stage3OcamlNumericWidening.toFloatDestination(source, target, value);
+	final sourceInner = innerPrimitive(source);
+	if (sourceInner == INT && TyAliasExpansion.reveal(target).getSemanticKey() == INT)
+		return load(sourceInner, target, value);
+	return null;
+}
