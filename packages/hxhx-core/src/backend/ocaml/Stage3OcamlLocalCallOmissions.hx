@@ -83,7 +83,7 @@ function acceptsSentinel(parameter:TyFunctionParameter, slots:SentinelSlots):Boo
 	if (Stage3OcamlNullablePrimitive.destinationCarrier(parameter.type, parameter.isOptional) != null)
 		return true;
 	final value = TyAliasExpansion.revealNonNullable(TyAliasExpansion.reveal(parameter.type));
-	if (value.isDynamic() || value.getSemanticKey() == "primitive:String")
+	if (value.isDynamic() || value.getSemanticKey() == "primitive:String" || Stage3OcamlReferenceCarrier.isOpaqueCoreReference(value))
 		return true;
 	if (slots == null)
 		return false;

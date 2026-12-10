@@ -907,11 +907,13 @@ class TyType {
 		}
 		if (a.isNullWrapped()) {
 			final unified = unify(a.unwrapNull(), b);
-			return unified == null ? null : a;
+			return unified == null ? null : (unified.getSemanticKey() == a.unwrapNull().getSemanticKey()
+				|| unified.isDynamic() ? a : nullable(unified));
 		}
 		if (b.isNullWrapped()) {
 			final unified = unify(a, b.unwrapNull());
-			return unified == null ? null : b;
+			return unified == null ? null : (unified.getSemanticKey() == b.unwrapNull().getSemanticKey()
+				|| unified.isDynamic() ? b : nullable(unified));
 		}
 		if (a.isNumeric() && b.isNumeric())
 			return primitive("Float");

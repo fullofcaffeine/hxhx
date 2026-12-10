@@ -121,6 +121,9 @@ function plan(facts:TypedBackendLambdaOccurrence, body:HxExpr, ?isEnumBox:TyType
 		case "primitive:String": "string";
 		case "primitive:Void": "unit";
 		case "dynamic": "Obj.t";
+		// Nullable Int and Float values already use the `Obj.t` sentinel/boxed carrier
+		// owned by `Stage3OcamlNullablePrimitive` (and validated in `Stage3OcamlCallableConversion`).
+		case _ if (Stage3OcamlNullablePrimitive.innerPrimitive(result) != null): "Obj.t";
 		case _ if (isEnumBox != null && isEnumBox(result)): "Obj.t";
 		case _ if (referenceCarrier != null && referenceCarrier(result) != null): referenceCarrier(result);
 		case _: throw "OCaml block function requires a supported concrete return carrier: " + result.getDisplay();
