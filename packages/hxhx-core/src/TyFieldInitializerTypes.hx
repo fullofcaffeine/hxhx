@@ -38,6 +38,25 @@ class TyFieldInitializerTypes {
 		sources.set(field, source);
 	}
 
+	/**
+		Rebind one field's parsed declaration after lazy expression-macro expansion rewrites its
+		initializer expression. Clears any inferred type cached from the unexpanded AST and bumps
+		`revision` when cached evidence was invalidated so earlier callers re-type cleanly.
+	**/
+	public function rebind(field:TyFieldInfo, updated:HxFieldDecl):Void {
+		if (field == null || updated == null)
+			throw "cannot rebind null field initializer source";
+		final previous = sources.get(field);
+		sources.set(field, updated);
+		if (previous != updated) {
+			final invalidated = checked.exists(field) || nullInitialized.exists(field);
+			checked.remove(field);
+			nullInitialized.remove(field);
+			if (invalidated)
+				revision++;
+		}
+	}
+
 	public function configure(infer:(TyFieldInfo, HxFieldDecl) -> TyType):Void {
 		this.infer = infer;
 	}

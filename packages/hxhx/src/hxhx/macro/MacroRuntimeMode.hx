@@ -42,6 +42,7 @@ class MacroRuntimeMode {
 					expandExpr: impl.expandExpr,
 					expandSelected: impl.expandSelected,
 					loadProjectMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
+					loadAdditionalProjectMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
 					loadInitMacroPlugin: externalHostCannotLoadProjectMacroPlugin,
 					runInitDeclaration: externalHostCannotRunInitDeclaration,
 					close: impl.close

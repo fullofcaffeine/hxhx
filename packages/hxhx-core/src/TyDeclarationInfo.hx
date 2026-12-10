@@ -14,7 +14,7 @@ class TyDeclarationInfo {
 	final macroSignature:Null<TyFunSig>;
 	final metadata:Array<String>;
 	final nativeName:TyNativeName;
-	final sourceDeclaration:HxFunctionDecl;
+	var sourceDeclaration:HxFunctionDecl;
 	final implementation:Null<TyDeclarationInfo>;
 	final position:HxPos;
 	final isInline:Bool;
@@ -87,6 +87,30 @@ class TyDeclarationInfo {
 
 	public function getSourceDeclaration():HxFunctionDecl
 		return sourceDeclaration;
+
+	/**
+		Rebind the parsed function node after lazy expression-macro expansion rewrites a method's
+		body or default-argument expressions in place.
+
+		Why
+		- Lazily loaded modules are indexed as soon as typing discovers them, before expression
+		  macros inside their bodies are expanded. Updating only the parsed node preserves
+		  `TyDeclarationId`, `TyNominalTypeId`, `TyFunSig`, and every overload record pointing to
+		  this primary declaration without rebuilding `TyperIndex`.
+
+		Invariants
+		- `updated` must be non-null and preserve the declaration's name, staticness, and
+		  module-level flag; callers must not use this to alter a declaration's identity.
+	**/
+	public function rebindSourceDeclaration(updated:HxFunctionDecl):Void {
+		if (updated == null)
+			throw "cannot rebind null source declaration for " + identity.getCanonicalKey();
+		if (HxFunctionDecl.getName(updated) != signature.getName()
+			|| HxFunctionDecl.getIsStatic(updated) != signature.getIsStatic()
+			|| HxFunctionDecl.getIsModuleLevel(updated) != isModuleLevel)
+			throw "cannot rebind source declaration with mismatched identity for " + identity.getCanonicalKey();
+		sourceDeclaration = updated;
+	}
 
 	/** Alternatives own a call signature; only this primary declaration owns the executable body. */
 	public function getImplementation():TyDeclarationInfo

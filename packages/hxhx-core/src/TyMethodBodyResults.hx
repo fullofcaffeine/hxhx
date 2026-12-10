@@ -46,14 +46,29 @@ class TyMethodBodyResults {
 	final methodInputs:TyMethodInputState;
 	final fieldInitializerTypes:Null<TyFieldInitializerTypes>;
 	var inputRevision:Int = -1;
+	var rebindRevision:Int = 0;
 
 	public function new(?methodInputs:TyMethodInputState, ?fieldInitializerTypes:TyFieldInitializerTypes) {
 		this.methodInputs = methodInputs == null ? new TyMethodInputState() : methodInputs;
 		this.fieldInitializerTypes = fieldInitializerTypes;
 	}
 
+	/** Monotonic counter bumped whenever lazy expression-macro expansion rebinds a module's AST. */
+	public function getRebindRevision():Int
+		return rebindRevision;
+
+	/**
+		Invalidate cached body-inference results after lazy expression-macro expansion replaces a
+		module's parsed declarations in place, forcing callers to re-check against the expanded AST.
+	**/
+	public function noteSourceRebind():Void {
+		rebindRevision++;
+		checked.clear();
+		inputRevision = currentRevision();
+	}
+
 	function currentRevision():Int
-		return methodInputs.getRevision() + (fieldInitializerTypes == null ? 0 : fieldInitializerTypes.getRevision());
+		return methodInputs.getRevision() + (fieldInitializerTypes == null ? 0 : fieldInitializerTypes.getRevision()) + rebindRevision;
 
 	/** The typing request supplies its current loader; inference itself stays in the shared typer. */
 	public function configure(infer:TyDeclarationInfo->TyMethodBodyResult):Void {

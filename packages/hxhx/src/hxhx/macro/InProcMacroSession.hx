@@ -36,25 +36,25 @@ class InProcMacroSession {
 	final afterTypingHooks:Array<Void->Void>;
 	final onGenerateHooks:Array<Void->Void>;
 	final afterGenerateHooks:Array<Void->Void>;
-	final nativeDeclarations:haxe.ds.StringMap<Bool>;
+	final exprPluginClients:Array<ProjectMacroPluginSessionClient>;
+	final declarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final initPluginClients:Array<ProjectMacroPluginSessionClient>;
 	final initDeclarationWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final hookWorkers:haxe.ds.StringMap<ProjectMacroPluginSessionClient>;
 	final pluginStarter:ProjectMacroPluginClientStarter;
 	final baseClassPaths:Null<Array<String>>;
-	var pluginClient:Null<ProjectMacroPluginSessionClient>;
 
 	public function new(?pluginStarter:ProjectMacroPluginClientStarter, ?baseClassPaths:Array<String>) {
 		afterTypingHooks = [];
 		onGenerateHooks = [];
 		afterGenerateHooks = [];
-		nativeDeclarations = new haxe.ds.StringMap();
+		exprPluginClients = [];
+		declarationWorkers = new haxe.ds.StringMap();
 		initPluginClients = [];
 		initDeclarationWorkers = new haxe.ds.StringMap();
 		hookWorkers = new haxe.ds.StringMap();
 		this.pluginStarter = pluginStarter != null ? pluginStarter : ProjectMacroPluginWorkerClient.start;
 		this.baseClassPaths = baseClassPaths == null ? null : baseClassPaths.copy();
-		pluginClient = null;
 	}
 
 	public function run(expr:String):String {
@@ -238,7 +238,8 @@ class InProcMacroSession {
 	public function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult {
 		final declaration = request.getDeclaration();
 		final key = declaration.getOwner().getCanonicalName() + "." + declaration.getSignature().getName();
-		if (pluginClient == null || !nativeDeclarations.exists(key))
+		final activeClient = declarationWorkers.get(key);
+		if (activeClient == null)
 			return Unavailable("no loaded project macro plugin provides declaration " + key);
 		final callSite = request.getFilePath() + ": expression macro " + key + ": ";
 		try {
@@ -262,7 +263,6 @@ class InProcMacroSession {
 			final payload = MacroSyntaxWire.encodeArguments(arguments);
 			// The plugin worker forwards `haxe.macro.Context.*` host requests synchronously back to
 			// this call's `MacroContextHostServices`.
-			final activeClient = pluginClient;
 			final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
 				hookWorkers.set(kind + ":" + id, activeClient);
 			};
@@ -358,20 +358,32 @@ class InProcMacroSession {
 
 	/**
 		Load one validated project-macro plugin into a fresh self-spawned `hxhx` worker process,
-		closing any earlier expression-macro worker first (`haxe_ocaml-xc4n6`).
+		closing any earlier expression-macro workers first (`haxe_ocaml-xc4n6`).
 
-		When a multi-round macro pass discovers declarations called by generated modules,
+		When a pre-typing multi-round macro pass discovers declarations called by generated modules,
 		`Stage3ProjectMacroPlugins` builds one union plugin for all discovered declarations and
-		replaces the Round-1 worker here without closing `initPluginClient` or discarding hooks
+		replaces the Round-1 worker here without closing `initPluginClients` or discarding hooks
 		registered by CLI `--macro` init calls.
 	**/
 	public function loadNativeModule(modulePath:String, pluginId:String):Array<String> {
 		closePluginClient();
-		nativeDeclarations.clear();
 		final started = pluginStarter(modulePath, pluginId);
-		pluginClient = started;
+		exprPluginClients.push(started);
 		for (declaration in started.declarations)
-			nativeDeclarations.set(declaration, true);
+			declarationWorkers.set(declaration, started);
+		return started.declarations.copy();
+	}
+
+	/**
+		Load one additional validated project-macro plugin for expression macros discovered lazily
+		during typing, keeping all previously loaded expression-macro workers, init workers, and
+		registered hooks alive until `close()`.
+	**/
+	public function loadAdditionalNativeModule(modulePath:String, pluginId:String):Array<String> {
+		final started = pluginStarter(modulePath, pluginId);
+		exprPluginClients.push(started);
+		for (declaration in started.declarations)
+			declarationWorkers.set(declaration, started);
 		return started.declarations.copy();
 	}
 
@@ -385,12 +397,12 @@ class InProcMacroSession {
 	}
 
 	function closePluginClient():Void {
-		if (pluginClient != null) {
-			final active = pluginClient;
-			pluginClient = null;
+		for (active in exprPluginClients) {
 			removeHooksOwnedBy(active);
 			active.close();
 		}
+		exprPluginClients.resize(0);
+		declarationWorkers.clear();
 	}
 
 	function closeInitPluginClients():Void {
@@ -405,7 +417,6 @@ class InProcMacroSession {
 	public function close():Void {
 		closePluginClient();
 		closeInitPluginClients();
-		nativeDeclarations.clear();
 		hookWorkers.clear();
 	}
 

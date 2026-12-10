@@ -32,6 +32,9 @@ typedef Stage3ExprMacroPassResult = {
 
 	/** Call sites whose visible names the walker could not prove; no selection happened there. */
 	final lexicalGaps:Array<ExprMacroLexicalGap>;
+
+	/** Project-macro declaration keys already loaded into the session's expression-macro plugin(s). */
+	final providedDeclarations:Array<String>;
 }
 
 /** The header index and loader a request types with, before any expansion. */
@@ -97,7 +100,8 @@ class Stage3ExprMacroPass {
 				loader: loader,
 				expandedCount: 0,
 				unexecuted: unexecuted,
-				lexicalGaps: lexicalGaps
+				lexicalGaps: lexicalGaps,
+				providedDeclarations: []
 			};
 
 		// Modules a macro defines (`Context.defineModule`, `Context.defineType`) and the type
@@ -149,7 +153,8 @@ class Stage3ExprMacroPass {
 			loader: loader,
 			expandedCount: expandedCount,
 			unexecuted: unexecuted,
-			lexicalGaps: lexicalGaps
+			lexicalGaps: lexicalGaps,
+			providedDeclarations: []
 		};
 	}
 }
