@@ -23,8 +23,9 @@ let render = fun input indent -> (try let occurrence = Obj.magic (Obj.obj (HxAno
             __assign_7
           )
         )
-        | HxExpr.EArrayDecl _p0 -> (
+        | HxExpr.EArrayDecl (_p0, _p1) -> (
           ignore _p0;
+          ignore _p1;
           let __assign_9 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
             tempMaybeArray := __assign_9;
             __assign_9

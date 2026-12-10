@@ -4,9 +4,9 @@ import haxe.macro.Type;
 #end
 
 /**
-	A macro that builds a `TLazy` type itself. Upstream Haxe 4.3.7 runs it. hxhx cannot build its
-	plugin: the Stage3 emitter has no native representation for the function payload of
-	`haxe.macro.Type.TLazy`, and it says so where the macro builds the constructor.
+	A macro that constructs a `TLazy` type itself. Both upstream Haxe 4.3.7 and hxhx's native
+	Stage3 OCaml plugin compiler represent `haxe.macro.Type.TLazy`'s function payload and expand
+	this call identically.
 **/
 class LazyMacro {
 	public static macro function lazyType():haxe.macro.Expr {

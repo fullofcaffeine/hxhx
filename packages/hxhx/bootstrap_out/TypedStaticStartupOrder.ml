@@ -15,8 +15,9 @@ let getClasses = fun self () -> (
 
 let rec references = fun self (expression : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendFieldOccurrence.t) (dependency : string -> unit) (followCalls : bool) -> ignore (ignore (let tempMaybeTypedBackendFieldOccurrence = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendFieldOccurrence.t) in (
   ignore (match expression with
-    | HxExpr.EIdent _p0 -> (
+    | HxExpr.EIdent (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_100 = Obj.magic (Obj.magic (let __typed_function_101 = field in let __typed_argument_102 = Obj.magic expression in (let __callable_raw_103 = Obj.repr __typed_function_101 in if Obj.is_block __callable_raw_103 && (Obj.tag __callable_raw_103 = Obj.closure_tag || Obj.tag __callable_raw_103 = Obj.infix_tag) then __typed_function_101 else invalid_arg "Cannot call null") __typed_argument_102)) in (
         tempMaybeTypedBackendFieldOccurrence := __assign_100;
         __assign_100

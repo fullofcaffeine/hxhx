@@ -11,17 +11,17 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -36,7 +36,7 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -54,44 +54,49 @@ let renderCall = fun callee arguments -> (try let tempMaybeStruct = ref (Obj.mag
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g = (match callee with
-    | HxExpr.EIdent __enum_param_1 -> __enum_param_1
-    | _ -> failwith "Unexpected enum parameter" : string) in match _g with
-    | "$callstack" | "__dollar__callstack" -> let __assign_3 = Obj.magic (let __anonymous_value_4 = HxAnon.create () in (
-      let __anonymous_field_value_5 = "$callstack" in ignore (HxAnon.set __anonymous_value_4 "symbol" (Obj.repr __anonymous_field_value_5));
-      let __anonymous_field_value_6 = 0 in ignore (HxAnon.set __anonymous_value_4 "arity" (Obj.repr __anonymous_field_value_6));
-      __anonymous_value_4
-    )) in (
-      tempMaybeStruct := __assign_3;
-      __assign_3
-    )
-    | "$excstack" | "__dollar__excstack" -> let __assign_7 = Obj.magic (let __anonymous_value_8 = HxAnon.create () in (
-      let __anonymous_field_value_9 = "$excstack" in ignore (HxAnon.set __anonymous_value_8 "symbol" (Obj.repr __anonymous_field_value_9));
-      let __anonymous_field_value_10 = 0 in ignore (HxAnon.set __anonymous_value_8 "arity" (Obj.repr __anonymous_field_value_10));
-      __anonymous_value_8
-    )) in (
-      tempMaybeStruct := __assign_7;
-      __assign_7
-    )
-    | _ -> let __assign_2 = Obj.magic (HxRuntime.hx_null) in (
-      tempMaybeStruct := __assign_2;
-      __assign_2
-    ) else let __assign_11 = Obj.magic (HxRuntime.hx_null) in (
-    tempMaybeStruct := __assign_11;
-    __assign_11
+    | HxExpr.EIdent (__enum_param_1, _) -> __enum_param_1
+    | _ -> failwith "Unexpected enum parameter" : string) in (
+    ignore (match callee with
+      | HxExpr.EIdent (_, __enum_param_2) -> __enum_param_2
+      | _ -> failwith "Unexpected enum parameter");
+    match _g with
+      | "$callstack" | "__dollar__callstack" -> let __assign_4 = Obj.magic (let __anonymous_value_5 = HxAnon.create () in (
+        let __anonymous_field_value_6 = "$callstack" in ignore (HxAnon.set __anonymous_value_5 "symbol" (Obj.repr __anonymous_field_value_6));
+        let __anonymous_field_value_7 = 0 in ignore (HxAnon.set __anonymous_value_5 "arity" (Obj.repr __anonymous_field_value_7));
+        __anonymous_value_5
+      )) in (
+        tempMaybeStruct := __assign_4;
+        __assign_4
+      )
+      | "$excstack" | "__dollar__excstack" -> let __assign_8 = Obj.magic (let __anonymous_value_9 = HxAnon.create () in (
+        let __anonymous_field_value_10 = "$excstack" in ignore (HxAnon.set __anonymous_value_9 "symbol" (Obj.repr __anonymous_field_value_10));
+        let __anonymous_field_value_11 = 0 in ignore (HxAnon.set __anonymous_value_9 "arity" (Obj.repr __anonymous_field_value_11));
+        __anonymous_value_9
+      )) in (
+        tempMaybeStruct := __assign_8;
+        __assign_8
+      )
+      | _ -> let __assign_3 = Obj.magic (HxRuntime.hx_null) in (
+        tempMaybeStruct := __assign_3;
+        __assign_3
+      )
+  ) else let __assign_12 = Obj.magic (HxRuntime.hx_null) in (
+    tempMaybeStruct := __assign_12;
+    __assign_12
   ));
   let primitive = Obj.magic (!tempMaybeStruct) in (
     ignore (if primitive == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     ignore (if HxArray.length arguments <> Obj.obj (HxAnon.get primitive "arity") then let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if Obj.obj (HxAnon.get primitive "arity") = 1 then let __assign_12 = " argument" in (
-        tempString := __assign_12;
-        __assign_12
-      ) else let __assign_13 = " arguments" in (
+      ignore (if Obj.obj (HxAnon.get primitive "arity") = 1 then let __assign_13 = " argument" in (
         tempString := __assign_13;
         __assign_13
+      ) else let __assign_14 = " arguments" in (
+        tempString := __assign_14;
+        __assign_14
       ));
-      HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_14 = "Neko primitive " in let __string_part_15 = HxString.toStdString (Obj.obj (HxAnon.get primitive "symbol")) in let __string_part_16 = " requires " in let __string_part_17 = string_of_int (Obj.obj (HxAnon.get primitive "arity")) in let __string_part_18 = HxString.toStdString (!tempString) in let __string_part_19 = ", got " in let __string_part_20 = string_of_int (HxArray.length arguments) in (((((__string_part_14 ^ __string_part_15) ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20)) ["Dynamic"]
+      HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_15 = "Neko primitive " in let __string_part_16 = HxString.toStdString (Obj.obj (HxAnon.get primitive "symbol")) in let __string_part_17 = " requires " in let __string_part_18 = string_of_int (Obj.obj (HxAnon.get primitive "arity")) in let __string_part_19 = HxString.toStdString (!tempString) in let __string_part_20 = ", got " in let __string_part_21 = string_of_int (HxArray.length arguments) in (((((__string_part_15 ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21)) ["Dynamic"]
     ) else ());
-    let __string_part_21 = HxString.toStdString (Obj.obj (HxAnon.get primitive "symbol")) in let __string_part_22 = "(" in let __string_part_23 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_24 = ")" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24
+    let __string_part_22 = HxString.toStdString (Obj.obj (HxAnon.get primitive "symbol")) in let __string_part_23 = "(" in let __string_part_24 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_25 = ")" in ((__string_part_22 ^ __string_part_23) ^ __string_part_24) ^ __string_part_25
   )
 ) with
-  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : string) : string)
+  | HxRuntime.Hx_return __ret_26 -> (Obj.obj __ret_26 : string) : string)

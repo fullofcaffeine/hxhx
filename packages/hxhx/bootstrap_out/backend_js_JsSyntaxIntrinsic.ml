@@ -20,17 +20,17 @@ let emit = fun call operand inlineCode -> (try (
         | HxExpr.ESourceFor (_, _, _, _) -> 2
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
-        | HxExpr.EBool _ -> 5
-        | HxExpr.EString (_, _) -> 6
-        | HxExpr.EInt _ -> 7
-        | HxExpr.EFloat _ -> 8
+        | HxExpr.EBool (_, _) -> 5
+        | HxExpr.EString (_, _, _) -> 6
+        | HxExpr.EInt (_, _) -> 7
+        | HxExpr.EFloat (_, _) -> 8
         | HxExpr.EEnumValue _ -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
-        | HxExpr.EIdent _ -> 12
+        | HxExpr.EIdent (_, _) -> 12
         | HxExpr.EField (_, _) -> 13
         | HxExpr.ENullSafeField (_, _) -> 14
-        | HxExpr.ECall (_, _) -> 15
+        | HxExpr.ECall (_, _, _) -> 15
         | HxExpr.EMacroExpr (_, _) -> 16
         | HxExpr.EMacroType _ -> 17
         | HxExpr.ELambda (_, _, _) -> 18
@@ -45,7 +45,7 @@ let emit = fun call operand inlineCode -> (try (
         | HxExpr.EThrow (_, _) -> 27
         | HxExpr.EAnon (_, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-        | HxExpr.EArrayDecl _ -> 30
+        | HxExpr.EArrayDecl (_, _) -> 30
         | HxExpr.EArrayAccess (_, _) -> 31
         | HxExpr.ERange (_, _) -> 32
         | HxExpr.ECast (_, _) -> 33
@@ -63,24 +63,27 @@ let emit = fun call operand inlineCode -> (try (
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 6 then let _g1 = (match _g with
-        | HxExpr.EString (__enum_param_31, _) -> __enum_param_31
+        | HxExpr.EString (__enum_param_31, _, _) -> __enum_param_31
         | _ -> failwith "Unexpected enum parameter" : string) in (
         ignore (match _g with
-          | HxExpr.EString (_, __enum_param_32) -> __enum_param_32
+          | HxExpr.EString (_, __enum_param_32, _) -> __enum_param_32
           | _ -> failwith "Unexpected enum parameter");
-        let name = (_g1 : string) in let __assign_33 = (name : string) in (
-          tempString := __assign_33;
-          __assign_33
+        ignore (match _g with
+          | HxExpr.EString (_, _, __enum_param_33) -> __enum_param_33
+          | _ -> failwith "Unexpected enum parameter");
+        let name = (_g1 : string) in let __assign_34 = (name : string) in (
+          tempString := __assign_34;
+          __assign_34
         )
-      ) else let value = Obj.magic _g in let __assign_34 = (let __typed_function_35 = operand in let __typed_argument_36 = Obj.magic value in (let __callable_raw_37 = Obj.repr __typed_function_35 in if Obj.is_block __callable_raw_37 && (Obj.tag __callable_raw_37 = Obj.closure_tag || Obj.tag __callable_raw_37 = Obj.infix_tag) then __typed_function_35 else invalid_arg "Cannot call null") __typed_argument_36 : string) in (
-        tempString := __assign_34;
-        __assign_34
+      ) else let value = Obj.magic _g in let __assign_35 = (let __typed_function_36 = operand in let __typed_argument_37 = Obj.magic value in (let __callable_raw_38 = Obj.repr __typed_function_36 in if Obj.is_block __callable_raw_38 && (Obj.tag __callable_raw_38 = Obj.closure_tag || Obj.tag __callable_raw_38 = Obj.infix_tag) then __typed_function_36 else invalid_arg "Cannot call null") __typed_argument_37 : string) in (
+        tempString := __assign_35;
+        __assign_35
       ));
-      let constructor = (!tempString : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_44 = "new (" in let __string_part_45 = HxString.toStdString constructor in let __string_part_46 = ")(" in let __string_part_47 = HxString.toStdString (HxArray.join (let __array_receiver_38 = Obj.magic (let __array_receiver_39 = Obj.magic (Obj.obj (HxAnon.get call "arguments")) in let __array_arg_0_40 = 1 in HxArray.slice_default __array_receiver_39 __array_arg_0_40) in let __array_arg_0_41 = operand in HxArray.map __array_receiver_38 (fun __arr_map_x_42 -> let __arr_map_arg_43 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_map_x_42)) in __array_arg_0_41 __arr_map_arg_43)) ", " (HxString.toStdString)) in let __string_part_48 = ")" in (((__string_part_44 ^ __string_part_45) ^ __string_part_46) ^ __string_part_47) ^ __string_part_48)))
+      let constructor = (!tempString : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_45 = "new (" in let __string_part_46 = HxString.toStdString constructor in let __string_part_47 = ")(" in let __string_part_48 = HxString.toStdString (HxArray.join (let __array_receiver_39 = Obj.magic (let __array_receiver_40 = Obj.magic (Obj.obj (HxAnon.get call "arguments")) in let __array_arg_0_41 = 1 in HxArray.slice_default __array_receiver_40 __array_arg_0_41) in let __array_arg_0_42 = operand in HxArray.map __array_receiver_39 (fun __arr_map_x_43 -> let __arr_map_arg_44 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_map_x_43)) in __array_arg_0_42 __arr_map_arg_44)) ", " (HxString.toStdString)) in let __string_part_49 = ")" in (((__string_part_45 ^ __string_part_46) ^ __string_part_47) ^ __string_part_48) ^ __string_part_49)))
     )
   ) else ());
-  ignore (if let __string_eq_left_49 = Obj.obj (HxAnon.get call "method") in let __string_eq_right_50 = "typeof" in not (HxString.equals __string_eq_left_49 __string_eq_right_50) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  ignore (if HxArray.length (Obj.obj (HxAnon.get call "arguments")) <> 1 || (let __string_eq_left_51 = Obj.obj (HxAnon.get call "resultType") in let __string_eq_right_52 = "String" in not (HxString.equals __string_eq_left_51 __string_eq_right_52)) then HxType.hx_throw_typed_rtti (Obj.repr "JavaScript typeof requires its selected one-argument String contract") ["Dynamic"] else ());
-  let __string_part_58 = "(typeof (" in let __string_part_59 = HxString.toStdString (let __typed_function_55 = operand in let __typed_argument_56 = Obj.magic (let __array_read_receiver_53 = Obj.obj (HxAnon.get call "arguments") in let __array_read_index_54 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_53) __array_read_index_54)))) in (let __callable_raw_57 = Obj.repr __typed_function_55 in if Obj.is_block __callable_raw_57 && (Obj.tag __callable_raw_57 = Obj.closure_tag || Obj.tag __callable_raw_57 = Obj.infix_tag) then __typed_function_55 else invalid_arg "Cannot call null") __typed_argument_56) in let __string_part_60 = "))" in (__string_part_58 ^ __string_part_59) ^ __string_part_60
+  ignore (if let __string_eq_left_50 = Obj.obj (HxAnon.get call "method") in let __string_eq_right_51 = "typeof" in not (HxString.equals __string_eq_left_50 __string_eq_right_51) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if HxArray.length (Obj.obj (HxAnon.get call "arguments")) <> 1 || (let __string_eq_left_52 = Obj.obj (HxAnon.get call "resultType") in let __string_eq_right_53 = "String" in not (HxString.equals __string_eq_left_52 __string_eq_right_53)) then HxType.hx_throw_typed_rtti (Obj.repr "JavaScript typeof requires its selected one-argument String contract") ["Dynamic"] else ());
+  let __string_part_59 = "(typeof (" in let __string_part_60 = HxString.toStdString (let __typed_function_56 = operand in let __typed_argument_57 = Obj.magic (let __array_read_receiver_54 = Obj.obj (HxAnon.get call "arguments") in let __array_read_index_55 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55)))) in (let __callable_raw_58 = Obj.repr __typed_function_56 in if Obj.is_block __callable_raw_58 && (Obj.tag __callable_raw_58 = Obj.closure_tag || Obj.tag __callable_raw_58 = Obj.infix_tag) then __typed_function_56 else invalid_arg "Cannot call null") __typed_argument_57) in let __string_part_61 = "))" in (__string_part_59 ^ __string_part_60) ^ __string_part_61
 ) with
-  | HxRuntime.Hx_return __ret_61 -> (Obj.obj __ret_61 : string) : string)
+  | HxRuntime.Hx_return __ret_62 -> (Obj.obj __ret_62 : string) : string)

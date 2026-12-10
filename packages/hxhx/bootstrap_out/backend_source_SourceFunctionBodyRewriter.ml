@@ -67,249 +67,249 @@ and expressionNode = fun value transform -> let tempHxExpr = ref (Obj.magic (HxR
       tempHxExpr := __assign_161;
       __assign_161
     )
-    | HxExpr.ECall (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let callee = Obj.magic _g in let arguments = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_164 = HxArray.create () in __arr_164) in let _g3 = ref 0 in (
-      ignore (while !_g3 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_165 = arguments in let __array_read_index_166 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166)))) in (
-        ignore (let __old_167 = !_g3 in let __new_168 = HxInt.add __old_167 1 in (
-          ignore (_g3 := __new_168);
+    | HxExpr.ECall (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let callee = Obj.magic _g in let arguments = Obj.magic _g1 in let range = Obj.magic _g2 in let _g3 = Obj.magic (let __arr_164 = HxArray.create () in __arr_164) in let _g4 = ref 0 in (
+      ignore (while !_g4 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_165 = arguments in let __array_read_index_166 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166)))) in (
+        ignore (let __old_167 = !_g4 in let __new_168 = HxInt.add __old_167 1 in (
+          ignore (_g4 := __new_168);
           __new_168
         ));
-        let __array_receiver_169 = Obj.magic _g2 in let __array_arg_0_170 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic argument) transform)))) in HxArray.push __array_receiver_169 __array_arg_0_170
+        let __array_receiver_169 = Obj.magic _g3 in let __array_arg_0_170 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic argument) transform)))) in HxArray.push __array_receiver_169 __array_arg_0_170
       )) done);
-      let tempArray2 = Obj.magic _g2 in let __assign_171 = Obj.magic (let __enum_arg_172 = Obj.magic (expressionNode (Obj.magic callee) transform) in let __enum_arg_173 = Obj.magic tempArray2 in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_172, __enum_arg_173)) in (
+      let tempArray2 = Obj.magic _g3 in let __assign_171 = Obj.magic (let __enum_arg_172 = Obj.magic (expressionNode (Obj.magic callee) transform) in let __enum_arg_173 = Obj.magic tempArray2 in let __enum_arg_174 = Obj.magic range in HxExpr.ECall (Stdlib.Sys.opaque_identity __enum_arg_172, __enum_arg_173, __enum_arg_174)) in (
         tempHxExpr := __assign_171;
         __assign_171
       )
     )
     | HxExpr.EMacroExpr (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let wrappers = Obj.magic _g1 in let tempArray3 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-      ignore (if wrappers == Obj.magic (HxRuntime.hx_null) then let __assign_174 = Obj.magic (let __represented_array_175 = HxArray.create () in __represented_array_175) in (
-        tempArray3 := __assign_174;
-        __assign_174
-      ) else let __assign_176 = Obj.magic (let __array_receiver_177 = Obj.magic wrappers in HxArray.copy __array_receiver_177) in (
-        tempArray3 := __assign_176;
-        __assign_176
+      ignore (if wrappers == Obj.magic (HxRuntime.hx_null) then let __assign_175 = Obj.magic (let __represented_array_176 = HxArray.create () in __represented_array_176) in (
+        tempArray3 := __assign_175;
+        __assign_175
+      ) else let __assign_177 = Obj.magic (let __array_receiver_178 = Obj.magic wrappers in HxArray.copy __array_receiver_178) in (
+        tempArray3 := __assign_177;
+        __assign_177
       ));
-      let __assign_178 = Obj.magic (let __enum_arg_179 = Obj.magic (expressionNode (Obj.magic inner) transform) in let __enum_arg_180 = Obj.magic (!tempArray3) in HxExpr.EMacroExpr (Stdlib.Sys.opaque_identity __enum_arg_179, __enum_arg_180)) in (
-        tempHxExpr := __assign_178;
-        __assign_178
+      let __assign_179 = Obj.magic (let __enum_arg_180 = Obj.magic (expressionNode (Obj.magic inner) transform) in let __enum_arg_181 = Obj.magic (!tempArray3) in HxExpr.EMacroExpr (Stdlib.Sys.opaque_identity __enum_arg_180, __enum_arg_181)) in (
+        tempHxExpr := __assign_179;
+        __assign_179
       )
     )
     | HxExpr.ELambda (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let arguments = Obj.magic _g in let lambdaBody = Obj.magic _g1 in let signature = Obj.magic _g2 in let tempArray4 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-      ignore (if arguments == Obj.magic (HxRuntime.hx_null) then let __assign_181 = Obj.magic (let __represented_array_182 = HxArray.create () in __represented_array_182) in (
-        tempArray4 := __assign_181;
-        __assign_181
-      ) else let __assign_183 = Obj.magic (let __array_receiver_184 = Obj.magic arguments in HxArray.copy __array_receiver_184) in (
-        tempArray4 := __assign_183;
-        __assign_183
+      ignore (if arguments == Obj.magic (HxRuntime.hx_null) then let __assign_182 = Obj.magic (let __represented_array_183 = HxArray.create () in __represented_array_183) in (
+        tempArray4 := __assign_182;
+        __assign_182
+      ) else let __assign_184 = Obj.magic (let __array_receiver_185 = Obj.magic arguments in HxArray.copy __array_receiver_185) in (
+        tempArray4 := __assign_184;
+        __assign_184
       ));
-      let __assign_185 = Obj.magic (let __enum_arg_186 = Obj.magic (!tempArray4) in let __enum_arg_187 = Obj.magic (expressionNode (Obj.magic lambdaBody) transform) in let __enum_arg_188 = Obj.magic signature in HxExpr.ELambda (Stdlib.Sys.opaque_identity __enum_arg_186, __enum_arg_187, __enum_arg_188)) in (
-        tempHxExpr := __assign_185;
-        __assign_185
+      let __assign_186 = Obj.magic (let __enum_arg_187 = Obj.magic (!tempArray4) in let __enum_arg_188 = Obj.magic (expressionNode (Obj.magic lambdaBody) transform) in let __enum_arg_189 = Obj.magic signature in HxExpr.ELambda (Stdlib.Sys.opaque_identity __enum_arg_187, __enum_arg_188, __enum_arg_189)) in (
+        tempHxExpr := __assign_186;
+        __assign_186
       )
     )
     | HxExpr.ESwitch (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
       ignore _p3;
       let scrutinee = Obj.magic _g in let patterns = Obj.magic _g1 in let expressions = Obj.magic _g2 in let tempArray5 = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern HxArray.t) in (
-        ignore (if patterns == Obj.magic (HxRuntime.hx_null) then let __assign_189 = Obj.magic (let __arr_190 = HxArray.create () in __arr_190) in (
-          tempArray5 := __assign_189;
-          __assign_189
-        ) else let __assign_191 = Obj.magic (let __array_receiver_192 = Obj.magic patterns in HxArray.copy __array_receiver_192) in (
-          tempArray5 := __assign_191;
-          __assign_191
+        ignore (if patterns == Obj.magic (HxRuntime.hx_null) then let __assign_190 = Obj.magic (let __arr_191 = HxArray.create () in __arr_191) in (
+          tempArray5 := __assign_190;
+          __assign_190
+        ) else let __assign_192 = Obj.magic (let __array_receiver_193 = Obj.magic patterns in HxArray.copy __array_receiver_193) in (
+          tempArray5 := __assign_192;
+          __assign_192
         ));
         let tempArray6 = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr HxArray.t) in (
-          ignore (if expressions == Obj.magic (HxRuntime.hx_null) then let __assign_193 = Obj.magic (let __arr_194 = HxArray.create () in __arr_194) in (
-            tempArray6 := __assign_193;
-            __assign_193
-          ) else let _g4 = Obj.magic (let __arr_195 = HxArray.create () in __arr_195) in let _g5 = ref 0 in (
-            ignore (while !_g5 < HxArray.length expressions do ignore (let item = Obj.magic (let __array_read_receiver_196 = expressions in let __array_read_index_197 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_196) __array_read_index_197)))) in (
-              ignore (let __old_198 = !_g5 in let __new_199 = HxInt.add __old_198 1 in (
-                ignore (_g5 := __new_199);
-                __new_199
+          ignore (if expressions == Obj.magic (HxRuntime.hx_null) then let __assign_194 = Obj.magic (let __arr_195 = HxArray.create () in __arr_195) in (
+            tempArray6 := __assign_194;
+            __assign_194
+          ) else let _g4 = Obj.magic (let __arr_196 = HxArray.create () in __arr_196) in let _g5 = ref 0 in (
+            ignore (while !_g5 < HxArray.length expressions do ignore (let item = Obj.magic (let __array_read_receiver_197 = expressions in let __array_read_index_198 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_197) __array_read_index_198)))) in (
+              ignore (let __old_199 = !_g5 in let __new_200 = HxInt.add __old_199 1 in (
+                ignore (_g5 := __new_200);
+                __new_200
               ));
-              let __array_receiver_200 = Obj.magic _g4 in let __array_arg_0_201 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic item) transform)))) in HxArray.push __array_receiver_200 __array_arg_0_201
+              let __array_receiver_201 = Obj.magic _g4 in let __array_arg_0_202 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic item) transform)))) in HxArray.push __array_receiver_201 __array_arg_0_202
             )) done);
-            let __assign_202 = Obj.magic _g4 in (
-              tempArray6 := __assign_202;
-              __assign_202
+            let __assign_203 = Obj.magic _g4 in (
+              tempArray6 := __assign_203;
+              __assign_203
             )
           ));
-          let __assign_203 = Obj.magic (let __enum_arg_204 = Obj.magic (expressionNode (Obj.magic scrutinee) transform) in let __enum_arg_205 = Obj.magic (!tempArray5) in let __enum_arg_206 = Obj.magic (!tempArray6) in let __enum_arg_207 = HxRuntime.hx_null in HxExpr.ESwitch (Stdlib.Sys.opaque_identity __enum_arg_204, __enum_arg_205, __enum_arg_206, __enum_arg_207)) in (
-            tempHxExpr := __assign_203;
-            __assign_203
+          let __assign_204 = Obj.magic (let __enum_arg_205 = Obj.magic (expressionNode (Obj.magic scrutinee) transform) in let __enum_arg_206 = Obj.magic (!tempArray5) in let __enum_arg_207 = Obj.magic (!tempArray6) in let __enum_arg_208 = HxRuntime.hx_null in HxExpr.ESwitch (Stdlib.Sys.opaque_identity __enum_arg_205, __enum_arg_206, __enum_arg_207, __enum_arg_208)) in (
+            tempHxExpr := __assign_204;
+            __assign_204
           )
         )
       )
     )
-    | HxExpr.ENew (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let typePath = (_g : string) in let arguments = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_208 = HxArray.create () in __arr_208) in let _g3 = ref 0 in (
-      ignore (while !_g3 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_209 = arguments in let __array_read_index_210 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_209) __array_read_index_210)))) in (
-        ignore (let __old_211 = !_g3 in let __new_212 = HxInt.add __old_211 1 in (
-          ignore (_g3 := __new_212);
-          __new_212
+    | HxExpr.ENew (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let typePath = (_g : string) in let arguments = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_209 = HxArray.create () in __arr_209) in let _g3 = ref 0 in (
+      ignore (while !_g3 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_210 = arguments in let __array_read_index_211 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_210) __array_read_index_211)))) in (
+        ignore (let __old_212 = !_g3 in let __new_213 = HxInt.add __old_212 1 in (
+          ignore (_g3 := __new_213);
+          __new_213
         ));
-        let __array_receiver_213 = Obj.magic _g2 in let __array_arg_0_214 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic argument) transform)))) in HxArray.push __array_receiver_213 __array_arg_0_214
+        let __array_receiver_214 = Obj.magic _g2 in let __array_arg_0_215 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic argument) transform)))) in HxArray.push __array_receiver_214 __array_arg_0_215
       )) done);
-      let tempArray7 = Obj.magic _g2 in let __assign_215 = Obj.magic (let __enum_arg_216 = (typePath : string) in let __enum_arg_217 = Obj.magic tempArray7 in HxExpr.ENew (Stdlib.Sys.opaque_identity __enum_arg_216, __enum_arg_217)) in (
-        tempHxExpr := __assign_215;
-        __assign_215
+      let tempArray7 = Obj.magic _g2 in let __assign_216 = Obj.magic (let __enum_arg_217 = (typePath : string) in let __enum_arg_218 = Obj.magic tempArray7 in HxExpr.ENew (Stdlib.Sys.opaque_identity __enum_arg_217, __enum_arg_218)) in (
+        tempHxExpr := __assign_216;
+        __assign_216
       )
     )
-    | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let fixity = Obj.magic _g1 in let inner = Obj.magic _g2 in let __assign_218 = Obj.magic (let __enum_arg_219 = Obj.magic op in let __enum_arg_220 = Obj.magic fixity in let __enum_arg_221 = Obj.magic (expressionNode (Obj.magic inner) transform) in HxExpr.EUnop (Stdlib.Sys.opaque_identity __enum_arg_219, __enum_arg_220, __enum_arg_221)) in (
-      tempHxExpr := __assign_218;
-      __assign_218
+    | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let fixity = Obj.magic _g1 in let inner = Obj.magic _g2 in let __assign_219 = Obj.magic (let __enum_arg_220 = Obj.magic op in let __enum_arg_221 = Obj.magic fixity in let __enum_arg_222 = Obj.magic (expressionNode (Obj.magic inner) transform) in HxExpr.EUnop (Stdlib.Sys.opaque_identity __enum_arg_220, __enum_arg_221, __enum_arg_222)) in (
+      tempHxExpr := __assign_219;
+      __assign_219
     )
-    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_222 = Obj.magic (let __enum_arg_223 = (op : string) in let __enum_arg_224 = Obj.magic (expressionNode (Obj.magic left) transform) in let __enum_arg_225 = Obj.magic (expressionNode (Obj.magic right) transform) in HxExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_223, __enum_arg_224, __enum_arg_225)) in (
-      tempHxExpr := __assign_222;
-      __assign_222
+    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_223 = Obj.magic (let __enum_arg_224 = (op : string) in let __enum_arg_225 = Obj.magic (expressionNode (Obj.magic left) transform) in let __enum_arg_226 = Obj.magic (expressionNode (Obj.magic right) transform) in HxExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_224, __enum_arg_225, __enum_arg_226)) in (
+      tempHxExpr := __assign_223;
+      __assign_223
     )
-    | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let thenExpression = Obj.magic _g1 in let elseExpression = Obj.magic _g2 in let __assign_226 = Obj.magic (let __enum_arg_227 = Obj.magic (expressionNode (Obj.magic condition) transform) in let __enum_arg_228 = Obj.magic (expressionNode (Obj.magic thenExpression) transform) in let __enum_arg_229 = Obj.magic (expressionNode (Obj.magic elseExpression) transform) in HxExpr.ETernary (Stdlib.Sys.opaque_identity __enum_arg_227, __enum_arg_228, __enum_arg_229)) in (
-      tempHxExpr := __assign_226;
-      __assign_226
+    | HxExpr.ETernary (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let condition = Obj.magic _g in let thenExpression = Obj.magic _g1 in let elseExpression = Obj.magic _g2 in let __assign_227 = Obj.magic (let __enum_arg_228 = Obj.magic (expressionNode (Obj.magic condition) transform) in let __enum_arg_229 = Obj.magic (expressionNode (Obj.magic thenExpression) transform) in let __enum_arg_230 = Obj.magic (expressionNode (Obj.magic elseExpression) transform) in HxExpr.ETernary (Stdlib.Sys.opaque_identity __enum_arg_228, __enum_arg_229, __enum_arg_230)) in (
+      tempHxExpr := __assign_227;
+      __assign_227
     )
-    | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let position = Obj.magic _g3 in let __assign_230 = Obj.magic (let __enum_arg_231 = Obj.magic (expressionNode (Obj.magic condition) transform) in let __enum_arg_232 = Obj.magic (expressionNode (Obj.magic whenTrue) transform) in let __enum_arg_233 = nullableExpression whenFalse transform in let __enum_arg_234 = Obj.magic position in HxExpr.ESourceIf (Stdlib.Sys.opaque_identity __enum_arg_231, __enum_arg_232, __enum_arg_233, __enum_arg_234)) in (
-      tempHxExpr := __assign_230;
-      __assign_230
+    | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let position = Obj.magic _g3 in let __assign_231 = Obj.magic (let __enum_arg_232 = Obj.magic (expressionNode (Obj.magic condition) transform) in let __enum_arg_233 = Obj.magic (expressionNode (Obj.magic whenTrue) transform) in let __enum_arg_234 = nullableExpression whenFalse transform in let __enum_arg_235 = Obj.magic position in HxExpr.ESourceIf (Stdlib.Sys.opaque_identity __enum_arg_232, __enum_arg_233, __enum_arg_234, __enum_arg_235)) in (
+      tempHxExpr := __assign_231;
+      __assign_231
     )
-    | HxExpr.EThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let thrown = Obj.magic _g in let position = Obj.magic _g1 in let __assign_235 = Obj.magic (let __enum_arg_236 = Obj.magic (expressionNode (Obj.magic thrown) transform) in let __enum_arg_237 = Obj.magic position in HxExpr.EThrow (Stdlib.Sys.opaque_identity __enum_arg_236, __enum_arg_237)) in (
-      tempHxExpr := __assign_235;
-      __assign_235
+    | HxExpr.EThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let thrown = Obj.magic _g in let position = Obj.magic _g1 in let __assign_236 = Obj.magic (let __enum_arg_237 = Obj.magic (expressionNode (Obj.magic thrown) transform) in let __enum_arg_238 = Obj.magic position in HxExpr.EThrow (Stdlib.Sys.opaque_identity __enum_arg_237, __enum_arg_238)) in (
+      tempHxExpr := __assign_236;
+      __assign_236
     )
     | HxExpr.EAnon (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fieldNames = Obj.magic _g in let fieldValues = Obj.magic _g1 in let tempArray8 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-      ignore (if fieldNames == Obj.magic (HxRuntime.hx_null) then let __assign_238 = Obj.magic (let __represented_array_239 = HxArray.create () in __represented_array_239) in (
-        tempArray8 := __assign_238;
-        __assign_238
-      ) else let __assign_240 = Obj.magic (let __array_receiver_241 = Obj.magic fieldNames in HxArray.copy __array_receiver_241) in (
-        tempArray8 := __assign_240;
-        __assign_240
+      ignore (if fieldNames == Obj.magic (HxRuntime.hx_null) then let __assign_239 = Obj.magic (let __represented_array_240 = HxArray.create () in __represented_array_240) in (
+        tempArray8 := __assign_239;
+        __assign_239
+      ) else let __assign_241 = Obj.magic (let __array_receiver_242 = Obj.magic fieldNames in HxArray.copy __array_receiver_242) in (
+        tempArray8 := __assign_241;
+        __assign_241
       ));
       let tempArray9 = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr HxArray.t) in (
-        ignore (if fieldValues == Obj.magic (HxRuntime.hx_null) then let __assign_242 = Obj.magic (let __arr_243 = HxArray.create () in __arr_243) in (
-          tempArray9 := __assign_242;
-          __assign_242
-        ) else let _g2 = Obj.magic (let __arr_244 = HxArray.create () in __arr_244) in let _g3 = ref 0 in (
-          ignore (while !_g3 < HxArray.length fieldValues do ignore (let fieldValue = Obj.magic (let __array_read_receiver_245 = fieldValues in let __array_read_index_246 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_245) __array_read_index_246)))) in (
-            ignore (let __old_247 = !_g3 in let __new_248 = HxInt.add __old_247 1 in (
-              ignore (_g3 := __new_248);
-              __new_248
+        ignore (if fieldValues == Obj.magic (HxRuntime.hx_null) then let __assign_243 = Obj.magic (let __arr_244 = HxArray.create () in __arr_244) in (
+          tempArray9 := __assign_243;
+          __assign_243
+        ) else let _g2 = Obj.magic (let __arr_245 = HxArray.create () in __arr_245) in let _g3 = ref 0 in (
+          ignore (while !_g3 < HxArray.length fieldValues do ignore (let fieldValue = Obj.magic (let __array_read_receiver_246 = fieldValues in let __array_read_index_247 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_246) __array_read_index_247)))) in (
+            ignore (let __old_248 = !_g3 in let __new_249 = HxInt.add __old_248 1 in (
+              ignore (_g3 := __new_249);
+              __new_249
             ));
-            let __array_receiver_249 = Obj.magic _g2 in let __array_arg_0_250 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic fieldValue) transform)))) in HxArray.push __array_receiver_249 __array_arg_0_250
+            let __array_receiver_250 = Obj.magic _g2 in let __array_arg_0_251 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic fieldValue) transform)))) in HxArray.push __array_receiver_250 __array_arg_0_251
           )) done);
-          let __assign_251 = Obj.magic _g2 in (
-            tempArray9 := __assign_251;
-            __assign_251
+          let __assign_252 = Obj.magic _g2 in (
+            tempArray9 := __assign_252;
+            __assign_252
           )
         ));
-        let __assign_252 = Obj.magic (let __enum_arg_253 = Obj.magic (!tempArray8) in let __enum_arg_254 = Obj.magic (!tempArray9) in HxExpr.EAnon (Stdlib.Sys.opaque_identity __enum_arg_253, __enum_arg_254)) in (
-          tempHxExpr := __assign_252;
-          __assign_252
+        let __assign_253 = Obj.magic (let __enum_arg_254 = Obj.magic (!tempArray8) in let __enum_arg_255 = Obj.magic (!tempArray9) in HxExpr.EAnon (Stdlib.Sys.opaque_identity __enum_arg_254, __enum_arg_255)) in (
+          tempHxExpr := __assign_253;
+          __assign_253
         )
       )
     )
-    | HxExpr.EArrayComprehension (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let name = (_g : string) in let iterable = Obj.magic _g1 in let guardExpression = _g2 in let yieldExpression = Obj.magic _g3 in let __assign_255 = Obj.magic (let __enum_arg_256 = (name : string) in let __enum_arg_257 = Obj.magic (expressionNode (Obj.magic iterable) transform) in let __enum_arg_258 = nullableExpression guardExpression transform in let __enum_arg_259 = Obj.magic (expressionNode (Obj.magic yieldExpression) transform) in HxExpr.EArrayComprehension (Stdlib.Sys.opaque_identity __enum_arg_256, __enum_arg_257, __enum_arg_258, __enum_arg_259)) in (
-      tempHxExpr := __assign_255;
-      __assign_255
+    | HxExpr.EArrayComprehension (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let name = (_g : string) in let iterable = Obj.magic _g1 in let guardExpression = _g2 in let yieldExpression = Obj.magic _g3 in let __assign_256 = Obj.magic (let __enum_arg_257 = (name : string) in let __enum_arg_258 = Obj.magic (expressionNode (Obj.magic iterable) transform) in let __enum_arg_259 = nullableExpression guardExpression transform in let __enum_arg_260 = Obj.magic (expressionNode (Obj.magic yieldExpression) transform) in HxExpr.EArrayComprehension (Stdlib.Sys.opaque_identity __enum_arg_257, __enum_arg_258, __enum_arg_259, __enum_arg_260)) in (
+      tempHxExpr := __assign_256;
+      __assign_256
     )
-    | HxExpr.EArrayDecl _p0 -> let _g = Obj.magic _p0 in let values = Obj.magic _g in let _g2 = Obj.magic (let __arr_260 = HxArray.create () in __arr_260) in let _g1 = ref 0 in (
-      ignore (while !_g1 < HxArray.length values do ignore (let item = Obj.magic (let __array_read_receiver_261 = values in let __array_read_index_262 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_261) __array_read_index_262)))) in (
-        ignore (let __old_263 = !_g1 in let __new_264 = HxInt.add __old_263 1 in (
-          ignore (_g1 := __new_264);
-          __new_264
+    | HxExpr.EArrayDecl (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let values = Obj.magic _g in let range = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_261 = HxArray.create () in __arr_261) in let _g3 = ref 0 in (
+      ignore (while !_g3 < HxArray.length values do ignore (let item = Obj.magic (let __array_read_receiver_262 = values in let __array_read_index_263 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_262) __array_read_index_263)))) in (
+        ignore (let __old_264 = !_g3 in let __new_265 = HxInt.add __old_264 1 in (
+          ignore (_g3 := __new_265);
+          __new_265
         ));
-        let __array_receiver_265 = Obj.magic _g2 in let __array_arg_0_266 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic item) transform)))) in HxArray.push __array_receiver_265 __array_arg_0_266
+        let __array_receiver_266 = Obj.magic _g2 in let __array_arg_0_267 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic item) transform)))) in HxArray.push __array_receiver_266 __array_arg_0_267
       )) done);
-      let tempArray10 = Obj.magic _g2 in let __assign_267 = Obj.magic (let __enum_arg_268 = Obj.magic tempArray10 in HxExpr.EArrayDecl (Stdlib.Sys.opaque_identity __enum_arg_268)) in (
-        tempHxExpr := __assign_267;
-        __assign_267
+      let tempArray10 = Obj.magic _g2 in let __assign_268 = Obj.magic (let __enum_arg_269 = Obj.magic tempArray10 in let __enum_arg_270 = Obj.magic range in HxExpr.EArrayDecl (Stdlib.Sys.opaque_identity __enum_arg_269, __enum_arg_270)) in (
+        tempHxExpr := __assign_268;
+        __assign_268
       )
     )
-    | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in let __assign_269 = Obj.magic (let __enum_arg_270 = Obj.magic (expressionNode (Obj.magic array) transform) in let __enum_arg_271 = Obj.magic (expressionNode (Obj.magic index) transform) in HxExpr.EArrayAccess (Stdlib.Sys.opaque_identity __enum_arg_270, __enum_arg_271)) in (
-      tempHxExpr := __assign_269;
-      __assign_269
+    | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in let __assign_271 = Obj.magic (let __enum_arg_272 = Obj.magic (expressionNode (Obj.magic array) transform) in let __enum_arg_273 = Obj.magic (expressionNode (Obj.magic index) transform) in HxExpr.EArrayAccess (Stdlib.Sys.opaque_identity __enum_arg_272, __enum_arg_273)) in (
+      tempHxExpr := __assign_271;
+      __assign_271
     )
-    | HxExpr.ERange (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_272 = Obj.magic (let __enum_arg_273 = Obj.magic (expressionNode (Obj.magic start) transform) in let __enum_arg_274 = Obj.magic (expressionNode (Obj.magic hx_end) transform) in HxExpr.ERange (Stdlib.Sys.opaque_identity __enum_arg_273, __enum_arg_274)) in (
-      tempHxExpr := __assign_272;
-      __assign_272
+    | HxExpr.ERange (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let __assign_274 = Obj.magic (let __enum_arg_275 = Obj.magic (expressionNode (Obj.magic start) transform) in let __enum_arg_276 = Obj.magic (expressionNode (Obj.magic hx_end) transform) in HxExpr.ERange (Stdlib.Sys.opaque_identity __enum_arg_275, __enum_arg_276)) in (
+      tempHxExpr := __assign_274;
+      __assign_274
     )
-    | HxExpr.ECast (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let inner = Obj.magic _g in let typeHint = (_g1 : string) in let __assign_275 = Obj.magic (let __enum_arg_276 = Obj.magic (expressionNode (Obj.magic inner) transform) in let __enum_arg_277 = (typeHint : string) in HxExpr.ECast (Stdlib.Sys.opaque_identity __enum_arg_276, __enum_arg_277)) in (
-      tempHxExpr := __assign_275;
-      __assign_275
+    | HxExpr.ECast (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let inner = Obj.magic _g in let typeHint = (_g1 : string) in let __assign_277 = Obj.magic (let __enum_arg_278 = Obj.magic (expressionNode (Obj.magic inner) transform) in let __enum_arg_279 = (typeHint : string) in HxExpr.ECast (Stdlib.Sys.opaque_identity __enum_arg_278, __enum_arg_279)) in (
+      tempHxExpr := __assign_277;
+      __assign_277
     )
-    | HxExpr.ECheckType (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let inner = Obj.magic _g in let typeHint = (_g1 : string) in let __assign_278 = Obj.magic (let __enum_arg_279 = Obj.magic (expressionNode (Obj.magic inner) transform) in let __enum_arg_280 = (typeHint : string) in HxExpr.ECheckType (Stdlib.Sys.opaque_identity __enum_arg_279, __enum_arg_280)) in (
-      tempHxExpr := __assign_278;
-      __assign_278
+    | HxExpr.ECheckType (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let inner = Obj.magic _g in let typeHint = (_g1 : string) in let __assign_280 = Obj.magic (let __enum_arg_281 = Obj.magic (expressionNode (Obj.magic inner) transform) in let __enum_arg_282 = (typeHint : string) in HxExpr.ECheckType (Stdlib.Sys.opaque_identity __enum_arg_281, __enum_arg_282)) in (
+      tempHxExpr := __assign_280;
+      __assign_280
     )
-    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_281 = Obj.magic (let __enum_arg_282 = Obj.magic (expressionNode (Obj.magic inner) transform) in HxExpr.EUntyped (Stdlib.Sys.opaque_identity __enum_arg_282)) in (
-      tempHxExpr := __assign_281;
-      __assign_281
-    )
-    | HxExpr.EReturn _p0 -> let _g = _p0 in let inner = _g in let __assign_283 = Obj.magic (let __enum_arg_284 = nullableExpression inner transform in HxExpr.EReturn (Stdlib.Sys.opaque_identity __enum_arg_284)) in (
+    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_283 = Obj.magic (let __enum_arg_284 = Obj.magic (expressionNode (Obj.magic inner) transform) in HxExpr.EUntyped (Stdlib.Sys.opaque_identity __enum_arg_284)) in (
       tempHxExpr := __assign_283;
       __assign_283
     )
-    | HxExpr.EVars _p0 -> let _g = Obj.magic _p0 in let declarations = Obj.magic _g in let _g2 = Obj.magic (let __arr_285 = HxArray.create () in __arr_285) in let _g1 = ref 0 in (
-      ignore (while !_g1 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_286 = declarations in let __array_read_index_287 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_286) __array_read_index_287)))) in (
-        ignore (let __old_288 = !_g1 in let __new_289 = HxInt.add __old_288 1 in (
-          ignore (_g1 := __new_289);
-          __new_289
+    | HxExpr.EReturn _p0 -> let _g = _p0 in let inner = _g in let __assign_285 = Obj.magic (let __enum_arg_286 = nullableExpression inner transform in HxExpr.EReturn (Stdlib.Sys.opaque_identity __enum_arg_286)) in (
+      tempHxExpr := __assign_285;
+      __assign_285
+    )
+    | HxExpr.EVars _p0 -> let _g = Obj.magic _p0 in let declarations = Obj.magic _g in let _g2 = Obj.magic (let __arr_287 = HxArray.create () in __arr_287) in let _g1 = ref 0 in (
+      ignore (while !_g1 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_288 = declarations in let __array_read_index_289 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_288) __array_read_index_289)))) in (
+        ignore (let __old_290 = !_g1 in let __new_291 = HxInt.add __old_290 1 in (
+          ignore (_g1 := __new_291);
+          __new_291
         ));
-        let __array_receiver_290 = Obj.magic _g2 in let __array_arg_0_291 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic declaration) transform)))) in HxArray.push __array_receiver_290 __array_arg_0_291
+        let __array_receiver_292 = Obj.magic _g2 in let __array_arg_0_293 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic declaration) transform)))) in HxArray.push __array_receiver_292 __array_arg_0_293
       )) done);
-      let tempArray11 = Obj.magic _g2 in let __assign_292 = Obj.magic (let __enum_arg_293 = Obj.magic tempArray11 in HxExpr.EVars (Stdlib.Sys.opaque_identity __enum_arg_293)) in (
-        tempHxExpr := __assign_292;
-        __assign_292
+      let tempArray11 = Obj.magic _g2 in let __assign_294 = Obj.magic (let __enum_arg_295 = Obj.magic tempArray11 in HxExpr.EVars (Stdlib.Sys.opaque_identity __enum_arg_295)) in (
+        tempHxExpr := __assign_294;
+        __assign_294
       )
     )
-    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let _g4 = _p4 in let _g5 = _p5 in let name = (_g : string) in let typeHint = (_g1 : string) in let hx_initializer = _g2 in let position = Obj.magic _g3 in let isFinal = _g4 in let isStatic = _g5 in let __assign_294 = Obj.magic (let __enum_arg_295 = (name : string) in let __enum_arg_296 = (typeHint : string) in let __enum_arg_297 = nullableExpression hx_initializer transform in let __enum_arg_298 = Obj.magic position in let __enum_arg_299 = isFinal in let __enum_arg_300 = isStatic in HxExpr.EVariableDeclaration (Stdlib.Sys.opaque_identity __enum_arg_295, __enum_arg_296, __enum_arg_297, __enum_arg_298, __enum_arg_299, __enum_arg_300)) in (
-      tempHxExpr := __assign_294;
-      __assign_294
+    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let _g4 = _p4 in let _g5 = _p5 in let name = (_g : string) in let typeHint = (_g1 : string) in let hx_initializer = _g2 in let position = Obj.magic _g3 in let isFinal = _g4 in let isStatic = _g5 in let __assign_296 = Obj.magic (let __enum_arg_297 = (name : string) in let __enum_arg_298 = (typeHint : string) in let __enum_arg_299 = nullableExpression hx_initializer transform in let __enum_arg_300 = Obj.magic position in let __enum_arg_301 = isFinal in let __enum_arg_302 = isStatic in HxExpr.EVariableDeclaration (Stdlib.Sys.opaque_identity __enum_arg_297, __enum_arg_298, __enum_arg_299, __enum_arg_300, __enum_arg_301, __enum_arg_302)) in (
+      tempHxExpr := __assign_296;
+      __assign_296
     )
-    | HxExpr.EWhile (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let _g4 = Obj.magic _p4 in let condition = Obj.magic _g in let body__local = Obj.magic _g1 in let bodyIsBlock = _g2 in let position = Obj.magic _g3 in let loopKind = Obj.magic _g4 in let _g5 = Obj.magic (let __arr_301 = HxArray.create () in __arr_301) in let _g6 = ref 0 in (
-      ignore (while !_g6 < HxArray.length body__local do ignore (let item = Obj.magic (let __array_read_receiver_302 = body__local in let __array_read_index_303 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_302) __array_read_index_303)))) in (
-        ignore (let __old_304 = !_g6 in let __new_305 = HxInt.add __old_304 1 in (
-          ignore (_g6 := __new_305);
-          __new_305
+    | HxExpr.EWhile (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let _g4 = Obj.magic _p4 in let condition = Obj.magic _g in let body__local = Obj.magic _g1 in let bodyIsBlock = _g2 in let position = Obj.magic _g3 in let loopKind = Obj.magic _g4 in let _g5 = Obj.magic (let __arr_303 = HxArray.create () in __arr_303) in let _g6 = ref 0 in (
+      ignore (while !_g6 < HxArray.length body__local do ignore (let item = Obj.magic (let __array_read_receiver_304 = body__local in let __array_read_index_305 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_304) __array_read_index_305)))) in (
+        ignore (let __old_306 = !_g6 in let __new_307 = HxInt.add __old_306 1 in (
+          ignore (_g6 := __new_307);
+          __new_307
         ));
-        let __array_receiver_306 = Obj.magic _g5 in let __array_arg_0_307 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic item) transform)))) in HxArray.push __array_receiver_306 __array_arg_0_307
+        let __array_receiver_308 = Obj.magic _g5 in let __array_arg_0_309 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic item) transform)))) in HxArray.push __array_receiver_308 __array_arg_0_309
       )) done);
-      let tempArray12 = Obj.magic _g5 in let __assign_308 = Obj.magic (let __enum_arg_309 = Obj.magic (expressionNode (Obj.magic condition) transform) in let __enum_arg_310 = Obj.magic tempArray12 in let __enum_arg_311 = bodyIsBlock in let __enum_arg_312 = Obj.magic position in let __enum_arg_313 = Obj.magic loopKind in HxExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_309, __enum_arg_310, __enum_arg_311, __enum_arg_312, __enum_arg_313)) in (
-        tempHxExpr := __assign_308;
-        __assign_308
+      let tempArray12 = Obj.magic _g5 in let __assign_310 = Obj.magic (let __enum_arg_311 = Obj.magic (expressionNode (Obj.magic condition) transform) in let __enum_arg_312 = Obj.magic tempArray12 in let __enum_arg_313 = bodyIsBlock in let __enum_arg_314 = Obj.magic position in let __enum_arg_315 = Obj.magic loopKind in HxExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_311, __enum_arg_312, __enum_arg_313, __enum_arg_314, __enum_arg_315)) in (
+        tempHxExpr := __assign_310;
+        __assign_310
       )
     )
-    | HxExpr.EDiscardThen (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let effect' = Obj.magic _g in let continuation = Obj.magic _g1 in let __assign_314 = Obj.magic (let __enum_arg_315 = Obj.magic (expressionNode (Obj.magic effect') transform) in let __enum_arg_316 = Obj.magic (expressionNode (Obj.magic continuation) transform) in HxExpr.EDiscardThen (Stdlib.Sys.opaque_identity __enum_arg_315, __enum_arg_316)) in (
-      tempHxExpr := __assign_314;
-      __assign_314
+    | HxExpr.EDiscardThen (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let effect' = Obj.magic _g in let continuation = Obj.magic _g1 in let __assign_316 = Obj.magic (let __enum_arg_317 = Obj.magic (expressionNode (Obj.magic effect') transform) in let __enum_arg_318 = Obj.magic (expressionNode (Obj.magic continuation) transform) in HxExpr.EDiscardThen (Stdlib.Sys.opaque_identity __enum_arg_317, __enum_arg_318)) in (
+      tempHxExpr := __assign_316;
+      __assign_316
     )
-    | HxExpr.ESourceGroup (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let children = Obj.magic _g in let position = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_317 = HxArray.create () in __arr_317) in let _g3 = ref 0 in (
-      ignore (while !_g3 < HxArray.length children do ignore (let child = Obj.magic (let __array_read_receiver_318 = children in let __array_read_index_319 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_318) __array_read_index_319)))) in (
-        ignore (let __old_320 = !_g3 in let __new_321 = HxInt.add __old_320 1 in (
-          ignore (_g3 := __new_321);
-          __new_321
+    | HxExpr.ESourceGroup (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let children = Obj.magic _g in let position = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_319 = HxArray.create () in __arr_319) in let _g3 = ref 0 in (
+      ignore (while !_g3 < HxArray.length children do ignore (let child = Obj.magic (let __array_read_receiver_320 = children in let __array_read_index_321 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_320) __array_read_index_321)))) in (
+        ignore (let __old_322 = !_g3 in let __new_323 = HxInt.add __old_322 1 in (
+          ignore (_g3 := __new_323);
+          __new_323
         ));
-        let __array_receiver_322 = Obj.magic _g2 in let __array_arg_0_323 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic child) transform)))) in HxArray.push __array_receiver_322 __array_arg_0_323
+        let __array_receiver_324 = Obj.magic _g2 in let __array_arg_0_325 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic child) transform)))) in HxArray.push __array_receiver_324 __array_arg_0_325
       )) done);
-      let tempArray13 = Obj.magic _g2 in let __assign_324 = Obj.magic (let __enum_arg_325 = Obj.magic tempArray13 in let __enum_arg_326 = Obj.magic position in HxExpr.ESourceGroup (Stdlib.Sys.opaque_identity __enum_arg_325, __enum_arg_326)) in (
-        tempHxExpr := __assign_324;
-        __assign_324
+      let tempArray13 = Obj.magic _g2 in let __assign_326 = Obj.magic (let __enum_arg_327 = Obj.magic tempArray13 in let __enum_arg_328 = Obj.magic position in HxExpr.ESourceGroup (Stdlib.Sys.opaque_identity __enum_arg_327, __enum_arg_328)) in (
+        tempHxExpr := __assign_326;
+        __assign_326
       )
     )
-    | HxExpr.ESourceFunction (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let facts = Obj.magic _g in let body__local = Obj.magic _g1 in let defaults = Obj.magic _g2 in let position = Obj.magic _g3 in let _g4 = Obj.magic (let __arr_327 = HxArray.create () in __arr_327) in let _g5 = ref 0 in (
-      ignore (while !_g5 < HxArray.length defaults do ignore (let entry = Obj.magic (let __array_read_receiver_328 = defaults in let __array_read_index_329 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_328) __array_read_index_329)))) in (
-        ignore (let __old_330 = !_g5 in let __new_331 = HxInt.add __old_330 1 in (
-          ignore (_g5 := __new_331);
-          __new_331
+    | HxExpr.ESourceFunction (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let facts = Obj.magic _g in let body__local = Obj.magic _g1 in let defaults = Obj.magic _g2 in let position = Obj.magic _g3 in let _g4 = Obj.magic (let __arr_329 = HxArray.create () in __arr_329) in let _g5 = ref 0 in (
+      ignore (while !_g5 < HxArray.length defaults do ignore (let entry = Obj.magic (let __array_read_receiver_330 = defaults in let __array_read_index_331 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_330) __array_read_index_331)))) in (
+        ignore (let __old_332 = !_g5 in let __new_333 = HxInt.add __old_332 1 in (
+          ignore (_g5 := __new_333);
+          __new_333
         ));
-        let __array_receiver_332 = Obj.magic _g4 in let __array_arg_0_333 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic entry) transform)))) in HxArray.push __array_receiver_332 __array_arg_0_333
+        let __array_receiver_334 = Obj.magic _g4 in let __array_arg_0_335 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (expressionNode (Obj.magic entry) transform)))) in HxArray.push __array_receiver_334 __array_arg_0_335
       )) done);
-      let tempArray14 = Obj.magic _g4 in let __assign_334 = Obj.magic (let __enum_arg_335 = Obj.magic facts in let __enum_arg_336 = Obj.magic (expressionNode (Obj.magic body__local) transform) in let __enum_arg_337 = Obj.magic tempArray14 in let __enum_arg_338 = Obj.magic position in HxExpr.ESourceFunction (Stdlib.Sys.opaque_identity __enum_arg_335, __enum_arg_336, __enum_arg_337, __enum_arg_338)) in (
-        tempHxExpr := __assign_334;
-        __assign_334
+      let tempArray14 = Obj.magic _g4 in let __assign_336 = Obj.magic (let __enum_arg_337 = Obj.magic facts in let __enum_arg_338 = Obj.magic (expressionNode (Obj.magic body__local) transform) in let __enum_arg_339 = Obj.magic tempArray14 in let __enum_arg_340 = Obj.magic position in HxExpr.ESourceFunction (Stdlib.Sys.opaque_identity __enum_arg_337, __enum_arg_338, __enum_arg_339, __enum_arg_340)) in (
+        tempHxExpr := __assign_336;
+        __assign_336
       )
     )
     | _ -> let __assign_125 = Obj.magic value in (
       tempHxExpr := __assign_125;
       __assign_125
     ));
-  let rebuilt = Obj.magic (!tempHxExpr) in let __typed_function_339 = transform in let __typed_argument_340 = Obj.magic value in let __typed_argument_341 = Obj.magic rebuilt in (let __callable_raw_342 = Obj.repr __typed_function_339 in if Obj.is_block __callable_raw_342 && (Obj.tag __callable_raw_342 = Obj.closure_tag || Obj.tag __callable_raw_342 = Obj.infix_tag) then __typed_function_339 else invalid_arg "Cannot call null") __typed_argument_340 __typed_argument_341
+  let rebuilt = Obj.magic (!tempHxExpr) in let __typed_function_341 = transform in let __typed_argument_342 = Obj.magic value in let __typed_argument_343 = Obj.magic rebuilt in (let __callable_raw_344 = Obj.repr __typed_function_341 in if Obj.is_block __callable_raw_344 && (Obj.tag __callable_raw_344 = Obj.closure_tag || Obj.tag __callable_raw_344 = Obj.infix_tag) then __typed_function_341 else invalid_arg "Cannot call null") __typed_argument_342 __typed_argument_343
 )
 
 let expressionWithOriginal = fun value transform -> expressionNode (Obj.magic value) transform

@@ -13,7 +13,7 @@ let finish = fun input -> let result = Obj.magic (let __array_receiver_1 = Obj.m
     let key = (ResolvedModule.getModulePath (Obj.magic (Obj.obj (HxAnon.get (TyperIndex.getTypedInputRevision (Obj.magic (Obj.obj (HxAnon.get input "index"))) (Obj.magic hx_module)) "source"))) : string) in HxMap.set_string (Obj.magic known) (key : string) (Obj.magic (HxRuntime.box_bool true))
   )) done);
   let changed = ref (false : bool) in (
-    ignore (let rec __do_while_loop_30 = fun () -> (
+    ignore (let rec __do_while_loop_44 = fun () -> (
       ignore ((
         ignore (let __assign_6 = false in (
           changed := __assign_6;
@@ -33,28 +33,56 @@ let finish = fun input -> let result = Obj.magic (let __array_receiver_1 = Obj.m
             )
           )) with
             | HxRuntime.Hx_continue -> () done);
-          if Obj.obj (HxAnon.get input "loader") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (let __obj_16 = Obj.obj (HxAnon.get input "loader") in (Obj.magic __obj_16 : ModuleLoader.t).drainNewModules (Obj.magic __obj_16) ()) in while !_g < HxArray.length _g1 do try ignore (let source = Obj.magic (let __array_read_receiver_17 = _g1 in let __array_read_index_18 = !_g in HxArray.get (Obj.magic __array_read_receiver_17) __array_read_index_18) in (
-            ignore (let __old_19 = !_g in let __new_20 = HxInt.add __old_19 1 in (
-              ignore (_g := __new_20);
-              __new_20
-            ));
-            let path = (ResolvedModule.getModulePath (Obj.magic source) : string) in (
-              ignore (if HxMap.exists_string (Obj.magic known) (path : string) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-              ignore (HxMap.set_string (Obj.magic known) (path : string) (Obj.magic (HxRuntime.box_bool true)));
-              ignore (if Obj.obj (HxAnon.get input "beforeModule") != Obj.magic (HxRuntime.hx_null) then ignore (let __nullable_function_21 = Obj.obj (HxAnon.get input "beforeModule") in let __nullable_argument_22 = () in (let __nullable_callee_23 = __nullable_function_21 in if Obj.is_block __nullable_callee_23 && (Obj.tag __nullable_callee_23 = Obj.closure_tag || Obj.tag __nullable_callee_23 = Obj.infix_tag) then (Obj.obj __nullable_callee_23 : unit -> unit) else invalid_arg "Cannot call null") __nullable_argument_22) else ());
-              ignore (if Obj.obj (HxAnon.get input "onDiscovered") != Obj.magic (HxRuntime.hx_null) then ignore (let __nullable_function_24 = Obj.obj (HxAnon.get input "onDiscovered") in let __nullable_argument_25 = Obj.magic source in (let __nullable_callee_26 = __nullable_function_24 in if Obj.is_block __nullable_callee_26 && (Obj.tag __nullable_callee_26 = Obj.closure_tag || Obj.tag __nullable_callee_26 = Obj.infix_tag) then (Obj.obj __nullable_callee_26 : ResolvedModule.t -> unit) else invalid_arg "Cannot call null") __nullable_argument_25) else ());
-              ignore (let __array_receiver_27 = Obj.magic result in let __array_arg_0_28 = Obj.magic (TyperStage.typeResolvedModule (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get input "index"))) (Obj.magic (Obj.obj (HxAnon.get input "loader"))) true) in HxArray.push __array_receiver_27 __array_arg_0_28);
-              let __assign_29 = true in (
-                changed := __assign_29;
-                __assign_29
+          if Obj.obj (HxAnon.get input "loader") != Obj.magic (HxRuntime.hx_null) then ignore (let tempArray = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in let _g = Obj.magic (let __arr_16 = HxArray.create () in __arr_16) in let _g1 = ref 0 in let _g2 = Obj.magic (let __obj_17 = Obj.obj (HxAnon.get input "loader") in (Obj.magic __obj_17 : ModuleLoader.t).drainNewModules (Obj.magic __obj_17) ()) in (
+            ignore (while !_g1 < HxArray.length _g2 do ignore (let source = Obj.magic (let __array_read_receiver_18 = _g2 in let __array_read_index_19 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19) in (
+              ignore (let __old_20 = !_g1 in let __new_21 = HxInt.add __old_20 1 in (
+                ignore (_g1 := __new_21);
+                __new_21
+              ));
+              let tempBool = ref (false : bool) in let key = (ResolvedModule.getModulePath (Obj.magic source) : string) in (
+                ignore (let __assign_22 = HxMap.exists_string (Obj.magic known) (key : string) in (
+                  tempBool := __assign_22;
+                  __assign_22
+                ));
+                if not (!tempBool) then ignore (let __array_receiver_23 = Obj.magic _g in let __array_arg_0_24 = Obj.magic source in HxArray.push __array_receiver_23 __array_arg_0_24) else ()
               )
+            )) done);
+            ignore (let __assign_25 = Obj.magic _g in (
+              tempArray := __assign_25;
+              __assign_25
+            ));
+            let raw = Obj.magic (!tempArray) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t HxArray.t) in (
+              ignore (if HxArray.length raw > 0 && Obj.obj (HxAnon.get input "expandDiscovered") != Obj.magic (HxRuntime.hx_null) then let __assign_26 = Obj.magic (let __nullable_function_27 = Obj.obj (HxAnon.get input "expandDiscovered") in let __nullable_argument_28 = Obj.magic raw in (let __nullable_callee_29 = __nullable_function_27 in if Obj.is_block __nullable_callee_29 && (Obj.tag __nullable_callee_29 = Obj.closure_tag || Obj.tag __nullable_callee_29 = Obj.infix_tag) then (Obj.obj __nullable_callee_29 : ResolvedModule.t HxArray.t -> ResolvedModule.t HxArray.t) else invalid_arg "Cannot call null") __nullable_argument_28) in (
+                tempArray1 := __assign_26;
+                __assign_26
+              ) else let __assign_30 = Obj.magic raw in (
+                tempArray1 := __assign_30;
+                __assign_30
+              ));
+              let discovered = Obj.magic (!tempArray1) in let _g = ref 0 in while !_g < HxArray.length discovered do try ignore (let source = Obj.magic (let __array_read_receiver_31 = discovered in let __array_read_index_32 = !_g in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32) in (
+                ignore (let __old_33 = !_g in let __new_34 = HxInt.add __old_33 1 in (
+                  ignore (_g := __new_34);
+                  __new_34
+                ));
+                let path = (ResolvedModule.getModulePath (Obj.magic source) : string) in (
+                  ignore (if HxMap.exists_string (Obj.magic known) (path : string) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                  ignore (HxMap.set_string (Obj.magic known) (path : string) (Obj.magic (HxRuntime.box_bool true)));
+                  ignore (if Obj.obj (HxAnon.get input "beforeModule") != Obj.magic (HxRuntime.hx_null) then ignore (let __nullable_function_35 = Obj.obj (HxAnon.get input "beforeModule") in let __nullable_argument_36 = () in (let __nullable_callee_37 = __nullable_function_35 in if Obj.is_block __nullable_callee_37 && (Obj.tag __nullable_callee_37 = Obj.closure_tag || Obj.tag __nullable_callee_37 = Obj.infix_tag) then (Obj.obj __nullable_callee_37 : unit -> unit) else invalid_arg "Cannot call null") __nullable_argument_36) else ());
+                  ignore (if Obj.obj (HxAnon.get input "onDiscovered") != Obj.magic (HxRuntime.hx_null) then ignore (let __nullable_function_38 = Obj.obj (HxAnon.get input "onDiscovered") in let __nullable_argument_39 = Obj.magic source in (let __nullable_callee_40 = __nullable_function_38 in if Obj.is_block __nullable_callee_40 && (Obj.tag __nullable_callee_40 = Obj.closure_tag || Obj.tag __nullable_callee_40 = Obj.infix_tag) then (Obj.obj __nullable_callee_40 : ResolvedModule.t -> unit) else invalid_arg "Cannot call null") __nullable_argument_39) else ());
+                  ignore (let __array_receiver_41 = Obj.magic result in let __array_arg_0_42 = Obj.magic (TyperStage.typeResolvedModule (Obj.magic source) (Obj.magic (Obj.obj (HxAnon.get input "index"))) (Obj.magic (Obj.obj (HxAnon.get input "loader"))) true) in HxArray.push __array_receiver_41 __array_arg_0_42);
+                  let __assign_43 = true in (
+                    changed := __assign_43;
+                    __assign_43
+                  )
+                )
+              )) with
+                | HxRuntime.Hx_continue -> () done
             )
-          )) with
-            | HxRuntime.Hx_continue -> () done) else ()
+          )) else ()
         )
       ));
-      if !changed then __do_while_loop_30 () else ()
-    ) in __do_while_loop_30 ());
+      if !changed then __do_while_loop_44 () else ()
+    ) in __do_while_loop_44 ());
     result
   )
 )

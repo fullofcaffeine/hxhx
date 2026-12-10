@@ -19,7 +19,7 @@ let parseGeneratedMembers = fun members -> (try (
     ignore (HxAnon.set __anon_1 "fields" (Obj.repr (let __arr_3 = HxArray.create () in __arr_3)));
     __anon_1
   )))) else ());
-  let combined = (HxArray.join members "\n" (HxString.toStdString) : string) in let fake = ("class __HxHxBuildFields {\n" ^ HxString.toStdString combined) ^ "\n}\n" in let parser = Obj.magic (HxParser.create (fake : string) (Obj.magic (HxRuntime.hx_null))) in let decl = Obj.magic (HxParser.parseModule (Obj.magic parser) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let cls = Obj.magic (HxModuleDecl.getMainClass (Obj.magic decl)) in let __anon_4 = HxAnon.create () in (
+  let combined = (HxArray.join members "\n" (HxString.toStdString) : string) in let fake = ("class __HxHxBuildFields {\n" ^ HxString.toStdString combined) ^ "\n}\n" in let parser = Obj.magic (HxParser.create (fake : string) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let decl = Obj.magic (HxParser.parseModule (Obj.magic parser) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let cls = Obj.magic (HxModuleDecl.getMainClass (Obj.magic decl)) in let __anon_4 = HxAnon.create () in (
     ignore (HxAnon.set __anon_4 "functions" (Obj.repr (HxClassDecl.getFunctions (Obj.magic cls))));
     ignore (HxAnon.set __anon_4 "fields" (Obj.repr (HxClassDecl.getFields (Obj.magic cls))));
     __anon_4
@@ -130,7 +130,7 @@ let dispatchOnTypeNotFoundHooks = fun macroSession typePath output -> (try (
       ignore (while !_g < _g1 do ignore (let i = let __old_52 = !_g in let __new_53 = HxInt.add __old_52 1 in (
         ignore (_g := __new_53);
         __old_52
-      ) in if let __method_receiver_54 = macroSession in let __method_callable_55 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_54) "runTypeNotFoundHook" "method-dispatch:087126a8c85829d906c1804b2481f2b9970991d968b17b4dc3e2dc28afa1b4e7") : int -> string -> bool) in let __method_argument_56 = let __array_read_receiver_58 = hooks in let __array_read_index_59 = i in HxArray.get_int __array_read_receiver_58 __array_read_index_59 in let __method_argument_57 = (typePath : string) in __method_callable_55 __method_argument_56 __method_argument_57 then (
+      ) in if let __typed_function_56 = (Obj.obj (HxAnon.get macroSession "runTypeNotFoundHook") : _ -> _ -> _) in let __typed_argument_57 = let __array_read_receiver_54 = hooks in let __array_read_index_55 = i in HxArray.get_int __array_read_receiver_54 __array_read_index_55 in let __typed_argument_58 = (typePath : string) in (let __callable_raw_59 = Obj.repr __typed_function_56 in if Obj.is_block __callable_raw_59 && (Obj.tag __callable_raw_59 = Obj.closure_tag || Obj.tag __callable_raw_59 = Obj.infix_tag) then __typed_function_56 else invalid_arg "Cannot call null") __typed_argument_57 __typed_argument_58 then (
         ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ((("hook_onTypeNotFound[" ^ string_of_int i) ^ "]=") ^ HxString.toStdString typePath : string));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
       ) else ()) done);

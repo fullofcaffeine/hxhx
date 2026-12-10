@@ -11,17 +11,17 @@ let adapt = fun expression value locals names -> (try let tempMaybeTypedBackendL
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -36,7 +36,7 @@ let adapt = fun expression value locals names -> (try let tempMaybeTypedBackendL
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -54,16 +54,21 @@ let adapt = fun expression value locals names -> (try let tempMaybeTypedBackendL
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g = (match expression with
-    | HxExpr.EIdent __enum_param_1 -> __enum_param_1
-    | _ -> failwith "Unexpected enum parameter" : string) in let name = (_g : string) in if locals == Obj.magic (HxRuntime.hx_null) then let __assign_2 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempMaybeTypedBackendLocalProjection := __assign_2;
-    __assign_2
-  ) else let __assign_3 = Obj.magic (Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic locals) (name : string))) in (
-    tempMaybeTypedBackendLocalProjection := __assign_3;
-    __assign_3
-  ) else let __assign_4 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempMaybeTypedBackendLocalProjection := __assign_4;
-    __assign_4
+    | HxExpr.EIdent (__enum_param_1, _) -> __enum_param_1
+    | _ -> failwith "Unexpected enum parameter" : string) in (
+    ignore (match expression with
+      | HxExpr.EIdent (_, __enum_param_2) -> __enum_param_2
+      | _ -> failwith "Unexpected enum parameter");
+    let name = (_g : string) in if locals == Obj.magic (HxRuntime.hx_null) then let __assign_3 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTypedBackendLocalProjection := __assign_3;
+      __assign_3
+    ) else let __assign_4 = Obj.magic (Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic locals) (name : string))) in (
+      tempMaybeTypedBackendLocalProjection := __assign_4;
+      __assign_4
+    )
+  ) else let __assign_5 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempMaybeTypedBackendLocalProjection := __assign_5;
+    __assign_5
   ));
   let local = Obj.magic (!tempMaybeTypedBackendLocalProjection) in (
     ignore (if local == Obj.magic (HxRuntime.hx_null) || not (TyType.isDynamic (Obj.magic (TyLocalBinding.getType (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic local) ())) ())) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
@@ -71,4 +76,4 @@ let adapt = fun expression value locals names -> (try let tempMaybeTypedBackendL
     let selected = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_range_bound" : string) : string) in ((((((((("(let " ^ HxString.toStdString selected) ^ " = (") ^ HxString.toStdString value) ^ ") in if Obj.is_int ") ^ HxString.toStdString selected) ^ " && not (HxRuntime.is_null ") ^ HxString.toStdString selected) ^ ") then (Obj.obj ") ^ HxString.toStdString selected) ^ " : int) else HxRuntime.hx_throw_typed (Obj.repr \"Invalid Dynamic range bound; expected Int\") [\"String\"; \"Dynamic\"])"
   )
 ) with
-  | HxRuntime.Hx_return __ret_5 -> (Obj.obj __ret_5 : string) : string)
+  | HxRuntime.Hx_return __ret_6 -> (Obj.obj __ret_6 : string) : string)

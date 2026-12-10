@@ -22,7 +22,8 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- A type is a tag and its payload:
 	  `TMono` ref; `TEnum`, `TInst`, `TType`, `TAbstract` ref and parameters; `TFun` the arguments
 	  (name, optional, type) and the result; `TAnonymous` ref; `TDynamic` an optional type.
-	  `TLazy` never travels: the compiler forces lazy types first, as upstream does (line 1219).
+	  `TLazy` from the compiler is forced before sending, while plugin-local `TLazy` thunks passed
+	  back (`toString`, `follow`, `unify`, `toComplexType`) are forced with cycle and depth guards.
 	- A ref is the handle (`int`) and the text `toString()` returns.
 	- `context.typeExpr` answers a type, as `context.typeof` does; `type.toString` sends a type as
 	  `type.follow` does and answers upstream's text for it (`s_type`).
@@ -57,6 +58,9 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 class MacroTypeWire {
 	/** The identifier in the `expr` of every `typeExpr` answer: hxhx does not send typed bodies yet. */
 	public static inline final TYPED_EXPR_BODY_PLACEHOLDER:String = "<hxhx:typed-expr-body-unsupported>";
+
+	/** Bounded nesting depth when forcing chained plugin-local `TLazy` thunks before wire serialization. */
+	static inline final MAX_LAZY_DEPTH:Int = 64;
 
 	final call:String->String;
 
@@ -705,10 +709,10 @@ class MacroTypeWire {
 	// Types sent back (`follow`, `toString`, `toComplexType`).
 
 	public function type(writer:MacroSyntaxWireWriter, t:Type):Void {
-		writeTypeWithAnons(writer, t, []);
+		writeTypeWithAnons(writer, t, [], [], 0);
 	}
 
-	function writeTypeWithAnons(writer:MacroSyntaxWireWriter, t:Type, activeAnons:Array<Ref<AnonType>>):Void {
+	function writeTypeWithAnons(writer:MacroSyntaxWireWriter, t:Type, activeAnons:Array<Ref<AnonType>>, activeLazy:Array<Void->Type>, lazyDepth:Int):Void {
 		switch t {
 			case TMono(monoHandle):
 				writer.string("TMono");
@@ -716,53 +720,71 @@ class MacroTypeWire {
 			case TEnum(enumHandle, params):
 				writer.string("TEnum");
 				writer.int(enumRefs.handleOf(enumHandle));
-				writeTypesWithAnons(writer, params, activeAnons);
+				writeTypesWithAnons(writer, params, activeAnons, activeLazy, lazyDepth);
 			case TInst(classHandle, params):
 				writer.string("TInst");
 				writer.int(classRefs.handleOf(classHandle));
-				writeTypesWithAnons(writer, params, activeAnons);
+				writeTypesWithAnons(writer, params, activeAnons, activeLazy, lazyDepth);
 			case TType(defHandle, params):
 				writer.string("TType");
 				writer.int(defRefs.handleOf(defHandle));
-				writeTypesWithAnons(writer, params, activeAnons);
+				writeTypesWithAnons(writer, params, activeAnons, activeLazy, lazyDepth);
 			case TFun(args, ret):
 				writer.string("TFun");
 				writer.count(args.length);
 				for (arg in args) {
 					writer.string(arg.name);
 					writer.bool(arg.opt);
-					writeTypeWithAnons(writer, arg.t, activeAnons);
+					writeTypeWithAnons(writer, arg.t, activeAnons, activeLazy, lazyDepth);
 				}
-				writeTypeWithAnons(writer, ret, activeAnons);
+				writeTypeWithAnons(writer, ret, activeAnons, activeLazy, lazyDepth);
 			case TAnonymous(anonHandle):
 				if (anonRefs.hasHandle(anonHandle)) {
 					writer.string("TAnonymous");
 					writer.int(anonRefs.handleOf(anonHandle));
 				} else {
-					writeInlineAnon(writer, anonHandle, activeAnons);
+					writeInlineAnon(writer, anonHandle, activeAnons, activeLazy, lazyDepth);
 				}
 			case TDynamic(inner):
 				writer.string("TDynamic");
 				if (inner == null)
 					writer.absent();
 				else
-					writeTypeWithAnons(writer, inner, activeAnons);
+					writeTypeWithAnons(writer, inner, activeAnons, activeLazy, lazyDepth);
 			case TAbstract(abstractHandle, params):
 				writer.string("TAbstract");
 				writer.int(abstractRefs.handleOf(abstractHandle));
-				writeTypesWithAnons(writer, params, activeAnons);
-			case TLazy(_):
-				throw "macro context: invalid: a TLazy type cannot be sent to the compiler";
+				writeTypesWithAnons(writer, params, activeAnons, activeLazy, lazyDepth);
+			case TLazy(f):
+				writeLazyType(writer, f, activeAnons, activeLazy, lazyDepth);
 		}
 	}
 
-	function writeTypesWithAnons(writer:MacroSyntaxWireWriter, values:Array<Type>, activeAnons:Array<Ref<AnonType>>):Void {
-		writer.count(values.length);
-		for (value in values)
-			writeTypeWithAnons(writer, value, activeAnons);
+	function writeLazyType(writer:MacroSyntaxWireWriter, f:Void->Type, activeAnons:Array<Ref<AnonType>>, activeLazy:Array<Void->Type>, lazyDepth:Int):Void {
+		if (f == null)
+			throw "macro context: invalid: TLazy thunk cannot be null";
+		for (seen in activeLazy)
+			if (seen == f)
+				throw "macro context: invalid: cyclic plugin-local TLazy cannot be sent to the compiler";
+		if (lazyDepth >= MAX_LAZY_DEPTH)
+			throw "macro context: invalid: TLazy nesting exceeds depth limit (" + MAX_LAZY_DEPTH + ")";
+		activeLazy.push(f);
+		final resolved = f();
+		if (resolved == null)
+			throw "macro context: invalid: TLazy thunk returned null";
+		writeTypeWithAnons(writer, resolved, activeAnons, activeLazy, lazyDepth + 1);
+		activeLazy.pop();
 	}
 
-	function writeInlineAnon(writer:MacroSyntaxWireWriter, anonHandle:Ref<AnonType>, activeAnons:Array<Ref<AnonType>>):Void {
+	function writeTypesWithAnons(writer:MacroSyntaxWireWriter, values:Array<Type>, activeAnons:Array<Ref<AnonType>>, activeLazy:Array<Void->Type>,
+			lazyDepth:Int):Void {
+		writer.count(values.length);
+		for (value in values)
+			writeTypeWithAnons(writer, value, activeAnons, activeLazy, lazyDepth);
+	}
+
+	function writeInlineAnon(writer:MacroSyntaxWireWriter, anonHandle:Ref<AnonType>, activeAnons:Array<Ref<AnonType>>, activeLazy:Array<Void->Type>,
+			lazyDepth:Int):Void {
 		for (seen in activeAnons)
 			if (seen == anonHandle)
 				throw "macro context: invalid: cyclic plugin-local TAnonymous cannot be sent to the compiler";
@@ -771,13 +793,14 @@ class MacroTypeWire {
 		writer.string("TAnonymousInline");
 		writer.count(anon.fields.length);
 		for (field in anon.fields)
-			writeInlineAnonField(writer, field, activeAnons);
+			writeInlineAnonField(writer, field, activeAnons, activeLazy, lazyDepth);
 		activeAnons.pop();
 	}
 
-	function writeInlineAnonField(writer:MacroSyntaxWireWriter, field:ClassField, activeAnons:Array<Ref<AnonType>>):Void {
+	function writeInlineAnonField(writer:MacroSyntaxWireWriter, field:ClassField, activeAnons:Array<Ref<AnonType>>, activeLazy:Array<Void->Type>,
+			lazyDepth:Int):Void {
 		writer.string(field.name);
-		writeTypeWithAnons(writer, field.type, activeAnons);
+		writeTypeWithAnons(writer, field.type, activeAnons, activeLazy, lazyDepth);
 		writer.bool(field.isPublic);
 		writer.bool(field.isFinal);
 		final isOptional = field.meta != null && field.meta.has(":optional");

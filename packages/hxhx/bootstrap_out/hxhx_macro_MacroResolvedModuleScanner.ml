@@ -1387,7 +1387,7 @@ let scanResolvedModuleTypes = fun modulePath path fallbackMainName includeFallba
                 ))
               )
             )) done);
-            let _g = ref 0 in let _g1 = Obj.magic (ParserStageScanHelpers.scanModuleLocalHelperAbstracts (filtered : string) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in while !_g < HxArray.length _g1 do ignore (let c = Obj.magic (let __array_read_receiver_545 = _g1 in let __array_read_index_546 = !_g in HxArray.get (Obj.magic __array_read_receiver_545) __array_read_index_546) in (
+            let _g = ref 0 in let _g1 = Obj.magic (ParserStageScanHelpers.scanModuleLocalHelperAbstracts (filtered : string) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in while !_g < HxArray.length _g1 do ignore (let c = Obj.magic (let __array_read_receiver_545 = _g1 in let __array_read_index_546 = !_g in HxArray.get (Obj.magic __array_read_receiver_545) __array_read_index_546) in (
               ignore (let __old_547 = !_g in let __new_548 = HxInt.add __old_547 1 in (
                 ignore (_g := __new_548);
                 __new_548

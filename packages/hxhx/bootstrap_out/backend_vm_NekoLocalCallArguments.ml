@@ -10,9 +10,12 @@ let rec complete = fun context callee arguments -> (try let tempString = ref (Hx
       ignore _p1;
       let inner = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (complete context (Obj.magic inner) (Obj.magic arguments))))
     )
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_1 = (name : string) in (
-      tempString := __assign_1;
-      __assign_1
+    | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
+      ignore _p1;
+      let name = (_g : string) in let __assign_1 = (name : string) in (
+        tempString := __assign_1;
+        __assign_1
+      )
     )
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr arguments)));
   let name = (!tempString : string) in let tempShortCircuit = ref (false : bool) in (

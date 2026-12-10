@@ -13,18 +13,41 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "HxDefin
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "HxDefineMap" } : t)
 
+let normalizeName = fun (name : string) -> (try (
+  ignore (if name == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let __call_arg_0_1 = name in let __call_arg_1_2 = "-" in let __call_arg_2_3 = "_" in StringTools.replace __call_arg_0_1 __call_arg_1_2 __call_arg_2_3
+) with
+  | HxRuntime.Hx_return __ret_4 -> (Obj.obj __ret_4 : string) : string)
+
 let addRawDefine = fun dst raw -> ignore (try ignore ((
-  ignore (if (let __map_eq_left_1 = dst in let __map_eq_right_2 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1 == Obj.repr __map_eq_right_2) || raw == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let s = let __call_arg_0_3 = raw in StringTools.trim __call_arg_0_3 in (
-    ignore (if (let __string_receiver_4 = s in HxString.length __string_receiver_4) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-    let eq = let __string_receiver_5 = s in let __string_argument_0_6 = "=" in HxString.indexOf __string_receiver_5 __string_argument_0_6 0 in (
-      ignore (if eq = -1 then (
-        ignore (HxMap.set_string (Obj.magic dst) (s : string) ("1" : string));
-        Stdlib.raise (HxRuntime.Hx_return_void)
-      ) else ());
-      let name = let __call_arg_0_7 = let __string_receiver_8 = s in let __string_argument_0_9 = 0 in let __string_argument_1_10 = eq in HxString.substr __string_receiver_8 __string_argument_0_9 __string_argument_1_10 in StringTools.trim __call_arg_0_7 in (
-        ignore (if (let __string_receiver_11 = name in HxString.length __string_receiver_11) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-        let value = (let __string_receiver_12 = s in let __string_argument_0_13 = HxInt.add eq 1 in HxString.substr __string_receiver_12 __string_argument_0_13 (-1) : string) in HxMap.set_string (Obj.magic dst) (name : string) (value : string)
+  ignore (if (let __map_eq_left_5 = dst in let __map_eq_right_6 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_5 == Obj.repr __map_eq_right_6) || raw == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  let s = let __call_arg_0_7 = raw in StringTools.trim __call_arg_0_7 in (
+    ignore (if (let __string_receiver_8 = s in HxString.length __string_receiver_8) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+    let eq = let __string_receiver_9 = s in let __string_argument_0_10 = "=" in HxString.indexOf __string_receiver_9 __string_argument_0_10 0 in let tempString = ref (HxString.hx_null_string : string) in (
+      ignore (if eq = -1 then let __assign_11 = s in (
+        tempString := __assign_11;
+        __assign_11
+      ) else let __assign_12 = let __call_arg_0_13 = let __string_receiver_14 = s in let __string_argument_0_15 = 0 in let __string_argument_1_16 = eq in HxString.substr __string_receiver_14 __string_argument_0_15 __string_argument_1_16 in StringTools.trim __call_arg_0_13 in (
+        tempString := __assign_12;
+        __assign_12
+      ));
+      let name = !tempString in (
+        ignore (if (let __string_receiver_17 = name in HxString.length __string_receiver_17) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+        let tempString1 = ref (HxString.hx_null_string : string) in (
+          ignore (if eq = -1 then let __assign_18 = ("1" : string) in (
+            tempString1 := __assign_18;
+            __assign_18
+          ) else let __assign_19 = (let __string_receiver_20 = s in let __string_argument_0_21 = HxInt.add eq 1 in HxString.substr __string_receiver_20 __string_argument_0_21 (-1) : string) in (
+            tempString1 := __assign_19;
+            __assign_19
+          ));
+          let value = (!tempString1 : string) in let normalized = let __call_arg_0_22 = name in normalizeName __call_arg_0_22 in (
+            ignore (if (let __string_receiver_23 = normalized in HxString.length __string_receiver_23) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+            ignore (HxMap.set_string (Obj.magic dst) (normalized : string) (value : string));
+            ignore (if let __string_eq_left_24 = name in let __string_eq_right_25 = normalized in not (HxString.equals __string_eq_left_24 __string_eq_right_25) then ignore (HxMap.set_string (Obj.magic dst) (name : string) (value : string)) else ());
+            let dashed = let __call_arg_0_26 = normalized in let __call_arg_1_27 = "_" in let __call_arg_2_28 = "-" in StringTools.replace __call_arg_0_26 __call_arg_1_27 __call_arg_2_28 in if (let __string_eq_left_29 = dashed in let __string_eq_right_30 = name in not (HxString.equals __string_eq_left_29 __string_eq_right_30)) && (let __string_eq_left_31 = dashed in let __string_eq_right_32 = normalized in not (HxString.equals __string_eq_left_31 __string_eq_right_32)) && HxMap.exists_string (Obj.magic dst) (dashed : string) then ignore (HxMap.set_string (Obj.magic dst) (dashed : string) (value : string)) else ()
+          )
+        )
       )
     )
   )
@@ -34,20 +57,20 @@ let addRawDefine = fun dst raw -> ignore (try ignore ((
 let fromRawDefines = fun rawDefines -> (try let out = Obj.magic (HxMap.create_string ()) in (
   ignore (if rawDefines == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length rawDefines do ignore (let raw = (let __array_read_receiver_15 = rawDefines in let __array_read_index_16 = !_g in HxArray.get (Obj.magic __array_read_receiver_15) __array_read_index_16 : string) in (
-      ignore (let __old_17 = !_g in let __new_18 = HxInt.add __old_17 1 in (
-        ignore (_g := __new_18);
-        __new_18
+    ignore (while !_g < HxArray.length rawDefines do ignore (let raw = (let __array_read_receiver_34 = rawDefines in let __array_read_index_35 = !_g in HxArray.get (Obj.magic __array_read_receiver_34) __array_read_index_35 : string) in (
+      ignore (let __old_36 = !_g in let __new_37 = HxInt.add __old_36 1 in (
+        ignore (_g := __new_37);
+        __new_37
       ));
       addRawDefine (Obj.magic out) (raw : string)
     )) done);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : string HxMap.string_map) : string HxMap.string_map)
+  | HxRuntime.Hx_return __ret_38 -> (Obj.obj __ret_38 : string HxMap.string_map) : string HxMap.string_map)
 
 let mergeInto = fun dst src -> ignore (try ignore ((
-  ignore (if (let __map_eq_left_20 = dst in let __map_eq_right_21 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_20 == Obj.repr __map_eq_right_21) || (let __map_eq_left_22 = src in let __map_eq_right_23 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_22 == Obj.repr __map_eq_right_23) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let k = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic src))) in while let __iterator_receiver_24 = k in HxIterator.hasNext __iterator_receiver_24 do ignore (let k2 = (let __iterator_receiver_25 = k in HxIterator.next __iterator_receiver_25 : string) in let value = (HxMap.get_string (Obj.magic src) (k2 : string) : string) in HxMap.set_string (Obj.magic dst) (k2 : string) (value : string)) done
+  ignore (if (let __map_eq_left_39 = dst in let __map_eq_right_40 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_39 == Obj.repr __map_eq_right_40) || (let __map_eq_left_41 = src in let __map_eq_right_42 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_41 == Obj.repr __map_eq_right_42) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  let k = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic src))) in while let __iterator_receiver_43 = k in HxIterator.hasNext __iterator_receiver_43 do ignore (let k2 = (let __iterator_receiver_44 = k in HxIterator.next __iterator_receiver_44 : string) in let value = (HxMap.get_string (Obj.magic src) (k2 : string) : string) in HxMap.set_string (Obj.magic dst) (k2 : string) (value : string)) done
 )) with
   | HxRuntime.Hx_return_void -> ())

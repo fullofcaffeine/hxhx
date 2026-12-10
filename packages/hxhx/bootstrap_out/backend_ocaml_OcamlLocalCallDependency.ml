@@ -24,17 +24,17 @@ let calleeName = fun expression -> (try let staticCall = TypedExactStaticCallSou
         | HxExpr.ESourceFor (_, _, _, _) -> 2
         | HxExpr.ELoweredControl (_, _, _, _) -> 3
         | HxExpr.ENull -> 4
-        | HxExpr.EBool _ -> 5
-        | HxExpr.EString (_, _) -> 6
-        | HxExpr.EInt _ -> 7
-        | HxExpr.EFloat _ -> 8
+        | HxExpr.EBool (_, _) -> 5
+        | HxExpr.EString (_, _, _) -> 6
+        | HxExpr.EInt (_, _) -> 7
+        | HxExpr.EFloat (_, _) -> 8
         | HxExpr.EEnumValue _ -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
-        | HxExpr.EIdent _ -> 12
+        | HxExpr.EIdent (_, _) -> 12
         | HxExpr.EField (_, _) -> 13
         | HxExpr.ENullSafeField (_, _) -> 14
-        | HxExpr.ECall (_, _) -> 15
+        | HxExpr.ECall (_, _, _) -> 15
         | HxExpr.EMacroExpr (_, _) -> 16
         | HxExpr.EMacroType _ -> 17
         | HxExpr.ELambda (_, _, _) -> 18
@@ -49,7 +49,7 @@ let calleeName = fun expression -> (try let staticCall = TypedExactStaticCallSou
         | HxExpr.EThrow (_, _) -> 27
         | HxExpr.EAnon (_, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-        | HxExpr.EArrayDecl _ -> 30
+        | HxExpr.EArrayDecl (_, _) -> 30
         | HxExpr.EArrayAccess (_, _) -> 31
         | HxExpr.ERange (_, _) -> 32
         | HxExpr.ECast (_, _) -> 33
@@ -67,33 +67,39 @@ let calleeName = fun expression -> (try let staticCall = TypedExactStaticCallSou
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then let _g = Obj.magic (match expression with
-        | HxExpr.ECall (__enum_param_1, _) -> __enum_param_1
+        | HxExpr.ECall (__enum_param_1, _, _) -> __enum_param_1
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match expression with
-          | HxExpr.ECall (_, __enum_param_2) -> __enum_param_2
+          | HxExpr.ECall (_, __enum_param_2, _) -> __enum_param_2
+          | _ -> failwith "Unexpected enum parameter");
+        ignore (match expression with
+          | HxExpr.ECall (_, _, __enum_param_3) -> __enum_param_3
           | _ -> failwith "Unexpected enum parameter");
         match _g with
-          | HxExpr.EIdent _p0 -> let _g2 = (_p0 : string) in let name = (_g2 : string) in let __assign_4 = Obj.magic (name : string) in (
-            tempResult := __assign_4;
-            __assign_4
-          )
-          | HxExpr.EField (_p0, _p1) -> (
-            ignore _p0;
-            let _g3 = (_p1 : string) in let field = (_g3 : string) in let __assign_5 = Obj.magic (field : string) in (
+          | HxExpr.EIdent (_p0, _p1) -> let _g3 = (_p0 : string) in (
+            ignore _p1;
+            let name = (_g3 : string) in let __assign_5 = Obj.magic (name : string) in (
               tempResult := __assign_5;
               __assign_5
             )
           )
-          | _ -> let __assign_3 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_3;
-            __assign_3
+          | HxExpr.EField (_p0, _p1) -> (
+            ignore _p0;
+            let _g4 = (_p1 : string) in let field = (_g4 : string) in let __assign_6 = Obj.magic (field : string) in (
+              tempResult := __assign_6;
+              __assign_6
+            )
           )
-      ) else let __assign_6 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_6;
-        __assign_6
+          | _ -> let __assign_4 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_4;
+            __assign_4
+          )
+      ) else let __assign_7 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_7;
+        __assign_7
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_7 -> (Obj.obj __ret_7 : string) : string)
+  | HxRuntime.Hx_return __ret_8 -> (Obj.obj __ret_8 : string) : string)

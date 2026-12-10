@@ -20,17 +20,17 @@ let isFunctionBody = fun body -> let tempResult = ref (false : bool) in (
     | HxExpr.ESourceFor (_, _, _, _) -> 2
     | HxExpr.ELoweredControl (_, _, _, _) -> 3
     | HxExpr.ENull -> 4
-    | HxExpr.EBool _ -> 5
-    | HxExpr.EString (_, _) -> 6
-    | HxExpr.EInt _ -> 7
-    | HxExpr.EFloat _ -> 8
+    | HxExpr.EBool (_, _) -> 5
+    | HxExpr.EString (_, _, _) -> 6
+    | HxExpr.EInt (_, _) -> 7
+    | HxExpr.EFloat (_, _) -> 8
     | HxExpr.EEnumValue _ -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
-    | HxExpr.EIdent _ -> 12
+    | HxExpr.EIdent (_, _) -> 12
     | HxExpr.EField (_, _) -> 13
     | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _) -> 15
+    | HxExpr.ECall (_, _, _) -> 15
     | HxExpr.EMacroExpr (_, _) -> 16
     | HxExpr.EMacroType _ -> 17
     | HxExpr.ELambda (_, _, _) -> 18
@@ -45,7 +45,7 @@ let isFunctionBody = fun body -> let tempResult = ref (false : bool) in (
     | HxExpr.EThrow (_, _) -> 27
     | HxExpr.EAnon (_, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl _ -> 30
+    | HxExpr.EArrayDecl (_, _) -> 30
     | HxExpr.EArrayAccess (_, _) -> 31
     | HxExpr.ERange (_, _) -> 32
     | HxExpr.ECast (_, _) -> 33
@@ -176,17 +176,17 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.ESourceFor (_, _, _, _) -> 2
               | HxExpr.ELoweredControl (_, _, _, _) -> 3
               | HxExpr.ENull -> 4
-              | HxExpr.EBool _ -> 5
-              | HxExpr.EString (_, _) -> 6
-              | HxExpr.EInt _ -> 7
-              | HxExpr.EFloat _ -> 8
+              | HxExpr.EBool (_, _) -> 5
+              | HxExpr.EString (_, _, _) -> 6
+              | HxExpr.EInt (_, _) -> 7
+              | HxExpr.EFloat (_, _) -> 8
               | HxExpr.EEnumValue _ -> 9
               | HxExpr.EThis -> 10
               | HxExpr.ESuper -> 11
-              | HxExpr.EIdent _ -> 12
+              | HxExpr.EIdent (_, _) -> 12
               | HxExpr.EField (_, _) -> 13
               | HxExpr.ENullSafeField (_, _) -> 14
-              | HxExpr.ECall (_, _) -> 15
+              | HxExpr.ECall (_, _, _) -> 15
               | HxExpr.EMacroExpr (_, _) -> 16
               | HxExpr.EMacroType _ -> 17
               | HxExpr.ELambda (_, _, _) -> 18
@@ -201,7 +201,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.EThrow (_, _) -> 27
               | HxExpr.EAnon (_, _) -> 28
               | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-              | HxExpr.EArrayDecl _ -> 30
+              | HxExpr.EArrayDecl (_, _) -> 30
               | HxExpr.EArrayAccess (_, _) -> 31
               | HxExpr.ERange (_, _) -> 32
               | HxExpr.ECast (_, _) -> 33
@@ -293,17 +293,17 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
             | HxExpr.ESourceFor (_, _, _, _) -> 2
             | HxExpr.ELoweredControl (_, _, _, _) -> 3
             | HxExpr.ENull -> 4
-            | HxExpr.EBool _ -> 5
-            | HxExpr.EString (_, _) -> 6
-            | HxExpr.EInt _ -> 7
-            | HxExpr.EFloat _ -> 8
+            | HxExpr.EBool (_, _) -> 5
+            | HxExpr.EString (_, _, _) -> 6
+            | HxExpr.EInt (_, _) -> 7
+            | HxExpr.EFloat (_, _) -> 8
             | HxExpr.EEnumValue _ -> 9
             | HxExpr.EThis -> 10
             | HxExpr.ESuper -> 11
-            | HxExpr.EIdent _ -> 12
+            | HxExpr.EIdent (_, _) -> 12
             | HxExpr.EField (_, _) -> 13
             | HxExpr.ENullSafeField (_, _) -> 14
-            | HxExpr.ECall (_, _) -> 15
+            | HxExpr.ECall (_, _, _) -> 15
             | HxExpr.EMacroExpr (_, _) -> 16
             | HxExpr.EMacroType _ -> 17
             | HxExpr.ELambda (_, _, _) -> 18
@@ -318,7 +318,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
             | HxExpr.EThrow (_, _) -> 27
             | HxExpr.EAnon (_, _) -> 28
             | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-            | HxExpr.EArrayDecl _ -> 30
+            | HxExpr.EArrayDecl (_, _) -> 30
             | HxExpr.EArrayAccess (_, _) -> 31
             | HxExpr.ERange (_, _) -> 32
             | HxExpr.ECast (_, _) -> 33
@@ -397,17 +397,17 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.ESourceFor (_, _, _, _) -> 2
               | HxExpr.ELoweredControl (_, _, _, _) -> 3
               | HxExpr.ENull -> 4
-              | HxExpr.EBool _ -> 5
-              | HxExpr.EString (_, _) -> 6
-              | HxExpr.EInt _ -> 7
-              | HxExpr.EFloat _ -> 8
+              | HxExpr.EBool (_, _) -> 5
+              | HxExpr.EString (_, _, _) -> 6
+              | HxExpr.EInt (_, _) -> 7
+              | HxExpr.EFloat (_, _) -> 8
               | HxExpr.EEnumValue _ -> 9
               | HxExpr.EThis -> 10
               | HxExpr.ESuper -> 11
-              | HxExpr.EIdent _ -> 12
+              | HxExpr.EIdent (_, _) -> 12
               | HxExpr.EField (_, _) -> 13
               | HxExpr.ENullSafeField (_, _) -> 14
-              | HxExpr.ECall (_, _) -> 15
+              | HxExpr.ECall (_, _, _) -> 15
               | HxExpr.EMacroExpr (_, _) -> 16
               | HxExpr.EMacroType _ -> 17
               | HxExpr.ELambda (_, _, _) -> 18
@@ -422,7 +422,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.EThrow (_, _) -> 27
               | HxExpr.EAnon (_, _) -> 28
               | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-              | HxExpr.EArrayDecl _ -> 30
+              | HxExpr.EArrayDecl (_, _) -> 30
               | HxExpr.EArrayAccess (_, _) -> 31
               | HxExpr.ERange (_, _) -> 32
               | HxExpr.ECast (_, _) -> 33
@@ -493,17 +493,17 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
                 | HxExpr.ESourceFor (_, _, _, _) -> 2
                 | HxExpr.ELoweredControl (_, _, _, _) -> 3
                 | HxExpr.ENull -> 4
-                | HxExpr.EBool _ -> 5
-                | HxExpr.EString (_, _) -> 6
-                | HxExpr.EInt _ -> 7
-                | HxExpr.EFloat _ -> 8
+                | HxExpr.EBool (_, _) -> 5
+                | HxExpr.EString (_, _, _) -> 6
+                | HxExpr.EInt (_, _) -> 7
+                | HxExpr.EFloat (_, _) -> 8
                 | HxExpr.EEnumValue _ -> 9
                 | HxExpr.EThis -> 10
                 | HxExpr.ESuper -> 11
-                | HxExpr.EIdent _ -> 12
+                | HxExpr.EIdent (_, _) -> 12
                 | HxExpr.EField (_, _) -> 13
                 | HxExpr.ENullSafeField (_, _) -> 14
-                | HxExpr.ECall (_, _) -> 15
+                | HxExpr.ECall (_, _, _) -> 15
                 | HxExpr.EMacroExpr (_, _) -> 16
                 | HxExpr.EMacroType _ -> 17
                 | HxExpr.ELambda (_, _, _) -> 18
@@ -518,7 +518,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
                 | HxExpr.EThrow (_, _) -> 27
                 | HxExpr.EAnon (_, _) -> 28
                 | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-                | HxExpr.EArrayDecl _ -> 30
+                | HxExpr.EArrayDecl (_, _) -> 30
                 | HxExpr.EArrayAccess (_, _) -> 31
                 | HxExpr.ERange (_, _) -> 32
                 | HxExpr.ECast (_, _) -> 33
@@ -591,17 +591,17 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
                 | HxExpr.ESourceFor (_, _, _, _) -> 2
                 | HxExpr.ELoweredControl (_, _, _, _) -> 3
                 | HxExpr.ENull -> 4
-                | HxExpr.EBool _ -> 5
-                | HxExpr.EString (_, _) -> 6
-                | HxExpr.EInt _ -> 7
-                | HxExpr.EFloat _ -> 8
+                | HxExpr.EBool (_, _) -> 5
+                | HxExpr.EString (_, _, _) -> 6
+                | HxExpr.EInt (_, _) -> 7
+                | HxExpr.EFloat (_, _) -> 8
                 | HxExpr.EEnumValue _ -> 9
                 | HxExpr.EThis -> 10
                 | HxExpr.ESuper -> 11
-                | HxExpr.EIdent _ -> 12
+                | HxExpr.EIdent (_, _) -> 12
                 | HxExpr.EField (_, _) -> 13
                 | HxExpr.ENullSafeField (_, _) -> 14
-                | HxExpr.ECall (_, _) -> 15
+                | HxExpr.ECall (_, _, _) -> 15
                 | HxExpr.EMacroExpr (_, _) -> 16
                 | HxExpr.EMacroType _ -> 17
                 | HxExpr.ELambda (_, _, _) -> 18
@@ -616,7 +616,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
                 | HxExpr.EThrow (_, _) -> 27
                 | HxExpr.EAnon (_, _) -> 28
                 | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-                | HxExpr.EArrayDecl _ -> 30
+                | HxExpr.EArrayDecl (_, _) -> 30
                 | HxExpr.EArrayAccess (_, _) -> 31
                 | HxExpr.ERange (_, _) -> 32
                 | HxExpr.ECast (_, _) -> 33
@@ -700,17 +700,17 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.ESourceFor (_, _, _, _) -> 2
               | HxExpr.ELoweredControl (_, _, _, _) -> 3
               | HxExpr.ENull -> 4
-              | HxExpr.EBool _ -> 5
-              | HxExpr.EString (_, _) -> 6
-              | HxExpr.EInt _ -> 7
-              | HxExpr.EFloat _ -> 8
+              | HxExpr.EBool (_, _) -> 5
+              | HxExpr.EString (_, _, _) -> 6
+              | HxExpr.EInt (_, _) -> 7
+              | HxExpr.EFloat (_, _) -> 8
               | HxExpr.EEnumValue _ -> 9
               | HxExpr.EThis -> 10
               | HxExpr.ESuper -> 11
-              | HxExpr.EIdent _ -> 12
+              | HxExpr.EIdent (_, _) -> 12
               | HxExpr.EField (_, _) -> 13
               | HxExpr.ENullSafeField (_, _) -> 14
-              | HxExpr.ECall (_, _) -> 15
+              | HxExpr.ECall (_, _, _) -> 15
               | HxExpr.EMacroExpr (_, _) -> 16
               | HxExpr.EMacroType _ -> 17
               | HxExpr.ELambda (_, _, _) -> 18
@@ -725,7 +725,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.EThrow (_, _) -> 27
               | HxExpr.EAnon (_, _) -> 28
               | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-              | HxExpr.EArrayDecl _ -> 30
+              | HxExpr.EArrayDecl (_, _) -> 30
               | HxExpr.EArrayAccess (_, _) -> 31
               | HxExpr.ERange (_, _) -> 32
               | HxExpr.ECast (_, _) -> 33
@@ -825,17 +825,17 @@ let renderFunction = fun body result scope services -> (
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
-      | HxExpr.EBool _ -> 5
-      | HxExpr.EString (_, _) -> 6
-      | HxExpr.EInt _ -> 7
-      | HxExpr.EFloat _ -> 8
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
       | HxExpr.EEnumValue _ -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
-      | HxExpr.EIdent _ -> 12
+      | HxExpr.EIdent (_, _) -> 12
       | HxExpr.EField (_, _) -> 13
       | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _) -> 15
+      | HxExpr.ECall (_, _, _) -> 15
       | HxExpr.EMacroExpr (_, _) -> 16
       | HxExpr.EMacroType _ -> 17
       | HxExpr.ELambda (_, _, _) -> 18
@@ -850,7 +850,7 @@ let renderFunction = fun body result scope services -> (
       | HxExpr.EThrow (_, _) -> 27
       | HxExpr.EAnon (_, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl _ -> 30
+      | HxExpr.EArrayDecl (_, _) -> 30
       | HxExpr.EArrayAccess (_, _) -> 31
       | HxExpr.ERange (_, _) -> 32
       | HxExpr.ECast (_, _) -> 33
@@ -915,17 +915,17 @@ let renderInitializer = fun projection destination indent services -> (
       | HxExpr.ESourceFor (_, _, _, _) -> 2
       | HxExpr.ELoweredControl (_, _, _, _) -> 3
       | HxExpr.ENull -> 4
-      | HxExpr.EBool _ -> 5
-      | HxExpr.EString (_, _) -> 6
-      | HxExpr.EInt _ -> 7
-      | HxExpr.EFloat _ -> 8
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
       | HxExpr.EEnumValue _ -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
-      | HxExpr.EIdent _ -> 12
+      | HxExpr.EIdent (_, _) -> 12
       | HxExpr.EField (_, _) -> 13
       | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _) -> 15
+      | HxExpr.ECall (_, _, _) -> 15
       | HxExpr.EMacroExpr (_, _) -> 16
       | HxExpr.EMacroType _ -> 17
       | HxExpr.ELambda (_, _, _) -> 18
@@ -940,7 +940,7 @@ let renderInitializer = fun projection destination indent services -> (
       | HxExpr.EThrow (_, _) -> 27
       | HxExpr.EAnon (_, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl _ -> 30
+      | HxExpr.EArrayDecl (_, _) -> 30
       | HxExpr.EArrayAccess (_, _) -> 31
       | HxExpr.ERange (_, _) -> 32
       | HxExpr.ECast (_, _) -> 33

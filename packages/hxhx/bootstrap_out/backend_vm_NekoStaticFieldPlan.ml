@@ -7,8 +7,9 @@ let __reflaxe_ocaml__ = ()
 let fromExpression = fun context expression writing -> let writing = if Obj.repr writing == HxRuntime.hx_null then false else writing in (try (
   ignore (if context == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (match expression with
-    | HxExpr.EIdent _p0 -> ignore ((
+    | HxExpr.EIdent (_p0, _p1) -> ignore ((
       ignore _p0;
+      ignore _p1;
       ()
     ))
     | HxExpr.EField (_p0, _p1) -> ignore ((

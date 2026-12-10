@@ -585,8 +585,8 @@ let parseProjectRoots = fun classPaths roots defines sourceProvider macroContext
                         ignore (let __array_receiver_317 = Obj.magic out in let __array_arg_0_318 = Obj.magic (ResolvedModule.create (canonicalModulePath : string) (filePath : string) (Obj.magic parsed) (Obj.magic (CompilerModuleResolution.toOrigin (Obj.magic resolution) (modulePath : string))) (Obj.magic (CompilerConditionalCompilationResult.getObservation (Obj.magic conditional) ())) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_317 __array_arg_0_318);
                         let deps = Obj.magic (HxArray.create ()) in (
                           ignore (collectDirectiveDeps (Obj.magic decl) (modulePkg : string) (Obj.magic classPaths) (Obj.obj definesMap) (Obj.magic sources) predefinedPaths (Obj.magic deps));
-                          let traceDeps = traceResolverDepsEnabled () in (
-                            ignore (if resolveImplicitSamePackageTypesEnabled () then ignore (let _g = ref 0 in let _g1 = Obj.magic (implicitSamePackageDeps (filteredSource : string) (canonicalModulePath : string) (Obj.magic decl)) in while !_g < HxArray.length _g1 do ignore (let dep = (let __array_read_receiver_319 = _g1 in let __array_read_index_320 = !_g in HxArray.get (Obj.magic __array_read_receiver_319) __array_read_index_320 : string) in (
+                          let traceDeps = traceResolverDepsEnabled () in let depSource = (TyMacroTargetView.sourceWithoutOmittedMacroBodies (filteredSource : string) (Obj.magic decl) (filePath : string) (Obj.magic macroDefines) (canonicalModulePath : string) : string) in (
+                            ignore (if resolveImplicitSamePackageTypesEnabled () then ignore (let _g = ref 0 in let _g1 = Obj.magic (implicitSamePackageDeps (depSource : string) (canonicalModulePath : string) (Obj.magic decl)) in while !_g < HxArray.length _g1 do ignore (let dep = (let __array_read_receiver_319 = _g1 in let __array_read_index_320 = !_g in HxArray.get (Obj.magic __array_read_receiver_319) __array_read_index_320 : string) in (
                               ignore (let __old_321 = !_g in let __new_322 = HxInt.add __old_321 1 in (
                                 ignore (_g := __new_322);
                                 __new_322
@@ -605,7 +605,7 @@ let parseProjectRoots = fun classPaths roots defines sourceProvider macroContext
                                 if exists then ignore (let __array_receiver_325 = Obj.magic deps in let __array_arg_0_326 = (dep : string) in HxArray.push __array_receiver_325 __array_arg_0_326) else ()
                               )
                             )) done) else ());
-                            let _g = ref 0 in let _g1 = Obj.magic (implicitQualifiedTypeDeps (filteredSource : string) (Obj.magic effectiveDefines)) in (
+                            let _g = ref 0 in let _g1 = Obj.magic (implicitQualifiedTypeDeps (depSource : string) (Obj.magic effectiveDefines)) in (
                               ignore (while !_g < HxArray.length _g1 do ignore (let dep = (let __array_read_receiver_327 = _g1 in let __array_read_index_328 = !_g in HxArray.get (Obj.magic __array_read_receiver_327) __array_read_index_328 : string) in (
                                 ignore (let __old_329 = !_g in let __new_330 = HxInt.add __old_329 1 in (
                                   ignore (_g := __new_330);
@@ -625,7 +625,7 @@ let parseProjectRoots = fun classPaths roots defines sourceProvider macroContext
                                   if exists then ignore (let __array_receiver_333 = Obj.magic deps in let __array_arg_0_334 = (dep : string) in HxArray.push __array_receiver_333 __array_arg_0_334) else ()
                                 )
                               )) done);
-                              let _g = ref 0 in let _g1 = Obj.magic (implicitUtestAddCasesDeps (filteredSource : string) (Obj.magic classPaths) (Obj.magic sources)) in (
+                              let _g = ref 0 in let _g1 = Obj.magic (implicitUtestAddCasesDeps (depSource : string) (Obj.magic classPaths) (Obj.magic sources)) in (
                                 ignore (while !_g < HxArray.length _g1 do ignore (let dep = (let __array_read_receiver_335 = _g1 in let __array_read_index_336 = !_g in HxArray.get (Obj.magic __array_read_receiver_335) __array_read_index_336 : string) in (
                                   ignore (let __old_337 = !_g in let __new_338 = HxInt.add __old_337 1 in (
                                     ignore (_g := __new_338);

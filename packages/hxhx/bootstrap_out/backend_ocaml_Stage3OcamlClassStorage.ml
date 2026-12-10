@@ -739,8 +739,9 @@ let read = fun self (occurrence : TypedBackendFieldOccurrence.t) (emit : HxExpr.
       ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get selected "hasStorage")) || (let __string_eq_left_313 = Obj.obj (HxAnon.get selected "propertyGet") in let __string_eq_right_314 = "get" in HxString.equals __string_eq_left_313 __string_eq_right_314) && not (TypedBackendFieldOccurrence.getHasPropertyStorageAccess (Obj.magic occurrence) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_315 = "native class field read requires lowered stored access: " in let __string_part_316 = HxString.toStdString (Obj.obj (HxAnon.get selected "canonicalIdentity")) in __string_part_315 ^ __string_part_316)) ["Dynamic"] else ());
       let tempString = ref (HxString.hx_null_string : string) in (
         ignore (let _g = Obj.magic (TypedBackendFieldOccurrence.getExpression (Obj.magic occurrence) ()) in match _g with
-          | HxExpr.EIdent _p0 -> (
+          | HxExpr.EIdent (_p0, _p1) -> (
             ignore _p0;
+            ignore _p1;
             if let __enum_eq_left_317 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_318 = TypedBackendFieldOccurrence.ImplicitOwner in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_317) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_318) then let __assign_319 = (receiver : string) in (
               tempString := __assign_319;
               __assign_319

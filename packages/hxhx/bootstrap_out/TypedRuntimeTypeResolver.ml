@@ -26,9 +26,12 @@ let rec path = fun expression -> let tempResult = ref (Obj.magic (HxRuntime.hx_n
       tempResult := __assign_3;
       __assign_3
     )
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_4 = Obj.magic (name : string) in (
-      tempResult := __assign_4;
-      __assign_4
+    | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
+      ignore _p1;
+      let name = (_g : string) in let __assign_4 = Obj.magic (name : string) in (
+        tempResult := __assign_4;
+        __assign_4
+      )
     )
     | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let owner = Obj.magic _g in let name = (_g1 : string) in let parent = (path (Obj.magic owner) : string) in if parent == Obj.magic (HxRuntime.hx_null) then let __assign_5 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
       tempResult := __assign_5;
@@ -77,20 +80,23 @@ let rec staticsAlias = fun expression environment -> let tempResult = ref (Obj.m
         __assign_24
       )
     )
-    | HxExpr.EIdent _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let tempMaybeTySymbol = ref (Obj.magic (HxRuntime.hx_null) : TySymbol.t) in (
-      ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_25 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeTySymbol := __assign_25;
-        __assign_25
-      ) else let __assign_26 = Obj.magic (Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string))) in (
-        tempMaybeTySymbol := __assign_26;
-        __assign_26
-      ));
-      let symbol = Obj.magic (!tempMaybeTySymbol) in if symbol == Obj.magic (HxRuntime.hx_null) then let __assign_27 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_27;
-        __assign_27
-      ) else let __assign_28 = Obj.magic (Obj.magic (TySymbol.getStaticsOwner (Obj.magic symbol) ())) in (
-        tempResult := __assign_28;
-        __assign_28
+    | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
+      ignore _p1;
+      let name = (_g : string) in let tempMaybeTySymbol = ref (Obj.magic (HxRuntime.hx_null) : TySymbol.t) in (
+        ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_25 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempMaybeTySymbol := __assign_25;
+          __assign_25
+        ) else let __assign_26 = Obj.magic (Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string))) in (
+          tempMaybeTySymbol := __assign_26;
+          __assign_26
+        ));
+        let symbol = Obj.magic (!tempMaybeTySymbol) in if symbol == Obj.magic (HxRuntime.hx_null) then let __assign_27 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempResult := __assign_27;
+          __assign_27
+        ) else let __assign_28 = Obj.magic (Obj.magic (TySymbol.getStaticsOwner (Obj.magic symbol) ())) in (
+          tempResult := __assign_28;
+          __assign_28
+        )
       )
     )
     | _ -> let __assign_23 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (

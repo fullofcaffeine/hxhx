@@ -34,6 +34,7 @@ let openSession = fun mode baseClassPaths -> (try match mode with
     ignore (HxAnon.set __anon_6 "expandExpr" (Obj.repr (fun a0 -> Hxhx_macro_MacroHostClient.macrohostsession_expandExpr impl a0)));
     ignore (HxAnon.set __anon_6 "expandSelected" (Obj.repr (fun a0 -> Hxhx_macro_MacroHostClient.macrohostsession_expandSelected impl a0)));
     ignore (HxAnon.set __anon_6 "loadProjectMacroPlugin" (Obj.repr externalHostCannotLoadProjectMacroPlugin));
+    ignore (HxAnon.set __anon_6 "loadAdditionalProjectMacroPlugin" (Obj.repr externalHostCannotLoadProjectMacroPlugin));
     ignore (HxAnon.set __anon_6 "loadInitMacroPlugin" (Obj.repr externalHostCannotLoadProjectMacroPlugin));
     ignore (HxAnon.set __anon_6 "runInitDeclaration" (Obj.repr externalHostCannotRunInitDeclaration));
     ignore (HxAnon.set __anon_6 "close" (Obj.repr (fun () -> Hxhx_macro_MacroHostClient.macrohostsession_close impl ())));

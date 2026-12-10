@@ -564,16 +564,18 @@ require_line typed_body '^macro_context_unsupported=1$'
 diff -u "$TYPED_BODY_DIR/expected.stdout" "$ARTIFACT_DIR/typed_body.stdout"
 echo "PROJECT_MACRO_MODULE_TYPED_EXPR_BODY:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
 
-# A macro that builds TLazy itself runs upstream (expected.stdout), but hxhx has no native form for
-# its function payload: the plugin build fails at that constructor with the emitter's message.
+# A macro that builds TLazy itself compiles as a native plugin and matches upstream Haxe 4.3.7
+# (`expected.stdout`) now that Stage3 OCaml enums represent function payloads (`haxe_ocaml-9sj5p.8`).
 LAZY_DIR="$ROOT/test/fixtures/project-macro-lazy"
 (
   cd "$LAZY_DIR"
   haxe oracle.hxml
 ) >"$ARTIFACT_DIR/lazy.oracle.stdout" 2>"$ARTIFACT_DIR/lazy.oracle.stderr"
 diff -u "$LAZY_DIR/expected.stdout" "$ARTIFACT_DIR/lazy.oracle.stdout"
-expect_failure lazy "$LAZY_DIR/src" Main "OCaml enum payload representation is not implemented: haxe.macro.Type#static:TLazy" \
-  --hxhx-macro-cache "$CACHE_DIR"
+compile_app lazy "$LAZY_DIR/src" Main --hxhx-macro-cache "$CACHE_DIR"
+require_line lazy '^expr_macros_expanded=1$'
+"$WORK_DIR/app-lazy/out.exe" >"$ARTIFACT_DIR/lazy.stdout" 2>"$ARTIFACT_DIR/lazy.stderr"
+diff -u "$LAZY_DIR/expected.stdout" "$ARTIFACT_DIR/lazy.stdout"
 echo "PROJECT_MACRO_MODULE_LAZY:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
 
 # Macros that define modules (Context.defineModule, Context.defineType) in the shape of upstream's
