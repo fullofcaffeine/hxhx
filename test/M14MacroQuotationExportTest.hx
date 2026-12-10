@@ -49,21 +49,58 @@ class M14MacroQuotationExportTest {
 
 	static function checkAuthoredClassQuote():Void {
 		final quoteCode = "macro class C { var r = ~/foo\\/bar/g; var s = 'hi $x'; function f() { return ~/a\\/b/i; } }";
-		final expected = '({ pack : [], name : "C", pos : { file : "Probe.hx", min : 42, max : 42 }, meta : [], params : [], isExtern : false, kind : TDClass(null, [], false, false, false), fields : [{ name : "r", kind : FVar(null, { expr : EConst(CRegexp("foo/bar", "g")), pos : { file : "Probe.hx", min : 42, max : 42 } }), pos : { file : "Probe.hx", min : 42, max : 42 } }, { name : "s", kind : FVar(null, { expr : EConst(CString("hi $$x", SingleQuotes)), pos : { file : "Probe.hx", min : 42, max : 42 } }), pos : { file : "Probe.hx", min : 42, max : 42 } }, { name : "f", kind : FFun({ args : [], ret : null, expr : { expr : EBlock([{ expr : EReturn({ expr : EConst(CRegexp("a/b", "i")), pos : { file : "Probe.hx", min : 42, max : 42 } }), pos : { file : "Probe.hx", min : 42, max : 42 } }]), pos : { file : "Probe.hx", min : 42, max : 42 } }, params : [] }), pos : { file : "Probe.hx", min : 42, max : 42 } }] } : haxe.macro.Expr.TypeDefinition)';
+		function expectedAt(min:Int, max:Int):String {
+			final pos = '{ file : "Probe.hx", min : ' + min + ', max : ' + max + ' }';
+			return '({ pack : [], name : "C", pos : '
+				+ pos
+				+
+				', meta : [], params : [], isExtern : false, kind : TDClass(null, [], false, false, false), fields : [{ name : "r", kind : FVar(null, { expr : EConst(CRegexp("foo/bar", "g")), pos : '
+				+ pos
+				+ ' }), pos : '
+				+ pos
+				+ ' }, { name : "s", kind : FVar(null, { expr : EConst(CString("hi $$x", SingleQuotes)), pos : '
+				+ pos
+				+ ' }), pos : '
+				+ pos
+				+ ' }, { name : "f", kind : FFun({ args : [], ret : null, expr : { expr : EBlock([{ expr : EReturn({ expr : EConst(CRegexp("a/b", "i")), pos : '
+				+ pos
+				+ ' }), pos : '
+				+ pos
+				+ ' }]), pos : '
+				+ pos
+				+ ' }, params : [] }), pos : '
+				+ pos
+				+ ' }] } : haxe.macro.Expr.TypeDefinition)';
+		}
 		final position:Position = {file: "Probe.hx", min: 42, max: 42};
-		final decl = ParserStage.parseAuthored("class P { static function c() return " + quoteCode + "; }", "Probe.hx").getDecl();
+		final prefix = "class P { static function c() return ";
+		final decl = ParserStage.parseAuthored(prefix + quoteCode + "; }", "Probe.hx").getDecl();
 		final body = HxFunctionDecl.getBody(HxClassDecl.getFunctions(HxModuleDecl.getMainClass(decl))[0]);
 		final returned = switch body[0] {
 			case SReturn(expr, _): expr;
 			case _: throw "expected SReturn in authored class quote probe";
 		};
 		final fromModule = new haxe.macro.Printer().printExpr(new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx")).quotation(returned, position));
-		if (fromModule != expected)
-			throw "authored module `macro class` regex/interpolation mismatch:\n  got:      " + fromModule + "\n  expected: " + expected;
-		final fromExpr = new haxe.macro.Printer().printExpr(new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx"))
-			.quotation(HxParser.parseCompleteExprText(quoteCode, true, false, "Probe.hx"), position));
-		if (fromExpr != expected)
-			throw "authored expr `macro class` regex/interpolation mismatch:\n  got:      " + fromExpr + "\n  expected: " + expected;
+		final expectedModule = expectedAt(prefix.length, prefix.length + quoteCode.length);
+		if (fromModule != expectedModule)
+			throw "authored module `macro class` regex/interpolation mismatch:\n  got:      "
+				+ fromModule
+				+ "\n  expected: "
+				+ expectedModule;
+		final parsedQuote = HxParser.parseCompleteExprText(quoteCode, true, false, "Probe.hx");
+		final fromExpr = new haxe.macro.Printer().printExpr(new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx")).quotation(parsedQuote, position));
+		final expectedExpr = expectedAt(0, quoteCode.length);
+		if (fromExpr != expectedExpr)
+			throw "authored expr `macro class` regex/interpolation mismatch:\n  got:      " + fromExpr + "\n  expected: " + expectedExpr;
+		// Matching `Context.parseInlineString` (`ignoreOwnPositions = true`): inherited caller position wins.
+		final fromExprInherited = new haxe.macro.Printer().printExpr(new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx"), null, false,
+			true).quotation(parsedQuote, position));
+		final expectedInherited = expectedAt(42, 42);
+		if (fromExprInherited != expectedInherited)
+			throw "authored expr `macro class` inherited-pos mismatch:\n  got:      "
+				+ fromExprInherited
+				+ "\n  expected: "
+				+ expectedInherited;
 		// Ordinary (non-authored) parsing keeps lowered `new EReg(...)` and string concatenation.
 		final ordinary = new haxe.macro.Printer().printExpr(new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx"))
 			.quotation(HxParser.parseExprText(quoteCode, "Probe.hx"), position));
@@ -74,7 +111,9 @@ class M14MacroQuotationExportTest {
 	static function checkNoSliceRelativePositions():Void {
 		final code = "macro class PosCheck { function f<T:{a:Int}>(x:{b:String}):{c:Bool} { var v:{d:Int, ?e:String} = null; var ext:{ > Base, k:Int } = null; var c = (v : {d:Int}); var d = cast(v, (Int -> {d:Int})); var ok = (v is Array<{d:Int}>); try v catch (err:{d:Int}) v; return function<U:{m:Int}>(p:{n:String}):{c:Bool} return null; } }";
 		final position:Position = {file: "Probe.hx", min: 420, max: 420};
-		final exported = new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx")).quotation(HxParser.parseExprText(code, "Probe.hx"), position);
+		// Match `Context.parseInlineString` (`ignoreOwnPositions = true`) so 0-based slice ranges never leak.
+		final exported = new MacroSyntaxExport(new MacroSyntaxPositions("Probe.hx"), null, false,
+			true).quotation(HxParser.parseExprText(code, "Probe.hx"), position);
 		final printed = new haxe.macro.Printer().printExpr(exported);
 		final matcher = ~/min : (-?[0-9]+), max : (-?[0-9]+)/;
 		var cursor = printed;

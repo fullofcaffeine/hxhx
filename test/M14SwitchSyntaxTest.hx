@@ -62,14 +62,14 @@ class M14SwitchSyntaxTest {
 	static function normalizeEmptyDefaultPosition(expr:HxExpr, replacement:HxPos):HxExpr {
 		return switch expr {
 			case EParenthesized(inner, pos): EParenthesized(normalizeEmptyDefaultPosition(inner, replacement), pos);
-			case ESwitch(subject, patterns, bodies, defaultArm) if (defaultArm != null && defaultArm >= 0 && defaultArm < bodies.length):
+			case ESwitch(subject, patterns, bodies, defaultArm, range) if (defaultArm != null && defaultArm >= 0 && defaultArm < bodies.length):
 				final updated = bodies.copy();
 				switch updated[defaultArm] {
 					case ESourceGroup([], _):
 						updated[defaultArm] = ESourceGroup([], replacement);
 					case _:
 				}
-				ESwitch(subject, patterns, updated, defaultArm);
+				ESwitch(subject, patterns, updated, defaultArm, range);
 			case _: expr;
 		};
 	}

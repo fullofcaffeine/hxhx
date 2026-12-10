@@ -1170,8 +1170,8 @@ class M14JsTargetCoreSysToolsIntegrationTest {
 	static function assertStructuredUnaryFixityAndMacroQuote():Void {
 		final scope = new JsFunctionScope(new haxe.ds.StringMap<String>()).exprScope();
 		final identRange = new HxSourceRange("Main.hx", 0, 5);
-		final prefix = HxExpr.EUnop(HxUnaryOperator.Increment, HxUnaryFixity.Prefix, HxExpr.EIdent("value", identRange));
-		final postfix = HxExpr.EUnop(HxUnaryOperator.Increment, HxUnaryFixity.Postfix, HxExpr.EIdent("value", identRange));
+		final prefix = HxExpr.EUnop(HxUnaryOperator.Increment, HxUnaryFixity.Prefix, HxExpr.EIdent("value", identRange), identRange);
+		final postfix = HxExpr.EUnop(HxUnaryOperator.Increment, HxUnaryFixity.Postfix, HxExpr.EIdent("value", identRange), identRange);
 		assertContains(JsExprEmitter.emit(prefix, scope), "(++value)", "JS prefix increment should preserve prefix placement");
 		assertContains(JsExprEmitter.emit(postfix, scope), "return __hx_old", "JS postfix increment should preserve old-value lowering");
 		final prefixIndex = HxExpr.EUnop(HxUnaryOperator.Increment, HxUnaryFixity.Prefix, HxExpr.EArrayAccess(HxExpr.EIdent("values"), HxExpr.EIdent("index")));

@@ -63,7 +63,7 @@ enum HxExpr {
 		- Stage3 bootstrap emitter lowers it to a stable string tag (e.g. `"Macro"`), which is
 		  sufficient for simple switch/case dispatch in harness code.
 	**/
-	EEnumValue(name:String);
+	EEnumValue(name:String, ?range:HxSourceRange);
 
 	/**
 		`this` expression.
@@ -89,7 +89,7 @@ enum HxExpr {
 	ESuper;
 
 	EIdent(name:String, ?range:HxSourceRange);
-	EField(obj:HxExpr, field:String);
+	EField(obj:HxExpr, field:String, ?range:HxSourceRange);
 
 	/**
 		Null-safe field access: `value?.field`.
@@ -98,7 +98,7 @@ enum HxExpr {
 		field when `value` is null. Keeping that distinction in the shared syntax
 		tree prevents a backend from accidentally emitting an unconditional read.
 	**/
-	ENullSafeField(obj:HxExpr, field:String);
+	ENullSafeField(obj:HxExpr, field:String, ?range:HxSourceRange);
 
 	ECall(callee:HxExpr, args:Array<HxExpr>, ?range:HxSourceRange);
 
@@ -116,7 +116,7 @@ enum HxExpr {
 		- `wrappers` records the quote's outer `untyped` modifier. Parentheses stay
 		  on the shared expression tree, including nested groups.
 	**/
-	EMacroExpr(expr:HxExpr, wrappers:Array<String>);
+	EMacroExpr(expr:HxExpr, wrappers:Array<String>, ?range:HxSourceRange);
 
 	/**
 		Type-position macro quote: `macro :Type`.
@@ -133,7 +133,7 @@ enum HxExpr {
 		- Target emitters may lower the text into their own minimal `haxe.macro.ComplexType`
 		  representation as bring-up requires.
 	**/
-	EMacroType(typeText:String);
+	EMacroType(typeText:String, ?range:HxSourceRange);
 
 	/**
 		Arrow-function / lambda expression (Stage 3 expansion): `arg -> expr`.
@@ -233,7 +233,7 @@ enum HxExpr {
 		- `defaultArm` is the index of the arm written as `default:`, which matches like `case _:`
 		  but which upstream keeps as the switch's separate default; null when there is none.
 	**/
-	ESwitch(scrutinee:HxExpr, patterns:Array<HxSwitchPattern>, exprs:Array<HxExpr>, ?defaultArm:Int);
+	ESwitch(scrutinee:HxExpr, patterns:Array<HxSwitchPattern>, exprs:Array<HxExpr>, ?defaultArm:Int, ?range:HxSourceRange);
 
 	/**
 		Constructor call: `new TypePath(args...)`.
@@ -247,7 +247,7 @@ enum HxExpr {
 		- Stores a raw dotted type path (e.g. `demo.Point`).
 		- Stores the argument expressions.
 	**/
-	ENew(typePath:String, args:Array<HxExpr>);
+	ENew(typePath:String, args:Array<HxExpr>, ?range:HxSourceRange);
 
 	/**
 		Source-level unary operator expression.
@@ -267,7 +267,7 @@ enum HxExpr {
 		- This node records syntax, not mutation or result semantics. Later shared
 		  typing/lowering owns those decisions.
 	**/
-	EUnop(op:HxUnaryOperator, fixity:HxUnaryFixity, expr:HxExpr);
+	EUnop(op:HxUnaryOperator, fixity:HxUnaryFixity, expr:HxExpr, ?range:HxSourceRange);
 
 	/**
 		Binary operator expression (Stage 3 expansion).
@@ -286,7 +286,7 @@ enum HxExpr {
 		- Operators are stored as raw strings for now (`"+"`, `"=="`, `"="`, ...).
 		- The parser only supports a curated subset of operators at this stage.
 	**/
-	EBinop(op:String, left:HxExpr, right:HxExpr);
+	EBinop(op:String, left:HxExpr, right:HxExpr, ?range:HxSourceRange);
 
 	/**
 		Ternary conditional expression: `cond ? thenExpr : elseExpr`.
@@ -305,7 +305,7 @@ enum HxExpr {
 		- Stage 3 typer performs best-effort unification of branch types.
 		- Stage 3 emitters may lower it directly to an OCaml `if ... then ... else ...`.
 	**/
-	ETernary(cond:HxExpr, thenExpr:HxExpr, elseExpr:HxExpr);
+	ETernary(cond:HxExpr, thenExpr:HxExpr, elseExpr:HxExpr, ?range:HxSourceRange);
 
 	/** Authored if syntax preserves an absent else separately from an explicit null branch. */
 	ESourceIf(condition:HxExpr, whenTrue:HxExpr, whenFalse:Null<HxExpr>, position:HxPos);
@@ -328,7 +328,7 @@ enum HxExpr {
 		- Stage 3 typer currently treats the resulting value as `Dynamic`, but still types each
 		  field initializer for basic checking/local inference.
 	**/
-	EAnon(fieldNames:Array<String>, fieldValues:Array<HxExpr>);
+	EAnon(fieldNames:Array<String>, fieldValues:Array<HxExpr>, ?range:HxSourceRange);
 
 	/**
 		Array comprehension expression: `[for (name in iterable) expr]`.
@@ -379,7 +379,7 @@ enum HxExpr {
 		- Even before we model the full `ArrayAccess` semantics, parsing avoids
 		  token drift and enables a real typer later.
 	**/
-	EArrayAccess(array:HxExpr, index:HxExpr);
+	EArrayAccess(array:HxExpr, index:HxExpr, ?range:HxSourceRange);
 
 	/**
 		Range expression: `start...end`.
@@ -396,7 +396,7 @@ enum HxExpr {
 		  loops so the Stage3 bootstrap emitter can lower it to an OCaml `for` loop without
 		  needing a full `IntIterator` runtime model.
 	**/
-	ERange(start:HxExpr, end:HxExpr);
+	ERange(start:HxExpr, end:HxExpr, ?range:HxSourceRange);
 
 	/**
 		Cast expression: `cast expr` or `cast(expr, Type)`.
@@ -415,10 +415,10 @@ enum HxExpr {
 		  - if a type hint is provided, trusts it as the resulting type (best-effort),
 		  - otherwise, returns the inferred type of the inner expression.
 	**/
-	ECast(expr:HxExpr, typeHint:String);
+	ECast(expr:HxExpr, typeHint:String, ?range:HxSourceRange);
 
 	/** A written `(value:Type)` uses ordinary assignment compatibility and may invoke an implicit conversion. */
-	ECheckType(expr:HxExpr, typeHint:String);
+	ECheckType(expr:HxExpr, typeHint:String, ?range:HxSourceRange);
 
 	/**
 		`untyped` escape hatch: `untyped expr`.
@@ -431,7 +431,7 @@ enum HxExpr {
 		How
 		- Stage3 typer returns `Dynamic` (after typing the inner expression for locals).
 	**/
-	EUntyped(expr:HxExpr);
+	EUntyped(expr:HxExpr, ?range:HxSourceRange);
 
 	/**
 			Best-effort placeholder for expressions we don't parse yet.
@@ -453,7 +453,7 @@ enum HxExpr {
 		the expression form nested inside another expression. It is appended after older
 		constructors so adding it does not renumber their generated identities.
 	**/
-	EReturn(expr:Null<HxExpr>);
+	EReturn(expr:Null<HxExpr>, ?range:HxSourceRange);
 
 	/**
 		Variable declarations used where Haxe expects source expression syntax.
@@ -466,7 +466,7 @@ enum HxExpr {
 		Ordinary function-body declarations remain `HxStmt.SVar`. This constructor is
 		appended so older generated enum identities remain stable.
 	**/
-	EVars(declarations:Array<HxExpr>);
+	EVars(declarations:Array<HxExpr>, ?range:HxSourceRange);
 
 	/**
 		One declaration inside `EVars`.
@@ -550,5 +550,5 @@ enum HxExpr {
 		the typer and backends (haxe_ocaml-ac5i9.2). Appended so older generated enum identities
 		remain stable.
 	**/
-	ERegexLiteral(pattern:String, flags:String);
+	ERegexLiteral(pattern:String, flags:String, ?range:HxSourceRange);
 }

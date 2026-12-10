@@ -10,12 +10,13 @@ import haxe.macro.Expr;
 	`ESourceFunction` and `ESourceGroup`; this exporter maps it to the public enum.
 
 	Positions:
-	- Admitted D9 nodes (`EBool`, `EString`, `EInt`, `EFloat`, `EIdent`, `ECall`, `EArrayDecl`)
+	- Admitted nodes (the 7 D9 constructors plus the 19 Group B parse-produced constructors)
 	  own an exact `HxSourceRange` (`{file, min, max}` in original-source Unicode code points,
 	  exclusive end) and fail export by node name when their range is missing or unknown.
 	- Legacy positioned nodes (`ESourceGroup`, `ESourceFunction`, `EWhile`, etc.) export their
 	  zero-width `HxPos` start.
-	- Kinds not yet admitted are listed explicitly in `inheritsParentPosition` (Contract C1 in
+	- Kinds not yet admitted (singletons `ENull`/`EThis`/`ESuper` awaiting D2, plus non-parse or
+	  raw nodes) are listed explicitly in `inheritsParentPosition` (Contract C1 in
 	  `docs/00-project/MACRO_SOURCE_POSITIONS_PLAN.md`) and inherit their nearest enclosing node's
 	  position until later PRs admit them and remove that list.
 	- An argument whose root has neither an admitted range nor a known `HxPos` fails explicitly.
@@ -518,7 +519,7 @@ class MacroSyntaxExport {
 	}
 
 	/**
-		Admitted D9 expression constructors that own an exact `HxSourceRange`.
+		Admitted expression constructors (D9 + Group B) that own an exact `HxSourceRange`.
 		Missing or unknown ranges on these nodes fail macro export explicitly by constructor name.
 	**/
 	static function admittedRange(expression:HxExpr):Null<{name:String, range:Null<HxSourceRange>}> {
@@ -527,9 +528,28 @@ class MacroSyntaxExport {
 			case EString(_, _, range): {name: "EString", range: range};
 			case EInt(_, range): {name: "EInt", range: range};
 			case EFloat(_, range): {name: "EFloat", range: range};
+			case EEnumValue(_, range): {name: "EEnumValue", range: range};
 			case EIdent(_, range): {name: "EIdent", range: range};
+			case EField(_, _, range): {name: "EField", range: range};
+			case ENullSafeField(_, _, range): {name: "ENullSafeField", range: range};
 			case ECall(_, _, range): {name: "ECall", range: range};
+			case EMacroExpr(_, _, range): {name: "EMacroExpr", range: range};
+			case EMacroType(_, range): {name: "EMacroType", range: range};
+			case ESwitch(_, _, _, _, range): {name: "ESwitch", range: range};
+			case ENew(_, _, range): {name: "ENew", range: range};
+			case EUnop(_, _, _, range): {name: "EUnop", range: range};
+			case EBinop(_, _, _, range): {name: "EBinop", range: range};
+			case ETernary(_, _, _, range): {name: "ETernary", range: range};
+			case EAnon(_, _, range): {name: "EAnon", range: range};
 			case EArrayDecl(_, range): {name: "EArrayDecl", range: range};
+			case EArrayAccess(_, _, range): {name: "EArrayAccess", range: range};
+			case ERange(_, _, range): {name: "ERange", range: range};
+			case ECast(_, _, range): {name: "ECast", range: range};
+			case ECheckType(_, _, range): {name: "ECheckType", range: range};
+			case EUntyped(_, range): {name: "EUntyped", range: range};
+			case EReturn(_, range): {name: "EReturn", range: range};
+			case EVars(_, range): {name: "EVars", range: range};
+			case ERegexLiteral(_, _, range): {name: "ERegexLiteral", range: range};
 			case _: null;
 		};
 	}
@@ -541,17 +561,17 @@ class MacroSyntaxExport {
 	**/
 	static function inheritsParentPosition(expression:HxExpr):Bool {
 		return switch expression {
-			case ENull | EThis | ESuper | EEnumValue(_) | EField(_, _) | ENullSafeField(_, _):
+			case ENull | EThis | ESuper:
 				true;
-			case EMacroExpr(_, _) | EMacroType(_) | ELambda(_, _, _) | ETryCatchRaw(_) | ESwitchRaw(_) | ESwitch(_, _, _, _):
+			case ELambda(_, _, _) | ETryCatchRaw(_) | ESwitchRaw(_) | EArrayComprehension(_, _, _, _) | EUnsupported(_) | EDiscardThen(_, _):
 				true;
-			case ENew(_, _) | EUnop(_, _, _) | EBinop(_, _, _) | ETernary(_, _, _) | EAnon(_, _) | EArrayComprehension(_, _, _, _):
-				true;
-			case EArrayAccess(_, _) | ERange(_, _) | ECast(_, _) | ECheckType(_, _) | EUntyped(_) | EUnsupported(_):
-				true;
-			case EReturn(_) | EVars(_) | EDiscardThen(_, _) | ERegexLiteral(_, _):
-				true;
-			case EBool(_, _) | EString(_, _, _) | EInt(_, _) | EFloat(_, _) | EIdent(_, _) | ECall(_, _, _) | EArrayDecl(_, _):
+			case EBool(_, _) | EString(_, _, _) | EInt(_, _) | EFloat(_, _) | EEnumValue(_, _) | EIdent(_, _) | EField(_, _, _) | ENullSafeField(_, _, _):
+				false;
+			case ECall(_, _, _) | EMacroExpr(_, _, _) | EMacroType(_, _) | ESwitch(_, _, _, _, _) | ENew(_, _, _) | EUnop(_, _, _, _) | EBinop(_, _, _, _):
+				false;
+			case ETernary(_, _, _, _) | EAnon(_, _, _) | EArrayDecl(_, _) | EArrayAccess(_, _, _) | ERange(_, _, _) | ECast(_, _, _) | ECheckType(_, _, _):
+				false;
+			case EUntyped(_, _) | EReturn(_, _) | EVars(_, _) | ERegexLiteral(_, _, _):
 				false;
 			case EParenthesized(_, _) | ESourceTry(_, _, _) | ESourceFor(_, _, _, _) | ELoweredControl(_, _, _, _):
 				false;

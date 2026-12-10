@@ -81,14 +81,15 @@ class MacroSyntaxImport {
 			case EConst(constant):
 				constantOf(constant, false, rangeOf(expression));
 			case EArray(array, index):
-				EArrayAccess(convert(array, false), convert(index, false));
+				EArrayAccess(convert(array, false), convert(index, false), rangeOf(expression));
 			case EBinop(OpInterval, left, right):
-				ERange(convert(left, false), convert(right, false));
+				ERange(convert(left, false), convert(right, false), rangeOf(expression));
 			case EBinop(op, left, right):
-				EBinop(binopToken(op), convert(left, false), convert(right, false));
+				EBinop(binopToken(op), convert(left, false), convert(right, false), rangeOf(expression));
 			case EField(owner, field, kind):
 				final target = fieldOwner(owner);
-				kind == Safe ? ENullSafeField(target, field) : EField(target, field);
+				final range = rangeOf(expression);
+				kind == Safe ? ENullSafeField(target, field, range) : EField(target, field, range);
 			case EParenthesis(inner):
 				EParenthesized(convert(inner, false), position(expression));
 			case EObjectDecl(fields):
@@ -100,22 +101,22 @@ class MacroSyntaxImport {
 					names.push(field.field);
 					fieldValues.push(convert(field.expr, false));
 				}
-				EAnon(names, fieldValues);
+				EAnon(names, fieldValues, rangeOf(expression));
 			case EArrayDecl(entries):
 				EArrayDecl(values(entries), rangeOf(expression));
 			case ECall(callee, arguments):
 				ECall(convert(callee, false), values(arguments), rangeOf(expression));
 			case ENew(path, arguments):
-				ENew(typePathText(path), values(arguments));
+				ENew(typePathText(path), values(arguments), rangeOf(expression));
 			case EUnop(op, postFix, inner):
 				final converted = unop(op);
 				final fixity:HxUnaryFixity = postFix ? Postfix : Prefix;
 				HxUnaryOperatorTools.requireValidFixity(converted, fixity);
-				EUnop(converted, fixity, convert(inner, false));
+				EUnop(converted, fixity, convert(inner, false), rangeOf(expression));
 			case EVars(variables):
 				if (variables == null)
 					throw failure("a variable declaration has no variable list");
-				EVars([for (variable in variables) declaration(variable, expression)]);
+				EVars([for (variable in variables) declaration(variable, expression)], rangeOf(expression));
 			case EFunction(kind, body):
 				sourceFunction(kind, body, statement, expression);
 			case EBlock(entries):
@@ -138,7 +139,7 @@ class MacroSyntaxImport {
 				};
 				HxExpr.EWhile(convert(condition, false), entries, isBlock, position(expression), normalWhile ? Normal : DoWhile);
 			case ESwitch(subject, cases, otherwise):
-				switchSyntax(subject, cases, otherwise);
+				switchSyntax(subject, cases, otherwise, rangeOf(expression));
 			case ETry(body, catches):
 				if (catches == null || catches.length == 0)
 					throw failure("a try expression has no catch");
@@ -150,23 +151,23 @@ class MacroSyntaxImport {
 				}
 				ESourceTry(handlers, bodies, position(expression));
 			case EReturn(value):
-				EReturn(optional(value));
+				EReturn(optional(value), rangeOf(expression));
 			case EBreak:
 				EBreak(position(expression));
 			case EContinue:
 				EContinue(position(expression));
 			case EUntyped(inner):
-				EUntyped(convert(inner, false));
+				EUntyped(convert(inner, false), rangeOf(expression));
 			case EThrow(value):
 				HxExpr.EThrow(convert(value, false), position(expression));
 			case ECast(inner, type):
-				ECast(convert(inner, false), type == null ? "" : typeText(type));
+				ECast(convert(inner, false), type == null ? "" : typeText(type), rangeOf(expression));
 			case EDisplay(_, _):
 				throw failure("display requests cannot be returned by a macro");
 			case ETernary(condition, whenTrue, whenFalse):
-				ETernary(convert(condition, false), convert(whenTrue, false), convert(whenFalse, false));
+				ETernary(convert(condition, false), convert(whenTrue, false), convert(whenFalse, false), rangeOf(expression));
 			case ECheckType(inner, type):
-				ECheckType(convert(inner, false), typeText(type));
+				ECheckType(convert(inner, false), typeText(type), rangeOf(expression));
 			case EMeta(entry, inner) if (entry.name == ":markup"):
 				markup(entry, inner, rangeOf(expression));
 			case EMeta(entry, inner):
@@ -176,7 +177,8 @@ class MacroSyntaxImport {
 				entry.name == ":privateAccess" ? EPrivateAccess(convert(inner, false),
 					position(expression)) : ECall(EIdent("__hxhx_expr_meta"), [EString(entry.name), EString(""), convert(inner, false)], rangeOf(expression));
 			case EIs(value, type):
-				HxExpr.EBinop("is", convert(value, false), isOperand(type, rangeOf(expression)));
+				final range = rangeOf(expression);
+				HxExpr.EBinop("is", convert(value, false), isOperand(type, range), range);
 		};
 	}
 
@@ -210,7 +212,7 @@ class MacroSyntaxImport {
 		the position of its patterns, where the export placed it. The default becomes the last arm, a
 		wildcard marked as the written `default:` (including an empty `{expr: null, pos: null}` default).
 	**/
-	function switchSyntax(subject:Expr, cases:Array<Case>, otherwise:Null<Expr>):HxExpr {
+	function switchSyntax(subject:Expr, cases:Array<Case>, otherwise:Null<Expr>, ?range:HxSourceRange):HxExpr {
 		if (cases == null)
 			throw failure("a switch has no case list");
 		final patterns = new Array<HxSwitchPattern>();
@@ -232,7 +234,7 @@ class MacroSyntaxImport {
 			patterns.push(PWildcard);
 			bodies.push(otherwise.expr == null ? ESourceGroup([], position(otherwise)) : armBody(otherwise));
 		}
-		return ESwitch(convert(subject, false), patterns, bodies, defaultArm);
+		return ESwitch(convert(subject, false), patterns, bodies, defaultArm, range);
 	}
 
 	function armBody(body:Expr):HxExpr {
@@ -784,7 +786,7 @@ class MacroSyntaxImport {
 					throw failure("single-quoted strings with interpolation are not imported yet");
 				EString(text, null, range);
 			case CRegexp(pattern, options):
-				ENew("EReg", [EString(pattern, null, range), EString(options, null, range)]);
+				ENew("EReg", [EString(pattern, null, range), EString(options, null, range)], range);
 			case CIdent(name):
 				switch name {
 					case "null": ENull;
@@ -792,7 +794,7 @@ class MacroSyntaxImport {
 					case "false": EBool(false, range);
 					case "this": EThis;
 					case "super": ESuper;
-					case _: !fieldOwner && isEnumValueName(identifier(name)) ? EEnumValue(name) : EIdent(name, range);
+					case _: !fieldOwner && isEnumValueName(identifier(name)) ? EEnumValue(name, range) : EIdent(name, range);
 				}
 		};
 	}

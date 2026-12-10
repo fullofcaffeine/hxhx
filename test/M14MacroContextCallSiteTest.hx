@@ -135,21 +135,25 @@ class M14MacroContextCallSiteTest {
 		final built = buildTyper("ArgCaller", "ArgCaller.hx", source, "ArgCaller");
 		final anchor = new HxPos(17, 1, 18);
 		final rawArgs:Array<HxExpr> = [
-			HxParser.parseCompleteExprText("1 + 2"),
-			HxParser.parseCompleteExprText('"hi"'),
-			HxExpr.EParenthesized(HxExpr.EIdent("flag", new HxSourceRange("ArgCaller.hx", 26, 30)), new HxPos(25, 1, 26))
+			HxParser.parseCompleteExprText("1 + 2", false, false, "ArgCaller.hx"),
+			HxParser.parseCompleteExprText('"hi"', false, false, "ArgCaller.hx"),
+			HxExpr.EParenthesized(HxExpr.EIdent("flag", new HxSourceRange("ArgCaller.hx", 26, 30)), new HxPos(25, 1, 26)),
+			HxExpr.ENull
 		];
 
 		// Direct callArguments argument on forCall (expression-macro path).
 		final services = MacroContextHostServices.forCall("ArgCaller.hx", anchor, built.typer, null, null, rawArgs);
 		final decoded = MacroContextWire.readOptionalExprs(MacroContextHostServices.handle(services, MacroContextWire.requestGetCallArguments()));
-		require(decoded != null && decoded.length == 3, "getCallArguments must return 3 exported expressions");
+		require(decoded != null && decoded.length == 4, "getCallArguments must return 4 exported expressions");
 		final printer = new Printer();
 		require(printer.printExpr(decoded[0]) == "1 + 2", "arg 0: " + printer.printExpr(decoded[0]));
 		require(printer.printExpr(decoded[1]) == '"hi"', "arg 1: " + printer.printExpr(decoded[1]));
 		require(printer.printExpr(decoded[2]) == "(flag)", "arg 2: " + printer.printExpr(decoded[2]));
-		require(decoded[0].pos.file == "ArgCaller.hx" && decoded[0].pos.min == 17, "arg 0 fallback anchor pos");
+		require(printer.printExpr(decoded[3]) == "null", "arg 3: " + printer.printExpr(decoded[3]));
+		require(decoded[0].pos.file == "ArgCaller.hx" && decoded[0].pos.min == 0 && decoded[0].pos.max == 5, "arg 0 exact EBinop range");
+		require(decoded[1].pos.file == "ArgCaller.hx" && decoded[1].pos.min == 0 && decoded[1].pos.max == 4, "arg 1 exact EString range");
 		require(decoded[2].pos.file == "ArgCaller.hx" && decoded[2].pos.min == 25, "arg 2 preserves own pos");
+		require(decoded[3].pos.file == "ArgCaller.hx" && decoded[3].pos.min == 17, "arg 3 unadmitted ENull fallback anchor pos");
 
 		// Empty call arguments list (`foo()`) is distinct from `null` (outside a call).
 		final zeroArgTyper:MacroCallTyper = {
