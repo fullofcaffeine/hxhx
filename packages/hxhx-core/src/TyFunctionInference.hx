@@ -113,6 +113,7 @@ class TyFunctionInference {
 	var indexedAccesses:Array<TyIndexedAccessBinding> = [];
 	var indexedUpdates:Array<TyIndexedUpdateSelection> = [];
 	var indexedUpdateOutcomes:Array<TyIndexedUpdateOutcome> = [];
+	var localBindingRevision:Int = 0;
 
 	static function unchangedArray<T>(read:() -> Array<T>):() -> Bool {
 		final saved = read().copy();
@@ -275,6 +276,7 @@ class TyFunctionInference {
 		locals = new StringMap();
 		for (key => value in trial.candidate.locals)
 			locals.set(key, value);
+		localBindingRevision = trial.candidate.localBindingRevision;
 		inputs.publishBatch(batch);
 		trial.committed = true;
 	}
@@ -734,6 +736,14 @@ class TyFunctionInference {
 	public function isSealed():Bool
 		return solver.isSealed();
 
+	/** Monotonic binding revision for detecting whether sibling expressions refined inference state. */
+	public function solverRevision():Int
+		return solver.getBindingRevision() + localBindingRevision;
+
+	/** Record a direct local-symbol type refinement so sibling literal caches do not stay stale. */
+	public function noteLocalBindingChange():Void
+		localBindingRevision++;
+
 	/** Register only source arguments whose annotation was omitted, before aliases can capture them. */
 	public function registerOmittedParameter(symbol:TySymbol):Void {
 		if ((symbol.getKind() != Parameter && symbol.getKind() != LambdaParameter) || !symbol.getType().unwrapNull().isUnknown())
@@ -775,6 +785,7 @@ class TyFunctionInference {
 		candidate.activeBoundBeforeReturn = activeBoundBeforeReturn;
 		candidate.activeMethodResults = activeMethodResults.copy();
 		candidate.valueReturnDepth = valueReturnDepth;
+		candidate.localBindingRevision = localBindingRevision;
 		for (key => value in locals)
 			candidate.locals.set(key, value);
 		return candidate;
@@ -1760,11 +1771,18 @@ class TyFunctionInference {
 			}
 		}
 		solver.commit(candidate);
-		if (collections != null)
+		if (collections != null) {
 			for (index => term in collections)
 				occurrences[index] = {expression: occurrences[index].expression, term: term};
-		for (identity => term in parameters)
+			localBindingRevision++;
+		}
+		var boundParameter = false;
+		for (identity => term in parameters) {
 			locals.set(identity, term);
+			boundParameter = true;
+		}
+		if (boundParameter)
+			localBindingRevision++;
 		return true;
 	}
 
@@ -1903,8 +1921,10 @@ class TyFunctionInference {
 					+ publishTerm(term).getSemanticKey();
 			return;
 		}
-		if (term != null)
+		if (term != null) {
 			locals.set(symbol.getIdentity().getCanonicalKey(), term);
+			localBindingRevision++;
+		}
 	}
 
 	/** Re-read solved argument facts without evaluating its inference traversal again. */

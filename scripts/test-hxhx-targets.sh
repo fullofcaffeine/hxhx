@@ -2883,7 +2883,7 @@ echo "$out" | grep -q "^build_macro\\[Main\\]\\[0\\]=hxhxmacros.FieldPrinterMacr
 echo "$out" | grep -q "^build_macro_run\\[Main\\]\\[0\\]=ok$"
 echo "$out" | grep -q "^build_fields\\[Main\\]=1$"
 # Static variables are stored as refs since the static-field-write lowering; accept both forms.
-grep -Eq 'let (__hx_static_)?generated_var( : int ref)? = (ref \(123\)|123)' "$tmpbuild_print/out/Main.ml"
+grep -Eq 'let (__hx_static_)?generated_var( : int ref)? = ((Stdlib\.)?ref \(123\)|123)' "$tmpbuild_print/out/Main.ml"
 grep -Eq '__hx_trace_argument_[0-9]+ = \("from_hxhx_field_printer"\)' "$tmpbuild_print/out/Main.ml"
 echo "$out" | grep -q "^stage3=ok$"
 echo "$out" | grep -q "^run=ok$"

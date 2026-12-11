@@ -13,10 +13,72 @@
 function shared(signatures:Array<TyFunSig>, arity:Int, ?methodParameters:Array<Array<TyTypeParameterId>>, ?declarationIndex:TyperIndex):Array<Null<TyType>> {
 	if (methodParameters != null && methodParameters.length != signatures.length)
 		throw "call context requires method binders for each signature";
-	// Only method-owned binders are inference holes. Receiver and caller binders
-	// retain their exact identities; a generic result must not become a rigid
-	// annotation on the callback body before that body supplies result evidence.
-	final arguments = [
+	final positional = sharedPositionalCount(signatures, arity);
+	if (positional == 0)
+		return [for (_ in 0...arity) null];
+	final arguments = substitutedArguments(signatures, methodParameters);
+	final contexts = agreed([for (types in arguments) types.slice(0, positional)], positional, declarationIndex);
+	return [for (index in 0...arity) index < positional ? contexts[index] : null];
+}
+
+/**
+	Find a concrete anonymous-structure parameter type agreed upon by every
+	admitted candidate at each unambiguous positional slot.
+
+	`shared` intentionally omits structural parameters because non-literal
+	arguments (such as class instances or values needing overload/extension
+	fallback) must not fail eager structural checks before candidate selection.
+	Fresh anonymous literals (`{ ... }`), however, only consume this context
+	during `TypedAnonymousLiteral.infer`; supplying it on the initial pass lets
+	deeply nested anonymous-literal call trees (such as lowered `macro`
+	reification `ExprDef.*({expr: ..., pos: ...})` calls) type once per level
+	instead of re-inferring exponentially across candidate trials.
+**/
+function sharedAnonymous(signatures:Array<TyFunSig>, arity:Int, ?methodParameters:Array<Array<TyTypeParameterId>>):Array<Null<TyType>> {
+	if (methodParameters != null && methodParameters.length != signatures.length)
+		throw "call context requires method binders for each signature";
+	final contexts:Array<Null<TyType>> = [for (_ in 0...arity) null];
+	if (signatures.length == 0)
+		return contexts;
+	final positional = sharedPositionalCount(signatures, arity);
+	if (positional == 0)
+		return contexts;
+	final arguments = substitutedArguments(signatures, methodParameters);
+	for (index in 0...positional) {
+		final expected = arguments[0][index];
+		if (expected.hasUnknownComponent() || !TyAliasExpansion.revealNonNullable(expected).isAnonymous())
+			continue;
+		final key = expected.getSemanticKey();
+		var same = true;
+		for (candidateIndex in 1...arguments.length) {
+			if (arguments[candidateIndex][index].getSemanticKey() != key) {
+				same = false;
+				break;
+			}
+		}
+		if (same)
+			contexts[index] = expected;
+	}
+	return contexts;
+}
+
+private function sharedPositionalCount(signatures:Array<TyFunSig>, arity:Int):Int {
+	var positional = arity;
+	for (signature in signatures) {
+		final count = positionalArguments(signature, arity);
+		if (count < positional)
+			positional = count;
+	}
+	return positional;
+}
+
+/**
+	Replace only method-owned binders with inference holes. Receiver and caller
+	binders retain their exact identities so a generic result cannot become a
+	rigid annotation on a callback body before that body supplies evidence.
+**/
+private function substitutedArguments(signatures:Array<TyFunSig>, methodParameters:Null<Array<Array<TyTypeParameterId>>>):Array<Array<TyType>> {
+	return [
 		for (index in 0...signatures.length) {
 			final bindings = new haxe.ds.StringMap<TyType>();
 			if (methodParameters != null) for (parameter in methodParameters[index])
@@ -27,16 +89,6 @@ function shared(signatures:Array<TyFunSig>, arity:Int, ?methodParameters:Array<A
 			];
 		}
 	];
-	var positional = arity;
-	for (signature in signatures) {
-		final count = positionalArguments(signature, arity);
-		if (count < positional)
-			positional = count;
-	}
-	if (positional == 0)
-		return [for (_ in 0...arity) null];
-	final contexts = agreed([for (types in arguments) types.slice(0, positional)], positional, declarationIndex);
-	return [for (index in 0...arity) index < positional ? contexts[index] : null];
 }
 
 /**

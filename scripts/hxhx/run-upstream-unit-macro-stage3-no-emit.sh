@@ -156,25 +156,26 @@ fi
 prepare_haxelib_hxml utest
 
 echo "== Gate 1 (stage3 no-emit rung): upstream tests/unit/compile-macro.hxml"
+tmp_out="$(mktemp)"
+trap 'rm -f "$tmp_out"' EXIT INT TERM
 set +e
-out="$(
+(
   cd "$UPSTREAM_DIR/tests/unit"
   rm -rf out_hxhx_unit_macro_stage3_no_emit
   HXHX_MACRO_HOST_AUTO_BUILD="$MACRO_HOST_AUTO_BUILD" \
     HAXE_BIN="$HAXE_BIN" HAXELIB_BIN="$HAXELIB_BIN" \
     "$HXHX_BIN" --hxhx-stage3 --hxhx-no-emit compile-macro.hxml --hxhx-out out_hxhx_unit_macro_stage3_no_emit 2>&1
-)"
-code="$?"
+) | tee "$tmp_out"
+code="${PIPESTATUS[0]}"
 set -e
-echo "$out"
 
 if [ "$code" != "0" ]; then
   echo "FAILED: hxhx stage3 no-emit rung exited with code $code" >&2
   exit "$code"
 fi
 
-grep -q "^macro_run\\[0\\]=ok$" <<<"$out"
-grep -q "^hook_onGenerate\\[0\\]=ok$" <<<"$out"
-grep -q "^stage3=no_emit_ok$" <<<"$out"
+grep -q "^macro_run\\[0\\]=ok$" "$tmp_out"
+grep -q "^hook_onGenerate\\[0\\]=ok$" "$tmp_out"
+grep -q "^stage3=no_emit_ok$" "$tmp_out"
 
 test ! -f "$UPSTREAM_DIR/tests/unit/out_hxhx_unit_macro_stage3_no_emit/out.exe"
