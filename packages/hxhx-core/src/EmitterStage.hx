@@ -7514,7 +7514,7 @@ class EmitterStage {
 				case SDoWhile(body, cond, _pos):
 					final bodyUnit = backend.ocaml.Stage3OcamlExceptions.loopBody(stmtToUnit(body, tyCtx));
 					final condS = condToOcamlBool(cond, erasedTyCtx);
-					backend.ocaml.Stage3OcamlExceptions.loop("(let __hx_do_continue = ref true in " + "while !__hx_do_continue do "
+					backend.ocaml.Stage3OcamlExceptions.loop("(let __hx_do_continue = Stdlib.ref true in " + "while !__hx_do_continue do "
 						+ "__hx_do_continue := false; " + bodyUnit + "; if " + condS + " then __hx_do_continue := true else () " + "done)");
 				case SBreak(_pos):
 					"raise HxRuntime.Hx_break";
@@ -7742,7 +7742,7 @@ class EmitterStage {
 					// can contain locals that are intentionally unused. In OCaml, that triggers warnings
 					// which can become hard errors under `-warn-error`.
 					if (isMutableLocalRefIdent(name)) {
-						wrapStatement("let " + ident + " = ref (" + rhs + ") in (ignore " + ident + "; (", "))");
+						wrapStatement("let " + ident + " = Stdlib.ref (" + rhs + ") in (ignore " + ident + "; (", "))");
 					} else {
 						final keyword = backend.ocaml.Stage3OcamlRecursiveLocalFunction.bindingKeyword(name, init, currentLocalCatalog());
 						wrapStatement(keyword + ident + " = " + rhs + " in (ignore " + ident + "; (", "))");
@@ -7832,7 +7832,7 @@ class EmitterStage {
 		for (name in entryParameters)
 			if (mutableLocalsInScope.get(name) == true) {
 				final ident = requireOcamlFunctionLocalValueIdent(name);
-				out.add("let " + ident + " = ref (" + ident + ") in ");
+				out.add("let " + ident + " = Stdlib.ref (" + ident + ") in ");
 			}
 		for (i in 0...prefixes.length) {
 			final idx = prefixes.length - 1 - i;
@@ -7962,7 +7962,7 @@ class EmitterStage {
 	}
 
 	static function hxhxStage3WriteWaitStdioReplyStage3OcamlBody():String {
-		return "(let __payload = ref \"\" in "
+		return "(let __payload = Stdlib.ref \"\" in "
 			+ "let __is_error : bool = Obj.obj (HxAnon.get (Obj.repr reply) \"isError\") in "
 			+ "if __is_error then __payload := !__payload ^ (Stdlib.String.make 1 (Char.chr 2)); "
 			+ "let __raw_payload = HxAnon.get (Obj.repr reply) \"payload\" in "
@@ -8562,12 +8562,12 @@ class EmitterStage {
 			"  (code > 8 && code < 14) || code = 32",
 			"let ltrim (s : string) : string =",
 			"  let len = HxString.length s in",
-			"  let i = ref 0 in",
+			"  let i = Stdlib.ref 0 in",
 			"  while !i < len && isSpace s !i do incr i done;",
 			"  if !i = 0 then s else HxString.substr s !i (len - !i)",
 			"let rtrim (s : string) : string =",
 			"  let len = HxString.length s in",
-			"  let i = ref (len - 1) in",
+			"  let i = Stdlib.ref (len - 1) in",
 			"  while !i >= 0 && isSpace s !i do decr i done;",
 			"  if !i = len - 1 then s else HxString.substr s 0 (!i + 1)",
 			"let trim (s : string) : string = ltrim (rtrim s)",
@@ -8577,7 +8577,7 @@ class EmitterStage {
 			"  if clen <= 0 then s else",
 			"  let buf = Stdlib.Buffer.create l in",
 			"  let target = l - HxString.length s in",
-			"  let n = ref 0 in",
+			"  let n = Stdlib.ref 0 in",
 			"  while !n < target do Stdlib.Buffer.add_string buf c; n := !n + clen done;",
 			"  Stdlib.Buffer.add_string buf s;",
 			"  Stdlib.Buffer.contents buf",
@@ -8586,7 +8586,7 @@ class EmitterStage {
 			"  if clen <= 0 then s else",
 			"  let buf = Stdlib.Buffer.create l in",
 			"  Stdlib.Buffer.add_string buf s;",
-			"  let n = ref (HxString.length s) in",
+			"  let n = Stdlib.ref (HxString.length s) in",
 			"  while !n < l do Stdlib.Buffer.add_string buf c; n := !n + clen done;",
 			"  Stdlib.Buffer.contents buf",
 			"let replace (s : string) (sub : string) (by : string) : string = HxArray.join (HxString.split s sub) by (fun x -> x)",
@@ -8668,8 +8668,8 @@ class EmitterStage {
 			"let is_trim_code (code : int) : bool =",
 			"  code = 32 || code = 9 || code = 13 || code = 10",
 			"let trim_ascii (value : string) : string =",
-			"  let start = ref 0 in",
-			"  let stop = ref (HxString.length value) in",
+			"  let start = Stdlib.ref 0 in",
+			"  let stop = Stdlib.ref (HxString.length value) in",
 			"  while !start < !stop && is_trim_code (HxRuntime.nullable_int_unwrap (HxString.charCodeAt value !start)) do",
 			"    incr start",
 			"  done;",

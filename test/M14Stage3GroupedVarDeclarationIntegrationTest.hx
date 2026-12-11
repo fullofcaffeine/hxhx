@@ -54,8 +54,8 @@ class M14Stage3GroupedVarDeclarationIntegrationTest {
 			final mainMl = haxe.io.Path.join([outDir, 'Unit_Main.ml']);
 			assertTrue(FileSystem.exists(mainMl), 'Expected Unit_Main.ml in emitted output.');
 			final ocaml = File.getContent(mainMl);
-			assertTrue(ocaml.indexOf('let a = ref') >= 0, 'Expected grouped declaration to emit `a` as a mutable local ref.');
-			assertTrue(ocaml.indexOf('let b = ref') >= 0, 'Expected grouped declaration to emit `b` as a mutable local ref.');
+			assertTrue(ocaml.indexOf('let a = Stdlib.ref') >= 0, 'Expected grouped declaration to emit `a` as a mutable local ref.');
+			assertTrue(ocaml.indexOf('let b = Stdlib.ref') >= 0, 'Expected grouped declaration to emit `b` as a mutable local ref.');
 			assertTrue(ocaml.indexOf('(b := __hx_v; ())') >= 0, 'Expected later assignments to lower through mutable `b`.');
 		} catch (e:Dynamic) {
 			thrown = e;

@@ -139,6 +139,180 @@ class Stage3OcamlEnums {
 		};
 	}
 
+	static function isArrayType(type:TyType):Bool {
+		final identity = type.getNominalIdentity();
+		return identity != null && identity.getCanonicalName() == "Array" && type.getTypeArguments().length == 1;
+	}
+
+	static function copySeenWith(seen:Array<String>, entry:String):Array<String> {
+		final next = new Array<String>();
+		for (existing in seen)
+			next.push(existing);
+		next.push(entry);
+		return next;
+	}
+
+	static function isDefaultGet(mode:String):Bool
+		return mode == "" || mode == "default";
+
+	static function isPlainOrReadOnlySet(mode:String):Bool
+		return mode == "" || mode == "default" || mode == "never" || mode == "null";
+
+	static function isReadOnlyVariable(isFinal:Bool, setter:String):Bool
+		return isFinal || setter == "never" || setter == "null";
+
+	/**
+		Whether `supplied` satisfies `wanted`'s visibility, mutability, and member kind
+		for zero-copy `HxAnon` field storage. Mirrors `TyStructuralConstraint.memberRules`
+		without allowing non-default property accessors or read-only-to-writable crossings.
+	**/
+	static function compatibleRecordMember(supplied:TyAnonymousField, wanted:TyAnonymousField, suppliedType:TyType):Bool {
+		if (wanted.visibility == Public && supplied.visibility != Public)
+			return false;
+		return switch (supplied.kind) {
+			case Variable(sfFinal, sfGet, sfSet):
+				switch (wanted.kind) {
+					case Variable(wfFinal, wfGet, wfSet):
+						if (!isDefaultGet(sfGet) || !isDefaultGet(wfGet)) false; else if (!isPlainOrReadOnlySet(sfSet) || !isPlainOrReadOnlySet(wfSet))
+							false; else if (isReadOnlyVariable(sfFinal, sfSet)
+							&& !isReadOnlyVariable(wfFinal, wfSet)) false; else true;
+					case Method(wp): !sfFinal && wp.length == 0 && isDefaultGet(sfGet) && (sfSet == "" || sfSet == "default") && suppliedType.isFunction();
+				}
+			case Method(sp):
+				switch (wanted.kind) {
+					case Method(wp): sp.length == 0 && wp.length == 0;
+					case Variable(_, _, _):
+						false;
+				}
+		};
+	}
+
+	/**
+		Whether an existing `source` array object can enter a `destination` array
+		storage slot without copying or converting its elements.
+
+		Both sides must be `Array<T>` and share the same OCaml element carrier:
+		- exact or alias-equivalent element types (preserving element `Null<T>`
+		  strictness so `Array<Null<T>>` and `Array<T>` cannot alias across
+		  unboxed/nullable element carriers or distinct element stringifiers),
+		- structurally compatible anonymous-record elements stored in `HxAnon`,
+		- recursively compatible nested arrays.
+
+		`Array<Dynamic>` is rejected against any non-Dynamic element type because
+		`Array<Dynamic>` boxes `Bool` with `HxRuntime.box_bool` while `Array<Bool>`
+		stores raw OCaml `bool`. Coinductive `seen` pairs break recursive typedef
+		cycles (such as `RecSrc` -> `Array<RecSrc>` against `RecNode` -> `Array<RecNode>`).
+	**/
+	static function compatibleArrayStorage(source:TyType, destination:TyType, seen:Array<String>):Bool {
+		final revealedSource = TyAliasExpansion.revealNonNullable(source);
+		final revealedDest = TyAliasExpansion.revealNonNullable(destination);
+		if (!isArrayType(revealedSource) || !isArrayType(revealedDest))
+			return false;
+		if (TyAliasEquivalence.equivalentTypes(revealedSource, revealedDest))
+			return true;
+		final pair = "arr:" + revealedSource.getSemanticKey() + "=>" + revealedDest.getSemanticKey();
+		if (seen.indexOf(pair) >= 0)
+			return true;
+		return compatibleArrayElement(revealedSource.getTypeArguments()[0], revealedDest.getTypeArguments()[0], copySeenWith(seen, pair));
+	}
+
+	/**
+		Whether elements stored for `sourceElem` already use the OCaml carrier
+		expected by `destElem` inside an `HxBootArray.t`.
+
+		Element nullability must agree on both sides (`Null<T>` only matches `Null<U>`),
+		because zero-copy aliasing between `Array<Null<T>>` and `Array<T>` would expose
+		`HxRuntime.hx_null` to unboxed primitive reads or attach the wrong element stringifier.
+	**/
+	static function compatibleArrayElement(sourceElem:TyType, destElem:TyType, seen:Array<String>):Bool {
+		if (TyAliasEquivalence.equivalentTypes(sourceElem, destElem))
+			return true;
+		final s = TyAliasExpansion.reveal(sourceElem);
+		final d = TyAliasExpansion.reveal(destElem);
+		if (s.isNullable() || d.isNullable()) {
+			if (!s.isNullable() || !d.isNullable())
+				return false;
+			return compatibleArrayElement(s.unwrapNull(), d.unwrapNull(), seen);
+		}
+		if (s.isDynamic() != d.isDynamic())
+			return false;
+		if (TyAliasEquivalence.equivalentTypes(s, d))
+			return true;
+		if (isArrayType(s) && isArrayType(d))
+			return compatibleArrayStorage(s, d, seen);
+		if (s.isAnonymous() && d.isAnonymous())
+			return compatibleRecordStorage(s, d, seen);
+		return false;
+	}
+
+	/**
+		Whether anonymous records typed as `source` can be read through
+		`destination` without rewriting their `HxAnon` field slots.
+
+		Every `HxAnon` field stores an erased `Obj.t` written by
+		`Stage3OcamlObjects.store` (which boxes `Bool`/`Null<Bool>` via
+		`HxRuntime.box_bool` and keeps `Int`, `Float`, `String`, records, arrays,
+		enums, and classes in their native boxed words). Consequently:
+		- optional fields absent from `source` read as `HxRuntime.hx_null`,
+		- `{var x:T}` -> `{var ?x:T}` / `{var x:Null<T>}` matches Haxe's non-null-safe
+		  record layout because `HxAnon` stores `Int`/`Float`/`Bool`/`String`/refs
+		  identically via `Stage3OcamlObjects.store` and `read(Null<Bool>)` checks
+		  `is_null` before unboxing,
+		- `{var x:Null<T>}` may enter `{var ?x:T}`, `{var x:Null<T>}`, or `{var x:Dynamic}`
+		  (while required non-nullable `{var x:T}` rejects both optional and `Null<T>` sources),
+		- any non-optional field may enter a `Dynamic` field slot because `HxAnon`
+		  already stores Dynamic-compatible `Obj.t` values.
+
+		Conversions that would require rewriting stored words or violate member rules
+		(such as `Int` -> `Float`, `String` -> `Int`, `Null<T>` -> required `T`,
+		missing required fields, read-only -> writable fields, non-default property
+		accessors, structural methods entering variable slots, or mismatched function
+		signatures requiring closure adaptation) are rejected.
+	**/
+	static function compatibleRecordStorage(source:TyType, destination:TyType, seen:Array<String>):Bool {
+		final pair = "rec:" + source.getSemanticKey() + "=>" + destination.getSemanticKey();
+		if (seen.indexOf(pair) >= 0)
+			return true;
+		final nextSeen = copySeenWith(seen, pair);
+		final suppliedFields = source.getAnonymousFields();
+		for (wanted in destination.getAnonymousFields()) {
+			var supplied:Null<TyAnonymousField> = null;
+			for (candidate in suppliedFields) {
+				if (candidate.name == wanted.name) {
+					supplied = candidate;
+					break;
+				}
+			}
+			if (supplied == null) {
+				if (wanted.isOptional)
+					continue;
+				return false;
+			}
+			final revealedSupplied = TyAliasExpansion.reveal(supplied.type);
+			final revealedWanted = TyAliasExpansion.reveal(wanted.type);
+			if (supplied.isOptional && !wanted.isOptional && !revealedWanted.isNullable())
+				return false;
+			if (revealedSupplied.isNullable() && !wanted.isOptional && !revealedWanted.isNullable() && !revealedWanted.isDynamic())
+				return false;
+			final sf = TyAliasExpansion.revealNonNullable(supplied.type);
+			final wf = TyAliasExpansion.revealNonNullable(wanted.type);
+			if (sf.isUnresolved() || wf.isUnresolved())
+				return false;
+			if (!compatibleRecordMember(supplied, wanted, sf))
+				return false;
+			if (TyAliasEquivalence.equivalentTypes(sf, wf))
+				continue;
+			if (wf.isDynamic())
+				continue;
+			if (sf.isAnonymous() && wf.isAnonymous() && compatibleRecordStorage(sf, wf, nextSeen))
+				continue;
+			if (isArrayType(sf) && isArrayType(wf) && compatibleArrayStorage(sf, wf, nextSeen))
+				continue;
+			return false;
+		}
+		return true;
+	}
+
 	/** Reject erased or unmodeled payloads instead of claiming a native variant exists. */
 	function payloadTypes(constructor:Stage3OcamlEnumConstructor):Array<String> {
 		return [
@@ -370,13 +544,13 @@ class Stage3OcamlEnums {
 								if (fact == null
 									|| fact.expression != operands[index]
 									|| fact.expectedType == null
+									|| fact.type.hasUnknownComponent()
 									|| !TyAliasEquivalence.equivalentTypes(TyAliasExpansion.revealNonNullable(fact.expectedType), storageType)
-									|| !TyAliasEquivalence.equivalentTypes(TyAliasExpansion.revealNonNullable(fact.type), storageType)
-									|| fact.type.hasUnknownComponent())
+									|| !compatibleArrayStorage(TyAliasExpansion.revealNonNullable(fact.type), storageType, []))
 									throw "OCaml array enum argument requires its exact typed array operand and destination";
 								// Box the existing array object, not its elements. Matching the
-								// complete storage type preserves their selected representation;
-								// transparent aliases do not add a conversion or copy.
+								// complete storage type or a structurally compatible HxAnon record
+								// element preserves their selected representation without copying.
 								"Obj.repr (" + rendered + ")";
 							}
 						case AnonymousRecord(key), NullableValue(AnonymousRecord(key)):

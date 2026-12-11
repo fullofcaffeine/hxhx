@@ -194,7 +194,7 @@ private function captureBindings(row:PatternRow, columns:Array<PatternColumn>, c
 		// already be native. Function payloads restore their arrow type; other
 		// bindings keep their erased cast. Mutated pattern locals use an OCaml `ref`.
 		final restored = context.bindValue(type, value);
-		final boundValue = context.mutable != null && context.mutable(name) ? "ref (" + restored + ")" : restored;
+		final boundValue = context.mutable != null && context.mutable(name) ? "Stdlib.ref (" + restored + ")" : restored;
 		bindings += "let " + context.names.targetName(name) + " = " + boundValue + " in ";
 	}
 	function strip(pattern:HxSwitchPattern, value:String):HxSwitchPattern {

@@ -359,7 +359,7 @@ class Stage3OcamlGenericMethods {
 		final convertedElem = emitArrayElementConversion(elementConversion, elem, names);
 		return "(let " + arrObj + " = Obj.repr (" + value + ") in if HxRuntime.is_null " + arrObj + " then " + arrObj + " else let " + arr
 			+ " : _ HxBootArray.t = Obj.obj " + arrObj + " in let " + wrap + " = HxAnon.create () in HxAnon.set " + wrap
-			+ " \"iterator\" (Obj.repr (fun () -> let " + idx + " = ref 0 in let " + cur + " = HxAnon.create () in HxAnon.set " + cur
+			+ " \"iterator\" (Obj.repr (fun () -> let " + idx + " = Stdlib.ref 0 in let " + cur + " = HxAnon.create () in HxAnon.set " + cur
 			+ " \"hasNext\" (Obj.repr (fun () -> !" + idx + " < HxBootArray.length " + arr + ")); HxAnon.set " + cur + " \"next\" (Obj.repr (fun () -> let "
 			+ elem + " = HxBootArray.get " + arr + " !" + idx + " in " + idx + " := !" + idx + " + 1; " + convertedElem + ")); " + cur + ")); " + wrap + ")";
 	}
