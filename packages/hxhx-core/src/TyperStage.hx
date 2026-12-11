@@ -3817,9 +3817,28 @@ class TyperStage {
 				}
 			}
 		}
-		final selected = expected == null ? inferred : expected;
+		// Adopt a contextual return type only when the body's inferred return is compatible
+		// (or never completes normally, e.g. unconditional throw). Otherwise keep `inferred`
+		// so non-strict call and record checks still observe and reject incompatible callbacks.
+		final selected = if (expected == null) {
+			inferred;
+		} else if (written != null) {
+			expected;
+		} else {
+			final compatible = inferred.isDynamic()
+				|| inferred.hasUnknownComponent()
+				|| expected.isVoid()
+				|| (returned.length == 0 && bodyType.isNoNormalCompletion())
+				|| switch TyAssignmentCompatibility.classify(expected, inferred, Unchecked) {
+					case Compatible: true;
+					case Incompatible: false;
+					case Unknown: overloadArgScore(expected, inferred, [],
+							ctx.getIndex()) >= 0 || (inferred.isNullLiteral() && TyNullArgument.acceptsLiteral(expected, ctx.getIndex()));
+				};
+			compatible ? expected : inferred;
+		};
 		if (facts.getKind() != Arrow && !bodyType.isNoNormalCompletion())
-			TyLambdaResultContract.check(TyType.fromHintText("Void"), selected, ctx.getFilePath(), pos, isStrict());
+			TyLambdaResultContract.check(TyType.fromHintText("Void"), expected != null ? expected : selected, ctx.getFilePath(), pos, isStrict());
 		for (index in 0...parameterSymbols.length)
 			argumentTypes[index] = scope.getInference().localType(parameterSymbols[index]);
 		scope.exitLexicalScope();
