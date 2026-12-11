@@ -29,19 +29,21 @@ class Stage3BuildMacroPreparer {
 	final output:CompilationRequestOutput;
 	final prepared:StringMap<ResolvedModule>;
 	final autoBuiltEntrypoints:StringMap<Bool>;
+	final deferProjectBuildMacros:Bool;
 	var session:Null<MacroRuntimeSession>;
 	var autoBuiltExternalHost:Bool;
 	var skippedIndex:Int;
 	var closed:Bool;
 
 	public function new(runtimeMode:String, typeOnly:Bool, hadConfiguredExternalHost:Bool, macroHostClassPaths:Array<String>,
-			requestContext:CompilationRequestContext, initialSession:Null<MacroRuntimeSession>) {
+			requestContext:CompilationRequestContext, initialSession:Null<MacroRuntimeSession>, deferProjectBuildMacros:Bool = false) {
 		this.runtimeMode = runtimeMode;
 		this.typeOnly = typeOnly;
 		this.hadConfiguredExternalHost = hadConfiguredExternalHost;
 		this.macroHostClassPaths = macroHostClassPaths == null ? [] : macroHostClassPaths.copy();
 		this.requestContext = requestContext;
 		this.output = requestContext.output;
+		this.deferProjectBuildMacros = deferProjectBuildMacros;
 		this.session = initialSession;
 		this.prepared = new StringMap<ResolvedModule>();
 		this.autoBuiltEntrypoints = new StringMap<Bool>();
@@ -51,6 +53,20 @@ class Stage3BuildMacroPreparer {
 	}
 
 	public function getSession():Null<MacroRuntimeSession> {
+		return session;
+	}
+
+	/** Ensure the request-owned macro session is open for project `@:build` / `@:autoBuild` execution. */
+	public function ensureRuntimeSession():MacroRuntimeSession {
+		if (closed)
+			throw new Stage3BuildMacroPreparationError("build-macro preparation is already closed");
+		if (session == null) {
+			try {
+				session = MacroRuntimeMode.openSession(runtimeMode, macroHostClassPaths);
+			} catch (error:String) {
+				throw new Stage3BuildMacroPreparationError("macro runtime required for @:build, but could not be started: " + error);
+			}
+		}
 		return session;
 	}
 
@@ -188,7 +204,14 @@ class Stage3BuildMacroPreparer {
 
 	function expressionsFor(module:ResolvedModule):Array<String> {
 		final parsed = ResolvedModule.getParsed(module);
-		return Stage3BuildMacroSupport.collectBuildMacroExprs(parsed.getSource(), ResolvedModule.getModulePath(module));
+		final all = Stage3BuildMacroSupport.collectBuildMacroExprs(parsed.getSource(), ResolvedModule.getModulePath(module));
+		if (!deferProjectBuildMacros)
+			return all;
+		final builtins = new Array<String>();
+		for (expr in all)
+			if (Stage3MacroHostSupport.isBuiltinMacroExpr(expr))
+				builtins.push(expr);
+		return builtins;
 	}
 
 	function ensureRequestMayRunMacros():Void {

@@ -222,9 +222,16 @@ class M14UndeclaredNameDiagnosticTest {
 			+ "\t\treturn fields;\n\t}\n}\n"};
 		final parent = {path: "Parent.hx", source: "@:autoBuild(Macros.build()) class Parent {\n\tpublic function new() {}\n}\n"};
 		final tagged = {path: "Tagged.hx", source: "@:autoBuild(Macros.build()) interface Tagged {}\n"};
-		accept("autobuild_parent", "class Main extends Parent {\n\tstatic function main():Void {\n\t\ttrace(Generated);\n\t}\n}\n", [buildMacro, parent]);
-		accept("autobuild_receiver", "class Main extends Parent {\n\tstatic function main():Void {\n\t\ttrace(Generated.Foo);\n\t}\n}\n", [buildMacro, parent]);
-		accept("autobuild_interface", "class Main implements Tagged {\n\tstatic function main():Void {\n\t\ttrace(Generated);\n\t}\n}\n", [buildMacro, tagged]);
+		// Real `@:build` / `@:autoBuild` execution runs native plugins in `--hxhx-no-emit` and
+		// fails closed when plugins cannot build under `haxe --interp` (`haxe_ocaml-9sj5p.8`);
+		// these interpreted tests assert the typer's undeclared-name fail-open rule under
+		// `--hxhx-type-only`, which still rejects undeclared names above (`rejectTypeOnly`).
+		accept("autobuild_parent", "class Main extends Parent {\n\tstatic function main():Void {\n\t\ttrace(Generated);\n\t}\n}\n", [buildMacro, parent],
+			null, ["--hxhx-type-only"]);
+		accept("autobuild_receiver", "class Main extends Parent {\n\tstatic function main():Void {\n\t\ttrace(Generated.Foo);\n\t}\n}\n",
+			[buildMacro, parent], null, ["--hxhx-type-only"]);
+		accept("autobuild_interface", "class Main implements Tagged {\n\tstatic function main():Void {\n\t\ttrace(Generated);\n\t}\n}\n",
+			[buildMacro, tagged], null, ["--hxhx-type-only"]);
 		// Real `--macro` execution runs native plugins in `--hxhx-no-emit` and fails closed on
 		// unsupported CLI forms (`haxe_ocaml-9sj5p.7`); this interpreted test asserts the
 		// `ModuleLoader.noteInitializationMacros()` undeclared-name fail-open rule under
@@ -251,7 +258,7 @@ class M14UndeclaredNameDiagnosticTest {
 				+ "\t\tContext.defineType(macro class Generated {\n\t\t\tpublic static function hi():Int return 1;\n\t\t});\n"
 				+ "\t\treturn Context.getBuildFields();\n\t}\n}\n"},
 			{path: "Other.hx", source: "@:build(Macros.build()) class Other {\n\tpublic static var x = 1;\n}\n"}
-		]);
+		], null, ["--hxhx-type-only"]);
 		final classWith = (meta:String, body:String) -> meta + " class Main {\n\tstatic function main():Void {\n\t\t" + body + "\n\t}\n}\n";
 		reject("similar_metadata_build_version", classWith("@:buildVersion(\"1\")", "trace(Run);"), "Unknown identifier : Run", 3);
 		reject("similar_metadata_builder", classWith("@:builder", "Nope.foo();"), "Type not found : Nope", 3);
@@ -282,9 +289,9 @@ class M14UndeclaredNameDiagnosticTest {
 	}
 
 	/**
-		A build macro can add the field a name refers to. The native in-process
-		lane does not apply build fields yet, so the name check must leave such a
-		module alone rather than report "Unknown identifier" for a valid program.
+		A build macro can add the field a name refers to. In `--hxhx-type-only` (where build macros
+		are intentionally skipped), the undeclared-name check must leave such a module alone rather
+		than report "Unknown identifier" for a valid program.
 	**/
 	static function buildMacroNames():Void {
 		final root = ".tmp/m14_undeclared_names_build_macro";
@@ -303,13 +310,14 @@ class M14UndeclaredNameDiagnosticTest {
 			root,
 			"-main",
 			"Main",
+			"--hxhx-type-only",
 			"--hxhx-no-run",
 			"--hxhx-no-emit",
 			"--hxhx-out",
 			root + "/out"
 		]);
 		if (code != 0)
-			throw "build_macro: the no-emit driver must not reject the build-macro program (exit " + code + ")";
+			throw "build_macro: the type-only driver must not reject the build-macro program (exit " + code + ")";
 		deleteRecursive(root);
 		Sys.println("M14_UNDECLARED_NAMES_BUILD_MACRO:PASS");
 	}

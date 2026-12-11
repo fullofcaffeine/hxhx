@@ -62,6 +62,42 @@ class MacroTypeMetadataOverlay {
 		return list != null && list.length > 0;
 	}
 
+	/**
+		Clear recorded mutations for `typeKey` after they have been flushed onto the rebuilt
+		`HxClassDecl` metadata so subsequent lookups do not replay the same additions a second time.
+	**/
+	public function clearType(typeKey:String):Void {
+		if (typeKey != null)
+			mutationsByType.remove(typeKey);
+	}
+
+	/** Create a deep-copied snapshot of all pending metadata mutations for rerun rollback. */
+	public function clone():MacroTypeMetadataOverlay {
+		final copy = new MacroTypeMetadataOverlay();
+		for (key in mutationsByType.keys()) {
+			final list = mutationsByType.get(key);
+			if (list != null)
+				copy.mutationsByType.set(key, list.copy());
+		}
+		return copy;
+	}
+
+	/** Replace all pending metadata mutations with those captured in `snapshot`. */
+	public function restoreFrom(snapshot:Null<MacroTypeMetadataOverlay>):Void {
+		final existingKeys = new Array<String>();
+		for (key in mutationsByType.keys())
+			existingKeys.push(key);
+		for (key in existingKeys)
+			mutationsByType.remove(key);
+		if (snapshot == null)
+			return;
+		for (key in snapshot.mutationsByType.keys()) {
+			final list = snapshot.mutationsByType.get(key);
+			if (list != null)
+				mutationsByType.set(key, list.copy());
+		}
+	}
+
 	/** Apply recorded mutations for `typeKey` onto a parsed `Metadata` array. */
 	public function applyToMetadata(typeKey:String, original:Null<Metadata>):Metadata {
 		var out:Metadata = original == null ? [] : original.copy();

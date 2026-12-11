@@ -1,7 +1,22 @@
 package hxhx;
 
+import haxe.ds.ObjectMap;
 import hxhx.macro.BuildFieldSnapshotPayload;
 import hxhx.macro.MacroRuntimeSession;
+
+/**
+	Replacement members and/or metadata produced by `@:build` / `@:autoBuild` macros for one
+	class or interface inside a module.
+
+	When a build macro returns `null` (meaning "keep fields unchanged"), `functions` and `fields`
+	remain `null` so existing declarations stay untouched while `metadata` still persists flushed
+	`BaseType.meta.add`/`remove` mutations and propagated `@:autoBuild` annotations.
+**/
+typedef BuiltClassReplacement = {
+	final functions:Null<Array<HxFunctionDecl>>;
+	final fields:Null<Array<HxFieldDecl>>;
+	final metadata:Null<Array<String>>;
+}
 
 /**
 	Stage3 build-macro metadata and hook support helpers.
@@ -77,18 +92,110 @@ class Stage3BuildMacroSupport {
 		for (field in generated.fields)
 			mergedFields.push(field);
 
-		final newClass = new HxClassDecl(HxClassDecl.getName(oldClass), HxClassDecl.getHasStaticMain(oldClass), mergedFunctions, mergedFields,
-			HxClassDecl.getExtendsPath(oldClass), HxClassDecl.getMetadata(oldClass), HxClassDecl.getIsInterface(oldClass),
+		final newClass = new HxClassDecl(HxClassDecl.getName(oldClass), HxClassDecl.getHasStaticMain(oldClass)
+			|| hasStaticMainMethod(mergedFunctions),
+			mergedFunctions, mergedFields, HxClassDecl.getExtendsPath(oldClass), HxClassDecl.getMetadata(oldClass), HxClassDecl.getIsInterface(oldClass),
 			HxClassDecl.getImplementsPaths(oldClass), HxClassDecl.getVisibility(oldClass), HxClassDecl.getInterfaceExtendsPaths(oldClass),
-			HxClassDecl.getIsExtern(oldClass), HxClassDecl.getEnumDeclaration(oldClass));
+			HxClassDecl.getIsExtern(oldClass), HxClassDecl.getEnumDeclaration(oldClass), HxClassDecl.getTypeParameters(oldClass),
+			HxClassDecl.getSourceRange(oldClass));
 		final newClasses = new Array<HxClassDecl>();
 		for (candidate in HxModuleDecl.getClasses(oldDeclaration))
 			newClasses.push(HxClassDecl.getName(candidate) == HxClassDecl.getName(oldClass) ? newClass : candidate);
 		final newDeclaration = new HxModuleDecl(HxModuleDecl.getPackagePath(oldDeclaration), HxModuleDecl.getDirectives(oldDeclaration), newClass, newClasses,
-			HxModuleDecl.getHeaderOnly(oldDeclaration), HxModuleDecl.getHasToplevelMain(oldDeclaration));
+			HxModuleDecl.getHeaderOnly(oldDeclaration), HxModuleDecl.getHasToplevelMain(oldDeclaration), HxModuleDecl.getTypedefs(oldDeclaration));
 		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath());
 		return new ResolvedModule(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module), newParsed, ResolvedModule.getSourceOrigin(module),
 			ResolvedModule.getConditionalCompilation(module), CompilerGeneratedDeclarationObservation.fromGeneratedMemberSnippets(members));
+	}
+
+	/**
+		Apply structured build-macro replacements to any subset of classes and interfaces in
+		`module` (primary and secondary/private declarations alike).
+
+		For each class present in `builtByClass`:
+		- When `replacement.functions` / `replacement.fields` are non-null, they completely replace
+		  the class's functions and fields (supporting additions, mutations, and removals) and
+		  recompute `hasStaticMain`.
+		- When `replacement.functions` / `replacement.fields` are null (all build macros returned
+		  `null`), existing functions and fields stay untouched while `replacement.metadata` still
+		  persists flushed `BaseType.meta` mutations and propagated `@:autoBuild` annotations.
+		- Preserves `typeParameters`, `sourceRange`, `typedefs`, `visibility`, `isInterface`,
+		  `implementsPaths`, `interfaceExtendsPaths`, `isExtern`, and `enumDeclaration`, and
+		  attaches a deterministic SHA-256 `CompilerGeneratedDeclarationObservation` derived from
+		  `digestPayload`.
+	**/
+	public static function applyBuiltClasses(module:ResolvedModule, builtByClass:ObjectMap<HxClassDecl, BuiltClassReplacement>,
+			digestPayload:String):ResolvedModule {
+		if (module == null)
+			throw "build-macro class replacement requires a resolved module";
+		if (builtByClass == null)
+			return module;
+
+		final parsed = ResolvedModule.getParsed(module);
+		final oldDeclaration = parsed.getDecl();
+		final oldMain = HxModuleDecl.getMainClass(oldDeclaration);
+		final oldClasses = HxModuleDecl.getClasses(oldDeclaration);
+		final newClasses = new Array<HxClassDecl>();
+		var newMain = oldMain;
+		var changed = false;
+		var generatedCount = 0;
+
+		function rebuild(cls:HxClassDecl, replacement:BuiltClassReplacement):HxClassDecl {
+			final nextFunctions = replacement.functions != null ? replacement.functions : HxClassDecl.getFunctions(cls);
+			final nextFields = replacement.fields != null ? replacement.fields : HxClassDecl.getFields(cls);
+			final nextMetadata = replacement.metadata != null ? replacement.metadata : HxClassDecl.getMetadata(cls);
+			final nextHasStaticMain = replacement.functions != null ? hasStaticMainMethod(nextFunctions) : HxClassDecl.getHasStaticMain(cls);
+			if (replacement.functions != null || replacement.fields != null)
+				generatedCount += nextFunctions.length + nextFields.length
+			else if (replacement.metadata != null)
+				generatedCount += 1;
+			return new HxClassDecl(HxClassDecl.getName(cls), nextHasStaticMain, nextFunctions, nextFields, HxClassDecl.getExtendsPath(cls), nextMetadata,
+				HxClassDecl.getIsInterface(cls), HxClassDecl.getImplementsPaths(cls), HxClassDecl.getVisibility(cls),
+				HxClassDecl.getInterfaceExtendsPaths(cls), HxClassDecl.getIsExtern(cls), HxClassDecl.getEnumDeclaration(cls),
+				HxClassDecl.getTypeParameters(cls), HxClassDecl.getSourceRange(cls));
+		}
+
+		for (candidate in oldClasses) {
+			final replacement = builtByClass.get(candidate);
+			if (replacement != null) {
+				final rebuilt = rebuild(candidate, replacement);
+				newClasses.push(rebuilt);
+				if (candidate == oldMain)
+					newMain = rebuilt;
+				changed = true;
+			} else {
+				newClasses.push(candidate);
+			}
+		}
+
+		if (oldMain != null && newMain == oldMain) {
+			final mainReplacement = builtByClass.get(oldMain);
+			if (mainReplacement != null) {
+				newMain = rebuild(oldMain, mainReplacement);
+				changed = true;
+			}
+		}
+
+		if (!changed)
+			return module;
+
+		final newDeclaration = new HxModuleDecl(HxModuleDecl.getPackagePath(oldDeclaration), HxModuleDecl.getDirectives(oldDeclaration), newMain, newClasses,
+			HxModuleDecl.getHeaderOnly(oldDeclaration), HxModuleDecl.getHasToplevelMain(oldDeclaration), HxModuleDecl.getTypedefs(oldDeclaration));
+		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath());
+		final payload = digestPayload == null
+			|| digestPayload.length == 0 ? ResolvedModule.getModulePath(module) + ":built:" + generatedCount : digestPayload;
+		final observation = new CompilerGeneratedDeclarationObservation(generatedCount, haxe.crypto.Sha256.encode(payload));
+		return new ResolvedModule(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module), newParsed, ResolvedModule.getSourceOrigin(module),
+			ResolvedModule.getConditionalCompilation(module), observation);
+	}
+
+	static function hasStaticMainMethod(functions:Array<HxFunctionDecl>):Bool {
+		if (functions == null)
+			return false;
+		for (fn in functions)
+			if (HxFunctionDecl.getIsStatic(fn) && HxFunctionDecl.getName(fn) == "main")
+				return true;
+		return false;
 	}
 
 	public static function buildFieldsPayloadForParsed(pm:ParsedModule):String {

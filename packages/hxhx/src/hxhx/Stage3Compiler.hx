@@ -477,8 +477,10 @@ class Stage3Compiler {
 			return error(cliMacroRun.error);
 		}
 		macroSession = cliMacroRun.session;
+		final deferProjectBuildMacros = #if hxhx_stage0_no_expr_macros false #else (!typeOnly
+			&& macroRuntimeMode == MacroRuntimeMode.INPROC) #end;
 		final buildMacroPreparer = new Stage3BuildMacroPreparer(macroRuntimeMode, typeOnly, hadConfiguredExternalMacroHost, macroHostClassPaths,
-			requestContext, macroSession);
+			requestContext, macroSession, deferProjectBuildMacros);
 		function closeMacroSession():Void {
 			buildMacroPreparer.close();
 			macroSession = null;
@@ -583,11 +585,35 @@ class Stage3Compiler {
 		// Every non-type-only compile runs the pass, because the built-in date macros are always
 		// allowlisted. The scope-gap count describes the walker's coverage (standard-library switch
 		// scopes produce gaps in every program), so it is printed only under HXHX_TRACE_EXPR_MACROS.
+		#if !hxhx_stage0_no_expr_macros
+		final projectMacroClassPathLists = Stage3ProjectMacroPlugins.classPathsFor(classPaths, hxhx.macro.MacroState.getGeneratedHxDir(), macroStandardRoot);
+		final projectMacroInputs:Stage3ProjectMacroPlugins.Stage3ProjectMacroPluginInputs = {
+			macroClassPaths: projectMacroClassPathLists.macroClassPaths,
+			classPaths: projectMacroClassPathLists.keyClassPaths,
+			defines: hxhx.macro.ProjectMacroPluginCache.pluginDefines(allDefines),
+			cwd: cwd,
+			cacheRoot: g.macroCacheRoot.length == 0 ? "" : absFromCwd(cwd, g.macroCacheRoot),
+			standardRoot: macroStandardRoot
+		};
+		final projectMacroPluginsUnavailable = Stage3ProjectMacroPlugins.unavailableReason(macroRuntimeMode, requestContext.isServerRequest,
+			g.macroClassPaths.length > 0);
+		final classBuildRunner = new Stage3ClassBuildRunner({
+			runtimeMode: macroRuntimeMode,
+			typeOnly: typeOnly,
+			isServerRequest: requestContext.isServerRequest,
+			isMacroCompilation: g.macroClassPaths.length > 0,
+			macroContext: macroContext,
+			requestContext: requestContext,
+			pluginInputs: projectMacroInputs,
+			ensureSession: buildMacroPreparer.ensureRuntimeSession
+		});
+		#end
 		function openModuleLoader(index:TyperIndex):ModuleLoader {
 			final loader = new ModuleLoader(classPaths, definesMap, index, function(typePath:String):Bool {
 				return dispatchOnTypeNotFoundHooks(buildMacroPreparer.getSession(), typePath, requestOutput);
-			}, !noEmit, requestContext.sourceProvider, buildMacroPreparer.prepare,
-				macroContext);
+			},
+				!noEmit, requestContext.sourceProvider, buildMacroPreparer.prepare, macroContext,
+				#if hxhx_stage0_no_expr_macros null #else classBuildRunner.beforePublish #end);
 			if (parsedMacros.length > 0 || libMacros.length > 0)
 				loader.noteInitializationMacros();
 			return loader;
@@ -606,32 +632,43 @@ class Stage3Compiler {
 		final macroPass = Stage3ExprMacroPass.expand(resolvedForTyping, Stage3ExprMacroPass.prepare(resolvedForTyping, openModuleLoader), null, exprMacros,
 			openModuleLoader);
 		#else
-		final macroSetup = Stage3ExprMacroPass.prepare(resolvedForTyping, openModuleLoader);
+		final macroSetup = try {
+			Stage3ExprMacroPass.prepare(resolvedForTyping, openModuleLoader);
+		} catch (failure:Stage3BuildMacroPreparationError) {
+			closeMacroSession();
+			if (failure.cancelled)
+				return CompilationRequestContext.CANCELLED_EXIT_CODE;
+			return error(failure.message);
+		} catch (e:TyperError) {
+			final rawDiagnostic = rawTyperDiagnostic(e);
+			if (rawDiagnostic != null) {
+				closeMacroSession();
+				return haxeDiagnosticError(rawDiagnostic);
+			}
+			throw e;
+		}
 		// Selected project macros run through a native plugin that this compile reuses from the cache
 		// or builds (Stage3ProjectMacroPlugins); requests that cannot load one say why.
-		final projectMacroClassPathLists = Stage3ProjectMacroPlugins.classPathsFor(classPaths, hxhx.macro.MacroState.getGeneratedHxDir(), macroStandardRoot);
-		final projectMacroInputs:Stage3ProjectMacroPlugins.Stage3ProjectMacroPluginInputs = {
-			macroClassPaths: projectMacroClassPathLists.macroClassPaths,
-			classPaths: projectMacroClassPathLists.keyClassPaths,
-			defines: hxhx.macro.ProjectMacroPluginCache.pluginDefines(allDefines),
-			cwd: cwd,
-			cacheRoot: g.macroCacheRoot.length == 0 ? "" : absFromCwd(cwd, g.macroCacheRoot),
-			standardRoot: macroStandardRoot
-		};
-		final projectMacroPluginsUnavailable = Stage3ProjectMacroPlugins.unavailableReason(macroRuntimeMode, requestContext.isServerRequest,
-			g.macroClassPaths.length > 0);
 		var preparedAfterRecording:Array<String> = [];
+		var builtAfterRecording:Null<Stage3ClassBuildRunner.Stage3ClassBuildRunnerSnapshot> = null;
 		final macroRerunCheckpoint:Stage3ProjectMacroPlugins.Stage3ProjectMacroRerunCheckpoint = {
 			capture: function():Void {
 				preparedAfterRecording = buildMacroPreparer.snapshotPreparedModules();
+				builtAfterRecording = classBuildRunner.snapshotPreparedModules();
 			},
 			restore: function():Void {
 				buildMacroPreparer.restorePreparedModules(preparedAfterRecording);
+				classBuildRunner.restorePreparedModules(builtAfterRecording);
 			}
 		};
 		final macroPass = try {
 			Stage3ProjectMacroPlugins.expand(resolvedForTyping, macroSetup, expressionMacroSession, exprMacros, openModuleLoader,
 				projectMacroPluginsUnavailable, projectMacroInputs, requestOutput, macroRerunCheckpoint, g.macroClassPaths.length > 0);
+		} catch (failure:Stage3BuildMacroPreparationError) {
+			closeMacroSession();
+			if (failure.cancelled)
+				return CompilationRequestContext.CANCELLED_EXIT_CODE;
+			return error(failure.message);
 		} catch (e:TyperError) {
 			closeMacroSession();
 			final rawDiagnostic = rawTyperDiagnostic(e);
@@ -890,7 +927,16 @@ class Stage3Compiler {
 			final drained = moduleLoader.drainNewModules();
 			if (drained.length > 0) {
 				final expanded = try {
-					lazyExpander != null ? lazyExpander.expandBatch(drained) : drained;
+					if (lazyExpander != null) {
+						lazyExpander.expandBatch(drained);
+					} else {
+						final refreshed = new Array<ResolvedModule>();
+						for (nm in drained) {
+							final reg = typerIndex.getRegisteredModule(ResolvedModule.getModulePath(nm));
+							refreshed.push(reg != null ? reg : nm);
+						}
+						refreshed;
+					}
 				} catch (failure:Stage3BuildMacroPreparationError) {
 					closeMacroSession();
 					if (failure.cancelled)

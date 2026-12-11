@@ -1018,245 +1018,253 @@ class TyperIndex {
 		final completed = new Array<{source:HxClassDecl, info:TyNominalInfo}>();
 
 		for (classDeclaration in HxModuleDecl.getClasses(moduleDeclaration)) {
-			final shortName = HxClassDecl.getName(classDeclaration);
-			if (shortName == null || shortName.length == 0)
-				continue;
-			final fullName = classFullNameInModule(packagePath, moduleName, shortName);
-			final identity = identityByFullName.get(fullName);
-			final classMetadata = HxClassDecl.getMetadata(classDeclaration);
-			if (Lambda.exists(classMetadata, isBuildMacroMetadata))
-				buildMacroSeen = true;
-			final declaredUsing = usingPaths(classMetadata);
-			if (declaredUsing.length > 0)
-				typeUsing.set(fullName, {
-					paths: declaredUsing,
-					context: {
-						packagePath: packagePath,
-						modulePath: semanticModulePath,
-						directives: directives,
-						filePath: ResolvedModule.getFilePath(module),
-						position: HxPos.unknown(),
-						parameters: []
-					}
-				});
-			final params = typeParameters(classMetadata);
-			final parameterIds = [
-				for (index in 0...params.length)
-					TyTypeParameterId.nominal(identity, index, params[index])
-			];
-			final isEnum = HxClassDecl.getEnumDeclaration(classDeclaration) != null;
-			final sourceParameters = HxClassDecl.getTypeParameters(classDeclaration);
-			for (ordinal in 0...sourceParameters.length) {
-				final parameter = sourceParameters[ordinal];
-				if (ordinal >= parameterIds.length || parameterIds[ordinal].getName() != parameter.name)
-					throw "parsed class parameters differ from indexed binder identities";
-				final key = parameterIds[ordinal].getCanonicalKey();
-				parameterBounds.set(key, [
-					for (bound in HxTypeSyntax.constraintMembers(parameter.constraints))
-						typeUseResolver.resolveParsed(bound, {
-							packagePath: packagePath,
-							modulePath: semanticModulePath,
-							directives: directives,
-							filePath: ResolvedModule.getFilePath(module),
-							position: bound.getPos(),
-							parameters: parameterIds
-						}, key).getType()
-				]);
-			}
-
-			final fields = new StringMap<TyFieldInfo>();
-			final enumMembers = new Array<TyEnumAbstractDomain.TyEnumAbstractMember>();
-			final properties = new StringMap<TyPropertyInfo>();
-			final enumConstants = hasMetadata(classMetadata,
-				"__hxhx_enum_abstract") ? new TyEnumAbstractConstants(identity,
-					semanticType(metadataValue(classMetadata, "__hxhx_abstract_underlying"), packagePath, moduleName, directives, parameterIds),
-					HxClassDecl.getFields(classDeclaration)) : null;
-			for (field in HxClassDecl.getFields(classDeclaration)) {
-				// Enum values have the abstract's identity even when their initializer
-				// is a backing literal. This lets member/operator resolution select the
-				// abstract declaration before a target erases the value representation.
-				final isEnumValue = hasMetadata(classMetadata, "__hxhx_enum_abstract")
-					&& hasMetadata(HxFieldDecl.getMetadata(field), "__hxhx_enum_abstract_value");
-				final fieldType = isEnumValue ? TyType.nominal(identity,
-					[for (parameter in parameterIds) TyType.typeParameter(parameter)]) : semanticType(HxFieldDecl.getTypeHint(field), packagePath, moduleName,
-						directives, parameterIds, HxFieldDecl.getPos(field));
-				final fieldName = HxFieldDecl.getName(field);
-				fields.set(fieldName,
-					new TyFieldInfo(identity, semanticModulePath, fieldName, fieldType, HxFieldDecl.getIsStatic(field),
-						HxFieldDecl.getVisibility(field) == HxVisibility.Public, HxFieldDecl.getIsFinal(field),
-						hasMetadata(HxFieldDecl.getMetadata(field), "inline"), HxFieldDecl.getInit(field) != null || StringTools.trim(HxFieldDecl.getInitText(field))
-						.length > 0,
-						hasMetadata(HxFieldDecl.getMetadata(field), "noImportGlobal"), HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field),
-						isEnumValue ? enumConstants.resolve(fieldName) : null, hasMetadata(HxFieldDecl.getMetadata(field), "isVar")));
-				fieldInitializerTypes.register(fields.get(fieldName), field);
-				if (isEnumValue)
-					enumMembers.push({field: fields.get(fieldName), position: HxFieldDecl.getPos(field)});
-				final getter = HxFieldDecl.getPropertyGet(field);
-				final setter = HxFieldDecl.getPropertySet(field);
-				if (getter.length > 0 || setter.length > 0)
-					properties.set(fieldName, new TyPropertyInfo(fieldName, fieldType, HxFieldDecl.getIsStatic(field), getter, setter));
-			}
-
-			final statics = new StringMap<TyFunSig>();
-			final instances = new StringMap<TyFunSig>();
-			final staticLists = new StringMap<Array<TyFunSig>>();
-			final instanceLists = new StringMap<Array<TyFunSig>>();
-			final declarations = new Array<TyDeclarationInfo>();
-			final signatureOccurrences = new StringMap<Int>();
-			final methodOccurrences = new StringMap<Int>();
-
-			final implementationDeclarations = new haxe.ds.ObjectMap<HxFunctionDecl, TyDeclarationInfo>();
-			for (entry in HxOverloadDeclarations.forClass(classDeclaration, ResolvedModule.getFilePath(module))) {
-				final functionDeclaration = entry.declaration;
-				final functionName = HxFunctionDecl.getName(functionDeclaration);
-				final isStatic = HxFunctionDecl.getIsStatic(functionDeclaration);
-				final functionMetadata = HxFunctionDecl.getMetadata(functionDeclaration);
-				final methodOccurrenceKey = (isStatic ? "static|" : "instance|") + functionName;
-				final methodOccurrence = methodOccurrences.exists(methodOccurrenceKey) ? methodOccurrences.get(methodOccurrenceKey) : 0;
-				methodOccurrences.set(methodOccurrenceKey, methodOccurrence + 1);
-				final methodParameterNames = HxFunctionTypeParamMetadata.typeParamNames(functionMetadata);
-				final methodParameterIds = [
-					for (index in 0...methodParameterNames.length)
-						TyTypeParameterId.method(identity, isStatic, functionName, methodOccurrence, index, methodParameterNames[index])
-				];
-				final functionParams = parameterIds.concat(methodParameterIds);
-				final isEnumConstructor = isEnum && isStatic && !StringTools.startsWith(functionName, "__hx_");
-				final writtenConstraints = HxFunctionTypeParamMetadata.constraints(functionMetadata);
-				final resolvedConstraints = new StringMap<Array<TyType>>();
-				for (parameter in methodParameterIds)
-					if (writtenConstraints.exists(parameter.getName()))
-						resolvedConstraints.set(parameter.getCanonicalKey(), [
-							for (hint in HxFunctionTypeParamMetadata.constraintHints(writtenConstraints.get(parameter.getName())))
-								semanticType(hint, packagePath, moduleName, directives, functionParams)
-						]);
-				// Enum payload constructors instantiate their owning enum's binders
-				// per call. They retain those exact identities and declared bounds.
-				if (isEnumConstructor)
-					for (parameter in parameterIds) {
-						final key = parameter.getCanonicalKey();
-						if (parameterBounds.exists(key))
-							resolvedConstraints.set(key, parameterBounds.get(key).copy());
-					}
-				for (key => bounds in resolvedConstraints)
-					parameterBounds.set(key, bounds.copy());
-				// A target compile sees a macro function through its target view (`TyMacroTargetView`):
-				// that is the signature it types and selects; calls keep the written one.
-				final isMacroMethod = HxFunctionDecl.getMetadata(functionDeclaration).indexOf("macro") >= 0;
-				final typesMacroBody = macroContext != null
-					&& macroContext.typesMacroBodies(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module));
-				final targetView = macroContext != null
-					&& !typesMacroBody
-					&& TyMacroTargetView.applies(functionDeclaration, shortName, ResolvedModule.getFilePath(module));
-				function signatureOf(fn:HxFunctionDecl, rejectsPosInfos:Bool, defaultOmittedToExpr:Bool):TyFunSig {
-					final args = new Array<TyType>();
-					final argNames = new Array<String>();
-					final argOptional = new Array<Bool>();
-					final argRest = new Array<Bool>();
-					// Each argument hint is searched after the previous one, so `(a:Box<Int>, b:Box<Int>)` points at b's own hint.
-					var argumentAnchor = HxFunctionDecl.getPos(fn);
-					final written = HxFunctionDecl.getArgs(fn);
-					for (argumentIndex in 0...written.length) {
-						final argument = written[argumentIndex];
-						argNames.push(HxFunctionArg.getName(argument));
-						final hint = HxFunctionArg.getTypeHint(argument);
-						final position = hintPosition(hint, argumentAnchor);
-						// An instance macro's first argument receives `this` and is not part of its target view.
-						if (rejectsPosInfos && (isStatic || argumentIndex > 0) && TyMacroTargetView.rejectsTypeHint(hint))
-							throw new TyperError(signatureFilePath, position, TyMacroTargetView.POS_INFOS_ERROR);
-						// Omission is allowed by a default as well as by ?. The declared value type stays unchanged.
-						final hasDefault = switch (HxFunctionArg.getDefaultValue(argument)) {
-							case Default(_): true;
-							case NoDefault: false;
-						};
-						final isOptional = HxFunctionArg.getIsOptional(argument) || hasDefault;
-						final isRest = HxFunctionArg.getIsRest(argument);
-						final trimmedHint = hint == null ? "" : StringTools.trim(hint);
-						// Upstream Haxe 4.3.7 types an omitted required macro parameter annotation as
-						// `haxe.macro.Expr` in macro context (`typeloadFields.ml`, lines 1319-1320;
-						// haxe_ocaml-v9f07).
-						final effectiveHint = defaultOmittedToExpr && trimmedHint.length == 0 && !isOptional && !isRest ? "haxe.macro.Expr" : hint;
-						args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
-						if (position.getIndex() >= 0)
-							argumentAnchor = new HxPos(position.getIndex() + 1, position.getLine(), position.getColumn() + 1);
-						argOptional.push(isOptional);
-						argRest.push(isRest);
-					}
-					final returnHint = HxFunctionDecl.getReturnTypeHint(fn);
-					if (rejectsPosInfos && TyMacroTargetView.rejectsTypeHint(returnHint))
-						throw new TyperError(signatureFilePath, hintPosition(returnHint, returnHintAnchor(fn)), TyMacroTargetView.POS_INFOS_ERROR);
-					final returnType = functionName == "new" ? TyType.nominal(identity,
-						[for (parameter in parameterIds) TyType.typeParameter(parameter)]) : semanticType(returnHint, packagePath, moduleName, directives,
-							functionParams, returnHintAnchor(fn));
-					return new TyFunSig(functionName, isStatic, argNames, args, argOptional, argRest, returnType, HxFunctionDecl.getPos(fn));
-				}
-				final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && typesMacroBody);
-				final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false, false) : writtenSignature;
-				if (isStatic)
-					addMethod(statics, staticLists, signature)
-				else
-					addMethod(instances, instanceLists, signature);
-
-				// The identity names the written declaration, so it is the same in macro and target compiles.
-				final signatureKey = (HxFunctionDecl.getIsModuleLevel(functionDeclaration) ? "module:" : "") + declarationSignatureKey(writtenSignature);
-				final occurrence = signatureOccurrences.exists(signatureKey) ? signatureOccurrences.get(signatureKey) : 0;
-				signatureOccurrences.set(signatureKey, occurrence + 1);
-				final declarationId = new TyDeclarationId(identity.getCanonicalName() + "#" + signatureKey + "#" + occurrence);
-				final declarationInfo = new TyDeclarationInfo(declarationId, identity, signature, functionMetadata, functionDeclaration,
-					HxFunctionDecl.getPos(functionDeclaration), hasMetadata(functionMetadata, "inline"),
-					HxFunctionDecl.getVisibility(functionDeclaration) == HxVisibility.Public, semanticModulePath, resolvedConstraints, isEnumConstructor,
-					isEnumConstructor ? functionParams : methodParameterIds,
-					entry.implementation == functionDeclaration ? null : implementationDeclarations.get(entry.implementation),
-					targetView ? writtenSignature : null);
-				if (entry.implementation != functionDeclaration && declarationInfo.getImplementation() == declarationInfo)
-					throw "overload signature lost its primary implementation declaration";
-				declarations.push(declarationInfo);
-				if (entry.implementation == functionDeclaration)
-					implementationDeclarations.set(functionDeclaration, declarationInfo);
-			}
-
-			if (classMetadata.indexOf("__hxhx_abstract") >= 0) {
-				final underlyingHint = metadataValue(classMetadata, "__hxhx_abstract_underlying");
-				final underlying = semanticType(underlyingHint == null ? "" : underlyingHint, packagePath, moduleName, directives, parameterIds);
-				final implicitFromTypes = [
-					for (hint in metadataValues(classMetadata, "__hxhx_abstract_from"))
-						semanticType(hint, packagePath, moduleName, directives, parameterIds)
-				];
-				final implicitToTypes = [
-					for (hint in metadataValues(classMetadata, "__hxhx_abstract_to"))
-						semanticType(hint, packagePath, moduleName, directives, parameterIds)
-				];
-				final info = new TyAbstractInfo(identity, shortName, semanticModulePath, fields, properties, statics, instances, staticLists, instanceLists,
-					declarations, underlying, parameterIds, implicitFromTypes, implicitToTypes, HxClassDecl.getVisibility(classDeclaration), {
-						enumDomain: enumConstants == null ? null : new TyEnumAbstractDomain(identity, enumMembers),
-						multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
-						coreType: hasMetadata(classMetadata, "coreType"),
-						forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward")
-					});
-				catalogOperators(info, ResolvedModule.getFilePath(module));
+			final info = indexSingleClass(module, classDeclaration, packagePath, moduleName, semanticModulePath, directives, macroContext);
+			if (info != null)
 				completed.push({source: classDeclaration, info: info});
-			} else {
-				final extendsPath = HxClassDecl.getExtendsPath(classDeclaration);
-				final superType = extendsPath == null
-					|| StringTools.trim(extendsPath).length == 0 ? null : semanticType(extendsPath, packagePath, moduleName, directives, parameterIds);
-				final isInterface = HxClassDecl.getIsInterface(classDeclaration);
-				final interfacePaths = isInterface ? HxClassDecl.getInterfaceExtendsPaths(classDeclaration) : HxClassDecl.getImplementsPaths(classDeclaration);
-				final interfaceTypes = [
-					for (path in interfacePaths)
-						semanticType(path, packagePath, moduleName, directives, parameterIds)
-				];
-				final info = new TyClassInfo(identity, shortName, semanticModulePath, fields, properties, statics, instances, staticLists, instanceLists,
-					declarations, HxClassDecl.getVisibility(classDeclaration), isEnum, superType, parameterIds, {
-						isInterface: isInterface,
-						types: interfaceTypes
-					}, HxClassDecl.getIsExtern(classDeclaration),
-					HxClassDecl.getEnumDeclaration(classDeclaration), classMetadata);
-				completed.push({source: classDeclaration, info: info});
-			}
 		}
 		for (entry in completed) {
 			addNominal(entry.info);
 			bySourceClass.set(entry.source, entry.info);
 		}
+	}
+
+	/** Build resolved fields, methods, properties, and operators for one class, interface, or abstract. **/
+	function indexSingleClass(module:ResolvedModule, classDeclaration:HxClassDecl, packagePath:String, moduleName:String, semanticModulePath:String,
+			directives:Array<HxModuleDirective>, macroContext:Null<MacroCompilationContext>):Null<TyNominalInfo> {
+		final shortName = HxClassDecl.getName(classDeclaration);
+		if (shortName == null || shortName.length == 0)
+			return null;
+		final fullName = classFullNameInModule(packagePath, moduleName, shortName);
+		final identity = registerIdentity(fullName);
+		final classMetadata = HxClassDecl.getMetadata(classDeclaration);
+		if (Lambda.exists(classMetadata, isBuildMacroMetadata))
+			buildMacroSeen = true;
+		final declaredUsing = usingPaths(classMetadata);
+		if (declaredUsing.length > 0)
+			typeUsing.set(fullName, {
+				paths: declaredUsing,
+				context: {
+					packagePath: packagePath,
+					modulePath: semanticModulePath,
+					directives: directives,
+					filePath: ResolvedModule.getFilePath(module),
+					position: HxPos.unknown(),
+					parameters: []
+				}
+			});
+		final params = typeParameters(classMetadata);
+		final parameterIds = [
+			for (index in 0...params.length)
+				TyTypeParameterId.nominal(identity, index, params[index])
+		];
+		final isEnum = HxClassDecl.getEnumDeclaration(classDeclaration) != null;
+		final sourceParameters = HxClassDecl.getTypeParameters(classDeclaration);
+		for (ordinal in 0...sourceParameters.length) {
+			final parameter = sourceParameters[ordinal];
+			if (ordinal >= parameterIds.length || parameterIds[ordinal].getName() != parameter.name)
+				throw "parsed class parameters differ from indexed binder identities";
+			final key = parameterIds[ordinal].getCanonicalKey();
+			parameterBounds.set(key, [
+				for (bound in HxTypeSyntax.constraintMembers(parameter.constraints))
+					typeUseResolver.resolveParsed(bound, {
+						packagePath: packagePath,
+						modulePath: semanticModulePath,
+						directives: directives,
+						filePath: ResolvedModule.getFilePath(module),
+						position: bound.getPos(),
+						parameters: parameterIds
+					}, key).getType()
+			]);
+		}
+
+		final fields = new StringMap<TyFieldInfo>();
+		final enumMembers = new Array<TyEnumAbstractDomain.TyEnumAbstractMember>();
+		final properties = new StringMap<TyPropertyInfo>();
+		final enumConstants = hasMetadata(classMetadata,
+			"__hxhx_enum_abstract") ? new TyEnumAbstractConstants(identity,
+				semanticType(metadataValue(classMetadata, "__hxhx_abstract_underlying"), packagePath, moduleName, directives, parameterIds),
+				HxClassDecl.getFields(classDeclaration)) : null;
+		for (field in HxClassDecl.getFields(classDeclaration)) {
+			// Enum values have the abstract's identity even when their initializer
+			// is a backing literal. This lets member/operator resolution select the
+			// abstract declaration before a target erases the value representation.
+			final isEnumValue = hasMetadata(classMetadata, "__hxhx_enum_abstract")
+				&& hasMetadata(HxFieldDecl.getMetadata(field), "__hxhx_enum_abstract_value");
+			final fieldType = isEnumValue ? TyType.nominal(identity,
+				[for (parameter in parameterIds) TyType.typeParameter(parameter)]) : semanticType(HxFieldDecl.getTypeHint(field), packagePath, moduleName,
+					directives, parameterIds, HxFieldDecl.getPos(field));
+			final fieldName = HxFieldDecl.getName(field);
+			fields.set(fieldName,
+				new TyFieldInfo(identity, semanticModulePath, fieldName, fieldType, HxFieldDecl.getIsStatic(field),
+					HxFieldDecl.getVisibility(field) == HxVisibility.Public, HxFieldDecl.getIsFinal(field),
+					hasMetadata(HxFieldDecl.getMetadata(field), "inline"), HxFieldDecl.getInit(field) != null || StringTools.trim(HxFieldDecl.getInitText(field))
+					.length > 0,
+					hasMetadata(HxFieldDecl.getMetadata(field), "noImportGlobal"), HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field),
+					isEnumValue ? enumConstants.resolve(fieldName) : null, hasMetadata(HxFieldDecl.getMetadata(field), "isVar")));
+			fieldInitializerTypes.register(fields.get(fieldName), field);
+			if (isEnumValue)
+				enumMembers.push({field: fields.get(fieldName), position: HxFieldDecl.getPos(field)});
+			final getter = HxFieldDecl.getPropertyGet(field);
+			final setter = HxFieldDecl.getPropertySet(field);
+			if (getter.length > 0 || setter.length > 0)
+				properties.set(fieldName, new TyPropertyInfo(fieldName, fieldType, HxFieldDecl.getIsStatic(field), getter, setter));
+		}
+
+		final statics = new StringMap<TyFunSig>();
+		final instances = new StringMap<TyFunSig>();
+		final staticLists = new StringMap<Array<TyFunSig>>();
+		final instanceLists = new StringMap<Array<TyFunSig>>();
+		final declarations = new Array<TyDeclarationInfo>();
+		final signatureOccurrences = new StringMap<Int>();
+		final methodOccurrences = new StringMap<Int>();
+
+		final implementationDeclarations = new haxe.ds.ObjectMap<HxFunctionDecl, TyDeclarationInfo>();
+		for (entry in HxOverloadDeclarations.forClass(classDeclaration, ResolvedModule.getFilePath(module))) {
+			final functionDeclaration = entry.declaration;
+			final functionName = HxFunctionDecl.getName(functionDeclaration);
+			final isStatic = HxFunctionDecl.getIsStatic(functionDeclaration);
+			final functionMetadata = HxFunctionDecl.getMetadata(functionDeclaration);
+			final methodOccurrenceKey = (isStatic ? "static|" : "instance|") + functionName;
+			final methodOccurrence = methodOccurrences.exists(methodOccurrenceKey) ? methodOccurrences.get(methodOccurrenceKey) : 0;
+			methodOccurrences.set(methodOccurrenceKey, methodOccurrence + 1);
+			final methodParameterNames = HxFunctionTypeParamMetadata.typeParamNames(functionMetadata);
+			final methodParameterIds = [
+				for (index in 0...methodParameterNames.length)
+					TyTypeParameterId.method(identity, isStatic, functionName, methodOccurrence, index, methodParameterNames[index])
+			];
+			final functionParams = parameterIds.concat(methodParameterIds);
+			final isEnumConstructor = isEnum && isStatic && !StringTools.startsWith(functionName, "__hx_");
+			final writtenConstraints = HxFunctionTypeParamMetadata.constraints(functionMetadata);
+			final resolvedConstraints = new StringMap<Array<TyType>>();
+			for (parameter in methodParameterIds)
+				if (writtenConstraints.exists(parameter.getName()))
+					resolvedConstraints.set(parameter.getCanonicalKey(), [
+						for (hint in HxFunctionTypeParamMetadata.constraintHints(writtenConstraints.get(parameter.getName())))
+							semanticType(hint, packagePath, moduleName, directives, functionParams)
+					]);
+			// Enum payload constructors instantiate their owning enum's binders
+			// per call. They retain those exact identities and declared bounds.
+			if (isEnumConstructor)
+				for (parameter in parameterIds) {
+					final key = parameter.getCanonicalKey();
+					if (parameterBounds.exists(key))
+						resolvedConstraints.set(key, parameterBounds.get(key).copy());
+				}
+			for (key => bounds in resolvedConstraints)
+				parameterBounds.set(key, bounds.copy());
+			// A target compile sees a macro function through its target view (`TyMacroTargetView`):
+			// that is the signature it types and selects; calls keep the written one.
+			final isMacroMethod = HxFunctionDecl.getMetadata(functionDeclaration).indexOf("macro") >= 0;
+			final typesMacroBody = macroContext != null
+				&& macroContext.typesMacroBodies(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module));
+			final targetView = macroContext != null
+				&& !typesMacroBody
+				&& TyMacroTargetView.applies(functionDeclaration, shortName, ResolvedModule.getFilePath(module));
+			function signatureOf(fn:HxFunctionDecl, rejectsPosInfos:Bool, defaultOmittedToExpr:Bool):TyFunSig {
+				final args = new Array<TyType>();
+				final argNames = new Array<String>();
+				final argOptional = new Array<Bool>();
+				final argRest = new Array<Bool>();
+				// Each argument hint is searched after the previous one, so `(a:Box<Int>, b:Box<Int>)` points at b's own hint.
+				var argumentAnchor = HxFunctionDecl.getPos(fn);
+				final written = HxFunctionDecl.getArgs(fn);
+				for (argumentIndex in 0...written.length) {
+					final argument = written[argumentIndex];
+					argNames.push(HxFunctionArg.getName(argument));
+					final hint = HxFunctionArg.getTypeHint(argument);
+					final position = hintPosition(hint, argumentAnchor);
+					// An instance macro's first argument receives `this` and is not part of its target view.
+					if (rejectsPosInfos && (isStatic || argumentIndex > 0) && TyMacroTargetView.rejectsTypeHint(hint))
+						throw new TyperError(signatureFilePath, position, TyMacroTargetView.POS_INFOS_ERROR);
+					// Omission is allowed by a default as well as by ?. The declared value type stays unchanged.
+					final hasDefault = switch (HxFunctionArg.getDefaultValue(argument)) {
+						case Default(_): true;
+						case NoDefault: false;
+					};
+					final isOptional = HxFunctionArg.getIsOptional(argument) || hasDefault;
+					final isRest = HxFunctionArg.getIsRest(argument);
+					final trimmedHint = hint == null ? "" : StringTools.trim(hint);
+					// Upstream Haxe 4.3.7 types an omitted required macro parameter annotation as
+					// `haxe.macro.Expr` in macro context (`typeloadFields.ml`, lines 1319-1320;
+					// haxe_ocaml-v9f07).
+					final effectiveHint = defaultOmittedToExpr && trimmedHint.length == 0 && !isOptional && !isRest ? "haxe.macro.Expr" : hint;
+					args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
+					if (position.getIndex() >= 0)
+						argumentAnchor = new HxPos(position.getIndex() + 1, position.getLine(), position.getColumn() + 1);
+					argOptional.push(isOptional);
+					argRest.push(isRest);
+				}
+				final returnHint = HxFunctionDecl.getReturnTypeHint(fn);
+				if (rejectsPosInfos && TyMacroTargetView.rejectsTypeHint(returnHint))
+					throw new TyperError(signatureFilePath, hintPosition(returnHint, returnHintAnchor(fn)), TyMacroTargetView.POS_INFOS_ERROR);
+				final returnType = functionName == "new" ? TyType.nominal(identity,
+					[for (parameter in parameterIds) TyType.typeParameter(parameter)]) : semanticType(returnHint, packagePath, moduleName, directives,
+						functionParams, returnHintAnchor(fn));
+				return new TyFunSig(functionName, isStatic, argNames, args, argOptional, argRest, returnType, HxFunctionDecl.getPos(fn));
+			}
+			final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && typesMacroBody);
+			final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false, false) : writtenSignature;
+			if (isStatic)
+				addMethod(statics, staticLists, signature)
+			else
+				addMethod(instances, instanceLists, signature);
+
+			// The identity names the written declaration, so it is the same in macro and target compiles.
+			final signatureKey = (HxFunctionDecl.getIsModuleLevel(functionDeclaration) ? "module:" : "") + declarationSignatureKey(writtenSignature);
+			final occurrence = signatureOccurrences.exists(signatureKey) ? signatureOccurrences.get(signatureKey) : 0;
+			signatureOccurrences.set(signatureKey, occurrence + 1);
+			final declarationId = new TyDeclarationId(identity.getCanonicalName() + "#" + signatureKey + "#" + occurrence);
+			final declarationInfo = new TyDeclarationInfo(declarationId, identity, signature, functionMetadata, functionDeclaration,
+				HxFunctionDecl.getPos(functionDeclaration), hasMetadata(functionMetadata, "inline"),
+				HxFunctionDecl.getVisibility(functionDeclaration) == HxVisibility.Public, semanticModulePath, resolvedConstraints, isEnumConstructor,
+				isEnumConstructor ? functionParams : methodParameterIds,
+				entry.implementation == functionDeclaration ? null : implementationDeclarations.get(entry.implementation),
+				targetView ? writtenSignature : null);
+			if (entry.implementation != functionDeclaration && declarationInfo.getImplementation() == declarationInfo)
+				throw "overload signature lost its primary implementation declaration";
+			declarations.push(declarationInfo);
+			if (entry.implementation == functionDeclaration)
+				implementationDeclarations.set(functionDeclaration, declarationInfo);
+		}
+
+		if (classMetadata.indexOf("__hxhx_abstract") >= 0) {
+			final underlyingHint = metadataValue(classMetadata, "__hxhx_abstract_underlying");
+			final underlying = semanticType(underlyingHint == null ? "" : underlyingHint, packagePath, moduleName, directives, parameterIds);
+			final implicitFromTypes = [
+				for (hint in metadataValues(classMetadata, "__hxhx_abstract_from"))
+					semanticType(hint, packagePath, moduleName, directives, parameterIds)
+			];
+			final implicitToTypes = [
+				for (hint in metadataValues(classMetadata, "__hxhx_abstract_to"))
+					semanticType(hint, packagePath, moduleName, directives, parameterIds)
+			];
+			final abstractInfo = new TyAbstractInfo(identity, shortName, semanticModulePath, fields, properties, statics, instances, staticLists,
+				instanceLists, declarations, underlying, parameterIds, implicitFromTypes, implicitToTypes, HxClassDecl.getVisibility(classDeclaration), {
+					enumDomain: enumConstants == null ? null : new TyEnumAbstractDomain(identity, enumMembers),
+					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
+					coreType: hasMetadata(classMetadata, "coreType"),
+					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward")
+				});
+			catalogOperators(abstractInfo, ResolvedModule.getFilePath(module));
+			final info:TyNominalInfo = abstractInfo;
+			return info;
+		}
+		final extendsPath = HxClassDecl.getExtendsPath(classDeclaration);
+		final superType = extendsPath == null
+			|| StringTools.trim(extendsPath).length == 0 ? null : semanticType(extendsPath, packagePath, moduleName, directives, parameterIds);
+		final isInterface = HxClassDecl.getIsInterface(classDeclaration);
+		final interfacePaths = isInterface ? HxClassDecl.getInterfaceExtendsPaths(classDeclaration) : HxClassDecl.getImplementsPaths(classDeclaration);
+		final interfaceTypes = [
+			for (path in interfacePaths)
+				semanticType(path, packagePath, moduleName, directives, parameterIds)
+		];
+		final classInfo:TyNominalInfo = new TyClassInfo(identity, shortName, semanticModulePath, fields, properties, statics, instances, staticLists,
+			instanceLists, declarations, HxClassDecl.getVisibility(classDeclaration), isEnum, superType, parameterIds, {
+				isInterface: isInterface,
+				types: interfaceTypes
+			}, HxClassDecl.getIsExtern(classDeclaration),
+			HxClassDecl.getEnumDeclaration(classDeclaration), classMetadata);
+		return classInfo;
 	}
 
 	/** Whether a build macro can change this declaration's members. **/
@@ -1296,6 +1304,236 @@ class TyperIndex {
 		}
 		indexModule(module, macroContext);
 		publishedModules.set(modulePath, true);
+	}
+
+	/**
+		Publish a temporary class, interface, or abstract header before `@:build` / `@:autoBuild`
+		macros run on `module`.
+
+		Why
+		- Build macros such as `utest.utils.TestBuilder.build()` call `Context.getLocalClass().get()`
+		  before `module`'s final signatures exist, reading `cls.isInterface`, `cls.pos`, `cls.meta`,
+		  `cls.params`, `cls.superClass` (and the already-published parent's fields), and
+		  `cls.interfaces`.
+		- Publishing a header-only `TyClassInfo` (empty fields and methods) makes `Context.getLocalClass`
+		  and sibling-type lookups work without marking `module` as finally published in
+		  `publishedModules`. The final `publishResolvedModule(updated, macroContext)` call later
+		  replaces this temporary header with the complete post-build `TyClassInfo`.
+	**/
+	public function publishPreBuildClassHeader(module:ResolvedModule, classDecl:HxClassDecl):Void {
+		if (module == null || classDecl == null || ResolvedModule.getParsed(module) == null)
+			return;
+		final parsedModule = ResolvedModule.getParsed(module);
+		final moduleDeclaration = parsedModule.getDecl();
+		final packagePath = HxModuleDecl.getPackagePath(moduleDeclaration);
+		final filePath = ResolvedModule.getFilePath(module);
+		final moduleName = expectedModuleNameFromFile(filePath);
+		final semanticModulePath = canonicalModulePath(packagePath, moduleName);
+		if (publishedModules.exists(semanticModulePath))
+			return;
+		if (!registeredModules.exists(semanticModulePath))
+			throw "pre-build class header publication requires registered module headers: " + semanticModulePath;
+		final shortName = HxClassDecl.getName(classDecl);
+		if (shortName == null || shortName.length == 0)
+			return;
+
+		signatureFilePath = filePath;
+		signatureSource = parsedModule.getSource() == null ? "" : parsedModule.getSource();
+		signatureTokens = null;
+
+		final directives = HxModuleDecl.getDirectives(moduleDeclaration);
+		final fullName = classFullNameInModule(packagePath, moduleName, shortName);
+		final identity = registerIdentity(fullName);
+		final classMetadata = HxClassDecl.getMetadata(classDecl);
+		final params = typeParameters(classMetadata);
+		final parameterIds = [
+			for (index in 0...params.length)
+				TyTypeParameterId.nominal(identity, index, params[index])
+		];
+		final sourceParameters = HxClassDecl.getTypeParameters(classDecl);
+		for (ordinal in 0...sourceParameters.length) {
+			final parameter = sourceParameters[ordinal];
+			if (ordinal >= parameterIds.length || parameterIds[ordinal].getName() != parameter.name)
+				throw "parsed class parameters differ from indexed binder identities";
+			final key = parameterIds[ordinal].getCanonicalKey();
+			parameterBounds.set(key, [
+				for (bound in HxTypeSyntax.constraintMembers(parameter.constraints))
+					typeUseResolver.resolveParsed(bound, {
+						packagePath: packagePath,
+						modulePath: semanticModulePath,
+						directives: directives,
+						filePath: filePath,
+						position: bound.getPos(),
+						parameters: parameterIds
+					}, key).getType()
+			]);
+		}
+
+		final emptyFields = new StringMap<TyFieldInfo>();
+		final emptyProperties = new StringMap<TyPropertyInfo>();
+		final emptyStatics = new StringMap<TyFunSig>();
+		final emptyInstances = new StringMap<TyFunSig>();
+		final emptyStaticLists = new StringMap<Array<TyFunSig>>();
+		final emptyInstanceLists = new StringMap<Array<TyFunSig>>();
+		final emptyDeclarations = new Array<TyDeclarationInfo>();
+
+		if (classMetadata.indexOf("__hxhx_abstract") >= 0) {
+			final underlyingHint = metadataValue(classMetadata, "__hxhx_abstract_underlying");
+			final underlying = semanticType(underlyingHint == null ? "" : underlyingHint, packagePath, moduleName, directives, parameterIds);
+			final implicitFromTypes = [
+				for (hint in metadataValues(classMetadata, "__hxhx_abstract_from"))
+					semanticType(hint, packagePath, moduleName, directives, parameterIds)
+			];
+			final implicitToTypes = [
+				for (hint in metadataValues(classMetadata, "__hxhx_abstract_to"))
+					semanticType(hint, packagePath, moduleName, directives, parameterIds)
+			];
+			final info:TyNominalInfo = new TyAbstractInfo(identity, shortName, semanticModulePath, emptyFields, emptyProperties, emptyStatics, emptyInstances,
+				emptyStaticLists, emptyInstanceLists, emptyDeclarations, underlying, parameterIds, implicitFromTypes, implicitToTypes,
+				HxClassDecl.getVisibility(classDecl), {
+					enumDomain: null,
+					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
+					coreType: hasMetadata(classMetadata, "coreType"),
+					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward")
+				});
+			addNominal(info);
+			bySourceClass.set(classDecl, info);
+		} else {
+			final extendsPath = HxClassDecl.getExtendsPath(classDecl);
+			final superType = extendsPath == null
+				|| StringTools.trim(extendsPath).length == 0 ? null : semanticType(extendsPath, packagePath, moduleName, directives, parameterIds);
+			final isInterface = HxClassDecl.getIsInterface(classDecl);
+			final interfacePaths = isInterface ? HxClassDecl.getInterfaceExtendsPaths(classDecl) : HxClassDecl.getImplementsPaths(classDecl);
+			final interfaceTypes = [
+				for (path in interfacePaths)
+					semanticType(path, packagePath, moduleName, directives, parameterIds)
+			];
+			final isEnum = HxClassDecl.getEnumDeclaration(classDecl) != null;
+			final info:TyNominalInfo = new TyClassInfo(identity, shortName, semanticModulePath, emptyFields, emptyProperties, emptyStatics, emptyInstances,
+				emptyStaticLists, emptyInstanceLists, emptyDeclarations, HxClassDecl.getVisibility(classDecl), isEnum, superType, parameterIds, {
+					isInterface: isInterface,
+					types: interfaceTypes
+				}, HxClassDecl.getIsExtern(classDecl),
+				HxClassDecl.getEnumDeclaration(classDecl), classMetadata);
+			addNominal(info);
+			bySourceClass.set(classDecl, info);
+		}
+	}
+
+	/**
+		Publish complete field and method signatures for a single completed class inside a
+		not-yet-published module during intra-module `@:build` / `@:autoBuild` execution.
+
+		Why
+		- When `class Base` and `class Child extends Base` live in the same `.hx` file, `Child`'s
+		  build macro inspects `cls.superClass.t.get().fields.get()` before the module's final
+		  `publishResolvedModule` runs.
+		- Indexing `Base`'s real fields and methods right after `Base` finishes (without marking
+		  `publishedModules`) ensures `Child` observes both hand-written and post-build members on
+		  `Base` while leaving the module replaceable until final publication.
+	**/
+	public function publishPreBuildClassSignatures(module:ResolvedModule, classDecl:HxClassDecl, ?macroContext:MacroCompilationContext):Void {
+		if (module == null || classDecl == null || ResolvedModule.getParsed(module) == null)
+			return;
+		final parsedModule = ResolvedModule.getParsed(module);
+		final moduleDeclaration = parsedModule.getDecl();
+		final packagePath = HxModuleDecl.getPackagePath(moduleDeclaration);
+		final filePath = ResolvedModule.getFilePath(module);
+		final moduleName = expectedModuleNameFromFile(filePath);
+		final semanticModulePath = canonicalModulePath(packagePath, moduleName);
+		if (publishedModules.exists(semanticModulePath))
+			return;
+		if (!registeredModules.exists(semanticModulePath))
+			throw "pre-build class signature publication requires registered module headers: " + semanticModulePath;
+
+		signatureFilePath = filePath;
+		signatureSource = parsedModule.getSource() == null ? "" : parsedModule.getSource();
+		signatureTokens = null;
+
+		final directives = HxModuleDecl.getDirectives(moduleDeclaration);
+		final info = indexSingleClass(module, classDecl, packagePath, moduleName, semanticModulePath, directives, macroContext);
+		if (info != null) {
+			addNominal(info);
+			bySourceClass.set(classDecl, info);
+		}
+	}
+
+	/**
+		Replace a registered, not-yet-published module with its post-build AST before final signature
+		publication runs.
+
+		Invariants
+		- Strictly rejected once `publishedModules.exists(modulePath)` is true so published signatures
+		  and declaration identities remain immutable.
+		- Preserves canonical `TyNominalTypeId` instances while updating `registeredModules`,
+		  `identitiesByModulePath`, `visibilityByFullName`, and `bySourceClass` to the new `HxClassDecl`
+		  nodes so `getRegisteredModule(modulePath)` and `publishResolvedModule(updated, macroContext)`
+		  always observe the rewritten post-build AST.
+	**/
+	public function replaceBuiltModule(updated:ResolvedModule):Void {
+		if (updated == null || ResolvedModule.getParsed(updated) == null)
+			throw "type index cannot replace a null built module";
+		final parsed = ResolvedModule.getParsed(updated);
+		final declaration = parsed.getDecl();
+		final packagePath = HxModuleDecl.getPackagePath(declaration);
+		final updatedFilePath = ResolvedModule.getFilePath(updated);
+		final moduleName = expectedModuleNameFromFile(updatedFilePath);
+		final modulePath = canonicalModulePath(packagePath, moduleName);
+		if (publishedModules.exists(modulePath))
+			throw "type index cannot replace an already published module: " + modulePath;
+		final previous = registeredModules.get(modulePath);
+		if (previous == null)
+			throw "type index cannot replace an unregistered module: " + modulePath;
+		if (previous == updated)
+			return;
+		final previousFilePath = ResolvedModule.getFilePath(previous);
+		if (previousFilePath != updatedFilePath)
+			throw "type index cannot replace built module with different file path: " + previousFilePath + " vs " + updatedFilePath;
+
+		final previousParsed = ResolvedModule.getParsed(previous);
+		if (previousParsed != null)
+			for (oldClass in HxModuleDecl.getClasses(previousParsed.getDecl()))
+				bySourceClass.remove(oldClass);
+
+		registeredModules.set(modulePath, updated);
+		final context:TyTypeResolutionContext = {
+			packagePath: packagePath,
+			modulePath: modulePath,
+			directives: HxModuleDecl.getDirectives(declaration),
+			filePath: updatedFilePath,
+			position: HxPos.unknown(),
+			parameters: []
+		};
+		final moduleIdentities = new Array<TyNominalTypeId>();
+		for (classDeclaration in HxModuleDecl.getClasses(declaration)) {
+			final shortName = HxClassDecl.getName(classDeclaration);
+			if (shortName == null || shortName.length == 0)
+				continue;
+			final fullName = classFullNameInModule(packagePath, moduleName, shortName);
+			final identity = registerIdentity(fullName);
+			visibilityByFullName.set(fullName, HxClassDecl.getVisibility(classDeclaration));
+			var seen = false;
+			for (candidate in moduleIdentities)
+				if (candidate.equals(identity)) {
+					seen = true;
+					break;
+				}
+			if (!seen)
+				moduleIdentities.push(identity);
+			if (byFullName.exists(fullName))
+				bySourceClass.set(classDeclaration, byFullName.get(fullName));
+			if (typeDeclarations.get(fullName) == null) {
+				typeDeclarations.add(new TyTypeDeclaration({
+					canonicalName: fullName,
+					visibility: HxClassDecl.getVisibility(classDeclaration),
+					kind: Nominal(identity),
+					context: context,
+					nominalArity: nominalArity(classDeclaration),
+					usesBuildMacro: usesBuildMacro(HxClassDecl.getMetadata(classDeclaration))
+				}));
+			}
+		}
+		identitiesByModulePath.set(modulePath, moduleIdentities);
 	}
 
 	/**

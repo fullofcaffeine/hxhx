@@ -88,7 +88,7 @@ class Stage3ExprMacroPass {
 			openLoader:TyperIndex->ModuleLoader):Stage3ExprMacroPassResult {
 		var index = setup.index;
 		var loader = setup.loader;
-		final modules = resolved.copy();
+		final modules = refreshRegisteredModules(resolved, index);
 		final unexecuted = new Array<ExprMacroUnexecutedCall>();
 		final lexicalGaps = new Array<ExprMacroLexicalGap>();
 		var expandedCount = 0;
@@ -121,21 +121,59 @@ class Stage3ExprMacroPass {
 			for (gap in pass.lexicalGaps)
 				lexicalGaps.push(gap);
 			offset = modules.length;
-			work = loader.drainNewModules();
-			for (module in work)
-				modules.push(module);
-			// A defined module is typed like a module the loader found; its own calls are visited too.
-			for (module in MacroState.drainDefinedModules()) {
+			work = new Array<ResolvedModule>();
+			for (module in refreshRegisteredModules(loader.drainNewModules(), index)) {
 				final path = ResolvedModule.getModulePath(module);
+				var alreadyPresent = false;
 				for (existing in modules)
-					if (ResolvedModule.getModulePath(existing) == path)
+					if (ResolvedModule.getModulePath(existing) == path) {
+						alreadyPresent = true;
+						break;
+					}
+				if (!alreadyPresent) {
+					work.push(module);
+					modules.push(module);
+				}
+			}
+			// A defined module is typed like a module the loader found; its own calls are visited too.
+			final drainedDefined = MacroState.drainDefinedModules();
+			if (drainedDefined.length > 0) {
+				final toRegister = new Array<ResolvedModule>();
+				for (module in drainedDefined) {
+					final path = ResolvedModule.getModulePath(module);
+					for (existing in modules)
+						if (ResolvedModule.getModulePath(existing) == path)
+							throw "a macro defined module `" + path + "`, which already exists; adding types to an existing module is not supported yet";
+					final registered = index.getRegisteredModule(path);
+					if (registered != null
+						&& registered != module
+						&& ResolvedModule.getFilePath(registered) != ResolvedModule.getFilePath(module))
 						throw "a macro defined module `" + path + "`, which already exists; adding types to an existing module is not supported yet";
-				final registered = index.getRegisteredModule(path);
-				if (registered != null && registered != module)
-					throw "a macro defined module `" + path + "`, which already exists; adding types to an existing module is not supported yet";
-				work.push(module);
-				modules.push(module);
-				definedCount++;
+					if (registered == null)
+						toRegister.push(module);
+				}
+				if (toRegister.length > 0)
+					loader.markResolvedAlready(toRegister);
+				for (module in drainedDefined) {
+					final registered = index.getRegisteredModule(ResolvedModule.getModulePath(module));
+					final effective = registered != null ? registered : module;
+					work.push(effective);
+					modules.push(effective);
+					definedCount++;
+				}
+				for (extra in refreshRegisteredModules(loader.drainNewModules(), index)) {
+					final extraPath = ResolvedModule.getModulePath(extra);
+					var alreadyPresent = false;
+					for (existing in modules)
+						if (ResolvedModule.getModulePath(existing) == extraPath) {
+							alreadyPresent = true;
+							break;
+						}
+					if (!alreadyPresent) {
+						work.push(extra);
+						modules.push(extra);
+					}
+				}
 			}
 		}
 
@@ -145,6 +183,11 @@ class Stage3ExprMacroPass {
 			rebuilt.inheritTypeNotFoundAttempts(loader);
 			rebuilt.markResolvedAlready(modules);
 			loader = rebuilt;
+			for (i in 0...modules.length) {
+				final registered = index.getRegisteredModule(ResolvedModule.getModulePath(modules[i]));
+				if (registered != null)
+					modules[i] = registered;
+			}
 		}
 		return {
 			modules: modules,
@@ -156,5 +199,14 @@ class Stage3ExprMacroPass {
 			lexicalGaps: lexicalGaps,
 			providedDeclarations: []
 		};
+	}
+
+	static function refreshRegisteredModules(modules:Array<ResolvedModule>, index:TyperIndex):Array<ResolvedModule> {
+		final out = new Array<ResolvedModule>();
+		for (module in modules) {
+			final registered = index.getRegisteredModule(ResolvedModule.getModulePath(module));
+			out.push(registered != null ? registered : module);
+		}
+		return out;
 	}
 }
