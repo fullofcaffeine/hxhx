@@ -1,3 +1,17 @@
+# [0.51.0](https://github.com/fullofcaffeine/hxhx/compare/v0.50.0...v0.51.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **stage3-ocaml:** sound generic-method ABI for Lambda, iterables, optional params, and Position (haxe_ocaml-9sj5p.8) ([#392](https://github.com/fullofcaffeine/hxhx/issues/392)) ([3e19998](https://github.com/fullofcaffeine/hxhx/commit/3e19998a1543236841839d58559c3e8ecfe077b3))
+
+
+### Features
+
+* **hxhx:** add @:autoBuild/@:build inheritance pass and ModuleLoader pre-publish integration (haxe_ocaml-9sj5p.8) ([#395](https://github.com/fullofcaffeine/hxhx/issues/395)) ([b281024](https://github.com/fullofcaffeine/hxhx/commit/b281024d7a221e6d4f9903a8e0ba32bf75b1d360)), closes [#5](https://github.com/fullofcaffeine/hxhx/issues/5)
+* **hxhx:** add plugin-backed @:build/@:autoBuild ABI, host context, and field round-trip (haxe_ocaml-9sj5p.8) ([#393](https://github.com/fullofcaffeine/hxhx/issues/393)) ([8c823c2](https://github.com/fullofcaffeine/hxhx/commit/8c823c21b1d1f241f2d2517c66dab54a4d64b5c0)), closes [#5](https://github.com/fullofcaffeine/hxhx/issues/5) [#5](https://github.com/fullofcaffeine/hxhx/issues/5)
+* **hxhx:** qualify Stage3 Stdlib.ref and accept compatible structural record arrays in enum payloads (haxe_ocaml-9sj5p.8) ([#394](https://github.com/fullofcaffeine/hxhx/issues/394)) ([2231923](https://github.com/fullofcaffeine/hxhx/commit/22319233f7a5163083ab2ac56e918b0ac9b79cb2))
+
 # [0.50.0](https://github.com/fullofcaffeine/hxhx/compare/v0.49.1...v0.50.0) (2026-12-10)
 
 
