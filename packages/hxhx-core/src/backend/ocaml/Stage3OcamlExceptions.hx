@@ -91,7 +91,7 @@ function tryStatement(body:String, catches:Array<Stage3OcamlCatch>, names:Stage3
 			case _ if (enumName != null): value;
 			case _: throw "Stage3 OCaml catch requires a supported exact runtime carrier: " + entry.type.getSemanticKey();
 		};
-		final bound = entry.mutable ? "ref (" + converted + ")" : converted;
+		final bound = entry.mutable ? "Stdlib.ref (" + converted + ")" : converted;
 		final selected = "(let " + entry.targetName + " = " + bound + " in ignore " + entry.targetName + "; " + entry.body + ")";
 		if (entry.type.isDynamic() || wrapper != null) {
 			handlers = selected;

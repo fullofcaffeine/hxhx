@@ -79,7 +79,7 @@ function render(input:GuardedSwitchInput):String {
 					input.renderType) : Stage3OcamlEnumFunctions.bindingExpression(type, capture.value, _ -> null,
 						input.renderType == null ? _ -> "_" : input.renderType);
 				if (input.mutable(name))
-					value = "ref (" + value + ")";
+					value = "Stdlib.ref (" + value + ")";
 				body = "(let " + input.names.targetName(name) + " = " + value + " in " + body + ")";
 			}
 			"(let () = " + body + " in if " + input.enabled + " then " + rejected + " else ())";

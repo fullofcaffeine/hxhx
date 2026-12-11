@@ -19,7 +19,7 @@ package backend.ocaml;
 	as their `this_` parameter, so `bag.add("a")` passes the map itself:
 
 	```ocaml
-	let rec new_ () = (let this_value = ref (Obj.repr HxRuntime.hx_null) in
+	let rec new_ () = (let this_value = Stdlib.ref (Obj.repr HxRuntime.hx_null) in
 	  (try (let _ = (this_value := Obj.repr (... new map ...)) in ())
 	   with HxReturn_new _ -> ());
 	  Obj.magic (!this_value))
@@ -174,7 +174,14 @@ class Stage3OcamlAbstractConstructorBody {
 	public function render(statements:String, returnException:String):String {
 		if (assignments == 0)
 			throw "stage3 emitter: abstract constructor " + owner + ".new never assigns this; Haxe requires `this = value` (Missing this = value)";
-		return "(let " + valueName + " = ref (Obj.repr HxRuntime.hx_null) in (try (let _ = " + statements + " in ()) with " + returnException
-			+ " _ -> ()); Obj.magic (!" + valueName + "))";
+		return "(let "
+			+ valueName
+			+ " = Stdlib.ref (Obj.repr HxRuntime.hx_null) in (try (let _ = "
+			+ statements
+			+ " in ()) with "
+			+ returnException
+			+ " _ -> ()); Obj.magic (!"
+			+ valueName
+			+ "))";
 	}
 }

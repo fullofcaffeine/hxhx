@@ -72,7 +72,7 @@ private typedef StoredStatic = {
 	  Registry.count += 5;           // from another class
 	  ```
 	  ```ocaml
-	  let __hx_static_count : int ref = ref (0)           (* Counters_Registry.ml *)
+	  let __hx_static_count : int ref = Stdlib.ref (0)           (* Counters_Registry.ml *)
 	  ... Counters_Registry.__hx_static_count := ... (!Counters_Registry.__hx_static_count) ...
 	  ```
 	- `static final`, `static inline`, and accessor-only properties without
@@ -239,13 +239,13 @@ class Stage3OcamlStaticStorage {
 				+ stored.ident
 				+ " : "
 				+ ocamlType
-				+ " ref = ref ("
+				+ " ref = Stdlib.ref ("
 				+ (value == null ? typedDefault(ocamlType) : value)
 				+ ")";
 			case Erased:
 				"let "
 				+ stored.ident
-				+ " : Obj.t ref = ref ("
+				+ " : Obj.t ref = Stdlib.ref ("
 				+ (value == null ? "HxRuntime.hx_null" : "Obj.repr (" + value + ")")
 				+ ")";
 		};

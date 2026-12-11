@@ -142,8 +142,8 @@ private function iterator(items:String, item:String->String, names:Stage3OcamlLo
 	final cursor = names.internalName("__hx_map_cursor");
 	final object = names.internalName("__hx_map_iterator");
 	final element = names.internalName("__hx_map_item");
-	return "(let " + snapshot + " = (" + items + ") in let " + cursor + " = ref 0 in let " + object + " = HxAnon.create () in " + "HxAnon.set " + object
-		+ " \"hasNext\" (Obj.repr (fun () -> !" + cursor + " < HxArray.length " + snapshot + ")); " + "HxAnon.set " + object
+	return "(let " + snapshot + " = (" + items + ") in let " + cursor + " = Stdlib.ref 0 in let " + object + " = HxAnon.create () in " + "HxAnon.set "
+		+ object + " \"hasNext\" (Obj.repr (fun () -> !" + cursor + " < HxArray.length " + snapshot + ")); " + "HxAnon.set " + object
 		+ " \"next\" (Obj.repr (fun () -> let " + element + " = HxArray.get " + snapshot + " !" + cursor + " in " + cursor + " := !" + cursor + " + 1; "
 		+ item(element) + ")); " + object + ")";
 }

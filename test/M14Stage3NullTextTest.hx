@@ -62,7 +62,7 @@ class M14Stage3NullTextTest {
 		];
 		// A static is either a plain binding (`let kind = 0`) or, with native static
 		// storage, a cell holding the same initial value
-		// (`let __hx_static_kind : Obj.t ref = ref (Obj.repr (0))`).
+		// (`let __hx_static_kind : Obj.t ref = Stdlib.ref (Obj.repr (0))`).
 		function initialValue(name:String):Null<String> {
 			final plain = source.indexOf("\nlet " + name + " = ");
 			if (plain >= 0) {
@@ -73,7 +73,7 @@ class M14Stage3NullTextTest {
 			if (cell < 0)
 				return null;
 			final line = source.substring(cell + 1, source.indexOf("\n", cell + 1));
-			var value = line.substr(line.indexOf(" = ref (") + " = ref (".length);
+			var value = line.substr(line.indexOf(" = Stdlib.ref (") + " = Stdlib.ref (".length);
 			value = value.substr(0, value.length - 1);
 			return StringTools.startsWith(value, "Obj.repr (") ? value.substring("Obj.repr (".length, value.length - 1) : value;
 		}
