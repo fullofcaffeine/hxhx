@@ -4228,7 +4228,7 @@ class HxParser {
 		syncToStmtEndUntil(() -> false);
 	}
 
-	function parseVarDecls(pos:HxPos):Array<HxStmt> {
+	function parseVarDecls(pos:HxPos, isStatic:Bool = false, isFinal:Bool = false):Array<HxStmt> {
 		// `var [@:meta] a[:T] [= expr], [@:meta] b[:U] [= expr];`
 		//
 		// Why
@@ -4239,11 +4239,18 @@ class HxParser {
 		// - Parse each declarator here.
 		// - Metadata belongs to the declarator immediately following it. This is
 		//   distinct from metadata written before the whole `var` statement.
+		// - Local `static` and `final` modifiers are recorded as internal markers
+		//   (`__hxhx_local_static`, `__hxhx_local_final`) on each declarator so build-field
+		//   export and body export preserve `Var.isStatic` and `Var.isFinal`.
 		// - In statement-list contexts, callers flatten grouped declarators into the surrounding list.
 		// - In single-statement contexts (e.g. `if (...) var a, b;`), we keep them wrapped in
 		//   a local block so branch-local scope remains correct.
 		function parseSingleVarDecl():HxStmt {
 			final metadata = new Array<String>();
+			if (isStatic)
+				metadata.push("__hxhx_local_static");
+			if (isFinal)
+				metadata.push("__hxhx_local_final");
 			while (isOtherChar("@"))
 				metadata.push(parseMetadataText());
 			final name = readIdent("variable name");
@@ -4306,8 +4313,8 @@ class HxParser {
 		}
 	}
 
-	function parseVarStmt(pos:HxPos):HxStmt {
-		final decls = parseVarDecls(pos);
+	function parseVarStmt(pos:HxPos, isStatic:Bool = false, isFinal:Bool = false):HxStmt {
+		final decls = parseVarDecls(pos, isStatic, isFinal);
 		return decls.length == 1 ? decls[0] : SBlock(decls, pos, authoredSyntax ? true : null);
 	}
 
@@ -4325,13 +4332,15 @@ class HxParser {
 			consumePreprocessorLine();
 			return;
 		}
-		final isVarDecl = cur.kind.match(TKeyword(KVar)) || cur.kind.match(TKeyword(KFinal)) || isLocalStaticVarDecl();
+		final isStaticLocal = isLocalStaticVarDecl();
+		final isVarDecl = cur.kind.match(TKeyword(KVar)) || cur.kind.match(TKeyword(KFinal)) || isStaticLocal;
 		if (isVarDecl) {
 			final pos = cur.pos;
-			if (cur.kind.match(TKeyword(KStatic)))
+			if (isStaticLocal)
 				bump();
+			final isFinalLocal = cur.kind.match(TKeyword(KFinal));
 			bump();
-			final decls = parseVarDecls(pos);
+			final decls = parseVarDecls(pos, isStaticLocal, isFinalLocal);
 			if (authoredSyntax && decls.length > 1) {
 				out.push(SBlock(decls, pos, true));
 				return;
@@ -4421,9 +4430,14 @@ class HxParser {
 				} else {
 					parseLocalFunctionStmt(pos);
 				}
+			case TKeyword(KStatic) if (isLocalStaticVarDecl()):
+				bump();
+				final isFinalLocal = cur.kind.match(TKeyword(KFinal));
+				bump();
+				parseVarStmt(pos, true, isFinalLocal);
 			case TKeyword(KVar):
 				bump();
-				parseVarStmt(pos);
+				parseVarStmt(pos, false, false);
 			case TKeyword(KFinal):
 				// Stage 3 bring-up: treat `final name = expr;` like `var` for local binding purposes.
 				//
@@ -4432,7 +4446,7 @@ class HxParser {
 				// - If we don't bind the name, subsequent references become "unbound" and the emitter
 				//   collapses control-flow to bring-up poison.
 				bump();
-				parseVarStmt(pos);
+				parseVarStmt(pos, false, true);
 			case TKeyword(KIf):
 				bump();
 				expect(TLParen, "'('");
@@ -5107,6 +5121,7 @@ class HxParser {
 									bump();
 									keep = true;
 								case TIdent(name) if (name == "override"):
+									metadata.push("override");
 									bump();
 									keep = true;
 								case TIdent(name) if (name == "abstract"):

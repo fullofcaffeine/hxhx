@@ -63,6 +63,33 @@ class MacroDefinitionError {
 **/
 class MacroDefinitionImport {
 	/**
+		Import the `Array<Field>` returned by a `@:build` or `@:autoBuild` macro into parser
+		`HxFunctionDecl` and `HxFieldDecl` declarations for class/abstract `ownerName`.
+
+		Reuses the same `memberOf` rules as `Context.defineModule` (`FVar`, `FProp`, `FFun`, all
+		`Access` flags including `AOverride`, metadata with arguments, generic method type
+		parameters, `haxe.Rest<T>` parameters, duplicate member detection, and member spans).
+	**/
+	public static function importBuildFields(fields:Array<Field>, ownerName:String, callFile:String, isEnumAbstract:Bool = false,
+			?defaultVisibility:HxVisibility):{
+		functions:Array<HxFunctionDecl>,
+		fields:Array<HxFieldDecl>
+	} {
+		if (fields == null)
+			throw invalid("build fields for `" + ownerName + "` are missing");
+		final effectiveOwner = ownerName == null || StringTools.trim(ownerName).length == 0 ? "<build>" : ownerName;
+		final effectiveFile = callFile == null || callFile.length == 0 ? "<build>" : callFile;
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(effectiveFile));
+		final functions = new Array<HxFunctionDecl>();
+		final vars = new Array<HxFieldDecl>();
+		final seenMembers = new StringMap<String>();
+		final fallbackVisibility = defaultVisibility == null ? HxVisibility.Private : defaultVisibility;
+		for (field in fields)
+			memberOf(field, effectiveOwner, importer, functions, vars, isEnumAbstract, seenMembers, fallbackVisibility);
+		return {functions: functions, fields: vars};
+	}
+
+	/**
 		Build one `ResolvedModule` for `modulePath` from macro-supplied `types`, `imports`, and
 		`usings`.
 
@@ -297,19 +324,20 @@ class MacroDefinitionImport {
 		// Bind to a non-null enum before switching: the bootstrap OCaml backend mislowers
 		// switches whose scrutinee has a `Null<Enum>` static type.
 		final writtenKind:FieldType = kind;
+		final span = spanPositionsOf(definition.pos);
 		switch writtenKind {
 			case FFun(fn):
-				functions.push(functionDeclOf(name, label, parsedAccess.visibility, true, true, fn, metadata, importer));
+				functions.push(functionDeclOf(name, label, parsedAccess.visibility, true, true, fn, metadata, importer, span.start, span.end));
 				return name == "main";
 			case FVar(type, value):
 				fields.push(new HxFieldDecl(name, parsedAccess.visibility, true, type == null ? "" : typeTextOf(type),
-					value == null ? null : exprOf(importer, value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, "", "", ""));
+					value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, "", "", ""));
 				return false;
 			case FProp(get, set, type, value):
 				if (get == null || set == null)
 					throw invalid(label + " is missing a property accessor");
 				fields.push(new HxFieldDecl(name, parsedAccess.visibility, true, type == null ? "" : typeTextOf(type),
-					value == null ? null : exprOf(importer, value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, get, set, ""));
+					value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, get, set, ""));
 				return false;
 		}
 	}
@@ -326,7 +354,7 @@ class MacroDefinitionImport {
 		declarations).
 	**/
 	static function memberOf(field:Field, owner:String, importer:MacroSyntaxImport, functions:Array<HxFunctionDecl>, fields:Array<HxFieldDecl>,
-			isEnumAbstract:Bool, seenMembers:StringMap<String>):Void {
+			isEnumAbstract:Bool, seenMembers:StringMap<String>, ?defaultVisibility:HxVisibility):Void {
 		if (field == null)
 			throw invalid("type `" + owner + "` contains a missing field");
 		if (field.name == null || StringTools.trim(field.name).length == 0)
@@ -335,7 +363,8 @@ class MacroDefinitionImport {
 		if (field.kind == null)
 			throw invalid(label + " has no field kind");
 		final metadata = metadataOf(field.meta, label);
-		final parsedAccess = parseAccess(field.access, HxVisibility.Private, metadata, label);
+		final fallbackVisibility = defaultVisibility == null ? HxVisibility.Private : defaultVisibility;
+		final parsedAccess = parseAccess(field.access, fallbackVisibility, metadata, label);
 		final writtenKind:FieldType = field.kind;
 		final memberKey = switch writtenKind {
 			case FFun(_) if (metadata.indexOf("overload") >= 0):
@@ -349,9 +378,11 @@ class MacroDefinitionImport {
 		} else {
 			seenMembers.set(field.name, memberKey);
 		}
+		final span = spanPositionsOf(field.pos);
 		switch writtenKind {
 			case FFun(fn):
-				functions.push(functionDeclOf(field.name, label, parsedAccess.visibility, parsedAccess.isStatic, false, fn, metadata, importer));
+				functions.push(functionDeclOf(field.name, label, parsedAccess.visibility, parsedAccess.isStatic, false, fn, metadata, importer, span.start,
+					span.end));
 			case FVar(type, value):
 				if (isEnumAbstract && !parsedAccess.isStatic) {
 					final enumVisibility = parsedAccess.hasExplicitVisibility ? parsedAccess.visibility : HxVisibility.Public;
@@ -359,17 +390,16 @@ class MacroDefinitionImport {
 					if (metadata.indexOf("inline") < 0)
 						metadata.push("inline");
 					fields.push(new HxFieldDecl(field.name, enumVisibility, true, type == null ? "" : typeTextOf(type),
-						value == null ? null : exprOf(importer, value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, "inline", "never",
-						""));
+						value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, "inline", "never", ""));
 				} else {
 					fields.push(new HxFieldDecl(field.name, parsedAccess.visibility, parsedAccess.isStatic, type == null ? "" : typeTextOf(type),
-						value == null ? null : exprOf(importer, value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, "", "", ""));
+						value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, "", "", ""));
 				}
 			case FProp(get, set, type, value):
 				if (get == null || set == null)
 					throw invalid(label + " is missing a property accessor");
 				fields.push(new HxFieldDecl(field.name, parsedAccess.visibility, parsedAccess.isStatic, type == null ? "" : typeTextOf(type),
-					value == null ? null : exprOf(importer, value), metadata, HxPos.unknown(), HxPos.unknown(), parsedAccess.isFinal, get, set, ""));
+					value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, get, set, ""));
 		}
 	}
 
@@ -382,7 +412,7 @@ class MacroDefinitionImport {
 		`haxe.Rest<T>` as the body type hint, matching `HxFunctionSyntaxParser.methodArgument`.
 	**/
 	static function functionDeclOf(name:String, label:String, visibility:HxVisibility, isStatic:Bool, isModuleLevel:Bool, fn:Null<Function>,
-			metadata:Array<String>, importer:MacroSyntaxImport):HxFunctionDecl {
+			metadata:Array<String>, importer:MacroSyntaxImport, startPos:HxPos, endPos:HxPos):HxFunctionDecl {
 		if (fn == null)
 			throw invalid(label + " has no function definition");
 		if (fn.params != null && fn.params.length > 0)
@@ -405,10 +435,179 @@ class MacroDefinitionImport {
 				argument.value == null ? HxDefaultValue.NoDefault : HxDefaultValue.Default(exprOf(importer, argument.value)), isOptional, isRest, "",
 				metadataOf(argument.meta, "argument `" + argument.name + "` of " + label)));
 		}
-		final body = fn.expr == null ? [] : [HxStmt.SExpr(exprOf(importer, fn.expr), HxPos.unknown())];
+		final body = importFunctionBody(importer, fn.expr, startPos, label);
 		final bodyBraced = fn.expr != null && fn.expr.expr != null && fn.expr.expr.match(EBlock(_));
-		return new HxFunctionDecl(name, visibility, isStatic, args, fn.ret == null ? "" : typeTextOf(fn.ret), body, "", metadata, HxPos.unknown(),
-			HxPos.unknown(), "", fn.expr != null, isModuleLevel, bodyBraced);
+		return new HxFunctionDecl(name, visibility, isStatic, args, fn.ret == null ? "" : typeTextOf(fn.ret), body, "", metadata, startPos, endPos, "",
+			fn.expr != null, isModuleLevel, bodyBraced);
+	}
+
+	/**
+		Import a function body expression into parser `HxStmt` nodes matching `HxParser`.
+
+		Why statement-level lowering instead of one `SExpr(ESourceGroup(...))`
+		- Wrapping a braced function body as `SExpr(ESourceGroup(...))` turns statement-level
+		  `static var` declarations into expression-level `EVars(isStatic=true)`, which crashes
+		  downstream `TypedControlLowering` (`"lowered local declaration requires one ordinary
+		  binding"`).
+		- Lowering top-level blocks, local `var`/`final`/`static var`, `return`, `throw`, `break`,
+		  `continue`, `if`, `while`/`do-while`, standard `for`, and `try`/`catch` into `HxStmt`
+		  produces the exact AST shape `HxParser`, `TyperStage`, and `MacroBuildFieldsExport`
+		  expect, while keeping nested value-position expressions intact via `MacroSyntaxImport`.
+	**/
+	static function importFunctionBody(importer:MacroSyntaxImport, fnExpr:Null<Expr>, startPos:HxPos, label:String):Array<HxStmt> {
+		if (fnExpr == null)
+			return [];
+		if (fnExpr.expr == null)
+			throw invalid("the body of " + label + " has no expression definition");
+		final rootDef:ExprDef = fnExpr.expr;
+		return switch rootDef {
+			case EBlock(entries):
+				importBlockEntries(importer, entries, stmtPosOf(fnExpr.pos, startPos), label);
+			case _:
+				importStmtEntries(importer, fnExpr, startPos, label);
+		};
+	}
+
+	static function importBlockEntries(importer:MacroSyntaxImport, entries:Null<Array<Expr>>, blockPos:HxPos, label:String):Array<HxStmt> {
+		if (entries == null)
+			throw invalid("a block in " + label + " has no expression list");
+		final out = new Array<HxStmt>();
+		for (entry in entries)
+			for (stmt in importStmtEntries(importer, entry, blockPos, label))
+				out.push(stmt);
+		return out;
+	}
+
+	static function importSingleStmt(importer:MacroSyntaxImport, expr:Null<Expr>, fallbackPos:HxPos, label:String):HxStmt {
+		final stmts = importStmtEntries(importer, expr, fallbackPos, label);
+		if (stmts.length == 1)
+			return stmts[0];
+		return HxStmt.SBlock(stmts, expr == null ? fallbackPos : stmtPosOf(expr.pos, fallbackPos));
+	}
+
+	static function importStmtEntries(importer:MacroSyntaxImport, expr:Null<Expr>, fallbackPos:HxPos, label:String):Array<HxStmt> {
+		if (expr == null)
+			throw invalid("a statement in " + label + " is missing");
+		if (expr.expr == null)
+			throw invalid("a statement in " + label + " has no expression definition");
+		final pos = stmtPosOf(expr.pos, fallbackPos);
+		final exprDef:ExprDef = expr.expr;
+		return switch exprDef {
+			case EBlock(entries):
+				[HxStmt.SBlock(importBlockEntries(importer, entries, pos, label), pos)];
+			case EVars(variables):
+				if (variables == null)
+					throw invalid("a variable declaration in " + label + " has no variable list");
+				final out = new Array<HxStmt>();
+				for (variable in variables) {
+					if (variable == null || variable.name == null || StringTools.trim(variable.name).length == 0)
+						throw invalid("a local variable in " + label + " has no name");
+					if (HxRootedPath.isRooted(variable.name))
+						throw invalid("`" + variable.name + "` is not a valid local variable name in " + label);
+					final varMeta = new Array<String>();
+					if (variable.isStatic == true)
+						varMeta.push("__hxhx_local_static");
+					if (variable.isFinal == true)
+						varMeta.push("__hxhx_local_final");
+					for (metaEntry in metadataOf(variable.meta, "local variable `" + variable.name + "` in " + label))
+						varMeta.push(metaEntry);
+					final varPos = variable.namePos == null ? pos : stmtPosOf(variable.namePos, pos);
+					out.push(HxStmt.SVar(variable.name, variable.type == null ? "" : typeTextOf(variable.type),
+						variable.expr == null ? null : exprOf(importer, variable.expr), varPos, varMeta));
+				}
+				out;
+			case EReturn(value):
+				[
+					value == null ? HxStmt.SReturnVoid(pos) : HxStmt.SReturn(exprOf(importer, value), pos)
+				];
+			case EThrow(value):
+				[HxStmt.SThrow(exprOf(importer, value), pos)];
+			case EBreak:
+				[HxStmt.SBreak(pos)];
+			case EContinue:
+				[HxStmt.SContinue(pos)];
+			case EIf(cond, whenTrue, whenFalse):
+				[
+					HxStmt.SIf(exprOf(importer, cond), importSingleStmt(importer, whenTrue, pos, label),
+						whenFalse == null ? null : importSingleStmt(importer, whenFalse, pos, label), pos)
+				];
+			case EWhile(cond, body, normalWhile):
+				if (body == null)
+					throw invalid("a while loop in " + label + " has no body");
+				final loopBody = importSingleStmt(importer, body, pos, label);
+				[
+					normalWhile ? HxStmt.SWhile(exprOf(importer, cond), loopBody, pos) : HxStmt.SDoWhile(loopBody, exprOf(importer, cond), pos)
+				];
+			case EFor(iterator, body):
+				importForStmt(importer, expr, iterator, body, pos, label);
+			case ETry(tryBody, catches) if (catches != null && catches.length > 0):
+				final hxCatches = new Array<{name:String, typeHint:String, body:HxStmt}>();
+				for (entry in catches) {
+					if (entry == null || entry.name == null || StringTools.trim(entry.name).length == 0)
+						throw invalid("a catch clause in " + label + " has no variable name");
+					if (HxRootedPath.isRooted(entry.name))
+						throw invalid("`" + entry.name + "` is not a valid catch variable name in " + label);
+					final catchPos = entry.expr == null ? pos : stmtPosOf(entry.expr.pos, pos);
+					hxCatches.push({
+						name: entry.name,
+						typeHint: entry.type == null ? "" : typeTextOf(entry.type),
+						body: importSingleStmt(importer, entry.expr, catchPos, label)
+					});
+				}
+				[HxStmt.STry(importSingleStmt(importer, tryBody, pos, label), hxCatches, pos)];
+			case _:
+				[HxStmt.SExpr(statementExprOf(importer, expr), pos)];
+		};
+	}
+
+	static function importForStmt(importer:MacroSyntaxImport, wholeExpr:Expr, iterator:Null<Expr>, body:Null<Expr>, pos:HxPos, label:String):Array<HxStmt> {
+		if (iterator == null || iterator.expr == null || body == null)
+			return [HxStmt.SExpr(statementExprOf(importer, wholeExpr), pos)];
+		final iterDef:ExprDef = iterator.expr;
+		switch iterDef {
+			case EBinop(OpIn, left, iterable) if (left != null && left.expr != null):
+				final leftDef:ExprDef = left.expr;
+				switch leftDef {
+					case EConst(CIdent(varName)) if (varName != null && varName.length > 0 && !HxRootedPath.isRooted(varName)):
+						return [
+							HxStmt.SForIn(varName, exprOf(importer, iterable), importSingleStmt(importer, body, pos, label), pos)
+						];
+					case _:
+				}
+			case EBinop(OpArrow, keyExpr, valueInExpr) if (keyExpr != null && keyExpr.expr != null && valueInExpr != null && valueInExpr.expr != null):
+				final keyDef:ExprDef = keyExpr.expr;
+				final valueInDef:ExprDef = valueInExpr.expr;
+				switch [keyDef, valueInDef] {
+					case [EConst(CIdent(keyName)), EBinop(OpIn, valExpr, iterable)]
+						if (keyName != null && keyName.length > 0 && !HxRootedPath.isRooted(keyName) && valExpr != null && valExpr.expr != null):
+						final valDef:ExprDef = valExpr.expr;
+						switch valDef {
+							case EConst(CIdent(valName)) if (valName != null && valName.length > 0 && !HxRootedPath.isRooted(valName)):
+								return [
+									HxStmt.SForKeyValue(keyName, valName, exprOf(importer, iterable), importSingleStmt(importer, body, pos, label), pos)
+								];
+							case _:
+						}
+					case _:
+				}
+			case _:
+		}
+		return [HxStmt.SExpr(statementExprOf(importer, wholeExpr), pos)];
+	}
+
+	static function stmtPosOf(pos:Null<Position>, fallback:HxPos):HxPos {
+		if (pos == null || pos.min < 0 || (pos.min == 0 && pos.max <= 0))
+			return fallback;
+		return new HxPos(pos.min, 1, 1);
+	}
+
+	/** Convert a macro `Position` span into parser start/end `HxPos` values (preserving byte offsets). */
+	static function spanPositionsOf(pos:Null<Position>):{start:HxPos, end:HxPos} {
+		if (pos == null || pos.min < 0 || (pos.min == 0 && pos.max <= 0))
+			return {start: HxPos.unknown(), end: HxPos.unknown()};
+		final startOffset = pos.min;
+		final endOffset = pos.max >= startOffset ? pos.max : startOffset;
+		return {start: new HxPos(startOffset, 1, 1), end: new HxPos(endOffset, 1, 1)};
 	}
 
 	/** Extract `T` when `type` is `haxe.Rest<T>` (the macro AST form of `...name:T`), else `null`. */
@@ -469,6 +668,7 @@ class MacroDefinitionImport {
 					case AFinal:
 						isFinal = true;
 					case AOverride:
+						metadata.push("override");
 					case AInline:
 						metadata.push("inline");
 					case ADynamic:
@@ -813,6 +1013,22 @@ class MacroDefinitionImport {
 	}
 
 	/**
+		Format one `MetadataEntry` into the parser's raw metadata text form: `@name`, or
+		`@name(a, b)` with each parameter printed as Haxe source.
+
+		Shared by `MacroDefinitionImport` and `MacroTypeMetadataOverlay` when flushing
+		`BaseType.meta.add(...)` mutations back onto an `HxClassDecl`.
+	**/
+	public static function formatMetadataEntry(entry:Null<MetadataEntry>, label:String):String {
+		if (entry == null || entry.name == null || StringTools.trim(entry.name).length == 0)
+			throw invalid("metadata on " + label + " contains a missing entry");
+		if (entry.params == null || entry.params.length == 0)
+			return "@" + entry.name;
+		final what = "a parameter of metadata `@" + entry.name + "` on " + label;
+		return "@" + entry.name + "(" + [for (param in entry.params) metadataParameter(param, what)].join(", ") + ")";
+	}
+
+	/**
 		Metadata entries in the parser's text form: `@name`, or `@name(a, b)` with each parameter
 		written as source. The parser keeps a metadata entry as its source text
 		(`HxParser.parseMetadataText`); upstream decodes each parameter as an expression
@@ -821,16 +1037,8 @@ class MacroDefinitionImport {
 	static function metadataOf(meta:Null<Metadata>, label:String):Array<String> {
 		final out = new Array<String>();
 		if (meta != null)
-			for (entry in meta) {
-				if (entry == null || entry.name == null || StringTools.trim(entry.name).length == 0)
-					throw invalid("metadata on " + label + " contains a missing entry");
-				if (entry.params == null || entry.params.length == 0) {
-					out.push("@" + entry.name);
-					continue;
-				}
-				final what = "a parameter of metadata `@" + entry.name + "` on " + label;
-				out.push("@" + entry.name + "(" + [for (param in entry.params) metadataParameter(param, what)].join(", ") + ")");
-			}
+			for (entry in meta)
+				out.push(formatMetadataEntry(entry, label));
 		return out;
 	}
 
@@ -919,6 +1127,15 @@ class MacroDefinitionImport {
 	static function exprOf(importer:MacroSyntaxImport, expr:Expr):HxExpr {
 		return try {
 			importer.result(expr);
+		} catch (error:String) {
+			throw new MacroDefinitionError(MacroContextWire.UNSUPPORTED, error);
+		};
+	}
+
+	/** Wrap `MacroSyntaxImport.statementExpr` so direct statement expressions preserve local-function declarations. */
+	static function statementExprOf(importer:MacroSyntaxImport, expr:Expr):HxExpr {
+		return try {
+			importer.statementExpr(expr);
 		} catch (error:String) {
 			throw new MacroDefinitionError(MacroContextWire.UNSUPPORTED, error);
 		};

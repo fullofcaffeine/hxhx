@@ -58,12 +58,24 @@ class MacroBodyExport {
 	function declarator(item:HxStmt, position:Position):Var {
 		return switch item {
 			case SVar(name, typeHint, initializer, _, metadata):
-				if (metadata != null && metadata.length > 0)
-					throw failure("metadata on a local variable is not exported yet");
+				var isFinal = false;
+				var isStatic = false;
+				if (metadata != null) {
+					for (entry in metadata) {
+						if (entry == "__hxhx_local_final")
+							isFinal = true;
+						else if (entry == "__hxhx_local_static")
+							isStatic = true;
+						else
+							throw failure("metadata on a local variable is not exported yet");
+					}
+				}
 				{
 					name: name,
 					type: typeOrNull(typeHint, position),
-					expr: initializer == null ? null : expression(initializer, position)
+					expr: initializer == null ? null : expression(initializer, position),
+					isFinal: isFinal,
+					isStatic: isStatic
 				};
 			case _:
 				throw failure("a declaration group holds a non-declaration statement");

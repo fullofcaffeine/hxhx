@@ -302,6 +302,10 @@ class MacroContextHostServices {
 					final handle = reader.int();
 					reader.finish();
 					return services.types == null ? noTyping(opened.name) : services.types.refGet(handle);
+				case MacroContextWire.TYPE_META_ADD:
+					return services.types == null ? noTyping(opened.name) : services.types.metaAdd(reader);
+				case MacroContextWire.TYPE_META_REMOVE:
+					return services.types == null ? noTyping(opened.name) : services.types.metaRemove(reader);
 				case other:
 					return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, "Context service `" + other + "` is not available in hxhx yet");
 			}
@@ -401,7 +405,8 @@ class MacroContextHostServices {
 					throw new MacroDefinitionError(MacroContextWire.INVALID, error);
 				}
 			},
-			types: typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType)
+			types: typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
+				typer.metadataOverlay)
 		};
 	}
 

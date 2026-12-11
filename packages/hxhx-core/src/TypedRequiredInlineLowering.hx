@@ -336,7 +336,14 @@ class TypedRequiredInlineLowering {
 					output.push(substitute(values[0], receiver, locals));
 				case Var:
 					final bindings = statement.getLocalBindings();
-					if (bindings.length != 1 || values.length != 1 || statement.getMetadata().length != 0)
+					var hasUnsupportedMeta = false;
+					for (entry in statement.getMetadata()) {
+						if (entry != "__hxhx_local_final") {
+							hasUnsupportedMeta = true;
+							break;
+						}
+					}
+					if (bindings.length != 1 || values.length != 1 || hasUnsupportedMeta)
 						throw "required inline local requires one initialized exact binding";
 					final initial = storedValue(substitute(values[0], receiver, locals), bindings[0].getType());
 					final binding = allocator.allocate("local", initial.getType());

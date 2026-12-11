@@ -35,10 +35,18 @@ class TypedStatementControl {
 			case Expression: values[0];
 			case Block: region(children, root, position);
 			case Var:
-				if (bindings.length != 1 || statement.getMetadata().length != 0)
+				var isFinal = false;
+				var hasOtherMetadata = false;
+				for (entry in statement.getMetadata()) {
+					if (entry == "__hxhx_local_final")
+						isFinal = true;
+					else
+						hasOtherMetadata = true;
+				}
+				if (bindings.length != 1 || hasOtherMetadata)
 					throw "statement control requires an ordinary exact local declaration";
 				TypedExpr.variableDeclarations([
-					TypedExpr.variableDeclaration(names[0], names[1], values.length == 0 ? null : values[0], false, false, bindings[0].getType(), position,
+					TypedExpr.variableDeclaration(names[0], names[1], values.length == 0 ? null : values[0], isFinal, false, bindings[0].getType(), position,
 						bindings[0])
 						.withControlTarget(statement.getControlTarget())], voidType, position);
 			case If:

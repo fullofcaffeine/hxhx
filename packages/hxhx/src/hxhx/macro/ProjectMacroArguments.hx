@@ -45,7 +45,16 @@ enum ProjectMacroArgument {
 class ProjectMacroArguments {
 	/** The arguments for declaration `key` in call order, or throws the upstream-worded error. */
 	public static function bind(key:String, declaration:HxFunctionDecl, authored:Array<HxExpr>, filePath:String):Array<ProjectMacroArgument> {
-		final parameters = Stage3OcamlMacroPluginEntry.parameters(key, declaration);
+		return bindParameters(key, declaration, Stage3OcamlMacroPluginEntry.parameters(key, declaration), authored, filePath, "expression macro ");
+	}
+
+	/** The arguments for `@:build` / `@:autoBuild` declaration `key`, allowing `Null<...>` constant arguments. */
+	public static function bindBuild(key:String, declaration:HxFunctionDecl, authored:Array<HxExpr>, filePath:String):Array<ProjectMacroArgument> {
+		return bindParameters(key, declaration, Stage3OcamlMacroPluginEntry.buildParameters(key, declaration), authored, filePath, "build macro ");
+	}
+
+	static function bindParameters(key:String, declaration:HxFunctionDecl, parameters:Array<MacroPluginParameter>, authored:Array<HxExpr>, filePath:String,
+			kindPrefix:String):Array<ProjectMacroArgument> {
 		final names = [
 			for (argument in HxFunctionDecl.getArgs(declaration))
 				HxFunctionArg.getName(argument)
@@ -60,7 +69,7 @@ class ProjectMacroArguments {
 						type;
 				}
 		];
-		final prefix = filePath + ": expression macro " + key + ": ";
+		final prefix = filePath + ": " + kindPrefix + key + ": ";
 		if (authored.length < parameters.length) {
 			final missing = [
 				for (index in authored.length...parameters.length)
@@ -76,15 +85,19 @@ class ProjectMacroArguments {
 				case SyntaxParameter:
 					out.push(Syntax(authored[index]));
 				case ConstantParameter(type):
+					final isNullable = StringTools.startsWith(type, "Null<") && StringTools.endsWith(type, ">");
+					final baseType = isNullable ? type.substr(5, type.length - 6) : type;
 					final mismatch = (found:String) -> prefix + found + " should be " + type + "\n" + filePath + ": ... For function argument '"
 						+ names[index] + "'";
 					switch constantOf(authored[index]) {
 						case null:
 							throw mismatch("haxe.macro.Expr");
+						case NotSupported("null") if (isNullable):
+							out.push(Constant(EConst(CIdent("null"))));
 						case NotSupported(kind):
 							throw prefix + "function argument '" + names[index] + "' receives " + kind
 								+ "; null, array, and object constants are not supported yet";
-						case Value(found, _) if (found != type && !(found == "Int" && type == "Float")):
+						case Value(found, _) if (found != baseType && !(found == "Int" && baseType == "Float")):
 							throw mismatch(found);
 						case Value(_, value):
 							out.push(Constant(value));

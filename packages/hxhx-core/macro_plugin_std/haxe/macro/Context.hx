@@ -144,6 +144,18 @@ class Context {
 	public static function getLocalType():Null<Type>
 		return types.getLocalType();
 
+	/** Return a reference to the class in/on which the macro was called, or `null` when none exists (`Context.getLocalClass`). */
+	public static function getLocalClass():Null<Type.Ref<Type.ClassType>> {
+		final local = getLocalType();
+		if (local == null)
+			return null;
+		final nonNull:Type = local;
+		return switch nonNull {
+			case TInst(c, _): c;
+			case _: null;
+		};
+	}
+
 	/** Return the type expected at the macro call site, or `null` when unavailable (`context.getExpectedType`). */
 	public static function getExpectedType():Null<Type>
 		return types.getExpectedType();
@@ -259,11 +271,21 @@ class Context {
 	static final onAfterGenerateHooks:Array<OnAfterGenerateHook> = [];
 
 	/**
+		Reset per-call compiler type-ref caches so a long-lived plugin worker never collides with
+		recycled host `MacroTypeHandles` IDs across calls or compilation rounds.
+
+		Called by generated plugin entrypoints before every macro invocation and by `__runHook`.
+	**/
+	public static function __resetCallState():Void
+		types.resetRefs();
+
+	/**
 		Invoke one compiler-registered hook by `(kind, id)`.
 		Called by the generated plugin entry via `MacroDeclarationPlugin.dispatchHook`.
 	**/
 	@:allow(hxhxmacrohost.MacroDeclarationPlugin)
 	public static function __runHook(kind:String, id:Int):Void {
+		__resetCallState();
 		if (kind == "onGenerate") {
 			for (entry in onGenerateHooks)
 				if (entry.id == id) {

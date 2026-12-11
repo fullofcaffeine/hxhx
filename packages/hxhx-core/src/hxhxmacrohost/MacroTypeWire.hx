@@ -47,9 +47,11 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  closures cannot return a nullable value or a structure, and cannot loop over an array
 	  (haxe_ocaml-kmm68).
 	- Facts hxhx does not provide yet are absent or empty (see
-	  `docs/00-project/EXPRESSION_MACRO_ARGUMENT_PLAN.md`, "Types in project macros"). Calls that
-	  would change the compiler's state (`exclude`, `MetaAccess.add` and `remove`) and typed
-	  expressions (`ClassField.expr`) fail as `unsupported`.
+	  `docs/00-project/EXPRESSION_MACRO_ARGUMENT_PLAN.md`, "Types in project macros").
+	  `BaseType.meta.add` and `remove` mutate the compiler's per-request metadata overlay via
+	  `type.metaAdd` / `type.metaRemove` and update the local `MetaAccess` snapshot immediately;
+	  field-level `MetaAccess.add` / `remove`, `BaseType.exclude`, and typed expressions
+	  (`ClassField.expr`) still fail as `unsupported`.
 	- `typeExpr` gives only the type and position of a typed expression. Its `expr` is
 	  `TIdent(TYPED_EXPR_BODY_PLACEHOLDER)`, a marker that no real typed expression has, and the
 	  compiler counts each such answer (`macro_typed_expr_body_placeholder`). The typed body itself
@@ -74,6 +76,23 @@ class MacroTypeWire {
 
 	public function new(call:String->String) {
 		this.call = call;
+	}
+
+	/**
+		Drop all cached handle-to-`Ref` mappings at a macro call boundary.
+
+		Because the compiler invalidates earlier-call handles (`MacroTypeHandles.beginCall`) and
+		may reset handle numbering across request restores (`MacroTypeHandles.reset`), a long-lived
+		plugin worker clears its per-call `Ref` tables before each macro or hook invocation so
+		recycled handle numbers never collide with stale `Ref` entries.
+	**/
+	public function resetRefs():Void {
+		classRefs.clear();
+		enumRefs.clear();
+		defRefs.clear();
+		abstractRefs.clear();
+		anonRefs.clear();
+		monoRefs.clear();
 	}
 
 	/** The type of `e` at the macro call (`Context.typeof`). */
@@ -275,7 +294,7 @@ class MacroTypeWire {
 		final cached = classRefs.refForHandle(handle);
 		if (cached != null)
 			return cached;
-		final entryRef:Ref<ClassType> = {get: () -> classType(record(handle, "class")), toString: () -> label};
+		final entryRef:Ref<ClassType> = {get: () -> classType(record(handle, "class"), handle), toString: () -> label};
 		return classRefs.remember(entryRef, handle);
 	}
 
@@ -285,7 +304,7 @@ class MacroTypeWire {
 		final cached = enumRefs.refForHandle(handle);
 		if (cached != null)
 			return cached;
-		final entryRef:Ref<EnumType> = {get: () -> enumType(record(handle, "enum")), toString: () -> label};
+		final entryRef:Ref<EnumType> = {get: () -> enumType(record(handle, "enum"), handle), toString: () -> label};
 		return enumRefs.remember(entryRef, handle);
 	}
 
@@ -295,7 +314,7 @@ class MacroTypeWire {
 		final cached = defRefs.refForHandle(handle);
 		if (cached != null)
 			return cached;
-		final entryRef:Ref<DefType> = {get: () -> defType(record(handle, "typedef")), toString: () -> label};
+		final entryRef:Ref<DefType> = {get: () -> defType(record(handle, "typedef"), handle), toString: () -> label};
 		return defRefs.remember(entryRef, handle);
 	}
 
@@ -305,7 +324,7 @@ class MacroTypeWire {
 		final cached = abstractRefs.refForHandle(handle);
 		if (cached != null)
 			return cached;
-		final entryRef:Ref<AbstractType> = {get: () -> abstractType(record(handle, "abstract")), toString: () -> label};
+		final entryRef:Ref<AbstractType> = {get: () -> abstractType(record(handle, "abstract"), handle), toString: () -> label};
 		return abstractRefs.remember(entryRef, handle);
 	}
 
@@ -360,8 +379,8 @@ class MacroTypeWire {
 
 	// Records.
 
-	function classType(reader:MacroSyntaxWireReader):ClassType {
-		final base = baseType(reader);
+	function classType(reader:MacroSyntaxWireReader, handle:Int):ClassType {
+		final base = baseType(reader, handle);
 		final kind = classKind(reader);
 		final isInterface = reader.bool();
 		final isFinal = reader.bool();
@@ -426,8 +445,8 @@ class MacroTypeWire {
 		};
 	}
 
-	function enumType(reader:MacroSyntaxWireReader):EnumType {
-		final base = baseType(reader);
+	function enumType(reader:MacroSyntaxWireReader, handle:Int):EnumType {
+		final base = baseType(reader, handle);
 		final total = reader.count();
 		final names:Array<String> = [];
 		// `new StringMap()`, not `new Map()`: the Stage3 emitter builds `new Map()` through the
@@ -462,7 +481,7 @@ class MacroTypeWire {
 		final fieldType = readType(reader);
 		final pos = reader.position();
 		final index = reader.int();
-		final meta = metaAccess(reader);
+		final meta = metaAccess(reader, -1);
 		final doc = reader.optionalString();
 		final params = typeParameters(reader);
 		final value:EnumField = {
@@ -477,8 +496,8 @@ class MacroTypeWire {
 		return value;
 	}
 
-	function defType(reader:MacroSyntaxWireReader):DefType {
-		final base = baseType(reader);
+	function defType(reader:MacroSyntaxWireReader, handle:Int):DefType {
+		final base = baseType(reader, handle);
 		final target = readType(reader);
 		reader.finish();
 		final value:DefType = {
@@ -497,8 +516,8 @@ class MacroTypeWire {
 		return value;
 	}
 
-	function abstractType(reader:MacroSyntaxWireReader):AbstractType {
-		final base = baseType(reader);
+	function abstractType(reader:MacroSyntaxWireReader, handle:Int):AbstractType {
+		final base = baseType(reader, handle);
 		final underlying = readType(reader);
 		final impl:Null<Ref<ClassType>> = reader.absent() ? null : classRef(reader);
 		final from = casts(reader);
@@ -573,7 +592,7 @@ class MacroTypeWire {
 		final isFinal = reader.bool();
 		final isAbstract = reader.bool();
 		final params = typeParameters(reader);
-		final meta = metaAccess(reader);
+		final meta = metaAccess(reader, -1);
 		final kind = fieldKind(reader);
 		final pos = reader.position();
 		final doc = reader.optionalString();
@@ -638,7 +657,7 @@ class MacroTypeWire {
 		};
 	}
 
-	function baseType(reader:MacroSyntaxWireReader):BaseType {
+	function baseType(reader:MacroSyntaxWireReader, handle:Int):BaseType {
 		final pack = readStrings(reader);
 		final name = reader.string();
 		final module = reader.string();
@@ -646,7 +665,7 @@ class MacroTypeWire {
 		final isPrivate = reader.bool();
 		final isExtern = reader.bool();
 		final params = typeParameters(reader);
-		final meta = metaAccess(reader);
+		final meta = metaAccess(reader, handle);
 		final doc = reader.optionalString();
 		final value:BaseType = {
 			pack: pack,
@@ -684,26 +703,24 @@ class MacroTypeWire {
 		return out;
 	}
 
-	/** Metadata as the compiler sent it; reading is local, changing it is `unsupported`. */
-	function metaAccess(reader:MacroSyntaxWireReader):MetaAccess {
+	/**
+		Metadata as the compiler sent it. When `handle >= 0` (`BaseType` records), `add` and
+		`remove` forward to the compiler over `type.metaAdd` / `type.metaRemove` and update the
+		local snapshot immediately; when `handle < 0` (field records or unbacked test values),
+		reads stay local and mutations fail with an explicit unsupported error.
+	**/
+	function metaAccess(reader:MacroSyntaxWireReader, handle:Int):MetaAccess {
 		final read = reader.optionalMetadata();
 		final entries:Metadata = read == null ? [] : read;
+		final state = new MacroTypeMetaAccess(call, handle, entries);
 		final access:MetaAccess = {
-			get: () -> entries.copy(),
-			extract: name -> metadataNamed(entries, name),
-			add: (name, params, pos) -> throw "macro context: unsupported: changing type metadata (MetaAccess.add) is not available in hxhx yet",
-			remove: name -> throw "macro context: unsupported: changing type metadata (MetaAccess.remove) is not available in hxhx yet",
-			has: name -> metadataNamed(entries, name).length > 0
+			get: () -> state.get(),
+			extract: name -> state.extract(name),
+			add: (name, params, pos) -> state.add(name, params, pos),
+			remove: name -> state.remove(name),
+			has: name -> state.has(name)
 		};
 		return access;
-	}
-
-	static function metadataNamed(entries:Metadata, name:String):Array<MetadataEntry> {
-		final out:Array<MetadataEntry> = [];
-		for (entry in entries)
-			if (entry.name == name)
-				out.push(entry);
-		return out;
 	}
 
 	// Types sent back (`follow`, `toString`, `toComplexType`).

@@ -26,8 +26,8 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  `context.defineType` (type definition, optional module dependency), `context.typeof` (expr),
 	  `context.typeExpr` (expr), `context.resolveType` (complex type, position),
 	  `context.getType` (name), `type.follow` (type, once), `type.followWithAbstracts` (type, once),
-	  `type.unify` (t1, t2), `type.toString` (type), `type.toComplexType` (type), and `type.refGet`
-	  (handle).
+	  `type.unify` (t1, t2), `type.toString` (type), `type.toComplexType` (type), `type.refGet`
+	  (handle), `type.metaAdd` (handle, name, params, pos), and `type.metaRemove` (handle, name).
 	- Response: `R` and the value (nothing, a position, a Bool, an optional String, an expression,
 	  an optional expression list, an import list, an optional build field list, or a type), or
 	  `E`, an error kind, a message, and an optional position. The kinds are `error` (a compile
@@ -87,6 +87,8 @@ class MacroContextWire {
 
 	public static inline final STORE_TYPED_EXPR:String = "context.storeTypedExpr";
 	public static inline final REF_GET:String = "type.refGet";
+	public static inline final TYPE_META_ADD:String = "type.metaAdd";
+	public static inline final TYPE_META_REMOVE:String = "type.metaRemove";
 
 	public static inline final ERROR:String = "error";
 	public static inline final UNSUPPORTED:String = "unsupported";
@@ -237,6 +239,24 @@ class MacroContextWire {
 		final writer = request(DEFINE_TYPE);
 		writer.typeDefinition(definition);
 		writer.optionalString(moduleDependency);
+		return writer.toString();
+	}
+
+	/** Add metadata entry `name` with expression `params` at `pos` onto compiler type `handle`. */
+	public static function requestTypeMetaAdd(handle:Int, name:String, params:Null<Array<Expr>>, pos:Position):String {
+		final writer = request(TYPE_META_ADD);
+		writer.int(handle);
+		writer.string(name == null ? "" : name);
+		writer.exprs(params == null ? [] : params);
+		writer.position(pos);
+		return writer.toString();
+	}
+
+	/** Remove all metadata entries named `name` from compiler type `handle`. */
+	public static function requestTypeMetaRemove(handle:Int, name:String):String {
+		final writer = request(TYPE_META_REMOVE);
+		writer.int(handle);
+		writer.string(name == null ? "" : name);
 		return writer.toString();
 	}
 

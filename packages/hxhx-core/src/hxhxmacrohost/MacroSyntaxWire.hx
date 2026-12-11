@@ -18,7 +18,9 @@ import haxe.macro.Expr;
 
 	What the payload is
 	- A header line `hxhx-macro-syntax.v1`, then one envelope letter: `A` (call arguments), `R`
-	  (returned expression), or `E` (the macro failed; a message and an optional position follow).
+	  (returned expression), `I` (init/hook result text), `H` (hook dispatch), `B` (returned
+	  build-macro field list or `_` for unchanged), or `E` (the macro failed; a message and an
+	  optional position follow).
 	- The body is a prefix-encoded tree. Every enum value is its constructor name followed by its
 	  arguments; every structure lists its fields in a fixed order; absent optional values are
 	  written as `_`. Strings are length-prefixed (`S<length>:<text>`), so no escaping is needed.
@@ -124,6 +126,26 @@ class MacroSyntaxWire {
 		final id = reader.int();
 		reader.finish();
 		return {kind: kind, id: id};
+	}
+
+	/**
+		Encode the return value of a `@:build` or `@:autoBuild` macro (`Null<Array<Field>>`).
+
+		Uses envelope `"B"` over `optionalFields`, distinguishing `null` (keep existing fields
+		unchanged) from `[]` (clear all fields) and `[...]` (replace fields with the returned list).
+	**/
+	public static function encodeBuildResult(fields:Null<Array<Field>>):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "B");
+		writer.optionalFields(fields);
+		return writer.toString();
+	}
+
+	/** Decode the return value of a `@:build` or `@:autoBuild` macro inside the compiler. */
+	public static function decodeBuildResult(payload:String):Null<Array<Field>> {
+		final reader = new MacroSyntaxWireReader(VERSION, payload, "B");
+		final fields = reader.optionalFields();
+		reader.finish();
+		return fields;
 	}
 }
 

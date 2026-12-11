@@ -27,6 +27,8 @@ class InProcMacroRuntime {
 			loadAdditionalProjectMacroPlugin: impl.loadAdditionalNativeModule,
 			loadInitMacroPlugin: impl.loadInitNativeModule,
 			runInitDeclaration: impl.runInitDeclaration,
+			loadBuildMacroPlugin: impl.loadBuildNativeModule,
+			runBuildDeclaration: impl.runBuildDeclaration,
 			close: impl.close
 		};
 	}

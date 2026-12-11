@@ -12,10 +12,16 @@ import haxe.macro.Type.Ref;
 	(`Stage3OcamlClassStorage.usesIdentity`). A `Ref` that the macro built itself is not found here.
 **/
 class MacroTypeRefHandles<T> {
-	final refs:Array<Ref<T>> = [];
-	final handles:Array<Int> = [];
+	var refs:Array<Ref<T>> = [];
+	var handles:Array<Int> = [];
 
 	public function new() {}
+
+	/** Drop all cached handle-to-Ref mappings at a macro call boundary. */
+	public function clear():Void {
+		refs = [];
+		handles = [];
+	}
 
 	/** Return the canonical `Ref` already decoded for `handle`, or `null` on a miss. */
 	public function refForHandle(handle:Int):Null<Ref<T>> {

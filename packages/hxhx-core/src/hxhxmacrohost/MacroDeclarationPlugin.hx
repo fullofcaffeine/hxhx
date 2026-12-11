@@ -95,6 +95,28 @@ class MacroDeclarationPlugin {
 		}
 	}
 
+	/**
+		Run one generated `@:build` / `@:autoBuild` adapter on an encoded argument payload and
+		encode its `Null<Array<Field>>` outcome (`null` means keep fields unchanged).
+	**/
+	public static function invokeBuild(payload:String, arity:Int, adapter:Array<Expr>->Null<Array<Field>>):String {
+		try {
+			final arguments:Array<Expr> = MacroSyntaxWire.decodeArguments(payload);
+			if (arguments.length != arity)
+				return MacroSyntaxWire.encodeFailure("expected " + arity + " build macro arguments, received " + arguments.length);
+			final result:Null<Array<Field>> = adapter(arguments);
+			return MacroSyntaxWire.encodeBuildResult(result);
+		} catch (abort:MacroContextAbort) {
+			return MacroSyntaxWire.encodeFailure(abort.message, abort.position);
+		} catch (error:haxe.macro.Expr.Error) {
+			return MacroSyntaxWire.encodeFailure(error.message, error.pos);
+		} catch (error:String) {
+			return MacroSyntaxWire.encodeFailure(error);
+		} catch (error:haxe.Exception) {
+			return MacroSyntaxWire.encodeFailure(error.message);
+		}
+	}
+
 	/** Run one registered compiler hook (`kind`, `id`) via the plugin's `haxe.macro.Context.__runHook`. */
 	public static function dispatchHook(payload:String, runner:(kind:String, id:Int) -> Void):String {
 		try {
@@ -169,12 +191,91 @@ class MacroDeclarationPlugin {
 		}
 	}
 
+	/** The value of a checked `Null<String>` constant argument (`null` or string literal). */
+	public static function nullableStringArgument(argument:Expr):Null<String> {
+		switch constantOf(argument, "Null<String>") {
+			case CIdent(value):
+				if (value == "null")
+					return null;
+				throw unexpectedConstant("Null<String>");
+			case CString(value, _):
+				return value;
+			case _:
+				throw unexpectedConstant("Null<String>");
+		}
+	}
+
+	/** The value of a checked `Null<Int>` constant argument (`null` or integer literal). */
+	public static function nullableIntArgument(argument:Expr):Null<Int> {
+		switch constantOf(argument, "Null<Int>") {
+			case CIdent(value):
+				if (value == "null")
+					return null;
+				throw unexpectedConstant("Null<Int>");
+			case CInt(value, _):
+				final parsed = Std.parseInt(value);
+				if (parsed == null)
+					throw unexpectedConstant("Null<Int>");
+				return parsed;
+			case _:
+				throw unexpectedConstant("Null<Int>");
+		}
+	}
+
+	/** The value of a checked `Null<Float>` constant argument (`null`, `Float`, or `Int` literal). */
+	public static function nullableFloatArgument(argument:Expr):Null<Float> {
+		switch constantOf(argument, "Null<Float>") {
+			case CIdent(value):
+				if (value == "null")
+					return null;
+				throw unexpectedConstant("Null<Float>");
+			case CFloat(value, _):
+				return Std.parseFloat(value);
+			case CInt(value, _):
+				return Std.parseFloat(value);
+			case _:
+				throw unexpectedConstant("Null<Float>");
+		}
+	}
+
+	/** The value of a checked `Null<Bool>` constant argument (`null`, `true`, or `false`). */
+	public static function nullableBoolArgument(argument:Expr):Null<Bool> {
+		switch constantOf(argument, "Null<Bool>") {
+			case CIdent(value):
+				if (value == "null")
+					return null;
+				if (value == "true")
+					return true;
+				if (value == "false")
+					return false;
+				throw unexpectedConstant("Null<Bool>");
+			case _:
+				throw unexpectedConstant("Null<Bool>");
+		}
+	}
+
 	static function constantOf(argument:Expr, type:String):Constant {
 		if (argument == null)
 			throw unexpectedConstant(type);
 		switch argument.expr {
 			case EConst(constant):
 				return constant;
+			case EUnop(op, postFix, inner):
+				if (postFix || op != OpNeg || inner == null)
+					throw unexpectedConstant(type);
+				switch inner.expr {
+					case EConst(innerConst):
+						switch innerConst {
+							case CInt(value, suffix):
+								return CInt("-" + value, suffix);
+							case CFloat(value, suffix):
+								return CFloat("-" + value, suffix);
+							case _:
+								throw unexpectedConstant(type);
+						}
+					case _:
+						throw unexpectedConstant(type);
+				}
 			case _:
 				throw unexpectedConstant(type);
 		}
