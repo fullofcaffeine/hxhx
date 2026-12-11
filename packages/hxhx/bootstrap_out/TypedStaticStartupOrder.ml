@@ -23,9 +23,10 @@ let rec references = fun self (expression : HxExpr.hxexpr) (field : HxExpr.hxexp
         __assign_100
       )
     )
-    | HxExpr.EField (_p0, _p1) -> (
+    | HxExpr.EField (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_104 = Obj.magic (Obj.magic (let __typed_function_105 = field in let __typed_argument_106 = Obj.magic expression in (let __callable_raw_107 = Obj.repr __typed_function_105 in if Obj.is_block __callable_raw_107 && (Obj.tag __callable_raw_107 = Obj.closure_tag || Obj.tag __callable_raw_107 = Obj.infix_tag) then __typed_function_105 else invalid_arg "Cannot call null") __typed_argument_106)) in (
         tempMaybeTypedBackendFieldOccurrence := __assign_104;
         __assign_104
@@ -63,13 +64,15 @@ and visitMethod = fun self (hx_method : TypedBackendFunctionProjection.t) -> ign
   | HxRuntime.Hx_return_void -> ()))
 and visitInitializer = fun self (hx_initializer : TypedBackendFieldInitializerProjection.t) (expression : HxExpr.hxexpr) -> ignore (ignore (try ignore (let _gthis = Obj.magic self in (
   ignore (match expression with
-    | HxExpr.EMacroExpr (_p0, _p1) -> (
+    | HxExpr.EMacroExpr (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       Stdlib.raise (HxRuntime.Hx_return_void)
     )
-    | HxExpr.EMacroType _p0 -> (
+    | HxExpr.EMacroType (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       Stdlib.raise (HxRuntime.Hx_return_void)
     )
     | HxExpr.ELambda (_p0, _p1, _p2) -> (

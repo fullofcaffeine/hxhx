@@ -94,9 +94,12 @@ let definition = fun source convert parseType parseMetadata parentPosition -> le
         )
       )
     )
-    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let token = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_68 = Obj.magic (Obj.repr (let __enum_arg_75 = Obj.magic (HxMacroBinaryOperator.parse (token : string)) in let __enum_arg_76 = let __typed_function_69 = convert in let __typed_argument_70 = Obj.magic left in (let __callable_raw_71 = Obj.repr __typed_function_69 in if Obj.is_block __callable_raw_71 && (Obj.tag __callable_raw_71 = Obj.closure_tag || Obj.tag __callable_raw_71 = Obj.infix_tag) then __typed_function_69 else invalid_arg "Cannot call null") __typed_argument_70 in let __enum_arg_77 = let __typed_function_72 = convert in let __typed_argument_73 = Obj.magic right in (let __callable_raw_74 = Obj.repr __typed_function_72 in if Obj.is_block __callable_raw_74 && (Obj.tag __callable_raw_74 = Obj.closure_tag || Obj.tag __callable_raw_74 = Obj.infix_tag) then __typed_function_72 else invalid_arg "Cannot call null") __typed_argument_73 in Haxe_macro_Expr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_75, __enum_arg_76, __enum_arg_77))) in (
-      tempResult := __assign_68;
-      __assign_68
+    | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let token = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_68 = Obj.magic (Obj.repr (let __enum_arg_75 = Obj.magic (HxMacroBinaryOperator.parse (token : string)) in let __enum_arg_76 = let __typed_function_69 = convert in let __typed_argument_70 = Obj.magic left in (let __callable_raw_71 = Obj.repr __typed_function_69 in if Obj.is_block __callable_raw_71 && (Obj.tag __callable_raw_71 = Obj.closure_tag || Obj.tag __callable_raw_71 = Obj.infix_tag) then __typed_function_69 else invalid_arg "Cannot call null") __typed_argument_70 in let __enum_arg_77 = let __typed_function_72 = convert in let __typed_argument_73 = Obj.magic right in (let __callable_raw_74 = Obj.repr __typed_function_72 in if Obj.is_block __callable_raw_74 && (Obj.tag __callable_raw_74 = Obj.closure_tag || Obj.tag __callable_raw_74 = Obj.infix_tag) then __typed_function_72 else invalid_arg "Cannot call null") __typed_argument_73 in Haxe_macro_Expr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_75, __enum_arg_76, __enum_arg_77))) in (
+        tempResult := __assign_68;
+        __assign_68
+      )
     )
     | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in (
       ignore _p3;
@@ -121,9 +124,12 @@ let definition = fun source convert parseType parseMetadata parentPosition -> le
         __assign_93
       )
     )
-    | HxExpr.ERange (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_98 = Obj.magic (Obj.repr (let __enum_arg_105 = Obj.magic (Haxe_macro_Expr.OpInterval) in let __enum_arg_106 = let __typed_function_99 = convert in let __typed_argument_100 = Obj.magic left in (let __callable_raw_101 = Obj.repr __typed_function_99 in if Obj.is_block __callable_raw_101 && (Obj.tag __callable_raw_101 = Obj.closure_tag || Obj.tag __callable_raw_101 = Obj.infix_tag) then __typed_function_99 else invalid_arg "Cannot call null") __typed_argument_100 in let __enum_arg_107 = let __typed_function_102 = convert in let __typed_argument_103 = Obj.magic right in (let __callable_raw_104 = Obj.repr __typed_function_102 in if Obj.is_block __callable_raw_104 && (Obj.tag __callable_raw_104 = Obj.closure_tag || Obj.tag __callable_raw_104 = Obj.infix_tag) then __typed_function_102 else invalid_arg "Cannot call null") __typed_argument_103 in Haxe_macro_Expr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_105, __enum_arg_106, __enum_arg_107))) in (
-      tempResult := __assign_98;
-      __assign_98
+    | HxExpr.ERange (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+      ignore _p2;
+      let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_98 = Obj.magic (Obj.repr (let __enum_arg_105 = Obj.magic (Haxe_macro_Expr.OpInterval) in let __enum_arg_106 = let __typed_function_99 = convert in let __typed_argument_100 = Obj.magic left in (let __callable_raw_101 = Obj.repr __typed_function_99 in if Obj.is_block __callable_raw_101 && (Obj.tag __callable_raw_101 = Obj.closure_tag || Obj.tag __callable_raw_101 = Obj.infix_tag) then __typed_function_99 else invalid_arg "Cannot call null") __typed_argument_100 in let __enum_arg_107 = let __typed_function_102 = convert in let __typed_argument_103 = Obj.magic right in (let __callable_raw_104 = Obj.repr __typed_function_102 in if Obj.is_block __callable_raw_104 && (Obj.tag __callable_raw_104 = Obj.closure_tag || Obj.tag __callable_raw_104 = Obj.infix_tag) then __typed_function_102 else invalid_arg "Cannot call null") __typed_argument_103 in Haxe_macro_Expr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_105, __enum_arg_106, __enum_arg_107))) in (
+        tempResult := __assign_98;
+        __assign_98
+      )
     )
     | HxExpr.EWhile (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in (
       ignore _p3;

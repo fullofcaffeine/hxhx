@@ -84,36 +84,36 @@ let classBackedCastForExpectedType = fun expr expectedType scope services -> (tr
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -122,27 +122,32 @@ let classBackedCastForExpectedType = fun expr expectedType scope services -> (tr
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 33 then let _g = Obj.magic (match expr with
-      | HxExpr.ECast (__enum_param_55, _) -> __enum_param_55
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 33 then let _g = Obj.magic (match expr with
+      | HxExpr.ECast (__enum_param_55, _, _) -> __enum_param_55
       | _ -> failwith "Unexpected enum parameter") in let _g1 = (match expr with
-      | HxExpr.ECast (_, __enum_param_56) -> __enum_param_56
-      | _ -> failwith "Unexpected enum parameter" : string) in let inner = Obj.magic _g in let typeHint = (_g1 : string) in let lookup = let __typed_function_57 = (Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) in let __typed_argument_58 = scope in (let __callable_raw_59 = Obj.repr __typed_function_57 in if Obj.is_block __callable_raw_59 && (Obj.tag __callable_raw_59 = Obj.closure_tag || Obj.tag __callable_raw_59 = Obj.infix_tag) then __typed_function_57 else invalid_arg "Cannot call null") __typed_argument_58 in let cls = Obj.magic (let __typed_function_60 = (Obj.obj (HxAnon.get services "lookupClassForTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_61 = (typeHint : string) in let __typed_argument_62 = scope in let __typed_argument_63 = lookup in (let __callable_raw_64 = Obj.repr __typed_function_60 in if Obj.is_block __callable_raw_64 && (Obj.tag __callable_raw_64 = Obj.closure_tag || Obj.tag __callable_raw_64 = Obj.infix_tag) then __typed_function_60 else invalid_arg "Cannot call null") __typed_argument_61 __typed_argument_62 __typed_argument_63) in let expectedClass = (let __typed_function_65 = (Obj.obj (HxAnon.get services "classNameFromCppType") : _ -> _) in let __typed_argument_66 = (expectedType : string) in (let __callable_raw_67 = Obj.repr __typed_function_65 in if Obj.is_block __callable_raw_67 && (Obj.tag __callable_raw_67 = Obj.closure_tag || Obj.tag __callable_raw_67 = Obj.infix_tag) then __typed_function_65 else invalid_arg "Cannot call null") __typed_argument_66 : string) in if cls == Obj.magic (HxRuntime.hx_null) || expectedClass == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_68 = let __typed_function_70 = (Obj.obj (HxAnon.get services "renderedClassName") : _ -> _ -> _) in let __typed_argument_71 = Obj.magic cls in let __typed_argument_72 = lookup in (let __callable_raw_73 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_73 && (Obj.tag __callable_raw_73 = Obj.closure_tag || Obj.tag __callable_raw_73 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71 __typed_argument_72 in let __string_eq_right_69 = let __typed_function_77 = (Obj.obj (HxAnon.get services "sanitizeTypePath") : _ -> _) in let __typed_argument_78 = (let __typed_function_74 = (Obj.obj (HxAnon.get services "typeBaseName") : _ -> _) in let __typed_argument_75 = (expectedClass : string) in (let __callable_raw_76 = Obj.repr __typed_function_74 in if Obj.is_block __callable_raw_76 && (Obj.tag __callable_raw_76 = Obj.closure_tag || Obj.tag __callable_raw_76 = Obj.infix_tag) then __typed_function_74 else invalid_arg "Cannot call null") __typed_argument_75 : string) in (let __callable_raw_79 = Obj.repr __typed_function_77 in if Obj.is_block __callable_raw_79 && (Obj.tag __callable_raw_79 = Obj.closure_tag || Obj.tag __callable_raw_79 = Obj.infix_tag) then __typed_function_77 else invalid_arg "Cannot call null") __typed_argument_78 in not (HxString.equals __string_eq_left_68 __string_eq_right_69)) then let __assign_80 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_80;
-      __assign_80
-    ) else let __assign_81 = Obj.magic (classBackedCastExpression (Obj.magic inner) (typeHint : string) scope services : string) in (
-      tempResult := __assign_81;
-      __assign_81
-    ) else let __assign_82 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_82;
-      __assign_82
+      | HxExpr.ECast (_, __enum_param_56, _) -> __enum_param_56
+      | _ -> failwith "Unexpected enum parameter" : string) in (
+      ignore (match expr with
+        | HxExpr.ECast (_, _, __enum_param_57) -> __enum_param_57
+        | _ -> failwith "Unexpected enum parameter");
+      let inner = Obj.magic _g in let typeHint = (_g1 : string) in let lookup = let __typed_function_58 = (Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) in let __typed_argument_59 = scope in (let __callable_raw_60 = Obj.repr __typed_function_58 in if Obj.is_block __callable_raw_60 && (Obj.tag __callable_raw_60 = Obj.closure_tag || Obj.tag __callable_raw_60 = Obj.infix_tag) then __typed_function_58 else invalid_arg "Cannot call null") __typed_argument_59 in let cls = Obj.magic (let __typed_function_61 = (Obj.obj (HxAnon.get services "lookupClassForTypeHint") : _ -> _ -> _ -> _) in let __typed_argument_62 = (typeHint : string) in let __typed_argument_63 = scope in let __typed_argument_64 = lookup in (let __callable_raw_65 = Obj.repr __typed_function_61 in if Obj.is_block __callable_raw_65 && (Obj.tag __callable_raw_65 = Obj.closure_tag || Obj.tag __callable_raw_65 = Obj.infix_tag) then __typed_function_61 else invalid_arg "Cannot call null") __typed_argument_62 __typed_argument_63 __typed_argument_64) in let expectedClass = (let __typed_function_66 = (Obj.obj (HxAnon.get services "classNameFromCppType") : _ -> _) in let __typed_argument_67 = (expectedType : string) in (let __callable_raw_68 = Obj.repr __typed_function_66 in if Obj.is_block __callable_raw_68 && (Obj.tag __callable_raw_68 = Obj.closure_tag || Obj.tag __callable_raw_68 = Obj.infix_tag) then __typed_function_66 else invalid_arg "Cannot call null") __typed_argument_67 : string) in if cls == Obj.magic (HxRuntime.hx_null) || expectedClass == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_69 = let __typed_function_71 = (Obj.obj (HxAnon.get services "renderedClassName") : _ -> _ -> _) in let __typed_argument_72 = Obj.magic cls in let __typed_argument_73 = lookup in (let __callable_raw_74 = Obj.repr __typed_function_71 in if Obj.is_block __callable_raw_74 && (Obj.tag __callable_raw_74 = Obj.closure_tag || Obj.tag __callable_raw_74 = Obj.infix_tag) then __typed_function_71 else invalid_arg "Cannot call null") __typed_argument_72 __typed_argument_73 in let __string_eq_right_70 = let __typed_function_78 = (Obj.obj (HxAnon.get services "sanitizeTypePath") : _ -> _) in let __typed_argument_79 = (let __typed_function_75 = (Obj.obj (HxAnon.get services "typeBaseName") : _ -> _) in let __typed_argument_76 = (expectedClass : string) in (let __callable_raw_77 = Obj.repr __typed_function_75 in if Obj.is_block __callable_raw_77 && (Obj.tag __callable_raw_77 = Obj.closure_tag || Obj.tag __callable_raw_77 = Obj.infix_tag) then __typed_function_75 else invalid_arg "Cannot call null") __typed_argument_76 : string) in (let __callable_raw_80 = Obj.repr __typed_function_78 in if Obj.is_block __callable_raw_80 && (Obj.tag __callable_raw_80 = Obj.closure_tag || Obj.tag __callable_raw_80 = Obj.infix_tag) then __typed_function_78 else invalid_arg "Cannot call null") __typed_argument_79 in not (HxString.equals __string_eq_left_69 __string_eq_right_70)) then let __assign_81 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_81;
+        __assign_81
+      ) else let __assign_82 = Obj.magic (classBackedCastExpression (Obj.magic inner) (typeHint : string) scope services : string) in (
+        tempResult := __assign_82;
+        __assign_82
+      )
+    ) else let __assign_83 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_83;
+      __assign_83
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_83 -> (Obj.obj __ret_83 : string) : string)
+  | HxRuntime.Hx_return __ret_84 -> (Obj.obj __ret_84 : string) : string)
 
 let wrapClassBackedValue = fun (className : string) (underlyingClass : string) (valueExpression : string) -> (try (
-  ignore (if (let __string_receiver_84 = underlyingClass in HxString.length __string_receiver_84) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr valueExpression)) else ());
+  ignore (if (let __string_receiver_85 = underlyingClass in HxString.length __string_receiver_85) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr valueExpression)) else ());
   ((("std::make_shared<" ^ HxString.toStdString className) ^ ">(") ^ HxString.toStdString valueExpression) ^ ")"
 ) with
-  | HxRuntime.Hx_return __ret_85 -> (Obj.obj __ret_85 : string) : string)
+  | HxRuntime.Hx_return __ret_86 -> (Obj.obj __ret_86 : string) : string)

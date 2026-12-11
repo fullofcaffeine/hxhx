@@ -20,25 +20,28 @@ let rec value = fun expression -> let tempResult = ref (HxRuntime.hx_null : Obj.
         __assign_3
       )
     )
-    | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in if (match _g with
-      | HxUnaryOperator.Increment -> 0
-      | HxUnaryOperator.Decrement -> 1
-      | HxUnaryOperator.Negate -> 2
-      | HxUnaryOperator.LogicalNot -> 3
-      | HxUnaryOperator.BitwiseNot -> 4) = 2 then if (match _g1 with
-      | HxUnaryFixity.Prefix -> 0
-      | HxUnaryFixity.Postfix -> 1) = 0 then let inner = Obj.magic _g2 in let number = value (Obj.magic inner) in if number == HxRuntime.hx_null then let __assign_4 = Obj.magic (HxRuntime.hx_null) in (
-      tempResult := __assign_4;
-      __assign_4
-    ) else let __assign_5 = Obj.magic (Obj.repr (-.(let __nullable_float_6 = number in if __nullable_float_6 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_6 then float_of_int (Obj.obj __nullable_float_6) else Obj.obj __nullable_float_6))) in (
-      tempResult := __assign_5;
-      __assign_5
-    ) else let __assign_7 = Obj.magic (HxRuntime.hx_null) in (
-      tempResult := __assign_7;
-      __assign_7
-    ) else let __assign_8 = Obj.magic (HxRuntime.hx_null) in (
-      tempResult := __assign_8;
-      __assign_8
+    | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      if (match _g with
+        | HxUnaryOperator.Increment -> 0
+        | HxUnaryOperator.Decrement -> 1
+        | HxUnaryOperator.Negate -> 2
+        | HxUnaryOperator.LogicalNot -> 3
+        | HxUnaryOperator.BitwiseNot -> 4) = 2 then if (match _g1 with
+        | HxUnaryFixity.Prefix -> 0
+        | HxUnaryFixity.Postfix -> 1) = 0 then let inner = Obj.magic _g2 in let number = value (Obj.magic inner) in if number == HxRuntime.hx_null then let __assign_4 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_4;
+        __assign_4
+      ) else let __assign_5 = Obj.magic (Obj.repr (-.(let __nullable_float_6 = number in if __nullable_float_6 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_6 then float_of_int (Obj.obj __nullable_float_6) else Obj.obj __nullable_float_6))) in (
+        tempResult := __assign_5;
+        __assign_5
+      ) else let __assign_7 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_7;
+        __assign_7
+      ) else let __assign_8 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_8;
+        __assign_8
+      )
     )
     | _ -> let __assign_1 = Obj.magic (HxRuntime.hx_null) in (
       tempResult := __assign_1;

@@ -188,9 +188,10 @@ let selectCall = fun self (expression : HxExpr.hxexpr) (fn : TypedBackendFunctio
                     __assign_77
                   )
                 ))
-                | HxExpr.ECast (_p0, _p1) -> ignore ((
+                | HxExpr.ECast (_p0, _p1, _p2) -> ignore ((
                   ignore _p0;
                   ignore _p1;
+                  ignore _p2;
                   let tempMaybeTypedBackendCastOccurrence = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendCastOccurrence.t) in (
                     ignore (if field != Obj.magic (HxRuntime.hx_null) then let __assign_78 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCast (Obj.magic field) (Obj.magic (!target)))) in (
                       tempMaybeTypedBackendCastOccurrence := __assign_78;

@@ -34,73 +34,76 @@ let isStandardInt64Provider = fun owner -> let tempResult = ref (false : bool) i
         __assign_5
       )
     )
-    | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in if (match _g with
-      | HxExpr.EParenthesized (_, _) -> 0
-      | HxExpr.ESourceTry (_, _, _) -> 1
-      | HxExpr.ESourceFor (_, _, _, _) -> 2
-      | HxExpr.ELoweredControl (_, _, _, _) -> 3
-      | HxExpr.ENull -> 4
-      | HxExpr.EBool (_, _) -> 5
-      | HxExpr.EString (_, _, _) -> 6
-      | HxExpr.EInt (_, _) -> 7
-      | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
-      | HxExpr.EThis -> 10
-      | HxExpr.ESuper -> 11
-      | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
-      | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
-      | HxExpr.ELambda (_, _, _) -> 18
-      | HxExpr.ETryCatchRaw _ -> 19
-      | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
-      | HxExpr.ESourceIf (_, _, _, _) -> 26
-      | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
-      | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-      | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
-      | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-      | HxExpr.EWhile (_, _, _, _, _) -> 40
-      | HxExpr.EBreak _ -> 41
-      | HxExpr.EContinue _ -> 42
-      | HxExpr.EDiscardThen (_, _) -> 43
-      | HxExpr.ESourceGroup (_, _) -> 44
-      | HxExpr.ESourceFunction (_, _, _, _) -> 45
-      | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g2 = (match _g with
-      | HxExpr.EIdent (__enum_param_6, _) -> __enum_param_6
-      | _ -> failwith "Unexpected enum parameter" : string) in (
-      ignore (match _g with
-        | HxExpr.EIdent (_, __enum_param_7) -> __enum_param_7
-        | _ -> failwith "Unexpected enum parameter");
-      if let __string_eq_left_8 = _g2 in let __string_eq_right_9 = "haxe" in HxString.equals __string_eq_left_8 __string_eq_right_9 then if let __string_eq_left_10 = _g1 in let __string_eq_right_11 = "Int64" in HxString.equals __string_eq_left_10 __string_eq_right_11 then let __assign_12 = true in (
-        tempResult := __assign_12;
-        __assign_12
-      ) else let __assign_13 = false in (
-        tempResult := __assign_13;
-        __assign_13
-      ) else let __assign_14 = false in (
-        tempResult := __assign_14;
-        __assign_14
+    | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      if (match _g with
+        | HxExpr.EParenthesized (_, _) -> 0
+        | HxExpr.ESourceTry (_, _, _) -> 1
+        | HxExpr.ESourceFor (_, _, _, _) -> 2
+        | HxExpr.ELoweredControl (_, _, _, _) -> 3
+        | HxExpr.ENull -> 4
+        | HxExpr.EBool (_, _) -> 5
+        | HxExpr.EString (_, _, _) -> 6
+        | HxExpr.EInt (_, _) -> 7
+        | HxExpr.EFloat (_, _) -> 8
+        | HxExpr.EEnumValue (_, _) -> 9
+        | HxExpr.EThis -> 10
+        | HxExpr.ESuper -> 11
+        | HxExpr.EIdent (_, _) -> 12
+        | HxExpr.EField (_, _, _) -> 13
+        | HxExpr.ENullSafeField (_, _, _) -> 14
+        | HxExpr.ECall (_, _, _) -> 15
+        | HxExpr.EMacroExpr (_, _, _) -> 16
+        | HxExpr.EMacroType (_, _) -> 17
+        | HxExpr.ELambda (_, _, _) -> 18
+        | HxExpr.ETryCatchRaw _ -> 19
+        | HxExpr.ESwitchRaw _ -> 20
+        | HxExpr.ESwitch (_, _, _, _, _) -> 21
+        | HxExpr.ENew (_, _, _) -> 22
+        | HxExpr.EUnop (_, _, _, _) -> 23
+        | HxExpr.EBinop (_, _, _, _) -> 24
+        | HxExpr.ETernary (_, _, _, _) -> 25
+        | HxExpr.ESourceIf (_, _, _, _) -> 26
+        | HxExpr.EThrow (_, _) -> 27
+        | HxExpr.EAnon (_, _, _) -> 28
+        | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+        | HxExpr.EArrayDecl (_, _) -> 30
+        | HxExpr.EArrayAccess (_, _, _) -> 31
+        | HxExpr.ERange (_, _, _) -> 32
+        | HxExpr.ECast (_, _, _) -> 33
+        | HxExpr.ECheckType (_, _, _) -> 34
+        | HxExpr.EUntyped (_, _) -> 35
+        | HxExpr.EUnsupported _ -> 36
+        | HxExpr.EReturn (_, _) -> 37
+        | HxExpr.EVars (_, _) -> 38
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EWhile (_, _, _, _, _) -> 40
+        | HxExpr.EBreak _ -> 41
+        | HxExpr.EContinue _ -> 42
+        | HxExpr.EDiscardThen (_, _) -> 43
+        | HxExpr.ESourceGroup (_, _) -> 44
+        | HxExpr.ESourceFunction (_, _, _, _) -> 45
+        | HxExpr.EPrivateAccess (_, _) -> 46
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then let _g3 = (match _g with
+        | HxExpr.EIdent (__enum_param_6, _) -> __enum_param_6
+        | _ -> failwith "Unexpected enum parameter" : string) in (
+        ignore (match _g with
+          | HxExpr.EIdent (_, __enum_param_7) -> __enum_param_7
+          | _ -> failwith "Unexpected enum parameter");
+        if let __string_eq_left_8 = _g3 in let __string_eq_right_9 = "haxe" in HxString.equals __string_eq_left_8 __string_eq_right_9 then if let __string_eq_left_10 = _g1 in let __string_eq_right_11 = "Int64" in HxString.equals __string_eq_left_10 __string_eq_right_11 then let __assign_12 = true in (
+          tempResult := __assign_12;
+          __assign_12
+        ) else let __assign_13 = false in (
+          tempResult := __assign_13;
+          __assign_13
+        ) else let __assign_14 = false in (
+          tempResult := __assign_14;
+          __assign_14
+        )
+      ) else let __assign_15 = false in (
+        tempResult := __assign_15;
+        __assign_15
       )
-    ) else let __assign_15 = false in (
-      tempResult := __assign_15;
-      __assign_15
     )
     | _ -> let __assign_1 = false in (
       tempResult := __assign_1;

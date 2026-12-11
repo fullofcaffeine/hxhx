@@ -73,14 +73,17 @@ let rec statements = fun entries -> let result = Obj.magic (HxArray.create ()) i
           )
         )) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml initializer requires an executable adapter for this shared control instruction") ["Dynamic"])
         | _ -> HxType.hx_throw_typed_rtti (Obj.repr "OCaml initializer requires an executable adapter for this shared control instruction") ["Dynamic"])
-      | HxExpr.EVars _p0 -> ignore (let _g2 = Obj.magic _p0 in let declarations = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_113 = declarations in let __array_read_index_114 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_113) __array_read_index_114)))) in (
-        ignore (let __old_115 = !_g3 in let __new_116 = HxInt.add __old_115 1 in (
-          ignore (_g3 := __new_116);
-          __new_116
-        ));
-        ignore (if HxExprVarDecl.getIsStatic (Obj.magic declaration) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml initializer local requires shared static storage lowering") ["Dynamic"] else ());
-        let __array_receiver_117 = Obj.magic result in let __array_arg_0_118 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (let __enum_arg_120 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __enum_arg_121 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in let __enum_arg_122 = HxExprVarDecl.getInitializer (Obj.magic declaration) in let __enum_arg_123 = Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)) in let __enum_arg_124 = Obj.magic (let __represented_array_119 = HxArray.create () in __represented_array_119) in HxStmt.SVar (Stdlib.Sys.opaque_identity __enum_arg_120, __enum_arg_121, __enum_arg_122, __enum_arg_123, __enum_arg_124))))) in HxArray.push __array_receiver_117 __array_arg_0_118
-      )) done)
+      | HxExpr.EVars (_p0, _p1) -> ignore (let _g2 = Obj.magic _p0 in (
+        ignore _p1;
+        let declarations = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_113 = declarations in let __array_read_index_114 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_113) __array_read_index_114)))) in (
+          ignore (let __old_115 = !_g3 in let __new_116 = HxInt.add __old_115 1 in (
+            ignore (_g3 := __new_116);
+            __new_116
+          ));
+          ignore (if HxExprVarDecl.getIsStatic (Obj.magic declaration) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml initializer local requires shared static storage lowering") ["Dynamic"] else ());
+          let __array_receiver_117 = Obj.magic result in let __array_arg_0_118 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (let __enum_arg_120 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __enum_arg_121 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in let __enum_arg_122 = HxExprVarDecl.getInitializer (Obj.magic declaration) in let __enum_arg_123 = Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)) in let __enum_arg_124 = Obj.magic (let __represented_array_119 = HxArray.create () in __represented_array_119) in HxStmt.SVar (Stdlib.Sys.opaque_identity __enum_arg_120, __enum_arg_121, __enum_arg_122, __enum_arg_123, __enum_arg_124))))) in HxArray.push __array_receiver_117 __array_arg_0_118
+        )) done
+      ))
       | _ -> ignore (let __array_receiver_25 = Obj.magic result in let __array_arg_0_26 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (let __enum_arg_27 = Obj.magic entry in let __enum_arg_28 = Obj.magic (HxPos.unknown ()) in HxStmt.SExpr (Stdlib.Sys.opaque_identity __enum_arg_27, __enum_arg_28))))) in HxArray.push __array_receiver_25 __array_arg_0_26)
   )) done);
   result
@@ -100,36 +103,36 @@ let plan = fun projection expression -> (
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -138,7 +141,7 @@ let plan = fun projection expression -> (
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g = Obj.magic (match expression with
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 3 then let _g = Obj.magic (match expression with
       | HxExpr.ELoweredControl (__enum_param_3, _, _, _) -> __enum_param_3
       | _ -> failwith "Unexpected enum parameter") in let _g1 = (match expression with
       | HxExpr.ELoweredControl (_, __enum_param_4, _, _) -> __enum_param_4

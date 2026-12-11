@@ -20,18 +20,18 @@ let rec hasEnumMatch = fun hx_type index visited -> (try (
     let name = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let nominal = Obj.magic (TyperIndex.getByFullName (Obj.magic index) (name : string)) in (
       ignore (if nominal != Obj.magic (HxRuntime.hx_null) && (Obj.magic nominal : TyNominalInfo.t).getIsEnum (Obj.magic nominal) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
       let abstractInfo = Obj.magic (TyperIndex.getAbstractByFullName (Obj.magic index) (name : string)) in (
-        ignore (if abstractInfo == Obj.magic (HxRuntime.hx_null) || not ((Obj.magic abstractInfo : TyAbstractInfo.t).isForwarding (Obj.magic abstractInfo) ()) || (Obj.magic abstractInfo : TyAbstractInfo.t).isCoreType (Obj.magic abstractInfo) () || (let __array_receiver_13 = Obj.magic visited in let __array_arg_0_14 = (name : string) in HxArray.indexOf_default __array_receiver_13 __array_arg_0_14) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+        ignore (if abstractInfo == Obj.magic (HxRuntime.hx_null) || not ((Obj.magic abstractInfo : TyAbstractInfo.t).isForwarding (Obj.magic abstractInfo) ()) || (Obj.magic abstractInfo : TyAbstractInfo.t).isCoreType (Obj.magic abstractInfo) () || (let __array_receiver_14 = Obj.magic visited in let __array_arg_0_15 = (name : string) in HxArray.indexOf_default __array_receiver_14 __array_arg_0_15) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
         ignore (if (Obj.magic abstractInfo : TyNominalInfo.t).instanceMethod (Obj.magic abstractInfo) ("match" : string) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
         ignore (if HxArray.length ((Obj.magic abstractInfo : TyAbstractInfo.t).getTypeParameterIds (Obj.magic abstractInfo) ()) <> HxArray.length (TyType.getTypeArguments (Obj.magic value) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-        let underlying = Obj.magic (TyTypeSubstitution.apply (Obj.magic ((Obj.magic abstractInfo : TyAbstractInfo.t).getUnderlyingType (Obj.magic abstractInfo) ())) (Obj.magic (TyTypeSubstitution.bind (Obj.magic ((Obj.magic abstractInfo : TyAbstractInfo.t).getTypeParameterIds (Obj.magic abstractInfo) ())) (Obj.magic (TyType.getTypeArguments (Obj.magic value) ())) (name : string)))) in hasEnumMatch (Obj.magic underlying) (Obj.magic index) (Obj.magic (let __array_receiver_15 = Obj.magic visited in let __array_arg_0_16 = Obj.magic (let __represented_array_17 = HxArray.create () in let __represented_array_element_0_18 = name in (
-          ignore (HxArray.push __represented_array_17 __represented_array_element_0_18);
-          __represented_array_17
-        )) in HxArray.concat __array_receiver_15 __array_arg_0_16))
+        let underlying = Obj.magic (TyTypeSubstitution.apply (Obj.magic ((Obj.magic abstractInfo : TyAbstractInfo.t).getUnderlyingType (Obj.magic abstractInfo) ())) (Obj.magic (TyTypeSubstitution.bind (Obj.magic ((Obj.magic abstractInfo : TyAbstractInfo.t).getTypeParameterIds (Obj.magic abstractInfo) ())) (Obj.magic (TyType.getTypeArguments (Obj.magic value) ())) (name : string)))) in hasEnumMatch (Obj.magic underlying) (Obj.magic index) (Obj.magic (let __array_receiver_16 = Obj.magic visited in let __array_arg_0_17 = Obj.magic (let __represented_array_18 = HxArray.create () in let __represented_array_element_0_19 = name in (
+          ignore (HxArray.push __represented_array_18 __represented_array_element_0_19);
+          __represented_array_18
+        )) in HxArray.concat __array_receiver_16 __array_arg_0_17))
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : bool) : bool)
+  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : bool) : bool)
 
 let switchFor = fun subject argument subjectType context position -> (try Obj.repr (let pattern = HxMatchPattern.fromExpr (Obj.magic argument) in (
   ignore (if pattern == Obj.magic (HxRuntime.hx_null) || not (hasEnumMatch (Obj.magic subjectType) (Obj.magic (TyperContext.getIndex (Obj.magic context) ())) (Obj.magic (let __represented_array_1 = HxArray.create () in __represented_array_1))) then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
@@ -44,6 +44,6 @@ let switchFor = fun subject argument subjectType context position -> (try Obj.re
     ignore (HxArray.push __arr_3 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_4 = true in let __enum_arg_5 = Obj.magic (HxRuntime.hx_null) in HxExpr.EBool (Stdlib.Sys.opaque_identity __enum_arg_4, __enum_arg_5)))))));
     ignore (HxArray.push __arr_3 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_6 = false in let __enum_arg_7 = Obj.magic (HxRuntime.hx_null) in HxExpr.EBool (Stdlib.Sys.opaque_identity __enum_arg_6, __enum_arg_7)))))));
     __arr_3
-  )) in let __enum_arg_11 = HxRuntime.hx_null in HxExpr.ESwitch (Stdlib.Sys.opaque_identity __enum_arg_8, __enum_arg_9, __enum_arg_10, __enum_arg_11)
+  )) in let __enum_arg_11 = HxRuntime.hx_null in let __enum_arg_12 = Obj.magic (HxRuntime.hx_null) in HxExpr.ESwitch (Stdlib.Sys.opaque_identity __enum_arg_8, __enum_arg_9, __enum_arg_10, __enum_arg_11, __enum_arg_12)
 )) with
-  | HxRuntime.Hx_return __ret_12 -> (__ret_12 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_13 -> (__ret_13 : Obj.t) : Obj.t)

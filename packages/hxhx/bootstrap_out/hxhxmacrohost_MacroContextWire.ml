@@ -284,10 +284,51 @@ let requestDefineType = fun definition moduleDependency -> let writer = Obj.magi
   Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_toString (Obj.magic writer) ()
 )
 
-let openRequest = fun payload -> let reader = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_create ("hxhx-macro-context.v1" : string) (payload : string) ("C" : string) in let name = (let __call_receiver_47 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string __call_receiver_47 () : string) in let __anon_48 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_48 "name" (Obj.repr name));
-  ignore (HxAnon.set __anon_48 "reader" (Obj.repr reader));
-  __anon_48
+let requestTypeMetaAdd = fun handle name params pos -> let writer = Obj.magic (request ("type.metaAdd" : string)) in (
+  ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_int (Obj.magic writer) handle);
+  let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if name == HxString.hx_null_string then let __assign_47 = ("" : string) in (
+      tempString := __assign_47;
+      __assign_47
+    ) else let __assign_48 = (name : string) in (
+      tempString := __assign_48;
+      __assign_48
+    ));
+    ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_string (Obj.magic writer) (!tempString : string));
+    let tempArray = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
+      ignore (if params == Obj.magic (HxRuntime.hx_null) then let __assign_49 = Obj.magic (let __arr_50 = HxArray.create () in __arr_50) in (
+        tempArray := __assign_49;
+        __assign_49
+      ) else let __assign_51 = Obj.magic params in (
+        tempArray := __assign_51;
+        __assign_51
+      ));
+      ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_exprs (Obj.magic writer) (Obj.magic (!tempArray)));
+      ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_position (Obj.magic writer) pos);
+      Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_toString (Obj.magic writer) ()
+    )
+  )
+)
+
+let requestTypeMetaRemove = fun (handle : int) (name : string) -> (let writer = Obj.magic (request ("type.metaRemove" : string)) in (
+  ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_int (Obj.magic writer) handle);
+  let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if name == HxString.hx_null_string then let __assign_52 = ("" : string) in (
+      tempString := __assign_52;
+      __assign_52
+    ) else let __assign_53 = (name : string) in (
+      tempString := __assign_53;
+      __assign_53
+    ));
+    ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_string (Obj.magic writer) (!tempString : string));
+    Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_toString (Obj.magic writer) ()
+  )
+) : string)
+
+let openRequest = fun payload -> let reader = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_create ("hxhx-macro-context.v1" : string) (payload : string) ("C" : string) in let name = (let __call_receiver_54 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string __call_receiver_54 () : string) in let __anon_55 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_55 "name" (Obj.repr name));
+  ignore (HxAnon.set __anon_55 "reader" (Obj.repr reader));
+  __anon_55
 )
 
 let respondUnit = fun () -> (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_toString (Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_create ("hxhx-macro-context.v1" : string) ("R" : string))) () : string)
@@ -298,12 +339,12 @@ let respondAbsent = fun () -> (let writer = Obj.magic (Hxhxmacrohost_MacroSyntax
 ) : string)
 
 let respondImportExprs = fun imports -> let writer = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_create ("hxhx-macro-context.v1" : string) ("R" : string)) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-  ignore (if imports == Obj.magic (HxRuntime.hx_null) then let __assign_49 = Obj.magic (let __arr_50 = HxArray.create () in __arr_50) in (
-    tempArray := __assign_49;
-    __assign_49
-  ) else let __assign_51 = Obj.magic imports in (
-    tempArray := __assign_51;
-    __assign_51
+  ignore (if imports == Obj.magic (HxRuntime.hx_null) then let __assign_56 = Obj.magic (let __arr_57 = HxArray.create () in __arr_57) in (
+    tempArray := __assign_56;
+    __assign_56
+  ) else let __assign_58 = Obj.magic imports in (
+    tempArray := __assign_58;
+    __assign_58
   ));
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_importExprs (Obj.magic writer) (Obj.magic (!tempArray)));
   Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_toString (Obj.magic writer) ()
@@ -335,36 +376,36 @@ let respondInt = fun (value__local : int) -> (let writer = Obj.magic (Hxhxmacroh
 ) : string)
 
 let writeMessages = fun writer messages -> ignore (let tempArray = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-  ignore (if messages == Obj.magic (HxRuntime.hx_null) then let __assign_52 = Obj.magic (let __arr_53 = HxArray.create () in __arr_53) in (
-    tempArray := __assign_52;
-    __assign_52
-  ) else let __assign_54 = Obj.magic messages in (
-    tempArray := __assign_54;
-    __assign_54
+  ignore (if messages == Obj.magic (HxRuntime.hx_null) then let __assign_59 = Obj.magic (let __arr_60 = HxArray.create () in __arr_60) in (
+    tempArray := __assign_59;
+    __assign_59
+  ) else let __assign_61 = Obj.magic messages in (
+    tempArray := __assign_61;
+    __assign_61
   ));
   let list = Obj.magic (!tempArray) in (
     ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_count (Obj.magic writer) (HxArray.length list));
-    let _g = ref 0 in while !_g < HxArray.length list do ignore (let entry = let __array_read_receiver_55 = list in let __array_read_index_56 = !_g in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56 in (
-      ignore (let __old_57 = !_g in let __new_58 = HxInt.add __old_57 1 in (
-        ignore (_g := __new_58);
-        __new_58
+    let _g = ref 0 in while !_g < HxArray.length list do ignore (let entry = let __array_read_receiver_62 = list in let __array_read_index_63 = !_g in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63 in (
+      ignore (let __old_64 = !_g in let __new_65 = HxInt.add __old_64 1 in (
+        ignore (_g := __new_65);
+        __new_65
       ));
       let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if Obj.obj (HxAnon.get entry "kind") == HxString.hx_null_string then let __assign_59 = ("" : string) in (
-          tempString := __assign_59;
-          __assign_59
-        ) else let __assign_60 = (Obj.obj (HxAnon.get entry "kind") : string) in (
-          tempString := __assign_60;
-          __assign_60
+        ignore (if Obj.obj (HxAnon.get entry "kind") == HxString.hx_null_string then let __assign_66 = ("" : string) in (
+          tempString := __assign_66;
+          __assign_66
+        ) else let __assign_67 = (Obj.obj (HxAnon.get entry "kind") : string) in (
+          tempString := __assign_67;
+          __assign_67
         ));
         ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_string (Obj.magic writer) (!tempString : string));
         let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if Obj.obj (HxAnon.get entry "msg") == HxString.hx_null_string then let __assign_61 = ("" : string) in (
-            tempString1 := __assign_61;
-            __assign_61
-          ) else let __assign_62 = (Obj.obj (HxAnon.get entry "msg") : string) in (
-            tempString1 := __assign_62;
-            __assign_62
+          ignore (if Obj.obj (HxAnon.get entry "msg") == HxString.hx_null_string then let __assign_68 = ("" : string) in (
+            tempString1 := __assign_68;
+            __assign_68
+          ) else let __assign_69 = (Obj.obj (HxAnon.get entry "msg") : string) in (
+            tempString1 := __assign_69;
+            __assign_69
           ));
           ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_string (Obj.magic writer) (!tempString1 : string));
           Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_position (Obj.magic writer) (Obj.obj (HxAnon.get entry "pos"))
@@ -386,16 +427,16 @@ let respondMessages = fun messages -> let writer = Obj.magic (Hxhxmacrohost_Macr
 
 let readMessagesFrom = fun reader -> let total = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_count (Obj.magic reader) () in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = total in (
   ignore (while !_g < _g1 do ignore ((
-    ignore (let __old_63 = !_g in let __new_64 = HxInt.add __old_63 1 in (
-      ignore (_g := __new_64);
-      __old_63
+    ignore (let __old_70 = !_g in let __new_71 = HxInt.add __old_70 1 in (
+      ignore (_g := __new_71);
+      __old_70
     ));
-    let kind = (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string (Obj.magic reader) () : string) in let msg = (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string (Obj.magic reader) () : string) in let pos = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_position (Obj.magic reader) () in let __array_receiver_65 = Obj.magic out in let __array_arg_0_66 = let __anon_67 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_67 "kind" (Obj.repr kind));
-      ignore (HxAnon.set __anon_67 "msg" (Obj.repr msg));
-      ignore (HxAnon.set __anon_67 "pos" pos);
-      __anon_67
-    ) in HxArray.push __array_receiver_65 __array_arg_0_66
+    let kind = (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string (Obj.magic reader) () : string) in let msg = (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string (Obj.magic reader) () : string) in let pos = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_position (Obj.magic reader) () in let __array_receiver_72 = Obj.magic out in let __array_arg_0_73 = let __anon_74 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_74 "kind" (Obj.repr kind));
+      ignore (HxAnon.set __anon_74 "msg" (Obj.repr msg));
+      ignore (HxAnon.set __anon_74 "pos" pos);
+      __anon_74
+    ) in HxArray.push __array_receiver_72 __array_arg_0_73
   )) done);
   out
 )
@@ -416,12 +457,12 @@ let response = fun () -> Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_cre
 let respondError = fun kind message position -> let writer = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_create ("hxhx-macro-context.v1" : string) ("E" : string)) in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_string (Obj.magic writer) (kind : string));
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if message == HxString.hx_null_string then let __assign_68 = ("" : string) in (
-      tempString := __assign_68;
-      __assign_68
-    ) else let __assign_69 = (message : string) in (
-      tempString := __assign_69;
-      __assign_69
+    ignore (if message == HxString.hx_null_string then let __assign_75 = ("" : string) in (
+      tempString := __assign_75;
+      __assign_75
+    ) else let __assign_76 = (message : string) in (
+      tempString := __assign_76;
+      __assign_76
     ));
     ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_string (Obj.magic writer) (!tempString : string));
     ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirewriter_optionalPosition (Obj.magic writer) position);
@@ -430,66 +471,66 @@ let respondError = fun kind message position -> let writer = Obj.magic (Hxhxmacr
 )
 
 let failureOf = fun payload -> (try (
-  ignore (if payload == HxString.hx_null_string || (let __string_receiver_87 = payload in HxString.length __string_receiver_87) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "macro context: the compiler installed no macro context service for this call") ["Dynamic"] else ());
-  ignore (if not (let __call_arg_0_88 = payload in let __call_arg_1_89 = "hxhx-macro-context.v1" ^ "\nE" in StringTools.startsWith __call_arg_0_88 __call_arg_1_89) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroContextFailure.create false ("" : string) ("" : string) (HxRuntime.hx_null)))) else ());
-  let reader = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_create ("hxhx-macro-context.v1" : string) (payload : string) ("E" : string) in let kind = (let __call_receiver_90 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string __call_receiver_90 () : string) in let message = (let __call_receiver_91 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string __call_receiver_91 () : string) in let position = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalPosition (Obj.magic reader) () in (
-    ignore (let __call_receiver_92 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish __call_receiver_92 ());
+  ignore (if payload == HxString.hx_null_string || (let __string_receiver_94 = payload in HxString.length __string_receiver_94) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "macro context: the compiler installed no macro context service for this call") ["Dynamic"] else ());
+  ignore (if not (let __call_arg_0_95 = payload in let __call_arg_1_96 = "hxhx-macro-context.v1" ^ "\nE" in StringTools.startsWith __call_arg_0_95 __call_arg_1_96) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroContextFailure.create false ("" : string) ("" : string) (HxRuntime.hx_null)))) else ());
+  let reader = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_create ("hxhx-macro-context.v1" : string) (payload : string) ("E" : string) in let kind = (let __call_receiver_97 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string __call_receiver_97 () : string) in let message = (let __call_receiver_98 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_string __call_receiver_98 () : string) in let position = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalPosition (Obj.magic reader) () in (
+    ignore (let __call_receiver_99 = reader in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish __call_receiver_99 ());
     Hxhxmacrohost_MacroContextFailure.create true (kind : string) (message : string) position
   )
 ) with
-  | HxRuntime.Hx_return __ret_93 -> (Obj.obj __ret_93 : Hxhxmacrohost_MacroContextFailure.t) : Hxhxmacrohost_MacroContextFailure.t)
+  | HxRuntime.Hx_return __ret_100 -> (Obj.obj __ret_100 : Hxhxmacrohost_MacroContextFailure.t) : Hxhxmacrohost_MacroContextFailure.t)
 
 let value = fun (payload : string) -> (let failure = Obj.magic (failureOf (payload : string)) in (
   ignore (if (Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).failed then (
-    ignore (if (let __string_eq_left_81 = (Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).kind in let __string_eq_right_82 = "error" in HxString.equals __string_eq_left_81 __string_eq_right_82) && (Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).position != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhxmacrohost_MacroContextAbort.create ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).message : string) ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).position))) ["Dynamic"] else ());
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_83 = "macro context: " in let __string_part_84 = HxString.toStdString ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).kind) in let __string_part_85 = ": " in let __string_part_86 = HxString.toStdString ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).message) in ((__string_part_83 ^ __string_part_84) ^ __string_part_85) ^ __string_part_86)) ["Dynamic"]
+    ignore (if (let __string_eq_left_88 = (Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).kind in let __string_eq_right_89 = "error" in HxString.equals __string_eq_left_88 __string_eq_right_89) && (Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).position != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (Hxhxmacrohost_MacroContextAbort.create ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).message : string) ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).position))) ["Dynamic"] else ());
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_90 = "macro context: " in let __string_part_91 = HxString.toStdString ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).kind) in let __string_part_92 = ": " in let __string_part_93 = HxString.toStdString ((Obj.magic failure : Hxhxmacrohost_MacroContextFailure.t).message) in ((__string_part_90 ^ __string_part_91) ^ __string_part_92) ^ __string_part_93)) ["Dynamic"]
   ) else ());
   Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_create ("hxhx-macro-context.v1" : string) (payload : string) ("R" : string)
 ) : Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_t)
 
-let readUnit = fun (payload : string) -> ignore (let __call_receiver_70 = let __call_arg_0_71 = payload in value __call_arg_0_71 in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish __call_receiver_70 ())
+let readUnit = fun (payload : string) -> ignore (let __call_receiver_77 = let __call_arg_0_78 = payload in value __call_arg_0_78 in Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish __call_receiver_77 ())
 
-let readPosition = fun payload -> let reader = Obj.magic (let __call_arg_0_72 = payload in value __call_arg_0_72) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_position (Obj.magic reader) () in (
+let readPosition = fun payload -> let reader = Obj.magic (let __call_arg_0_79 = payload in value __call_arg_0_79) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_position (Obj.magic reader) () in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 )
 
-let readBool = fun (payload : string) -> (let reader = Obj.magic (let __call_arg_0_73 = payload in value __call_arg_0_73) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_bool (Obj.magic reader) () in (
+let readBool = fun (payload : string) -> (let reader = Obj.magic (let __call_arg_0_80 = payload in value __call_arg_0_80) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_bool (Obj.magic reader) () in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 ) : bool)
 
-let readInt = fun (payload : string) -> (let reader = Obj.magic (let __call_arg_0_74 = payload in value __call_arg_0_74) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_int (Obj.magic reader) () in (
+let readInt = fun (payload : string) -> (let reader = Obj.magic (let __call_arg_0_81 = payload in value __call_arg_0_81) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_int (Obj.magic reader) () in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 ) : int)
 
-let readMessages = fun payload -> let reader = Obj.magic (let __call_arg_0_75 = payload in value __call_arg_0_75) in let result = Obj.magic (readMessagesFrom (Obj.magic reader)) in (
+let readMessages = fun payload -> let reader = Obj.magic (let __call_arg_0_82 = payload in value __call_arg_0_82) in let result = Obj.magic (readMessagesFrom (Obj.magic reader)) in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 )
 
-let readOptionalString = fun (payload : string) -> (let reader = Obj.magic (let __call_arg_0_76 = payload in value __call_arg_0_76) in let result = (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalString (Obj.magic reader) () : string) in (
+let readOptionalString = fun (payload : string) -> (let reader = Obj.magic (let __call_arg_0_83 = payload in value __call_arg_0_83) in let result = (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalString (Obj.magic reader) () : string) in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 ) : string)
 
-let readExpr = fun payload -> let reader = Obj.magic (let __call_arg_0_77 = payload in value __call_arg_0_77) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_expr (Obj.magic reader) () in (
+let readExpr = fun payload -> let reader = Obj.magic (let __call_arg_0_84 = payload in value __call_arg_0_84) in let result = Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_expr (Obj.magic reader) () in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 )
 
-let readImportExprs = fun payload -> let reader = Obj.magic (let __call_arg_0_78 = payload in value __call_arg_0_78) in let result = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_importExprs (Obj.magic reader) ()) in (
+let readImportExprs = fun payload -> let reader = Obj.magic (let __call_arg_0_85 = payload in value __call_arg_0_85) in let result = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_importExprs (Obj.magic reader) ()) in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 )
 
-let readOptionalExprs = fun payload -> let reader = Obj.magic (let __call_arg_0_79 = payload in value __call_arg_0_79) in let result = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalExprs (Obj.magic reader) ()) in (
+let readOptionalExprs = fun payload -> let reader = Obj.magic (let __call_arg_0_86 = payload in value __call_arg_0_86) in let result = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalExprs (Obj.magic reader) ()) in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 )
 
-let readOptionalFields = fun payload -> let reader = Obj.magic (let __call_arg_0_80 = payload in value __call_arg_0_80) in let result = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalFields (Obj.magic reader) ()) in (
+let readOptionalFields = fun payload -> let reader = Obj.magic (let __call_arg_0_87 = payload in value __call_arg_0_87) in let result = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_optionalFields (Obj.magic reader) ()) in (
   ignore (Hxhxmacrohost_MacroSyntaxWire.macrosyntaxwirereader_finish (Obj.magic reader) ());
   result
 )

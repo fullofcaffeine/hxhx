@@ -55,12 +55,15 @@ let rec typePath = fun value -> let tempResult = ref (Obj.magic (HxRuntime.hx_nu
         __assign_57
       )
     )
-    | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let parent = Obj.magic _g in let name = (_g1 : string) in let prefix = (typePath (Obj.magic parent) : string) in if prefix == Obj.magic (HxRuntime.hx_null) then let __assign_58 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_58;
-      __assign_58
-    ) else let __assign_59 = Obj.magic ((HxString.toStdString prefix ^ ".") ^ HxString.toStdString name : string) in (
-      tempResult := __assign_59;
-      __assign_59
+    | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let parent = Obj.magic _g in let name = (_g1 : string) in let prefix = (typePath (Obj.magic parent) : string) in if prefix == Obj.magic (HxRuntime.hx_null) then let __assign_58 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_58;
+        __assign_58
+      ) else let __assign_59 = Obj.magic ((HxString.toStdString prefix ^ ".") ^ HxString.toStdString name : string) in (
+        tempResult := __assign_59;
+        __assign_59
+      )
     )
     | _ -> let __assign_55 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
       tempResult := __assign_55;
@@ -125,23 +128,26 @@ let rec select = fun callee context scope -> let tempArray = ref (Obj.magic (HxR
           )
         )
       )
-      | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let name = (_g1 : string) in let path = (typePath (Obj.magic receiver) : string) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-        ignore (if path == Obj.magic (HxRuntime.hx_null) then let __assign_15 = Obj.magic (let __represented_array_16 = HxArray.create () in __represented_array_16) in (
-          tempArray1 := __assign_15;
-          __assign_15
-        ) else let __assign_17 = Obj.magic (let __string_receiver_18 = path in let __string_argument_0_19 = "." in HxString.split __string_receiver_18 __string_argument_0_19) in (
-          tempArray1 := __assign_17;
-          __assign_17
-        ));
-        let segments = Obj.magic (!tempArray1) in if path == Obj.magic (HxRuntime.hx_null) || valueRoot (let __array_read_receiver_20 = segments in let __array_read_index_21 = 0 in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21 : string) (Obj.magic context) scope (Obj.magic names) || not (let __call_arg_0_22 = let __array_read_receiver_23 = segments in let __array_read_index_24 = HxInt.sub (HxArray.length segments) 1 in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24 in TyperStage.isUpperStartName __call_arg_0_22) then let __assign_25 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-          tempResult := __assign_25;
-          __assign_25
-        ) else let owner = Obj.magic (TyperContext.resolveType (Obj.magic context) (path : string)) in if owner == Obj.magic (HxRuntime.hx_null) || (Obj.magic owner : TyNominalInfo.t).fieldInfo (Obj.magic owner) (name : string) != Obj.magic (HxRuntime.hx_null) then let __assign_26 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-          tempResult := __assign_26;
-          __assign_26
-        ) else let current = Obj.magic (TyperContext.currentClass (Obj.magic context) ()) in let ownClass = current != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_27 = (Obj.magic current : TyNominalInfo.t).getFullName (Obj.magic current) () in let __string_eq_right_28 = (Obj.magic owner : TyNominalInfo.t).getFullName (Obj.magic owner) () in HxString.equals __string_eq_left_27 __string_eq_right_28) in let __assign_29 = Obj.magic (Obj.magic (declaration (Obj.magic owner) (Obj.magic ((Obj.magic owner : TyNominalInfo.t).staticMethodCandidates (Obj.magic owner) (name : string))) ownClass)) in (
-          tempResult := __assign_29;
-          __assign_29
+      | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+        ignore _p2;
+        let receiver = Obj.magic _g in let name = (_g1 : string) in let path = (typePath (Obj.magic receiver) : string) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+          ignore (if path == Obj.magic (HxRuntime.hx_null) then let __assign_15 = Obj.magic (let __represented_array_16 = HxArray.create () in __represented_array_16) in (
+            tempArray1 := __assign_15;
+            __assign_15
+          ) else let __assign_17 = Obj.magic (let __string_receiver_18 = path in let __string_argument_0_19 = "." in HxString.split __string_receiver_18 __string_argument_0_19) in (
+            tempArray1 := __assign_17;
+            __assign_17
+          ));
+          let segments = Obj.magic (!tempArray1) in if path == Obj.magic (HxRuntime.hx_null) || valueRoot (let __array_read_receiver_20 = segments in let __array_read_index_21 = 0 in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21 : string) (Obj.magic context) scope (Obj.magic names) || not (let __call_arg_0_22 = let __array_read_receiver_23 = segments in let __array_read_index_24 = HxInt.sub (HxArray.length segments) 1 in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24 in TyperStage.isUpperStartName __call_arg_0_22) then let __assign_25 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+            tempResult := __assign_25;
+            __assign_25
+          ) else let owner = Obj.magic (TyperContext.resolveType (Obj.magic context) (path : string)) in if owner == Obj.magic (HxRuntime.hx_null) || (Obj.magic owner : TyNominalInfo.t).fieldInfo (Obj.magic owner) (name : string) != Obj.magic (HxRuntime.hx_null) then let __assign_26 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+            tempResult := __assign_26;
+            __assign_26
+          ) else let current = Obj.magic (TyperContext.currentClass (Obj.magic context) ()) in let ownClass = current != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_27 = (Obj.magic current : TyNominalInfo.t).getFullName (Obj.magic current) () in let __string_eq_right_28 = (Obj.magic owner : TyNominalInfo.t).getFullName (Obj.magic owner) () in HxString.equals __string_eq_left_27 __string_eq_right_28) in let __assign_29 = Obj.magic (Obj.magic (declaration (Obj.magic owner) (Obj.magic ((Obj.magic owner : TyNominalInfo.t).staticMethodCandidates (Obj.magic owner) (name : string))) ownClass)) in (
+            tempResult := __assign_29;
+            __assign_29
+          )
         )
       )
       | _ -> let __assign_2 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
@@ -163,36 +169,36 @@ let capture = fun call context scope -> let tempResult = ref (Obj.magic (HxRunti
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -201,7 +207,7 @@ let capture = fun call context scope -> let tempResult = ref (Obj.magic (HxRunti
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 15 then let _g = Obj.magic (match call with
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 15 then let _g = Obj.magic (match call with
     | HxExpr.ECall (__enum_param_35, _, _) -> __enum_param_35
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match call with
     | HxExpr.ECall (_, __enum_param_36, _) -> __enum_param_36

@@ -16,36 +16,36 @@ let emitValue = fun expression scope -> (try (
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -54,26 +54,31 @@ let emitValue = fun expression scope -> (try (
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then ignore ((
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 13 then ignore ((
     ignore (match expression with
-      | HxExpr.EField (__enum_param_1, _) -> __enum_param_1
+      | HxExpr.EField (__enum_param_1, _, _) -> __enum_param_1
       | _ -> failwith "Unexpected enum parameter");
     let _g2 = (match expression with
-      | HxExpr.EField (_, __enum_param_2) -> __enum_param_2
-      | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_3 = _g2 in let __string_eq_right_4 = "println" in HxString.equals __string_eq_left_3 __string_eq_right_4 then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+      | HxExpr.EField (_, __enum_param_2, _) -> __enum_param_2
+      | _ -> failwith "Unexpected enum parameter" : string) in (
+      ignore (match expression with
+        | HxExpr.EField (_, _, __enum_param_3) -> __enum_param_3
+        | _ -> failwith "Unexpected enum parameter");
+      if let __string_eq_left_4 = _g2 in let __string_eq_right_5 = "println" in HxString.equals __string_eq_left_4 __string_eq_right_5 then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+    )
   )) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
-  let source = Obj.magic (let __nullable_function_5 = Obj.obj (HxAnon.get scope "callableExpressions") in let __nullable_argument_6 = Obj.magic expression in (let __nullable_callee_7 = __nullable_function_5 in if Obj.is_block __nullable_callee_7 && (Obj.tag __nullable_callee_7 = Obj.closure_tag || Obj.tag __nullable_callee_7 = Obj.infix_tag) then (Obj.obj __nullable_callee_7 : HxExpr.hxexpr -> TypedExpr.t) else invalid_arg "Cannot call null") __nullable_argument_6) in (
-    ignore (if source == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_8 = TypedExpr.getTag (Obj.magic source) () in let __enum_eq_right_9 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_8) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_9)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let source = Obj.magic (let __nullable_function_6 = Obj.obj (HxAnon.get scope "callableExpressions") in let __nullable_argument_7 = Obj.magic expression in (let __nullable_callee_8 = __nullable_function_6 in if Obj.is_block __nullable_callee_8 && (Obj.tag __nullable_callee_8 = Obj.closure_tag || Obj.tag __nullable_callee_8 = Obj.infix_tag) then (Obj.obj __nullable_callee_8 : HxExpr.hxexpr -> TypedExpr.t) else invalid_arg "Cannot call null") __nullable_argument_7) in (
+    ignore (if source == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_9 = TypedExpr.getTag (Obj.magic source) () in let __enum_eq_right_10 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_9) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_10)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let receivers = Obj.magic (TypedExpr.getExpressions (Obj.magic source) ()) in (
-      ignore (if HxArray.length receivers <> 1 || (let __enum_eq_left_10 = TypedExpr.getTag (Obj.magic (let __array_read_receiver_12 = receivers in let __array_read_index_13 = 0 in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13)) () in let __enum_eq_right_11 = TypedExpr.RuntimeTypeValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_10) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_11)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      ignore (if HxArray.length receivers <> 1 || (let __enum_eq_left_11 = TypedExpr.getTag (Obj.magic (let __array_read_receiver_13 = receivers in let __array_read_index_14 = 0 in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14)) () in let __enum_eq_right_12 = TypedExpr.RuntimeTypeValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_11) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_12)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let declaration = Obj.magic (TypedExpr.getDeclaration (Obj.magic source) ()) in (
-        ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyDeclarationInfo.getIsStatic (Obj.magic declaration) ()) || (let __string_eq_left_14 = TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () in let __string_eq_right_15 = "Sys" in not (HxString.equals __string_eq_left_14 __string_eq_right_15)) || (let __string_eq_left_16 = TyDeclarationInfo.getModulePath (Obj.magic declaration) () in let __string_eq_right_17 = "Sys" in not (HxString.equals __string_eq_left_16 __string_eq_right_17)) || TyDeclarationInfo.getHasBody (Obj.magic declaration) () || TyDeclarationInfo.getIsDynamic (Obj.magic declaration) () || (let __string_eq_left_18 = TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ())) () in let __string_eq_right_19 = "println" in not (HxString.equals __string_eq_left_18 __string_eq_right_19)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+        ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyDeclarationInfo.getIsStatic (Obj.magic declaration) ()) || (let __string_eq_left_15 = TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () in let __string_eq_right_16 = "Sys" in not (HxString.equals __string_eq_left_15 __string_eq_right_16)) || (let __string_eq_left_17 = TyDeclarationInfo.getModulePath (Obj.magic declaration) () in let __string_eq_right_18 = "Sys" in not (HxString.equals __string_eq_left_17 __string_eq_right_18)) || TyDeclarationInfo.getHasBody (Obj.magic declaration) () || TyDeclarationInfo.getIsDynamic (Obj.magic declaration) () || (let __string_eq_left_19 = TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ())) () in let __string_eq_right_20 = "println" in not (HxString.equals __string_eq_left_19 __string_eq_right_20)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let arguments = Obj.magic (TyFunSig.getArgs (Obj.magic signature) ()) in (
-          ignore (if HxArray.length arguments <> 1 || (let __string_eq_left_20 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_22 = arguments in let __array_read_index_23 = 0 in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23)) () in let __string_eq_right_21 = "dynamic" in not (HxString.equals __string_eq_left_20 __string_eq_right_21)) || (let __string_eq_left_24 = TyType.getSemanticKey (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) () in let __string_eq_right_25 = "primitive:Void" in not (HxString.equals __string_eq_left_24 __string_eq_right_25)) then HxType.hx_throw_typed_rtti (Obj.repr "JavaScript Sys.println callable has an unsupported provider signature") ["Dynamic"] else ());
+          ignore (if HxArray.length arguments <> 1 || (let __string_eq_left_21 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_23 = arguments in let __array_read_index_24 = 0 in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24)) () in let __string_eq_right_22 = "dynamic" in not (HxString.equals __string_eq_left_21 __string_eq_right_22)) || (let __string_eq_left_25 = TyType.getSemanticKey (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) () in let __string_eq_right_26 = "primitive:Void" in not (HxString.equals __string_eq_left_25 __string_eq_right_26)) then HxType.hx_throw_typed_rtti (Obj.repr "JavaScript Sys.println callable has an unsupported provider signature") ["Dynamic"] else ());
           "console.log"
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_26 -> (Obj.obj __ret_26 : string) : string)
+  | HxRuntime.Hx_return __ret_27 -> (Obj.obj __ret_27 : string) : string)

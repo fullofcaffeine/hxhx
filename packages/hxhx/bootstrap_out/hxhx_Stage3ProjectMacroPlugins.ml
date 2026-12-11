@@ -140,6 +140,8 @@ let projectmacrocalldispatch_session = fun self () -> let _gthis = Obj.magic sel
     | HxRuntime.Hx_return __ret_43 -> (Obj.obj __ret_43 : string HxArray.t) : string HxArray.t))));
   ignore (HxAnon.set __anon_34 "loadInitMacroPlugin" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : projectmacrocalldispatch_t).target) "loadInitMacroPlugin"))));
   ignore (HxAnon.set __anon_34 "runInitDeclaration" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : projectmacrocalldispatch_t).target) "runInitDeclaration"))));
+  ignore (HxAnon.set __anon_34 "loadBuildMacroPlugin" (Obj.obj (HxAnon.get ((Obj.magic self : projectmacrocalldispatch_t).target) "loadBuildMacroPlugin")));
+  ignore (HxAnon.set __anon_34 "runBuildDeclaration" (Obj.obj (HxAnon.get ((Obj.magic self : projectmacrocalldispatch_t).target) "runBuildDeclaration")));
   ignore (HxAnon.set __anon_34 "close" (Obj.repr (Obj.obj (HxAnon.get ((Obj.magic self : projectmacrocalldispatch_t).target) "close"))));
   __anon_34
 )
@@ -317,7 +319,7 @@ let buildTimeoutSeconds = fun () -> let configured = (HxSys.getEnv ("HXHX_MACRO_
   )
 )
 
-let buildPluginRequest = fun declarations initDeclarations hookRunner inputs output -> let repoRoot = Hxhx_Stage3PathSupport.inferRepoRootForScripts () in (
+let buildPluginRequest = fun declarations initDeclarations hookRunner inputs output buildDeclarations -> let repoRoot = Hxhx_Stage3PathSupport.inferRepoRootForScripts () in (
   ignore (if (let __string_receiver_241 = repoRoot in HxString.length __string_receiver_241) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "cannot locate the hxhx sources that project macro plugins are built with (set HXHX_REPO_ROOT)") ["Dynamic"] else ());
   let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
     ignore (if (let __string_receiver_242 = Obj.obj (HxAnon.get inputs "cacheRoot") in HxString.length __string_receiver_242) > 0 then let __assign_243 = Obj.magic (Obj.obj (HxAnon.get inputs "cacheRoot") : string) in (
@@ -332,6 +334,7 @@ let buildPluginRequest = fun declarations initDeclarations hookRunner inputs out
       let __anon_245 = HxAnon.create () in (
         ignore (HxAnon.set __anon_245 "declarations" (Obj.repr declarations));
         ignore (HxAnon.set __anon_245 "initDeclarations" (Obj.repr initDeclarations));
+        ignore (HxAnon.set __anon_245 "buildDeclarations" (Obj.repr buildDeclarations));
         ignore (HxAnon.set __anon_245 "hookRunner" (let __nullable_bool_246 = Obj.repr hookRunner in if __nullable_bool_246 == HxRuntime.hx_null then __nullable_bool_246 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_246)));
         ignore (HxAnon.set __anon_245 "macroClassPaths" (Obj.repr (Obj.obj (HxAnon.get inputs "macroClassPaths"))));
         ignore (HxAnon.set __anon_245 "classPaths" (Obj.repr (Obj.obj (HxAnon.get inputs "classPaths"))));
@@ -387,7 +390,7 @@ let buildPluginRequest = fun declarations initDeclarations hookRunner inputs out
   )
 )
 
-let request = fun declarations inputs output -> buildPluginRequest (Obj.magic declarations) (Obj.magic (let __represented_array_240 = HxArray.create () in __represented_array_240)) false inputs (Obj.magic output)
+let request = fun declarations inputs output -> buildPluginRequest (Obj.magic declarations) (Obj.magic (let __represented_array_240 = HxArray.create () in __represented_array_240)) false inputs (Obj.magic output) (Obj.magic (HxRuntime.hx_null))
 
 let provide = fun declarations session inputs output round -> (try let sorted = Obj.magic (let __array_receiver_127 = Obj.magic declarations in HxArray.copy __array_receiver_127) in (
   ignore (let __array_receiver_128 = Obj.magic sorted in let __array_arg_0_129 = fun left right -> let tempResult = ref (0 : int) in (

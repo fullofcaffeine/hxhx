@@ -23,6 +23,8 @@ let openSession = fun baseClassPaths -> let impl = Obj.magic (Hxhx_macro_InProcM
   ignore (HxAnon.set __anon_1 "loadAdditionalProjectMacroPlugin" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.loadAdditionalNativeModule impl a0 a1)));
   ignore (HxAnon.set __anon_1 "loadInitMacroPlugin" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.loadInitNativeModule impl a0 a1)));
   ignore (HxAnon.set __anon_1 "runInitDeclaration" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.runInitDeclaration impl a0 a1)));
+  ignore (HxAnon.set __anon_1 "loadBuildMacroPlugin" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.loadBuildNativeModule impl a0 a1)));
+  ignore (HxAnon.set __anon_1 "runBuildDeclaration" (Obj.repr (fun a0 a1 a2 -> Hxhx_macro_InProcMacroSession.runBuildDeclaration impl a0 a1 a2)));
   ignore (HxAnon.set __anon_1 "close" (Obj.repr (fun () -> Hxhx_macro_InProcMacroSession.close impl ())));
   __anon_1
 )

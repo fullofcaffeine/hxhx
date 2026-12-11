@@ -116,66 +116,70 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
           tempResult := __assign_133;
           __assign_133
         )
-        | HxExpr.EBinop (_p0, _p1, _p2) -> let _g4 = (_p0 : string) in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in if (match _g5 with
-          | HxExpr.EParenthesized (_, _) -> 0
-          | HxExpr.ESourceTry (_, _, _) -> 1
-          | HxExpr.ESourceFor (_, _, _, _) -> 2
-          | HxExpr.ELoweredControl (_, _, _, _) -> 3
-          | HxExpr.ENull -> 4
-          | HxExpr.EBool (_, _) -> 5
-          | HxExpr.EString (_, _, _) -> 6
-          | HxExpr.EInt (_, _) -> 7
-          | HxExpr.EFloat (_, _) -> 8
-          | HxExpr.EEnumValue _ -> 9
-          | HxExpr.EThis -> 10
-          | HxExpr.ESuper -> 11
-          | HxExpr.EIdent (_, _) -> 12
-          | HxExpr.EField (_, _) -> 13
-          | HxExpr.ENullSafeField (_, _) -> 14
-          | HxExpr.ECall (_, _, _) -> 15
-          | HxExpr.EMacroExpr (_, _) -> 16
-          | HxExpr.EMacroType _ -> 17
-          | HxExpr.ELambda (_, _, _) -> 18
-          | HxExpr.ETryCatchRaw _ -> 19
-          | HxExpr.ESwitchRaw _ -> 20
-          | HxExpr.ESwitch (_, _, _, _) -> 21
-          | HxExpr.ENew (_, _) -> 22
-          | HxExpr.EUnop (_, _, _) -> 23
-          | HxExpr.EBinop (_, _, _) -> 24
-          | HxExpr.ETernary (_, _, _) -> 25
-          | HxExpr.ESourceIf (_, _, _, _) -> 26
-          | HxExpr.EThrow (_, _) -> 27
-          | HxExpr.EAnon (_, _) -> 28
-          | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-          | HxExpr.EArrayDecl (_, _) -> 30
-          | HxExpr.EArrayAccess (_, _) -> 31
-          | HxExpr.ERange (_, _) -> 32
-          | HxExpr.ECast (_, _) -> 33
-          | HxExpr.ECheckType (_, _) -> 34
-          | HxExpr.EUntyped _ -> 35
-          | HxExpr.EUnsupported _ -> 36
-          | HxExpr.EReturn _ -> 37
-          | HxExpr.EVars _ -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-          | HxExpr.EWhile (_, _, _, _, _) -> 40
-          | HxExpr.EBreak _ -> 41
-          | HxExpr.EContinue _ -> 42
-          | HxExpr.EDiscardThen (_, _) -> 43
-          | HxExpr.ESourceGroup (_, _) -> 44
-          | HxExpr.ESourceFunction (_, _, _, _) -> 45
-          | HxExpr.EPrivateAccess (_, _) -> 46
-          | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let op = (_g4 : string) in let right = Obj.magic _g6 in if let __call_arg_0_134 = op in isInlineBinaryOperator __call_arg_0_134 then let __assign_135 = Obj.magic (let __string_part_139 = "(" in let __string_part_140 = HxString.toStdString receiver in let __string_part_141 = " " in let __string_part_142 = HxString.toStdString op in let __string_part_143 = " " in let __string_part_144 = HxString.toStdString (let __typed_function_136 = renderExpression in let __typed_argument_137 = Obj.magic right in (let __callable_raw_138 = Obj.repr __typed_function_136 in if Obj.is_block __callable_raw_138 && (Obj.tag __callable_raw_138 = Obj.closure_tag || Obj.tag __callable_raw_138 = Obj.infix_tag) then __typed_function_136 else invalid_arg "Cannot call null") __typed_argument_137) in let __string_part_145 = ")" in (((((__string_part_139 ^ __string_part_140) ^ __string_part_141) ^ __string_part_142) ^ __string_part_143) ^ __string_part_144) ^ __string_part_145 : string) in (
-          tempResult := __assign_135;
-          __assign_135
-        ) else let __assign_146 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_146;
-          __assign_146
-        ) else let __assign_147 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_147;
-          __assign_147
+        | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g4 = (_p0 : string) in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in (
+          ignore _p3;
+          if (match _g5 with
+            | HxExpr.EParenthesized (_, _) -> 0
+            | HxExpr.ESourceTry (_, _, _) -> 1
+            | HxExpr.ESourceFor (_, _, _, _) -> 2
+            | HxExpr.ELoweredControl (_, _, _, _) -> 3
+            | HxExpr.ENull -> 4
+            | HxExpr.EBool (_, _) -> 5
+            | HxExpr.EString (_, _, _) -> 6
+            | HxExpr.EInt (_, _) -> 7
+            | HxExpr.EFloat (_, _) -> 8
+            | HxExpr.EEnumValue (_, _) -> 9
+            | HxExpr.EThis -> 10
+            | HxExpr.ESuper -> 11
+            | HxExpr.EIdent (_, _) -> 12
+            | HxExpr.EField (_, _, _) -> 13
+            | HxExpr.ENullSafeField (_, _, _) -> 14
+            | HxExpr.ECall (_, _, _) -> 15
+            | HxExpr.EMacroExpr (_, _, _) -> 16
+            | HxExpr.EMacroType (_, _) -> 17
+            | HxExpr.ELambda (_, _, _) -> 18
+            | HxExpr.ETryCatchRaw _ -> 19
+            | HxExpr.ESwitchRaw _ -> 20
+            | HxExpr.ESwitch (_, _, _, _, _) -> 21
+            | HxExpr.ENew (_, _, _) -> 22
+            | HxExpr.EUnop (_, _, _, _) -> 23
+            | HxExpr.EBinop (_, _, _, _) -> 24
+            | HxExpr.ETernary (_, _, _, _) -> 25
+            | HxExpr.ESourceIf (_, _, _, _) -> 26
+            | HxExpr.EThrow (_, _) -> 27
+            | HxExpr.EAnon (_, _, _) -> 28
+            | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+            | HxExpr.EArrayDecl (_, _) -> 30
+            | HxExpr.EArrayAccess (_, _, _) -> 31
+            | HxExpr.ERange (_, _, _) -> 32
+            | HxExpr.ECast (_, _, _) -> 33
+            | HxExpr.ECheckType (_, _, _) -> 34
+            | HxExpr.EUntyped (_, _) -> 35
+            | HxExpr.EUnsupported _ -> 36
+            | HxExpr.EReturn (_, _) -> 37
+            | HxExpr.EVars (_, _) -> 38
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EWhile (_, _, _, _, _) -> 40
+            | HxExpr.EBreak _ -> 41
+            | HxExpr.EContinue _ -> 42
+            | HxExpr.EDiscardThen (_, _) -> 43
+            | HxExpr.ESourceGroup (_, _) -> 44
+            | HxExpr.ESourceFunction (_, _, _, _) -> 45
+            | HxExpr.EPrivateAccess (_, _) -> 46
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let op = (_g4 : string) in let right = Obj.magic _g6 in if let __call_arg_0_134 = op in isInlineBinaryOperator __call_arg_0_134 then let __assign_135 = Obj.magic (let __string_part_139 = "(" in let __string_part_140 = HxString.toStdString receiver in let __string_part_141 = " " in let __string_part_142 = HxString.toStdString op in let __string_part_143 = " " in let __string_part_144 = HxString.toStdString (let __typed_function_136 = renderExpression in let __typed_argument_137 = Obj.magic right in (let __callable_raw_138 = Obj.repr __typed_function_136 in if Obj.is_block __callable_raw_138 && (Obj.tag __callable_raw_138 = Obj.closure_tag || Obj.tag __callable_raw_138 = Obj.infix_tag) then __typed_function_136 else invalid_arg "Cannot call null") __typed_argument_137) in let __string_part_145 = ")" in (((((__string_part_139 ^ __string_part_140) ^ __string_part_141) ^ __string_part_142) ^ __string_part_143) ^ __string_part_144) ^ __string_part_145 : string) in (
+            tempResult := __assign_135;
+            __assign_135
+          ) else let __assign_146 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_146;
+            __assign_146
+          ) else let __assign_147 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_147;
+            __assign_147
+          )
         )
-        | HxExpr.ECast (_p0, _p1) -> let _g4 = Obj.magic _p0 in (
+        | HxExpr.ECast (_p0, _p1, _p2) -> let _g4 = Obj.magic _p0 in (
           ignore _p1;
+          ignore _p2;
           if (match _g4 with
             | HxExpr.EParenthesized (_, _) -> 0
             | HxExpr.ESourceTry (_, _, _) -> 1
@@ -186,36 +190,36 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.EString (_, _, _) -> 6
             | HxExpr.EInt (_, _) -> 7
             | HxExpr.EFloat (_, _) -> 8
-            | HxExpr.EEnumValue _ -> 9
+            | HxExpr.EEnumValue (_, _) -> 9
             | HxExpr.EThis -> 10
             | HxExpr.ESuper -> 11
             | HxExpr.EIdent (_, _) -> 12
-            | HxExpr.EField (_, _) -> 13
-            | HxExpr.ENullSafeField (_, _) -> 14
+            | HxExpr.EField (_, _, _) -> 13
+            | HxExpr.ENullSafeField (_, _, _) -> 14
             | HxExpr.ECall (_, _, _) -> 15
-            | HxExpr.EMacroExpr (_, _) -> 16
-            | HxExpr.EMacroType _ -> 17
+            | HxExpr.EMacroExpr (_, _, _) -> 16
+            | HxExpr.EMacroType (_, _) -> 17
             | HxExpr.ELambda (_, _, _) -> 18
             | HxExpr.ETryCatchRaw _ -> 19
             | HxExpr.ESwitchRaw _ -> 20
-            | HxExpr.ESwitch (_, _, _, _) -> 21
-            | HxExpr.ENew (_, _) -> 22
-            | HxExpr.EUnop (_, _, _) -> 23
-            | HxExpr.EBinop (_, _, _) -> 24
-            | HxExpr.ETernary (_, _, _) -> 25
+            | HxExpr.ESwitch (_, _, _, _, _) -> 21
+            | HxExpr.ENew (_, _, _) -> 22
+            | HxExpr.EUnop (_, _, _, _) -> 23
+            | HxExpr.EBinop (_, _, _, _) -> 24
+            | HxExpr.ETernary (_, _, _, _) -> 25
             | HxExpr.ESourceIf (_, _, _, _) -> 26
             | HxExpr.EThrow (_, _) -> 27
-            | HxExpr.EAnon (_, _) -> 28
+            | HxExpr.EAnon (_, _, _) -> 28
             | HxExpr.EArrayComprehension (_, _, _, _) -> 29
             | HxExpr.EArrayDecl (_, _) -> 30
-            | HxExpr.EArrayAccess (_, _) -> 31
-            | HxExpr.ERange (_, _) -> 32
-            | HxExpr.ECast (_, _) -> 33
-            | HxExpr.ECheckType (_, _) -> 34
-            | HxExpr.EUntyped _ -> 35
+            | HxExpr.EArrayAccess (_, _, _) -> 31
+            | HxExpr.ERange (_, _, _) -> 32
+            | HxExpr.ECast (_, _, _) -> 33
+            | HxExpr.ECheckType (_, _, _) -> 34
+            | HxExpr.EUntyped (_, _) -> 35
             | HxExpr.EUnsupported _ -> 36
-            | HxExpr.EReturn _ -> 37
-            | HxExpr.EVars _ -> 38
+            | HxExpr.EReturn (_, _) -> 37
+            | HxExpr.EVars (_, _) -> 38
             | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
@@ -224,7 +228,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.ESourceGroup (_, _) -> 44
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let __assign_148 = Obj.magic (receiver : string) in (
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let __assign_148 = Obj.magic (receiver : string) in (
             tempResult := __assign_148;
             __assign_148
           ) else let __assign_149 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
@@ -232,8 +236,9 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             __assign_149
           )
         )
-        | HxExpr.ECheckType (_p0, _p1) -> let _g4 = Obj.magic _p0 in (
+        | HxExpr.ECheckType (_p0, _p1, _p2) -> let _g4 = Obj.magic _p0 in (
           ignore _p1;
+          ignore _p2;
           if (match _g4 with
             | HxExpr.EParenthesized (_, _) -> 0
             | HxExpr.ESourceTry (_, _, _) -> 1
@@ -244,36 +249,36 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.EString (_, _, _) -> 6
             | HxExpr.EInt (_, _) -> 7
             | HxExpr.EFloat (_, _) -> 8
-            | HxExpr.EEnumValue _ -> 9
+            | HxExpr.EEnumValue (_, _) -> 9
             | HxExpr.EThis -> 10
             | HxExpr.ESuper -> 11
             | HxExpr.EIdent (_, _) -> 12
-            | HxExpr.EField (_, _) -> 13
-            | HxExpr.ENullSafeField (_, _) -> 14
+            | HxExpr.EField (_, _, _) -> 13
+            | HxExpr.ENullSafeField (_, _, _) -> 14
             | HxExpr.ECall (_, _, _) -> 15
-            | HxExpr.EMacroExpr (_, _) -> 16
-            | HxExpr.EMacroType _ -> 17
+            | HxExpr.EMacroExpr (_, _, _) -> 16
+            | HxExpr.EMacroType (_, _) -> 17
             | HxExpr.ELambda (_, _, _) -> 18
             | HxExpr.ETryCatchRaw _ -> 19
             | HxExpr.ESwitchRaw _ -> 20
-            | HxExpr.ESwitch (_, _, _, _) -> 21
-            | HxExpr.ENew (_, _) -> 22
-            | HxExpr.EUnop (_, _, _) -> 23
-            | HxExpr.EBinop (_, _, _) -> 24
-            | HxExpr.ETernary (_, _, _) -> 25
+            | HxExpr.ESwitch (_, _, _, _, _) -> 21
+            | HxExpr.ENew (_, _, _) -> 22
+            | HxExpr.EUnop (_, _, _, _) -> 23
+            | HxExpr.EBinop (_, _, _, _) -> 24
+            | HxExpr.ETernary (_, _, _, _) -> 25
             | HxExpr.ESourceIf (_, _, _, _) -> 26
             | HxExpr.EThrow (_, _) -> 27
-            | HxExpr.EAnon (_, _) -> 28
+            | HxExpr.EAnon (_, _, _) -> 28
             | HxExpr.EArrayComprehension (_, _, _, _) -> 29
             | HxExpr.EArrayDecl (_, _) -> 30
-            | HxExpr.EArrayAccess (_, _) -> 31
-            | HxExpr.ERange (_, _) -> 32
-            | HxExpr.ECast (_, _) -> 33
-            | HxExpr.ECheckType (_, _) -> 34
-            | HxExpr.EUntyped _ -> 35
+            | HxExpr.EArrayAccess (_, _, _) -> 31
+            | HxExpr.ERange (_, _, _) -> 32
+            | HxExpr.ECast (_, _, _) -> 33
+            | HxExpr.ECheckType (_, _, _) -> 34
+            | HxExpr.EUntyped (_, _) -> 35
             | HxExpr.EUnsupported _ -> 36
-            | HxExpr.EReturn _ -> 37
-            | HxExpr.EVars _ -> 38
+            | HxExpr.EReturn (_, _) -> 37
+            | HxExpr.EVars (_, _) -> 38
             | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
@@ -282,7 +287,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.ESourceGroup (_, _) -> 44
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let __assign_150 = Obj.magic (receiver : string) in (
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let __assign_150 = Obj.magic (receiver : string) in (
             tempResult := __assign_150;
             __assign_150
           ) else let __assign_151 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
@@ -298,182 +303,188 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
     | HxStmt.SExpr (_p0, _p1) -> let _g1 = Obj.magic _p0 in (
       ignore _p1;
       match _g1 with
-        | HxExpr.EUnop (_p0, _p1, _p2) -> let _g4 = Obj.magic _p0 in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in if (match _g6 with
-          | HxExpr.EParenthesized (_, _) -> 0
-          | HxExpr.ESourceTry (_, _, _) -> 1
-          | HxExpr.ESourceFor (_, _, _, _) -> 2
-          | HxExpr.ELoweredControl (_, _, _, _) -> 3
-          | HxExpr.ENull -> 4
-          | HxExpr.EBool (_, _) -> 5
-          | HxExpr.EString (_, _, _) -> 6
-          | HxExpr.EInt (_, _) -> 7
-          | HxExpr.EFloat (_, _) -> 8
-          | HxExpr.EEnumValue _ -> 9
-          | HxExpr.EThis -> 10
-          | HxExpr.ESuper -> 11
-          | HxExpr.EIdent (_, _) -> 12
-          | HxExpr.EField (_, _) -> 13
-          | HxExpr.ENullSafeField (_, _) -> 14
-          | HxExpr.ECall (_, _, _) -> 15
-          | HxExpr.EMacroExpr (_, _) -> 16
-          | HxExpr.EMacroType _ -> 17
-          | HxExpr.ELambda (_, _, _) -> 18
-          | HxExpr.ETryCatchRaw _ -> 19
-          | HxExpr.ESwitchRaw _ -> 20
-          | HxExpr.ESwitch (_, _, _, _) -> 21
-          | HxExpr.ENew (_, _) -> 22
-          | HxExpr.EUnop (_, _, _) -> 23
-          | HxExpr.EBinop (_, _, _) -> 24
-          | HxExpr.ETernary (_, _, _) -> 25
-          | HxExpr.ESourceIf (_, _, _, _) -> 26
-          | HxExpr.EThrow (_, _) -> 27
-          | HxExpr.EAnon (_, _) -> 28
-          | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-          | HxExpr.EArrayDecl (_, _) -> 30
-          | HxExpr.EArrayAccess (_, _) -> 31
-          | HxExpr.ERange (_, _) -> 32
-          | HxExpr.ECast (_, _) -> 33
-          | HxExpr.ECheckType (_, _) -> 34
-          | HxExpr.EUntyped _ -> 35
-          | HxExpr.EUnsupported _ -> 36
-          | HxExpr.EReturn _ -> 37
-          | HxExpr.EVars _ -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-          | HxExpr.EWhile (_, _, _, _, _) -> 40
-          | HxExpr.EBreak _ -> 41
-          | HxExpr.EContinue _ -> 42
-          | HxExpr.EDiscardThen (_, _) -> 43
-          | HxExpr.ESourceGroup (_, _) -> 44
-          | HxExpr.ESourceFunction (_, _, _, _) -> 45
-          | HxExpr.EPrivateAccess (_, _) -> 46
-          | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let fixity = Obj.magic _g5 in let op = Obj.magic _g4 in if (let __enum_eq_left_153 = op in let __enum_eq_right_154 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_153) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_154)) || (let __enum_eq_left_155 = op in let __enum_eq_right_156 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_155) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_156)) then let token = (HxUnaryOperatorTools.sourceToken (Obj.magic op) : string) in if let __enum_eq_left_157 = fixity in let __enum_eq_right_158 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_157) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_158) then let __assign_159 = Obj.magic ((("(" ^ HxString.toStdString receiver) ^ HxString.toStdString token) ^ ")" : string) in (
-          tempResult := __assign_159;
-          __assign_159
-        ) else let __assign_160 = Obj.magic ((("(" ^ HxString.toStdString token) ^ HxString.toStdString receiver) ^ ")" : string) in (
-          tempResult := __assign_160;
-          __assign_160
-        ) else let __assign_161 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_161;
-          __assign_161
-        ) else let __assign_162 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_162;
-          __assign_162
+        | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> let _g4 = Obj.magic _p0 in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in (
+          ignore _p3;
+          if (match _g6 with
+            | HxExpr.EParenthesized (_, _) -> 0
+            | HxExpr.ESourceTry (_, _, _) -> 1
+            | HxExpr.ESourceFor (_, _, _, _) -> 2
+            | HxExpr.ELoweredControl (_, _, _, _) -> 3
+            | HxExpr.ENull -> 4
+            | HxExpr.EBool (_, _) -> 5
+            | HxExpr.EString (_, _, _) -> 6
+            | HxExpr.EInt (_, _) -> 7
+            | HxExpr.EFloat (_, _) -> 8
+            | HxExpr.EEnumValue (_, _) -> 9
+            | HxExpr.EThis -> 10
+            | HxExpr.ESuper -> 11
+            | HxExpr.EIdent (_, _) -> 12
+            | HxExpr.EField (_, _, _) -> 13
+            | HxExpr.ENullSafeField (_, _, _) -> 14
+            | HxExpr.ECall (_, _, _) -> 15
+            | HxExpr.EMacroExpr (_, _, _) -> 16
+            | HxExpr.EMacroType (_, _) -> 17
+            | HxExpr.ELambda (_, _, _) -> 18
+            | HxExpr.ETryCatchRaw _ -> 19
+            | HxExpr.ESwitchRaw _ -> 20
+            | HxExpr.ESwitch (_, _, _, _, _) -> 21
+            | HxExpr.ENew (_, _, _) -> 22
+            | HxExpr.EUnop (_, _, _, _) -> 23
+            | HxExpr.EBinop (_, _, _, _) -> 24
+            | HxExpr.ETernary (_, _, _, _) -> 25
+            | HxExpr.ESourceIf (_, _, _, _) -> 26
+            | HxExpr.EThrow (_, _) -> 27
+            | HxExpr.EAnon (_, _, _) -> 28
+            | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+            | HxExpr.EArrayDecl (_, _) -> 30
+            | HxExpr.EArrayAccess (_, _, _) -> 31
+            | HxExpr.ERange (_, _, _) -> 32
+            | HxExpr.ECast (_, _, _) -> 33
+            | HxExpr.ECheckType (_, _, _) -> 34
+            | HxExpr.EUntyped (_, _) -> 35
+            | HxExpr.EUnsupported _ -> 36
+            | HxExpr.EReturn (_, _) -> 37
+            | HxExpr.EVars (_, _) -> 38
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EWhile (_, _, _, _, _) -> 40
+            | HxExpr.EBreak _ -> 41
+            | HxExpr.EContinue _ -> 42
+            | HxExpr.EDiscardThen (_, _) -> 43
+            | HxExpr.ESourceGroup (_, _) -> 44
+            | HxExpr.ESourceFunction (_, _, _, _) -> 45
+            | HxExpr.EPrivateAccess (_, _) -> 46
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let fixity = Obj.magic _g5 in let op = Obj.magic _g4 in if (let __enum_eq_left_153 = op in let __enum_eq_right_154 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_153) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_154)) || (let __enum_eq_left_155 = op in let __enum_eq_right_156 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_155) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_156)) then let token = (HxUnaryOperatorTools.sourceToken (Obj.magic op) : string) in if let __enum_eq_left_157 = fixity in let __enum_eq_right_158 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_157) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_158) then let __assign_159 = Obj.magic ((("(" ^ HxString.toStdString receiver) ^ HxString.toStdString token) ^ ")" : string) in (
+            tempResult := __assign_159;
+            __assign_159
+          ) else let __assign_160 = Obj.magic ((("(" ^ HxString.toStdString token) ^ HxString.toStdString receiver) ^ ")" : string) in (
+            tempResult := __assign_160;
+            __assign_160
+          ) else let __assign_161 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_161;
+            __assign_161
+          ) else let __assign_162 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_162;
+            __assign_162
+          )
         )
-        | HxExpr.EBinop (_p0, _p1, _p2) -> (let _g4 = (_p0 : string) in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in match _g4 with
-          | "+=" -> if (match _g5 with
-            | HxExpr.EParenthesized (_, _) -> 0
-            | HxExpr.ESourceTry (_, _, _) -> 1
-            | HxExpr.ESourceFor (_, _, _, _) -> 2
-            | HxExpr.ELoweredControl (_, _, _, _) -> 3
-            | HxExpr.ENull -> 4
-            | HxExpr.EBool (_, _) -> 5
-            | HxExpr.EString (_, _, _) -> 6
-            | HxExpr.EInt (_, _) -> 7
-            | HxExpr.EFloat (_, _) -> 8
-            | HxExpr.EEnumValue _ -> 9
-            | HxExpr.EThis -> 10
-            | HxExpr.ESuper -> 11
-            | HxExpr.EIdent (_, _) -> 12
-            | HxExpr.EField (_, _) -> 13
-            | HxExpr.ENullSafeField (_, _) -> 14
-            | HxExpr.ECall (_, _, _) -> 15
-            | HxExpr.EMacroExpr (_, _) -> 16
-            | HxExpr.EMacroType _ -> 17
-            | HxExpr.ELambda (_, _, _) -> 18
-            | HxExpr.ETryCatchRaw _ -> 19
-            | HxExpr.ESwitchRaw _ -> 20
-            | HxExpr.ESwitch (_, _, _, _) -> 21
-            | HxExpr.ENew (_, _) -> 22
-            | HxExpr.EUnop (_, _, _) -> 23
-            | HxExpr.EBinop (_, _, _) -> 24
-            | HxExpr.ETernary (_, _, _) -> 25
-            | HxExpr.ESourceIf (_, _, _, _) -> 26
-            | HxExpr.EThrow (_, _) -> 27
-            | HxExpr.EAnon (_, _) -> 28
-            | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-            | HxExpr.EArrayDecl (_, _) -> 30
-            | HxExpr.EArrayAccess (_, _) -> 31
-            | HxExpr.ERange (_, _) -> 32
-            | HxExpr.ECast (_, _) -> 33
-            | HxExpr.ECheckType (_, _) -> 34
-            | HxExpr.EUntyped _ -> 35
-            | HxExpr.EUnsupported _ -> 36
-            | HxExpr.EReturn _ -> 37
-            | HxExpr.EVars _ -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-            | HxExpr.EWhile (_, _, _, _, _) -> 40
-            | HxExpr.EBreak _ -> 41
-            | HxExpr.EContinue _ -> 42
-            | HxExpr.EDiscardThen (_, _) -> 43
-            | HxExpr.ESourceGroup (_, _) -> 44
-            | HxExpr.ESourceFunction (_, _, _, _) -> 45
-            | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_164 = Obj.magic (let __string_part_168 = HxString.toStdString receiver in let __string_part_169 = " += " in let __string_part_170 = HxString.toStdString (let __typed_function_165 = renderExpression in let __typed_argument_166 = Obj.magic right in (let __callable_raw_167 = Obj.repr __typed_function_165 in if Obj.is_block __callable_raw_167 && (Obj.tag __callable_raw_167 = Obj.closure_tag || Obj.tag __callable_raw_167 = Obj.infix_tag) then __typed_function_165 else invalid_arg "Cannot call null") __typed_argument_166) in (__string_part_168 ^ __string_part_169) ^ __string_part_170 : string) in (
-            tempResult := __assign_164;
-            __assign_164
-          ) else let __assign_171 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_171;
-            __assign_171
-          )
-          | "-=" -> if (match _g5 with
-            | HxExpr.EParenthesized (_, _) -> 0
-            | HxExpr.ESourceTry (_, _, _) -> 1
-            | HxExpr.ESourceFor (_, _, _, _) -> 2
-            | HxExpr.ELoweredControl (_, _, _, _) -> 3
-            | HxExpr.ENull -> 4
-            | HxExpr.EBool (_, _) -> 5
-            | HxExpr.EString (_, _, _) -> 6
-            | HxExpr.EInt (_, _) -> 7
-            | HxExpr.EFloat (_, _) -> 8
-            | HxExpr.EEnumValue _ -> 9
-            | HxExpr.EThis -> 10
-            | HxExpr.ESuper -> 11
-            | HxExpr.EIdent (_, _) -> 12
-            | HxExpr.EField (_, _) -> 13
-            | HxExpr.ENullSafeField (_, _) -> 14
-            | HxExpr.ECall (_, _, _) -> 15
-            | HxExpr.EMacroExpr (_, _) -> 16
-            | HxExpr.EMacroType _ -> 17
-            | HxExpr.ELambda (_, _, _) -> 18
-            | HxExpr.ETryCatchRaw _ -> 19
-            | HxExpr.ESwitchRaw _ -> 20
-            | HxExpr.ESwitch (_, _, _, _) -> 21
-            | HxExpr.ENew (_, _) -> 22
-            | HxExpr.EUnop (_, _, _) -> 23
-            | HxExpr.EBinop (_, _, _) -> 24
-            | HxExpr.ETernary (_, _, _) -> 25
-            | HxExpr.ESourceIf (_, _, _, _) -> 26
-            | HxExpr.EThrow (_, _) -> 27
-            | HxExpr.EAnon (_, _) -> 28
-            | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-            | HxExpr.EArrayDecl (_, _) -> 30
-            | HxExpr.EArrayAccess (_, _) -> 31
-            | HxExpr.ERange (_, _) -> 32
-            | HxExpr.ECast (_, _) -> 33
-            | HxExpr.ECheckType (_, _) -> 34
-            | HxExpr.EUntyped _ -> 35
-            | HxExpr.EUnsupported _ -> 36
-            | HxExpr.EReturn _ -> 37
-            | HxExpr.EVars _ -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-            | HxExpr.EWhile (_, _, _, _, _) -> 40
-            | HxExpr.EBreak _ -> 41
-            | HxExpr.EContinue _ -> 42
-            | HxExpr.EDiscardThen (_, _) -> 43
-            | HxExpr.ESourceGroup (_, _) -> 44
-            | HxExpr.ESourceFunction (_, _, _, _) -> 45
-            | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_172 = Obj.magic (let __string_part_176 = HxString.toStdString receiver in let __string_part_177 = " -= " in let __string_part_178 = HxString.toStdString (let __typed_function_173 = renderExpression in let __typed_argument_174 = Obj.magic right in (let __callable_raw_175 = Obj.repr __typed_function_173 in if Obj.is_block __callable_raw_175 && (Obj.tag __callable_raw_175 = Obj.closure_tag || Obj.tag __callable_raw_175 = Obj.infix_tag) then __typed_function_173 else invalid_arg "Cannot call null") __typed_argument_174) in (__string_part_176 ^ __string_part_177) ^ __string_part_178 : string) in (
-            tempResult := __assign_172;
-            __assign_172
-          ) else let __assign_179 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_179;
-            __assign_179
-          )
-          | _ -> let __assign_163 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_163;
-            __assign_163
-          ))
+        | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g4 = (_p0 : string) in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in (
+          ignore _p3;
+          match _g4 with
+            | "+=" -> if (match _g5 with
+              | HxExpr.EParenthesized (_, _) -> 0
+              | HxExpr.ESourceTry (_, _, _) -> 1
+              | HxExpr.ESourceFor (_, _, _, _) -> 2
+              | HxExpr.ELoweredControl (_, _, _, _) -> 3
+              | HxExpr.ENull -> 4
+              | HxExpr.EBool (_, _) -> 5
+              | HxExpr.EString (_, _, _) -> 6
+              | HxExpr.EInt (_, _) -> 7
+              | HxExpr.EFloat (_, _) -> 8
+              | HxExpr.EEnumValue (_, _) -> 9
+              | HxExpr.EThis -> 10
+              | HxExpr.ESuper -> 11
+              | HxExpr.EIdent (_, _) -> 12
+              | HxExpr.EField (_, _, _) -> 13
+              | HxExpr.ENullSafeField (_, _, _) -> 14
+              | HxExpr.ECall (_, _, _) -> 15
+              | HxExpr.EMacroExpr (_, _, _) -> 16
+              | HxExpr.EMacroType (_, _) -> 17
+              | HxExpr.ELambda (_, _, _) -> 18
+              | HxExpr.ETryCatchRaw _ -> 19
+              | HxExpr.ESwitchRaw _ -> 20
+              | HxExpr.ESwitch (_, _, _, _, _) -> 21
+              | HxExpr.ENew (_, _, _) -> 22
+              | HxExpr.EUnop (_, _, _, _) -> 23
+              | HxExpr.EBinop (_, _, _, _) -> 24
+              | HxExpr.ETernary (_, _, _, _) -> 25
+              | HxExpr.ESourceIf (_, _, _, _) -> 26
+              | HxExpr.EThrow (_, _) -> 27
+              | HxExpr.EAnon (_, _, _) -> 28
+              | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+              | HxExpr.EArrayDecl (_, _) -> 30
+              | HxExpr.EArrayAccess (_, _, _) -> 31
+              | HxExpr.ERange (_, _, _) -> 32
+              | HxExpr.ECast (_, _, _) -> 33
+              | HxExpr.ECheckType (_, _, _) -> 34
+              | HxExpr.EUntyped (_, _) -> 35
+              | HxExpr.EUnsupported _ -> 36
+              | HxExpr.EReturn (_, _) -> 37
+              | HxExpr.EVars (_, _) -> 38
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EWhile (_, _, _, _, _) -> 40
+              | HxExpr.EBreak _ -> 41
+              | HxExpr.EContinue _ -> 42
+              | HxExpr.EDiscardThen (_, _) -> 43
+              | HxExpr.ESourceGroup (_, _) -> 44
+              | HxExpr.ESourceFunction (_, _, _, _) -> 45
+              | HxExpr.EPrivateAccess (_, _) -> 46
+              | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_164 = Obj.magic (let __string_part_168 = HxString.toStdString receiver in let __string_part_169 = " += " in let __string_part_170 = HxString.toStdString (let __typed_function_165 = renderExpression in let __typed_argument_166 = Obj.magic right in (let __callable_raw_167 = Obj.repr __typed_function_165 in if Obj.is_block __callable_raw_167 && (Obj.tag __callable_raw_167 = Obj.closure_tag || Obj.tag __callable_raw_167 = Obj.infix_tag) then __typed_function_165 else invalid_arg "Cannot call null") __typed_argument_166) in (__string_part_168 ^ __string_part_169) ^ __string_part_170 : string) in (
+              tempResult := __assign_164;
+              __assign_164
+            ) else let __assign_171 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempResult := __assign_171;
+              __assign_171
+            )
+            | "-=" -> if (match _g5 with
+              | HxExpr.EParenthesized (_, _) -> 0
+              | HxExpr.ESourceTry (_, _, _) -> 1
+              | HxExpr.ESourceFor (_, _, _, _) -> 2
+              | HxExpr.ELoweredControl (_, _, _, _) -> 3
+              | HxExpr.ENull -> 4
+              | HxExpr.EBool (_, _) -> 5
+              | HxExpr.EString (_, _, _) -> 6
+              | HxExpr.EInt (_, _) -> 7
+              | HxExpr.EFloat (_, _) -> 8
+              | HxExpr.EEnumValue (_, _) -> 9
+              | HxExpr.EThis -> 10
+              | HxExpr.ESuper -> 11
+              | HxExpr.EIdent (_, _) -> 12
+              | HxExpr.EField (_, _, _) -> 13
+              | HxExpr.ENullSafeField (_, _, _) -> 14
+              | HxExpr.ECall (_, _, _) -> 15
+              | HxExpr.EMacroExpr (_, _, _) -> 16
+              | HxExpr.EMacroType (_, _) -> 17
+              | HxExpr.ELambda (_, _, _) -> 18
+              | HxExpr.ETryCatchRaw _ -> 19
+              | HxExpr.ESwitchRaw _ -> 20
+              | HxExpr.ESwitch (_, _, _, _, _) -> 21
+              | HxExpr.ENew (_, _, _) -> 22
+              | HxExpr.EUnop (_, _, _, _) -> 23
+              | HxExpr.EBinop (_, _, _, _) -> 24
+              | HxExpr.ETernary (_, _, _, _) -> 25
+              | HxExpr.ESourceIf (_, _, _, _) -> 26
+              | HxExpr.EThrow (_, _) -> 27
+              | HxExpr.EAnon (_, _, _) -> 28
+              | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+              | HxExpr.EArrayDecl (_, _) -> 30
+              | HxExpr.EArrayAccess (_, _, _) -> 31
+              | HxExpr.ERange (_, _, _) -> 32
+              | HxExpr.ECast (_, _, _) -> 33
+              | HxExpr.ECheckType (_, _, _) -> 34
+              | HxExpr.EUntyped (_, _) -> 35
+              | HxExpr.EUnsupported _ -> 36
+              | HxExpr.EReturn (_, _) -> 37
+              | HxExpr.EVars (_, _) -> 38
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EWhile (_, _, _, _, _) -> 40
+              | HxExpr.EBreak _ -> 41
+              | HxExpr.EContinue _ -> 42
+              | HxExpr.EDiscardThen (_, _) -> 43
+              | HxExpr.ESourceGroup (_, _) -> 44
+              | HxExpr.ESourceFunction (_, _, _, _) -> 45
+              | HxExpr.EPrivateAccess (_, _) -> 46
+              | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_172 = Obj.magic (let __string_part_176 = HxString.toStdString receiver in let __string_part_177 = " -= " in let __string_part_178 = HxString.toStdString (let __typed_function_173 = renderExpression in let __typed_argument_174 = Obj.magic right in (let __callable_raw_175 = Obj.repr __typed_function_173 in if Obj.is_block __callable_raw_175 && (Obj.tag __callable_raw_175 = Obj.closure_tag || Obj.tag __callable_raw_175 = Obj.infix_tag) then __typed_function_173 else invalid_arg "Cannot call null") __typed_argument_174) in (__string_part_176 ^ __string_part_177) ^ __string_part_178 : string) in (
+              tempResult := __assign_172;
+              __assign_172
+            ) else let __assign_179 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempResult := __assign_179;
+              __assign_179
+            )
+            | _ -> let __assign_163 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempResult := __assign_163;
+              __assign_163
+            )
+        )
         | _ -> let __assign_152 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
           tempResult := __assign_152;
           __assign_152

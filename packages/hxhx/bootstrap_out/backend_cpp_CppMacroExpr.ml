@@ -529,8 +529,9 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_301
       )
     )
-    | HxExpr.EEnumValue _p0 -> (
+    | HxExpr.EEnumValue (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_302 = "EEnumValue" in (
         tempResult := __assign_302;
         __assign_302
@@ -551,13 +552,19 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_305
       )
     )
-    | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_306 = let __string_part_307 = "EField(" in let __string_part_308 = HxString.toStdString (exprKind (Obj.magic receiver)) in let __string_part_309 = "." in let __string_part_310 = HxString.toStdString field in let __string_part_311 = ")" in (((__string_part_307 ^ __string_part_308) ^ __string_part_309) ^ __string_part_310) ^ __string_part_311 in (
-      tempResult := __assign_306;
-      __assign_306
+    | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_306 = let __string_part_307 = "EField(" in let __string_part_308 = HxString.toStdString (exprKind (Obj.magic receiver)) in let __string_part_309 = "." in let __string_part_310 = HxString.toStdString field in let __string_part_311 = ")" in (((__string_part_307 ^ __string_part_308) ^ __string_part_309) ^ __string_part_310) ^ __string_part_311 in (
+        tempResult := __assign_306;
+        __assign_306
+      )
     )
-    | HxExpr.ENullSafeField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_312 = let __string_part_313 = "ENullSafeField(" in let __string_part_314 = HxString.toStdString (exprKind (Obj.magic receiver)) in let __string_part_315 = "?." in let __string_part_316 = HxString.toStdString field in let __string_part_317 = ")" in (((__string_part_313 ^ __string_part_314) ^ __string_part_315) ^ __string_part_316) ^ __string_part_317 in (
-      tempResult := __assign_312;
-      __assign_312
+    | HxExpr.ENullSafeField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_312 = let __string_part_313 = "ENullSafeField(" in let __string_part_314 = HxString.toStdString (exprKind (Obj.magic receiver)) in let __string_part_315 = "?." in let __string_part_316 = HxString.toStdString field in let __string_part_317 = ")" in (((__string_part_313 ^ __string_part_314) ^ __string_part_315) ^ __string_part_316) ^ __string_part_317 in (
+        tempResult := __assign_312;
+        __assign_312
+      )
     )
     | HxExpr.ECall (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
       ignore _p1;
@@ -567,16 +574,18 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_318
       )
     )
-    | HxExpr.EMacroExpr (_p0, _p1) -> (
+    | HxExpr.EMacroExpr (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_322 = "EMacroExpr" in (
         tempResult := __assign_322;
         __assign_322
       )
     )
-    | HxExpr.EMacroType _p0 -> (
+    | HxExpr.EMacroType (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_323 = "EMacroType" in (
         tempResult := __assign_323;
         __assign_323
@@ -605,25 +614,28 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_326
       )
     )
-    | HxExpr.ESwitch (_p0, _p1, _p2, _p3) -> (
+    | HxExpr.ESwitch (_p0, _p1, _p2, _p3, _p4) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
       ignore _p3;
+      ignore _p4;
       let __assign_327 = "ESwitch" in (
         tempResult := __assign_327;
         __assign_327
       )
     )
-    | HxExpr.ENew (_p0, _p1) -> let _g = (_p0 : string) in (
+    | HxExpr.ENew (_p0, _p1, _p2) -> let _g = (_p0 : string) in (
       ignore _p1;
+      ignore _p2;
       let typePath = (_g : string) in let __assign_328 = ("ENew(" ^ HxString.toStdString typePath) ^ ")" in (
         tempResult := __assign_328;
         __assign_328
       )
     )
-    | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+    | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
       ignore _p2;
+      ignore _p3;
       let op = Obj.magic _g in let fixity = Obj.magic _g1 in let tempString = ref (HxString.hx_null_string : string) in (
         ignore (if let __enum_eq_left_329 = fixity in let __enum_eq_right_330 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_329) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_330) then let __assign_331 = "postfix" in (
           tempString := __assign_331;
@@ -638,18 +650,20 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         )
       )
     )
-    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in (
+    | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in (
       ignore _p1;
       ignore _p2;
+      ignore _p3;
       let op = (_g : string) in let __assign_339 = ("EBinop(" ^ HxString.toStdString op) ^ ")" in (
         tempResult := __assign_339;
         __assign_339
       )
     )
-    | HxExpr.ETernary (_p0, _p1, _p2) -> (
+    | HxExpr.ETernary (_p0, _p1, _p2, _p3) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
+      ignore _p3;
       let __assign_340 = "ETernary" in (
         tempResult := __assign_340;
         __assign_340
@@ -673,9 +687,10 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_342
       )
     )
-    | HxExpr.EAnon (_p0, _p1) -> (
+    | HxExpr.EAnon (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_343 = "EAnon" in (
         tempResult := __assign_343;
         __assign_343
@@ -699,40 +714,45 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_345
       )
     )
-    | HxExpr.EArrayAccess (_p0, _p1) -> (
+    | HxExpr.EArrayAccess (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_346 = "EArrayAccess" in (
         tempResult := __assign_346;
         __assign_346
       )
     )
-    | HxExpr.ERange (_p0, _p1) -> (
+    | HxExpr.ERange (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_347 = "ERange" in (
         tempResult := __assign_347;
         __assign_347
       )
     )
-    | HxExpr.ECast (_p0, _p1) -> (
+    | HxExpr.ECast (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_348 = "ECast" in (
         tempResult := __assign_348;
         __assign_348
       )
     )
-    | HxExpr.ECheckType (_p0, _p1) -> (
+    | HxExpr.ECheckType (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       let __assign_349 = "ECheckType" in (
         tempResult := __assign_349;
         __assign_349
       )
     )
-    | HxExpr.EUntyped _p0 -> (
+    | HxExpr.EUntyped (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_350 = "EUntyped" in (
         tempResult := __assign_350;
         __assign_350
@@ -745,15 +765,17 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_351
       )
     )
-    | HxExpr.EReturn _p0 -> (
+    | HxExpr.EReturn (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_352 = "EReturn" in (
         tempResult := __assign_352;
         __assign_352
       )
     )
-    | HxExpr.EVars _p0 -> (
+    | HxExpr.EVars (_p0, _p1) -> (
       ignore _p0;
+      ignore _p1;
       let __assign_353 = "EVars" in (
         tempResult := __assign_353;
         __assign_353
@@ -832,9 +854,10 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_361
       )
     )
-    | HxExpr.ERegexLiteral (_p0, _p1) -> (
+    | HxExpr.ERegexLiteral (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       HxType.hx_throw_typed_rtti (Obj.repr "regex literal syntax must be lowered before this stage") ["Dynamic"]
     ));
   !tempResult
@@ -941,28 +964,34 @@ and macroExprDef = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_191
       )
     )
-    | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_196 = (macroEnum ("EField" : string) (Obj.magic (let __represented_array_197 = HxArray.create () in let __represented_array_element_0_198 = macroExpr (Obj.magic receiver) (Obj.magic (let __arr_199 = HxArray.create () in __arr_199)) in (
-      ignore (HxArray.push __represented_array_197 __represented_array_element_0_198);
-      let __represented_array_element_1_200 = let __call_arg_0_201 = field in macroString __call_arg_0_201 in (
-        ignore (HxArray.push __represented_array_197 __represented_array_element_1_200);
-        __represented_array_197
-      )
-    ))) : string) in (
-      tempResult := __assign_196;
-      __assign_196
-    )
-    | HxExpr.ENullSafeField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_202 = (macroEnum ("EField" : string) (Obj.magic (let __represented_array_203 = HxArray.create () in let __represented_array_element_0_204 = macroExpr (Obj.magic receiver) (Obj.magic (let __arr_205 = HxArray.create () in __arr_205)) in (
-      ignore (HxArray.push __represented_array_203 __represented_array_element_0_204);
-      let __represented_array_element_1_206 = let __call_arg_0_207 = field in macroString __call_arg_0_207 in (
-        ignore (HxArray.push __represented_array_203 __represented_array_element_1_206);
-        let __represented_array_element_2_208 = macroEnum ("Safe" : string) (Obj.magic (let __arr_209 = HxArray.create () in __arr_209)) in (
-          ignore (HxArray.push __represented_array_203 __represented_array_element_2_208);
-          __represented_array_203
+    | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_196 = (macroEnum ("EField" : string) (Obj.magic (let __represented_array_197 = HxArray.create () in let __represented_array_element_0_198 = macroExpr (Obj.magic receiver) (Obj.magic (let __arr_199 = HxArray.create () in __arr_199)) in (
+        ignore (HxArray.push __represented_array_197 __represented_array_element_0_198);
+        let __represented_array_element_1_200 = let __call_arg_0_201 = field in macroString __call_arg_0_201 in (
+          ignore (HxArray.push __represented_array_197 __represented_array_element_1_200);
+          __represented_array_197
         )
+      ))) : string) in (
+        tempResult := __assign_196;
+        __assign_196
       )
-    ))) : string) in (
-      tempResult := __assign_202;
-      __assign_202
+    )
+    | HxExpr.ENullSafeField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let receiver = Obj.magic _g in let field = (_g1 : string) in let __assign_202 = (macroEnum ("EField" : string) (Obj.magic (let __represented_array_203 = HxArray.create () in let __represented_array_element_0_204 = macroExpr (Obj.magic receiver) (Obj.magic (let __arr_205 = HxArray.create () in __arr_205)) in (
+        ignore (HxArray.push __represented_array_203 __represented_array_element_0_204);
+        let __represented_array_element_1_206 = let __call_arg_0_207 = field in macroString __call_arg_0_207 in (
+          ignore (HxArray.push __represented_array_203 __represented_array_element_1_206);
+          let __represented_array_element_2_208 = macroEnum ("Safe" : string) (Obj.magic (let __arr_209 = HxArray.create () in __arr_209)) in (
+            ignore (HxArray.push __represented_array_203 __represented_array_element_2_208);
+            __represented_array_203
+          )
+        )
+      ))) : string) in (
+        tempResult := __assign_202;
+        __assign_202
+      )
     )
     | HxExpr.ECall (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
       ignore _p2;
@@ -992,38 +1021,47 @@ and macroExprDef = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         )
       )
     )
-    | HxExpr.EMacroExpr (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let innerWrappers = Obj.magic _g1 in let __assign_227 = (macroExpr (Obj.magic inner) (Obj.magic innerWrappers) : string) in (
-      tempResult := __assign_227;
-      __assign_227
+    | HxExpr.EMacroExpr (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+      ignore _p2;
+      let inner = Obj.magic _g in let innerWrappers = Obj.magic _g1 in let __assign_227 = (macroExpr (Obj.magic inner) (Obj.magic innerWrappers) : string) in (
+        tempResult := __assign_227;
+        __assign_227
+      )
     )
-    | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let fixity = Obj.magic _g1 in let inner = Obj.magic _g2 in (
-      ignore (HxUnaryOperatorTools.requireValidFixity (Obj.magic op) (Obj.magic fixity));
-      let __assign_228 = (macroEnum ("EUnop" : string) (Obj.magic (let __represented_array_229 = HxArray.create () in let __represented_array_element_0_230 = macroEnum (HxUnaryOperatorTools.macroConstructor (Obj.magic op) : string) (Obj.magic (let __arr_231 = HxArray.create () in __arr_231)) in (
-        ignore (HxArray.push __represented_array_229 __represented_array_element_0_230);
-        let __represented_array_element_1_232 = let __call_arg_0_233 = let __enum_eq_left_234 = fixity in let __enum_eq_right_235 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_234) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_235) in macroBool __call_arg_0_233 in (
-          ignore (HxArray.push __represented_array_229 __represented_array_element_1_232);
-          let __represented_array_element_2_236 = macroExpr (Obj.magic inner) (Obj.magic (let __arr_237 = HxArray.create () in __arr_237)) in (
-            ignore (HxArray.push __represented_array_229 __represented_array_element_2_236);
-            __represented_array_229
+    | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let op = Obj.magic _g in let fixity = Obj.magic _g1 in let inner = Obj.magic _g2 in (
+        ignore (HxUnaryOperatorTools.requireValidFixity (Obj.magic op) (Obj.magic fixity));
+        let __assign_228 = (macroEnum ("EUnop" : string) (Obj.magic (let __represented_array_229 = HxArray.create () in let __represented_array_element_0_230 = macroEnum (HxUnaryOperatorTools.macroConstructor (Obj.magic op) : string) (Obj.magic (let __arr_231 = HxArray.create () in __arr_231)) in (
+          ignore (HxArray.push __represented_array_229 __represented_array_element_0_230);
+          let __represented_array_element_1_232 = let __call_arg_0_233 = let __enum_eq_left_234 = fixity in let __enum_eq_right_235 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_234) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_235) in macroBool __call_arg_0_233 in (
+            ignore (HxArray.push __represented_array_229 __represented_array_element_1_232);
+            let __represented_array_element_2_236 = macroExpr (Obj.magic inner) (Obj.magic (let __arr_237 = HxArray.create () in __arr_237)) in (
+              ignore (HxArray.push __represented_array_229 __represented_array_element_2_236);
+              __represented_array_229
+            )
+          )
+        ))) : string) in (
+          tempResult := __assign_228;
+          __assign_228
+        )
+      )
+    )
+    | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_238 = (macroEnum ("EBinop" : string) (Obj.magic (let __represented_array_239 = HxArray.create () in let __represented_array_element_0_240 = HxMacroBinaryOperator.render (op : string) macroEnum in (
+        ignore (HxArray.push __represented_array_239 __represented_array_element_0_240);
+        let __represented_array_element_1_241 = macroExpr (Obj.magic left) (Obj.magic (let __arr_242 = HxArray.create () in __arr_242)) in (
+          ignore (HxArray.push __represented_array_239 __represented_array_element_1_241);
+          let __represented_array_element_2_243 = macroExpr (Obj.magic right) (Obj.magic (let __arr_244 = HxArray.create () in __arr_244)) in (
+            ignore (HxArray.push __represented_array_239 __represented_array_element_2_243);
+            __represented_array_239
           )
         )
       ))) : string) in (
-        tempResult := __assign_228;
-        __assign_228
+        tempResult := __assign_238;
+        __assign_238
       )
-    )
-    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let left = Obj.magic _g1 in let right = Obj.magic _g2 in let __assign_238 = (macroEnum ("EBinop" : string) (Obj.magic (let __represented_array_239 = HxArray.create () in let __represented_array_element_0_240 = HxMacroBinaryOperator.render (op : string) macroEnum in (
-      ignore (HxArray.push __represented_array_239 __represented_array_element_0_240);
-      let __represented_array_element_1_241 = macroExpr (Obj.magic left) (Obj.magic (let __arr_242 = HxArray.create () in __arr_242)) in (
-        ignore (HxArray.push __represented_array_239 __represented_array_element_1_241);
-        let __represented_array_element_2_243 = macroExpr (Obj.magic right) (Obj.magic (let __arr_244 = HxArray.create () in __arr_244)) in (
-          ignore (HxArray.push __represented_array_239 __represented_array_element_2_243);
-          __represented_array_239
-        )
-      )
-    ))) : string) in (
-      tempResult := __assign_238;
-      __assign_238
     )
     | HxExpr.EArrayDecl (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
@@ -1050,35 +1088,44 @@ and macroExprDef = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         )
       )
     )
-    | HxExpr.EArrayAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let receiver = Obj.magic _g in let index = Obj.magic _g1 in let __assign_257 = (macroEnum ("EArray" : string) (Obj.magic (let __represented_array_258 = HxArray.create () in let __represented_array_element_0_259 = macroExpr (Obj.magic receiver) (Obj.magic (let __arr_260 = HxArray.create () in __arr_260)) in (
-      ignore (HxArray.push __represented_array_258 __represented_array_element_0_259);
-      let __represented_array_element_1_261 = macroExpr (Obj.magic index) (Obj.magic (let __arr_262 = HxArray.create () in __arr_262)) in (
-        ignore (HxArray.push __represented_array_258 __represented_array_element_1_261);
-        __represented_array_258
-      )
-    ))) : string) in (
-      tempResult := __assign_257;
-      __assign_257
-    )
-    | HxExpr.ERange (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_263 = (macroEnum ("EBinop" : string) (Obj.magic (let __represented_array_264 = HxArray.create () in let __represented_array_element_0_265 = HxMacroBinaryOperator.render ("..." : string) macroEnum in (
-      ignore (HxArray.push __represented_array_264 __represented_array_element_0_265);
-      let __represented_array_element_1_266 = macroExpr (Obj.magic left) (Obj.magic (let __arr_267 = HxArray.create () in __arr_267)) in (
-        ignore (HxArray.push __represented_array_264 __represented_array_element_1_266);
-        let __represented_array_element_2_268 = macroExpr (Obj.magic right) (Obj.magic (let __arr_269 = HxArray.create () in __arr_269)) in (
-          ignore (HxArray.push __represented_array_264 __represented_array_element_2_268);
-          __represented_array_264
+    | HxExpr.EArrayAccess (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+      ignore _p2;
+      let receiver = Obj.magic _g in let index = Obj.magic _g1 in let __assign_257 = (macroEnum ("EArray" : string) (Obj.magic (let __represented_array_258 = HxArray.create () in let __represented_array_element_0_259 = macroExpr (Obj.magic receiver) (Obj.magic (let __arr_260 = HxArray.create () in __arr_260)) in (
+        ignore (HxArray.push __represented_array_258 __represented_array_element_0_259);
+        let __represented_array_element_1_261 = macroExpr (Obj.magic index) (Obj.magic (let __arr_262 = HxArray.create () in __arr_262)) in (
+          ignore (HxArray.push __represented_array_258 __represented_array_element_1_261);
+          __represented_array_258
         )
+      ))) : string) in (
+        tempResult := __assign_257;
+        __assign_257
       )
-    ))) : string) in (
-      tempResult := __assign_263;
-      __assign_263
     )
-    | HxExpr.EUntyped _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_270 = (macroEnum ("EUntyped" : string) (Obj.magic (let __represented_array_271 = HxArray.create () in let __represented_array_element_0_272 = macroExpr (Obj.magic inner) (Obj.magic (let __arr_273 = HxArray.create () in __arr_273)) in (
-      ignore (HxArray.push __represented_array_271 __represented_array_element_0_272);
-      __represented_array_271
-    ))) : string) in (
-      tempResult := __assign_270;
-      __assign_270
+    | HxExpr.ERange (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+      ignore _p2;
+      let left = Obj.magic _g in let right = Obj.magic _g1 in let __assign_263 = (macroEnum ("EBinop" : string) (Obj.magic (let __represented_array_264 = HxArray.create () in let __represented_array_element_0_265 = HxMacroBinaryOperator.render ("..." : string) macroEnum in (
+        ignore (HxArray.push __represented_array_264 __represented_array_element_0_265);
+        let __represented_array_element_1_266 = macroExpr (Obj.magic left) (Obj.magic (let __arr_267 = HxArray.create () in __arr_267)) in (
+          ignore (HxArray.push __represented_array_264 __represented_array_element_1_266);
+          let __represented_array_element_2_268 = macroExpr (Obj.magic right) (Obj.magic (let __arr_269 = HxArray.create () in __arr_269)) in (
+            ignore (HxArray.push __represented_array_264 __represented_array_element_2_268);
+            __represented_array_264
+          )
+        )
+      ))) : string) in (
+        tempResult := __assign_263;
+        __assign_263
+      )
+    )
+    | HxExpr.EUntyped (_p0, _p1) -> let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in let __assign_270 = (macroEnum ("EUntyped" : string) (Obj.magic (let __represented_array_271 = HxArray.create () in let __represented_array_element_0_272 = macroExpr (Obj.magic inner) (Obj.magic (let __arr_273 = HxArray.create () in __arr_273)) in (
+        ignore (HxArray.push __represented_array_271 __represented_array_element_0_272);
+        __represented_array_271
+      ))) : string) in (
+        tempResult := __assign_270;
+        __assign_270
+      )
     )
     | HxExpr.EDiscardThen (_p0, _p1) -> (
       ignore _p0;

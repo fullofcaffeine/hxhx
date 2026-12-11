@@ -4,7 +4,7 @@
 
 let __reflaxe_ocaml__ = ()
 
-let captureReceiver = fun input -> let captured = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_method_receiver" : string) : string) in let __string_part_21 = "(let " in let __string_part_22 = HxString.toStdString captured in let __string_part_23 = " = (" in let __string_part_24 = HxString.toStdString (let __typed_function_15 = (Obj.obj (HxAnon.get input "emit") : _ -> _) in let __typed_argument_16 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "receiver"))) in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16) in let __string_part_25 = ") in if HxRuntime.is_null (Obj.repr " in let __string_part_26 = HxString.toStdString captured in let __string_part_27 = ") then HxRuntime.hx_throw_typed (Obj.repr \"Capturing a method from a null receiver is not supported\") [\"String\"; \"Dynamic\"] else " in let __string_part_28 = HxString.toStdString (let __typed_function_18 = (Obj.obj (HxAnon.get input "bind") : _ -> _) in let __typed_argument_19 = (captured : string) in (let __callable_raw_20 = Obj.repr __typed_function_18 in if Obj.is_block __callable_raw_20 && (Obj.tag __callable_raw_20 = Obj.closure_tag || Obj.tag __callable_raw_20 = Obj.infix_tag) then __typed_function_18 else invalid_arg "Cannot call null") __typed_argument_19) in let __string_part_29 = ")" in (((((((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29
+let captureReceiver = fun input -> let captured = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_method_receiver" : string) : string) in let __string_part_22 = "(let " in let __string_part_23 = HxString.toStdString captured in let __string_part_24 = " = (" in let __string_part_25 = HxString.toStdString (let __typed_function_16 = (Obj.obj (HxAnon.get input "emit") : _ -> _) in let __typed_argument_17 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "receiver"))) in (let __callable_raw_18 = Obj.repr __typed_function_16 in if Obj.is_block __callable_raw_18 && (Obj.tag __callable_raw_18 = Obj.closure_tag || Obj.tag __callable_raw_18 = Obj.infix_tag) then __typed_function_16 else invalid_arg "Cannot call null") __typed_argument_17) in let __string_part_26 = ") in if HxRuntime.is_null (Obj.repr " in let __string_part_27 = HxString.toStdString captured in let __string_part_28 = ") then HxRuntime.hx_throw_typed (Obj.repr \"Capturing a method from a null receiver is not supported\") [\"String\"; \"Dynamic\"] else " in let __string_part_29 = HxString.toStdString (let __typed_function_19 = (Obj.obj (HxAnon.get input "bind") : _ -> _) in let __typed_argument_20 = (captured : string) in (let __callable_raw_21 = Obj.repr __typed_function_19 in if Obj.is_block __callable_raw_21 && (Obj.tag __callable_raw_21 = Obj.closure_tag || Obj.tag __callable_raw_21 = Obj.infix_tag) then __typed_function_19 else invalid_arg "Cannot call null") __typed_argument_20) in let __string_part_30 = ")" in (((((((__string_part_22 ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30
 
 let render = fun input -> let occurrence = Obj.magic (Obj.obj (HxAnon.get input "occurrence")) in (
   ignore (if occurrence == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_1 = TypedBackendMethodOccurrence.getUse (Obj.magic occurrence) () in let __enum_eq_right_2 = TypedBackendMethodOccurrence.ValueRead in HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_left_1) != HxEnum.unbox_or_obj "TypedMethodUse" (Obj.repr __enum_eq_right_2)) || Obj.obj (HxAnon.get input "names") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml method value requires its exact capture and local naming owner") ["Dynamic"] else ());
@@ -24,36 +24,36 @@ let render = fun input -> let occurrence = Obj.magic (Obj.obj (HxAnon.get input 
           | HxExpr.EString (_, _, _) -> 6
           | HxExpr.EInt (_, _) -> 7
           | HxExpr.EFloat (_, _) -> 8
-          | HxExpr.EEnumValue _ -> 9
+          | HxExpr.EEnumValue (_, _) -> 9
           | HxExpr.EThis -> 10
           | HxExpr.ESuper -> 11
           | HxExpr.EIdent (_, _) -> 12
-          | HxExpr.EField (_, _) -> 13
-          | HxExpr.ENullSafeField (_, _) -> 14
+          | HxExpr.EField (_, _, _) -> 13
+          | HxExpr.ENullSafeField (_, _, _) -> 14
           | HxExpr.ECall (_, _, _) -> 15
-          | HxExpr.EMacroExpr (_, _) -> 16
-          | HxExpr.EMacroType _ -> 17
+          | HxExpr.EMacroExpr (_, _, _) -> 16
+          | HxExpr.EMacroType (_, _) -> 17
           | HxExpr.ELambda (_, _, _) -> 18
           | HxExpr.ETryCatchRaw _ -> 19
           | HxExpr.ESwitchRaw _ -> 20
-          | HxExpr.ESwitch (_, _, _, _) -> 21
-          | HxExpr.ENew (_, _) -> 22
-          | HxExpr.EUnop (_, _, _) -> 23
-          | HxExpr.EBinop (_, _, _) -> 24
-          | HxExpr.ETernary (_, _, _) -> 25
+          | HxExpr.ESwitch (_, _, _, _, _) -> 21
+          | HxExpr.ENew (_, _, _) -> 22
+          | HxExpr.EUnop (_, _, _, _) -> 23
+          | HxExpr.EBinop (_, _, _, _) -> 24
+          | HxExpr.ETernary (_, _, _, _) -> 25
           | HxExpr.ESourceIf (_, _, _, _) -> 26
           | HxExpr.EThrow (_, _) -> 27
-          | HxExpr.EAnon (_, _) -> 28
+          | HxExpr.EAnon (_, _, _) -> 28
           | HxExpr.EArrayComprehension (_, _, _, _) -> 29
           | HxExpr.EArrayDecl (_, _) -> 30
-          | HxExpr.EArrayAccess (_, _) -> 31
-          | HxExpr.ERange (_, _) -> 32
-          | HxExpr.ECast (_, _) -> 33
-          | HxExpr.ECheckType (_, _) -> 34
-          | HxExpr.EUntyped _ -> 35
+          | HxExpr.EArrayAccess (_, _, _) -> 31
+          | HxExpr.ERange (_, _, _) -> 32
+          | HxExpr.ECast (_, _, _) -> 33
+          | HxExpr.ECheckType (_, _, _) -> 34
+          | HxExpr.EUntyped (_, _) -> 35
           | HxExpr.EUnsupported _ -> 36
-          | HxExpr.EReturn _ -> 37
-          | HxExpr.EVars _ -> 38
+          | HxExpr.EReturn (_, _) -> 37
+          | HxExpr.EVars (_, _) -> 38
           | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
@@ -62,32 +62,35 @@ let render = fun input -> let occurrence = Obj.magic (Obj.obj (HxAnon.get input 
           | HxExpr.ESourceGroup (_, _) -> 44
           | HxExpr.ESourceFunction (_, _, _, _) -> 45
           | HxExpr.EPrivateAccess (_, _) -> 46
-          | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then let _g1 = Obj.magic (match _g with
-          | HxExpr.EField (__enum_param_5, _) -> __enum_param_5
+          | HxExpr.ERegexLiteral (_, _, _) -> 47) = 13 then let _g1 = Obj.magic (match _g with
+          | HxExpr.EField (__enum_param_5, _, _) -> __enum_param_5
           | _ -> failwith "Unexpected enum parameter") in (
           ignore (match _g with
-            | HxExpr.EField (_, __enum_param_6) -> __enum_param_6
+            | HxExpr.EField (_, __enum_param_6, _) -> __enum_param_6
             | _ -> failwith "Unexpected enum parameter");
-          let receiver = Obj.magic _g1 in let __assign_7 = Obj.magic receiver in (
-            tempHxExpr := __assign_7;
-            __assign_7
+          ignore (match _g with
+            | HxExpr.EField (_, _, __enum_param_7) -> __enum_param_7
+            | _ -> failwith "Unexpected enum parameter");
+          let receiver = Obj.magic _g1 in let __assign_8 = Obj.magic receiver in (
+            tempHxExpr := __assign_8;
+            __assign_8
           )
         ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml method value lost its receiver selection") ["Dynamic"]);
-        let receiver = Obj.magic (!tempHxExpr) in captureReceiver (let __anon_8 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_8 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr receiver)));
-          ignore (HxAnon.set __anon_8 "emit" (Obj.repr (Obj.obj (HxAnon.get input "emit") : _ -> _)));
-          ignore (HxAnon.set __anon_8 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
-          ignore (HxAnon.set __anon_8 "bind" (Obj.repr (fun captured -> let applied = let __string_part_9 = HxString.toStdString (Obj.obj (HxAnon.get input "reference")) in let __string_part_10 = " (" in let __string_part_11 = HxString.toStdString captured in let __string_part_12 = ")" in ((__string_part_9 ^ __string_part_10) ^ __string_part_11) ^ __string_part_12 in let tempResult1 = ref (HxString.hx_null_string : string) in (
-            ignore (if Obj.obj (HxAnon.get signature "expected") = 1 then let __assign_13 = "fun () -> " ^ HxString.toStdString applied in (
-              tempResult1 := __assign_13;
-              __assign_13
-            ) else let __assign_14 = applied in (
+        let receiver = Obj.magic (!tempHxExpr) in captureReceiver (let __anon_9 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_9 "receiver" (HxEnum.box_if_needed "HxExpr" (Obj.repr receiver)));
+          ignore (HxAnon.set __anon_9 "emit" (Obj.repr (Obj.obj (HxAnon.get input "emit") : _ -> _)));
+          ignore (HxAnon.set __anon_9 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
+          ignore (HxAnon.set __anon_9 "bind" (Obj.repr (fun captured -> let applied = let __string_part_10 = HxString.toStdString (Obj.obj (HxAnon.get input "reference")) in let __string_part_11 = " (" in let __string_part_12 = HxString.toStdString captured in let __string_part_13 = ")" in ((__string_part_10 ^ __string_part_11) ^ __string_part_12) ^ __string_part_13 in let tempResult1 = ref (HxString.hx_null_string : string) in (
+            ignore (if Obj.obj (HxAnon.get signature "expected") = 1 then let __assign_14 = "fun () -> " ^ HxString.toStdString applied in (
               tempResult1 := __assign_14;
               __assign_14
+            ) else let __assign_15 = applied in (
+              tempResult1 := __assign_15;
+              __assign_15
             ));
             !tempResult1
           ))));
-          __anon_8
+          __anon_9
         ))
       )
     )

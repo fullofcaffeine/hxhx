@@ -18,6 +18,7 @@ module MacroStateSnapshot = Hxhx_macro_MacroStateSnapshot
 module MacroTypeComplexType = Hxhx_macro_MacroTypeComplexType
 module MacroTypeEntry = Hxhx_macro_MacroTypeEntry
 module MacroTypeHandles = Hxhx_macro_MacroTypeHandles
+module MacroTypeMetadataOverlay = Hxhx_macro_MacroTypeMetadataOverlay
 module MacroTypeServices = Hxhx_macro_MacroTypeServices
 module MacroTypeText = Hxhx_macro_MacroTypeText
 module MacroTypeUnify = Hxhx_macro_MacroTypeUnify

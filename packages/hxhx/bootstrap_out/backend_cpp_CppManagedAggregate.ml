@@ -16,8 +16,9 @@ let render = fun input indent -> (try let occurrence = Obj.magic (Obj.obj (HxAno
     ignore (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (let __arr_6 = HxArray.create () in __arr_6)) (Obj.magic hx_type) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)));
     let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
       ignore (let _g = Obj.magic (TypedBackendAggregateOccurrence.getExpression (Obj.magic occurrence) ()) in match _g with
-        | HxExpr.EAnon (_p0, _p1) -> let _g1 = Obj.magic _p0 in (
+        | HxExpr.EAnon (_p0, _p1, _p2) -> let _g1 = Obj.magic _p0 in (
           ignore _p1;
+          ignore _p2;
           let names = Obj.magic _g1 in let __assign_7 = Obj.magic (Obj.magic (let __array_receiver_8 = Obj.magic names in HxArray.copy __array_receiver_8)) in (
             tempMaybeArray := __assign_7;
             __assign_7

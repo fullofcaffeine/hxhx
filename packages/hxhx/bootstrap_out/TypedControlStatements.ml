@@ -116,18 +116,21 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
       ) else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"]
       | _ -> HxType.hx_throw_typed_rtti (Obj.repr "control region has an unsupported layout or destination") ["Dynamic"])
-    | HxExpr.EVars _p0 -> let _g = Obj.magic _p0 in let declarations = Obj.magic _g in let statements__local = Obj.magic (HxArray.create ()) in let _g2 = ref 0 in (
-      ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_191 = declarations in let __array_read_index_192 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_191) __array_read_index_192)))) in (
-        ignore (let __old_193 = !_g2 in let __new_194 = HxInt.add __old_193 1 in (
-          ignore (_g2 := __new_194);
-          __new_194
-        ));
-        ignore (if HxExprVarDecl.getIsStatic (Obj.magic declaration) then HxType.hx_throw_typed_rtti (Obj.repr "source static locals require shared storage lowering") ["Dynamic"] else ());
-        let __array_receiver_195 = Obj.magic statements__local in let __array_arg_0_196 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (let __enum_arg_197 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __enum_arg_198 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in let __enum_arg_199 = HxExprVarDecl.getInitializer (Obj.magic declaration) in let __enum_arg_200 = Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)) in let __enum_arg_201 = Obj.magic (HxRuntime.hx_null) in HxStmt.SVar (Stdlib.Sys.opaque_identity __enum_arg_197, __enum_arg_198, __enum_arg_199, __enum_arg_200, __enum_arg_201))))) in HxArray.push __array_receiver_195 __array_arg_0_196
-      )) done);
-      let __assign_202 = Obj.magic (let __enum_arg_203 = Obj.magic statements__local in let __enum_arg_204 = Obj.magic (HxPos.unknown ()) in let __enum_arg_205 = HxRuntime.hx_null in HxStmt.SBlock (Stdlib.Sys.opaque_identity __enum_arg_203, __enum_arg_204, __enum_arg_205)) in (
-        tempHxStmt := __assign_202;
-        __assign_202
+    | HxExpr.EVars (_p0, _p1) -> let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let declarations = Obj.magic _g in let statements__local = Obj.magic (HxArray.create ()) in let _g2 = ref 0 in (
+        ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_191 = declarations in let __array_read_index_192 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_191) __array_read_index_192)))) in (
+          ignore (let __old_193 = !_g2 in let __new_194 = HxInt.add __old_193 1 in (
+            ignore (_g2 := __new_194);
+            __new_194
+          ));
+          ignore (if HxExprVarDecl.getIsStatic (Obj.magic declaration) then HxType.hx_throw_typed_rtti (Obj.repr "source static locals require shared storage lowering") ["Dynamic"] else ());
+          let __array_receiver_195 = Obj.magic statements__local in let __array_arg_0_196 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic (let __enum_arg_197 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __enum_arg_198 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in let __enum_arg_199 = HxExprVarDecl.getInitializer (Obj.magic declaration) in let __enum_arg_200 = Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)) in let __enum_arg_201 = Obj.magic (HxRuntime.hx_null) in HxStmt.SVar (Stdlib.Sys.opaque_identity __enum_arg_197, __enum_arg_198, __enum_arg_199, __enum_arg_200, __enum_arg_201))))) in HxArray.push __array_receiver_195 __array_arg_0_196
+        )) done);
+        let __assign_202 = Obj.magic (let __enum_arg_203 = Obj.magic statements__local in let __enum_arg_204 = Obj.magic (HxPos.unknown ()) in let __enum_arg_205 = HxRuntime.hx_null in HxStmt.SBlock (Stdlib.Sys.opaque_identity __enum_arg_203, __enum_arg_204, __enum_arg_205)) in (
+          tempHxStmt := __assign_202;
+          __assign_202
+        )
       )
     )
     | _ -> let __assign_30 = Obj.magic (let __enum_arg_31 = Obj.magic expression in let __enum_arg_32 = Obj.magic (HxPos.unknown ()) in HxStmt.SExpr (Stdlib.Sys.opaque_identity __enum_arg_31, __enum_arg_32)) in (
@@ -145,36 +148,36 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -183,7 +186,7 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g = Obj.magic (match expression with
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 3 then let _g = Obj.magic (match expression with
       | HxExpr.ELoweredControl (__enum_param_206, _, _, _) -> __enum_param_206
       | _ -> failwith "Unexpected enum parameter") in (
       ignore (match expression with
@@ -242,36 +245,36 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         | HxExpr.EString (_, _, _) -> 6
         | HxExpr.EInt (_, _) -> 7
         | HxExpr.EFloat (_, _) -> 8
-        | HxExpr.EEnumValue _ -> 9
+        | HxExpr.EEnumValue (_, _) -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
         | HxExpr.EIdent (_, _) -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
+        | HxExpr.EField (_, _, _) -> 13
+        | HxExpr.ENullSafeField (_, _, _) -> 14
         | HxExpr.ECall (_, _, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
+        | HxExpr.EMacroExpr (_, _, _) -> 16
+        | HxExpr.EMacroType (_, _) -> 17
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
+        | HxExpr.ESwitch (_, _, _, _, _) -> 21
+        | HxExpr.ENew (_, _, _) -> 22
+        | HxExpr.EUnop (_, _, _, _) -> 23
+        | HxExpr.EBinop (_, _, _, _) -> 24
+        | HxExpr.ETernary (_, _, _, _) -> 25
         | HxExpr.ESourceIf (_, _, _, _) -> 26
         | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
+        | HxExpr.EAnon (_, _, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
         | HxExpr.EArrayDecl (_, _) -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
+        | HxExpr.EArrayAccess (_, _, _) -> 31
+        | HxExpr.ERange (_, _, _) -> 32
+        | HxExpr.ECast (_, _, _) -> 33
+        | HxExpr.ECheckType (_, _, _) -> 34
+        | HxExpr.EUntyped (_, _) -> 35
         | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
+        | HxExpr.EReturn (_, _) -> 37
+        | HxExpr.EVars (_, _) -> 38
         | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
@@ -280,7 +283,7 @@ let rec statement = fun expression target loop onTry onArrayAppend onReturn -> l
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g = Obj.magic (match expression with
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 3 then let _g = Obj.magic (match expression with
         | HxExpr.ELoweredControl (__enum_param_219, _, _, _) -> __enum_param_219
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match expression with
@@ -338,36 +341,36 @@ and block = fun expression target loop onTry onArrayAppend onReturn -> let tempR
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -376,7 +379,7 @@ and block = fun expression target loop onTry onArrayAppend onReturn -> let tempR
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g = Obj.magic (match expression with
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 3 then let _g = Obj.magic (match expression with
     | HxExpr.ELoweredControl (__enum_param_231, _, _, _) -> __enum_param_231
     | _ -> failwith "Unexpected enum parameter") in let _g1 = (match expression with
     | HxExpr.ELoweredControl (_, __enum_param_232, _, _) -> __enum_param_232
@@ -426,36 +429,36 @@ and statements = fun entries target loop onTry onArrayAppend onReturn -> let res
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -464,9 +467,12 @@ and statements = fun entries target loop onTry onArrayAppend onReturn -> let res
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 38 then ignore ((
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 38 then ignore ((
       ignore (match entry with
-        | HxExpr.EVars __enum_param_242 -> __enum_param_242
+        | HxExpr.EVars (__enum_param_242, _) -> __enum_param_242
+        | _ -> failwith "Unexpected enum parameter");
+      ignore (match entry with
+        | HxExpr.EVars (_, __enum_param_243) -> __enum_param_243
         | _ -> failwith "Unexpected enum parameter");
       if (match projected with
         | HxStmt.SBlock (_, _, _) -> 0
@@ -485,24 +491,24 @@ and statements = fun entries target loop onTry onArrayAppend onReturn -> let res
         | HxStmt.SReturnVoid _ -> 13
         | HxStmt.SReturn (_, _) -> 14
         | HxStmt.SExpr (_, _) -> 15
-        | HxStmt.STargetScope (_, _, _) -> 16) = 0 then ignore (let _g3 = Obj.magic (match projected with
-        | HxStmt.SBlock (__enum_param_243, _, _) -> __enum_param_243
+        | HxStmt.STargetScope (_, _, _) -> 16) = 0 then ignore (let _g4 = Obj.magic (match projected with
+        | HxStmt.SBlock (__enum_param_244, _, _) -> __enum_param_244
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match projected with
-          | HxStmt.SBlock (_, __enum_param_244, _) -> __enum_param_244
+          | HxStmt.SBlock (_, __enum_param_245, _) -> __enum_param_245
           | _ -> failwith "Unexpected enum parameter");
         ignore (match projected with
-          | HxStmt.SBlock (_, _, __enum_param_245) -> __enum_param_245
+          | HxStmt.SBlock (_, _, __enum_param_246) -> __enum_param_246
           | _ -> failwith "Unexpected enum parameter");
-        let declarations = Obj.magic _g3 in let _g5 = ref 0 in while !_g5 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_246 = declarations in let __array_read_index_247 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_246) __array_read_index_247)))) in (
-          ignore (let __old_248 = !_g5 in let __new_249 = HxInt.add __old_248 1 in (
-            ignore (_g5 := __new_249);
-            __new_249
+        let declarations = Obj.magic _g4 in let _g6 = ref 0 in while !_g6 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_247 = declarations in let __array_read_index_248 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_247) __array_read_index_248)))) in (
+          ignore (let __old_249 = !_g6 in let __new_250 = HxInt.add __old_249 1 in (
+            ignore (_g6 := __new_250);
+            __new_250
           ));
-          let __array_receiver_250 = Obj.magic result in let __array_arg_0_251 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic declaration))) in HxArray.push __array_receiver_250 __array_arg_0_251
+          let __array_receiver_251 = Obj.magic result in let __array_arg_0_252 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic declaration))) in HxArray.push __array_receiver_251 __array_arg_0_252
         )) done
       )) else HxType.hx_throw_typed_rtti (Obj.repr "declaration projection lost its statement group") ["Dynamic"]
-    )) else ignore (let __array_receiver_252 = Obj.magic result in let __array_arg_0_253 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic projected))) in HxArray.push __array_receiver_252 __array_arg_0_253)
+    )) else ignore (let __array_receiver_253 = Obj.magic result in let __array_arg_0_254 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic projected))) in HxArray.push __array_receiver_253 __array_arg_0_254)
   )) done);
   result
 )
@@ -518,36 +524,36 @@ let functionBody = fun body onTry onArrayAppend onReturn -> let tempResult = ref
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -556,7 +562,7 @@ let functionBody = fun body onTry onArrayAppend onReturn -> let tempResult = ref
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g = Obj.magic (match body with
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 3 then let _g = Obj.magic (match body with
     | HxExpr.ELoweredControl (__enum_param_1, _, _, _) -> __enum_param_1
     | _ -> failwith "Unexpected enum parameter") in let _g1 = (match body with
     | HxExpr.ELoweredControl (_, __enum_param_2, _, _) -> __enum_param_2
@@ -603,36 +609,36 @@ let initializerBody = fun body owner onTry onArrayAppend onReturn -> (
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -641,7 +647,7 @@ let initializerBody = fun body owner onTry onArrayAppend onReturn -> (
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 3 then let _g = Obj.magic (match body with
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 3 then let _g = Obj.magic (match body with
       | HxExpr.ELoweredControl (__enum_param_8, _, _, _) -> __enum_param_8
       | _ -> failwith "Unexpected enum parameter") in let _g1 = (match body with
       | HxExpr.ELoweredControl (_, __enum_param_9, _, _) -> __enum_param_9

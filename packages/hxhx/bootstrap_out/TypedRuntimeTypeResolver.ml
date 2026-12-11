@@ -22,9 +22,12 @@ let rec path = fun expression -> let tempResult = ref (Obj.magic (HxRuntime.hx_n
         __assign_2
       )
     )
-    | HxExpr.EEnumValue _p0 -> let _g = (_p0 : string) in let name = (_g : string) in let __assign_3 = Obj.magic (name : string) in (
-      tempResult := __assign_3;
-      __assign_3
+    | HxExpr.EEnumValue (_p0, _p1) -> let _g = (_p0 : string) in (
+      ignore _p1;
+      let name = (_g : string) in let __assign_3 = Obj.magic (name : string) in (
+        tempResult := __assign_3;
+        __assign_3
+      )
     )
     | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
       ignore _p1;
@@ -33,12 +36,15 @@ let rec path = fun expression -> let tempResult = ref (Obj.magic (HxRuntime.hx_n
         __assign_4
       )
     )
-    | HxExpr.EField (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let owner = Obj.magic _g in let name = (_g1 : string) in let parent = (path (Obj.magic owner) : string) in if parent == Obj.magic (HxRuntime.hx_null) then let __assign_5 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_5;
-      __assign_5
-    ) else let __assign_6 = Obj.magic ((HxString.toStdString parent ^ ".") ^ HxString.toStdString name : string) in (
-      tempResult := __assign_6;
-      __assign_6
+    | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let owner = Obj.magic _g in let name = (_g1 : string) in let parent = (path (Obj.magic owner) : string) in if parent == Obj.magic (HxRuntime.hx_null) then let __assign_5 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_5;
+        __assign_5
+      ) else let __assign_6 = Obj.magic ((HxString.toStdString parent ^ ".") ^ HxString.toStdString name : string) in (
+        tempResult := __assign_6;
+        __assign_6
+      )
     )
     | _ -> let __assign_1 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
       tempResult := __assign_1;

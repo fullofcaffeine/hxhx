@@ -43,11 +43,11 @@ let find = fun self (occurrence : TypedBackendFieldOccurrence.t) -> (try let fie
   ignore (if not (TyFieldInfo.getIsStatic (Obj.magic field) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let this1 = (Obj.magic self : t).byField in let key = (TyFieldInfo.getCanonicalKey (Obj.magic field) () : string) in let tempMaybeStoredStatic = HxMap.get_string this1 (key : string) in let stored = tempMaybeStoredStatic in (
     ignore (if stored == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    ignore (if let __enum_eq_left_181 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_182 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_181) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_182) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_184 = "native static field access through a value receiver is not supported: " in let __string_part_185 = HxString.toStdString (let __structural_receiver_183 = stored in Obj.obj (HxAnon.get __structural_receiver_183 "key")) in __string_part_184 ^ __string_part_185)) ["Dynamic"] else ());
+    ignore (if let __enum_eq_left_183 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_184 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_183) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_184) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_186 = "native static field access through a value receiver is not supported: " in let __string_part_187 = HxString.toStdString (let __structural_receiver_185 = stored in Obj.obj (HxAnon.get __structural_receiver_185 "key")) in __string_part_186 ^ __string_part_187)) ["Dynamic"] else ());
     stored
   )
 ) with
-  | HxRuntime.Hx_return __ret_186 -> (Obj.obj __ret_186 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_188 -> (Obj.obj __ret_188 : Obj.t) : Obj.t)
 
 let storedRead = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendFieldOccurrence.t) -> (try let tempShortCircuit = ref (false : bool) in let tempBool = ref (false : bool) in (
   ignore (if (match e with
@@ -60,36 +60,36 @@ let storedRead = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBac
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -98,24 +98,24 @@ let storedRead = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBac
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then (
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then (
     ignore (match e with
-      | HxExpr.EIdent (__enum_param_77, _) -> __enum_param_77
+      | HxExpr.EIdent (__enum_param_78, _) -> __enum_param_78
       | _ -> failwith "Unexpected enum parameter");
     ignore (match e with
-      | HxExpr.EIdent (_, __enum_param_78) -> __enum_param_78
+      | HxExpr.EIdent (_, __enum_param_79) -> __enum_param_79
       | _ -> failwith "Unexpected enum parameter");
-    let __assign_79 = true in (
-      tempBool := __assign_79;
-      __assign_79
+    let __assign_80 = true in (
+      tempBool := __assign_80;
+      __assign_80
     )
-  ) else let __assign_80 = false in (
-    tempBool := __assign_80;
-    __assign_80
-  ));
-  ignore (if !tempBool then let __assign_81 = true in (
-    tempShortCircuit := __assign_81;
+  ) else let __assign_81 = false in (
+    tempBool := __assign_81;
     __assign_81
+  ));
+  ignore (if !tempBool then let __assign_82 = true in (
+    tempShortCircuit := __assign_82;
+    __assign_82
   ) else if (match e with
     | HxExpr.EParenthesized (_, _) -> 0
     | HxExpr.ESourceTry (_, _, _) -> 1
@@ -126,36 +126,36 @@ let storedRead = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBac
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -164,81 +164,84 @@ let storedRead = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBac
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then (
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 13 then (
     ignore (match e with
-      | HxExpr.EField (__enum_param_82, _) -> __enum_param_82
+      | HxExpr.EField (__enum_param_83, _, _) -> __enum_param_83
       | _ -> failwith "Unexpected enum parameter");
     ignore (match e with
-      | HxExpr.EField (_, __enum_param_83) -> __enum_param_83
+      | HxExpr.EField (_, __enum_param_84, _) -> __enum_param_84
       | _ -> failwith "Unexpected enum parameter");
-    let __assign_84 = true in (
-      tempShortCircuit := __assign_84;
-      __assign_84
+    ignore (match e with
+      | HxExpr.EField (_, _, __enum_param_85) -> __enum_param_85
+      | _ -> failwith "Unexpected enum parameter");
+    let __assign_86 = true in (
+      tempShortCircuit := __assign_86;
+      __assign_86
     )
-  ) else let __assign_85 = false in (
-    tempShortCircuit := __assign_85;
-    __assign_85
+  ) else let __assign_87 = false in (
+    tempShortCircuit := __assign_87;
+    __assign_87
   ));
   ignore (if not (!tempShortCircuit) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let occurrence = Obj.magic (let __typed_function_86 = field in let __typed_argument_87 = Obj.magic e in (let __callable_raw_88 = Obj.repr __typed_function_86 in if Obj.is_block __callable_raw_88 && (Obj.tag __callable_raw_88 = Obj.closure_tag || Obj.tag __callable_raw_88 = Obj.infix_tag) then __typed_function_86 else invalid_arg "Cannot call null") __typed_argument_87) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendFieldOccurrence.t) in (
-    ignore (if occurrence != Obj.magic (HxRuntime.hx_null) && find (Obj.magic self) (Obj.magic occurrence) != Obj.magic (HxRuntime.hx_null) then let __assign_89 = Obj.magic (Obj.magic occurrence) in (
-      tempResult := __assign_89;
-      __assign_89
-    ) else let __assign_90 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_90;
-      __assign_90
+  let occurrence = Obj.magic (let __typed_function_88 = field in let __typed_argument_89 = Obj.magic e in (let __callable_raw_90 = Obj.repr __typed_function_88 in if Obj.is_block __callable_raw_90 && (Obj.tag __callable_raw_90 = Obj.closure_tag || Obj.tag __callable_raw_90 = Obj.infix_tag) then __typed_function_88 else invalid_arg "Cannot call null") __typed_argument_89) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendFieldOccurrence.t) in (
+    ignore (if occurrence != Obj.magic (HxRuntime.hx_null) && find (Obj.magic self) (Obj.magic occurrence) != Obj.magic (HxRuntime.hx_null) then let __assign_91 = Obj.magic (Obj.magic occurrence) in (
+      tempResult := __assign_91;
+      __assign_91
+    ) else let __assign_92 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_92;
+      __assign_92
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_91 -> (Obj.obj __ret_91 : TypedBackendFieldOccurrence.t) : TypedBackendFieldOccurrence.t)
+  | HxRuntime.Hx_return __ret_93 -> (Obj.obj __ret_93 : TypedBackendFieldOccurrence.t) : TypedBackendFieldOccurrence.t)
 
 let requireWritable = fun self (occurrence : TypedBackendFieldOccurrence.t) -> let field = Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic occurrence) ()) in let stored = find (Obj.magic self) (Obj.magic occurrence) in (
   ignore (if stored == Obj.magic (HxRuntime.hx_null) then let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if TyFieldInfo.getIsFinal (Obj.magic field) () then let __assign_120 = " is final" in (
-      tempString := __assign_120;
-      __assign_120
-    ) else let __assign_121 = " is not owned by a generated class" in (
-      tempString := __assign_121;
-      __assign_121
+    ignore (if TyFieldInfo.getIsFinal (Obj.magic field) () then let __assign_122 = " is final" in (
+      tempString := __assign_122;
+      __assign_122
+    ) else let __assign_123 = " is not owned by a generated class" in (
+      tempString := __assign_123;
+      __assign_123
     ));
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_122 = "native static field write has no mutable storage: " in let __string_part_123 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic field) ()) in let __string_part_124 = HxString.toStdString (!tempString) in (__string_part_122 ^ __string_part_123) ^ __string_part_124)) ["Dynamic"]
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_124 = "native static field write has no mutable storage: " in let __string_part_125 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic field) ()) in let __string_part_126 = HxString.toStdString (!tempString) in (__string_part_124 ^ __string_part_125) ^ __string_part_126)) ["Dynamic"]
   ) else ());
-  ignore (if (let __string_eq_left_125 = TyFieldInfo.getPropertySet (Obj.magic field) () in let __string_eq_right_126 = "set" in HxString.equals __string_eq_left_125 __string_eq_right_126) && not (TypedBackendFieldOccurrence.getHasPropertyStorageAccess (Obj.magic occurrence) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_128 = "native static field write through a property setter is not supported: " in let __string_part_129 = HxString.toStdString (let __structural_receiver_127 = stored in Obj.obj (HxAnon.get __structural_receiver_127 "key")) in __string_part_128 ^ __string_part_129)) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_127 = TyFieldInfo.getPropertySet (Obj.magic field) () in let __string_eq_right_128 = "set" in HxString.equals __string_eq_left_127 __string_eq_right_128) && not (TypedBackendFieldOccurrence.getHasPropertyStorageAccess (Obj.magic occurrence) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_130 = "native static field write through a property setter is not supported: " in let __string_part_131 = HxString.toStdString (let __structural_receiver_129 = stored in Obj.obj (HxAnon.get __structural_receiver_129 "key")) in __string_part_130 ^ __string_part_131)) ["Dynamic"] else ());
   Obj.obj (HxAnon.get stored "type")
 )
 
 let emitsDeclaredStatics = fun (moduleName : string) -> (try (
-  ignore (if let __call_arg_0_187 = moduleName in let __call_arg_1_188 = "Haxe_Int64" in StringTools.startsWith __call_arg_0_187 __call_arg_1_188 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  ignore (if let __string_eq_left_189 = moduleName in let __string_eq_right_190 = "Haxe_ds_Vector" in HxString.equals __string_eq_left_189 __string_eq_right_190 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  ignore (if let __call_arg_0_189 = moduleName in let __call_arg_1_190 = "Haxe_Int64" in StringTools.startsWith __call_arg_0_189 __call_arg_1_190 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  ignore (if let __string_eq_left_191 = moduleName in let __string_eq_right_192 = "Haxe_ds_Vector" in HxString.equals __string_eq_left_191 __string_eq_right_192 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   true
 ) with
-  | HxRuntime.Hx_return __ret_191 -> (Obj.obj __ret_191 : bool) : bool)
+  | HxRuntime.Hx_return __ret_193 -> (Obj.obj __ret_193 : bool) : bool)
 
 let operandFor = fun hx_type op value -> (try (
-  ignore (if let __string_eq_left_192 = op in let __string_eq_right_193 = "=" in not (HxString.equals __string_eq_left_192 __string_eq_right_193) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlstaticoperand) in (
-    ignore (let _g = Backend_ocaml_Stage3OcamlLocalCompoundValue.kindOf (Obj.magic hx_type) in if _g == Obj.magic (HxRuntime.hx_null) then let __assign_194 = Obj.magic Plain in (
-      tempResult := __assign_194;
-      __assign_194
-    ) else match let __enum_idx_198 = _g in if __enum_idx_198 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_198 with
+  ignore (if let __string_eq_left_194 = op in let __string_eq_right_195 = "=" in not (HxString.equals __string_eq_left_194 __string_eq_right_195) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlstaticoperand) in (
+    ignore (let _g = Backend_ocaml_Stage3OcamlLocalCompoundValue.kindOf (Obj.magic hx_type) in if _g == Obj.magic (HxRuntime.hx_null) then let __assign_196 = Obj.magic Plain in (
+      tempResult := __assign_196;
+      __assign_196
+    ) else match let __enum_idx_200 = _g in if __enum_idx_200 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_200 with
       | Backend_ocaml_Stage3OcamlLocalCompoundValue.IntUpdate -> 0
       | Backend_ocaml_Stage3OcamlLocalCompoundValue.FloatUpdate -> 1
       | Backend_ocaml_Stage3OcamlLocalCompoundValue.StringUpdate -> 2 with
-      | 1 -> let __assign_196 = Obj.magic FloatValue in (
-        tempResult := __assign_196;
-        __assign_196
+      | 1 -> let __assign_198 = Obj.magic FloatValue in (
+        tempResult := __assign_198;
+        __assign_198
       )
-      | 2 -> let __assign_197 = Obj.magic StringAppend in (
+      | 2 -> let __assign_199 = Obj.magic StringAppend in (
+        tempResult := __assign_199;
+        __assign_199
+      )
+      | _ -> let __assign_197 = Obj.magic Plain in (
         tempResult := __assign_197;
         __assign_197
-      )
-      | _ -> let __assign_195 = Obj.magic Plain in (
-        tempResult := __assign_195;
-        __assign_195
       ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
-  let floating = (let __string_eq_left_199 = TyType.getSemanticKey (Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type))) () in let __string_eq_right_200 = "primitive:Float" in HxString.equals __string_eq_left_199 __string_eq_right_200) || (let __string_eq_left_201 = Backend_ocaml_Stage3OcamlNullablePrimitive.numericInner (Obj.magic hx_type) in let __string_eq_right_202 = Backend_ocaml_Stage3OcamlNullablePrimitive.hx_FLOAT in HxString.equals __string_eq_left_201 __string_eq_right_202) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlstaticoperand) in let tempShortCircuit = ref (false : bool) in (
+  let floating = (let __string_eq_left_201 = TyType.getSemanticKey (Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type))) () in let __string_eq_right_202 = "primitive:Float" in HxString.equals __string_eq_left_201 __string_eq_right_202) || (let __string_eq_left_203 = Backend_ocaml_Stage3OcamlNullablePrimitive.numericInner (Obj.magic hx_type) in let __string_eq_right_204 = Backend_ocaml_Stage3OcamlNullablePrimitive.hx_FLOAT in HxString.equals __string_eq_left_203 __string_eq_right_204) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlstaticoperand) in let tempShortCircuit = ref (false : bool) in (
     ignore (if floating then let tempBool = ref (false : bool) in (
       ignore (if (match value with
         | HxExpr.EParenthesized (_, _) -> 0
@@ -250,36 +253,36 @@ let operandFor = fun hx_type op value -> (try (
         | HxExpr.EString (_, _, _) -> 6
         | HxExpr.EInt (_, _) -> 7
         | HxExpr.EFloat (_, _) -> 8
-        | HxExpr.EEnumValue _ -> 9
+        | HxExpr.EEnumValue (_, _) -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
         | HxExpr.EIdent (_, _) -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
+        | HxExpr.EField (_, _, _) -> 13
+        | HxExpr.ENullSafeField (_, _, _) -> 14
         | HxExpr.ECall (_, _, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
+        | HxExpr.EMacroExpr (_, _, _) -> 16
+        | HxExpr.EMacroType (_, _) -> 17
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
+        | HxExpr.ESwitch (_, _, _, _, _) -> 21
+        | HxExpr.ENew (_, _, _) -> 22
+        | HxExpr.EUnop (_, _, _, _) -> 23
+        | HxExpr.EBinop (_, _, _, _) -> 24
+        | HxExpr.ETernary (_, _, _, _) -> 25
         | HxExpr.ESourceIf (_, _, _, _) -> 26
         | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
+        | HxExpr.EAnon (_, _, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
         | HxExpr.EArrayDecl (_, _) -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
+        | HxExpr.EArrayAccess (_, _, _) -> 31
+        | HxExpr.ERange (_, _, _) -> 32
+        | HxExpr.ECast (_, _, _) -> 33
+        | HxExpr.ECheckType (_, _, _) -> 34
+        | HxExpr.EUntyped (_, _) -> 35
         | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
+        | HxExpr.EReturn (_, _) -> 37
+        | HxExpr.EVars (_, _) -> 38
         | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
@@ -288,32 +291,32 @@ let operandFor = fun hx_type op value -> (try (
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 4 then let __assign_203 = true in (
-        tempBool := __assign_203;
-        __assign_203
-      ) else let __assign_204 = false in (
-        tempBool := __assign_204;
-        __assign_204
-      ));
-      let __assign_205 = not (!tempBool) in (
-        tempShortCircuit := __assign_205;
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 4 then let __assign_205 = true in (
+        tempBool := __assign_205;
         __assign_205
+      ) else let __assign_206 = false in (
+        tempBool := __assign_206;
+        __assign_206
+      ));
+      let __assign_207 = not (!tempBool) in (
+        tempShortCircuit := __assign_207;
+        __assign_207
       )
-    ) else let __assign_206 = false in (
-      tempShortCircuit := __assign_206;
-      __assign_206
-    ));
-    ignore (if !tempShortCircuit then let __assign_207 = Obj.magic FloatValue in (
-      tempResult1 := __assign_207;
-      __assign_207
-    ) else let __assign_208 = Obj.magic Plain in (
-      tempResult1 := __assign_208;
+    ) else let __assign_208 = false in (
+      tempShortCircuit := __assign_208;
       __assign_208
+    ));
+    ignore (if !tempShortCircuit then let __assign_209 = Obj.magic FloatValue in (
+      tempResult1 := __assign_209;
+      __assign_209
+    ) else let __assign_210 = Obj.magic Plain in (
+      tempResult1 := __assign_210;
+      __assign_210
     ));
     !tempResult1
   )
 ) with
-  | HxRuntime.Hx_return __ret_209 -> (Obj.obj __ret_209 : stage3ocamlstaticoperand) : stage3ocamlstaticoperand)
+  | HxRuntime.Hx_return __ret_211 -> (Obj.obj __ret_211 : stage3ocamlstaticoperand) : stage3ocamlstaticoperand)
 
 let initializerOperand = fun self (hx_module : string) (name : string) (value : HxExpr.hxexpr) -> let this1 = (Obj.magic self : t).byDeclaration in let tempMaybeStoredStatic = HxMap.get_string this1 ((HxString.toStdString hx_module ^ ".") ^ HxString.toStdString name : string) in let stored = tempMaybeStoredStatic in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (if stored == Obj.magic (HxRuntime.hx_null) then let __assign_27 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
@@ -328,40 +331,46 @@ let initializerOperand = fun self (hx_module : string) (name : string) (value : 
 
 let split = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendFieldOccurrence.t) -> (try let tempMaybeStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (match e with
-    | HxExpr.EUnop (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = Obj.magic _g in let fixity = Obj.magic _g1 in let target = Obj.magic _g2 in if (let __enum_eq_left_30 = op in let __enum_eq_right_31 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_30) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_31)) || (let __enum_eq_left_32 = op in let __enum_eq_right_33 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_32) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_33)) then let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if let __enum_eq_left_34 = op in let __enum_eq_right_35 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_34) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_35) then let __assign_36 = "++" in (
-        tempString := __assign_36;
-        __assign_36
-      ) else let __assign_37 = "--" in (
-        tempString := __assign_37;
-        __assign_37
-      ));
-      let __assign_38 = Obj.magic (let __anon_39 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_39 "op" (Obj.repr (!tempString)));
-        ignore (HxAnon.set __anon_39 "target" (HxEnum.box_if_needed "HxExpr" (Obj.repr target)));
-        ignore (HxAnon.set __anon_39 "value" (HxEnum.box_if_needed "HxExpr" (Obj.magic (HxRuntime.hx_null))));
-        ignore (HxAnon.set __anon_39 "postfix" (HxRuntime.box_bool (let __enum_eq_left_40 = fixity in let __enum_eq_right_41 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_40) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_41))));
-        __anon_39
-      )) in (
-        tempMaybeStruct := __assign_38;
-        __assign_38
+    | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let op = Obj.magic _g in let fixity = Obj.magic _g1 in let target = Obj.magic _g2 in if (let __enum_eq_left_30 = op in let __enum_eq_right_31 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_30) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_31)) || (let __enum_eq_left_32 = op in let __enum_eq_right_33 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_32) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_33)) then let tempString = ref (HxString.hx_null_string : string) in (
+        ignore (if let __enum_eq_left_34 = op in let __enum_eq_right_35 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_34) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_35) then let __assign_36 = "++" in (
+          tempString := __assign_36;
+          __assign_36
+        ) else let __assign_37 = "--" in (
+          tempString := __assign_37;
+          __assign_37
+        ));
+        let __assign_38 = Obj.magic (let __anon_39 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_39 "op" (Obj.repr (!tempString)));
+          ignore (HxAnon.set __anon_39 "target" (HxEnum.box_if_needed "HxExpr" (Obj.repr target)));
+          ignore (HxAnon.set __anon_39 "value" (HxEnum.box_if_needed "HxExpr" (Obj.magic (HxRuntime.hx_null))));
+          ignore (HxAnon.set __anon_39 "postfix" (HxRuntime.box_bool (let __enum_eq_left_40 = fixity in let __enum_eq_right_41 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_40) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_41))));
+          __anon_39
+        )) in (
+          tempMaybeStruct := __assign_38;
+          __assign_38
+        )
+      ) else let __assign_42 = Obj.magic (HxRuntime.hx_null) in (
+        tempMaybeStruct := __assign_42;
+        __assign_42
       )
-    ) else let __assign_42 = Obj.magic (HxRuntime.hx_null) in (
-      tempMaybeStruct := __assign_42;
-      __assign_42
     )
-    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let op = (_g : string) in let target = Obj.magic _g1 in let value = Obj.magic _g2 in if (let __call_arg_0_43 = op in let __call_arg_1_44 = "=" in StringTools.endsWith __call_arg_0_43 __call_arg_1_44) && (let __string_eq_left_45 = op in let __string_eq_right_46 = "==" in not (HxString.equals __string_eq_left_45 __string_eq_right_46)) && (let __string_eq_left_47 = op in let __string_eq_right_48 = "!=" in not (HxString.equals __string_eq_left_47 __string_eq_right_48)) && (let __string_eq_left_49 = op in let __string_eq_right_50 = "<=" in not (HxString.equals __string_eq_left_49 __string_eq_right_50)) && (let __string_eq_left_51 = op in let __string_eq_right_52 = ">=" in not (HxString.equals __string_eq_left_51 __string_eq_right_52)) then let __assign_53 = Obj.magic (let __anon_54 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_54 "op" (Obj.repr op));
-      ignore (HxAnon.set __anon_54 "target" (HxEnum.box_if_needed "HxExpr" (Obj.repr target)));
-      ignore (HxAnon.set __anon_54 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
-      ignore (HxAnon.set __anon_54 "postfix" (HxRuntime.box_bool false));
-      __anon_54
-    )) in (
-      tempMaybeStruct := __assign_53;
-      __assign_53
-    ) else let __assign_55 = Obj.magic (HxRuntime.hx_null) in (
-      tempMaybeStruct := __assign_55;
-      __assign_55
+    | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let op = (_g : string) in let target = Obj.magic _g1 in let value = Obj.magic _g2 in if (let __call_arg_0_43 = op in let __call_arg_1_44 = "=" in StringTools.endsWith __call_arg_0_43 __call_arg_1_44) && (let __string_eq_left_45 = op in let __string_eq_right_46 = "==" in not (HxString.equals __string_eq_left_45 __string_eq_right_46)) && (let __string_eq_left_47 = op in let __string_eq_right_48 = "!=" in not (HxString.equals __string_eq_left_47 __string_eq_right_48)) && (let __string_eq_left_49 = op in let __string_eq_right_50 = "<=" in not (HxString.equals __string_eq_left_49 __string_eq_right_50)) && (let __string_eq_left_51 = op in let __string_eq_right_52 = ">=" in not (HxString.equals __string_eq_left_51 __string_eq_right_52)) then let __assign_53 = Obj.magic (let __anon_54 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_54 "op" (Obj.repr op));
+        ignore (HxAnon.set __anon_54 "target" (HxEnum.box_if_needed "HxExpr" (Obj.repr target)));
+        ignore (HxAnon.set __anon_54 "value" (HxEnum.box_if_needed "HxExpr" (Obj.repr value)));
+        ignore (HxAnon.set __anon_54 "postfix" (HxRuntime.box_bool false));
+        __anon_54
+      )) in (
+        tempMaybeStruct := __assign_53;
+        __assign_53
+      ) else let __assign_55 = Obj.magic (HxRuntime.hx_null) in (
+        tempMaybeStruct := __assign_55;
+        __assign_55
+      )
     )
     | _ -> let __assign_29 = Obj.magic (HxRuntime.hx_null) in (
       tempMaybeStruct := __assign_29;
@@ -382,36 +391,36 @@ let split = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendF
         | HxExpr.EString (_, _, _) -> 6
         | HxExpr.EInt (_, _) -> 7
         | HxExpr.EFloat (_, _) -> 8
-        | HxExpr.EEnumValue _ -> 9
+        | HxExpr.EEnumValue (_, _) -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
         | HxExpr.EIdent (_, _) -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
+        | HxExpr.EField (_, _, _) -> 13
+        | HxExpr.ENullSafeField (_, _, _) -> 14
         | HxExpr.ECall (_, _, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
+        | HxExpr.EMacroExpr (_, _, _) -> 16
+        | HxExpr.EMacroType (_, _) -> 17
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
+        | HxExpr.ESwitch (_, _, _, _, _) -> 21
+        | HxExpr.ENew (_, _, _) -> 22
+        | HxExpr.EUnop (_, _, _, _) -> 23
+        | HxExpr.EBinop (_, _, _, _) -> 24
+        | HxExpr.ETernary (_, _, _, _) -> 25
         | HxExpr.ESourceIf (_, _, _, _) -> 26
         | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
+        | HxExpr.EAnon (_, _, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
         | HxExpr.EArrayDecl (_, _) -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
+        | HxExpr.EArrayAccess (_, _, _) -> 31
+        | HxExpr.ERange (_, _, _) -> 32
+        | HxExpr.ECast (_, _, _) -> 33
+        | HxExpr.ECheckType (_, _, _) -> 34
+        | HxExpr.EUntyped (_, _) -> 35
         | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
+        | HxExpr.EReturn (_, _) -> 37
+        | HxExpr.EVars (_, _) -> 38
         | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
@@ -420,7 +429,7 @@ let split = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendF
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then (
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then (
         ignore (match _g with
           | HxExpr.EIdent (__enum_param_57, _) -> __enum_param_57
           | _ -> failwith "Unexpected enum parameter");
@@ -448,36 +457,36 @@ let split = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendF
         | HxExpr.EString (_, _, _) -> 6
         | HxExpr.EInt (_, _) -> 7
         | HxExpr.EFloat (_, _) -> 8
-        | HxExpr.EEnumValue _ -> 9
+        | HxExpr.EEnumValue (_, _) -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
         | HxExpr.EIdent (_, _) -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
+        | HxExpr.EField (_, _, _) -> 13
+        | HxExpr.ENullSafeField (_, _, _) -> 14
         | HxExpr.ECall (_, _, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
+        | HxExpr.EMacroExpr (_, _, _) -> 16
+        | HxExpr.EMacroType (_, _) -> 17
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
+        | HxExpr.ESwitch (_, _, _, _, _) -> 21
+        | HxExpr.ENew (_, _, _) -> 22
+        | HxExpr.EUnop (_, _, _, _) -> 23
+        | HxExpr.EBinop (_, _, _, _) -> 24
+        | HxExpr.ETernary (_, _, _, _) -> 25
         | HxExpr.ESourceIf (_, _, _, _) -> 26
         | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
+        | HxExpr.EAnon (_, _, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
         | HxExpr.EArrayDecl (_, _) -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
+        | HxExpr.EArrayAccess (_, _, _) -> 31
+        | HxExpr.ERange (_, _, _) -> 32
+        | HxExpr.ECast (_, _, _) -> 33
+        | HxExpr.ECheckType (_, _, _) -> 34
+        | HxExpr.EUntyped (_, _) -> 35
         | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
+        | HxExpr.EReturn (_, _) -> 37
+        | HxExpr.EVars (_, _) -> 38
         | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
@@ -486,58 +495,61 @@ let split = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendF
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then (
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 13 then (
         ignore (match _g with
-          | HxExpr.EField (__enum_param_62, _) -> __enum_param_62
+          | HxExpr.EField (__enum_param_62, _, _) -> __enum_param_62
           | _ -> failwith "Unexpected enum parameter");
         ignore (match _g with
-          | HxExpr.EField (_, __enum_param_63) -> __enum_param_63
+          | HxExpr.EField (_, __enum_param_63, _) -> __enum_param_63
           | _ -> failwith "Unexpected enum parameter");
-        let __assign_64 = true in (
-          tempShortCircuit1 := __assign_64;
-          __assign_64
+        ignore (match _g with
+          | HxExpr.EField (_, _, __enum_param_64) -> __enum_param_64
+          | _ -> failwith "Unexpected enum parameter");
+        let __assign_65 = true in (
+          tempShortCircuit1 := __assign_65;
+          __assign_65
         )
-      ) else let __assign_65 = false in (
-        tempShortCircuit1 := __assign_65;
-        __assign_65
-      ));
-      let __assign_66 = not (!tempShortCircuit1) in (
-        tempShortCircuit := __assign_66;
+      ) else let __assign_66 = false in (
+        tempShortCircuit1 := __assign_66;
         __assign_66
+      ));
+      let __assign_67 = not (!tempShortCircuit1) in (
+        tempShortCircuit := __assign_67;
+        __assign_67
       )
     ));
     ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    let occurrence = Obj.magic (let __typed_function_67 = field in let __typed_argument_68 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get parts "target"))) in (let __callable_raw_69 = Obj.repr __typed_function_67 in if Obj.is_block __callable_raw_69 && (Obj.tag __callable_raw_69 = Obj.closure_tag || Obj.tag __callable_raw_69 = Obj.infix_tag) then __typed_function_67 else invalid_arg "Cannot call null") __typed_argument_68) in (
+    let occurrence = Obj.magic (let __typed_function_68 = field in let __typed_argument_69 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get parts "target"))) in (let __callable_raw_70 = Obj.repr __typed_function_68 in if Obj.is_block __callable_raw_70 && (Obj.tag __callable_raw_70 = Obj.closure_tag || Obj.tag __callable_raw_70 = Obj.infix_tag) then __typed_function_68 else invalid_arg "Cannot call null") __typed_argument_69) in (
       ignore (if occurrence == Obj.magic (HxRuntime.hx_null) || not (TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic occurrence) ())) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let hx_type = Obj.magic (requireWritable (Obj.magic self) (Obj.magic occurrence)) in let tempStage3OcamlStaticOperand = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlstaticoperand) in (
-        ignore (if (let __structural_receiver_70 = parts in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_70 "value"))) == Obj.magic (HxRuntime.hx_null) then let __assign_71 = Obj.magic Plain in (
-          tempStage3OcamlStaticOperand := __assign_71;
-          __assign_71
-        ) else let __assign_72 = Obj.magic (operandFor (Obj.magic hx_type) (Obj.obj (HxAnon.get parts "op") : string) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (let __structural_receiver_73 = parts in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_73 "value")))))) in (
+        ignore (if (let __structural_receiver_71 = parts in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_71 "value"))) == Obj.magic (HxRuntime.hx_null) then let __assign_72 = Obj.magic Plain in (
           tempStage3OcamlStaticOperand := __assign_72;
           __assign_72
+        ) else let __assign_73 = Obj.magic (operandFor (Obj.magic hx_type) (Obj.obj (HxAnon.get parts "op") : string) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (let __structural_receiver_74 = parts in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_74 "value")))))) in (
+          tempStage3OcamlStaticOperand := __assign_73;
+          __assign_73
         ));
-        let __anon_74 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_74 "target" (Obj.repr occurrence));
-          ignore (HxAnon.set __anon_74 "op" (Obj.repr (Obj.obj (HxAnon.get parts "op"))));
-          ignore (HxAnon.set __anon_74 "value" (HxEnum.box_if_needed "HxExpr" (let __structural_receiver_75 = parts in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_75 "value")))));
-          ignore (HxAnon.set __anon_74 "postfix" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get parts "postfix"))));
-          ignore (HxAnon.set __anon_74 "operand" (HxEnum.box_if_needed "backend.ocaml.Stage3OcamlStaticOperand" (Obj.repr (!tempStage3OcamlStaticOperand))));
-          __anon_74
+        let __anon_75 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_75 "target" (Obj.repr occurrence));
+          ignore (HxAnon.set __anon_75 "op" (Obj.repr (Obj.obj (HxAnon.get parts "op"))));
+          ignore (HxAnon.set __anon_75 "value" (HxEnum.box_if_needed "HxExpr" (let __structural_receiver_76 = parts in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_76 "value")))));
+          ignore (HxAnon.set __anon_75 "postfix" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get parts "postfix"))));
+          ignore (HxAnon.set __anon_75 "operand" (HxEnum.box_if_needed "backend.ocaml.Stage3OcamlStaticOperand" (Obj.repr (!tempStage3OcamlStaticOperand))));
+          __anon_75
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_77 -> (Obj.obj __ret_77 : Obj.t) : Obj.t)
 
 let reference = fun stored currentModule -> let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if let __string_eq_left_210 = Obj.obj (HxAnon.get stored "module") in let __string_eq_right_211 = currentModule in HxString.equals __string_eq_left_210 __string_eq_right_211 then let __assign_212 = (Obj.obj (HxAnon.get stored "ident") : string) in (
-    tempResult := __assign_212;
-    __assign_212
-  ) else let __assign_213 = (let __string_part_214 = HxString.toStdString (Obj.obj (HxAnon.get stored "module")) in let __string_part_215 = "." in let __string_part_216 = HxString.toStdString (Obj.obj (HxAnon.get stored "ident")) in (__string_part_214 ^ __string_part_215) ^ __string_part_216 : string) in (
-    tempResult := __assign_213;
-    __assign_213
+  ignore (if let __string_eq_left_212 = Obj.obj (HxAnon.get stored "module") in let __string_eq_right_213 = currentModule in HxString.equals __string_eq_left_212 __string_eq_right_213 then let __assign_214 = (Obj.obj (HxAnon.get stored "ident") : string) in (
+    tempResult := __assign_214;
+    __assign_214
+  ) else let __assign_215 = (let __string_part_216 = HxString.toStdString (Obj.obj (HxAnon.get stored "module")) in let __string_part_217 = "." in let __string_part_218 = HxString.toStdString (Obj.obj (HxAnon.get stored "ident")) in (__string_part_216 ^ __string_part_217) ^ __string_part_218 : string) in (
+    tempResult := __assign_215;
+    __assign_215
   ));
   !tempResult
 )
@@ -545,54 +557,54 @@ let reference = fun stored currentModule -> let tempResult = ref (HxString.hx_nu
 let read = fun self (occurrence : TypedBackendFieldOccurrence.t) (currentModule : string) -> (try let stored = find (Obj.magic self) (Obj.magic occurrence) in (
   ignore (if stored == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let field = Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic occurrence) ()) in (
-    ignore (if (let __string_eq_left_112 = TyFieldInfo.getPropertyGet (Obj.magic field) () in let __string_eq_right_113 = "get" in HxString.equals __string_eq_left_112 __string_eq_right_113) && not (TypedBackendFieldOccurrence.getHasPropertyStorageAccess (Obj.magic occurrence) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_115 = "native static field read requires lowered stored access: " in let __string_part_116 = HxString.toStdString (let __structural_receiver_114 = stored in Obj.obj (HxAnon.get __structural_receiver_114 "key")) in __string_part_115 ^ __string_part_116)) ["Dynamic"] else ());
+    ignore (if (let __string_eq_left_114 = TyFieldInfo.getPropertyGet (Obj.magic field) () in let __string_eq_right_115 = "get" in HxString.equals __string_eq_left_114 __string_eq_right_115) && not (TypedBackendFieldOccurrence.getHasPropertyStorageAccess (Obj.magic occurrence) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_117 = "native static field read requires lowered stored access: " in let __string_part_118 = HxString.toStdString (let __structural_receiver_116 = stored in Obj.obj (HxAnon.get __structural_receiver_116 "key")) in __string_part_117 ^ __string_part_118)) ["Dynamic"] else ());
     let cell = (reference stored (currentModule : string) : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
       ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlStaticCell" (HxAnon.get stored "cell"))) in match _g with
         | Typed _p0 -> (
           ignore _p0;
-          let __assign_117 = Obj.magic (("(!" ^ HxString.toStdString cell) ^ ")" : string) in (
-            tempResult := __assign_117;
-            __assign_117
+          let __assign_119 = Obj.magic (("(!" ^ HxString.toStdString cell) ^ ")" : string) in (
+            tempResult := __assign_119;
+            __assign_119
           )
         )
-        | Erased -> let __assign_118 = Obj.magic (("(Obj.obj (!" ^ HxString.toStdString cell) ^ "))" : string) in (
-          tempResult := __assign_118;
-          __assign_118
+        | Erased -> let __assign_120 = Obj.magic (("(Obj.obj (!" ^ HxString.toStdString cell) ^ "))" : string) in (
+          tempResult := __assign_120;
+          __assign_120
         ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_119 -> (Obj.obj __ret_119 : string) : string)
+  | HxRuntime.Hx_return __ret_121 -> (Obj.obj __ret_121 : string) : string)
 
 let cellFor = fun hx_type -> (try let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in (
   ignore (if TyType.isNullable (Obj.magic revealed) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr Erased)) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlstaticcell) in (
     ignore (let _g = (TyType.getSemanticKey (Obj.magic revealed) () : string) in match _g with
-      | "primitive:Bool" -> let __assign_218 = Obj.magic (let __enum_arg_219 = ("bool" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_219)) in (
-        tempResult := __assign_218;
-        __assign_218
-      )
-      | "primitive:Float" -> let __assign_220 = Obj.magic (let __enum_arg_221 = ("float" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_221)) in (
+      | "primitive:Bool" -> let __assign_220 = Obj.magic (let __enum_arg_221 = ("bool" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_221)) in (
         tempResult := __assign_220;
         __assign_220
       )
-      | "primitive:Int" -> let __assign_222 = Obj.magic (let __enum_arg_223 = ("int" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_223)) in (
+      | "primitive:Float" -> let __assign_222 = Obj.magic (let __enum_arg_223 = ("float" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_223)) in (
         tempResult := __assign_222;
         __assign_222
       )
-      | "primitive:String" -> let __assign_224 = Obj.magic (let __enum_arg_225 = ("string" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_225)) in (
+      | "primitive:Int" -> let __assign_224 = Obj.magic (let __enum_arg_225 = ("int" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_225)) in (
         tempResult := __assign_224;
         __assign_224
       )
-      | _ -> let __assign_217 = Obj.magic Erased in (
-        tempResult := __assign_217;
-        __assign_217
+      | "primitive:String" -> let __assign_226 = Obj.magic (let __enum_arg_227 = ("string" : string) in Typed (Stdlib.Sys.opaque_identity __enum_arg_227)) in (
+        tempResult := __assign_226;
+        __assign_226
+      )
+      | _ -> let __assign_219 = Obj.magic Erased in (
+        tempResult := __assign_219;
+        __assign_219
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_226 -> (Obj.obj __ret_226 : stage3ocamlstaticcell) : stage3ocamlstaticcell)
+  | HxRuntime.Hx_return __ret_228 -> (Obj.obj __ret_228 : stage3ocamlstaticcell) : stage3ocamlstaticcell)
 
 let add = fun self (facts : TypedBackendClassSemanticFacts.t) (runtimeProvided : bool) (hx_module : string) -> ignore (ignore (try ignore (let tempShortCircuit = ref (false : bool) in (
   ignore (if runtimeProvided || TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) () || TypedBackendClassSemanticFacts.getIsInterface (Obj.magic facts) () then let __assign_3 = true in (
@@ -653,21 +665,21 @@ let add = fun self (facts : TypedBackendClassSemanticFacts.t) (runtimeProvided :
 
 let typedDefault = fun (ocamlType : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match ocamlType with
-    | "bool" -> let __assign_228 = "false" in (
-      tempResult := __assign_228;
-      __assign_228
-    )
-    | "float" -> let __assign_229 = "0." in (
-      tempResult := __assign_229;
-      __assign_229
-    )
-    | "int" -> let __assign_230 = "0" in (
+    | "bool" -> let __assign_230 = "false" in (
       tempResult := __assign_230;
       __assign_230
     )
-    | _ -> let __assign_227 = ("(Obj.magic HxRuntime.hx_null : " ^ HxString.toStdString ocamlType) ^ ")" in (
-      tempResult := __assign_227;
-      __assign_227
+    | "float" -> let __assign_231 = "0." in (
+      tempResult := __assign_231;
+      __assign_231
+    )
+    | "int" -> let __assign_232 = "0" in (
+      tempResult := __assign_232;
+      __assign_232
+    )
+    | _ -> let __assign_229 = ("(Obj.magic HxRuntime.hx_null : " ^ HxString.toStdString ocamlType) ^ ")" in (
+      tempResult := __assign_229;
+      __assign_229
     ));
   !tempResult
 ) : string)
@@ -677,172 +689,172 @@ let declaration = fun self (hx_module : string) (name : string) (value : string)
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlStaticCell" (HxAnon.get stored "cell"))) in match _g with
       | Typed _p0 -> let _g2 = (_p0 : string) in let ocamlType = (_g2 : string) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_92 = Obj.magic (let __call_arg_0_93 = ocamlType in typedDefault __call_arg_0_93 : string) in (
-          tempMaybeString := __assign_92;
-          __assign_92
-        ) else let __assign_94 = Obj.magic (value : string) in (
+        ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_94 = Obj.magic (let __call_arg_0_95 = ocamlType in typedDefault __call_arg_0_95 : string) in (
           tempMaybeString := __assign_94;
           __assign_94
+        ) else let __assign_96 = Obj.magic (value : string) in (
+          tempMaybeString := __assign_96;
+          __assign_96
         ));
-        let __assign_95 = Obj.magic (let __string_part_96 = "let " in let __string_part_97 = HxString.toStdString (Obj.obj (HxAnon.get stored "ident")) in let __string_part_98 = " : " in let __string_part_99 = HxString.toStdString ocamlType in let __string_part_100 = " ref = ref (" in let __string_part_101 = HxString.toStdString (!tempMaybeString) in let __string_part_102 = ")" in (((((__string_part_96 ^ __string_part_97) ^ __string_part_98) ^ __string_part_99) ^ __string_part_100) ^ __string_part_101) ^ __string_part_102 : string) in (
-          tempResult := __assign_95;
-          __assign_95
+        let __assign_97 = Obj.magic (let __string_part_98 = "let " in let __string_part_99 = HxString.toStdString (Obj.obj (HxAnon.get stored "ident")) in let __string_part_100 = " : " in let __string_part_101 = HxString.toStdString ocamlType in let __string_part_102 = " ref = Stdlib.ref (" in let __string_part_103 = HxString.toStdString (!tempMaybeString) in let __string_part_104 = ")" in (((((__string_part_98 ^ __string_part_99) ^ __string_part_100) ^ __string_part_101) ^ __string_part_102) ^ __string_part_103) ^ __string_part_104 : string) in (
+          tempResult := __assign_97;
+          __assign_97
         )
       )
       | Erased -> let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_103 = "HxRuntime.hx_null" in (
-          tempString := __assign_103;
-          __assign_103
-        ) else let __assign_104 = ("Obj.repr (" ^ HxString.toStdString value) ^ ")" in (
-          tempString := __assign_104;
-          __assign_104
-        ));
-        let __assign_105 = Obj.magic (let __string_part_106 = "let " in let __string_part_107 = HxString.toStdString (Obj.obj (HxAnon.get stored "ident")) in let __string_part_108 = " : Obj.t ref = ref (" in let __string_part_109 = HxString.toStdString (!tempString) in let __string_part_110 = ")" in (((__string_part_106 ^ __string_part_107) ^ __string_part_108) ^ __string_part_109) ^ __string_part_110 : string) in (
-          tempResult := __assign_105;
+        ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_105 = "HxRuntime.hx_null" in (
+          tempString := __assign_105;
           __assign_105
+        ) else let __assign_106 = ("Obj.repr (" ^ HxString.toStdString value) ^ ")" in (
+          tempString := __assign_106;
+          __assign_106
+        ));
+        let __assign_107 = Obj.magic (let __string_part_108 = "let " in let __string_part_109 = HxString.toStdString (Obj.obj (HxAnon.get stored "ident")) in let __string_part_110 = " : Obj.t ref = Stdlib.ref (" in let __string_part_111 = HxString.toStdString (!tempString) in let __string_part_112 = ")" in (((__string_part_108 ^ __string_part_109) ^ __string_part_110) ^ __string_part_111) ^ __string_part_112 : string) in (
+          tempResult := __assign_107;
+          __assign_107
         )
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_111 -> (Obj.obj __ret_111 : string) : string)
+  | HxRuntime.Hx_return __ret_113 -> (Obj.obj __ret_113 : string) : string)
 
-let unsupported = fun op stored -> let __string_part_232 = "unsupported OCaml static field update: " in let __string_part_233 = HxString.toStdString op in let __string_part_234 = " on " in let __string_part_235 = HxString.toStdString (TyType.getDisplay (Obj.magic (Obj.obj (HxAnon.get stored "type"))) ()) in let __string_part_236 = " (" in let __string_part_237 = HxString.toStdString (let __structural_receiver_231 = stored in Obj.obj (HxAnon.get __structural_receiver_231 "key")) in let __string_part_238 = ")" in (((((__string_part_232 ^ __string_part_233) ^ __string_part_234) ^ __string_part_235) ^ __string_part_236) ^ __string_part_237) ^ __string_part_238
+let unsupported = fun op stored -> let __string_part_234 = "unsupported OCaml static field update: " in let __string_part_235 = HxString.toStdString op in let __string_part_236 = " on " in let __string_part_237 = HxString.toStdString (TyType.getDisplay (Obj.magic (Obj.obj (HxAnon.get stored "type"))) ()) in let __string_part_238 = " (" in let __string_part_239 = HxString.toStdString (let __structural_receiver_233 = stored in Obj.obj (HxAnon.get __structural_receiver_233 "key")) in let __string_part_240 = ")" in (((((__string_part_234 ^ __string_part_235) ^ __string_part_236) ^ __string_part_237) ^ __string_part_238) ^ __string_part_239) ^ __string_part_240
 
 let write = fun self (update : Obj.t) (right : string) (rightCarrier : string) (currentModule : string) (names : Backend_ocaml_Stage3OcamlLocalNames.t) -> (try let stored = find (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get update "target"))) in let cell = (reference stored (currentModule : string) : string) in (
-  ignore (if names == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_131 = "native static field write requires a local naming owner: " in let __string_part_132 = HxString.toStdString (let __structural_receiver_130 = stored in Obj.obj (HxAnon.get __structural_receiver_130 "key")) in __string_part_131 ^ __string_part_132)) ["Dynamic"] else ());
+  ignore (if names == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_133 = "native static field write requires a local naming owner: " in let __string_part_134 = HxString.toStdString (let __structural_receiver_132 = stored in Obj.obj (HxAnon.get __structural_receiver_132 "key")) in __string_part_133 ^ __string_part_134)) ["Dynamic"] else ());
   let carrier = (Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic (Obj.obj (HxAnon.get stored "type"))) : string) in (
-    ignore (if (let __string_eq_left_133 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_134 = "++" in HxString.equals __string_eq_left_133 __string_eq_right_134) || (let __string_eq_left_135 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_136 = "--" in HxString.equals __string_eq_left_135 __string_eq_right_136) then let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+    ignore (if (let __string_eq_left_135 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_136 = "++" in HxString.equals __string_eq_left_135 __string_eq_right_136) || (let __string_eq_left_137 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_138 = "--" in HxString.equals __string_eq_left_137 __string_eq_right_138) then let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
       ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlStaticCell" (HxAnon.get stored "cell"))) in match _g with
-        | Typed _p0 -> let _g2 = (_p0 : string) in let ocamlType = (_g2 : string) in if let __string_eq_left_137 = ocamlType in let __string_eq_right_138 = "int" in HxString.equals __string_eq_left_137 __string_eq_right_138 then let __assign_139 = Obj.magic (Backend_ocaml_Stage3OcamlNullablePrimitive.hx_INT : string) in (
-          tempMaybeString := __assign_139;
-          __assign_139
-        ) else if let __string_eq_left_140 = ocamlType in let __string_eq_right_141 = "float" in HxString.equals __string_eq_left_140 __string_eq_right_141 then let __assign_142 = Obj.magic (Backend_ocaml_Stage3OcamlNullablePrimitive.hx_FLOAT : string) in (
-          tempMaybeString := __assign_142;
-          __assign_142
-        ) else let __assign_143 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempMaybeString := __assign_143;
-          __assign_143
-        )
-        | Erased -> let __assign_144 = Obj.magic (carrier : string) in (
+        | Typed _p0 -> let _g2 = (_p0 : string) in let ocamlType = (_g2 : string) in if let __string_eq_left_139 = ocamlType in let __string_eq_right_140 = "int" in HxString.equals __string_eq_left_139 __string_eq_right_140 then let __assign_141 = Obj.magic (Backend_ocaml_Stage3OcamlNullablePrimitive.hx_INT : string) in (
+          tempMaybeString := __assign_141;
+          __assign_141
+        ) else if let __string_eq_left_142 = ocamlType in let __string_eq_right_143 = "float" in HxString.equals __string_eq_left_142 __string_eq_right_143 then let __assign_144 = Obj.magic (Backend_ocaml_Stage3OcamlNullablePrimitive.hx_FLOAT : string) in (
           tempMaybeString := __assign_144;
           __assign_144
+        ) else let __assign_145 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempMaybeString := __assign_145;
+          __assign_145
+        )
+        | Erased -> let __assign_146 = Obj.magic (carrier : string) in (
+          tempMaybeString := __assign_146;
+          __assign_146
         ));
       let number = (!tempMaybeString : string) in let tempEmitterNumericUpdateKind = ref (Obj.magic (HxRuntime.hx_null) : EmitterNumericUpdate.emitternumericupdatekind) in (
-        ignore (if let __string_eq_left_145 = number in let __string_eq_right_146 = Backend_ocaml_Stage3OcamlNullablePrimitive.hx_INT in HxString.equals __string_eq_left_145 __string_eq_right_146 then let __assign_147 = Obj.magic (EmitterNumericUpdate.IntStep) in (
-          tempEmitterNumericUpdateKind := __assign_147;
-          __assign_147
-        ) else if let __string_eq_left_148 = number in let __string_eq_right_149 = Backend_ocaml_Stage3OcamlNullablePrimitive.hx_FLOAT in HxString.equals __string_eq_left_148 __string_eq_right_149 then let __assign_150 = Obj.magic (EmitterNumericUpdate.FloatStep) in (
-          tempEmitterNumericUpdateKind := __assign_150;
-          __assign_150
+        ignore (if let __string_eq_left_147 = number in let __string_eq_right_148 = Backend_ocaml_Stage3OcamlNullablePrimitive.hx_INT in HxString.equals __string_eq_left_147 __string_eq_right_148 then let __assign_149 = Obj.magic (EmitterNumericUpdate.IntStep) in (
+          tempEmitterNumericUpdateKind := __assign_149;
+          __assign_149
+        ) else if let __string_eq_left_150 = number in let __string_eq_right_151 = Backend_ocaml_Stage3OcamlNullablePrimitive.hx_FLOAT in HxString.equals __string_eq_left_150 __string_eq_right_151 then let __assign_152 = Obj.magic (EmitterNumericUpdate.FloatStep) in (
+          tempEmitterNumericUpdateKind := __assign_152;
+          __assign_152
         ) else HxType.hx_throw_typed_rtti (Obj.repr (unsupported (Obj.obj (HxAnon.get update "op") : string) stored)) ["Dynamic"]);
         let kind = Obj.magic (!tempEmitterNumericUpdateKind) in let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in let tempBool = ref (false : bool) in let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlStaticCell" (HxAnon.get stored "cell"))) in (
           ignore (if (match _g with
             | Typed _ -> 0
-            | Erased -> 1) = 1 then let __assign_151 = true in (
-            tempBool := __assign_151;
-            __assign_151
-          ) else let __assign_152 = false in (
-            tempBool := __assign_152;
-            __assign_152
-          ));
-          ignore (if !tempBool then let __assign_153 = Obj.magic (carrier : string) in (
-            tempMaybeString1 := __assign_153;
+            | Erased -> 1) = 1 then let __assign_153 = true in (
+            tempBool := __assign_153;
             __assign_153
-          ) else let __assign_154 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempMaybeString1 := __assign_154;
+          ) else let __assign_154 = false in (
+            tempBool := __assign_154;
             __assign_154
           ));
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (EmitterNumericUpdate.local (let __anon_155 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_155 "ident" (Obj.repr cell));
-            ignore (HxAnon.set __anon_155 "kind" (HxEnum.box_if_needed "EmitterNumericUpdateKind" (Obj.repr kind)));
-            ignore (HxAnon.set __anon_155 "increment" (HxRuntime.box_bool (let __string_eq_left_156 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_157 = "++" in HxString.equals __string_eq_left_156 __string_eq_right_157)));
-            ignore (HxAnon.set __anon_155 "postfix" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get update "postfix"))));
-            ignore (HxAnon.set __anon_155 "carrier" (Obj.repr (!tempMaybeString1)));
-            __anon_155
+          ignore (if !tempBool then let __assign_155 = Obj.magic (carrier : string) in (
+            tempMaybeString1 := __assign_155;
+            __assign_155
+          ) else let __assign_156 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempMaybeString1 := __assign_156;
+            __assign_156
+          ));
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (EmitterNumericUpdate.local (let __anon_157 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_157 "ident" (Obj.repr cell));
+            ignore (HxAnon.set __anon_157 "kind" (HxEnum.box_if_needed "EmitterNumericUpdateKind" (Obj.repr kind)));
+            ignore (HxAnon.set __anon_157 "increment" (HxRuntime.box_bool (let __string_eq_left_158 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_159 = "++" in HxString.equals __string_eq_left_158 __string_eq_right_159)));
+            ignore (HxAnon.set __anon_157 "postfix" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get update "postfix"))));
+            ignore (HxAnon.set __anon_157 "carrier" (Obj.repr (!tempMaybeString1)));
+            __anon_157
           )))))
         )
       )
     ) else ());
-    ignore (if right == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_159 = "native static field assignment requires its right operand: " in let __string_part_160 = HxString.toStdString (let __structural_receiver_158 = stored in Obj.obj (HxAnon.get __structural_receiver_158 "key")) in __string_part_159 ^ __string_part_160)) ["Dynamic"] else ());
-    ignore (if let __string_eq_left_161 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_162 = "=" in HxString.equals __string_eq_left_161 __string_eq_right_162 then let bound = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_static_value" : string) : string) in let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if right == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_161 = "native static field assignment requires its right operand: " in let __string_part_162 = HxString.toStdString (let __structural_receiver_160 = stored in Obj.obj (HxAnon.get __structural_receiver_160 "key")) in __string_part_161 ^ __string_part_162)) ["Dynamic"] else ());
+    ignore (if let __string_eq_left_163 = Obj.obj (HxAnon.get update "op") in let __string_eq_right_164 = "=" in HxString.equals __string_eq_left_163 __string_eq_right_164 then let bound = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_static_value" : string) : string) in let tempString = ref (HxString.hx_null_string : string) in (
       ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlStaticCell" (HxAnon.get stored "cell"))) in match _g with
         | Typed _p0 -> (
           ignore _p0;
-          let __assign_163 = (bound : string) in (
-            tempString := __assign_163;
-            __assign_163
+          let __assign_165 = (bound : string) in (
+            tempString := __assign_165;
+            __assign_165
           )
         )
-        | Erased -> let __assign_164 = ("Obj.repr " ^ HxString.toStdString bound : string) in (
-          tempString := __assign_164;
-          __assign_164
+        | Erased -> let __assign_166 = ("Obj.repr " ^ HxString.toStdString bound : string) in (
+          tempString := __assign_166;
+          __assign_166
         ));
       let kept = (!tempString : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (((((((((("(let " ^ HxString.toStdString bound) ^ " = (") ^ HxString.toStdString right) ^ ") in (") ^ HxString.toStdString cell) ^ " := ") ^ HxString.toStdString kept) ^ "; ") ^ HxString.toStdString bound) ^ "))")))
     ) else ());
     let tempMaybeStage3OcamlLocalCompoundKind = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-      ignore (if Backend_ocaml_Stage3OcamlLocalCompoundValue.isCompoundOperator (Obj.obj (HxAnon.get update "op") : string) && not (Backend_ocaml_Stage3OcamlLocalCompoundValue.isBitwiseOperator (Obj.obj (HxAnon.get update "op") : string)) then let __assign_165 = Obj.magic (Backend_ocaml_Stage3OcamlLocalCompoundValue.kindOf (Obj.magic (Obj.obj (HxAnon.get stored "type")))) in (
-        tempMaybeStage3OcamlLocalCompoundKind := __assign_165;
-        __assign_165
-      ) else let __assign_166 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempMaybeStage3OcamlLocalCompoundKind := __assign_166;
-        __assign_166
+      ignore (if Backend_ocaml_Stage3OcamlLocalCompoundValue.isCompoundOperator (Obj.obj (HxAnon.get update "op") : string) && not (Backend_ocaml_Stage3OcamlLocalCompoundValue.isBitwiseOperator (Obj.obj (HxAnon.get update "op") : string)) then let __assign_167 = Obj.magic (Backend_ocaml_Stage3OcamlLocalCompoundValue.kindOf (Obj.magic (Obj.obj (HxAnon.get stored "type")))) in (
+        tempMaybeStage3OcamlLocalCompoundKind := __assign_167;
+        __assign_167
+      ) else let __assign_168 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempMaybeStage3OcamlLocalCompoundKind := __assign_168;
+        __assign_168
       ));
       let kind = Obj.magic (!tempMaybeStage3OcamlLocalCompoundKind) in let tempShortCircuit = ref (false : bool) in (
-        ignore (if kind == Obj.magic (HxRuntime.hx_null) then let __assign_167 = true in (
-          tempShortCircuit := __assign_167;
-          __assign_167
+        ignore (if kind == Obj.magic (HxRuntime.hx_null) then let __assign_169 = true in (
+          tempShortCircuit := __assign_169;
+          __assign_169
         ) else let tempLeft = ref (false : bool) in let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlStaticCell" (HxAnon.get stored "cell"))) in (
           ignore (if (match _g with
             | Typed _ -> 0
-            | Erased -> 1) = 1 then let __assign_168 = true in (
-            tempLeft := __assign_168;
-            __assign_168
-          ) else let __assign_169 = false in (
-            tempLeft := __assign_169;
-            __assign_169
-          ));
-          let __assign_170 = !tempLeft && carrier == Obj.magic (HxRuntime.hx_null) in (
-            tempShortCircuit := __assign_170;
+            | Erased -> 1) = 1 then let __assign_170 = true in (
+            tempLeft := __assign_170;
             __assign_170
+          ) else let __assign_171 = false in (
+            tempLeft := __assign_171;
+            __assign_171
+          ));
+          let __assign_172 = !tempLeft && carrier == Obj.magic (HxRuntime.hx_null) in (
+            tempShortCircuit := __assign_172;
+            __assign_172
           )
         ));
         ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr (unsupported (Obj.obj (HxAnon.get update "op") : string) stored)) ["Dynamic"] else ());
         let tempMaybeString2 = ref (Obj.magic (HxRuntime.hx_null) : string) in let tempBool1 = ref (false : bool) in let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlStaticCell" (HxAnon.get stored "cell"))) in (
           ignore (if (match _g with
             | Typed _ -> 0
-            | Erased -> 1) = 1 then let __assign_171 = true in (
-            tempBool1 := __assign_171;
-            __assign_171
-          ) else let __assign_172 = false in (
-            tempBool1 := __assign_172;
-            __assign_172
-          ));
-          ignore (if !tempBool1 then let __assign_173 = Obj.magic (carrier : string) in (
-            tempMaybeString2 := __assign_173;
+            | Erased -> 1) = 1 then let __assign_173 = true in (
+            tempBool1 := __assign_173;
             __assign_173
-          ) else let __assign_174 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempMaybeString2 := __assign_174;
+          ) else let __assign_174 = false in (
+            tempBool1 := __assign_174;
             __assign_174
           ));
+          ignore (if !tempBool1 then let __assign_175 = Obj.magic (carrier : string) in (
+            tempMaybeString2 := __assign_175;
+            __assign_175
+          ) else let __assign_176 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempMaybeString2 := __assign_176;
+            __assign_176
+          ));
           let tempMaybeString3 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-            ignore (if let __enum_eq_left_175 = kind in let __enum_eq_right_176 = Backend_ocaml_Stage3OcamlLocalCompoundValue.StringUpdate in HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlLocalCompoundKind" (Obj.repr __enum_eq_left_175) == HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlLocalCompoundKind" (Obj.repr __enum_eq_right_176) then let __assign_177 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-              tempMaybeString3 := __assign_177;
-              __assign_177
-            ) else let __assign_178 = Obj.magic (rightCarrier : string) in (
-              tempMaybeString3 := __assign_178;
-              __assign_178
+            ignore (if let __enum_eq_left_177 = kind in let __enum_eq_right_178 = Backend_ocaml_Stage3OcamlLocalCompoundValue.StringUpdate in HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlLocalCompoundKind" (Obj.repr __enum_eq_left_177) == HxEnum.unbox_or_obj "backend.ocaml.Stage3OcamlLocalCompoundKind" (Obj.repr __enum_eq_right_178) then let __assign_179 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempMaybeString3 := __assign_179;
+              __assign_179
+            ) else let __assign_180 = Obj.magic (rightCarrier : string) in (
+              tempMaybeString3 := __assign_180;
+              __assign_180
             ));
-            Backend_ocaml_Stage3OcamlLocalCompoundValue.value (let __anon_179 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_179 "ident" (Obj.repr cell));
-              ignore (HxAnon.set __anon_179 "op" (Obj.repr (Obj.obj (HxAnon.get update "op"))));
-              ignore (HxAnon.set __anon_179 "kind" (HxEnum.box_if_needed "backend.ocaml.Stage3OcamlLocalCompoundKind" kind));
-              ignore (HxAnon.set __anon_179 "carrier" (Obj.repr (!tempMaybeString2)));
-              ignore (HxAnon.set __anon_179 "old" (Obj.repr (("(!" ^ HxString.toStdString cell) ^ ")")));
-              ignore (HxAnon.set __anon_179 "right" (Obj.repr right));
-              ignore (HxAnon.set __anon_179 "rightCarrier" (Obj.repr (!tempMaybeString3)));
-              ignore (HxAnon.set __anon_179 "names" (Obj.repr names));
-              __anon_179
+            Backend_ocaml_Stage3OcamlLocalCompoundValue.value (let __anon_181 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_181 "ident" (Obj.repr cell));
+              ignore (HxAnon.set __anon_181 "op" (Obj.repr (Obj.obj (HxAnon.get update "op"))));
+              ignore (HxAnon.set __anon_181 "kind" (HxEnum.box_if_needed "backend.ocaml.Stage3OcamlLocalCompoundKind" kind));
+              ignore (HxAnon.set __anon_181 "carrier" (Obj.repr (!tempMaybeString2)));
+              ignore (HxAnon.set __anon_181 "old" (Obj.repr (("(!" ^ HxString.toStdString cell) ^ ")")));
+              ignore (HxAnon.set __anon_181 "right" (Obj.repr right));
+              ignore (HxAnon.set __anon_181 "rightCarrier" (Obj.repr (!tempMaybeString3)));
+              ignore (HxAnon.set __anon_181 "names" (Obj.repr names));
+              __anon_181
             ))
           )
         )
@@ -850,4 +862,4 @@ let write = fun self (update : Obj.t) (right : string) (rightCarrier : string) (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_180 -> (Obj.obj __ret_180 : string) : string)
+  | HxRuntime.Hx_return __ret_182 -> (Obj.obj __ret_182 : string) : string)

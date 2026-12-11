@@ -636,6 +636,7 @@ let init () : unit =
   ignore (HxType.class_ "backend.ocaml.Stage3OcamlExternBindings");
   ignore (HxType.class_ "backend.ocaml.Stage3OcamlFloatConstant");
   ignore (HxType.class_ "backend.ocaml.Stage3OcamlGenericMethods");
+  ignore (HxType.class_ "backend.ocaml.Stage3OcamlGenericShapes");
   ignore (HxType.class_ "backend.ocaml.Stage3OcamlIdentifiers");
   ignore (HxType.class_ "backend.ocaml.Stage3OcamlInstanceInitializers");
   ignore (HxType.class_ "backend.ocaml.Stage3OcamlInterfaceDispatch");
@@ -804,6 +805,7 @@ let init () : unit =
   ignore (HxType.class_ "hxhx.BackendPluginLoader");
   ignore (HxType.class_ "hxhx.BackendPluginManifestResolver");
   ignore (HxType.class_ "hxhx.BackendProviderResolver");
+  ignore (HxType.class_ "hxhx.BuildMacroPlanner");
   ignore (HxType.class_ "hxhx.BuildMetadataCollector");
   ignore (HxType.class_ "hxhx.CliRouting");
   ignore (HxType.class_ "hxhx.CompilationRequestContext");
@@ -842,9 +844,11 @@ let init () : unit =
   ignore (HxType.class_ "hxhx.Stage1Resolver");
   ignore (HxType.class_ "hxhx.Stage3Args");
   ignore (HxType.class_ "hxhx.Stage3BackendPluginSupport");
+  ignore (HxType.class_ "hxhx.Stage3BuildMacroPlugins");
   ignore (HxType.class_ "hxhx.Stage3BuildMacroPreparationError");
   ignore (HxType.class_ "hxhx.Stage3BuildMacroPreparer");
   ignore (HxType.class_ "hxhx.Stage3BuildMacroSupport");
+  ignore (HxType.class_ "hxhx.Stage3ClassBuildRunner");
   ignore (HxType.class_ "hxhx.Stage3Compiler");
   ignore (HxType.class_ "hxhx.Stage3CustomizationSupport");
   ignore (HxType.class_ "hxhx.Stage3DiagnosticsSupport");
@@ -885,6 +889,7 @@ let init () : unit =
   ignore (HxType.class_ "hxhx.macro.MacroStateSnapshot");
   ignore (HxType.class_ "hxhx.macro.MacroTypeComplexType");
   ignore (HxType.class_ "hxhx.macro.MacroTypeHandles");
+  ignore (HxType.class_ "hxhx.macro.MacroTypeMetadataOverlay");
   ignore (HxType.class_ "hxhx.macro.MacroTypeServices");
   ignore (HxType.class_ "hxhx.macro.MacroTypeText");
   ignore (HxType.class_ "hxhx.macro.MacroTypeUnify");
@@ -1085,6 +1090,11 @@ let init () : unit =
   ignore (HxType.enum_ "backend.ocaml.MacroInitReturnKind");
   ignore (HxType.enum_ "backend.ocaml.MacroPluginParameter");
   ignore (HxType.enum_ "backend.ocaml.OcamlDynamicArgumentCarrier");
+  ignore (HxType.enum_ "backend.ocaml.Stage3BoxedReferenceKind");
+  ignore (HxType.enum_ "backend.ocaml.Stage3EqualityBoolKind");
+  ignore (HxType.enum_ "backend.ocaml.Stage3GenericConversion");
+  ignore (HxType.enum_ "backend.ocaml.Stage3GenericCrossingResult");
+  ignore (HxType.enum_ "backend.ocaml.Stage3GenericShape");
   ignore (HxType.enum_ "backend.ocaml.Stage3OcamlEnumPayload");
   ignore (HxType.enum_ "backend.ocaml.Stage3OcamlLengthReceiver");
   ignore (HxType.enum_ "backend.ocaml.Stage3OcamlLocalCompoundKind");
@@ -1123,6 +1133,7 @@ let init () : unit =
   ignore (HxType.enum_ "hxhx.macro.ProjectMacroPluginOutcome");
   ignore (HxType.enum_ "hxhx.macro._InitMacroCallParser.InitConstantResult");
   ignore (HxType.enum_ "hxhx.macro._MacroHostClient.MacroHostReadResult");
+  ignore (HxType.enum_ "hxhx.macro._MacroTypeMetadataOverlay.MacroMetadataMutation");
   ignore (HxType.enum_ "hxhx.macro._ProjectMacroArguments.ArgumentConstant");
   ignore (HxType.enum_ "reflaxe.ocaml.ast.OcamlAssignOp");
   ignore (HxType.enum_ "reflaxe.ocaml.ast.OcamlBinop");
@@ -1737,6 +1748,42 @@ let init () : unit =
   HxType.register_enum_ctor_layout "backend.ocaml.OcamlDynamicArgumentCarrier" "ExactBool" 0 (HxType.EnumImmediate 0);
   HxType.register_enum_ctor_layout "backend.ocaml.OcamlDynamicArgumentCarrier" "DynamicValue" 1 (HxType.EnumImmediate 1);
   HxType.register_enum_ctor_layout "backend.ocaml.OcamlDynamicArgumentCarrier" "ConcreteValue" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3BoxedReferenceKind" "EnumRef" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3BoxedReferenceKind" "ClassRef" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3BoxedReferenceKind" "InterfaceRef" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3BoxedReferenceKind" "RecordRef" 3 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3BoxedReferenceKind" "OpaqueCoreRef" 4 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3EqualityBoolKind" "NotBool" 0 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3EqualityBoolKind" "UnboxedBool" 1 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3EqualityBoolKind" "NullableBool" 2 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "Shared" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "CastSameRepresentation" 1 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "PromoteIntToFloat" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "PromoteAndBoxFloat" 3 (HxType.EnumImmediate 2);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "UnwrapNullableInt" 4 (HxType.EnumImmediate 3);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "UnwrapNullableFloat" 5 (HxType.EnumImmediate 4);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "NullableIntToNullableFloat" 6 (HxType.EnumImmediate 5);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "UnboxIntToFloat" 7 (HxType.EnumImmediate 6);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "UnwrapNullableIntToFloat" 8 (HxType.EnumImmediate 7);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "PromoteIntObjIfImmediate" 9 (HxType.EnumImmediate 8);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "UnboxOrPromoteFloatObj" 10 (HxType.EnumImmediate 9);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "DiscardToVoid" 11 (HxType.EnumImmediate 10);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "WrapArrayIterable" 12 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "WrapForwardingIterable" 13 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "WrapForwardingIterator" 14 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericConversion" "AdaptFunction" 15 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericCrossingResult" "Ok" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericCrossingResult" "Rejected" 1 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "Scalar" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "NullableFloat" 1 (HxType.EnumImmediate 0);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "NullLiteral" 2 (HxType.EnumImmediate 1);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "Erased" 3 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "BoxedReference" 4 (HxType.EnumBlock 2);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "MapValue" 5 (HxType.EnumBlock 3);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "ArrayValue" 6 (HxType.EnumBlock 4);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "IterableValue" 7 (HxType.EnumBlock 5);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "IteratorValue" 8 (HxType.EnumBlock 6);
+  HxType.register_enum_ctor_layout "backend.ocaml.Stage3GenericShape" "FunctionValue" 9 (HxType.EnumBlock 7);
   HxType.register_enum_ctor_layout "backend.ocaml.Stage3OcamlEnumPayload" "NativeInt" 0 (HxType.EnumImmediate 0);
   HxType.register_enum_ctor_layout "backend.ocaml.Stage3OcamlEnumPayload" "NativeBool" 1 (HxType.EnumImmediate 1);
   HxType.register_enum_ctor_layout "backend.ocaml.Stage3OcamlEnumPayload" "NativeString" 2 (HxType.EnumImmediate 2);
@@ -1908,6 +1955,8 @@ let init () : unit =
   HxType.register_enum_ctor_layout "hxhx.macro._MacroHostClient.MacroHostReadResult" "ReadLine" 0 (HxType.EnumBlock 0);
   HxType.register_enum_ctor_layout "hxhx.macro._MacroHostClient.MacroHostReadResult" "ReadEof" 1 (HxType.EnumImmediate 0);
   HxType.register_enum_ctor_layout "hxhx.macro._MacroHostClient.MacroHostReadResult" "ReadError" 2 (HxType.EnumBlock 1);
+  HxType.register_enum_ctor_layout "hxhx.macro._MacroTypeMetadataOverlay.MacroMetadataMutation" "AddMetadata" 0 (HxType.EnumBlock 0);
+  HxType.register_enum_ctor_layout "hxhx.macro._MacroTypeMetadataOverlay.MacroMetadataMutation" "RemoveMetadata" 1 (HxType.EnumBlock 1);
   HxType.register_enum_ctor_layout "hxhx.macro._ProjectMacroArguments.ArgumentConstant" "Value" 0 (HxType.EnumBlock 0);
   HxType.register_enum_ctor_layout "hxhx.macro._ProjectMacroArguments.ArgumentConstant" "NotSupported" 1 (HxType.EnumBlock 1);
   HxType.register_enum_ctor_layout "reflaxe.ocaml.ast.OcamlAssignOp" "RefSet" 0 (HxType.EnumImmediate 0);
@@ -2279,7 +2328,8 @@ let init () : unit =
   HxType.register_enum_ctor "HxExpr" "EEnumValue" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for HxExpr.EEnumValue" in
-    Obj.repr (HxExpr.EEnumValue a0 : HxExpr.hxexpr)
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EEnumValue (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EThis" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (HxExpr.EThis : HxExpr.hxexpr)
@@ -2297,13 +2347,15 @@ let init () : unit =
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'obj' for HxExpr.EField" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'field' for HxExpr.EField" in
-    Obj.repr (HxExpr.EField (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EField (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ENullSafeField" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'obj' for HxExpr.ENullSafeField" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'field' for HxExpr.ENullSafeField" in
-    Obj.repr (HxExpr.ENullSafeField (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ENullSafeField (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ECall" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -2316,12 +2368,14 @@ let init () : unit =
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EMacroExpr" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'wrappers' for HxExpr.EMacroExpr" in
-    Obj.repr (HxExpr.EMacroExpr (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EMacroExpr (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EMacroType" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'typeText' for HxExpr.EMacroType" in
-    Obj.repr (HxExpr.EMacroType a0 : HxExpr.hxexpr)
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EMacroType (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ELambda" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -2346,34 +2400,39 @@ let init () : unit =
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'patterns' for HxExpr.ESwitch" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'exprs' for HxExpr.ESwitch" in
     let a3 = if len > 3 then (HxArray.get args 3) else HxRuntime.hx_null in
-    Obj.repr (HxExpr.ESwitch (a0, a1, a2, a3) : HxExpr.hxexpr)
+    let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ESwitch (a0, a1, a2, a3, a4) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ENew" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'typePath' for HxExpr.ENew" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'args' for HxExpr.ENew" in
-    Obj.repr (HxExpr.ENew (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ENew (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EUnop" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for HxExpr.EUnop" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fixity' for HxExpr.EUnop" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EUnop" in
-    Obj.repr (HxExpr.EUnop (a0, a1, a2) : HxExpr.hxexpr)
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EUnop (a0, a1, a2, a3) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EBinop" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'op' for HxExpr.EBinop" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'left' for HxExpr.EBinop" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'right' for HxExpr.EBinop" in
-    Obj.repr (HxExpr.EBinop (a0, a1, a2) : HxExpr.hxexpr)
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EBinop (a0, a1, a2, a3) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ETernary" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'cond' for HxExpr.ETernary" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'thenExpr' for HxExpr.ETernary" in
     let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'elseExpr' for HxExpr.ETernary" in
-    Obj.repr (HxExpr.ETernary (a0, a1, a2) : HxExpr.hxexpr)
+    let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ETernary (a0, a1, a2, a3) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ESourceIf" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -2393,7 +2452,8 @@ let init () : unit =
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'fieldNames' for HxExpr.EAnon" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'fieldValues' for HxExpr.EAnon" in
-    Obj.repr (HxExpr.EAnon (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EAnon (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EArrayComprehension" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -2413,30 +2473,35 @@ let init () : unit =
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'array' for HxExpr.EArrayAccess" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'index' for HxExpr.EArrayAccess" in
-    Obj.repr (HxExpr.EArrayAccess (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EArrayAccess (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ERange" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'start' for HxExpr.ERange" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'end' for HxExpr.ERange" in
-    Obj.repr (HxExpr.ERange (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ERange (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ECast" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.ECast" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'typeHint' for HxExpr.ECast" in
-    Obj.repr (HxExpr.ECast (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ECast (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "ECheckType" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.ECheckType" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'typeHint' for HxExpr.ECheckType" in
-    Obj.repr (HxExpr.ECheckType (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ECheckType (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EUntyped" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EUntyped" in
-    Obj.repr (HxExpr.EUntyped a0 : HxExpr.hxexpr)
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EUntyped (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EUnsupported" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -2446,12 +2511,14 @@ let init () : unit =
   HxType.register_enum_ctor "HxExpr" "EReturn" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'expr' for HxExpr.EReturn" in
-    Obj.repr (HxExpr.EReturn a0 : HxExpr.hxexpr)
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EReturn (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EVars" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'declarations' for HxExpr.EVars" in
-    Obj.repr (HxExpr.EVars a0 : HxExpr.hxexpr)
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EVars (a0, a1) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EVariableDeclaration" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -2512,7 +2579,8 @@ let init () : unit =
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'pattern' for HxExpr.ERegexLiteral" in
     let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'flags' for HxExpr.ERegexLiteral" in
-    Obj.repr (HxExpr.ERegexLiteral (a0, a1) : HxExpr.hxexpr)
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.ERegexLiteral (a0, a1, a2) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxForBinding" "Value" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -4483,6 +4551,157 @@ let init () : unit =
   HxType.register_enum_ctor "backend.ocaml.OcamlDynamicArgumentCarrier" "ConcreteValue" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Backend_ocaml_OcamlDynamicOperatorLowering.ConcreteValue : Backend_ocaml_OcamlDynamicOperatorLowering.ocamldynamicargumentcarrier)
   );
+  HxType.register_enum_ctor "backend.ocaml.Stage3BoxedReferenceKind" "EnumRef" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.EnumRef : Backend_ocaml_Stage3OcamlGenericShapes.stage3boxedreferencekind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3BoxedReferenceKind" "ClassRef" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.ClassRef : Backend_ocaml_Stage3OcamlGenericShapes.stage3boxedreferencekind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3BoxedReferenceKind" "InterfaceRef" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.InterfaceRef : Backend_ocaml_Stage3OcamlGenericShapes.stage3boxedreferencekind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3BoxedReferenceKind" "RecordRef" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.RecordRef : Backend_ocaml_Stage3OcamlGenericShapes.stage3boxedreferencekind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3BoxedReferenceKind" "OpaqueCoreRef" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.OpaqueCoreRef : Backend_ocaml_Stage3OcamlGenericShapes.stage3boxedreferencekind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3EqualityBoolKind" "NotBool" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.NotBool : Backend_ocaml_Stage3OcamlGenericShapes.stage3equalityboolkind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3EqualityBoolKind" "UnboxedBool" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.UnboxedBool : Backend_ocaml_Stage3OcamlGenericShapes.stage3equalityboolkind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3EqualityBoolKind" "NullableBool" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.NullableBool : Backend_ocaml_Stage3OcamlGenericShapes.stage3equalityboolkind)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "Shared" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'conversion' for backend.ocaml.Stage3GenericConversion.Shared" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.Shared a0 : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "CastSameRepresentation" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.CastSameRepresentation : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "PromoteIntToFloat" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.PromoteIntToFloat : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "PromoteAndBoxFloat" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.PromoteAndBoxFloat : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "UnwrapNullableInt" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.UnwrapNullableInt : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "UnwrapNullableFloat" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.UnwrapNullableFloat : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "NullableIntToNullableFloat" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.NullableIntToNullableFloat : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "UnboxIntToFloat" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.UnboxIntToFloat : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "UnwrapNullableIntToFloat" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.UnwrapNullableIntToFloat : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "PromoteIntObjIfImmediate" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.PromoteIntObjIfImmediate : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "UnboxOrPromoteFloatObj" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.UnboxOrPromoteFloatObj : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "DiscardToVoid" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.DiscardToVoid : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "WrapArrayIterable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'elementConversion' for backend.ocaml.Stage3GenericConversion.WrapArrayIterable" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.WrapArrayIterable a0 : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "WrapForwardingIterable" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'elementConversion' for backend.ocaml.Stage3GenericConversion.WrapForwardingIterable" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.WrapForwardingIterable a0 : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "WrapForwardingIterator" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'elementConversion' for backend.ocaml.Stage3GenericConversion.WrapForwardingIterator" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.WrapForwardingIterator a0 : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericConversion" "AdaptFunction" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'arguments' for backend.ocaml.Stage3GenericConversion.AdaptFunction" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'result' for backend.ocaml.Stage3GenericConversion.AdaptFunction" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'preserveNull' for backend.ocaml.Stage3GenericConversion.AdaptFunction" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.AdaptFunction (a0, a1, a2) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericconversion)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericCrossingResult" "Ok" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'conversion' for backend.ocaml.Stage3GenericCrossingResult.Ok" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.Ok a0 : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericcrossingresult)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericCrossingResult" "Rejected" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'reason' for backend.ocaml.Stage3GenericCrossingResult.Rejected" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.Rejected a0 : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericcrossingresult)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "Scalar" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'shape' for backend.ocaml.Stage3GenericShape.Scalar" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.Scalar a0 : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "NullableFloat" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.NullableFloat : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "NullLiteral" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.NullLiteral : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "Erased" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parameterId' for backend.ocaml.Stage3GenericShape.Erased" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'nullable' for backend.ocaml.Stage3GenericShape.Erased" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.Erased (a0, a1) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "BoxedReference" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'kind' for backend.ocaml.Stage3GenericShape.BoxedReference" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'id' for backend.ocaml.Stage3GenericShape.BoxedReference" in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'typeArgs' for backend.ocaml.Stage3GenericShape.BoxedReference" in
+    let a3 = if len > 3 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'nullable' for backend.ocaml.Stage3GenericShape.BoxedReference" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.BoxedReference (a0, a1, a2, a3) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "MapValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'canonicalName' for backend.ocaml.Stage3GenericShape.MapValue" in
+    let a1 = if len > 1 then Obj.obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'display' for backend.ocaml.Stage3GenericShape.MapValue" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'nullable' for backend.ocaml.Stage3GenericShape.MapValue" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.MapValue (a0, a1, a2) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "ArrayValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'element' for backend.ocaml.Stage3GenericShape.ArrayValue" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'nullable' for backend.ocaml.Stage3GenericShape.ArrayValue" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.ArrayValue (a0, a1) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "IterableValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'element' for backend.ocaml.Stage3GenericShape.IterableValue" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'nullable' for backend.ocaml.Stage3GenericShape.IterableValue" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.IterableValue (a0, a1) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "IteratorValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'element' for backend.ocaml.Stage3GenericShape.IteratorValue" in
+    let a1 = if len > 1 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'nullable' for backend.ocaml.Stage3GenericShape.IteratorValue" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.IteratorValue (a0, a1) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
+  HxType.register_enum_ctor "backend.ocaml.Stage3GenericShape" "FunctionValue" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'parameters' for backend.ocaml.Stage3GenericShape.FunctionValue" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'result' for backend.ocaml.Stage3GenericShape.FunctionValue" in
+    let a2 = if len > 2 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 2)) else failwith "Type.createEnum: missing ctor arg 'nullable' for backend.ocaml.Stage3GenericShape.FunctionValue" in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.FunctionValue (a0, a1, a2) : Backend_ocaml_Stage3OcamlGenericShapes.stage3genericshape)
+  );
   HxType.register_enum_ctor "backend.ocaml.Stage3OcamlEnumPayload" "NativeInt" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Backend_ocaml_Stage3OcamlEnumPlan.NativeInt : Backend_ocaml_Stage3OcamlEnumPlan.stage3ocamlenumpayload)
   );
@@ -5256,6 +5475,16 @@ let init () : unit =
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'message' for hxhx.macro._MacroHostClient.MacroHostReadResult.ReadError" in
     Obj.repr (Hxhx_macro_MacroHostClient.ReadError a0 : Hxhx_macro_MacroHostClient.macrohostreadresult)
+  );
+  HxType.register_enum_ctor "hxhx.macro._MacroTypeMetadataOverlay.MacroMetadataMutation" "AddMetadata" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createEnum: missing ctor arg 'entry' for hxhx.macro._MacroTypeMetadataOverlay.MacroMetadataMutation.AddMetadata" in
+    Obj.repr (Hxhx_macro_MacroTypeMetadataOverlay.AddMetadata a0 : Hxhx_macro_MacroTypeMetadataOverlay.macrometadatamutation)
+  );
+  HxType.register_enum_ctor "hxhx.macro._MacroTypeMetadataOverlay.MacroMetadataMutation" "RemoveMetadata" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'name' for hxhx.macro._MacroTypeMetadataOverlay.MacroMetadataMutation.RemoveMetadata" in
+    Obj.repr (Hxhx_macro_MacroTypeMetadataOverlay.RemoveMetadata a0 : Hxhx_macro_MacroTypeMetadataOverlay.macrometadatamutation)
   );
   HxType.register_enum_ctor "hxhx.macro._ProjectMacroArguments.ArgumentConstant" "Value" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -6487,7 +6716,8 @@ let init () : unit =
     let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
     let a6 = if len > 6 then (HxArray.get args 6) else HxRuntime.hx_null in
     let a7 = if len > 7 then Obj.magic ((HxArray.get args 7)) else Obj.magic HxRuntime.hx_null in
-    Obj.repr (ModuleLoader.create a0 a1 a2 a3 a4 a5 a6 a7)
+    let a8 = if len > 8 then (HxArray.get args 8) else HxRuntime.hx_null in
+    Obj.repr (ModuleLoader.create a0 a1 a2 a3 a4 a5 a6 a7 a8)
   );
   HxType.register_class_ctor "ParsedModule" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -8396,7 +8626,9 @@ let init () : unit =
   HxType.register_class_ctor "backend.ocaml.Stage3OcamlCallableProgram" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'modules' for backend.ocaml.Stage3OcamlCallableProgram" in
-    Obj.repr (Backend_ocaml_Stage3OcamlCallableProgram.create a0)
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (Backend_ocaml_Stage3OcamlCallableProgram.create a0 a1 a2)
   );
   HxType.register_class_ctor "backend.ocaml.Stage3OcamlClassStorage" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Backend_ocaml_Stage3OcamlClassStorage.create ())
@@ -8440,7 +8672,12 @@ let init () : unit =
   HxType.register_class_ctor "backend.ocaml.Stage3OcamlGenericMethods" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'modules' for backend.ocaml.Stage3OcamlGenericMethods" in
-    Obj.repr (Backend_ocaml_Stage3OcamlGenericMethods.create a0)
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else Obj.magic HxRuntime.hx_null in
+    let a2 = if len > 2 then Obj.magic ((HxArray.get args 2)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericMethods.create a0 a1 a2)
+  );
+  HxType.register_class_ctor "backend.ocaml.Stage3OcamlGenericShapes" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.create ())
   );
   HxType.register_class_ctor "backend.ocaml.Stage3OcamlIdentifiers" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Backend_ocaml_Stage3OcamlIdentifiers.create ())
@@ -8844,6 +9081,9 @@ let init () : unit =
   HxType.register_class_ctor "hxhx.BackendProviderResolver" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhx_BackendProviderResolver.create ())
   );
+  HxType.register_class_ctor "hxhx.BuildMacroPlanner" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Hxhx_BuildMacroPlanner.create ())
+  );
   HxType.register_class_ctor "hxhx.BuildMetadataCollector" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhx_BuildMetadataCollector.create ())
   );
@@ -9057,6 +9297,9 @@ let init () : unit =
   HxType.register_class_ctor "hxhx.Stage3BackendPluginSupport" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhx_Stage3BackendPluginSupport.create ())
   );
+  HxType.register_class_ctor "hxhx.Stage3BuildMacroPlugins" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Hxhx_Stage3BuildMacroPlugins.create ())
+  );
   HxType.register_class_ctor "hxhx.Stage3BuildMacroPreparationError" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.obj ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'message' for hxhx.Stage3BuildMacroPreparationError" in
@@ -9071,10 +9314,16 @@ let init () : unit =
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createInstance: missing ctor arg 'macroHostClassPaths' for hxhx.Stage3BuildMacroPreparer" in
     let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else failwith "Type.createInstance: missing ctor arg 'requestContext' for hxhx.Stage3BuildMacroPreparer" in
     let a5 = if len > 5 then (HxArray.get args 5) else failwith "Type.createInstance: missing ctor arg 'initialSession' for hxhx.Stage3BuildMacroPreparer" in
-    Obj.repr (Hxhx_Stage3BuildMacroPreparer.create a0 a1 a2 a3 a4 a5)
+    let a6 = if len > 6 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (Hxhx_Stage3BuildMacroPreparer.create a0 a1 a2 a3 a4 a5 a6)
   );
   HxType.register_class_ctor "hxhx.Stage3BuildMacroSupport" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhx_Stage3BuildMacroSupport.create ())
+  );
+  HxType.register_class_ctor "hxhx.Stage3ClassBuildRunner" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then (HxArray.get args 0) else failwith "Type.createInstance: missing ctor arg 'config' for hxhx.Stage3ClassBuildRunner" in
+    Obj.repr (Hxhx_Stage3ClassBuildRunner.create a0)
   );
   HxType.register_class_ctor "hxhx.Stage3Compiler" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhx_Stage3Compiler.create ())
@@ -9234,6 +9483,9 @@ let init () : unit =
   HxType.register_class_ctor "hxhx.macro.MacroTypeHandles" (fun (_args : Obj.t HxArray.t) ->
     Obj.repr (Hxhx_macro_MacroTypeHandles.create ())
   );
+  HxType.register_class_ctor "hxhx.macro.MacroTypeMetadataOverlay" (fun (_args : Obj.t HxArray.t) ->
+    Obj.repr (Hxhx_macro_MacroTypeMetadataOverlay.create ())
+  );
   HxType.register_class_ctor "hxhx.macro.MacroTypeServices" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createInstance: missing ctor arg 'context' for hxhx.macro.MacroTypeServices" in
@@ -9241,7 +9493,8 @@ let init () : unit =
     let a2 = if len > 2 then Obj.obj ((HxArray.get args 2)) else failwith "Type.createInstance: missing ctor arg 'callFile' for hxhx.macro.MacroTypeServices" in
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else Obj.magic HxRuntime.hx_null in
     let a4 = if len > 4 then Obj.magic ((HxArray.get args 4)) else Obj.magic HxRuntime.hx_null in
-    Obj.repr (Hxhx_macro_MacroTypeServices.create a0 a1 a2 a3 a4)
+    let a5 = if len > 5 then Obj.magic ((HxArray.get args 5)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (Hxhx_macro_MacroTypeServices.create a0 a1 a2 a3 a4 a5)
   );
   HxType.register_class_ctor "hxhx.macro.MacroTypeText" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -10073,6 +10326,7 @@ let init () : unit =
   HxType.register_class_empty_ctor "backend.ocaml.Stage3OcamlExternBindings" (fun () -> Obj.repr (Backend_ocaml_Stage3OcamlExternBindings.__empty ()));
   HxType.register_class_empty_ctor "backend.ocaml.Stage3OcamlFloatConstant" (fun () -> Obj.repr (Backend_ocaml_Stage3OcamlFloatConstant.__empty ()));
   HxType.register_class_empty_ctor "backend.ocaml.Stage3OcamlGenericMethods" (fun () -> Obj.repr (Backend_ocaml_Stage3OcamlGenericMethods.__empty ()));
+  HxType.register_class_empty_ctor "backend.ocaml.Stage3OcamlGenericShapes" (fun () -> Obj.repr (Backend_ocaml_Stage3OcamlGenericShapes.__empty ()));
   HxType.register_class_empty_ctor "backend.ocaml.Stage3OcamlIdentifiers" (fun () -> Obj.repr (Backend_ocaml_Stage3OcamlIdentifiers.__empty ()));
   HxType.register_class_empty_ctor "backend.ocaml.Stage3OcamlInstanceInitializers" (fun () -> Obj.repr (Backend_ocaml_Stage3OcamlInstanceInitializers.__empty ()));
   HxType.register_class_empty_ctor "backend.ocaml.Stage3OcamlInterfaceDispatch" (fun () -> Obj.repr (Backend_ocaml_Stage3OcamlInterfaceDispatch.__empty ()));
@@ -10160,6 +10414,7 @@ let init () : unit =
   HxType.register_class_empty_ctor "hxhx.BackendPluginLoader" (fun () -> Obj.repr (Hxhx_BackendPluginLoader.__empty ()));
   HxType.register_class_empty_ctor "hxhx.BackendPluginManifestResolver" (fun () -> Obj.repr (Hxhx_BackendPluginManifestResolver.__empty ()));
   HxType.register_class_empty_ctor "hxhx.BackendProviderResolver" (fun () -> Obj.repr (Hxhx_BackendProviderResolver.__empty ()));
+  HxType.register_class_empty_ctor "hxhx.BuildMacroPlanner" (fun () -> Obj.repr (Hxhx_BuildMacroPlanner.__empty ()));
   HxType.register_class_empty_ctor "hxhx.BuildMetadataCollector" (fun () -> Obj.repr (Hxhx_BuildMetadataCollector.__empty ()));
   HxType.register_class_empty_ctor "hxhx.CliRouting" (fun () -> Obj.repr (Hxhx_CliRouting.__empty ()));
   HxType.register_class_empty_ctor "hxhx.CompilationRequestContext" (fun () -> Obj.repr (Hxhx_CompilationRequestContext.__empty ()));
@@ -10198,9 +10453,11 @@ let init () : unit =
   HxType.register_class_empty_ctor "hxhx.Stage1Resolver" (fun () -> Obj.repr (Hxhx_Stage1Compiler.stage1resolver___empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3Args" (fun () -> Obj.repr (Hxhx_Stage3Args.__empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3BackendPluginSupport" (fun () -> Obj.repr (Hxhx_Stage3BackendPluginSupport.__empty ()));
+  HxType.register_class_empty_ctor "hxhx.Stage3BuildMacroPlugins" (fun () -> Obj.repr (Hxhx_Stage3BuildMacroPlugins.__empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3BuildMacroPreparationError" (fun () -> Obj.repr (Hxhx_Stage3BuildMacroPreparationError.__empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3BuildMacroPreparer" (fun () -> Obj.repr (Hxhx_Stage3BuildMacroPreparer.__empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3BuildMacroSupport" (fun () -> Obj.repr (Hxhx_Stage3BuildMacroSupport.__empty ()));
+  HxType.register_class_empty_ctor "hxhx.Stage3ClassBuildRunner" (fun () -> Obj.repr (Hxhx_Stage3ClassBuildRunner.__empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3Compiler" (fun () -> Obj.repr (Hxhx_Stage3Compiler.__empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3CustomizationSupport" (fun () -> Obj.repr (Hxhx_Stage3CustomizationSupport.__empty ()));
   HxType.register_class_empty_ctor "hxhx.Stage3DiagnosticsSupport" (fun () -> Obj.repr (Hxhx_Stage3DiagnosticsSupport.__empty ()));
@@ -10240,6 +10497,7 @@ let init () : unit =
   HxType.register_class_empty_ctor "hxhx.macro.MacroStateSnapshot" (fun () -> Obj.repr (Hxhx_macro_MacroStateSnapshot.__empty ()));
   HxType.register_class_empty_ctor "hxhx.macro.MacroTypeComplexType" (fun () -> Obj.repr (Hxhx_macro_MacroTypeComplexType.__empty ()));
   HxType.register_class_empty_ctor "hxhx.macro.MacroTypeHandles" (fun () -> Obj.repr (Hxhx_macro_MacroTypeHandles.__empty ()));
+  HxType.register_class_empty_ctor "hxhx.macro.MacroTypeMetadataOverlay" (fun () -> Obj.repr (Hxhx_macro_MacroTypeMetadataOverlay.__empty ()));
   HxType.register_class_empty_ctor "hxhx.macro.MacroTypeServices" (fun () -> Obj.repr (Hxhx_macro_MacroTypeServices.__empty ()));
   HxType.register_class_empty_ctor "hxhx.macro.MacroTypeText" (fun () -> Obj.repr (Hxhx_macro_MacroTypeText.__empty ()));
   HxType.register_class_empty_ctor "hxhx.macro.MacroTypeUnify" (fun () -> Obj.repr (Hxhx_macro_MacroTypeUnify.__empty ()));
@@ -10450,7 +10708,7 @@ let init () : unit =
   HxType.register_class_instance_fields "HxParseError" [ "message"; "pos"; "toString" ];
   HxType.register_class_static_fields "HxParseError" [];
   HxType.register_class_instance_fields "HxParser" [ "acceptKeyword"; "acceptOtherChar"; "authoredSyntax"; "binaryExpression"; "blockExprFromStmts"; "braceStartsAnonLiteral"; "bump"; "capturedReturnStringLiteral"; "consumeBalancedBracesForExpr"; "consumeBalancedParensForExpr"; "consumeBinop"; "consumePreprocessorLine"; "consumedRBrace"; "consumedSemicolon"; "cur"; "currentIndex"; "expect"; "exprOffsets"; "fail"; "filePath"; "hasAttachedMetadataArgs"; "hasTopLevelExtractorArrow"; "inMacroQuote"; "intLiteralExpr"; "isAssignmentExpression"; "isClassMemberBoundary"; "isLikelyExtractorPatternStart"; "isLocalStaticVarDecl"; "isMarkupLiteralStart"; "isOtherChar"; "isSemicolonlessFieldInitializer"; "isSemicolonlessStatementBoundary"; "lambdaBodyExprFromStmts"; "lastTokenEndIndex"; "lex"; "makeRange"; "nextIsAdjacentDot"; "nextIsAdjacentOther"; "offsetAt"; "parenthesizedArrowAhead"; "parseAnonExpr"; "parseAnonExprAfterOpen"; "parseArrayDeclExpr"; "parseAuthoredControl"; "parseBinaryExpr"; "parseBraceExpr"; "parseCallArg"; "parseClassMembers"; "parseDoWhileExpr"; "parseDollarExpression"; "parseExpr"; "parseExpressionVariableDeclarations"; "parseFunctionBodyStatements"; "parseFunctionBodyStatementsBestEffort"; "parseFunctionDecl"; "parseFunctionExpr"; "parseIfExpr"; "parseInterpolatedStringExpr"; "parseIsTypeOperand"; "parseLocalFunctionStmt"; "parseMacroClassQuoteExpr"; "parseMacroExprSwitchPattern"; "parseMacroQuoteContents"; "parseMacroQuoteExpr"; "parseMacroQuoteIfPayload"; "parseMacroQuotePayload"; "parseMacroTypeSwitchPattern"; "parseMarkupLiteral"; "parseMetadataText"; "parseModule"; "parsePostfixExpr"; "parsePostfixSuffix"; "parsePrimaryExpr"; "parseRecoveredCaseFragmentStmt"; "parseReturnStmt"; "parseSourceForExpr"; "parseSourceFunctionParameters"; "parseSourceTryExpr"; "parseStmt"; "parseStmtInto"; "parseSwitchExpr"; "parseSwitchPattern"; "parseSwitchPatternAtom"; "parseSwitchPatternCaseGroup"; "parseSwitchPatternOr"; "parseThrowExpr"; "parseUnaryExpr"; "parseVarDecls"; "parseVarStmt"; "parseWhileBody"; "parseWhileExpr"; "peek"; "peek2"; "peek3"; "peekBinop"; "peekKind"; "peekKind2"; "peekKind3"; "peeked1"; "peeked2"; "peeked3"; "posIndex"; "readAnonFieldName"; "readBalancedParenBodyText"; "readConstructorTypePath"; "readDottedPath"; "readFunctionReturnTypeHint"; "readHeaderTypePath"; "readIdent"; "readImportPath"; "readMetadataHead"; "readPostfixFieldName"; "readPropertyAccessorText"; "readTypeHintText"; "requireNonEmptyTypeArguments"; "requireValidHexLiteral"; "skipBalancedAngles"; "skipBalancedBraces"; "skipBalancedParens"; "skipConditionalStaticModifier"; "skipHeaderTypeParameters"; "sliceSource"; "source"; "startsExpressionBody"; "startsForBinding"; "syncToStmtEnd"; "syncToStmtEndUntil"; "ternaryExpression"; "tokenRangeFrom"; "tryParseInlineNekoElseThrowStmt"; "tryParseSwitchExtractorPattern"; "tryReadArrowLambdaExpr"; "unsupportedKeywordDetail"; "withMacroQuoteContext" ];
-  HxType.register_class_static_fields "HxParser" [ "authoredRegexPattern"; "binopPrec"; "declsCanEndBeforeIdentifier"; "hasLowercaseAscii"; "isAbstractClassModifier"; "isAssignmentBinop"; "isRestTypeHintText"; "isRightAssoc"; "isUpperStart"; "isUppercaseStart"; "keywordText"; "markTraceExpressionLine"; "normalizeInlineJsConditionalMarkers"; "normalizeInlineNekoElseConditionalMarkers"; "normalizeInlineStdClassSwitchConditionalMarkers"; "normalizeInlineStdCppLengthConditionalMarkers"; "normalizeInlineStdHxSerializeConditionalMarkers"; "offsetFunctionBodyColumns"; "offsetFunctionBodyExprColumns"; "offsetFunctionBodyPosColumn"; "offsetFunctionBodyStmtColumns"; "parseCompleteExprText"; "parseExprText"; "parseFunctionBodyText"; "parseFunctionBodyTextAt"; "parseStructuralExprText"; "parseUnbracedFunctionBodyAt"; "patternTokenText"; "pushTypeHintWord"; "rebaseFunctionBodyExpr"; "rebaseFunctionBodyExprValue"; "rebaseFunctionBodyPos"; "rebaseFunctionBodyStmt"; "sourcePosAt"; "tokenCanStartStatement" ];
+  HxType.register_class_static_fields "HxParser" [ "authoredRegexPattern"; "binopPrec"; "declsCanEndBeforeIdentifier"; "exprRangeMin"; "hasLowercaseAscii"; "isAbstractClassModifier"; "isAssignmentBinop"; "isRestTypeHintText"; "isRightAssoc"; "isUpperStart"; "isUppercaseStart"; "keywordText"; "markTraceExpressionLine"; "normalizeInlineJsConditionalMarkers"; "normalizeInlineNekoElseConditionalMarkers"; "normalizeInlineStdClassSwitchConditionalMarkers"; "normalizeInlineStdCppLengthConditionalMarkers"; "normalizeInlineStdHxSerializeConditionalMarkers"; "offsetFunctionBodyColumns"; "offsetFunctionBodyExprColumns"; "offsetFunctionBodyPosColumn"; "offsetFunctionBodyStmtColumns"; "parseCompleteExprText"; "parseExprText"; "parseFunctionBodyText"; "parseFunctionBodyTextAt"; "parseStructuralExprText"; "parseUnbracedFunctionBodyAt"; "patternTokenText"; "pushTypeHintWord"; "rebaseFunctionBodyExpr"; "rebaseFunctionBodyExprValue"; "rebaseFunctionBodyPos"; "rebaseFunctionBodyStmt"; "sourcePosAt"; "tokenCanStartStatement" ];
   HxType.register_class_instance_fields "HxPos" [ "column"; "getColumn"; "getIndex"; "getLine"; "index"; "line"; "toString" ];
   HxType.register_class_static_fields "HxPos" [ "unknown" ];
   HxType.register_class_instance_fields "HxRootedPath" [];
@@ -10499,13 +10757,13 @@ let init () : unit =
   HxType.register_class_static_fields "MacroStage" [ "expand"; "expandProgram" ];
   HxType.register_class_instance_fields "MacroSyntaxExport" [ "argument"; "child"; "convert"; "definition"; "ignoreOwnPositions"; "inMacroQuote"; "optionalChild"; "patternExpr"; "positions"; "quotation"; "splice"; "switchDefinition"; "switchPattern"; "variable" ];
   HxType.register_class_static_fields "MacroSyntaxExport" [ "admittedRange"; "binop"; "dottedPath"; "failure"; "inheritsParentPosition"; "isType"; "metadataArguments"; "ownPosition"; "typeOrNull"; "typePathOf"; "unop"; "writtenMetadata" ];
-  HxType.register_class_instance_fields "MacroSyntaxImport" [ "armBody"; "convert"; "declaration"; "fieldOwner"; "isOperand"; "markup"; "optional"; "position"; "positions"; "result"; "sourceFor"; "sourceFunction"; "statements"; "switchSyntax"; "values" ];
+  HxType.register_class_instance_fields "MacroSyntaxImport" [ "armBody"; "convert"; "declaration"; "fieldOwner"; "isOperand"; "markup"; "optional"; "position"; "positions"; "result"; "sourceFor"; "sourceFunction"; "statementExpr"; "statements"; "switchSyntax"; "values" ];
   HxType.register_class_static_fields "MacroSyntaxImport" [ "alternatives"; "anonymousField"; "assignCapturePattern"; "binopToken"; "constantOf"; "declarationField"; "declarationForm"; "escapeRegexPattern"; "extractorBinopPrec"; "extractorText"; "failure"; "floatPattern"; "functionKind"; "identifier"; "integerConstant"; "integerPattern"; "isAsciiDigit"; "isConstructorName"; "isEnumValueName"; "isLoopName"; "isRightAssocExtractorBinop"; "isValidUnsignedFloatText"; "loopName"; "methodArgumentText"; "needsSamePrecLeftParens"; "negatedPattern"; "patternOf"; "patternPath"; "quoteStringText"; "rangeOf"; "restElement"; "tryCharCodePattern"; "typeParameterText"; "typePathText"; "typeText"; "unop"; "unopText" ];
   HxType.register_class_instance_fields "MacroSyntaxPositions" [ "export"; "exportRange"; "exported"; "file"; "first"; "getAnchor"; "getFile"; "resolve" ];
   HxType.register_class_static_fields "MacroSyntaxPositions" [ "isKnown"; "key" ];
   HxType.register_class_instance_fields "MacroTypeQuotation" [ "array"; "complexType"; "constructor"; "make"; "object"; "position"; "text"; "typeParameter"; "typePath" ];
   HxType.register_class_static_fields "MacroTypeQuotation" [ "authoredName"; "expression"; "failure"; "field"; "isSplice"; "read"; "splicePrefix" ];
-  HxType.register_class_instance_fields "ModuleLoader" [ "candidateModulePaths"; "classPaths"; "declarationHeadersAvailable"; "declarationsAreComplete"; "defines"; "depsForParsedModule"; "drainNewModules"; "ensureDeclarationAvailable"; "ensureModuleAvailable"; "ensureTypeAvailable"; "expandDependencies"; "hasDefine"; "hasModuleSource"; "hasStandardLibrary"; "index"; "inheritTypeNotFoundAttempts"; "initializationMacros"; "invokeOnMissingType"; "isMacroModule"; "loadModuleByPath"; "loadModuleHeadersByPath"; "macroContext"; "markResolvedAlready"; "moduleDefines"; "noteInitializationMacros"; "onMissingType"; "parseFailures"; "pending"; "prepareModule"; "prepareResolvedModule"; "prepareSignatureDependencies"; "resolveModuleFile"; "restoreTypeNotFoundAttempts"; "signatureStates"; "snapshotTypeNotFoundAttempts"; "sourceProvider"; "standardLibrary"; "typeNotFoundTried"; "typesMacroBodies"; "visited"; "visitedSourceFiles" ];
+  HxType.register_class_instance_fields "ModuleLoader" [ "beforePublish"; "candidateModulePaths"; "classPaths"; "declarationHeadersAvailable"; "declarationsAreComplete"; "defines"; "depsForParsedModule"; "drainNewModules"; "ensureDeclarationAvailable"; "ensureModuleAvailable"; "ensureTypeAvailable"; "expandDependencies"; "hasDefine"; "hasModuleSource"; "hasStandardLibrary"; "index"; "inheritTypeNotFoundAttempts"; "initializationMacros"; "invokeBeforePublish"; "invokeOnMissingType"; "isMacroModule"; "loadModuleByPath"; "loadModuleHeadersByPath"; "macroContext"; "markResolvedAlready"; "moduleDefines"; "noteInitializationMacros"; "onMissingType"; "orderSignatureWave"; "parseFailures"; "pending"; "prepareGeneratedSignatureDependencies"; "prepareModule"; "prepareResolvedModule"; "prepareSignatureDependencies"; "registerDefinedModules"; "replacePendingModule"; "resolveInheritanceParentModulePath"; "resolveModuleFile"; "restoreTypeNotFoundAttempts"; "setBeforePublish"; "signatureStates"; "snapshotTypeNotFoundAttempts"; "sourceProvider"; "standardLibrary"; "typeNotFoundTried"; "typesMacroBodies"; "visited"; "visitedSourceFiles" ];
   HxType.register_class_static_fields "ModuleLoader" [ "implicitQualifiedTypeDeps" ];
   HxType.register_class_instance_fields "ParsedModule" [ "decl"; "filePath"; "getDecl"; "getFilePath"; "getSource"; "source" ];
   HxType.register_class_static_fields "ParsedModule" [];
@@ -10723,7 +10981,7 @@ let init () : unit =
   HxType.register_class_static_fields "TypedBackendBitwiseOccurrence" [ "supports" ];
   HxType.register_class_instance_fields "TypedBackendCallArgument" [ "assertCurrent"; "expectedIsOptional"; "expectedType"; "expression"; "fingerprint"; "owner"; "revision"; "type" ];
   HxType.register_class_static_fields "TypedBackendCallArgument" [];
-  HxType.register_class_instance_fields "TypedBackendCaptureCatalog" [ "ascriptions"; "assertCurrent"; "assertOwner"; "bodyIdentity"; "byTarget"; "callableExpressions"; "callableTypes"; "collect"; "entries"; "expressionOrder"; "findCallableExpression"; "getCallableExpressions"; "getExpressions"; "getPlan"; "hasBinaryOperation"; "owner"; "plan"; "projectedFingerprint"; "require"; "requireAscribedClosure"; "requireCallableType"; "scanExpression"; "scanStatement" ];
+  HxType.register_class_instance_fields "TypedBackendCaptureCatalog" [ "ascriptions"; "assertCurrent"; "assertOwner"; "bodyIdentity"; "byTarget"; "callableExpressions"; "callableTypes"; "collect"; "entries"; "expressionOrder"; "findCallableExpression"; "getCallableExpressions"; "getExpressions"; "getPlan"; "hasBinaryOperation"; "owner"; "plan"; "projectedFingerprint"; "require"; "requireAscribedClosure"; "requireCallableType"; "scanExpression"; "scanStatement"; "sessionVerified"; "setSessionVerified" ];
   HxType.register_class_static_fields "TypedBackendCaptureCatalog" [ "functionIdentity"; "initializerEntries" ];
   HxType.register_class_instance_fields "TypedBackendCastOccurrence" [ "assertCurrent"; "bodyRevision"; "expression"; "fingerprint"; "getExpression"; "getOperand"; "getOwnerIdentity"; "getSourceType"; "getTargetType"; "isAnnotation"; "isRepresentationPreserving"; "isUnchecked"; "operand"; "ownerIdentity"; "preservesRepresentation"; "sourceType"; "targetType" ];
   HxType.register_class_static_fields "TypedBackendCastOccurrence" [];
@@ -10753,7 +11011,7 @@ let init () : unit =
   HxType.register_class_static_fields "TypedBackendFieldReadCatalog" [];
   HxType.register_class_instance_fields "TypedBackendFieldReadProjection" [ "canonicalIdentity"; "field"; "getCanonicalIdentity"; "getField"; "getProjectedName"; "projectedName" ];
   HxType.register_class_static_fields "TypedBackendFieldReadProjection" [];
-  HxType.register_class_instance_fields "TypedBackendFunctionProjection" [ "aggregates"; "arithmeticOperations"; "arrayAccesses"; "assertUninitializedLocal"; "bitwiseOperations"; "bodyRevision"; "callArguments"; "captureCatalog"; "captureCatalogForLookup"; "casts"; "collectionControls"; "conditions"; "constructorCatalog"; "declaration"; "defaults"; "equalities"; "fieldReadCatalog"; "fields"; "findArithmetic"; "findArrayAccess"; "findBitwise"; "findCallArgument"; "findCallArgumentType"; "findCallableExpression"; "findCast"; "findCondition"; "findConversion"; "findEquality"; "findField"; "findInstanceCall"; "findLambda"; "findMethodUse"; "findNamedPattern"; "findObjectAccess"; "findStringConcatOperandType"; "findTrace"; "findUntyped"; "functionConstraintFlows"; "getBody"; "getBodyRevision"; "getConstructorCatalog"; "getDeclaration"; "getDefaults"; "getFieldReadCatalog"; "getFunctionConstraintArguments"; "getFunctionConstraintFlows"; "getFunctionConstraintLocalWrites"; "getLocalCatalog"; "getParameterBindingIdentities"; "getParameters"; "getReturnType"; "getRuntimeTypeCatalog"; "getStableIdentity"; "getThisType"; "hasDefaults"; "instanceCalls"; "lambdas"; "localCatalog"; "localWrites"; "lowered"; "methods"; "namedPatterns"; "objectAccesses"; "parameterBindingIdentities"; "requireAggregate"; "requireCaptureCatalog"; "requireCollectionControl"; "requireConstructor"; "requireExpression"; "requireLocalWrite"; "requireRootControlIdentity"; "requireRuntimeType"; "requireSemanticDeclaration"; "requireStatementControl"; "requireThrownValue"; "returnType"; "runtimeTypeCatalog"; "source"; "stableIdentity"; "statementControls"; "stringConcats"; "thisType"; "thrownValues"; "traces"; "verifiedArithmetic"; "verifiedStringConcats" ];
+  HxType.register_class_instance_fields "TypedBackendFunctionProjection" [ "aggregates"; "arithmeticOperations"; "arrayAccesses"; "assertUninitializedLocal"; "bitwiseOperations"; "bodyRevision"; "callArguments"; "captureCatalog"; "captureCatalogForLookup"; "casts"; "collectionControls"; "conditions"; "constructorCatalog"; "declaration"; "defaults"; "emitSessionVerified"; "emitVerified"; "equalities"; "fieldReadCatalog"; "fields"; "findArithmetic"; "findArrayAccess"; "findBitwise"; "findCallArgument"; "findCallArgumentType"; "findCallableExpression"; "findCast"; "findCondition"; "findConversion"; "findEquality"; "findField"; "findInstanceCall"; "findLambda"; "findMethodUse"; "findNamedPattern"; "findObjectAccess"; "findStringConcatOperandType"; "findTrace"; "findUntyped"; "functionConstraintFlows"; "getBody"; "getBodyRevision"; "getConstructorCatalog"; "getDeclaration"; "getDefaults"; "getFieldReadCatalog"; "getFunctionConstraintArguments"; "getFunctionConstraintFlows"; "getFunctionConstraintLocalWrites"; "getLocalCatalog"; "getParameterBindingIdentities"; "getParameters"; "getReturnType"; "getRuntimeTypeCatalog"; "getStableIdentity"; "getThisType"; "hasDefaults"; "instanceCalls"; "lambdas"; "localCatalog"; "localWrites"; "lowered"; "methods"; "namedPatterns"; "objectAccesses"; "parameterBindingIdentities"; "requireAggregate"; "requireCaptureCatalog"; "requireCollectionControl"; "requireConstructor"; "requireExpression"; "requireLocalWrite"; "requireRootControlIdentity"; "requireRuntimeType"; "requireSemanticDeclaration"; "requireStatementControl"; "requireThrownValue"; "returnType"; "runtimeTypeCatalog"; "source"; "stableIdentity"; "statementControls"; "stringConcats"; "thisType"; "thrownValues"; "traces"; "verifiedArithmetic"; "verifiedStringConcats"; "verifyKnownExpression" ];
   HxType.register_class_static_fields "TypedBackendFunctionProjection" [];
   HxType.register_class_instance_fields "TypedBackendInstanceCallOccurrence" [ "argumentTypes"; "assertCurrent"; "declaration"; "expression"; "fingerprint"; "getArgumentTypes"; "getCall"; "getDeclaration"; "getExpression"; "getProjectedArgumentTypes"; "getReceiverType"; "getResultType"; "owner"; "projectedArgumentTypes"; "receiverType"; "resultType"; "revision" ];
   HxType.register_class_static_fields "TypedBackendInstanceCallOccurrence" [];
@@ -10893,7 +11151,7 @@ let init () : unit =
   HxType.register_class_static_fields "TyperContext" [ "asClass"; "expectedEnumAbstract"; "expectedEnumOwner" ];
   HxType.register_class_instance_fields "TyperError" [ "filePath"; "getFilePath"; "getMessage"; "getPos"; "message"; "pos"; "toString" ];
   HxType.register_class_static_fields "TyperError" [];
-  HxType.register_class_instance_fields "TyperIndex" [ "addNominal"; "addResolvedModule"; "addResolvedModules"; "buildMacroSeen"; "byFullName"; "byShortName"; "bySourceClass"; "catalogOperators"; "declarationUsesBuildMacro"; "declaresEnumMember"; "declaresMacroFunction"; "fieldInitializerTypes"; "getAbstractByFullName"; "getBinaryOperators"; "getByFullName"; "getByModulePath"; "getByShortName"; "getDeclaredByModulePath"; "getFieldInitializerTypes"; "getForSourceClass"; "getInferenceRevision"; "getMethodBodyResults"; "getMethodInputs"; "getParameterBounds"; "getRegisteredModule"; "getTypeDeclaration"; "getTypeUsing"; "getTypedInputRevision"; "getUnaryOperators"; "hasBuildMacro"; "hintPosition"; "identitiesByModulePath"; "identityByFullName"; "identityFromModuleByShortName"; "identityIsPublic"; "indexModule"; "isModulePublished"; "methodBodyResults"; "methodInputs"; "parameterBounds"; "publishResolvedModule"; "publishedModules"; "rawSourceText"; "rawSources"; "rawStaticWildcardHidesType"; "rebindExpandedModule"; "recordTypedInputRevision"; "registerIdentity"; "registerModuleIdentities"; "registerResolvedModules"; "registeredModules"; "resolveAliasDeclaration"; "resolveDeclarationNominalProvider"; "resolveModuleUsingProviders"; "resolveNominalProvider"; "resolveParsedMacroType"; "resolveTypeDeclaration"; "resolveTypePath"; "resolveTypeUse"; "resolvedStaticWildcardHidesType"; "returnHintAnchor"; "semanticDump"; "semanticType"; "signatureFilePath"; "signatureSource"; "signatureTokenList"; "signatureTokens"; "typeDeclarations"; "typeUseResolver"; "typeUsing"; "typedInputRevisions"; "undeclaredNamesByFile"; "undeclaredValueNames"; "visibilityByFullName" ];
+  HxType.register_class_instance_fields "TyperIndex" [ "addNominal"; "addResolvedModule"; "addResolvedModules"; "buildMacroSeen"; "byFullName"; "byShortName"; "bySourceClass"; "catalogOperators"; "declarationUsesBuildMacro"; "declaresEnumMember"; "declaresMacroFunction"; "fieldInitializerTypes"; "getAbstractByFullName"; "getBinaryOperators"; "getByFullName"; "getByModulePath"; "getByShortName"; "getDeclaredByModulePath"; "getFieldInitializerTypes"; "getForSourceClass"; "getInferenceRevision"; "getMethodBodyResults"; "getMethodInputs"; "getParameterBounds"; "getRegisteredModule"; "getTypeDeclaration"; "getTypeUsing"; "getTypedInputRevision"; "getUnaryOperators"; "hasBuildMacro"; "hintPosition"; "identitiesByModulePath"; "identityByFullName"; "identityFromModuleByShortName"; "identityIsPublic"; "indexModule"; "indexSingleClass"; "isModulePublished"; "methodBodyResults"; "methodInputs"; "parameterBounds"; "publishPreBuildClassHeader"; "publishPreBuildClassSignatures"; "publishResolvedModule"; "publishedModules"; "rawSourceText"; "rawSources"; "rawStaticWildcardHidesType"; "rebindExpandedModule"; "recordTypedInputRevision"; "registerIdentity"; "registerModuleIdentities"; "registerResolvedModules"; "registeredModules"; "replaceBuiltModule"; "resolveAliasDeclaration"; "resolveDeclarationNominalProvider"; "resolveModuleUsingProviders"; "resolveNominalProvider"; "resolveParsedMacroType"; "resolveTypeDeclaration"; "resolveTypePath"; "resolveTypeUse"; "resolvedStaticWildcardHidesType"; "returnHintAnchor"; "semanticDump"; "semanticType"; "signatureFilePath"; "signatureSource"; "signatureTokenList"; "signatureTokens"; "typeDeclarations"; "typeUseResolver"; "typeUsing"; "typedInputRevisions"; "undeclaredNamesByFile"; "undeclaredValueNames"; "visibilityByFullName" ];
   HxType.register_class_static_fields "TyperIndex" [ "addMethod"; "build"; "buildHeaders"; "canonicalModulePath"; "classFullNameInModule"; "classRawPositionIndex"; "classifyOperatorExpression"; "compareText"; "declarationSignatureKey"; "expectedModuleNameFromFile"; "hasMetadata"; "hasMetadataNamed"; "hasMetadataWithOrWithoutArguments"; "hidesOriginalNameBehindAlias"; "isBuildMacroMetadata"; "malformedOperator"; "metadataValue"; "metadataValues"; "nominalArity"; "parseOperatorMetadata"; "typeParameters"; "typeVisibleFromModule"; "usesBuildMacro"; "usingPaths" ];
   HxType.register_class_instance_fields "TyperStage" [];
   HxType.register_class_static_fields "TyperStage" [ "abstractFieldReader"; "accessorPropertyForAccess"; "activeBoundFor"; "appliedCallSignature"; "arrayElementType"; "assertWritableLocal"; "assignedLocalType"; "bindSuppliedParameter"; "buildTypedClasses"; "callArgumentConversions"; "callArgumentExpectedTypes"; "callRange"; "callReceiverType"; "classStaticsOwner"; "compoundKindFailure"; "constraintAccepts"; "constructorArgumentContexts"; "constructorArityFailure"; "constructorFits"; "constructorMayComeFromBuildMacro"; "constructorParameterLimit"; "constructorPathType"; "currentFieldReferenceType"; "currentInstanceMethodReferenceType"; "currentMethodShadowsExpectedEnum"; "currentStaticMethodReferenceType"; "currentThisType"; "declarationLineRange"; "declarePatternBindings"; "declaredMemberReadType"; "diagnosticFileName"; "dottedFieldPath"; "dynamicMemberWriteName"; "enumMatchSwitch"; "exactDirectiveProvider"; "expectedEnumApplication"; "expectedEnumOf"; "expectedEnumOfOwner"; "extensionAcceptsReceiver"; "extractRawDiagnostic"; "flatOverloadTypeScore"; "functionNameRange"; "functionReferenceType"; "functionValueFits"; "functionValueWalk"; "helperCompileTimeProbeName"; "hintTypeParameters"; "importedStaticMethodReferenceType"; "inaccessibleUsingDeclaration"; "indexedArgumentContexts"; "inferDeclaredFieldType"; "inferDeclaredMethodResult"; "inferExprType"; "inferExprValueType"; "inferFunctionValueCall"; "inferLambdaType"; "inferLocalInitializer"; "inferNullCoalesceType"; "inferReturnType"; "inferSourceFunctionType"; "inferStructuralTryResult"; "inferSwitchGuard"; "inferSwitchInput"; "isCoreAny"; "isDeclaredEnumConstructor"; "isDeclaredIndexedUpdatePlace"; "isRangeIdentCode"; "isStrict"; "isUpperStartName"; "joinOpenConditionalBranch"; "lowerMacroQuotation"; "macroCallSignature"; "methodArgumentOrder"; "moduleDirectiveProviders"; "moduleUsingProviders"; "namesMethodParameter"; "nominalInfoForType"; "normalizeOverloadTypeName"; "observeNullInitializedField"; "omitsMacroBody"; "ordinaryIndexedElement"; "overloadArgScore"; "overloadCandidateScore"; "providerDefinesStaticMember"; "providerIdentities"; "renderArgType"; "renderOverloadCandidate"; "requireResolvedDirectives"; "requireRootedOwners"; "resolveCallSelection"; "resolveCallSelectionCandidate"; "resolveClassHeaderTypes"; "resolveExtensionCall"; "resolveFieldDeclaration"; "resolveIndexedAccess"; "resolveInstanceMethodValue"; "resolveMethodCall"; "resolveModuleDirectives"; "resolveStaticMethodValue"; "resolveTypeHintInContext"; "resolveTypeInContext"; "resolvesValueName"; "selectIndexedUpdate"; "selectedCallType"; "selectedFieldType"; "selectedMethodCallResolution"; "selfCallInputs"; "sourceLine"; "surplusArgumentPosition"; "typeErrorProbe"; "typeFromHintInContext"; "typeFunction"; "typeModule"; "typeResolvedModule"; "typeStandaloneExpression"; "upstreamTypeDisplay"; "usingDirectiveProvider"; "validateClassArguments"; "writtenReturnDisplay" ];
@@ -11571,7 +11829,7 @@ let init () : unit =
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlCallableFunction" [];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlCallableProgram" [ "assertCurrent"; "bind"; "carrier"; "currentRevision"; "externs"; "generics"; "modules"; "registry"; "revision"; "selected" ];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlCallableProgram" [];
-  HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlClassStorage" [ "abstractBackings"; "abstracts"; "adaptedFunctionArguments"; "add"; "ancestry"; "argumentValues"; "backingType"; "classRegistration"; "construct"; "constructorDependencies"; "dispatchesInterfaceMethods"; "exceptionModule"; "initializerOwners"; "initializers"; "instanceInitializers"; "interfaces"; "methodTable"; "modules"; "nominalKinds"; "nominalName"; "nominals"; "outputModule"; "owners"; "ownsConstruction"; "projections"; "read"; "reflectionMethodTable"; "reflectionRegistration"; "staticDefault"; "staticFieldType"; "statics"; "stringifierRegistration"; "stringifiers"; "usesIdentity"; "virtualDispatcher"; "virtuals" ];
+  HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlClassStorage" [ "abstractBackings"; "abstracts"; "adaptedFunctionArguments"; "add"; "ancestry"; "argumentValues"; "backingType"; "classRegistration"; "construct"; "constructorDependencies"; "dispatchesInterfaceMethods"; "exceptionModule"; "hasGeneratedClass"; "hasGeneratedNominal"; "initializerOwners"; "initializers"; "instanceInitializers"; "interfaces"; "methodTable"; "modules"; "nominalKind"; "nominalKinds"; "nominalName"; "nominals"; "outputModule"; "owners"; "ownsConstruction"; "projections"; "read"; "reflectionMethodTable"; "reflectionRegistration"; "staticDefault"; "staticFieldType"; "statics"; "stringifierRegistration"; "stringifiers"; "usesIdentity"; "virtualDispatcher"; "virtuals" ];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlClassStorage" [];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlClassStringifiers" [ "add"; "classes"; "registration"; "toStringOwner" ];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlClassStringifiers" [ "usable" ];
@@ -11582,13 +11840,15 @@ let init () : unit =
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlEnumPlan" [ "constructors"; "moduleIdentity"; "outputModule"; "owner"; "runtimeName" ];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlEnumPlan" [ "fromProjection"; "payload"; "requiredPayload"; "unrepresentable"; "unrepresentableMessage" ];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlEnums" [ "add"; "bindingValue"; "byDeclaration"; "call"; "checkFunctionOptionalParameters"; "constructorValue"; "nextCall"; "openRecordFailure"; "openValueFailure"; "owners"; "patternCondition"; "payloadType"; "payloadTypes"; "quote"; "referenceCarrier"; "render"; "renderType"; "requireBindable"; "resolveReferenceCarrier"; "runtimeEnumBox"; "runtimeName"; "storesReference"; "validate"; "valueName" ];
-  HxType.register_class_static_fields "backend.ocaml.Stage3OcamlEnums" [ "isBoolPayload"; "openFieldMessage" ];
+  HxType.register_class_static_fields "backend.ocaml.Stage3OcamlEnums" [ "compatibleArrayElement"; "compatibleArrayStorage"; "compatibleRecordMember"; "compatibleRecordStorage"; "copySeenWith"; "isArrayType"; "isBoolPayload"; "isDefaultGet"; "isPlainOrReadOnlySet"; "isReadOnlyVariable"; "openFieldMessage" ];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlExternBindings" [ "admit"; "classes"; "functions"; "initializers"; "ownsClass"; "reference"; "renderCall"; "selectCall"; "source"; "value"; "values" ];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlExternBindings" [ "memberName"; "moduleName"; "nativeType" ];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlFloatConstant" [];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlFloatConstant" [ "render" ];
-  HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlGenericMethods" [ "convert"; "isErased"; "methodCount"; "methods"; "nextName"; "printer"; "render" ];
-  HxType.register_class_static_fields "backend.ocaml.Stage3OcamlGenericMethods" [ "needsErasedBoundary"; "requireOwner"; "shape" ];
+  HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlGenericMethods" [ "classes"; "convert"; "emitAdaptedFunction"; "emitArrayElementConversion"; "emitArrayIterableWrapper"; "emitConversion"; "emitForwardingCursorBody"; "emitForwardingElementConversion"; "emitForwardingIterableWrapper"; "emitForwardingIteratorWrapper"; "emitSharedConversion"; "enums"; "freshName"; "identCandidateNames"; "isErased"; "methodCount"; "methodNames"; "methods"; "nextName"; "printer"; "render"; "renderEquality" ];
+  HxType.register_class_static_fields "backend.ocaml.Stage3OcamlGenericMethods" [ "requireOwner"; "requireSharedHelper"; "resolveExtensionReceiverShape" ];
+  HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlGenericShapes" [];
+  HxType.register_class_static_fields "backend.ocaml.Stage3OcamlGenericShapes" [ "classify"; "classifyAppliedSignature"; "classifyDeclarationSignature"; "classifyEqualityBool"; "classifyInner"; "containerSlotCompatible"; "containsErased"; "crossing"; "effectiveDeclarationTypes"; "extractIterableElement"; "extractIteratorElement"; "isFloatLike"; "isMapClass"; "isOpaqueRuntimeClass"; "isTrivialBoxOrIdentity"; "isZeroArgMethodOrField"; "makeNullable"; "matchInstantiation"; "matchStructuralIterable"; "matchStructuralIterator"; "needsErasedBoundary"; "needsErasedBoundaryLoop"; "promoteOptionalParameterShape"; "shapeId"; "slotMatchesErased"; "substituteShape"; "toSharedShape" ];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlIdentifiers" [];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlIdentifiers" [ "isKeyword" ];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlInstanceInitializers" [ "assertOwner"; "fields"; "getFields"; "getName"; "hasFields"; "methodDependencies"; "name"; "owner"; "projection"; "referencesOwnStatics"; "render" ];
@@ -11598,7 +11858,7 @@ let init () : unit =
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlLocalNames" [ "byProjectedName"; "findTargetName"; "findType"; "internalName"; "localCatalog"; "requireOwner"; "targetName" ];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlLocalNames" [];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlMacroPluginEntry" [];
-  HxType.register_class_static_fields "backend.ocaml.Stage3OcamlMacroPluginEntry" [ "checkedInitSignature"; "checkedParameters"; "constantDecoder"; "constantType"; "declarations"; "duneStanza"; "hookRunnerEnabled"; "initDeclarations"; "initSignature"; "isExprType"; "isTypePath"; "libraryName"; "lookupFunction"; "ownerTypePaths"; "ownerTypePathsFor"; "parameters"; "parseKeyList"; "render"; "renderCall"; "unsupportedDeclarationShape"; "unsupportedInitDeclarationShape" ];
+  HxType.register_class_static_fields "backend.ocaml.Stage3OcamlMacroPluginEntry" [ "buildConstantType"; "buildDeclarations"; "buildParameters"; "checkedBuildParameters"; "checkedInitSignature"; "checkedParameters"; "constantDecoder"; "constantType"; "declarations"; "duneStanza"; "hasContextReset"; "hookRunnerEnabled"; "initDeclarations"; "initSignature"; "isBuildReturnType"; "isExprType"; "isTypePath"; "libraryName"; "lookupFunction"; "ownerTypePaths"; "ownerTypePathsFor"; "parameters"; "parseKeyList"; "render"; "renderCall"; "stripWhitespace"; "unsupportedBuildDeclarationShape"; "unsupportedDeclarationShape"; "unsupportedInitDeclarationShape"; "unwrapNullHint" ];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlNativeCallPolicy" [];
   HxType.register_class_static_fields "backend.ocaml.Stage3OcamlNativeCallPolicy" [ "forBackend"; "retain"; "supportsMapMethod" ];
   HxType.register_class_instance_fields "backend.ocaml.Stage3OcamlRuntimeTypes" [ "checkedTarget"; "checkedValue"; "classes"; "downcast"; "functions"; "initializers"; "membership"; "occurrence"; "occurrences"; "predicate"; "predicateArguments"; "reference"; "render"; "renderCall"; "selectCall"; "testedValue" ];
@@ -11664,7 +11924,7 @@ let init () : unit =
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlMethodValue.Stage3OcamlMethodValue_Fields_" [];
   HxType.register_class_static_fields "backend.ocaml._Stage3OcamlMethodValue.Stage3OcamlMethodValue_Fields_" [ "captureReceiver"; "render" ];
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlNullablePrimitive.Stage3OcamlNullablePrimitive_Fields_" [];
-  HxType.register_class_static_fields "backend.ocaml._Stage3OcamlNullablePrimitive.Stage3OcamlNullablePrimitive_Fields_" [ "BOOL"; "FLOAT"; "INT"; "box"; "callArgument"; "carrierDestination"; "carrierOperand"; "concreteDestination"; "convertArgument"; "crossesBoundary"; "destinationCarrier"; "equality"; "innerPrimitive"; "intValue"; "intrinsicOptionalInt"; "isCarrierBoundary"; "isCarrierParameter"; "load"; "nullLiteralArgument"; "nullLiteralArgumentSyntax"; "nullLiteralForCall"; "nullableIntToNullableFloat"; "numericInner"; "orderedArithmetic"; "parameterEntry"; "store"; "unwrap" ];
+  HxType.register_class_static_fields "backend.ocaml._Stage3OcamlNullablePrimitive.Stage3OcamlNullablePrimitive_Fields_" [ "BOOL"; "FLOAT"; "INT"; "annotation"; "box"; "callArgument"; "carrierDestination"; "carrierOperand"; "concreteDestination"; "convertArgument"; "crossesBoundary"; "destinationCarrier"; "equality"; "innerPrimitive"; "intValue"; "intrinsicOptionalInt"; "isCarrierBoundary"; "isCarrierParameter"; "load"; "nullLiteralArgument"; "nullLiteralArgumentSyntax"; "nullLiteralForCall"; "nullableIntToNullableFloat"; "numericInner"; "orderedArithmetic"; "parameterEntry"; "store"; "unwrap" ];
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlNumericWidening.Stage3OcamlNumericWidening_Fields_" [];
   HxType.register_class_static_fields "backend.ocaml._Stage3OcamlNumericWidening.Stage3OcamlNumericWidening_Fields_" [ "convertsToFloat"; "isExactly"; "isFloatDestination"; "needsPromotion"; "promote"; "toFloatDestination"; "toNullableFloatDestination" ];
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlObjects.Stage3OcamlObjects_Fields_" [];
@@ -11678,7 +11938,7 @@ let init () : unit =
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlRecursiveLocalFunction.Stage3OcamlRecursiveLocalFunction_Fields_" [];
   HxType.register_class_static_fields "backend.ocaml._Stage3OcamlRecursiveLocalFunction.Stage3OcamlRecursiveLocalFunction_Fields_" [ "bindingKeyword" ];
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlReferenceCarrier.Stage3OcamlReferenceCarrier_Fields_" [];
-  HxType.register_class_static_fields "backend.ocaml._Stage3OcamlReferenceCarrier.Stage3OcamlReferenceCarrier_Fields_" [ "functionCarrier"; "select" ];
+  HxType.register_class_static_fields "backend.ocaml._Stage3OcamlReferenceCarrier.Stage3OcamlReferenceCarrier_Fields_" [ "functionCarrier"; "isOpaqueCoreReference"; "select" ];
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlReflectCalls.Stage3OcamlReflectCalls_Fields_" [];
   HxType.register_class_static_fields "backend.ocaml._Stage3OcamlReflectCalls.Stage3OcamlReflectCalls_Fields_" [ "VALUE_TYPE_CONSTRUCTORS"; "VALUE_TYPE_OWNER"; "argument"; "owns"; "reflectOperation"; "render"; "typeOperation"; "unregisteredTypeData"; "valueType" ];
   HxType.register_class_instance_fields "backend.ocaml._Stage3OcamlRuntimeTypes.Stage3OcamlRuntimeTypes_Fields_" [];
@@ -11925,6 +12185,8 @@ let init () : unit =
   HxType.register_class_static_fields "hxhx.BackendPluginManifestResolver" [ "fail"; "normalizePath"; "providerTypeNamesForManifest"; "providerTypeNamesForManifestPath" ];
   HxType.register_class_instance_fields "hxhx.BackendProviderResolver" [];
   HxType.register_class_static_fields "hxhx.BackendProviderResolver" [ "knownProviderRegistrations"; "providerRegistrations"; "registrationsForType"; "requireProvider" ];
+  HxType.register_class_instance_fields "hxhx.BuildMacroPlanner" [];
+  HxType.register_class_static_fields "hxhx.BuildMacroPlanner" [ "callArgumentsSuffix"; "classFullName"; "dedupKeyFor"; "directParentHints"; "effectiveClassMetadata"; "extractFromMetadataText"; "extractFromRawMetadata"; "filteredMacroDefines"; "flattenCalleePath"; "isUppercaseStart"; "lastSegmentIsTypeName"; "moduleDeclaresType"; "moduleNameFor"; "normalizeRedundantOwnerPath"; "orderClassesInModule"; "ownerKnown"; "parseBuildCallExpr"; "planClass"; "resolutionContextFor"; "resolveAliasNominalName"; "resolveIntraModuleParentIndex"; "resolveMacroOwnerPath"; "resolveParentClass"; "stripBalancedOuterParens"; "unwrapParens" ];
   HxType.register_class_instance_fields "hxhx.BuildMetadataCollector" [];
   HxType.register_class_static_fields "hxhx.BuildMetadataCollector" [ "collectBuildMacroExprs"; "findBuildMacroExprs"; "matchesMetadataPathFilter"; "trim" ];
   HxType.register_class_instance_fields "hxhx.CliRouting" [];
@@ -12001,12 +12263,16 @@ let init () : unit =
   HxType.register_class_static_fields "hxhx.Stage3Args" [ "findFlagValue"; "findManyFlagValues"; "findTargetOutputDirectoryHint"; "findTargetOutputFileHint"; "hasFlag"; "initialRoots"; "parseGlobalStage3Flags"; "summarizeArgs"; "targetDefineForBackend"; "targetOutputDirectoryFlags"; "targetOutputFlags" ];
   HxType.register_class_instance_fields "hxhx.Stage3BackendPluginSupport" [];
   HxType.register_class_static_fields "hxhx.Stage3BackendPluginSupport" [ "appendManifestRequests"; "appendPluginLoadRequest"; "appendProviderRequests"; "buildProviderDefines"; "collectBundledBackendPluginManifestPaths"; "collectBundledBackendProviderTypeNames"; "collectDeclarationValues"; "collectExplicitBackendPluginManifestPaths"; "collectExplicitBackendProviderTypeNames"; "isTrueEnv"; "loadDynamicBackendProviders"; "parseDelimitedList"; "resetRequestState"; "retainNativeCall"; "selectBackend"; "trim" ];
+  HxType.register_class_instance_fields "hxhx.Stage3BuildMacroPlugins" [];
+  HxType.register_class_static_fields "hxhx.Stage3BuildMacroPlugins" [ "buildPluginRequest"; "ensureAndLoad"; "failed"; "normalizeDeclarations"; "unavailableReason" ];
   HxType.register_class_instance_fields "hxhx.Stage3BuildMacroPreparationError" [ "__exceptionMessage"; "__exceptionStack"; "__nativeException"; "__nativeStack"; "__previousException"; "__shiftStack"; "__skipStack"; "__unshiftStack"; "__wrapsCaughtValue"; "cancelled"; "details"; "get_message"; "get_native"; "get_previous"; "get_stack"; "toString"; "unwrap" ];
   HxType.register_class_static_fields "hxhx.Stage3BuildMacroPreparationError" [];
-  HxType.register_class_instance_fields "hxhx.Stage3BuildMacroPreparer" [ "autoBuiltEntrypoints"; "autoBuiltExternalHost"; "close"; "closed"; "ensureRequestMayRunMacros"; "ensureSession"; "expressionsFor"; "getSession"; "hadConfiguredExternalHost"; "macroHostClassPaths"; "output"; "prepare"; "prepareAll"; "prepared"; "requestContext"; "restorePreparedModules"; "runtimeMode"; "session"; "skippedIndex"; "snapshotPreparedModules"; "typeOnly"; "validateAutoBuiltEntrypoints" ];
+  HxType.register_class_instance_fields "hxhx.Stage3BuildMacroPreparer" [ "autoBuiltEntrypoints"; "autoBuiltExternalHost"; "close"; "closed"; "deferProjectBuildMacros"; "ensureRequestMayRunMacros"; "ensureRuntimeSession"; "ensureSession"; "expressionsFor"; "getSession"; "hadConfiguredExternalHost"; "macroHostClassPaths"; "output"; "prepare"; "prepareAll"; "prepared"; "requestContext"; "restorePreparedModules"; "runtimeMode"; "session"; "skippedIndex"; "snapshotPreparedModules"; "typeOnly"; "validateAutoBuiltEntrypoints" ];
   HxType.register_class_static_fields "hxhx.Stage3BuildMacroPreparer" [ "nonBuiltinEntrypoints" ];
   HxType.register_class_instance_fields "hxhx.Stage3BuildMacroSupport" [];
-  HxType.register_class_static_fields "hxhx.Stage3BuildMacroSupport" [ "applyGeneratedMembers"; "buildFieldsPayloadForParsed"; "collectBuildMacroExprs"; "dispatchOnTypeNotFoundHooks"; "parseGeneratedMembers" ];
+  HxType.register_class_static_fields "hxhx.Stage3BuildMacroSupport" [ "applyBuiltClasses"; "applyGeneratedMembers"; "buildFieldsPayloadForParsed"; "collectBuildMacroExprs"; "dispatchOnTypeNotFoundHooks"; "hasStaticMainMethod"; "parseGeneratedMembers" ];
+  HxType.register_class_instance_fields "hxhx.Stage3ClassBuildRunner" [ "beforePublish"; "builtByPath"; "config"; "ensureDeclarationsLoaded"; "ensureRequestMayRunMacros"; "loadedBuildDecls"; "metadataOverlay"; "output"; "planClassSafe"; "refreshedPluginInputs"; "resolveBuildMacroFunctionDecl"; "resolvedMacroFnDecls"; "restorePreparedModules"; "snapshotPreparedModules" ];
+  HxType.register_class_static_fields "hxhx.Stage3ClassBuildRunner" [ "classDigestEntry"; "findClassByName"; "findStaticMethodInParsed"; "prependUniqueMetadata"; "resolveFunctionFromMacroClassPaths"; "syncPendingDefinedModules" ];
   HxType.register_class_instance_fields "hxhx.Stage3Compiler" [];
   HxType.register_class_static_fields "hxhx.Stage3Compiler" [ "absFromCwd"; "collectBackendResources"; "dispatchOnTypeNotFoundHooks"; "error"; "findTargetOutputDirectoryHint"; "findTargetOutputFileHint"; "finishRequest"; "formatDynamicException"; "formatException"; "hasConfiguredExternalMacroHostExe"; "hasFlag"; "haxeDiagnosticError"; "inferMainFromDisplayRequest"; "isTrueEnv"; "parseConnectMode"; "parseDelimitedList"; "parseGlobalStage3Flags"; "parseWaitMode"; "rawTyperDiagnostic"; "recordDependencySnapshot"; "run"; "runConnect"; "runOne"; "runRequest"; "runWaitSocket"; "runWaitStdio"; "targetDefineForBackend"; "trim" ];
   HxType.register_class_instance_fields "hxhx.Stage3CustomizationSupport" [];
@@ -12016,7 +12282,7 @@ let init () : unit =
   HxType.register_class_instance_fields "hxhx.Stage3EmitSupport" [];
   HxType.register_class_static_fields "hxhx.Stage3EmitSupport" [ "bool01"; "emitWithBackend"; "isTrueEnv" ];
   HxType.register_class_instance_fields "hxhx.Stage3ExprMacroPass" [];
-  HxType.register_class_static_fields "hxhx.Stage3ExprMacroPass" [ "expand"; "prepare"; "run" ];
+  HxType.register_class_static_fields "hxhx.Stage3ExprMacroPass" [ "expand"; "prepare"; "refreshRegisteredModules"; "run" ];
   HxType.register_class_instance_fields "hxhx.Stage3HookSupport" [];
   HxType.register_class_static_fields "hxhx.Stage3HookSupport" [ "runHookPhase"; "runStandardMacroHooks" ];
   HxType.register_class_instance_fields "hxhx.Stage3InitMacroPlugins" [];
@@ -12049,12 +12315,12 @@ let init () : unit =
   HxType.register_class_static_fields "hxhx.macro.ExprMacroDispatchRequest" [];
   HxType.register_class_instance_fields "hxhx.macro.InProcMacroRuntime" [];
   HxType.register_class_static_fields "hxhx.macro.InProcMacroRuntime" [ "builtinTypeDesc"; "isBuiltin"; "openSession"; "parseOneStringLiteralArg"; "pluginArtifactKind"; "withoutBuiltinPrefix" ];
-  HxType.register_class_instance_fields "hxhx.macro.InProcMacroSession" [ "afterGenerateHooks"; "afterTypingHooks"; "baseClassPaths"; "close"; "closeInitPluginClients"; "closePluginClient"; "declarationWorkers"; "expandExpr"; "expandSelected"; "exprPluginClients"; "hookWorkers"; "initDeclarationWorkers"; "initPluginClients"; "loadAdditionalNativeModule"; "loadInitNativeModule"; "loadNativeModule"; "onGenerateHooks"; "pluginStarter"; "removeHooksOwnedBy"; "run"; "runHook"; "runInitDeclaration"; "runTypeNotFoundHook" ];
+  HxType.register_class_instance_fields "hxhx.macro.InProcMacroSession" [ "afterGenerateHooks"; "afterTypingHooks"; "baseClassPaths"; "buildDeclarationWorkers"; "buildPluginById"; "buildPluginClients"; "close"; "closeBuildPluginClients"; "closeInitPluginClients"; "closePluginClient"; "declarationWorkers"; "expandExpr"; "expandSelected"; "exprPluginClients"; "hasBuildDeclaration"; "hookWorkers"; "initDeclarationWorkers"; "initPluginClients"; "loadAdditionalNativeModule"; "loadBuildNativeModule"; "loadInitNativeModule"; "loadNativeModule"; "onGenerateHooks"; "pluginStarter"; "removeHooksOwnedBy"; "run"; "runBuildDeclaration"; "runHook"; "runInitDeclaration"; "runTypeNotFoundHook" ];
   HxType.register_class_static_fields "hxhx.macro.InProcMacroSession" [ "builtinTypeDescExpr"; "isBuiltinExpr"; "parseIncludeStringLiteralArg"; "reportedAt"; "withoutBuiltinPrefixExpr" ];
   HxType.register_class_instance_fields "hxhx.macro.InitMacroCallParser" [];
   HxType.register_class_static_fields "hxhx.macro.InitMacroCallParser" [ "encodeConstantArgument"; "flattenCalleePath"; "isBareConstant"; "isBuiltinCliForm"; "ownerExistsOnClassPaths"; "ownerTypePath"; "parse"; "unwrapParens" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroBuildFieldsExport" [];
-  HxType.register_class_static_fields "hxhx.macro.MacroBuildFieldsExport" [ "buildAccess"; "exportCallArguments"; "exportClass"; "exportExpr"; "exportFieldDecl"; "exportFunctionBody"; "exportFunctionDecl"; "exportLocalImports"; "exportPattern"; "exportStmt"; "functionTypeParams"; "importPathSegments"; "parseMetadataEntries"; "spanPosition"; "splitTopLevelCommas"; "stmtPosition"; "typeOrNull" ];
+  HxType.register_class_static_fields "hxhx.macro.MacroBuildFieldsExport" [ "buildAccess"; "exportCallArguments"; "exportClass"; "exportExpr"; "exportFieldDecl"; "exportFunctionBody"; "exportFunctionDecl"; "exportLocalImports"; "exportPattern"; "exportStmt"; "functionTypeParams"; "importPathSegments"; "isBareMetadataKeyword"; "parseMetadataArgument"; "parseMetadataEntries"; "spanPosition"; "splitTopLevelCommas"; "stmtPosition"; "tryParseBodylessOverload"; "typeOrNull" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroContextExportError" [ "message" ];
   HxType.register_class_static_fields "hxhx.macro.MacroContextExportError" [];
   HxType.register_class_instance_fields "hxhx.macro.MacroContextHostServices" [];
@@ -12066,7 +12332,7 @@ let init () : unit =
   HxType.register_class_instance_fields "hxhx.macro.MacroDefinitionError" [ "kind"; "message" ];
   HxType.register_class_static_fields "hxhx.macro.MacroDefinitionError" [];
   HxType.register_class_instance_fields "hxhx.macro.MacroDefinitionImport" [];
-  HxType.register_class_static_fields "hxhx.macro.MacroDefinitionImport" [ "appendFunctionTypeParamMetadata"; "collectConstraintHintTexts"; "collectIntersectionHints"; "directiveOf"; "escapeString"; "exprOf"; "functionDeclOf"; "hasCompilerMeta"; "invalid"; "kindName"; "memberOf"; "metadataOf"; "metadataParameter"; "module"; "moduleFieldOf"; "parseAccess"; "restElement"; "restElementOf"; "typeOf"; "typeParametersOf"; "typePathSyntaxOf"; "typePathTextOf"; "typeSyntaxArgOf"; "typeSyntaxFieldOf"; "typeSyntaxOf"; "typeTextOf"; "ungroupComplexType"; "unsupported" ];
+  HxType.register_class_static_fields "hxhx.macro.MacroDefinitionImport" [ "appendFunctionTypeParamMetadata"; "collectConstraintHintTexts"; "collectIntersectionHints"; "directiveOf"; "escapeString"; "exprOf"; "formatMetadataEntry"; "functionDeclOf"; "hasCompilerMeta"; "importBlockEntries"; "importBuildFields"; "importForStmt"; "importFunctionBody"; "importSingleStmt"; "importStmtEntries"; "invalid"; "kindName"; "memberOf"; "metadataOf"; "metadataParameter"; "module"; "moduleFieldOf"; "parseAccess"; "restElement"; "restElementOf"; "spanPositionsOf"; "statementExprOf"; "stmtPosOf"; "typeOf"; "typeParametersOf"; "typePathSyntaxOf"; "typePathTextOf"; "typeSyntaxArgOf"; "typeSyntaxFieldOf"; "typeSyntaxOf"; "typeTextOf"; "ungroupComplexType"; "unsupported" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroHostClient" [];
   HxType.register_class_static_fields "hxhx.macro.MacroHostClient" [ "connect"; "decodeNativeExprListPayload"; "encodeContextGetTypePayload"; "getType"; "loadNativeModule"; "openSession"; "resolveMacroHostExe"; "resolveMacroHostExePath"; "run"; "runAll"; "scanResolvedModuleFields"; "scanResolvedModuleImports"; "scanResolvedModuleTypes"; "selftest"; "withClient"; "withStringArraySession"; "withStringSession" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroHostSession" [ "client"; "close"; "expandExpr"; "expandSelected"; "loadNativeModule"; "run"; "runHook"; "runTypeNotFoundHook" ];
@@ -12078,7 +12344,7 @@ let init () : unit =
   HxType.register_class_instance_fields "hxhx.macro.MacroResolvedModuleScanner" [];
   HxType.register_class_static_fields "hxhx.macro.MacroResolvedModuleScanner" [ "encodeContextGetTypePayload"; "gatherCurrentDefines"; "hasKeywordAt"; "isIdentChar"; "parseAbstractSemantics"; "parseTypeParamNames"; "parseTypedefSemantics"; "previousWord"; "readFilteredResolvedModuleSource"; "readIdent"; "scanBalancedText"; "scanResolvedModuleFields"; "scanResolvedModuleImports"; "scanResolvedModuleTypeSpans"; "scanResolvedModuleTypes"; "scanResolvedTypeSemantics"; "scanResolvedTypeStaticFields"; "scanTopLevelTypeTerminator"; "skipBlockComment"; "skipLineComment"; "skipQuotedText"; "skipWhitespaceText"; "splitLinesPreserveNewlines"; "splitTopLevelTypeParts" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroRuntimeMode" [];
-  HxType.register_class_static_fields "hxhx.macro.MacroRuntimeMode" [ "emitMarker"; "externalHostCannotLoadProjectMacroPlugin"; "externalHostCannotRunInitDeclaration"; "normalize"; "openSession"; "resolve" ];
+  HxType.register_class_static_fields "hxhx.macro.MacroRuntimeMode" [ "emitMarker"; "externalHostCannotLoadProjectMacroPlugin"; "externalHostCannotRunBuildDeclaration"; "externalHostCannotRunInitDeclaration"; "normalize"; "openSession"; "resolve" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroState" [];
   HxType.register_class_static_fields "hxhx.macro.MacroState" [ "addClassPath"; "addMessage"; "addResource"; "afterGenerateHookIds"; "afterTypingHookIds"; "buildFieldsByModule"; "buildFieldsPayload"; "captureRequest"; "capturedRequestFields"; "classPaths"; "clearBuildFields"; "clearContextRequests"; "clearCurrentPos"; "clearDefinedModules"; "clearLocalContext"; "clearMainExprText"; "compilationDefines"; "compilerArgs"; "compilerTargetName"; "compilerVersion"; "contextDefined"; "contextDefinedValue"; "contextDefines"; "contextUnsupported"; "copyListMap"; "copyMap"; "copyUniqueTrimmedStrings"; "customMetadataEntries"; "debugEnabled"; "defineModule"; "defined"; "definedModulePaths"; "definedModules"; "definedValue"; "defines"; "drainDefinedModules"; "emitBuildFields"; "emitHxModule"; "emitOcamlModule"; "explicitCurrentPos"; "explicitLocalContext"; "explicitMainExprText"; "generatedHxDir"; "generatedHxModules"; "getBuildFieldsPayload"; "getCompilerConfigurationSnapshot"; "getContextUnsupported"; "getCurrentPos"; "getExpectedTypeText"; "getGeneratedHxDir"; "getGeneratedHxModuleSource"; "getLocalMethod"; "getLocalModule"; "getLocalTypeText"; "getMainExprText"; "getOcamlModuleSource"; "getResource"; "getTypedExprBodyPlaceholders"; "globalMetadataRules"; "hasArg"; "hasGeneratedHxModules"; "includeModule"; "includedModules"; "isBuildMetadata"; "listAfterGenerateHookIds"; "listAfterTypingHookIds"; "listAppliedTypeMetadata"; "listBuildFields"; "listCallArgumentExprTexts"; "listClassPaths"; "listCustomMetadataEntries"; "listDefineNames"; "listDefinedModules"; "listDefinesPairsSorted"; "listGeneratedHxModuleNames"; "listGlobalMetadataRules"; "listIncludedModules"; "listLocalTVars"; "listMessages"; "listModuleDependencies"; "listOcamlModuleNames"; "listOnGenerateHookIds"; "listOnTypeNotFoundHookIds"; "listResourceNames"; "listResourcesPairsSorted"; "matchesMetadataPathFilter"; "messages"; "moduleDependencies"; "nextSyntheticLocalTVarId"; "normalizeDefineName"; "normalizeExprTexts"; "normalizeLocalTVars"; "normalizeOptionalText"; "noteContextUnsupported"; "noteTypedExprBodyPlaceholder"; "ocamlModules"; "onGenerateHookIds"; "onTypeNotFoundHookIds"; "optimizeEnabled"; "parseCompilerVersionFromDefines"; "refill"; "registerCustomMetadata"; "registerGlobalMetadata"; "registerHook"; "registerModuleDependency"; "replace"; "replaceMessages"; "reset"; "resources"; "restoreRequest"; "seedCompilerConfiguration"; "seedFromCliDefines"; "setBuildFieldsPayload"; "setCompilationDefines"; "setCurrentPos"; "setDefine"; "setGeneratedHxDir"; "setLocalContext"; "setMainExprText"; "sortStringsInPlace"; "stdPaths"; "supportsUnicode"; "typedExprBodyPlaceholders"; "verboseEnabled" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroStateSnapshot" [ "afterGenerateHookIds"; "afterTypingHookIds"; "buildFieldsByModule"; "buildFieldsPayload"; "classPaths"; "compilationDefines"; "compilerArgs"; "compilerTargetName"; "compilerVersion"; "contextUnsupported"; "customMetadataEntries"; "debugEnabled"; "definedModulePaths"; "definedModules"; "defines"; "explicitCurrentPos"; "explicitLocalContext"; "explicitMainExprText"; "generatedHxDir"; "generatedHxModules"; "globalMetadataRules"; "includedModules"; "messages"; "moduleDependencies"; "nextSyntheticLocalTVarId"; "ocamlModules"; "onGenerateHookIds"; "onTypeNotFoundHookIds"; "optimizeEnabled"; "resources"; "stdPaths"; "supportsUnicode"; "typedExprBodyPlaceholders"; "verboseEnabled" ];
@@ -12087,7 +12353,9 @@ let init () : unit =
   HxType.register_class_static_fields "hxhx.macro.MacroTypeComplexType" [ "build"; "moduleTypePath" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroTypeHandles" [];
   HxType.register_class_static_fields "hxhx.macro.MacroTypeHandles" [ "beginCall"; "call"; "entries"; "get"; "interned"; "issue"; "issuedIn"; "reset" ];
-  HxType.register_class_instance_fields "hxhx.macro.MacroTypeServices" [ "abstractRecord"; "anonymousField"; "callFile"; "classApplication"; "classFields"; "classRecord"; "context"; "currentClassTypeParameters"; "declarationPosition"; "ensureDeclarationLoaded"; "enumRecord"; "expectedType"; "explicitExpectedType"; "explicitLocalType"; "exportPosition"; "follow"; "followAbstracts"; "followWithAbstracts"; "followableAbstractInfo"; "getType"; "importInlineAnonymous"; "importType"; "importTypes"; "index"; "loader"; "localType"; "nominalBase"; "preloadTypeSyntax"; "primitiveRecord"; "record"; "refGet"; "resolveBuiltinType"; "resolveDeclarationForPath"; "resolveLocalType"; "resolveType"; "respond"; "respondOptional"; "sourceClass"; "syncPendingDefinedModules"; "toComplexType"; "typeExpr"; "typeParameterOwner"; "typeString"; "typeof"; "unify"; "unknownPosition"; "unwrapAbstractStep"; "unwrapAbstractUnderlying"; "writeBase"; "writeMethodField"; "writeType"; "writeTypeParameters"; "writeTypes" ];
+  HxType.register_class_instance_fields "hxhx.macro.MacroTypeMetadataOverlay" [ "add"; "applyToMetadata"; "applyToRawMetadata"; "clearType"; "clone"; "hasMutations"; "mutationsByType"; "mutationsFor"; "remove"; "restoreFrom" ];
+  HxType.register_class_static_fields "hxhx.macro.MacroTypeMetadataOverlay" [ "rawMetadataName" ];
+  HxType.register_class_instance_fields "hxhx.macro.MacroTypeServices" [ "abstractRecord"; "addTypeMetadata"; "anonymousField"; "callFile"; "classApplication"; "classFields"; "classRecord"; "context"; "currentClassTypeParameters"; "declarationPosition"; "effectiveMetadata"; "ensureDeclarationLoaded"; "enumRecord"; "expectedType"; "explicitExpectedType"; "explicitLocalType"; "exportPosition"; "follow"; "followAbstracts"; "followWithAbstracts"; "followableAbstractInfo"; "getClassMetadataEntries"; "getEffectiveRawMetadata"; "getMetadataOverlay"; "getType"; "importInlineAnonymous"; "importType"; "importTypes"; "index"; "loader"; "localType"; "metaAdd"; "metaRemove"; "metadataOverlay"; "mutableMetadataKey"; "nominalBase"; "preloadTypeSyntax"; "primitiveRecord"; "record"; "refGet"; "removeTypeMetadata"; "resolveBuiltinType"; "resolveDeclarationForPath"; "resolveLocalType"; "resolveType"; "respond"; "respondOptional"; "sourceClass"; "syncPendingDefinedModules"; "toComplexType"; "typeExpr"; "typeParameterOwner"; "typeString"; "typeof"; "unify"; "unknownPosition"; "unwrapAbstractStep"; "unwrapAbstractUnderlying"; "writeBase"; "writeMethodField"; "writeType"; "writeTypeParameters"; "writeTypes" ];
   HxType.register_class_static_fields "hxhx.macro.MacroTypeServices" [ "access"; "aliasLabel"; "entryType"; "functionOf"; "hasMetadataName"; "isValidTypePath"; "metadataEntries"; "methodMetadataEntries"; "nominalLabel"; "nominalTypeOf"; "ownerPack"; "packOf"; "positionOf"; "rejectTopLevelModifier"; "writeRef" ];
   HxType.register_class_instance_fields "hxhx.macro.MacroTypeText" [ "argumentOrResult"; "functionText"; "index"; "monomorph"; "monomorphs"; "parameters"; "show"; "structure" ];
   HxType.register_class_static_fields "hxhx.macro.MacroTypeText" [ "path"; "print" ];
@@ -12096,7 +12364,7 @@ let init () : unit =
   HxType.register_class_instance_fields "hxhx.macro.MacroTypeUnsupported" [ "message" ];
   HxType.register_class_static_fields "hxhx.macro.MacroTypeUnsupported" [];
   HxType.register_class_instance_fields "hxhx.macro.ProjectMacroArguments" [];
-  HxType.register_class_static_fields "hxhx.macro.ProjectMacroArguments" [ "bind"; "constantOf" ];
+  HxType.register_class_static_fields "hxhx.macro.ProjectMacroArguments" [ "bind"; "bindBuild"; "bindParameters"; "constantOf" ];
   HxType.register_class_instance_fields "hxhx.macro.ProjectMacroPluginCache" [];
   HxType.register_class_static_fields "hxhx.macro.ProjectMacroPluginCache" [ "acquireLock"; "ageSeconds"; "build"; "cacheKey"; "checkToolchain"; "compareStrings"; "defaultRoot"; "deleteTree"; "ensure"; "firstLine"; "isFlashVersionDefine"; "isStaleLock"; "isTargetPlatformDefine"; "pluginDefines"; "receiptBuildName"; "registeredDeclarations"; "releaseLock"; "reused"; "runtimeDigest"; "sortedCopy"; "uniqueSuffix" ];
   HxType.register_class_instance_fields "hxhx.macro.ProjectMacroPluginProcess" [];
@@ -12120,11 +12388,11 @@ let init () : unit =
   HxType.register_class_instance_fields "hxhxmacrohost.MacroContextFailure" [ "failed"; "kind"; "message"; "position" ];
   HxType.register_class_static_fields "hxhxmacrohost.MacroContextFailure" [];
   HxType.register_class_instance_fields "hxhxmacrohost.MacroContextWire" [];
-  HxType.register_class_static_fields "hxhxmacrohost.MacroContextWire" [ "failureOf"; "openRequest"; "readBool"; "readExpr"; "readImportExprs"; "readInt"; "readMessages"; "readMessagesFrom"; "readOptionalExprs"; "readOptionalFields"; "readOptionalString"; "readOptionalStringsFrom"; "readPosition"; "readUnit"; "request"; "requestCompilerAddClassPath"; "requestCompilerAddGlobalMetadata"; "requestCompilerDefine"; "requestCompilerEmitOcamlModule"; "requestCompilerInclude"; "requestCurrentPos"; "requestDefineModule"; "requestDefineType"; "requestDefined"; "requestDefinedValue"; "requestGetBuildFields"; "requestGetCallArguments"; "requestGetLocalImports"; "requestGetMessages"; "requestInfo"; "requestParse"; "requestRegisterHook"; "requestRegisterModuleDependency"; "requestReplaceMessages"; "requestWarning"; "respondAbsent"; "respondBool"; "respondError"; "respondExpr"; "respondImportExprs"; "respondInt"; "respondMessages"; "respondOptionalExprs"; "respondOptionalFields"; "respondOptionalString"; "respondPosition"; "respondUnit"; "response"; "value"; "writeMessages"; "writeOptionalStrings" ];
+  HxType.register_class_static_fields "hxhxmacrohost.MacroContextWire" [ "failureOf"; "openRequest"; "readBool"; "readExpr"; "readImportExprs"; "readInt"; "readMessages"; "readMessagesFrom"; "readOptionalExprs"; "readOptionalFields"; "readOptionalString"; "readOptionalStringsFrom"; "readPosition"; "readUnit"; "request"; "requestCompilerAddClassPath"; "requestCompilerAddGlobalMetadata"; "requestCompilerDefine"; "requestCompilerEmitOcamlModule"; "requestCompilerInclude"; "requestCurrentPos"; "requestDefineModule"; "requestDefineType"; "requestDefined"; "requestDefinedValue"; "requestGetBuildFields"; "requestGetCallArguments"; "requestGetLocalImports"; "requestGetMessages"; "requestInfo"; "requestParse"; "requestRegisterHook"; "requestRegisterModuleDependency"; "requestReplaceMessages"; "requestTypeMetaAdd"; "requestTypeMetaRemove"; "requestWarning"; "respondAbsent"; "respondBool"; "respondError"; "respondExpr"; "respondImportExprs"; "respondInt"; "respondMessages"; "respondOptionalExprs"; "respondOptionalFields"; "respondOptionalString"; "respondPosition"; "respondUnit"; "response"; "value"; "writeMessages"; "writeOptionalStrings" ];
   HxType.register_class_instance_fields "hxhxmacrohost.MacroDeclarationPlugin" [];
-  HxType.register_class_static_fields "hxhxmacrohost.MacroDeclarationPlugin" [ "boolArgument"; "constantOf"; "dispatchHook"; "floatArgument"; "intArgument"; "invoke"; "invokeInit"; "invokeInitString"; "main"; "stringArgument"; "unexpectedConstant" ];
+  HxType.register_class_static_fields "hxhxmacrohost.MacroDeclarationPlugin" [ "boolArgument"; "constantOf"; "dispatchHook"; "floatArgument"; "intArgument"; "invoke"; "invokeBuild"; "invokeInit"; "invokeInitString"; "main"; "nullableBoolArgument"; "nullableFloatArgument"; "nullableIntArgument"; "nullableStringArgument"; "stringArgument"; "unexpectedConstant" ];
   HxType.register_class_instance_fields "hxhxmacrohost.MacroSyntaxWire" [];
-  HxType.register_class_static_fields "hxhxmacrohost.MacroSyntaxWire" [ "decodeArguments"; "decodeFailure"; "decodeFailureDetails"; "decodeHookCall"; "decodeInitResult"; "decodeResult"; "encodeArguments"; "encodeFailure"; "encodeHookCall"; "encodeInitResult"; "encodeResult"; "isFailure" ];
+  HxType.register_class_static_fields "hxhxmacrohost.MacroSyntaxWire" [ "decodeArguments"; "decodeBuildResult"; "decodeFailure"; "decodeFailureDetails"; "decodeHookCall"; "decodeInitResult"; "decodeResult"; "encodeArguments"; "encodeBuildResult"; "encodeFailure"; "encodeHookCall"; "encodeInitResult"; "encodeResult"; "isFailure" ];
   HxType.register_class_instance_fields "hxhxmacrohost.MacroSyntaxWireReader" [ "absent"; "abstractFlag"; "accessModifier"; "binop"; "bool"; "catchClauses"; "complexType"; "complexTypes"; "constant"; "count"; "cursor"; "display"; "expect"; "expr"; "exprDef"; "exprs"; "failure"; "field"; "fieldKind"; "fieldType"; "fields"; "finish"; "functionKind"; "functionValue"; "importExprs"; "int"; "metadataEntry"; "number"; "objectFields"; "optionalBool"; "optionalComplexType"; "optionalComplexTypes"; "optionalExpr"; "optionalExprs"; "optionalFields"; "optionalImportExprs"; "optionalMetadata"; "optionalPosition"; "optionalString"; "optionalSwitchDefault"; "optionalTypeParamDecls"; "optionalTypePath"; "optionalTypePaths"; "peek"; "position"; "quoteStatus"; "source"; "string"; "stringKind"; "strings"; "switchCases"; "take"; "typeDefKind"; "typeDefinition"; "typeDefinitions"; "typeFields"; "typeParam"; "typePath"; "typePaths"; "unop"; "variables" ];
   HxType.register_class_static_fields "hxhxmacrohost.MacroSyntaxWireReader" [];
   HxType.register_class_instance_fields "hxhxmacrohost.MacroSyntaxWireWriter" [ "absent"; "abstractFlag"; "accessModifier"; "binop"; "bool"; "catchClauses"; "complexType"; "complexTypes"; "constant"; "count"; "display"; "everyPosition"; "expr"; "exprDef"; "exprs"; "field"; "fieldKind"; "fieldType"; "fields"; "functionKind"; "functionValue"; "importExprs"; "int"; "metadataEntry"; "objectFields"; "optionalBool"; "optionalComplexType"; "optionalComplexTypes"; "optionalExpr"; "optionalExprs"; "optionalFields"; "optionalImportExprs"; "optionalMetadata"; "optionalPosition"; "optionalString"; "optionalSwitchDefault"; "optionalTypeParamDecls"; "optionalTypePath"; "optionalTypePaths"; "out"; "position"; "quoteStatus"; "string"; "stringKind"; "strings"; "switchCases"; "tag"; "toString"; "typeDefKind"; "typeDefinition"; "typeDefinitions"; "typeFields"; "typeParam"; "typeParamDecl"; "typeParamDecls"; "typePath"; "typePaths"; "unop"; "useEveryPosition"; "variables" ];
@@ -12937,6 +13205,7 @@ let init () : unit =
   HxType.register_class_tags "backend.ocaml.Stage3OcamlExternBindings" [ "backend.ocaml.Stage3OcamlExternBindings" ];
   HxType.register_class_tags "backend.ocaml.Stage3OcamlFloatConstant" [ "backend.ocaml.Stage3OcamlFloatConstant" ];
   HxType.register_class_tags "backend.ocaml.Stage3OcamlGenericMethods" [ "backend.ocaml.Stage3OcamlGenericMethods" ];
+  HxType.register_class_tags "backend.ocaml.Stage3OcamlGenericShapes" [ "backend.ocaml.Stage3OcamlGenericShapes" ];
   HxType.register_class_tags "backend.ocaml.Stage3OcamlIdentifiers" [ "backend.ocaml.Stage3OcamlIdentifiers" ];
   HxType.register_class_tags "backend.ocaml.Stage3OcamlInstanceInitializers" [ "backend.ocaml.Stage3OcamlInstanceInitializers" ];
   HxType.register_class_tags "backend.ocaml.Stage3OcamlInterfaceDispatch" [ "backend.ocaml.Stage3OcamlInterfaceDispatch" ];
@@ -13140,6 +13409,7 @@ let init () : unit =
   HxType.register_class_tags "hxhx.BackendPluginLoader" [ "hxhx.BackendPluginLoader" ];
   HxType.register_class_tags "hxhx.BackendPluginManifestResolver" [ "hxhx.BackendPluginManifestResolver" ];
   HxType.register_class_tags "hxhx.BackendProviderResolver" [ "hxhx.BackendProviderResolver" ];
+  HxType.register_class_tags "hxhx.BuildMacroPlanner" [ "hxhx.BuildMacroPlanner" ];
   HxType.register_class_tags "hxhx.BuildMetadataCollector" [ "hxhx.BuildMetadataCollector" ];
   HxType.register_class_tags "hxhx.CliRouting" [ "hxhx.CliRouting" ];
   HxType.register_class_tags "hxhx.CompilationRequestContext" [ "hxhx.CompilationRequestContext" ];
@@ -13178,9 +13448,11 @@ let init () : unit =
   HxType.register_class_tags "hxhx.Stage1Resolver" [ "hxhx.Stage1Resolver" ];
   HxType.register_class_tags "hxhx.Stage3Args" [ "hxhx.Stage3Args" ];
   HxType.register_class_tags "hxhx.Stage3BackendPluginSupport" [ "hxhx.Stage3BackendPluginSupport" ];
+  HxType.register_class_tags "hxhx.Stage3BuildMacroPlugins" [ "hxhx.Stage3BuildMacroPlugins" ];
   HxType.register_class_tags "hxhx.Stage3BuildMacroPreparationError" [ "haxe.Exception"; "hxhx.Stage3BuildMacroPreparationError" ];
   HxType.register_class_tags "hxhx.Stage3BuildMacroPreparer" [ "hxhx.Stage3BuildMacroPreparer" ];
   HxType.register_class_tags "hxhx.Stage3BuildMacroSupport" [ "hxhx.Stage3BuildMacroSupport" ];
+  HxType.register_class_tags "hxhx.Stage3ClassBuildRunner" [ "hxhx.Stage3ClassBuildRunner" ];
   HxType.register_class_tags "hxhx.Stage3Compiler" [ "hxhx.Stage3Compiler" ];
   HxType.register_class_tags "hxhx.Stage3CustomizationSupport" [ "hxhx.Stage3CustomizationSupport" ];
   HxType.register_class_tags "hxhx.Stage3DiagnosticsSupport" [ "hxhx.Stage3DiagnosticsSupport" ];
@@ -13221,6 +13493,7 @@ let init () : unit =
   HxType.register_class_tags "hxhx.macro.MacroStateSnapshot" [ "hxhx.macro.MacroStateSnapshot" ];
   HxType.register_class_tags "hxhx.macro.MacroTypeComplexType" [ "hxhx.macro.MacroTypeComplexType" ];
   HxType.register_class_tags "hxhx.macro.MacroTypeHandles" [ "hxhx.macro.MacroTypeHandles" ];
+  HxType.register_class_tags "hxhx.macro.MacroTypeMetadataOverlay" [ "hxhx.macro.MacroTypeMetadataOverlay" ];
   HxType.register_class_tags "hxhx.macro.MacroTypeServices" [ "hxhx.macro.MacroTypeServices" ];
   HxType.register_class_tags "hxhx.macro.MacroTypeText" [ "hxhx.macro.MacroTypeText" ];
   HxType.register_class_tags "hxhx.macro.MacroTypeUnify" [ "hxhx.macro.MacroTypeUnify" ];

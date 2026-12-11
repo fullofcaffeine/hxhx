@@ -136,9 +136,9 @@ let invokeInitString = fun payload arity adapter -> (try try let arguments = Obj
   ) else Stdlib.raise (__exn_38) with
   | HxRuntime.Hx_return __ret_49 -> (Obj.obj __ret_49 : string) : string)
 
-let dispatchHook = fun payload runner -> (try try let call = Hxhxmacrohost_MacroSyntaxWire.decodeHookCall (payload : string) in (
-  ignore (let __call_callee_57 = runner in let __call_arg_0_59 = Obj.obj (HxAnon.get call "kind") in let __call_arg_1_60 = Obj.obj (HxAnon.get call "id") in (let __callable_raw_58 = Obj.repr __call_callee_57 in if Obj.is_block __callable_raw_58 && (Obj.tag __callable_raw_58 = Obj.closure_tag || Obj.tag __callable_raw_58 = Obj.infix_tag) then __call_callee_57 else invalid_arg "Cannot call null") __call_arg_0_59 __call_arg_1_60);
-  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_61 = "ok" in Hxhxmacrohost_MacroSyntaxWire.encodeInitResult __call_arg_0_61)))
+let invokeBuild = fun payload arity adapter -> (try try let arguments = Obj.magic (Hxhxmacrohost_MacroSyntaxWire.decodeArguments (payload : string)) in (
+  ignore (if HxArray.length arguments <> arity then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure (let __string_part_57 = "expected " in let __string_part_58 = string_of_int arity in let __string_part_59 = " build macro arguments, received " in let __string_part_60 = string_of_int (HxArray.length arguments) in ((__string_part_57 ^ __string_part_58) ^ __string_part_59) ^ __string_part_60 : string) (Obj.magic (HxRuntime.hx_null))))) else ());
+  let result = Obj.magic (let __typed_function_61 = adapter in let __typed_argument_62 = Obj.magic arguments in (let __callable_raw_63 = Obj.repr __typed_function_61 in if Obj.is_block __callable_raw_63 && (Obj.tag __callable_raw_63 = Obj.closure_tag || Obj.tag __callable_raw_63 = Obj.infix_tag) then __typed_function_61 else invalid_arg "Cannot call null") __typed_argument_62) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeBuildResult (Obj.magic result))))
 ) with
   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
@@ -170,46 +170,91 @@ let dispatchHook = fun payload runner -> (try try let call = Hxhxmacrohost_Macro
     ignore error;
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) (Obj.magic (HxRuntime.hx_null)))))
   ) else Stdlib.raise (__exn_56) with
-  | HxRuntime.Hx_return __ret_62 -> (Obj.obj __ret_62 : string) : string)
+  | HxRuntime.Hx_return __ret_64 -> (Obj.obj __ret_64 : string) : string)
+
+let dispatchHook = fun payload runner -> (try try let call = Hxhxmacrohost_MacroSyntaxWire.decodeHookCall (payload : string) in (
+  ignore (let __call_callee_72 = runner in let __call_arg_0_74 = Obj.obj (HxAnon.get call "kind") in let __call_arg_1_75 = Obj.obj (HxAnon.get call "id") in (let __callable_raw_73 = Obj.repr __call_callee_72 in if Obj.is_block __callable_raw_73 && (Obj.tag __callable_raw_73 = Obj.closure_tag || Obj.tag __callable_raw_73 = Obj.infix_tag) then __call_callee_72 else invalid_arg "Cannot call null") __call_arg_0_74 __call_arg_1_75);
+  Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_76 = "ok" in Hxhxmacrohost_MacroSyntaxWire.encodeInitResult __call_arg_0_76)))
+) with
+  | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+  | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+  | HxRuntime.Hx_return __ret_65 -> Stdlib.raise (HxRuntime.Hx_return __ret_65)
+  | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+  | HxRuntime.Hx_exception (__exn_v_66, __exn_tags_67) -> let __exn_is_value_exn_68 = HxRuntime.tags_has __exn_tags_67 "haxe.ValueException" in let __exn_unwrapped_v_69 = if __exn_is_value_exn_68 then (Obj.obj __exn_v_66 : Haxe_ValueException.t).value else __exn_v_66 in let __exn_unwrapped_tags_70 = if __exn_is_value_exn_68 then HxType.tags_for_value __exn_unwrapped_v_69 else __exn_tags_67 in if HxRuntime.tags_has __exn_unwrapped_tags_70 "hxhxmacrohost.MacroContextAbort" then let abort = (Obj.obj __exn_unwrapped_v_69 : Hxhxmacrohost_MacroContextAbort.t) in (
+    ignore abort;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure ((Obj.magic abort : Hxhxmacrohost_MacroContextAbort.t).message : string) ((Obj.magic abort : Hxhxmacrohost_MacroContextAbort.t).position))))
+  ) else if HxRuntime.tags_has __exn_tags_67 "haxe.macro.Error" then let error = (Obj.obj __exn_v_66 : Haxe_macro_Expr.t) in (
+    ignore error;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) ((Obj.magic error : Haxe_macro_Expr.t).pos))))
+  ) else if HxRuntime.tags_has __exn_unwrapped_tags_70 "String" then let error = (Obj.obj __exn_unwrapped_v_69 : string) in (
+    ignore error;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure (error : string) (Obj.magic (HxRuntime.hx_null)))))
+  ) else if true then let error = (if HxRuntime.tags_has __exn_tags_67 "haxe.Exception" then Obj.obj __exn_v_66 else Obj.magic (Haxe_ValueException.create __exn_v_66 (Obj.magic (HxRuntime.hx_null)) __exn_v_66) : Haxe_Exception.t) in (
+    ignore error;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) (Obj.magic (HxRuntime.hx_null)))))
+  ) else HxRuntime.hx_throw_typed __exn_v_66 __exn_tags_67
+  | __exn_71 -> if HxRuntime.tags_has ["OcamlExn"] "hxhxmacrohost.MacroContextAbort" then let abort = (Obj.obj (Obj.repr __exn_71) : Hxhxmacrohost_MacroContextAbort.t) in (
+    ignore abort;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure ((Obj.magic abort : Hxhxmacrohost_MacroContextAbort.t).message : string) ((Obj.magic abort : Hxhxmacrohost_MacroContextAbort.t).position))))
+  ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.macro.Error" then let error = (Obj.obj (Obj.repr __exn_71) : Haxe_macro_Expr.t) in (
+    ignore error;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) ((Obj.magic error : Haxe_macro_Expr.t).pos))))
+  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_71) : string) in (
+    ignore error;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure (error : string) (Obj.magic (HxRuntime.hx_null)))))
+  ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_71) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_71) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_71)) : Haxe_Exception.t) in (
+    ignore error;
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhxmacrohost_MacroSyntaxWire.encodeFailure ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) (Obj.magic (HxRuntime.hx_null)))))
+  ) else Stdlib.raise (__exn_71) with
+  | HxRuntime.Hx_return __ret_77 -> (Obj.obj __ret_77 : string) : string)
 
 let unexpectedConstant = fun (hx_type : string) -> (((("the call sent a " ^ HxString.toStdString hx_type) ^ " parameter something other than a ") ^ HxString.toStdString hx_type) ^ " constant" : string)
 
 let constantOf = fun argument hx_type -> (try (
-  ignore (if argument == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_83 = hx_type in unexpectedConstant __call_arg_0_83)) ["Dynamic"] else ());
-  let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ExprDef" (HxAnon.get argument "expr"))) in if (match _g with
-    | Haxe_macro_Expr.EConst _ -> 0
-    | Haxe_macro_Expr.EArray (_, _) -> 1
-    | Haxe_macro_Expr.EBinop (_, _, _) -> 2
-    | Haxe_macro_Expr.EField (_, _, _) -> 3
-    | Haxe_macro_Expr.EParenthesis _ -> 4
-    | Haxe_macro_Expr.EObjectDecl _ -> 5
-    | Haxe_macro_Expr.EArrayDecl _ -> 6
-    | Haxe_macro_Expr.ECall (_, _) -> 7
-    | Haxe_macro_Expr.ENew (_, _) -> 8
-    | Haxe_macro_Expr.EUnop (_, _, _) -> 9
-    | Haxe_macro_Expr.EVars _ -> 10
-    | Haxe_macro_Expr.EFunction (_, _) -> 11
-    | Haxe_macro_Expr.EBlock _ -> 12
-    | Haxe_macro_Expr.EFor (_, _) -> 13
-    | Haxe_macro_Expr.EIf (_, _, _) -> 14
-    | Haxe_macro_Expr.EWhile (_, _, _) -> 15
-    | Haxe_macro_Expr.ESwitch (_, _, _) -> 16
-    | Haxe_macro_Expr.ETry (_, _) -> 17
-    | Haxe_macro_Expr.EReturn _ -> 18
-    | Haxe_macro_Expr.EBreak -> 19
-    | Haxe_macro_Expr.EContinue -> 20
-    | Haxe_macro_Expr.EUntyped _ -> 21
-    | Haxe_macro_Expr.EThrow _ -> 22
-    | Haxe_macro_Expr.ECast (_, _) -> 23
-    | Haxe_macro_Expr.EDisplay (_, _) -> 24
-    | Haxe_macro_Expr.ETernary (_, _, _) -> 25
-    | Haxe_macro_Expr.ECheckType (_, _) -> 26
-    | Haxe_macro_Expr.EMeta (_, _) -> 27
-    | Haxe_macro_Expr.EIs (_, _) -> 28) = 0 then let _g2 = Obj.magic (match _g with
-    | Haxe_macro_Expr.EConst __enum_param_84 -> __enum_param_84
-    | _ -> failwith "Unexpected enum parameter") in let constant = Obj.magic _g2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr constant)) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_85 = hx_type in unexpectedConstant __call_arg_0_85)) ["Dynamic"]
+  ignore (if argument == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_124 = hx_type in unexpectedConstant __call_arg_0_124)) ["Dynamic"] else ());
+  let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ExprDef" (HxAnon.get argument "expr"))) in match _g with
+    | Haxe_macro_Expr.EConst _p0 -> let _g2 = Obj.magic _p0 in let constant = Obj.magic _g2 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr constant))
+    | Haxe_macro_Expr.EUnop (_p0, _p1, _p2) -> let _g1 = Obj.magic _p0 in let _g2 = _p1 in let _g3 = _p2 in let op = Obj.magic _g1 in let postFix = _g2 in let inner = _g3 in (
+      ignore (if postFix || (let __enum_eq_left_126 = op in let __enum_eq_right_127 = Haxe_macro_Expr.OpNeg in HxEnum.unbox_or_obj "haxe.macro.Unop" (Obj.repr __enum_eq_left_126) != HxEnum.unbox_or_obj "haxe.macro.Unop" (Obj.repr __enum_eq_right_127)) || inner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_128 = hx_type in unexpectedConstant __call_arg_0_128)) ["Dynamic"] else ());
+      let _g4 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "haxe.macro.ExprDef" (HxAnon.get inner "expr"))) in if (match _g4 with
+        | Haxe_macro_Expr.EConst _ -> 0
+        | Haxe_macro_Expr.EArray (_, _) -> 1
+        | Haxe_macro_Expr.EBinop (_, _, _) -> 2
+        | Haxe_macro_Expr.EField (_, _, _) -> 3
+        | Haxe_macro_Expr.EParenthesis _ -> 4
+        | Haxe_macro_Expr.EObjectDecl _ -> 5
+        | Haxe_macro_Expr.EArrayDecl _ -> 6
+        | Haxe_macro_Expr.ECall (_, _) -> 7
+        | Haxe_macro_Expr.ENew (_, _) -> 8
+        | Haxe_macro_Expr.EUnop (_, _, _) -> 9
+        | Haxe_macro_Expr.EVars _ -> 10
+        | Haxe_macro_Expr.EFunction (_, _) -> 11
+        | Haxe_macro_Expr.EBlock _ -> 12
+        | Haxe_macro_Expr.EFor (_, _) -> 13
+        | Haxe_macro_Expr.EIf (_, _, _) -> 14
+        | Haxe_macro_Expr.EWhile (_, _, _) -> 15
+        | Haxe_macro_Expr.ESwitch (_, _, _) -> 16
+        | Haxe_macro_Expr.ETry (_, _) -> 17
+        | Haxe_macro_Expr.EReturn _ -> 18
+        | Haxe_macro_Expr.EBreak -> 19
+        | Haxe_macro_Expr.EContinue -> 20
+        | Haxe_macro_Expr.EUntyped _ -> 21
+        | Haxe_macro_Expr.EThrow _ -> 22
+        | Haxe_macro_Expr.ECast (_, _) -> 23
+        | Haxe_macro_Expr.EDisplay (_, _) -> 24
+        | Haxe_macro_Expr.ETernary (_, _, _) -> 25
+        | Haxe_macro_Expr.ECheckType (_, _) -> 26
+        | Haxe_macro_Expr.EMeta (_, _) -> 27
+        | Haxe_macro_Expr.EIs (_, _) -> 28) = 0 then let _g5 = Obj.magic (match _g4 with
+        | Haxe_macro_Expr.EConst __enum_param_129 -> __enum_param_129
+        | _ -> failwith "Unexpected enum parameter") in let innerConst = Obj.magic _g5 in match innerConst with
+        | Haxe_macro_Expr.CInt (_p0, _p1) -> let _g6 = (_p0 : string) in let _g7 = (_p1 : string) in let value = (_g6 : string) in let suffix = (_g7 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_131 = ("-" ^ HxString.toStdString value : string) in let __enum_arg_132 = (suffix : string) in Haxe_macro_Expr.CInt (Stdlib.Sys.opaque_identity __enum_arg_131, __enum_arg_132))))
+        | Haxe_macro_Expr.CFloat (_p0, _p1) -> let _g6 = (_p0 : string) in let _g7 = (_p1 : string) in let value = (_g6 : string) in let suffix = (_g7 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_133 = ("-" ^ HxString.toStdString value : string) in let __enum_arg_134 = (suffix : string) in Haxe_macro_Expr.CFloat (Stdlib.Sys.opaque_identity __enum_arg_133, __enum_arg_134))))
+        | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_130 = hx_type in unexpectedConstant __call_arg_0_130)) ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_135 = hx_type in unexpectedConstant __call_arg_0_135)) ["Dynamic"]
+    )
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_125 = hx_type in unexpectedConstant __call_arg_0_125)) ["Dynamic"]
 ) with
-  | HxRuntime.Hx_return __ret_86 -> (Obj.obj __ret_86 : Haxe_macro_Expr.constant) : Haxe_macro_Expr.constant)
+  | HxRuntime.Hx_return __ret_136 -> (Obj.obj __ret_136 : Haxe_macro_Expr.constant) : Haxe_macro_Expr.constant)
 
 let stringArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("String" : string)) in if (match _g with
   | Haxe_macro_Expr.CInt (_, _) -> 0
@@ -217,14 +262,14 @@ let stringArgument = fun argument -> (try let _g = Obj.magic (constantOf argumen
   | Haxe_macro_Expr.CString (_, _) -> 2
   | Haxe_macro_Expr.CIdent _ -> 3
   | Haxe_macro_Expr.CRegexp (_, _) -> 4) = 2 then let _g1 = (match _g with
-  | Haxe_macro_Expr.CString (__enum_param_63, _) -> __enum_param_63
+  | Haxe_macro_Expr.CString (__enum_param_78, _) -> __enum_param_78
   | _ -> failwith "Unexpected enum parameter" : string) in (
   ignore (match _g with
-    | Haxe_macro_Expr.CString (_, __enum_param_64) -> __enum_param_64
+    | Haxe_macro_Expr.CString (_, __enum_param_79) -> __enum_param_79
     | _ -> failwith "Unexpected enum parameter");
   let value = (_g1 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr value))
-) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_65 = "String" in unexpectedConstant __call_arg_0_65)) ["Dynamic"] with
-  | HxRuntime.Hx_return __ret_66 -> (Obj.obj __ret_66 : string) : string)
+) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_80 = "String" in unexpectedConstant __call_arg_0_80)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_81 -> (Obj.obj __ret_81 : string) : string)
 
 let intArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("Int" : string)) in if (match _g with
   | Haxe_macro_Expr.CInt (_, _) -> 0
@@ -232,17 +277,17 @@ let intArgument = fun argument -> (try let _g = Obj.magic (constantOf argument (
   | Haxe_macro_Expr.CString (_, _) -> 2
   | Haxe_macro_Expr.CIdent _ -> 3
   | Haxe_macro_Expr.CRegexp (_, _) -> 4) = 0 then let _g1 = (match _g with
-  | Haxe_macro_Expr.CInt (__enum_param_67, _) -> __enum_param_67
+  | Haxe_macro_Expr.CInt (__enum_param_82, _) -> __enum_param_82
   | _ -> failwith "Unexpected enum parameter" : string) in (
   ignore (match _g with
-    | Haxe_macro_Expr.CInt (_, __enum_param_68) -> __enum_param_68
+    | Haxe_macro_Expr.CInt (_, __enum_param_83) -> __enum_param_83
     | _ -> failwith "Unexpected enum parameter");
   let value = (_g1 : string) in let parsed = Std.parseInt (value : string) in (
-    ignore (if parsed == HxRuntime.hx_null then HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_69 = "Int" in unexpectedConstant __call_arg_0_69)) ["Dynamic"] else ());
-    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __nullable_int_70 = parsed in if __nullable_int_70 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_70)))
+    ignore (if parsed == HxRuntime.hx_null then HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_84 = "Int" in unexpectedConstant __call_arg_0_84)) ["Dynamic"] else ());
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __nullable_int_85 = parsed in if __nullable_int_85 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_85)))
   )
-) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_71 = "Int" in unexpectedConstant __call_arg_0_71)) ["Dynamic"] with
-  | HxRuntime.Hx_return __ret_72 -> (Obj.obj __ret_72 : int) : int)
+) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_86 = "Int" in unexpectedConstant __call_arg_0_86)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_87 -> (Obj.obj __ret_87 : int) : int)
 
 let floatArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("Float" : string)) in match _g with
   | Haxe_macro_Expr.CInt (_p0, _p1) -> let _g1 = (_p0 : string) in (
@@ -253,8 +298,8 @@ let floatArgument = fun argument -> (try let _g = Obj.magic (constantOf argument
     ignore _p1;
     let value = (_g1 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Std.parseFloat (value : string))))
   )
-  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_73 = "Float" in unexpectedConstant __call_arg_0_73)) ["Dynamic"] with
-  | HxRuntime.Hx_return __ret_74 -> (Obj.obj __ret_74 : float) : float)
+  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_88 = "Float" in unexpectedConstant __call_arg_0_88)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_89 -> (Obj.obj __ret_89 : float) : float)
 
 let boolArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("Bool" : string)) in if (match _g with
   | Haxe_macro_Expr.CInt (_, _) -> 0
@@ -262,10 +307,68 @@ let boolArgument = fun argument -> (try let _g = Obj.magic (constantOf argument 
   | Haxe_macro_Expr.CString (_, _) -> 2
   | Haxe_macro_Expr.CIdent _ -> 3
   | Haxe_macro_Expr.CRegexp (_, _) -> 4) = 3 then let _g2 = (match _g with
-  | Haxe_macro_Expr.CIdent __enum_param_75 -> __enum_param_75
+  | Haxe_macro_Expr.CIdent __enum_param_90 -> __enum_param_90
   | _ -> failwith "Unexpected enum parameter" : string) in let value = (_g2 : string) in (
-  ignore (if let __string_eq_left_76 = value in let __string_eq_right_77 = "true" in HxString.equals __string_eq_left_76 __string_eq_right_77 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_78 = value in let __string_eq_right_79 = "false" in HxString.equals __string_eq_left_78 __string_eq_right_79 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_80 = "Bool" in unexpectedConstant __call_arg_0_80)) ["Dynamic"]
-) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_81 = "Bool" in unexpectedConstant __call_arg_0_81)) ["Dynamic"] with
-  | HxRuntime.Hx_return __ret_82 -> (Obj.obj __ret_82 : bool) : bool)
+  ignore (if let __string_eq_left_91 = value in let __string_eq_right_92 = "true" in HxString.equals __string_eq_left_91 __string_eq_right_92 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_93 = value in let __string_eq_right_94 = "false" in HxString.equals __string_eq_left_93 __string_eq_right_94 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_95 = "Bool" in unexpectedConstant __call_arg_0_95)) ["Dynamic"]
+) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_96 = "Bool" in unexpectedConstant __call_arg_0_96)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_97 -> (Obj.obj __ret_97 : bool) : bool)
+
+let nullableStringArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("Null<String>" : string)) in match _g with
+  | Haxe_macro_Expr.CString (_p0, _p1) -> let _g1 = (_p0 : string) in (
+    ignore _p1;
+    let value = (_g1 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr value))
+  )
+  | Haxe_macro_Expr.CIdent _p0 -> let _g2 = (_p0 : string) in let value = (_g2 : string) in (
+    ignore (if let __string_eq_left_99 = value in let __string_eq_right_100 = "null" in HxString.equals __string_eq_left_99 __string_eq_right_100 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_101 = "Null<String>" in unexpectedConstant __call_arg_0_101)) ["Dynamic"]
+  )
+  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_98 = "Null<String>" in unexpectedConstant __call_arg_0_98)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_102 -> (Obj.obj __ret_102 : string) : string)
+
+let nullableIntArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("Null<Int>" : string)) in match _g with
+  | Haxe_macro_Expr.CInt (_p0, _p1) -> let _g1 = (_p0 : string) in (
+    ignore _p1;
+    let value = (_g1 : string) in let parsed = Std.parseInt (value : string) in (
+      ignore (if parsed == HxRuntime.hx_null then HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_104 = "Null<Int>" in unexpectedConstant __call_arg_0_104)) ["Dynamic"] else ());
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr parsed))
+    )
+  )
+  | Haxe_macro_Expr.CIdent _p0 -> let _g2 = (_p0 : string) in let value = (_g2 : string) in (
+    ignore (if let __string_eq_left_105 = value in let __string_eq_right_106 = "null" in HxString.equals __string_eq_left_105 __string_eq_right_106 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxRuntime.hx_null))) else ());
+    HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_107 = "Null<Int>" in unexpectedConstant __call_arg_0_107)) ["Dynamic"]
+  )
+  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_103 = "Null<Int>" in unexpectedConstant __call_arg_0_103)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_108 -> (Obj.obj __ret_108 : Obj.t) : Obj.t)
+
+let nullableFloatArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("Null<Float>" : string)) in match _g with
+  | Haxe_macro_Expr.CInt (_p0, _p1) -> let _g1 = (_p0 : string) in (
+    ignore _p1;
+    let value = (_g1 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Std.parseFloat (value : string))))
+  )
+  | Haxe_macro_Expr.CFloat (_p0, _p1) -> let _g1 = (_p0 : string) in (
+    ignore _p1;
+    let value = (_g1 : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Std.parseFloat (value : string))))
+  )
+  | Haxe_macro_Expr.CIdent _p0 -> let _g2 = (_p0 : string) in let value = (_g2 : string) in (
+    ignore (if let __string_eq_left_110 = value in let __string_eq_right_111 = "null" in HxString.equals __string_eq_left_110 __string_eq_right_111 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxRuntime.hx_null))) else ());
+    HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_112 = "Null<Float>" in unexpectedConstant __call_arg_0_112)) ["Dynamic"]
+  )
+  | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_109 = "Null<Float>" in unexpectedConstant __call_arg_0_109)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_113 -> (Obj.obj __ret_113 : Obj.t) : Obj.t)
+
+let nullableBoolArgument = fun argument -> (try let _g = Obj.magic (constantOf argument ("Null<Bool>" : string)) in if (match _g with
+  | Haxe_macro_Expr.CInt (_, _) -> 0
+  | Haxe_macro_Expr.CFloat (_, _) -> 1
+  | Haxe_macro_Expr.CString (_, _) -> 2
+  | Haxe_macro_Expr.CIdent _ -> 3
+  | Haxe_macro_Expr.CRegexp (_, _) -> 4) = 3 then let _g2 = (match _g with
+  | Haxe_macro_Expr.CIdent __enum_param_114 -> __enum_param_114
+  | _ -> failwith "Unexpected enum parameter" : string) in let value = (_g2 : string) in (
+  ignore (if let __string_eq_left_115 = value in let __string_eq_right_116 = "null" in HxString.equals __string_eq_left_115 __string_eq_right_116 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxRuntime.hx_null))) else ());
+  ignore (if let __string_eq_left_117 = value in let __string_eq_right_118 = "true" in HxString.equals __string_eq_left_117 __string_eq_right_118 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_119 = value in let __string_eq_right_120 = "false" in HxString.equals __string_eq_left_119 __string_eq_right_120 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_121 = "Null<Bool>" in unexpectedConstant __call_arg_0_121)) ["Dynamic"]
+) else HxType.hx_throw_typed_rtti (Obj.repr (let __call_arg_0_122 = "Null<Bool>" in unexpectedConstant __call_arg_0_122)) ["Dynamic"] with
+  | HxRuntime.Hx_return __ret_123 -> (Obj.obj __ret_123 : Obj.t) : Obj.t)

@@ -32,36 +32,36 @@ let reflectionCallName = fun callee -> let tempResult = ref (Obj.magic (HxRuntim
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -70,148 +70,153 @@ let reflectionCallName = fun callee -> let tempResult = ref (Obj.magic (HxRuntim
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then let _g = Obj.magic (match callee with
-    | HxExpr.EField (__enum_param_142, _) -> __enum_param_142
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 13 then let _g = Obj.magic (match callee with
+    | HxExpr.EField (__enum_param_142, _, _) -> __enum_param_142
     | _ -> failwith "Unexpected enum parameter") in let _g1 = (match callee with
-    | HxExpr.EField (_, __enum_param_143) -> __enum_param_143
-    | _ -> failwith "Unexpected enum parameter" : string) in if (match _g with
-    | HxExpr.EParenthesized (_, _) -> 0
-    | HxExpr.ESourceTry (_, _, _) -> 1
-    | HxExpr.ESourceFor (_, _, _, _) -> 2
-    | HxExpr.ELoweredControl (_, _, _, _) -> 3
-    | HxExpr.ENull -> 4
-    | HxExpr.EBool (_, _) -> 5
-    | HxExpr.EString (_, _, _) -> 6
-    | HxExpr.EInt (_, _) -> 7
-    | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
-    | HxExpr.EThis -> 10
-    | HxExpr.ESuper -> 11
-    | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
-    | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
-    | HxExpr.ELambda (_, _, _) -> 18
-    | HxExpr.ETryCatchRaw _ -> 19
-    | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
-    | HxExpr.ESourceIf (_, _, _, _) -> 26
-    | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
-    | HxExpr.EArrayComprehension (_, _, _, _) -> 29
-    | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
-    | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
-    | HxExpr.EWhile (_, _, _, _, _) -> 40
-    | HxExpr.EBreak _ -> 41
-    | HxExpr.EContinue _ -> 42
-    | HxExpr.EDiscardThen (_, _) -> 43
-    | HxExpr.ESourceGroup (_, _) -> 44
-    | HxExpr.ESourceFunction (_, _, _, _) -> 45
-    | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then let _g2 = (match _g with
-    | HxExpr.EIdent (__enum_param_144, _) -> __enum_param_144
+    | HxExpr.EField (_, __enum_param_143, _) -> __enum_param_143
     | _ -> failwith "Unexpected enum parameter" : string) in (
-    ignore (match _g with
-      | HxExpr.EIdent (_, __enum_param_145) -> __enum_param_145
+    ignore (match callee with
+      | HxExpr.EField (_, _, __enum_param_144) -> __enum_param_144
       | _ -> failwith "Unexpected enum parameter");
-    match _g2 with
-      | "Reflect" -> let field = (_g1 : string) in let __assign_147 = Obj.magic ("Reflect." ^ HxString.toStdString field : string) in (
-        tempResult := __assign_147;
-        __assign_147
-      )
-      | "Type" -> let field = (_g1 : string) in let __assign_148 = Obj.magic ("Type." ^ HxString.toStdString field : string) in (
-        tempResult := __assign_148;
-        __assign_148
-      )
-      | _ -> let __assign_146 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_146;
-        __assign_146
-      )
-  ) else let __assign_149 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_149;
-    __assign_149
-  ) else let __assign_150 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_150;
-    __assign_150
+    if (match _g with
+      | HxExpr.EParenthesized (_, _) -> 0
+      | HxExpr.ESourceTry (_, _, _) -> 1
+      | HxExpr.ESourceFor (_, _, _, _) -> 2
+      | HxExpr.ELoweredControl (_, _, _, _) -> 3
+      | HxExpr.ENull -> 4
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
+      | HxExpr.EEnumValue (_, _) -> 9
+      | HxExpr.EThis -> 10
+      | HxExpr.ESuper -> 11
+      | HxExpr.EIdent (_, _) -> 12
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
+      | HxExpr.ECall (_, _, _) -> 15
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
+      | HxExpr.ELambda (_, _, _) -> 18
+      | HxExpr.ETryCatchRaw _ -> 19
+      | HxExpr.ESwitchRaw _ -> 20
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
+      | HxExpr.ESourceIf (_, _, _, _) -> 26
+      | HxExpr.EThrow (_, _) -> 27
+      | HxExpr.EAnon (_, _, _) -> 28
+      | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+      | HxExpr.EArrayDecl (_, _) -> 30
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
+      | HxExpr.EUnsupported _ -> 36
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EWhile (_, _, _, _, _) -> 40
+      | HxExpr.EBreak _ -> 41
+      | HxExpr.EContinue _ -> 42
+      | HxExpr.EDiscardThen (_, _) -> 43
+      | HxExpr.ESourceGroup (_, _) -> 44
+      | HxExpr.ESourceFunction (_, _, _, _) -> 45
+      | HxExpr.EPrivateAccess (_, _) -> 46
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then let _g3 = (match _g with
+      | HxExpr.EIdent (__enum_param_145, _) -> __enum_param_145
+      | _ -> failwith "Unexpected enum parameter" : string) in (
+      ignore (match _g with
+        | HxExpr.EIdent (_, __enum_param_146) -> __enum_param_146
+        | _ -> failwith "Unexpected enum parameter");
+      match _g3 with
+        | "Reflect" -> let field = (_g1 : string) in let __assign_148 = Obj.magic ("Reflect." ^ HxString.toStdString field : string) in (
+          tempResult := __assign_148;
+          __assign_148
+        )
+        | "Type" -> let field = (_g1 : string) in let __assign_149 = Obj.magic ("Type." ^ HxString.toStdString field : string) in (
+          tempResult := __assign_149;
+          __assign_149
+        )
+        | _ -> let __assign_147 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult := __assign_147;
+          __assign_147
+        )
+    ) else let __assign_150 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_150;
+      __assign_150
+    )
+  ) else let __assign_151 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_151;
+    __assign_151
   ));
   !tempResult
 )
 
 let summarizeRaw = fun (raw : string) -> (try (
   ignore (if raw == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "<unknown>")) else ());
-  let oneLine = let __call_arg_0_151 = let __call_arg_0_152 = let __call_arg_0_153 = raw in let __call_arg_1_154 = "\r" in let __call_arg_2_155 = " " in StringTools.replace __call_arg_0_153 __call_arg_1_154 __call_arg_2_155 in let __call_arg_1_156 = "\n" in let __call_arg_2_157 = " " in StringTools.replace __call_arg_0_152 __call_arg_1_156 __call_arg_2_157 in let __call_arg_1_158 = "\t" in let __call_arg_2_159 = " " in StringTools.replace __call_arg_0_151 __call_arg_1_158 __call_arg_2_159 in let trimmed = let __call_arg_0_160 = oneLine in StringTools.trim __call_arg_0_160 in let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if (let __string_receiver_161 = trimmed in HxString.length __string_receiver_161) > 80 then let __assign_162 = let __string_part_166 = HxString.toStdString (let __string_receiver_163 = trimmed in let __string_argument_0_164 = 0 in let __string_argument_1_165 = 80 in HxString.substr __string_receiver_163 __string_argument_0_164 __string_argument_1_165) in let __string_part_167 = "..." in __string_part_166 ^ __string_part_167 in (
-      tempResult := __assign_162;
-      __assign_162
-    ) else let __assign_168 = trimmed in (
-      tempResult := __assign_168;
-      __assign_168
+  let oneLine = let __call_arg_0_152 = let __call_arg_0_153 = let __call_arg_0_154 = raw in let __call_arg_1_155 = "\r" in let __call_arg_2_156 = " " in StringTools.replace __call_arg_0_154 __call_arg_1_155 __call_arg_2_156 in let __call_arg_1_157 = "\n" in let __call_arg_2_158 = " " in StringTools.replace __call_arg_0_153 __call_arg_1_157 __call_arg_2_158 in let __call_arg_1_159 = "\t" in let __call_arg_2_160 = " " in StringTools.replace __call_arg_0_152 __call_arg_1_159 __call_arg_2_160 in let trimmed = let __call_arg_0_161 = oneLine in StringTools.trim __call_arg_0_161 in let tempResult = ref (HxString.hx_null_string : string) in (
+    ignore (if (let __string_receiver_162 = trimmed in HxString.length __string_receiver_162) > 80 then let __assign_163 = let __string_part_167 = HxString.toStdString (let __string_receiver_164 = trimmed in let __string_argument_0_165 = 0 in let __string_argument_1_166 = 80 in HxString.substr __string_receiver_164 __string_argument_0_165 __string_argument_1_166) in let __string_part_168 = "..." in __string_part_167 ^ __string_part_168 in (
+      tempResult := __assign_163;
+      __assign_163
+    ) else let __assign_169 = trimmed in (
+      tempResult := __assign_169;
+      __assign_169
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_169 -> (Obj.obj __ret_169 : string) : string)
+  | HxRuntime.Hx_return __ret_170 -> (Obj.obj __ret_170 : string) : string)
 
 let formatContext = fun (className : string) (fnName : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if fnName == Obj.magic (HxRuntime.hx_null) then let __assign_170 = (className : string) in (
-    tempResult := __assign_170;
-    __assign_170
-  ) else let __assign_171 = ((HxString.toStdString className ^ ".") ^ HxString.toStdString fnName : string) in (
+  ignore (if fnName == Obj.magic (HxRuntime.hx_null) then let __assign_171 = (className : string) in (
     tempResult := __assign_171;
     __assign_171
+  ) else let __assign_172 = ((HxString.toStdString className ^ ".") ^ HxString.toStdString fnName : string) in (
+    tempResult := __assign_172;
+    __assign_172
   ));
   !tempResult
 ) : string)
 
 let addViolation = fun violations filePath className fnName pos code construct reason migrationHint -> ignore (let tempNumber = ref (0 : int) in (
-  ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_172 = 0 in (
-    tempNumber := __assign_172;
-    __assign_172
-  ) else let __assign_173 = HxPos.getLine (Obj.magic pos) () in (
+  ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_173 = 0 in (
     tempNumber := __assign_173;
     __assign_173
+  ) else let __assign_174 = HxPos.getLine (Obj.magic pos) () in (
+    tempNumber := __assign_174;
+    __assign_174
   ));
   let line = !tempNumber in let tempNumber1 = ref (0 : int) in (
-    ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_174 = 0 in (
-      tempNumber1 := __assign_174;
-      __assign_174
-    ) else let __assign_175 = HxPos.getColumn (Obj.magic pos) () in (
+    ignore (if pos == Obj.magic (HxRuntime.hx_null) then let __assign_175 = 0 in (
       tempNumber1 := __assign_175;
       __assign_175
+    ) else let __assign_176 = HxPos.getColumn (Obj.magic pos) () in (
+      tempNumber1 := __assign_176;
+      __assign_176
     ));
     let column = !tempNumber1 in let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if filePath == HxString.hx_null_string || (let __string_receiver_176 = filePath in HxString.length __string_receiver_176) = 0 then let __assign_177 = ("<unknown>" : string) in (
-        tempString := __assign_177;
-        __assign_177
-      ) else let __assign_178 = (filePath : string) in (
+      ignore (if filePath == HxString.hx_null_string || (let __string_receiver_177 = filePath in HxString.length __string_receiver_177) = 0 then let __assign_178 = ("<unknown>" : string) in (
         tempString := __assign_178;
         __assign_178
+      ) else let __assign_179 = (filePath : string) in (
+        tempString := __assign_179;
+        __assign_179
       ));
-      let __array_receiver_179 = Obj.magic violations in let __array_arg_0_180 = let __anonymous_value_181 = HxAnon.create () in (
-        let __anonymous_field_value_182 = !tempString in ignore (HxAnon.set __anonymous_value_181 "filePath" (Obj.repr __anonymous_field_value_182));
-        let __anonymous_field_value_183 = line in ignore (HxAnon.set __anonymous_value_181 "line" (Obj.repr __anonymous_field_value_183));
-        let __anonymous_field_value_184 = column in ignore (HxAnon.set __anonymous_value_181 "column" (Obj.repr __anonymous_field_value_184));
-        let __anonymous_field_value_185 = code in ignore (HxAnon.set __anonymous_value_181 "code" (Obj.repr __anonymous_field_value_185));
-        let __anonymous_field_value_186 = construct in ignore (HxAnon.set __anonymous_value_181 "construct" (Obj.repr __anonymous_field_value_186));
-        let __anonymous_field_value_187 = let __call_arg_0_188 = className in let __call_arg_1_189 = fnName in formatContext __call_arg_0_188 __call_arg_1_189 in ignore (HxAnon.set __anonymous_value_181 "context" (Obj.repr __anonymous_field_value_187));
-        let __anonymous_field_value_190 = reason in ignore (HxAnon.set __anonymous_value_181 "reason" (Obj.repr __anonymous_field_value_190));
-        let __anonymous_field_value_191 = migrationHint in ignore (HxAnon.set __anonymous_value_181 "migrationHint" (Obj.repr __anonymous_field_value_191));
-        __anonymous_value_181
-      ) in HxArray.push __array_receiver_179 __array_arg_0_180
+      let __array_receiver_180 = Obj.magic violations in let __array_arg_0_181 = let __anonymous_value_182 = HxAnon.create () in (
+        let __anonymous_field_value_183 = !tempString in ignore (HxAnon.set __anonymous_value_182 "filePath" (Obj.repr __anonymous_field_value_183));
+        let __anonymous_field_value_184 = line in ignore (HxAnon.set __anonymous_value_182 "line" (Obj.repr __anonymous_field_value_184));
+        let __anonymous_field_value_185 = column in ignore (HxAnon.set __anonymous_value_182 "column" (Obj.repr __anonymous_field_value_185));
+        let __anonymous_field_value_186 = code in ignore (HxAnon.set __anonymous_value_182 "code" (Obj.repr __anonymous_field_value_186));
+        let __anonymous_field_value_187 = construct in ignore (HxAnon.set __anonymous_value_182 "construct" (Obj.repr __anonymous_field_value_187));
+        let __anonymous_field_value_188 = let __call_arg_0_189 = className in let __call_arg_1_190 = fnName in formatContext __call_arg_0_189 __call_arg_1_190 in ignore (HxAnon.set __anonymous_value_182 "context" (Obj.repr __anonymous_field_value_188));
+        let __anonymous_field_value_191 = reason in ignore (HxAnon.set __anonymous_value_182 "reason" (Obj.repr __anonymous_field_value_191));
+        let __anonymous_field_value_192 = migrationHint in ignore (HxAnon.set __anonymous_value_182 "migrationHint" (Obj.repr __anonymous_field_value_192));
+        __anonymous_value_182
+      ) in HxArray.push __array_receiver_180 __array_arg_0_181
     )
   )
 ))
@@ -276,8 +281,9 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
       ignore _p1;
       ()
     ))
-    | HxExpr.EEnumValue _p0 -> ignore ((
+    | HxExpr.EEnumValue (_p0, _p1) -> ignore ((
       ignore _p0;
+      ignore _p1;
       ()
     ))
     | HxExpr.EThis -> ignore ()
@@ -287,12 +293,14 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
       ignore _p1;
       ()
     ))
-    | HxExpr.EField (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
+    | HxExpr.EField (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in (
       ignore _p1;
+      ignore _p2;
       let obj = Obj.magic _g in verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic obj) (Obj.magic violations)
     ))
-    | HxExpr.ENullSafeField (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
+    | HxExpr.ENullSafeField (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in (
       ignore _p1;
+      ignore _p2;
       let obj = Obj.magic _g in verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic obj) (Obj.magic violations)
     ))
     | HxExpr.ECall (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
@@ -341,12 +349,16 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
         )
       )
     ))
-    | HxExpr.EMacroExpr (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in (
-      ignore _g1;
-      verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+    | HxExpr.EMacroExpr (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+      ignore _p2;
+      let inner = Obj.magic _g in (
+        ignore _g1;
+        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+      )
     ))
-    | HxExpr.EMacroType _p0 -> ignore ((
+    | HxExpr.EMacroType (_p0, _p1) -> ignore ((
       ignore _p0;
+      ignore _p1;
       ()
     ))
     | HxExpr.ELambda (_p0, _p1, _p2) -> ignore ((
@@ -358,15 +370,16 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
     ))
     | HxExpr.ETryCatchRaw _p0 -> ignore (let _g = (_p0 : string) in let raw = (_g : string) in addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) (let __string_part_78 = "ETryCatchRaw(" in let __string_part_79 = HxString.toStdString (let __call_arg_0_77 = raw in summarizeRaw __call_arg_0_77) in let __string_part_80 = ")" in (__string_part_78 ^ __string_part_79) ^ __string_part_80 : string) ("raw try/catch fallback nodes cannot guarantee native metal semantics" : string) ("use statement-level try/catch with concrete catch types" : string))
     | HxExpr.ESwitchRaw _p0 -> ignore (let _g = (_p0 : string) in let raw = (_g : string) in addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) (let __string_part_82 = "ESwitchRaw(" in let __string_part_83 = HxString.toStdString (let __call_arg_0_81 = raw in summarizeRaw __call_arg_0_81) in let __string_part_84 = ")" in (__string_part_82 ^ __string_part_83) ^ __string_part_84 : string) ("raw switch fallback nodes cannot guarantee native metal semantics" : string) ("use structured switch forms that type-check without fallback nodes" : string))
-    | HxExpr.ESwitch (_p0, _p1, _p2, _p3) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+    | HxExpr.ESwitch (_p0, _p1, _p2, _p3, _p4) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
       ignore _p3;
+      ignore _p4;
       let scrutinee = Obj.magic _g in (
         ignore _g1;
         let exprs = Obj.magic _g2 in (
           ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic scrutinee) (Obj.magic violations));
-          let _g4 = ref 0 in while !_g4 < HxArray.length exprs do ignore (let branchExpr = Obj.magic (let __array_read_receiver_85 = exprs in let __array_read_index_86 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86)))) in (
-            ignore (let __old_87 = !_g4 in let __new_88 = HxInt.add __old_87 1 in (
-              ignore (_g4 := __new_88);
+          let _g5 = ref 0 in while !_g5 < HxArray.length exprs do ignore (let branchExpr = Obj.magic (let __array_read_receiver_85 = exprs in let __array_read_index_86 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86)))) in (
+            ignore (let __old_87 = !_g5 in let __new_88 = HxInt.add __old_87 1 in (
+              ignore (_g5 := __new_88);
               __new_88
             ));
             verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic branchExpr) (Obj.magic violations)
@@ -374,32 +387,44 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
         )
       )
     ))
-    | HxExpr.ENew (_p0, _p1) -> ignore ((
+    | HxExpr.ENew (_p0, _p1, _p2) -> ignore ((
       ignore _p0;
-      let _g2 = Obj.magic _p1 in let args = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_89 = args in let __array_read_index_90 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90)))) in (
-        ignore (let __old_91 = !_g3 in let __new_92 = HxInt.add __old_91 1 in (
-          ignore (_g3 := __new_92);
-          __new_92
-        ));
-        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic arg) (Obj.magic violations)
-      )) done
-    ))
-    | HxExpr.EUnop (_p0, _p1, _p2) -> ignore ((
-      ignore _p0;
-      ignore _p1;
-      let _g3 = Obj.magic _p2 in let inner = Obj.magic _g3 in verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
-    ))
-    | HxExpr.EBinop (_p0, _p1, _p2) -> ignore ((
-      ignore _p0;
-      let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in let left = Obj.magic _g2 in let right = Obj.magic _g1 in (
-        ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic left) (Obj.magic violations));
-        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic right) (Obj.magic violations)
+      let _g2 = Obj.magic _p1 in (
+        ignore _p2;
+        let args = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_89 = args in let __array_read_index_90 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90)))) in (
+          ignore (let __old_91 = !_g3 in let __new_92 = HxInt.add __old_91 1 in (
+            ignore (_g3 := __new_92);
+            __new_92
+          ));
+          verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic arg) (Obj.magic violations)
+        )) done
       )
     ))
-    | HxExpr.ETernary (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in (
-      ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic cond) (Obj.magic violations));
-      ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic thenExpr) (Obj.magic violations));
-      verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic elseExpr) (Obj.magic violations)
+    | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> ignore ((
+      ignore _p0;
+      ignore _p1;
+      let _g3 = Obj.magic _p2 in (
+        ignore _p3;
+        let inner = Obj.magic _g3 in verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+      )
+    ))
+    | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> ignore ((
+      ignore _p0;
+      let _g2 = Obj.magic _p1 in let _g1 = Obj.magic _p2 in (
+        ignore _p3;
+        let left = Obj.magic _g2 in let right = Obj.magic _g1 in (
+          ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic left) (Obj.magic violations));
+          verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic right) (Obj.magic violations)
+        )
+      )
+    ))
+    | HxExpr.ETernary (_p0, _p1, _p2, _p3) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+      ignore _p3;
+      let cond = Obj.magic _g in let thenExpr = Obj.magic _g1 in let elseExpr = Obj.magic _g2 in (
+        ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic cond) (Obj.magic violations));
+        ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic thenExpr) (Obj.magic violations));
+        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic elseExpr) (Obj.magic violations)
+      )
     ))
     | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let position = Obj.magic _g3 in (
       ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic position) (Obj.magic condition) (Obj.magic violations));
@@ -407,15 +432,18 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
       if whenFalse != Obj.magic (HxRuntime.hx_null) then ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic position) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" whenFalse)) (Obj.magic violations)) else ()
     ))
     | HxExpr.EThrow (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let position = Obj.magic _g1 in verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic position) (Obj.magic value) (Obj.magic violations))
-    | HxExpr.EAnon (_p0, _p1) -> ignore ((
+    | HxExpr.EAnon (_p0, _p1, _p2) -> ignore ((
       ignore _p0;
-      let _g2 = Obj.magic _p1 in let fieldValues = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length fieldValues do ignore (let fieldExpr = Obj.magic (let __array_read_receiver_93 = fieldValues in let __array_read_index_94 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94)))) in (
-        ignore (let __old_95 = !_g3 in let __new_96 = HxInt.add __old_95 1 in (
-          ignore (_g3 := __new_96);
-          __new_96
-        ));
-        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic fieldExpr) (Obj.magic violations)
-      )) done
+      let _g2 = Obj.magic _p1 in (
+        ignore _p2;
+        let fieldValues = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length fieldValues do ignore (let fieldExpr = Obj.magic (let __array_read_receiver_93 = fieldValues in let __array_read_index_94 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94)))) in (
+          ignore (let __old_95 = !_g3 in let __new_96 = HxInt.add __old_95 1 in (
+            ignore (_g3 := __new_96);
+            __new_96
+          ));
+          verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic fieldExpr) (Obj.magic violations)
+        )) done
+      )
     ))
     | HxExpr.EArrayComprehension (_p0, _p1, _p2, _p3) -> ignore ((
       ignore _p0;
@@ -435,40 +463,61 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
         verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic valueExpr) (Obj.magic violations)
       )) done
     ))
-    | HxExpr.EArrayAccess (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let array = Obj.magic _g in let index = Obj.magic _g1 in (
-      ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic array) (Obj.magic violations));
-      verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic index) (Obj.magic violations)
+    | HxExpr.EArrayAccess (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+      ignore _p2;
+      let array = Obj.magic _g in let index = Obj.magic _g1 in (
+        ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic array) (Obj.magic violations));
+        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic index) (Obj.magic violations)
+      )
     ))
-    | HxExpr.ERange (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let start = Obj.magic _g in let hx_end = Obj.magic _g1 in (
-      ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic start) (Obj.magic violations));
-      verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic hx_end) (Obj.magic violations)
+    | HxExpr.ERange (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
+      ignore _p2;
+      let start = Obj.magic _g in let hx_end = Obj.magic _g1 in (
+        ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic start) (Obj.magic violations));
+        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic hx_end) (Obj.magic violations)
+      )
     ))
-    | HxExpr.ECast (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let inner = Obj.magic _g in let typeHint = (_g1 : string) in (
-      ignore (verifyExplicitDynamicTypeHint (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("cast target type" : string) (typeHint : string) (Obj.magic violations));
-      verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+    | HxExpr.ECast (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let inner = Obj.magic _g in let typeHint = (_g1 : string) in (
+        ignore (verifyExplicitDynamicTypeHint (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("cast target type" : string) (typeHint : string) (Obj.magic violations));
+        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+      )
     ))
-    | HxExpr.ECheckType (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let inner = Obj.magic _g in let typeHint = (_g1 : string) in (
-      ignore (verifyExplicitDynamicTypeHint (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("annotation type" : string) (typeHint : string) (Obj.magic violations));
-      verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+    | HxExpr.ECheckType (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
+      ignore _p2;
+      let inner = Obj.magic _g in let typeHint = (_g1 : string) in (
+        ignore (verifyExplicitDynamicTypeHint (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("annotation type" : string) (typeHint : string) (Obj.magic violations));
+        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+      )
     ))
-    | HxExpr.EUntyped _p0 -> ignore (let _g = Obj.magic _p0 in let inner = Obj.magic _g in (
-      ignore (addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("untyped_expr" : string) ("`untyped` expression" : string) ("metal profile forbids `untyped` because it bypasses typed lowering and native guarantees" : string) ("replace `untyped` with typed target abstractions or portable equivalents" : string));
-      verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+    | HxExpr.EUntyped (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in (
+        ignore (addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("untyped_expr" : string) ("`untyped` expression" : string) ("metal profile forbids `untyped` because it bypasses typed lowering and native guarantees" : string) ("replace `untyped` with typed target abstractions or portable equivalents" : string));
+        verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.magic inner) (Obj.magic violations)
+      )
     ))
     | HxExpr.EUnsupported _p0 -> ignore (let _g = (_p0 : string) in let raw = (_g : string) in addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_expr" : string) (let __string_part_102 = "EUnsupported(" in let __string_part_103 = HxString.toStdString (let __call_arg_0_101 = raw in summarizeRaw __call_arg_0_101) in let __string_part_104 = ")" in (__string_part_102 ^ __string_part_103) ^ __string_part_104 : string) ("bootstrap fallback nodes are not valid in metal mode" : string) ("rewrite the expression to a supported typed form before using metal profile" : string))
-    | HxExpr.EReturn _p0 -> ignore (let _g = _p0 in let value = _g in (
-      ignore (addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) ("expression-position return" : string) ("a return nested inside another expression must be handled by macro expansion before metal emission" : string) ("expand the macro or move the return to statement position before selecting metal profile" : string));
-      if value != Obj.magic (HxRuntime.hx_null) then ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" value)) (Obj.magic violations)) else ()
+    | HxExpr.EReturn (_p0, _p1) -> ignore (let _g = _p0 in (
+      ignore _p1;
+      let value = _g in (
+        ignore (addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) ("expression-position return" : string) ("a return nested inside another expression must be handled by macro expansion before metal emission" : string) ("expand the macro or move the return to statement position before selecting metal profile" : string));
+        if value != Obj.magic (HxRuntime.hx_null) then ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" value)) (Obj.magic violations)) else ()
+      )
     ))
-    | HxExpr.EVars _p0 -> ignore (let _g = Obj.magic _p0 in let declarations = Obj.magic _g in (
-      ignore (addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) ("expression-position variable declaration" : string) ("a variable declaration passed as source syntax must be handled by macro expansion before metal emission" : string) ("expand the macro or move the declaration to statement position before selecting metal profile" : string));
-      let _g2 = ref 0 in while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_105 = declarations in let __array_read_index_106 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_105) __array_read_index_106)))) in (
-        ignore (let __old_107 = !_g2 in let __new_108 = HxInt.add __old_107 1 in (
-          ignore (_g2 := __new_108);
-          __new_108
-        ));
-        let hx_initializer = HxExprVarDecl.getInitializer (Obj.magic declaration) in if hx_initializer != Obj.magic (HxRuntime.hx_null) then ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) (Obj.magic violations)) else ()
-      )) done
+    | HxExpr.EVars (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let declarations = Obj.magic _g in (
+        ignore (addViolation (Obj.magic violations) (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) ("unsupported_semantic" : string) ("expression-position variable declaration" : string) ("a variable declaration passed as source syntax must be handled by macro expansion before metal emission" : string) ("expand the macro or move the declaration to statement position before selecting metal profile" : string));
+        let _g2 = ref 0 in while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_105 = declarations in let __array_read_index_106 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_105) __array_read_index_106)))) in (
+          ignore (let __old_107 = !_g2 in let __new_108 = HxInt.add __old_107 1 in (
+            ignore (_g2 := __new_108);
+            __new_108
+          ));
+          let hx_initializer = HxExprVarDecl.getInitializer (Obj.magic declaration) in if hx_initializer != Obj.magic (HxRuntime.hx_null) then ignore (verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic stmtPos) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) (Obj.magic violations)) else ()
+        )) done
+      )
     ))
     | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> ignore ((
       ignore _p0;
@@ -530,9 +579,10 @@ let rec verifyExpr = fun filePath className fnName stmtPos expr violations -> ig
       )) done
     ))
     | HxExpr.EPrivateAccess (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let position = Obj.magic _g1 in verifyExpr (filePath : string) (className : string) (fnName : string) (Obj.magic position) (Obj.magic inner) (Obj.magic violations))
-    | HxExpr.ERegexLiteral (_p0, _p1) -> (
+    | HxExpr.ERegexLiteral (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       HxType.hx_throw_typed_rtti (Obj.repr "regex literal syntax must be lowered before this stage") ["Dynamic"]
     )
 ))
@@ -723,30 +773,30 @@ let collectViolationSummaries = fun program -> let summaries = Obj.magic (HxArra
 )
 
 let formatViolations = fun violations -> let lines = Obj.magic (HxArray.create ()) in (
-  ignore (let __array_receiver_192 = Obj.magic lines in let __array_arg_0_193 = (let __string_part_194 = "metal profile verification failed: " in let __string_part_195 = string_of_int (HxArray.length violations) in let __string_part_196 = " issue(s)" in (__string_part_194 ^ __string_part_195) ^ __string_part_196 : string) in HxArray.push __array_receiver_192 __array_arg_0_193);
+  ignore (let __array_receiver_193 = Obj.magic lines in let __array_arg_0_194 = (let __string_part_195 = "metal profile verification failed: " in let __string_part_196 = string_of_int (HxArray.length violations) in let __string_part_197 = " issue(s)" in (__string_part_195 ^ __string_part_196) ^ __string_part_197 : string) in HxArray.push __array_receiver_193 __array_arg_0_194);
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length violations do ignore (let v = let __array_read_receiver_197 = violations in let __array_read_index_198 = !_g in HxArray.get (Obj.magic __array_read_receiver_197) __array_read_index_198 in (
-      ignore (let __old_199 = !_g in let __new_200 = HxInt.add __old_199 1 in (
-        ignore (_g := __new_200);
-        __new_200
+    ignore (while !_g < HxArray.length violations do ignore (let v = let __array_read_receiver_198 = violations in let __array_read_index_199 = !_g in HxArray.get (Obj.magic __array_read_receiver_198) __array_read_index_199 in (
+      ignore (let __old_200 = !_g in let __new_201 = HxInt.add __old_200 1 in (
+        ignore (_g := __new_201);
+        __new_201
       ));
       let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if Obj.obj (HxAnon.get v "line") > 0 && Obj.obj (HxAnon.get v "column") > 0 then let __assign_201 = let __string_part_202 = ":" in let __string_part_203 = string_of_int (Obj.obj (HxAnon.get v "line")) in let __string_part_204 = ":" in let __string_part_205 = string_of_int (Obj.obj (HxAnon.get v "column")) in ((__string_part_202 ^ __string_part_203) ^ __string_part_204) ^ __string_part_205 in (
-          tempString := __assign_201;
-          __assign_201
-        ) else let __assign_206 = "" in (
-          tempString := __assign_206;
-          __assign_206
+        ignore (if Obj.obj (HxAnon.get v "line") > 0 && Obj.obj (HxAnon.get v "column") > 0 then let __assign_202 = let __string_part_203 = ":" in let __string_part_204 = string_of_int (Obj.obj (HxAnon.get v "line")) in let __string_part_205 = ":" in let __string_part_206 = string_of_int (Obj.obj (HxAnon.get v "column")) in ((__string_part_203 ^ __string_part_204) ^ __string_part_205) ^ __string_part_206 in (
+          tempString := __assign_202;
+          __assign_202
+        ) else let __assign_207 = "" in (
+          tempString := __assign_207;
+          __assign_207
         ));
         let lineCol = !tempString in (
-          ignore (let __array_receiver_207 = Obj.magic lines in let __array_arg_0_208 = (let __string_part_209 = "- " in let __string_part_210 = HxString.toStdString (Obj.obj (HxAnon.get v "filePath")) in let __string_part_211 = HxString.toStdString lineCol in let __string_part_212 = " [" in let __string_part_213 = HxString.toStdString (Obj.obj (HxAnon.get v "code")) in let __string_part_214 = "] construct: " in let __string_part_215 = HxString.toStdString (Obj.obj (HxAnon.get v "construct")) in let __string_part_216 = " (context: " in let __string_part_217 = HxString.toStdString (Obj.obj (HxAnon.get v "context")) in let __string_part_218 = ")" in ((((((((__string_part_209 ^ __string_part_210) ^ __string_part_211) ^ __string_part_212) ^ __string_part_213) ^ __string_part_214) ^ __string_part_215) ^ __string_part_216) ^ __string_part_217) ^ __string_part_218 : string) in HxArray.push __array_receiver_207 __array_arg_0_208);
-          ignore (let __array_receiver_219 = Obj.magic lines in let __array_arg_0_220 = (let __string_part_221 = "  reason: " in let __string_part_222 = HxString.toStdString (Obj.obj (HxAnon.get v "reason")) in __string_part_221 ^ __string_part_222 : string) in HxArray.push __array_receiver_219 __array_arg_0_220);
-          let __array_receiver_223 = Obj.magic lines in let __array_arg_0_224 = (let __string_part_225 = "  migration: " in let __string_part_226 = HxString.toStdString (Obj.obj (HxAnon.get v "migrationHint")) in __string_part_225 ^ __string_part_226 : string) in HxArray.push __array_receiver_223 __array_arg_0_224
+          ignore (let __array_receiver_208 = Obj.magic lines in let __array_arg_0_209 = (let __string_part_210 = "- " in let __string_part_211 = HxString.toStdString (Obj.obj (HxAnon.get v "filePath")) in let __string_part_212 = HxString.toStdString lineCol in let __string_part_213 = " [" in let __string_part_214 = HxString.toStdString (Obj.obj (HxAnon.get v "code")) in let __string_part_215 = "] construct: " in let __string_part_216 = HxString.toStdString (Obj.obj (HxAnon.get v "construct")) in let __string_part_217 = " (context: " in let __string_part_218 = HxString.toStdString (Obj.obj (HxAnon.get v "context")) in let __string_part_219 = ")" in ((((((((__string_part_210 ^ __string_part_211) ^ __string_part_212) ^ __string_part_213) ^ __string_part_214) ^ __string_part_215) ^ __string_part_216) ^ __string_part_217) ^ __string_part_218) ^ __string_part_219 : string) in HxArray.push __array_receiver_208 __array_arg_0_209);
+          ignore (let __array_receiver_220 = Obj.magic lines in let __array_arg_0_221 = (let __string_part_222 = "  reason: " in let __string_part_223 = HxString.toStdString (Obj.obj (HxAnon.get v "reason")) in __string_part_222 ^ __string_part_223 : string) in HxArray.push __array_receiver_220 __array_arg_0_221);
+          let __array_receiver_224 = Obj.magic lines in let __array_arg_0_225 = (let __string_part_226 = "  migration: " in let __string_part_227 = HxString.toStdString (Obj.obj (HxAnon.get v "migrationHint")) in __string_part_226 ^ __string_part_227 : string) in HxArray.push __array_receiver_224 __array_arg_0_225
         )
       )
     )) done);
-    ignore (let __array_receiver_227 = Obj.magic lines in let __array_arg_0_228 = ("next: keep metal by applying the migrations above, or explicitly switch lanes with -D ocaml_profile=portable." : string) in HxArray.push __array_receiver_227 __array_arg_0_228);
-    ignore (let __array_receiver_229 = Obj.magic lines in let __array_arg_0_230 = ("policy: no implicit metal->portable fallback is performed." : string) in HxArray.push __array_receiver_229 __array_arg_0_230);
+    ignore (let __array_receiver_228 = Obj.magic lines in let __array_arg_0_229 = ("next: keep metal by applying the migrations above, or explicitly switch lanes with -D ocaml_profile=portable." : string) in HxArray.push __array_receiver_228 __array_arg_0_229);
+    ignore (let __array_receiver_230 = Obj.magic lines in let __array_arg_0_231 = ("policy: no implicit metal->portable fallback is performed." : string) in HxArray.push __array_receiver_230 __array_arg_0_231);
     HxArray.join lines "\n" (HxString.toStdString)
   )
 )

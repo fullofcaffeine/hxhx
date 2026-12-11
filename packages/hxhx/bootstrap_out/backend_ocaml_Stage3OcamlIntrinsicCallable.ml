@@ -25,36 +25,36 @@ let emitValue = fun expression lookup -> (try (
     | HxExpr.EString (_, _, _) -> 6
     | HxExpr.EInt (_, _) -> 7
     | HxExpr.EFloat (_, _) -> 8
-    | HxExpr.EEnumValue _ -> 9
+    | HxExpr.EEnumValue (_, _) -> 9
     | HxExpr.EThis -> 10
     | HxExpr.ESuper -> 11
     | HxExpr.EIdent (_, _) -> 12
-    | HxExpr.EField (_, _) -> 13
-    | HxExpr.ENullSafeField (_, _) -> 14
+    | HxExpr.EField (_, _, _) -> 13
+    | HxExpr.ENullSafeField (_, _, _) -> 14
     | HxExpr.ECall (_, _, _) -> 15
-    | HxExpr.EMacroExpr (_, _) -> 16
-    | HxExpr.EMacroType _ -> 17
+    | HxExpr.EMacroExpr (_, _, _) -> 16
+    | HxExpr.EMacroType (_, _) -> 17
     | HxExpr.ELambda (_, _, _) -> 18
     | HxExpr.ETryCatchRaw _ -> 19
     | HxExpr.ESwitchRaw _ -> 20
-    | HxExpr.ESwitch (_, _, _, _) -> 21
-    | HxExpr.ENew (_, _) -> 22
-    | HxExpr.EUnop (_, _, _) -> 23
-    | HxExpr.EBinop (_, _, _) -> 24
-    | HxExpr.ETernary (_, _, _) -> 25
+    | HxExpr.ESwitch (_, _, _, _, _) -> 21
+    | HxExpr.ENew (_, _, _) -> 22
+    | HxExpr.EUnop (_, _, _, _) -> 23
+    | HxExpr.EBinop (_, _, _, _) -> 24
+    | HxExpr.ETernary (_, _, _, _) -> 25
     | HxExpr.ESourceIf (_, _, _, _) -> 26
     | HxExpr.EThrow (_, _) -> 27
-    | HxExpr.EAnon (_, _) -> 28
+    | HxExpr.EAnon (_, _, _) -> 28
     | HxExpr.EArrayComprehension (_, _, _, _) -> 29
     | HxExpr.EArrayDecl (_, _) -> 30
-    | HxExpr.EArrayAccess (_, _) -> 31
-    | HxExpr.ERange (_, _) -> 32
-    | HxExpr.ECast (_, _) -> 33
-    | HxExpr.ECheckType (_, _) -> 34
-    | HxExpr.EUntyped _ -> 35
+    | HxExpr.EArrayAccess (_, _, _) -> 31
+    | HxExpr.ERange (_, _, _) -> 32
+    | HxExpr.ECast (_, _, _) -> 33
+    | HxExpr.ECheckType (_, _, _) -> 34
+    | HxExpr.EUntyped (_, _) -> 35
     | HxExpr.EUnsupported _ -> 36
-    | HxExpr.EReturn _ -> 37
-    | HxExpr.EVars _ -> 38
+    | HxExpr.EReturn (_, _) -> 37
+    | HxExpr.EVars (_, _) -> 38
     | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
@@ -63,20 +63,25 @@ let emitValue = fun expression lookup -> (try (
     | HxExpr.ESourceGroup (_, _) -> 44
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
-    | HxExpr.ERegexLiteral (_, _) -> 47) = 13 then ignore ((
+    | HxExpr.ERegexLiteral (_, _, _) -> 47) = 13 then ignore ((
     ignore (match expression with
-      | HxExpr.EField (__enum_param_14, _) -> __enum_param_14
+      | HxExpr.EField (__enum_param_14, _, _) -> __enum_param_14
       | _ -> failwith "Unexpected enum parameter");
     let _g2 = (match expression with
-      | HxExpr.EField (_, __enum_param_15) -> __enum_param_15
-      | _ -> failwith "Unexpected enum parameter" : string) in if let __string_eq_left_16 = _g2 in let __string_eq_right_17 = "println" in HxString.equals __string_eq_left_16 __string_eq_right_17 then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+      | HxExpr.EField (_, __enum_param_15, _) -> __enum_param_15
+      | _ -> failwith "Unexpected enum parameter" : string) in (
+      ignore (match expression with
+        | HxExpr.EField (_, _, __enum_param_16) -> __enum_param_16
+        | _ -> failwith "Unexpected enum parameter");
+      if let __string_eq_left_17 = _g2 in let __string_eq_right_18 = "println" in HxString.equals __string_eq_left_17 __string_eq_right_18 then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+    )
   )) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
-  let source = Obj.magic (let __typed_function_18 = lookup in let __typed_argument_19 = Obj.magic expression in (let __callable_raw_20 = Obj.repr __typed_function_18 in if Obj.is_block __callable_raw_20 && (Obj.tag __callable_raw_20 = Obj.closure_tag || Obj.tag __callable_raw_20 = Obj.infix_tag) then __typed_function_18 else invalid_arg "Cannot call null") __typed_argument_19) in (
-    ignore (if source == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_21 = TypedExpr.getTag (Obj.magic source) () in let __enum_eq_right_22 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_21) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_22)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let source = Obj.magic (let __typed_function_19 = lookup in let __typed_argument_20 = Obj.magic expression in (let __callable_raw_21 = Obj.repr __typed_function_19 in if Obj.is_block __callable_raw_21 && (Obj.tag __callable_raw_21 = Obj.closure_tag || Obj.tag __callable_raw_21 = Obj.infix_tag) then __typed_function_19 else invalid_arg "Cannot call null") __typed_argument_20) in (
+    ignore (if source == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_22 = TypedExpr.getTag (Obj.magic source) () in let __enum_eq_right_23 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_22) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_23)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let receivers = Obj.magic (TypedExpr.getExpressions (Obj.magic source) ()) in (
-      ignore (if HxArray.length receivers <> 1 || (let __enum_eq_left_23 = TypedExpr.getTag (Obj.magic (let __array_read_receiver_25 = receivers in let __array_read_index_26 = 0 in HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26)) () in let __enum_eq_right_24 = TypedExpr.RuntimeTypeValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_23) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_24)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      ignore (if HxArray.length receivers <> 1 || (let __enum_eq_left_24 = TypedExpr.getTag (Obj.magic (let __array_read_receiver_26 = receivers in let __array_read_index_27 = 0 in HxArray.get (Obj.magic __array_read_receiver_26) __array_read_index_27)) () in let __enum_eq_right_25 = TypedExpr.RuntimeTypeValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_24) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_25)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       reference (Obj.magic (TypedExpr.getDeclaration (Obj.magic source) ()))
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_27 -> (Obj.obj __ret_27 : string) : string)
+  | HxRuntime.Hx_return __ret_28 -> (Obj.obj __ret_28 : string) : string)

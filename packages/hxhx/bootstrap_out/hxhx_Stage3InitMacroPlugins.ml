@@ -156,7 +156,7 @@ let provideInitPlugin = fun declarations session inputs output -> (try let sorte
   let expected = Obj.magic (let __array_receiver_151 = Obj.magic sorted in let __array_arg_0_152 = Obj.magic (let __represented_array_153 = HxArray.create () in let __represented_array_element_0_154 = "hxhxmacrohost.MacroDeclarationPlugin.dispatchHook" in (
     ignore (HxArray.push __represented_array_153 __represented_array_element_0_154);
     __represented_array_153
-  )) in HxArray.concat __array_receiver_151 __array_arg_0_152) in try let result = Hxhx_macro_ProjectMacroPluginCache.ensure (Hxhx_Stage3ProjectMacroPlugins.buildPluginRequest (Obj.magic (let __represented_array_162 = HxArray.create () in __represented_array_162)) (Obj.magic sorted) true inputs (Obj.magic output)) in (
+  )) in HxArray.concat __array_receiver_151 __array_arg_0_152) in try let result = Hxhx_macro_ProjectMacroPluginCache.ensure (Hxhx_Stage3ProjectMacroPlugins.buildPluginRequest (Obj.magic (let __represented_array_162 = HxArray.create () in __represented_array_162)) (Obj.magic sorted) true inputs (Obj.magic output) (Obj.magic (HxRuntime.hx_null))) in (
     ignore (let _g = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "hxhx.macro.ProjectMacroPluginOutcome" (HxAnon.get result "outcome"))) in match _g with
       | Hxhx_macro_ProjectMacroPluginCache.Reused -> ignore (Hxhx_CompilationRequestOutput.writeStdoutLine (Obj.magic output) ("project_macro_init_plugin=reused" : string))
       | Hxhx_macro_ProjectMacroPluginCache.Built _p0 -> ignore (let _g2 = (_p0 : string) in let reason = (_g2 : string) in (

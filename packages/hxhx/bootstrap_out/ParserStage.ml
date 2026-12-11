@@ -476,4 +476,4 @@ let parseAuthored = fun source filePath -> let tempString = ref (HxString.hx_nul
   )) true
 )
 
-let cacheConfigurationRevision = fun () -> ("hxhx-parser-schema-v13|frontend=haxe" : string)
+let cacheConfigurationRevision = fun () -> ("hxhx-parser-schema-v14|frontend=haxe" : string)
