@@ -15,6 +15,10 @@ private typedef ModulePreparationHook = {
 	function invoke(module:ResolvedModule):ResolvedModule;
 }
 
+private typedef BeforePublishHook = {
+	function invoke(module:ResolvedModule, index:TyperIndex, loader:ModuleLoader):ResolvedModule;
+}
+
 /**
 	Stage3 module loader: type-driven, on-demand module parsing and indexing.
 
@@ -57,6 +61,7 @@ class ModuleLoader extends LazyTypeLoader {
 	final index:TyperIndex;
 	final onMissingType:Null<MissingTypeHook>;
 	final prepareModule:Null<ModulePreparationHook>;
+	var beforePublish:Null<BeforePublishHook>;
 	final sourceProvider:CompilerSourceProvider;
 
 	/** Which modules this request compiles as macro code (`macro` and `eval` defined). */
@@ -95,19 +100,31 @@ class ModuleLoader extends LazyTypeLoader {
 
 	public function new(classPaths:Array<String>, defines:haxe.ds.StringMap<String>, index:TyperIndex, ?onMissingType:String->Bool,
 			?expandDependencies:Bool = true, ?sourceProvider:CompilerSourceProvider, ?prepareModule:ResolvedModule->ResolvedModule,
-			?macroContext:MacroCompilationContext) {
+			?macroContext:MacroCompilationContext, ?beforePublish:(ResolvedModule, TyperIndex, ModuleLoader) -> ResolvedModule) {
 		super();
 		this.classPaths = classPaths == null ? [] : classPaths;
 		this.defines = defines == null ? new haxe.ds.StringMap<String>() : defines;
 		this.index = index;
 		this.onMissingType = onMissingType == null ? null : {invoke: onMissingType};
 		this.prepareModule = prepareModule == null ? null : {invoke: prepareModule};
+		this.beforePublish = beforePublish == null ? null : {invoke: beforePublish};
 		this.expandDependencies = expandDependencies;
 		this.sourceProvider = sourceProvider == null ? new CompilerSourceProvider() : sourceProvider;
 		this.macroContext = macroContext == null ? MacroCompilationContext.standardMacroModulesOnly() : macroContext;
 		this.visited = new haxe.ds.StringMap<Bool>();
 		this.typeNotFoundTried = new haxe.ds.StringMap<Bool>();
 		this.pending = [];
+	}
+
+	/**
+		Install or clear the optional pre-publish transformation hook.
+
+		The hook runs after declaration headers for the current signature wave are registered and
+		ordered parent-before-child, right before `TyperIndex.publishResolvedModule` indexes each
+		module's final signatures. `ModuleLoader` remains unaware of macro semantics.
+	**/
+	public function setBeforePublish(hook:Null<(ResolvedModule, TyperIndex, ModuleLoader) -> ResolvedModule>):Void {
+		beforePublish = hook == null ? null : {invoke: hook};
 	}
 
 	/**
@@ -151,6 +168,52 @@ class ModuleLoader extends LazyTypeLoader {
 	}
 
 	/**
+		Register macro-defined modules (`Context.defineModule` / `Context.defineType`), enqueue them
+		for `drainNewModules()` so compilation drivers always type and emit them, and complete
+		their signatures (including any inherited `@:autoBuild` / `@:build` macros).
+	**/
+	public function registerDefinedModules(defined:Array<ResolvedModule>):Void {
+		if (defined == null || defined.length == 0)
+			return;
+		final newlyAdded = new Array<ResolvedModule>();
+		for (m in defined) {
+			if (m == null)
+				continue;
+			final mp = ResolvedModule.getModulePath(m);
+			if (mp != null && mp.length > 0 && visited.exists(mp)) {
+				// `MacroTypeServices.syncPendingDefinedModules` may have already marked `mp`
+				// resolved via `markResolvedAlready` when a macro called `Context.getType` right
+				// after `Context.defineModule`; still enqueue the effective registered module into
+				// `pending` so compilation drivers drain, type, and emit it.
+				final registered = index != null ? index.getRegisteredModule(mp) : null;
+				final effective = registered != null ? registered : m;
+				var inPending = false;
+				for (existing in pending)
+					if (ResolvedModule.getModulePath(existing) == mp) {
+						inPending = true;
+						break;
+					}
+				if (!inPending)
+					pending.push(effective);
+				continue;
+			}
+			newlyAdded.push(m);
+		}
+		if (newlyAdded.length == 0)
+			return;
+		index.registerResolvedModules(newlyAdded);
+		for (m in newlyAdded) {
+			final mp = ResolvedModule.getModulePath(m);
+			if (mp != null && mp.length > 0)
+				visited.set(mp, true);
+			visitedSourceFiles.set(CompilerSourceResolver.sourceFileKey(ResolvedModule.getFilePath(m)), true);
+			pending.push(m);
+		}
+		for (module in newlyAdded)
+			prepareSignatureDependencies(module);
+	}
+
+	/**
 		Load declaration-only dependencies through ordinary contextual lookup.
 
 		Discover headers breadth first in declaration order. This preserves request
@@ -174,21 +237,28 @@ class ModuleLoader extends LazyTypeLoader {
 		}
 		final work = [module];
 		final queued = new haxe.ds.StringMap<Bool>();
+		final waveOwned = new haxe.ds.StringMap<Bool>();
+		final directSignatureDeps = new haxe.ds.StringMap<Array<String>>();
 		queued.set(modulePath, true);
 		function failPreparation():Void {
 			for (entry in work)
-				if (signatureStates.get(entry.modulePath) == Preparing)
+				if (waveOwned.exists(entry.modulePath) && signatureStates.get(entry.modulePath) == Preparing)
 					signatureStates.set(entry.modulePath, Failed);
 		}
+		var ordered = work;
 		try {
 			var cursor = 0;
 			while (cursor < work.length) {
 				final current = work[cursor++];
-				if (signatureStates.get(current.modulePath) == Ready)
+				final currentState = signatureStates.get(current.modulePath);
+				if (currentState == Ready)
 					continue;
-				if (signatureStates.get(current.modulePath) == Failed)
+				if (currentState == Failed)
 					throw "signature preparation previously failed for " + current.modulePath;
+				if (currentState == Preparing && !waveOwned.exists(current.modulePath))
+					continue;
 				signatureStates.set(current.modulePath, Preparing);
+				waveOwned.set(current.modulePath, true);
 				final declaration = current.parsed.getDecl();
 				final context:TyTypeResolutionContext = {
 					packagePath: HxModuleDecl.getPackagePath(declaration),
@@ -199,18 +269,49 @@ class ModuleLoader extends LazyTypeLoader {
 					parameters: []
 				};
 				final typesMacroBody = macroContext != null && macroContext.typesMacroBodies(current.modulePath, current.filePath);
+				final depPaths = new Array<String>();
 				for (path in TySignatureDependencies.declared(declaration, current.filePath, typesMacroBody)) {
 					final dependency = declarationHeadersAvailable(path, context);
-					if (dependency == null || queued.exists(dependency.getModulePath()))
+					if (dependency == null)
 						continue;
-					final owner = index.getRegisteredModule(dependency.getModulePath());
+					final depModulePath = dependency.getModulePath();
+					final depState = signatureStates.get(depModulePath);
+					if (depState == Failed)
+						throw "signature preparation previously failed for " + depModulePath;
+					if (depState == Ready)
+						continue;
+					// Never pull an outer wave's already-`Preparing` module into a re-entrant inner
+					// wave (for example when a `@:build` macro calls `Context.getType` on a helper
+					// that references the class currently being built).
+					if (depState == Preparing && !waveOwned.exists(depModulePath))
+						continue;
+					if (depModulePath != current.modulePath && depPaths.indexOf(depModulePath) < 0)
+						depPaths.push(depModulePath);
+					if (queued.exists(depModulePath))
+						continue;
+					final owner = index.getRegisteredModule(depModulePath);
 					if (owner != null) {
 						queued.set(owner.modulePath, true);
 						work.push(owner);
 					}
 				}
+				directSignatureDeps.set(current.modulePath, depPaths);
 			}
-			for (entry in work) {
+			ordered = orderSignatureWave(work, directSignatureDeps);
+			for (entryIndex in 0...ordered.length) {
+				var entry = ordered[entryIndex];
+				if (signatureStates.get(entry.modulePath) == Ready || !waveOwned.exists(entry.modulePath))
+					continue;
+				if (beforePublish != null) {
+					final updated = invokeBeforePublish(entry);
+					if (updated != entry) {
+						index.replaceBuiltModule(updated);
+						replacePendingModule(entry.modulePath, updated);
+						ordered[entryIndex] = updated;
+						entry = updated;
+						prepareGeneratedSignatureDependencies(entry);
+					}
+				}
 				index.publishResolvedModule(entry, macroContext);
 				signatureStates.set(entry.modulePath, Ready);
 			}
@@ -226,7 +327,7 @@ class ModuleLoader extends LazyTypeLoader {
 		}
 		// Body-only link dependencies are independent of the now-final signatures.
 		if (expandDependencies)
-			for (entry in work)
+			for (entry in ordered)
 				if (pending.indexOf(entry) >= 0) {
 					final depSource = TyMacroTargetView.sourceWithoutOmittedMacroBodies(entry.parsed.getSource(), entry.parsed.getDecl(), entry.filePath,
 						macroContext, entry.modulePath);
@@ -234,6 +335,206 @@ class ModuleLoader extends LazyTypeLoader {
 						if (resolveModuleFile(dependency) != null)
 							loadModuleByPath(dependency);
 				}
+	}
+
+	function invokeBeforePublish(module:ResolvedModule):ResolvedModule {
+		final updated = beforePublish.invoke(module, index, this);
+		if (updated == null)
+			throw "before-publish hook returned no module for " + ResolvedModule.getModulePath(module);
+		final originalPath = ResolvedModule.getModulePath(module);
+		if (ResolvedModule.getModulePath(updated) != originalPath)
+			throw "before-publish hook changed the module path from " + originalPath + " to " + ResolvedModule.getModulePath(updated);
+		if (ResolvedModule.getFilePath(updated) != ResolvedModule.getFilePath(module))
+			throw "before-publish hook changed the source file for " + originalPath;
+		return updated;
+	}
+
+	function replacePendingModule(modulePath:String, updated:ResolvedModule):Void {
+		for (i in 0...pending.length)
+			if (ResolvedModule.getModulePath(pending[i]) == modulePath)
+				pending[i] = updated;
+	}
+
+	/**
+		After `beforePublish` rewrites a module, discover and prepare any newly introduced signature
+		dependencies (such as return or field types generated by a build macro) before final signature
+		publication runs on `entry`.
+
+		Already-`Preparing` modules stay guarded against recursion so cyclic references cannot loop.
+	**/
+	public function prepareGeneratedSignatureDependencies(entry:ResolvedModule):Void {
+		final declaration = entry.parsed.getDecl();
+		final context:TyTypeResolutionContext = {
+			packagePath: HxModuleDecl.getPackagePath(declaration),
+			modulePath: entry.modulePath,
+			directives: HxModuleDecl.getDirectives(declaration),
+			filePath: entry.filePath,
+			position: HxPos.unknown(),
+			parameters: []
+		};
+		final typesMacroBody = macroContext != null && macroContext.typesMacroBodies(entry.modulePath, entry.filePath);
+		for (path in TySignatureDependencies.declared(declaration, entry.filePath, typesMacroBody)) {
+			final dependency = declarationHeadersAvailable(path, context);
+			if (dependency == null)
+				continue;
+			final depModulePath = dependency.getModulePath();
+			if (depModulePath == entry.modulePath)
+				continue;
+			final state = signatureStates.get(depModulePath);
+			if (state == Failed)
+				throw "signature preparation previously failed for " + depModulePath;
+			if (state == Preparing || state == Ready)
+				continue;
+			final owner = index.getRegisteredModule(depModulePath);
+			if (owner != null)
+				prepareSignatureDependencies(owner);
+		}
+	}
+
+	/**
+		Order one signature-preparation wave so inheritance parents (`extends`, `implements`,
+		`interfaceExtends`) always publish before children, and other signature dependencies publish
+		before dependents whenever acyclic.
+
+		Cycles break deterministically in discovery order (inheritance priority first, then lowest
+		unemitted dependency count, then discovery index).
+	**/
+	function orderSignatureWave(work:Array<ResolvedModule>, directSignatureDeps:haxe.ds.StringMap<Array<String>>):Array<ResolvedModule> {
+		final count = work.length;
+		if (count <= 1)
+			return work.copy();
+		final indexByPath = new haxe.ds.StringMap<Int>();
+		for (i in 0...count)
+			indexByPath.set(work[i].modulePath, i);
+
+		final primaryChildren = new Array<Array<Int>>();
+		final depChildren = new Array<Array<Int>>();
+		final primaryInDegree = new Array<Int>();
+		final depInDegree = new Array<Int>();
+		for (_ in 0...count) {
+			primaryChildren.push([]);
+			depChildren.push([]);
+			primaryInDegree.push(0);
+			depInDegree.push(0);
+		}
+
+		function addEdge(children:Array<Array<Int>>, inDegree:Array<Int>, parentIdx:Int, childIdx:Int):Void {
+			if (parentIdx == childIdx)
+				return;
+			if (children[parentIdx].indexOf(childIdx) >= 0)
+				return;
+			children[parentIdx].push(childIdx);
+			inDegree[childIdx] += 1;
+		}
+
+		for (i in 0...count) {
+			final entry = work[i];
+			final decl = entry.parsed.getDecl();
+			final context:TyTypeResolutionContext = {
+				packagePath: HxModuleDecl.getPackagePath(decl),
+				modulePath: entry.modulePath,
+				directives: HxModuleDecl.getDirectives(decl),
+				filePath: entry.filePath,
+				position: HxPos.unknown(),
+				parameters: []
+			};
+			for (classDecl in HxModuleDecl.getClasses(decl)) {
+				final parentHints = new Array<String>();
+				final extendsPath = HxClassDecl.getExtendsPath(classDecl);
+				if (extendsPath != null && StringTools.trim(extendsPath).length > 0)
+					parentHints.push(extendsPath);
+				for (path in HxClassDecl.getImplementsPaths(classDecl))
+					parentHints.push(path);
+				for (path in HxClassDecl.getInterfaceExtendsPaths(classDecl))
+					parentHints.push(path);
+				for (hint in parentHints) {
+					final parentModule = resolveInheritanceParentModulePath(hint, context);
+					if (parentModule == null || !indexByPath.exists(parentModule))
+						continue;
+					final parentIdx = indexByPath.get(parentModule);
+					addEdge(primaryChildren, primaryInDegree, parentIdx, i);
+					addEdge(depChildren, depInDegree, parentIdx, i);
+				}
+			}
+			final sigDeps = directSignatureDeps.get(entry.modulePath);
+			if (sigDeps != null) {
+				for (depModule in sigDeps) {
+					if (!indexByPath.exists(depModule))
+						continue;
+					addEdge(depChildren, depInDegree, indexByPath.get(depModule), i);
+				}
+			}
+		}
+
+		final emitted = new Array<Bool>();
+		for (_ in 0...count)
+			emitted.push(false);
+		final ordered = new Array<ResolvedModule>();
+		for (_ in 0...count) {
+			var chosen = -1;
+			// Tier 1: no unemitted inheritance parents and no unemitted signature dependencies.
+			for (i in 0...count) {
+				if (!emitted[i] && primaryInDegree[i] == 0 && depInDegree[i] == 0) {
+					chosen = i;
+					break;
+				}
+			}
+			// Tier 2: break non-inheritance signature cycles while keeping inheritance parents first.
+			if (chosen < 0) {
+				var bestDep = -1;
+				for (i in 0...count) {
+					if (!emitted[i] && primaryInDegree[i] == 0) {
+						if (chosen < 0 || depInDegree[i] < bestDep) {
+							chosen = i;
+							bestDep = depInDegree[i];
+						}
+					}
+				}
+			}
+			// Tier 3: break illegal inheritance cycles deterministically in discovery order.
+			if (chosen < 0) {
+				for (i in 0...count) {
+					if (!emitted[i]) {
+						chosen = i;
+						break;
+					}
+				}
+			}
+			emitted[chosen] = true;
+			ordered.push(work[chosen]);
+			for (child in primaryChildren[chosen])
+				primaryInDegree[child] -= 1;
+			for (child in depChildren[chosen])
+				depInDegree[child] -= 1;
+		}
+		return ordered;
+	}
+
+	function resolveInheritanceParentModulePath(hint:String, context:TyTypeResolutionContext):Null<String> {
+		if (hint == null || StringTools.trim(hint).length == 0)
+			return null;
+		final parsedType = TyType.fromHintText(hint);
+		if (parsedType == null || !parsedType.isUnresolved())
+			return null;
+		final declaration = index.resolveTypeDeclaration(parsedType.getUnresolvedPath(), context);
+		if (declaration == null)
+			return null;
+		return switch (declaration.getKind()) {
+			case Nominal(_):
+				declaration.getModulePath();
+			case Alias(_):
+				final targetModule = try {
+					final resolved = index.resolveTypeUse(parsedType, context).getType();
+					final identity = TyAliasExpansion.revealNonNullable(resolved).getNominalIdentity();
+					final targetDecl = identity == null ? null : index.getTypeDeclaration(identity.getCanonicalName());
+					targetDecl == null ? declaration.getModulePath() : targetDecl.getModulePath();
+				} catch (_:TyperError) {
+					declaration.getModulePath();
+				} catch (_:String) {
+					declaration.getModulePath();
+				};
+				targetModule;
+		};
 	}
 
 	/** Load aliases and nominal declarations through the same contextual search. */

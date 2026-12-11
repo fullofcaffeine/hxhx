@@ -65,12 +65,13 @@ class ParserStageScanHelpers {
 		function scanTopLevelMetadataText(startPos:Int):{text:String, nextPos:Int} {
 			var j = startPos;
 			final colon = scanNextToken(source, j);
-			if (colon.text == ":")
+			final hasColon = colon.text == ":";
+			if (hasColon)
 				j = colon.nextPos;
 			final head = scanNextToken(source, j);
 			if (!head.isIdent || head.text.length == 0)
 				return {text: "", nextPos: startPos};
-			final parts = [head.text];
+			final parts = (head.text == "build" || head.text == "autoBuild") ? [hasColon ? "@:" : "@", head.text] : [head.text];
 			j = head.nextPos;
 			while (true) {
 				final dot = scanNextToken(source, j);
@@ -376,12 +377,13 @@ class ParserStageScanHelpers {
 		function scanTopLevelMetadataText(startPos:Int):{text:String, nextPos:Int} {
 			var j = startPos;
 			final colon = scanNextToken(source, j);
-			if (colon.text == ":")
+			final hasColon = colon.text == ":";
+			if (hasColon)
 				j = colon.nextPos;
 			final head = scanNextToken(source, j);
 			if (!head.isIdent || head.text.length == 0)
 				return {text: "", nextPos: startPos};
-			final parts = [head.text];
+			final parts = (head.text == "build" || head.text == "autoBuild") ? [hasColon ? "@:" : "@", head.text] : [head.text];
 			j = head.nextPos;
 			while (true) {
 				final dot = scanNextToken(source, j);

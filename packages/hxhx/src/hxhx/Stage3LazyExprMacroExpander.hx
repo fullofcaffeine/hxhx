@@ -101,10 +101,12 @@ class Stage3LazyExprMacroExpander {
 			final path = ResolvedModule.getModulePath(module);
 			if (batchPaths.exists(path))
 				continue;
+			final registered = typerIndex.getRegisteredModule(path);
+			final effective = registered != null ? registered : module;
 			batchPaths.set(path, true);
 			final slot = batch.length;
-			batch.push(module);
-			originals.push(module);
+			batch.push(effective);
+			originals.push(effective);
 			workIndices.push(slot);
 		}
 
@@ -116,28 +118,43 @@ class Stage3LazyExprMacroExpander {
 				final path = ResolvedModule.getModulePath(module);
 				if (batchPaths.exists(path))
 					continue;
+				final registered = typerIndex.getRegisteredModule(path);
+				final effective = registered != null ? registered : module;
 				batchPaths.set(path, true);
 				final slot = batch.length;
-				batch.push(module);
-				originals.push(module);
+				batch.push(effective);
+				originals.push(effective);
 				targetIndices.push(slot);
 			}
 		}
 
 		function appendDefined(targetIndices:Array<Int>):Void {
-			for (module in MacroState.drainDefinedModules()) {
+			final drainedDefined = MacroState.drainDefinedModules();
+			if (drainedDefined.length == 0)
+				return;
+			final toRegister = new Array<ResolvedModule>();
+			for (module in drainedDefined) {
 				final path = ResolvedModule.getModulePath(module);
 				if (batchPaths.exists(path))
 					throw "a macro defined module `" + path + "`, which already exists; adding types to an existing module is not supported yet";
 				final registered = typerIndex.getRegisteredModule(path);
-				if (registered != null && registered != module)
+				if (registered != null
+					&& registered != module
+					&& ResolvedModule.getFilePath(registered) != ResolvedModule.getFilePath(module))
 					throw "a macro defined module `" + path + "`, which already exists; adding types to an existing module is not supported yet";
 				if (registered == null)
-					moduleLoader.markResolvedAlready([module]);
+					toRegister.push(module);
+			}
+			if (toRegister.length > 0)
+				moduleLoader.markResolvedAlready(toRegister);
+			for (module in drainedDefined) {
+				final path = ResolvedModule.getModulePath(module);
+				final registered = typerIndex.getRegisteredModule(path);
+				final effective = registered != null ? registered : module;
 				batchPaths.set(path, true);
 				final slot = batch.length;
-				batch.push(module);
-				originals.push(module);
+				batch.push(effective);
+				originals.push(effective);
 				targetIndices.push(slot);
 			}
 		}
@@ -147,7 +164,11 @@ class Stage3LazyExprMacroExpander {
 			for (slot in workIndices) {
 				final module = batch[slot];
 				moduleLoader.prepareSignatureDependencies(module);
-				workModules.push(module);
+				final registered = typerIndex.getRegisteredModule(ResolvedModule.getModulePath(module));
+				final effective = registered != null ? registered : module;
+				batch[slot] = effective;
+				originals[slot] = effective;
+				workModules.push(effective);
 			}
 
 			final pass = ExprMacroExpander.expandResolvedModules(workModules, dispatch.session, allowlist, {
