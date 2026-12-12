@@ -16,9 +16,10 @@ import HxLambdaSignature.HxLambdaParameter;
 
 	Totality: every `ExprDef` constructor is handled. Constructors with no faithful parser form
 	yet (`EDisplay`, `EIs` with a type that is not a path, switch patterns without a parser form,
-	expression metadata with arguments, `@:markup` on anything but a string, local functions with
-	type parameters, typed constants with suffixes) are rejected with a message that starts with
-	`macro syntax import:`. The caller turns it into a compile error at the macro call.
+	`@:markup` with arguments or on anything but a string, `@:privateAccess` with arguments,
+	postfix `OpSpread`, metadata on local variables or function parameters) are rejected with a
+	message that starts with `macro syntax import:`. The caller turns it into a compile error at
+	the macro call.
 
 	Positions: a returned position that this call exported restores the original `HxPos`. Any
 	other position falls back to the call's first argument start, or to `HxPos.unknown()` when the
@@ -112,6 +113,10 @@ class MacroSyntaxImport {
 				ECall(convert(callee, false), values(arguments), rangeOf(expression));
 			case ENew(path, arguments):
 				ENew(typePathText(path), values(arguments), rangeOf(expression));
+			case EUnop(OpSpread, postFix, inner):
+				if (postFix)
+					throw failure("spread operator cannot be postfix");
+				ECall(EIdent("__hxhx_spread"), [convert(inner, false)], rangeOf(expression));
 			case EUnop(op, postFix, inner):
 				final converted = unop(op);
 				final fixity:HxUnaryFixity = postFix ? Postfix : Prefix;
@@ -175,11 +180,18 @@ class MacroSyntaxImport {
 			case EMeta(entry, inner) if (entry.name == ":markup"):
 				markup(entry, inner, rangeOf(expression));
 			case EMeta(entry, inner):
-				if (entry.params != null && entry.params.length != 0)
-					throw failure("metadata `@" + entry.name + "` with arguments on an expression is not imported yet");
-				// The parser keeps the written name, colon included (haxe_ocaml-1d2zn).
-				entry.name == ":privateAccess" ? EPrivateAccess(convert(inner, false),
-					position(expression)) : ECall(EIdent("__hxhx_expr_meta"), [EString(entry.name), EString(""), convert(inner, false)], rangeOf(expression));
+				if (entry == null || entry.name == null || StringTools.trim(entry.name).length == 0)
+					throw failure("expression metadata has no name");
+				final params = entry.params == null ? [] : entry.params;
+				if (entry.name == ":privateAccess") {
+					if (params.length != 0)
+						throw failure("metadata `@:privateAccess` with arguments on an expression is not imported yet");
+					return EPrivateAccess(convert(inner, false), position(expression));
+				}
+				final argumentText = params.length == 0 ? "" : [for (param in params) metadataArgumentText(param)].join(", ");
+				// The parser keeps the written name, colon included (haxe_ocaml-1d2zn), and stores
+				// comma-separated argument source text as the second marker operand.
+				ECall(EIdent("__hxhx_expr_meta"), [EString(entry.name), EString(argumentText), convert(inner, false)], rangeOf(expression));
 			case EIs(value, type):
 				final range = rangeOf(expression);
 				HxExpr.EBinop("is", convert(value, false), isOperand(type, range), range);
@@ -392,63 +404,91 @@ class MacroSyntaxImport {
 		associativity (`minPrec`) so re-parsing recovers the same tree, and fails closed on forms
 		that have no compact source spelling here.
 	**/
-	static function extractorText(expression:Null<Expr>, minPrec:Int = 0):String {
+	static function extractorText(expression:Null<Expr>, minPrec:Int = 0):String
+		return exprSourceText(expression, minPrec, false);
+
+	/**
+		Render one expression metadata argument (for example `"a"`, `false`, or `Off` in
+		`@foo("a") b`, `@:pure(false) function f(_) {}`, `@:nullSafety(Off) x`) back to Haxe
+		source text for the parser's `__hxhx_expr_meta(name, argumentText, inner)` marker.
+	**/
+	static function metadataArgumentText(expression:Null<Expr>, minPrec:Int = 0):String
+		return exprSourceText(expression, minPrec, true);
+
+	/** Format a `MetadataEntry` as parser metadata text (`@name` or `@name(arg1, arg2)`). */
+	static function formatMetadataEntry(entry:Null<MetadataEntry>):String {
+		if (entry == null || entry.name == null || StringTools.trim(entry.name).length == 0)
+			throw failure("metadata entry has no name");
+		final params = entry.params == null ? [] : entry.params;
+		if (params.length == 0)
+			return "@" + entry.name;
+		return "@" + entry.name + "(" + [for (param in params) metadataArgumentText(param)].join(", ") + ")";
+	}
+
+	static function exprSourceText(expression:Null<Expr>, minPrec:Int, forMetadata:Bool):String {
+		final kindLabel = forMetadata ? "metadata argument" : "extractor";
 		if (expression == null || expression.expr == null)
-			throw failure("an extractor pattern is missing its extractor expression");
+			throw failure(forMetadata ? "a metadata argument expression is missing" : "an extractor pattern is missing its extractor expression");
 		final shape:ExprDef = expression.expr;
 		var nodePrec = EXTRACTOR_PREC_PRIMARY;
 		final rendered = switch shape {
 			case EConst(CIdent(name)):
-				if (StringTools.startsWith(name, HxRootedPath.PREFIX))
-					throw failure("rooted identifier `" + name + "` cannot appear in an extractor pattern");
+				if (HxRootedPath.isRooted(name))
+					throw failure("rooted identifier `" + name + "` cannot appear in a " + kindLabel + " expression");
 				name;
 			case EConst(CInt(value, suffix)):
 				if (value == null)
-					throw failure("an extractor integer literal is missing its digits");
+					throw failure("a " + kindLabel + " integer literal is missing its digits");
 				if (StringTools.startsWith(value, "-"))
 					nodePrec = EXTRACTOR_PREC_UNARY;
 				suffix == null ? value : value + suffix;
 			case EConst(CFloat(value, suffix)):
 				if (value == null)
-					throw failure("an extractor float literal is missing its digits");
+					throw failure("a " + kindLabel + " float literal is missing its digits");
 				if (StringTools.startsWith(value, "-"))
 					nodePrec = EXTRACTOR_PREC_UNARY;
 				suffix == null ? value : value + suffix;
 			case EConst(CString(value, kind)):
+				if (forMetadata && kind == SingleQuotes && value != null && value.indexOf("$") >= 0)
+					throw failure("single-quoted strings with interpolation are not imported yet");
 				quoteStringText(value, kind == SingleQuotes ? "'" : "\"");
 			case EConst(CRegexp(pattern, options)):
 				"~/" + escapeRegexPattern(pattern) + "/" + (options == null ? "" : options);
 			case EField(owner, field, kind):
 				nodePrec = EXTRACTOR_PREC_POSTFIX;
-				extractorText(owner, EXTRACTOR_PREC_POSTFIX) + (kind == Safe ? "?." : ".") + field;
+				exprSourceText(owner, EXTRACTOR_PREC_POSTFIX, forMetadata) + (kind == Safe ? "?." : ".") + field;
 			case ECall(callee, arguments):
 				if (arguments == null)
-					throw failure("an extractor call is missing its argument list");
+					throw failure("a " + kindLabel + " call is missing its argument list");
 				nodePrec = EXTRACTOR_PREC_POSTFIX;
-				extractorText(callee, EXTRACTOR_PREC_POSTFIX) + "(" + [for (argument in arguments) extractorText(argument, 0)].join(", ") + ")";
+				exprSourceText(callee, EXTRACTOR_PREC_POSTFIX,
+					forMetadata) + "(" + [for (argument in arguments) exprSourceText(argument, 0, forMetadata)].join(", ") + ")";
 			case EParenthesis(inner):
 				if (inner != null && inner.expr != null) switch (inner.expr) {
 					case ECheckType(value, hint):
-						"(" + extractorText(value, 0) + " : " + typeText(hint) + ")";
+						"(" + exprSourceText(value, 0, forMetadata) + " : " + typeText(hint) + ")";
 					case _:
-						"(" + extractorText(inner, 0) + ")";
-				} else "(" + extractorText(inner, 0) + ")";
+						"(" + exprSourceText(inner, 0, forMetadata) + ")";
+				} else "(" + exprSourceText(inner, 0, forMetadata) + ")";
 			case EArray(array, index):
 				nodePrec = EXTRACTOR_PREC_POSTFIX;
-				extractorText(array, EXTRACTOR_PREC_POSTFIX) + "[" + extractorText(index, 0) + "]";
+				exprSourceText(array, EXTRACTOR_PREC_POSTFIX, forMetadata)
+				+ "["
+				+ exprSourceText(index, 0, forMetadata)
+				+ "]";
 			case EArrayDecl(items):
 				if (items == null)
-					throw failure("an extractor array literal is missing its element list");
-				"[" + [for (item in items) extractorText(item, 0)].join(", ") + "]";
+					throw failure("a " + kindLabel + " array literal is missing its element list");
+				"[" + [for (item in items) exprSourceText(item, 0, forMetadata)].join(", ") + "]";
 			case EObjectDecl(fields):
 				if (fields == null)
-					throw failure("an extractor object literal is missing its field list");
+					throw failure("a " + kindLabel + " object literal is missing its field list");
 				final entries = new Array<String>();
 				for (field in fields) {
 					if (field == null)
-						throw failure("an extractor object field is missing");
+						throw failure("a " + kindLabel + " object field is missing");
 					final key = field.quotes == Quoted ? quoteStringText(field.field, "\"") : field.field;
-					entries.push(key + ": " + extractorText(field.expr, 0));
+					entries.push(key + ": " + exprSourceText(field.expr, 0, forMetadata));
 				}
 				"{" + entries.join(", ") + "}";
 			case EBinop(op, left, right):
@@ -456,25 +496,30 @@ class MacroSyntaxImport {
 				nodePrec = extractorBinopPrec(op);
 				switch op {
 					case OpInterval:
-						extractorText(left, EXTRACTOR_PREC_POSTFIX) + token + extractorText(right, nodePrec + 1);
+						exprSourceText(left, EXTRACTOR_PREC_POSTFIX, forMetadata) + token + exprSourceText(right, nodePrec + 1, forMetadata);
 					case OpIn:
-						extractorText(left, EXTRACTOR_PREC_POSTFIX) + " " + token + " " + extractorText(right, EXTRACTOR_PREC_TERNARY + 1);
+						exprSourceText(left, EXTRACTOR_PREC_POSTFIX, forMetadata)
+						+ " "
+						+ token
+						+ " "
+						+ exprSourceText(right, EXTRACTOR_PREC_TERNARY + 1, forMetadata);
 					case _:
 						final rightAssoc = isRightAssocExtractorBinop(op);
 						final leftMin = rightAssoc || needsSamePrecLeftParens(op, left) ? nodePrec + 1 : nodePrec;
 						final rightMin = rightAssoc ? nodePrec : nodePrec + 1;
-						extractorText(left, leftMin) + " " + token + " " + extractorText(right, rightMin);
+						exprSourceText(left, leftMin, forMetadata) + " " + token + " " + exprSourceText(right, rightMin, forMetadata);
 				}
 			case EUnop(op, postFix, inner):
 				final token = unopText(op);
 				if (postFix) {
 					nodePrec = EXTRACTOR_PREC_POSTFIX;
 					final nestedPostfix = inner != null && inner.expr != null && inner.expr.match(EUnop(_, true, _));
-					final operand = nestedPostfix ? "(" + extractorText(inner, 0) + ")" : extractorText(inner, EXTRACTOR_PREC_POSTFIX);
+					final operand = nestedPostfix ? "(" + exprSourceText(inner, 0,
+						forMetadata) + ")" : exprSourceText(inner, EXTRACTOR_PREC_POSTFIX, forMetadata);
 					operand + token;
 				} else {
 					nodePrec = EXTRACTOR_PREC_UNARY;
-					var operand = extractorText(inner, EXTRACTOR_PREC_UNARY);
+					var operand = exprSourceText(inner, EXTRACTOR_PREC_UNARY, forMetadata);
 					if (((op == OpNeg || op == OpDecrement) && StringTools.startsWith(operand, "-"))
 						|| (op == OpIncrement && StringTools.startsWith(operand, "+")))
 						operand = "(" + operand + ")";
@@ -482,32 +527,40 @@ class MacroSyntaxImport {
 				}
 			case ETernary(condition, whenTrue, whenFalse):
 				nodePrec = EXTRACTOR_PREC_TERNARY;
-				extractorText(condition, EXTRACTOR_PREC_TERNARY + 1)
+				exprSourceText(condition, EXTRACTOR_PREC_TERNARY + 1, forMetadata)
 				+ " ? "
-				+ extractorText(whenTrue, 0)
+				+ exprSourceText(whenTrue, 0, forMetadata)
 				+ " : "
-				+ extractorText(whenFalse, EXTRACTOR_PREC_TERNARY);
+				+ exprSourceText(whenFalse, EXTRACTOR_PREC_TERNARY, forMetadata);
 			case ECast(inner, hint):
 				if (hint == null) {
 					nodePrec = EXTRACTOR_PREC_UNARY;
-					"cast " + extractorText(inner, EXTRACTOR_PREC_UNARY);
+					"cast " + exprSourceText(inner, EXTRACTOR_PREC_UNARY, forMetadata);
 				} else {
-					"cast(" + extractorText(inner, 0) + ", " + typeText(hint) + ")";
+					"cast(" + exprSourceText(inner, 0, forMetadata) + ", " + typeText(hint) + ")";
 				}
 			case ECheckType(inner, hint):
-				"(" + extractorText(inner, 0) + " : " + typeText(hint) + ")";
+				"(" + exprSourceText(inner, 0, forMetadata) + " : " + typeText(hint) + ")";
 			case EIs(inner, hint):
 				nodePrec = EXTRACTOR_PREC_IS;
-				extractorText(inner, EXTRACTOR_PREC_IS) + " is " + typeText(hint);
+				exprSourceText(inner, EXTRACTOR_PREC_IS, forMetadata) + " is " + typeText(hint);
 			case ENew(path, arguments):
 				if (arguments == null)
-					throw failure("an extractor constructor call is missing its argument list");
+					throw failure("a " + kindLabel + " constructor call is missing its argument list");
 				"new "
 				+ typePathText(path)
 				+ "("
-				+ [for (argument in arguments) extractorText(argument, 0)].join(", ") + ")";
+				+ [for (argument in arguments) exprSourceText(argument, 0, forMetadata)].join(", ") + ")";
+			case EUntyped(inner) if (forMetadata):
+				nodePrec = EXTRACTOR_PREC_UNARY;
+				"untyped " + exprSourceText(inner, EXTRACTOR_PREC_UNARY, forMetadata);
+			case EMeta(entry, inner) if (forMetadata):
+				nodePrec = EXTRACTOR_PREC_UNARY;
+				formatMetadataEntry(entry) + " " + exprSourceText(inner, EXTRACTOR_PREC_UNARY, forMetadata);
 			case _:
-				throw failure("extractor pattern expression `" + Std.string(shape) + "` has no parser form yet");
+				throw failure((forMetadata ? "metadata argument expression `" : "extractor pattern expression `")
+					+ Std.string(shape)
+					+ "` has no parser form yet");
 		};
 		return nodePrec < minPrec ? "(" + rendered + ")" : rendered;
 	}
@@ -771,17 +824,69 @@ class MacroSyntaxImport {
 		return EFloat(negative ? -number : number, range);
 	}
 
+	/**
+		Import a suffixed `CInt(raw, suffix)` (such as `7i32`, `0xFFFFFFFFi64`, `0xFFFFFFFFu32`)
+		into the parser's `__hxhx_int_literal(raw, suffix)` marker so `MacroSyntaxExport ->
+		MacroSyntaxImport` round-trips identically and `TyperStage` types the suffix accurately.
+	**/
+	static function suffixedIntegerConstant(written:String, suffix:String, ?range:HxSourceRange):HxExpr {
+		if (written == null || written.length == 0)
+			throw failure("suffixed integer literal is empty");
+		if (suffix.length == 0)
+			throw failure("integer literal suffix is empty");
+		final cleaned = StringTools.replace(written, "_", "");
+		final magnitude = StringTools.startsWith(cleaned, "-") ? cleaned.substr(1) : cleaned;
+		final valid = if (StringTools.startsWith(magnitude, "0x") || StringTools.startsWith(magnitude, "0X")) {
+			isHexDigits(magnitude.substr(2));
+		} else {
+			HxIntegerLiteral.isDecimalDigits(magnitude);
+		};
+		if (!valid)
+			throw failure("integer literal `" + written + "` is not a valid Int");
+		return ECall(EIdent("__hxhx_int_literal"), [EString(cleaned), EString(suffix)], range);
+	}
+
+	static function isHexDigits(digits:String):Bool {
+		if (digits == null || digits.length == 0)
+			return false;
+		for (index in 0...digits.length) {
+			final code = digits.charCodeAt(index);
+			final ok = (code >= "0".code && code <= "9".code)
+				|| (code >= "a".code && code <= "f".code)
+				|| (code >= "A".code && code <= "F".code);
+			if (!ok)
+				return false;
+		}
+		return true;
+	}
+
+	/**
+		Import a suffixed `CFloat(raw, suffix)` (such as `7.0f64`, `.0f64`, `7e+0f64`) into the
+		parser's `__hxhx_float_literal(raw, suffix)` marker so round-trip and `TyperStage` typing
+		match `HxParser`.
+	**/
+	static function suffixedFloatConstant(written:String, suffix:String, ?range:HxSourceRange):HxExpr {
+		if (written == null || written.length == 0)
+			throw failure("suffixed float literal is empty");
+		if (suffix.length == 0)
+			throw failure("float literal suffix is empty");
+		final cleaned = StringTools.replace(written, "_", "");
+		final magnitude = StringTools.startsWith(cleaned, "-") ? cleaned.substr(1) : cleaned;
+		if (!isValidUnsignedFloatText(magnitude) || Math.isNaN(Std.parseFloat(cleaned)))
+			throw failure("float literal `" + written + "` is not a valid Float");
+		return ECall(EIdent("__hxhx_float_literal"), [EString(cleaned), EString(suffix)], range);
+	}
+
 	/** Match the parser: `true`, `false`, `null`, `this`, `super` are literals; `Upper` names alone are enum values. */
 	static function constantOf(constant:Constant, fieldOwner:Bool, ?range:HxSourceRange):HxExpr {
 		return switch constant {
 			case CInt(text, suffix):
-				if (suffix != null)
-					throw failure("integer literal suffix `" + suffix + "` is not imported yet");
-				integerConstant(text, range);
+				suffix != null ? suffixedIntegerConstant(text, suffix, range) : integerConstant(text, range);
 			case CFloat(text, suffix):
 				if (suffix != null)
-					throw failure("float literal suffix `" + suffix + "` is not imported yet");
-				final value = Std.parseFloat(text);
+					return suffixedFloatConstant(text, suffix, range);
+				final cleaned = text == null ? "" : StringTools.replace(text, "_", "");
+				final value = Std.parseFloat(cleaned);
 				if (Math.isNaN(value))
 					throw failure("float literal `" + text + "` is not a valid Float");
 				EFloat(value, range);
@@ -830,10 +935,11 @@ class MacroSyntaxImport {
 	function sourceFunction(kind:Null<FunctionKind>, body:Function, statement:Bool, expression:Expr):HxExpr {
 		if (body == null)
 			throw failure("a function has no definition");
-		if (body.params != null && body.params.length != 0)
-			throw failure("type parameters on local functions are not imported yet");
 		if (body.expr == null)
 			throw failure("a local function has no body");
+		final generics = body.params == null
+			|| body.params.length == 0 ? HxSourceFunctionGenerics.empty() : new HxSourceFunctionGenerics(MacroTypeSyntaxImport.typeParameters(body.params,
+				formatMetadataEntry));
 		final sourceKind = kind == null ? HxSourceFunctionKind.Anonymous : functionKind(kind);
 		final placement:HxSourceFunctionPlacement = switch sourceKind {
 			case Named(_, _) if (statement): Declaration;
@@ -847,15 +953,16 @@ class MacroSyntaxImport {
 			if (argument.meta != null && argument.meta.length != 0)
 				throw failure("metadata on parameter `" + argument.name + "` is not imported yet");
 			final rest = restElement(argument.type);
-			final written = rest != null ? rest : argument.type;
+			final isRest = rest != null && argument.opt != true;
+			final written = isRest ? (MacroTypeSyntaxImport.isMonoPlaceholder(rest) ? null : rest) : argument.type;
 			final hasDefault = argument.value != null;
 			// Export marks a defaulted arrow parameter optional, as upstream does; only the default is written.
-			final optional = argument.opt == true && !(sourceKind == Arrow && hasDefault);
+			final optional = !isRest && argument.opt == true && !(sourceKind == Arrow && hasDefault);
 			names.push(identifier(argument.name));
 			parameters.push({
 				typeHint: written == null ? null : typeText(written),
 				isOptional: optional,
-				isRest: rest != null,
+				isRest: isRest,
 				hasDefault: hasDefault
 			});
 			if (hasDefault)
@@ -865,7 +972,8 @@ class MacroSyntaxImport {
 			kind: sourceKind,
 			placement: placement,
 			arguments: names,
-			signature: new HxLambdaSignature(parameters, body.ret == null ? null : typeText(body.ret))
+			signature: new HxLambdaSignature(parameters, body.ret == null ? null : typeText(body.ret)),
+			generics: generics
 		});
 		return ESourceFunction(facts, convert(body.expr, false), defaults, position(expression));
 	}
@@ -986,7 +1094,7 @@ class MacroSyntaxImport {
 			case OpNot: LogicalNot;
 			case OpNeg: Negate;
 			case OpNegBits: BitwiseNot;
-			case OpSpread: throw failure("spread arguments are not imported yet");
+			case OpSpread: throw failure("spread operator must be handled before unary conversion");
 		};
 	}
 

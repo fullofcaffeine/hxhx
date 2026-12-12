@@ -61,8 +61,18 @@ class M14TypeQuotationSyntaxTest {
 			expect(name, body(source, name), expected.get(name));
 		Sys.println("TYPE_QUOTATION_AUTHORED:PASS");
 
-		// Upstream writes exact source ranges into a structure type; hxhx records no end offsets yet.
-		expectFailure("structure type", "{a:Int}", "macro syntax export: a structure type");
+		// Structure types and structure extensions reify to `TAnonymous` / `TExtend` construction syntax.
+		final quotePos:Position = {file: root + "/Main.hx", min: 0, max: 0};
+		final printer = new haxe.macro.Printer();
+		expect("structure type", printer.printExpr(MacroTypeQuotation.expression("{a:Int}", quotePos)),
+			'(TAnonymous([{ name : "a", kind : FVar(TPath({ pack : [], name : "Int", params : [] }), null), pos : { file : "' + root +
+			'/Main.hx", min : 0, max : 0 } }]) : haxe.macro.Expr.ComplexType)');
+		expect("structure extension", printer.printExpr(MacroTypeQuotation.expression("{> Foo, > Bar, baz: Int, qux: Int}", quotePos)),
+			'(TExtend([{ pack : [], name : "Foo", params : [] }, { pack : [], name : "Bar", params : [] }], [{ name : "baz", kind : FVar(TPath({ pack : [], name : "Int", params : [] }), null), pos : { file : "'
+			+ root
+			+ '/Main.hx", min : 0, max : 0 } }, { name : "qux", kind : FVar(TPath({ pack : [], name : "Int", params : [] }), null), pos : { file : "'
+			+ root
+			+ '/Main.hx", min : 0, max : 0 } }]) : haxe.macro.Expr.ComplexType)');
 		// The shared type grammar reads no expression type parameters.
 		expectFailure("expression type parameter", "Foo<1>", "macro syntax export: quoted type `Foo<1>` could not be read");
 		Sys.println("TYPE_QUOTATION_UNSUPPORTED:PASS");

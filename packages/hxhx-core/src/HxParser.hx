@@ -2945,7 +2945,8 @@ class HxParser {
 					kind: facts.getKind(),
 					placement: Declaration,
 					arguments: facts.getArguments(),
-					signature: facts.getSignature()
+					signature: facts.getSignature(),
+					generics: facts.getGenerics()
 				}), body, defaults, position);
 			case _: result;
 		};
