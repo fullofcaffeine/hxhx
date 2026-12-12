@@ -176,12 +176,30 @@ class MacroBuildFieldsExport {
 		final meta = parseMetadataEntries(rawMeta, pos);
 		final args = new Array<FunctionArg>();
 		for (argument in HxFunctionDecl.getArgs(fn)) {
+			final isRest = HxFunctionArg.getIsRest(argument);
 			final parsedType = typeOrNull(HxFunctionArg.getTypeHint(argument), exporter, pos);
-			final argType:Null<ComplexType> = HxFunctionArg.getIsRest(argument) && parsedType != null ? TPath({
-				pack: ["haxe"],
-				name: "Rest",
-				params: [TPType(parsedType)]
-			}) : parsedType;
+			// `HxFunctionSyntaxParser.methodArgument` already stores `...r:T` with `typeHint =
+			// "haxe.Rest<T>"` and `isOptional = true`. Avoid double-wrapping `haxe.Rest<...>` and
+			// export `opt = false` to match upstream Haxe 4.3.7 (`FunctionArg.opt` for `...r:T`).
+			final argType:Null<ComplexType> = if (isRest) {
+				if (parsedType == null) {
+					TPath({
+						pack: ["haxe"],
+						name: "Rest",
+						params: [TPType(TPath({pack: [], name: "Dynamic", params: []}))]
+					});
+				} else if (isHaxeRestType(parsedType)) {
+					parsedType;
+				} else {
+					TPath({
+						pack: ["haxe"],
+						name: "Rest",
+						params: [TPType(parsedType)]
+					});
+				}
+			} else {
+				parsedType;
+			};
 			final argValue:Null<Expr> = switch HxFunctionArg.getDefaultValue(argument) {
 				case NoDefault: null;
 				case Default(defaultExpr): exportExpr(exporter, defaultExpr, pos);
@@ -189,7 +207,7 @@ class MacroBuildFieldsExport {
 			final argMeta = parseMetadataEntries(HxFunctionArg.getMetadata(argument), pos);
 			args.push({
 				name: HxFunctionArg.getName(argument),
-				opt: HxFunctionArg.getIsOptional(argument),
+				opt: isRest ? false : HxFunctionArg.getIsOptional(argument),
 				type: argType,
 				value: argValue,
 				meta: argMeta
@@ -210,6 +228,26 @@ class MacroBuildFieldsExport {
 			}),
 			pos: pos,
 			meta: meta
+		};
+	}
+
+	static function isHaxeRestType(type:ComplexType):Bool {
+		return switch type {
+			case TPath(path) if (path != null && path.sub == null && path.name == "Rest"):
+				final pack = path.pack;
+				final params = path.params;
+				pack != null
+				&& pack.length == 1
+				&& pack[0] == "haxe"
+				&& params != null
+				&& params.length == 1
+				&& params[0] != null
+				&& switch params[0] {
+					case TPType(_): true;
+					case TPExpr(_): false;
+				};
+			case _:
+				false;
 		};
 	}
 

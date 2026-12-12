@@ -427,7 +427,8 @@ class MacroDefinitionImport {
 			final isOptional = argument.opt == true || isRest;
 			final typeHint = if (isRest) {
 				final writtenRest:ComplexType = rest;
-				"haxe.Rest<" + typeTextOf(writtenRest) + ">";
+				final elementHint = MacroTypeSyntaxImport.isMonoPlaceholder(writtenRest) ? "Dynamic" : typeTextOf(writtenRest);
+				"haxe.Rest<" + elementHint + ">";
 			} else {
 				argument.type == null ? "" : typeTextOf(argument.type);
 			};
@@ -971,7 +972,8 @@ class MacroDefinitionImport {
 					final isRest = rest != null && argument.opt != true;
 					final argType = if (isRest) {
 						final writtenRest:ComplexType = rest;
-						typeSyntaxOf(writtenRest, fieldLabel);
+						MacroTypeSyntaxImport.isMonoPlaceholder(writtenRest) ? typeSyntaxOf(TPath({pack: [], name: "Dynamic", params: []}),
+							fieldLabel) : typeSyntaxOf(writtenRest, fieldLabel);
 					} else {
 						typeSyntaxOf(argument.type, fieldLabel);
 					};

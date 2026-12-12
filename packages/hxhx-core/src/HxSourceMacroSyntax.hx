@@ -63,18 +63,32 @@ function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<
 			for (index in 0...names.length) {
 				final parameter = parameters[index];
 				final type = parameter.typeHint == null ? null : parseType(parameter.typeHint);
-				final argumentType = parameter.isRest && type != null ? TPath({
-					pack: ["haxe"],
-					name: "Rest",
-					params: [TPType(type)]
-				}) : type;
+				final argumentType = if (parameter.isRest) {
+					// `HxParser.parseSourceFunctionParameters` stores the written element type
+					// (never pre-wrapped in `haxe.Rest<...>`), so always wrap once here.
+					// Unannotated `...r` uses upstream's `ct_mono` placeholder (`$._hx_mono`)
+					// inside `haxe.Rest<...>` so round-trip restores `isRest = true, typeHint = null`.
+					final elementType:ComplexType = type != null ? type : TPath({
+						pack: ["$"],
+						name: "_hx_mono",
+						params: []
+					});
+					TPath({
+						pack: ["haxe"],
+						name: "Rest",
+						params: [TPType(elementType)]
+					});
+				} else {
+					type;
+				};
 				final value = defaultCursor < defaultIndexes.length
 					&& defaultIndexes[defaultCursor] == index ? convert(defaults[defaultCursor++]) : null;
 				arguments.push({
 					name: names[index],
 					type: argumentType,
-					// Upstream marks defaulted arrows optional, but preserves the written flag on full functions.
-					opt: parameter.isOptional || (facts.getKind() == Arrow && parameter.hasDefault),
+					// Upstream marks defaulted arrows optional, keeps `opt = false` on rest parameters,
+					// and preserves the written `?` flag on ordinary functions.
+					opt: parameter.isRest ? false : (parameter.isOptional || (facts.getKind() == Arrow && parameter.hasDefault)),
 					value: value,
 					meta: null
 				});

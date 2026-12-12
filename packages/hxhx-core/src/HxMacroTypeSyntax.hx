@@ -26,7 +26,7 @@ function convert(type:HxTypeSyntax, position:Position, parseMetadata:Null<Array<
 			final converted:Array<Field> = [
 				for (field in fields) {
 					final annotations = metadata(field.metadata, parseMetadata);
-					if (field.isOptional) annotations.push({name: ":optional", params: [], pos: position});
+					if (field.isOptional && !hasOptionalMetadata(annotations)) annotations.push({name: ":optional", params: [], pos: position});
 					final access:Array<Access> = field.isVisibilityExplicit ? [field.visibility == Private ? APrivate : APublic] : [];
 					final kind:FieldType = switch field.kind {
 						case Variable(type, isFinal, get, set): {
@@ -107,6 +107,13 @@ private function metadata(values:Array<String>, parseMetadata:Null<Array<String>
 	if (parseMetadata == null)
 		throw "written type metadata requires a macro metadata adapter";
 	return parseMetadata(values);
+}
+
+private function hasOptionalMetadata(entries:Metadata):Bool {
+	for (entry in entries)
+		if (entry != null && entry.name == ":optional")
+			return true;
+	return false;
 }
 
 private function restType(argument:HxTypeSyntaxArgument, position:Position, parseMetadata:Null<Array<String>->Metadata>):ComplexType {

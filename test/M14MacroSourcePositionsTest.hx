@@ -26,7 +26,7 @@ import hxhx.ExprMacroExpander;
 	- container/child range preservation through `SourceFunctionBodyRewriter` and
 	  `ExprMacroExpander.rewriteResolvedModules` (C2);
 	- explicit export failures naming each of the 7 D9 constructors when range is null/unknown,
-	  plus D7 single-quoted interpolation export failure in ordinary mode vs authored range;
+	  plus single-quoted interpolation source range propagation in ordinary mode vs authored mode;
 	- `ParsedModuleIntegrity` sensitivity to D9 range changes vs `TypedBodyFingerprint`
 	  invariance (C5, D5) and parser schema `v13`;
 	- `Macros.tally(["alpha", "beta"])` reification fixture argument export and anchor setup.
@@ -161,14 +161,24 @@ class M14MacroSourcePositionsTest {
 		checkPos(aExp0.pos, "A.hx", 59, 63, "A.hx base");
 		equal(table("A.hx").describe(new HxSourceRange(aExp0.pos.file, aExp0.pos.min, aExp0.pos.max)), "A.hx:3: characters 23-27", "A.hx base describe");
 
-		// D7: ordinary-mode single-quoted interpolation lowers to synthetic concatenation without range and fails export.
-		requireExportFailure("A.hx ordinary interpolation root", ["EBinop", "no recorded source position"], () -> {
-			new MacroSyntaxExport(new MacroSyntaxPositions("A.hx")).argument(aArgs[1], 0);
-		});
+		// Ordinary-mode single-quoted interpolation lowers to concatenation nodes carrying the
+		// enclosing literal's exact source range so build-macro export succeeds without 0-based
+		// slice leaks; authored mode keeps the raw single-quoted string with the same range.
+		final aOrdinaryInterp = new MacroSyntaxExport(new MacroSyntaxPositions("A.hx")).argument(aArgs[1], 0);
+		checkPos(aOrdinaryInterp.pos, "A.hx", 74, 91, "A.hx ordinary interpolation root");
+		equal(table("A.hx").describe(new HxSourceRange(aOrdinaryInterp.pos.file, aOrdinaryInterp.pos.min, aOrdinaryInterp.pos.max)),
+			"A.hx:4: characters 9-26", "A.hx ordinary interpolation describe");
+		haxe.macro.ExprTools.iter(aOrdinaryInterp, child -> checkCovers(aOrdinaryInterp.pos, child.pos, "A.hx ordinary interpolation covers child"));
 		final interpInArray = HxParser.parseExprText("['aé${base}z$base']", "A.hx");
-		requireExportFailure("A.hx ordinary interpolation nested", ["EBinop", "no recorded source position"], () -> {
-			new MacroSyntaxExport(new MacroSyntaxPositions("A.hx")).argument(interpInArray, 0);
-		});
+		final aNestedInterp = new MacroSyntaxExport(new MacroSyntaxPositions("A.hx")).argument(interpInArray, 0);
+		switch aNestedInterp.expr {
+			case EArrayDecl([elem]):
+				checkPos(aNestedInterp.pos, "A.hx", 0, 19, "A.hx nested interpolation array");
+				checkPos(elem.pos, "A.hx", 1, 18, "A.hx nested interpolation element");
+				checkCovers(aNestedInterp.pos, elem.pos, "A.hx array covers interpolated element");
+			case other:
+				throw "A.hx: expected 1-element EArrayDecl for nested interpolation, got " + Std.string(other);
+		}
 		// Authored mode keeps the raw single-quoted string with its exact written range.
 		final aAuthoredArgs = callArguments(ParserStage.parseAuthored(aSource, "A.hx").getDecl(), "M", "p");
 		final aAuthoredInterp = new MacroSyntaxExport(new MacroSyntaxPositions("A.hx")).argument(aAuthoredArgs[1], 0);

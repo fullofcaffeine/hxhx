@@ -2182,6 +2182,14 @@ class TyperStage {
 		return c >= "A".code && c <= "Z".code;
 	}
 
+	static function isMacroPositionType(type:Null<TyType>):Bool {
+		if (type == null || type.hasUnknownComponent())
+			return false;
+		final revealed = TyAliasExpansion.revealNonNullable(type);
+		final identity = revealed.getNominalIdentity();
+		return identity != null && identity.getCanonicalName() == "haxe.macro.Expr.Position" && revealed.getTypeArguments().length == 0;
+	}
+
 	static function helperCompileTimeProbeName(callee:HxExpr):Null<String> {
 		final path = dottedFieldPath(callee);
 		for (name in ["typeError", "typeErrorText", "getErrorMessage"])
@@ -5203,6 +5211,15 @@ class TyperStage {
 							case EString(suffix): throw new TyperError(ctx.getFilePath(), pos, suffix + " is not a valid integer suffix");
 							case _: throw new TyperError(ctx.getFilePath(), pos, "integer literal suffix is not a string");
 						};
+					case EIdent(name) if (name == "__hxhx_float_literal" && args.length == 2):
+						// The parser's suffixed float literal (`7.0f64`). Haxe 4.3.7 accepts `f64`
+						// as Float and rejects any other float suffix (typer.ml:1890-1893).
+						return switch args[1] {
+							case EString(suffix):
+								if (suffix == "f64") TyType.fromHintText("Float") else throw new TyperError(ctx.getFilePath(), pos,
+									suffix + " is not a valid float suffix");
+							case _: throw new TyperError(ctx.getFilePath(), pos, "float literal suffix is not a string");
+						};
 					case EIdent("__hxhx_optional_lambda") | EIdent("__hxhx_rest_lambda") if (args.length == 2):
 						// These parser wrappers describe argument omission; they return the same callable.
 						final callable = inferExprType(args[0], scope, ctx, pos);
@@ -6029,10 +6046,22 @@ class TyperStage {
 				final u = inferred == null ? TyConditionalResult.join(t1, t2, expectedResult, ctx.getIndex()) : inferred;
 				u == null ? TyType.fromHintText("Dynamic") : u;
 			case EAnon(names, values):
-				TypedAnonymousLiteral.infer({
+				// Upstream Haxe 4.3.7 defines `haxe.macro.Expr.Position` as
+				// `typedef Position = {file:String, min:Int, max:Int}` outside `#if macro`, while
+				// hxhx compiles `haxe.macro.Expr` under macro defines (`@:coreType abstract Position`).
+				// When non-macro code constructs a position record against expected `Position`
+				// (including build-macro round-tripped `macro : { ... }` / `macro ...` quotations),
+				// validate `{file:String, min:Int, max:Int}` strictly and keep `Position`.
+				final targetPositionExpected = !ctx.isMacroModule() && isMacroPositionType(expectedResult);
+				final literalExpected = targetPositionExpected ? TyType.anonymous(["file", "min", "max"], [
+					TyType.fromHintText("String"),
+					TyType.fromHintText("Int"),
+					TyType.fromHintText("Int")
+				]) : expectedResult;
+				final inferredLiteral = TypedAnonymousLiteral.infer({
 					names: names,
 					values: values,
-					expected: expectedResult,
+					expected: literalExpected,
 					typeExpression: (value, expected) -> inferExprType(value, scope, ctx, pos, expected),
 					// Assignment has a direction: overload ranking alone permits
 					// numeric narrowing that a written field type must reject.
@@ -6045,6 +6074,7 @@ class TyperStage {
 					filePath: ctx.getFilePath(),
 					position: pos
 				});
+				targetPositionExpected ? expectedResult : inferredLiteral;
 			case EArrayComprehension(name, iterable, guardExpr, yieldExpr):
 				// Bring-up: type the iterable and bind the loop variable for the yield expression.
 				final itTy = inferExprType(iterable, scope, ctx, pos);

@@ -113,21 +113,35 @@ class MacroSyntaxExport {
 		return {expr: definition(expression, inherited), pos: inherited};
 	}
 
-	/** Expression metadata arguments as written (`Off`, `a, f(b, c)`), split at top-level commas. */
+	/** Expression metadata arguments as written (`Off`, `a, f(b, c)`), split at top-level commas outside string literals. */
 	static function metadataArguments(text:String):Array<HxExpr> {
 		final parts = new Array<String>();
 		var depth = 0;
+		var quote = 0;
+		var escaped = false;
 		var start = 0;
 		for (index in 0...text.length) {
-			switch text.charAt(index) {
-				case "(" | "[" | "{":
-					depth++;
-				case ")" | "]" | "}":
+			final code = StringTools.fastCodeAt(text, index);
+			if (quote != 0) {
+				if (escaped) {
+					escaped = false;
+				} else if (code == "\\".code) {
+					escaped = true;
+				} else if (code == quote) {
+					quote = 0;
+				}
+				continue;
+			}
+			if (code == "\"".code || code == "'".code) {
+				quote = code;
+			} else if (code == "(".code || code == "[".code || code == "{".code) {
+				depth++;
+			} else if (code == ")".code || code == "]".code || code == "}".code) {
+				if (depth > 0)
 					depth--;
-				case "," if (depth == 0):
-					parts.push(text.substring(start, index));
-					start = index + 1;
-				case _:
+			} else if (code == ",".code && depth == 0) {
+				parts.push(text.substring(start, index));
+				start = index + 1;
 			}
 		}
 		parts.push(text.substr(start));
@@ -205,6 +219,13 @@ class MacroSyntaxExport {
 			case ECall(EIdent("__hxhx_for_expression"), [iterator, body]):
 				// `for (1) "foo"`: upstream keeps any head expression (grammar.mly, the `for` case of `expr`).
 				EFor(child(iterator, position), child(body, position));
+			case ECall(EIdent(marker, calleeRange), arguments) if (isTraceLineMarker(marker)):
+				// Arrow-function body `x -> trace(x)` records its source line as `__hxhx_trace_at_<line>`
+				// (`HxParser.markTraceExpressionLine`). Macros must see the public `trace(...)` call.
+				final calleePosition = !ignoreOwnPositions
+					&& calleeRange != null
+					&& !calleeRange.isUnknown() ? positions.exportRange(calleeRange) : position;
+				ECall({expr: EConst(CIdent("trace")), pos: calleePosition}, [for (argument in arguments) child(argument, position)]);
 			case ECall(EIdent(marker), _) if (StringTools.startsWith(marker, "__hxhx_")):
 				throw failure("the parser marker `" + marker + "` has no public macro form");
 			case ECall(callee, arguments):
@@ -596,6 +617,19 @@ class MacroSyntaxExport {
 			case _: null;
 		};
 		return MacroSyntaxPositions.isKnown(position) ? position : null;
+	}
+
+	static inline final TRACE_LINE_MARKER_PREFIX = "__hxhx_trace_at_";
+
+	/** True only for `HxParser.markTraceExpressionLine` markers (`__hxhx_trace_at_<positiveLine>`). */
+	static function isTraceLineMarker(marker:String):Bool {
+		if (!StringTools.startsWith(marker, TRACE_LINE_MARKER_PREFIX))
+			return false;
+		final digits = marker.substr(TRACE_LINE_MARKER_PREFIX.length);
+		if (!HxIntegerLiteral.isDecimalDigits(digits))
+			return false;
+		final line = Std.parseInt(digits);
+		return line != null && line > 0;
 	}
 
 	static function failure(message:String):String
