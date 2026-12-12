@@ -845,7 +845,7 @@ class TyperStage {
 		}
 		final candidates = isStatic ? owner.staticMethodCandidates(name) : owner.instanceMethodCandidates(name);
 		if (candidates.length == 1)
-			return functionReferenceType(TyNominalApplication.signature(ctx.getIndex(), owner, receiver, candidates[0]));
+			return refinedMethodReferenceType(owner, receiver, candidates[0], ctx);
 		final method = isStatic ? owner.staticMethod(name) : owner.instanceMethod(name);
 		if (isStatic && owner.staticMethodCandidates(name).length == 1) {
 			final declaration = owner.declarationForSignature(method);
@@ -991,6 +991,7 @@ class TyperStage {
 			final typeResolver:TypedExprTypeResolver = {
 				tracesDisabled: context.hasDefine("no-traces"),
 				enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
+				functionBind: (expression, position, environment) -> functionBindRewrite(expression, environment, context, position),
 				// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
 				abstractFieldReader: (object, field, position,
 					environment) -> abstractFieldReader(inferExprType(object, environment.copyForInference(), context, position), field, context),
@@ -3999,14 +4000,31 @@ class TyperStage {
 		return TyCallableSignature.fromDeclaration(declaration, ctx.getIndex().getMethodBodyResults().signature(declaration)).getFunctionType();
 	}
 
+	/**
+		Build a function reference type for an unambiguous declared method, refining omitted
+		parameters and return types on demand via `TyMethodBodyResults` and local class inference
+		(`ctx.refinedMethodReturnType`) while keeping active self-recursive methods safe.
+	**/
+	static function refinedMethodReferenceType(owner:TyNominalInfo, receiver:Null<TyType>, member:TyFunSig, ctx:TyperContext):TyType {
+		final applied = TyNominalApplication.signature(ctx.getIndex(), owner, receiver, member);
+		final declaration = owner.declarationForSignature(member);
+		if (declaration == null || !applied.getReturnType().isUnknown())
+			return functionReferenceType(applied);
+		final refinedReturn = ctx.refinedMethodReturnType(declaration, applied.getReturnType());
+		if (refinedReturn.isUnknown())
+			return functionReferenceType(applied);
+		final appliedReturn = TyNominalApplication.applyType(ctx.getIndex(), owner, receiver, refinedReturn);
+		return functionReferenceType(new TyFunSig(applied.getName(), applied.getIsStatic(), applied.getArgNames(), applied.getArgs(),
+			applied.getArgOptional(), applied.getArgRest(), appliedReturn, applied.getPos()));
+	}
+
 	/** Bare method values use the lexical instance and its first declaring ancestor. */
 	static function currentInstanceMethodReferenceType(name:String, scope:TyFunctionEnv, ctx:TyperContext):Null<TyType> {
 		final owner = scope.isStaticContext() ? null : ctx.instanceMethodOwner(name);
 		if (owner == null)
 			return null;
 		final candidates = owner.instanceMethodCandidates(name);
-		return candidates.length == 1 ? functionReferenceType(TyNominalApplication.signature(ctx.getIndex(), owner, currentThisType(ctx),
-			candidates[0])) : null;
+		return candidates.length == 1 ? refinedMethodReferenceType(owner, currentThisType(ctx), candidates[0], ctx) : null;
 	}
 
 	/**
@@ -4660,6 +4678,196 @@ class TyperStage {
 		}
 	}
 
+	/**
+		The locals and closure that `callee.bind(...)` stands for when `callee` is a function value
+		(`TyFunctionBind`), or null for an ordinary call or declined bind.
+
+		Rewrites are recorded per exact call occurrence on `TyFunctionInference` before sealing;
+		during sealed typed-body replay, only already-recorded rewrites are returned so replay never
+		re-infers or allocates fresh syntax nodes. Field-name matching stays in the case body to
+		preserve OCaml self-compile payload bindings (`haxe_ocaml-yuymr`).
+	**/
+	static function functionBindRewrite(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Null<HxExpr> {
+		switch expr {
+			case ECall(EField(callee, field), arguments):
+				if (field != "bind")
+					return null;
+				final inference = scope.getInference();
+				final existing = inference.findLoweredBind(expr);
+				if (existing != null)
+					return existing;
+				if (inference.isSealed())
+					return null;
+				if (isSuperMethodCallee(callee))
+					throw new TyperError(ctx.getFilePath(), pos, "Cannot create closure on super method");
+				final calleeType = inferExprType(callee, scope.copyForInference(), ctx, pos);
+				final revealed = calleeType == null ? null : TyAliasExpansion.revealNonNullable(calleeType);
+				if (revealed == null || !revealed.isFunction())
+					return null;
+				final classified = classifyBindCallee(callee, scope, ctx, pos);
+				final lowered = TyFunctionBind.rewrite(classified, arguments, revealed, pos, inference.nextBindOrdinal(),
+					(argument, parameter) -> checkBindArgument(argument, parameter, scope, ctx, pos), () -> {
+						throw new TyperError(ctx.getFilePath(), pos, "Too many callback arguments");
+					});
+				return lowered == null ? null : inference.recordLoweredBind(expr, lowered);
+			case _:
+				return null;
+		}
+	}
+
+	/**
+		Classify a `.bind(...)` callee so immutable direct callables avoid method-value closures,
+		explicit instance receivers evaluate once before bound arguments, and `dynamic` methods or
+		arbitrary function values bind their callee expression into a local.
+
+		Function literals (`ELambda`/`ESourceFunction`) stay in `ValueCallee` so the closure is
+		allocated once at bind time and open bind parameters receive constraints through the
+		function-value call path rather than the immediately-invoked lambda shortcut.
+	**/
+	static function classifyBindCallee(callee:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):TyFunctionBind.TyFunctionBindCallee {
+		var unwrapped = callee;
+		while (true)
+			switch unwrapped {
+				case EParenthesized(inner, _):
+					unwrapped = inner;
+				case _:
+					break;
+			}
+		final staticMethod = resolveStaticMethodValue(unwrapped, scope, ctx);
+		if (staticMethod != null && !staticMethod.getIsDynamic())
+			return TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped);
+		final instanceMethod = resolveInstanceMethodValue(unwrapped, scope, ctx, pos);
+		if (instanceMethod != null && !isDynamicMethodInHierarchy(instanceMethod, ctx)) {
+			return switch unwrapped {
+				case EIdent(_) | EEnumValue(_):
+					TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped);
+				case EField(receiver, field):
+					isDirectReceiver(receiver) ? TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped) : TyFunctionBind.TyFunctionBindCallee.InstanceReceiver(receiver,
+						field);
+				case _:
+					TyFunctionBind.TyFunctionBindCallee.ValueCallee(callee);
+			};
+		}
+		switch unwrapped {
+			case EIdent(name):
+				final symbol = scope.resolveSymbol(name);
+				if (symbol != null && symbol.getKind() == NamedFunction)
+					return TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped);
+			case _:
+		}
+		return TyFunctionBind.TyFunctionBindCallee.ValueCallee(callee);
+	}
+
+	/**
+		Whether `declaration` or an overridden ancestor method in its class hierarchy is `dynamic`.
+		In Haxe, overriding a `dynamic` method without repeating `dynamic` keeps the slot
+		reassignable per instance, so `.bind(...)` must still bind the callee value at bind time.
+	**/
+	static function isDynamicMethodInHierarchy(declaration:TyDeclarationInfo, ctx:TyperContext):Bool {
+		if (declaration == null)
+			return false;
+		if (declaration.getIsDynamic())
+			return true;
+		if (declaration.getIsStatic() || ctx == null || ctx.getIndex() == null)
+			return false;
+		final index = ctx.getIndex();
+		final methodName = declaration.getSignature().getName();
+		final seen = new haxe.ds.StringMap<Bool>();
+		var current = index.getByFullName(declaration.getOwner().getCanonicalName());
+		while (current != null && Std.isOfType(current, TyClassInfo)) {
+			final cls:TyClassInfo = cast current;
+			final fullName = cls.getFullName();
+			if (seen.exists(fullName))
+				break;
+			seen.set(fullName, true);
+			final superType = cls.getSuperType();
+			final superIdentity = superType == null ? null : TyAliasExpansion.revealNonNullable(superType).getNominalIdentity();
+			if (superIdentity == null)
+				break;
+			final parent = index.getByFullName(superIdentity.getCanonicalName());
+			if (parent == null)
+				break;
+			for (candidate in parent.instanceMethodCandidates(methodName)) {
+				final parentDecl = parent.declarationForSignature(candidate);
+				if (parentDecl != null && parentDecl.getIsDynamic())
+					return true;
+			}
+			current = parent;
+		}
+		return false;
+	}
+
+	/** Whether `callee` is `super.method`, which Haxe 4.3.7 rejects as a closure/bind target. */
+	static function isSuperMethodCallee(callee:HxExpr):Bool {
+		var current = callee;
+		while (true)
+			switch current {
+				case EParenthesized(inner, _):
+					current = inner;
+				case EField(receiver, _):
+					var base = receiver;
+					while (true)
+						switch base {
+							case EParenthesized(inner, _):
+								base = inner;
+							case ESuper:
+								return true;
+							case _:
+								return false;
+						}
+				case _:
+					return false;
+			}
+	}
+
+	/** Receivers (`this` and `super`) that cannot be bound into a synthetic temporary local. */
+	static function isDirectReceiver(expression:HxExpr):Bool {
+		var current = expression;
+		while (true)
+			switch current {
+				case EParenthesized(inner, _):
+					current = inner;
+				case EThis | ESuper:
+					return true;
+				case _:
+					return false;
+			}
+	}
+
+	/**
+		Inspect one bound argument before lowering `f.bind(...)`:
+		- Returns `true` when the argument reaches `parameter.type` only through an abstract
+		  `@:from`/`@:to` conversion method so `TyFunctionBind` declines and keeps the older path
+		  (`issues/Issue5783`).
+		- Throws `TyperError("<actual> should be <expected>")` when the argument is provably
+		  incompatible with `parameter.type`, matching upstream's bind-site diagnostic even when
+		  `DirectCallee`/`InstanceReceiver` lowers the inner call to a direct method invocation.
+	**/
+	static function checkBindArgument(argument:HxExpr, parameter:TyFunctionParameter, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Bool {
+		switch argument {
+			case ESourceFunction(_, _, _, _) | ELambda(_, _, _):
+				return false;
+			case _:
+		}
+		final target = parameter.type.unwrapNull();
+		if (target.hasUnknownComponent() || target.hasTypeParameter() || target.isDynamic())
+			return false;
+		final actual = inferExprType(argument, scope.copyForInference(), ctx, pos);
+		if (actual == null || actual.hasUnknownComponent() || actual.isDynamic() || actual.isNullLiteral())
+			return false;
+		final compatibility = TyAssignmentCompatibility.classify(parameter.type, actual, Unchecked);
+		if (compatibility == Compatible)
+			return false;
+		if (TyAbstractMethodConversion.select(ctx.getIndex(), target, actual.unwrapNull()) != null)
+			return true;
+		if (compatibility == Incompatible
+			&& !scope.isUntypedContext()
+			&& !TyFieldAssignment.explicitlyUntyped(argument)
+			&& overloadArgScore(parameter.type, actual, [], ctx.getIndex()) < 0)
+			throw new TyperError(ctx.getFilePath(), pos, actual.getCanonicalDisplay() + " should be " + parameter.type.getCanonicalDisplay());
+		return false;
+	}
+
 	static function inferExprValueType(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos, expectedResult:Null<TyType>,
 			?capture:TyMethodCallCapture):TyType {
 		switch HxLiteralCharacterCode.resolve(expr) {
@@ -4945,6 +5153,9 @@ class TyperStage {
 				final matchSwitch = enumMatchSwitch(expr, scope, ctx, pos);
 				if (matchSwitch != null)
 					return inferExprType(matchSwitch, scope, ctx, pos, TyType.fromHintText("Bool"));
+				final bound = functionBindRewrite(expr, scope, ctx, pos);
+				if (bound != null)
+					return inferExprType(bound, scope, ctx, pos, expectedResult);
 				if (TyTraceCall.isDisabled(expr, ctx.hasDefine("no-traces")))
 					return TyType.fromHintText("Void");
 				if (TyTraceCall.isLanguageCall(expr)) {

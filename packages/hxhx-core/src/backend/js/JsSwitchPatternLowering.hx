@@ -99,11 +99,15 @@ class JsSwitchPatternLowering {
 		return switch selected.getKind() {
 			case Constant(field):
 				if (args.length != 0)
-					throw "enum-abstract constant cannot have payload patterns";
-				final value = field.getConstant().project();
-				if (value == null)
-					throw "named constant pattern requires a resolved value";
-				{cond: scrutineeVar + " === " + JsExprEmitter.emit(value, scope), bindings: []};
+					throw "constant pattern cannot have payload patterns";
+				switch field.getConstant().getKind() {
+					case NullValue: {cond: scrutineeVar + " == null", bindings: []};
+					case BoolValue(value): {cond: scrutineeVar + " === " + (value ? "true" : "false"), bindings: []};
+					case IntValue(value): {cond: scrutineeVar + " === " + Std.string(value), bindings: []};
+					case FloatValue(text): {cond: scrutineeVar + " === " + text, bindings: []};
+					case StringValue(value): {cond: scrutineeVar + " === " + JsNameMangler.quoteString(value), bindings: []};
+					case _: throw "named constant pattern requires a resolved value";
+				}
 			case Constructor(identity, name, index, arity):
 				final member = constructor(pattern, scope);
 				if (member.parameters == null) {

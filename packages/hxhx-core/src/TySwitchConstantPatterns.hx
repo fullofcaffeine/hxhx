@@ -55,9 +55,79 @@ private function visit(pattern:HxSwitchPattern, expected:Null<TyType>, ctx:Typer
 		case PEnumExtract(name, children, suffix):
 			final arguments = expected == null ? null : TyEnumPatternArguments.resolve(expected, name, children.length, ctx, pos,
 				TyEnumPatternArguments.hasWildcardSuffix(children, suffix));
+			TyNamedPatternResolver.resolveSingle(expected, pattern, ctx, pos);
 			for (index in 0...children.length)
 				visit(children[index], arguments == null || index >= arguments.length ? null : arguments[index], ctx, pos);
-		case PExtractor(_, _) | PUnsupportedPattern(_) | PNull | PWildcard | PBind(_) | PEnumValue(_):
+		case PEnumValue(_):
+			final selected = TyNamedPatternResolver.resolveSingle(expected, pattern, ctx, pos);
+			if (selected != null)
+				switch selected.getKind() {
+					case Constant(field):
+						checkNamedConstant(expected, field, ctx, pos);
+					case Constructor(_, _, _, _):
+				}
+		case PExtractor(_, _) | PUnsupportedPattern(_) | PNull | PWildcard | PBind(_):
+	}
+}
+
+/**
+	Type compatibility for named switch constants without invoking `@:to` / `@:from`
+	conversion methods. Upstream Haxe 4.3.7 permits exact matches, nullable unwrapping,
+	class/structural subtyping, and representation-preserving abstract header `to`/`from`
+	conversions (such as `enum abstract Code(Int) to Int` matching an `Int` scrutinee),
+	but rejects user-defined `@:to` / `@:from` method calls in switch case patterns.
+**/
+private function acceptsWithoutMethodConversion(index:TyperIndex, expected:TyType, actual:TyType):Bool {
+	final revealedExpected = TyAliasExpansion.reveal(expected);
+	final revealedActual = TyAliasExpansion.reveal(actual);
+	final basic = TyAssignmentCompatibility.classify(revealedExpected, revealedActual, Unchecked);
+	if (basic != Unknown)
+		return basic == Compatible;
+	if (revealedExpected.isNullable() || revealedActual.isNullable())
+		return acceptsWithoutMethodConversion(index, revealedExpected.unwrapNull(), revealedActual.unwrapNull());
+	final conversion = TyImplicitConversionPlan.select(index, revealedExpected, revealedActual);
+	if (conversion != null && conversion.isRepresentationPreservingAbstractConversion())
+		return true;
+	final proof = new TyInferenceSolver("switch-constant");
+	return TyStructuralConstraint.constrain(index, proof, TyInferenceSolver.fromType(revealedActual), revealedExpected);
+}
+
+/** Validate a resolved named constant (`static inline` or `enum abstract` value) against `expected`. */
+private function checkNamedConstant(expected:Null<TyType>, field:TyFieldInfo, ctx:TyperContext, pos:HxPos):Void {
+	final fieldConstant = field.getConstant();
+	if (fieldConstant.isEnumValue()) {
+		if (expected == null || !known(expected))
+			return;
+		final targetIdentity = TyAliasExpansion.revealNonNullable(expected).getNominalIdentity();
+		if (targetIdentity != null && targetIdentity.equals(field.getOwner()))
+			return;
+		final actual = field.getType();
+		if (!acceptsWithoutMethodConversion(ctx.getIndex(), expected, actual))
+			throw new TyperError(ctx.getFilePath(), pos, display(actual, ctx.getIndex()) + " should be " + display(expected, ctx.getIndex()));
+		return;
+	}
+	final constantType = fieldConstant.constantType();
+	switch (fieldConstant.getKind()) {
+		case IntValue(value):
+			if (expected == null
+				|| !known(expected)
+				|| !TyValueCompatibility.accepts(ctx.getIndex(), expected, TyType.fromHintText("Float"), EFloat(value)))
+				constant(expected, constantType, EInt(value), ctx, pos);
+		case FloatValue(text):
+			constant(expected, constantType, EFloat(HxFloatPatternText.value(text)), ctx, pos);
+		case StringValue(value):
+			constant(expected, constantType, EString(value), ctx, pos);
+		case BoolValue(value):
+			constant(expected, constantType, EBool(value), ctx, pos);
+		case NullValue:
+			final declared = field.getType();
+			if (expected != null
+				&& known(expected)
+				&& declared != null
+				&& known(declared)
+				&& !acceptsWithoutMethodConversion(ctx.getIndex(), expected, declared))
+				throw new TyperError(ctx.getFilePath(), pos, display(declared, ctx.getIndex()) + " should be " + display(expected, ctx.getIndex()));
+		case Ordinary | Unresolved(_):
 	}
 }
 

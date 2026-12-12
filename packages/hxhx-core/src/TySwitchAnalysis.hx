@@ -51,7 +51,7 @@ class TySwitchAnalysis {
 						unsupported = "pattern does not belong to the scrutinee enum abstract";
 					else
 						switch (field.getConstant().getKind()) {
-							case IntValue(_) | StringValue(_) | BoolValue(_) | NullValue:
+							case IntValue(_) | FloatValue(_) | StringValue(_) | BoolValue(_) | NullValue:
 								hasMemberPattern = true;
 								if (contributes) covered.set(field.getConstant().getCanonicalIdentity(), true);
 							case Unresolved(reason): unsupported = reason;
@@ -99,7 +99,7 @@ class TySwitchAnalysis {
 					return Indeterminate(reason);
 				case Ordinary:
 					return Indeterminate("enum domain contains an ordinary field");
-				case IntValue(_) | StringValue(_) | BoolValue(_):
+				case IntValue(_) | FloatValue(_) | StringValue(_) | BoolValue(_):
 			}
 			final key = constant.getCanonicalIdentity();
 			if (!seen.exists(key) && !covered.exists(key))
