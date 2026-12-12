@@ -347,7 +347,11 @@ private function typeExposesMember(type:Null<TyType>, name:String, index:TyperIn
 	var cursor:Null<TyNominalInfo> = index.getByFullName(fullName);
 	while (cursor != null) {
 		final cursorName = cursor.getFullName();
-		if (cursor.fieldInfo(name) != null || cursor.propertyInfo(name) != null || cursor.instanceMethodCandidates(name).length > 0)
+		final field = cursor.fieldInfo(name);
+		final prop = cursor.propertyInfo(name);
+		if ((field != null && !field.getIsStatic())
+			|| (prop != null && !prop.getIsStatic())
+			|| cursor.instanceMethodCandidates(name).length > 0)
 			return true;
 		final abs = Std.downcast(cursor, TyAbstractInfo);
 		if (abs != null) {
