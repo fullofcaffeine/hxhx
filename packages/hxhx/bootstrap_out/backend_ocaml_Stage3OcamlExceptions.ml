@@ -82,7 +82,7 @@ let tryStatement = fun body catches names classes enums quote -> let value = (Ba
             __assign_25
           ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_26 = "Stage3 OCaml catch requires a supported exact runtime carrier: " in let __string_part_27 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get entry "type"))) ()) in __string_part_26 ^ __string_part_27)) ["Dynamic"]);
         let converted = (!tempString : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get entry "mutable") then let __assign_32 = (("ref (" ^ HxString.toStdString converted) ^ ")" : string) in (
+          ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get entry "mutable") then let __assign_32 = (("Stdlib.ref (" ^ HxString.toStdString converted) ^ ")" : string) in (
             tempString1 := __assign_32;
             __assign_32
           ) else let __assign_33 = (converted : string) in (

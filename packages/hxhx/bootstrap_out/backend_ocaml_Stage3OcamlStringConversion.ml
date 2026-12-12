@@ -76,9 +76,10 @@ let rec nonNullText = fun expr -> let tempResult = ref (false : bool) in (
         __assign_21
       )
     )
-    | HxExpr.EBinop (_p0, _p1, _p2) -> let _g = (_p0 : string) in (
+    | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in (
       ignore _p1;
       ignore _p2;
+      ignore _p3;
       if let __string_eq_left_22 = _g in let __string_eq_right_23 = "+" in HxString.equals __string_eq_left_22 __string_eq_right_23 then let __assign_24 = true in (
         tempResult := __assign_24;
         __assign_24

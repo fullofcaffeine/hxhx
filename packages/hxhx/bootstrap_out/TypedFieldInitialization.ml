@@ -43,8 +43,9 @@ let adapt = fun index field expression filePath -> (try (
         | TyFieldConstant.Unresolved _ -> 1
         | TyFieldConstant.NullValue -> 2
         | TyFieldConstant.IntValue _ -> 3
-        | TyFieldConstant.StringValue _ -> 4
-        | TyFieldConstant.BoolValue _ -> 5) = 1 then let _g2 = (match _g with
+        | TyFieldConstant.FloatValue _ -> 4
+        | TyFieldConstant.StringValue _ -> 5
+        | TyFieldConstant.BoolValue _ -> 6) = 1 then let _g2 = (match _g with
         | TyFieldConstant.Unresolved __enum_param_5 -> __enum_param_5
         | _ -> failwith "Unexpected enum parameter" : string) in let reason = (_g2 : string) in HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (filePath : string) (Obj.magic (TypedExpr.getPosition (Obj.magic expression) ())) ("Unresolved enum-abstract constant: " ^ HxString.toStdString reason : string))) ["Dynamic"] else ignore ());
       ignore (if let __string_eq_left_6 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic expression) ())) () in let __string_eq_right_7 = TyType.getSemanticKey (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) () in HxString.equals __string_eq_left_6 __string_eq_right_7 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr expression)) else ());
@@ -54,8 +55,9 @@ let adapt = fun index field expression filePath -> (try (
           | TyFieldConstant.Unresolved _ -> 1
           | TyFieldConstant.NullValue -> 2
           | TyFieldConstant.IntValue _ -> 3
-          | TyFieldConstant.StringValue _ -> 4
-          | TyFieldConstant.BoolValue _ -> 5) = 2 then let __assign_8 = true in (
+          | TyFieldConstant.FloatValue _ -> 4
+          | TyFieldConstant.StringValue _ -> 5
+          | TyFieldConstant.BoolValue _ -> 6) = 2 then let __assign_8 = true in (
           tempLeft := __assign_8;
           __assign_8
         ) else let __assign_9 = false in (

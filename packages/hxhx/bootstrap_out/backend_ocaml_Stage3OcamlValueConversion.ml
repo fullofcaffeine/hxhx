@@ -4,73 +4,105 @@
 
 let __reflaxe_ocaml__ = ()
 
+let isNullableString = fun hx_type -> (try (
+  ignore (if hx_type == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in TyType.isNullable (Obj.magic revealed) () && (let __string_eq_left_1 = TyType.getSemanticKey (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic revealed))) () in let __string_eq_right_2 = "primitive:String" in HxString.equals __string_eq_left_1 __string_eq_right_2)
+) with
+  | HxRuntime.Hx_return __ret_3 -> (Obj.obj __ret_3 : bool) : bool)
+
+let isStringCarrier = fun hx_type -> (try (
+  ignore (if hx_type == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in (let __string_eq_left_4 = TyType.getSemanticKey (Obj.magic revealed) () in let __string_eq_right_5 = "primitive:String" in HxString.equals __string_eq_left_4 __string_eq_right_5) || isNullableString (Obj.magic revealed)
+) with
+  | HxRuntime.Hx_return __ret_6 -> (Obj.obj __ret_6 : bool) : bool)
+
 let dynamicValue = fun hx_type value context -> (try let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in (
-  ignore (if let __string_eq_left_8 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic revealed) ())) () in let __string_eq_right_9 = "primitive:Bool" in HxString.equals __string_eq_left_8 __string_eq_right_9 then (
+  ignore (if let __string_eq_left_14 = TyType.getSemanticKey (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic revealed))) () in let __string_eq_right_15 = "primitive:Bool" in HxString.equals __string_eq_left_14 __string_eq_right_15 then (
     ignore (if TyType.isNullable (Obj.magic revealed) () then HxType.hx_throw_typed_rtti (Obj.repr (HxString.toStdString context ^ " does not support a Null<Bool> value yet")) ["Dynamic"] else ());
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("HxRuntime.box_bool (" ^ HxString.toStdString value) ^ ")")))
   ) else ());
   ("Obj.repr (" ^ HxString.toStdString value) ^ ")"
 ) with
-  | HxRuntime.Hx_return __ret_10 -> (Obj.obj __ret_10 : string) : string)
+  | HxRuntime.Hx_return __ret_16 -> (Obj.obj __ret_16 : string) : string)
 
-let checkedExtraction = fun value category carrier names -> (
+let checkedExtraction = fun value category carrier names allowNull -> let allowNull = if Obj.repr allowNull == HxRuntime.hx_null then false else allowNull in (
+  ignore (if allowNull && (let __string_eq_left_17 = category in let __string_eq_right_18 = "String" in not (HxString.equals __string_eq_left_17 __string_eq_right_18)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml checkedExtraction null preservation is only defined for String") ["Dynamic"] else ());
   ignore (if names == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml Dynamic extraction requires its local-name owner") ["Dynamic"] else ());
   let local = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_callback_result" : string) : string) in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if let __string_eq_left_11 = category in let __string_eq_right_12 = "Int" in HxString.equals __string_eq_left_11 __string_eq_right_12 then let __assign_13 = ((("Obj.is_int " ^ HxString.toStdString local) ^ " && not (HxRuntime.is_null ") ^ HxString.toStdString local) ^ ")" in (
-      tempString := __assign_13;
-      __assign_13
-    ) else let __assign_14 = ((("not (Obj.is_int " ^ HxString.toStdString local) ^ ") && Obj.tag ") ^ HxString.toStdString local) ^ " = Obj.string_tag" in (
-      tempString := __assign_14;
-      __assign_14
+    ignore (if let __string_eq_left_19 = category in let __string_eq_right_20 = "Int" in HxString.equals __string_eq_left_19 __string_eq_right_20 then let __assign_21 = ((("Obj.is_int " ^ HxString.toStdString local) ^ " && not (HxRuntime.is_null ") ^ HxString.toStdString local) ^ ")" in (
+      tempString := __assign_21;
+      __assign_21
+    ) else let __assign_22 = ((("not (Obj.is_int " ^ HxString.toStdString local) ^ ") && Obj.tag ") ^ HxString.toStdString local) ^ " = Obj.string_tag" in (
+      tempString := __assign_22;
+      __assign_22
     ));
-    let check = !tempString in ((((((((((("(let " ^ HxString.toStdString local) ^ " = (") ^ HxString.toStdString value) ^ ") in if ") ^ HxString.toStdString check) ^ " then (Obj.obj ") ^ HxString.toStdString local) ^ " : ") ^ HxString.toStdString carrier) ^ ") else HxRuntime.hx_throw_typed (Obj.repr \"Invalid Dynamic value; expected ") ^ HxString.toStdString category) ^ "\") [\"String\"; \"Dynamic\"])"
+    let check = !tempString in let tempString1 = ref (HxString.hx_null_string : string) in (
+      ignore (if allowNull then let __assign_23 = ((("if HxRuntime.is_null " ^ HxString.toStdString local) ^ " then (Obj.magic HxRuntime.hx_null : ") ^ HxString.toStdString carrier) ^ ") else " in (
+        tempString1 := __assign_23;
+        __assign_23
+      ) else let __assign_24 = "" in (
+        tempString1 := __assign_24;
+        __assign_24
+      ));
+      let nullBranch = !tempString1 in ((((((((((((("(let " ^ HxString.toStdString local) ^ " = (") ^ HxString.toStdString value) ^ ") in ") ^ HxString.toStdString nullBranch) ^ "if ") ^ HxString.toStdString check) ^ " then (Obj.obj ") ^ HxString.toStdString local) ^ " : ") ^ HxString.toStdString carrier) ^ ") else HxRuntime.hx_throw_typed (Obj.repr \"Invalid Dynamic value; expected ") ^ HxString.toStdString category) ^ "\") [\"String\"; \"Dynamic\"])"
+    )
   )
 )
 
 let convert = fun actual expected value names -> (try (
-  ignore (if (let __string_eq_left_1 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_2 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_1 __string_eq_right_2) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
+  ignore (if (let __string_eq_left_7 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_8 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_7 __string_eq_right_8) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
   let nullableDestination = (Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic expected) : string) in (
     ignore (if nullableDestination != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_ocaml_Stage3OcamlNullablePrimitive.store (Obj.magic actual) (nullableDestination : string) (value : string)))) else ());
     let nullableSource = (Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic actual) : string) in (
       ignore (if nullableSource != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_ocaml_Stage3OcamlNullablePrimitive.load (nullableSource : string) (Obj.magic expected) (value : string)))) else ());
-      let source = (TyType.getSemanticKey (Obj.magic actual) () : string) in let destination = (TyType.getSemanticKey (Obj.magic expected) () : string) in (
-        ignore (if TyType.isDynamic (Obj.magic expected) () then let tempResult = ref (HxString.hx_null_string : string) in (
-          ignore (match source with
-            | "primitive:Bool" | "primitive:Int" | "primitive:String" -> let __assign_3 = (dynamicValue (Obj.magic actual) (value : string) ("OCaml value input" : string) : string) in (
-              tempResult := __assign_3;
-              __assign_3
-            )
-            | _ -> HxType.hx_throw_typed_rtti (Obj.repr ("unsupported OCaml value input carrier: " ^ HxString.toStdString source)) ["Dynamic"]);
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
+      let revealedActual = Obj.magic (TyAliasExpansion.reveal (Obj.magic actual)) in let revealedExpected = Obj.magic (TyAliasExpansion.reveal (Obj.magic expected)) in let source = (TyType.getSemanticKey (Obj.magic revealedActual) () : string) in let destination = (TyType.getSemanticKey (Obj.magic revealedExpected) () : string) in let sourceIsStringCarrier = isStringCarrier (Obj.magic revealedActual) in let destinationIsStringCarrier = isStringCarrier (Obj.magic revealedExpected) in (
+        ignore (if sourceIsStringCarrier && destinationIsStringCarrier then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
+        ignore (if TyType.isNullLiteral (Obj.magic revealedActual) () && destinationIsStringCarrier then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("(Obj.magic (" ^ HxString.toStdString value) ^ ") : string)"))) else ());
+        ignore (if TyType.isDynamic (Obj.magic revealedExpected) () then (
+          ignore (if TyType.isAnonymous (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic revealedActual))) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
+          ignore (if isNullableString (Obj.magic revealedActual) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (dynamicValue (Obj.magic actual) (value : string) ("OCaml value input" : string)))) else ());
+          let tempResult = ref (HxString.hx_null_string : string) in (
+            ignore (match source with
+              | "primitive:Bool" | "primitive:Int" | "primitive:String" -> let __assign_9 = (dynamicValue (Obj.magic actual) (value : string) ("OCaml value input" : string) : string) in (
+                tempResult := __assign_9;
+                __assign_9
+              )
+              | _ -> HxType.hx_throw_typed_rtti (Obj.repr ("unsupported OCaml value input carrier: " ^ HxString.toStdString source)) ["Dynamic"]);
+            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
+          )
         ) else ());
-        ignore (if TyType.isDynamic (Obj.magic actual) () then let tempResult1 = ref (HxString.hx_null_string : string) in (
-          ignore (match destination with
-            | "primitive:Bool" -> let __assign_4 = (("HxDynamic.booleanValue (" ^ HxString.toStdString value) ^ ")" : string) in (
-              tempResult1 := __assign_4;
-              __assign_4
-            )
-            | "primitive:Int" -> let __assign_5 = (checkedExtraction (value : string) ("Int" : string) ("int" : string) (Obj.magic names) : string) in (
-              tempResult1 := __assign_5;
-              __assign_5
-            )
-            | "primitive:String" -> let __assign_6 = (checkedExtraction (value : string) ("String" : string) ("string" : string) (Obj.magic names) : string) in (
-              tempResult1 := __assign_6;
-              __assign_6
-            )
-            | _ -> HxType.hx_throw_typed_rtti (Obj.repr ("unsupported OCaml value result carrier: " ^ HxString.toStdString destination)) ["Dynamic"]);
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
+        ignore (if TyType.isDynamic (Obj.magic revealedActual) () then (
+          ignore (if TyType.isAnonymous (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic revealedExpected))) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
+          ignore (if isNullableString (Obj.magic revealedExpected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (checkedExtraction (value : string) ("String" : string) ("string" : string) (Obj.magic names) true))) else ());
+          let tempResult1 = ref (HxString.hx_null_string : string) in (
+            ignore (match destination with
+              | "primitive:Bool" -> let __assign_10 = (("HxDynamic.booleanValue (" ^ HxString.toStdString value) ^ ")" : string) in (
+                tempResult1 := __assign_10;
+                __assign_10
+              )
+              | "primitive:Int" -> let __assign_11 = (checkedExtraction (value : string) ("Int" : string) ("int" : string) (Obj.magic names) (Obj.magic (HxRuntime.hx_null)) : string) in (
+                tempResult1 := __assign_11;
+                __assign_11
+              )
+              | "primitive:String" -> let __assign_12 = (checkedExtraction (value : string) ("String" : string) ("string" : string) (Obj.magic names) (Obj.magic (HxRuntime.hx_null)) : string) in (
+                tempResult1 := __assign_12;
+                __assign_12
+              )
+              | _ -> HxType.hx_throw_typed_rtti (Obj.repr ("unsupported OCaml value result carrier: " ^ HxString.toStdString destination)) ["Dynamic"]);
+            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
+          )
         ) else ());
         HxType.hx_throw_typed_rtti (Obj.repr ((("unsupported OCaml value representation change: " ^ HxString.toStdString source) ^ " to ") ^ HxString.toStdString destination)) ["Dynamic"]
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_7 -> (Obj.obj __ret_7 : string) : string)
+  | HxRuntime.Hx_return __ret_13 -> (Obj.obj __ret_13 : string) : string)
 
 let untypedValue = fun facts value names -> (try let tempShortCircuit = ref (false : bool) in (
-  ignore (if facts == Obj.magic (HxRuntime.hx_null) then let __assign_15 = true in (
-    tempShortCircuit := __assign_15;
-    __assign_15
+  ignore (if facts == Obj.magic (HxRuntime.hx_null) then let __assign_25 = true in (
+    tempShortCircuit := __assign_25;
+    __assign_25
   ) else let tempBool = ref (false : bool) in let _g = Obj.magic (TypedBackendCastOccurrence.getExpression (Obj.magic facts) ()) in (
     ignore (if (match _g with
       | HxExpr.EParenthesized (_, _) -> 0
@@ -82,36 +114,36 @@ let untypedValue = fun facts value names -> (try let tempShortCircuit = ref (fal
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -120,25 +152,28 @@ let untypedValue = fun facts value names -> (try let tempShortCircuit = ref (fal
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 35 then (
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 35 then (
       ignore (match _g with
-        | HxExpr.EUntyped __enum_param_16 -> __enum_param_16
+        | HxExpr.EUntyped (__enum_param_26, _) -> __enum_param_26
         | _ -> failwith "Unexpected enum parameter");
-      let __assign_17 = true in (
-        tempBool := __assign_17;
-        __assign_17
+      ignore (match _g with
+        | HxExpr.EUntyped (_, __enum_param_27) -> __enum_param_27
+        | _ -> failwith "Unexpected enum parameter");
+      let __assign_28 = true in (
+        tempBool := __assign_28;
+        __assign_28
       )
-    ) else let __assign_18 = false in (
-      tempBool := __assign_18;
-      __assign_18
+    ) else let __assign_29 = false in (
+      tempBool := __assign_29;
+      __assign_29
     ));
-    let __assign_19 = not (!tempBool) in (
-      tempShortCircuit := __assign_19;
-      __assign_19
+    let __assign_30 = not (!tempBool) in (
+      tempShortCircuit := __assign_30;
+      __assign_30
     )
   ));
   ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr "OCaml untyped value requires its exact typed occurrence") ["Dynamic"] else ());
   ignore (if TyType.isUnknown (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic facts) ())) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
   convert (Obj.magic (TypedBackendCastOccurrence.getSourceType (Obj.magic facts) ())) (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic facts) ())) (value : string) (Obj.magic names)
 ) with
-  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : string) : string)
+  | HxRuntime.Hx_return __ret_31 -> (Obj.obj __ret_31 : string) : string)

@@ -1,5 +1,5 @@
 # 1 "hxhx_macro_ExprMacroDispatch.ml"
-type t = { __hx_type : Obj.t; mutable declaration : TyDeclarationInfo.t; mutable arguments : HxExpr.hxexpr HxArray.t; mutable filePath : string; mutable modulePath : string; mutable typer : Obj.t }
+type t = { __hx_type : Obj.t; mutable declaration : TyDeclarationInfo.t; mutable arguments : HxExpr.hxexpr HxArray.t; mutable filePath : string; mutable modulePath : string; mutable typer : Obj.t; mutable callRange : HxSourceRange.t }
 
 type exprmacrodispatchresult =
 | Expanded of HxExpr.hxexpr
@@ -14,7 +14,7 @@ type exprmacrodispatchresult =
 
 let __reflaxe_ocaml__ = ()
 
-let create = fun declaration2 arguments2 filePath2 modulePath2 typer2 -> let self = ({ __hx_type = HxType.instance_marker "hxhx.macro.ExprMacroDispatchRequest"; declaration = Obj.magic HxRuntime.hx_null; arguments = Obj.magic HxRuntime.hx_null; filePath = HxString.hx_null_string; modulePath = HxString.hx_null_string; typer = Obj.magic HxRuntime.hx_null } : t) in (
+let create = fun declaration2 arguments2 filePath2 modulePath2 typer2 callRange2 -> let self = ({ __hx_type = HxType.instance_marker "hxhx.macro.ExprMacroDispatchRequest"; declaration = Obj.magic HxRuntime.hx_null; arguments = Obj.magic HxRuntime.hx_null; filePath = HxString.hx_null_string; modulePath = HxString.hx_null_string; typer = Obj.magic HxRuntime.hx_null; callRange = Obj.magic HxRuntime.hx_null } : t) in (
   ignore (ignore ((
     ignore (if declaration2 == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "macro dispatch request requires a selected declaration") ["Dynamic"] else ());
     ignore (let __assign_1 = Obj.magic declaration2 in (
@@ -57,9 +57,13 @@ let create = fun declaration2 arguments2 filePath2 modulePath2 typer2 -> let sel
             (Obj.magic self : t).modulePath <- __assign_12;
             __assign_12
           ));
-          let __assign_13 = Obj.magic typer2 in (
+          ignore (let __assign_13 = Obj.magic typer2 in (
             (Obj.magic self : t).typer <- __assign_13;
             __assign_13
+          ));
+          let __assign_14 = Obj.magic callRange2 in (
+            (Obj.magic self : t).callRange <- __assign_14;
+            __assign_14
           )
         )
       )
@@ -68,16 +72,18 @@ let create = fun declaration2 arguments2 filePath2 modulePath2 typer2 -> let sel
   self
 )
 
-let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.macro.ExprMacroDispatchRequest"; declaration = Obj.magic HxRuntime.hx_null; arguments = Obj.magic HxRuntime.hx_null; filePath = HxString.hx_null_string; modulePath = HxString.hx_null_string; typer = Obj.magic HxRuntime.hx_null } : t)
+let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.macro.ExprMacroDispatchRequest"; declaration = Obj.magic HxRuntime.hx_null; arguments = Obj.magic HxRuntime.hx_null; filePath = HxString.hx_null_string; modulePath = HxString.hx_null_string; typer = Obj.magic HxRuntime.hx_null; callRange = Obj.magic HxRuntime.hx_null } : t)
 
 let getTyper = fun self () -> (Obj.magic self : t).typer
 
+let getCallRange = fun self () -> (Obj.magic self : t).callRange
+
 let getDeclaration = fun self () -> (Obj.magic self : t).declaration
 
-let getArguments = fun self () -> let __array_receiver_14 = Obj.magic ((Obj.magic self : t).arguments) in HxArray.copy __array_receiver_14
+let getArguments = fun self () -> let __array_receiver_15 = Obj.magic ((Obj.magic self : t).arguments) in HxArray.copy __array_receiver_15
 
 let getFilePath = fun self () -> (Obj.magic self : t).filePath
 
 let getModulePath = fun self () -> (Obj.magic self : t).modulePath
 
-let describe = fun self () -> let __string_part_15 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic ((Obj.magic self : t).declaration)) ())) ()) in let __string_part_16 = "." in let __string_part_17 = HxString.toStdString (TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic ((Obj.magic self : t).declaration)) ())) ()) in (__string_part_15 ^ __string_part_16) ^ __string_part_17
+let describe = fun self () -> let __string_part_16 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic ((Obj.magic self : t).declaration)) ())) ()) in let __string_part_17 = "." in let __string_part_18 = HxString.toStdString (TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic ((Obj.magic self : t).declaration)) ())) ()) in (__string_part_16 ^ __string_part_17) ^ __string_part_18

@@ -37,17 +37,23 @@ let rec owner = fun receiver context depth -> let depth = if Obj.repr depth == H
 ) with
   | HxRuntime.Hx_return __ret_7 -> (Obj.obj __ret_7 : TyNominalInfo.t) : TyNominalInfo.t)
 
-let rec structuralView = fun receiver name context depth -> let depth = if Obj.repr depth == HxRuntime.hx_null then 0 else depth in (try let value = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic receiver)) in (
-  ignore (if not (TyType.isTypeParameter (Obj.magic value) ()) || TyperContext.getIndex (Obj.magic context) () == Obj.magic (HxRuntime.hx_null) || depth > 8 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr receiver)) else ());
-  let _g = ref 0 in let _g1 = Obj.magic (TyperIndex.getParameterBounds (Obj.magic (TyperContext.getIndex (Obj.magic context) ())) (Obj.magic (TyType.getTypeParameterIdentity (Obj.magic value) ()))) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let bound = Obj.magic (let __array_read_receiver_8 = _g1 in let __array_read_index_9 = !_g in HxArray.get (Obj.magic __array_read_receiver_8) __array_read_index_9) in (
-      ignore (let __old_10 = !_g in let __new_11 = HxInt.add __old_10 1 in (
-        ignore (_g := __new_11);
-        __new_11
-      ));
-      let view = Obj.magic (structuralView (Obj.magic bound) (name : string) (Obj.magic context) (HxInt.add depth 1)) in if not (TyType.isDynamic (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic view))) ()) && TyStructuralFieldRead.resolve (Obj.magic view) (name : string) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr view)) else ()
-    )) done);
-    receiver
+let rec structuralView = fun receiver name context depth -> let depth = if Obj.repr depth == HxRuntime.hx_null then 0 else depth in (try (
+  ignore (if TyperContext.getIndex (Obj.magic context) () == Obj.magic (HxRuntime.hx_null) || depth > 8 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr receiver)) else ());
+  let value = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic receiver)) in (
+    ignore (if TyType.isTypeParameter (Obj.magic value) () then let _g = ref 0 in let _g1 = Obj.magic (TyperIndex.getParameterBounds (Obj.magic (TyperContext.getIndex (Obj.magic context) ())) (Obj.magic (TyType.getTypeParameterIdentity (Obj.magic value) ()))) in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let bound = Obj.magic (let __array_read_receiver_8 = _g1 in let __array_read_index_9 = !_g in HxArray.get (Obj.magic __array_read_receiver_8) __array_read_index_9) in (
+        ignore (let __old_10 = !_g in let __new_11 = HxInt.add __old_10 1 in (
+          ignore (_g := __new_11);
+          __new_11
+        ));
+        let view = Obj.magic (structuralView (Obj.magic bound) (name : string) (Obj.magic context) (HxInt.add depth 1)) in if not (TyType.isDynamic (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic view))) ()) && TyStructuralFieldRead.resolve (Obj.magic view) (name : string) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr view)) else ()
+      )) done);
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr receiver))
+    ) else ());
+    let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic value) ()) in (
+      ignore (if identity != Obj.magic (HxRuntime.hx_null) then ignore (let absInfo = Obj.magic (TyperIndex.getAbstractByFullName (Obj.magic (TyperContext.getIndex (Obj.magic context) ())) (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string)) in if absInfo != Obj.magic (HxRuntime.hx_null) && (Obj.magic absInfo : TyAbstractInfo.t).forwardsField (Obj.magic absInfo) (name : string) && not ((Obj.magic absInfo : TyAbstractInfo.t).isCoreType (Obj.magic absInfo) ()) && not ((Obj.magic absInfo : TyAbstractInfo.t).hasDeclaredInstanceMember (Obj.magic absInfo) (name : string)) then ignore (let underlying = Obj.magic (TyNominalApplication.applyType (Obj.magic (TyperContext.getIndex (Obj.magic context) ())) (Obj.magic absInfo) (Obj.magic value) (Obj.magic ((Obj.magic absInfo : TyAbstractInfo.t).getUnderlyingType (Obj.magic absInfo) ()))) in let view = Obj.magic (structuralView (Obj.magic underlying) (name : string) (Obj.magic context) (HxInt.add depth 1)) in if not (TyType.isDynamic (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic view))) ()) && TyStructuralFieldRead.resolve (Obj.magic view) (name : string) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr view)) else ()) else ()) else ());
+      receiver
+    )
   )
 ) with
   | HxRuntime.Hx_return __ret_12 -> (Obj.obj __ret_12 : TyType.t) : TyType.t)

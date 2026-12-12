@@ -4,7 +4,7 @@ type signaturepreparationstate =
 | Ready
 | Failed
 
-type t = { __hx_type : Obj.t; hasDefine : Obj.t -> string -> bool; isMacroModule : Obj.t -> string -> string -> bool; typesMacroBodies : Obj.t -> string -> string -> bool; hasModuleSource : Obj.t -> string -> bool; hasStandardLibrary : Obj.t -> unit -> bool; declarationsAreComplete : Obj.t -> unit -> bool; ensureDeclarationAvailable : Obj.t -> string -> Obj.t -> TyTypeDeclaration.t; ensureModuleAvailable : Obj.t -> string -> bool; ensureTypeAvailable : Obj.t -> string -> string -> HxModuleDirective.t HxArray.t -> TyModuleDirective.t HxArray.t -> TyNominalInfo.t; mutable classPaths : string HxArray.t; mutable defines : string HxMap.string_map; mutable index : TyperIndex.t; mutable onMissingType : Obj.t; mutable prepareModule : Obj.t; mutable sourceProvider : CompilerSourceProvider.t; mutable macroContext : MacroCompilationContext.t; mutable expandDependencies : bool; mutable visited : bool HxMap.string_map; mutable visitedSourceFiles : bool HxMap.string_map; mutable typeNotFoundTried : bool HxMap.string_map; mutable parseFailures : string HxMap.string_map; mutable pending : ResolvedModule.t HxArray.t; mutable signatureStates : signaturepreparationstate HxMap.string_map; mutable standardLibrary : Obj.t; mutable initializationMacros : bool; prepareResolvedModule : Obj.t -> ResolvedModule.t -> ResolvedModule.t; invokeOnMissingType : Obj.t -> string -> bool; markResolvedAlready : Obj.t -> ResolvedModule.t HxArray.t -> unit; prepareSignatureDependencies : Obj.t -> ResolvedModule.t -> unit; declarationHeadersAvailable : Obj.t -> string -> Obj.t -> TyTypeDeclaration.t; noteInitializationMacros : Obj.t -> unit -> unit; drainNewModules : Obj.t -> unit -> ResolvedModule.t HxArray.t; inheritTypeNotFoundAttempts : Obj.t -> t -> unit; snapshotTypeNotFoundAttempts : Obj.t -> unit -> string HxArray.t; restoreTypeNotFoundAttempts : Obj.t -> string HxArray.t -> unit; candidateModulePaths : Obj.t -> string -> string -> HxModuleDirective.t HxArray.t -> TyModuleDirective.t HxArray.t -> string HxArray.t; moduleDefines : Obj.t -> string -> string -> string HxMap.string_map; loadModuleByPath : Obj.t -> string -> unit; loadModuleHeadersByPath : Obj.t -> string -> bool -> ResolvedModule.t; depsForParsedModule : Obj.t -> string -> HxModuleDecl.t -> Obj.t -> string HxArray.t; resolveModuleFile : Obj.t -> string -> string }
+type t = { __hx_type : Obj.t; hasDefine : Obj.t -> string -> bool; isMacroModule : Obj.t -> string -> string -> bool; typesMacroBodies : Obj.t -> string -> string -> bool; hasModuleSource : Obj.t -> string -> bool; hasStandardLibrary : Obj.t -> unit -> bool; declarationsAreComplete : Obj.t -> unit -> bool; ensureDeclarationAvailable : Obj.t -> string -> Obj.t -> TyTypeDeclaration.t; ensureModuleAvailable : Obj.t -> string -> bool; ensureTypeAvailable : Obj.t -> string -> string -> HxModuleDirective.t HxArray.t -> TyModuleDirective.t HxArray.t -> TyNominalInfo.t; mutable classPaths : string HxArray.t; mutable defines : string HxMap.string_map; mutable index : TyperIndex.t; mutable onMissingType : Obj.t; mutable prepareModule : Obj.t; mutable beforePublish : Obj.t; mutable sourceProvider : CompilerSourceProvider.t; mutable macroContext : MacroCompilationContext.t; mutable expandDependencies : bool; mutable visited : bool HxMap.string_map; mutable visitedSourceFiles : bool HxMap.string_map; mutable typeNotFoundTried : bool HxMap.string_map; mutable parseFailures : string HxMap.string_map; mutable pending : ResolvedModule.t HxArray.t; mutable signatureStates : signaturepreparationstate HxMap.string_map; mutable standardLibrary : Obj.t; mutable initializationMacros : bool; setBeforePublish : Obj.t -> Obj.t -> unit; prepareResolvedModule : Obj.t -> ResolvedModule.t -> ResolvedModule.t; invokeOnMissingType : Obj.t -> string -> bool; hasResolvedModule : Obj.t -> string -> bool; markResolvedAlready : Obj.t -> ResolvedModule.t HxArray.t -> unit; registerDefinedModules : Obj.t -> ResolvedModule.t HxArray.t -> unit; prepareSignatureDependencies : Obj.t -> ResolvedModule.t -> unit; invokeBeforePublish : Obj.t -> ResolvedModule.t -> ResolvedModule.t; replacePendingModule : Obj.t -> string -> ResolvedModule.t -> unit; prepareGeneratedSignatureDependencies : Obj.t -> ResolvedModule.t -> unit; orderSignatureWave : Obj.t -> ResolvedModule.t HxArray.t -> string HxArray.t HxMap.string_map -> ResolvedModule.t HxArray.t; resolveInheritanceParentModulePath : Obj.t -> string -> Obj.t -> string; declarationHeadersAvailable : Obj.t -> string -> Obj.t -> TyTypeDeclaration.t; noteInitializationMacros : Obj.t -> unit -> unit; drainNewModules : Obj.t -> unit -> ResolvedModule.t HxArray.t; inheritTypeNotFoundAttempts : Obj.t -> t -> unit; snapshotTypeNotFoundAttempts : Obj.t -> unit -> string HxArray.t; restoreTypeNotFoundAttempts : Obj.t -> string HxArray.t -> unit; candidateModulePaths : Obj.t -> string -> string -> HxModuleDirective.t HxArray.t -> TyModuleDirective.t HxArray.t -> string HxArray.t; moduleDefines : Obj.t -> string -> string -> string HxMap.string_map; loadModuleByPath : Obj.t -> string -> unit; loadModuleHeadersByPath : Obj.t -> string -> bool -> ResolvedModule.t; depsForParsedModule : Obj.t -> string -> HxModuleDecl.t -> Obj.t -> string HxArray.t; resolveModuleFile : Obj.t -> string -> string }
 
 (* Generated by reflaxe.ocaml (WIP) *)
 (* Haxe enum: _ModuleLoader.SignaturePreparationState *)
@@ -15,7 +15,7 @@ type t = { __hx_type : Obj.t; hasDefine : Obj.t -> string -> bool; isMacroModule
 
 let __reflaxe_ocaml__ = ()
 
-let __ctor = fun (self : t) classPaths2 defines2 index2 onMissingType2 expandDependencies2 sourceProvider2 prepareModule2 macroContext2 -> ignore (let expandDependencies2 = if expandDependencies2 == HxRuntime.hx_null then Obj.repr true else expandDependencies2 in ignore ((
+let __ctor = fun (self : t) classPaths2 defines2 index2 onMissingType2 expandDependencies2 sourceProvider2 prepareModule2 macroContext2 beforePublish2 -> ignore (let expandDependencies2 = if expandDependencies2 == HxRuntime.hx_null then Obj.repr true else expandDependencies2 in ignore ((
   ignore (let __place_receiver_1 = self in let __place_rhs_2 = false in (
     (__place_receiver_1 : t).initializationMacros <- __place_rhs_2;
     __place_rhs_2
@@ -95,45 +95,61 @@ let __ctor = fun (self : t) classPaths2 defines2 index2 onMissingType2 expandDep
             (Obj.magic self : t).prepareModule <- __assign_24;
             __assign_24
           ));
-          ignore (let __assign_25 = let __nullable_bool_26 = expandDependencies2 in if __nullable_bool_26 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_26 in (
-            (Obj.magic self : t).expandDependencies <- __assign_25;
-            __assign_25
-          ));
-          let tempRight4 = ref (Obj.magic (HxRuntime.hx_null) : CompilerSourceProvider.t) in (
-            ignore (if sourceProvider2 == Obj.magic (HxRuntime.hx_null) then let __assign_27 = Obj.magic (CompilerSourceProvider.create ()) in (
-              tempRight4 := __assign_27;
-              __assign_27
-            ) else let __assign_28 = Obj.magic sourceProvider2 in (
-              tempRight4 := __assign_28;
+          let tempRight4 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+            ignore (if beforePublish2 == Obj.magic (HxRuntime.hx_null) then let __assign_25 = Obj.magic (HxRuntime.hx_null) in (
+              tempRight4 := __assign_25;
+              __assign_25
+            ) else let __assign_26 = Obj.magic (let __anon_27 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_27 "invoke" beforePublish2);
+              __anon_27
+            )) in (
+              tempRight4 := __assign_26;
+              __assign_26
+            ));
+            ignore (let __assign_28 = Obj.magic (Obj.magic (!tempRight4)) in (
+              (Obj.magic self : t).beforePublish <- __assign_28;
               __assign_28
             ));
-            ignore (let __assign_29 = Obj.magic (!tempRight4) in (
-              (Obj.magic self : t).sourceProvider <- __assign_29;
+            ignore (let __assign_29 = let __nullable_bool_30 = expandDependencies2 in if __nullable_bool_30 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_30 in (
+              (Obj.magic self : t).expandDependencies <- __assign_29;
               __assign_29
             ));
-            let tempRight5 = ref (Obj.magic (HxRuntime.hx_null) : MacroCompilationContext.t) in (
-              ignore (if macroContext2 == Obj.magic (HxRuntime.hx_null) then let __assign_30 = Obj.magic (MacroCompilationContext.standardMacroModulesOnly ()) in (
-                tempRight5 := __assign_30;
-                __assign_30
-              ) else let __assign_31 = Obj.magic macroContext2 in (
+            let tempRight5 = ref (Obj.magic (HxRuntime.hx_null) : CompilerSourceProvider.t) in (
+              ignore (if sourceProvider2 == Obj.magic (HxRuntime.hx_null) then let __assign_31 = Obj.magic (CompilerSourceProvider.create ()) in (
                 tempRight5 := __assign_31;
                 __assign_31
-              ));
-              ignore (let __assign_32 = Obj.magic (!tempRight5) in (
-                (Obj.magic self : t).macroContext <- __assign_32;
+              ) else let __assign_32 = Obj.magic sourceProvider2 in (
+                tempRight5 := __assign_32;
                 __assign_32
               ));
-              ignore (let __assign_33 = Obj.magic (HxMap.create_string ()) in (
-                (Obj.magic self : t).visited <- __assign_33;
+              ignore (let __assign_33 = Obj.magic (!tempRight5) in (
+                (Obj.magic self : t).sourceProvider <- __assign_33;
                 __assign_33
               ));
-              ignore (let __assign_34 = Obj.magic (HxMap.create_string ()) in (
-                (Obj.magic self : t).typeNotFoundTried <- __assign_34;
-                __assign_34
-              ));
-              let __assign_35 = Obj.magic (let __arr_36 = HxArray.create () in __arr_36) in (
-                (Obj.magic self : t).pending <- __assign_35;
-                __assign_35
+              let tempRight6 = ref (Obj.magic (HxRuntime.hx_null) : MacroCompilationContext.t) in (
+                ignore (if macroContext2 == Obj.magic (HxRuntime.hx_null) then let __assign_34 = Obj.magic (MacroCompilationContext.standardMacroModulesOnly ()) in (
+                  tempRight6 := __assign_34;
+                  __assign_34
+                ) else let __assign_35 = Obj.magic macroContext2 in (
+                  tempRight6 := __assign_35;
+                  __assign_35
+                ));
+                ignore (let __assign_36 = Obj.magic (!tempRight6) in (
+                  (Obj.magic self : t).macroContext <- __assign_36;
+                  __assign_36
+                ));
+                ignore (let __assign_37 = Obj.magic (HxMap.create_string ()) in (
+                  (Obj.magic self : t).visited <- __assign_37;
+                  __assign_37
+                ));
+                ignore (let __assign_38 = Obj.magic (HxMap.create_string ()) in (
+                  (Obj.magic self : t).typeNotFoundTried <- __assign_38;
+                  __assign_38
+                ));
+                let __assign_39 = Obj.magic (let __arr_40 = HxArray.create () in __arr_40) in (
+                  (Obj.magic self : t).pending <- __assign_39;
+                  __assign_39
+                )
               )
             )
           )
@@ -143,48 +159,76 @@ let __ctor = fun (self : t) classPaths2 defines2 index2 onMissingType2 expandDep
   )
 )))
 
+let setBeforePublish__impl = fun (self : t) (hook : Obj.t) -> ignore (ignore (let tempRight = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+  ignore (if hook == Obj.magic (HxRuntime.hx_null) then let __assign_41 = Obj.magic (HxRuntime.hx_null) in (
+    tempRight := __assign_41;
+    __assign_41
+  ) else let __assign_42 = Obj.magic (let __anon_43 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_43 "invoke" hook);
+    __anon_43
+  )) in (
+    tempRight := __assign_42;
+    __assign_42
+  ));
+  let __assign_44 = Obj.magic (Obj.magic (!tempRight)) in (
+    (Obj.magic self : t).beforePublish <- __assign_44;
+    __assign_44
+  )
+)))
+
 let prepareResolvedModule__impl = fun (self : t) (hx_module : ResolvedModule.t) -> (try (
   ignore (if (Obj.magic self : t).prepareModule == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr hx_module)) else ());
-  let prepared = Obj.magic (let __method_receiver_37 = (Obj.magic self : t).prepareModule in let __method_callable_38 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_37) "invoke" "method-dispatch:da8c80ad2b137cf15069ab6bfc85e1ad86c5f359b3eb9b67bd159b2bea9d41b1") : ResolvedModule.t -> ResolvedModule.t) in let __method_argument_39 = Obj.magic hx_module in __method_callable_38 __method_argument_39) in (
-    ignore (if prepared == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_40 = "module preparation returned no module for " in let __string_part_41 = HxString.toStdString (ResolvedModule.getModulePath (Obj.magic hx_module)) in __string_part_40 ^ __string_part_41)) ["Dynamic"] else ());
+  let prepared = Obj.magic (let __method_receiver_45 = (Obj.magic self : t).prepareModule in let __method_callable_46 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_45) "invoke" "method-dispatch:da8c80ad2b137cf15069ab6bfc85e1ad86c5f359b3eb9b67bd159b2bea9d41b1") : ResolvedModule.t -> ResolvedModule.t) in let __method_argument_47 = Obj.magic hx_module in __method_callable_46 __method_argument_47) in (
+    ignore (if prepared == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_48 = "module preparation returned no module for " in let __string_part_49 = HxString.toStdString (ResolvedModule.getModulePath (Obj.magic hx_module)) in __string_part_48 ^ __string_part_49)) ["Dynamic"] else ());
     let originalPath = (ResolvedModule.getModulePath (Obj.magic hx_module) : string) in (
-      ignore (if let __string_eq_left_42 = ResolvedModule.getModulePath (Obj.magic prepared) in let __string_eq_right_43 = originalPath in not (HxString.equals __string_eq_left_42 __string_eq_right_43) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_44 = "module preparation changed the module path from " in let __string_part_45 = HxString.toStdString originalPath in let __string_part_46 = " to " in let __string_part_47 = HxString.toStdString (ResolvedModule.getModulePath (Obj.magic prepared)) in ((__string_part_44 ^ __string_part_45) ^ __string_part_46) ^ __string_part_47)) ["Dynamic"] else ());
-      ignore (if let __string_eq_left_48 = ResolvedModule.getFilePath (Obj.magic prepared) in let __string_eq_right_49 = ResolvedModule.getFilePath (Obj.magic hx_module) in not (HxString.equals __string_eq_left_48 __string_eq_right_49) then HxType.hx_throw_typed_rtti (Obj.repr ("module preparation changed the source file for " ^ HxString.toStdString originalPath)) ["Dynamic"] else ());
+      ignore (if let __string_eq_left_50 = ResolvedModule.getModulePath (Obj.magic prepared) in let __string_eq_right_51 = originalPath in not (HxString.equals __string_eq_left_50 __string_eq_right_51) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_52 = "module preparation changed the module path from " in let __string_part_53 = HxString.toStdString originalPath in let __string_part_54 = " to " in let __string_part_55 = HxString.toStdString (ResolvedModule.getModulePath (Obj.magic prepared)) in ((__string_part_52 ^ __string_part_53) ^ __string_part_54) ^ __string_part_55)) ["Dynamic"] else ());
+      ignore (if let __string_eq_left_56 = ResolvedModule.getFilePath (Obj.magic prepared) in let __string_eq_right_57 = ResolvedModule.getFilePath (Obj.magic hx_module) in not (HxString.equals __string_eq_left_56 __string_eq_right_57) then HxType.hx_throw_typed_rtti (Obj.repr ("module preparation changed the source file for " ^ HxString.toStdString originalPath)) ["Dynamic"] else ());
       prepared
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_50 -> (Obj.obj __ret_50 : ResolvedModule.t) : ResolvedModule.t)
+  | HxRuntime.Hx_return __ret_58 -> (Obj.obj __ret_58 : ResolvedModule.t) : ResolvedModule.t)
 
 let invokeOnMissingType__impl = fun (self : t) (mp : string) -> let tempResult = ref (false : bool) in (
-  ignore (if (Obj.magic self : t).onMissingType == Obj.magic (HxRuntime.hx_null) then let __assign_51 = false in (
-    tempResult := __assign_51;
-    __assign_51
-  ) else let __assign_52 = let __method_receiver_53 = (Obj.magic self : t).onMissingType in let __method_callable_54 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_53) "invoke" "method-dispatch:79c5215e93a0a4fb62c5c82a2b035bdf2c99b41a4af7b0ed77fc1dc5df9f82f8") : string -> bool) in let __method_argument_55 = (mp : string) in __method_callable_54 __method_argument_55 in (
-    tempResult := __assign_52;
-    __assign_52
+  ignore (if (Obj.magic self : t).onMissingType == Obj.magic (HxRuntime.hx_null) then let __assign_59 = false in (
+    tempResult := __assign_59;
+    __assign_59
+  ) else let __assign_60 = let __method_receiver_61 = (Obj.magic self : t).onMissingType in let __method_callable_62 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_61) "invoke" "method-dispatch:79c5215e93a0a4fb62c5c82a2b035bdf2c99b41a4af7b0ed77fc1dc5df9f82f8") : string -> bool) in let __method_argument_63 = (mp : string) in __method_callable_62 __method_argument_63 in (
+    tempResult := __assign_60;
+    __assign_60
   ));
   !tempResult
+)
+
+let hasResolvedModule__impl = fun (self : t) (modulePath : string) -> let tempShortCircuit = ref (false : bool) in (
+  ignore (if modulePath != Obj.magic (HxRuntime.hx_null) && (let __string_receiver_64 = modulePath in HxString.length __string_receiver_64) > 0 then let _this = Obj.magic ((Obj.magic self : t).visited) in let __assign_65 = HxMap.exists_string (Obj.magic _this) (modulePath : string) in (
+    tempShortCircuit := __assign_65;
+    __assign_65
+  ) else let __assign_66 = false in (
+    tempShortCircuit := __assign_66;
+    __assign_66
+  ));
+  !tempShortCircuit
 )
 
 let markResolvedAlready__impl = fun (self : t) (resolved : ResolvedModule.t HxArray.t) -> ignore (ignore (try ignore ((
   ignore (if resolved == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   ignore (TyperIndex.registerResolvedModules (Obj.magic ((Obj.magic self : t).index)) (Obj.magic resolved));
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length resolved do ignore (let m = Obj.magic (let __array_read_receiver_56 = resolved in let __array_read_index_57 = !_g in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57) in (
-      ignore (let __old_58 = !_g in let __new_59 = HxInt.add __old_58 1 in (
-        ignore (_g := __new_59);
-        __new_59
+    ignore (while !_g < HxArray.length resolved do ignore (let m = Obj.magic (let __array_read_receiver_67 = resolved in let __array_read_index_68 = !_g in HxArray.get (Obj.magic __array_read_receiver_67) __array_read_index_68) in (
+      ignore (let __old_69 = !_g in let __new_70 = HxInt.add __old_69 1 in (
+        ignore (_g := __new_70);
+        __new_70
       ));
       let mp = (ResolvedModule.getModulePath (Obj.magic m) : string) in (
-        ignore (if mp != HxString.hx_null_string && (let __string_receiver_60 = mp in HxString.length __string_receiver_60) > 0 then ignore (let _this = Obj.magic ((Obj.magic self : t).visited) in HxMap.set_string (Obj.magic _this) (mp : string) (Obj.magic (HxRuntime.box_bool true))) else ());
-        let _this = Obj.magic ((Obj.magic self : t).visitedSourceFiles) in let key = let __call_arg_0_61 = ResolvedModule.getFilePath (Obj.magic m) in CompilerSourceResolver.sourceFileKey __call_arg_0_61 in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxRuntime.box_bool true))
+        ignore (if mp != HxString.hx_null_string && (let __string_receiver_71 = mp in HxString.length __string_receiver_71) > 0 then ignore (let _this = Obj.magic ((Obj.magic self : t).visited) in HxMap.set_string (Obj.magic _this) (mp : string) (Obj.magic (HxRuntime.box_bool true))) else ());
+        let _this = Obj.magic ((Obj.magic self : t).visitedSourceFiles) in let key = let __call_arg_0_72 = ResolvedModule.getFilePath (Obj.magic m) in CompilerSourceResolver.sourceFileKey __call_arg_0_72 in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxRuntime.box_bool true))
       )
     )) done);
-    let _g = ref 0 in while !_g < HxArray.length resolved do ignore (let hx_module = Obj.magic (let __array_read_receiver_62 = resolved in let __array_read_index_63 = !_g in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in (
-      ignore (let __old_64 = !_g in let __new_65 = HxInt.add __old_64 1 in (
-        ignore (_g := __new_65);
-        __new_65
+    let _g = ref 0 in while !_g < HxArray.length resolved do ignore (let hx_module = Obj.magic (let __array_read_receiver_73 = resolved in let __array_read_index_74 = !_g in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74) in (
+      ignore (let __old_75 = !_g in let __new_76 = HxInt.add __old_75 1 in (
+        ignore (_g := __new_76);
+        __new_76
       ));
       (Obj.magic self : t).prepareSignatureDependencies (Obj.magic self) (Obj.magic hx_module)
     )) done
@@ -192,150 +236,304 @@ let markResolvedAlready__impl = fun (self : t) (resolved : ResolvedModule.t HxAr
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
+let registerDefinedModules__impl = fun (self : t) (defined : ResolvedModule.t HxArray.t) -> ignore (ignore (try ignore ((
+  ignore (if defined == Obj.magic (HxRuntime.hx_null) || HxArray.length defined = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  let newlyAdded = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
+    ignore (while !_g < HxArray.length defined do try ignore (let m = Obj.magic (let __array_read_receiver_78 = defined in let __array_read_index_79 = !_g in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) in (
+      ignore (let __old_80 = !_g in let __new_81 = HxInt.add __old_80 1 in (
+        ignore (_g := __new_81);
+        __new_81
+      ));
+      ignore (if m == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      let mp = (ResolvedModule.getModulePath (Obj.magic m) : string) in let tempShortCircuit = ref (false : bool) in (
+        ignore (if mp != HxString.hx_null_string && (let __string_receiver_82 = mp in HxString.length __string_receiver_82) > 0 then let _this = Obj.magic ((Obj.magic self : t).visited) in let __assign_83 = HxMap.exists_string (Obj.magic _this) (mp : string) in (
+          tempShortCircuit := __assign_83;
+          __assign_83
+        ) else let __assign_84 = false in (
+          tempShortCircuit := __assign_84;
+          __assign_84
+        ));
+        ignore (if !tempShortCircuit then ignore (let tempMaybeResolvedModule = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t) in (
+          ignore (if (Obj.magic self : t).index != Obj.magic (HxRuntime.hx_null) then let __assign_85 = Obj.magic (Obj.magic (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (mp : string))) in (
+            tempMaybeResolvedModule := __assign_85;
+            __assign_85
+          ) else let __assign_86 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+            tempMaybeResolvedModule := __assign_86;
+            __assign_86
+          ));
+          let registered = Obj.magic (!tempMaybeResolvedModule) in let tempMaybeResolvedModule1 = ref (Obj.magic (HxRuntime.hx_null) : ResolvedModule.t) in (
+            ignore (if registered != Obj.magic (HxRuntime.hx_null) then let __assign_87 = Obj.magic (Obj.magic registered) in (
+              tempMaybeResolvedModule1 := __assign_87;
+              __assign_87
+            ) else let __assign_88 = Obj.magic (Obj.magic m) in (
+              tempMaybeResolvedModule1 := __assign_88;
+              __assign_88
+            ));
+            let effective = Obj.magic (!tempMaybeResolvedModule1) in let inPending = ref false in let _g2 = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).pending) in (
+              ignore (try while !_g2 < HxArray.length _g1 do ignore (let existing = Obj.magic (let __array_read_receiver_89 = _g1 in let __array_read_index_90 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90) in (
+                ignore (let __old_91 = !_g2 in let __new_92 = HxInt.add __old_91 1 in (
+                  ignore (_g2 := __new_92);
+                  __new_92
+                ));
+                if let __string_eq_left_93 = ResolvedModule.getModulePath (Obj.magic existing) in let __string_eq_right_94 = mp in HxString.equals __string_eq_left_93 __string_eq_right_94 then ignore ((
+                  ignore (let __assign_95 = true in (
+                    inPending := __assign_95;
+                    __assign_95
+                  ));
+                  Stdlib.raise (HxRuntime.Hx_break)
+                )) else ()
+              )) done with
+                | HxRuntime.Hx_break -> ());
+              ignore (if not (!inPending) then ignore (let __array_receiver_96 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_97 = Obj.magic effective in HxArray.push __array_receiver_96 __array_arg_0_97) else ());
+              Stdlib.raise (HxRuntime.Hx_continue)
+            )
+          )
+        )) else ());
+        let __array_receiver_98 = Obj.magic newlyAdded in let __array_arg_0_99 = Obj.magic m in HxArray.push __array_receiver_98 __array_arg_0_99
+      )
+    )) with
+      | HxRuntime.Hx_continue -> () done);
+    ignore (if HxArray.length newlyAdded = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+    ignore (TyperIndex.registerResolvedModules (Obj.magic ((Obj.magic self : t).index)) (Obj.magic newlyAdded));
+    let _g = ref 0 in (
+      ignore (while !_g < HxArray.length newlyAdded do ignore (let m = Obj.magic (let __array_read_receiver_100 = newlyAdded in let __array_read_index_101 = !_g in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101) in (
+        ignore (let __old_102 = !_g in let __new_103 = HxInt.add __old_102 1 in (
+          ignore (_g := __new_103);
+          __new_103
+        ));
+        let mp = (ResolvedModule.getModulePath (Obj.magic m) : string) in (
+          ignore (if mp != HxString.hx_null_string && (let __string_receiver_104 = mp in HxString.length __string_receiver_104) > 0 then ignore (let _this = Obj.magic ((Obj.magic self : t).visited) in HxMap.set_string (Obj.magic _this) (mp : string) (Obj.magic (HxRuntime.box_bool true))) else ());
+          let _this = Obj.magic ((Obj.magic self : t).visitedSourceFiles) in let key = let __call_arg_0_105 = ResolvedModule.getFilePath (Obj.magic m) in CompilerSourceResolver.sourceFileKey __call_arg_0_105 in (
+            ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxRuntime.box_bool true)));
+            let __array_receiver_106 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_107 = Obj.magic m in HxArray.push __array_receiver_106 __array_arg_0_107
+          )
+        )
+      )) done);
+      let _g = ref 0 in while !_g < HxArray.length newlyAdded do ignore (let hx_module = Obj.magic (let __array_read_receiver_108 = newlyAdded in let __array_read_index_109 = !_g in HxArray.get (Obj.magic __array_read_receiver_108) __array_read_index_109) in (
+        ignore (let __old_110 = !_g in let __new_111 = HxInt.add __old_110 1 in (
+          ignore (_g := __new_111);
+          __new_111
+        ));
+        (Obj.magic self : t).prepareSignatureDependencies (Obj.magic self) (Obj.magic hx_module)
+      )) done
+    )
+  )
+)) with
+  | HxRuntime.Hx_return_void -> ()))
+
 let prepareSignatureDependencies__impl = fun (self : t) (hx_module : ResolvedModule.t) -> ignore (ignore (try ignore (let _gthis = Obj.magic self in (
   ignore (if (Obj.magic self : t).index == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let modulePath = (ResolvedModule.getModulePath (Obj.magic hx_module) : string) in let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let tempBool = HxMap.exists_string (Obj.magic _this) (modulePath : string) in (
-    ignore (if tempBool then ignore (let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let tempMaybeSignaturePreparationState = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (modulePath : string))))) in let _g = tempMaybeSignaturePreparationState in match let __enum_idx_67 = _g in if __enum_idx_67 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_67 with
+    ignore (if tempBool then ignore (let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let tempMaybeSignaturePreparationState = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (modulePath : string))))) in let _g = tempMaybeSignaturePreparationState in match let __enum_idx_113 = _g in if __enum_idx_113 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_113 with
       | Preparing -> 0
       | Ready -> 1
       | Failed -> 2 with
       | 0 | 1 -> Stdlib.raise (HxRuntime.Hx_return_void)
       | 2 -> HxType.hx_throw_typed_rtti (Obj.repr ("signature preparation previously failed for " ^ HxString.toStdString modulePath)) ["Dynamic"]
       | _ -> ignore ()) else ());
-    let work = Obj.magic (let __arr_68 = HxArray.create () in (
-      ignore (HxArray.push __arr_68 hx_module);
-      __arr_68
-    )) in let queued = Obj.magic (HxMap.create_string ()) in (
+    let work = Obj.magic (let __arr_114 = HxArray.create () in (
+      ignore (HxArray.push __arr_114 hx_module);
+      __arr_114
+    )) in let queued = Obj.magic (HxMap.create_string ()) in let waveOwned = Obj.magic (HxMap.create_string ()) in let directSignatureDeps = Obj.magic (HxMap.create_string ()) in (
       ignore (HxMap.set_string (Obj.magic queued) (modulePath : string) (Obj.magic (HxRuntime.box_bool true)));
-      let failPreparation = let __callback_input_76 = fun () -> ignore (let _g = ref 0 in while !_g < HxArray.length work do ignore (let entry = Obj.magic (let __array_read_receiver_69 = work in let __array_read_index_70 = !_g in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70) in (
-        ignore (let __old_71 = !_g in let __new_72 = HxInt.add __old_71 1 in (
-          ignore (_g := __new_72);
-          __new_72
+      let failPreparation = let __callback_input_125 = fun () -> ignore (let _g = ref 0 in while !_g < HxArray.length work do ignore (let entry = Obj.magic (let __array_read_receiver_115 = work in let __array_read_index_116 = !_g in HxArray.get (Obj.magic __array_read_receiver_115) __array_read_index_116) in (
+        ignore (let __old_117 = !_g in let __new_118 = HxInt.add __old_117 1 in (
+          ignore (_g := __new_118);
+          __new_118
         ));
-        let tempLeft = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic _gthis : t).signatureStates) in let key = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in (
-          ignore (let __assign_73 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string)))))) in (
-            tempLeft := __assign_73;
-            __assign_73
+        let tempShortCircuit = ref (false : bool) in let tempCond = ref (false : bool) in let key = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in (
+          ignore (let __assign_119 = HxMap.exists_string (Obj.magic waveOwned) (key : string) in (
+            tempCond := __assign_119;
+            __assign_119
           ));
-          if let __enum_eq_left_74 = Obj.magic (!tempLeft) in let __enum_eq_right_75 = Preparing in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_74) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_75) then ignore (let _this = Obj.magic ((Obj.magic _gthis : t).signatureStates) in let key = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "_ModuleLoader.SignaturePreparationState" (Obj.repr (Obj.magic Failed))))) else ()
-        )
-      )) done) in let __callable_origin_77 = __callback_input_76 in (__callable_origin_77, Obj.repr (ref ())) in (
-        ignore (try ignore (let cursor = ref 0 in (
-          ignore (while !cursor < HxArray.length work do try ignore (let current = Obj.magic (let __array_read_receiver_88 = work in let __array_read_index_89 = let __old_90 = !cursor in let __new_91 = HxInt.add __old_90 1 in (
-            ignore (cursor := __new_91);
-            __old_90
-          ) in HxArray.get (Obj.magic __array_read_receiver_88) __array_read_index_89) in let tempLeft1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in (
-            ignore (let __assign_92 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string)))))) in (
-              tempLeft1 := __assign_92;
-              __assign_92
+          ignore (if !tempCond then let tempLeft = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic _gthis : t).signatureStates) in let key = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in (
+            ignore (let __assign_120 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string)))))) in (
+              tempLeft := __assign_120;
+              __assign_120
             ));
-            ignore (if let __enum_eq_left_93 = Obj.magic (!tempLeft1) in let __enum_eq_right_94 = Ready in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_93) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_94) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-            let tempLeft2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in (
-              ignore (let __assign_95 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string)))))) in (
-                tempLeft2 := __assign_95;
-                __assign_95
-              ));
-              ignore (if let __enum_eq_left_96 = Obj.magic (!tempLeft2) in let __enum_eq_right_97 = Failed in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_96) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_97) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_98 = "signature preparation previously failed for " in let __string_part_99 = HxString.toStdString ((Obj.magic current : ResolvedModule.t).modulePath) in __string_part_98 ^ __string_part_99)) ["Dynamic"] else ());
-              let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in (
-                ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "_ModuleLoader.SignaturePreparationState" (Obj.repr (Obj.magic Preparing)))));
-                let declaration = Obj.magic (ParsedModule.getDecl (Obj.magic ((Obj.magic current : ResolvedModule.t).parsed)) ()) in let context = let __anon_100 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_100 "packagePath" (Obj.repr (HxModuleDecl.getPackagePath (Obj.magic declaration))));
-                  ignore (HxAnon.set __anon_100 "modulePath" (Obj.repr ((Obj.magic current : ResolvedModule.t).modulePath)));
-                  ignore (HxAnon.set __anon_100 "directives" (Obj.repr (HxModuleDecl.getDirectives (Obj.magic declaration))));
-                  ignore (HxAnon.set __anon_100 "filePath" (Obj.repr ((Obj.magic current : ResolvedModule.t).filePath)));
-                  ignore (HxAnon.set __anon_100 "position" (Obj.repr (HxPos.unknown ())));
-                  ignore (HxAnon.set __anon_100 "parameters" (Obj.repr (let __arr_101 = HxArray.create () in __arr_101)));
-                  __anon_100
-                ) in let typesMacroBody = (Obj.magic self : t).macroContext != Obj.magic (HxRuntime.hx_null) && MacroCompilationContext.typesMacroBodies (Obj.magic ((Obj.magic self : t).macroContext)) ((Obj.magic current : ResolvedModule.t).modulePath : string) ((Obj.magic current : ResolvedModule.t).filePath : string) in let _g = ref 0 in let _g1 = Obj.magic (TySignatureDependencies.tysignaturedependencies_fields__declared (Obj.magic declaration) ((Obj.magic current : ResolvedModule.t).filePath : string) typesMacroBody) in while !_g < HxArray.length _g1 do try ignore (let path = (let __array_read_receiver_102 = _g1 in let __array_read_index_103 = !_g in HxArray.get (Obj.magic __array_read_receiver_102) __array_read_index_103 : string) in (
-                  ignore (let __old_104 = !_g in let __new_105 = HxInt.add __old_104 1 in (
-                    ignore (_g := __new_105);
-                    __new_105
+            let __assign_121 = let __enum_eq_left_122 = Obj.magic (!tempLeft) in let __enum_eq_right_123 = Preparing in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_122) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_123) in (
+              tempShortCircuit := __assign_121;
+              __assign_121
+            )
+          ) else let __assign_124 = false in (
+            tempShortCircuit := __assign_124;
+            __assign_124
+          ));
+          if !tempShortCircuit then ignore (let _this = Obj.magic ((Obj.magic _gthis : t).signatureStates) in let key = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "_ModuleLoader.SignaturePreparationState" (Obj.repr (Obj.magic Failed))))) else ()
+        )
+      )) done) in let __callable_origin_126 = __callback_input_125 in (__callable_origin_126, Obj.repr (ref ())) in let ordered = ref (Obj.magic work) in (
+        ignore (try ignore (let cursor = ref 0 in (
+          ignore (while !cursor < HxArray.length work do try ignore (let current = Obj.magic (let __array_read_receiver_137 = work in let __array_read_index_138 = let __old_139 = !cursor in let __new_140 = HxInt.add __old_139 1 in (
+            ignore (cursor := __new_140);
+            __old_139
+          ) in HxArray.get (Obj.magic __array_read_receiver_137) __array_read_index_138) in let tempMaybeSignaturePreparationState1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in (
+            ignore (let __assign_141 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string)))))) in (
+              tempMaybeSignaturePreparationState1 := __assign_141;
+              __assign_141
+            ));
+            let currentState = Obj.magic (!tempMaybeSignaturePreparationState1) in (
+              ignore (if let __enum_eq_left_142 = currentState in let __enum_eq_right_143 = Ready in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_142) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_143) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+              ignore (if let __enum_eq_left_144 = currentState in let __enum_eq_right_145 = Failed in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_144) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_145) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_146 = "signature preparation previously failed for " in let __string_part_147 = HxString.toStdString ((Obj.magic current : ResolvedModule.t).modulePath) in __string_part_146 ^ __string_part_147)) ["Dynamic"] else ());
+              let tempShortCircuit1 = ref (false : bool) in (
+                ignore (if let __enum_eq_left_148 = currentState in let __enum_eq_right_149 = Preparing in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_148) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_149) then let tempBool1 = ref (false : bool) in let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in (
+                  ignore (let __assign_150 = HxMap.exists_string (Obj.magic waveOwned) (key : string) in (
+                    tempBool1 := __assign_150;
+                    __assign_150
                   ));
-                  let dependency = Obj.magic ((Obj.magic self : t).declarationHeadersAvailable (Obj.magic self) (path : string) context) in let tempShortCircuit = ref (false : bool) in (
-                    ignore (if dependency == Obj.magic (HxRuntime.hx_null) then let __assign_106 = true in (
-                      tempShortCircuit := __assign_106;
-                      __assign_106
-                    ) else let key = (TyTypeDeclaration.getModulePath (Obj.magic dependency) () : string) in let __assign_107 = HxMap.exists_string (Obj.magic queued) (key : string) in (
-                      tempShortCircuit := __assign_107;
-                      __assign_107
-                    ));
-                    ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                    let owner = Obj.magic (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (TyTypeDeclaration.getModulePath (Obj.magic dependency) () : string)) in if owner != Obj.magic (HxRuntime.hx_null) then ignore (let key = ((Obj.magic owner : ResolvedModule.t).modulePath : string) in (
-                      ignore (HxMap.set_string (Obj.magic queued) (key : string) (Obj.magic (HxRuntime.box_bool true)));
-                      let __array_receiver_108 = Obj.magic work in let __array_arg_0_109 = Obj.magic owner in HxArray.push __array_receiver_108 __array_arg_0_109
-                    )) else ()
+                  let __assign_151 = not (!tempBool1) in (
+                    tempShortCircuit1 := __assign_151;
+                    __assign_151
                   )
-                )) with
-                  | HxRuntime.Hx_continue -> () done
+                ) else let __assign_152 = false in (
+                  tempShortCircuit1 := __assign_152;
+                  __assign_152
+                ));
+                ignore (if !tempShortCircuit1 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in (
+                  ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "_ModuleLoader.SignaturePreparationState" (Obj.repr (Obj.magic Preparing)))));
+                  let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in (
+                    ignore (HxMap.set_string (Obj.magic waveOwned) (key : string) (Obj.magic (HxRuntime.box_bool true)));
+                    let declaration = Obj.magic (ParsedModule.getDecl (Obj.magic ((Obj.magic current : ResolvedModule.t).parsed)) ()) in let context = let __anon_153 = HxAnon.create () in (
+                      ignore (HxAnon.set __anon_153 "packagePath" (Obj.repr (HxModuleDecl.getPackagePath (Obj.magic declaration))));
+                      ignore (HxAnon.set __anon_153 "modulePath" (Obj.repr ((Obj.magic current : ResolvedModule.t).modulePath)));
+                      ignore (HxAnon.set __anon_153 "directives" (Obj.repr (HxModuleDecl.getDirectives (Obj.magic declaration))));
+                      ignore (HxAnon.set __anon_153 "filePath" (Obj.repr ((Obj.magic current : ResolvedModule.t).filePath)));
+                      ignore (HxAnon.set __anon_153 "position" (Obj.repr (HxPos.unknown ())));
+                      ignore (HxAnon.set __anon_153 "parameters" (Obj.repr (let __arr_154 = HxArray.create () in __arr_154)));
+                      __anon_153
+                    ) in let typesMacroBody = (Obj.magic self : t).macroContext != Obj.magic (HxRuntime.hx_null) && MacroCompilationContext.typesMacroBodies (Obj.magic ((Obj.magic self : t).macroContext)) ((Obj.magic current : ResolvedModule.t).modulePath : string) ((Obj.magic current : ResolvedModule.t).filePath : string) in let depPaths = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (TySignatureDependencies.tysignaturedependencies_fields__declared (Obj.magic declaration) ((Obj.magic current : ResolvedModule.t).filePath : string) typesMacroBody) in (
+                      ignore (while !_g < HxArray.length _g1 do try ignore (let path = (let __array_read_receiver_155 = _g1 in let __array_read_index_156 = !_g in HxArray.get (Obj.magic __array_read_receiver_155) __array_read_index_156 : string) in (
+                        ignore (let __old_157 = !_g in let __new_158 = HxInt.add __old_157 1 in (
+                          ignore (_g := __new_158);
+                          __new_158
+                        ));
+                        let dependency = Obj.magic ((Obj.magic self : t).declarationHeadersAvailable (Obj.magic self) (path : string) context) in (
+                          ignore (if dependency == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                          let depModulePath = (TyTypeDeclaration.getModulePath (Obj.magic dependency) () : string) in let tempMaybeSignaturePreparationState2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).signatureStates) in (
+                            ignore (let __assign_159 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (depModulePath : string)))))) in (
+                              tempMaybeSignaturePreparationState2 := __assign_159;
+                              __assign_159
+                            ));
+                            let depState = Obj.magic (!tempMaybeSignaturePreparationState2) in (
+                              ignore (if let __enum_eq_left_160 = depState in let __enum_eq_right_161 = Failed in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_160) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_161) then HxType.hx_throw_typed_rtti (Obj.repr ("signature preparation previously failed for " ^ HxString.toStdString depModulePath)) ["Dynamic"] else ());
+                              ignore (if let __enum_eq_left_162 = depState in let __enum_eq_right_163 = Ready in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_162) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_163) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                              ignore (if (let __enum_eq_left_164 = depState in let __enum_eq_right_165 = Preparing in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_164) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_165)) && not (HxMap.exists_string (Obj.magic waveOwned) (depModulePath : string)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                              ignore (if (let __string_eq_left_166 = depModulePath in let __string_eq_right_167 = (Obj.magic current : ResolvedModule.t).modulePath in not (HxString.equals __string_eq_left_166 __string_eq_right_167)) && (let __array_receiver_168 = Obj.magic depPaths in let __array_arg_0_169 = (depModulePath : string) in HxArray.indexOf_default __array_receiver_168 __array_arg_0_169) < 0 then ignore (let __array_receiver_170 = Obj.magic depPaths in let __array_arg_0_171 = (depModulePath : string) in HxArray.push __array_receiver_170 __array_arg_0_171) else ());
+                              ignore (if HxMap.exists_string (Obj.magic queued) (depModulePath : string) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                              let owner = Obj.magic (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (depModulePath : string)) in if owner != Obj.magic (HxRuntime.hx_null) then ignore (let key = ((Obj.magic owner : ResolvedModule.t).modulePath : string) in (
+                                ignore (HxMap.set_string (Obj.magic queued) (key : string) (Obj.magic (HxRuntime.box_bool true)));
+                                let __array_receiver_172 = Obj.magic work in let __array_arg_0_173 = Obj.magic owner in HxArray.push __array_receiver_172 __array_arg_0_173
+                              )) else ()
+                            )
+                          )
+                        )
+                      )) with
+                        | HxRuntime.Hx_continue -> () done);
+                      let key = ((Obj.magic current : ResolvedModule.t).modulePath : string) in HxMap.set_string (Obj.magic directSignatureDeps) (key : string) (Obj.magic depPaths)
+                    )
+                  )
+                )
               )
             )
           )) with
             | HxRuntime.Hx_continue -> () done);
-          let _g = ref 0 in while !_g < HxArray.length work do ignore (let entry = Obj.magic (let __array_read_receiver_110 = work in let __array_read_index_111 = !_g in HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111) in (
-            ignore (let __old_112 = !_g in let __new_113 = HxInt.add __old_112 1 in (
-              ignore (_g := __new_113);
-              __new_113
+          ignore (let __assign_174 = Obj.magic ((Obj.magic self : t).orderSignatureWave (Obj.magic self) (Obj.magic work) (Obj.magic directSignatureDeps)) in (
+            ordered := __assign_174;
+            __assign_174
+          ));
+          let _g = ref 0 in let _g1 = HxArray.length (!ordered) in while !_g < _g1 do try ignore (let entryIndex = let __old_175 = !_g in let __new_176 = HxInt.add __old_175 1 in (
+            ignore (_g := __new_176);
+            __old_175
+          ) in let entry = ref (Obj.magic (let __array_read_receiver_177 = !ordered in let __array_read_index_178 = entryIndex in HxArray.get (Obj.magic __array_read_receiver_177) __array_read_index_178)) in let tempShortCircuit2 = ref (false : bool) in let tempLeft1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic (!entry) : ResolvedModule.t).modulePath : string) in (
+            ignore (let __assign_179 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string)))))) in (
+              tempLeft1 := __assign_179;
+              __assign_179
             ));
-            ignore (TyperIndex.publishResolvedModule (Obj.magic ((Obj.magic self : t).index)) (Obj.magic entry) (Obj.magic ((Obj.magic self : t).macroContext)));
-            let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "_ModuleLoader.SignaturePreparationState" (Obj.repr (Obj.magic Ready))))
-          )) done
+            ignore (if let __enum_eq_left_180 = Obj.magic (!tempLeft1) in let __enum_eq_right_181 = Ready in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_180) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_181) then let __assign_182 = true in (
+              tempShortCircuit2 := __assign_182;
+              __assign_182
+            ) else let tempBool2 = ref (false : bool) in let key = ((Obj.magic (!entry) : ResolvedModule.t).modulePath : string) in (
+              ignore (let __assign_183 = HxMap.exists_string (Obj.magic waveOwned) (key : string) in (
+                tempBool2 := __assign_183;
+                __assign_183
+              ));
+              let __assign_184 = not (!tempBool2) in (
+                tempShortCircuit2 := __assign_184;
+                __assign_184
+              )
+            ));
+            ignore (if !tempShortCircuit2 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+            ignore (if (Obj.magic self : t).beforePublish != Obj.magic (HxRuntime.hx_null) then ignore (let updated = Obj.magic ((Obj.magic self : t).invokeBeforePublish (Obj.magic self) (Obj.magic (!entry))) in if Obj.repr updated != Obj.repr (!entry) then ignore ((
+              ignore (TyperIndex.replaceBuiltModule (Obj.magic ((Obj.magic self : t).index)) (Obj.magic updated));
+              ignore ((Obj.magic self : t).replacePendingModule (Obj.magic self) ((Obj.magic (!entry) : ResolvedModule.t).modulePath : string) (Obj.magic updated));
+              ignore (let __assign_185 = Obj.magic updated in HxArray.set (Obj.magic (!ordered)) entryIndex __assign_185);
+              ignore (let __assign_186 = Obj.magic updated in (
+                entry := __assign_186;
+                __assign_186
+              ));
+              (Obj.magic self : t).prepareGeneratedSignatureDependencies (Obj.magic self) (Obj.magic (!entry))
+            )) else ()) else ());
+            ignore (TyperIndex.publishResolvedModule (Obj.magic ((Obj.magic self : t).index)) (Obj.magic (!entry)) (Obj.magic ((Obj.magic self : t).macroContext)));
+            let _this = Obj.magic ((Obj.magic self : t).signatureStates) in let key = ((Obj.magic (!entry) : ResolvedModule.t).modulePath : string) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "_ModuleLoader.SignaturePreparationState" (Obj.repr (Obj.magic Ready))))
+          )) with
+            | HxRuntime.Hx_continue -> () done
         )) with
           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-          | HxRuntime.Hx_return __ret_81 -> Stdlib.raise (HxRuntime.Hx_return __ret_81)
+          | HxRuntime.Hx_return __ret_130 -> Stdlib.raise (HxRuntime.Hx_return __ret_130)
           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-          | HxRuntime.Hx_exception (__exn_v_82, __exn_tags_83) -> let __exn_is_value_exn_84 = HxRuntime.tags_has __exn_tags_83 "haxe.ValueException" in let __exn_unwrapped_v_85 = if __exn_is_value_exn_84 then (Obj.obj __exn_v_82 : Haxe_ValueException.t).value else __exn_v_82 in let __exn_unwrapped_tags_86 = if __exn_is_value_exn_84 then HxType.tags_for_value __exn_unwrapped_v_85 else __exn_tags_83 in if HxRuntime.tags_has __exn_unwrapped_tags_86 "TyperError" then let error = (Obj.obj __exn_unwrapped_v_85 : TyperError.t) in (
+          | HxRuntime.Hx_exception (__exn_v_131, __exn_tags_132) -> let __exn_is_value_exn_133 = HxRuntime.tags_has __exn_tags_132 "haxe.ValueException" in let __exn_unwrapped_v_134 = if __exn_is_value_exn_133 then (Obj.obj __exn_v_131 : Haxe_ValueException.t).value else __exn_v_131 in let __exn_unwrapped_tags_135 = if __exn_is_value_exn_133 then HxType.tags_for_value __exn_unwrapped_v_134 else __exn_tags_132 in if HxRuntime.tags_has __exn_unwrapped_tags_135 "TyperError" then let error = (Obj.obj __exn_unwrapped_v_134 : TyperError.t) in (
             ignore error;
             (
-              ignore (let __call_callee_78 = failPreparation in Stdlib.fst __call_callee_78 ());
+              ignore (let __call_callee_127 = failPreparation in Stdlib.fst __call_callee_127 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else if HxRuntime.tags_has __exn_unwrapped_tags_86 "String" then let error = (Obj.obj __exn_unwrapped_v_85 : string) in (
+          ) else if HxRuntime.tags_has __exn_unwrapped_tags_135 "String" then let error = (Obj.obj __exn_unwrapped_v_134 : string) in (
             ignore error;
             (
-              ignore (let __call_callee_79 = failPreparation in Stdlib.fst __call_callee_79 ());
+              ignore (let __call_callee_128 = failPreparation in Stdlib.fst __call_callee_128 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else if true then let error = (if HxRuntime.tags_has __exn_tags_83 "haxe.Exception" then Obj.obj __exn_v_82 else Obj.magic (Haxe_ValueException.create __exn_v_82 (Obj.magic (HxRuntime.hx_null)) __exn_v_82) : Haxe_Exception.t) in (
+          ) else if true then let error = (if HxRuntime.tags_has __exn_tags_132 "haxe.Exception" then Obj.obj __exn_v_131 else Obj.magic (Haxe_ValueException.create __exn_v_131 (Obj.magic (HxRuntime.hx_null)) __exn_v_131) : Haxe_Exception.t) in (
             ignore error;
             (
-              ignore (let __call_callee_80 = failPreparation in Stdlib.fst __call_callee_80 ());
+              ignore (let __call_callee_129 = failPreparation in Stdlib.fst __call_callee_129 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else HxRuntime.hx_throw_typed __exn_v_82 __exn_tags_83
-          | __exn_87 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let error = (Obj.obj (Obj.repr __exn_87) : TyperError.t) in (
+          ) else HxRuntime.hx_throw_typed __exn_v_131 __exn_tags_132
+          | __exn_136 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let error = (Obj.obj (Obj.repr __exn_136) : TyperError.t) in (
             ignore error;
             (
-              ignore (let __call_callee_78 = failPreparation in Stdlib.fst __call_callee_78 ());
+              ignore (let __call_callee_127 = failPreparation in Stdlib.fst __call_callee_127 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_87) : string) in (
+          ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_136) : string) in (
             ignore error;
             (
-              ignore (let __call_callee_79 = failPreparation in Stdlib.fst __call_callee_79 ());
+              ignore (let __call_callee_128 = failPreparation in Stdlib.fst __call_callee_128 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_87) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_87) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_87)) : Haxe_Exception.t) in (
+          ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_136) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_136) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_136)) : Haxe_Exception.t) in (
             ignore error;
             (
-              ignore (let __call_callee_80 = failPreparation in Stdlib.fst __call_callee_80 ());
+              ignore (let __call_callee_129 = failPreparation in Stdlib.fst __call_callee_129 ());
               HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
             )
-          ) else Stdlib.raise (__exn_87));
-        if (Obj.magic self : t).expandDependencies then ignore (let _g = ref 0 in while !_g < HxArray.length work do ignore (let entry = Obj.magic (let __array_read_receiver_114 = work in let __array_read_index_115 = !_g in HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115) in (
-          ignore (let __old_116 = !_g in let __new_117 = HxInt.add __old_116 1 in (
-            ignore (_g := __new_117);
-            __new_117
+          ) else Stdlib.raise (__exn_136));
+        if (Obj.magic self : t).expandDependencies then ignore (let _g = ref 0 in while !_g < HxArray.length (!ordered) do ignore (let entry = Obj.magic (let __array_read_receiver_187 = !ordered in let __array_read_index_188 = !_g in HxArray.get (Obj.magic __array_read_receiver_187) __array_read_index_188) in (
+          ignore (let __old_189 = !_g in let __new_190 = HxInt.add __old_189 1 in (
+            ignore (_g := __new_190);
+            __new_190
           ));
-          if (let __array_receiver_118 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_119 = Obj.magic entry in HxArray.indexOf_default __array_receiver_118 __array_arg_0_119) >= 0 then ignore (let depSource = (TyMacroTargetView.sourceWithoutOmittedMacroBodies (ParsedModule.getSource (Obj.magic ((Obj.magic entry : ResolvedModule.t).parsed)) () : string) (Obj.magic (ParsedModule.getDecl (Obj.magic ((Obj.magic entry : ResolvedModule.t).parsed)) ())) ((Obj.magic entry : ResolvedModule.t).filePath : string) (Obj.magic ((Obj.magic self : t).macroContext)) ((Obj.magic entry : ResolvedModule.t).modulePath : string) : string) in let _g2 = ref 0 in let tempHxMap = ref (Obj.magic (HxRuntime.hx_null) : string HxMap.string_map) in let modulePath2 = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in let filePath = ((Obj.magic entry : ResolvedModule.t).filePath : string) in (
-            ignore (let __assign_120 = Obj.magic (MacroCompilationContext.definesFor (Obj.magic ((Obj.magic self : t).macroContext)) (modulePath2 : string) (filePath : string) (Obj.magic ((Obj.magic self : t).defines))) in (
-              tempHxMap := __assign_120;
-              __assign_120
+          if (let __array_receiver_191 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_192 = Obj.magic entry in HxArray.indexOf_default __array_receiver_191 __array_arg_0_192) >= 0 then ignore (let depSource = (TyMacroTargetView.sourceForImplicitDependencies (Obj.magic ((Obj.magic entry : ResolvedModule.t).parsed)) (Obj.magic ((Obj.magic self : t).macroContext)) ((Obj.magic entry : ResolvedModule.t).modulePath : string) : string) in let _g2 = ref 0 in let tempHxMap = ref (Obj.magic (HxRuntime.hx_null) : string HxMap.string_map) in let modulePath2 = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in let filePath = ((Obj.magic entry : ResolvedModule.t).filePath : string) in (
+            ignore (let __assign_193 = Obj.magic (MacroCompilationContext.definesFor (Obj.magic ((Obj.magic self : t).macroContext)) (modulePath2 : string) (filePath : string) (Obj.magic ((Obj.magic self : t).defines))) in (
+              tempHxMap := __assign_193;
+              __assign_193
             ));
-            let _g1 = Obj.magic ((Obj.magic self : t).depsForParsedModule (Obj.magic self) (depSource : string) (Obj.magic (ParsedModule.getDecl (Obj.magic ((Obj.magic entry : ResolvedModule.t).parsed)) ())) (Obj.magic (!tempHxMap))) in while !_g2 < HxArray.length _g1 do ignore (let dependency = (let __array_read_receiver_121 = _g1 in let __array_read_index_122 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122 : string) in (
-              ignore (let __old_123 = !_g2 in let __new_124 = HxInt.add __old_123 1 in (
-                ignore (_g2 := __new_124);
-                __new_124
+            let _g1 = Obj.magic ((Obj.magic self : t).depsForParsedModule (Obj.magic self) (depSource : string) (Obj.magic (ParsedModule.getDecl (Obj.magic ((Obj.magic entry : ResolvedModule.t).parsed)) ())) (Obj.magic (!tempHxMap))) in while !_g2 < HxArray.length _g1 do ignore (let dependency = (let __array_read_receiver_194 = _g1 in let __array_read_index_195 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_194) __array_read_index_195 : string) in (
+              ignore (let __old_196 = !_g2 in let __new_197 = HxInt.add __old_196 1 in (
+                ignore (_g2 := __new_197);
+                __new_197
               ));
               if (Obj.magic self : t).resolveModuleFile (Obj.magic self) (dependency : string) != Obj.magic (HxRuntime.hx_null) then ignore ((Obj.magic self : t).loadModuleByPath (Obj.magic self) (dependency : string)) else ()
             )) done
@@ -347,6 +545,309 @@ let prepareSignatureDependencies__impl = fun (self : t) (hx_module : ResolvedMod
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
+let invokeBeforePublish__impl = fun (self : t) (hx_module : ResolvedModule.t) -> let updated = Obj.magic (let __method_receiver_199 = (Obj.magic self : t).beforePublish in let __method_callable_200 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_199) "invoke" "method-dispatch:5202280cbe16404a95c7f8818bb9b2e2dede20081eb437fdbabbeee32b75e047") : ResolvedModule.t -> TyperIndex.t -> t -> ResolvedModule.t) in let __method_argument_201 = Obj.magic hx_module in let __method_argument_202 = Obj.magic ((Obj.magic self : t).index) in let __method_argument_203 = Obj.magic self in __method_callable_200 __method_argument_201 __method_argument_202 __method_argument_203) in (
+  ignore (if updated == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_204 = "before-publish hook returned no module for " in let __string_part_205 = HxString.toStdString (ResolvedModule.getModulePath (Obj.magic hx_module)) in __string_part_204 ^ __string_part_205)) ["Dynamic"] else ());
+  let originalPath = (ResolvedModule.getModulePath (Obj.magic hx_module) : string) in (
+    ignore (if let __string_eq_left_206 = ResolvedModule.getModulePath (Obj.magic updated) in let __string_eq_right_207 = originalPath in not (HxString.equals __string_eq_left_206 __string_eq_right_207) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_208 = "before-publish hook changed the module path from " in let __string_part_209 = HxString.toStdString originalPath in let __string_part_210 = " to " in let __string_part_211 = HxString.toStdString (ResolvedModule.getModulePath (Obj.magic updated)) in ((__string_part_208 ^ __string_part_209) ^ __string_part_210) ^ __string_part_211)) ["Dynamic"] else ());
+    ignore (if let __string_eq_left_212 = ResolvedModule.getFilePath (Obj.magic updated) in let __string_eq_right_213 = ResolvedModule.getFilePath (Obj.magic hx_module) in not (HxString.equals __string_eq_left_212 __string_eq_right_213) then HxType.hx_throw_typed_rtti (Obj.repr ("before-publish hook changed the source file for " ^ HxString.toStdString originalPath)) ["Dynamic"] else ());
+    updated
+  )
+)
+
+let replacePendingModule__impl = fun (self : t) (modulePath : string) (updated : ResolvedModule.t) -> ignore (ignore (let _g = ref 0 in let _g1 = HxArray.length ((Obj.magic self : t).pending) in while !_g < _g1 do ignore (let i = let __old_214 = !_g in let __new_215 = HxInt.add __old_214 1 in (
+  ignore (_g := __new_215);
+  __old_214
+) in if let __string_eq_left_216 = ResolvedModule.getModulePath (Obj.magic (let __array_read_receiver_218 = (Obj.magic self : t).pending in let __array_read_index_219 = i in HxArray.get (Obj.magic __array_read_receiver_218) __array_read_index_219)) in let __string_eq_right_217 = modulePath in HxString.equals __string_eq_left_216 __string_eq_right_217 then ignore (let __assign_220 = Obj.magic updated in HxArray.set (Obj.magic ((Obj.magic self : t).pending)) i __assign_220) else ()) done))
+
+let prepareGeneratedSignatureDependencies__impl = fun (self : t) (entry : ResolvedModule.t) -> ignore (ignore (let declaration = Obj.magic (ParsedModule.getDecl (Obj.magic ((Obj.magic entry : ResolvedModule.t).parsed)) ()) in let context = let __anon_221 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_221 "packagePath" (Obj.repr (HxModuleDecl.getPackagePath (Obj.magic declaration))));
+  ignore (HxAnon.set __anon_221 "modulePath" (Obj.repr ((Obj.magic entry : ResolvedModule.t).modulePath)));
+  ignore (HxAnon.set __anon_221 "directives" (Obj.repr (HxModuleDecl.getDirectives (Obj.magic declaration))));
+  ignore (HxAnon.set __anon_221 "filePath" (Obj.repr ((Obj.magic entry : ResolvedModule.t).filePath)));
+  ignore (HxAnon.set __anon_221 "position" (Obj.repr (HxPos.unknown ())));
+  ignore (HxAnon.set __anon_221 "parameters" (Obj.repr (let __arr_222 = HxArray.create () in __arr_222)));
+  __anon_221
+) in let typesMacroBody = (Obj.magic self : t).macroContext != Obj.magic (HxRuntime.hx_null) && MacroCompilationContext.typesMacroBodies (Obj.magic ((Obj.magic self : t).macroContext)) ((Obj.magic entry : ResolvedModule.t).modulePath : string) ((Obj.magic entry : ResolvedModule.t).filePath : string) in let _g = ref 0 in let _g1 = Obj.magic (TySignatureDependencies.tysignaturedependencies_fields__declared (Obj.magic declaration) ((Obj.magic entry : ResolvedModule.t).filePath : string) typesMacroBody) in while !_g < HxArray.length _g1 do try ignore (let path = (let __array_read_receiver_223 = _g1 in let __array_read_index_224 = !_g in HxArray.get (Obj.magic __array_read_receiver_223) __array_read_index_224 : string) in (
+  ignore (let __old_225 = !_g in let __new_226 = HxInt.add __old_225 1 in (
+    ignore (_g := __new_226);
+    __new_226
+  ));
+  let dependency = Obj.magic ((Obj.magic self : t).declarationHeadersAvailable (Obj.magic self) (path : string) context) in (
+    ignore (if dependency == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+    let depModulePath = (TyTypeDeclaration.getModulePath (Obj.magic dependency) () : string) in (
+      ignore (if let __string_eq_left_227 = depModulePath in let __string_eq_right_228 = (Obj.magic entry : ResolvedModule.t).modulePath in HxString.equals __string_eq_left_227 __string_eq_right_228 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      let tempMaybeSignaturePreparationState = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).signatureStates) in (
+        ignore (let __assign_229 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr (HxMap.get_string (Obj.magic _this) (depModulePath : string)))))) in (
+          tempMaybeSignaturePreparationState := __assign_229;
+          __assign_229
+        ));
+        let state = Obj.magic (!tempMaybeSignaturePreparationState) in (
+          ignore (if let __enum_eq_left_230 = state in let __enum_eq_right_231 = Failed in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_230) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_231) then HxType.hx_throw_typed_rtti (Obj.repr ("signature preparation previously failed for " ^ HxString.toStdString depModulePath)) ["Dynamic"] else ());
+          ignore (if (let __enum_eq_left_232 = state in let __enum_eq_right_233 = Preparing in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_232) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_233)) || (let __enum_eq_left_234 = state in let __enum_eq_right_235 = Ready in HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_left_234) == HxEnum.unbox_or_obj "_ModuleLoader.SignaturePreparationState" (Obj.repr __enum_eq_right_235)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+          let owner = Obj.magic (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (depModulePath : string)) in if owner != Obj.magic (HxRuntime.hx_null) then ignore ((Obj.magic self : t).prepareSignatureDependencies (Obj.magic self) (Obj.magic owner)) else ()
+        )
+      )
+    )
+  )
+)) with
+  | HxRuntime.Hx_continue -> () done))
+
+let orderSignatureWave__impl = fun (self : t) (work : ResolvedModule.t HxArray.t) (directSignatureDeps : string HxArray.t HxMap.string_map) -> (try let count = HxArray.length work in (
+  ignore (if count <= 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __array_receiver_236 = Obj.magic work in HxArray.copy __array_receiver_236))) else ());
+  let indexByPath = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = count in (
+    ignore (while !_g < _g1 do ignore (let i = let __old_237 = !_g in let __new_238 = HxInt.add __old_237 1 in (
+      ignore (_g := __new_238);
+      __old_237
+    ) in let key = ((Obj.magic (let __array_read_receiver_239 = work in let __array_read_index_240 = i in HxArray.get (Obj.magic __array_read_receiver_239) __array_read_index_240) : ResolvedModule.t).modulePath : string) in HxMap.set_string (Obj.magic indexByPath) (key : string) i) done);
+    let primaryChildren = Obj.magic (HxArray.create ()) in let depChildren = Obj.magic (HxArray.create ()) in let primaryInDegree = HxArray.create () in let depInDegree = HxArray.create () in let _g = ref 0 in let _g1 = count in (
+      ignore (while !_g < _g1 do ignore ((
+        ignore (let __old_241 = !_g in let __new_242 = HxInt.add __old_241 1 in (
+          ignore (_g := __new_242);
+          __old_241
+        ));
+        ignore (let __array_receiver_243 = Obj.magic primaryChildren in let __array_arg_0_244 = Obj.magic (let __represented_array_245 = HxArray.create () in __represented_array_245) in HxArray.push __array_receiver_243 __array_arg_0_244);
+        ignore (let __array_receiver_246 = Obj.magic depChildren in let __array_arg_0_247 = Obj.magic (let __represented_array_248 = HxArray.create () in __represented_array_248) in HxArray.push __array_receiver_246 __array_arg_0_247);
+        ignore (let __array_receiver_249 = Obj.magic primaryInDegree in let __array_arg_0_250 = 0 in HxArray.push __array_receiver_249 __array_arg_0_250);
+        let __array_receiver_251 = Obj.magic depInDegree in let __array_arg_0_252 = 0 in HxArray.push __array_receiver_251 __array_arg_0_252
+      )) done);
+      let addEdge = fun children inDegree parentIdx childIdx -> ignore (try ignore ((
+        ignore (if parentIdx = childIdx then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+        ignore (if (let __array_receiver_253 = Obj.magic (let __array_read_receiver_254 = children in let __array_read_index_255 = parentIdx in HxArray.get (Obj.magic __array_read_receiver_254) __array_read_index_255) in let __array_arg_0_256 = childIdx in HxArray.indexOf_default __array_receiver_253 __array_arg_0_256) >= 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+        ignore (let __array_receiver_257 = Obj.magic (let __array_read_receiver_258 = children in let __array_read_index_259 = parentIdx in HxArray.get (Obj.magic __array_read_receiver_258) __array_read_index_259) in let __array_arg_0_260 = childIdx in HxArray.push __array_receiver_257 __array_arg_0_260);
+        let __place_array_261 = inDegree in let __place_index_262 = childIdx in let __place_old_263 = HxArray.get (__place_array_261 : int HxArray.t) (__place_index_262 : int) in let __place_rhs_264 = 1 in let __place_new_265 = HxInt.add __place_old_263 __place_rhs_264 in (
+          ignore (HxArray.set (__place_array_261 : int HxArray.t) (__place_index_262 : int) __place_new_265);
+          __place_new_265
+        )
+      )) with
+        | HxRuntime.Hx_return_void -> ()) in let _g = ref 0 in let _g1 = count in (
+        ignore (while !_g < _g1 do ignore (let i = let __old_267 = !_g in let __new_268 = HxInt.add __old_267 1 in (
+          ignore (_g := __new_268);
+          __old_267
+        ) in let entry = Obj.magic (let __array_read_receiver_269 = work in let __array_read_index_270 = i in HxArray.get (Obj.magic __array_read_receiver_269) __array_read_index_270) in let decl = Obj.magic (ParsedModule.getDecl (Obj.magic ((Obj.magic entry : ResolvedModule.t).parsed)) ()) in let context = let __anon_271 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_271 "packagePath" (Obj.repr (HxModuleDecl.getPackagePath (Obj.magic decl))));
+          ignore (HxAnon.set __anon_271 "modulePath" (Obj.repr ((Obj.magic entry : ResolvedModule.t).modulePath)));
+          ignore (HxAnon.set __anon_271 "directives" (Obj.repr (HxModuleDecl.getDirectives (Obj.magic decl))));
+          ignore (HxAnon.set __anon_271 "filePath" (Obj.repr ((Obj.magic entry : ResolvedModule.t).filePath)));
+          ignore (HxAnon.set __anon_271 "position" (Obj.repr (HxPos.unknown ())));
+          ignore (HxAnon.set __anon_271 "parameters" (Obj.repr (let __arr_272 = HxArray.create () in __arr_272)));
+          __anon_271
+        ) in let _g2 = ref 0 in let _g3 = Obj.magic (HxModuleDecl.getClasses (Obj.magic decl)) in (
+          ignore (while !_g2 < HxArray.length _g3 do ignore (let classDecl = Obj.magic (let __array_read_receiver_273 = _g3 in let __array_read_index_274 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_273) __array_read_index_274) in (
+            ignore (let __old_275 = !_g2 in let __new_276 = HxInt.add __old_275 1 in (
+              ignore (_g2 := __new_276);
+              __new_276
+            ));
+            let parentHints = Obj.magic (HxArray.create ()) in let extendsPath = (HxClassDecl.getExtendsPath (Obj.magic classDecl) : string) in (
+              ignore (if extendsPath != HxString.hx_null_string && (let __string_receiver_277 = let __call_arg_0_278 = extendsPath in StringTools.trim __call_arg_0_278 in HxString.length __string_receiver_277) > 0 then ignore (let __array_receiver_279 = Obj.magic parentHints in let __array_arg_0_280 = (extendsPath : string) in HxArray.push __array_receiver_279 __array_arg_0_280) else ());
+              let _g4 = ref 0 in let _g5 = Obj.magic (HxClassDecl.getImplementsPaths (Obj.magic classDecl)) in (
+                ignore (while !_g4 < HxArray.length _g5 do ignore (let path = (let __array_read_receiver_281 = _g5 in let __array_read_index_282 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_281) __array_read_index_282 : string) in (
+                  ignore (let __old_283 = !_g4 in let __new_284 = HxInt.add __old_283 1 in (
+                    ignore (_g4 := __new_284);
+                    __new_284
+                  ));
+                  let __array_receiver_285 = Obj.magic parentHints in let __array_arg_0_286 = (path : string) in HxArray.push __array_receiver_285 __array_arg_0_286
+                )) done);
+                let _g4 = ref 0 in let _g5 = Obj.magic (HxClassDecl.getInterfaceExtendsPaths (Obj.magic classDecl)) in (
+                  ignore (while !_g4 < HxArray.length _g5 do ignore (let path = (let __array_read_receiver_287 = _g5 in let __array_read_index_288 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_287) __array_read_index_288 : string) in (
+                    ignore (let __old_289 = !_g4 in let __new_290 = HxInt.add __old_289 1 in (
+                      ignore (_g4 := __new_290);
+                      __new_290
+                    ));
+                    let __array_receiver_291 = Obj.magic parentHints in let __array_arg_0_292 = (path : string) in HxArray.push __array_receiver_291 __array_arg_0_292
+                  )) done);
+                  let _g4 = ref 0 in while !_g4 < HxArray.length parentHints do try ignore (let hint = (let __array_read_receiver_293 = parentHints in let __array_read_index_294 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_293) __array_read_index_294 : string) in (
+                    ignore (let __old_295 = !_g4 in let __new_296 = HxInt.add __old_295 1 in (
+                      ignore (_g4 := __new_296);
+                      __new_296
+                    ));
+                    let parentModule = ((Obj.magic self : t).resolveInheritanceParentModulePath (Obj.magic self) (hint : string) context : string) in (
+                      ignore (if parentModule == Obj.magic (HxRuntime.hx_null) || not (HxMap.exists_string (Obj.magic indexByPath) (parentModule : string)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                      let parentIdx = HxMap.get_string (Obj.magic indexByPath) (parentModule : string) in (
+                        ignore (let __typed_function_298 = addEdge in let __typed_argument_299 = Obj.magic primaryChildren in let __typed_argument_300 = Obj.magic primaryInDegree in let __typed_argument_301 = let __nullable_int_297 = parentIdx in if __nullable_int_297 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_297 in let __typed_argument_302 = i in (let __callable_raw_303 = Obj.repr __typed_function_298 in if Obj.is_block __callable_raw_303 && (Obj.tag __callable_raw_303 = Obj.closure_tag || Obj.tag __callable_raw_303 = Obj.infix_tag) then __typed_function_298 else invalid_arg "Cannot call null") __typed_argument_299 __typed_argument_300 __typed_argument_301 __typed_argument_302);
+                        let __typed_function_305 = addEdge in let __typed_argument_306 = Obj.magic depChildren in let __typed_argument_307 = Obj.magic depInDegree in let __typed_argument_308 = let __nullable_int_304 = parentIdx in if __nullable_int_304 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_304 in let __typed_argument_309 = i in (let __callable_raw_310 = Obj.repr __typed_function_305 in if Obj.is_block __callable_raw_310 && (Obj.tag __callable_raw_310 = Obj.closure_tag || Obj.tag __callable_raw_310 = Obj.infix_tag) then __typed_function_305 else invalid_arg "Cannot call null") __typed_argument_306 __typed_argument_307 __typed_argument_308 __typed_argument_309
+                      )
+                    )
+                  )) with
+                    | HxRuntime.Hx_continue -> () done
+                )
+              )
+            )
+          )) done);
+          let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in let key = ((Obj.magic entry : ResolvedModule.t).modulePath : string) in (
+            ignore (let __assign_311 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic directSignatureDeps) (key : string))) in (
+              tempMaybeArray := __assign_311;
+              __assign_311
+            ));
+            let sigDeps = Obj.magic (!tempMaybeArray) in if sigDeps != Obj.magic (HxRuntime.hx_null) then ignore (let _g2 = ref 0 in while !_g2 < HxArray.length sigDeps do try ignore (let depModule = (let __array_read_receiver_312 = sigDeps in let __array_read_index_313 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_312) __array_read_index_313 : string) in (
+              ignore (let __old_314 = !_g2 in let __new_315 = HxInt.add __old_314 1 in (
+                ignore (_g2 := __new_315);
+                __new_315
+              ));
+              ignore (if not (HxMap.exists_string (Obj.magic indexByPath) (depModule : string)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+              let __typed_function_317 = addEdge in let __typed_argument_318 = Obj.magic depChildren in let __typed_argument_319 = Obj.magic depInDegree in let __typed_argument_320 = let __nullable_int_316 = HxMap.get_string (Obj.magic indexByPath) (depModule : string) in if __nullable_int_316 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_316 in let __typed_argument_321 = i in (let __callable_raw_322 = Obj.repr __typed_function_317 in if Obj.is_block __callable_raw_322 && (Obj.tag __callable_raw_322 = Obj.closure_tag || Obj.tag __callable_raw_322 = Obj.infix_tag) then __typed_function_317 else invalid_arg "Cannot call null") __typed_argument_318 __typed_argument_319 __typed_argument_320 __typed_argument_321
+            )) with
+              | HxRuntime.Hx_continue -> () done) else ()
+          )
+        )) done);
+        let emitted = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = count in (
+          ignore (while !_g < _g1 do ignore ((
+            ignore (let __old_323 = !_g in let __new_324 = HxInt.add __old_323 1 in (
+              ignore (_g := __new_324);
+              __old_323
+            ));
+            let __array_receiver_325 = Obj.magic emitted in let __array_arg_0_326 = Obj.magic (HxRuntime.box_bool false) in HxArray.push __array_receiver_325 __array_arg_0_326
+          )) done);
+          let ordered = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = count in (
+            ignore (while !_g < _g1 do ignore ((
+              ignore (let __old_327 = !_g in let __new_328 = HxInt.add __old_327 1 in (
+                ignore (_g := __new_328);
+                __old_327
+              ));
+              let chosen = ref (-1) in let _g2 = ref 0 in let _g3 = count in (
+                ignore (try while !_g2 < _g3 do ignore (let i = let __old_329 = !_g2 in let __new_330 = HxInt.add __old_329 1 in (
+                  ignore (_g2 := __new_330);
+                  __old_329
+                ) in if not (let __array_read_receiver_331 = emitted in let __array_read_index_332 = i in HxArray.get_bool (Obj.magic __array_read_receiver_331) __array_read_index_332) && (let __array_read_receiver_333 = primaryInDegree in let __array_read_index_334 = i in HxArray.get_int __array_read_receiver_333 __array_read_index_334) = 0 && (let __array_read_receiver_335 = depInDegree in let __array_read_index_336 = i in HxArray.get_int __array_read_receiver_335 __array_read_index_336) = 0 then ignore ((
+                  ignore (let __assign_337 = i in (
+                    chosen := __assign_337;
+                    __assign_337
+                  ));
+                  Stdlib.raise (HxRuntime.Hx_break)
+                )) else ()) done with
+                  | HxRuntime.Hx_break -> ());
+                ignore (if !chosen < 0 then ignore (let bestDep = ref (-1) in let _g2 = ref 0 in let _g3 = count in while !_g2 < _g3 do ignore (let i = let __old_338 = !_g2 in let __new_339 = HxInt.add __old_338 1 in (
+                  ignore (_g2 := __new_339);
+                  __old_338
+                ) in if not (let __array_read_receiver_340 = emitted in let __array_read_index_341 = i in HxArray.get_bool (Obj.magic __array_read_receiver_340) __array_read_index_341) && (let __array_read_receiver_342 = primaryInDegree in let __array_read_index_343 = i in HxArray.get_int __array_read_receiver_342 __array_read_index_343) = 0 then ignore (if !chosen < 0 || (let __array_read_receiver_344 = depInDegree in let __array_read_index_345 = i in HxArray.get_int __array_read_receiver_344 __array_read_index_345) < !bestDep then ignore ((
+                  ignore (let __assign_346 = i in (
+                    chosen := __assign_346;
+                    __assign_346
+                  ));
+                  let __assign_347 = let __array_read_receiver_348 = depInDegree in let __array_read_index_349 = i in HxArray.get_int __array_read_receiver_348 __array_read_index_349 in (
+                    bestDep := __assign_347;
+                    __assign_347
+                  )
+                )) else ()) else ()) done) else ());
+                ignore (if !chosen < 0 then ignore (let _g2 = ref 0 in let _g3 = count in try while !_g2 < _g3 do ignore (let i = let __old_350 = !_g2 in let __new_351 = HxInt.add __old_350 1 in (
+                  ignore (_g2 := __new_351);
+                  __old_350
+                ) in if not (let __array_read_receiver_352 = emitted in let __array_read_index_353 = i in HxArray.get_bool (Obj.magic __array_read_receiver_352) __array_read_index_353) then ignore ((
+                  ignore (let __assign_354 = i in (
+                    chosen := __assign_354;
+                    __assign_354
+                  ));
+                  Stdlib.raise (HxRuntime.Hx_break)
+                )) else ()) done with
+                  | HxRuntime.Hx_break -> ()) else ());
+                ignore (let __assign_355 = true in (
+                  ignore (HxArray.set (Obj.magic emitted) (!chosen) (Obj.magic (HxRuntime.box_bool __assign_355)));
+                  __assign_355
+                ));
+                ignore (let __array_receiver_356 = Obj.magic ordered in let __array_arg_0_357 = Obj.magic (let __array_read_receiver_358 = work in let __array_read_index_359 = !chosen in HxArray.get (Obj.magic __array_read_receiver_358) __array_read_index_359) in HxArray.push __array_receiver_356 __array_arg_0_357);
+                let _g2 = ref 0 in let _g3 = let __array_read_receiver_360 = primaryChildren in let __array_read_index_361 = !chosen in HxArray.get (Obj.magic __array_read_receiver_360) __array_read_index_361 in (
+                  ignore (while !_g2 < HxArray.length _g3 do ignore (let child = let __array_read_receiver_362 = _g3 in let __array_read_index_363 = !_g2 in HxArray.get_int __array_read_receiver_362 __array_read_index_363 in (
+                    ignore (let __old_364 = !_g2 in let __new_365 = HxInt.add __old_364 1 in (
+                      ignore (_g2 := __new_365);
+                      __new_365
+                    ));
+                    let __arr_366 = primaryInDegree in let __idx_367 = child in HxArray.set __arr_366 __idx_367 (HxInt.sub (HxArray.get __arr_366 __idx_367) 1)
+                  )) done);
+                  let _g2 = ref 0 in let _g3 = let __array_read_receiver_368 = depChildren in let __array_read_index_369 = !chosen in HxArray.get (Obj.magic __array_read_receiver_368) __array_read_index_369 in while !_g2 < HxArray.length _g3 do ignore (let child = let __array_read_receiver_370 = _g3 in let __array_read_index_371 = !_g2 in HxArray.get_int __array_read_receiver_370 __array_read_index_371 in (
+                    ignore (let __old_372 = !_g2 in let __new_373 = HxInt.add __old_372 1 in (
+                      ignore (_g2 := __new_373);
+                      __new_373
+                    ));
+                    let __arr_374 = depInDegree in let __idx_375 = child in HxArray.set __arr_374 __idx_375 (HxInt.sub (HxArray.get __arr_374 __idx_375) 1)
+                  )) done
+                )
+              )
+            )) done);
+            ordered
+          )
+        )
+      )
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_376 -> (Obj.obj __ret_376 : ResolvedModule.t HxArray.t) : ResolvedModule.t HxArray.t)
+
+let resolveInheritanceParentModulePath__impl = fun (self : t) (hint : string) (context : Obj.t) -> (try (
+  ignore (if hint == HxString.hx_null_string || (let __string_receiver_377 = let __call_arg_0_378 = hint in StringTools.trim __call_arg_0_378 in HxString.length __string_receiver_377) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let parsedType = Obj.magic (TyType.fromHintText (hint : string)) in (
+    ignore (if parsedType == Obj.magic (HxRuntime.hx_null) || not (TyType.isUnresolved (Obj.magic parsedType) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    let declaration = Obj.magic (TyperIndex.resolveTypeDeclaration (Obj.magic ((Obj.magic self : t).index)) (TyType.getUnresolvedPath (Obj.magic parsedType) () : string) context (Obj.magic (HxRuntime.hx_null))) in (
+      ignore (if declaration == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+        ignore (let _g = Obj.magic (TyTypeDeclaration.getKind (Obj.magic declaration) ()) in match _g with
+          | TyTypeDeclaration.Nominal _p0 -> (
+            ignore _p0;
+            let __assign_379 = Obj.magic (TyTypeDeclaration.getModulePath (Obj.magic declaration) () : string) in (
+              tempResult := __assign_379;
+              __assign_379
+            )
+          )
+          | TyTypeDeclaration.Alias _p0 -> (
+            ignore _p0;
+            let tempString = ref (HxString.hx_null_string : string) in (
+              ignore (try let resolved = Obj.magic (TyResolvedTypeUse.getType (Obj.magic (TyperIndex.resolveTypeUse (Obj.magic ((Obj.magic self : t).index)) (Obj.magic parsedType) context)) ()) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic resolved))) ()) in let tempMaybeTyTypeDeclaration = ref (Obj.magic (HxRuntime.hx_null) : TyTypeDeclaration.t) in (
+                ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_389 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                  tempMaybeTyTypeDeclaration := __assign_389;
+                  __assign_389
+                ) else let __assign_390 = Obj.magic (Obj.magic (TyperIndex.getTypeDeclaration (Obj.magic ((Obj.magic self : t).index)) (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string))) in (
+                  tempMaybeTyTypeDeclaration := __assign_390;
+                  __assign_390
+                ));
+                let targetDecl = Obj.magic (!tempMaybeTyTypeDeclaration) in if targetDecl == Obj.magic (HxRuntime.hx_null) then let __assign_391 = (TyTypeDeclaration.getModulePath (Obj.magic declaration) () : string) in (
+                  tempString := __assign_391;
+                  __assign_391
+                ) else let __assign_392 = (TyTypeDeclaration.getModulePath (Obj.magic targetDecl) () : string) in (
+                  tempString := __assign_392;
+                  __assign_392
+                )
+              ) with
+                | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+                | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+                | HxRuntime.Hx_return __ret_382 -> Stdlib.raise (HxRuntime.Hx_return __ret_382)
+                | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+                | HxRuntime.Hx_exception (__exn_v_383, __exn_tags_384) -> let __exn_is_value_exn_385 = HxRuntime.tags_has __exn_tags_384 "haxe.ValueException" in let __exn_unwrapped_v_386 = if __exn_is_value_exn_385 then (Obj.obj __exn_v_383 : Haxe_ValueException.t).value else __exn_v_383 in let __exn_unwrapped_tags_387 = if __exn_is_value_exn_385 then HxType.tags_for_value __exn_unwrapped_v_386 else __exn_tags_384 in if HxRuntime.tags_has __exn_unwrapped_tags_387 "TyperError" then let _hx = (Obj.obj __exn_unwrapped_v_386 : TyperError.t) in (
+                  ignore _hx;
+                  let __assign_380 = (TyTypeDeclaration.getModulePath (Obj.magic declaration) () : string) in (
+                    tempString := __assign_380;
+                    __assign_380
+                  )
+                ) else if HxRuntime.tags_has __exn_unwrapped_tags_387 "String" then let _hx = (Obj.obj __exn_unwrapped_v_386 : string) in (
+                  ignore _hx;
+                  let __assign_381 = (TyTypeDeclaration.getModulePath (Obj.magic declaration) () : string) in (
+                    tempString := __assign_381;
+                    __assign_381
+                  )
+                ) else HxRuntime.hx_throw_typed __exn_v_383 __exn_tags_384
+                | __exn_388 -> if HxRuntime.tags_has ["OcamlExn"] "TyperError" then let _hx = (Obj.obj (Obj.repr __exn_388) : TyperError.t) in (
+                  ignore _hx;
+                  let __assign_380 = (TyTypeDeclaration.getModulePath (Obj.magic declaration) () : string) in (
+                    tempString := __assign_380;
+                    __assign_380
+                  )
+                ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_388) : string) in (
+                  ignore _hx;
+                  let __assign_381 = (TyTypeDeclaration.getModulePath (Obj.magic declaration) () : string) in (
+                    tempString := __assign_381;
+                    __assign_381
+                  )
+                ) else Stdlib.raise (__exn_388));
+              let targetModule = (!tempString : string) in let __assign_393 = Obj.magic (targetModule : string) in (
+                tempResult := __assign_393;
+                __assign_393
+              )
+            )
+          ));
+        !tempResult
+      )
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_394 -> (Obj.obj __ret_394 : string) : string)
+
 let ensureDeclarationAvailable__impl = fun (self : t) (path : string) (context : Obj.t) -> let declaration = Obj.magic ((Obj.magic self : t).declarationHeadersAvailable (Obj.magic self) (path : string) context) in (
   ignore (if declaration != Obj.magic (HxRuntime.hx_null) then ignore (let owner = Obj.magic (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (TyTypeDeclaration.getModulePath (Obj.magic declaration) () : string)) in if owner != Obj.magic (HxRuntime.hx_null) then ignore ((Obj.magic self : t).prepareSignatureDependencies (Obj.magic self) (Obj.magic owner)) else ()) else ());
   declaration
@@ -354,50 +855,50 @@ let ensureDeclarationAvailable__impl = fun (self : t) (path : string) (context :
 
 let ensureModuleAvailable__impl = fun (self : t) (modulePath : string) -> (try (
   ignore (if modulePath == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let raw = let __call_arg_0_126 = modulePath in StringTools.trim __call_arg_0_126 in (
-    ignore (if (let __string_receiver_127 = raw in HxString.length __string_receiver_127) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let raw = let __call_arg_0_395 = modulePath in StringTools.trim __call_arg_0_395 in (
+    ignore (if (let __string_receiver_396 = raw in HxString.length __string_receiver_396) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     let hx_module = ref (Obj.magic ((Obj.magic self : t).loadModuleHeadersByPath (Obj.magic self) (raw : string) true)) in (
-      ignore (if !hx_module == Obj.magic (HxRuntime.hx_null) && (Obj.magic self : t).index != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_128 = Obj.magic (Obj.magic (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (raw : string))) in (
-        hx_module := __assign_128;
-        __assign_128
+      ignore (if !hx_module == Obj.magic (HxRuntime.hx_null) && (Obj.magic self : t).index != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_397 = Obj.magic (Obj.magic (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (raw : string))) in (
+        hx_module := __assign_397;
+        __assign_397
       )) else ());
       ignore (if !hx_module == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
       ignore ((Obj.magic self : t).prepareSignatureDependencies (Obj.magic self) (Obj.magic (!hx_module)));
-      let __string_eq_left_129 = ResolvedModule.getModulePath (Obj.magic (!hx_module)) in let __string_eq_right_130 = raw in HxString.equals __string_eq_left_129 __string_eq_right_130
+      let __string_eq_left_398 = ResolvedModule.getModulePath (Obj.magic (!hx_module)) in let __string_eq_right_399 = raw in HxString.equals __string_eq_left_398 __string_eq_right_399
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_131 -> (Obj.obj __ret_131 : bool) : bool)
+  | HxRuntime.Hx_return __ret_400 -> (Obj.obj __ret_400 : bool) : bool)
 
 let declarationHeadersAvailable__impl = fun (self : t) (path : string) (context : Obj.t) -> (try let _gthis = Obj.magic self in let hit = ref (Obj.magic (TyperIndex.resolveTypeDeclaration (Obj.magic ((Obj.magic self : t).index)) (path : string) context (Obj.repr (fun hx_module -> ignore ((Obj.magic _gthis : t).loadModuleHeadersByPath (Obj.magic _gthis) (hx_module : string) true))))) in (
   ignore (if !hit != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!hit))) else ());
   let candidates = Obj.magic ((Obj.magic self : t).candidateModulePaths (Obj.magic self) (path : string) (Obj.obj (HxAnon.get context "packagePath") : string) (Obj.magic (Obj.obj (HxAnon.get context "directives"))) (Obj.magic (HxRuntime.hx_null))) in (
-    ignore (if (Obj.magic self : t).onMissingType != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length candidates do try ignore (let candidate = (let __array_read_receiver_132 = candidates in let __array_read_index_133 = !_g in HxArray.get (Obj.magic __array_read_receiver_132) __array_read_index_133 : string) in (
-      ignore (let __old_134 = !_g in let __new_135 = HxInt.add __old_134 1 in (
-        ignore (_g := __new_135);
-        __new_135
+    ignore (if (Obj.magic self : t).onMissingType != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length candidates do try ignore (let candidate = (let __array_read_receiver_401 = candidates in let __array_read_index_402 = !_g in HxArray.get (Obj.magic __array_read_receiver_401) __array_read_index_402 : string) in (
+      ignore (let __old_403 = !_g in let __new_404 = HxInt.add __old_403 1 in (
+        ignore (_g := __new_404);
+        __new_404
       ));
       let tempBool = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).typeNotFoundTried) in (
-        ignore (let __assign_136 = HxMap.exists_string (Obj.magic _this) (candidate : string) in (
-          tempBool := __assign_136;
-          __assign_136
+        ignore (let __assign_405 = HxMap.exists_string (Obj.magic _this) (candidate : string) in (
+          tempBool := __assign_405;
+          __assign_405
         ));
         ignore (if !tempBool then Stdlib.raise (HxRuntime.Hx_continue) else ());
         let _this = Obj.magic ((Obj.magic self : t).typeNotFoundTried) in (
           ignore (HxMap.set_string (Obj.magic _this) (candidate : string) (Obj.magic (HxRuntime.box_bool true)));
           let tempBool1 = ref (false : bool) in (
-            ignore (if (Obj.magic self : t).onMissingType == Obj.magic (HxRuntime.hx_null) then let __assign_137 = false in (
-              tempBool1 := __assign_137;
-              __assign_137
-            ) else let __assign_138 = let __method_receiver_139 = (Obj.magic self : t).onMissingType in let __method_callable_140 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_139) "invoke" "method-dispatch:79c5215e93a0a4fb62c5c82a2b035bdf2c99b41a4af7b0ed77fc1dc5df9f82f8") : string -> bool) in let __method_argument_141 = (candidate : string) in __method_callable_140 __method_argument_141 in (
-              tempBool1 := __assign_138;
-              __assign_138
+            ignore (if (Obj.magic self : t).onMissingType == Obj.magic (HxRuntime.hx_null) then let __assign_406 = false in (
+              tempBool1 := __assign_406;
+              __assign_406
+            ) else let __assign_407 = let __method_receiver_408 = (Obj.magic self : t).onMissingType in let __method_callable_409 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_408) "invoke" "method-dispatch:79c5215e93a0a4fb62c5c82a2b035bdf2c99b41a4af7b0ed77fc1dc5df9f82f8") : string -> bool) in let __method_argument_410 = (candidate : string) in __method_callable_409 __method_argument_410 in (
+              tempBool1 := __assign_407;
+              __assign_407
             ));
             if !tempBool1 then ignore ((
               ignore ((Obj.magic self : t).loadModuleHeadersByPath (Obj.magic self) (candidate : string) true);
-              ignore (let __assign_142 = Obj.magic (Obj.magic (TyperIndex.resolveTypeDeclaration (Obj.magic ((Obj.magic self : t).index)) (path : string) context (Obj.magic (HxRuntime.hx_null)))) in (
-                hit := __assign_142;
-                __assign_142
+              ignore (let __assign_411 = Obj.magic (Obj.magic (TyperIndex.resolveTypeDeclaration (Obj.magic ((Obj.magic self : t).index)) (path : string) context (Obj.magic (HxRuntime.hx_null)))) in (
+                hit := __assign_411;
+                __assign_411
               ));
               if !hit != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!hit))) else ()
             )) else ()
@@ -409,7 +910,7 @@ let declarationHeadersAvailable__impl = fun (self : t) (path : string) (context 
     Obj.magic (HxRuntime.hx_null)
   )
 ) with
-  | HxRuntime.Hx_return __ret_143 -> (Obj.obj __ret_143 : TyTypeDeclaration.t) : TyTypeDeclaration.t)
+  | HxRuntime.Hx_return __ret_412 -> (Obj.obj __ret_412 : TyTypeDeclaration.t) : TyTypeDeclaration.t)
 
 let hasDefine__impl = fun (self : t) (name : string) -> let _this = Obj.magic ((Obj.magic self : t).defines) in let tempResult = HxMap.exists_string (Obj.magic _this) (name : string) in tempResult
 
@@ -418,16 +919,16 @@ let isMacroModule__impl = fun (self : t) (modulePath : string) (filePath : strin
 let typesMacroBodies__impl = fun (self : t) (modulePath : string) (filePath : string) -> MacroCompilationContext.typesMacroBodies (Obj.magic ((Obj.magic self : t).macroContext)) (modulePath : string) (filePath : string)
 
 let hasStandardLibrary__impl = fun (self : t) () -> (
-  ignore (if (Obj.magic self : t).standardLibrary == HxRuntime.hx_null then ignore (let __assign_144 = Obj.magic (Obj.repr ((Obj.magic self : t).hasModuleSource (Obj.magic self) ("StdTypes" : string))) in (
-    (Obj.magic self : t).standardLibrary <- __assign_144;
-    __assign_144
+  ignore (if (Obj.magic self : t).standardLibrary == HxRuntime.hx_null then ignore (let __assign_413 = Obj.magic (Obj.repr ((Obj.magic self : t).hasModuleSource (Obj.magic self) ("StdTypes" : string))) in (
+    (Obj.magic self : t).standardLibrary <- __assign_413;
+    __assign_413
   )) else ());
-  let __nullable_bool_145 = (Obj.magic self : t).standardLibrary in if __nullable_bool_145 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_145
+  let __nullable_bool_414 = (Obj.magic self : t).standardLibrary in if __nullable_bool_414 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_414
 )
 
-let noteInitializationMacros__impl = fun (self : t) () -> ignore (ignore (let __place_receiver_146 = self in let __place_rhs_147 = true in (
-  (__place_receiver_146 : t).initializationMacros <- __place_rhs_147;
-  __place_rhs_147
+let noteInitializationMacros__impl = fun (self : t) () -> ignore (ignore (let __place_receiver_415 = self in let __place_rhs_416 = true in (
+  (__place_receiver_415 : t).initializationMacros <- __place_rhs_416;
+  __place_rhs_416
 )))
 
 let declarationsAreComplete__impl = fun (self : t) () -> not ((Obj.magic self : t).initializationMacros) && (Obj.magic self : t).hasStandardLibrary (Obj.magic self) ()
@@ -435,32 +936,32 @@ let declarationsAreComplete__impl = fun (self : t) () -> not ((Obj.magic self : 
 let hasModuleSource__impl = fun (self : t) (modulePath : string) -> CompilerSourceProvider.resolveModuleFile (Obj.magic ((Obj.magic self : t).sourceProvider)) (Obj.magic ((Obj.magic self : t).classPaths)) (modulePath : string) != Obj.magic (HxRuntime.hx_null)
 
 let drainNewModules__impl = fun (self : t) () -> (try (
-  ignore (if HxArray.length ((Obj.magic self : t).pending) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_148 = HxArray.create () in __arr_148))) else ());
-  let out = Obj.magic (let __array_receiver_149 = Obj.magic ((Obj.magic self : t).pending) in HxArray.copy __array_receiver_149) in (
-    ignore (let __array_receiver_150 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_151 = 0 in HxArray.resize __array_receiver_150 __array_arg_0_151);
+  ignore (if HxArray.length ((Obj.magic self : t).pending) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_417 = HxArray.create () in __arr_417))) else ());
+  let out = Obj.magic (let __array_receiver_418 = Obj.magic ((Obj.magic self : t).pending) in HxArray.copy __array_receiver_418) in (
+    ignore (let __array_receiver_419 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_420 = 0 in HxArray.resize __array_receiver_419 __array_arg_0_420);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_152 -> (Obj.obj __ret_152 : ResolvedModule.t HxArray.t) : ResolvedModule.t HxArray.t)
+  | HxRuntime.Hx_return __ret_421 -> (Obj.obj __ret_421 : ResolvedModule.t HxArray.t) : ResolvedModule.t HxArray.t)
 
 let inheritTypeNotFoundAttempts__impl = fun (self : t) (previous : t) -> ignore (ignore (try ignore ((
   ignore (if previous == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let _this = Obj.magic ((Obj.magic previous : t).typeNotFoundTried) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let candidate = tempIterator in while let __iterator_receiver_153 = candidate in HxIterator.hasNext __iterator_receiver_153 do ignore (let candidate2 = (let __iterator_receiver_154 = candidate in HxIterator.next __iterator_receiver_154 : string) in let _this = Obj.magic ((Obj.magic self : t).typeNotFoundTried) in HxMap.set_string (Obj.magic _this) (candidate2 : string) (Obj.magic (HxRuntime.box_bool true))) done
+  let _this = Obj.magic ((Obj.magic previous : t).typeNotFoundTried) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let candidate = tempIterator in while let __iterator_receiver_422 = candidate in HxIterator.hasNext __iterator_receiver_422 do ignore (let candidate2 = (let __iterator_receiver_423 = candidate in HxIterator.next __iterator_receiver_423 : string) in let _this = Obj.magic ((Obj.magic self : t).typeNotFoundTried) in HxMap.set_string (Obj.magic _this) (candidate2 : string) (Obj.magic (HxRuntime.box_bool true))) done
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
 let snapshotTypeNotFoundAttempts__impl = fun (self : t) () -> let out = Obj.magic (HxArray.create ()) in let _this = Obj.magic ((Obj.magic self : t).typeNotFoundTried) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in (
-  ignore (while let __iterator_receiver_156 = tempIterator in HxIterator.hasNext __iterator_receiver_156 do ignore (let candidate2 = (let __iterator_receiver_157 = tempIterator in HxIterator.next __iterator_receiver_157 : string) in let __array_receiver_158 = Obj.magic out in let __array_arg_0_159 = (candidate2 : string) in HxArray.push __array_receiver_158 __array_arg_0_159) done);
+  ignore (while let __iterator_receiver_425 = tempIterator in HxIterator.hasNext __iterator_receiver_425 do ignore (let candidate2 = (let __iterator_receiver_426 = tempIterator in HxIterator.next __iterator_receiver_426 : string) in let __array_receiver_427 = Obj.magic out in let __array_arg_0_428 = (candidate2 : string) in HxArray.push __array_receiver_427 __array_arg_0_428) done);
   out
 )
 
 let restoreTypeNotFoundAttempts__impl = fun (self : t) (attempts : string HxArray.t) -> ignore (ignore (try ignore (let _this = Obj.magic ((Obj.magic self : t).typeNotFoundTried) in (
   ignore (HxMap.clear_string (Obj.magic _this));
   ignore (if attempts == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let _g = ref 0 in while !_g < HxArray.length attempts do ignore (let candidate = (let __array_read_receiver_160 = attempts in let __array_read_index_161 = !_g in HxArray.get (Obj.magic __array_read_receiver_160) __array_read_index_161 : string) in (
-    ignore (let __old_162 = !_g in let __new_163 = HxInt.add __old_162 1 in (
-      ignore (_g := __new_163);
-      __new_163
+  let _g = ref 0 in while !_g < HxArray.length attempts do ignore (let candidate = (let __array_read_receiver_429 = attempts in let __array_read_index_430 = !_g in HxArray.get (Obj.magic __array_read_receiver_429) __array_read_index_430 : string) in (
+    ignore (let __old_431 = !_g in let __new_432 = HxInt.add __old_431 1 in (
+      ignore (_g := __new_432);
+      __new_432
     ));
     let _this = Obj.magic ((Obj.magic self : t).typeNotFoundTried) in HxMap.set_string (Obj.magic _this) (candidate : string) (Obj.magic (HxRuntime.box_bool true))
   )) done
@@ -471,32 +972,32 @@ let ensureTypeAvailable__impl = fun (self : t) (typePath : string) (packagePath 
   ignore resolvedDirectives;
   (try (
     ignore (if typePath == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    let raw = let __call_arg_0_165 = typePath in StringTools.trim __call_arg_0_165 in (
-      ignore (if (let __string_receiver_166 = raw in HxString.length __string_receiver_166) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    let raw = let __call_arg_0_434 = typePath in StringTools.trim __call_arg_0_434 in (
+      ignore (if (let __string_receiver_435 = raw in HxString.length __string_receiver_435) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if packagePath == HxString.hx_null_string then let __assign_167 = ("" : string) in (
-          tempString := __assign_167;
-          __assign_167
-        ) else let __assign_168 = (packagePath : string) in (
-          tempString := __assign_168;
-          __assign_168
+        ignore (if packagePath == HxString.hx_null_string then let __assign_436 = ("" : string) in (
+          tempString := __assign_436;
+          __assign_436
+        ) else let __assign_437 = (packagePath : string) in (
+          tempString := __assign_437;
+          __assign_437
         ));
         let tempArray = ref (Obj.magic (HxRuntime.hx_null) : HxModuleDirective.t HxArray.t) in (
-          ignore (if directives == Obj.magic (HxRuntime.hx_null) then let __assign_169 = Obj.magic (let __arr_170 = HxArray.create () in __arr_170) in (
-            tempArray := __assign_169;
-            __assign_169
-          ) else let __assign_171 = Obj.magic directives in (
-            tempArray := __assign_171;
-            __assign_171
+          ignore (if directives == Obj.magic (HxRuntime.hx_null) then let __assign_438 = Obj.magic (let __arr_439 = HxArray.create () in __arr_439) in (
+            tempArray := __assign_438;
+            __assign_438
+          ) else let __assign_440 = Obj.magic directives in (
+            tempArray := __assign_440;
+            __assign_440
           ));
-          let context = let __anon_172 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_172 "packagePath" (Obj.repr (!tempString)));
-            ignore (HxAnon.set __anon_172 "modulePath" (Obj.repr ""));
-            ignore (HxAnon.set __anon_172 "directives" (Obj.repr (!tempArray)));
-            ignore (HxAnon.set __anon_172 "filePath" (Obj.repr "<type lookup>"));
-            ignore (HxAnon.set __anon_172 "position" (Obj.repr (HxPos.unknown ())));
-            ignore (HxAnon.set __anon_172 "parameters" (Obj.repr (let __arr_173 = HxArray.create () in __arr_173)));
-            __anon_172
+          let context = let __anon_441 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_441 "packagePath" (Obj.repr (!tempString)));
+            ignore (HxAnon.set __anon_441 "modulePath" (Obj.repr ""));
+            ignore (HxAnon.set __anon_441 "directives" (Obj.repr (!tempArray)));
+            ignore (HxAnon.set __anon_441 "filePath" (Obj.repr "<type lookup>"));
+            ignore (HxAnon.set __anon_441 "position" (Obj.repr (HxPos.unknown ())));
+            ignore (HxAnon.set __anon_441 "parameters" (Obj.repr (let __arr_442 = HxArray.create () in __arr_442)));
+            __anon_441
           ) in (
             ignore (if (Obj.magic self : t).ensureDeclarationAvailable (Obj.magic self) (raw : string) context == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
             TyperIndex.resolveNominalProvider (Obj.magic ((Obj.magic self : t).index)) (raw : string) context
@@ -505,49 +1006,49 @@ let ensureTypeAvailable__impl = fun (self : t) (typePath : string) (packagePath 
       )
     )
   ) with
-    | HxRuntime.Hx_return __ret_174 -> (Obj.obj __ret_174 : TyNominalInfo.t) : TyNominalInfo.t)
+    | HxRuntime.Hx_return __ret_443 -> (Obj.obj __ret_443 : TyNominalInfo.t) : TyNominalInfo.t)
 )
 
 let candidateModulePaths__impl = fun (self : t) (typePath : string) (packagePath : string) (directives : HxModuleDirective.t HxArray.t) (resolvedDirectives : TyModuleDirective.t HxArray.t) -> (try let out = Obj.magic (HxArray.create ()) in let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if typePath == HxString.hx_null_string then let __assign_175 = "" in (
-    tempString := __assign_175;
-    __assign_175
-  ) else let __assign_176 = let __call_arg_0_177 = typePath in StringTools.trim __call_arg_0_177 in (
-    tempString := __assign_176;
-    __assign_176
+  ignore (if typePath == HxString.hx_null_string then let __assign_444 = "" in (
+    tempString := __assign_444;
+    __assign_444
+  ) else let __assign_445 = let __call_arg_0_446 = typePath in StringTools.trim __call_arg_0_446 in (
+    tempString := __assign_445;
+    __assign_445
   ));
   let raw = !tempString in (
-    ignore (if (let __string_receiver_178 = raw in HxString.length __string_receiver_178) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
-    let rootPath = (let __call_arg_0_179 = raw in TyTypeDeclarationCatalog.rootQualifiedPath __call_arg_0_179 : string) in (
-      ignore (if rootPath != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_180 = HxArray.create () in (
-        ignore (HxArray.push __arr_180 rootPath);
-        __arr_180
+    ignore (if (let __string_receiver_447 = raw in HxString.length __string_receiver_447) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
+    let rootPath = (let __call_arg_0_448 = raw in TyTypeDeclarationCatalog.rootQualifiedPath __call_arg_0_448 : string) in (
+      ignore (if rootPath != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_449 = HxArray.create () in (
+        ignore (HxArray.push __arr_449 rootPath);
+        __arr_449
       )))) else ());
-      ignore (if (let __string_receiver_181 = raw in let __string_argument_0_182 = "." in HxString.indexOf __string_receiver_181 __string_argument_0_182 0) >= 0 then ignore (let __array_receiver_183 = Obj.magic out in let __array_arg_0_184 = (raw : string) in HxArray.push __array_receiver_183 __array_arg_0_184) else ());
-      ignore (if resolvedDirectives != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = HxArray.length resolvedDirectives in while !_g < _g1 do ignore (let offset = let __old_185 = !_g in let __new_186 = HxInt.add __old_185 1 in (
-        ignore (_g := __new_186);
-        __old_185
-      ) in let directive = Obj.magic (let __array_read_receiver_187 = resolvedDirectives in let __array_read_index_188 = HxInt.sub (HxInt.sub (HxArray.length resolvedDirectives) 1) offset in HxArray.get (Obj.magic __array_read_receiver_187) __array_read_index_188) in let source = Obj.magic (TyModuleDirective.getSource (Obj.magic directive) ()) in let _g2 = Obj.magic (TyModuleDirective.getKind (Obj.magic directive) ()) in match _g2 with
+      ignore (if (let __string_receiver_450 = raw in let __string_argument_0_451 = "." in HxString.indexOf __string_receiver_450 __string_argument_0_451 0) >= 0 then ignore (let __array_receiver_452 = Obj.magic out in let __array_arg_0_453 = (raw : string) in HxArray.push __array_receiver_452 __array_arg_0_453) else ());
+      ignore (if resolvedDirectives != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = HxArray.length resolvedDirectives in while !_g < _g1 do ignore (let offset = let __old_454 = !_g in let __new_455 = HxInt.add __old_454 1 in (
+        ignore (_g := __new_455);
+        __old_454
+      ) in let directive = Obj.magic (let __array_read_receiver_456 = resolvedDirectives in let __array_read_index_457 = HxInt.sub (HxInt.sub (HxArray.length resolvedDirectives) 1) offset in HxArray.get (Obj.magic __array_read_receiver_456) __array_read_index_457) in let source = Obj.magic (TyModuleDirective.getSource (Obj.magic directive) ()) in let _g2 = Obj.magic (TyModuleDirective.getKind (Obj.magic directive) ()) in match _g2 with
         | TyModuleDirectiveKind.TypeImport -> ignore ((
-          ignore (if let __string_eq_left_189 = HxModuleDirective.getImportedLocalName (Obj.magic source) in let __string_eq_right_190 = raw in HxString.equals __string_eq_left_189 __string_eq_right_190 then ignore (let __array_receiver_191 = Obj.magic out in let __array_arg_0_192 = (HxModuleDirective.getPath (Obj.magic source) : string) in HxArray.push __array_receiver_191 __array_arg_0_192) else ());
+          ignore (if let __string_eq_left_458 = HxModuleDirective.getImportedLocalName (Obj.magic source) in let __string_eq_right_459 = raw in HxString.equals __string_eq_left_458 __string_eq_right_459 then ignore (let __array_receiver_460 = Obj.magic out in let __array_arg_0_461 = (HxModuleDirective.getPath (Obj.magic source) : string) in HxArray.push __array_receiver_460 __array_arg_0_461) else ());
           let tempLeft = ref (false : bool) in let _g3 = Obj.magic (HxModuleDirective.getKind (Obj.magic source)) in (
             ignore (if (match _g3 with
               | HxModuleDirectiveKind.ImportNormal -> 0
               | HxModuleDirectiveKind.ImportAlias _ -> 1
               | HxModuleDirectiveKind.ImportAll -> 2
-              | HxModuleDirectiveKind.Using -> 3) = 0 then let __assign_193 = true in (
-              tempLeft := __assign_193;
-              __assign_193
-            ) else let __assign_194 = false in (
-              tempLeft := __assign_194;
-              __assign_194
+              | HxModuleDirectiveKind.Using -> 3) = 0 then let __assign_462 = true in (
+              tempLeft := __assign_462;
+              __assign_462
+            ) else let __assign_463 = false in (
+              tempLeft := __assign_463;
+              __assign_463
             ));
-            if !tempLeft && (Obj.magic self : t).index != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in let _g4 = Obj.magic (TyModuleDirective.getProviders (Obj.magic directive) ()) in while !_g3 < HxArray.length _g4 do ignore (let provider = Obj.magic (let __array_read_receiver_195 = _g4 in let __array_read_index_196 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_195) __array_read_index_196) in (
-              ignore (let __old_197 = !_g3 in let __new_198 = HxInt.add __old_197 1 in (
-                ignore (_g3 := __new_198);
-                __new_198
+            if !tempLeft && (Obj.magic self : t).index != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in let _g4 = Obj.magic (TyModuleDirective.getProviders (Obj.magic directive) ()) in while !_g3 < HxArray.length _g4 do ignore (let provider = Obj.magic (let __array_read_receiver_464 = _g4 in let __array_read_index_465 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_464) __array_read_index_465) in (
+              ignore (let __old_466 = !_g3 in let __new_467 = HxInt.add __old_466 1 in (
+                ignore (_g3 := __new_467);
+                __new_467
               ));
-              let providerInfo = Obj.magic (TyperIndex.getByFullName (Obj.magic ((Obj.magic self : t).index)) (TyNominalTypeId.getCanonicalName (Obj.magic provider) () : string)) in if providerInfo != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_199 = (Obj.magic providerInfo : TyNominalInfo.t).getShortName (Obj.magic providerInfo) () in let __string_eq_right_200 = raw in HxString.equals __string_eq_left_199 __string_eq_right_200) then ignore (let __array_receiver_201 = Obj.magic out in let __array_arg_0_202 = ((Obj.magic providerInfo : TyNominalInfo.t).getModulePath (Obj.magic providerInfo) () : string) in HxArray.push __array_receiver_201 __array_arg_0_202) else ()
+              let providerInfo = Obj.magic (TyperIndex.getByFullName (Obj.magic ((Obj.magic self : t).index)) (TyNominalTypeId.getCanonicalName (Obj.magic provider) () : string)) in if providerInfo != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_468 = (Obj.magic providerInfo : TyNominalInfo.t).getShortName (Obj.magic providerInfo) () in let __string_eq_right_469 = raw in HxString.equals __string_eq_left_468 __string_eq_right_469) then ignore (let __array_receiver_470 = Obj.magic out in let __array_arg_0_471 = ((Obj.magic providerInfo : TyNominalInfo.t).getModulePath (Obj.magic providerInfo) () : string) in HxArray.push __array_receiver_470 __array_arg_0_471) else ()
             )) done) else ()
           )
         ))
@@ -555,55 +1056,55 @@ let candidateModulePaths__impl = fun (self : t) (typePath : string) (packagePath
           ignore _p0;
           ()
         ))
-        | TyModuleDirectiveKind.PackageWildcardImport -> ignore (let __array_receiver_203 = Obj.magic out in let __array_arg_0_204 = (let __string_part_205 = HxString.toStdString (HxModuleDirective.getPath (Obj.magic source)) in let __string_part_206 = "." in let __string_part_207 = HxString.toStdString raw in (__string_part_205 ^ __string_part_206) ^ __string_part_207 : string) in HxArray.push __array_receiver_203 __array_arg_0_204)
-        | TyModuleDirectiveKind.StaticWildcardImport | TyModuleDirectiveKind.UsingType | TyModuleDirectiveKind.Unresolved -> ignore ()) done) else ignore (if directives != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = HxArray.length directives in while !_g < _g1 do ignore (let offset = let __old_208 = !_g in let __new_209 = HxInt.add __old_208 1 in (
-        ignore (_g := __new_209);
-        __old_208
-      ) in let directive = Obj.magic (let __array_read_receiver_210 = directives in let __array_read_index_211 = HxInt.sub (HxInt.sub (HxArray.length directives) 1) offset in HxArray.get (Obj.magic __array_read_receiver_210) __array_read_index_211) in let _g2 = Obj.magic (HxModuleDirective.getKind (Obj.magic directive)) in match _g2 with
+        | TyModuleDirectiveKind.PackageWildcardImport -> ignore (let __array_receiver_472 = Obj.magic out in let __array_arg_0_473 = (let __string_part_474 = HxString.toStdString (HxModuleDirective.getPath (Obj.magic source)) in let __string_part_475 = "." in let __string_part_476 = HxString.toStdString raw in (__string_part_474 ^ __string_part_475) ^ __string_part_476 : string) in HxArray.push __array_receiver_472 __array_arg_0_473)
+        | TyModuleDirectiveKind.StaticWildcardImport | TyModuleDirectiveKind.UsingType | TyModuleDirectiveKind.Unresolved -> ignore ()) done) else ignore (if directives != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = HxArray.length directives in while !_g < _g1 do ignore (let offset = let __old_477 = !_g in let __new_478 = HxInt.add __old_477 1 in (
+        ignore (_g := __new_478);
+        __old_477
+      ) in let directive = Obj.magic (let __array_read_receiver_479 = directives in let __array_read_index_480 = HxInt.sub (HxInt.sub (HxArray.length directives) 1) offset in HxArray.get (Obj.magic __array_read_receiver_479) __array_read_index_480) in let _g2 = Obj.magic (HxModuleDirective.getKind (Obj.magic directive)) in match _g2 with
         | HxModuleDirectiveKind.ImportNormal -> ignore ((
-          ignore (if let __string_eq_left_212 = HxModuleDirective.getImportedLocalName (Obj.magic directive) in let __string_eq_right_213 = raw in HxString.equals __string_eq_left_212 __string_eq_right_213 then ignore (let __array_receiver_214 = Obj.magic out in let __array_arg_0_215 = (HxModuleDirective.getPath (Obj.magic directive) : string) in HxArray.push __array_receiver_214 __array_arg_0_215) else ());
-          let importPath = (HxModuleDirective.getPath (Obj.magic directive) : string) in let __array_receiver_216 = Obj.magic out in let __array_arg_0_217 = (importPath : string) in HxArray.push __array_receiver_216 __array_arg_0_217
+          ignore (if let __string_eq_left_481 = HxModuleDirective.getImportedLocalName (Obj.magic directive) in let __string_eq_right_482 = raw in HxString.equals __string_eq_left_481 __string_eq_right_482 then ignore (let __array_receiver_483 = Obj.magic out in let __array_arg_0_484 = (HxModuleDirective.getPath (Obj.magic directive) : string) in HxArray.push __array_receiver_483 __array_arg_0_484) else ());
+          let importPath = (HxModuleDirective.getPath (Obj.magic directive) : string) in let __array_receiver_485 = Obj.magic out in let __array_arg_0_486 = (importPath : string) in HxArray.push __array_receiver_485 __array_arg_0_486
         ))
         | HxModuleDirectiveKind.ImportAlias _p0 -> ignore ((
           ignore _p0;
-          if let __string_eq_left_218 = HxModuleDirective.getImportedLocalName (Obj.magic directive) in let __string_eq_right_219 = raw in HxString.equals __string_eq_left_218 __string_eq_right_219 then ignore (let __array_receiver_220 = Obj.magic out in let __array_arg_0_221 = (HxModuleDirective.getPath (Obj.magic directive) : string) in HxArray.push __array_receiver_220 __array_arg_0_221) else ()
+          if let __string_eq_left_487 = HxModuleDirective.getImportedLocalName (Obj.magic directive) in let __string_eq_right_488 = raw in HxString.equals __string_eq_left_487 __string_eq_right_488 then ignore (let __array_receiver_489 = Obj.magic out in let __array_arg_0_490 = (HxModuleDirective.getPath (Obj.magic directive) : string) in HxArray.push __array_receiver_489 __array_arg_0_490) else ()
         ))
-        | HxModuleDirectiveKind.ImportAll -> ignore (let importPath = (HxModuleDirective.getPath (Obj.magic directive) : string) in if (Obj.magic self : t).index == Obj.magic (HxRuntime.hx_null) || TyperIndex.getByFullName (Obj.magic ((Obj.magic self : t).index)) (importPath : string) == Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_222 = Obj.magic out in let __array_arg_0_223 = ((HxString.toStdString importPath ^ ".") ^ HxString.toStdString raw : string) in HxArray.push __array_receiver_222 __array_arg_0_223) else ())
+        | HxModuleDirectiveKind.ImportAll -> ignore (let importPath = (HxModuleDirective.getPath (Obj.magic directive) : string) in if (Obj.magic self : t).index == Obj.magic (HxRuntime.hx_null) || TyperIndex.getByFullName (Obj.magic ((Obj.magic self : t).index)) (importPath : string) == Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_491 = Obj.magic out in let __array_arg_0_492 = ((HxString.toStdString importPath ^ ".") ^ HxString.toStdString raw : string) in HxArray.push __array_receiver_491 __array_arg_0_492) else ())
         | HxModuleDirectiveKind.Using -> ignore ()) done) else ()));
       let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if packagePath == HxString.hx_null_string then let __assign_224 = "" in (
-          tempString1 := __assign_224;
-          __assign_224
-        ) else let __assign_225 = let __call_arg_0_226 = packagePath in StringTools.trim __call_arg_0_226 in (
-          tempString1 := __assign_225;
-          __assign_225
+        ignore (if packagePath == HxString.hx_null_string then let __assign_493 = "" in (
+          tempString1 := __assign_493;
+          __assign_493
+        ) else let __assign_494 = let __call_arg_0_495 = packagePath in StringTools.trim __call_arg_0_495 in (
+          tempString1 := __assign_494;
+          __assign_494
         ));
         let pkg = !tempString1 in (
-          ignore (if (let __string_receiver_227 = pkg in HxString.length __string_receiver_227) > 0 && (let __string_receiver_228 = raw in let __string_argument_0_229 = "." in HxString.indexOf __string_receiver_228 __string_argument_0_229 0) = -1 then ignore (let cur = ref (pkg : string) in (
+          ignore (if (let __string_receiver_496 = pkg in HxString.length __string_receiver_496) > 0 && (let __string_receiver_497 = raw in let __string_argument_0_498 = "." in HxString.indexOf __string_receiver_497 __string_argument_0_498 0) = -1 then ignore (let cur = ref (pkg : string) in (
             ignore (try while true do ignore ((
-              ignore (let __array_receiver_230 = Obj.magic out in let __array_arg_0_231 = ((HxString.toStdString (!cur) ^ ".") ^ HxString.toStdString raw : string) in HxArray.push __array_receiver_230 __array_arg_0_231);
-              let lastDot = let __string_receiver_232 = !cur in let __string_argument_0_233 = "." in HxString.lastIndexOf __string_receiver_232 __string_argument_0_233 (HxString.length __string_receiver_232) in (
+              ignore (let __array_receiver_499 = Obj.magic out in let __array_arg_0_500 = ((HxString.toStdString (!cur) ^ ".") ^ HxString.toStdString raw : string) in HxArray.push __array_receiver_499 __array_arg_0_500);
+              let lastDot = let __string_receiver_501 = !cur in let __string_argument_0_502 = "." in HxString.lastIndexOf __string_receiver_501 __string_argument_0_502 (HxString.length __string_receiver_501) in (
                 ignore (if lastDot < 0 then Stdlib.raise (HxRuntime.Hx_break) else ());
-                let __assign_234 = (let __string_receiver_235 = !cur in let __string_argument_0_236 = 0 in let __string_argument_1_237 = lastDot in HxString.substr __string_receiver_235 __string_argument_0_236 __string_argument_1_237 : string) in (
-                  cur := __assign_234;
-                  __assign_234
+                let __assign_503 = (let __string_receiver_504 = !cur in let __string_argument_0_505 = 0 in let __string_argument_1_506 = lastDot in HxString.substr __string_receiver_504 __string_argument_0_505 __string_argument_1_506 : string) in (
+                  cur := __assign_503;
+                  __assign_503
                 )
               )
             )) done with
               | HxRuntime.Hx_break -> ());
-            let __array_receiver_238 = Obj.magic out in let __array_arg_0_239 = (raw : string) in HxArray.push __array_receiver_238 __array_arg_0_239
+            let __array_receiver_507 = Obj.magic out in let __array_arg_0_508 = (raw : string) in HxArray.push __array_receiver_507 __array_arg_0_508
           )) else ());
-          ignore (if (let __string_receiver_240 = pkg in HxString.length __string_receiver_240) = 0 && (let __string_receiver_241 = raw in let __string_argument_0_242 = "." in HxString.indexOf __string_receiver_241 __string_argument_0_242 0) = -1 then ignore (let __array_receiver_243 = Obj.magic out in let __array_arg_0_244 = (raw : string) in HxArray.push __array_receiver_243 __array_arg_0_244) else ());
+          ignore (if (let __string_receiver_509 = pkg in HxString.length __string_receiver_509) = 0 && (let __string_receiver_510 = raw in let __string_argument_0_511 = "." in HxString.indexOf __string_receiver_510 __string_argument_0_511 0) = -1 then ignore (let __array_receiver_512 = Obj.magic out in let __array_arg_0_513 = (raw : string) in HxArray.push __array_receiver_512 __array_arg_0_513) else ());
           let seen = Obj.magic (HxMap.create_string ()) in let uniq = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-            ignore (while !_g < HxArray.length out do try ignore (let m = (let __array_read_receiver_245 = out in let __array_read_index_246 = !_g in HxArray.get (Obj.magic __array_read_receiver_245) __array_read_index_246 : string) in (
-              ignore (let __old_247 = !_g in let __new_248 = HxInt.add __old_247 1 in (
-                ignore (_g := __new_248);
-                __new_248
+            ignore (while !_g < HxArray.length out do try ignore (let m = (let __array_read_receiver_514 = out in let __array_read_index_515 = !_g in HxArray.get (Obj.magic __array_read_receiver_514) __array_read_index_515 : string) in (
+              ignore (let __old_516 = !_g in let __new_517 = HxInt.add __old_516 1 in (
+                ignore (_g := __new_517);
+                __new_517
               ));
-              ignore (if m == HxString.hx_null_string || (let __string_receiver_249 = m in HxString.length __string_receiver_249) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+              ignore (if m == HxString.hx_null_string || (let __string_receiver_518 = m in HxString.length __string_receiver_518) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
               ignore (if HxMap.exists_string (Obj.magic seen) (m : string) then Stdlib.raise (HxRuntime.Hx_continue) else ());
               ignore (HxMap.set_string (Obj.magic seen) (m : string) (Obj.magic (HxRuntime.box_bool true)));
-              let __array_receiver_250 = Obj.magic uniq in let __array_arg_0_251 = (m : string) in HxArray.push __array_receiver_250 __array_arg_0_251
+              let __array_receiver_519 = Obj.magic uniq in let __array_arg_0_520 = (m : string) in HxArray.push __array_receiver_519 __array_arg_0_520
             )) with
               | HxRuntime.Hx_continue -> () done);
             uniq
@@ -613,22 +1114,22 @@ let candidateModulePaths__impl = fun (self : t) (typePath : string) (packagePath
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_252 -> (Obj.obj __ret_252 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_521 -> (Obj.obj __ret_521 : string HxArray.t) : string HxArray.t)
 
 let moduleDefines__impl = fun (self : t) (modulePath : string) (filePath : string) -> MacroCompilationContext.definesFor (Obj.magic ((Obj.magic self : t).macroContext)) (modulePath : string) (filePath : string) (Obj.magic ((Obj.magic self : t).defines))
 
 let loadModuleByPath__impl = fun (self : t) (modulePath : string) -> ignore (ignore (let hx_module = Obj.magic ((Obj.magic self : t).loadModuleHeadersByPath (Obj.magic self) (modulePath : string) (Obj.magic (HxRuntime.hx_null))) in if hx_module != Obj.magic (HxRuntime.hx_null) then ignore ((Obj.magic self : t).prepareSignatureDependencies (Obj.magic self) (Obj.magic hx_module)) else ()))
 
 let loadModuleHeadersByPath__impl = fun (self : t) (modulePath : string) (demanded : bool) -> let demanded = if Obj.repr demanded == HxRuntime.hx_null then false else demanded in (try (
-  ignore (if modulePath == HxString.hx_null_string || (let __string_receiver_253 = modulePath in HxString.length __string_receiver_253) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if modulePath == HxString.hx_null_string || (let __string_receiver_522 = modulePath in HxString.length __string_receiver_522) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let _this = Obj.magic ((Obj.magic self : t).visited) in let tempBool = HxMap.exists_string (Obj.magic _this) (modulePath : string) in (
     ignore (if tempBool then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyperIndex.getRegisteredModule (Obj.magic ((Obj.magic self : t).index)) (modulePath : string)))) else ());
-    let trace = let __string_eq_left_254 = HxSys.getEnv ("HXHX_TRACE_MODULE_LOADER" : string) in let __string_eq_right_255 = "1" in HxString.equals __string_eq_left_254 __string_eq_right_255 in let resolution = Obj.magic (CompilerSourceProvider.resolveModule (Obj.magic ((Obj.magic self : t).sourceProvider)) (Obj.magic ((Obj.magic self : t).classPaths)) (modulePath : string)) in let filePath = ((Obj.magic resolution : CompilerModuleResolution.t).filePath : string) in (
+    let trace = let __string_eq_left_523 = HxSys.getEnv ("HXHX_TRACE_MODULE_LOADER" : string) in let __string_eq_right_524 = "1" in HxString.equals __string_eq_left_523 __string_eq_right_524 in let resolution = Obj.magic (CompilerSourceProvider.resolveModule (Obj.magic ((Obj.magic self : t).sourceProvider)) (Obj.magic ((Obj.magic self : t).classPaths)) (modulePath : string)) in let filePath = ((Obj.magic resolution : CompilerModuleResolution.t).filePath : string) in (
       ignore (if filePath == Obj.magic (HxRuntime.hx_null) then (
         ignore (if trace then ignore (let value = Obj.repr ("loader_load miss module=" ^ HxString.toStdString modulePath) in HxSys.printlnValue value) else ());
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
       ) else ());
-      let selectedFileKey = let __call_arg_0_256 = filePath in CompilerSourceResolver.sourceFileKey __call_arg_0_256 in let _this = Obj.magic ((Obj.magic self : t).parseFailures) in let tempMaybeString = (HxMap.get_string (Obj.magic _this) (selectedFileKey : string) : string) in let failure = (tempMaybeString : string) in (
+      let selectedFileKey = let __call_arg_0_525 = filePath in CompilerSourceResolver.sourceFileKey __call_arg_0_525 in let _this = Obj.magic ((Obj.magic self : t).parseFailures) in let tempMaybeString = (HxMap.get_string (Obj.magic _this) (selectedFileKey : string) : string) in let failure = (tempMaybeString : string) in (
         ignore (if failure != Obj.magic (HxRuntime.hx_null) then (
           ignore (if demanded then HxType.hx_throw_typed_rtti (Obj.repr failure) ["Dynamic"] else ());
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
@@ -646,79 +1147,79 @@ let loadModuleHeadersByPath__impl = fun (self : t) (modulePath : string) (demand
             let _this = Obj.magic ((Obj.magic self : t).visited) in (
               ignore (HxMap.set_string (Obj.magic _this) (modulePath : string) (Obj.magic (HxRuntime.box_bool true)));
               let effectiveDefines = Obj.magic (MacroCompilationContext.definesFor (Obj.magic ((Obj.magic self : t).macroContext)) (modulePath : string) (filePath : string) (Obj.magic ((Obj.magic self : t).defines))) in let conditional = Obj.magic (HxConditionalCompilation.filterSourceObserved (source : string) (Obj.magic effectiveDefines)) in let filtered = (CompilerConditionalCompilationResult.getFilteredSource (Obj.magic conditional) () : string) in let parseError = ref (Obj.magic (HxRuntime.hx_null) : string) in let tempMaybeParsedModule = ref (Obj.magic (HxRuntime.hx_null) : ParsedModule.t) in (
-                ignore (try let __assign_272 = Obj.magic (Obj.magic (CompilerSourceProvider.parseFilteredSource (Obj.magic ((Obj.magic self : t).sourceProvider)) (let __anonymous_value_273 = HxAnon.create () in (
-                  let __anonymous_field_value_274 = source in ignore (HxAnon.set __anonymous_value_273 "originalSource" (Obj.repr __anonymous_field_value_274));
-                  let __anonymous_field_value_275 = filtered in ignore (HxAnon.set __anonymous_value_273 "filteredSource" (Obj.repr __anonymous_field_value_275));
-                  let __anonymous_field_value_276 = filePath in ignore (HxAnon.set __anonymous_value_273 "filePath" (Obj.repr __anonymous_field_value_276));
-                  __anonymous_value_273
+                ignore (try let __assign_541 = Obj.magic (Obj.magic (CompilerSourceProvider.parseFilteredSource (Obj.magic ((Obj.magic self : t).sourceProvider)) (let __anonymous_value_542 = HxAnon.create () in (
+                  let __anonymous_field_value_543 = source in ignore (HxAnon.set __anonymous_value_542 "originalSource" (Obj.repr __anonymous_field_value_543));
+                  let __anonymous_field_value_544 = filtered in ignore (HxAnon.set __anonymous_value_542 "filteredSource" (Obj.repr __anonymous_field_value_544));
+                  let __anonymous_field_value_545 = filePath in ignore (HxAnon.set __anonymous_value_542 "filePath" (Obj.repr __anonymous_field_value_545));
+                  __anonymous_value_542
                 )))) in (
-                  tempMaybeParsedModule := __assign_272;
-                  __assign_272
+                  tempMaybeParsedModule := __assign_541;
+                  __assign_541
                 ) with
                   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
                   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-                  | HxRuntime.Hx_return __ret_265 -> Stdlib.raise (HxRuntime.Hx_return __ret_265)
+                  | HxRuntime.Hx_return __ret_534 -> Stdlib.raise (HxRuntime.Hx_return __ret_534)
                   | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-                  | HxRuntime.Hx_exception (__exn_v_266, __exn_tags_267) -> let __exn_is_value_exn_268 = HxRuntime.tags_has __exn_tags_267 "haxe.ValueException" in let __exn_unwrapped_v_269 = if __exn_is_value_exn_268 then (Obj.obj __exn_v_266 : Haxe_ValueException.t).value else __exn_v_266 in let __exn_unwrapped_tags_270 = if __exn_is_value_exn_268 then HxType.tags_for_value __exn_unwrapped_v_269 else __exn_tags_267 in if HxRuntime.tags_has __exn_unwrapped_tags_270 "HxParseError" then let error = (Obj.obj __exn_unwrapped_v_269 : HxParseError.t) in (
+                  | HxRuntime.Hx_exception (__exn_v_535, __exn_tags_536) -> let __exn_is_value_exn_537 = HxRuntime.tags_has __exn_tags_536 "haxe.ValueException" in let __exn_unwrapped_v_538 = if __exn_is_value_exn_537 then (Obj.obj __exn_v_535 : Haxe_ValueException.t).value else __exn_v_535 in let __exn_unwrapped_tags_539 = if __exn_is_value_exn_537 then HxType.tags_for_value __exn_unwrapped_v_538 else __exn_tags_536 in if HxRuntime.tags_has __exn_unwrapped_tags_539 "HxParseError" then let error = (Obj.obj __exn_unwrapped_v_538 : HxParseError.t) in (
                     ignore error;
                     (
-                      ignore (let __assign_257 = Obj.magic (let __string_part_258 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in let __string_part_259 = " (" in let __string_part_260 = HxString.toStdString (HxPos.toString (Obj.magic ((Obj.magic error : HxParseError.t).pos)) ()) in let __string_part_261 = ")" in ((__string_part_258 ^ __string_part_259) ^ __string_part_260) ^ __string_part_261 : string) in (
-                        parseError := __assign_257;
-                        __assign_257
+                      ignore (let __assign_526 = Obj.magic (let __string_part_527 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in let __string_part_528 = " (" in let __string_part_529 = HxString.toStdString (HxPos.toString (Obj.magic ((Obj.magic error : HxParseError.t).pos)) ()) in let __string_part_530 = ")" in ((__string_part_527 ^ __string_part_528) ^ __string_part_529) ^ __string_part_530 : string) in (
+                        parseError := __assign_526;
+                        __assign_526
                       ));
-                      let __assign_262 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                        tempMaybeParsedModule := __assign_262;
-                        __assign_262
+                      let __assign_531 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeParsedModule := __assign_531;
+                        __assign_531
                       )
                     )
-                  ) else if HxRuntime.tags_has __exn_unwrapped_tags_270 "String" then let error = (Obj.obj __exn_unwrapped_v_269 : string) in (
+                  ) else if HxRuntime.tags_has __exn_unwrapped_tags_539 "String" then let error = (Obj.obj __exn_unwrapped_v_538 : string) in (
                     ignore error;
                     (
-                      ignore (let __assign_263 = Obj.magic (error : string) in (
-                        parseError := __assign_263;
-                        __assign_263
+                      ignore (let __assign_532 = Obj.magic (error : string) in (
+                        parseError := __assign_532;
+                        __assign_532
                       ));
-                      let __assign_264 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                        tempMaybeParsedModule := __assign_264;
-                        __assign_264
+                      let __assign_533 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeParsedModule := __assign_533;
+                        __assign_533
                       )
                     )
-                  ) else HxRuntime.hx_throw_typed __exn_v_266 __exn_tags_267
-                  | __exn_271 -> if HxRuntime.tags_has ["OcamlExn"] "HxParseError" then let error = (Obj.obj (Obj.repr __exn_271) : HxParseError.t) in (
+                  ) else HxRuntime.hx_throw_typed __exn_v_535 __exn_tags_536
+                  | __exn_540 -> if HxRuntime.tags_has ["OcamlExn"] "HxParseError" then let error = (Obj.obj (Obj.repr __exn_540) : HxParseError.t) in (
                     ignore error;
                     (
-                      ignore (let __assign_257 = Obj.magic (let __string_part_258 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in let __string_part_259 = " (" in let __string_part_260 = HxString.toStdString (HxPos.toString (Obj.magic ((Obj.magic error : HxParseError.t).pos)) ()) in let __string_part_261 = ")" in ((__string_part_258 ^ __string_part_259) ^ __string_part_260) ^ __string_part_261 : string) in (
-                        parseError := __assign_257;
-                        __assign_257
+                      ignore (let __assign_526 = Obj.magic (let __string_part_527 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in let __string_part_528 = " (" in let __string_part_529 = HxString.toStdString (HxPos.toString (Obj.magic ((Obj.magic error : HxParseError.t).pos)) ()) in let __string_part_530 = ")" in ((__string_part_527 ^ __string_part_528) ^ __string_part_529) ^ __string_part_530 : string) in (
+                        parseError := __assign_526;
+                        __assign_526
                       ));
-                      let __assign_262 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                        tempMaybeParsedModule := __assign_262;
-                        __assign_262
+                      let __assign_531 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeParsedModule := __assign_531;
+                        __assign_531
                       )
                     )
-                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_271) : string) in (
+                  ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_540) : string) in (
                     ignore error;
                     (
-                      ignore (let __assign_263 = Obj.magic (error : string) in (
-                        parseError := __assign_263;
-                        __assign_263
+                      ignore (let __assign_532 = Obj.magic (error : string) in (
+                        parseError := __assign_532;
+                        __assign_532
                       ));
-                      let __assign_264 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                        tempMaybeParsedModule := __assign_264;
-                        __assign_264
+                      let __assign_533 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeParsedModule := __assign_533;
+                        __assign_533
                       )
                     )
-                  ) else Stdlib.raise (__exn_271));
+                  ) else Stdlib.raise (__exn_540));
                 let parsed = Obj.magic (!tempMaybeParsedModule) in (
                   ignore (if parsed == Obj.magic (HxRuntime.hx_null) then (
                     ignore (if trace then ignore (let value = Obj.repr ((("loader_load parse_failed module=" ^ HxString.toStdString modulePath) ^ " file=") ^ HxString.toStdString filePath) in HxSys.printlnValue value) else ());
                     let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-                      ignore (if !parseError == Obj.magic (HxRuntime.hx_null) then let __assign_277 = Obj.magic ("the parser returned no module" : string) in (
-                        tempMaybeString1 := __assign_277;
-                        __assign_277
-                      ) else let __assign_278 = Obj.magic (!parseError : string) in (
-                        tempMaybeString1 := __assign_278;
-                        __assign_278
+                      ignore (if !parseError == Obj.magic (HxRuntime.hx_null) then let __assign_546 = Obj.magic ("the parser returned no module" : string) in (
+                        tempMaybeString1 := __assign_546;
+                        __assign_546
+                      ) else let __assign_547 = Obj.magic (!parseError : string) in (
+                        tempMaybeString1 := __assign_547;
+                        __assign_547
                       ));
                       let failure2 = (("parse_failed " ^ HxString.toStdString filePath) ^ ": ") ^ HxString.toStdString (!tempMaybeString1) in let _this = Obj.magic ((Obj.magic self : t).parseFailures) in (
                         ignore (HxMap.set_string (Obj.magic _this) (selectedFileKey : string) (failure2 : string));
@@ -730,24 +1231,24 @@ let loadModuleHeadersByPath__impl = fun (self : t) (modulePath : string) (demand
                       )
                     )
                   ) else ());
-                  let packagePath = (HxModuleDecl.getPackagePath (Obj.magic (ParsedModule.getDecl (Obj.magic parsed) ())) : string) in let moduleName = let __call_arg_0_279 = let __call_arg_0_280 = filePath in Haxe_io_Path.withoutDirectory __call_arg_0_280 in Haxe_io_Path.withoutExtension __call_arg_0_279 in let tempString = ref (HxString.hx_null_string : string) in (
-                    ignore (if packagePath == HxString.hx_null_string || (let __string_receiver_281 = packagePath in HxString.length __string_receiver_281) = 0 then let __assign_282 = moduleName in (
-                      tempString := __assign_282;
-                      __assign_282
-                    ) else let __assign_283 = (HxString.toStdString packagePath ^ ".") ^ HxString.toStdString moduleName in (
-                      tempString := __assign_283;
-                      __assign_283
+                  let packagePath = (HxModuleDecl.getPackagePath (Obj.magic (ParsedModule.getDecl (Obj.magic parsed) ())) : string) in let moduleName = let __call_arg_0_548 = let __call_arg_0_549 = filePath in Haxe_io_Path.withoutDirectory __call_arg_0_549 in Haxe_io_Path.withoutExtension __call_arg_0_548 in let tempString = ref (HxString.hx_null_string : string) in (
+                    ignore (if packagePath == HxString.hx_null_string || (let __string_receiver_550 = packagePath in HxString.length __string_receiver_550) = 0 then let __assign_551 = moduleName in (
+                      tempString := __assign_551;
+                      __assign_551
+                    ) else let __assign_552 = (HxString.toStdString packagePath ^ ".") ^ HxString.toStdString moduleName in (
+                      tempString := __assign_552;
+                      __assign_552
                     ));
                     let canonicalModulePath = !tempString in let _this = Obj.magic ((Obj.magic self : t).visited) in (
                       ignore (HxMap.set_string (Obj.magic _this) (canonicalModulePath : string) (Obj.magic (HxRuntime.box_bool true)));
                       let _this = Obj.magic ((Obj.magic self : t).visitedSourceFiles) in (
                         ignore (HxMap.set_string (Obj.magic _this) (selectedFileKey : string) (Obj.magic (HxRuntime.box_bool true)));
                         let parsedModule = Obj.magic (ResolvedModule.create (canonicalModulePath : string) (filePath : string) (Obj.magic parsed) (Obj.magic (CompilerModuleResolution.toOrigin (Obj.magic resolution) (modulePath : string))) (Obj.magic (CompilerConditionalCompilationResult.getObservation (Obj.magic conditional) ())) (Obj.magic (HxRuntime.hx_null))) in let rm = Obj.magic ((Obj.magic self : t).prepareResolvedModule (Obj.magic self) (Obj.magic parsedModule)) in (
-                          ignore (let __array_receiver_284 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_285 = Obj.magic rm in HxArray.push __array_receiver_284 __array_arg_0_285);
+                          ignore (let __array_receiver_553 = Obj.magic ((Obj.magic self : t).pending) in let __array_arg_0_554 = Obj.magic rm in HxArray.push __array_receiver_553 __array_arg_0_554);
                           ignore (if trace then ignore (let value = Obj.repr ((("loader_load ok module=" ^ HxString.toStdString modulePath) ^ " file=") ^ HxString.toStdString filePath) in HxSys.printlnValue value) else ());
-                          ignore (if (Obj.magic self : t).index != Obj.magic (HxRuntime.hx_null) then ignore (TyperIndex.registerResolvedModules (Obj.magic ((Obj.magic self : t).index)) (Obj.magic (let __arr_286 = HxArray.create () in (
-                            ignore (HxArray.push __arr_286 rm);
-                            __arr_286
+                          ignore (if (Obj.magic self : t).index != Obj.magic (HxRuntime.hx_null) then ignore (TyperIndex.registerResolvedModules (Obj.magic ((Obj.magic self : t).index)) (Obj.magic (let __arr_555 = HxArray.create () in (
+                            ignore (HxArray.push __arr_555 rm);
+                            __arr_555
                           )))) else ());
                           rm
                         )
@@ -763,46 +1264,46 @@ let loadModuleHeadersByPath__impl = fun (self : t) (modulePath : string) (demand
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_287 -> (Obj.obj __ret_287 : ResolvedModule.t) : ResolvedModule.t)
+  | HxRuntime.Hx_return __ret_556 -> (Obj.obj __ret_556 : ResolvedModule.t) : ResolvedModule.t)
 
 let resolveModuleFile__impl = fun (self : t) (modulePath : string) -> CompilerSourceProvider.resolveModuleFile (Obj.magic ((Obj.magic self : t).sourceProvider)) (Obj.magic ((Obj.magic self : t).classPaths)) (modulePath : string)
 
 let implicitQualifiedTypeDeps = fun source defines2 -> HxImplicitDependencies.qualifiedTypePaths (source : string) (Obj.magic defines2)
 
 let depsForParsedModule__impl = fun (self : t) (filteredSource : string) (decl : HxModuleDecl.t) (defines2 : Obj.t) -> let out = Obj.magic (HxArray.create ()) in let seen = Obj.magic (HxMap.create_string ()) in let modulePkg = (HxModuleDecl.getPackagePath (Obj.magic decl) : string) in let _g = ref 0 in let _g1 = Obj.magic (HxModuleDecl.getDirectives (Obj.magic decl)) in (
-  ignore (while !_g < HxArray.length _g1 do try ignore (let directive = Obj.magic (let __array_read_receiver_288 = _g1 in let __array_read_index_289 = !_g in HxArray.get (Obj.magic __array_read_receiver_288) __array_read_index_289) in (
-    ignore (let __old_290 = !_g in let __new_291 = HxInt.add __old_290 1 in (
-      ignore (_g := __new_291);
-      __new_291
+  ignore (while !_g < HxArray.length _g1 do try ignore (let directive = Obj.magic (let __array_read_receiver_557 = _g1 in let __array_read_index_558 = !_g in HxArray.get (Obj.magic __array_read_receiver_557) __array_read_index_558) in (
+    ignore (let __old_559 = !_g in let __new_560 = HxInt.add __old_559 1 in (
+      ignore (_g := __new_560);
+      __new_560
     ));
     let imp = (HxModuleDirective.getPath (Obj.magic directive) : string) in (
-      ignore (if (let __string_receiver_292 = imp in HxString.length __string_receiver_292) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      ignore (if (let __string_receiver_561 = imp in HxString.length __string_receiver_561) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
       let tempString = ref (HxString.hx_null_string : string) in let existsDirect = (Obj.magic self : t).resolveModuleFile (Obj.magic self) (imp : string) != Obj.magic (HxRuntime.hx_null) in (
-        ignore (if existsDirect then let __assign_293 = (imp : string) in (
-          tempString := __assign_293;
-          __assign_293
-        ) else let dot = let __string_receiver_294 = imp in let __string_argument_0_295 = "." in HxString.indexOf __string_receiver_294 __string_argument_0_295 0 in let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if dot = -1 then let __assign_296 = (imp : string) in (
-            tempString1 := __assign_296;
-            __assign_296
-          ) else let __assign_297 = (let __string_receiver_298 = imp in let __string_argument_0_299 = 0 in let __string_argument_1_300 = dot in HxString.substr __string_receiver_298 __string_argument_0_299 __string_argument_1_300 : string) in (
-            tempString1 := __assign_297;
-            __assign_297
+        ignore (if existsDirect then let __assign_562 = (imp : string) in (
+          tempString := __assign_562;
+          __assign_562
+        ) else let dot = let __string_receiver_563 = imp in let __string_argument_0_564 = "." in HxString.indexOf __string_receiver_563 __string_argument_0_564 0 in let tempString1 = ref (HxString.hx_null_string : string) in (
+          ignore (if dot = -1 then let __assign_565 = (imp : string) in (
+            tempString1 := __assign_565;
+            __assign_565
+          ) else let __assign_566 = (let __string_receiver_567 = imp in let __string_argument_0_568 = 0 in let __string_argument_1_569 = dot in HxString.substr __string_receiver_567 __string_argument_0_568 __string_argument_1_569 : string) in (
+            tempString1 := __assign_566;
+            __assign_566
           ));
           let head = (!tempString1 : string) in let tempMaybeNumber = ref (HxRuntime.hx_null : Obj.t) in (
-            ignore (if (let __string_receiver_301 = head in HxString.length __string_receiver_301) = 0 then let __assign_302 = Obj.repr 0 in (
-              tempMaybeNumber := __assign_302;
-              __assign_302
-            ) else let __assign_303 = let __string_receiver_304 = head in let __string_argument_0_305 = 0 in HxString.charCodeAt __string_receiver_304 __string_argument_0_305 in (
-              tempMaybeNumber := __assign_303;
-              __assign_303
+            ignore (if (let __string_receiver_570 = head in HxString.length __string_receiver_570) = 0 then let __assign_571 = Obj.repr 0 in (
+              tempMaybeNumber := __assign_571;
+              __assign_571
+            ) else let __assign_572 = let __string_receiver_573 = head in let __string_argument_0_574 = 0 in HxString.charCodeAt __string_receiver_573 __string_argument_0_574 in (
+              tempMaybeNumber := __assign_572;
+              __assign_572
             ));
-            let head0 = !tempMaybeNumber in let headIsUpper = (let __nullable_306 = head0 in let __nullable_307 = 65 in if __nullable_306 == HxRuntime.hx_null then false else Obj.obj __nullable_306 >= __nullable_307) && (let __nullable_308 = head0 in let __nullable_309 = 90 in if __nullable_308 == HxRuntime.hx_null then false else Obj.obj __nullable_308 <= __nullable_309) in if headIsUpper && modulePkg != HxString.hx_null_string && (let __string_receiver_310 = modulePkg in HxString.length __string_receiver_310) > 0 && not (let __call_arg_0_311 = imp in let __call_arg_1_312 = HxString.toStdString modulePkg ^ "." in StringTools.startsWith __call_arg_0_311 __call_arg_1_312) then let __assign_313 = ((HxString.toStdString modulePkg ^ ".") ^ HxString.toStdString imp : string) in (
-              tempString := __assign_313;
-              __assign_313
-            ) else let __assign_314 = (imp : string) in (
-              tempString := __assign_314;
-              __assign_314
+            let head0 = !tempMaybeNumber in let headIsUpper = (let __nullable_575 = head0 in let __nullable_576 = 65 in if __nullable_575 == HxRuntime.hx_null then false else Obj.obj __nullable_575 >= __nullable_576) && (let __nullable_577 = head0 in let __nullable_578 = 90 in if __nullable_577 == HxRuntime.hx_null then false else Obj.obj __nullable_577 <= __nullable_578) in if headIsUpper && modulePkg != HxString.hx_null_string && (let __string_receiver_579 = modulePkg in HxString.length __string_receiver_579) > 0 && not (let __call_arg_0_580 = imp in let __call_arg_1_581 = HxString.toStdString modulePkg ^ "." in StringTools.startsWith __call_arg_0_580 __call_arg_1_581) then let __assign_582 = ((HxString.toStdString modulePkg ^ ".") ^ HxString.toStdString imp : string) in (
+              tempString := __assign_582;
+              __assign_582
+            ) else let __assign_583 = (imp : string) in (
+              tempString := __assign_583;
+              __assign_583
             )
           )
         ));
@@ -811,23 +1312,23 @@ let depsForParsedModule__impl = fun (self : t) (filteredSource : string) (decl :
             | HxModuleDirectiveKind.ImportNormal -> 0
             | HxModuleDirectiveKind.ImportAlias _ -> 1
             | HxModuleDirectiveKind.ImportAll -> 2
-            | HxModuleDirectiveKind.Using -> 3) = 2 then let __assign_315 = true in (
-            tempBool := __assign_315;
-            __assign_315
-          ) else let __assign_316 = false in (
-            tempBool := __assign_316;
-            __assign_316
+            | HxModuleDirectiveKind.Using -> 3) = 2 then let __assign_584 = true in (
+            tempBool := __assign_584;
+            __assign_584
+          ) else let __assign_585 = false in (
+            tempBool := __assign_585;
+            __assign_585
           ));
           ignore (if !tempBool then ignore ((
-            ignore (if (Obj.magic self : t).resolveModuleFile (Obj.magic self) (resolvedImp : string) != Obj.magic (HxRuntime.hx_null) then ignore (if resolvedImp == HxString.hx_null_string || (let __string_receiver_317 = resolvedImp in HxString.length __string_receiver_317) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (if HxMap.exists_string (Obj.magic seen) (resolvedImp : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
+            ignore (if (Obj.magic self : t).resolveModuleFile (Obj.magic self) (resolvedImp : string) != Obj.magic (HxRuntime.hx_null) then ignore (if resolvedImp == HxString.hx_null_string || (let __string_receiver_586 = resolvedImp in HxString.length __string_receiver_586) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (if HxMap.exists_string (Obj.magic seen) (resolvedImp : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
               ignore (HxMap.set_string (Obj.magic seen) (resolvedImp : string) (Obj.magic (HxRuntime.box_bool true)));
-              let __array_receiver_318 = Obj.magic out in let __array_arg_0_319 = (resolvedImp : string) in HxArray.push __array_receiver_318 __array_arg_0_319
+              let __array_receiver_587 = Obj.magic out in let __array_arg_0_588 = (resolvedImp : string) in HxArray.push __array_receiver_587 __array_arg_0_588
             )))) else ());
             Stdlib.raise (HxRuntime.Hx_continue)
           )) else ());
-          if resolvedImp == HxString.hx_null_string || (let __string_receiver_320 = resolvedImp in HxString.length __string_receiver_320) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (if HxMap.exists_string (Obj.magic seen) (resolvedImp : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
+          if resolvedImp == HxString.hx_null_string || (let __string_receiver_589 = resolvedImp in HxString.length __string_receiver_589) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (if HxMap.exists_string (Obj.magic seen) (resolvedImp : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
             ignore (HxMap.set_string (Obj.magic seen) (resolvedImp : string) (Obj.magic (HxRuntime.box_bool true)));
-            let __array_receiver_321 = Obj.magic out in let __array_arg_0_322 = (resolvedImp : string) in HxArray.push __array_receiver_321 __array_arg_0_322
+            let __array_receiver_590 = Obj.magic out in let __array_arg_0_591 = (resolvedImp : string) in HxArray.push __array_receiver_590 __array_arg_0_591
           )))
         )
       )
@@ -835,21 +1336,21 @@ let depsForParsedModule__impl = fun (self : t) (filteredSource : string) (decl :
   )) with
     | HxRuntime.Hx_continue -> () done);
   let _g = ref 0 in let _g1 = Obj.magic (implicitQualifiedTypeDeps (filteredSource : string) (Obj.magic defines2)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let dep = (let __array_read_receiver_323 = _g1 in let __array_read_index_324 = !_g in HxArray.get (Obj.magic __array_read_receiver_323) __array_read_index_324 : string) in (
-      ignore (let __old_325 = !_g in let __new_326 = HxInt.add __old_325 1 in (
-        ignore (_g := __new_326);
-        __new_326
+    ignore (while !_g < HxArray.length _g1 do ignore (let dep = (let __array_read_receiver_592 = _g1 in let __array_read_index_593 = !_g in HxArray.get (Obj.magic __array_read_receiver_592) __array_read_index_593 : string) in (
+      ignore (let __old_594 = !_g in let __new_595 = HxInt.add __old_594 1 in (
+        ignore (_g := __new_595);
+        __new_595
       ));
-      if dep == HxString.hx_null_string || (let __string_receiver_327 = dep in HxString.length __string_receiver_327) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (if HxMap.exists_string (Obj.magic seen) (dep : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
+      if dep == HxString.hx_null_string || (let __string_receiver_596 = dep in HxString.length __string_receiver_596) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (if HxMap.exists_string (Obj.magic seen) (dep : string) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore ((
         ignore (HxMap.set_string (Obj.magic seen) (dep : string) (Obj.magic (HxRuntime.box_bool true)));
-        let __array_receiver_328 = Obj.magic out in let __array_arg_0_329 = (dep : string) in HxArray.push __array_receiver_328 __array_arg_0_329
+        let __array_receiver_597 = Obj.magic out in let __array_arg_0_598 = (dep : string) in HxArray.push __array_receiver_597 __array_arg_0_598
       )))
     )) done);
     out
   )
 )
 
-let create = fun classPaths2 defines2 index2 onMissingType2 expandDependencies2 sourceProvider2 prepareModule2 macroContext2 -> let self = ({ __hx_type = HxType.instance_marker "ModuleLoader"; hasDefine = (fun o a0 -> Obj.magic (hasDefine__impl (Obj.magic o) (Obj.magic a0))); isMacroModule = (fun o a0 a1 -> Obj.magic (isMacroModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); typesMacroBodies = (fun o a0 a1 -> Obj.magic (typesMacroBodies__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); hasModuleSource = (fun o a0 -> Obj.magic (hasModuleSource__impl (Obj.magic o) (Obj.magic a0))); hasStandardLibrary = (fun o () -> Obj.magic (hasStandardLibrary__impl (Obj.magic o) (Obj.magic ()))); declarationsAreComplete = (fun o () -> Obj.magic (declarationsAreComplete__impl (Obj.magic o) (Obj.magic ()))); ensureDeclarationAvailable = (fun o a0 a1 -> Obj.magic (ensureDeclarationAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); ensureModuleAvailable = (fun o a0 -> Obj.magic (ensureModuleAvailable__impl (Obj.magic o) (Obj.magic a0))); ensureTypeAvailable = (fun o a0 a1 a2 a3 -> Obj.magic (ensureTypeAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); classPaths = Obj.magic HxRuntime.hx_null; defines = Obj.magic HxRuntime.hx_null; index = Obj.magic HxRuntime.hx_null; onMissingType = Obj.magic HxRuntime.hx_null; prepareModule = Obj.magic HxRuntime.hx_null; sourceProvider = Obj.magic HxRuntime.hx_null; macroContext = Obj.magic HxRuntime.hx_null; expandDependencies = false; visited = Obj.magic HxRuntime.hx_null; visitedSourceFiles = Obj.magic HxRuntime.hx_null; typeNotFoundTried = Obj.magic HxRuntime.hx_null; parseFailures = Obj.magic HxRuntime.hx_null; pending = Obj.magic HxRuntime.hx_null; signatureStates = Obj.magic HxRuntime.hx_null; standardLibrary = HxRuntime.hx_null; initializationMacros = false; prepareResolvedModule = (fun o a0 -> Obj.magic (prepareResolvedModule__impl (Obj.magic o) (Obj.magic a0))); invokeOnMissingType = (fun o a0 -> Obj.magic (invokeOnMissingType__impl (Obj.magic o) (Obj.magic a0))); markResolvedAlready = (fun o a0 -> Obj.magic (markResolvedAlready__impl (Obj.magic o) (Obj.magic a0))); prepareSignatureDependencies = (fun o a0 -> Obj.magic (prepareSignatureDependencies__impl (Obj.magic o) (Obj.magic a0))); declarationHeadersAvailable = (fun o a0 a1 -> Obj.magic (declarationHeadersAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); noteInitializationMacros = (fun o () -> Obj.magic (noteInitializationMacros__impl (Obj.magic o) (Obj.magic ()))); drainNewModules = (fun o () -> Obj.magic (drainNewModules__impl (Obj.magic o) (Obj.magic ()))); inheritTypeNotFoundAttempts = (fun o a0 -> Obj.magic (inheritTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); snapshotTypeNotFoundAttempts = (fun o () -> Obj.magic (snapshotTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic ()))); restoreTypeNotFoundAttempts = (fun o a0 -> Obj.magic (restoreTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); candidateModulePaths = (fun o a0 a1 a2 a3 -> Obj.magic (candidateModulePaths__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); moduleDefines = (fun o a0 a1 -> Obj.magic (moduleDefines__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); loadModuleByPath = (fun o a0 -> Obj.magic (loadModuleByPath__impl (Obj.magic o) (Obj.magic a0))); loadModuleHeadersByPath = (fun o a0 a1 -> Obj.magic (loadModuleHeadersByPath__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); depsForParsedModule = (fun o a0 a1 a2 -> Obj.magic (depsForParsedModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2))); resolveModuleFile = (fun o a0 -> Obj.magic (resolveModuleFile__impl (Obj.magic o) (Obj.magic a0))) } : t) in (
+let create = fun classPaths2 defines2 index2 onMissingType2 expandDependencies2 sourceProvider2 prepareModule2 macroContext2 beforePublish2 -> let self = ({ __hx_type = HxType.instance_marker "ModuleLoader"; hasDefine = (fun o a0 -> Obj.magic (hasDefine__impl (Obj.magic o) (Obj.magic a0))); isMacroModule = (fun o a0 a1 -> Obj.magic (isMacroModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); typesMacroBodies = (fun o a0 a1 -> Obj.magic (typesMacroBodies__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); hasModuleSource = (fun o a0 -> Obj.magic (hasModuleSource__impl (Obj.magic o) (Obj.magic a0))); hasStandardLibrary = (fun o () -> Obj.magic (hasStandardLibrary__impl (Obj.magic o) (Obj.magic ()))); declarationsAreComplete = (fun o () -> Obj.magic (declarationsAreComplete__impl (Obj.magic o) (Obj.magic ()))); ensureDeclarationAvailable = (fun o a0 a1 -> Obj.magic (ensureDeclarationAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); ensureModuleAvailable = (fun o a0 -> Obj.magic (ensureModuleAvailable__impl (Obj.magic o) (Obj.magic a0))); ensureTypeAvailable = (fun o a0 a1 a2 a3 -> Obj.magic (ensureTypeAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); classPaths = Obj.magic HxRuntime.hx_null; defines = Obj.magic HxRuntime.hx_null; index = Obj.magic HxRuntime.hx_null; onMissingType = Obj.magic HxRuntime.hx_null; prepareModule = Obj.magic HxRuntime.hx_null; beforePublish = Obj.magic HxRuntime.hx_null; sourceProvider = Obj.magic HxRuntime.hx_null; macroContext = Obj.magic HxRuntime.hx_null; expandDependencies = false; visited = Obj.magic HxRuntime.hx_null; visitedSourceFiles = Obj.magic HxRuntime.hx_null; typeNotFoundTried = Obj.magic HxRuntime.hx_null; parseFailures = Obj.magic HxRuntime.hx_null; pending = Obj.magic HxRuntime.hx_null; signatureStates = Obj.magic HxRuntime.hx_null; standardLibrary = HxRuntime.hx_null; initializationMacros = false; setBeforePublish = (fun o a0 -> Obj.magic (setBeforePublish__impl (Obj.magic o) (Obj.magic a0))); prepareResolvedModule = (fun o a0 -> Obj.magic (prepareResolvedModule__impl (Obj.magic o) (Obj.magic a0))); invokeOnMissingType = (fun o a0 -> Obj.magic (invokeOnMissingType__impl (Obj.magic o) (Obj.magic a0))); hasResolvedModule = (fun o a0 -> Obj.magic (hasResolvedModule__impl (Obj.magic o) (Obj.magic a0))); markResolvedAlready = (fun o a0 -> Obj.magic (markResolvedAlready__impl (Obj.magic o) (Obj.magic a0))); registerDefinedModules = (fun o a0 -> Obj.magic (registerDefinedModules__impl (Obj.magic o) (Obj.magic a0))); prepareSignatureDependencies = (fun o a0 -> Obj.magic (prepareSignatureDependencies__impl (Obj.magic o) (Obj.magic a0))); invokeBeforePublish = (fun o a0 -> Obj.magic (invokeBeforePublish__impl (Obj.magic o) (Obj.magic a0))); replacePendingModule = (fun o a0 a1 -> Obj.magic (replacePendingModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); prepareGeneratedSignatureDependencies = (fun o a0 -> Obj.magic (prepareGeneratedSignatureDependencies__impl (Obj.magic o) (Obj.magic a0))); orderSignatureWave = (fun o a0 a1 -> Obj.magic (orderSignatureWave__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); resolveInheritanceParentModulePath = (fun o a0 a1 -> Obj.magic (resolveInheritanceParentModulePath__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); declarationHeadersAvailable = (fun o a0 a1 -> Obj.magic (declarationHeadersAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); noteInitializationMacros = (fun o () -> Obj.magic (noteInitializationMacros__impl (Obj.magic o) (Obj.magic ()))); drainNewModules = (fun o () -> Obj.magic (drainNewModules__impl (Obj.magic o) (Obj.magic ()))); inheritTypeNotFoundAttempts = (fun o a0 -> Obj.magic (inheritTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); snapshotTypeNotFoundAttempts = (fun o () -> Obj.magic (snapshotTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic ()))); restoreTypeNotFoundAttempts = (fun o a0 -> Obj.magic (restoreTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); candidateModulePaths = (fun o a0 a1 a2 a3 -> Obj.magic (candidateModulePaths__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); moduleDefines = (fun o a0 a1 -> Obj.magic (moduleDefines__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); loadModuleByPath = (fun o a0 -> Obj.magic (loadModuleByPath__impl (Obj.magic o) (Obj.magic a0))); loadModuleHeadersByPath = (fun o a0 a1 -> Obj.magic (loadModuleHeadersByPath__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); depsForParsedModule = (fun o a0 a1 a2 -> Obj.magic (depsForParsedModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2))); resolveModuleFile = (fun o a0 -> Obj.magic (resolveModuleFile__impl (Obj.magic o) (Obj.magic a0))) } : t) in (
   ignore (let expandDependencies2 = if expandDependencies2 == HxRuntime.hx_null then Obj.repr true else expandDependencies2 in ignore ((
     ignore (let __place_receiver_1 = self in let __place_rhs_2 = false in (
       (__place_receiver_1 : t).initializationMacros <- __place_rhs_2;
@@ -930,45 +1431,61 @@ let create = fun classPaths2 defines2 index2 onMissingType2 expandDependencies2 
               (Obj.magic self : t).prepareModule <- __assign_24;
               __assign_24
             ));
-            ignore (let __assign_25 = let __nullable_bool_26 = expandDependencies2 in if __nullable_bool_26 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_26 in (
-              (Obj.magic self : t).expandDependencies <- __assign_25;
-              __assign_25
-            ));
-            let tempRight4 = ref (Obj.magic (HxRuntime.hx_null) : CompilerSourceProvider.t) in (
-              ignore (if sourceProvider2 == Obj.magic (HxRuntime.hx_null) then let __assign_27 = Obj.magic (CompilerSourceProvider.create ()) in (
-                tempRight4 := __assign_27;
-                __assign_27
-              ) else let __assign_28 = Obj.magic sourceProvider2 in (
-                tempRight4 := __assign_28;
+            let tempRight4 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+              ignore (if beforePublish2 == Obj.magic (HxRuntime.hx_null) then let __assign_25 = Obj.magic (HxRuntime.hx_null) in (
+                tempRight4 := __assign_25;
+                __assign_25
+              ) else let __assign_26 = Obj.magic (let __anon_27 = HxAnon.create () in (
+                ignore (HxAnon.set __anon_27 "invoke" beforePublish2);
+                __anon_27
+              )) in (
+                tempRight4 := __assign_26;
+                __assign_26
+              ));
+              ignore (let __assign_28 = Obj.magic (Obj.magic (!tempRight4)) in (
+                (Obj.magic self : t).beforePublish <- __assign_28;
                 __assign_28
               ));
-              ignore (let __assign_29 = Obj.magic (!tempRight4) in (
-                (Obj.magic self : t).sourceProvider <- __assign_29;
+              ignore (let __assign_29 = let __nullable_bool_30 = expandDependencies2 in if __nullable_bool_30 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_30 in (
+                (Obj.magic self : t).expandDependencies <- __assign_29;
                 __assign_29
               ));
-              let tempRight5 = ref (Obj.magic (HxRuntime.hx_null) : MacroCompilationContext.t) in (
-                ignore (if macroContext2 == Obj.magic (HxRuntime.hx_null) then let __assign_30 = Obj.magic (MacroCompilationContext.standardMacroModulesOnly ()) in (
-                  tempRight5 := __assign_30;
-                  __assign_30
-                ) else let __assign_31 = Obj.magic macroContext2 in (
+              let tempRight5 = ref (Obj.magic (HxRuntime.hx_null) : CompilerSourceProvider.t) in (
+                ignore (if sourceProvider2 == Obj.magic (HxRuntime.hx_null) then let __assign_31 = Obj.magic (CompilerSourceProvider.create ()) in (
                   tempRight5 := __assign_31;
                   __assign_31
-                ));
-                ignore (let __assign_32 = Obj.magic (!tempRight5) in (
-                  (Obj.magic self : t).macroContext <- __assign_32;
+                ) else let __assign_32 = Obj.magic sourceProvider2 in (
+                  tempRight5 := __assign_32;
                   __assign_32
                 ));
-                ignore (let __assign_33 = Obj.magic (HxMap.create_string ()) in (
-                  (Obj.magic self : t).visited <- __assign_33;
+                ignore (let __assign_33 = Obj.magic (!tempRight5) in (
+                  (Obj.magic self : t).sourceProvider <- __assign_33;
                   __assign_33
                 ));
-                ignore (let __assign_34 = Obj.magic (HxMap.create_string ()) in (
-                  (Obj.magic self : t).typeNotFoundTried <- __assign_34;
-                  __assign_34
-                ));
-                let __assign_35 = Obj.magic (let __arr_36 = HxArray.create () in __arr_36) in (
-                  (Obj.magic self : t).pending <- __assign_35;
-                  __assign_35
+                let tempRight6 = ref (Obj.magic (HxRuntime.hx_null) : MacroCompilationContext.t) in (
+                  ignore (if macroContext2 == Obj.magic (HxRuntime.hx_null) then let __assign_34 = Obj.magic (MacroCompilationContext.standardMacroModulesOnly ()) in (
+                    tempRight6 := __assign_34;
+                    __assign_34
+                  ) else let __assign_35 = Obj.magic macroContext2 in (
+                    tempRight6 := __assign_35;
+                    __assign_35
+                  ));
+                  ignore (let __assign_36 = Obj.magic (!tempRight6) in (
+                    (Obj.magic self : t).macroContext <- __assign_36;
+                    __assign_36
+                  ));
+                  ignore (let __assign_37 = Obj.magic (HxMap.create_string ()) in (
+                    (Obj.magic self : t).visited <- __assign_37;
+                    __assign_37
+                  ));
+                  ignore (let __assign_38 = Obj.magic (HxMap.create_string ()) in (
+                    (Obj.magic self : t).typeNotFoundTried <- __assign_38;
+                    __assign_38
+                  ));
+                  let __assign_39 = Obj.magic (let __arr_40 = HxArray.create () in __arr_40) in (
+                    (Obj.magic self : t).pending <- __assign_39;
+                    __assign_39
+                  )
                 )
               )
             )
@@ -980,4 +1497,4 @@ let create = fun classPaths2 defines2 index2 onMissingType2 expandDependencies2 
   self
 )
 
-let __empty = fun () -> ({ __hx_type = HxType.instance_marker "ModuleLoader"; hasDefine = (fun o a0 -> Obj.magic (hasDefine__impl (Obj.magic o) (Obj.magic a0))); isMacroModule = (fun o a0 a1 -> Obj.magic (isMacroModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); typesMacroBodies = (fun o a0 a1 -> Obj.magic (typesMacroBodies__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); hasModuleSource = (fun o a0 -> Obj.magic (hasModuleSource__impl (Obj.magic o) (Obj.magic a0))); hasStandardLibrary = (fun o () -> Obj.magic (hasStandardLibrary__impl (Obj.magic o) (Obj.magic ()))); declarationsAreComplete = (fun o () -> Obj.magic (declarationsAreComplete__impl (Obj.magic o) (Obj.magic ()))); ensureDeclarationAvailable = (fun o a0 a1 -> Obj.magic (ensureDeclarationAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); ensureModuleAvailable = (fun o a0 -> Obj.magic (ensureModuleAvailable__impl (Obj.magic o) (Obj.magic a0))); ensureTypeAvailable = (fun o a0 a1 a2 a3 -> Obj.magic (ensureTypeAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); classPaths = Obj.magic HxRuntime.hx_null; defines = Obj.magic HxRuntime.hx_null; index = Obj.magic HxRuntime.hx_null; onMissingType = Obj.magic HxRuntime.hx_null; prepareModule = Obj.magic HxRuntime.hx_null; sourceProvider = Obj.magic HxRuntime.hx_null; macroContext = Obj.magic HxRuntime.hx_null; expandDependencies = false; visited = Obj.magic HxRuntime.hx_null; visitedSourceFiles = Obj.magic HxRuntime.hx_null; typeNotFoundTried = Obj.magic HxRuntime.hx_null; parseFailures = Obj.magic HxRuntime.hx_null; pending = Obj.magic HxRuntime.hx_null; signatureStates = Obj.magic HxRuntime.hx_null; standardLibrary = HxRuntime.hx_null; initializationMacros = false; prepareResolvedModule = (fun o a0 -> Obj.magic (prepareResolvedModule__impl (Obj.magic o) (Obj.magic a0))); invokeOnMissingType = (fun o a0 -> Obj.magic (invokeOnMissingType__impl (Obj.magic o) (Obj.magic a0))); markResolvedAlready = (fun o a0 -> Obj.magic (markResolvedAlready__impl (Obj.magic o) (Obj.magic a0))); prepareSignatureDependencies = (fun o a0 -> Obj.magic (prepareSignatureDependencies__impl (Obj.magic o) (Obj.magic a0))); declarationHeadersAvailable = (fun o a0 a1 -> Obj.magic (declarationHeadersAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); noteInitializationMacros = (fun o () -> Obj.magic (noteInitializationMacros__impl (Obj.magic o) (Obj.magic ()))); drainNewModules = (fun o () -> Obj.magic (drainNewModules__impl (Obj.magic o) (Obj.magic ()))); inheritTypeNotFoundAttempts = (fun o a0 -> Obj.magic (inheritTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); snapshotTypeNotFoundAttempts = (fun o () -> Obj.magic (snapshotTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic ()))); restoreTypeNotFoundAttempts = (fun o a0 -> Obj.magic (restoreTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); candidateModulePaths = (fun o a0 a1 a2 a3 -> Obj.magic (candidateModulePaths__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); moduleDefines = (fun o a0 a1 -> Obj.magic (moduleDefines__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); loadModuleByPath = (fun o a0 -> Obj.magic (loadModuleByPath__impl (Obj.magic o) (Obj.magic a0))); loadModuleHeadersByPath = (fun o a0 a1 -> Obj.magic (loadModuleHeadersByPath__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); depsForParsedModule = (fun o a0 a1 a2 -> Obj.magic (depsForParsedModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2))); resolveModuleFile = (fun o a0 -> Obj.magic (resolveModuleFile__impl (Obj.magic o) (Obj.magic a0))) } : t)
+let __empty = fun () -> ({ __hx_type = HxType.instance_marker "ModuleLoader"; hasDefine = (fun o a0 -> Obj.magic (hasDefine__impl (Obj.magic o) (Obj.magic a0))); isMacroModule = (fun o a0 a1 -> Obj.magic (isMacroModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); typesMacroBodies = (fun o a0 a1 -> Obj.magic (typesMacroBodies__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); hasModuleSource = (fun o a0 -> Obj.magic (hasModuleSource__impl (Obj.magic o) (Obj.magic a0))); hasStandardLibrary = (fun o () -> Obj.magic (hasStandardLibrary__impl (Obj.magic o) (Obj.magic ()))); declarationsAreComplete = (fun o () -> Obj.magic (declarationsAreComplete__impl (Obj.magic o) (Obj.magic ()))); ensureDeclarationAvailable = (fun o a0 a1 -> Obj.magic (ensureDeclarationAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); ensureModuleAvailable = (fun o a0 -> Obj.magic (ensureModuleAvailable__impl (Obj.magic o) (Obj.magic a0))); ensureTypeAvailable = (fun o a0 a1 a2 a3 -> Obj.magic (ensureTypeAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); classPaths = Obj.magic HxRuntime.hx_null; defines = Obj.magic HxRuntime.hx_null; index = Obj.magic HxRuntime.hx_null; onMissingType = Obj.magic HxRuntime.hx_null; prepareModule = Obj.magic HxRuntime.hx_null; beforePublish = Obj.magic HxRuntime.hx_null; sourceProvider = Obj.magic HxRuntime.hx_null; macroContext = Obj.magic HxRuntime.hx_null; expandDependencies = false; visited = Obj.magic HxRuntime.hx_null; visitedSourceFiles = Obj.magic HxRuntime.hx_null; typeNotFoundTried = Obj.magic HxRuntime.hx_null; parseFailures = Obj.magic HxRuntime.hx_null; pending = Obj.magic HxRuntime.hx_null; signatureStates = Obj.magic HxRuntime.hx_null; standardLibrary = HxRuntime.hx_null; initializationMacros = false; setBeforePublish = (fun o a0 -> Obj.magic (setBeforePublish__impl (Obj.magic o) (Obj.magic a0))); prepareResolvedModule = (fun o a0 -> Obj.magic (prepareResolvedModule__impl (Obj.magic o) (Obj.magic a0))); invokeOnMissingType = (fun o a0 -> Obj.magic (invokeOnMissingType__impl (Obj.magic o) (Obj.magic a0))); hasResolvedModule = (fun o a0 -> Obj.magic (hasResolvedModule__impl (Obj.magic o) (Obj.magic a0))); markResolvedAlready = (fun o a0 -> Obj.magic (markResolvedAlready__impl (Obj.magic o) (Obj.magic a0))); registerDefinedModules = (fun o a0 -> Obj.magic (registerDefinedModules__impl (Obj.magic o) (Obj.magic a0))); prepareSignatureDependencies = (fun o a0 -> Obj.magic (prepareSignatureDependencies__impl (Obj.magic o) (Obj.magic a0))); invokeBeforePublish = (fun o a0 -> Obj.magic (invokeBeforePublish__impl (Obj.magic o) (Obj.magic a0))); replacePendingModule = (fun o a0 a1 -> Obj.magic (replacePendingModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); prepareGeneratedSignatureDependencies = (fun o a0 -> Obj.magic (prepareGeneratedSignatureDependencies__impl (Obj.magic o) (Obj.magic a0))); orderSignatureWave = (fun o a0 a1 -> Obj.magic (orderSignatureWave__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); resolveInheritanceParentModulePath = (fun o a0 a1 -> Obj.magic (resolveInheritanceParentModulePath__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); declarationHeadersAvailable = (fun o a0 a1 -> Obj.magic (declarationHeadersAvailable__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); noteInitializationMacros = (fun o () -> Obj.magic (noteInitializationMacros__impl (Obj.magic o) (Obj.magic ()))); drainNewModules = (fun o () -> Obj.magic (drainNewModules__impl (Obj.magic o) (Obj.magic ()))); inheritTypeNotFoundAttempts = (fun o a0 -> Obj.magic (inheritTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); snapshotTypeNotFoundAttempts = (fun o () -> Obj.magic (snapshotTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic ()))); restoreTypeNotFoundAttempts = (fun o a0 -> Obj.magic (restoreTypeNotFoundAttempts__impl (Obj.magic o) (Obj.magic a0))); candidateModulePaths = (fun o a0 a1 a2 a3 -> Obj.magic (candidateModulePaths__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2) (Obj.magic a3))); moduleDefines = (fun o a0 a1 -> Obj.magic (moduleDefines__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); loadModuleByPath = (fun o a0 -> Obj.magic (loadModuleByPath__impl (Obj.magic o) (Obj.magic a0))); loadModuleHeadersByPath = (fun o a0 a1 -> Obj.magic (loadModuleHeadersByPath__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))); depsForParsedModule = (fun o a0 a1 a2 -> Obj.magic (depsForParsedModule__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1) (Obj.magic a2))); resolveModuleFile = (fun o a0 -> Obj.magic (resolveModuleFile__impl (Obj.magic o) (Obj.magic a0))) } : t)

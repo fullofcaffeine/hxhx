@@ -16,5 +16,6 @@ module Int64Helper = Haxe_Int64Helper
 module Json = Haxe_Json
 module Log = Haxe_Log
 module NativeStackTrace = Haxe_NativeStackTrace
+module Rest = Haxe_Rest
 module Timer = Haxe_Timer
 module ValueException = Haxe_ValueException

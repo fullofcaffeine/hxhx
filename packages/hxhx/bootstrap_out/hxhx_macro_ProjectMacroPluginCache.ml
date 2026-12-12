@@ -79,66 +79,80 @@ let registeredDeclarations = fun request -> let tempArray = ref (Obj.magic (HxRu
       ));
       let __array_receiver_75 = Obj.magic out in let __array_arg_0_76 = (key : string) in HxArray.push __array_receiver_75 __array_arg_0_76
     )) done) else ());
-    ignore (if let __nullable_78 = let __nullable_bool_77 = HxAnon.get request "hookRunner" in if __nullable_bool_77 == HxRuntime.hx_null then __nullable_bool_77 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_77) in if __nullable_78 == HxRuntime.hx_null then false else Obj.obj __nullable_78 = true then ignore (let __array_receiver_79 = Obj.magic out in let __array_arg_0_80 = ("hxhxmacrohost.MacroDeclarationPlugin.dispatchHook" : string) in HxArray.push __array_receiver_79 __array_arg_0_80) else ());
+    ignore (if Obj.obj (HxAnon.get request "buildDeclarations") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get request "buildDeclarations")) in while !_g < HxArray.length _g1 do ignore (let key = (let __array_read_receiver_77 = _g1 in let __array_read_index_78 = !_g in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78 : string) in (
+      ignore (let __old_79 = !_g in let __new_80 = HxInt.add __old_79 1 in (
+        ignore (_g := __new_80);
+        __new_80
+      ));
+      let __array_receiver_81 = Obj.magic out in let __array_arg_0_82 = (key : string) in HxArray.push __array_receiver_81 __array_arg_0_82
+    )) done) else ());
+    ignore (if Obj.obj (HxAnon.get request "genericBuildDeclarations") != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get request "genericBuildDeclarations")) in while !_g < HxArray.length _g1 do ignore (let key = (let __array_read_receiver_83 = _g1 in let __array_read_index_84 = !_g in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84 : string) in (
+      ignore (let __old_85 = !_g in let __new_86 = HxInt.add __old_85 1 in (
+        ignore (_g := __new_86);
+        __new_86
+      ));
+      let __array_receiver_87 = Obj.magic out in let __array_arg_0_88 = (key : string) in HxArray.push __array_receiver_87 __array_arg_0_88
+    )) done) else ());
+    ignore (if let __nullable_90 = let __nullable_bool_89 = HxAnon.get request "hookRunner" in if __nullable_bool_89 == HxRuntime.hx_null then __nullable_bool_89 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_89) in if __nullable_90 == HxRuntime.hx_null then false else Obj.obj __nullable_90 = true then ignore (let __array_receiver_91 = Obj.magic out in let __array_arg_0_92 = ("hxhxmacrohost.MacroDeclarationPlugin.dispatchHook" : string) in HxArray.push __array_receiver_91 __array_arg_0_92) else ());
     out
   )
 )
 
 let isFlashVersionDefine = fun (normalized : string) -> (try (
-  ignore (if not (let __call_arg_0_109 = normalized in let __call_arg_1_110 = "flash" in StringTools.startsWith __call_arg_0_109 __call_arg_1_110) || (let __string_receiver_111 = normalized in HxString.length __string_receiver_111) <= 5 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let first = let __string_receiver_112 = normalized in let __string_argument_0_113 = 5 in HxString.charCodeAt __string_receiver_112 __string_argument_0_113 in (
-    ignore (if (let __nullable_114 = first in let __nullable_115 = 48 in if __nullable_114 == HxRuntime.hx_null then false else Obj.obj __nullable_114 < __nullable_115) || (let __nullable_116 = first in let __nullable_117 = 57 in if __nullable_116 == HxRuntime.hx_null then false else Obj.obj __nullable_116 > __nullable_117) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let _g = ref 6 in let _g1 = let __string_receiver_118 = normalized in HxString.length __string_receiver_118 in (
-      ignore (while !_g < _g1 do ignore (let index = let __old_119 = !_g in let __new_120 = HxInt.add __old_119 1 in (
-        ignore (_g := __new_120);
-        __old_119
-      ) in let code = let __string_receiver_121 = normalized in let __string_argument_0_122 = index in HxString.charCodeAt __string_receiver_121 __string_argument_0_122 in if not ((let __nullable_123 = code in let __nullable_124 = 48 in if __nullable_123 == HxRuntime.hx_null then false else Obj.obj __nullable_123 >= __nullable_124) && (let __nullable_125 = code in let __nullable_126 = 57 in if __nullable_125 == HxRuntime.hx_null then false else Obj.obj __nullable_125 <= __nullable_126) || (let __nullable_127 = code in if __nullable_127 == HxRuntime.hx_null then false else Obj.obj __nullable_127 = 95)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
+  ignore (if not (let __call_arg_0_121 = normalized in let __call_arg_1_122 = "flash" in StringTools.startsWith __call_arg_0_121 __call_arg_1_122) || (let __string_receiver_123 = normalized in HxString.length __string_receiver_123) <= 5 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let first = let __string_receiver_124 = normalized in let __string_argument_0_125 = 5 in HxString.charCodeAt __string_receiver_124 __string_argument_0_125 in (
+    ignore (if (let __nullable_126 = first in let __nullable_127 = 48 in if __nullable_126 == HxRuntime.hx_null then false else Obj.obj __nullable_126 < __nullable_127) || (let __nullable_128 = first in let __nullable_129 = 57 in if __nullable_128 == HxRuntime.hx_null then false else Obj.obj __nullable_128 > __nullable_129) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    let _g = ref 6 in let _g1 = let __string_receiver_130 = normalized in HxString.length __string_receiver_130 in (
+      ignore (while !_g < _g1 do ignore (let index = let __old_131 = !_g in let __new_132 = HxInt.add __old_131 1 in (
+        ignore (_g := __new_132);
+        __old_131
+      ) in let code = let __string_receiver_133 = normalized in let __string_argument_0_134 = index in HxString.charCodeAt __string_receiver_133 __string_argument_0_134 in if not ((let __nullable_135 = code in let __nullable_136 = 48 in if __nullable_135 == HxRuntime.hx_null then false else Obj.obj __nullable_135 >= __nullable_136) && (let __nullable_137 = code in let __nullable_138 = 57 in if __nullable_137 == HxRuntime.hx_null then false else Obj.obj __nullable_137 <= __nullable_138) || (let __nullable_139 = code in if __nullable_139 == HxRuntime.hx_null then false else Obj.obj __nullable_139 = 95)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
       true
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_128 -> (Obj.obj __ret_128 : bool) : bool)
+  | HxRuntime.Hx_return __ret_140 -> (Obj.obj __ret_140 : bool) : bool)
 
-let isTargetPlatformDefine = fun (name : string) -> (try let normalized = let __call_arg_0_100 = name in let __call_arg_1_101 = "-" in let __call_arg_2_102 = "_" in StringTools.replace __call_arg_0_100 __call_arg_1_101 __call_arg_2_102 in (
-  ignore (if let __call_arg_0_103 = normalized in let __call_arg_1_104 = "target." in StringTools.startsWith __call_arg_0_103 __call_arg_1_104 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_arg_0_105 = normalized in isFlashVersionDefine __call_arg_0_105 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+let isTargetPlatformDefine = fun (name : string) -> (try let normalized = let __call_arg_0_112 = name in let __call_arg_1_113 = "-" in let __call_arg_2_114 = "_" in StringTools.replace __call_arg_0_112 __call_arg_1_113 __call_arg_2_114 in (
+  ignore (if let __call_arg_0_115 = normalized in let __call_arg_1_116 = "target." in StringTools.startsWith __call_arg_0_115 __call_arg_1_116 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __call_arg_0_117 = normalized in isFlashVersionDefine __call_arg_0_117 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   let tempResult = ref (false : bool) in (
     ignore (match normalized with
-      | "as3" | "cpp" | "cppia" | "cross" | "cs" | "eval" | "flash" | "hl" | "interp" | "java" | "js" | "js_classic" | "js_enums_as_arrays" | "js_es" | "js_unflatten" | "jvm" | "lua" | "neko" | "no_traces" | "php" | "php7" | "python" | "swf" | "swf_version" -> let __assign_107 = true in (
-        tempResult := __assign_107;
-        __assign_107
+      | "as3" | "cpp" | "cppia" | "cross" | "cs" | "eval" | "flash" | "hl" | "interp" | "java" | "js" | "js_classic" | "js_enums_as_arrays" | "js_es" | "js_unflatten" | "jvm" | "lua" | "neko" | "no_traces" | "php" | "php7" | "python" | "swf" | "swf_version" -> let __assign_119 = true in (
+        tempResult := __assign_119;
+        __assign_119
       )
-      | _ -> let __assign_106 = false in (
-        tempResult := __assign_106;
-        __assign_106
+      | _ -> let __assign_118 = false in (
+        tempResult := __assign_118;
+        __assign_118
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_108 -> (Obj.obj __ret_108 : bool) : bool)
+  | HxRuntime.Hx_return __ret_120 -> (Obj.obj __ret_120 : bool) : bool)
 
 let pluginDefines = fun defines -> (try let out = Obj.magic (HxArray.create ()) in (
   ignore (if defines == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length defines do try ignore (let raw = (let __array_read_receiver_81 = defines in let __array_read_index_82 = !_g in HxArray.get (Obj.magic __array_read_receiver_81) __array_read_index_82 : string) in (
-      ignore (let __old_83 = !_g in let __new_84 = HxInt.add __old_83 1 in (
-        ignore (_g := __new_84);
-        __new_84
+    ignore (while !_g < HxArray.length defines do try ignore (let raw = (let __array_read_receiver_93 = defines in let __array_read_index_94 = !_g in HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94 : string) in (
+      ignore (let __old_95 = !_g in let __new_96 = HxInt.add __old_95 1 in (
+        ignore (_g := __new_96);
+        __new_96
       ));
       ignore (if raw == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_continue) else ());
-      let trimmed = let __call_arg_0_85 = raw in StringTools.trim __call_arg_0_85 in (
-        ignore (if (let __string_receiver_86 = trimmed in HxString.length __string_receiver_86) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-        let eq = let __string_receiver_87 = trimmed in let __string_argument_0_88 = "=" in HxString.indexOf __string_receiver_87 __string_argument_0_88 0 in let tempString = ref (HxString.hx_null_string : string) in (
-          ignore (if eq < 0 then let __assign_89 = trimmed in (
-            tempString := __assign_89;
-            __assign_89
-          ) else let __assign_90 = let __call_arg_0_91 = let __string_receiver_92 = trimmed in let __string_argument_0_93 = 0 in let __string_argument_1_94 = eq in HxString.substr __string_receiver_92 __string_argument_0_93 __string_argument_1_94 in StringTools.trim __call_arg_0_91 in (
-            tempString := __assign_90;
-            __assign_90
+      let trimmed = let __call_arg_0_97 = raw in StringTools.trim __call_arg_0_97 in (
+        ignore (if (let __string_receiver_98 = trimmed in HxString.length __string_receiver_98) = 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+        let eq = let __string_receiver_99 = trimmed in let __string_argument_0_100 = "=" in HxString.indexOf __string_receiver_99 __string_argument_0_100 0 in let tempString = ref (HxString.hx_null_string : string) in (
+          ignore (if eq < 0 then let __assign_101 = trimmed in (
+            tempString := __assign_101;
+            __assign_101
+          ) else let __assign_102 = let __call_arg_0_103 = let __string_receiver_104 = trimmed in let __string_argument_0_105 = 0 in let __string_argument_1_106 = eq in HxString.substr __string_receiver_104 __string_argument_0_105 __string_argument_1_106 in StringTools.trim __call_arg_0_103 in (
+            tempString := __assign_102;
+            __assign_102
           ));
           let name = !tempString in (
-            ignore (if (let __string_receiver_95 = name in HxString.length __string_receiver_95) = 0 || (let __call_arg_0_96 = name in isTargetPlatformDefine __call_arg_0_96) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-            let __array_receiver_97 = Obj.magic out in let __array_arg_0_98 = (trimmed : string) in HxArray.push __array_receiver_97 __array_arg_0_98
+            ignore (if (let __string_receiver_107 = name in HxString.length __string_receiver_107) = 0 || (let __call_arg_0_108 = name in isTargetPlatformDefine __call_arg_0_108) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+            let __array_receiver_109 = Obj.magic out in let __array_arg_0_110 = (trimmed : string) in HxArray.push __array_receiver_109 __array_arg_0_110
           )
         )
       )
@@ -147,49 +161,49 @@ let pluginDefines = fun defines -> (try let out = Obj.magic (HxArray.create ()) 
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_99 -> (Obj.obj __ret_99 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_111 -> (Obj.obj __ret_111 : string HxArray.t) : string HxArray.t)
 
-let firstLine = fun (text : string) -> (let newline = let __string_receiver_213 = text in let __string_argument_0_214 = "\n" in HxString.indexOf __string_receiver_213 __string_argument_0_214 0 in let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if newline < 0 then let __assign_215 = (text : string) in (
-    tempResult := __assign_215;
-    __assign_215
-  ) else let __assign_216 = (let __string_receiver_217 = text in let __string_argument_0_218 = 0 in let __string_argument_1_219 = newline in HxString.substr __string_receiver_217 __string_argument_0_218 __string_argument_1_219 : string) in (
-    tempResult := __assign_216;
-    __assign_216
+let firstLine = fun (text : string) -> (let newline = let __string_receiver_245 = text in let __string_argument_0_246 = "\n" in HxString.indexOf __string_receiver_245 __string_argument_0_246 0 in let tempResult = ref (HxString.hx_null_string : string) in (
+  ignore (if newline < 0 then let __assign_247 = (text : string) in (
+    tempResult := __assign_247;
+    __assign_247
+  ) else let __assign_248 = (let __string_receiver_249 = text in let __string_argument_0_250 = 0 in let __string_argument_1_251 = newline in HxString.substr __string_receiver_249 __string_argument_0_250 __string_argument_1_251 : string) in (
+    tempResult := __assign_248;
+    __assign_248
   ));
   !tempResult
 ) : string)
 
-let reused = fun activation receiptPath key -> let __anon_220 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_220 "activation" activation);
-  ignore (HxAnon.set __anon_220 "outcome" (HxEnum.box_if_needed "hxhx.macro.ProjectMacroPluginOutcome" (Obj.repr Reused)));
-  ignore (HxAnon.set __anon_220 "receiptPath" (Obj.repr receiptPath));
-  ignore (HxAnon.set __anon_220 "cacheKey" (Obj.repr key));
-  __anon_220
+let reused = fun activation receiptPath key -> let __anon_252 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_252 "activation" activation);
+  ignore (HxAnon.set __anon_252 "outcome" (HxEnum.box_if_needed "hxhx.macro.ProjectMacroPluginOutcome" (Obj.repr Reused)));
+  ignore (HxAnon.set __anon_252 "receiptPath" (Obj.repr receiptPath));
+  ignore (HxAnon.set __anon_252 "cacheKey" (Obj.repr key));
+  __anon_252
 )
 
-let checkToolchain = fun request -> let missing = "project macros need `dune` and the OCaml native compiler (`ocamlopt`) on PATH to build their native plugin" in let ocamlVersion = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "ocamlopt") : string) (Obj.magic (let __represented_array_415 = HxArray.create () in let __represented_array_element_0_416 = "-version" in (
-  ignore (HxArray.push __represented_array_415 __represented_array_element_0_416);
-  __represented_array_415
+let checkToolchain = fun request -> let missing = "project macros need `dune` and the OCaml native compiler (`ocamlopt`) on PATH to build their native plugin" in let ocamlVersion = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "ocamlopt") : string) (Obj.magic (let __represented_array_461 = HxArray.create () in let __represented_array_element_0_462 = "-version" in (
+  ignore (HxArray.push __represented_array_461 __represented_array_element_0_462);
+  __represented_array_461
 ))) (Obj.magic (HxRuntime.hx_null)) in (
-  ignore (if Obj.obj (HxAnon.get ocamlVersion "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_419 = HxString.toStdString missing in let __string_part_420 = "; `" in let __string_part_421 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlopt")) in let __string_part_422 = " -version` failed: " in let __string_part_423 = HxString.toStdString (let __call_arg_0_417 = Obj.obj (HxAnon.get ocamlVersion "output") in let __call_arg_1_418 = 3 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_417 __call_arg_1_418) in (((__string_part_419 ^ __string_part_420) ^ __string_part_421) ^ __string_part_422) ^ __string_part_423)) ["Dynamic"] else ());
-  let version = let __call_arg_0_424 = Obj.obj (HxAnon.get ocamlVersion "output") in StringTools.trim __call_arg_0_424 in (
-    ignore (if let __string_eq_left_425 = version in let __string_eq_right_426 = Obj.obj (HxAnon.get request "ocamlVersion") in not (HxString.equals __string_eq_left_425 __string_eq_right_426) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_427 = "project macro plugins must be built by the OCaml version that built this hxhx (" in let __string_part_428 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlVersion")) in let __string_part_429 = "), but `" in let __string_part_430 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlopt")) in let __string_part_431 = "` on PATH is OCaml " in let __string_part_432 = HxString.toStdString version in ((((__string_part_427 ^ __string_part_428) ^ __string_part_429) ^ __string_part_430) ^ __string_part_431) ^ __string_part_432)) ["Dynamic"] else ());
-    let duneVersion = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "dune") : string) (Obj.magic (let __represented_array_433 = HxArray.create () in let __represented_array_element_0_434 = "--version" in (
-      ignore (HxArray.push __represented_array_433 __represented_array_element_0_434);
-      __represented_array_433
+  ignore (if Obj.obj (HxAnon.get ocamlVersion "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_465 = HxString.toStdString missing in let __string_part_466 = "; `" in let __string_part_467 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlopt")) in let __string_part_468 = " -version` failed: " in let __string_part_469 = HxString.toStdString (let __call_arg_0_463 = Obj.obj (HxAnon.get ocamlVersion "output") in let __call_arg_1_464 = 3 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_463 __call_arg_1_464) in (((__string_part_465 ^ __string_part_466) ^ __string_part_467) ^ __string_part_468) ^ __string_part_469)) ["Dynamic"] else ());
+  let version = let __call_arg_0_470 = Obj.obj (HxAnon.get ocamlVersion "output") in StringTools.trim __call_arg_0_470 in (
+    ignore (if let __string_eq_left_471 = version in let __string_eq_right_472 = Obj.obj (HxAnon.get request "ocamlVersion") in not (HxString.equals __string_eq_left_471 __string_eq_right_472) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_473 = "project macro plugins must be built by the OCaml version that built this hxhx (" in let __string_part_474 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlVersion")) in let __string_part_475 = "), but `" in let __string_part_476 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlopt")) in let __string_part_477 = "` on PATH is OCaml " in let __string_part_478 = HxString.toStdString version in ((((__string_part_473 ^ __string_part_474) ^ __string_part_475) ^ __string_part_476) ^ __string_part_477) ^ __string_part_478)) ["Dynamic"] else ());
+    let duneVersion = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "dune") : string) (Obj.magic (let __represented_array_479 = HxArray.create () in let __represented_array_element_0_480 = "--version" in (
+      ignore (HxArray.push __represented_array_479 __represented_array_element_0_480);
+      __represented_array_479
     ))) (Obj.magic (HxRuntime.hx_null)) in (
-      ignore (if Obj.obj (HxAnon.get duneVersion "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_437 = HxString.toStdString missing in let __string_part_438 = "; `" in let __string_part_439 = HxString.toStdString (Obj.obj (HxAnon.get request "dune")) in let __string_part_440 = " --version` failed: " in let __string_part_441 = HxString.toStdString (let __call_arg_0_435 = Obj.obj (HxAnon.get duneVersion "output") in let __call_arg_1_436 = 3 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_435 __call_arg_1_436) in (((__string_part_437 ^ __string_part_438) ^ __string_part_439) ^ __string_part_440) ^ __string_part_441)) ["Dynamic"] else ());
-      let config = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "ocamlopt") : string) (Obj.magic (let __represented_array_442 = HxArray.create () in let __represented_array_element_0_443 = "-config" in (
-        ignore (HxArray.push __represented_array_442 __represented_array_element_0_443);
-        __represented_array_442
+      ignore (if Obj.obj (HxAnon.get duneVersion "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_483 = HxString.toStdString missing in let __string_part_484 = "; `" in let __string_part_485 = HxString.toStdString (Obj.obj (HxAnon.get request "dune")) in let __string_part_486 = " --version` failed: " in let __string_part_487 = HxString.toStdString (let __call_arg_0_481 = Obj.obj (HxAnon.get duneVersion "output") in let __call_arg_1_482 = 3 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_481 __call_arg_1_482) in (((__string_part_483 ^ __string_part_484) ^ __string_part_485) ^ __string_part_486) ^ __string_part_487)) ["Dynamic"] else ());
+      let config = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "ocamlopt") : string) (Obj.magic (let __represented_array_488 = HxArray.create () in let __represented_array_element_0_489 = "-config" in (
+        ignore (HxArray.push __represented_array_488 __represented_array_element_0_489);
+        __represented_array_488
       ))) (Obj.magic (HxRuntime.hx_null)) in (
-        ignore (if Obj.obj (HxAnon.get config "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_446 = HxString.toStdString missing in let __string_part_447 = "; `" in let __string_part_448 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlopt")) in let __string_part_449 = " -config` failed: " in let __string_part_450 = HxString.toStdString (let __call_arg_0_444 = Obj.obj (HxAnon.get config "output") in let __call_arg_1_445 = 3 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_444 __call_arg_1_445) in (((__string_part_446 ^ __string_part_447) ^ __string_part_448) ^ __string_part_449) ^ __string_part_450)) ["Dynamic"] else ());
-        let __anonymous_value_451 = HxAnon.create () in (
-          let __anonymous_field_value_452 = version in ignore (HxAnon.set __anonymous_value_451 "ocaml" (Obj.repr __anonymous_field_value_452));
-          let __anonymous_field_value_453 = let __call_arg_0_454 = Obj.obj (HxAnon.get duneVersion "output") in StringTools.trim __call_arg_0_454 in ignore (HxAnon.set __anonymous_value_451 "dune" (Obj.repr __anonymous_field_value_453));
-          let __anonymous_field_value_455 = let __call_arg_0_456 = Obj.obj (HxAnon.get config "output") in Haxe_crypto_Sha256.encode __call_arg_0_456 in ignore (HxAnon.set __anonymous_value_451 "ocamlConfigSha256" (Obj.repr __anonymous_field_value_455));
-          __anonymous_value_451
+        ignore (if Obj.obj (HxAnon.get config "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_492 = HxString.toStdString missing in let __string_part_493 = "; `" in let __string_part_494 = HxString.toStdString (Obj.obj (HxAnon.get request "ocamlopt")) in let __string_part_495 = " -config` failed: " in let __string_part_496 = HxString.toStdString (let __call_arg_0_490 = Obj.obj (HxAnon.get config "output") in let __call_arg_1_491 = 3 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_490 __call_arg_1_491) in (((__string_part_492 ^ __string_part_493) ^ __string_part_494) ^ __string_part_495) ^ __string_part_496)) ["Dynamic"] else ());
+        let __anonymous_value_497 = HxAnon.create () in (
+          let __anonymous_field_value_498 = version in ignore (HxAnon.set __anonymous_value_497 "ocaml" (Obj.repr __anonymous_field_value_498));
+          let __anonymous_field_value_499 = let __call_arg_0_500 = Obj.obj (HxAnon.get duneVersion "output") in StringTools.trim __call_arg_0_500 in ignore (HxAnon.set __anonymous_value_497 "dune" (Obj.repr __anonymous_field_value_499));
+          let __anonymous_field_value_501 = let __call_arg_0_502 = Obj.obj (HxAnon.get config "output") in Haxe_crypto_Sha256.encode __call_arg_0_502 in ignore (HxAnon.set __anonymous_value_497 "ocamlConfigSha256" (Obj.repr __anonymous_field_value_501));
+          __anonymous_value_497
         )
       )
     )
@@ -198,20 +212,20 @@ let checkToolchain = fun request -> let missing = "project macros need `dune` an
 
 let ageSeconds = fun path -> (HxSys.time () *. 1000.0 -. Date.getTime (Obj.magic ((HxFileSystem.stat (path : string)).mtime)) ()) /. 1000.0
 
-let isStaleLock = fun (lockPath : string) -> (try let owner = (Haxe_io_Path.join (Obj.magic (let __represented_array_504 = HxArray.create () in let __represented_array_element_0_505 = lockPath in (
-  ignore (HxArray.push __represented_array_504 __represented_array_element_0_505);
-  let __represented_array_element_1_506 = "owner" in (
-    ignore (HxArray.push __represented_array_504 __represented_array_element_1_506);
-    __represented_array_504
+let isStaleLock = fun (lockPath : string) -> (try let owner = (Haxe_io_Path.join (Obj.magic (let __represented_array_550 = HxArray.create () in let __represented_array_element_0_551 = lockPath in (
+  ignore (HxArray.push __represented_array_550 __represented_array_element_0_551);
+  let __represented_array_element_1_552 = "owner" in (
+    ignore (HxArray.push __represented_array_550 __represented_array_element_1_552);
+    __represented_array_550
   )
 ))) : string) in (
   ignore (if not (HxFileSystem.exists (owner : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxFileSystem.exists (lockPath : string) && ageSeconds (lockPath : string) > 5.0))) else ());
   ignore (if ageSeconds (owner : string) > 1800.0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  let pid = Std.parseInt (let __call_arg_0_507 = HxFile.getContent (owner : string) in StringTools.trim __call_arg_0_507 : string) in pid == HxRuntime.hx_null || not (let __call_arg_0_508 = let __nullable_int_509 = pid in if __nullable_int_509 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_509 in Hxhx_macro_ProjectMacroPluginProcess.isAlive __call_arg_0_508)
+  let pid = Std.parseInt (let __call_arg_0_553 = HxFile.getContent (owner : string) in StringTools.trim __call_arg_0_553 : string) in pid == HxRuntime.hx_null || not (let __call_arg_0_554 = let __nullable_int_555 = pid in if __nullable_int_555 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_555 in Hxhx_macro_ProjectMacroPluginProcess.isAlive __call_arg_0_554)
 ) with
-  | HxRuntime.Hx_return __ret_510 -> (Obj.obj __ret_510 : bool) : bool)
+  | HxRuntime.Hx_return __ret_556 -> (Obj.obj __ret_556 : bool) : bool)
 
-let uniqueSuffix = fun () -> (let __string_receiver_511 = let __call_arg_0_514 = let __string_part_515 = HxRuntime.float_toStdString (HxSys.time ()) in let __string_part_516 = ":" in let __string_part_517 = string_of_int (Std.random 1073741823) in (__string_part_515 ^ __string_part_516) ^ __string_part_517 in Haxe_crypto_Sha256.encode __call_arg_0_514 in let __string_argument_0_512 = 0 in let __string_argument_1_513 = 12 in HxString.substr __string_receiver_511 __string_argument_0_512 __string_argument_1_513 : string)
+let uniqueSuffix = fun () -> (let __string_receiver_557 = let __call_arg_0_560 = let __string_part_561 = HxRuntime.float_toStdString (HxSys.time ()) in let __string_part_562 = ":" in let __string_part_563 = string_of_int (Std.random 1073741823) in (__string_part_561 ^ __string_part_562) ^ __string_part_563 in Haxe_crypto_Sha256.encode __call_arg_0_560 in let __string_argument_0_558 = 0 in let __string_argument_1_559 = 12 in HxString.substr __string_receiver_557 __string_argument_0_558 __string_argument_1_559 : string)
 
 let rec deleteTree = fun (path : string) -> ignore (try ignore ((
   ignore (if not (HxFileSystem.exists (path : string)) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
@@ -220,142 +234,142 @@ let rec deleteTree = fun (path : string) -> ignore (try ignore ((
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
   let _g = ref 0 in let _g1 = Obj.magic (HxFileSystem.readDirectory (path : string)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_519 = _g1 in let __array_read_index_520 = !_g in HxArray.get (Obj.magic __array_read_receiver_519) __array_read_index_520 : string) in (
-      ignore (let __old_521 = !_g in let __new_522 = HxInt.add __old_521 1 in (
-        ignore (_g := __new_522);
-        __new_522
+    ignore (while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_565 = _g1 in let __array_read_index_566 = !_g in HxArray.get (Obj.magic __array_read_receiver_565) __array_read_index_566 : string) in (
+      ignore (let __old_567 = !_g in let __new_568 = HxInt.add __old_567 1 in (
+        ignore (_g := __new_568);
+        __new_568
       ));
-      let __call_arg_0_523 = Haxe_io_Path.join (Obj.magic (let __represented_array_524 = HxArray.create () in let __represented_array_element_0_525 = path in (
-        ignore (HxArray.push __represented_array_524 __represented_array_element_0_525);
-        let __represented_array_element_1_526 = entry in (
-          ignore (HxArray.push __represented_array_524 __represented_array_element_1_526);
-          __represented_array_524
+      let __call_arg_0_569 = Haxe_io_Path.join (Obj.magic (let __represented_array_570 = HxArray.create () in let __represented_array_element_0_571 = path in (
+        ignore (HxArray.push __represented_array_570 __represented_array_element_0_571);
+        let __represented_array_element_1_572 = entry in (
+          ignore (HxArray.push __represented_array_570 __represented_array_element_1_572);
+          __represented_array_570
         )
-      ))) in deleteTree __call_arg_0_523
+      ))) in deleteTree __call_arg_0_569
     )) done);
     HxFileSystem.deleteDirectory (path : string)
   )
 )) with
   | HxRuntime.Hx_return_void -> ())
 
-let acquireLock = fun keyDirectory timeoutSeconds progress -> (try let lockPath = (Haxe_io_Path.join (Obj.magic (let __represented_array_457 = HxArray.create () in let __represented_array_element_0_458 = keyDirectory in (
-  ignore (HxArray.push __represented_array_457 __represented_array_element_0_458);
-  let __represented_array_element_1_459 = ".lock" in (
-    ignore (HxArray.push __represented_array_457 __represented_array_element_1_459);
-    __represented_array_457
+let acquireLock = fun keyDirectory timeoutSeconds progress -> (try let lockPath = (Haxe_io_Path.join (Obj.magic (let __represented_array_503 = HxArray.create () in let __represented_array_element_0_504 = keyDirectory in (
+  ignore (HxArray.push __represented_array_503 __represented_array_element_0_504);
+  let __represented_array_element_1_505 = ".lock" in (
+    ignore (HxArray.push __represented_array_503 __represented_array_element_1_505);
+    __represented_array_503
   )
-))) : string) in let deadline = HxSys.time () +. timeoutSeconds in let ownPid = Hxhxmacrohost_NativeMacroModuleHostIdentity.processId () in let announced = ref false in let rec __while_loop_502 = fun () -> (
-  ignore (try ignore (let candidate = (Haxe_io_Path.join (Obj.magic (let __represented_array_460 = HxArray.create () in let __represented_array_element_0_461 = keyDirectory in (
-    ignore (HxArray.push __represented_array_460 __represented_array_element_0_461);
-    let __represented_array_element_1_462 = let __string_part_463 = ".lock-" in let __string_part_464 = HxString.toStdString (uniqueSuffix ()) in __string_part_463 ^ __string_part_464 in (
-      ignore (HxArray.push __represented_array_460 __represented_array_element_1_462);
-      __represented_array_460
+))) : string) in let deadline = HxSys.time () +. timeoutSeconds in let ownPid = Hxhxmacrohost_NativeMacroModuleHostIdentity.processId () in let announced = ref false in let rec __while_loop_548 = fun () -> (
+  ignore (try ignore (let candidate = (Haxe_io_Path.join (Obj.magic (let __represented_array_506 = HxArray.create () in let __represented_array_element_0_507 = keyDirectory in (
+    ignore (HxArray.push __represented_array_506 __represented_array_element_0_507);
+    let __represented_array_element_1_508 = let __string_part_509 = ".lock-" in let __string_part_510 = HxString.toStdString (uniqueSuffix ()) in __string_part_509 ^ __string_part_510 in (
+      ignore (HxArray.push __represented_array_506 __represented_array_element_1_508);
+      __represented_array_506
     )
   ))) : string) in (
     ignore (HxFileSystem.createDirectory (candidate : string));
-    let path = (Haxe_io_Path.join (Obj.magic (let __represented_array_465 = HxArray.create () in let __represented_array_element_0_466 = candidate in (
-      ignore (HxArray.push __represented_array_465 __represented_array_element_0_466);
-      let __represented_array_element_1_467 = "owner" in (
-        ignore (HxArray.push __represented_array_465 __represented_array_element_1_467);
-        __represented_array_465
+    let path = (Haxe_io_Path.join (Obj.magic (let __represented_array_511 = HxArray.create () in let __represented_array_element_0_512 = candidate in (
+      ignore (HxArray.push __represented_array_511 __represented_array_element_0_512);
+      let __represented_array_element_1_513 = "owner" in (
+        ignore (HxArray.push __represented_array_511 __represented_array_element_1_513);
+        __represented_array_511
       )
-    ))) : string) in let content = let __string_part_468 = HxString.toStdString (string_of_int ownPid) in let __string_part_469 = "\n" in __string_part_468 ^ __string_part_469 in (
+    ))) : string) in let content = let __string_part_514 = HxString.toStdString (string_of_int ownPid) in let __string_part_515 = "\n" in __string_part_514 ^ __string_part_515 in (
       ignore (HxFile.saveContent (path : string) (content : string));
       let tempBool = ref (false : bool) in (
         ignore (try (
           ignore (HxFileSystem.rename (candidate : string) (lockPath : string));
-          let __assign_479 = true in (
-            tempBool := __assign_479;
-            __assign_479
+          let __assign_525 = true in (
+            tempBool := __assign_525;
+            __assign_525
           )
         ) with
           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-          | HxRuntime.Hx_return __ret_472 -> Stdlib.raise (HxRuntime.Hx_return __ret_472)
+          | HxRuntime.Hx_return __ret_518 -> Stdlib.raise (HxRuntime.Hx_return __ret_518)
           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-          | HxRuntime.Hx_exception (__exn_v_473, __exn_tags_474) -> let __exn_is_value_exn_475 = HxRuntime.tags_has __exn_tags_474 "haxe.ValueException" in let __exn_unwrapped_v_476 = if __exn_is_value_exn_475 then (Obj.obj __exn_v_473 : Haxe_ValueException.t).value else __exn_v_473 in let __exn_unwrapped_tags_477 = if __exn_is_value_exn_475 then HxType.tags_for_value __exn_unwrapped_v_476 else __exn_tags_474 in if HxRuntime.tags_has __exn_unwrapped_tags_477 "String" then let _hx = (Obj.obj __exn_unwrapped_v_476 : string) in (
+          | HxRuntime.Hx_exception (__exn_v_519, __exn_tags_520) -> let __exn_is_value_exn_521 = HxRuntime.tags_has __exn_tags_520 "haxe.ValueException" in let __exn_unwrapped_v_522 = if __exn_is_value_exn_521 then (Obj.obj __exn_v_519 : Haxe_ValueException.t).value else __exn_v_519 in let __exn_unwrapped_tags_523 = if __exn_is_value_exn_521 then HxType.tags_for_value __exn_unwrapped_v_522 else __exn_tags_520 in if HxRuntime.tags_has __exn_unwrapped_tags_523 "String" then let _hx = (Obj.obj __exn_unwrapped_v_522 : string) in (
             ignore _hx;
-            let __assign_470 = false in (
-              tempBool := __assign_470;
-              __assign_470
+            let __assign_516 = false in (
+              tempBool := __assign_516;
+              __assign_516
             )
-          ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_474 "haxe.Exception" then Obj.obj __exn_v_473 else Obj.magic (Haxe_ValueException.create __exn_v_473 (Obj.magic (HxRuntime.hx_null)) __exn_v_473) : Haxe_Exception.t) in (
+          ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_520 "haxe.Exception" then Obj.obj __exn_v_519 else Obj.magic (Haxe_ValueException.create __exn_v_519 (Obj.magic (HxRuntime.hx_null)) __exn_v_519) : Haxe_Exception.t) in (
             ignore _hx;
-            let __assign_471 = false in (
-              tempBool := __assign_471;
-              __assign_471
+            let __assign_517 = false in (
+              tempBool := __assign_517;
+              __assign_517
             )
-          ) else HxRuntime.hx_throw_typed __exn_v_473 __exn_tags_474
-          | __exn_478 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_478) : string) in (
+          ) else HxRuntime.hx_throw_typed __exn_v_519 __exn_tags_520
+          | __exn_524 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_524) : string) in (
             ignore _hx;
-            let __assign_470 = false in (
-              tempBool := __assign_470;
-              __assign_470
+            let __assign_516 = false in (
+              tempBool := __assign_516;
+              __assign_516
             )
-          ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_478) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_478) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_478)) : Haxe_Exception.t) in (
+          ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_524) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_524) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_524)) : Haxe_Exception.t) in (
             ignore _hx;
-            let __assign_471 = false in (
-              tempBool := __assign_471;
-              __assign_471
+            let __assign_517 = false in (
+              tempBool := __assign_517;
+              __assign_517
             )
-          ) else Stdlib.raise (__exn_478));
+          ) else Stdlib.raise (__exn_524));
         let acquired = !tempBool in (
           ignore (if acquired then Stdlib.raise (HxRuntime.Hx_return (Obj.repr lockPath)) else ());
-          ignore (let __call_arg_0_480 = candidate in deleteTree __call_arg_0_480);
-          ignore (if let __call_arg_0_481 = lockPath in isStaleLock __call_arg_0_481 then ignore (let staleName = (Haxe_io_Path.join (Obj.magic (let __represented_array_482 = HxArray.create () in let __represented_array_element_0_483 = keyDirectory in (
-            ignore (HxArray.push __represented_array_482 __represented_array_element_0_483);
-            let __represented_array_element_1_484 = let __string_part_485 = ".lock-stale-" in let __string_part_486 = HxString.toStdString (uniqueSuffix ()) in __string_part_485 ^ __string_part_486 in (
-              ignore (HxArray.push __represented_array_482 __represented_array_element_1_484);
-              __represented_array_482
+          ignore (let __call_arg_0_526 = candidate in deleteTree __call_arg_0_526);
+          ignore (if let __call_arg_0_527 = lockPath in isStaleLock __call_arg_0_527 then ignore (let staleName = (Haxe_io_Path.join (Obj.magic (let __represented_array_528 = HxArray.create () in let __represented_array_element_0_529 = keyDirectory in (
+            ignore (HxArray.push __represented_array_528 __represented_array_element_0_529);
+            let __represented_array_element_1_530 = let __string_part_531 = ".lock-stale-" in let __string_part_532 = HxString.toStdString (uniqueSuffix ()) in __string_part_531 ^ __string_part_532 in (
+              ignore (HxArray.push __represented_array_528 __represented_array_element_1_530);
+              __represented_array_528
             )
           ))) : string) in let tempBool1 = ref (false : bool) in (
             ignore (try (
               ignore (HxFileSystem.rename (lockPath : string) (staleName : string));
-              let __assign_496 = true in (
-                tempBool1 := __assign_496;
-                __assign_496
+              let __assign_542 = true in (
+                tempBool1 := __assign_542;
+                __assign_542
               )
             ) with
               | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
               | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-              | HxRuntime.Hx_return __ret_489 -> Stdlib.raise (HxRuntime.Hx_return __ret_489)
+              | HxRuntime.Hx_return __ret_535 -> Stdlib.raise (HxRuntime.Hx_return __ret_535)
               | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-              | HxRuntime.Hx_exception (__exn_v_490, __exn_tags_491) -> let __exn_is_value_exn_492 = HxRuntime.tags_has __exn_tags_491 "haxe.ValueException" in let __exn_unwrapped_v_493 = if __exn_is_value_exn_492 then (Obj.obj __exn_v_490 : Haxe_ValueException.t).value else __exn_v_490 in let __exn_unwrapped_tags_494 = if __exn_is_value_exn_492 then HxType.tags_for_value __exn_unwrapped_v_493 else __exn_tags_491 in if HxRuntime.tags_has __exn_unwrapped_tags_494 "String" then let _hx = (Obj.obj __exn_unwrapped_v_493 : string) in (
+              | HxRuntime.Hx_exception (__exn_v_536, __exn_tags_537) -> let __exn_is_value_exn_538 = HxRuntime.tags_has __exn_tags_537 "haxe.ValueException" in let __exn_unwrapped_v_539 = if __exn_is_value_exn_538 then (Obj.obj __exn_v_536 : Haxe_ValueException.t).value else __exn_v_536 in let __exn_unwrapped_tags_540 = if __exn_is_value_exn_538 then HxType.tags_for_value __exn_unwrapped_v_539 else __exn_tags_537 in if HxRuntime.tags_has __exn_unwrapped_tags_540 "String" then let _hx = (Obj.obj __exn_unwrapped_v_539 : string) in (
                 ignore _hx;
-                let __assign_487 = false in (
-                  tempBool1 := __assign_487;
-                  __assign_487
+                let __assign_533 = false in (
+                  tempBool1 := __assign_533;
+                  __assign_533
                 )
-              ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_491 "haxe.Exception" then Obj.obj __exn_v_490 else Obj.magic (Haxe_ValueException.create __exn_v_490 (Obj.magic (HxRuntime.hx_null)) __exn_v_490) : Haxe_Exception.t) in (
+              ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_537 "haxe.Exception" then Obj.obj __exn_v_536 else Obj.magic (Haxe_ValueException.create __exn_v_536 (Obj.magic (HxRuntime.hx_null)) __exn_v_536) : Haxe_Exception.t) in (
                 ignore _hx;
-                let __assign_488 = false in (
-                  tempBool1 := __assign_488;
-                  __assign_488
+                let __assign_534 = false in (
+                  tempBool1 := __assign_534;
+                  __assign_534
                 )
-              ) else HxRuntime.hx_throw_typed __exn_v_490 __exn_tags_491
-              | __exn_495 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_495) : string) in (
+              ) else HxRuntime.hx_throw_typed __exn_v_536 __exn_tags_537
+              | __exn_541 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_541) : string) in (
                 ignore _hx;
-                let __assign_487 = false in (
-                  tempBool1 := __assign_487;
-                  __assign_487
+                let __assign_533 = false in (
+                  tempBool1 := __assign_533;
+                  __assign_533
                 )
-              ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_495) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_495) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_495)) : Haxe_Exception.t) in (
+              ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_541) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_541) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_541)) : Haxe_Exception.t) in (
                 ignore _hx;
-                let __assign_488 = false in (
-                  tempBool1 := __assign_488;
-                  __assign_488
+                let __assign_534 = false in (
+                  tempBool1 := __assign_534;
+                  __assign_534
                 )
-              ) else Stdlib.raise (__exn_495));
+              ) else Stdlib.raise (__exn_541));
             let claimed = !tempBool1 in (
-              ignore (if claimed then ignore (let __call_arg_0_497 = staleName in deleteTree __call_arg_0_497) else ());
+              ignore (if claimed then ignore (let __call_arg_0_543 = staleName in deleteTree __call_arg_0_543) else ());
               Stdlib.raise (HxRuntime.Hx_continue)
             )
           )) else ());
           ignore (if not (!announced) then ignore ((
-            ignore (let __call_callee_498 = progress in let __call_arg_0_500 = ("hxhx: waiting for another hxhx process that is building this project macro plugin (lock: " ^ HxString.toStdString lockPath) ^ ")" in (let __callable_raw_499 = Obj.repr __call_callee_498 in if Obj.is_block __callable_raw_499 && (Obj.tag __callable_raw_499 = Obj.closure_tag || Obj.tag __callable_raw_499 = Obj.infix_tag) then __call_callee_498 else invalid_arg "Cannot call null") __call_arg_0_500);
-            let __assign_501 = true in (
-              announced := __assign_501;
-              __assign_501
+            ignore (let __call_callee_544 = progress in let __call_arg_0_546 = ("hxhx: waiting for another hxhx process that is building this project macro plugin (lock: " ^ HxString.toStdString lockPath) ^ ")" in (let __callable_raw_545 = Obj.repr __call_callee_544 in if Obj.is_block __callable_raw_545 && (Obj.tag __callable_raw_545 = Obj.closure_tag || Obj.tag __callable_raw_545 = Obj.infix_tag) then __call_callee_544 else invalid_arg "Cannot call null") __call_arg_0_546);
+            let __assign_547 = true in (
+              announced := __assign_547;
+              __assign_547
             )
           )) else ());
           ignore (if HxSys.time () > deadline then HxType.hx_throw_typed_rtti (Obj.repr (((("timed out after " ^ HxRuntime.float_toStdString timeoutSeconds) ^ " s waiting for another hxhx process to finish building this project macro plugin (lock: ") ^ HxString.toStdString lockPath) ^ ")")) ["Dynamic"] else ());
@@ -365,15 +379,15 @@ let acquireLock = fun keyDirectory timeoutSeconds progress -> (try let lockPath 
     )
   )) with
     | HxRuntime.Hx_continue -> ());
-  __while_loop_502 ()
-) in __while_loop_502 () with
-  | HxRuntime.Hx_return __ret_503 -> (Obj.obj __ret_503 : string) : string)
+  __while_loop_548 ()
+) in __while_loop_548 () with
+  | HxRuntime.Hx_return __ret_549 -> (Obj.obj __ret_549 : string) : string)
 
-let releaseLock = fun (lockPath : string) -> ignore (if HxFileSystem.exists (lockPath : string) then ignore (let __call_arg_0_518 = lockPath in deleteTree __call_arg_0_518) else ())
+let releaseLock = fun (lockPath : string) -> ignore (if HxFileSystem.exists (lockPath : string) then ignore (let __call_arg_0_564 = lockPath in deleteTree __call_arg_0_564) else ())
 
 let receiptBuildName = fun (receiptPath : string) -> (try (
   ignore (if not (HxFileSystem.exists (receiptPath : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  ignore (try ignore (let _g = let __call_arg_0_535 = HxFile.getContent (receiptPath : string) in Hxhx_CompilerJsonParser.parse __call_arg_0_535 in if (match _g with
+  ignore (try ignore (let _g = let __call_arg_0_581 = HxFile.getContent (receiptPath : string) in Hxhx_CompilerJsonParser.parse __call_arg_0_581 in if (match _g with
     | Hxhx_CompilerJsonValue.JsonNull -> 0
     | Hxhx_CompilerJsonValue.JsonBool _ -> 1
     | Hxhx_CompilerJsonValue.JsonInt _ -> 2
@@ -381,183 +395,191 @@ let receiptBuildName = fun (receiptPath : string) -> (try (
     | Hxhx_CompilerJsonValue.JsonString _ -> 4
     | Hxhx_CompilerJsonValue.JsonArray _ -> 5
     | Hxhx_CompilerJsonValue.JsonObject _ -> 6) = 6 then ignore (let _g2 = Obj.magic (match _g with
-    | Hxhx_CompilerJsonValue.JsonObject __enum_param_536 -> __enum_param_536
-    | _ -> failwith "Unexpected enum parameter") in let fields = Obj.magic _g2 in let _g3 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxMap.get_string (Obj.magic fields) ("artifacts" : string))))) in if _g3 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (if (let __enum_idx_537 = _g3 in if __enum_idx_537 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_537 with
+    | Hxhx_CompilerJsonValue.JsonObject __enum_param_582 -> __enum_param_582
+    | _ -> failwith "Unexpected enum parameter") in let fields = Obj.magic _g2 in let _g3 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxMap.get_string (Obj.magic fields) ("artifacts" : string))))) in if _g3 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (if (let __enum_idx_583 = _g3 in if __enum_idx_583 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_583 with
     | Hxhx_CompilerJsonValue.JsonNull -> 0
     | Hxhx_CompilerJsonValue.JsonBool _ -> 1
     | Hxhx_CompilerJsonValue.JsonInt _ -> 2
     | Hxhx_CompilerJsonValue.JsonFloat _ -> 3
     | Hxhx_CompilerJsonValue.JsonString _ -> 4
     | Hxhx_CompilerJsonValue.JsonArray _ -> 5
-    | Hxhx_CompilerJsonValue.JsonObject _ -> 6) = 6 then ignore (let _g4 = Obj.magic (let __enum_param_539 = _g3 in if __enum_param_539 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_539 with
-    | Hxhx_CompilerJsonValue.JsonObject __enum_param_538 -> __enum_param_538
-    | _ -> failwith "Unexpected enum parameter") in let artifacts = Obj.magic _g4 in let _g5 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxMap.get_string (Obj.magic artifacts) ("native" : string))))) in if _g5 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (if (let __enum_idx_540 = _g5 in if __enum_idx_540 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_540 with
+    | Hxhx_CompilerJsonValue.JsonObject _ -> 6) = 6 then ignore (let _g4 = Obj.magic (let __enum_param_585 = _g3 in if __enum_param_585 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_585 with
+    | Hxhx_CompilerJsonValue.JsonObject __enum_param_584 -> __enum_param_584
+    | _ -> failwith "Unexpected enum parameter") in let artifacts = Obj.magic _g4 in let _g5 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxMap.get_string (Obj.magic artifacts) ("native" : string))))) in if _g5 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (if (let __enum_idx_586 = _g5 in if __enum_idx_586 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_586 with
     | Hxhx_CompilerJsonValue.JsonNull -> 0
     | Hxhx_CompilerJsonValue.JsonBool _ -> 1
     | Hxhx_CompilerJsonValue.JsonInt _ -> 2
     | Hxhx_CompilerJsonValue.JsonFloat _ -> 3
     | Hxhx_CompilerJsonValue.JsonString _ -> 4
     | Hxhx_CompilerJsonValue.JsonArray _ -> 5
-    | Hxhx_CompilerJsonValue.JsonObject _ -> 6) = 6 then ignore (let _g6 = Obj.magic (let __enum_param_542 = _g5 in if __enum_param_542 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_542 with
-    | Hxhx_CompilerJsonValue.JsonObject __enum_param_541 -> __enum_param_541
-    | _ -> failwith "Unexpected enum parameter") in let native = Obj.magic _g6 in let _g7 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxMap.get_string (Obj.magic native) ("path" : string))))) in if _g7 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (if (let __enum_idx_543 = _g7 in if __enum_idx_543 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_543 with
+    | Hxhx_CompilerJsonValue.JsonObject _ -> 6) = 6 then ignore (let _g6 = Obj.magic (let __enum_param_588 = _g5 in if __enum_param_588 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_588 with
+    | Hxhx_CompilerJsonValue.JsonObject __enum_param_587 -> __enum_param_587
+    | _ -> failwith "Unexpected enum parameter") in let native = Obj.magic _g6 in let _g7 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "hxhx.CompilerJsonValue" (Obj.repr (HxMap.get_string (Obj.magic native) ("path" : string))))) in if _g7 == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (if (let __enum_idx_589 = _g7 in if __enum_idx_589 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_589 with
     | Hxhx_CompilerJsonValue.JsonNull -> 0
     | Hxhx_CompilerJsonValue.JsonBool _ -> 1
     | Hxhx_CompilerJsonValue.JsonInt _ -> 2
     | Hxhx_CompilerJsonValue.JsonFloat _ -> 3
     | Hxhx_CompilerJsonValue.JsonString _ -> 4
     | Hxhx_CompilerJsonValue.JsonArray _ -> 5
-    | Hxhx_CompilerJsonValue.JsonObject _ -> 6) = 4 then let _g8 = (let __enum_param_545 = _g7 in if __enum_param_545 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_545 with
-    | Hxhx_CompilerJsonValue.JsonString __enum_param_544 -> __enum_param_544
-    | _ -> failwith "Unexpected enum parameter" : string) in let path = (_g8 : string) in let slash = let __string_receiver_546 = path in let __string_argument_0_547 = "/" in HxString.indexOf __string_receiver_546 __string_argument_0_547 0 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if slash > 0 then let __assign_548 = Obj.magic (let __string_receiver_549 = path in let __string_argument_0_550 = 0 in let __string_argument_1_551 = slash in HxString.substr __string_receiver_549 __string_argument_0_550 __string_argument_1_551 : string) in (
-      tempResult := __assign_548;
-      __assign_548
-    ) else let __assign_552 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_552;
-      __assign_552
+    | Hxhx_CompilerJsonValue.JsonObject _ -> 6) = 4 then let _g8 = (let __enum_param_591 = _g7 in if __enum_param_591 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_591 with
+    | Hxhx_CompilerJsonValue.JsonString __enum_param_590 -> __enum_param_590
+    | _ -> failwith "Unexpected enum parameter" : string) in let path = (_g8 : string) in let slash = let __string_receiver_592 = path in let __string_argument_0_593 = "/" in HxString.indexOf __string_receiver_592 __string_argument_0_593 0 in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+    ignore (if slash > 0 then let __assign_594 = Obj.magic (let __string_receiver_595 = path in let __string_argument_0_596 = 0 in let __string_argument_1_597 = slash in HxString.substr __string_receiver_595 __string_argument_0_596 __string_argument_1_597 : string) in (
+      tempResult := __assign_594;
+      __assign_594
+    ) else let __assign_598 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_598;
+      __assign_598
     ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ignore ())) else ignore ())) else ignore ())) else ignore ()) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_528 -> Stdlib.raise (HxRuntime.Hx_return __ret_528)
+    | HxRuntime.Hx_return __ret_574 -> Stdlib.raise (HxRuntime.Hx_return __ret_574)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_529, __exn_tags_530) -> let __exn_is_value_exn_531 = HxRuntime.tags_has __exn_tags_530 "haxe.ValueException" in let __exn_unwrapped_v_532 = if __exn_is_value_exn_531 then (Obj.obj __exn_v_529 : Haxe_ValueException.t).value else __exn_v_529 in let __exn_unwrapped_tags_533 = if __exn_is_value_exn_531 then HxType.tags_for_value __exn_unwrapped_v_532 else __exn_tags_530 in if HxRuntime.tags_has __exn_unwrapped_tags_533 "String" then let _hx = (Obj.obj __exn_unwrapped_v_532 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_575, __exn_tags_576) -> let __exn_is_value_exn_577 = HxRuntime.tags_has __exn_tags_576 "haxe.ValueException" in let __exn_unwrapped_v_578 = if __exn_is_value_exn_577 then (Obj.obj __exn_v_575 : Haxe_ValueException.t).value else __exn_v_575 in let __exn_unwrapped_tags_579 = if __exn_is_value_exn_577 then HxType.tags_for_value __exn_unwrapped_v_578 else __exn_tags_576 in if HxRuntime.tags_has __exn_unwrapped_tags_579 "String" then let _hx = (Obj.obj __exn_unwrapped_v_578 : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_530 "haxe.Exception" then Obj.obj __exn_v_529 else Obj.magic (Haxe_ValueException.create __exn_v_529 (Obj.magic (HxRuntime.hx_null)) __exn_v_529) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_576 "haxe.Exception" then Obj.obj __exn_v_575 else Obj.magic (Haxe_ValueException.create __exn_v_575 (Obj.magic (HxRuntime.hx_null)) __exn_v_575) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else HxRuntime.hx_throw_typed __exn_v_529 __exn_tags_530
-    | __exn_534 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_534) : string) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_575 __exn_tags_576
+    | __exn_580 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_580) : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_534) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_534) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_534)) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_580) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_580) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_580)) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_534));
+    ) else Stdlib.raise (__exn_580));
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_553 -> (Obj.obj __ret_553 : string) : string)
+  | HxRuntime.Hx_return __ret_599 -> (Obj.obj __ret_599 : string) : string)
 
-let build = fun request key runtimeSourceDigest keyDirectory receiptPath -> ignore (let toolchain = checkToolchain request in let buildStarted = HxSys.time () *. 1000.0 in let buildId = (let __string_receiver_221 = let __call_arg_0_224 = let __string_part_225 = HxString.toStdString key in let __string_part_226 = ":" in let __string_part_227 = HxRuntime.float_toStdString (HxSys.time ()) in let __string_part_228 = ":" in let __string_part_229 = string_of_int (Std.random 1073741823) in (((__string_part_225 ^ __string_part_226) ^ __string_part_227) ^ __string_part_228) ^ __string_part_229 in Haxe_crypto_Sha256.encode __call_arg_0_224 in let __string_argument_0_222 = 0 in let __string_argument_1_223 = 16 in HxString.substr __string_receiver_221 __string_argument_0_222 __string_argument_1_223 : string) in let pluginId = "hxhx.project-macro." ^ HxString.toStdString buildId in let buildName = "build-" ^ HxString.toStdString buildId in let outDirectory = (Haxe_io_Path.join (Obj.magic (let __represented_array_230 = HxArray.create () in let __represented_array_element_0_231 = keyDirectory in (
-  ignore (HxArray.push __represented_array_230 __represented_array_element_0_231);
-  let __represented_array_element_1_232 = buildName in (
-    ignore (HxArray.push __represented_array_230 __represented_array_element_1_232);
-    let __represented_array_element_2_233 = "plugin" in (
-      ignore (HxArray.push __represented_array_230 __represented_array_element_2_233);
-      __represented_array_230
+let build = fun request key runtimeSourceDigest keyDirectory receiptPath -> ignore (let toolchain = checkToolchain request in let buildStarted = HxSys.time () *. 1000.0 in let buildId = (let __string_receiver_253 = let __call_arg_0_256 = let __string_part_257 = HxString.toStdString key in let __string_part_258 = ":" in let __string_part_259 = HxRuntime.float_toStdString (HxSys.time ()) in let __string_part_260 = ":" in let __string_part_261 = string_of_int (Std.random 1073741823) in (((__string_part_257 ^ __string_part_258) ^ __string_part_259) ^ __string_part_260) ^ __string_part_261 in Haxe_crypto_Sha256.encode __call_arg_0_256 in let __string_argument_0_254 = 0 in let __string_argument_1_255 = 16 in HxString.substr __string_receiver_253 __string_argument_0_254 __string_argument_1_255 : string) in let pluginId = "hxhx.project-macro." ^ HxString.toStdString buildId in let buildName = "build-" ^ HxString.toStdString buildId in let outDirectory = (Haxe_io_Path.join (Obj.magic (let __represented_array_262 = HxArray.create () in let __represented_array_element_0_263 = keyDirectory in (
+  ignore (HxArray.push __represented_array_262 __represented_array_element_0_263);
+  let __represented_array_element_1_264 = buildName in (
+    ignore (HxArray.push __represented_array_262 __represented_array_element_1_264);
+    let __represented_array_element_2_265 = "plugin" in (
+      ignore (HxArray.push __represented_array_262 __represented_array_element_2_265);
+      __represented_array_262
     )
   )
 ))) : string) in (
   ignore (HxFileSystem.createDirectory (outDirectory : string));
   let _g = ref 0 in let _g1 = Obj.magic (HxFileSystem.readDirectory (keyDirectory : string)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_234 = _g1 in let __array_read_index_235 = !_g in HxArray.get (Obj.magic __array_read_receiver_234) __array_read_index_235 : string) in (
-      ignore (let __old_236 = !_g in let __new_237 = HxInt.add __old_236 1 in (
-        ignore (_g := __new_237);
-        __new_237
+    ignore (while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_266 = _g1 in let __array_read_index_267 = !_g in HxArray.get (Obj.magic __array_read_receiver_266) __array_read_index_267 : string) in (
+      ignore (let __old_268 = !_g in let __new_269 = HxInt.add __old_268 1 in (
+        ignore (_g := __new_269);
+        __new_269
       ));
-      if (let __call_arg_0_238 = entry in let __call_arg_1_239 = "receipt.json" ^ "." in StringTools.startsWith __call_arg_0_238 __call_arg_1_239) && (let __call_arg_0_240 = entry in let __call_arg_1_241 = ".tmp" in StringTools.endsWith __call_arg_0_240 __call_arg_1_241) then ignore (HxFileSystem.deleteFile (Haxe_io_Path.join (Obj.magic (let __represented_array_242 = HxArray.create () in let __represented_array_element_0_243 = keyDirectory in (
-        ignore (HxArray.push __represented_array_242 __represented_array_element_0_243);
-        let __represented_array_element_1_244 = entry in (
-          ignore (HxArray.push __represented_array_242 __represented_array_element_1_244);
-          __represented_array_242
+      if (let __call_arg_0_270 = entry in let __call_arg_1_271 = "receipt.json" ^ "." in StringTools.startsWith __call_arg_0_270 __call_arg_1_271) && (let __call_arg_0_272 = entry in let __call_arg_1_273 = ".tmp" in StringTools.endsWith __call_arg_0_272 __call_arg_1_273) then ignore (HxFileSystem.deleteFile (Haxe_io_Path.join (Obj.magic (let __represented_array_274 = HxArray.create () in let __represented_array_element_0_275 = keyDirectory in (
+        ignore (HxArray.push __represented_array_274 __represented_array_element_0_275);
+        let __represented_array_element_1_276 = entry in (
+          ignore (HxArray.push __represented_array_274 __represented_array_element_1_276);
+          __represented_array_274
         )
       ))) : string)) else ()
     )) done);
-    let args = Obj.magic (let __array_receiver_245 = Obj.magic (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get request "compiler")) "leadingArgs")) in let __array_arg_0_246 = Obj.magic (let __represented_array_247 = HxArray.create () in let __represented_array_element_0_248 = "--hxhx-no-run" in (
-      ignore (HxArray.push __represented_array_247 __represented_array_element_0_248);
-      let __represented_array_element_1_249 = "--hxhx-out" in (
-        ignore (HxArray.push __represented_array_247 __represented_array_element_1_249);
-        let __represented_array_element_2_250 = outDirectory in (
-          ignore (HxArray.push __represented_array_247 __represented_array_element_2_250);
-          let __represented_array_element_3_251 = "--cwd" in (
-            ignore (HxArray.push __represented_array_247 __represented_array_element_3_251);
-            let __represented_array_element_4_252 = Obj.obj (HxAnon.get request "cwd") in (
-              ignore (HxArray.push __represented_array_247 __represented_array_element_4_252);
-              __represented_array_247
+    let args = Obj.magic (let __array_receiver_277 = Obj.magic (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get request "compiler")) "leadingArgs")) in let __array_arg_0_278 = Obj.magic (let __represented_array_279 = HxArray.create () in let __represented_array_element_0_280 = "--hxhx-no-run" in (
+      ignore (HxArray.push __represented_array_279 __represented_array_element_0_280);
+      let __represented_array_element_1_281 = "--hxhx-out" in (
+        ignore (HxArray.push __represented_array_279 __represented_array_element_1_281);
+        let __represented_array_element_2_282 = outDirectory in (
+          ignore (HxArray.push __represented_array_279 __represented_array_element_2_282);
+          let __represented_array_element_3_283 = "--cwd" in (
+            ignore (HxArray.push __represented_array_279 __represented_array_element_3_283);
+            let __represented_array_element_4_284 = Obj.obj (HxAnon.get request "cwd") in (
+              ignore (HxArray.push __represented_array_279 __represented_array_element_4_284);
+              __represented_array_279
             )
           )
         )
       )
-    )) in HxArray.concat __array_receiver_245 __array_arg_0_246) in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get request "macroClassPaths")) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let classPath = (let __array_read_receiver_253 = _g1 in let __array_read_index_254 = !_g in HxArray.get (Obj.magic __array_read_receiver_253) __array_read_index_254 : string) in (
-        ignore (let __old_255 = !_g in let __new_256 = HxInt.add __old_255 1 in (
-          ignore (_g := __new_256);
-          __new_256
+    )) in HxArray.concat __array_receiver_277 __array_arg_0_278) in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get request "macroClassPaths")) in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let classPath = (let __array_read_receiver_285 = _g1 in let __array_read_index_286 = !_g in HxArray.get (Obj.magic __array_read_receiver_285) __array_read_index_286 : string) in (
+        ignore (let __old_287 = !_g in let __new_288 = HxInt.add __old_287 1 in (
+          ignore (_g := __new_288);
+          __new_288
         ));
-        ignore (let __array_receiver_257 = Obj.magic args in let __array_arg_0_258 = ("--hxhx-macro-classpath" : string) in HxArray.push __array_receiver_257 __array_arg_0_258);
-        let __array_receiver_259 = Obj.magic args in let __array_arg_0_260 = (classPath : string) in HxArray.push __array_receiver_259 __array_arg_0_260
+        ignore (let __array_receiver_289 = Obj.magic args in let __array_arg_0_290 = ("--hxhx-macro-classpath" : string) in HxArray.push __array_receiver_289 __array_arg_0_290);
+        let __array_receiver_291 = Obj.magic args in let __array_arg_0_292 = (classPath : string) in HxArray.push __array_receiver_291 __array_arg_0_292
       )) done);
-      ignore (let __array_receiver_261 = Obj.magic args in let __array_arg_0_262 = ("-cp" : string) in HxArray.push __array_receiver_261 __array_arg_0_262);
-      ignore (let __array_receiver_263 = Obj.magic args in let __array_arg_0_264 = (Obj.obj (HxAnon.get request "contextClassPath") : string) in HxArray.push __array_receiver_263 __array_arg_0_264);
-      ignore (let __array_receiver_265 = Obj.magic args in let __array_arg_0_266 = ("-cp" : string) in HxArray.push __array_receiver_265 __array_arg_0_266);
-      ignore (let __array_receiver_267 = Obj.magic args in let __array_arg_0_268 = (Obj.obj (HxAnon.get request "supportClassPath") : string) in HxArray.push __array_receiver_267 __array_arg_0_268);
+      ignore (let __array_receiver_293 = Obj.magic args in let __array_arg_0_294 = ("-cp" : string) in HxArray.push __array_receiver_293 __array_arg_0_294);
+      ignore (let __array_receiver_295 = Obj.magic args in let __array_arg_0_296 = (Obj.obj (HxAnon.get request "contextClassPath") : string) in HxArray.push __array_receiver_295 __array_arg_0_296);
+      ignore (let __array_receiver_297 = Obj.magic args in let __array_arg_0_298 = ("-cp" : string) in HxArray.push __array_receiver_297 __array_arg_0_298);
+      ignore (let __array_receiver_299 = Obj.magic args in let __array_arg_0_300 = (Obj.obj (HxAnon.get request "supportClassPath") : string) in HxArray.push __array_receiver_299 __array_arg_0_300);
       let _g = ref 0 in let _g1 = Obj.magic (pluginDefines (Obj.magic (Obj.obj (HxAnon.get request "defines")))) in (
-        ignore (while !_g < HxArray.length _g1 do ignore (let define = (let __array_read_receiver_269 = _g1 in let __array_read_index_270 = !_g in HxArray.get (Obj.magic __array_read_receiver_269) __array_read_index_270 : string) in (
-          ignore (let __old_271 = !_g in let __new_272 = HxInt.add __old_271 1 in (
-            ignore (_g := __new_272);
-            __new_272
+        ignore (while !_g < HxArray.length _g1 do ignore (let define = (let __array_read_receiver_301 = _g1 in let __array_read_index_302 = !_g in HxArray.get (Obj.magic __array_read_receiver_301) __array_read_index_302 : string) in (
+          ignore (let __old_303 = !_g in let __new_304 = HxInt.add __old_303 1 in (
+            ignore (_g := __new_304);
+            __new_304
           ));
-          ignore (let __array_receiver_273 = Obj.magic args in let __array_arg_0_274 = ("-D" : string) in HxArray.push __array_receiver_273 __array_arg_0_274);
-          let __array_receiver_275 = Obj.magic args in let __array_arg_0_276 = (define : string) in HxArray.push __array_receiver_275 __array_arg_0_276
+          ignore (let __array_receiver_305 = Obj.magic args in let __array_arg_0_306 = ("-D" : string) in HxArray.push __array_receiver_305 __array_arg_0_306);
+          let __array_receiver_307 = Obj.magic args in let __array_arg_0_308 = (define : string) in HxArray.push __array_receiver_307 __array_arg_0_308
         )) done);
         let arg = "-main" in (
-          ignore (let __array_receiver_277 = Obj.magic args in let __array_arg_0_278 = (arg : string) in HxArray.push __array_receiver_277 __array_arg_0_278);
+          ignore (let __array_receiver_309 = Obj.magic args in let __array_arg_0_310 = (arg : string) in HxArray.push __array_receiver_309 __array_arg_0_310);
           let arg = "hxhxmacrohost.MacroDeclarationPlugin" in (
-            ignore (let __array_receiver_279 = Obj.magic args in let __array_arg_0_280 = (arg : string) in HxArray.push __array_receiver_279 __array_arg_0_280);
+            ignore (let __array_receiver_311 = Obj.magic args in let __array_arg_0_312 = (arg : string) in HxArray.push __array_receiver_311 __array_arg_0_312);
             let arg = "-D" in (
-              ignore (let __array_receiver_281 = Obj.magic args in let __array_arg_0_282 = (arg : string) in HxArray.push __array_receiver_281 __array_arg_0_282);
+              ignore (let __array_receiver_313 = Obj.magic args in let __array_arg_0_314 = (arg : string) in HxArray.push __array_receiver_313 __array_arg_0_314);
               let arg = "ocaml_dune_layout=plugin" in (
-                ignore (let __array_receiver_283 = Obj.magic args in let __array_arg_0_284 = (arg : string) in HxArray.push __array_receiver_283 __array_arg_0_284);
+                ignore (let __array_receiver_315 = Obj.magic args in let __array_arg_0_316 = (arg : string) in HxArray.push __array_receiver_315 __array_arg_0_316);
                 let arg = "-D" in (
-                  ignore (let __array_receiver_285 = Obj.magic args in let __array_arg_0_286 = (arg : string) in HxArray.push __array_receiver_285 __array_arg_0_286);
+                  ignore (let __array_receiver_317 = Obj.magic args in let __array_arg_0_318 = (arg : string) in HxArray.push __array_receiver_317 __array_arg_0_318);
                   let arg = "ocaml_plugin_register_macro=" ^ HxString.toStdString pluginId in (
-                    ignore (let __array_receiver_287 = Obj.magic args in let __array_arg_0_288 = (arg : string) in HxArray.push __array_receiver_287 __array_arg_0_288);
+                    ignore (let __array_receiver_319 = Obj.magic args in let __array_arg_0_320 = (arg : string) in HxArray.push __array_receiver_319 __array_arg_0_320);
                     ignore (if Obj.obj (HxAnon.get request "declarations") != Obj.magic (HxRuntime.hx_null) && HxArray.length (Obj.obj (HxAnon.get request "declarations")) > 0 then ignore ((
-                      ignore (let __array_receiver_289 = Obj.magic args in let __array_arg_0_290 = ("-D" : string) in HxArray.push __array_receiver_289 __array_arg_0_290);
-                      let __array_receiver_291 = Obj.magic args in let __array_arg_0_292 = (let __string_part_293 = "ocaml_plugin_macro_declarations" in let __string_part_294 = "=" in let __string_part_295 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get request "declarations")) "," (HxString.toStdString)) in (__string_part_293 ^ __string_part_294) ^ __string_part_295 : string) in HxArray.push __array_receiver_291 __array_arg_0_292
+                      ignore (let __array_receiver_321 = Obj.magic args in let __array_arg_0_322 = ("-D" : string) in HxArray.push __array_receiver_321 __array_arg_0_322);
+                      let __array_receiver_323 = Obj.magic args in let __array_arg_0_324 = (let __string_part_325 = "ocaml_plugin_macro_declarations" in let __string_part_326 = "=" in let __string_part_327 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get request "declarations")) "," (HxString.toStdString)) in (__string_part_325 ^ __string_part_326) ^ __string_part_327 : string) in HxArray.push __array_receiver_323 __array_arg_0_324
                     )) else ());
                     ignore (if Obj.obj (HxAnon.get request "initDeclarations") != Obj.magic (HxRuntime.hx_null) && HxArray.length (Obj.obj (HxAnon.get request "initDeclarations")) > 0 then ignore ((
-                      ignore (let __array_receiver_296 = Obj.magic args in let __array_arg_0_297 = ("-D" : string) in HxArray.push __array_receiver_296 __array_arg_0_297);
-                      let __array_receiver_298 = Obj.magic args in let __array_arg_0_299 = (let __string_part_300 = "ocaml_plugin_init_macros" in let __string_part_301 = "=" in let __string_part_302 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get request "initDeclarations")) "," (HxString.toStdString)) in (__string_part_300 ^ __string_part_301) ^ __string_part_302 : string) in HxArray.push __array_receiver_298 __array_arg_0_299
+                      ignore (let __array_receiver_328 = Obj.magic args in let __array_arg_0_329 = ("-D" : string) in HxArray.push __array_receiver_328 __array_arg_0_329);
+                      let __array_receiver_330 = Obj.magic args in let __array_arg_0_331 = (let __string_part_332 = "ocaml_plugin_init_macros" in let __string_part_333 = "=" in let __string_part_334 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get request "initDeclarations")) "," (HxString.toStdString)) in (__string_part_332 ^ __string_part_333) ^ __string_part_334 : string) in HxArray.push __array_receiver_330 __array_arg_0_331
                     )) else ());
-                    ignore (if let __nullable_304 = let __nullable_bool_303 = HxAnon.get request "hookRunner" in if __nullable_bool_303 == HxRuntime.hx_null then __nullable_bool_303 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_303) in if __nullable_304 == HxRuntime.hx_null then false else Obj.obj __nullable_304 = true then ignore ((
-                      ignore (let __array_receiver_305 = Obj.magic args in let __array_arg_0_306 = ("-D" : string) in HxArray.push __array_receiver_305 __array_arg_0_306);
-                      let __array_receiver_307 = Obj.magic args in let __array_arg_0_308 = ("ocaml_plugin_hook_runner" ^ "=1" : string) in HxArray.push __array_receiver_307 __array_arg_0_308
+                    ignore (if Obj.obj (HxAnon.get request "buildDeclarations") != Obj.magic (HxRuntime.hx_null) && HxArray.length (Obj.obj (HxAnon.get request "buildDeclarations")) > 0 then ignore ((
+                      ignore (let __array_receiver_335 = Obj.magic args in let __array_arg_0_336 = ("-D" : string) in HxArray.push __array_receiver_335 __array_arg_0_336);
+                      let __array_receiver_337 = Obj.magic args in let __array_arg_0_338 = (let __string_part_339 = "ocaml_plugin_build_macros" in let __string_part_340 = "=" in let __string_part_341 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get request "buildDeclarations")) "," (HxString.toStdString)) in (__string_part_339 ^ __string_part_340) ^ __string_part_341 : string) in HxArray.push __array_receiver_337 __array_arg_0_338
+                    )) else ());
+                    ignore (if Obj.obj (HxAnon.get request "genericBuildDeclarations") != Obj.magic (HxRuntime.hx_null) && HxArray.length (Obj.obj (HxAnon.get request "genericBuildDeclarations")) > 0 then ignore ((
+                      ignore (let __array_receiver_342 = Obj.magic args in let __array_arg_0_343 = ("-D" : string) in HxArray.push __array_receiver_342 __array_arg_0_343);
+                      let __array_receiver_344 = Obj.magic args in let __array_arg_0_345 = (let __string_part_346 = "ocaml_plugin_generic_build_macros" in let __string_part_347 = "=" in let __string_part_348 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get request "genericBuildDeclarations")) "," (HxString.toStdString)) in (__string_part_346 ^ __string_part_347) ^ __string_part_348 : string) in HxArray.push __array_receiver_344 __array_arg_0_345
+                    )) else ());
+                    ignore (if let __nullable_350 = let __nullable_bool_349 = HxAnon.get request "hookRunner" in if __nullable_bool_349 == HxRuntime.hx_null then __nullable_bool_349 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_349) in if __nullable_350 == HxRuntime.hx_null then false else Obj.obj __nullable_350 = true then ignore ((
+                      ignore (let __array_receiver_351 = Obj.magic args in let __array_arg_0_352 = ("-D" : string) in HxArray.push __array_receiver_351 __array_arg_0_352);
+                      let __array_receiver_353 = Obj.magic args in let __array_arg_0_354 = ("ocaml_plugin_hook_runner" ^ "=1" : string) in HxArray.push __array_receiver_353 __array_arg_0_354
                     )) else ());
                     let compile = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get request "compiler")) "program") : string) (Obj.magic args) (Obj.obj (HxAnon.get request "buildTimeoutSeconds")) in (
-                      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get compile "timedOut") then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_309 = "the project macro plugin compile did not finish within " in let __string_part_310 = HxRuntime.float_toStdString (Obj.obj (HxAnon.get request "buildTimeoutSeconds")) in let __string_part_311 = " s and was stopped (set HXHX_MACRO_PLUGIN_BUILD_TIMEOUT to allow longer)" in (__string_part_309 ^ __string_part_310) ^ __string_part_311)) ["Dynamic"] else ());
-                      ignore (if Obj.obj (HxAnon.get compile "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_314 = "the project macro plugin compile failed (exit " in let __string_part_315 = string_of_int (Obj.obj (HxAnon.get compile "code")) in let __string_part_316 = "):\n" in let __string_part_317 = HxString.toStdString (let __call_arg_0_312 = Obj.obj (HxAnon.get compile "output") in let __call_arg_1_313 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_312 __call_arg_1_313) in ((__string_part_314 ^ __string_part_315) ^ __string_part_316) ^ __string_part_317)) ["Dynamic"] else ());
-                      let library = let __call_arg_0_318 = pluginId in Backend_ocaml_Stage3OcamlMacroPluginEntry.libraryName __call_arg_0_318 in let libraryArchive = ref (Obj.magic (HxRuntime.hx_null) : string) in let sources = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (let __string_receiver_319 = Obj.obj (HxAnon.get compile "output") in let __string_argument_0_320 = "\n" in HxString.split __string_receiver_319 __string_argument_0_320) in (
-                        ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_321 = _g1 in let __array_read_index_322 = !_g in HxArray.get (Obj.magic __array_read_receiver_321) __array_read_index_322 : string) in (
-                          ignore (let __old_323 = !_g in let __new_324 = HxInt.add __old_323 1 in (
-                            ignore (_g := __new_324);
-                            __new_324
+                      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get compile "timedOut") then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_355 = "the project macro plugin compile did not finish within " in let __string_part_356 = HxRuntime.float_toStdString (Obj.obj (HxAnon.get request "buildTimeoutSeconds")) in let __string_part_357 = " s and was stopped (set HXHX_MACRO_PLUGIN_BUILD_TIMEOUT to allow longer)" in (__string_part_355 ^ __string_part_356) ^ __string_part_357)) ["Dynamic"] else ());
+                      ignore (if Obj.obj (HxAnon.get compile "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_360 = "the project macro plugin compile failed (exit " in let __string_part_361 = string_of_int (Obj.obj (HxAnon.get compile "code")) in let __string_part_362 = "):\n" in let __string_part_363 = HxString.toStdString (let __call_arg_0_358 = Obj.obj (HxAnon.get compile "output") in let __call_arg_1_359 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_358 __call_arg_1_359) in ((__string_part_360 ^ __string_part_361) ^ __string_part_362) ^ __string_part_363)) ["Dynamic"] else ());
+                      let library = let __call_arg_0_364 = pluginId in Backend_ocaml_Stage3OcamlMacroPluginEntry.libraryName __call_arg_0_364 in let libraryArchive = ref (Obj.magic (HxRuntime.hx_null) : string) in let sources = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (let __string_receiver_365 = Obj.obj (HxAnon.get compile "output") in let __string_argument_0_366 = "\n" in HxString.split __string_receiver_365 __string_argument_0_366) in (
+                        ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_367 = _g1 in let __array_read_index_368 = !_g in HxArray.get (Obj.magic __array_read_receiver_367) __array_read_index_368 : string) in (
+                          ignore (let __old_369 = !_g in let __new_370 = HxInt.add __old_369 1 in (
+                            ignore (_g := __new_370);
+                            __new_370
                           ));
-                          if let __call_arg_0_325 = line in let __call_arg_1_326 = "exe=" in StringTools.startsWith __call_arg_0_325 __call_arg_1_326 then ignore (let __assign_327 = Obj.magic (let __string_receiver_328 = line in let __string_argument_0_329 = let __string_receiver_330 = "exe=" in HxString.length __string_receiver_330 in HxString.substr __string_receiver_328 __string_argument_0_329 (-1) : string) in (
-                            libraryArchive := __assign_327;
-                            __assign_327
-                          )) else ignore (if let __call_arg_0_331 = line in let __call_arg_1_332 = "macro_context_source[" in StringTools.startsWith __call_arg_0_331 __call_arg_1_332 then ignore (let separator = let __string_receiver_333 = line in let __string_argument_0_334 = "]=" in HxString.indexOf __string_receiver_333 __string_argument_0_334 0 in if separator > 0 then ignore (let __array_receiver_335 = Obj.magic sources in let __array_arg_0_336 = (let __string_receiver_337 = line in let __string_argument_0_338 = HxInt.add separator 2 in HxString.substr __string_receiver_337 __string_argument_0_338 (-1) : string) in HxArray.push __array_receiver_335 __array_arg_0_336) else ()) else ())
+                          if let __call_arg_0_371 = line in let __call_arg_1_372 = "exe=" in StringTools.startsWith __call_arg_0_371 __call_arg_1_372 then ignore (let __assign_373 = Obj.magic (let __string_receiver_374 = line in let __string_argument_0_375 = let __string_receiver_376 = "exe=" in HxString.length __string_receiver_376 in HxString.substr __string_receiver_374 __string_argument_0_375 (-1) : string) in (
+                            libraryArchive := __assign_373;
+                            __assign_373
+                          )) else ignore (if let __call_arg_0_377 = line in let __call_arg_1_378 = "macro_context_source[" in StringTools.startsWith __call_arg_0_377 __call_arg_1_378 then ignore (let separator = let __string_receiver_379 = line in let __string_argument_0_380 = "]=" in HxString.indexOf __string_receiver_379 __string_argument_0_380 0 in if separator > 0 then ignore (let __array_receiver_381 = Obj.magic sources in let __array_arg_0_382 = (let __string_receiver_383 = line in let __string_argument_0_384 = HxInt.add separator 2 in HxString.substr __string_receiver_383 __string_argument_0_384 (-1) : string) in HxArray.push __array_receiver_381 __array_arg_0_382) else ()) else ())
                         )) done);
-                        ignore (if !libraryArchive == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_339 = let __call_arg_0_341 = !libraryArchive in Haxe_io_Path.withoutDirectory __call_arg_0_341 in let __string_eq_right_340 = HxString.toStdString library ^ ".cma" in not (HxString.equals __string_eq_left_339 __string_eq_right_340)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_344 = "the project macro plugin compile did not report its library `" in let __string_part_345 = HxString.toStdString library in let __string_part_346 = ".cma`:\n" in let __string_part_347 = HxString.toStdString (let __call_arg_0_342 = Obj.obj (HxAnon.get compile "output") in let __call_arg_1_343 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_342 __call_arg_1_343) in ((__string_part_344 ^ __string_part_345) ^ __string_part_346) ^ __string_part_347)) ["Dynamic"] else ());
-                        ignore (if HxArray.length sources = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_350 = "the project macro plugin compile did not report its macro sources:\n" in let __string_part_351 = HxString.toStdString (let __call_arg_0_348 = Obj.obj (HxAnon.get compile "output") in let __call_arg_1_349 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_348 __call_arg_1_349) in __string_part_350 ^ __string_part_351)) ["Dynamic"] else ());
-                        let dune = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "dune") : string) (Obj.magic (let __represented_array_352 = HxArray.create () in let __represented_array_element_0_353 = "build" in (
-                          ignore (HxArray.push __represented_array_352 __represented_array_element_0_353);
-                          let __represented_array_element_1_354 = "--root" in (
-                            ignore (HxArray.push __represented_array_352 __represented_array_element_1_354);
-                            let __represented_array_element_2_355 = outDirectory in (
-                              ignore (HxArray.push __represented_array_352 __represented_array_element_2_355);
-                              let __represented_array_element_3_356 = "--display" in (
-                                ignore (HxArray.push __represented_array_352 __represented_array_element_3_356);
-                                let __represented_array_element_4_357 = "quiet" in (
-                                  ignore (HxArray.push __represented_array_352 __represented_array_element_4_357);
-                                  let __represented_array_element_5_358 = ("./" ^ HxString.toStdString library) ^ ".cma" in (
-                                    ignore (HxArray.push __represented_array_352 __represented_array_element_5_358);
-                                    let __represented_array_element_6_359 = ("./" ^ HxString.toStdString library) ^ ".cmxs" in (
-                                      ignore (HxArray.push __represented_array_352 __represented_array_element_6_359);
-                                      __represented_array_352
+                        ignore (if !libraryArchive == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_385 = let __call_arg_0_387 = !libraryArchive in Haxe_io_Path.withoutDirectory __call_arg_0_387 in let __string_eq_right_386 = HxString.toStdString library ^ ".cma" in not (HxString.equals __string_eq_left_385 __string_eq_right_386)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_390 = "the project macro plugin compile did not report its library `" in let __string_part_391 = HxString.toStdString library in let __string_part_392 = ".cma`:\n" in let __string_part_393 = HxString.toStdString (let __call_arg_0_388 = Obj.obj (HxAnon.get compile "output") in let __call_arg_1_389 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_388 __call_arg_1_389) in ((__string_part_390 ^ __string_part_391) ^ __string_part_392) ^ __string_part_393)) ["Dynamic"] else ());
+                        ignore (if HxArray.length sources = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_396 = "the project macro plugin compile did not report its macro sources:\n" in let __string_part_397 = HxString.toStdString (let __call_arg_0_394 = Obj.obj (HxAnon.get compile "output") in let __call_arg_1_395 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_394 __call_arg_1_395) in __string_part_396 ^ __string_part_397)) ["Dynamic"] else ());
+                        let dune = Hxhx_macro_ProjectMacroPluginProcess.run (Obj.obj (HxAnon.get request "dune") : string) (Obj.magic (let __represented_array_398 = HxArray.create () in let __represented_array_element_0_399 = "build" in (
+                          ignore (HxArray.push __represented_array_398 __represented_array_element_0_399);
+                          let __represented_array_element_1_400 = "--root" in (
+                            ignore (HxArray.push __represented_array_398 __represented_array_element_1_400);
+                            let __represented_array_element_2_401 = outDirectory in (
+                              ignore (HxArray.push __represented_array_398 __represented_array_element_2_401);
+                              let __represented_array_element_3_402 = "--display" in (
+                                ignore (HxArray.push __represented_array_398 __represented_array_element_3_402);
+                                let __represented_array_element_4_403 = "quiet" in (
+                                  ignore (HxArray.push __represented_array_398 __represented_array_element_4_403);
+                                  let __represented_array_element_5_404 = ("./" ^ HxString.toStdString library) ^ ".cma" in (
+                                    ignore (HxArray.push __represented_array_398 __represented_array_element_5_404);
+                                    let __represented_array_element_6_405 = ("./" ^ HxString.toStdString library) ^ ".cmxs" in (
+                                      ignore (HxArray.push __represented_array_398 __represented_array_element_6_405);
+                                      __represented_array_398
                                     )
                                   )
                                 )
@@ -565,85 +587,85 @@ let build = fun request key runtimeSourceDigest keyDirectory receiptPath -> igno
                             )
                           )
                         ))) (Obj.obj (HxAnon.get request "buildTimeoutSeconds")) in (
-                          ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get dune "timedOut") then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_360 = "dune did not finish building the project macro plugin within " in let __string_part_361 = HxRuntime.float_toStdString (Obj.obj (HxAnon.get request "buildTimeoutSeconds")) in let __string_part_362 = " s and was stopped (set HXHX_MACRO_PLUGIN_BUILD_TIMEOUT to allow longer)" in (__string_part_360 ^ __string_part_361) ^ __string_part_362)) ["Dynamic"] else ());
-                          ignore (if Obj.obj (HxAnon.get dune "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_365 = "dune could not build the project macro plugin (exit " in let __string_part_366 = string_of_int (Obj.obj (HxAnon.get dune "code")) in let __string_part_367 = "):\n" in let __string_part_368 = HxString.toStdString (let __call_arg_0_363 = Obj.obj (HxAnon.get dune "output") in let __call_arg_1_364 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_363 __call_arg_1_364) in ((__string_part_365 ^ __string_part_366) ^ __string_part_367) ^ __string_part_368)) ["Dynamic"] else ());
+                          ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get dune "timedOut") then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_406 = "dune did not finish building the project macro plugin within " in let __string_part_407 = HxRuntime.float_toStdString (Obj.obj (HxAnon.get request "buildTimeoutSeconds")) in let __string_part_408 = " s and was stopped (set HXHX_MACRO_PLUGIN_BUILD_TIMEOUT to allow longer)" in (__string_part_406 ^ __string_part_407) ^ __string_part_408)) ["Dynamic"] else ());
+                          ignore (if Obj.obj (HxAnon.get dune "code") <> 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_411 = "dune could not build the project macro plugin (exit " in let __string_part_412 = string_of_int (Obj.obj (HxAnon.get dune "code")) in let __string_part_413 = "):\n" in let __string_part_414 = HxString.toStdString (let __call_arg_0_409 = Obj.obj (HxAnon.get dune "output") in let __call_arg_1_410 = 40 in Hxhx_macro_ProjectMacroPluginProcess.tail __call_arg_0_409 __call_arg_1_410) in ((__string_part_411 ^ __string_part_412) ^ __string_part_413) ^ __string_part_414)) ["Dynamic"] else ());
                           let builtRelative = (HxString.toStdString buildName ^ "/plugin/_build/default/") ^ HxString.toStdString library in let extension = ".cma" in (
-                            ignore (if not (HxFileSystem.exists (Haxe_io_Path.join (Obj.magic (let __represented_array_369 = HxArray.create () in let __represented_array_element_0_370 = keyDirectory in (
-                              ignore (HxArray.push __represented_array_369 __represented_array_element_0_370);
-                              let __represented_array_element_1_371 = HxString.toStdString builtRelative ^ HxString.toStdString extension in (
-                                ignore (HxArray.push __represented_array_369 __represented_array_element_1_371);
-                                __represented_array_369
+                            ignore (if not (HxFileSystem.exists (Haxe_io_Path.join (Obj.magic (let __represented_array_415 = HxArray.create () in let __represented_array_element_0_416 = keyDirectory in (
+                              ignore (HxArray.push __represented_array_415 __represented_array_element_0_416);
+                              let __represented_array_element_1_417 = HxString.toStdString builtRelative ^ HxString.toStdString extension in (
+                                ignore (HxArray.push __represented_array_415 __represented_array_element_1_417);
+                                __represented_array_415
                               )
                             ))) : string)) then HxType.hx_throw_typed_rtti (Obj.repr (("dune finished without building " ^ HxString.toStdString builtRelative) ^ HxString.toStdString extension)) ["Dynamic"] else ());
                             let extension = ".cmxs" in (
-                              ignore (if not (HxFileSystem.exists (Haxe_io_Path.join (Obj.magic (let __represented_array_372 = HxArray.create () in let __represented_array_element_0_373 = keyDirectory in (
-                                ignore (HxArray.push __represented_array_372 __represented_array_element_0_373);
-                                let __represented_array_element_1_374 = HxString.toStdString builtRelative ^ HxString.toStdString extension in (
-                                  ignore (HxArray.push __represented_array_372 __represented_array_element_1_374);
-                                  __represented_array_372
+                              ignore (if not (HxFileSystem.exists (Haxe_io_Path.join (Obj.magic (let __represented_array_418 = HxArray.create () in let __represented_array_element_0_419 = keyDirectory in (
+                                ignore (HxArray.push __represented_array_418 __represented_array_element_0_419);
+                                let __represented_array_element_1_420 = HxString.toStdString builtRelative ^ HxString.toStdString extension in (
+                                  ignore (HxArray.push __represented_array_418 __represented_array_element_1_420);
+                                  __represented_array_418
                                 )
                               ))) : string)) then HxType.hx_throw_typed_rtti (Obj.repr (("dune finished without building " ^ HxString.toStdString builtRelative) ^ HxString.toStdString extension)) ["Dynamic"] else ());
                               let recordedSources = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-                                ignore (while !_g < HxArray.length sources do try ignore (let source = (let __array_read_receiver_375 = sources in let __array_read_index_376 = !_g in HxArray.get (Obj.magic __array_read_receiver_375) __array_read_index_376 : string) in (
-                                  ignore (let __old_377 = !_g in let __new_378 = HxInt.add __old_377 1 in (
-                                    ignore (_g := __new_378);
-                                    __new_378
+                                ignore (while !_g < HxArray.length sources do try ignore (let source = (let __array_read_receiver_421 = sources in let __array_read_index_422 = !_g in HxArray.get (Obj.magic __array_read_receiver_421) __array_read_index_422 : string) in (
+                                  ignore (let __old_423 = !_g in let __new_424 = HxInt.add __old_423 1 in (
+                                    ignore (_g := __new_424);
+                                    __new_424
                                   ));
                                   ignore (if CompilerBundledSources.owns (source : string) then Stdlib.raise (HxRuntime.Hx_continue) else ());
                                   ignore (if Date.getTime (Obj.magic ((HxFileSystem.stat (source : string)).mtime)) () > buildStarted then HxType.hx_throw_typed_rtti (Obj.repr (("macro source " ^ HxString.toStdString source) ^ " changed while its plugin was being built; compile again")) ["Dynamic"] else ());
-                                  let __array_receiver_379 = Obj.magic recordedSources in let __array_arg_0_380 = let __anonymous_value_381 = HxAnon.create () in (
-                                    let __anonymous_field_value_382 = source in ignore (HxAnon.set __anonymous_value_381 "path" (Obj.repr __anonymous_field_value_382));
-                                    let __anonymous_field_value_383 = let __call_arg_0_384 = source in Hxhxmacrohost_NativeMacroModuleReceipt.fileSha256 __call_arg_0_384 in ignore (HxAnon.set __anonymous_value_381 "sha256" (Obj.repr __anonymous_field_value_383));
-                                    __anonymous_value_381
-                                  ) in HxArray.push __array_receiver_379 __array_arg_0_380
+                                  let __array_receiver_425 = Obj.magic recordedSources in let __array_arg_0_426 = let __anonymous_value_427 = HxAnon.create () in (
+                                    let __anonymous_field_value_428 = source in ignore (HxAnon.set __anonymous_value_427 "path" (Obj.repr __anonymous_field_value_428));
+                                    let __anonymous_field_value_429 = let __call_arg_0_430 = source in Hxhxmacrohost_NativeMacroModuleReceipt.fileSha256 __call_arg_0_430 in ignore (HxAnon.set __anonymous_value_427 "sha256" (Obj.repr __anonymous_field_value_429));
+                                    __anonymous_value_427
+                                  ) in HxArray.push __array_receiver_425 __array_arg_0_426
                                 )) with
                                   | HxRuntime.Hx_continue -> () done);
-                                let receipt = (Hxhxmacrohost_NativeMacroModuleReceipt.encode (let __anon_385 = HxAnon.create () in (
-                                  ignore (HxAnon.set __anon_385 "cacheKey" (Obj.repr key));
-                                  ignore (HxAnon.set __anon_385 "compilerIdentity" (Obj.repr (Obj.obj (HxAnon.get request "compilerIdentity"))));
-                                  ignore (HxAnon.set __anon_385 "pluginId" (Obj.repr pluginId));
-                                  ignore (HxAnon.set __anon_385 "declarations" (Obj.repr (registeredDeclarations request)));
-                                  ignore (HxAnon.set __anon_385 "toolchain" toolchain);
-                                  ignore (HxAnon.set __anon_385 "runtimeDigest" (Obj.repr runtimeSourceDigest));
-                                  ignore (HxAnon.set __anon_385 "sources" (Obj.repr recordedSources));
-                                  ignore (HxAnon.set __anon_385 "native" (let __anonymous_value_386 = HxAnon.create () in (
-                                    let __anonymous_field_value_387 = HxString.toStdString builtRelative ^ ".cmxs" in ignore (HxAnon.set __anonymous_value_386 "path" (Obj.repr __anonymous_field_value_387));
-                                    let __anonymous_field_value_388 = let __call_arg_0_389 = Haxe_io_Path.join (Obj.magic (let __represented_array_390 = HxArray.create () in let __represented_array_element_0_391 = keyDirectory in (
-                                      ignore (HxArray.push __represented_array_390 __represented_array_element_0_391);
-                                      let __represented_array_element_1_392 = HxString.toStdString builtRelative ^ ".cmxs" in (
-                                        ignore (HxArray.push __represented_array_390 __represented_array_element_1_392);
-                                        __represented_array_390
+                                let receipt = (Hxhxmacrohost_NativeMacroModuleReceipt.encode (let __anon_431 = HxAnon.create () in (
+                                  ignore (HxAnon.set __anon_431 "cacheKey" (Obj.repr key));
+                                  ignore (HxAnon.set __anon_431 "compilerIdentity" (Obj.repr (Obj.obj (HxAnon.get request "compilerIdentity"))));
+                                  ignore (HxAnon.set __anon_431 "pluginId" (Obj.repr pluginId));
+                                  ignore (HxAnon.set __anon_431 "declarations" (Obj.repr (registeredDeclarations request)));
+                                  ignore (HxAnon.set __anon_431 "toolchain" toolchain);
+                                  ignore (HxAnon.set __anon_431 "runtimeDigest" (Obj.repr runtimeSourceDigest));
+                                  ignore (HxAnon.set __anon_431 "sources" (Obj.repr recordedSources));
+                                  ignore (HxAnon.set __anon_431 "native" (let __anonymous_value_432 = HxAnon.create () in (
+                                    let __anonymous_field_value_433 = HxString.toStdString builtRelative ^ ".cmxs" in ignore (HxAnon.set __anonymous_value_432 "path" (Obj.repr __anonymous_field_value_433));
+                                    let __anonymous_field_value_434 = let __call_arg_0_435 = Haxe_io_Path.join (Obj.magic (let __represented_array_436 = HxArray.create () in let __represented_array_element_0_437 = keyDirectory in (
+                                      ignore (HxArray.push __represented_array_436 __represented_array_element_0_437);
+                                      let __represented_array_element_1_438 = HxString.toStdString builtRelative ^ ".cmxs" in (
+                                        ignore (HxArray.push __represented_array_436 __represented_array_element_1_438);
+                                        __represented_array_436
                                       )
-                                    ))) in Hxhxmacrohost_NativeMacroModuleReceipt.fileSha256 __call_arg_0_389 in ignore (HxAnon.set __anonymous_value_386 "sha256" (Obj.repr __anonymous_field_value_388));
-                                    __anonymous_value_386
+                                    ))) in Hxhxmacrohost_NativeMacroModuleReceipt.fileSha256 __call_arg_0_435 in ignore (HxAnon.set __anonymous_value_432 "sha256" (Obj.repr __anonymous_field_value_434));
+                                    __anonymous_value_432
                                   )));
-                                  ignore (HxAnon.set __anon_385 "bytecode" (let __anonymous_value_393 = HxAnon.create () in (
-                                    let __anonymous_field_value_394 = HxString.toStdString builtRelative ^ ".cma" in ignore (HxAnon.set __anonymous_value_393 "path" (Obj.repr __anonymous_field_value_394));
-                                    let __anonymous_field_value_395 = let __call_arg_0_396 = Haxe_io_Path.join (Obj.magic (let __represented_array_397 = HxArray.create () in let __represented_array_element_0_398 = keyDirectory in (
-                                      ignore (HxArray.push __represented_array_397 __represented_array_element_0_398);
-                                      let __represented_array_element_1_399 = HxString.toStdString builtRelative ^ ".cma" in (
-                                        ignore (HxArray.push __represented_array_397 __represented_array_element_1_399);
-                                        __represented_array_397
+                                  ignore (HxAnon.set __anon_431 "bytecode" (let __anonymous_value_439 = HxAnon.create () in (
+                                    let __anonymous_field_value_440 = HxString.toStdString builtRelative ^ ".cma" in ignore (HxAnon.set __anonymous_value_439 "path" (Obj.repr __anonymous_field_value_440));
+                                    let __anonymous_field_value_441 = let __call_arg_0_442 = Haxe_io_Path.join (Obj.magic (let __represented_array_443 = HxArray.create () in let __represented_array_element_0_444 = keyDirectory in (
+                                      ignore (HxArray.push __represented_array_443 __represented_array_element_0_444);
+                                      let __represented_array_element_1_445 = HxString.toStdString builtRelative ^ ".cma" in (
+                                        ignore (HxArray.push __represented_array_443 __represented_array_element_1_445);
+                                        __represented_array_443
                                       )
-                                    ))) in Hxhxmacrohost_NativeMacroModuleReceipt.fileSha256 __call_arg_0_396 in ignore (HxAnon.set __anonymous_value_393 "sha256" (Obj.repr __anonymous_field_value_395));
-                                    __anonymous_value_393
+                                    ))) in Hxhxmacrohost_NativeMacroModuleReceipt.fileSha256 __call_arg_0_442 in ignore (HxAnon.set __anonymous_value_439 "sha256" (Obj.repr __anonymous_field_value_441));
+                                    __anonymous_value_439
                                   )));
-                                  __anon_385
-                                )) : string) in let previousBuild = (let __call_arg_0_400 = receiptPath in receiptBuildName __call_arg_0_400 : string) in let temporary = ((HxString.toStdString receiptPath ^ ".") ^ HxString.toStdString buildId) ^ ".tmp" in (
+                                  __anon_431
+                                )) : string) in let previousBuild = (let __call_arg_0_446 = receiptPath in receiptBuildName __call_arg_0_446 : string) in let temporary = ((HxString.toStdString receiptPath ^ ".") ^ HxString.toStdString buildId) ^ ".tmp" in (
                                   ignore (HxFile.saveContent (temporary : string) (receipt : string));
                                   ignore (HxFileSystem.rename (temporary : string) (receiptPath : string));
-                                  let _g = ref 0 in let _g1 = Obj.magic (HxFileSystem.readDirectory (keyDirectory : string)) in while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_401 = _g1 in let __array_read_index_402 = !_g in HxArray.get (Obj.magic __array_read_receiver_401) __array_read_index_402 : string) in (
-                                    ignore (let __old_403 = !_g in let __new_404 = HxInt.add __old_403 1 in (
-                                      ignore (_g := __new_404);
-                                      __new_404
+                                  let _g = ref 0 in let _g1 = Obj.magic (HxFileSystem.readDirectory (keyDirectory : string)) in while !_g < HxArray.length _g1 do ignore (let entry = (let __array_read_receiver_447 = _g1 in let __array_read_index_448 = !_g in HxArray.get (Obj.magic __array_read_receiver_447) __array_read_index_448 : string) in (
+                                    ignore (let __old_449 = !_g in let __new_450 = HxInt.add __old_449 1 in (
+                                      ignore (_g := __new_450);
+                                      __new_450
                                     ));
-                                    if (let __call_arg_0_405 = entry in let __call_arg_1_406 = "build-" in StringTools.startsWith __call_arg_0_405 __call_arg_1_406) && (let __string_eq_left_407 = entry in let __string_eq_right_408 = buildName in not (HxString.equals __string_eq_left_407 __string_eq_right_408)) && (let __string_eq_left_409 = entry in let __string_eq_right_410 = previousBuild in not (HxString.equals __string_eq_left_409 __string_eq_right_410)) then ignore (let __call_arg_0_411 = Haxe_io_Path.join (Obj.magic (let __represented_array_412 = HxArray.create () in let __represented_array_element_0_413 = keyDirectory in (
-                                      ignore (HxArray.push __represented_array_412 __represented_array_element_0_413);
-                                      let __represented_array_element_1_414 = entry in (
-                                        ignore (HxArray.push __represented_array_412 __represented_array_element_1_414);
-                                        __represented_array_412
+                                    if (let __call_arg_0_451 = entry in let __call_arg_1_452 = "build-" in StringTools.startsWith __call_arg_0_451 __call_arg_1_452) && (let __string_eq_left_453 = entry in let __string_eq_right_454 = buildName in not (HxString.equals __string_eq_left_453 __string_eq_right_454)) && (let __string_eq_left_455 = entry in let __string_eq_right_456 = previousBuild in not (HxString.equals __string_eq_left_455 __string_eq_right_456)) then ignore (let __call_arg_0_457 = Haxe_io_Path.join (Obj.magic (let __represented_array_458 = HxArray.create () in let __represented_array_element_0_459 = keyDirectory in (
+                                      ignore (HxArray.push __represented_array_458 __represented_array_element_0_459);
+                                      let __represented_array_element_1_460 = entry in (
+                                        ignore (HxArray.push __represented_array_458 __represented_array_element_1_460);
+                                        __represented_array_458
                                       )
-                                    ))) in deleteTree __call_arg_0_411) else ()
+                                    ))) in deleteTree __call_arg_0_457) else ()
                                   )) done
                                 )
                               )
@@ -664,15 +686,15 @@ let build = fun request key runtimeSourceDigest keyDirectory receiptPath -> igno
 ))
 
 let compareStrings = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_557 = -1 in (
-    tempResult := __assign_557;
-    __assign_557
-  ) else if left > right then let __assign_558 = 1 in (
-    tempResult := __assign_558;
-    __assign_558
-  ) else let __assign_559 = 0 in (
-    tempResult := __assign_559;
-    __assign_559
+  ignore (if left < right then let __assign_603 = -1 in (
+    tempResult := __assign_603;
+    __assign_603
+  ) else if left > right then let __assign_604 = 1 in (
+    tempResult := __assign_604;
+    __assign_604
+  ) else let __assign_605 = 0 in (
+    tempResult := __assign_605;
+    __assign_605
   ));
   !tempResult
 ) : int)
@@ -725,164 +747,190 @@ let runtimeDigest = fun directories -> let parts = Obj.magic (HxArray.create ())
   let __call_arg_0_66 = CompilerCacheIdentity.encode (Obj.magic parts) in Haxe_crypto_Sha256.encode __call_arg_0_66
 )
 
-let sortedCopy = fun values -> let out = Obj.magic (let __array_receiver_554 = Obj.magic values in HxArray.copy __array_receiver_554) in (
-  ignore (let __array_receiver_555 = Obj.magic out in let __array_arg_0_556 = compareStrings in HxArray.sort __array_receiver_555 __array_arg_0_556);
+let sortedCopy = fun values -> let out = Obj.magic (let __array_receiver_600 = Obj.magic values in HxArray.copy __array_receiver_600) in (
+  ignore (let __array_receiver_601 = Obj.magic out in let __array_arg_0_602 = compareStrings in HxArray.sort __array_receiver_601 __array_arg_0_602);
   out
 )
 
-let cacheKey = fun request runtimeSourceDigest -> let list = fun values -> let _g = Obj.magic (let __arr_129 = HxArray.create () in __arr_129) in let _g1 = ref 0 in (
-  ignore (while !_g1 < HxArray.length values do ignore (let value = (let __array_read_receiver_130 = values in let __array_read_index_131 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_130) __array_read_index_131 : string) in (
-    ignore (let __old_132 = !_g1 in let __new_133 = HxInt.add __old_132 1 in (
-      ignore (_g1 := __new_133);
-      __new_133
+let cacheKey = fun request runtimeSourceDigest -> let list = fun values -> let _g = Obj.magic (let __arr_141 = HxArray.create () in __arr_141) in let _g1 = ref 0 in (
+  ignore (while !_g1 < HxArray.length values do ignore (let value = (let __array_read_receiver_142 = values in let __array_read_index_143 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_142) __array_read_index_143 : string) in (
+    ignore (let __old_144 = !_g1 in let __new_145 = HxInt.add __old_144 1 in (
+      ignore (_g1 := __new_145);
+      __new_145
     ));
-    let __array_receiver_134 = Obj.magic _g in let __array_arg_0_135 = (value : string) in HxArray.push __array_receiver_134 __array_arg_0_135
+    let __array_receiver_146 = Obj.magic _g in let __array_arg_0_147 = (value : string) in HxArray.push __array_receiver_146 __array_arg_0_147
   )) done);
   let tempArray = Obj.magic _g in CompilerCacheIdentity.encode (Obj.magic tempArray)
 ) in let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-  ignore (if Obj.obj (HxAnon.get request "initDeclarations") == Obj.magic (HxRuntime.hx_null) then let __assign_136 = Obj.magic (Obj.magic (let __represented_array_137 = HxArray.create () in __represented_array_137)) in (
-    tempMaybeArray := __assign_136;
-    __assign_136
-  ) else let __assign_138 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get request "initDeclarations"))) in (
-    tempMaybeArray := __assign_138;
-    __assign_138
+  ignore (if Obj.obj (HxAnon.get request "initDeclarations") == Obj.magic (HxRuntime.hx_null) then let __assign_148 = Obj.magic (Obj.magic (let __represented_array_149 = HxArray.create () in __represented_array_149)) in (
+    tempMaybeArray := __assign_148;
+    __assign_148
+  ) else let __assign_150 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get request "initDeclarations"))) in (
+    tempMaybeArray := __assign_150;
+    __assign_150
   ));
-  let initList = Obj.magic (!tempMaybeArray) in let parts = Obj.magic (let __arr_139 = HxArray.create () in (
-    ignore (HxArray.push __arr_139 "hxhx.project-macro-plugin.v1");
-    ignore (HxArray.push __arr_139 (Obj.obj (HxAnon.get request "compilerIdentity")));
-    ignore (HxArray.push __arr_139 (Obj.obj (HxAnon.get request "ocamlVersion")));
-    ignore (HxArray.push __arr_139 "3");
-    ignore (HxArray.push __arr_139 "2");
-    ignore (HxArray.push __arr_139 (let __typed_function_140 = list in let __typed_argument_141 = Obj.magic (Obj.obj (HxAnon.get request "declarations")) in (let __callable_raw_142 = Obj.repr __typed_function_140 in if Obj.is_block __callable_raw_142 && (Obj.tag __callable_raw_142 = Obj.closure_tag || Obj.tag __callable_raw_142 = Obj.infix_tag) then __typed_function_140 else invalid_arg "Cannot call null") __typed_argument_141));
-    ignore (HxArray.push __arr_139 (let __typed_function_143 = list in let __typed_argument_144 = Obj.magic (Obj.obj (HxAnon.get request "macroClassPaths")) in (let __callable_raw_145 = Obj.repr __typed_function_143 in if Obj.is_block __callable_raw_145 && (Obj.tag __callable_raw_145 = Obj.closure_tag || Obj.tag __callable_raw_145 = Obj.infix_tag) then __typed_function_143 else invalid_arg "Cannot call null") __typed_argument_144));
-    ignore (HxArray.push __arr_139 (let __typed_function_146 = list in let __typed_argument_147 = Obj.magic (Obj.obj (HxAnon.get request "classPaths")) in (let __callable_raw_148 = Obj.repr __typed_function_146 in if Obj.is_block __callable_raw_148 && (Obj.tag __callable_raw_148 = Obj.closure_tag || Obj.tag __callable_raw_148 = Obj.infix_tag) then __typed_function_146 else invalid_arg "Cannot call null") __typed_argument_147));
-    ignore (HxArray.push __arr_139 (let __typed_function_149 = list in let __typed_argument_150 = Obj.magic (sortedCopy (Obj.magic (pluginDefines (Obj.magic (Obj.obj (HxAnon.get request "defines")))))) in (let __callable_raw_151 = Obj.repr __typed_function_149 in if Obj.is_block __callable_raw_151 && (Obj.tag __callable_raw_151 = Obj.closure_tag || Obj.tag __callable_raw_151 = Obj.infix_tag) then __typed_function_149 else invalid_arg "Cannot call null") __typed_argument_150));
-    ignore (HxArray.push __arr_139 (Obj.obj (HxAnon.get request "cwd")));
-    ignore (HxArray.push __arr_139 (Obj.obj (HxAnon.get request "supportClassPath")));
-    ignore (HxArray.push __arr_139 (Obj.obj (HxAnon.get request "contextClassPath")));
-    ignore (HxArray.push __arr_139 (HxSys.getEnv ("OCAMLPARAM" : string)));
-    ignore (HxArray.push __arr_139 runtimeSourceDigest);
-    __arr_139
-  )) in (
-    ignore (if HxArray.length initList > 0 || (let __nullable_153 = let __nullable_bool_152 = HxAnon.get request "hookRunner" in if __nullable_bool_152 == HxRuntime.hx_null then __nullable_bool_152 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_152) in if __nullable_153 == HxRuntime.hx_null then false else Obj.obj __nullable_153 = true) then ignore ((
-      ignore (let __array_receiver_154 = Obj.magic parts in let __array_arg_0_155 = (let __typed_function_156 = list in let __typed_argument_157 = Obj.magic initList in (let __callable_raw_158 = Obj.repr __typed_function_156 in if Obj.is_block __callable_raw_158 && (Obj.tag __callable_raw_158 = Obj.closure_tag || Obj.tag __callable_raw_158 = Obj.infix_tag) then __typed_function_156 else invalid_arg "Cannot call null") __typed_argument_157 : string) in HxArray.push __array_receiver_154 __array_arg_0_155);
-      let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if let __nullable_160 = let __nullable_bool_159 = HxAnon.get request "hookRunner" in if __nullable_bool_159 == HxRuntime.hx_null then __nullable_bool_159 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_159) in if __nullable_160 == HxRuntime.hx_null then false else Obj.obj __nullable_160 = true then let __assign_161 = Obj.magic ("hook-runner:1" : string) in (
-          tempMaybeString := __assign_161;
-          __assign_161
-        ) else let __assign_162 = Obj.magic ("hook-runner:0" : string) in (
-          tempMaybeString := __assign_162;
-          __assign_162
-        ));
-        let __array_receiver_163 = Obj.magic parts in let __array_arg_0_164 = (!tempMaybeString : string) in HxArray.push __array_receiver_163 __array_arg_0_164
+  let initList = Obj.magic (!tempMaybeArray) in let tempMaybeArray1 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+    ignore (if Obj.obj (HxAnon.get request "buildDeclarations") == Obj.magic (HxRuntime.hx_null) then let __assign_151 = Obj.magic (Obj.magic (let __represented_array_152 = HxArray.create () in __represented_array_152)) in (
+      tempMaybeArray1 := __assign_151;
+      __assign_151
+    ) else let __assign_153 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get request "buildDeclarations"))) in (
+      tempMaybeArray1 := __assign_153;
+      __assign_153
+    ));
+    let buildList = Obj.magic (!tempMaybeArray1) in let tempMaybeArray2 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+      ignore (if Obj.obj (HxAnon.get request "genericBuildDeclarations") == Obj.magic (HxRuntime.hx_null) then let __assign_154 = Obj.magic (Obj.magic (let __represented_array_155 = HxArray.create () in __represented_array_155)) in (
+        tempMaybeArray2 := __assign_154;
+        __assign_154
+      ) else let __assign_156 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get request "genericBuildDeclarations"))) in (
+        tempMaybeArray2 := __assign_156;
+        __assign_156
+      ));
+      let genericBuildList = Obj.magic (!tempMaybeArray2) in let parts = Obj.magic (let __arr_157 = HxArray.create () in (
+        ignore (HxArray.push __arr_157 "hxhx.project-macro-plugin.v1");
+        ignore (HxArray.push __arr_157 (Obj.obj (HxAnon.get request "compilerIdentity")));
+        ignore (HxArray.push __arr_157 (Obj.obj (HxAnon.get request "ocamlVersion")));
+        ignore (HxArray.push __arr_157 "3");
+        ignore (HxArray.push __arr_157 "2");
+        ignore (HxArray.push __arr_157 (let __typed_function_158 = list in let __typed_argument_159 = Obj.magic (Obj.obj (HxAnon.get request "declarations")) in (let __callable_raw_160 = Obj.repr __typed_function_158 in if Obj.is_block __callable_raw_160 && (Obj.tag __callable_raw_160 = Obj.closure_tag || Obj.tag __callable_raw_160 = Obj.infix_tag) then __typed_function_158 else invalid_arg "Cannot call null") __typed_argument_159));
+        ignore (HxArray.push __arr_157 (let __typed_function_161 = list in let __typed_argument_162 = Obj.magic (Obj.obj (HxAnon.get request "macroClassPaths")) in (let __callable_raw_163 = Obj.repr __typed_function_161 in if Obj.is_block __callable_raw_163 && (Obj.tag __callable_raw_163 = Obj.closure_tag || Obj.tag __callable_raw_163 = Obj.infix_tag) then __typed_function_161 else invalid_arg "Cannot call null") __typed_argument_162));
+        ignore (HxArray.push __arr_157 (let __typed_function_164 = list in let __typed_argument_165 = Obj.magic (Obj.obj (HxAnon.get request "classPaths")) in (let __callable_raw_166 = Obj.repr __typed_function_164 in if Obj.is_block __callable_raw_166 && (Obj.tag __callable_raw_166 = Obj.closure_tag || Obj.tag __callable_raw_166 = Obj.infix_tag) then __typed_function_164 else invalid_arg "Cannot call null") __typed_argument_165));
+        ignore (HxArray.push __arr_157 (let __typed_function_167 = list in let __typed_argument_168 = Obj.magic (sortedCopy (Obj.magic (pluginDefines (Obj.magic (Obj.obj (HxAnon.get request "defines")))))) in (let __callable_raw_169 = Obj.repr __typed_function_167 in if Obj.is_block __callable_raw_169 && (Obj.tag __callable_raw_169 = Obj.closure_tag || Obj.tag __callable_raw_169 = Obj.infix_tag) then __typed_function_167 else invalid_arg "Cannot call null") __typed_argument_168));
+        ignore (HxArray.push __arr_157 (Obj.obj (HxAnon.get request "cwd")));
+        ignore (HxArray.push __arr_157 (Obj.obj (HxAnon.get request "supportClassPath")));
+        ignore (HxArray.push __arr_157 (Obj.obj (HxAnon.get request "contextClassPath")));
+        ignore (HxArray.push __arr_157 (HxSys.getEnv ("OCAMLPARAM" : string)));
+        ignore (HxArray.push __arr_157 runtimeSourceDigest);
+        __arr_157
+      )) in (
+        ignore (if HxArray.length initList > 0 || (let __nullable_171 = let __nullable_bool_170 = HxAnon.get request "hookRunner" in if __nullable_bool_170 == HxRuntime.hx_null then __nullable_bool_170 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_170) in if __nullable_171 == HxRuntime.hx_null then false else Obj.obj __nullable_171 = true) then ignore ((
+          ignore (let __array_receiver_172 = Obj.magic parts in let __array_arg_0_173 = (let __typed_function_174 = list in let __typed_argument_175 = Obj.magic initList in (let __callable_raw_176 = Obj.repr __typed_function_174 in if Obj.is_block __callable_raw_176 && (Obj.tag __callable_raw_176 = Obj.closure_tag || Obj.tag __callable_raw_176 = Obj.infix_tag) then __typed_function_174 else invalid_arg "Cannot call null") __typed_argument_175 : string) in HxArray.push __array_receiver_172 __array_arg_0_173);
+          let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+            ignore (if let __nullable_178 = let __nullable_bool_177 = HxAnon.get request "hookRunner" in if __nullable_bool_177 == HxRuntime.hx_null then __nullable_bool_177 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_177) in if __nullable_178 == HxRuntime.hx_null then false else Obj.obj __nullable_178 = true then let __assign_179 = Obj.magic ("hook-runner:1" : string) in (
+              tempMaybeString := __assign_179;
+              __assign_179
+            ) else let __assign_180 = Obj.magic ("hook-runner:0" : string) in (
+              tempMaybeString := __assign_180;
+              __assign_180
+            ));
+            let __array_receiver_181 = Obj.magic parts in let __array_arg_0_182 = (!tempMaybeString : string) in HxArray.push __array_receiver_181 __array_arg_0_182
+          )
+        )) else ());
+        ignore (if HxArray.length buildList > 0 then ignore ((
+          ignore (let __array_receiver_183 = Obj.magic parts in let __array_arg_0_184 = ("build-macros" : string) in HxArray.push __array_receiver_183 __array_arg_0_184);
+          let __array_receiver_185 = Obj.magic parts in let __array_arg_0_186 = (let __typed_function_187 = list in let __typed_argument_188 = Obj.magic buildList in (let __callable_raw_189 = Obj.repr __typed_function_187 in if Obj.is_block __callable_raw_189 && (Obj.tag __callable_raw_189 = Obj.closure_tag || Obj.tag __callable_raw_189 = Obj.infix_tag) then __typed_function_187 else invalid_arg "Cannot call null") __typed_argument_188 : string) in HxArray.push __array_receiver_185 __array_arg_0_186
+        )) else ());
+        ignore (if HxArray.length genericBuildList > 0 then ignore ((
+          ignore (let __array_receiver_190 = Obj.magic parts in let __array_arg_0_191 = ("generic-build-macros" : string) in HxArray.push __array_receiver_190 __array_arg_0_191);
+          let __array_receiver_192 = Obj.magic parts in let __array_arg_0_193 = (let __typed_function_194 = list in let __typed_argument_195 = Obj.magic genericBuildList in (let __callable_raw_196 = Obj.repr __typed_function_194 in if Obj.is_block __callable_raw_196 && (Obj.tag __callable_raw_196 = Obj.closure_tag || Obj.tag __callable_raw_196 = Obj.infix_tag) then __typed_function_194 else invalid_arg "Cannot call null") __typed_argument_195 : string) in HxArray.push __array_receiver_192 __array_arg_0_193
+        )) else ());
+        let __call_arg_0_197 = CompilerCacheIdentity.encode (Obj.magic parts) in Haxe_crypto_Sha256.encode __call_arg_0_197
       )
-    )) else ());
-    let __call_arg_0_165 = CompilerCacheIdentity.encode (Obj.magic parts) in Haxe_crypto_Sha256.encode __call_arg_0_165
+    )
   )
 )
 
 let ensure = fun request -> (try let registered = Obj.magic (registeredDeclarations request) in (
   ignore (if HxArray.length registered = 0 then HxType.hx_throw_typed_rtti (Obj.repr "project macro plugin: no declarations to build") ["Dynamic"] else ());
-  let digest = (runtimeDigest (Obj.magic (Obj.obj (HxAnon.get request "runtimeSourceDirectories"))) : string) in let key = (cacheKey request (digest : string) : string) in let keyDirectory = (Haxe_io_Path.join (Obj.magic (let __represented_array_166 = HxArray.create () in let __represented_array_element_0_167 = Obj.obj (HxAnon.get request "cacheRoot") in (
-    ignore (HxArray.push __represented_array_166 __represented_array_element_0_167);
-    let __represented_array_element_1_168 = key in (
-      ignore (HxArray.push __represented_array_166 __represented_array_element_1_168);
-      __represented_array_166
+  let digest = (runtimeDigest (Obj.magic (Obj.obj (HxAnon.get request "runtimeSourceDirectories"))) : string) in let key = (cacheKey request (digest : string) : string) in let keyDirectory = (Haxe_io_Path.join (Obj.magic (let __represented_array_198 = HxArray.create () in let __represented_array_element_0_199 = Obj.obj (HxAnon.get request "cacheRoot") in (
+    ignore (HxArray.push __represented_array_198 __represented_array_element_0_199);
+    let __represented_array_element_1_200 = key in (
+      ignore (HxArray.push __represented_array_198 __represented_array_element_1_200);
+      __represented_array_198
     )
-  ))) : string) in let receiptPath = (Haxe_io_Path.join (Obj.magic (let __represented_array_169 = HxArray.create () in let __represented_array_element_0_170 = keyDirectory in (
-    ignore (HxArray.push __represented_array_169 __represented_array_element_0_170);
-    let __represented_array_element_1_171 = "receipt.json" in (
-      ignore (HxArray.push __represented_array_169 __represented_array_element_1_171);
-      __represented_array_169
+  ))) : string) in let receiptPath = (Haxe_io_Path.join (Obj.magic (let __represented_array_201 = HxArray.create () in let __represented_array_element_0_202 = keyDirectory in (
+    ignore (HxArray.push __represented_array_201 __represented_array_element_0_202);
+    let __represented_array_element_1_203 = "receipt.json" in (
+      ignore (HxArray.push __represented_array_201 __represented_array_element_1_203);
+      __represented_array_201
     )
-  ))) : string) in let expectation = let __anon_172 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_172 "cacheKey" (Obj.repr key));
-    ignore (HxAnon.set __anon_172 "compilerIdentity" (Obj.repr (Obj.obj (HxAnon.get request "compilerIdentity"))));
-    ignore (HxAnon.set __anon_172 "ocamlVersion" (Obj.repr (Obj.obj (HxAnon.get request "ocamlVersion"))));
-    ignore (HxAnon.set __anon_172 "runtimeDigest" (Obj.repr digest));
-    ignore (HxAnon.set __anon_172 "declarations" (Obj.repr registered));
-    __anon_172
+  ))) : string) in let expectation = let __anon_204 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_204 "cacheKey" (Obj.repr key));
+    ignore (HxAnon.set __anon_204 "compilerIdentity" (Obj.repr (Obj.obj (HxAnon.get request "compilerIdentity"))));
+    ignore (HxAnon.set __anon_204 "ocamlVersion" (Obj.repr (Obj.obj (HxAnon.get request "ocamlVersion"))));
+    ignore (HxAnon.set __anon_204 "runtimeDigest" (Obj.repr digest));
+    ignore (HxAnon.set __anon_204 "declarations" (Obj.repr registered));
+    __anon_204
   ) in let reason = ref ("no cached plugin for these inputs" : string) in (
     ignore (if HxFileSystem.exists (receiptPath : string) then ignore (try Stdlib.raise (HxRuntime.Hx_return (Obj.repr (reused (Hxhxmacrohost_NativeMacroModuleReceipt.validate (receiptPath : string) expectation (Obj.obj (HxAnon.get request "artifactKind") : string)) (receiptPath : string) (key : string)))) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_174 -> Stdlib.raise (HxRuntime.Hx_return __ret_174)
+      | HxRuntime.Hx_return __ret_206 -> Stdlib.raise (HxRuntime.Hx_return __ret_206)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_175, __exn_tags_176) -> let __exn_is_value_exn_177 = HxRuntime.tags_has __exn_tags_176 "haxe.ValueException" in let __exn_unwrapped_v_178 = if __exn_is_value_exn_177 then (Obj.obj __exn_v_175 : Haxe_ValueException.t).value else __exn_v_175 in let __exn_unwrapped_tags_179 = if __exn_is_value_exn_177 then HxType.tags_for_value __exn_unwrapped_v_178 else __exn_tags_176 in if HxRuntime.tags_has __exn_unwrapped_tags_179 "String" then let error = (Obj.obj __exn_unwrapped_v_178 : string) in (
+      | HxRuntime.Hx_exception (__exn_v_207, __exn_tags_208) -> let __exn_is_value_exn_209 = HxRuntime.tags_has __exn_tags_208 "haxe.ValueException" in let __exn_unwrapped_v_210 = if __exn_is_value_exn_209 then (Obj.obj __exn_v_207 : Haxe_ValueException.t).value else __exn_v_207 in let __exn_unwrapped_tags_211 = if __exn_is_value_exn_209 then HxType.tags_for_value __exn_unwrapped_v_210 else __exn_tags_208 in if HxRuntime.tags_has __exn_unwrapped_tags_211 "String" then let error = (Obj.obj __exn_unwrapped_v_210 : string) in (
         ignore error;
-        ignore (let __assign_173 = (error : string) in (
-          reason := __assign_173;
-          __assign_173
+        ignore (let __assign_205 = (error : string) in (
+          reason := __assign_205;
+          __assign_205
         ))
-      ) else HxRuntime.hx_throw_typed __exn_v_175 __exn_tags_176
-      | __exn_180 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_180) : string) in (
+      ) else HxRuntime.hx_throw_typed __exn_v_207 __exn_tags_208
+      | __exn_212 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_212) : string) in (
         ignore error;
-        ignore (let __assign_173 = (error : string) in (
-          reason := __assign_173;
-          __assign_173
+        ignore (let __assign_205 = (error : string) in (
+          reason := __assign_205;
+          __assign_205
         ))
-      ) else Stdlib.raise (__exn_180)) else ());
+      ) else Stdlib.raise (__exn_212)) else ());
     ignore (HxFileSystem.createDirectory (keyDirectory : string));
-    ignore (let __typed_function_187 = (Obj.obj (HxAnon.get request "progress") : _ -> _) in let __typed_argument_188 = (let __string_part_182 = "hxhx: building project macro plugin for " in let __string_part_183 = HxString.toStdString (HxArray.join registered ", " (HxString.toStdString)) in let __string_part_184 = " (" in let __string_part_185 = HxString.toStdString (let __call_arg_0_181 = !reason in firstLine __call_arg_0_181) in let __string_part_186 = ")..." in (((__string_part_182 ^ __string_part_183) ^ __string_part_184) ^ __string_part_185) ^ __string_part_186 : string) in (let __callable_raw_189 = Obj.repr __typed_function_187 in if Obj.is_block __callable_raw_189 && (Obj.tag __callable_raw_189 = Obj.closure_tag || Obj.tag __callable_raw_189 = Obj.infix_tag) then __typed_function_187 else invalid_arg "Cannot call null") __typed_argument_188);
+    ignore (let __typed_function_219 = (Obj.obj (HxAnon.get request "progress") : _ -> _) in let __typed_argument_220 = (let __string_part_214 = "hxhx: building project macro plugin for " in let __string_part_215 = HxString.toStdString (HxArray.join registered ", " (HxString.toStdString)) in let __string_part_216 = " (" in let __string_part_217 = HxString.toStdString (let __call_arg_0_213 = !reason in firstLine __call_arg_0_213) in let __string_part_218 = ")..." in (((__string_part_214 ^ __string_part_215) ^ __string_part_216) ^ __string_part_217) ^ __string_part_218 : string) in (let __callable_raw_221 = Obj.repr __typed_function_219 in if Obj.is_block __callable_raw_221 && (Obj.tag __callable_raw_221 = Obj.closure_tag || Obj.tag __callable_raw_221 = Obj.infix_tag) then __typed_function_219 else invalid_arg "Cannot call null") __typed_argument_220);
     let lock = (acquireLock (keyDirectory : string) (Obj.obj (HxAnon.get request "lockTimeoutSeconds")) (Obj.obj (HxAnon.get request "progress") : _ -> _) : string) in (
       ignore (try ignore ((
         ignore (if HxFileSystem.exists (receiptPath : string) then ignore (try let result = reused (Hxhxmacrohost_NativeMacroModuleReceipt.validate (receiptPath : string) expectation (Obj.obj (HxAnon.get request "artifactKind") : string)) (receiptPath : string) (key : string) in (
-          ignore (let __call_arg_0_208 = lock in releaseLock __call_arg_0_208);
+          ignore (let __call_arg_0_240 = lock in releaseLock __call_arg_0_240);
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr result))
         ) with
           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-          | HxRuntime.Hx_return __ret_201 -> Stdlib.raise (HxRuntime.Hx_return __ret_201)
+          | HxRuntime.Hx_return __ret_233 -> Stdlib.raise (HxRuntime.Hx_return __ret_233)
           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-          | HxRuntime.Hx_exception (__exn_v_202, __exn_tags_203) -> let __exn_is_value_exn_204 = HxRuntime.tags_has __exn_tags_203 "haxe.ValueException" in let __exn_unwrapped_v_205 = if __exn_is_value_exn_204 then (Obj.obj __exn_v_202 : Haxe_ValueException.t).value else __exn_v_202 in let __exn_unwrapped_tags_206 = if __exn_is_value_exn_204 then HxType.tags_for_value __exn_unwrapped_v_205 else __exn_tags_203 in if HxRuntime.tags_has __exn_unwrapped_tags_206 "String" then let error = (Obj.obj __exn_unwrapped_v_205 : string) in (
+          | HxRuntime.Hx_exception (__exn_v_234, __exn_tags_235) -> let __exn_is_value_exn_236 = HxRuntime.tags_has __exn_tags_235 "haxe.ValueException" in let __exn_unwrapped_v_237 = if __exn_is_value_exn_236 then (Obj.obj __exn_v_234 : Haxe_ValueException.t).value else __exn_v_234 in let __exn_unwrapped_tags_238 = if __exn_is_value_exn_236 then HxType.tags_for_value __exn_unwrapped_v_237 else __exn_tags_235 in if HxRuntime.tags_has __exn_unwrapped_tags_238 "String" then let error = (Obj.obj __exn_unwrapped_v_237 : string) in (
             ignore error;
             ignore ()
-          ) else HxRuntime.hx_throw_typed __exn_v_202 __exn_tags_203
-          | __exn_207 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_207) : string) in (
+          ) else HxRuntime.hx_throw_typed __exn_v_234 __exn_tags_235
+          | __exn_239 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_239) : string) in (
             ignore error;
             ignore ()
-          ) else Stdlib.raise (__exn_207)) else ());
+          ) else Stdlib.raise (__exn_239)) else ());
         build request (key : string) (digest : string) (keyDirectory : string) (receiptPath : string)
       )) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_194 -> Stdlib.raise (HxRuntime.Hx_return __ret_194)
+        | HxRuntime.Hx_return __ret_226 -> Stdlib.raise (HxRuntime.Hx_return __ret_226)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_195, __exn_tags_196) -> let __exn_is_value_exn_197 = HxRuntime.tags_has __exn_tags_196 "haxe.ValueException" in let __exn_unwrapped_v_198 = if __exn_is_value_exn_197 then (Obj.obj __exn_v_195 : Haxe_ValueException.t).value else __exn_v_195 in let __exn_unwrapped_tags_199 = if __exn_is_value_exn_197 then HxType.tags_for_value __exn_unwrapped_v_198 else __exn_tags_196 in if HxRuntime.tags_has __exn_unwrapped_tags_199 "String" then let error = (Obj.obj __exn_unwrapped_v_198 : string) in (
+        | HxRuntime.Hx_exception (__exn_v_227, __exn_tags_228) -> let __exn_is_value_exn_229 = HxRuntime.tags_has __exn_tags_228 "haxe.ValueException" in let __exn_unwrapped_v_230 = if __exn_is_value_exn_229 then (Obj.obj __exn_v_227 : Haxe_ValueException.t).value else __exn_v_227 in let __exn_unwrapped_tags_231 = if __exn_is_value_exn_229 then HxType.tags_for_value __exn_unwrapped_v_230 else __exn_tags_228 in if HxRuntime.tags_has __exn_unwrapped_tags_231 "String" then let error = (Obj.obj __exn_unwrapped_v_230 : string) in (
           ignore error;
           (
-            ignore (let __call_arg_0_190 = lock in releaseLock __call_arg_0_190);
+            ignore (let __call_arg_0_222 = lock in releaseLock __call_arg_0_222);
             HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
           )
-        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_196 "haxe.Exception" then Obj.obj __exn_v_195 else Obj.magic (Haxe_ValueException.create __exn_v_195 (Obj.magic (HxRuntime.hx_null)) __exn_v_195) : Haxe_Exception.t) in (
+        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_228 "haxe.Exception" then Obj.obj __exn_v_227 else Obj.magic (Haxe_ValueException.create __exn_v_227 (Obj.magic (HxRuntime.hx_null)) __exn_v_227) : Haxe_Exception.t) in (
           ignore error;
           (
-            ignore (let __call_arg_0_191 = lock in releaseLock __call_arg_0_191);
-            HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_192 = "project macro plugin: " in let __string_part_193 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_192 ^ __string_part_193)) ["Dynamic"]
+            ignore (let __call_arg_0_223 = lock in releaseLock __call_arg_0_223);
+            HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_224 = "project macro plugin: " in let __string_part_225 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_224 ^ __string_part_225)) ["Dynamic"]
           )
-        ) else HxRuntime.hx_throw_typed __exn_v_195 __exn_tags_196
-        | __exn_200 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_200) : string) in (
+        ) else HxRuntime.hx_throw_typed __exn_v_227 __exn_tags_228
+        | __exn_232 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_232) : string) in (
           ignore error;
           (
-            ignore (let __call_arg_0_190 = lock in releaseLock __call_arg_0_190);
+            ignore (let __call_arg_0_222 = lock in releaseLock __call_arg_0_222);
             HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
           )
-        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_200) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_200) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_200)) : Haxe_Exception.t) in (
+        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_232) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_232) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_232)) : Haxe_Exception.t) in (
           ignore error;
           (
-            ignore (let __call_arg_0_191 = lock in releaseLock __call_arg_0_191);
-            HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_192 = "project macro plugin: " in let __string_part_193 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_192 ^ __string_part_193)) ["Dynamic"]
+            ignore (let __call_arg_0_223 = lock in releaseLock __call_arg_0_223);
+            HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_224 = "project macro plugin: " in let __string_part_225 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_224 ^ __string_part_225)) ["Dynamic"]
           )
-        ) else Stdlib.raise (__exn_200));
-      ignore (let __call_arg_0_209 = lock in releaseLock __call_arg_0_209);
-      let __anon_210 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_210 "activation" (Hxhxmacrohost_NativeMacroModuleReceipt.validate (receiptPath : string) expectation (Obj.obj (HxAnon.get request "artifactKind") : string)));
-        ignore (HxAnon.set __anon_210 "outcome" (HxEnum.box_if_needed "hxhx.macro.ProjectMacroPluginOutcome" (Obj.repr (let __enum_arg_211 = (!reason : string) in Built (Stdlib.Sys.opaque_identity __enum_arg_211)))));
-        ignore (HxAnon.set __anon_210 "receiptPath" (Obj.repr receiptPath));
-        ignore (HxAnon.set __anon_210 "cacheKey" (Obj.repr key));
-        __anon_210
+        ) else Stdlib.raise (__exn_232));
+      ignore (let __call_arg_0_241 = lock in releaseLock __call_arg_0_241);
+      let __anon_242 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_242 "activation" (Hxhxmacrohost_NativeMacroModuleReceipt.validate (receiptPath : string) expectation (Obj.obj (HxAnon.get request "artifactKind") : string)));
+        ignore (HxAnon.set __anon_242 "outcome" (HxEnum.box_if_needed "hxhx.macro.ProjectMacroPluginOutcome" (Obj.repr (let __enum_arg_243 = (!reason : string) in Built (Stdlib.Sys.opaque_identity __enum_arg_243)))));
+        ignore (HxAnon.set __anon_242 "receiptPath" (Obj.repr receiptPath));
+        ignore (HxAnon.set __anon_242 "cacheKey" (Obj.repr key));
+        __anon_242
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_212 -> (Obj.obj __ret_212 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_244 -> (Obj.obj __ret_244 : Obj.t) : Obj.t)

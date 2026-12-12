@@ -214,6 +214,10 @@ and appendType = fun out hx_type -> ignore ((
         )) done
       )
     ))
+    | HxTypeSyntax.ConstExprType _p0 -> ignore (let _g2 = (_p0 : string) in let rawLiteral = (_g2 : string) in (
+      ignore (text (Obj.magic out) ("const-expr" : string));
+      text (Obj.magic out) (rawLiteral : string)
+    ))
 ))
 
 let appendDeclaration = fun out declaration -> ignore ((

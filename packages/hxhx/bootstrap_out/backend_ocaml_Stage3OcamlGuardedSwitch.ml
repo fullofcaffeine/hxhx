@@ -154,7 +154,7 @@ let render = fun input -> (
                 )
               ));
               let value = ref (!tempString2 : string) in (
-                ignore (if let __typed_function_90 = (Obj.obj (HxAnon.get input "mutable") : _ -> _) in let __typed_argument_91 = (name : string) in (let __callable_raw_92 = Obj.repr __typed_function_90 in if Obj.is_block __callable_raw_92 && (Obj.tag __callable_raw_92 = Obj.closure_tag || Obj.tag __callable_raw_92 = Obj.infix_tag) then __typed_function_90 else invalid_arg "Cannot call null") __typed_argument_91 then ignore (let __assign_93 = (("ref (" ^ HxString.toStdString (!value)) ^ ")" : string) in (
+                ignore (if let __typed_function_90 = (Obj.obj (HxAnon.get input "mutable") : _ -> _) in let __typed_argument_91 = (name : string) in (let __callable_raw_92 = Obj.repr __typed_function_90 in if Obj.is_block __callable_raw_92 && (Obj.tag __callable_raw_92 = Obj.closure_tag || Obj.tag __callable_raw_92 = Obj.infix_tag) then __typed_function_90 else invalid_arg "Cannot call null") __typed_argument_91 then ignore (let __assign_93 = (("Stdlib.ref (" ^ HxString.toStdString (!value)) ^ ")" : string) in (
                   value := __assign_93;
                   __assign_93
                 )) else ());

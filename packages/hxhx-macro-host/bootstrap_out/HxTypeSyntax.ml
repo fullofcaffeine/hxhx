@@ -7,6 +7,7 @@ and hxtypesyntaxkind =
 | GroupedType of t
 | IntersectionType of t HxArray.t
 | AnonymousType of Obj.t HxArray.t * t HxArray.t
+| ConstExprType of string
 
 type hxtypesyntaxfieldkind =
 | Variable of t * bool * string * string
@@ -127,6 +128,10 @@ let copyKind = fun kind2 -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) 
         tempResult := __assign_73;
         __assign_73
       )
+    )
+    | ConstExprType _p0 -> let _g = (_p0 : string) in let rawLiteral = (_g : string) in let __assign_77 = Obj.magic (let __enum_arg_78 = (rawLiteral : string) in ConstExprType (Stdlib.Sys.opaque_identity __enum_arg_78)) in (
+      tempResult := __assign_77;
+      __assign_77
     ));
   !tempResult
 )
@@ -158,7 +163,8 @@ let rec ungroup = fun syntax -> let tempResult = ref (Obj.magic (HxRuntime.hx_nu
     | ArrowType (_, _) -> 2
     | GroupedType _ -> 3
     | IntersectionType _ -> 4
-    | AnonymousType (_, _) -> 5) = 3 then let _g2 = Obj.magic (match _g with
+    | AnonymousType (_, _) -> 5
+    | ConstExprType _ -> 6) = 3 then let _g2 = Obj.magic (match _g with
     | GroupedType __enum_param_17 -> __enum_param_17
     | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g2 in let __assign_18 = Obj.magic (ungroup (Obj.magic inner)) in (
     tempResult := __assign_18;
@@ -182,7 +188,8 @@ let constraintMembers = fun constraints -> let members = Obj.magic (HxArray.crea
       | ArrowType (_, _) -> 2
       | GroupedType _ -> 3
       | IntersectionType _ -> 4
-      | AnonymousType (_, _) -> 5) = 4 then ignore (let _g3 = Obj.magic (match _g2 with
+      | AnonymousType (_, _) -> 5
+      | ConstExprType _ -> 6) = 4 then ignore (let _g3 = Obj.magic (match _g2 with
       | IntersectionType __enum_param_8 -> __enum_param_8
       | _ -> failwith "Unexpected enum parameter") in let parts = Obj.magic _g3 in let _g4 = ref 0 in while !_g4 < HxArray.length parts do ignore (let part = Obj.magic (let __array_read_receiver_9 = parts in let __array_read_index_10 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10) in (
       ignore (let __old_11 = !_g4 in let __new_12 = HxInt.add __old_11 1 in (

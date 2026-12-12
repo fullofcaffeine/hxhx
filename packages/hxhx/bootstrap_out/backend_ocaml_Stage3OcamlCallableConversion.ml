@@ -4,11 +4,76 @@
 
 let __reflaxe_ocaml__ = ()
 
+let revealShallow = fun hx_type -> (try let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in (
+  ignore (if not (TyType.isNullable (Obj.magic revealed) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr revealed)) else ());
+  TyType.nullable (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic revealed))) (Obj.magic (HxRuntime.hx_null))
+) with
+  | HxRuntime.Hx_return __ret_64 -> (Obj.obj __ret_64 : TyType.t) : TyType.t)
+
+let validateReturn = fun actual expected -> ignore (try ignore ((
+  ignore (if TyType.hasUnknownComponent (Obj.magic actual) () || TyType.hasUnknownComponent (Obj.magic expected) () then HxType.hx_throw_typed_rtti (Obj.repr "OCaml lambda return conversion requires complete types") ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_47 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_48 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_47 __string_eq_right_48) || TyType.isVoid (Obj.magic (TyAliasExpansion.reveal (Obj.magic expected))) () || Backend_ocaml_Stage3OcamlNumericWidening.needsPromotion (Obj.magic actual) (Obj.magic expected) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  let revealedActual = Obj.magic (revealShallow (Obj.magic actual)) in let revealedExpected = Obj.magic (revealShallow (Obj.magic expected)) in (
+    ignore (if let __enum_eq_left_49 = TyAssignmentCompatibility.classify (Obj.magic revealedExpected) (Obj.magic revealedActual) (Obj.magic (TyAssignmentCompatibility.Unchecked)) in let __enum_eq_right_50 = TyCallArgumentCompatibility.Compatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_49) != HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_50) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml lambda body does not satisfy its return contract") ["Dynamic"] else ());
+    ignore (if Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic actual) != Obj.magic (HxRuntime.hx_null) || Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic expected) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+    ignore (if Backend_ocaml_Stage3OcamlValueConversion.isStringCarrier (Obj.magic revealedExpected) && (Backend_ocaml_Stage3OcamlValueConversion.isStringCarrier (Obj.magic revealedActual) || TyType.isNullLiteral (Obj.magic revealedActual) ()) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+    let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+      ignore (if TyType.isDynamic (Obj.magic revealedActual) () then let __assign_51 = Obj.magic revealedExpected in (
+        tempTyType := __assign_51;
+        __assign_51
+      ) else let __assign_52 = Obj.magic revealedActual in (
+        tempTyType := __assign_52;
+        __assign_52
+      ));
+      let scalar = Obj.magic (!tempTyType) in (
+        ignore (if (TyType.isDynamic (Obj.magic revealedActual) () || TyType.isDynamic (Obj.magic revealedExpected) ()) && TyType.isAnonymous (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic scalar))) () then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+        if not (TyType.isDynamic (Obj.magic revealedActual) () || TyType.isDynamic (Obj.magic revealedExpected) ()) || not (let __array_receiver_53 = Obj.magic (let __represented_array_54 = HxArray.create () in let __represented_array_element_0_55 = "primitive:Bool" in (
+          ignore (HxArray.push __represented_array_54 __represented_array_element_0_55);
+          let __represented_array_element_1_56 = "primitive:Int" in (
+            ignore (HxArray.push __represented_array_54 __represented_array_element_1_56);
+            let __represented_array_element_2_57 = "primitive:String" in (
+              ignore (HxArray.push __represented_array_54 __represented_array_element_2_57);
+              __represented_array_54
+            )
+          )
+        )) in let __array_arg_0_58 = (TyType.getSemanticKey (Obj.magic scalar) () : string) in HxArray.contains __array_receiver_53 __array_arg_0_58) && not (Backend_ocaml_Stage3OcamlValueConversion.isNullableString (Obj.magic scalar)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_59 = "unsupported OCaml block return representation conversion: " in let __string_part_60 = HxString.toStdString (TyType.getDisplay (Obj.magic actual) ()) in let __string_part_61 = " to " in let __string_part_62 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in ((__string_part_59 ^ __string_part_60) ^ __string_part_61) ^ __string_part_62)) ["Dynamic"] else ()
+      )
+    )
+  )
+)) with
+  | HxRuntime.Hx_return_void -> ())
+
+let returnValue = fun actual expected value names -> (try (
+  ignore (if (let __string_eq_left_44 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_45 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_44 __string_eq_right_45) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
+  ignore (if TyType.isVoid (Obj.magic (TyAliasExpansion.reveal (Obj.magic expected))) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("ignore (" ^ HxString.toStdString value) ^ ")"))) else ());
+  ignore (validateReturn (Obj.magic actual) (Obj.magic expected));
+  ignore (if Backend_ocaml_Stage3OcamlNumericWidening.needsPromotion (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_ocaml_Stage3OcamlNumericWidening.promote (value : string)))) else ());
+  Backend_ocaml_Stage3OcamlValueConversion.convert (Obj.magic actual) (Obj.magic expected) (value : string) (Obj.magic names)
+) with
+  | HxRuntime.Hx_return __ret_46 -> (Obj.obj __ret_46 : string) : string)
+
+let lambdaResult = fun facts value names -> (try (
+  ignore (if facts == Obj.magic (HxRuntime.hx_null) || TyType.isNoNormalCompletion (Obj.magic ((Obj.magic facts : TypedBackendLambdaOccurrence.t).bodyType)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
+  let expected = Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic facts : TypedBackendLambdaOccurrence.t).callableType)) ()) in returnValue (Obj.magic ((Obj.magic facts : TypedBackendLambdaOccurrence.t).bodyType)) (Obj.magic expected) (value : string) (Obj.magic names)
+) with
+  | HxRuntime.Hx_return __ret_43 -> (Obj.obj __ret_43 : string) : string)
+
+let revealSignature = fun fn -> let _g = Obj.magic (let __arr_65 = HxArray.create () in __arr_65) in let _g1 = ref 0 in let _g2 = Obj.magic (TyType.getFunctionParameters (Obj.magic fn) ()) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let parameter = let __array_read_receiver_66 = _g2 in let __array_read_index_67 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67 in (
+    ignore (let __old_68 = !_g1 in let __new_69 = HxInt.add __old_68 1 in (
+      ignore (_g1 := __new_69);
+      __new_69
+    ));
+    let __array_receiver_70 = Obj.magic _g in let __array_arg_0_71 = Obj.magic (revealShallow (Obj.magic (Obj.obj (HxAnon.get parameter "type")))) in HxArray.push __array_receiver_70 __array_arg_0_71
+  )) done);
+  TyType.withFunctionTypes (Obj.magic fn) (Obj.magic _g) (Obj.magic (revealShallow (Obj.magic (TyType.getFunctionReturn (Obj.magic fn) ()))))
+)
+
 let adaptTypes = fun actualType expectedType value names -> (try (
   ignore (if actualType == Obj.magic (HxRuntime.hx_null) || expectedType == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let actual = Obj.magic (TyAliasExpansion.reveal (Obj.magic actualType)) in let expected = Obj.magic (TyAliasExpansion.reveal (Obj.magic expectedType)) in (
     ignore (if not (TyType.isFunction (Obj.magic actual) ()) || not (TyType.isFunction (Obj.magic expected) ()) || (let __string_eq_left_2 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_3 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_2 __string_eq_right_3) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    ignore (if TyType.hasUnknownComponent (Obj.magic actual) () || TyType.hasUnknownComponent (Obj.magic expected) () || (let __enum_eq_left_4 = TyAssignmentCompatibility.classify (Obj.magic expected) (Obj.magic actual) (Obj.magic (TyAssignmentCompatibility.Unchecked)) in let __enum_eq_right_5 = TyCallArgumentCompatibility.Compatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_4) != HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_5)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml callable conversion requires complete compatible signatures") ["Dynamic"] else ());
+    ignore (if TyType.hasUnknownComponent (Obj.magic actual) () || TyType.hasUnknownComponent (Obj.magic expected) () || (let __enum_eq_left_4 = TyAssignmentCompatibility.classify (Obj.magic (revealSignature (Obj.magic expected))) (Obj.magic (revealSignature (Obj.magic actual))) (Obj.magic (TyAssignmentCompatibility.Unchecked)) in let __enum_eq_right_5 = TyCallArgumentCompatibility.Compatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_4) != HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_5)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml callable conversion requires complete compatible signatures") ["Dynamic"] else ());
     let source = Obj.magic (TyType.getFunctionParameters (Obj.magic actual) ()) in let target = Obj.magic (TyType.getFunctionParameters (Obj.magic expected) ()) in (
       ignore (if HxArray.length source <> HxArray.length target || names == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml callable conversion requires exact arity and local ownership") ["Dynamic"] else ());
       let _g = ref 0 in let _g1 = HxArray.length source in (
@@ -35,7 +100,7 @@ let adaptTypes = fun actualType expectedType value names -> (try (
                 __assign_33
               ));
               let called = HxString.toStdString closure ^ HxString.toStdString (!tempString) in let tempString1 = ref (HxString.hx_null_string : string) in (
-                ignore (if TyType.isVoid (Obj.magic (TyType.getFunctionReturn (Obj.magic expected) ())) () then let __assign_38 = (("ignore (" ^ HxString.toStdString called) ^ ")" : string) in (
+                ignore (if TyType.isVoid (Obj.magic (TyAliasExpansion.reveal (Obj.magic (TyType.getFunctionReturn (Obj.magic expected) ())))) () then let __assign_38 = (("ignore (" ^ HxString.toStdString called) ^ ")" : string) in (
                   tempString1 := __assign_38;
                   __assign_38
                 ) else let __assign_39 = (Backend_ocaml_Stage3OcamlValueConversion.convert (Obj.magic (TyType.getFunctionReturn (Obj.magic actual) ())) (Obj.magic (TyType.getFunctionReturn (Obj.magic expected) ())) (called : string) (Obj.magic names) : string) in (
@@ -67,45 +132,3 @@ let adapt = fun argument value names -> (try (
   adaptTypes (Obj.magic ((Obj.magic argument : TypedBackendCallArgument.t).hx_type)) (Obj.magic ((Obj.magic argument : TypedBackendCallArgument.t).expectedType)) (value : string) (Obj.magic names)
 ) with
   | HxRuntime.Hx_return __ret_1 -> (Obj.obj __ret_1 : string) : string)
-
-let validateReturn = fun actual expected -> ignore (try ignore ((
-  ignore (if TyType.hasUnknownComponent (Obj.magic actual) () || TyType.hasUnknownComponent (Obj.magic expected) () then HxType.hx_throw_typed_rtti (Obj.repr "OCaml lambda return conversion requires complete types") ["Dynamic"] else ());
-  ignore (if (let __string_eq_left_47 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_48 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_47 __string_eq_right_48) || TyType.isVoid (Obj.magic expected) () || Backend_ocaml_Stage3OcamlNumericWidening.needsPromotion (Obj.magic actual) (Obj.magic expected) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  ignore (if let __enum_eq_left_49 = TyAssignmentCompatibility.classify (Obj.magic expected) (Obj.magic actual) (Obj.magic (TyAssignmentCompatibility.Unchecked)) in let __enum_eq_right_50 = TyCallArgumentCompatibility.Compatible in HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_left_49) != HxEnum.unbox_or_obj "TyCallArgumentCompatibility" (Obj.repr __enum_eq_right_50) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml lambda body does not satisfy its return contract") ["Dynamic"] else ());
-  ignore (if Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic actual) != Obj.magic (HxRuntime.hx_null) || Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic expected) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyType.isDynamic (Obj.magic actual) () then let __assign_51 = Obj.magic expected in (
-      tempTyType := __assign_51;
-      __assign_51
-    ) else let __assign_52 = Obj.magic actual in (
-      tempTyType := __assign_52;
-      __assign_52
-    ));
-    let scalar = Obj.magic (!tempTyType) in if not (TyType.isDynamic (Obj.magic actual) () || TyType.isDynamic (Obj.magic expected) ()) || not (let __array_receiver_53 = Obj.magic (let __represented_array_54 = HxArray.create () in let __represented_array_element_0_55 = "primitive:Bool" in (
-      ignore (HxArray.push __represented_array_54 __represented_array_element_0_55);
-      let __represented_array_element_1_56 = "primitive:Int" in (
-        ignore (HxArray.push __represented_array_54 __represented_array_element_1_56);
-        let __represented_array_element_2_57 = "primitive:String" in (
-          ignore (HxArray.push __represented_array_54 __represented_array_element_2_57);
-          __represented_array_54
-        )
-      )
-    )) in let __array_arg_0_58 = (TyType.getSemanticKey (Obj.magic scalar) () : string) in HxArray.contains __array_receiver_53 __array_arg_0_58) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_59 = "unsupported OCaml block return representation conversion: " in let __string_part_60 = HxString.toStdString (TyType.getDisplay (Obj.magic actual) ()) in let __string_part_61 = " to " in let __string_part_62 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in ((__string_part_59 ^ __string_part_60) ^ __string_part_61) ^ __string_part_62)) ["Dynamic"] else ()
-  )
-)) with
-  | HxRuntime.Hx_return_void -> ())
-
-let returnValue = fun actual expected value names -> (try (
-  ignore (if (let __string_eq_left_44 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_45 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_44 __string_eq_right_45) || TyAliasEquivalence.equivalentTypes (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
-  ignore (if TyType.isVoid (Obj.magic expected) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("ignore (" ^ HxString.toStdString value) ^ ")"))) else ());
-  ignore (validateReturn (Obj.magic actual) (Obj.magic expected));
-  ignore (if Backend_ocaml_Stage3OcamlNumericWidening.needsPromotion (Obj.magic actual) (Obj.magic expected) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_ocaml_Stage3OcamlNumericWidening.promote (value : string)))) else ());
-  Backend_ocaml_Stage3OcamlValueConversion.convert (Obj.magic actual) (Obj.magic expected) (value : string) (Obj.magic names)
-) with
-  | HxRuntime.Hx_return __ret_46 -> (Obj.obj __ret_46 : string) : string)
-
-let lambdaResult = fun facts value names -> (try (
-  ignore (if facts == Obj.magic (HxRuntime.hx_null) || TyType.isNoNormalCompletion (Obj.magic ((Obj.magic facts : TypedBackendLambdaOccurrence.t).bodyType)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
-  let expected = Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic facts : TypedBackendLambdaOccurrence.t).callableType)) ()) in returnValue (Obj.magic ((Obj.magic facts : TypedBackendLambdaOccurrence.t).bodyType)) (Obj.magic expected) (value : string) (Obj.magic names)
-) with
-  | HxRuntime.Hx_return __ret_43 -> (Obj.obj __ret_43 : string) : string)
