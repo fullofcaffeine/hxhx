@@ -105,7 +105,21 @@ class M14BundledSourceProviderTest {
 			"haxe.Exception",
 			"haxe.ValueException",
 			"haxe.CallStack",
-			"haxe.NativeStackTrace"
+			"haxe.NativeStackTrace",
+			"sys.thread.Condition",
+			"sys.thread.Deque",
+			"sys.thread.ElasticThreadPool",
+			"sys.thread.EventLoop",
+			"sys.thread.FixedThreadPool",
+			"sys.thread.IThreadPool",
+			"sys.thread.Lock",
+			"sys.thread.Mutex",
+			"sys.thread.NativeHxThread",
+			"sys.thread.NoEventLoopException",
+			"sys.thread.Semaphore",
+			"sys.thread.Thread",
+			"sys.thread.ThreadPoolException",
+			"sys.thread.Tls"
 		]) {
 			final path = provider.resolveModuleFile(paths, name);
 			require(path != null && CompilerBundledSources.owns(path) && !sys.FileSystem.exists(path), "OCaml provider must be embedded: " + name);

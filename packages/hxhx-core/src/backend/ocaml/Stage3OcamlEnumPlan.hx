@@ -3,6 +3,7 @@ package backend.ocaml;
 /** Closed storage choices for native enum payloads; enum values retain their runtime box. */
 enum Stage3OcamlEnumPayload {
 	NativeInt;
+	NativeFloat;
 	NativeBool;
 	NativeString;
 
@@ -142,8 +143,8 @@ class Stage3OcamlEnumPlan {
 			final value = requiredPayload(concrete, declaration);
 			return optional || revealed.isNullWrapped() ? NullableValue(value) : value;
 		}
-		final value = requiredPayload(type.unwrapNull(), declaration);
-		return optional || type.isNullWrapped() ? NullableValue(value) : value;
+		final value = requiredPayload(concrete, declaration);
+		return optional || revealed.isNullWrapped() ? NullableValue(value) : value;
 	}
 
 	static function requiredPayload(type:TyType, declaration:String):Stage3OcamlEnumPayload {
@@ -160,29 +161,31 @@ class Stage3OcamlEnumPlan {
 			return AnonymousRecord(record.getSemanticKey());
 		if (TyFunctionConstraint.isFunctionConstraint(record))
 			return Unrepresentable(unrepresentableMessage(declaration, type));
-		if (type.isDynamic())
+		if (record.isDynamic())
 			return DynamicValue;
-		if (type.getSemanticKey() == TyType.fromHintText("Int").getSemanticKey())
+		if (record.getSemanticKey() == TyType.fromHintText("Int").getSemanticKey())
 			return NativeInt;
-		if (type.getSemanticKey() == TyType.fromHintText("Bool").getSemanticKey())
+		if (record.getSemanticKey() == TyType.fromHintText("Float").getSemanticKey())
+			return NativeFloat;
+		if (record.getSemanticKey() == TyType.fromHintText("Bool").getSemanticKey())
 			return NativeBool;
-		if (type.getSemanticKey() == TyType.fromHintText("String").getSemanticKey())
+		if (record.getSemanticKey() == TyType.fromHintText("String").getSemanticKey())
 			return NativeString;
-		final nominal = type.getNominalIdentity();
+		final nominal = record.getNominalIdentity();
 		// These core generic declarations describe already-boxed runtime type values.
 		// Their instance parameter does not change the descriptor's storage.
 		if (nominal != null
 			&& (nominal.getCanonicalName() == "Class" || nominal.getCanonicalName() == "Enum")
-			&& type.getTypeArguments().length == 1
-			&& !type.hasUnknownComponent())
+			&& record.getTypeArguments().length == 1
+			&& !record.hasUnknownComponent())
 			return RuntimeTypeValue;
 		// `haxe.macro.Expr.Position` is an opaque `@:coreType` abstract whose plugin runtime
 		// value is an `HxAnon` `{file, min, max}` record (`Obj.t`).
-		if (nominal != null && nominal.getCanonicalName() == "haxe.macro.Expr.Position" && type.getTypeArguments().length == 0)
+		if (nominal != null && nominal.getCanonicalName() == "haxe.macro.Expr.Position" && record.getTypeArguments().length == 0)
 			return DynamicValue;
 		// Enum values use HxEnum's existing boxed boundary.
 		// The request catalog must prove this exact nominal owner is an enum.
-		if (nominal != null && type.getTypeArguments().length == 0)
+		if (nominal != null && record.getTypeArguments().length == 0)
 			return EnumBox(nominal.getCanonicalName());
 		throw unrepresentableMessage(declaration, type);
 	}

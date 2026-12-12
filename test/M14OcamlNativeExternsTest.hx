@@ -110,11 +110,23 @@ class M14OcamlNativeExternsTest {
 			{source: programSource("HxString", "length; bad"), diagnostic: "literal value name"},
 			{source: programSource("HxString", "match"), diagnostic: "literal value name"},
 			{
-				source: '@:native("HxString") extern class Host { public static function count(value:Dynamic):Int; } class Main { static function main():Void { Host.count("abc"); } }',
+				source: 'class Box { public function new() {} } @:native("HxString") extern class Host { public static function count(value:Box):Int; } class Main { static function main():Void { Host.count(new Box()); } }',
+				diagnostic: "fixed native argument"
+			},
+			{
+				source: '@:native("HxThread") extern class Host { public static function thread_create(cb:(?x:Int)->Void):Int; } class Main { static function main():Void { Host.thread_create(function(?x:Int) {}); } }',
 				diagnostic: "fixed native argument"
 			},
 			{
 				source: '@:native("HxString") extern class Host { public static function count(?value:String):Int; } class Main { static function main():Void { Host.count("abc"); } }',
+				diagnostic: "fixed native argument"
+			},
+			{
+				source: '@:native("HxString") extern class Host { public static function count(?value:Dynamic):Int; } class Main { static function main():Void { Host.count("abc"); } }',
+				diagnostic: "fixed native argument"
+			},
+			{
+				source: '@:native("HxString") extern class Host { public static function count(value:Null<Dynamic>):Int; } class Main { static function main():Void { Host.count("abc"); } }',
 				diagnostic: "fixed native argument"
 			},
 			{
@@ -124,6 +136,14 @@ class M14OcamlNativeExternsTest {
 			{
 				source: '@:native("Stdlib.Fun") extern class Host { @:native("id") public static function value(?value:Float):Float; } class Main { static function main():Void { Host.value(1.25); } }',
 				diagnostic: "fixed native argument"
+			},
+			{
+				source: '@:native("HxThread") extern class Host { public static function thread_read_message(block:Bool):Dynamic; } class Main { static function main():Void { var flag:Null<Bool> = true; Host.thread_read_message(flag); } }',
+				diagnostic: "exact native argument carrier"
+			},
+			{
+				source: '@:native("HxThread") extern class Host { public static function thread_create(job:()->Void):Int; } class Main { static function main():Void { var job:Null<()->Void> = null; Host.thread_create(job); } }',
+				diagnostic: "exact native argument carrier"
 			}
 		]) {
 			reject(() -> new backend.ocaml.OcamlTargetCore().emit(MacroStage.expandProgram([typed(entry.source)], []),
@@ -135,10 +155,133 @@ class M14OcamlNativeExternsTest {
 		Sys.println("OCAML_NATIVE_EXTERN_ADMISSION:PASS");
 	}
 
+	/** Verify Dynamic, fixed function callback, and Null<Float>->Float extern ABIs at compile and native runtime. */
+	static function extendedAbiRuntime():Void {
+		final source = [
+			'@:native("HxDynamic")',
+			'extern class HostDyn {',
+			'\tpublic static function toStdString(value:Dynamic):String;',
+			'}',
+			'@:native("HxThread")',
+			'extern class HostThread {',
+			'\tpublic static function lock_create():Int;',
+			'\tpublic static function lock_wait(handle:Int):Bool;',
+			'\tpublic static function lock_wait_timeout(handle:Int, timeout:Float):Bool;',
+			'\tpublic static function lock_release(handle:Int):Void;',
+			'\tpublic static function deque_create():Int;',
+			'\tpublic static function deque_add(handle:Int, value:Dynamic):Void;',
+			'\tpublic static function deque_pop(handle:Int, block:Bool):Dynamic;',
+			'\tpublic static function thread_create(job:() -> Void):Int;',
+			'}',
+			'class Box {',
+			'\tfinal id:Int;',
+			'\tpublic function new(id:Int) { this.id = id; }',
+			'\tpublic function toString():String return "Box(" + id + ")";',
+			'}',
+			'class Holder<T> {',
+			'\tfinal handle:Int;',
+			'\tpublic function new() { handle = HostThread.deque_create(); }',
+			'\tpublic function put(v:T):Void { HostThread.deque_add(handle, v); }',
+			'\tpublic function take():Null<T> { return cast HostThread.deque_pop(handle, false); }',
+			'}',
+			'class Main {',
+			'\tstatic function main():Void {',
+			'\t\tSys.println(HostDyn.toStdString(true));',
+			'\t\tSys.println(HostDyn.toStdString(false));',
+			'\t\tSys.println(HostDyn.toStdString(null));',
+			'\t\tSys.println(HostDyn.toStdString(42));',
+			'\t\tSys.println(HostDyn.toStdString(1.5));',
+			'\t\tSys.println(HostDyn.toStdString("hi"));',
+			'\t\tSys.println(HostDyn.toStdString(new Box(7)));',
+			'\t\tvar nb:Null<Bool> = null;',
+			'\t\tSys.println(HostDyn.toStdString(nb));',
+			'\t\tnb = true;',
+			'\t\tSys.println(HostDyn.toStdString(nb));',
+			'\t\tnb = false;',
+			'\t\tSys.println(HostDyn.toStdString(nb));',
+			'\t\tfinal holder = new Holder<String>();',
+			'\t\tholder.put("generic-ok");',
+			'\t\tSys.println(holder.take());',
+			'\t\tSys.println(holder.take() == null);',
+			'\t\tfinal lock = HostThread.lock_create();',
+			'\t\tvar maybeTimeout:Null<Float> = 0.01;',
+			'\t\tSys.println(HostThread.lock_wait_timeout(lock, maybeTimeout));',
+			'\t\tSys.println(HostThread.lock_wait_timeout(lock, 0));',
+			'\t\tvar dynTimeout:Dynamic = 0.01;',
+			'\t\tSys.println(HostThread.lock_wait_timeout(lock, dynTimeout));',
+			'\t\tvar emptyTimeout:Null<Float> = null;',
+			'\t\ttry { HostThread.lock_wait_timeout(lock, emptyTimeout); Sys.println("missed"); } catch (e:String) { Sys.println(e); }',
+			'\t\ttry { HostThread.lock_wait_timeout(lock, null); Sys.println("missed2"); } catch (e:String) { Sys.println(e); }',
+			'\t\tfinal done = HostThread.lock_create();',
+			'\t\tfinal tid = HostThread.thread_create(() -> { HostThread.lock_release(done); });',
+			'\t\tSys.println(tid > 0);',
+			'\t\tSys.println(HostThread.lock_wait(done));',
+			'\t\tfinal done2 = HostThread.lock_create();',
+			'\t\tfinal returnsInt:() -> Int = () -> { HostThread.lock_release(done2); return 99; };',
+			'\t\tfinal tid2 = HostThread.thread_create(returnsInt);',
+			'\t\tSys.println(tid2 > 0);',
+			'\t\tSys.println(HostThread.lock_wait(done2));',
+			'\t}',
+			'}'
+		].join("\n") + "\n";
+
+		final module = typed(source);
+		final plan = new Stage3OcamlExternBindings([module]);
+		final threadClass = module.getTypedClasses().filter(owner -> owner.getSemanticInfo().getShortName() == "HostThread")[0];
+		var checkedCreate = false;
+		var checkedAdd = false;
+		var checkedPop = false;
+		for (decl in threadClass.getSemanticInfo().getDeclarations()) {
+			final name = decl.getSignature().getName();
+			if (name == "thread_create") {
+				require(plan.reference(decl) == "(HxThread.thread_create : (unit -> unit) -> int)", "unexpected thread_create ABI: " + plan.reference(decl));
+				checkedCreate = true;
+			} else if (name == "deque_add") {
+				require(plan.reference(decl) == "(HxThread.deque_add : int -> Obj.t -> unit)", "unexpected deque_add ABI: " + plan.reference(decl));
+				checkedAdd = true;
+			} else if (name == "deque_pop") {
+				require(plan.reference(decl) == "(HxThread.deque_pop : int -> bool -> Obj.t)", "unexpected deque_pop ABI: " + plan.reference(decl));
+				checkedPop = true;
+			}
+		}
+		require(checkedCreate && checkedAdd && checkedPop, "extended ABI test missed expected HostThread declarations");
+
+		final output = ".tmp/ocaml_native_extern_extended_abi";
+		final result = new backend.ocaml.OcamlTargetCore().emit(MacroStage.expandProgram([module], []),
+			new backend.BackendContext(output, null, "Main", true, HxDefineMap.fromRawDefines(["ocaml_profile=portable"])));
+		require(result.builtExecutable, "extended native ABI fixture was not built");
+		final expected = [
+			"true",
+			"false",
+			"null",
+			"42",
+			"1.5",
+			"hi",
+			"Box(7)",
+			"null",
+			"true",
+			"false",
+			"generic-ok",
+			"true",
+			"false",
+			"false",
+			"false",
+			"Null Access",
+			"Null Access",
+			"true",
+			"true",
+			"true",
+			"true"
+		].join("\n") + "\n";
+		M14Stage3RuntimeFixture.observe({command: result.entryPath, arguments: [], expected: expected});
+		Sys.println("OCAML_NATIVE_EXTERN_EXTENDED_ABI:PASS");
+	}
+
 	static function main():Void {
 		localTyping();
 		ownership();
 		admission();
+		extendedAbiRuntime();
 		final root = "test/fixtures/ocaml_native_externs";
 		final expected = File.getContent(root + "/expected.stdout");
 		M14Stage3RuntimeFixture.observe({command: "node_modules/.bin/haxe", arguments: ["-cp", root, "--run", "Oracle"], expected: expected});

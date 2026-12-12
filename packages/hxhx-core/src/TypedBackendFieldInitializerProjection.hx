@@ -444,6 +444,12 @@ class TypedBackendFieldInitializerProjection {
 	public function getFunctionConstraintArguments():Array<TypedBackendCallArgument>
 		return callArguments.filter(argument -> TyFunctionConstraint.reaches(argument.expectedType, argument.type));
 
+	/** The unchecked casts of this executable that convert a function value directly to `Function`. */
+	public function getFunctionConstraintCasts():Array<TypedBackendCastOccurrence>
+		return casts.filter(castOccurrence -> castOccurrence.isUnchecked()
+			&& TyFunctionConstraint.isFunctionConstraint(castOccurrence.getTargetType())
+			&& TyFunctionConstraint.isFunctionValue(castOccurrence.getSourceType()));
+
 	/** Initializer equality cannot borrow facts from a method or another field. */
 	public function findEquality(expression:HxExpr):Null<TypedBackendEqualityOccurrence> {
 		for (entry in equalities)

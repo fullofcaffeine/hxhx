@@ -110,12 +110,18 @@ function ocamlArrowType(signature:TyType, runtimeEnumName:Null<TyType->Null<Stri
 
 /**
 	Renders the OCaml binding expression for a pattern-bound variable `captureValue` of Haxe type `type`.
-	Unboxes `Bool` payloads, casts function values to their OCaml arrow type, and uses `Obj.magic` for
-	other slots.
+	Unboxes `Bool` payloads, fixes `Null<Int>`/`Null<Float>` nullable-primitive bindings to `Obj.t`,
+	fixes `Float` bindings to `float`, casts function values to their OCaml arrow type, and uses
+	`Obj.magic` for remaining erased slots.
 **/
 function bindingExpression(type:TyType, captureValue:String, runtimeEnumName:Null<TyType->Null<String>>, renderType:Null<TyType->String>):String {
-	if (type.getSemanticKey() == "primitive:Bool")
+	final direct = TyAliasExpansion.reveal(type);
+	if (direct.getSemanticKey() == "primitive:Bool")
 		return "HxRuntime.unbox_bool_or_obj (Obj.repr (" + captureValue + "))";
+	if (Stage3OcamlNullablePrimitive.innerPrimitive(direct) != null)
+		return "(Obj.magic (" + captureValue + ") : Obj.t)";
+	if (direct.getSemanticKey() == "primitive:Float")
+		return "(Obj.magic (" + captureValue + ") : float)";
 	final revealed = TyAliasExpansion.revealNonNullable(type);
 	if (revealed.isFunction())
 		return "(Obj.magic (" + captureValue + ") : " + ocamlArrowType(revealed, runtimeEnumName, renderType) + ")";

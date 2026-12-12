@@ -73,6 +73,15 @@ class TypedFunctionConstraintFlows {
 					add("collection element");
 			case Binary if (node.getTexts()[0] != "??"):
 				// Other operators read their operands; they do not store them.
+			case Cast
+				if (children.length == 1
+					&& node.getTexts()[0] == ""
+					&& !node.isRepresentationPreservingCast()
+					&& TyFunctionConstraint.isFunctionConstraint(node.getType())
+					&& TyFunctionConstraint.isFunctionValue(children[0].getType())):
+				// An unchecked `cast fn` whose expected type is `haxe.Constraints.Function`
+				// (such as `Reflect.callMethod(null, cast callback, [])`) is adapted at the
+				// cast expression itself and verified through `getFunctionConstraintCasts()`.
 			case _:
 				// A `??`, conditional or switch can mix a `Function` operand with a plain function value.
 				var hasConstraint = false;
