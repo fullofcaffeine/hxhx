@@ -93,10 +93,11 @@ private function constantPattern(pattern:HxSwitchPattern, lookup:HxSwitchPattern
 		return switch selected.getKind() {
 			case Constant(field):
 				if (arguments.length != 0)
-					throw "enum-abstract constant cannot have payload patterns";
+					throw "constant pattern cannot have payload patterns";
 				switch field.getConstant().getKind() {
 					case NullValue: PNull;
 					case IntValue(value): PInt(value);
+					case FloatValue(text): PFloat(text);
 					case StringValue(value): PString(value);
 					case BoolValue(value): PBool(value);
 					case _: throw "OCaml constant pattern requires a resolved constant";

@@ -1080,27 +1080,37 @@ class TyperIndex {
 		final fields = new StringMap<TyFieldInfo>();
 		final enumMembers = new Array<TyEnumAbstractDomain.TyEnumAbstractMember>();
 		final properties = new StringMap<TyPropertyInfo>();
-		final enumConstants = hasMetadata(classMetadata,
-			"__hxhx_enum_abstract") ? new TyEnumAbstractConstants(identity,
-				semanticType(metadataValue(classMetadata, "__hxhx_abstract_underlying"), packagePath, moduleName, directives, parameterIds),
-				HxClassDecl.getFields(classDeclaration)) : null;
-		for (field in HxClassDecl.getFields(classDeclaration)) {
+		final classFields = HxClassDecl.getFields(classDeclaration);
+		final isEnumAbstract = hasMetadata(classMetadata, "__hxhx_enum_abstract");
+		final enumConstants = isEnumAbstract ? new TyEnumAbstractConstants(identity,
+			semanticType(metadataValue(classMetadata, "__hxhx_abstract_underlying"), packagePath, moduleName, directives, parameterIds), classFields) : null;
+		final declaredFieldTypes = new StringMap<TyType>();
+		for (field in classFields) {
 			// Enum values have the abstract's identity even when their initializer
 			// is a backing literal. This lets member/operator resolution select the
 			// abstract declaration before a target erases the value representation.
-			final isEnumValue = hasMetadata(classMetadata, "__hxhx_enum_abstract")
-				&& hasMetadata(HxFieldDecl.getMetadata(field), "__hxhx_enum_abstract_value");
+			final isEnumValue = isEnumAbstract && hasMetadata(HxFieldDecl.getMetadata(field), "__hxhx_enum_abstract_value");
 			final fieldType = isEnumValue ? TyType.nominal(identity,
 				[for (parameter in parameterIds) TyType.typeParameter(parameter)]) : semanticType(HxFieldDecl.getTypeHint(field), packagePath, moduleName,
 					directives, parameterIds, HxFieldDecl.getPos(field));
+			declaredFieldTypes.set(HxFieldDecl.getName(field), fieldType);
+		}
+		final inlineConstants = new TyInlineFieldConstants(identity, classFields, declaredFieldTypes);
+		for (field in classFields) {
+			final fieldMetadata = HxFieldDecl.getMetadata(field);
+			final isEnumValue = isEnumAbstract && hasMetadata(fieldMetadata, "__hxhx_enum_abstract_value");
+			final isInline = hasMetadata(fieldMetadata, "inline");
 			final fieldName = HxFieldDecl.getName(field);
+			final fieldType = declaredFieldTypes.get(fieldName);
+			final fieldConstant = isEnumValue ? enumConstants.resolve(fieldName) : (HxFieldDecl.getIsStatic(field)
+				&& isInline ? inlineConstants.resolve(fieldName) : null);
 			fields.set(fieldName,
 				new TyFieldInfo(identity, semanticModulePath, fieldName, fieldType, HxFieldDecl.getIsStatic(field),
 					HxFieldDecl.getVisibility(field) == HxVisibility.Public, HxFieldDecl.getIsFinal(field),
-					hasMetadata(HxFieldDecl.getMetadata(field), "inline"), HxFieldDecl.getInit(field) != null || StringTools.trim(HxFieldDecl.getInitText(field))
+					isInline, HxFieldDecl.getInit(field) != null || StringTools.trim(HxFieldDecl.getInitText(field))
 					.length > 0,
-					hasMetadata(HxFieldDecl.getMetadata(field), "noImportGlobal"), HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field),
-					isEnumValue ? enumConstants.resolve(fieldName) : null, hasMetadata(HxFieldDecl.getMetadata(field), "isVar")));
+					hasMetadata(fieldMetadata, "noImportGlobal"), HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field), fieldConstant,
+					hasMetadata(fieldMetadata, "isVar")));
 			fieldInitializerTypes.register(fields.get(fieldName), field);
 			if (isEnumValue)
 				enumMembers.push({field: fields.get(fieldName), position: HxFieldDecl.getPos(field)});

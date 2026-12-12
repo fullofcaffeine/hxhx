@@ -52,6 +52,8 @@ class TyFieldInfo {
 				|| this.type.getNominalIdentity() == null
 				|| this.type.getNominalIdentity().getCanonicalName() != ownerName))
 			throw "enum constant requires an inline read-only field of its owning abstract: " + canonicalKey;
+		if (!this.constant.isEnumValue() && this.constant.hasResolvedValue() && (!isStatic || !isInline))
+			throw "inline constant requires a static inline field: " + canonicalKey;
 	}
 
 	public function getOwner():TyNominalTypeId

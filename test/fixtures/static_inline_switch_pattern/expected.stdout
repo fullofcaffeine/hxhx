@@ -1,0 +1,10 @@
+setup,teardown,setupLower,localPub,localPriv,finalPub,finalPriv,imp1,impAlias,wildA,wildB,aliasStr,other:z
+42,-7,31,other:0
+1.5,-2.5,int42,float1,other
+T,F
+nullMatch,setupMatch,other
+lifecycle|guardedSetup|objHit|arr:tail|cap:setup|dynHit
+lifecycle|plainSetup|objHit|arr:tail|cap:setup|dynHit
+capMut:other|cap:other
+red,rgb:5,1,2
+true,true

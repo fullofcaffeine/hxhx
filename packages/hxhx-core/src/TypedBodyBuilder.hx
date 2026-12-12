@@ -1057,6 +1057,10 @@ class TypedBodyBuilder {
 					|| environment == null ? null : typeResolver.enumMatch(expression, diagnosticPosition, environment);
 				if (matchSwitch != null)
 					return buildExpr(matchSwitch, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
+				final bound = typeResolver == null
+					|| environment == null ? null : typeResolver.functionBind(expression, diagnosticPosition, environment);
+				if (bound != null)
+					return buildExpr(bound, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
 				if (typeResolver != null && TyTraceCall.isLanguageCall(expression))
 					return TypedExpr.traceCall(buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
 						position);

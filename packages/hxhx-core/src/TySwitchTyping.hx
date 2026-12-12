@@ -68,14 +68,22 @@ private function analyze(scrutinee:TyType, patterns:Array<HxSwitchPattern>, ctx:
 		return null;
 	final domain = info.getEnumDomain();
 
-	function resolveMember(name:String):Null<TyFieldInfo> {
+	function resolveMember(name:String, includeCurrentClass:Bool = false):Null<TyFieldInfo> {
 		final dot = name.lastIndexOf(".");
 		if (dot >= 0) {
 			final owner = ctx.resolveType(name.substr(0, dot));
 			return owner == null ? null : owner.fieldInfo(name.substr(dot + 1));
 		}
 		final own = info.fieldInfo(name);
-		return own != null ? own : ctx.importedStaticField(name);
+		if (own != null)
+			return own;
+		if (includeCurrentClass) {
+			final current = ctx.currentClass();
+			final currentField = current == null ? null : current.fieldInfo(name);
+			if (currentField != null && currentField.getIsStatic())
+				return currentField;
+		}
+		return ctx.importedStaticField(name);
 	}
 	// A constant covers the member with the same backing value, as upstream compares values:
 	// `case 1:` on `enum abstract EB(Int) from Int { var One = 1; }` covers One.
@@ -106,8 +114,33 @@ private function analyze(scrutinee:TyType, patterns:Array<HxSwitchPattern>, ctx:
 				final field = resolveMember(name);
 				field == null ? CatchAll : Member(field);
 			case PEnumValue(name):
-				final field = resolveMember(name);
-				field == null ? Unsupported("unresolved enum pattern " + name) : Member(field);
+				final field = resolveMember(name, true);
+				if (field == null) {
+					Unsupported("unresolved enum pattern " + name);
+				} else if (!field.getConstant().isEnumValue() && field.getConstant().hasResolvedValue()) {
+					switch (field.getConstant().getKind()) {
+						case NullValue: NullOnly;
+						case IntValue(value): constantMember(kind -> switch kind {
+								case IntValue(other): other == value;
+								case _: false;
+							});
+						case FloatValue(text): constantMember(kind -> switch kind {
+								case FloatValue(other): HxFloatPatternText.value(other) == HxFloatPatternText.value(text);
+								case _: false;
+							});
+						case StringValue(value): constantMember(kind -> switch kind {
+								case StringValue(other): other == value;
+								case _: false;
+							});
+						case BoolValue(value): constantMember(kind -> switch kind {
+								case BoolValue(other): other == value;
+								case _: false;
+							});
+						case Ordinary | Unresolved(_): Unsupported("unresolved enum pattern " + name);
+					}
+				} else {
+					Member(field);
+				}
 			case POr(items): Alternatives([for (item in items) resolve(item)]);
 			case PCapture(_, inner): resolve(inner);
 			case PGuard(inner, _) | PUnsupportedPattern(inner): Guarded(resolve(inner));

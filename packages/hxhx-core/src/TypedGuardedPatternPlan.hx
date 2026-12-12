@@ -306,11 +306,12 @@ class TypedGuardedPatternPlan {
 					case Constant(field):
 						if (pattern.match(PEnumExtract(_, _)))
 							throw "guarded constant pattern cannot extract a payload";
-						switch field.getConstant().project() {
-							case ENull: IsNull;
-							case EBool(value): IsBool(value);
-							case EInt(value): IsInt(value);
-							case EString(value): IsString(value);
+						switch field.getConstant().getKind() {
+							case NullValue: IsNull;
+							case BoolValue(value): IsBool(value);
+							case IntValue(value): IsInt(value);
+							case FloatValue(text): IsFloat(text);
+							case StringValue(value): IsString(value);
 							case _: throw "guarded named constant requires its selected literal value";
 						}
 				}

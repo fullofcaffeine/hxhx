@@ -110,6 +110,19 @@ class TyFunctionInference {
 	 */
 	var extractorResults = new StringMap<TyType>();
 
+	/**
+		Lowered `f.bind(...)` syntax trees keyed by exact call occurrence so inference and
+		sealed typed-body replay share the same expression identities. Only non-null rewrites
+		are recorded; declined or unresolved binds are never cached.
+	 */
+	var loweredBinds:Array<{
+		final call:HxExpr;
+		final lowered:HxExpr;
+	}> = [];
+
+	/** Monotonic counter for hygienic `__hxhx_bind_<ord>_*` temporaries inside this function. */
+	var bindOrdinal:Int = 0;
+
 	var indexedAccesses:Array<TyIndexedAccessBinding> = [];
 	var indexedUpdates:Array<TyIndexedUpdateSelection> = [];
 	var indexedUpdateOutcomes:Array<TyIndexedUpdateOutcome> = [];
@@ -140,6 +153,7 @@ class TyFunctionInference {
 			unchangedArray(() -> sourceFunctions),
 			unchangedArray(() -> iteratorProtocols),
 			unchangedArray(() -> extractorExpressions),
+			unchangedArray(() -> loweredBinds),
 			unchangedArray(() -> indexedAccesses),
 			unchangedArray(() -> indexedUpdates),
 			unchangedArray(() -> indexedUpdateOutcomes),
@@ -263,6 +277,8 @@ class TyFunctionInference {
 		sourceFunctions = trial.candidate.sourceFunctions.copy();
 		iteratorProtocols = trial.candidate.iteratorProtocols.copy();
 		extractorExpressions = trial.candidate.extractorExpressions.copy();
+		loweredBinds = trial.candidate.loweredBinds.copy();
+		bindOrdinal = trial.candidate.bindOrdinal;
 		indexedAccesses = trial.candidate.indexedAccesses.copy();
 		indexedUpdates = trial.candidate.indexedUpdates.copy();
 		indexedUpdates.push(selection);
@@ -353,6 +369,37 @@ class TyFunctionInference {
 
 	public function recordExtractorResult(key:String, type:TyType):Void
 		extractorResults.set(key, type);
+
+	/** Return the recorded lowered tree for this exact `f.bind(...)` call occurrence, or null. */
+	public function findLoweredBind(call:HxExpr):Null<HxExpr> {
+		for (entry in loweredBinds)
+			if (entry.call == call)
+				return entry.lowered;
+		return null;
+	}
+
+	/**
+		Record a non-null lowered `f.bind(...)` tree before sealing so typed-body replay uses
+		the exact syntax nodes whose inference facts were collected during typing.
+	 */
+	public function recordLoweredBind(call:HxExpr, lowered:HxExpr):HxExpr {
+		if (lowered == null)
+			throw "lowered function bind requires a non-null syntax tree";
+		if (solver.isSealed())
+			throw "cannot record a new function bind rewrite after inference is sealed";
+		for (entry in loweredBinds)
+			if (entry.call == call)
+				return entry.lowered;
+		loweredBinds.push({call: call, lowered: lowered});
+		return lowered;
+	}
+
+	/** Allocate the next monotonic ordinal for hygienic bind temporaries in this function body. */
+	public function nextBindOrdinal():Int {
+		if (solver.isSealed())
+			throw "cannot allocate a function bind ordinal after inference is sealed";
+		return bindOrdinal++;
+	}
 
 	/** Allocate protocol query occurrences before sealing and retain them for exact replay. */
 	public function iteratorProtocolSource(source:HxExpr, ?select:HxExpr->TyIteratorProtocolSource):TyIteratorProtocolSource {
@@ -776,6 +823,8 @@ class TyFunctionInference {
 		candidate.iteratorProtocols = iteratorProtocols.copy();
 		candidate.extractorExpressions = extractorExpressions.copy();
 		candidate.extractorResults = extractorResults;
+		candidate.loweredBinds = loweredBinds.copy();
+		candidate.bindOrdinal = bindOrdinal;
 		candidate.indexedAccesses = indexedAccesses.copy();
 		candidate.indexedUpdates = indexedUpdates.copy();
 		candidate.indexedUpdateOutcomes = indexedUpdateOutcomes.copy();

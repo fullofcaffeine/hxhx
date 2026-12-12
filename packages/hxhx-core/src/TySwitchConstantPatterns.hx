@@ -53,11 +53,49 @@ private function visit(pattern:HxSwitchPattern, expected:Null<TyType>, ctx:Typer
 			for (index in 0...children.length)
 				visit(children[index], fields != null ? fields.get(names[index]) : classField(expected, names[index], ctx.getIndex()), ctx, pos);
 		case PEnumExtract(name, children, suffix):
+			TyNamedPatternResolver.resolveSingle(expected, pattern, ctx, pos);
 			final arguments = expected == null ? null : TyEnumPatternArguments.resolve(expected, name, children.length, ctx, pos,
 				TyEnumPatternArguments.hasWildcardSuffix(children, suffix));
 			for (index in 0...children.length)
 				visit(children[index], arguments == null || index >= arguments.length ? null : arguments[index], ctx, pos);
-		case PExtractor(_, _) | PUnsupportedPattern(_) | PNull | PWildcard | PBind(_) | PEnumValue(_):
+		case PEnumValue(_):
+			final selected = TyNamedPatternResolver.resolveSingle(expected, pattern, ctx, pos);
+			if (selected != null)
+				switch selected.getKind() {
+					case Constant(field):
+						checkNamedConstant(expected, field, ctx, pos);
+					case Constructor(_, _, _, _):
+				}
+		case PExtractor(_, _) | PUnsupportedPattern(_) | PNull | PWildcard | PBind(_):
+	}
+}
+
+/** Validate a resolved named constant (`static inline` or `enum abstract` value) against `expected`. */
+private function checkNamedConstant(expected:Null<TyType>, field:TyFieldInfo, ctx:TyperContext, pos:HxPos):Void {
+	final fieldConstant = field.getConstant();
+	if (fieldConstant.isEnumValue()) {
+		if (expected == null || !known(expected))
+			return;
+		final targetIdentity = TyAliasExpansion.revealNonNullable(expected).getNominalIdentity();
+		if (targetIdentity != null && targetIdentity.equals(field.getOwner()))
+			return;
+		final projected = fieldConstant.project();
+		constant(expected, field.getType(), projected == null ? ENull : projected, ctx, pos);
+		return;
+	}
+	switch (fieldConstant.getKind()) {
+		case IntValue(value):
+			if (expected == null
+				|| !known(expected)
+				|| !TyValueCompatibility.accepts(ctx.getIndex(), expected, TyType.fromHintText("Float"), EFloat(value)))
+				constant(expected, TyType.fromHintText("Int"), EInt(value), ctx, pos);
+		case FloatValue(text):
+			constant(expected, TyType.fromHintText("Float"), EFloat(HxFloatPatternText.value(text)), ctx, pos);
+		case StringValue(value):
+			constant(expected, TyType.fromHintText("String"), EString(value), ctx, pos);
+		case BoolValue(value):
+			constant(expected, TyType.fromHintText("Bool"), EBool(value), ctx, pos);
+		case NullValue | Ordinary | Unresolved(_):
 	}
 }
 
