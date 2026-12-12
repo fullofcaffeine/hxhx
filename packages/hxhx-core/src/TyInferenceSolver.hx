@@ -23,6 +23,10 @@ class TyInferenceSolver {
 	var parent:Null<TyInferenceSolver> = null;
 	var baseRevision:Int = 0;
 	var revision:Int = 0;
+
+	/** Monotonic revision incremented only when an existing variable is bound, constrained, given a field/Dynamic requirement, or sealed. */
+	var bindingRevision:Int = 0;
+
 	var sealed:Bool = false;
 
 	/**
@@ -58,6 +62,10 @@ class TyInferenceSolver {
 
 	public function isSealed():Bool
 		return sealed;
+
+	/** Monotonic revision incremented only when existing variable bindings or requirements actually change. */
+	public function getBindingRevision():Int
+		return bindingRevision;
 
 	/** Only a sealed, solver-owned omitted input or open function result can justify a Dynamic value conversion while staying unresolved. */
 	public function isUnresolvedInput(term:TyInferenceTerm):Bool {
@@ -286,6 +294,7 @@ class TyInferenceSolver {
 		candidate.fieldRequirements = [for (fields in fieldRequirements) fields.copy()];
 		candidate.parent = this;
 		candidate.baseRevision = revision;
+		candidate.bindingRevision = bindingRevision;
 		return candidate;
 	}
 
@@ -300,6 +309,7 @@ class TyInferenceSolver {
 				solution == null ? null : copyTerm(solution)
 		];
 		fieldRequirements = [for (fields in candidate.fieldRequirements) fields.copy()];
+		bindingRevision = candidate.bindingRevision;
 		revision++;
 	}
 
@@ -330,6 +340,7 @@ class TyInferenceSolver {
 					throw "field requirement is absent from sealed inference";
 				final child = allocate(null, identity.kind);
 				fields.push({name: name, term: child});
+				bindingRevision++;
 				child;
 			case Structure(fields, signature):
 				final ordinal = signature.getAnonymousFieldNames().indexOf(name);
@@ -507,12 +518,16 @@ class TyInferenceSolver {
 				if (preserveOmittedInputs && identity.kind == OmittedInput)
 					return;
 				if (!publish) {
-					dynamicUses[identity.ordinal] = true;
+					if (!dynamicUses[identity.ordinal]) {
+						dynamicUses[identity.ordinal] = true;
+						bindingRevision++;
+					}
 				} else if (fieldRequirements[identity.ordinal].length > 0) {
 					for (field in fieldRequirements[identity.ordinal])
 						visitDynamicUse(field.term, true);
 				} else {
 					solutions[identity.ordinal] = Known(TyType.fromHintText("Dynamic"));
+					bindingRevision++;
 				}
 			case Nominal(_, arguments):
 				for (argument in arguments)
@@ -598,6 +613,7 @@ class TyInferenceSolver {
 					}
 					solutions[first.ordinal] = b;
 					fieldRequirements[first.ordinal] = [];
+					bindingRevision++;
 					true;
 				}
 			case [Variable(identity), value]:
@@ -608,6 +624,7 @@ class TyInferenceSolver {
 							return false;
 					}
 					solutions[identity.ordinal] = copyTerm(value);
+					bindingRevision++;
 					true;
 				}
 			case [_, Variable(_)]: unify(b, a, resolveMember);
@@ -812,6 +829,7 @@ class TyInferenceSolver {
 			}
 		commit(candidate);
 		sealed = true;
+		bindingRevision++;
 		revision++;
 	}
 }
