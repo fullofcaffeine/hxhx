@@ -37,16 +37,17 @@ class ParserStage {
 		final source = input.filteredSource;
 		final path = input.filePath == null || input.filePath.length == 0 ? "<memory>" : input.filePath;
 		final expectedMainClass = expectedMainClassFromFile(input.filePath);
-		final decl = enrichPureParserDecl(source, expectedMainClass,
-			new HxParser(source, authoredSyntax, path, input.originalSource).parseModule(expectedMainClass, input.originalSource), authoredSyntax, path,
-			input.originalSource);
-		return new ParsedModule(source, decl, path);
+		final parser = new HxParser(source, authoredSyntax, path, input.originalSource);
+		final parsedDecl = parser.parseModule(expectedMainClass, input.originalSource);
+		final quoteSpans = parser.getMacroQuoteSpans();
+		final decl = enrichPureParserDecl(source, expectedMainClass, parsedDecl, authoredSyntax, path, input.originalSource, quoteSpans);
+		return new ParsedModule(source, decl, path, quoteSpans);
 	}
 
 	static function enrichPureParserDecl(source:String, expectedMainClass:Null<String>, parsed:HxModuleDecl, authoredSyntax:Bool = false, ?filePath:String,
-			?originalSource:String):HxModuleDecl {
-		final enumDecls = ParserStageScanHelpers.scanModuleLocalHelperEnums(source, null, authoredSyntax);
-		final abstractDecls = ParserStageScanHelpers.scanModuleLocalHelperAbstracts(source, null, authoredSyntax, filePath, originalSource);
+			?originalSource:String, ?outQuoteSpans:Array<Int>):HxModuleDecl {
+		final enumDecls = ParserStageScanHelpers.scanModuleLocalHelperEnums(source, null, authoredSyntax, outQuoteSpans);
+		final abstractDecls = ParserStageScanHelpers.scanModuleLocalHelperAbstracts(source, null, authoredSyntax, filePath, originalSource, outQuoteSpans);
 		if ((enumDecls == null || enumDecls.length == 0) && (abstractDecls == null || abstractDecls.length == 0))
 			return parsed;
 
@@ -304,6 +305,6 @@ class ParserStage {
 		compiler process now has exactly one parser.
 	**/
 	public static function cacheConfigurationRevision():String {
-		return "hxhx-parser-schema-v14|frontend=haxe";
+		return "hxhx-parser-schema-v15|frontend=haxe";
 	}
 }

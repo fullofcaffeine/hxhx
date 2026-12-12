@@ -329,8 +329,7 @@ class ModuleLoader extends LazyTypeLoader {
 		if (expandDependencies)
 			for (entry in ordered)
 				if (pending.indexOf(entry) >= 0) {
-					final depSource = TyMacroTargetView.sourceWithoutOmittedMacroBodies(entry.parsed.getSource(), entry.parsed.getDecl(), entry.filePath,
-						macroContext, entry.modulePath);
+					final depSource = TyMacroTargetView.sourceForImplicitDependencies(entry.parsed, macroContext, entry.modulePath);
 					for (dependency in depsForParsedModule(depSource, entry.parsed.getDecl(), moduleDefines(entry.modulePath, entry.filePath)))
 						if (resolveModuleFile(dependency) != null)
 							loadModuleByPath(dependency);

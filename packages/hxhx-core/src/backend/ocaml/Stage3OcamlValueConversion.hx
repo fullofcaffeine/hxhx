@@ -19,18 +19,24 @@ function convert(actual:TyType, expected:TyType, value:String, names:Null<Stage3
 		return Stage3OcamlNullablePrimitive.load(nullableSource, expected, value);
 	final source = actual.getSemanticKey();
 	final destination = expected.getSemanticKey();
-	if (expected.isDynamic())
+	if (expected.isDynamic()) {
+		if (TyAliasExpansion.revealNonNullable(actual).isAnonymous())
+			return value;
 		return switch source {
 			case "primitive:Bool" | "primitive:Int" | "primitive:String": dynamicValue(actual, value, "OCaml value input");
 			case _: throw "unsupported OCaml value input carrier: " + source;
 		};
-	if (actual.isDynamic())
+	}
+	if (actual.isDynamic()) {
+		if (TyAliasExpansion.revealNonNullable(expected).isAnonymous())
+			return value;
 		return switch destination {
 			case "primitive:Bool": "HxDynamic.booleanValue (" + value + ")";
 			case "primitive:Int": checkedExtraction(value, "Int", "int", names);
 			case "primitive:String": checkedExtraction(value, "String", "string", names);
 			case _: throw "unsupported OCaml value result carrier: " + destination;
 		};
+	}
 	throw "unsupported OCaml value representation change: " + source + " to " + destination;
 }
 

@@ -6,6 +6,10 @@ enum TyInferenceTerm {
 	Known(type:TyType);
 	Variable(identity:TyInferenceVariable);
 	Nominal(identity:TyNominalTypeId, arguments:Array<TyInferenceTerm>);
+
+	/** Parameterized typedef application whose arguments remain solver-owned terms (safe for recursive typedefs). */
+	Alias(definition:TyAliasDefinition, arguments:Array<TyInferenceTerm>);
+
 	Nullable(inner:TyInferenceTerm);
 
 	/** The immutable source type retains parameter names and omission/rest rules while child terms are solved. */

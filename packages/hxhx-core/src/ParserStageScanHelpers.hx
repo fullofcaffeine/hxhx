@@ -357,7 +357,8 @@ class ParserStageScanHelpers {
 		- Full enum reflection metadata beyond the enum type marker needed by runtime type checks.
 		- Enum abstracts (we treat `enum abstract` values as field/function stubs).
 	**/
-	public static function scanModuleLocalHelperEnums(source:String, mainTypeName:Null<String>, authoredSyntax:Bool = false):Array<HxClassDecl> {
+	public static function scanModuleLocalHelperEnums(source:String, mainTypeName:Null<String>, authoredSyntax:Bool = false,
+			?outQuoteSpans:Array<Int>):Array<HxClassDecl> {
 		final out = new Array<HxClassDecl>();
 		if (source == null || source.length == 0)
 			return out;
@@ -527,7 +528,7 @@ class ParserStageScanHelpers {
 			final functions = new Array<HxFunctionDecl>();
 			var enumDeclaration:Null<HxEnumDeclaration> = null;
 			if (isEnumAbstract) {
-				final scanned = scanEnumAbstractBodyForValues(source, headerTok.nextPos, authoredSyntax);
+				final scanned = scanEnumAbstractBodyForValues(source, headerTok.nextPos, authoredSyntax, outQuoteSpans);
 				i = scanned.nextPos;
 				for (field in scanned.fields)
 					fields.push(field);
@@ -954,7 +955,7 @@ class ParserStageScanHelpers {
 		- Leaves operator binding and other advanced abstract semantics to the typer.
 	**/
 	public static function scanModuleLocalHelperAbstracts(source:String, mainTypeName:Null<String>, authoredSyntax:Bool = false, ?filePath:String,
-			?originalSource:String):Array<HxClassDecl> {
+			?originalSource:String, ?outQuoteSpans:Array<Int>):Array<HxClassDecl> {
 		final out = new Array<HxClassDecl>();
 		if (source == null || source.length == 0)
 			return out;
@@ -1086,7 +1087,7 @@ class ParserStageScanHelpers {
 				headerTok = scanNextToken(source, headerTok.nextPos);
 			}
 			if (headerTok.text == "{") {
-				final scanned = scanClassBodyForStatics(source, headerTok.nextPos, authoredSyntax, filePath, originalSource);
+				final scanned = scanClassBodyForStatics(source, headerTok.nextPos, authoredSyntax, filePath, originalSource, outQuoteSpans);
 				i = scanned.nextPos;
 				fields = scanned.fields;
 				functions = scanned.functions;
@@ -1557,9 +1558,9 @@ class ParserStageScanHelpers {
 	}
 
 	/** Keep enum values and methods from one declaration scan; typing assigns omitted values. */
-	public static function scanEnumAbstractBodyForValues(source:String, start:Int,
-			authoredSyntax:Bool = false):{nextPos:Int, fields:Array<HxFieldDecl>, functions:Array<HxFunctionDecl>} {
-		final scanned = scanClassBodyForStatics(source, start, authoredSyntax);
+	public static function scanEnumAbstractBodyForValues(source:String, start:Int, authoredSyntax:Bool = false,
+			?outQuoteSpans:Array<Int>):{nextPos:Int, fields:Array<HxFieldDecl>, functions:Array<HxFunctionDecl>} {
+		final scanned = scanClassBodyForStatics(source, start, authoredSyntax, null, null, outQuoteSpans);
 		final fields = new Array<HxFieldDecl>();
 		for (field in scanned.fields) {
 			if (HxFieldDecl.getIsStatic(field)) {
@@ -1582,8 +1583,12 @@ class ParserStageScanHelpers {
 		classes and abstracts. Bodies and source ranges belong to the declaration;
 		later compiler phases decide whether their behavior is supported.
 	**/
-	public static function scanClassBodyForStatics(source:String, start:Int, authoredSyntax:Bool = false, ?filePath:String,
-			?originalSource:String):{nextPos:Int, fields:Array<HxFieldDecl>, functions:Array<HxFunctionDecl>} {
+	public static function scanClassBodyForStatics(source:String, start:Int, authoredSyntax:Bool = false, ?filePath:String, ?originalSource:String,
+			?outQuoteSpans:Array<Int>):{
+		nextPos:Int,
+		fields:Array<HxFieldDecl>,
+		functions:Array<HxFunctionDecl>
+	} {
 		final fields = new Array<HxFieldDecl>();
 		final functions = new Array<HxFunctionDecl>();
 		final effectiveFile = filePath == null || filePath.length == 0 ? "?" : filePath;
@@ -2015,9 +2020,10 @@ class ParserStageScanHelpers {
 						final typeHint = scanFieldTypeHint(source, ft.nextPos);
 						final initSpan = scanFieldInitializerSpan(source, ft.nextPos);
 						final initRange = rangeForSpan(initSpan.start, initSpan.end);
-						fields.push(new HxFieldDecl(name, fieldVis, wantStatic, typeHint, parseModuleStaticInitExpr(initSpan.text, initRange, effectiveFile),
-							pendingMetadata.copy(), posFromIndex(source, declarationStart), posFromIndex(source, scanFieldDeclarationEnd(source, ft.nextPos)),
-							t.text == "final", accessors.getter, accessors.setter, initSpan.text));
+						fields.push(new HxFieldDecl(name, fieldVis, wantStatic, typeHint,
+							parseModuleStaticInitExpr(initSpan.text, initRange, effectiveFile, initSpan.start, outQuoteSpans), pendingMetadata.copy(),
+							posFromIndex(source, declarationStart), posFromIndex(source, scanFieldDeclarationEnd(source, ft.nextPos)), t.text == "final",
+							accessors.getter, accessors.setter, initSpan.text));
 					}
 
 					sawStatic = false;
@@ -2172,7 +2178,7 @@ class ParserStageScanHelpers {
 					}
 
 					final bodyBraced = scanNextToken(source, i).text == "{";
-					final bodyCapture = scanFunctionBody(source, i, true, authoredSyntax);
+					final bodyCapture = scanFunctionBody(source, i, true, authoredSyntax, outQuoteSpans);
 					// Parsing owns the authored body, including branches and unsupported
 					// syntax nodes. Typing and target checks must see those nodes rather
 					// than an empty method that silently loses its behavior.
@@ -2422,18 +2428,21 @@ class ParserStageScanHelpers {
 		return null;
 	}
 
-	static function parseModuleStaticInitExpr(raw:String, ?range:HxSourceRange, ?filePath:String):Null<HxExpr> {
+	static function parseModuleStaticInitExpr(raw:String, ?range:HxSourceRange, ?filePath:String, ?initStartHost:Int, ?outQuoteSpans:Array<Int>):Null<HxExpr> {
 		final simple = parseSimpleInitExpr(raw, range);
 		if (simple != null)
 			return simple;
 		final text = raw == null ? "" : StringTools.trim(raw);
 		if (text.length == 0)
 			return null;
-		if (StringTools.startsWith(text, "untyped ") || StringTools.startsWith(text, "if "))
+		final skipUnsupportedPrefix = StringTools.startsWith(text, "untyped ") || StringTools.startsWith(text, "if ");
+		final canCollectSpans = outQuoteSpans != null && initStartHost != null && initStartHost >= 0 && text == raw;
+		if (skipUnsupportedPrefix && (!canCollectSpans || text.indexOf("macro") < 0))
 			return null;
 		try {
-			final expr = HxParser.parseExprText(text, filePath);
-			return hasUnsupportedExpr(expr) ? null : expr;
+			final expr = HxMacroQuotationMask.parseExprCollectingQuoteSpans(text, filePath, canCollectSpans ? initStartHost : -1,
+				canCollectSpans ? outQuoteSpans : null);
+			return skipUnsupportedPrefix || hasUnsupportedExpr(expr) ? null : expr;
 		} catch (_:HxParseError) {
 			return null;
 		} catch (_:String) {
@@ -2442,7 +2451,7 @@ class ParserStageScanHelpers {
 	}
 
 	/** Declaration recovery delegates unbraced body boundaries to the statement parser. */
-	static function scanFunctionBody(source:String, start:Int, capture:Bool = true, authoredSyntax:Bool = false):{
+	static function scanFunctionBody(source:String, start:Int, capture:Bool = true, authoredSyntax:Bool = false, ?outQuoteSpans:Array<Int>):{
 		body:Array<HxStmt>,
 		bodyText:String,
 		nextPos:Int,
@@ -2457,7 +2466,7 @@ class ParserStageScanHelpers {
 				hasBody: false
 			};
 		if (token.text != "{") {
-			final parsed = HxParser.parseUnbracedFunctionBodyAt(source, start, authoredSyntax);
+			final parsed = HxParser.parseUnbracedFunctionBodyAt(source, start, authoredSyntax, capture ? outQuoteSpans : null);
 			return capture ? parsed : {
 				body: [],
 				bodyText: "",
@@ -2476,7 +2485,7 @@ class ParserStageScanHelpers {
 		var body = new Array<HxStmt>();
 		if (block.bodyText.length > 0) {
 			try {
-				body = HxParser.parseFunctionBodyTextAt(block.bodyText, source, token.nextPos, authoredSyntax);
+				body = HxParser.parseFunctionBodyTextAt(block.bodyText, source, token.nextPos, authoredSyntax, outQuoteSpans);
 				if (hasUnsupportedStmtList(body))
 					body = [];
 			} catch (_:HxParseError) {

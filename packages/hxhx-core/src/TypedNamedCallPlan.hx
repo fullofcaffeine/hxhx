@@ -29,6 +29,51 @@ class TypedNamedCallPlan {
 	public function getExpectedArguments():Array<TyType>
 		return order.sourceContexts(parameterTypes);
 
+	/**
+		Close unbound method-generic parameters with `Dynamic` when a supplied operand carries
+		`Dynamic` evidence (`Enum<Dynamic>`, `Array<Dynamic>`, `Wrapped<Array<Dynamic>>`), including
+		for omitted optional parameters of the same generic declaration (`Lambda.count(w)` with
+		omitted `pred`). Running this before `TypedNamedCallPlan` construction ensures argument
+		conversion projection (such as abstract-to-structure views) sees the closed parameter type.
+	**/
+	public static function closeDynamicMethodParameters(declaration:TyDeclarationInfo, signature:TyFunSig, slots:Array<TyCallArgumentSlot>,
+			actualTypes:Array<TyType>, parameters:Array<TyType>, extensionOffset:Int = 0):Void {
+		final owned = declaration.getTypeParameterIds();
+		if (owned.length == 0)
+			return;
+		final declared = TyCallableSignature.fromDeclaration(declaration, signature).getParameters().slice(extensionOffset);
+		if (declared.length != parameters.length || slots.length != declared.length)
+			return;
+		var hasDynamicEvidence = false;
+		for (slot in 0...declared.length)
+			if (parameters[slot].isUnknown() && !declared[slot].isRest)
+				switch slots[slot] {
+					case Supplied(index)
+						if (index < actualTypes.length
+							&& !actualTypes[index].hasUnknownComponent()
+							&& mentionsDynamic(actualTypes[index])
+							&& TyTypeSubstitution.parameterIdentities(declared[slot].type).length > 0):
+						hasDynamicEvidence = true;
+						break;
+					case _:
+				}
+		if (!hasDynamicEvidence)
+			return;
+		final bindings = TyTypeSubstitution.bind(owned, [for (_ in owned) TyType.fromHintText("Dynamic")], "dynamic method evidence");
+		for (slot in 0...declared.length) {
+			final source = declared[slot];
+			if (!parameters[slot].isUnknown() || source.isRest || TyTypeSubstitution.parameterIdentities(source.type).length == 0)
+				continue;
+			final shouldBind = switch slots[slot] {
+				case Omitted: true;
+				case Supplied(index): index < actualTypes.length && !actualTypes[index].hasUnknownComponent() && mentionsDynamic(actualTypes[index]);
+				case _: false;
+			};
+			if (shouldBind)
+				parameters[slot] = TyTypeSubstitution.apply(source.type, bindings);
+		}
+	}
+
 	/** The extension receiver remains in the callee and is supplied once before these explicit operands. */
 	public function publish(values:Array<TypedExpr>, result:TyType):TypedNamedCallBinding {
 		final offset = extensionProvider == null ? 0 : 1;
@@ -38,10 +83,12 @@ class TypedNamedCallPlan {
 		final slots = order.getSlots();
 		if (declared.length != parameterTypes.length)
 			throw "named call parameter contexts changed after selection";
+		final closedParameters = parameterTypes.copy();
+		closeDynamicMethodParameters(declaration, signature, slots, [for (value in values) value.getType()], closedParameters, offset);
 		final parameters = [
 			for (slot in 0...declared.length) {
 				final source = declared[slot];
-				var type = parameterTypes[slot];
+				var type = closedParameters[slot];
 				// Dynamic does not solve an omitted declaration parameter in Haxe.
 				// Retain that unresolved declaration, but record this invocation's
 				// explicit Dynamic transport type. No other Unknown is admitted.
@@ -57,21 +104,6 @@ class TypedNamedCallPlan {
 								type = values[index].getType();
 							case _:
 						}
-				}
-				// Dynamic evidence leaves a method type parameter unbound, as in Haxe 4.3.7
-				// (`unserializeEnum<T>(edecl:Enum<T>, ...)` called with `Enum<Dynamic>` in
-				// haxe.Unserializer). The call still passes the value: publish the declared
-				// parameter with Dynamic in place of the declaration's own type parameters.
-				if (type.isUnknown() && !source.isRest) switch slots[slot] {
-					case Supplied(index)
-						if (index < values.length
-							&& !values[index].getType().hasUnknownComponent()
-							&& mentionsDynamic(values[index].getType())):
-						final owned = declaration.getTypeParameterIds();
-						if (owned.length > 0 && TyTypeSubstitution.parameterIdentities(source.type).length > 0)
-							type = TyTypeSubstitution.apply(source.type,
-								TyTypeSubstitution.bind(owned, [for (_ in owned) TyType.fromHintText("Dynamic")], "dynamic method evidence"));
-					case _:
 				}
 				final elements = type.getTypeArguments();
 				if (source.isRest && elements.length != 1) throw "named call rest context requires its declared container";

@@ -14,7 +14,11 @@ import sys.io.File;
 
 	- `test/fixtures/stage3_enum_open_record` must print what haxe 4.3.7 prints
 	  (`expected.stdout`).
-	- An open part at an `Int` destination is still rejected, with a message that names the field.
+	- A same-function local record `{count: values[0]}` passed to `BCount(counter:Counter)` now
+	  unifies `values` to `Array<Int>` (matching Haxe 4.3.7, compiling cleanly and rejecting
+	  `values.push("bad")`).
+	- A genuinely open part arriving at an `Int` destination (e.g., returned open from a sealed
+	  helper) is still rejected by Stage3 OCaml with a message that names the field.
 **/
 class M14Stage3EnumOpenRecordTest {
 	static inline final FIXTURE = "test/fixtures/stage3_enum_open_record";
@@ -30,9 +34,9 @@ class M14Stage3EnumOpenRecordTest {
 		final actual = run(root + "/fixture/out/out.exe", []);
 		require(actual == expected, "hxhx output differs from haxe 4.3.7:\n" + actual);
 
-		final source = root + "/scalar/src";
-		FileSystem.createDirectory(source);
-		File.saveContent(source + "/Main.hx", [
+		final closedSource = root + "/scalar_closed/src";
+		FileSystem.createDirectory(closedSource);
+		File.saveContent(closedSource + "/Main.hx", [
 			"typedef Counter = {count:Int};",
 			"",
 			"enum Box {",
@@ -49,7 +53,58 @@ class M14Stage3EnumOpenRecordTest {
 			"	}",
 			"}"
 		].join("\n"));
-		final rejected = compile(root + "/scalar", source);
+		final closedExpected = run("node_modules/.bin/haxe", ["-cp", closedSource, "--run", "Main"]);
+		final closedBuilt = compile(root + "/scalar_closed", closedSource);
+		require(closedBuilt.code == 0, "same-function open record bound to Counter.count:Int must build:\n" + closedBuilt.output);
+		final closedActual = run(root + "/scalar_closed/out/out.exe", []);
+		require(closedActual == closedExpected, "closed Counter output differs from haxe 4.3.7:\n" + closedActual);
+
+		final conflictSource = root + "/scalar_conflict/src";
+		FileSystem.createDirectory(conflictSource);
+		File.saveContent(conflictSource + "/Main.hx", [
+			"typedef Counter = {count:Int};",
+			"",
+			"enum Box {",
+			"	BCount(counter:Counter);",
+			"}",
+			"",
+			"class Main {",
+			"	static function main() {",
+			"		var values = [];",
+			"		var counter = {count: values[0]};",
+			"		switch BCount(counter) {",
+			"			case BCount(value): Sys.println(value.count);",
+			"		}",
+			"		values.push(\"bad\");",
+			"	}",
+			"}"
+		].join("\n"));
+		final conflictRejected = compile(root + "/scalar_conflict", conflictSource);
+		require(conflictRejected.code != 0, "values must be bound to Array<Int> and reject String push:\n" + conflictRejected.output);
+
+		final source = root + "/scalar_open/src";
+		FileSystem.createDirectory(source);
+		File.saveContent(source + "/Main.hx", [
+			"typedef Counter = {count:Int};",
+			"",
+			"enum Box {",
+			"	BCount(counter:Counter);",
+			"}",
+			"",
+			"class Main {",
+			"	static function openCounter() {",
+			"		var values = [];",
+			"		return {count: values[0]};",
+			"	}",
+			"",
+			"	static function main() {",
+			"		switch BCount(openCounter()) {",
+			"			case BCount(value): Sys.println(value.count);",
+			"		}",
+			"	}",
+			"}"
+		].join("\n"));
+		final rejected = compile(root + "/scalar_open", source);
 		require(rejected.code != 0 && rejected.output.indexOf("OCaml record enum argument cannot store open field `count` as Int") >= 0,
 			"an open part at an Int destination must be rejected by name:\n" + rejected.output);
 

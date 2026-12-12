@@ -103,7 +103,7 @@ class Stage3BuildMacroSupport {
 			newClasses.push(HxClassDecl.getName(candidate) == HxClassDecl.getName(oldClass) ? newClass : candidate);
 		final newDeclaration = new HxModuleDecl(HxModuleDecl.getPackagePath(oldDeclaration), HxModuleDecl.getDirectives(oldDeclaration), newClass, newClasses,
 			HxModuleDecl.getHeaderOnly(oldDeclaration), HxModuleDecl.getHasToplevelMain(oldDeclaration), HxModuleDecl.getTypedefs(oldDeclaration));
-		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath());
+		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath(), parsed.getMacroQuoteSpans());
 		return new ResolvedModule(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module), newParsed, ResolvedModule.getSourceOrigin(module),
 			ResolvedModule.getConditionalCompilation(module), CompilerGeneratedDeclarationObservation.fromGeneratedMemberSnippets(members));
 	}
@@ -181,7 +181,7 @@ class Stage3BuildMacroSupport {
 
 		final newDeclaration = new HxModuleDecl(HxModuleDecl.getPackagePath(oldDeclaration), HxModuleDecl.getDirectives(oldDeclaration), newMain, newClasses,
 			HxModuleDecl.getHeaderOnly(oldDeclaration), HxModuleDecl.getHasToplevelMain(oldDeclaration), HxModuleDecl.getTypedefs(oldDeclaration));
-		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath());
+		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath(), parsed.getMacroQuoteSpans());
 		final payload = digestPayload == null
 			|| digestPayload.length == 0 ? ResolvedModule.getModulePath(module) + ":built:" + generatedCount : digestPayload;
 		final observation = new CompilerGeneratedDeclarationObservation(generatedCount, haxe.crypto.Sha256.encode(payload));

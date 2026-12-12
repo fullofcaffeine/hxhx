@@ -11,10 +11,19 @@ class ParsedModule {
 	final filePath:String;
 	final decl:HxModuleDecl;
 
-	public function new(source:String, decl:HxModuleDecl, filePath:String) {
+	/**
+		Flat `[start, end, ...]` host-string index pairs into `source` covering quoted `macro`
+		expressions, types, classes, and switch patterns (excluding unquoted splices). Used by
+		implicit-dependency scanning so target-only types inside quoted syntax are never loaded
+		into macro or target compiles.
+	**/
+	final macroQuoteSpans:Array<Int>;
+
+	public function new(source:String, decl:HxModuleDecl, filePath:String, ?macroQuoteSpans:Array<Int>) {
 		this.source = source;
 		this.decl = decl;
 		this.filePath = filePath;
+		this.macroQuoteSpans = macroQuoteSpans == null ? [] : macroQuoteSpans.copy();
 	}
 
 	public function getSource():String {
@@ -36,5 +45,10 @@ class ParsedModule {
 
 	public function getDecl():HxModuleDecl {
 		return decl;
+	}
+
+	/** Return a defensive copy of the parser-recorded quoted `macro` host-string `[start, end)` spans. */
+	public function getMacroQuoteSpans():Array<Int> {
+		return macroQuoteSpans.copy();
 	}
 }

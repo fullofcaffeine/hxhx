@@ -34,28 +34,30 @@ function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parame
 	final source = TyAliasExpansion.revealNonNullable(actual);
 	final sourceIdentity = source.getNominalIdentity();
 	final generic = parameters != null && parameters.length > 0;
-	// A record whose fields still hold open types (`{args: [], ret: null}` stored in a local)
-	// unifies like upstream's monomorphs: each open component binds to the parameter's field
-	// type (`FFun(func)` in upstream tests/unit UnitBuilder.hx, haxe_ocaml-u5s68). A `Dynamic`
-	// component unifies with any field type upstream too, also as a type argument
-	// (`Array<Dynamic>` with `Array<FunctionArg>`); a local function's body sees those open
-	// fields as `Dynamic`.
-	final openRecord = source.isAnonymous() && hasOpenComponent(source) && !generic;
+	final isAbstract = sourceIdentity != null && index != null && index.getAbstractByFullName(sourceIdentity.getCanonicalName()) != null;
+	// A record or nominal type whose fields/type arguments still hold open types (`{args: [], ret: null}`
+	// stored in a local, `{iterator: function() return dynIter}` passed to `Lambda.array`, or
+	// `Array<?>` / `Wrapped<Array<?>>` passed to `Lambda.count`) unifies like upstream's monomorphs:
+	// each open leaf (`Unknown`, `Dynamic`, or `null`) binds to the parameter's field type
+	// (`FFun(func)` in upstream tests/unit UnitBuilder.hx, haxe_ocaml-u5s68; `utest.Assert` iterable
+	// checks, haxe_ocaml-9sj5p.8). Opening only those leaf holes is sound for generic calls as well:
+	// `TyMethodGenericBinding.structuralArgument` already binds concrete method type parameters and
+	// rejects conflicting concrete bindings first, while `openComponents` preserves outer
+	// nominal/function/record shapes so `TyStructuralConstraint.constrain` still rejects missing
+	// fields, wrong concrete types, wrong arities, and non-matching nominal classes.
+	final openSource = (source.isAnonymous() || (sourceIdentity != null && !isAbstract)) && hasOpenComponent(source);
 	// An abstract argument supplies a structure through a declared `to` type, which keeps the
 	// storage: `Foo<Array<Int>>` declared `to T` is an `Iterable<Int>` (haxe_ocaml-uyvpx).
-	if (target.isAnonymous()
-		&& sourceIdentity != null
-		&& index != null
-		&& index.getAbstractByFullName(sourceIdentity.getCanonicalName()) != null) {
+	if (target.isAnonymous() && isAbstract) {
 		for (view in TyAbstractConversionViews.declaredOutputs(index, source))
 			if (view.getSemanticKey() != source.getSemanticKey() && compatibility(index, expected, view, parameters) == Compatible)
 				return Compatible;
 	}
 	if (!target.isAnonymous()
 		|| target.hasUnknownComponent()
-		|| (source.hasUnknownComponent() && !openRecord)
+		|| (source.hasUnknownComponent() && !openSource)
 		|| (!source.isAnonymous() && sourceIdentity == null)
-		|| (sourceIdentity != null && index != null && index.getAbstractByFullName(sourceIdentity.getCanonicalName()) != null))
+		|| isAbstract)
 		return null;
 	if (generic) {
 		final inferred = TyMethodGenericBinding.structuralArgument(target, source, parameters, index);
@@ -64,8 +66,53 @@ function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parame
 		target = inferred;
 	}
 	final solver = new TyInferenceSolver('structural-call-argument');
-	final sourceTerm = openRecord ? openComponents(solver, source) : TyInferenceSolver.fromType(source);
+	final sourceTerm = openSource ? openComponents(solver, source) : TyInferenceSolver.fromType(source);
+	if (generic && (target.hasUnknownComponent() || hasMethodParameter(target, parameters))) {
+		final targetTerm = openTarget(solver, expected.unwrapNull(), parameters, new haxe.ds.StringMap<TyInferenceTerm>());
+		return TyStructuralConstraint.constrainTerm(index, solver, sourceTerm, targetTerm) ? Compatible : Incompatible;
+	}
 	return TyStructuralConstraint.constrain(index, solver, sourceTerm, target) ? Compatible : Incompatible;
+}
+
+private function hasMethodParameter(type:TyType, parameters:Array<TyTypeParameterId>):Bool {
+	for (identity in TyTypeSubstitution.parameterIdentities(type))
+		for (owned in parameters)
+			if (owned.equals(identity))
+				return true;
+	return false;
+}
+
+/**
+	Build a solver-owned target term for a generic structural parameter whose bindings still contain
+	open/unbound method parameters (e.g. `Node<T>` against `BoxNode<Unknown>` or `DynNode`), keeping
+	parameterized typedef applications as `Alias` terms so coinductive proofs in `constrainTerm` work.
+**/
+private function openTarget(solver:TyInferenceSolver, type:TyType, parameters:Array<TyTypeParameterId>,
+		bindings:haxe.ds.StringMap<TyInferenceTerm>):TyInferenceTerm {
+	final parameter = type.getTypeParameterIdentity();
+	if (parameter != null)
+		for (owned in parameters)
+			if (owned.equals(parameter)) {
+				final key = owned.getCanonicalKey();
+				var bound = bindings.get(key);
+				if (bound == null) {
+					bound = solver.fresh();
+					bindings.set(key, bound);
+				}
+				return bound;
+			}
+	final alias = type.getAliasDefinition();
+	if (alias != null && type.getTypeArguments().length > 0)
+		return Alias(alias, type.getTypeArguments().map(arg -> openTarget(solver, arg, parameters, bindings)));
+	if (type.isNullable())
+		return Nullable(openTarget(solver, type.unwrapNull(), parameters, bindings));
+	if (type.isFunction())
+		return Function(type.getFunctionArguments().map(arg -> openTarget(solver, arg, parameters, bindings)),
+			openTarget(solver, type.getFunctionReturn(), parameters, bindings), type);
+	if (type.isAnonymous())
+		return Structure(type.getAnonymousFieldTypes().map(field -> openTarget(solver, field, parameters, bindings)), type);
+	final identity = type.getNominalIdentity();
+	return identity == null ? Known(type) : Nominal(identity, type.getTypeArguments().map(arg -> openTarget(solver, arg, parameters, bindings)));
 }
 
 /** Whether `type` holds a component that `openComponents` opens: an unknown, `Dynamic`, or a `null` literal. */

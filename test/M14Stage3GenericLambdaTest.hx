@@ -44,6 +44,7 @@ class M14Stage3GenericLambdaTest {
 		try {
 			final t0 = haxe.Timer.stamp();
 			verifyFailClosedNegatives(root);
+			verifyDynamicStructuralTypingControls(root);
 			final t1 = haxe.Timer.stamp();
 			Sys.println("TIMING_NEGATIVES=" + formatSeconds(t1 - t0));
 			verifyPositionOptionalSentinelUnderMacroDefine(root);
@@ -285,6 +286,165 @@ class M14Stage3GenericLambdaTest {
 		Sys.println("M14_STAGE3_GENERIC_LAMBDA_NEGATIVES:PASS");
 	}
 
+	static function verifyDynamicStructuralTypingControls(root:String):Void {
+		final negativeCases:Array<{name:String, source:String}> = [
+			{
+				name: "bad_iterator_return_int",
+				source: [
+					"class Main {",
+					"\tstatic function main():Void {",
+					"\t\tLambda.array({ iterator: function() return 123 });",
+					"\t}",
+					"}"
+				].join("\n")
+			},
+			{
+				name: "bad_iterator_return_open_array",
+				source: [
+					"class Main {",
+					"\tstatic function main():Void {",
+					"\t\tLambda.array({ iterator: function() return [] });",
+					"\t}",
+					"}"
+				].join("\n")
+			},
+			{
+				name: "bad_missing_iterator_field",
+				source: [
+					"class Main {",
+					"\tstatic function main():Void {",
+					"\t\tfinal dyn:Dynamic = null;",
+					"\t\tLambda.array({ wrongField: function() return dyn });",
+					"\t}",
+					"}"
+				].join("\n")
+			},
+			{
+				name: "bad_iterator_arity",
+				source: [
+					"class Main {",
+					"\tstatic function main():Void {",
+					"\t\tfinal dyn:Dynamic = null;",
+					"\t\tLambda.array({ iterator: function(x:Int) return dyn });",
+					"\t}",
+					"}"
+				].join("\n")
+			},
+			{
+				name: "conflicting_generic_structural_bindings",
+				source: [
+					"class Main {",
+					"\tstatic function pair<T>(p:{a:Array<T>, b:Array<T>}):Int return p.a.length + p.b.length;",
+					"\tstatic function main():Void {",
+					"\t\tpair({ a: [1], b: [\"x\"] });",
+					"\t}",
+					"}"
+				].join("\n")
+			},
+			{
+				name: "reassigned_structural_local_conflict",
+				source: [
+					"class Main {",
+					"\tstatic function main():Void {",
+					"\t\tvar x = { a: [], b: 1 };",
+					"\t\tfinal wider = { a: [1], b: 2, extra: \"hi\" };",
+					"\t\tx = wider;",
+					"\t\tx = { a: [\"bad\"], b: 2 };",
+					"\t}",
+					"}"
+				].join("\n")
+			},
+			{
+				name: "recursive_alias_nested_conflict",
+				source: [
+					"typedef Node<T> = { var value:T; var next:Null<Node<T>>; }",
+					"class Main {",
+					"\tstatic function nodeDepth<T>(n:Node<T>):Int return n.next == null ? 1 : 1 + nodeDepth(n.next);",
+					"\tstatic function main():Void {",
+					"\t\tnodeDepth({ value: 1, next: { value: \"bad\", next: null } });",
+					"\t}",
+					"}"
+				].join("\n")
+			},
+			{
+				name: "recursive_alias_open_nested_conflict",
+				source: [
+					"typedef Node<T> = { var value:T; var next:Null<Node<T>>; }",
+					"class Main {",
+					"\tstatic function nodeDepth<T>(n:Node<T>):Int return n.next == null ? 1 : 1 + nodeDepth(n.next);",
+					"\tstatic function main():Void {",
+					"\t\tnodeDepth({ value: [], next: { value: [1], next: { value: [\"bad\"], next: null } } });",
+					"\t}",
+					"}"
+				].join("\n")
+			}
+		];
+
+		for (c in negativeCases) {
+			final caseRoot = root + "/typing_neg_" + c.name;
+			final dir = caseRoot + "/src";
+			FileSystem.createDirectory(dir);
+			File.saveContent(dir + "/Main.hx", c.source);
+			final built = compileWithStage3(caseRoot, dir);
+			require(built.code != 0 && built.output.indexOf("type failed") >= 0,
+				c.name
+				+ " expected Stage3 typing failure, but got code="
+				+ built.code
+				+ ":\n"
+				+ built.output);
+		}
+
+		// Positive control: open leaf in generic structural pair still unifies with concrete sibling.
+		final posRoot = root + "/typing_pos_generic_structural_pair";
+		final posDir = posRoot + "/src";
+		FileSystem.createDirectory(posDir);
+		File.saveContent(posDir + "/Main.hx", [
+			"class Main {",
+			"\tstatic function pair<T>(p:{a:Array<T>, b:Array<T>}):Int return p.a.length + p.b.length;",
+			"\tstatic function main():Void {",
+			"\t\tfinal total = pair({ a: [1, 2], b: [] });",
+			"\t\tSys.println(total);",
+			"\t}",
+			"}"
+		].join("\n"));
+		final posBuilt = compileWithStage3(posRoot, posDir);
+		require(posBuilt.code == 0, "positive generic structural pair control failed:\n" + posBuilt.output);
+		final posOut = StringTools.trim(runBinary(posRoot + "/out/out.exe"));
+		require(posOut == "2", "positive generic structural pair control output mismatch: " + posOut);
+
+		// Coinductive recursive-alias typing control: returning `T` directly from mutually recursive
+		// distinct typedefs (`A2<Dynamic> <-> B2<Dynamic>` vs `A<T> <-> B<T>`) and from a nominal
+		// recursive class (`DynNode` vs `Node<T>`) must terminate cleanly without stack overflow.
+		final recSource = [
+			"typedef Node<T> = { var value:T; var next:Null<Node<T>>; }",
+			"class DynNode {",
+			"\tpublic var value:Dynamic;",
+			"\tpublic var next:Null<DynNode>;",
+			"\tpublic function new(v:Dynamic, n:Null<DynNode>) { value = v; next = n; }",
+			"}",
+			"typedef RecA<T> = { var val:T; var b:Null<RecB<T>>; }",
+			"typedef RecB<T> = { var a:Null<RecA<T>>; }",
+			"typedef RecA2<T> = { var val:T; var b:Null<RecB2<T>>; }",
+			"typedef RecB2<T> = { var a:Null<RecA2<T>>; }",
+			"class Main {",
+			"\tstatic function head<T>(n:Node<T>):T return n.value;",
+			"\tstatic function take<T>(x:RecA<T>):T return x.val;",
+			"\tstatic function main():Void {",
+			"\t\tfinal dn:Dynamic = head(new DynNode(1, new DynNode(2, null)));",
+			"\t\tfinal a2:RecA2<Dynamic> = { val: 1, b: { a: null } };",
+			"\t\tfinal ra:Dynamic = take(a2);",
+			"\t\tif (dn == null || ra == null) return;",
+			"\t}",
+			"}"
+		].join("\n");
+		final recParsed = ParserStage.parse(recSource, "Main.hx");
+		final recResolved = new ResolvedModule("Main", "Main.hx", recParsed);
+		final recIndex = TyperIndex.buildHeaders([recResolved]);
+		final recTyped = TyperStage.typeResolvedModule(recResolved, recIndex, null, true);
+		require(recTyped != null, "coinductive recursive-alias typing control returned null");
+		Sys.println("M14_STAGE3_GENERIC_LAMBDA_STRUCTURAL_CONTROLS:PASS");
+	}
+
 	static function genericLambdaParitySource():String {
 		return [
 			"import haxe.ds.List;",
@@ -309,6 +469,51 @@ class M14Stage3GenericLambdaTest {
 			"",
 			"abstract Flag(Bool) from Bool to Bool {",
 			"\tpublic inline function new(v:Bool) this = v;",
+			"}",
+			"",
+			"abstract Wrapped<T>(T) from T to T {",
+			"\tpublic inline function new(v:T) this = v;",
+			"}",
+			"",
+			"typedef Node<T> = {",
+			"\tvar value:T;",
+			"\tvar next:Null<Node<T>>;",
+			"}",
+			"",
+			"typedef RecA<T> = {",
+			"\tvar val:T;",
+			"\tvar b:Null<RecB<T>>;",
+			"}",
+			"",
+			"typedef RecB<T> = {",
+			"\tvar a:Null<RecA<T>>;",
+			"}",
+			"",
+			"typedef RecA2<T> = {",
+			"\tvar val:T;",
+			"\tvar b:Null<RecB2<T>>;",
+			"}",
+			"",
+			"typedef RecB2<T> = {",
+			"\tvar a:Null<RecA2<T>>;",
+			"}",
+			"",
+			"class DynNode {",
+			"\tpublic var value:Dynamic;",
+			"\tpublic var next:Null<DynNode>;",
+			"\tpublic function new(v:Dynamic, n:Null<DynNode>) {",
+			"\t\tvalue = v;",
+			"\t\tnext = n;",
+			"\t}",
+			"}",
+			"",
+			"class BoxNode<T> {",
+			"\tpublic var value:Array<T>;",
+			"\tpublic var next:Null<BoxNode<T>>;",
+			"\tpublic function new(v:Array<T>, ?n:Null<BoxNode<T>>) {",
+			"\t\tvalue = v;",
+			"\t\tnext = n;",
+			"\t}",
 			"}",
 			"",
 			"class Item {",
@@ -344,6 +549,12 @@ class M14Stage3GenericLambdaTest {
 			"\tpublic function iterator():IntSeqIterator return new IntSeqIterator(data);",
 			"}",
 			"",
+			"class DynIter {",
+			"\tfinal data:Array<Int>;",
+			"\tpublic function new(data:Array<Int>) this.data = data;",
+			"\tpublic function iterator():Dynamic return new IntSeqIterator(data);",
+			"}",
+			"",
 			"class Formatter {",
 			"\tpublic function new() {}",
 			"\tpublic function opt<T>(v:T, f:T->String, prefix = \"\"):String {",
@@ -365,6 +576,12 @@ class M14Stage3GenericLambdaTest {
 			"\t}",
 			"",
 			"\tstatic function echo<T>(v:T):T return v;",
+			"",
+			"\tstatic function nodeDepth<T>(n:Node<T>):Int return n.next == null ? 1 : 1 + nodeDepth(n.next);",
+			"",
+			"\tstatic function recADepth<T>(x:RecA<T>):Int return x.b == null ? 1 : (x.b.a == null ? 2 : 2 + recADepth(x.b.a));",
+			"",
+			"\tstatic function unannotatedDynArray(d:DynIter) return Lambda.array(d);",
 			"",
 			"\tstatic function second<T>(a:T, b:T):T return b;",
 			"",
@@ -393,6 +610,7 @@ class M14Stage3GenericLambdaTest {
 			"\t\ttestFindAndMapFilter();",
 			"\t\ttestOptionalGenerics();",
 			"\t\ttestNumericWidening();",
+			"\t\ttestDynamicStructuralIterables();",
 			"\t\tPrinterParity.run();",
 			"\t}",
 			"",
@@ -624,6 +842,60 @@ class M14Stage3GenericLambdaTest {
 			"\t\t\tStd.string(cbNIntSome == null ? -1.0 : cbNIntSome + 0.5),",
 			"\t\t\tStd.string(cbNIntNone == null),",
 			"\t\t\tStd.string(cbNIntDirect == null)",
+			"\t\t]);",
+			"\t}",
+			"",
+			"\tstatic function testDynamicStructuralIterables():Void {",
+			"\t\t// 9. Open/Dynamic structural iterables and Dynamic-returning nominal iterables in Lambda.array (utest/Assert.hx:349).",
+			"\t\tfinal dynIter:Dynamic = new IntSeqIterator([10, 20, 30]);",
+			"\t\tfinal toDyn:Array<Dynamic> = Lambda.array({ iterator: function() return dynIter });",
+			"\t\tfinal dynIterForInt:Dynamic = new IntSeqIterator([4, 5, 6]);",
+			"\t\tfinal toInt:Array<Int> = Lambda.array({ iterator: function() return dynIterForInt });",
+			"\t\tfinal dynIterForLen:Dynamic = new IntSeqIterator([7, 8]);",
+			"\t\tfinal openLen = Lambda.array({ iterator: function() return dynIterForLen }).length;",
+			"\t\tfinal dynIterExplicit:Dynamic = new IntSeqIterator([9, 10]);",
+			"\t\tfinal explicitRet:Array<Dynamic> = Lambda.array({ iterator: function():Dynamic return dynIterExplicit });",
+			"\t\tfinal dynIterStored:Dynamic = new IntSeqIterator([11, 12, 13]);",
+			"\t\tfinal storedIt = { iterator: function() return dynIterStored };",
+			"\t\tfinal fromStored:Array<Dynamic> = Lambda.array(storedIt);",
+			"\t\tfinal fromClass:Array<Dynamic> = Lambda.array(new DynIter([14, 15]));",
+			"\t\tfinal fromClassLen = Lambda.array(new DynIter([16, 17, 18])).length;",
+			"\t\tfinal fromUnannotated = unannotatedDynArray(new DynIter([19, 20]));",
+			"\t\tfinal roDyn:haxe.ds.ReadOnlyArray<Dynamic> = [21, 22];",
+			"\t\tfinal fromRoDyn = Lambda.array(roDyn);",
+			"\t\tfinal wrappedDyn:Wrapped<Array<Dynamic>> = [23, 24];",
+			"\t\tfinal fromWrappedDyn = Lambda.array(wrappedDyn);",
+			"\t\tfinal emptyWrapped = new Wrapped([]);",
+			"\t\tfinal emptyWrappedCount = Lambda.count(emptyWrapped);",
+			"\t\tvar widthRec = { a: [], b: 1 };",
+			"\t\tfinal widerRec = { a: [31, 32], b: 2, extra: \"hi\" };",
+			"\t\twidthRec = widerRec;",
+			"\t\tvar widthFnRec = { f: function(v) return v, b: 1 };",
+			"\t\tfinal widerFnRec = { f: function(v:Int) return v + 1, b: 2, extra: \"hi\" };",
+			"\t\twidthFnRec = widerFnRec;",
+			"\t\tfinal nodeOne = nodeDepth({ value: 41, next: null });",
+			"\t\tfinal nodeTwo = nodeDepth({ value: 42, next: { value: 43, next: null } });",
+			"\t\tfinal nodeOpen = nodeDepth({ value: [], next: { value: [44], next: null } });",
+			"\t\tfinal dynNodeDepth = nodeDepth(new DynNode(1, new DynNode(2, null)));",
+			"\t\tfinal boxNodeDepth = nodeDepth(new BoxNode([]));",
+			"\t\tfinal recA2:RecA2<Dynamic> = { val: 1, b: { a: null } };",
+			"\t\tfinal recDepth = recADepth(recA2);",
+			"\t\tlog(\"dyn_struct_iter\", [",
+			"\t\t\tStd.string(toDyn.length) + \":\" + Std.string(toDyn[0]) + \":\" + Std.string(toDyn[2]),",
+			"\t\t\ttoInt.join(\"|\"),",
+			"\t\t\tStd.string(openLen),",
+			"\t\t\tStd.string(explicitRet.length) + \":\" + Std.string(explicitRet[1]),",
+			"\t\t\tStd.string(fromStored.length) + \":\" + Std.string(fromStored[0]) + \":\" + Std.string(fromStored[2]),",
+			"\t\t\tStd.string(fromClass.length) + \":\" + Std.string(fromClass[0]) + \":\" + Std.string(fromClass[1]),",
+			"\t\t\tStd.string(fromClassLen),",
+			"\t\t\tStd.string(fromUnannotated.length) + \":\" + Std.string(fromUnannotated[0]),",
+			"\t\t\tStd.string(fromRoDyn.length) + \":\" + Std.string(fromRoDyn[1]),",
+			"\t\t\tStd.string(fromWrappedDyn.length) + \":\" + Std.string(fromWrappedDyn[0]),",
+			"\t\t\tStd.string(emptyWrappedCount),",
+			"\t\t\twidthRec.a.join(\"|\") + \":\" + widthRec.b,",
+			"\t\t\tStd.string(widthFnRec.f(5)) + \":\" + widthFnRec.b,",
+			"\t\t\tStd.string(nodeOne) + \":\" + Std.string(nodeTwo) + \":\" + Std.string(nodeOpen),",
+			"\t\t\tStd.string(dynNodeDepth) + \":\" + Std.string(boxNodeDepth) + \":\" + Std.string(recDepth)",
 			"\t\t]);",
 			"\t}",
 			"}"

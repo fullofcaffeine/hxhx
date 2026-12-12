@@ -14,6 +14,13 @@ private typedef StructuralComparison = {
 	final direction:StructuralDirection;
 };
 
+/** Coinductive cycle guard for `termValue` when unfolding a parameterized alias against a nominal or alias head. */
+private typedef TermAliasComparison = {
+	final expected:TyAliasDefinition;
+	final actualKey:String;
+	final direction:StructuralDirection;
+};
+
 /**
 	Constrain a class value against a structural contract on a caller-owned fork.
 	Member lookup uses declared owners and applied superclass types. The original
@@ -22,6 +29,245 @@ private typedef StructuralComparison = {
 **/
 function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType):Bool {
 	return value(index, solver, actual, expected, Output, []);
+}
+
+/**
+	Constrain `actual` against a structural `expected` term that may itself contain open solver
+	variables (such as `Iterable<Open<A>>` instantiated for a direct generic call like
+	`Lambda.array({ iterator: function() return dynIter })` or `Lambda.array(new DynIter())`).
+	Commits bindings to `solver` only when every required member satisfies the contract.
+**/
+function constrainTerm(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyInferenceTerm):Bool {
+	final candidate = solver.fork();
+	if (!termValue(index, candidate, actual, expected, Output, [], [], []))
+		return false;
+	solver.commit(candidate);
+	return true;
+}
+
+private function termCycleHeadKey(actual:TyInferenceTerm):Null<String> {
+	return switch actual {
+		case Nominal(identity, _): "nominal:" + identity.getCanonicalName();
+		case Alias(definition, _): "alias:" + definition.getCanonicalName();
+		case Known(type):
+			final alias = type.getAliasDefinition();
+			if (alias != null) {
+				"alias:" + alias.getCanonicalName();
+			} else {
+				final identity = type.getNominalIdentity();
+				identity == null ? null : "nominal:" + identity.getCanonicalName();
+			}
+		case _: null;
+	};
+}
+
+/** Visit non-alias payload fields before recursive alias-bearing fields so payload variables bind first. */
+private function sortedFieldIndices(wantedFields:Array<TyAnonymousField>):Array<Int> {
+	final indices = [for (i in 0...wantedFields.length) i];
+	indices.sort((left, right) -> {
+		final a = TyAliasExpansion.containsApplication(wantedFields[left].type);
+		final b = TyAliasExpansion.containsApplication(wantedFields[right].type);
+		return a != b ? (a ? 1 : -1) : left - right;
+	});
+	return indices;
+}
+
+private function revealAliasTerm(definition:TyAliasDefinition, arguments:Array<TyInferenceTerm>):TyInferenceTerm {
+	final parameters = definition.getParameterIds();
+	final bindings = new StringMap<TyInferenceTerm>();
+	for (i in 0...parameters.length)
+		if (i < arguments.length)
+			bindings.set(parameters[i].getCanonicalKey(), arguments[i]);
+	return term(definition.getBody(), bindings);
+}
+
+private function revealTerm(input:TyInferenceTerm, solver:TyInferenceSolver):TyInferenceTerm {
+	var current = solver.follow(input);
+	final seen = new Array<TyAliasDefinition>();
+	while (true) {
+		switch current {
+			case Known(type) if (type.getAliasDefinition() != null):
+				final alias = type.getAliasDefinition();
+				if (seen.indexOf(alias) >= 0)
+					return current;
+				seen.push(alias);
+				current = TyInferenceSolver.fromType(TyAliasExpansion.reveal(type));
+			case Alias(definition, arguments):
+				if (seen.indexOf(definition) >= 0)
+					return current;
+				seen.push(definition);
+				current = solver.follow(revealAliasTerm(definition, arguments));
+			case _:
+				return current;
+		}
+	}
+}
+
+private function termValue(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyInferenceTerm, direction:StructuralDirection,
+		proof:Array<StructuralComparison>, seenAbstracts:Array<String>, termProof:Array<TermAliasComparison>):Bool {
+	actual = solver.follow(actual);
+	expected = solver.follow(expected);
+	// Same parameterized alias on both sides (including recursive aliases like `Node<T>`):
+	// try direct argument unification before unfolding so recursive terms terminate cleanly.
+	switch [actual, expected] {
+		case [Alias(firstDef, firstArgs), Alias(secondDef, secondArgs)] if (firstDef == secondDef && firstArgs.length == secondArgs.length):
+			if (constrainTerms(index, solver, actual, expected))
+				return true;
+		case [Known(actualType), Alias(expectedDef, expectedArgs)]
+			if (actualType.getAliasDefinition() == expectedDef && actualType.getTypeArguments().length == expectedArgs.length):
+			if (constrainTerms(index, solver, actual, expected))
+				return true;
+		case _:
+	}
+	// Coinductive cycle guard for unfolding a parameterized alias against a nominal class or a
+	// distinct recursive typedef (`DynNode`, `BoxNode<T>`, `A2<Dynamic> <-> B2<Dynamic>`). Object
+	// literals (`Structure`) return a null head key so every nested literal level is still checked.
+	var nextTermProof = termProof;
+	switch expected {
+		case Alias(expectedDef, _):
+			final actualKey = termCycleHeadKey(actual);
+			if (actualKey != null) {
+				for (entry in termProof)
+					if (entry.expected == expectedDef && entry.actualKey == actualKey && entry.direction == direction)
+						return true;
+				nextTermProof = termProof.copy();
+				nextTermProof.push({expected: expectedDef, actualKey: actualKey, direction: direction});
+			}
+		case _:
+	}
+	actual = revealTerm(actual, solver);
+	expected = revealTerm(expected, solver);
+	final expectedPreview = solver.preview(expected);
+	if (!expectedPreview.hasUnknownComponent())
+		return value(index, solver, actual, expectedPreview, direction, proof);
+	switch expected {
+		case Nullable(expectedInner):
+			if (solver.preview(actual).isNullLiteral())
+				return true;
+			return switch actual {
+				case Nullable(actualInner): termValue(index, solver, actualInner, expectedInner, direction, proof, seenAbstracts, nextTermProof);
+				case _: termValue(index, solver, actual, expectedInner, direction, proof, seenAbstracts, nextTermProof);
+			};
+		case _:
+	}
+	if (direction != Input)
+		switch actual {
+			case Nullable(actualInner):
+				return termValue(index, solver, actualInner, expected, direction, proof, seenAbstracts, nextTermProof);
+			case _:
+		}
+	switch expected {
+		case Variable(_):
+			final actualPreview = solver.preview(actual);
+			if (actualPreview.isDynamic()) {
+				solver.observeDynamicUse(expected);
+				return true;
+			}
+			if (actualPreview.isNullLiteral())
+				return true;
+			return constrainTerms(index, solver, actual, expected);
+		case _:
+	}
+	switch actual {
+		case Variable(_):
+			return constrainTerms(index, solver, actual, expected);
+		case _:
+	}
+	switch expected {
+		case Structure(expectedFields, expectedSignature) if (direction != Input):
+			if (solver.preview(actual).isDynamic()) {
+				solver.observeDynamicUse(expected);
+				return true;
+			}
+			final wantedFields = expectedSignature.getAnonymousFields();
+			final fieldOrder = sortedFieldIndices(wantedFields);
+			return switch actual {
+				case Nominal(identity, arguments):
+					final canonical = identity.getCanonicalName();
+					final owner = index.getByFullName(canonical);
+					if (owner == null)
+						return false;
+					final parameters = TyNominalApplication.parameterIds(owner);
+					if (parameters.length != arguments.length)
+						return false;
+					final symbolic = TyType.nominal(identity, parameters.map(TyType.typeParameter));
+					final bindings = new StringMap<TyInferenceTerm>();
+					for (i in 0...parameters.length)
+						bindings.set(parameters[i].getCanonicalKey(), arguments[i]);
+					// Abstracts supply structures through declared `to` / `@:to` conversion views
+					// (e.g. `ReadOnlyArray<T>` -> `Iterable<T>`, `Wrapped<T>` -> `T`).
+					if (index.getAbstractByFullName(canonical) != null) {
+						if (seenAbstracts.indexOf(canonical) >= 0)
+							return false;
+						final nextSeen = seenAbstracts.copy();
+						nextSeen.push(canonical);
+						for (view in TyAbstractConversionViews.outputs(index, symbolic)) {
+							final viewCandidate = solver.fork();
+							if (termValue(index, viewCandidate, term(view, bindings), expected, direction, proof, nextSeen, nextTermProof)) {
+								solver.commit(viewCandidate);
+								return true;
+							}
+						}
+						return false;
+					}
+					for (wantedIndex in fieldOrder) {
+						final wanted = wantedFields[wantedIndex];
+						final supplied = member(index, symbolic, wanted.name, []);
+						if (supplied == null || !memberRules(wanted, supplied, true))
+							return false;
+						var memberBindings = bindings;
+						switch supplied.kind {
+							case Method(methodParameters) if (methodParameters.length > 0):
+								memberBindings = new StringMap<TyInferenceTerm>();
+								for (key => bound in bindings)
+									memberBindings.set(key, bound);
+								for (parameter in methodParameters)
+									memberBindings.set(parameter.getCanonicalKey(), solver.freshMethodParameter(parameter));
+							case _:
+						}
+						if (!termValue(index, solver, term(supplied.type, memberBindings), expectedFields[wantedIndex], memberDirection(wanted), proof,
+							seenAbstracts, nextTermProof))
+							return false;
+					}
+					true;
+				case Structure(actualFields, actualSignature):
+					final supplied = actualSignature.getAnonymousFields();
+					for (wantedIndex in fieldOrder) {
+						final wanted = wantedFields[wantedIndex];
+						var found = -1;
+						for (i in 0...supplied.length)
+							if (supplied[i].name == wanted.name)
+								found = i;
+						if (found < 0) {
+							if (wanted.isOptional)
+								continue;
+							return false;
+						}
+						if (!memberRules(wanted, supplied[found], false)
+							|| !termValue(index, solver, actualFields[found], expectedFields[wantedIndex], memberDirection(wanted), proof, seenAbstracts,
+								nextTermProof))
+							return false;
+					}
+					true;
+				case _: constrainTerms(index, solver, actual, expected);
+			};
+		case Function(expectedArgs, expectedRet, expectedSignature):
+			return switch actual {
+				case Function(actualArgs, actualRet, actualSignature): final wanted = expectedSignature.getFunctionParameters(); final supplied = actualSignature.getFunctionParameters(); if (wanted.length != supplied.length) return false; for (i in 0...wanted.length) {
+						if (wanted[i].isRest != supplied[i].isRest || (wanted[i].isOptional && !supplied[i].isOptional))
+							return false;
+						final argumentDirection = direction == Exact || wanted[i].isRest ? Exact : direction == Output ? Input : Output;
+						if (!termValue(index, solver, actualArgs[i], expectedArgs[i], argumentDirection, proof, seenAbstracts, nextTermProof))
+							return false;
+					} expectedSignature.getFunctionReturn()
+						.isVoid() && direction == Output || termValue(index, solver, actualRet, expectedRet, direction, proof, seenAbstracts, nextTermProof);
+				case _:
+					constrainTerms(index, solver, actual, expected);
+			};
+		case _:
+	}
+	final projected = direction == Input ? actual : TyInferenceNominalContext.view(index, actual, expectedPreview);
+	return projected != null && constrainTerms(index, solver, projected, expected);
 }
 
 /** Exact binding discharges earlier field reads against real class members, without replacing the nominal identity with a record. */
@@ -171,13 +417,15 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 	switch actual {
 		case Known(type) if (TyAliasEquivalence.equivalentApplications(expected, type)):
 			return true;
+		case Alias(actualDef, actualArgs) if (expected.getAliasDefinition() == actualDef
+			&& actualArgs.length == expected.getTypeArguments().length):
+			if (constrainTerms(index, solver, actual, TyInferenceSolver.fromType(expected)))
+				return true;
 		case _:
 	}
+	final preRevealActualHead = termCycleHeadKey(actual);
 	expected = TyAliasExpansion.reveal(expected);
-	actual = switch actual {
-		case Known(type) if (type.getAliasDefinition() != null): TyInferenceSolver.fromType(TyAliasExpansion.reveal(type));
-		case _: actual;
-	};
+	actual = revealTerm(actual, solver);
 	// Haxe 4.3.7 `type_eq` follows `Null` on either side outside null safety, so `Null<T>` and a
 	// known `T` are equal in invariant positions too: a writable `tag:Null<Int>` field matches
 	// `tag:Int` and `?tag:Int` (haxe.macro.ExprTools.map passes such an array as `EObjectDecl`).
@@ -188,6 +436,8 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 			case Known(type) if (type.isNullable()): TyInferenceSolver.fromType(type.unwrapNull());
 			case _: null;
 		};
+		if (actualInner != null && expected.isNullable())
+			return value(index, solver, actualInner, expected.unwrapNull(), direction, proof);
 		if (actualInner != null && !expected.isNullable())
 			return value(index, solver, actualInner, expected, direction, proof);
 		if (actualInner == null && expected.isNullable() && !solver.preview(actual).hasUnknownComponent())
@@ -207,24 +457,40 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 			case _:
 		}
 	final preview = solver.preview(actual);
-	if (!preview.hasUnknownComponent() && !expected.hasUnknownComponent()) {
+	if (!expected.hasUnknownComponent()) {
 		final expectedKey = expected.getSemanticKey();
-		final actualKey = preview.getSemanticKey();
-		if (expectedKey == actualKey || TyAliasEquivalence.equivalentTypes(expected, preview))
-			return true;
-		for (ancestor in proof)
-			if (ancestor.expected == expectedKey && ancestor.actual == actualKey && ancestor.direction == direction)
+		if (!preview.hasUnknownComponent()) {
+			final actualKey = preview.getSemanticKey();
+			if (expectedKey == actualKey || TyAliasEquivalence.equivalentTypes(expected, preview))
 				return true;
-		proof = proof.concat([{expected: expectedKey, actual: actualKey, direction: direction}]);
+			for (ancestor in proof)
+				if (ancestor.expected == expectedKey && ancestor.actual == actualKey && ancestor.direction == direction)
+					return true;
+			final nextProof = proof.copy();
+			nextProof.push({expected: expectedKey, actual: actualKey, direction: direction});
+			proof = nextProof;
+		} else if (preRevealActualHead != null) {
+			for (ancestor in proof)
+				if (ancestor.expected == expectedKey && ancestor.actual == preRevealActualHead && ancestor.direction == direction)
+					return true;
+			final nextProof = proof.copy();
+			nextProof.push({expected: expectedKey, actual: preRevealActualHead, direction: direction});
+			proof = nextProof;
+		}
 	}
 	if (expected.isAnonymous() && direction != Input) {
+		// In Haxe 4.3.7, `Dynamic` satisfies any anonymous structure contract in both output
+		// (assigning/returning a structure) and exact (mutable field) positions, including
+		// explicit `():Dynamic` return fields and nominal classes whose method returns `Dynamic`
+		// (for example `class DynIterable { public function iterator():Dynamic ... }`).
+		if (preview.isDynamic())
+			return true;
 		final wantedFields = expected.getAnonymousFields();
-		if (!preview.hasUnknownComponent() && !expected.hasUnknownComponent())
-			wantedFields.sort((left, right) -> {
-				final a = TyAliasExpansion.containsApplication(left.type);
-				final b = TyAliasExpansion.containsApplication(right.type);
-				return a != b ? (a ? 1 : -1) : left.name < right.name ? -1 : left.name > right.name ? 1 : 0;
-			});
+		wantedFields.sort((left, right) -> {
+			final a = TyAliasExpansion.containsApplication(left.type);
+			final b = TyAliasExpansion.containsApplication(right.type);
+			return a != b ? (a ? 1 : -1) : left.name < right.name ? -1 : left.name > right.name ? 1 : 0;
+		});
 		return switch actual {
 			case Nominal(identity, arguments):
 				final owner = index.getByFullName(identity.getCanonicalName());
@@ -417,6 +683,9 @@ private function term(type:TyType, bindings:StringMap<TyInferenceTerm>):TyInfere
 	final parameter = type.getTypeParameterIdentity();
 	if (parameter != null && bindings.exists(parameter.getCanonicalKey()))
 		return bindings.get(parameter.getCanonicalKey());
+	final alias = type.getAliasDefinition();
+	if (alias != null && type.getTypeArguments().length > 0)
+		return Alias(alias, type.getTypeArguments().map(child -> term(child, bindings)));
 	if (type.isNullable())
 		return Nullable(term(type.unwrapNull(), bindings));
 	if (type.isFunction())

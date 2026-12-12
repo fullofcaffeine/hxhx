@@ -62,6 +62,11 @@ function constrain(input:TyDirectGenericCallConstraintInput):Bool {
 				return false;
 			continue;
 		}
+		if (TyAliasExpansion.revealNonNullable(wanted).isAnonymous()) {
+			if (!TyStructuralConstraint.constrainTerm(input.index, input.solver, actual, expected))
+				return false;
+			continue;
+		}
 		final projected = TyInferenceNominalContext.view(input.index, actual, wanted);
 		if (projected == null || !TyStructuralConstraint.constrainTerms(input.index, input.solver, projected, expected))
 			return false;

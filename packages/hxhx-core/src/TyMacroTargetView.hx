@@ -118,6 +118,25 @@ final class TyMacroTargetView {
 		return out.toString();
 	}
 
+	/**
+		Return the implicit-dependency scan view of `parsed`, blanking both omitted macro function
+		bodies (when this compile does not type macro bodies) and parser-recorded quoted `macro`
+		spans (in every compile, including macro plugin builds).
+
+		Why
+		- Quoted syntax (`macro { ... }`, `macro :Type`, `macro class ... { ... }`, and
+		  `case macro ...:`) describes target-side AST to construct or match, not a compile-time
+		  dependency of the macro module itself. Masking those spans keeps target-only modules such
+		  as `utest.Assert`, `js.Browser`, or `cpp.NativeGc` out of the macro module graph while
+		  preserving unquoted splices (`${...}`, `$v{...}`, `@:pos(...)`, ...) and macro helpers.
+	**/
+	public static function sourceForImplicitDependencies(parsed:ParsedModule, macroContext:Null<MacroCompilationContext>, modulePath:Null<String>):String {
+		if (parsed == null)
+			return "";
+		final withoutBodies = sourceWithoutOmittedMacroBodies(parsed.getSource(), parsed.getDecl(), parsed.getFilePath(), macroContext, modulePath);
+		return HxMacroQuotationMask.maskSpans(withoutBodies, parsed.getMacroQuoteSpans());
+	}
+
 	static function omittedBodySpan(source:String, fn:HxFunctionDecl):Null<{start:Int, end:Int}> {
 		final bodyText = HxFunctionDecl.getBodyText(fn);
 		if (bodyText == null || bodyText.length == 0)
