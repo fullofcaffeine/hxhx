@@ -1,5 +1,6 @@
 package hxhx.macro;
 
+import hxhx.Stage3BuildMacroPreparationError;
 import hxhx.macro.ExprMacroDispatch;
 import hxhx.macro.MacroRuntimeSession.BuildMacroCallContext;
 import hxhx.macro.ProjectMacroPluginWorkerClient;
@@ -171,19 +172,42 @@ class InProcMacroSession {
 				throw "macro.runHook: plugin worker closed for " + normalizedKind + " hook id: " + id;
 			final payload = MacroSyntaxWire.encodeHookCall(normalizedKind, id);
 			final hookFile = "<hook:" + normalizedKind + ">";
-			final services = MacroContextHostServices.forCall(hookFile, null, null, baseClassPaths, (nestedKind, nestedId) -> {
-				hookWorkers.set(nestedKind + ":" + nestedId, worker);
-			});
-			final response = worker.runDeclaration(MacroDeclarationPlugin.HOOK_DISPATCH_KEY, payload,
-				contextRequest -> MacroContextHostServices.handle(services, contextRequest));
-			if (MacroSyntaxWire.isFailure(response)) {
-				final failure = MacroSyntaxWire.decodeFailureDetails(response);
-				if (failure.position != null)
-					throw reportedAt(failure.message, failure.position, hookFile);
-				throw failure.message;
+			final handleScope = MacroTypeHandles.enterCallScope();
+			var scopeExited = false;
+			function releaseScope():Void {
+				if (!scopeExited) {
+					scopeExited = true;
+					MacroTypeHandles.exitCallScope(handleScope);
+				}
 			}
-			MacroSyntaxWire.decodeInitResult(response);
-			return;
+			try {
+				final services = MacroContextHostServices.forCall(hookFile, null, null, baseClassPaths, (nestedKind, nestedId) -> {
+					hookWorkers.set(nestedKind + ":" + nestedId, worker);
+				});
+				final response = worker.runDeclaration(MacroDeclarationPlugin.HOOK_DISPATCH_KEY, payload,
+					contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+				releaseScope();
+				if (MacroSyntaxWire.isFailure(response)) {
+					final failure = MacroSyntaxWire.decodeFailureDetails(response);
+					if (failure.position != null)
+						throw reportedAt(failure.message, failure.position, hookFile);
+					throw failure.message;
+				}
+				MacroSyntaxWire.decodeInitResult(response);
+				return;
+			} catch (error:Stage3BuildMacroPreparationError) {
+				releaseScope();
+				throw error;
+			} catch (error:TyperError) {
+				releaseScope();
+				throw error;
+			} catch (error:String) {
+				releaseScope();
+				throw error;
+			} catch (error:haxe.Exception) {
+				releaseScope();
+				throw error;
+			}
 		}
 		switch (normalizedKind) {
 			case "afterTyping":
@@ -249,6 +273,14 @@ class InProcMacroSession {
 		if (activeClient == null)
 			return Unavailable("no loaded project macro plugin provides declaration " + key);
 		final callSite = request.getFilePath() + ": expression macro " + key + ": ";
+		final handleScope = MacroTypeHandles.enterCallScope();
+		var scopeExited = false;
+		function releaseScope():Void {
+			if (!scopeExited) {
+				scopeExited = true;
+				MacroTypeHandles.exitCallScope(handleScope);
+			}
+		}
 		try {
 			final positions = new MacroSyntaxPositions(request.getFilePath());
 			final exporter = new MacroSyntaxExport(positions);
@@ -288,6 +320,7 @@ class InProcMacroSession {
 			final services = MacroContextHostServices.forCall(request.getFilePath(), anchor, request.getTyper(), baseClassPaths, onHookRegistered,
 				request.getArguments());
 			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			releaseScope();
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
 				if (failure.position != null)
@@ -295,13 +328,19 @@ class InProcMacroSession {
 				throw "the macro failed: " + failure.message;
 			}
 			return Expanded(new MacroSyntaxImport(positions).result(MacroSyntaxWire.decodeResult(response)));
+		} catch (error:Stage3BuildMacroPreparationError) {
+			releaseScope();
+			throw error;
 		} catch (error:TyperError) {
+			releaseScope();
 			// A positioned macro error (`reportedAt`) is already the final diagnostic. Haxe wraps any
 			// thrown value for a `haxe.Exception` catch, so it must be rethrown before that catch.
 			throw error;
 		} catch (error:String) {
+			releaseScope();
 			throw callSite + error;
 		} catch (error:haxe.Exception) {
+			releaseScope();
 			throw callSite + error.message;
 		}
 	}
@@ -350,6 +389,14 @@ class InProcMacroSession {
 		final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
 			hookWorkers.set(kind + ":" + id, activeClient);
 		};
+		final handleScope = MacroTypeHandles.enterCallScope();
+		var scopeExited = false;
+		function releaseScope():Void {
+			if (!scopeExited) {
+				scopeExited = true;
+				MacroTypeHandles.exitCallScope(handleScope);
+			}
+		}
 		try {
 			final constantPosition:haxe.macro.Expr.Position = {file: "<--macro>", min: 0, max: 0};
 			final wireArguments:Array<haxe.macro.Expr> = arguments == null ? [] : [
@@ -359,6 +406,7 @@ class InProcMacroSession {
 			final payload = MacroSyntaxWire.encodeArguments(wireArguments);
 			final services = MacroContextHostServices.forCall("<--macro>", null, null, baseClassPaths, onHookRegistered);
 			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			releaseScope();
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
 				if (failure.position != null)
@@ -366,11 +414,17 @@ class InProcMacroSession {
 				throw "the macro failed: " + failure.message;
 			}
 			return MacroSyntaxWire.decodeInitResult(response);
+		} catch (error:Stage3BuildMacroPreparationError) {
+			releaseScope();
+			throw error;
 		} catch (error:TyperError) {
+			releaseScope();
 			throw error;
 		} catch (error:String) {
+			releaseScope();
 			throw callSite + error;
 		} catch (error:haxe.Exception) {
+			releaseScope();
 			throw callSite + error.message;
 		}
 	}
@@ -421,6 +475,14 @@ class InProcMacroSession {
 		final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
 			hookWorkers.set(kind + ":" + id, activeClient);
 		};
+		final handleScope = MacroTypeHandles.enterCallScope();
+		var scopeExited = false;
+		function releaseScope():Void {
+			if (!scopeExited) {
+				scopeExited = true;
+				MacroTypeHandles.exitCallScope(handleScope);
+			}
+		}
 		try {
 			final rawArgs = arguments == null ? [] : arguments;
 			final anchorStart = anchor == null || !MacroSyntaxPositions.isKnown(anchor) ? 0 : anchor.getIndex();
@@ -453,6 +515,7 @@ class InProcMacroSession {
 			// surfaces `typer.callArguments` when supplied by the typer.
 			final services = MacroContextHostServices.forCall(filePath, anchor, typer, baseClassPaths, onHookRegistered, null);
 			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			releaseScope();
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
 				if (failure.position != null)
@@ -460,11 +523,99 @@ class InProcMacroSession {
 				throw "the macro failed: " + failure.message;
 			}
 			return MacroSyntaxWire.decodeBuildResult(response);
+		} catch (error:Stage3BuildMacroPreparationError) {
+			releaseScope();
+			throw error;
 		} catch (error:TyperError) {
+			releaseScope();
 			throw error;
 		} catch (error:String) {
+			releaseScope();
 			throw StringTools.startsWith(error, callSite) ? error : callSite + error;
 		} catch (error:haxe.Exception) {
+			releaseScope();
+			throw StringTools.startsWith(error.message, callSite) ? error.message : callSite + error.message;
+		}
+	}
+
+	/**
+		Invoke one `@:genericBuild` declaration registered by a loaded build-macro plugin.
+
+		Unlike `runBuildDeclaration`, this forwards `callSiteContext.typer.callArguments` into
+		`MacroContextHostServices.forCall` so constructor invocations (`new MyTuple("foo", 12)`)
+		expose their argument expressions via `Context.getCallArguments()`, and decodes the
+		`Null<ComplexType>` result (`null` requests a fresh monomorph at the type-use site).
+	**/
+	public function runGenericBuildDeclaration(key:String, arguments:Array<HxExpr>, callSiteContext:BuildMacroCallContext):Null<haxe.macro.Expr.ComplexType> {
+		final activeClient = buildDeclarationWorkers.get(key);
+		if (activeClient == null)
+			throw "no loaded project genericBuild macro plugin provides declaration `" + key + "`";
+		final filePath = callSiteContext != null
+			&& callSiteContext.filePath != null
+			&& callSiteContext.filePath.length > 0 ? callSiteContext.filePath : "<genericBuild>";
+		final anchor = callSiteContext == null ? null : callSiteContext.anchor;
+		final typer = callSiteContext == null ? null : callSiteContext.typer;
+		final callSite = filePath + ": genericBuild macro " + key + ": ";
+		final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
+			hookWorkers.set(kind + ":" + id, activeClient);
+		};
+		final handleScope = MacroTypeHandles.enterCallScope();
+		var scopeExited = false;
+		function releaseScope():Void {
+			if (!scopeExited) {
+				scopeExited = true;
+				MacroTypeHandles.exitCallScope(handleScope);
+			}
+		}
+		try {
+			final rawArgs = arguments == null ? [] : arguments;
+			final anchorStart = anchor == null || !MacroSyntaxPositions.isKnown(anchor) ? 0 : anchor.getIndex();
+			final fallbackPos:haxe.macro.Expr.Position = {file: filePath, min: anchorStart, max: anchorStart};
+			final wireArguments:Array<haxe.macro.Expr> = if (callSiteContext != null && callSiteContext.declaration != null) {
+				final positions = new MacroSyntaxPositions(filePath);
+				final exporter = new MacroSyntaxExport(positions);
+				final bound = ProjectMacroArguments.bindGenericBuild(key, callSiteContext.declaration, rawArgs, filePath);
+				[
+					for (entry in bound)
+						switch entry {
+							case Syntax(expression):
+								exporter.quotation(expression, fallbackPos);
+							case SyntaxArray(expressions):
+								final packed:Array<haxe.macro.Expr> = [
+									for (expression in expressions)
+										exporter.quotation(expression, fallbackPos)
+								];
+								{expr: EArrayDecl(packed), pos: fallbackPos};
+							case Constant(value):
+								{expr: value, pos: fallbackPos};
+						}
+				];
+			} else {
+				MacroBuildFieldsExport.exportCallArguments(rawArgs, filePath, anchor);
+			};
+			final payload = MacroSyntaxWire.encodeArguments(wireArguments);
+			final callArgs = typer == null ? null : typer.callArguments;
+			final services = MacroContextHostServices.forCall(filePath, anchor, typer, baseClassPaths, onHookRegistered, callArgs);
+			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
+			releaseScope();
+			if (MacroSyntaxWire.isFailure(response)) {
+				final failure = MacroSyntaxWire.decodeFailureDetails(response);
+				if (failure.position != null)
+					throw reportedAt(failure.message, failure.position, filePath);
+				throw "the macro failed: " + failure.message;
+			}
+			return MacroSyntaxWire.decodeGenericBuildResult(response);
+		} catch (error:Stage3BuildMacroPreparationError) {
+			releaseScope();
+			throw error;
+		} catch (error:TyperError) {
+			releaseScope();
+			throw error;
+		} catch (error:String) {
+			releaseScope();
+			throw StringTools.startsWith(error, callSite) ? error : callSite + error;
+		} catch (error:haxe.Exception) {
+			releaseScope();
 			throw StringTools.startsWith(error.message, callSite) ? error.message : callSite + error.message;
 		}
 	}

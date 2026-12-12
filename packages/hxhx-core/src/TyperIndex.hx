@@ -2,6 +2,7 @@ import haxe.ds.StringMap;
 import haxe.ds.ObjectMap;
 import haxe.io.Path;
 import TyTypeDeclaration.TyTypeResolutionContext;
+import TyGenericBuildRequest.TyGenericBuildHelper;
 
 private typedef TyParsedAbstractOperatorMetadata = {
 	final unaryOperator:Null<HxUnaryOperator>;
@@ -62,6 +63,14 @@ class TyperIndex {
 	final typeUsing = new StringMap<TyTypeUsing>();
 	final instanceMacroNames = new StringMap<Bool>();
 	var resolveMacroSeen = false;
+	final genericBuildMetadataByFullName = new StringMap<String>();
+	final suppressedGenericBuildTargets = new Array<String>();
+	final activeGenericBuildKeys = new Array<String>();
+	final activeGenericBuildCallArgs = new Array<Array<HxExpr>>();
+	var activeGenericBuildDepth:Int = 0;
+	var genericBuildExpander:Null<TyGenericBuildRequest->Null<TyType>> = null;
+
+	static inline final MAX_GENERIC_BUILD_DEPTH:Int = 32;
 
 	/** Bounds belong to exact declared binders and cannot be changed through a caller's returned array. */
 	public function getParameterBounds(parameter:TyTypeParameterId):Array<TyType> {
@@ -111,12 +120,124 @@ class TyperIndex {
 		visibilityByFullName = new StringMap();
 		bySourceClass = new ObjectMap();
 		typeDeclarations = new TyTypeDeclarationCatalog();
-		typeUseResolver = new TyTypeUseResolver(typeDeclarations);
+		typeUseResolver = new TyTypeUseResolver(typeDeclarations, expandGenericBuildFromResolution);
+	}
+
+	/** Install or clear the Stage3 `@:genericBuild` expander callback on this index. */
+	public function setGenericBuildExpander(expander:Null<TyGenericBuildRequest->Null<TyType>>):Void {
+		genericBuildExpander = expander;
+	}
+
+	/** Whether a `@:genericBuild` expander callback is currently active on this index. */
+	public function hasGenericBuildExpander():Bool
+		return genericBuildExpander != null;
+
+	/** Whether nominal `identity` carries `@:genericBuild(...)` metadata. */
+	public function isGenericBuild(identity:Null<TyNominalTypeId>):Bool
+		return identity != null && genericBuildMetadataByFullName.exists(identity.getCanonicalName());
+
+	/** Return the raw call expression inside `@:genericBuild(...)` for `fullName`, or `null`. */
+	public function getGenericBuildExpr(fullName:Null<String>):Null<String>
+		return fullName == null ? null : genericBuildMetadataByFullName.get(fullName);
+
+	/**
+		Invoke the installed `@:genericBuild` expander for `targetIdentity` with recursion/depth
+		protection and self-header suppression.
+
+		Returns `null` when no expander is installed, `targetIdentity` is not `@:genericBuild`, or
+		expansion is suppressed because the compiler is currently indexing `targetIdentity`'s own
+		declaration header. Otherwise returns the expanded `TyType` (including `TyType.unknown()`
+		when the macro returned `null` to request a fresh monomorph).
+	**/
+	public function expandGenericBuild(targetIdentity:TyNominalTypeId, typeArguments:Array<TyType>, callArguments:Null<Array<HxExpr>>,
+			useContext:TyperContext, useScope:Null<TyFunctionEnv>, position:Null<HxPos>, ?useTypeParameters:Array<TyTypeParameterId>):Null<TyType> {
+		if (genericBuildExpander == null || targetIdentity == null)
+			return null;
+		final canonical = targetIdentity.getCanonicalName();
+		if (!genericBuildMetadataByFullName.exists(canonical))
+			return null;
+		if (suppressedGenericBuildTargets.indexOf(canonical) >= 0)
+			return null;
+		final declaration = typeDeclarations.get(canonical);
+		final targetModule = declaration == null ? null : registeredModules.get(declaration.getContext().modulePath);
+		if (targetModule == null || ResolvedModule.getParsed(targetModule) == null)
+			return null;
+		final shortName = declaration.getShortName();
+		var targetClass:Null<HxClassDecl> = null;
+		for (candidate in HxModuleDecl.getClasses(ResolvedModule.getParsed(targetModule).getDecl()))
+			if (HxClassDecl.getName(candidate) == shortName) {
+				targetClass = candidate;
+				break;
+			}
+		if (targetClass == null)
+			return null;
+		final diagFile = useContext == null ? "<genericBuild>" : useContext.getFilePath();
+		final diagPos = position == null ? HxPos.unknown() : position;
+		if (activeGenericBuildDepth >= MAX_GENERIC_BUILD_DEPTH)
+			throw new TyperError(diagFile, diagPos, "@:genericBuild expansion exceeded maximum depth (" + MAX_GENERIC_BUILD_DEPTH + "): " + canonical);
+		final args = typeArguments == null ? [] : typeArguments.copy();
+		var recursionKey:Null<String> = null;
+		if (callArguments == null) {
+			recursionKey = canonical + "|" + [for (arg in args) arg.getSemanticKey()].join(",");
+			if (activeGenericBuildKeys.indexOf(recursionKey) >= 0)
+				throw new TyperError(diagFile, diagPos, "Recursive @:genericBuild expansion: " + canonical);
+			activeGenericBuildKeys.push(recursionKey);
+		} else {
+			if (activeGenericBuildCallArgs.indexOf(callArguments) >= 0)
+				throw new TyperError(diagFile, diagPos, "Recursive @:genericBuild expansion: " + canonical);
+			activeGenericBuildCallArgs.push(callArguments);
+		}
+		activeGenericBuildDepth++;
+		try {
+			final expanded = genericBuildExpander({
+				targetIdentity: targetIdentity,
+				targetClass: targetClass,
+				targetModule: targetModule,
+				typeArguments: args,
+				callArguments: callArguments,
+				useContext: useContext,
+				useScope: useScope,
+				useTypeParameters: useTypeParameters,
+				position: diagPos
+			});
+			popGenericBuildGuard(recursionKey);
+			return expanded;
+		} catch (error:TyperError) {
+			popGenericBuildGuard(recursionKey);
+			throw error;
+		} catch (error:String) {
+			popGenericBuildGuard(recursionKey);
+			throw error;
+		} catch (error:haxe.Exception) {
+			popGenericBuildGuard(recursionKey);
+			throw error;
+		}
+	}
+
+	function popGenericBuildGuard(recursionKey:Null<String>):Void {
+		activeGenericBuildDepth--;
+		if (recursionKey != null)
+			activeGenericBuildKeys.pop();
+		else
+			activeGenericBuildCallArgs.pop();
+	}
+
+	function expandGenericBuildFromResolution(identity:TyNominalTypeId, args:Array<TyType>, resContext:TyTypeResolutionContext):Null<TyType> {
+		if (genericBuildExpander == null || !isGenericBuild(identity))
+			return null;
+		if (suppressedGenericBuildTargets.indexOf(identity.getCanonicalName()) >= 0)
+			return null;
+		final useContext = new TyperContext(this, resContext.filePath, resContext.modulePath, resContext.packagePath, resContext.directives, null, null);
+		return expandGenericBuild(identity, args, null, useContext, null, resContext.position, resContext.parameters);
 	}
 
 	/** Resolve a source type without requiring its declaration to be a class. */
 	public function resolveTypeUse(type:TyType, context:TyTypeResolutionContext):TyResolvedTypeUse
 		return typeUseResolver.resolve(type, context);
+
+	/** Resolve parsed type syntax with standard alias expansion and `@:genericBuild` hooks. */
+	public function resolveParsedTypeUse(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse
+		return typeUseResolver.resolveParsed(syntax, context, scopeIdentity);
 
 	/**
 		Resolve parsed macro type syntax while keeping typedef applications (`TType`) unexpanded
@@ -622,11 +743,14 @@ class TyperIndex {
 	static function nominalArity(classDeclaration:HxClassDecl):TyTypeDeclaration.TyNominalArity {
 		final metadata = HxClassDecl.getMetadata(classDeclaration);
 		final names = typeParameters(metadata);
-		final hasRest = hasMetadataNamed(metadata, "genericBuild") && names.indexOf("Rest") >= 0;
+		final isGenericBuild = hasMetadataNamed(metadata, "genericBuild");
+		final hasRest = isGenericBuild && names.indexOf("Rest") >= 0;
 		final parsed = HxClassDecl.getTypeParameters(classDeclaration);
 		var required = names.length;
 		if (hasRest && names[names.length - 1] == "Rest")
 			required--;
+		if (isGenericBuild && names.length == 1 && names[0] == "Const")
+			required = 0;
 		if (parsed.length == names.length) {
 			while (required > 0 && parsed[required - 1].name == names[required - 1] && parsed[required - 1].defaultType != null)
 				required--;
@@ -695,6 +819,9 @@ class TyperIndex {
 			if (shortName == null || shortName.length == 0)
 				continue;
 			final identity = registerIdentity(classFullNameInModule(packagePath, moduleName, shortName));
+			final genericBuildExpr = TyGenericBuildHelper.extractMetadataExpr(HxClassDecl.getMetadata(classDeclaration));
+			if (genericBuildExpr != null)
+				genericBuildMetadataByFullName.set(identity.getCanonicalName(), genericBuildExpr);
 			final range = HxClassDecl.getSourceRange(classDeclaration);
 			pendingDeclarations.push({
 				declaration: new TyTypeDeclaration({
@@ -1137,6 +1264,33 @@ class TyperIndex {
 		final fullName = classFullNameInModule(packagePath, moduleName, shortName);
 		final identity = registerIdentity(fullName);
 		final classMetadata = HxClassDecl.getMetadata(classDeclaration);
+		final suppressSelf = genericBuildMetadataByFullName.exists(fullName);
+		if (suppressSelf)
+			suppressedGenericBuildTargets.push(fullName);
+		try {
+			final result = indexSingleClassBody(module, classDeclaration, packagePath, moduleName, semanticModulePath, directives, macroContext, shortName,
+				fullName, identity, classMetadata);
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+			return result;
+		} catch (error:TyperError) {
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+			throw error;
+		} catch (error:String) {
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+			throw error;
+		} catch (error:haxe.Exception) {
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+			throw error;
+		}
+	}
+
+	function indexSingleClassBody(module:ResolvedModule, classDeclaration:HxClassDecl, packagePath:String, moduleName:String, semanticModulePath:String,
+			directives:Array<HxModuleDirective>, macroContext:Null<MacroCompilationContext>, shortName:String, fullName:String, identity:TyNominalTypeId,
+			classMetadata:Array<String>):Null<TyNominalInfo> {
 		if (Lambda.exists(classMetadata, isBuildMacroMetadata))
 			buildMacroSeen = true;
 		final declaredUsing = usingPaths(classMetadata);
@@ -1475,6 +1629,32 @@ class TyperIndex {
 		final fullName = classFullNameInModule(packagePath, moduleName, shortName);
 		final identity = registerIdentity(fullName);
 		final classMetadata = HxClassDecl.getMetadata(classDecl);
+		final suppressSelf = genericBuildMetadataByFullName.exists(fullName);
+		if (suppressSelf)
+			suppressedGenericBuildTargets.push(fullName);
+		try {
+			publishPreBuildClassHeaderBody(module, classDecl, packagePath, filePath, moduleName, semanticModulePath, shortName, directives, fullName,
+				identity, classMetadata);
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+		} catch (error:TyperError) {
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+			throw error;
+		} catch (error:String) {
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+			throw error;
+		} catch (error:haxe.Exception) {
+			if (suppressSelf)
+				suppressedGenericBuildTargets.pop();
+			throw error;
+		}
+	}
+
+	function publishPreBuildClassHeaderBody(module:ResolvedModule, classDecl:HxClassDecl, packagePath:String, filePath:String, moduleName:String,
+			semanticModulePath:String, shortName:String, directives:Array<HxModuleDirective>, fullName:String, identity:TyNominalTypeId,
+			classMetadata:Array<String>):Void {
 		final params = typeParameters(classMetadata);
 		final parameterIds = [
 			for (index in 0...params.length)
@@ -1644,6 +1824,11 @@ class TyperIndex {
 				continue;
 			final fullName = classFullNameInModule(packagePath, moduleName, shortName);
 			final identity = registerIdentity(fullName);
+			final genericBuildExpr = TyGenericBuildHelper.extractMetadataExpr(HxClassDecl.getMetadata(classDeclaration));
+			if (genericBuildExpr != null)
+				genericBuildMetadataByFullName.set(fullName, genericBuildExpr);
+			else
+				genericBuildMetadataByFullName.remove(fullName);
 			visibilityByFullName.set(fullName, HxClassDecl.getVisibility(classDeclaration));
 			var seen = false;
 			for (candidate in moduleIdentities)

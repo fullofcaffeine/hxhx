@@ -126,6 +126,28 @@ class MacroDeclarationPlugin {
 		}
 	}
 
+	/**
+		Run one generated `@:genericBuild` adapter on an encoded argument payload and encode its
+		`Null<ComplexType>` outcome (`null` produces a fresh monomorph at type-use sites).
+	**/
+	public static function invokeGenericBuild(payload:String, arity:Int, adapter:Array<Expr>->Null<ComplexType>):String {
+		try {
+			final arguments:Array<Expr> = MacroSyntaxWire.decodeArguments(payload);
+			if (arguments.length != arity)
+				return MacroSyntaxWire.encodeFailure("expected " + arity + " genericBuild macro arguments, received " + arguments.length);
+			final result:Null<ComplexType> = adapter(arguments);
+			return MacroSyntaxWire.encodeGenericBuildResult(result);
+		} catch (abort:MacroContextAbort) {
+			return MacroSyntaxWire.encodeFailure(abort.message, abort.position);
+		} catch (error:haxe.macro.Expr.Error) {
+			return MacroSyntaxWire.encodeFailure(error.message, error.pos);
+		} catch (error:String) {
+			return MacroSyntaxWire.encodeFailure(error);
+		} catch (error:haxe.Exception) {
+			return MacroSyntaxWire.encodeFailure(error.message);
+		}
+	}
+
 	/** Run one registered compiler hook (`kind`, `id`) via the plugin's `haxe.macro.Context.__runHook`. */
 	public static function dispatchHook(payload:String, runner:(kind:String, id:Int) -> Void):String {
 		try {

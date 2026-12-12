@@ -54,6 +54,9 @@ enum HxTypeSyntaxKind {
 	IntersectionType(members:Array<HxTypeSyntax>);
 
 	AnonymousType(fields:Array<HxTypeSyntaxField>, extensions:Array<HxTypeSyntax>);
+
+	/** Constant literal type argument such as `"String_Int_Float"`, `42`, or `true`. */
+	ConstExprType(rawLiteral:String);
 }
 
 /**
@@ -178,6 +181,7 @@ class HxTypeSyntax {
 							endPos: field.endPos
 						}
 				], extensions.copy());
+			case ConstExprType(rawLiteral): ConstExprType(rawLiteral);
 		};
 	}
 }

@@ -83,7 +83,7 @@ class ResolverStage {
 	}
 
 	static function implicitSamePackageDeps(source:String, modulePath:String, decl:HxModuleDecl):Array<String> {
-		source = HxLexer.maskComments(source);
+		source = HxImplicitDependencies.maskCommentsAndMetadata(source);
 		final pkg = HxModuleDecl.getPackagePath(decl);
 		final moduleName = modulePath == null ? "" : modulePath.split(".").pop();
 

@@ -19,16 +19,19 @@ class TyTypeUseResolution {
 	final catalog:TyTypeDeclarationCatalog;
 	final preserveAliases:Bool;
 	final requireNominalArgs:Bool;
+	final genericBuildExpander:Null<(TyNominalTypeId, Array<TyType>, TyTypeResolutionContext) -> Null<TyType>>;
 	final declarations = new Array<TyTypeDeclaration>();
 	final definitions = new haxe.ds.StringMap<TyAliasDefinition>();
 	final pending = new Array<TyAliasDefinition>();
 	final constructing = new Array<TyAliasDefinition>();
 	final comparisons = new Array<DeferredAliasFieldComparison>();
 
-	public function new(catalog:TyTypeDeclarationCatalog, preserveAliases:Bool = false, requireNominalArgs:Bool = false) {
+	public function new(catalog:TyTypeDeclarationCatalog, preserveAliases:Bool = false, requireNominalArgs:Bool = false,
+			?genericBuildExpander:(TyNominalTypeId, Array<TyType>, TyTypeResolutionContext) -> Null<TyType>) {
 		this.catalog = catalog;
 		this.preserveAliases = preserveAliases;
 		this.requireNominalArgs = requireNominalArgs;
+		this.genericBuildExpander = genericBuildExpander;
 	}
 
 	public function resolve(type:TyType, context:TyTypeResolutionContext):TyResolvedTypeUse {
@@ -248,6 +251,11 @@ class TyTypeUseResolution {
 				}
 				if (arity != null && (requireNominalArgs || args.length > 0) && args.length < arity.required)
 					throw new TyperError(context.filePath, context.position, "Not enough type parameters for " + declaration.getShortName());
+				if (genericBuildExpander != null) {
+					final expanded = genericBuildExpander(identity, args, context);
+					if (expanded != null)
+						return expanded;
+				}
 				TyType.nominal(identity, args, display);
 			case Alias(source):
 				final defining = declaration.getContext();
@@ -317,6 +325,8 @@ class TyTypeUseResolution {
 				resolveArrow(syntax, positioned, scope);
 			case AnonymousType(fields, extensions):
 				resolveStructure(fields, extensions, positioned, scope);
+			case ConstExprType(rawLiteral):
+				TyType.constExpr(rawLiteral);
 		};
 	}
 

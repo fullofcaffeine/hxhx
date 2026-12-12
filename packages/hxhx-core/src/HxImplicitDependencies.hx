@@ -1,3 +1,106 @@
+function isMetadataNameToken(kind:HxTokenKind):Bool {
+	return switch kind {
+		case TIdent(_) | TKeyword(_): true;
+		case _: false;
+	};
+}
+
+function tokenEnd(token:HxToken, fallback:Int):Int {
+	return token.endIndex == null ? fallback : token.endIndex;
+}
+
+function writeMaskedSpan(out:StringBuf, source:String, from:Int, to:Int, emitSeparator:Bool):Void {
+	var wroteSeparator = !emitSeparator;
+	for (i in from...to) {
+		final character = source.charAt(i);
+		if (character == "\n" || character == "\r" || character == "\t") {
+			out.add(character);
+		} else if (!wroteSeparator) {
+			out.add(";");
+			wroteSeparator = true;
+		} else {
+			out.add(" ");
+		}
+	}
+}
+
+/**
+	Mask comments and `@:` metadata spans at token level before heuristic dependency scanning.
+
+	Macro-entrypoint metadata (`@:build(...)`, `@:autoBuild(...)`, `@:genericBuild(...)`) names
+	compile-time macro classes that do not belong to the ordinary target compilation graph.
+	Masking only the exact `@:name` (plus optional dotted segments and immediately adjacent
+	`(...)` argument list) keeps same-line declarations intact — for example
+	`@:keep class Child extends Base {}`, `@:genericBuild(M.b()) class Child extends Base {}`,
+	`@:optional var m:haxe.ds.ObjectMap<String, Int>;`, and `@:privateAccess (Helper.run())` —
+	while excluding single-line, midline, and multiline `@:build(...)` / `@:genericBuild(...)`
+	arguments.
+**/
+function maskCommentsAndMetadata(source:String):String {
+	if (source == null || source.length == 0)
+		return "";
+	final tokens = HxLexer.tokenize(source);
+	final out = new StringBuf();
+	var copied = 0;
+	var idx = 0;
+	while (idx < tokens.length) {
+		final token = tokens[idx];
+		final start = token.pos.index;
+		final end = tokenEnd(token, start);
+		writeMaskedSpan(out, source, copied, start, false);
+		copied = start;
+		if (token.kind == TEof)
+			return out.toString();
+
+		final isAtColon = switch token.kind {
+			case TOther(code) if (code == "@".code): idx + 1 < tokens.length && tokens[idx + 1].kind == TColon && tokens[idx + 1].pos.index == end;
+			case _: false;
+		};
+		if (isAtColon) {
+			var cursor = idx + 2;
+			var metaEnd = tokenEnd(tokens[idx + 1], tokens[idx + 1].pos.index);
+			if (cursor < tokens.length && tokens[cursor].pos.index == metaEnd && isMetadataNameToken(tokens[cursor].kind)) {
+				metaEnd = tokenEnd(tokens[cursor], tokens[cursor].pos.index);
+				cursor++;
+				while (cursor + 1 < tokens.length
+					&& tokens[cursor].kind == TDot
+					&& tokens[cursor].pos.index == metaEnd
+					&& isMetadataNameToken(tokens[cursor + 1].kind)
+					&& tokens[cursor + 1].pos.index == tokenEnd(tokens[cursor], tokens[cursor].pos.index)) {
+					metaEnd = tokenEnd(tokens[cursor + 1], tokens[cursor + 1].pos.index);
+					cursor += 2;
+				}
+				// Only consume `(...)` when `(` immediately follows the metadata name with no
+				// intervening whitespace, so `@:privateAccess (Helper.run())` keeps `(Helper.run())`.
+				if (cursor < tokens.length && tokens[cursor].kind == TLParen && tokens[cursor].pos.index == metaEnd) {
+					var depth = 0;
+					while (cursor < tokens.length && tokens[cursor].kind != TEof) {
+						final curKind = tokens[cursor].kind;
+						metaEnd = tokenEnd(tokens[cursor], tokens[cursor].pos.index);
+						cursor++;
+						if (curKind == TLParen) {
+							depth++;
+						} else if (curKind == TRParen) {
+							depth--;
+							if (depth == 0)
+								break;
+						}
+					}
+				}
+			}
+			writeMaskedSpan(out, source, start, metaEnd, true);
+			copied = metaEnd;
+			idx = cursor;
+			continue;
+		}
+
+		out.add(source.substring(start, end));
+		copied = end;
+		idx++;
+	}
+	return out.toString();
+}
+
 /**
 	Find qualified type candidates when module loading cannot yet rely on typed references.
 
@@ -9,14 +112,7 @@ function qualifiedTypePaths(source:String, ?defines:haxe.ds.StringMap<String>):A
 	if (source == null || source.length == 0)
 		return [];
 
-	final lines = HxLexer.maskComments(source).split("\n");
-	for (i in 0...lines.length) {
-		// Keep the existing metadata exclusion: macro entrypoints do not belong to the
-		// ordinary compilation graph. A separator prevents a path spanning an excluded line.
-		if (StringTools.startsWith(StringTools.trim(lines[i]), "@:"))
-			lines[i] = ";";
-	}
-	final text = lines.join("\n");
+	final text = maskCommentsAndMetadata(source);
 	final candidates = new haxe.ds.StringMap<Bool>();
 	final paths = ~/\b(([A-Za-z_][A-Za-z0-9_]*\s*\.\s*)+[A-Z][A-Za-z0-9_]*)\b/g;
 	final whitespace = ~/\s+/g;

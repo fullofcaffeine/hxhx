@@ -47,7 +47,27 @@ class Stage3BuildMacroPlugins {
 	public static function buildPluginRequest(buildDeclarations:Array<String>, inputs:Stage3ProjectMacroPluginInputs, ?output:CompilationRequestOutput,
 			hookRunner:Bool = true):ProjectMacroPluginRequest {
 		final sorted = normalizeDeclarations(buildDeclarations);
-		return Stage3ProjectMacroPlugins.buildPluginRequest([], [], hookRunner, inputs, output, sorted);
+		return Stage3ProjectMacroPlugins.buildPluginRequest([], [], hookRunner, inputs, output, sorted, null);
+	}
+
+	/** Build a `ProjectMacroPluginRequest` for the given sorted `@:genericBuild` declarations. */
+	public static function buildGenericBuildPluginRequest(genericBuildDeclarations:Array<String>, inputs:Stage3ProjectMacroPluginInputs,
+			?output:CompilationRequestOutput, hookRunner:Bool = true):ProjectMacroPluginRequest {
+		final sorted = normalizeDeclarations(genericBuildDeclarations);
+		return Stage3ProjectMacroPlugins.buildPluginRequest([], [], hookRunner, inputs, output, null, sorted);
+	}
+
+	/**
+		Ensure a validated native `@:genericBuild` macro plugin for `declarations` exists in cache
+		and load it additively into `session`'s build worker pool.
+	**/
+	public static function ensureAndLoadGenericBuild(declarations:Array<String>, session:Null<MacroRuntimeSession>, macroRuntimeMode:String,
+			isServerRequest:Bool, isMacroCompilation:Bool, inputs:Stage3ProjectMacroPluginInputs, ?output:CompilationRequestOutput, hookRunner:Bool = true,
+			?requestBuilder:(Array<String>, Stage3ProjectMacroPluginInputs,
+			Null<CompilationRequestOutput>) -> ProjectMacroPluginRequest):Stage3BuildMacroPluginLoadResult {
+		final builder = requestBuilder != null ? requestBuilder : (sorted, reqInputs,
+			reqOut) -> buildGenericBuildPluginRequest(sorted, reqInputs, reqOut, hookRunner);
+		return ensureAndLoad(declarations, session, macroRuntimeMode, isServerRequest, isMacroCompilation, inputs, output, hookRunner, builder);
 	}
 
 	/**

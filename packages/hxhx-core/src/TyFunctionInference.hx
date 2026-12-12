@@ -135,6 +135,16 @@ class TyFunctionInference {
 		final lowered:HxExpr;
 	}> = [];
 
+	/**
+		Expanded `@:genericBuild` constructor target types keyed by exact `ENew` expression so
+		typing and sealed typed-body replay (`constructorArgumentContexts`) reuse the exact type
+		without re-running the `@:genericBuild` macro.
+	 */
+	var genericBuildConstructors:Array<{
+		final expression:HxExpr;
+		final type:TyType;
+	}> = [];
+
 	/** Monotonic counter for hygienic `__hxhx_bind_<ord>_*` temporaries inside this function. */
 	var bindOrdinal:Int = 0;
 
@@ -169,6 +179,7 @@ class TyFunctionInference {
 			unchangedArray(() -> iteratorProtocols),
 			unchangedArray(() -> extractorExpressions),
 			unchangedArray(() -> loweredBinds),
+			unchangedArray(() -> genericBuildConstructors),
 			unchangedArray(() -> indexedAccesses),
 			unchangedArray(() -> indexedUpdates),
 			unchangedArray(() -> indexedUpdateOutcomes),
@@ -294,6 +305,7 @@ class TyFunctionInference {
 		iteratorProtocols = trial.candidate.iteratorProtocols.copy();
 		extractorExpressions = trial.candidate.extractorExpressions.copy();
 		loweredBinds = trial.candidate.loweredBinds.copy();
+		genericBuildConstructors = trial.candidate.genericBuildConstructors.copy();
 		bindOrdinal = trial.candidate.bindOrdinal;
 		indexedAccesses = trial.candidate.indexedAccesses.copy();
 		indexedUpdates = trial.candidate.indexedUpdates.copy();
@@ -408,6 +420,27 @@ class TyFunctionInference {
 				return entry.lowered;
 		loweredBinds.push({call: call, lowered: lowered});
 		return lowered;
+	}
+
+	/** Return the expanded `@:genericBuild` constructor type recorded for this exact `ENew` node, or `null`. */
+	public function genericBuildConstructor(expression:HxExpr):Null<TyType> {
+		for (entry in genericBuildConstructors)
+			if (entry.expression == expression)
+				return entry.type;
+		return null;
+	}
+
+	/**
+		Record an expanded `@:genericBuild` constructor type before sealing so typed-body replay
+		(`constructorArgumentContexts`) reuses the exact constructed type without re-running the macro.
+	**/
+	public function recordGenericBuildConstructor(expression:HxExpr, type:TyType):Void {
+		if (expression == null || type == null || solver.isSealed())
+			return;
+		for (entry in genericBuildConstructors)
+			if (entry.expression == expression)
+				return;
+		genericBuildConstructors.push({expression: expression, type: type});
 	}
 
 	/** Allocate the next monotonic ordinal for hygienic bind temporaries in this function body. */
@@ -868,6 +901,7 @@ class TyFunctionInference {
 		candidate.extractorExpressions = extractorExpressions.copy();
 		candidate.extractorResults = extractorResults;
 		candidate.loweredBinds = loweredBinds.copy();
+		candidate.genericBuildConstructors = genericBuildConstructors.copy();
 		candidate.bindOrdinal = bindOrdinal;
 		candidate.indexedAccesses = indexedAccesses.copy();
 		candidate.indexedUpdates = indexedUpdates.copy();

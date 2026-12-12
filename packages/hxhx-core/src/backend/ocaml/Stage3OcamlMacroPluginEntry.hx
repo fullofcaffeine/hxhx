@@ -82,6 +82,7 @@ class Stage3OcamlMacroPluginEntry {
 	public static inline final DECLARATIONS_DEFINE:String = "ocaml_plugin_macro_declarations";
 	public static inline final INIT_DECLARATIONS_DEFINE:String = "ocaml_plugin_init_macros";
 	public static inline final BUILD_DECLARATIONS_DEFINE:String = "ocaml_plugin_build_macros";
+	public static inline final GENERIC_BUILD_DECLARATIONS_DEFINE:String = "ocaml_plugin_generic_build_macros";
 	public static inline final HOOK_RUNNER_DEFINE:String = "ocaml_plugin_hook_runner";
 	public static inline final PLUGIN_ENTRY_TYPE:String = "hxhxmacrohost.MacroDeclarationPlugin";
 	public static inline final CONTEXT_TYPE:String = "haxe.macro.Context";
@@ -136,6 +137,10 @@ class Stage3OcamlMacroPluginEntry {
 	public static function buildDeclarations(raw:Null<String>):Array<String>
 		return parseKeyList(raw, BUILD_DECLARATIONS_DEFINE);
 
+	/** The configured `@:genericBuild` declaration keys, in order; empty when the define is absent. */
+	public static function genericBuildDeclarations(raw:Null<String>):Array<String>
+		return parseKeyList(raw, GENERIC_BUILD_DECLARATIONS_DEFINE);
+
 	/** Whether `-D ocaml_plugin_hook_runner` enables the compiler-hook dispatch adapter. */
 	public static function hookRunnerEnabled(raw:Null<String>):Bool {
 		if (raw == null)
@@ -163,7 +168,7 @@ class Stage3OcamlMacroPluginEntry {
 
 	/** Type paths the plugin compilation must parse so the macro owners are compiled into it. */
 	public static function ownerTypePaths(raw:Null<String>):Array<String>
-		return ownerTypePathsFor(raw, null, false, null);
+		return ownerTypePathsFor(raw, null, false, null, null);
 
 	/**
 		Map a canonical Haxe type path to its owning `.hx` module path.
@@ -193,10 +198,13 @@ class Stage3OcamlMacroPluginEntry {
 		return code >= "A".code && code <= "Z".code;
 	}
 
-	/** Type paths for expression macros, `--macro` init macros, `@:build` macros, and optional hook dispatch (`haxe.macro.Context`). */
-	public static function ownerTypePathsFor(rawExpr:Null<String>, rawInit:Null<String>, hookRunner:Bool, ?rawBuild:Null<String>):Array<String> {
+	/** Type paths for expression, `--macro` init, `@:build`, `@:genericBuild` macros, and optional hook dispatch (`haxe.macro.Context`). */
+	public static function ownerTypePathsFor(rawExpr:Null<String>, rawInit:Null<String>, hookRunner:Bool, ?rawBuild:Null<String>,
+			?rawGenericBuild:Null<String>):Array<String> {
 		final out = new Array<String>();
-		for (key in declarations(rawExpr).concat(initDeclarations(rawInit)).concat(buildDeclarations(rawBuild))) {
+		for (key in declarations(rawExpr).concat(initDeclarations(rawInit))
+			.concat(buildDeclarations(rawBuild))
+			.concat(genericBuildDeclarations(rawGenericBuild))) {
 			final owner = key.substr(0, key.lastIndexOf("."));
 			final modulePath = modulePathForOwner(owner);
 			if (out.indexOf(modulePath) < 0)
@@ -215,24 +223,30 @@ class Stage3OcamlMacroPluginEntry {
 		are the emitter's own naming functions.
 	**/
 	public static function render(pluginId:String, keys:Array<String>, modules:Array<TypedModule>, moduleName:String->String, valueIdent:String->String,
-			quote:String->String, ?initKeys:Array<String>, hookRunner:Bool = false, ?buildKeys:Array<String>):Array<String> {
+			quote:String->String, ?initKeys:Array<String>, hookRunner:Bool = false, ?buildKeys:Array<String>, ?genericBuildKeys:Array<String>):Array<String> {
 		final initList = initKeys == null ? [] : initKeys;
 		final buildList = buildKeys == null ? [] : buildKeys;
-		if (keys.length == 0 && initList.length == 0 && buildList.length == 0 && !hookRunner)
+		final genericBuildList = genericBuildKeys == null ? [] : genericBuildKeys;
+		if (keys.length == 0 && initList.length == 0 && buildList.length == 0 && genericBuildList.length == 0 && !hookRunner)
 			throw "project macro plugin entry requires -D " + DECLARATIONS_DEFINE + "=<pack.Type.method>, -D " + INIT_DECLARATIONS_DEFINE
-				+ "=<pack.Type.method>, or -D " + BUILD_DECLARATIONS_DEFINE + "=<pack.Type.method>";
+				+ "=<pack.Type.method>, -D " + BUILD_DECLARATIONS_DEFINE + "=<pack.Type.method>, or -D " + GENERIC_BUILD_DECLARATIONS_DEFINE
+				+ "=<pack.Type.method>";
 		final entryModule = moduleName(PLUGIN_ENTRY_TYPE);
-		final resetPrefix = hasContextReset(modules) ? moduleName(CONTEXT_TYPE) + "." + valueIdent("__resetCallState") + " (); " : "";
+		final contextModule = moduleName(CONTEXT_TYPE);
+		final useCallScope = hasContextCallScope(modules);
+		final useReset = !useCallScope && hasContextReset(modules);
 		final lines = new Array<String>();
 		for (key in keys) {
 			final separator = key.lastIndexOf(".");
 			final owner = key.substr(0, separator);
 			final method = key.substr(separator + 1);
-			final parameters = checkedParameters(key, owner, method, modules);
+			final found = lookupFunction(key, owner, method, modules);
+			final parameters = parameters(key, found.decl);
 			final arity = parameters.length;
-			final call = renderCall(owner, method, parameters, entryModule, moduleName, valueIdent);
+			final call = renderCall(found.canonicalOwner, method, parameters, entryModule, moduleName, valueIdent);
+			final body = entryModule + "." + valueIdent("invoke") + " payload " + arity + " (fun args -> " + call + ")";
 			lines.push("  HxHxMacroModuleHost.register_macro_declaration \"" + quote(pluginId) + "\" \"" + quote(key) + "\"");
-			lines.push("    (fun payload -> " + resetPrefix + entryModule + "." + valueIdent("invoke") + " payload " + arity + " (fun args -> " + call + "));");
+			lines.push("    (fun payload -> " + wrapCallScope(body, useCallScope, useReset, contextModule, valueIdent) + ");");
 		}
 		for (key in initList) {
 			if (keys.indexOf(key) >= 0)
@@ -240,24 +254,17 @@ class Stage3OcamlMacroPluginEntry {
 			final separator = key.lastIndexOf(".");
 			final owner = key.substr(0, separator);
 			final method = key.substr(separator + 1);
-			final signature = checkedInitSignature(key, owner, method, modules);
+			final found = lookupFunction(key, owner, method, modules);
+			final signature = initSignature(key, found.decl);
 			final arity = signature.parameters.length;
-			final call = renderCall(owner, method, signature.parameters, entryModule, moduleName, valueIdent);
+			final call = renderCall(found.canonicalOwner, method, signature.parameters, entryModule, moduleName, valueIdent);
 			final helper = switch signature.returnKind {
 				case VoidReturn: "invokeInit";
 				case StringReturn: "invokeInitString";
 			};
+			final body = entryModule + "." + valueIdent(helper) + " payload " + arity + " (fun args -> " + call + ")";
 			lines.push("  HxHxMacroModuleHost.register_macro_declaration \"" + quote(pluginId) + "\" \"" + quote(key) + "\"");
-			lines.push("    (fun payload -> "
-				+ resetPrefix
-				+ entryModule
-				+ "."
-				+ valueIdent(helper)
-				+ " payload "
-				+ arity
-				+ " (fun args -> "
-				+ call
-				+ "));");
+			lines.push("    (fun payload -> " + wrapCallScope(body, useCallScope, useReset, contextModule, valueIdent) + ");");
 		}
 		for (key in buildList) {
 			if (keys.indexOf(key) >= 0 || initList.indexOf(key) >= 0)
@@ -265,25 +272,63 @@ class Stage3OcamlMacroPluginEntry {
 			final separator = key.lastIndexOf(".");
 			final owner = key.substr(0, separator);
 			final method = key.substr(separator + 1);
-			final parameters = checkedBuildParameters(key, owner, method, modules);
+			final found = lookupFunction(key, owner, method, modules);
+			final parameters = buildParameters(key, found.decl);
 			final arity = parameters.length;
-			final call = renderCall(owner, method, parameters, entryModule, moduleName, valueIdent);
+			final call = renderCall(found.canonicalOwner, method, parameters, entryModule, moduleName, valueIdent);
+			final body = entryModule + "." + valueIdent("invokeBuild") + " payload " + arity + " (fun args -> " + call + ")";
 			lines.push("  HxHxMacroModuleHost.register_macro_declaration \"" + quote(pluginId) + "\" \"" + quote(key) + "\"");
-			lines.push("    (fun payload -> " + resetPrefix + entryModule + "." + valueIdent("invokeBuild") + " payload " + arity + " (fun args -> " + call
-				+ "));");
+			lines.push("    (fun payload -> " + wrapCallScope(body, useCallScope, useReset, contextModule, valueIdent) + ");");
+		}
+		for (key in genericBuildList) {
+			if (keys.indexOf(key) >= 0 || initList.indexOf(key) >= 0 || buildList.indexOf(key) >= 0)
+				throw "project macro plugin cannot register `" + key + "` under multiple macro kinds";
+			final separator = key.lastIndexOf(".");
+			final owner = key.substr(0, separator);
+			final method = key.substr(separator + 1);
+			final found = lookupFunction(key, owner, method, modules);
+			final parameters = genericBuildParameters(key, found.decl);
+			final arity = parameters.length;
+			final call = renderCall(found.canonicalOwner, method, parameters, entryModule, moduleName, valueIdent);
+			final body = entryModule + "." + valueIdent("invokeGenericBuild") + " payload " + arity + " (fun args -> " + call + ")";
+			lines.push("  HxHxMacroModuleHost.register_macro_declaration \"" + quote(pluginId) + "\" \"" + quote(key) + "\"");
+			lines.push("    (fun payload -> " + wrapCallScope(body, useCallScope, useReset, contextModule, valueIdent) + ");");
 		}
 		if (hookRunner) {
-			final contextModule = moduleName(CONTEXT_TYPE);
+			final body = entryModule + "." + valueIdent("dispatchHook") + " payload " + contextModule + "." + valueIdent("__runHook");
 			lines.push("  HxHxMacroModuleHost.register_macro_declaration \""
 				+ quote(pluginId)
 				+ "\" \""
 				+ quote(hxhxmacrohost.MacroDeclarationPlugin.HOOK_DISPATCH_KEY)
 				+ "\"");
-			lines.push("    (fun payload -> " + resetPrefix + entryModule + "." + valueIdent("dispatchHook") + " payload " + contextModule + "."
-				+ valueIdent("__runHook") + ");");
+			lines.push("    (fun payload -> " + wrapCallScope(body, useCallScope, useReset, contextModule, valueIdent) + ");");
 		}
 		lines.push("  ()");
 		return lines;
+	}
+
+	/**
+		Wrap one generated plugin invocation body in `Context.__enterCallScope` / `__exitCallScope`
+		(falling back to legacy `__resetCallState` when targeting an older `Context` stub) so
+		nested re-entrant macro calls keep outer `MacroTypeWire` `Ref` handles alive until the
+		outermost call finishes or unwinds.
+	**/
+	static function wrapCallScope(body:String, useCallScope:Bool, useReset:Bool, contextModule:String, valueIdent:String->String):String {
+		if (useCallScope) {
+			final enter = contextModule + "." + valueIdent("__enterCallScope") + " ()";
+			final exit = contextModule + "." + valueIdent("__exitCallScope") + " ()";
+			return enter
+				+ "; let __hxhx_res = try ("
+				+ body
+				+ ") with __hxhx_exn -> ("
+				+ exit
+				+ "; raise __hxhx_exn) in "
+				+ exit
+				+ "; __hxhx_res";
+		}
+		if (useReset)
+			return contextModule + "." + valueIdent("__resetCallState") + " (); " + body;
+		return body;
 	}
 
 	static function renderCall(owner:String, method:String, parameters:Array<MacroPluginParameter>, entryModule:String, moduleName:String->String,
@@ -307,30 +352,14 @@ class Stage3OcamlMacroPluginEntry {
 	}
 
 	/**
-		The parameters of macro `owner.method`, read from its declaration as written. The lookup
-		needs only class and method names, argument type hints, and the result hint, so it reads each
-		typed class's source declaration, not the declaration-only backend view, which rejects any
-		module with a runtime type operand (`haxe.Exception.caught`, or a macro's own `Std.isOfType`)
-		(haxe_ocaml-kbtmo). It reads no function body.
+		Find macro `owner.method` in the compiled modules, reading only class/method headers (never
+		bodies or declaration-only backend views). Matches exact canonical owner names
+		(`pack.Type` or `pack.Module.SubType`) across all compiled modules first, falling back to
+		package-relative short names only when no canonical match exists so a secondary class in
+		another module can never shadow a primary class of the same short name.
 	**/
-	static function checkedParameters(key:String, owner:String, method:String, modules:Array<TypedModule>):Array<MacroPluginParameter>
-		return parameters(key, lookupFunction(key, owner, method, modules));
-
-	static function checkedInitSignature(key:String, owner:String, method:String, modules:Array<TypedModule>):MacroInitSignature
-		return initSignature(key, lookupFunction(key, owner, method, modules));
-
-	static function checkedBuildParameters(key:String, owner:String, method:String, modules:Array<TypedModule>):Array<MacroPluginParameter>
-		return buildParameters(key, lookupFunction(key, owner, method, modules));
-
-	/**
-		Find `owner.method` in the compiled `modules`, matching both primary types (`pkg.Type`) and
-		secondary module types (`pkg.Module.Helper`).
-
-		Prefers `TypedClass.getSemanticInfo().getFullName()` when semantic indexing populated it;
-		otherwise derives the same canonical name from the module's package, source filename (falling
-		back to the main class name when absent or `"Unknown"`), and class name.
-	**/
-	static function lookupFunction(key:String, owner:String, method:String, modules:Array<TypedModule>):HxFunctionDecl {
+	static function lookupFunction(key:String, owner:String, method:String, modules:Array<TypedModule>):{decl:HxFunctionDecl, canonicalOwner:String} {
+		var fallbackClass:Null<{source:HxClassDecl, canonicalOwner:String}> = null;
 		for (typed in modules) {
 			final packagePath = typed.getEnv().getPackagePath();
 			final parsed = typed.getParsed();
@@ -342,25 +371,35 @@ class Stage3OcamlMacroPluginEntry {
 			final moduleName = fromFile.length > 0 && fromFile != "Unknown" ? fromFile : fallbackName;
 			for (typedClass in typed.getTypedClasses()) {
 				final source = typedClass.getSourceDeclaration();
-				final semantic = typedClass.getSemanticInfo();
-				final fullName = if (semantic != null) {
-					semantic.getFullName();
+				final name = HxClassDecl.getName(source);
+				final primaryName = packagePath.length == 0 ? name : packagePath + "." + name;
+				final semanticInfo = typedClass.getSemanticInfo();
+				final canonicalOwner = if (semanticInfo != null) {
+					semanticInfo.getIdentity().getCanonicalName();
+				} else if (moduleName.length > 0 && moduleName != "Unknown" && name.length > 0 && name != moduleName) {
+					packagePath.length == 0 ? moduleName + "." + name : packagePath + "." + moduleName + "." + name;
 				} else {
-					final name = HxClassDecl.getName(source);
-					var prefix = packagePath;
-					if (moduleName.length > 0 && moduleName != "Unknown" && name.length > 0 && name != moduleName)
-						prefix = prefix.length == 0 ? moduleName : prefix + "." + moduleName;
-					prefix.length == 0 ? name : prefix + "." + name;
+					primaryName;
 				};
-				if (fullName != owner)
-					continue;
-				for (candidate in HxClassDecl.getFunctions(source)) {
-					if (HxFunctionDecl.getName(candidate) != method)
-						continue;
-					return candidate;
+				if (canonicalOwner == owner) {
+					for (candidate in HxClassDecl.getFunctions(source)) {
+						if (HxFunctionDecl.getName(candidate) != method)
+							continue;
+						return {decl: candidate, canonicalOwner: canonicalOwner};
+					}
+					throw "project macro declaration `" + key + "` names no method of " + owner;
 				}
-				throw "project macro declaration `" + key + "` names no method of " + owner;
+				if (fallbackClass == null && primaryName == owner)
+					fallbackClass = {source: source, canonicalOwner: canonicalOwner};
 			}
+		}
+		if (fallbackClass != null) {
+			for (candidate in HxClassDecl.getFunctions(fallbackClass.source)) {
+				if (HxFunctionDecl.getName(candidate) != method)
+					continue;
+				return {decl: candidate, canonicalOwner: fallbackClass.canonicalOwner};
+			}
+			throw "project macro declaration `" + key + "` names no method of " + owner;
 		}
 		throw "project macro declaration `" + key + "` names no compiled class " + owner;
 	}
@@ -560,6 +599,71 @@ class Stage3OcamlMacroPluginEntry {
 		return out;
 	}
 
+	/**
+		Why `@:genericBuild` declaration `key` cannot be registered in a project-macro plugin, or
+		`null` when it can.
+	**/
+	public static function unsupportedGenericBuildDeclarationShape(key:String, candidate:HxFunctionDecl):Null<String> {
+		try {
+			genericBuildParameters(key, candidate);
+		} catch (reason:String) {
+			return reason;
+		}
+		return null;
+	}
+
+	/**
+		The parameters of `@:genericBuild` declaration `key`, or throws why the plugin cannot
+		register it.
+
+		As with `@:build` macros in Haxe 4.3.7, the `macro` modifier and `public` visibility are
+		both optional on `@:genericBuild` callbacks (for example `static function build()`).
+		Parameters follow the same `Expr` or constant (`String`, `Int`, `Float`, `Bool`, and
+		`Null<...>`) rules as `@:build`, and the return type may be `ComplexType`,
+		`Null<ComplexType>`, qualified `haxe.macro.Expr.ComplexType` forms, or omitted/inferred.
+	**/
+	public static function genericBuildParameters(key:String, candidate:HxFunctionDecl):Array<MacroPluginParameter> {
+		if (!HxFunctionDecl.getIsStatic(candidate))
+			throw "project genericBuild macro `" + key + "` is not a static method";
+		final out = new Array<MacroPluginParameter>();
+		for (argument in HxFunctionDecl.getArgs(candidate)) {
+			final label = "project genericBuild macro `" + key + "` parameter `" + HxFunctionArg.getName(argument) + "`";
+			if (HxFunctionArg.getIsRest(argument))
+				throw label + " is a rest parameter; rest parameters are not supported yet";
+			final defaultValue = HxFunctionArg.getDefaultValue(argument);
+			final isOptional = HxFunctionArg.getIsOptional(argument) || !defaultValue.match(NoDefault);
+			final typeHint = HxFunctionArg.getTypeHint(argument);
+			final compact = stripWhitespace(typeHint);
+			if (compact.length == 0) {
+				final inferred = constantTypeFromDefault(defaultValue);
+				if (inferred != null)
+					out.push(ConstantParameter(abiConstantType(inferred, true), true));
+				else if (isOmittedHintSyntaxDefault(defaultValue))
+					out.push(SyntaxParameter(isOptional, hasNonNullDefault(defaultValue)));
+				else
+					throw label + " has an unannotated non-scalar default value; add an explicit type hint";
+				continue;
+			}
+			if (isExprType(compact)) {
+				out.push(SyntaxParameter(isOptional, hasNonNullDefault(defaultValue)));
+				continue;
+			}
+			final constant = extendedConstantType(compact);
+			if (constant != null)
+				out.push(ConstantParameter(abiConstantType(constant, isOptional), isOptional));
+			else
+				throw label + " must be declared haxe.macro.Expr or a supported constant type; other genericBuild parameter types are not supported yet";
+		}
+		final result = HxFunctionDecl.getReturnTypeHint(candidate);
+		if (!isGenericBuildReturnType(result))
+			throw "project genericBuild macro `"
+				+ key
+				+ "` must return haxe.macro.Expr.ComplexType or Null<haxe.macro.Expr.ComplexType>; `"
+				+ StringTools.trim(result)
+				+ "` is not supported";
+		return out;
+	}
+
 	/** The basic constant type a parameter declares (`String`, `Int`, `Float`, `Bool`), or `null`. */
 	public static function constantType(typeHint:Null<String>):Null<String> {
 		final text = typeHint == null ? "" : StringTools.trim(typeHint);
@@ -668,6 +772,36 @@ class Stage3OcamlMacroPluginEntry {
 		};
 	}
 
+	/** Whether `modules` includes `haxe.macro.Context` declaring static `__enterCallScope` and `__exitCallScope`. */
+	static function hasContextCallScope(modules:Array<TypedModule>):Bool {
+		if (modules == null)
+			return false;
+		for (typed in modules) {
+			final packagePath = typed.getEnv().getPackagePath();
+			if (packagePath != "haxe.macro")
+				continue;
+			for (typedClass in typed.getTypedClasses()) {
+				final source = typedClass.getSourceDeclaration();
+				if (HxClassDecl.getName(source) != "Context")
+					continue;
+				var hasEnter = false;
+				var hasExit = false;
+				for (fn in HxClassDecl.getFunctions(source)) {
+					if (!HxFunctionDecl.getIsStatic(fn))
+						continue;
+					final name = HxFunctionDecl.getName(fn);
+					if (name == "__enterCallScope")
+						hasEnter = true;
+					else if (name == "__exitCallScope")
+						hasExit = true;
+				}
+				if (hasEnter && hasExit)
+					return true;
+			}
+		}
+		return false;
+	}
+
 	/** Whether `modules` includes `haxe.macro.Context` declaring static `__resetCallState`. */
 	static function hasContextReset(modules:Array<TypedModule>):Bool {
 		if (modules == null)
@@ -765,6 +899,17 @@ class Stage3OcamlMacroPluginEntry {
 			|| inner == "Array<haxe.macro.Expr.Field>"
 			|| inner == "Array<Expr.Field>"
 			|| inner == "Array<haxe.macro.Field>";
+	}
+
+	static function isGenericBuildReturnType(typeHint:Null<String>):Bool {
+		final compact = stripWhitespace(typeHint);
+		if (compact.length == 0)
+			return true;
+		final inner = unwrapNullHint(compact);
+		return inner == "ComplexType"
+			|| inner == "haxe.macro.Expr.ComplexType"
+			|| inner == "Expr.ComplexType"
+			|| inner == "haxe.macro.ComplexType";
 	}
 
 	static function unwrapNullHint(compact:String):String {

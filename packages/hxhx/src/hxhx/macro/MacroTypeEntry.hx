@@ -24,4 +24,7 @@ enum MacroTypeEntry {
 
 	/** Non-primary `@:overload` / `overload` method signatures attached to one `ClassField.overloads` ref. */
 	Overloads(info:TyNominalInfo, declarations:Array<TyDeclarationInfo>);
+
+	/** Constant-expression type argument (`Const` / `@:genericBuild` `<Rest>`), exposed as `TInst` with `KExpr`. */
+	ConstExpr(rawLiteral:String);
 }

@@ -97,6 +97,9 @@ private function appendType(out:StringBuf, type:HxTypeSyntax):Void {
 						appendType(out, result);
 				}
 			}
+		case ConstExprType(rawLiteral):
+			text(out, "const-expr");
+			text(out, rawLiteral);
 	}
 }
 

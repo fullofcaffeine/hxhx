@@ -9,18 +9,20 @@ import TyTypeDeclaration.TyTypeResolutionContext;
  */
 class TyTypeUseResolver {
 	final catalog:TyTypeDeclarationCatalog;
+	final genericBuildExpander:Null<(TyNominalTypeId, Array<TyType>, TyTypeResolutionContext) -> Null<TyType>>;
 
-	public function new(catalog:TyTypeDeclarationCatalog) {
+	public function new(catalog:TyTypeDeclarationCatalog, ?genericBuildExpander:(TyNominalTypeId, Array<TyType>, TyTypeResolutionContext) -> Null<TyType>) {
 		this.catalog = catalog;
+		this.genericBuildExpander = genericBuildExpander;
 	}
 
 	public function resolve(type:TyType, context:TyTypeResolutionContext):TyResolvedTypeUse {
-		return new TyTypeUseResolution(catalog).resolve(type, context);
+		return new TyTypeUseResolution(catalog, false, false, genericBuildExpander).resolve(type, context);
 	}
 
 	/** Resolve parsed bounds without reconstructing type-hint text. */
 	public function resolveParsed(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse {
-		return new TyTypeUseResolution(catalog).resolveParsed(syntax, context, scopeIdentity);
+		return new TyTypeUseResolution(catalog, false, false, genericBuildExpander).resolveParsed(syntax, context, scopeIdentity);
 	}
 
 	/**
@@ -28,7 +30,7 @@ class TyTypeUseResolver {
 		and enforcing required nominal type-parameter arity (used by `Context.resolveType`).
 	**/
 	public function resolveParsedPreservingAliases(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse {
-		return new TyTypeUseResolution(catalog, true, true).resolveParsed(syntax, context, scopeIdentity);
+		return new TyTypeUseResolution(catalog, true, true, genericBuildExpander).resolveParsed(syntax, context, scopeIdentity);
 	}
 
 	/**
@@ -36,11 +38,11 @@ class TyTypeUseResolver {
 		parameters (used by `Context.getType`).
 	**/
 	public function resolveAliasDeclaration(declaration:TyTypeDeclaration):TyType {
-		return new TyTypeUseResolution(catalog, true, false).resolveAliasDeclaration(declaration);
+		return new TyTypeUseResolution(catalog, true, false, genericBuildExpander).resolveAliasDeclaration(declaration);
 	}
 
 	/** Validate unused alias bodies and default names before publishing declarations. */
 	public function validateDeclaration(declaration:TyTypeDeclaration):Void {
-		new TyTypeUseResolution(catalog).validateDeclaration(declaration);
+		new TyTypeUseResolution(catalog, false, false, genericBuildExpander).validateDeclaration(declaration);
 	}
 }

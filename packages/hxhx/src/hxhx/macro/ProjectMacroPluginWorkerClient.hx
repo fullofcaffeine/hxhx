@@ -1,7 +1,9 @@
 package hxhx.macro;
 
 import haxe.io.Eof;
+import hxhx.Stage3BuildMacroPreparationError;
 import hxhx.macro.ProjectMacroPluginWorkerProtocol.ProjectMacroPluginWorkerMessage;
+import hxhxmacrohost.MacroContextWire;
 #if ocaml
 import sys.io.Process;
 #end
@@ -139,6 +141,12 @@ class ProjectMacroPluginWorkerClient {
 					final contextRequest = ProjectMacroPluginWorkerProtocol.decodeHostRequest(message.fields);
 					final answer = try {
 						hostService(contextRequest);
+					} catch (error:Stage3BuildMacroPreparationError) {
+						if (error.cancelled) {
+							close();
+							throw error;
+						}
+						MacroContextWire.respondError(MacroContextWire.ERROR, error.message);
 					} catch (_:String) {
 						"";
 					} catch (_:haxe.Exception) {

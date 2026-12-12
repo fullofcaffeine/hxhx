@@ -374,7 +374,7 @@ class MacroTypeQuotation {
 	function typeParameter(parameter:TypeParam):Expr {
 		return switch parameter {
 			case TPType(type): constructor("TPType", [complexType(type)]);
-			case TPExpr(_): throw failure("an expression type parameter inside a type quotation is not exported yet");
+			case TPExpr(expr): constructor("TPExpr", [reifyExpr(expr)]);
 		};
 	}
 

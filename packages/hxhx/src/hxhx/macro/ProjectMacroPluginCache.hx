@@ -29,6 +29,9 @@ typedef ProjectMacroPluginRequest = {
 	/** Optional `pack.Type.method` keys for `@:build` / `@:autoBuild` macros in registration order. */
 	final ?buildDeclarations:Array<String>;
 
+	/** Optional `pack.Type.method` keys for `@:genericBuild` macros in registration order. */
+	final ?genericBuildDeclarations:Array<String>;
+
 	/** When true, register `MacroDeclarationPlugin.HOOK_DISPATCH_KEY` to execute compiler hooks. */
 	final ?hookRunner:Bool;
 
@@ -201,6 +204,9 @@ class ProjectMacroPluginCache {
 		if (request.buildDeclarations != null)
 			for (key in request.buildDeclarations)
 				out.push(key);
+		if (request.genericBuildDeclarations != null)
+			for (key in request.genericBuildDeclarations)
+				out.push(key);
 		if (request.hookRunner == true)
 			out.push(hxhxmacrohost.MacroDeclarationPlugin.HOOK_DISPATCH_KEY);
 		return out;
@@ -278,6 +284,7 @@ class ProjectMacroPluginCache {
 			return CompilerCacheIdentity.encode([for (value in values) value]);
 		final initList = request.initDeclarations == null ? [] : request.initDeclarations;
 		final buildList = request.buildDeclarations == null ? [] : request.buildDeclarations;
+		final genericBuildList = request.genericBuildDeclarations == null ? [] : request.genericBuildDeclarations;
 		final parts:Array<Null<String>> = [
 			KEY_SCHEMA,
 			request.compilerIdentity,
@@ -301,6 +308,10 @@ class ProjectMacroPluginCache {
 		if (buildList.length > 0) {
 			parts.push("build-macros");
 			parts.push(list(buildList));
+		}
+		if (genericBuildList.length > 0) {
+			parts.push("generic-build-macros");
+			parts.push(list(genericBuildList));
 		}
 		return Sha256.encode(CompilerCacheIdentity.encode(parts));
 	}
@@ -421,6 +432,10 @@ class ProjectMacroPluginCache {
 		if (request.buildDeclarations != null && request.buildDeclarations.length > 0) {
 			args.push("-D");
 			args.push(backend.ocaml.Stage3OcamlMacroPluginEntry.BUILD_DECLARATIONS_DEFINE + "=" + request.buildDeclarations.join(","));
+		}
+		if (request.genericBuildDeclarations != null && request.genericBuildDeclarations.length > 0) {
+			args.push("-D");
+			args.push(backend.ocaml.Stage3OcamlMacroPluginEntry.GENERIC_BUILD_DECLARATIONS_DEFINE + "=" + request.genericBuildDeclarations.join(","));
 		}
 		if (request.hookRunner == true) {
 			args.push("-D");

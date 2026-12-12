@@ -26,6 +26,7 @@ class TyType {
 	static final KIND_OPEN_METHOD_PARAMETER = "open-method-parameter";
 	static final KIND_UNRESOLVED = "unresolved";
 	static final KIND_NO_NORMAL_COMPLETION = "no-normal-completion";
+	static final KIND_CONST_EXPR = "const-expr";
 
 	public final display:String;
 
@@ -41,6 +42,7 @@ class TyType {
 	final openMethodParameterIdentity:Null<TyOpenMethodParameterId>;
 	final classValueScheme:Null<TyClassValueScheme>;
 	final aliasDefinition:Null<TyAliasDefinition>;
+	final constExprLiteral:String;
 
 	function new(input:TyTypeStorage) {
 		display = input.display;
@@ -56,6 +58,7 @@ class TyType {
 		openMethodParameterIdentity = input.openMethodParameterIdentity;
 		classValueScheme = input.classValueScheme;
 		aliasDefinition = input.aliasDefinition;
+		constExprLiteral = input.constExprLiteral == null ? "" : input.constExprLiteral;
 	}
 
 	/**
@@ -94,6 +97,21 @@ class TyType {
 	public static function unknown():TyType {
 		return new TyType({display: "Unknown", kind: KIND_UNKNOWN});
 	}
+
+	/**
+		Represent a constant-expression type argument such as `"String_Int_Float"`, `42`, or
+		`true` passed to a `<Const>` or `@:genericBuild` `<Rest>` type parameter.
+	**/
+	public static function constExpr(rawLiteral:String):TyType {
+		final canonical = rawLiteral == null ? "\"\"" : StringTools.trim(rawLiteral);
+		return new TyType({display: canonical, kind: KIND_CONST_EXPR, constExprLiteral: canonical});
+	}
+
+	public function isConstExpr():Bool
+		return kind == KIND_CONST_EXPR;
+
+	public function getConstExprLiteral():String
+		return constExprLiteral;
 
 	/**
 		Describe an expression that changes control flow instead of producing a value.
@@ -479,6 +497,8 @@ class TyType {
 			return "unknown";
 		if (kind == KIND_NO_NORMAL_COMPLETION)
 			return "no-normal-completion";
+		if (kind == KIND_CONST_EXPR)
+			return "const-expr:" + constExprLiteral;
 		if (kind == KIND_TYPE_PARAMETER) {
 			if (typeParameterIdentity != null)
 				for (depth in 0...scopes.length) {
@@ -552,6 +572,8 @@ class TyType {
 			return (nominalIdentity == null ? "" : nominalIdentity.getCanonicalName()) + arguments;
 		if (kind == KIND_UNRESOLVED)
 			return unresolvedPath + arguments;
+		if (kind == KIND_CONST_EXPR)
+			return constExprLiteral;
 		return display;
 	}
 
@@ -590,23 +612,23 @@ class TyType {
 		var bracketDepth = 0;
 		var braceDepth = 0;
 		var start = 0;
-		// A `@:const` type argument can be a string; its text is not type punctuation.
-		// `HxParser.readTypeHintText` escapes `"` and `\` inside it.
-		var inString = false;
+		// A `@:const` / `<Const>` type argument can be a double- or single-quoted string;
+		// its contents are not type punctuation.
+		var quoteChar = "";
 		var escaped = false;
 		for (i in 0...text.length) {
 			final ch = text.charAt(i);
-			if (inString) {
+			if (quoteChar.length > 0) {
 				if (escaped)
 					escaped = false;
 				else if (ch == "\\")
 					escaped = true;
-				else if (ch == '"')
-					inString = false;
+				else if (ch == quoteChar)
+					quoteChar = "";
 				continue;
 			}
-			if (ch == '"') {
-				inString = true;
+			if (ch == '"' || ch == "'") {
+				quoteChar = ch;
 				continue;
 			}
 			switch (ch) {
@@ -649,8 +671,25 @@ class TyType {
 		var braceDepth = 0;
 		var start = 0;
 		var index = 0;
+		var quoteChar = "";
+		var escaped = false;
 		while (index < text.length) {
 			final ch = text.charAt(index);
+			if (quoteChar.length > 0) {
+				if (escaped)
+					escaped = false;
+				else if (ch == "\\")
+					escaped = true;
+				else if (ch == quoteChar)
+					quoteChar = "";
+				index++;
+				continue;
+			}
+			if (ch == '"' || ch == "'") {
+				quoteChar = ch;
+				index++;
+				continue;
+			}
 			switch (ch) {
 				case "(":
 					parenDepth++;
@@ -821,6 +860,9 @@ class TyType {
 			return dynamicType();
 		if (text == "Null")
 			return nullType();
+		final constLiteral = HxConstTypeParam.normalizeHintLiteral(text);
+		if (constLiteral != null)
+			return constExpr(constLiteral);
 		final parsedFunction = parseFunctionType(text);
 		if (parsedFunction != null)
 			return parsedFunction;
@@ -979,4 +1021,5 @@ private typedef TyTypeStorage = {
 	final ?openMethodParameterIdentity:TyOpenMethodParameterId;
 	final ?classValueScheme:TyClassValueScheme;
 	final ?aliasDefinition:TyAliasDefinition;
+	final ?constExprLiteral:String;
 };

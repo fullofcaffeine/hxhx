@@ -135,5 +135,6 @@ private function visitSyntax(type:HxTypeSyntax, bound:Array<String>, paths:Signa
 							visitSyntax(argument.type, methodBound, paths);
 						visitSyntax(result, methodBound, paths);
 				}
+		case ConstExprType(_):
 	}
 }

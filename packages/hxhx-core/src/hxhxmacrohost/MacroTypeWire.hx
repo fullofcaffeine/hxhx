@@ -448,6 +448,7 @@ class MacroTypeWire {
 			case "KMacroType": KMacroType;
 			case "KGenericBuild": KGenericBuild;
 			case "KAbstractImpl": KAbstractImpl(abstractRef(reader));
+			case "KExpr": KExpr(reader.expr());
 			case _: throw "macro context: invalid: unknown class kind `" + name + "`";
 		};
 	}

@@ -125,7 +125,8 @@
         "final:KIND_TYPE_PARAMETER",
         "final:KIND_OPEN_METHOD_PARAMETER",
         "final:KIND_UNRESOLVED",
-        "final:KIND_NO_NORMAL_COMPLETION"
+        "final:KIND_NO_NORMAL_COMPLETION",
+        "final:KIND_CONST_EXPR"
       ],
       "request_reset_fields": [],
       "reset_owner": null,
@@ -229,7 +230,9 @@
         "var:entries",
         "var:issuedIn",
         "var:interned",
-        "var:call"
+        "var:call",
+        "var:nextCall",
+        "var:activeDepth"
       ],
       "reset_owner": "Stage3Compiler.runOne -> MacroState.reset -> MacroState.clearContextRequests -> MacroTypeHandles.reset",
       "reason": "Host type handles given to project-macro plugins (Context PR 3) are interned per compilation and valid only within one macro call; they belong to one macro request and are reset with the other macro request state, never reused across requests."

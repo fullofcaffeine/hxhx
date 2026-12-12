@@ -75,21 +75,22 @@ class ProjectMacroPluginWorker {
 					ops.clearHost();
 					return 0;
 				case ProjectMacroPluginWorkerProtocol.TAG_RUN:
-					handleRun(message.fields, input, output, ops);
+					handleRun(message.fields, input, output, ops, noContextService);
 				case other:
 					writeLine(output, ProjectMacroPluginWorkerProtocol.encodeError("unexpected worker command `" + other + "`"));
 			}
 		}
 	}
 
-	static function handleRun(fields:Map<String, String>, input:Input, output:Output, ops:ProjectMacroPluginWorkerOps):Void {
+	static function handleRun(fields:Map<String, String>, input:Input, output:Output, ops:ProjectMacroPluginWorkerOps,
+			previousHostService:String->String):Void {
 		final call = try {
 			ProjectMacroPluginWorkerProtocol.decodeRun(fields);
 		} catch (error:String) {
 			writeLine(output, ProjectMacroPluginWorkerProtocol.encodeError(error));
 			return;
 		}
-		ops.setHostService(function(contextRequest:String):String {
+		function hostService(contextRequest:String):String {
 			writeLine(output, ProjectMacroPluginWorkerProtocol.encodeHostRequest(contextRequest));
 			while (true) {
 				final replyLine = readLineOrNull(input);
@@ -100,18 +101,26 @@ class ProjectMacroPluginWorker {
 					continue;
 				if (reply.tag == ProjectMacroPluginWorkerProtocol.TAG_HOST_RES)
 					return ProjectMacroPluginWorkerProtocol.decodeHostResponse(reply.fields);
+				if (reply.tag == ProjectMacroPluginWorkerProtocol.TAG_RUN) {
+					// Re-entrant nested macro call triggered while the parent compiler answered a
+					// `HOST_REQ` (e.g. `Context.typeof(new MyTuple(...))` invoking `@:genericBuild`
+					// on this same worker). Process in strict LIFO order and restore `hostService`.
+					handleRun(reply.fields, input, output, ops, hostService);
+					continue;
+				}
 				throw "project macro plugin worker: unexpected message `" + reply.tag + "` while waiting for HOST_RES";
 			}
-		});
+		}
+		ops.setHostService(hostService);
 		final outcome = try {
 			final response = ops.runDeclaration(call.key, call.payload);
-			ops.setHostService(noContextService);
+			ops.setHostService(previousHostService);
 			ProjectMacroPluginWorkerProtocol.encodeResult(response);
 		} catch (error:String) {
-			ops.setHostService(noContextService);
+			ops.setHostService(previousHostService);
 			ProjectMacroPluginWorkerProtocol.encodeError(error);
 		} catch (error:haxe.Exception) {
-			ops.setHostService(noContextService);
+			ops.setHostService(previousHostService);
 			ProjectMacroPluginWorkerProtocol.encodeError(error.message);
 		};
 		writeLine(output, outcome);

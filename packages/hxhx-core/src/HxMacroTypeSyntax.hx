@@ -6,7 +6,15 @@ import HxTypeSyntax.HxTypeSyntaxParameter;
 function convert(type:HxTypeSyntax, position:Position, parseMetadata:Null<Array<String>->Metadata>):ComplexType {
 	return switch type.getKind() {
 		case TypePath(segments, arguments):
-			path(segments, [for (argument in arguments) TPType(convert(argument, position, parseMetadata))]);
+			path(segments, [
+				for (argument in arguments)
+					switch argument.getKind() {
+						case ConstExprType(rawLiteral):
+							TPExpr(HxConstTypeParam.toMacroExpr(rawLiteral, position));
+						case _:
+							TPType(convert(argument, position, parseMetadata));
+					}
+			]);
 		case GroupedType(inner): TParent(convert(inner, position, parseMetadata));
 		case IntersectionType(members): TIntersection([for (member in members) convert(member, position, parseMetadata)]);
 		case FunctionType(arguments, result):
@@ -74,6 +82,8 @@ function convert(type:HxTypeSyntax, position:Position, parseMetadata:Null<Array<
 						}
 				], converted);
 			}
+		case ConstExprType(_):
+			throw "constant expression type argument cannot stand alone as a ComplexType";
 	};
 }
 

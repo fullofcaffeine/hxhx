@@ -1044,7 +1044,29 @@ class M14MacroDefinitionImportTest {
 		require(extendConstraints.get("T") == "{>Base,x:Int}", "TExtend function constraint should import as {>Base,x:Int}: got "
 			+ extendConstraints.get("T"));
 
-		// Unsupported MacroSyntaxImport.typeText shapes in a function constraint throw MacroDefinitionError(UNSUPPORTED), never a raw String.
+		// Constant `TPExpr` literal arguments import cleanly while non-constant `TPExpr` shapes still
+		// throw MacroDefinitionError(UNSUPPORTED), never a raw String.
+		final constTpModule = MacroDefinitionImport.module("restpkg.ConstConstraint", [
+			{
+				pos: p,
+				pack: ["restpkg"],
+				name: "okConst",
+				kind: TDField(FFun({
+					params: [
+						{
+							name: "T",
+							constraints: [TPath({pack: [], name: "Const", params: [TPExpr(macro 1)]})]
+						}
+					],
+					args: [],
+					ret: macro :Void,
+					expr: macro {}
+				})),
+				fields: []
+			}
+		], null, null, "src/TestMacro.hx");
+		require(constTpModule != null, "constant TPExpr function constraint must import cleanly");
+
 		final unsupportedTypeErr = try {
 			MacroDefinitionImport.module("restpkg.UnsupportedConstraint", [
 				{
@@ -1055,7 +1077,7 @@ class M14MacroDefinitionImportTest {
 						params: [
 							{
 								name: "T",
-								constraints: [TPath({pack: [], name: "Const", params: [TPExpr(macro 1)]})]
+								constraints: [TPath({pack: [], name: "Const", params: [TPExpr(macro foo())]})]
 							}
 						],
 						args: [],
@@ -1070,7 +1092,7 @@ class M14MacroDefinitionImportTest {
 			error;
 		};
 		require(unsupportedTypeErr != null && unsupportedTypeErr.kind == MacroContextWire.UNSUPPORTED,
-			"TPExpr function constraint must throw MacroDefinitionError(UNSUPPORTED), got: " + Std.string(unsupportedTypeErr));
+			"non-constant TPExpr function constraint must throw MacroDefinitionError(UNSUPPORTED), got: " + Std.string(unsupportedTypeErr));
 
 		// Parameterized compiler metadata (`@:coreType(1)`, `@:enum(1)`) matches Meta.has semantics.
 		final paramCoreOk = MacroDefinitionImport.module("restpkg.ParamCore", [

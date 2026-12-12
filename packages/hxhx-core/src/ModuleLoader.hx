@@ -153,6 +153,10 @@ class ModuleLoader extends LazyTypeLoader {
 	}
 
 	/** Register prepared roots, then finish their signatures before body typing starts. */
+	/** Whether `modulePath` has already been loaded or marked resolved on this loader. */
+	public function hasResolvedModule(modulePath:Null<String>):Bool
+		return modulePath != null && modulePath.length > 0 && visited.exists(modulePath);
+
 	public function markResolvedAlready(resolved:Array<ResolvedModule>):Void {
 		if (resolved == null)
 			return;

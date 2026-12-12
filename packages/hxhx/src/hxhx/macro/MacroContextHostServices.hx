@@ -2,6 +2,7 @@ package hxhx.macro;
 
 import haxe.io.Path;
 import haxe.macro.Expr;
+import hxhx.Stage3BuildMacroPreparationError;
 import hxhx.macro.MacroBuildFieldsExport.MacroContextExportError;
 import hxhx.macro.MacroDefinitionImport.MacroDefinitionError;
 import hxhxmacrohost.MacroContextWire;
@@ -317,6 +318,10 @@ class MacroContextHostServices {
 				case other:
 					return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, "Context service `" + other + "` is not available in hxhx yet");
 			}
+		} catch (error:Stage3BuildMacroPreparationError) {
+			if (error.cancelled)
+				throw error;
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error.message);
 		} catch (error:String) {
 			return MacroContextWire.respondError(MacroContextWire.INVALID, error);
 		}
@@ -346,7 +351,7 @@ class MacroContextHostServices {
 		MacroTypeHandles.beginCall();
 		final effectiveCallArguments:Null<Array<HxExpr>> = callArguments != null ? callArguments : (typer == null ? null : typer.callArguments);
 		final typeServices = typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
-			typer.metadataOverlay, typer.callSite);
+			typer.metadataOverlay, typer.callSite, typer.useScope);
 		return {
 			currentPos: () -> {
 				final start = anchor == null || !MacroSyntaxPositions.isKnown(anchor) ? 0 : anchor.getIndex();
