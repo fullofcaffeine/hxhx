@@ -11,11 +11,12 @@ let resolve_module_path (module_path : string) : string =
 
 (* A project-macro plugin is built against the same runtime units as this host and takes them from
    the host when it is loaded. OCaml links a library unit into the host only when linked host code
-   names it. Stage3-emitted code (every plugin) calls HxDynamicMethods, but the host's own code never
-   does, so without this reference Dynlink fails with "no implementation available for
-   HxDynamicMethods". Name here every runtime unit that only plugin code uses;
-   scripts/ci/macro-plugin-runtime-link-test.js checks that the host links every plugin runtime unit. *)
-let plugin_only_runtime_units : Obj.t list = [ Obj.repr HxDynamicMethods.register ]
+   names it. Stage3-emitted code (every plugin) calls HxDynamicMethods, and plugins using
+   sys.thread call HxThread, so without these references Dynlink can fail with "no implementation
+   available for <Unit>". Name here every runtime unit that plugin code may use without a host
+   reference; scripts/ci/macro-plugin-runtime-link-test.js checks that the host links every plugin
+   runtime unit. *)
+let plugin_only_runtime_units : Obj.t list = [ Obj.repr HxDynamicMethods.register; Obj.repr HxThread.thread_current ]
 
 let load_and_capture (module_path : string) (plugin_id : string) : string =
   let module_path = normalize_token ~field:"module_path" module_path in

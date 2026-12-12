@@ -27,19 +27,33 @@ function owner(receiver:TyType, context:TyperContext, depth:Int = 0):Null<TyNomi
 }
 
 /**
-	The bound of a type parameter receiver that has the structure field `name`, or the
-	receiver itself. `k.hashCode()` with `K:{function hashCode():Int;}` (haxe.ds.HashMap) or a
-	typedef bound reads the structure's field, as Haxe 4.3.7 looks through `KTypeParameter`
-	constraints in order. A Dynamic bound supplies no field type.
+	The bound of a type parameter receiver or underlying type of a `@:forward` abstract that
+	exposes the structure field `name`, or the receiver itself. `k.hashCode()` with
+	`K:{function hashCode():Int;}` (haxe.ds.HashMap), a typedef bound, or a `@:forward` abstract
+	over a typedef/structure reads the structure's field as Haxe 4.3.7 does. A Dynamic bound or
+	an abstract's own declared member takes precedence and supplies no forwarded structural view.
  */
 function structuralView(receiver:TyType, name:String, context:TyperContext, depth:Int = 0):TyType {
-	final value = TyAliasExpansion.revealNonNullable(receiver);
-	if (!value.isTypeParameter() || context.getIndex() == null || depth > 8)
+	if (context.getIndex() == null || depth > 8)
 		return receiver;
-	for (bound in context.getIndex().getParameterBounds(value.getTypeParameterIdentity())) {
-		final view = structuralView(bound, name, context, depth + 1);
-		if (!TyAliasExpansion.revealNonNullable(view).isDynamic() && TyStructuralFieldRead.resolve(view, name) != null)
-			return view;
+	final value = TyAliasExpansion.revealNonNullable(receiver);
+	if (value.isTypeParameter()) {
+		for (bound in context.getIndex().getParameterBounds(value.getTypeParameterIdentity())) {
+			final view = structuralView(bound, name, context, depth + 1);
+			if (!TyAliasExpansion.revealNonNullable(view).isDynamic() && TyStructuralFieldRead.resolve(view, name) != null)
+				return view;
+		}
+		return receiver;
+	}
+	final identity = value.getNominalIdentity();
+	if (identity != null) {
+		final absInfo = context.getIndex().getAbstractByFullName(identity.getCanonicalName());
+		if (absInfo != null && absInfo.forwardsField(name) && !absInfo.isCoreType() && !absInfo.hasDeclaredInstanceMember(name)) {
+			final underlying = TyNominalApplication.applyType(context.getIndex(), absInfo, value, absInfo.getUnderlyingType());
+			final view = structuralView(underlying, name, context, depth + 1);
+			if (!TyAliasExpansion.revealNonNullable(view).isDynamic() && TyStructuralFieldRead.resolve(view, name) != null)
+				return view;
+		}
 	}
 	return receiver;
 }

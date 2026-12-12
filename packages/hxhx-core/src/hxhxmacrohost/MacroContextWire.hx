@@ -82,13 +82,15 @@ class MacroContextWire {
 	public static inline final COMPILER_ADD_GLOBAL_METADATA:String = "compiler.addGlobalMetadata";
 	public static inline final COMPILER_EMIT_OCAML_MODULE:String = "compiler.emitOcamlModule";
 
-	/** Typed bodies are not sent yet (`haxe_ocaml-2k0b2`): the compiler answers these `unsupported`. */
+	/** Legacy host wire names; native plugins convert `TypedExpr -> Expr` locally via `MacroTypedExprToExpr`. */
 	public static inline final GET_TYPED_EXPR:String = "context.getTypedExpr";
 
 	public static inline final STORE_TYPED_EXPR:String = "context.storeTypedExpr";
 	public static inline final REF_GET:String = "type.refGet";
 	public static inline final TYPE_META_ADD:String = "type.metaAdd";
 	public static inline final TYPE_META_REMOVE:String = "type.metaRemove";
+	public static inline final PUSH_IMPORTS:String = "context.pushImports";
+	public static inline final POP_IMPORTS:String = "context.popImports";
 
 	public static inline final ERROR:String = "error";
 	public static inline final UNSUPPORTED:String = "unsupported";
@@ -107,6 +109,36 @@ class MacroContextWire {
 
 	public static function requestGetBuildFields():String
 		return request(GET_BUILD_FIELDS).toString();
+
+	/** Push additional `imports` and `usings` onto the compiler's active macro typing scope (`Context.withImports`). */
+	public static function requestPushImports(imports:Array<String>, usings:Array<String>):String {
+		final writer = request(PUSH_IMPORTS);
+		writeStrings(writer, imports);
+		writeStrings(writer, usings);
+		return writer.toString();
+	}
+
+	/** Pop the most recent `Context.withImports` scope on the compiler host. */
+	public static function requestPopImports():String
+		return request(POP_IMPORTS).toString();
+
+	public static function writeStrings(writer:MacroSyntaxWireWriter, values:Null<Array<String>>):Void {
+		if (values == null) {
+			writer.count(0);
+			return;
+		}
+		writer.count(values.length);
+		for (entry in values)
+			writer.string(entry == null ? "" : entry);
+	}
+
+	public static function readStringsFrom(reader:MacroSyntaxWireReader):Array<String> {
+		final total = reader.count();
+		final out = new Array<String>();
+		for (_ in 0...total)
+			out.push(reader.string());
+		return out;
+	}
 
 	public static function requestDefined(name:String):String {
 		final writer = request(DEFINED);

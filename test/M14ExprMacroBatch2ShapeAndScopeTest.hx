@@ -700,7 +700,7 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 					final text = wire.toString(typed);
 					observed.set(tag, text);
 					// Also verify typeExpr on the exact same call-site expression succeeds with matching type.
-					final te = wire.typeExpr(exprArg);
+					final te = hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, exprArg);
 					requireEqual(wire.toString(te.t), text, "typeExpr agrees with typeof for " + tag);
 				} else if (key == "CallSiteScope.ProbeMacro.checkResolve") {
 					final typeName = switch args[1] {

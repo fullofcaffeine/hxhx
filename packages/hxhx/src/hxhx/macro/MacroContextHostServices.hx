@@ -306,6 +306,14 @@ class MacroContextHostServices {
 					return services.types == null ? noTyping(opened.name) : services.types.metaAdd(reader);
 				case MacroContextWire.TYPE_META_REMOVE:
 					return services.types == null ? noTyping(opened.name) : services.types.metaRemove(reader);
+				case MacroContextWire.PUSH_IMPORTS:
+					final imports = MacroContextWire.readStringsFrom(reader);
+					final usings = MacroContextWire.readStringsFrom(reader);
+					reader.finish();
+					return services.types == null ? noTyping(opened.name) : services.types.pushImports(imports, usings);
+				case MacroContextWire.POP_IMPORTS:
+					reader.finish();
+					return services.types == null ? noTyping(opened.name) : services.types.popImports();
 				case other:
 					return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, "Context service `" + other + "` is not available in hxhx yet");
 			}
@@ -337,13 +345,15 @@ class MacroContextHostServices {
 			?onHookRegistered:(kind:String, id:Int) -> Void, ?callArguments:Array<HxExpr>):MacroContextServices {
 		MacroTypeHandles.beginCall();
 		final effectiveCallArguments:Null<Array<HxExpr>> = callArguments != null ? callArguments : (typer == null ? null : typer.callArguments);
+		final typeServices = typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
+			typer.metadataOverlay, typer.callSite);
 		return {
 			currentPos: () -> {
 				final start = anchor == null || !MacroSyntaxPositions.isKnown(anchor) ? 0 : anchor.getIndex();
 				final position:Position = {file: filePath, min: start, max: start};
 				return position;
 			},
-			getLocalImports: () -> typer == null ? [] : MacroBuildFieldsExport.exportLocalImports(typer.context, filePath),
+			getLocalImports: () -> typeServices == null ? [] : MacroBuildFieldsExport.exportLocalImports(typeServices.getActiveContext(), filePath),
 			getCallArguments: () -> effectiveCallArguments == null ? null : MacroBuildFieldsExport.exportCallArguments(effectiveCallArguments, filePath,
 				anchor),
 			getBuildFields: () -> {
@@ -405,8 +415,7 @@ class MacroContextHostServices {
 					throw new MacroDefinitionError(MacroContextWire.INVALID, error);
 				}
 			},
-			types: typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
-				typer.metadataOverlay, typer.callSite)
+			types: typeServices
 		};
 	}
 

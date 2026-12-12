@@ -8,6 +8,8 @@ import hxhxmacrohost.MacroContextWire;
 import hxhxmacrohost.MacroContextWire.MacroWireMessage;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition;
 import hxhxmacrohost.MacroTypeWire;
+import hxhxmacrohost.MacroTypedExprToExpr;
+import hxhxmacrohost.MacroTypedExprWire;
 
 /** A compiler info or warning message, matching upstream `haxe.macro.Context.Message`. */
 enum Message {
@@ -27,26 +29,24 @@ enum Message {
 	  `Ref`s are compiler handles (`hxhxmacrohost.MacroTypeWire`). The compiler never sends an
 	  unforced `TLazy`, and plugin-local `TLazy` thunks sent back are forced cleanly across the wire.
 
-	What (Context PRs 1 to 4 + pure-Haxe makeExpr)
+	What (Context PRs 1 to 4 + pure-Haxe makeExpr, TypedExpr, withImports)
 	- Local: `makePosition` and `getPosInfos` build and read the `{file, min, max}` record that
 	  plugins use as a position; `makeExpr` builds `Expr` AST nodes for scalars (`null`, `Bool`,
-	  `Int`, `Float`, `String`), `Array`, anonymous objects (`TObject`), and enum values (`TEnum`)
-	  without crossing `MacroContextWire`; `error` stops the macro with `MacroContextAbort`.
+	  `Int`, `Float`, `String`), `Array`, `StringMap`/`IntMap`/`ObjectMap`, anonymous objects
+	  (`TObject`), and enum values (`TEnum`) without crossing `MacroContextWire`; `getTypedExpr`,
+	  `storeTypedExpr`, and `storeExpr` convert real `TypedExpr` trees back to syntax `Expr` nodes;
+	  `error` stops the macro with `MacroContextAbort`.
 	- Compiler services (`MacroContextWire` requests through `HxHxMacroModuleHost.call_host`):
 	  `currentPos`, `getLocalImports`, `getCallArguments`, `getLocalType`, `getExpectedType`,
-	  `getBuildFields`, `defined`, `definedValue`, `warning`, `info`, `registerModuleDependency`,
-	  `parse`, `parseInlineString`, `defineModule`, `defineType`, `typeof`, `typeExpr`,
-	  `resolveType`, `getType`, `follow`, `followWithAbstracts`, `unify`, and `toComplexType`.
-	  `typeof`, `typeExpr`, and `resolveType` report a typing or resolution error as
-	  `haxe.macro.Expr.Error`, which the macro may catch; `getType` throws a `String` when no
-	  matching type exists.
-	- `typeExpr` gives a real type and position, but its typed body is a placeholder
-	  (`MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER`); the compiler counts each one
-	  (`macro_typed_expr_body_placeholder`). `TypeTools.toString` asks the compiler too
-	  (`macro_plugin_std/haxe/macro/TypeTools.hx`), through the same decoder.
-	- `getTypedExpr` and `storeTypedExpr` need typed bodies, which hxhx does not send yet
-	  (`haxe_ocaml-2k0b2`). They ask the compiler without the typed expression; the compiler
-	  answers `unsupported` and counts it, and the macro gets that failure as a thrown String.
+	  `getBuildFields`, `withImports`, `defined`, `definedValue`, `warning`, `info`,
+	  `registerModuleDependency`, `parse`, `parseInlineString`, `defineModule`, `defineType`,
+	  `typeof`, `typeExpr`, `resolveType`, `getType`, `follow`, `followWithAbstracts`, `unify`,
+	  and `toComplexType`. `typeof`, `typeExpr`, and `resolveType` report a typing or resolution
+	  error as `haxe.macro.Expr.Error`, which the macro may catch; `getType` throws a `String`
+	  when no matching type exists.
+	- `typeExpr` returns real compiler-typed `TypedExpr` trees (constants, locals, fields with
+	  exact `FInstance`/`FStatic`/`FAnon`/`FClosure`/`FEnum`/`FDynamic` access, calls, blocks,
+	  functions, loops, switches, tries, casts, metadata, and type expressions).
 	- The signatures are upstream's, so project macros compile unchanged. A macro that calls a
 	  service this class does not declare fails its plugin build with a missing-field error.
 **/
@@ -180,14 +180,33 @@ class Context {
 		Build a syntax-level `Expr` from runtime value `v`, assigning `pos` to every generated node.
 
 		Supports `null`, `Bool`, `Int`, `Float` (including `NaN` / `±Infinity`), `String`, nested
-		`Array`, anonymous objects (`TObject` with deterministic sorted fields), and enum values
-		(`TEnum`, 0-arg and N-arg). Throws an explicit unsupported error for other runtime values
-		such as arbitrary class instances, functions, or `haxe.ds.IntMap` / `StringMap` / `ObjectMap`
-		(in Stage3 OCaml plugins those maps are extern `HxMap` wrappers that cannot be tested with
-		`Std.isOfType` across the `Stage3OcamlRuntimeTypes` boundary).
+		`Array`, `haxe.ds.StringMap` / `IntMap` / `ObjectMap` (deterministic sorted `String`/`Int`
+		keys; empty maps emit `new haxe.ds.<MapKind>()`), anonymous objects (`TObject` with
+		deterministic sorted fields), and enum values (`TEnum`, 0-arg and N-arg). Throws an
+		explicit unsupported error for arbitrary class instances, functions, and `Class<T>` /
+		`Enum<T>` values.
 	**/
 	public static function makeExpr(v:Dynamic, pos:Position):Expr {
 		return MacroContextMakeExpr.makeExpr(v, pos);
+	}
+
+	/**
+		Run `code` with additional `imports` and `usings` active in the compiler's typing scope
+		(`context.pushImports` / `context.popImports`), restoring the previous scope even if
+		`code` throws.
+	**/
+	public static function withImports<T>(imports:Array<String>, usings:Array<String>, code:() -> T):T {
+		MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestPushImports(imports, usings)));
+		try {
+			final result = code();
+			MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestPopImports()));
+			return result;
+		} catch (error:Dynamic) {
+			try {
+				MacroContextWire.readUnit(ContextHost.call(MacroContextWire.requestPopImports()));
+			} catch (_:Dynamic) {}
+			throw error;
+		}
 	}
 
 	/** Whether the compilation defines `s` (`-` in the name reads as `_`, as upstream). */
@@ -218,17 +237,24 @@ class Context {
 	public static function typeof(e:Expr):Type
 		return types.typeof(e);
 
-	/** `e` typed at the macro call: its type and position, with a placeholder typed body. */
+	/** `e` typed at the macro call: full compiler-built `TypedExpr` tree, type, and position. */
 	public static function typeExpr(e:Expr):TypedExpr
-		return types.typeExpr(e);
+		return MacroTypedExprWire.typeExpr(types, e);
 
-	/** Not provided yet: an `unsupported` failure that the compiler counts (`haxe_ocaml-2k0b2`). */
+	/** Convert a `TypedExpr` back into a syntax-level `Expr`. */
 	public static function getTypedExpr(t:TypedExpr):Expr
-		return MacroContextWire.readExpr(ContextHost.call(MacroContextWire.request(MacroContextWire.GET_TYPED_EXPR).toString()));
+		return MacroTypedExprToExpr.toExpr(t, type -> toComplexType(type));
 
-	/** Not provided yet: an `unsupported` failure that the compiler counts (`haxe_ocaml-2k0b2`). */
+	/**
+		Store `t` as a self-contained syntax `Expr` that survives across methods and macro calls.
+		`TConst` values remain bare `EConst` nodes so they stay valid `switch` case patterns.
+	**/
 	public static function storeTypedExpr(t:TypedExpr):Expr
-		return MacroContextWire.readExpr(ContextHost.call(MacroContextWire.request(MacroContextWire.STORE_TYPED_EXPR).toString()));
+		return MacroTypedExprToExpr.storeTypedExpr(t, type -> toComplexType(type));
+
+	/** Type `e` and store the resulting `TypedExpr` as a self-contained `Expr`. */
+	public static function storeExpr(e:Expr):Expr
+		return storeTypedExpr(typeExpr(e));
 
 	/** `t` without monomorphs, typedefs, and `Null`; with `once`, one step. */
 	public static function follow(t:Type, ?once:Bool):Type

@@ -9,7 +9,7 @@ import sys.io.Process;
 	   loading the real `PositionTools`, `TypedExprTools`, `ComplexTypeTools`, `TypeTools`, and
 	   upstream `Tools`/`ExprTools`/`Printer` via `using haxe.macro.Tools;`):
 	   - `PositionTools` (`make`, `getInfos`, `here`, `toLocation` explicit error)
-	   - `TypedExprTools` (`with`, `iter`, `map`, `mapWithType`, `toString` explicit error)
+	   - `TypedExprTools` (`with`, `iter`, `map`, `mapWithType`, `toString` compact + pretty)
 	   - `ComplexTypeTools` (`toString`, `toType` null + `Context.resolveType` delegation)
 	   - `TypeTools.map` and `TypeTools.applyTypeParameters` across all `haxe.macro.Type`
 		 constructors (including `TAnonymous` non-mutation, unchanged-identity preservation, `TMono`,
@@ -17,8 +17,10 @@ import sys.io.Process;
 	   - `Context.makeExpr` for `null`, `Bool`, positive/negative `Int` (including `Int32` min),
 		 positive/negative `Float` (including `0.0`, `1.0`, `NaN`, `±Infinity`), `String`, nested
 		 `Array`, `TObject` anonymous objects (sorted fields + `Quoted`/`Unquoted` `QuoteStatus`),
-		 0-arg / N-arg / nested / packaged `TEnum`, every inner node position, and explicit
-		 rejection of unsupported values (class instances, `IntMap`, functions, `Class<T>`, `Enum<T>`).
+		 `IntMap`/`StringMap`/`ObjectMap` (including empty maps), 0-arg / N-arg / nested / packaged
+		 `TEnum`, every inner node position, and explicit rejection of unsupported values (class
+		 instances, functions, `Class<T>`, `Enum<T>`).
+	   - `MacroTypedExprToExpr` (`toExpr` and `storeTypedExpr` for `TConst` and complex expressions).
 	2. Live upstream Haxe 4.3.7 parity check comparing `Context.makeExpr` printed expressions
 	   against stock Haxe 4.3.7's macro `Context.makeExpr`.
 	3. Unstubbed compile check (`haxe --no-output`) proving upstream `haxe.macro.Tools`,
@@ -237,8 +239,13 @@ class M14MacroPluginStdToolsTest {
 			"\t\tfinal mappedExpr = e.map(child -> child);",
 			"\t\tfinal mappedType = t.map(sub -> sub);",
 			"\t\tfinal mappedTyped = te.map(child -> child);",
+			"\t\tfinal typedText = te.toString(true);",
+			"\t\tfinal unTyped = Context.getTypedExpr(te);",
+			"\t\tfinal stored = Context.storeTypedExpr(te);",
+			"\t\tfinal storedRaw = Context.storeExpr(e);",
+			"\t\tfinal withImp = Context.withImports([\"StringTools\"], [\"StringTools\"], () -> 1);",
 			"\t\tCompiler.define(\"tools_probe_ok\", \"1\");",
-			"\t\treturn made.toString() + mappedExpr.toString() + ct.toString() + Std.string(resolvedCt) + Std.string(mappedType) + Std.string(mappedTyped);",
+			"\t\treturn made.toString() + mappedExpr.toString() + ct.toString() + Std.string(resolvedCt) + Std.string(mappedType) + Std.string(mappedTyped) + typedText + unTyped.toString() + stored.toString() + storedRaw.toString() + Std.string(withImp);",
 			"\t}",
 			"}"
 		].join("\n"));
@@ -261,7 +268,8 @@ class M14MacroPluginStdToolsTest {
 			"haxe.macro.MacroStringTools",
 			"haxe.macro.ExprTools",
 			"haxe.macro.Printer",
-			"hxhxmacrohost.MacroContextMakeExpr"
+			"hxhxmacrohost.MacroContextMakeExpr",
+			"hxhxmacrohost.MacroTypedExprToExpr"
 		]);
 	}
 
@@ -283,7 +291,8 @@ class M14MacroPluginStdToolsTest {
 			{modulePath: "haxe.macro.ComplexTypeTools", filePath: haxe.io.Path.join([pluginStdRoot, "haxe", "macro", "ComplexTypeTools.hx"])},
 			{modulePath: "haxe.macro.TypeTools", filePath: haxe.io.Path.join([pluginStdRoot, "haxe", "macro", "TypeTools.hx"])},
 			{modulePath: "haxe.macro.Context", filePath: haxe.io.Path.join([pluginStdRoot, "haxe", "macro", "Context.hx"])},
-			{modulePath: "hxhxmacrohost.MacroContextMakeExpr", filePath: haxe.io.Path.join([pluginStdRoot, "hxhxmacrohost", "MacroContextMakeExpr.hx"])}
+			{modulePath: "hxhxmacrohost.MacroContextMakeExpr", filePath: haxe.io.Path.join([pluginStdRoot, "hxhxmacrohost", "MacroContextMakeExpr.hx"])},
+			{modulePath: "hxhxmacrohost.MacroTypedExprToExpr", filePath: haxe.io.Path.join([pluginStdRoot, "hxhxmacrohost", "MacroTypedExprToExpr.hx"])}
 		];
 		for (target in targets) {
 			require(FileSystem.exists(target.filePath), "missing expected source file: " + target.filePath);
@@ -309,7 +318,8 @@ class M14MacroPluginStdToolsTest {
 			"packages/hxhx-core/macro_plugin_std/haxe/macro/ComplexTypeTools.hx",
 			"packages/hxhx-core/macro_plugin_std/haxe/macro/TypeTools.hx",
 			"packages/hxhx-core/macro_plugin_std/haxe/macro/Context.hx",
-			"packages/hxhx-core/macro_plugin_std/hxhxmacrohost/MacroContextMakeExpr.hx"
+			"packages/hxhx-core/macro_plugin_std/hxhxmacrohost/MacroContextMakeExpr.hx",
+			"packages/hxhx-core/macro_plugin_std/hxhxmacrohost/MacroTypedExprToExpr.hx"
 		]) {
 			final code = stripComments(File.getContent(relPath));
 			require(code.indexOf("Context.load(") < 0, relPath + " must not call Context.load(...)");
@@ -462,8 +472,20 @@ class M14MacroPluginStdToolsTest {
 			"\t\t\t\tswitch fu.expr.expr { case TLocal(v): require(v == renamedVar && fu.expr.t == tStr, \"mapWithType TLocal\"); case _: throw \"TLocal\"; }",
 			"\t\t\tcase _: throw \"mapWithType TFunction\";",
 			"\t\t}",
-			"\t\trequire(expectThrown(() -> TypedExprTools.toString(c1)).indexOf(\"haxe_ocaml-2k0b2\") >= 0, \"TypedExprTools.toString err\");",
-			"\t\trequire(expectThrown(() -> TypedExprTools.toString(c1, true)).indexOf(\"haxe_ocaml-2k0b2\") >= 0, \"TypedExprTools.toString(pretty) err\");",
+			"\t\tfinal rawC1 = TypedExprTools.toString(c1);",
+			"\t\trequire(rawC1 == \"[Const:Int] 1\", \"TypedExprTools.toString(c1): \" + rawC1);",
+			"\t\tfinal prettyC1 = TypedExprTools.toString(c1, true);",
+			"\t\trequire(prettyC1 == \"1\", \"TypedExprTools.toString(c1, true): \" + prettyC1);",
+			"\t\tfinal prettyAdd = TypedExprTools.toString({expr: TBinop(OpAdd, c1, c2), pos: pos, t: tInt}, true);",
+			"\t\trequire(prettyAdd == \"1 + 2\", \"TypedExprTools.toString(add, true): \" + prettyAdd);",
+			"\t\tfinal rawTree = TypedExprTools.toString(tree);",
+			"\t\trequire(rawTree.indexOf(\"[Block:\") >= 0 && rawTree.indexOf(\"[Function:\") >= 0 && rawTree.indexOf(\"[Try:\") >= 0, \"TypedExprTools.toString(tree): \" + rawTree);",
+			"\t\tfinal prettyTree = TypedExprTools.toString(tree, true);",
+			"\t\trequire(prettyTree.indexOf(\"var a = 1\") >= 0 && prettyTree.indexOf(\"switch (1)\") >= 0 && prettyTree.indexOf(\"catch (err\") >= 0, \"TypedExprTools.toString(tree, true): \" + prettyTree);",
+			"\t\tfinal storedConst = hxhxmacrohost.MacroTypedExprToExpr.storeTypedExpr(c1, TypeTools.toComplexType);",
+			"\t\tswitch storedConst.expr { case EConst(CInt(\"1\", null)): case other: throw \"storeTypedExpr TConst: \" + other; }",
+			"\t\tfinal convertedFn = hxhxmacrohost.MacroTypedExprToExpr.toExpr(fnExpr, TypeTools.toComplexType);",
+			"\t\trequire(new Printer().printExpr(convertedFn).indexOf(\"function(a\") >= 0, \"MacroTypedExprToExpr.toExpr(fnExpr): \" + new Printer().printExpr(convertedFn));",
 			"\t}",
 			"\tstatic function checkComplexTypeTools():Void {",
 			"\t\tfinal intCt:ComplexType = TPath({pack: [], name: \"Int\", params: []});",
@@ -613,8 +635,31 @@ class M14MacroPluginStdToolsTest {
 			"\t\tfinal classErr = expectThrown(() -> Context.makeExpr(new UnsupportedBox(9), pos));",
 			"\t\trequire(classErr.indexOf(\"Context.makeExpr: unsupported\") >= 0 && classErr.indexOf(\"UnsupportedBox\") >= 0, \"class err: \" + classErr);",
 			"\t\tfinal intMap = new haxe.ds.IntMap<Int>();",
-			"\t\tintMap.set(1, 2);",
-			"\t\trequire(expectThrown(() -> Context.makeExpr(intMap, pos)).indexOf(\"Context.makeExpr: unsupported\") >= 0, \"IntMap err\");",
+			"\t\tintMap.set(2, 20);",
+			"\t\tintMap.set(1, 10);",
+			"\t\tfinal intMapExpr = Context.makeExpr(intMap, pos);",
+			"\t\tassertEveryPos(intMapExpr, pos, \"intMap\");",
+			"\t\trequire(printer.printExpr(intMapExpr) == \"[1 => 10, 2 => 20]\", \"IntMap makeExpr: \" + printer.printExpr(intMapExpr));",
+			"\t\tfinal strMap = new haxe.ds.StringMap<Int>();",
+			"\t\tstrMap.set(\"b\", 2);",
+			"\t\tstrMap.set(\"a\", 1);",
+			"\t\tfinal strMapExpr = Context.makeExpr(strMap, pos);",
+			"\t\tassertEveryPos(strMapExpr, pos, \"strMap\");",
+			"\t\trequire(printer.printExpr(strMapExpr) == \"[\\\"a\\\" => 1, \\\"b\\\" => 2]\", \"StringMap makeExpr: \" + printer.printExpr(strMapExpr));",
+			"\t\tfinal objMap = new haxe.ds.ObjectMap<Dynamic, Int>();",
+			"\t\tobjMap.set({x: 1}, 2);",
+			"\t\tfinal objMapExpr = Context.makeExpr(objMap, pos);",
+			"\t\tassertEveryPos(objMapExpr, pos, \"objMap\");",
+			"\t\trequire(printer.printExpr(objMapExpr) == \"[{ x : 1 } => 2]\", \"ObjectMap makeExpr: \" + printer.printExpr(objMapExpr));",
+			"\t\tfinal emptyStrMapExpr = Context.makeExpr(new haxe.ds.StringMap<Int>(), pos);",
+			"\t\tassertEveryPos(emptyStrMapExpr, pos, \"emptyStrMap\");",
+			"\t\trequire(printer.printExpr(emptyStrMapExpr) == \"new haxe.ds.StringMap()\", \"empty StringMap: \" + printer.printExpr(emptyStrMapExpr));",
+			"\t\tfinal emptyIntMapExpr = Context.makeExpr(new haxe.ds.IntMap<Int>(), pos);",
+			"\t\tassertEveryPos(emptyIntMapExpr, pos, \"emptyIntMap\");",
+			"\t\trequire(printer.printExpr(emptyIntMapExpr) == \"new haxe.ds.IntMap()\", \"empty IntMap: \" + printer.printExpr(emptyIntMapExpr));",
+			"\t\tfinal emptyObjMapExpr = Context.makeExpr(new haxe.ds.ObjectMap<Dynamic, Int>(), pos);",
+			"\t\tassertEveryPos(emptyObjMapExpr, pos, \"emptyObjMap\");",
+			"\t\trequire(printer.printExpr(emptyObjMapExpr) == \"new haxe.ds.ObjectMap()\", \"empty ObjectMap: \" + printer.printExpr(emptyObjMapExpr));",
 			"\t\trequire(expectThrown(() -> Context.makeExpr(() -> 1, pos)).indexOf(\"Context.makeExpr: unsupported function\") >= 0, \"fn err\");",
 			"\t\trequire(expectThrown(() -> Context.makeExpr(UnsupportedBox, pos)).indexOf(\"Class<UnsupportedBox>\") >= 0, \"Class<T> err\");",
 			"\t\trequire(expectThrown(() -> Context.makeExpr(SampleTopEnum, pos)).indexOf(\"Enum<SampleTopEnum>\") >= 0, \"Enum<T> err\");",

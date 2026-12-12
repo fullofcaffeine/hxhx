@@ -5,6 +5,9 @@ enum MacroTypeEntry {
 	/** A class, interface, enum, or abstract of the request's index. */
 	Nominal(info:TyNominalInfo);
 
+	/** The static implementation class (`_Impl_`) of an abstract, serialized as a `class` record. */
+	AbstractImpl(info:TyAbstractInfo);
+
 	/** `Int`, `Float`, `Bool`, `Void` (abstracts of `StdTypes`), or `String`; `info` when the index has it. */
 	Primitive(name:String, info:Null<TyNominalInfo>);
 

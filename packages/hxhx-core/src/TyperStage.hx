@@ -1000,358 +1000,10 @@ class TyperStage {
 			final typedFunctions = new Array<TypedFunction>();
 			final typedFieldInitializers = new Array<TypedFieldInitializer>();
 			final functionEnvironments = new Array<TyFunctionEnv>();
-			final typeResolver:TypedExprTypeResolver = {
-				tracesDisabled: context.hasDefine("no-traces"),
-				enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
-				functionBind: (expression, position, environment) -> functionBindRewrite(expression, environment, context, position),
-				// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
-				abstractFieldReader: (object, field, position,
-					environment) -> abstractFieldReader(inferExprType(object, environment.copyForInference(), context, position), field, context),
-				lambdaType: function(names, body, argumentTypes, signature, position, lexicalEnvironment) {
-					return inferLambdaType(names, body, argumentTypes, lexicalEnvironment.copyForInference(), context, position, signature);
-				},
-				expressionType: function(expression, position, lexicalEnvironment, expected) {
-					return inferExprType(expression, lexicalEnvironment.copyForInference(), context, position, expected);
-				},
-				macroQuotation: function(quote, position, lexicalEnvironment) {
-					return lowerMacroQuotation(quote, lexicalEnvironment.copyForInference(), context, position);
-				},
-				callTargetType: function(expression, position, lexicalEnvironment) {
-					final scope = lexicalEnvironment.copyForInference();
-					final method = resolveStaticMethodValue(expression, scope, context);
-					return method != null
-						|| resolveInstanceMethodValue(expression, scope, context,
-							position) != null ? inferExprValueType(expression, scope, context, position,
-							null) : inferExprType(expression, scope, context, position);
-				},
-				declaredType: function(hint, lexicalEnvironment) {
-					return typeFromHintInContext(hint, context, lexicalEnvironment);
-				},
-				runtimeTypeTarget: function(expression, lexicalEnvironment, namespace) {
-					return TypedRuntimeTypeResolver.resolve(expression, lexicalEnvironment, context, namespace);
-				},
-				catchUse: function(binding) {
-					return context.hasDefine("neko") || context.hasDefine("cpp") ? TypedCatchUse.resolve(binding, context) : null;
-				},
-				enumPatternArguments: function(input, name, arity, position, suffix) {
-					return TyEnumPatternArguments.resolve(input, name, arity, context, position, suffix);
-				},
-				switchPatterns: function(input, patterns, position, ?extractorType) {
-					return TyNamedPatternResolver.resolve(input, patterns, context, position, extractorType);
-				},
-				enumSwitchCoverage: function(input, patterns, position, isCapture, ?extractorType) {
-					return TyEnumSwitchCoverage.proves(input, patterns, context, position, isCapture, extractorType)
-						|| TySwitchTyping.provesValueCoverage(input, patterns, context);
-				},
-				matchedTypeHasSwitchConstant: function(matchedType, name) {
-					if (matchedType == null || name == null || name.length == 0 || context.getIndex() == null)
-						return false;
-					final revealed = TyAliasExpansion.revealNonNullable(matchedType);
-					final identity = revealed.getNominalIdentity();
-					if (identity == null)
-						return false;
-					final owner = context.getIndex().getByFullName(identity.getCanonicalName());
-					if (owner == null)
-						return false;
-					if (isDeclaredEnumConstructor(owner, name))
-						return true;
-					final field = owner.fieldInfo(name);
-					if (field == null)
-						return false;
-					final current = context.currentClass();
-					final accessible = field.getIsPublic() || (current != null && current.getIdentity().equals(owner.getIdentity()));
-					return accessible && TypedMemberResolution.isSwitchConstantField(field, false);
-				},
-				isDynamicMemberWrite: function(expression, position, environment) {
-					return dynamicMemberWriteName(expression, environment, context, position) != null;
-				},
-				contextualEnumExpected: function(expression, peerType, environment) {
-					return TyContextualEnumContext.comparisonRightExpected(expression, peerType, environment, context);
-				},
-				convertValue: function(value, expected) {
-					if (value.getTag() == RuntimeTypeValue && expected.getClassValueScheme() == null) {
-						final scheme = TyClassValueScheme.select(value.getRuntimeTypeTarget(), context.getIndex());
-						if (scheme != null && scheme.accepts(expected)) {
-							final declared = TyClassValueScheme.convert(value, TyType.classValue(scheme));
-							return TyClassValueScheme.convert(declared, expected);
-						}
-					}
-					final schemeContext = TyClassValueScheme.convert(value, expected);
-					if (schemeContext != null)
-						return schemeContext;
-					final classContext = TypedArrayClassContext.convert(value, expected);
-					if (classContext != null)
-						return classContext;
-					final conversion = TyAbstractMethodConversion.select(context.getIndex(), expected, value.getType());
-					if (conversion != null)
-						return conversion.apply(value);
-					// Initializers and returns must materialize declared header conversions
-					// too; accepting their type does not unwrap the target's stored value.
-					// Nullable storage admits the converted non-null value; literal
-					// null must retain its value and skip conversion effects.
-					final storageType = expected.isNullable() && !value.getType().isNullLiteral() ? expected.unwrapNull() : expected;
-					final storage = TyImplicitConversionPlan.select(context.getIndex(), storageType, value.getType());
-					if (storage != null && storage.isRepresentationPreservingAbstractConversion())
-						return storage.apply(value);
-					// A structure destination reads an abstract value through the declared `to` type
-					// that supplies it (`Wrapped<Array<Int>>` as an `Iterable<Int>`); the view keeps the
-					// storage and shows backends the members they retain (haxe_ocaml-uyvpx).
-					if (TyAliasExpansion.reveal(storageType).isAnonymous() && !value.getType().isAnonymous())
-						for (view in TyAbstractConversionViews.declaredOutputs(context.getIndex(), value.getType()))
-							if (TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"),
-								TyInferenceSolver.fromType(view), storageType)) {
-								var castType = view;
-								if (TyAliasExpansion.reveal(view).isAnonymous()) {
-									final underlying = TyAbstractConversionViews.underlyingStorage(context.getIndex(), value.getType());
-									if (underlying != null
-										&& !TyAliasExpansion.reveal(underlying).isAnonymous()
-										&& TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"),
-											TyInferenceSolver.fromType(underlying), storageType))
-										castType = underlying;
-								}
-								return TypedExpr.castValue(value, castType.getDisplay(), castType, value.getPosition(), true);
-							}
-					return value;
-				},
-				indexedUpdate: function(expression, position, environment) {
-					final outcome = environment.getInference().indexedUpdateOutcome(expression, environment);
-					if (outcome == null)
-						return null;
-					// Only the JavaScript backend has proven the projected schedule against
-					// upstream. Every other target keeps an explicit diagnostic instead of
-					// emitting a block it has never been checked on.
-					if (!context.hasDefine("js"))
-						throw new TyperError(context.getFilePath(), position,
-							"Abstract indexed updates are projected for the JavaScript target only (haxe_ocaml-rgmu4)");
-					return outcome.projection(environment);
-				},
-				indexedAccess: function(expression, position, environment) {
-					final binding = environment.getInference().indexedAccess(expression);
-					if (binding == null)
-						return null;
-					if (binding.conversion != null)
-						return {binding: binding, call: null};
-					final declaration = binding.declaration;
-					final replay = environment.copyForInference();
-					// `(untyped b[i]) = v` replays in the untyped scope it was typed in.
-					final untypedPlace = expression.match(EBinop("=", EUntyped(EArrayAccess(_, _)), _));
-					final replayAccess = () -> {
-						final receiverType = inferExprType(binding.receiver, replay, context, position);
-						final indexed = switch expression {
-							case EArrayAccess(receiver,
-								subscript): resolveIndexedAccess(expression, receiver, subscript, null, receiverType, replay, context, position);
-							case EBinop("=", EArrayAccess(receiver, subscript) | EUntyped(EArrayAccess(receiver, subscript)),
-								value): resolveIndexedAccess(expression, receiver, subscript, value, receiverType, replay, context, position);
-							case _: throw "indexed binding lost its source form";
-						};
-						return {receiverType: receiverType, indexed: indexed};
-					};
-					final replayed = untypedPlace ? replay.withUntyped(replayAccess) : replayAccess();
-					final receiverType = replayed.receiverType;
-					final indexed = replayed.indexed;
-					final owner = context.getIndex().getByFullName(declaration.getOwner().getCanonicalName());
-					final signature = TyNominalApplication.signature(context.getIndex(), owner, declaration.getIsStatic() ? null : receiverType,
-						declaration.getSignature());
-					final inferred = environment.getInference().directCallType(expression, declaration);
-					final parameters = environment.getInference()
-						.receiverCallParameters(expression, declaration,
-							inferred == null ? TyMethodGenericBinding.specializeParameters(declaration, signature, indexed.order.rankedTypes(indexed.actual),
-								context.getIndex()) : inferred.getFunctionArguments());
-					final named = new TypedNamedCallPlan({
-						declaration: declaration,
-						signature: signature,
-						order: indexed.order,
-						parameters: parameters,
-						sources: binding.getArguments(),
-						index: context.getIndex(),
-						extensionProvider: null
-					});
-					final expected = named.getExpectedArguments();
-					final conversions = [
-						for (i in 0...expected.length)
-							TyImplicitConversionPlan.select(context.getIndex(), expected[i], indexed.actual[i])
-					];
-					return {
-						binding: binding,
-						call: new TypedCallResolution(declaration, declaration.getIsStatic(), null, conversions, expected, named),
-						result: indexed.type
-					};
-				},
-				constructorApplication: function(constructed, arguments, sources) {
-					return TypedConstructorSelection.select(context.getIndex(), constructed, arguments, sources,
-						(signature, actual,
-								parameters) -> overloadCandidateScore(signature, TyBasicNullArgument.scoringTypes(signature, actual, context), actual.length,
-								parameters, context.getIndex()));
-				},
-				constructorArgumentContexts: function(path, sources, environment) {
-					return constructorArgumentContexts(path, constructorPathType(path, context, environment, null).contextual, sources, environment,
-						context).map(type -> type == null ? TyType.unknown() : type);
-				}
-			};
-			final callResolver:TypedCallDeclarationResolver = function(callee, arguments, position, lexicalEnvironment, callExpression, resultContext) {
-				final inferenceEnvironment = lexicalEnvironment.copyForInference();
-				var selection = resolveCallSelection(callee, arguments, inferenceEnvironment, context, position, resultContext);
-				var declaration = selection == null ? null : selection.declaration;
-				var extensionProvider:Null<TyNominalTypeId> = null;
-				if (declaration == null) {
-					switch (callee) {
-						case EField(receiver, field):
-							final extension = resolveExtensionCall(receiver, field, arguments, inferenceEnvironment, context, position);
-							if (extension != null) {
-								declaration = extension.declaration;
-								extensionProvider = extension.usingProvider;
-								selection = {type: extension.type, declaration: extension.declaration, order: extension.order};
-							}
-						case _:
-					}
-				}
-				final scope = TypedTargetScope.select(declaration, context.hasDefine("cs"));
-				if (scope != null) {
-					if (arguments.length != 1)
-						throw new TyperError(context.getFilePath(), position, "C# syntax scope requires one body");
-					return new TypedCallResolution(declaration, false, null, null, null, null, scope);
-				}
-				final current = context.currentClass();
-				final inheritedInstanceCall = declaration != null
-					&& !declaration.getIsStatic()
-					&& current != null
-					&& declaration.getOwner().getCanonicalName() != current.getIdentity().getCanonicalName();
-				final requiresOwnerQualification = inheritedInstanceCall
-					|| (declaration != null && declaration.getIsEnumConstructor())
-					|| switch (callee) {
-						case EIdent(name) if (declaration != null
-							&& declaration.getIsStatic()
-							&& lexicalEnvironment.resolveSymbol(name) == null): (current == null
-								|| current.staticMethodCandidates(name).length == 0) && context.importedStaticMethod(name) != null;
-						case _: false;
-					};
-				final inferredCall = declaration == null ? null : lexicalEnvironment.getInference().directCallType(callExpression, declaration);
-				var named:Null<TypedNamedCallPlan> = null;
-				if (selection != null && selection.order != null && declaration != null) {
-					final supplied = arguments.copy();
-					if (extensionProvider != null)
-						switch callee {
-							case EField(receiver, _):
-								supplied.unshift(receiver);
-							case _:
-								throw "selected extension lost its receiver";
-						}
-					// Open callback inputs as selection did, so generic bindings come from the same evidence.
-					final actual = [
-						for (argument in supplied) {
-							final type = inferExprType(argument, inferenceEnvironment, context, position);
-							final opened = lexicalEnvironment.getInference().openCallbackInputs(argument, type);
-							opened == null ? type : opened;
-						}
-					];
-					var signature = appliedCallSignature(declaration, callee, inferenceEnvironment, context, position);
-					// Local callable inference can finish after its first use as an
-					// argument. Publish that final evidence from the selected source
-					// call, never from the speculative selection copy above.
-					if (signature.getArgRest().indexOf(true) < 0) {
-						final inputTrial = context.getIndex().getMethodInputs().trial(declaration, signature, selection.order.rankedTypes(actual));
-						if (!lexicalEnvironment.isSpeculative())
-							context.getIndex().getMethodInputs().commit(inputTrial);
-						signature = inputTrial.getSignature();
-					}
-					final parameters = TyMethodGenericBinding.specializeParameters(declaration, signature, selection.order.rankedTypes(actual),
-						context.getIndex());
-					if (inferredCall != null) {
-						// Later contexts must still satisfy bounds, including for Dynamic
-						// arguments. Literal null supplies no such evidence: preserve it
-						// instead of treating the solved result as a concrete argument.
-						if (declaration.getResolvedTypeParameterConstraints().keys().hasNext()) {
-							final boundOwner = context.getIndex().getByFullName(declaration.getOwner().getCanonicalName());
-							final boundReceiver = callReceiverType(declaration, callee, inferenceEnvironment, context, position);
-							final solvedArguments = inferredCall.getFunctionArguments();
-							final evidence = [
-								for (source in 0...actual.length)
-									actual[source].isNullLiteral() ? actual[source] : solvedArguments[selection.order.parameterIndex(source)]
-							];
-							final failure = TyMethodGenericBinding.constraintFailure(declaration, signature, selection.order.rankedTypes(evidence),
-								bound -> TyNominalApplication.applyType(context.getIndex(), boundOwner, boundReceiver, bound),
-								(expected, actual) -> constraintAccepts(expected, actual, context.getIndex()), context.getIndex());
-							if (failure != null)
-								throw new TyperError(context.getFilePath(), position, failure);
-						}
-						final solved = inferredCall.getFunctionArguments();
-						if (solved.length != parameters.length)
-							throw "named call inference changed its parameter count";
-						for (slot in 0...parameters.length)
-							if (slot >= signature.getArgRest().length || !signature.getArgRest()[slot])
-								parameters[slot] = solved[slot];
-							else {
-								final container = signature.getArgs()[slot];
-								if (container.getTypeArguments().length != 1
-									|| (container.getNominalIdentity() == null && !container.isUnresolved()))
-									throw "named rest inference lost its declared container";
-								parameters[slot] = container.isUnresolved() ? TyType.unresolved(container.getUnresolvedPath(),
-									[solved[slot]]) : TyType.nominal(container.getNominalIdentity(), [solved[slot]]);
-							}
-					} else {
-						TypedNamedCallPlan.closeDynamicMethodParameters(declaration, signature, selection.order.getSlots(), actual, parameters);
-					}
-					named = new TypedNamedCallPlan({
-						declaration: declaration,
-						signature: signature,
-						order: selection.order,
-						parameters: lexicalEnvironment.getInference().receiverCallParameters(callExpression, declaration, parameters),
-						sources: arguments,
-						index: context.getIndex(),
-						extensionProvider: extensionProvider
-					});
-				}
-				final expectedArguments = named != null ? named.getExpectedArguments() : inferredCall == null ? callArgumentExpectedTypes(declaration,
-					extensionProvider, callee, arguments, lexicalEnvironment.copyForInference(), context, position) : inferredCall.getFunctionArguments();
-				final argumentConversions = callArgumentConversions(declaration, extensionProvider, arguments, lexicalEnvironment.copyForInference(), context,
-					position, named == null ? null : expectedArguments);
-				return new TypedCallResolution(declaration, requiresOwnerQualification, extensionProvider, argumentConversions, expectedArguments, named);
-			};
-			final memberResolver:TypedMemberDeclarationResolver = function(expression, position, lexicalEnvironment, expected) {
-				final field = resolveFieldDeclaration(expression, lexicalEnvironment.copyForInference(), context, position, expected);
-				if (field == null) {
-					final method = resolveStaticMethodValue(expression, lexicalEnvironment, context, expected);
-					if (method == null) {
-						final instance = resolveInstanceMethodValue(expression, lexicalEnvironment, context, position);
-						if (instance != null)
-							return TypedMemberResolution.instanceMethod(instance, lexicalEnvironment.isStaticContext() ? null : currentThisType(context));
-						// Only the typing index can distinguish an abstract from a class
-						// with an equally unresolved member. Lowering must not guess.
-						return switch (expression) {
-							case EField(receiver, _): final identity = inferExprType(receiver, lexicalEnvironment.copyForInference(), context,
-									position).getNominalIdentity(); identity != null && context.getIndex()
-									.getAbstractByFullName(identity.getCanonicalName()) != null ? TypedMemberResolution.unresolvedAbstractField() : null;
-							case _: null;
-						};
-					}
-					if (method.getIsEnumConstructor())
-						return null;
-					// Instance bodies have no implicit static-method binding. Preserve
-					// the selected class when a bare static method is used as a value.
-					final qualifyBareMethod = switch (expression) {
-						case EIdent(name) | EEnumValue(name): final current = context.currentClass(); !lexicalEnvironment.isStaticContext() || current == null || current.declarationForSignature(current.staticMethod(name)) != method;
-						case _: false;
-					};
-					final nonRuntimeQualifier = switch (expression) {
-						case EField(receiver, _): final owner = TypedRuntimeTypeResolver.resolveQualifier(receiver, lexicalEnvironment,
-								context); Std.isOfType(owner, TyAbstractInfo) && owner.getIdentity().equals(method.getOwner());
-						case _: false;
-					};
-					return TypedMemberResolution.method(method, qualifyBareMethod, nonRuntimeQualifier);
-				}
-				final importedBareField = switch (expression) {
-					case EIdent(name) | EEnumValue(name) if (lexicalEnvironment.resolveSymbol(name) == null): final current = context.currentClass(); (current == null
-							|| current.fieldInfo(name) == null) && (context.importedStaticField(name) == field
-							|| context.moduleEnumConstructorField(name) == field
-							|| context.moduleEnumAbstractValueField(name) == field
-							|| context.expectedEnumConstructorField(name, expected) == field
-							|| context.expectedEnumAbstractValueField(name, expected) == field);
-					case _: false;
-				};
-				final fieldOwner = context.getIndex() == null ? null : context.getIndex().getByFullName(field.getOwner().getCanonicalName());
-				final isEnumConstructorField = isDeclaredEnumConstructor(fieldOwner, field.getName());
-				return TypedMemberResolution.field(field, importedBareField, isEnumConstructorField);
-			};
+			final resolvers = buildTypedBodyResolvers(context);
+			final typeResolver = resolvers.typeResolver;
+			final callResolver = resolvers.callResolver;
+			final memberResolver = resolvers.memberResolver;
 			for (field in HxClassDecl.getFields(classDeclaration)) {
 				final initializer = HxFieldDecl.getInit(field);
 				final fieldInfo = semanticInfo == null ? null : semanticInfo.fieldInfo(HxFieldDecl.getName(field));
@@ -1640,6 +1292,397 @@ class TyperStage {
 		final result = inferExprType(expression, scope, context, position);
 		scope.sealInference();
 		return result;
+	}
+
+	/**
+		Infer and build the full structural `TypedExpr` tree for one standalone expression in
+		`context`'s module and class, returning both the built `TypedExpr` and its inferred `TyType`.
+
+		Used by `MacroTypeServices.typeExpr` so `Context.typeExpr` returns real typed AST nodes.
+		Accepts an optional pre-seeded `baseScope` so call-site local scopes can thread cleanly into
+		expression typing without duplicating inference or typed-body construction.
+	**/
+	public static function typeAndBuildStandaloneExpression(expression:HxExpr, context:TyperContext, loader:Null<ModuleLoader>, position:HxPos,
+			?baseScope:TyFunctionEnv):{
+		typed:TypedExpr,
+		type:TyType
+	} {
+		final index = context.getIndex();
+		index.getMethodBodyResults().configure(declaration -> inferDeclaredMethodResult(declaration, index, loader));
+		index.getFieldInitializerTypes().configure((field, source) -> inferDeclaredFieldType(field, source, index, loader));
+		final key = "<macro-typeExpr>";
+		final scope = baseScope != null ? baseScope.copyForStandaloneReplay(expression) : new TyFunctionEnv(key, [], [], TyType.unknown(), TyType.unknown(),
+			key, null, false, 0, true, new TyControlScope(key, TypedBodyFingerprint.forExpression(expression), Initializer), null, []);
+		final result = inferExprType(expression, scope, context, position);
+		scope.sealInference();
+		final replay = scope.createBodyReplay(true);
+		final resolvers = buildTypedBodyResolvers(context);
+		final typed = TypedBodyBuilder.buildExpression(expression, position, replay, resolvers.typeResolver, resolvers.callResolver, resolvers.memberResolver);
+		replay.assertReplayComplete();
+		return {typed: typed, type: result};
+	}
+
+	/**
+		Construct the shared `TypedBodyBuilder` type, call, and member resolvers bound to `context`.
+		Shared by class-body typing (`buildTypedClasses`) and standalone macro expression typing
+		(`typeAndBuildStandaloneExpression`).
+	**/
+	static function buildTypedBodyResolvers(context:TyperContext):{
+		typeResolver:TypedExprTypeResolver,
+		callResolver:TypedCallDeclarationResolver,
+		memberResolver:TypedMemberDeclarationResolver
+	} {
+		final typeResolver:TypedExprTypeResolver = {
+			tracesDisabled: context.hasDefine("no-traces"),
+			enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
+			functionBind: (expression, position, environment) -> functionBindRewrite(expression, environment, context, position),
+			// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
+			abstractFieldReader: (object, field, position,
+				environment) -> abstractFieldReader(inferExprType(object, environment.copyForInference(), context, position), field, context),
+			lambdaType: function(names, body, argumentTypes, signature, position, lexicalEnvironment) {
+				return inferLambdaType(names, body, argumentTypes, lexicalEnvironment.copyForInference(), context, position, signature);
+			},
+			expressionType: function(expression, position, lexicalEnvironment, expected) {
+				return inferExprType(expression, lexicalEnvironment.copyForInference(), context, position, expected);
+			},
+			macroQuotation: function(quote, position, lexicalEnvironment) {
+				return lowerMacroQuotation(quote, lexicalEnvironment.copyForInference(), context, position);
+			},
+			callTargetType: function(expression, position, lexicalEnvironment) {
+				final scope = lexicalEnvironment.copyForInference();
+				final method = resolveStaticMethodValue(expression, scope, context);
+				return method != null
+					|| resolveInstanceMethodValue(expression, scope, context,
+						position) != null ? inferExprValueType(expression, scope, context, position, null) : inferExprType(expression, scope, context, position);
+			},
+			declaredType: function(hint, lexicalEnvironment) {
+				return typeFromHintInContext(hint, context, lexicalEnvironment);
+			},
+			runtimeTypeTarget: function(expression, lexicalEnvironment, namespace) {
+				return TypedRuntimeTypeResolver.resolve(expression, lexicalEnvironment, context, namespace);
+			},
+			catchUse: function(binding) {
+				return context.hasDefine("neko") || context.hasDefine("cpp") ? TypedCatchUse.resolve(binding, context) : null;
+			},
+			enumPatternArguments: function(input, name, arity, position, suffix) {
+				return TyEnumPatternArguments.resolve(input, name, arity, context, position, suffix);
+			},
+			switchPatterns: function(input, patterns, position, ?extractorType) {
+				return TyNamedPatternResolver.resolve(input, patterns, context, position, extractorType);
+			},
+			enumSwitchCoverage: function(input, patterns, position, isCapture, ?extractorType) {
+				return TyEnumSwitchCoverage.proves(input, patterns, context, position, isCapture, extractorType)
+					|| TySwitchTyping.provesValueCoverage(input, patterns, context);
+			},
+			matchedTypeHasSwitchConstant: function(matchedType, name) {
+				if (matchedType == null || name == null || name.length == 0 || context.getIndex() == null)
+					return false;
+				final revealed = TyAliasExpansion.revealNonNullable(matchedType);
+				final identity = revealed.getNominalIdentity();
+				if (identity == null)
+					return false;
+				final owner = context.getIndex().getByFullName(identity.getCanonicalName());
+				if (owner == null)
+					return false;
+				if (isDeclaredEnumConstructor(owner, name))
+					return true;
+				final field = owner.fieldInfo(name);
+				if (field == null)
+					return false;
+				final current = context.currentClass();
+				final accessible = field.getIsPublic() || (current != null && current.getIdentity().equals(owner.getIdentity()));
+				return accessible && TypedMemberResolution.isSwitchConstantField(field, false);
+			},
+			isDynamicMemberWrite: function(expression, position, environment) {
+				return dynamicMemberWriteName(expression, environment, context, position) != null;
+			},
+			contextualEnumExpected: function(expression, peerType, environment) {
+				return TyContextualEnumContext.comparisonRightExpected(expression, peerType, environment, context);
+			},
+			convertValue: function(value, expected) {
+				if (value.getTag() == RuntimeTypeValue && expected.getClassValueScheme() == null) {
+					final scheme = TyClassValueScheme.select(value.getRuntimeTypeTarget(), context.getIndex());
+					if (scheme != null && scheme.accepts(expected)) {
+						final declared = TyClassValueScheme.convert(value, TyType.classValue(scheme));
+						return TyClassValueScheme.convert(declared, expected);
+					}
+				}
+				final schemeContext = TyClassValueScheme.convert(value, expected);
+				if (schemeContext != null)
+					return schemeContext;
+				final classContext = TypedArrayClassContext.convert(value, expected);
+				if (classContext != null)
+					return classContext;
+				final conversion = TyAbstractMethodConversion.select(context.getIndex(), expected, value.getType());
+				if (conversion != null)
+					return conversion.apply(value);
+				// Initializers and returns must materialize declared header conversions
+				// too; accepting their type does not unwrap the target's stored value.
+				// Nullable storage admits the converted non-null value; literal
+				// null must retain its value and skip conversion effects.
+				final storageType = expected.isNullable() && !value.getType().isNullLiteral() ? expected.unwrapNull() : expected;
+				final storage = TyImplicitConversionPlan.select(context.getIndex(), storageType, value.getType());
+				if (storage != null && storage.isRepresentationPreservingAbstractConversion())
+					return storage.apply(value);
+				// A structure destination reads an abstract value through the declared `to` type
+				// that supplies it (`Wrapped<Array<Int>>` as an `Iterable<Int>`); the view keeps the
+				// storage and shows backends the members they retain (haxe_ocaml-uyvpx).
+				if (TyAliasExpansion.reveal(storageType).isAnonymous() && !value.getType().isAnonymous())
+					for (view in TyAbstractConversionViews.declaredOutputs(context.getIndex(), value.getType()))
+						if (TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"), TyInferenceSolver.fromType(view),
+							storageType)) {
+							var castType = view;
+							if (TyAliasExpansion.reveal(view).isAnonymous()) {
+								final underlying = TyAbstractConversionViews.underlyingStorage(context.getIndex(), value.getType());
+								if (underlying != null
+									&& !TyAliasExpansion.reveal(underlying).isAnonymous()
+									&& TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"),
+										TyInferenceSolver.fromType(underlying), storageType))
+									castType = underlying;
+							}
+							return TypedExpr.castValue(value, castType.getDisplay(), castType, value.getPosition(), true);
+						}
+				return value;
+			},
+			indexedUpdate: function(expression, position, environment) {
+				final outcome = environment.getInference().indexedUpdateOutcome(expression, environment);
+				if (outcome == null)
+					return null;
+				// Only the JavaScript backend has proven the projected schedule against
+				// upstream. Every other target keeps an explicit diagnostic instead of
+				// emitting a block it has never been checked on.
+				if (!context.hasDefine("js"))
+					throw new TyperError(context.getFilePath(), position,
+						"Abstract indexed updates are projected for the JavaScript target only (haxe_ocaml-rgmu4)");
+				return outcome.projection(environment);
+			},
+			indexedAccess: function(expression, position, environment) {
+				final binding = environment.getInference().indexedAccess(expression);
+				if (binding == null)
+					return null;
+				if (binding.conversion != null)
+					return {binding: binding, call: null};
+				final declaration = binding.declaration;
+				final replay = environment.copyForInference();
+				// `(untyped b[i]) = v` replays in the untyped scope it was typed in.
+				final untypedPlace = expression.match(EBinop("=", EUntyped(EArrayAccess(_, _)), _));
+				final replayAccess = () -> {
+					final receiverType = inferExprType(binding.receiver, replay, context, position);
+					final indexed = switch expression {
+						case EArrayAccess(receiver,
+							subscript): resolveIndexedAccess(expression, receiver, subscript, null, receiverType, replay, context, position);
+						case EBinop("=", EArrayAccess(receiver, subscript) | EUntyped(EArrayAccess(receiver, subscript)),
+							value): resolveIndexedAccess(expression, receiver, subscript, value, receiverType, replay, context, position);
+						case _: throw "indexed binding lost its source form";
+					};
+					return {receiverType: receiverType, indexed: indexed};
+				};
+				final replayed = untypedPlace ? replay.withUntyped(replayAccess) : replayAccess();
+				final receiverType = replayed.receiverType;
+				final indexed = replayed.indexed;
+				final owner = context.getIndex().getByFullName(declaration.getOwner().getCanonicalName());
+				final signature = TyNominalApplication.signature(context.getIndex(), owner, declaration.getIsStatic() ? null : receiverType,
+					declaration.getSignature());
+				final inferred = environment.getInference().directCallType(expression, declaration);
+				final parameters = environment.getInference()
+					.receiverCallParameters(expression, declaration,
+						inferred == null ? TyMethodGenericBinding.specializeParameters(declaration, signature, indexed.order.rankedTypes(indexed.actual),
+							context.getIndex()) : inferred.getFunctionArguments());
+				final named = new TypedNamedCallPlan({
+					declaration: declaration,
+					signature: signature,
+					order: indexed.order,
+					parameters: parameters,
+					sources: binding.getArguments(),
+					index: context.getIndex(),
+					extensionProvider: null
+				});
+				final expected = named.getExpectedArguments();
+				final conversions = [
+					for (i in 0...expected.length)
+						TyImplicitConversionPlan.select(context.getIndex(), expected[i], indexed.actual[i])
+				];
+				return {
+					binding: binding,
+					call: new TypedCallResolution(declaration, declaration.getIsStatic(), null, conversions, expected, named),
+					result: indexed.type
+				};
+			},
+			constructorApplication: function(constructed, arguments, sources) {
+				return TypedConstructorSelection.select(context.getIndex(), constructed, arguments, sources,
+					(signature, actual,
+							parameters) -> overloadCandidateScore(signature, TyBasicNullArgument.scoringTypes(signature, actual, context), actual.length,
+							parameters, context.getIndex()));
+			},
+			constructorArgumentContexts: function(path, sources, environment) {
+				return constructorArgumentContexts(path, constructorPathType(path, context, environment, null).contextual, sources, environment,
+					context).map(type -> type == null ? TyType.unknown() : type);
+			}
+		};
+		final callResolver:TypedCallDeclarationResolver = function(callee, arguments, position, lexicalEnvironment, callExpression, resultContext) {
+			final inferenceEnvironment = lexicalEnvironment.copyForInference();
+			var selection = resolveCallSelection(callee, arguments, inferenceEnvironment, context, position, resultContext);
+			var declaration = selection == null ? null : selection.declaration;
+			var extensionProvider:Null<TyNominalTypeId> = null;
+			if (declaration == null) {
+				switch (callee) {
+					case EField(receiver, field):
+						final extension = resolveExtensionCall(receiver, field, arguments, inferenceEnvironment, context, position);
+						if (extension != null) {
+							declaration = extension.declaration;
+							extensionProvider = extension.usingProvider;
+							selection = {type: extension.type, declaration: extension.declaration, order: extension.order};
+						}
+					case _:
+				}
+			}
+			final scope = TypedTargetScope.select(declaration, context.hasDefine("cs"));
+			if (scope != null) {
+				if (arguments.length != 1)
+					throw new TyperError(context.getFilePath(), position, "C# syntax scope requires one body");
+				return new TypedCallResolution(declaration, false, null, null, null, null, scope);
+			}
+			final current = context.currentClass();
+			final inheritedInstanceCall = declaration != null
+				&& !declaration.getIsStatic()
+				&& current != null
+				&& declaration.getOwner().getCanonicalName() != current.getIdentity().getCanonicalName();
+			final requiresOwnerQualification = inheritedInstanceCall
+				|| (declaration != null && declaration.getIsEnumConstructor())
+				|| switch (callee) {
+					case EIdent(name) if (declaration != null
+						&& declaration.getIsStatic()
+						&& lexicalEnvironment.resolveSymbol(name) == null): (current == null
+							|| current.staticMethodCandidates(name).length == 0) && context.importedStaticMethod(name) != null;
+					case _: false;
+				};
+			final inferredCall = declaration == null ? null : lexicalEnvironment.getInference().directCallType(callExpression, declaration);
+			var named:Null<TypedNamedCallPlan> = null;
+			if (selection != null && selection.order != null && declaration != null) {
+				final supplied = arguments.copy();
+				if (extensionProvider != null)
+					switch callee {
+						case EField(receiver, _):
+							supplied.unshift(receiver);
+						case _:
+							throw "selected extension lost its receiver";
+					}
+				// Open callback inputs as selection did, so generic bindings come from the same evidence.
+				final actual = [
+					for (argument in supplied) {
+						final type = inferExprType(argument, inferenceEnvironment, context, position);
+						final opened = lexicalEnvironment.getInference().openCallbackInputs(argument, type);
+						opened == null ? type : opened;
+					}
+				];
+				var signature = appliedCallSignature(declaration, callee, inferenceEnvironment, context, position);
+				// Local callable inference can finish after its first use as an
+				// argument. Publish that final evidence from the selected source
+				// call, never from the speculative selection copy above.
+				if (signature.getArgRest().indexOf(true) < 0) {
+					final inputTrial = context.getIndex().getMethodInputs().trial(declaration, signature, selection.order.rankedTypes(actual));
+					if (!lexicalEnvironment.isSpeculative())
+						context.getIndex().getMethodInputs().commit(inputTrial);
+					signature = inputTrial.getSignature();
+				}
+				final parameters = TyMethodGenericBinding.specializeParameters(declaration, signature, selection.order.rankedTypes(actual), context.getIndex());
+				if (inferredCall != null) {
+					// Later contexts must still satisfy bounds, including for Dynamic
+					// arguments. Literal null supplies no such evidence: preserve it
+					// instead of treating the solved result as a concrete argument.
+					if (declaration.getResolvedTypeParameterConstraints().keys().hasNext()) {
+						final boundOwner = context.getIndex().getByFullName(declaration.getOwner().getCanonicalName());
+						final boundReceiver = callReceiverType(declaration, callee, inferenceEnvironment, context, position);
+						final solvedArguments = inferredCall.getFunctionArguments();
+						final evidence = [
+							for (source in 0...actual.length)
+								actual[source].isNullLiteral() ? actual[source] : solvedArguments[selection.order.parameterIndex(source)]
+						];
+						final failure = TyMethodGenericBinding.constraintFailure(declaration, signature, selection.order.rankedTypes(evidence),
+							bound -> TyNominalApplication.applyType(context.getIndex(), boundOwner, boundReceiver, bound),
+							(expected, actual) -> constraintAccepts(expected, actual, context.getIndex()), context.getIndex());
+						if (failure != null)
+							throw new TyperError(context.getFilePath(), position, failure);
+					}
+					final solved = inferredCall.getFunctionArguments();
+					if (solved.length != parameters.length)
+						throw "named call inference changed its parameter count";
+					for (slot in 0...parameters.length)
+						if (slot >= signature.getArgRest().length || !signature.getArgRest()[slot])
+							parameters[slot] = solved[slot];
+						else {
+							final container = signature.getArgs()[slot];
+							if (container.getTypeArguments().length != 1
+								|| (container.getNominalIdentity() == null && !container.isUnresolved()))
+								throw "named rest inference lost its declared container";
+							parameters[slot] = container.isUnresolved() ? TyType.unresolved(container.getUnresolvedPath(),
+								[solved[slot]]) : TyType.nominal(container.getNominalIdentity(), [solved[slot]]);
+						}
+				} else {
+					TypedNamedCallPlan.closeDynamicMethodParameters(declaration, signature, selection.order.getSlots(), actual, parameters);
+				}
+				named = new TypedNamedCallPlan({
+					declaration: declaration,
+					signature: signature,
+					order: selection.order,
+					parameters: lexicalEnvironment.getInference().receiverCallParameters(callExpression, declaration, parameters),
+					sources: arguments,
+					index: context.getIndex(),
+					extensionProvider: extensionProvider
+				});
+			}
+			final expectedArguments = named != null ? named.getExpectedArguments() : inferredCall == null ? callArgumentExpectedTypes(declaration,
+				extensionProvider, callee, arguments, lexicalEnvironment.copyForInference(), context, position) : inferredCall.getFunctionArguments();
+			final argumentConversions = callArgumentConversions(declaration, extensionProvider, arguments, lexicalEnvironment.copyForInference(), context,
+				position, named == null ? null : expectedArguments);
+			return new TypedCallResolution(declaration, requiresOwnerQualification, extensionProvider, argumentConversions, expectedArguments, named);
+		};
+		final memberResolver:TypedMemberDeclarationResolver = function(expression, position, lexicalEnvironment, expected) {
+			final field = resolveFieldDeclaration(expression, lexicalEnvironment.copyForInference(), context, position, expected);
+			if (field == null) {
+				final method = resolveStaticMethodValue(expression, lexicalEnvironment, context, expected);
+				if (method == null) {
+					final instance = resolveInstanceMethodValue(expression, lexicalEnvironment, context, position);
+					if (instance != null)
+						return TypedMemberResolution.instanceMethod(instance, lexicalEnvironment.isStaticContext() ? null : currentThisType(context));
+					// Only the typing index can distinguish an abstract from a class
+					// with an equally unresolved member. Lowering must not guess.
+					return switch (expression) {
+						case EField(receiver, _): final identity = inferExprType(receiver, lexicalEnvironment.copyForInference(), context,
+								position).getNominalIdentity(); identity != null && context.getIndex()
+								.getAbstractByFullName(identity.getCanonicalName()) != null ? TypedMemberResolution.unresolvedAbstractField() : null;
+						case _: null;
+					};
+				}
+				if (method.getIsEnumConstructor())
+					return null;
+				// Instance bodies have no implicit static-method binding. Preserve
+				// the selected class when a bare static method is used as a value.
+				final qualifyBareMethod = switch (expression) {
+					case EIdent(name) | EEnumValue(name): final current = context.currentClass(); !lexicalEnvironment.isStaticContext() || current == null || current.declarationForSignature(current.staticMethod(name)) != method;
+					case _: false;
+				};
+				final nonRuntimeQualifier = switch (expression) {
+					case EField(receiver, _): final owner = TypedRuntimeTypeResolver.resolveQualifier(receiver, lexicalEnvironment,
+							context); Std.isOfType(owner, TyAbstractInfo) && owner.getIdentity().equals(method.getOwner());
+					case _: false;
+				};
+				return TypedMemberResolution.method(method, qualifyBareMethod, nonRuntimeQualifier);
+			}
+			final importedBareField = switch (expression) {
+				case EIdent(name) | EEnumValue(name) if (lexicalEnvironment.resolveSymbol(name) == null): final current = context.currentClass(); (current == null
+						|| current.fieldInfo(name) == null) && (context.importedStaticField(name) == field
+						|| context.moduleEnumConstructorField(name) == field
+						|| context.moduleEnumAbstractValueField(name) == field
+						|| context.expectedEnumConstructorField(name, expected) == field
+						|| context.expectedEnumAbstractValueField(name, expected) == field);
+				case _: false;
+			};
+			final fieldOwner = context.getIndex() == null ? null : context.getIndex().getByFullName(field.getOwner().getCanonicalName());
+			final isEnumConstructorField = isDeclaredEnumConstructor(fieldOwner, field.getName());
+			return TypedMemberResolution.field(field, importedBareField, isEnumConstructorField);
+		};
+		return {typeResolver: typeResolver, callResolver: callResolver, memberResolver: memberResolver};
 	}
 
 	/** Infer in the declaring module, never under the imports or binders of its consumer. */

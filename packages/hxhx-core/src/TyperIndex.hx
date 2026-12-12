@@ -508,6 +508,50 @@ class TyperIndex {
 	}
 
 	/**
+		Extract `@:forward` policy from abstract metadata.
+
+		- No `@:forward` metadata: `{forwarding: false, forwardedFields: null}`.
+		- Bare `@:forward` or `@:forward()` (alone or alongside selective `@:forward(...)`):
+		  `{forwarding: true, forwardedFields: null}` (forwards all fields).
+		- One or more selective `@:forward(f1, f2)` entries: `{forwarding: true, forwardedFields: [...]}`
+		  containing the union of trimmed field identifiers in declaration order.
+	**/
+	static function forwardingPolicy(metadata:Array<String>):{forwarding:Bool, forwardedFields:Null<Array<String>>} {
+		if (metadata == null)
+			return {forwarding: false, forwardedFields: null};
+		var hasForward = false;
+		var forwardAll = false;
+		final fields = new Array<String>();
+		for (entry in metadata) {
+			var clean = entry == null ? "" : StringTools.trim(entry);
+			while (StringTools.startsWith(clean, "@") || StringTools.startsWith(clean, ":"))
+				clean = clean.substr(1);
+			if (clean == "forward") {
+				hasForward = true;
+				forwardAll = true;
+				continue;
+			}
+			final open = clean.indexOf("(");
+			if (open < 0 || StringTools.trim(clean.substring(0, open)) != "forward" || !StringTools.endsWith(clean, ")"))
+				continue;
+			hasForward = true;
+			final inner = StringTools.trim(clean.substring(open + 1, clean.length - 1));
+			if (inner.length == 0) {
+				forwardAll = true;
+				continue;
+			}
+			for (part in inner.split(",")) {
+				final name = StringTools.trim(part);
+				if (name.length > 0 && fields.indexOf(name) < 0)
+					fields.push(name);
+			}
+		}
+		return {
+			forwarding: hasForward,
+			forwardedFields: !hasForward || forwardAll ? null : fields};
+	}
+
+	/**
 		The type paths of every `@:using(path, ...)` entry, in source order:
 		`@:using(eval.luv.Result.ResultTools)` gives `["eval.luv.Result.ResultTools"]`.
 	**/
@@ -1321,12 +1365,14 @@ class TyperIndex {
 				for (hint in metadataValues(classMetadata, "__hxhx_abstract_to"))
 					semanticType(hint, packagePath, moduleName, directives, parameterIds)
 			];
+			final forwardPolicy = forwardingPolicy(classMetadata);
 			final abstractInfo = new TyAbstractInfo(identity, shortName, semanticModulePath, fields, properties, statics, instances, staticLists,
 				instanceLists, declarations, underlying, parameterIds, implicitFromTypes, implicitToTypes, HxClassDecl.getVisibility(classDeclaration), {
 					enumDomain: enumConstants == null ? null : new TyEnumAbstractDomain(identity, enumMembers),
 					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
 					coreType: hasMetadata(classMetadata, "coreType"),
-					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward"),
+					forwarding: forwardPolicy.forwarding,
+					forwardedFields: forwardPolicy.forwardedFields,
 					allowTargets: TyNominalInfo.parseAllowTargets(classMetadata)
 				});
 			catalogOperators(abstractInfo, ResolvedModule.getFilePath(module));
@@ -1472,13 +1518,15 @@ class TyperIndex {
 				for (hint in metadataValues(classMetadata, "__hxhx_abstract_to"))
 					semanticType(hint, packagePath, moduleName, directives, parameterIds)
 			];
+			final forwardPolicy = forwardingPolicy(classMetadata);
 			final info:TyNominalInfo = new TyAbstractInfo(identity, shortName, semanticModulePath, emptyFields, emptyProperties, emptyStatics, emptyInstances,
 				emptyStaticLists, emptyInstanceLists, emptyDeclarations, underlying, parameterIds, implicitFromTypes, implicitToTypes,
 				HxClassDecl.getVisibility(classDecl), {
 					enumDomain: null,
 					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
 					coreType: hasMetadata(classMetadata, "coreType"),
-					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward"),
+					forwarding: forwardPolicy.forwarding,
+					forwardedFields: forwardPolicy.forwardedFields,
 					allowTargets: TyNominalInfo.parseAllowTargets(classMetadata)
 				});
 			addNominal(info);
