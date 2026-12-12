@@ -501,7 +501,9 @@ class Stage3OcamlGenericShapes {
 			return NullLiteral;
 		if (current.isTypeParameter())
 			return Erased(current.getTypeParameterIdentity().getCanonicalKey(), nullable);
-		if (current.isDynamic())
+		// An unconstrained sealed `Open<T>` method parameter carries `Obj.t` at runtime,
+		// matching `DynamicValue`. Unresolved/unknown types still fail closed below.
+		if (current.isDynamic() || current.isOpenMethodParameter())
 			return Scalar(DynamicValue);
 		if (current.isVoid())
 			return nullable ? null : Scalar(EffectOnly);

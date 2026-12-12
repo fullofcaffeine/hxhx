@@ -178,7 +178,7 @@ class TyInferenceSolver {
 				case Variable(identity):
 					if (fieldRequirements[identity.ordinal].length > 0) false; else identity.kind == OpenFunctionResult;
 				case Known(type): !type.hasUnknownComponent();
-				case Nominal(_, arguments):
+				case Nominal(_, arguments) | Alias(_, arguments):
 					for (argument in arguments)
 						if (!check(argument))
 							return false;
@@ -351,6 +351,14 @@ class TyInferenceSolver {
 				if (projected != null)
 					assertOwned(projected);
 				projected;
+			case Alias(definition, arguments):
+				final body = definition.getBody();
+				if (body.isAnonymous()) {
+					final ordinal = body.getAnonymousFieldNames().indexOf(name);
+					ordinal < 0 ? null : substituteAliasTerm(body.getAnonymousFieldTypes()[ordinal], definition.getParameterIds(), arguments);
+				} else {
+					null;
+				}
 			case _: null;
 		};
 	}
@@ -491,7 +499,7 @@ class TyInferenceSolver {
 							visitDynamicUse(entry.term, true);
 						}
 					}
-				case Nominal(_, arguments):
+				case Nominal(_, arguments) | Alias(_, arguments):
 					for (argument in arguments)
 						visitRequired(argument);
 				case Nullable(inner):
@@ -529,7 +537,7 @@ class TyInferenceSolver {
 					solutions[identity.ordinal] = Known(TyType.fromHintText("Dynamic"));
 					bindingRevision++;
 				}
-			case Nominal(_, arguments):
+			case Nominal(_, arguments) | Alias(_, arguments):
 				for (argument in arguments)
 					visitDynamicUse(argument, publish, preserveOmittedInputs);
 			case Nullable(inner):
@@ -554,6 +562,11 @@ class TyInferenceSolver {
 			case Nominal(_, arguments):
 				for (argument in arguments)
 					assertOwned(argument);
+			case Alias(definition, arguments):
+				if (definition.getParameterIds().length != arguments.length)
+					throw "inference alias arguments differ from its definition";
+				for (argument in arguments)
+					assertOwned(argument);
 			case Nullable(inner):
 				assertOwned(inner);
 			case Function(arguments, result, signature):
@@ -574,6 +587,7 @@ class TyInferenceSolver {
 	static function copyTerm(term:TyInferenceTerm):TyInferenceTerm {
 		return switch term {
 			case Nominal(identity, arguments): Nominal(identity, arguments.map(copyTerm));
+			case Alias(definition, arguments): Alias(definition, arguments.map(copyTerm));
 			case Nullable(inner): Nullable(copyTerm(inner));
 			case Function(arguments, result, signature): Function(arguments.map(copyTerm), copyTerm(result), signature);
 			case Structure(fields, signature): Structure(fields.map(copyTerm), signature);
@@ -591,7 +605,7 @@ class TyInferenceSolver {
 	function occurs(identity:TyInferenceVariable, term:TyInferenceTerm):Bool {
 		return switch follow(term) {
 			case Variable(other): identity == other || fieldRequirements[other.ordinal].filter(entry -> occurs(identity, entry.term)).length > 0;
-			case Nominal(_, arguments): arguments.filter(argument -> occurs(identity, argument)).length > 0;
+			case Nominal(_, arguments) | Alias(_, arguments): arguments.filter(argument -> occurs(identity, argument)).length > 0;
 			case Nullable(inner): occurs(identity, inner);
 			case Function(arguments, result, signature): occurs(identity, result) || arguments.filter(argument -> occurs(identity, argument)).length > 0;
 			case Structure(fields, _): fields.filter(field -> occurs(identity, field)).length > 0;
@@ -631,6 +645,16 @@ class TyInferenceSolver {
 			case [Known(first), Known(second)]: first.getSemanticKey() == second.getSemanticKey();
 			case [Nominal(first, firstArguments), Nominal(second, secondArguments)]: first.equals(second) && unifyArguments(firstArguments, secondArguments,
 					resolveMember);
+			case [Alias(first, firstArguments), Alias(second, secondArguments)]: first == second && unifyArguments(firstArguments, secondArguments,
+					resolveMember);
+			case [Alias(first, firstArguments), Known(other)]
+				if (other.getAliasDefinition() == first
+					&& firstArguments.length == other.getTypeArguments()
+						.length): unifyArguments(firstArguments, other.getTypeArguments().map(fromType), resolveMember);
+			case [Known(other), Alias(second, secondArguments)]
+				if (other.getAliasDefinition() == second
+					&& secondArguments.length == other.getTypeArguments()
+						.length): unifyArguments(other.getTypeArguments().map(fromType), secondArguments, resolveMember);
 			case [Nullable(first), Nullable(second)]: unify(first, second, resolveMember);
 			// `typeEqual` only: `Null<T>` and a concrete `T` are equal (see `followsNull`).
 			case [Nullable(first), _] if (followsNull): unify(first, b, resolveMember);
@@ -747,6 +771,9 @@ class TyInferenceSolver {
 				type;
 			case Nominal(identity,
 				arguments): TyType.nominal(identity, arguments.map(argument -> materialize(argument, complete, permitOmitted, eraseOpenFunctionResult)));
+			case Alias(definition,
+				arguments): TyType.aliasApplication(definition,
+					arguments.map(argument -> materialize(argument, complete, permitOmitted, eraseOpenFunctionResult)));
 			case Nullable(inner): TyType.nullable(materialize(inner, complete, permitOmitted, eraseOpenFunctionResult));
 			case Function(arguments, result,
 				signature): signature.withFunctionTypes(arguments.map(argument -> materialize(argument, complete, permitOmitted, eraseOpenFunctionResult)),
@@ -779,7 +806,7 @@ class TyInferenceSolver {
 					required.set(identity.ordinal, true);
 					for (entry in fieldRequirements[identity.ordinal])
 						requireConcrete(entry.term);
-				case Nominal(_, arguments):
+				case Nominal(_, arguments) | Alias(_, arguments):
 					for (argument in arguments)
 						requireConcrete(argument);
 				case Nullable(inner):
@@ -831,5 +858,25 @@ class TyInferenceSolver {
 		sealed = true;
 		bindingRevision++;
 		revision++;
+	}
+
+	static function substituteAliasTerm(type:TyType, parameters:Array<TyTypeParameterId>, arguments:Array<TyInferenceTerm>):TyInferenceTerm {
+		final parameter = type.getTypeParameterIdentity();
+		if (parameter != null)
+			for (i in 0...parameters.length)
+				if (i < arguments.length && parameters[i].equals(parameter))
+					return arguments[i];
+		final alias = type.getAliasDefinition();
+		if (alias != null && type.getTypeArguments().length > 0)
+			return Alias(alias, type.getTypeArguments().map(arg -> substituteAliasTerm(arg, parameters, arguments)));
+		if (type.isNullable())
+			return Nullable(substituteAliasTerm(type.unwrapNull(), parameters, arguments));
+		if (type.isFunction())
+			return Function(type.getFunctionArguments().map(arg -> substituteAliasTerm(arg, parameters, arguments)),
+				substituteAliasTerm(type.getFunctionReturn(), parameters, arguments), type);
+		if (type.isAnonymous())
+			return Structure(type.getAnonymousFieldTypes().map(field -> substituteAliasTerm(field, parameters, arguments)), type);
+		final identity = type.getNominalIdentity();
+		return identity == null ? Known(type) : Nominal(identity, type.getTypeArguments().map(arg -> substituteAliasTerm(arg, parameters, arguments)));
 	}
 }

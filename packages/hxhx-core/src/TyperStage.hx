@@ -1083,11 +1083,21 @@ class TyperStage {
 					// A structure destination reads an abstract value through the declared `to` type
 					// that supplies it (`Wrapped<Array<Int>>` as an `Iterable<Int>`); the view keeps the
 					// storage and shows backends the members they retain (haxe_ocaml-uyvpx).
-					if (storageType.isAnonymous() && !value.getType().isAnonymous())
+					if (TyAliasExpansion.reveal(storageType).isAnonymous() && !value.getType().isAnonymous())
 						for (view in TyAbstractConversionViews.declaredOutputs(context.getIndex(), value.getType()))
 							if (TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"),
-								TyInferenceSolver.fromType(view), storageType))
-								return TypedExpr.castValue(value, view.getDisplay(), view, value.getPosition(), true);
+								TyInferenceSolver.fromType(view), storageType)) {
+								var castType = view;
+								if (TyAliasExpansion.reveal(view).isAnonymous()) {
+									final underlying = TyAbstractConversionViews.underlyingStorage(context.getIndex(), value.getType());
+									if (underlying != null
+										&& !TyAliasExpansion.reveal(underlying).isAnonymous()
+										&& TyStructuralConstraint.constrain(context.getIndex(), new TyInferenceSolver("structural-view"),
+											TyInferenceSolver.fromType(underlying), storageType))
+										castType = underlying;
+								}
+								return TypedExpr.castValue(value, castType.getDisplay(), castType, value.getPosition(), true);
+							}
 					return value;
 				},
 				indexedUpdate: function(expression, position, environment) {
@@ -1265,6 +1275,8 @@ class TyperStage {
 								parameters[slot] = container.isUnresolved() ? TyType.unresolved(container.getUnresolvedPath(),
 									[solved[slot]]) : TyType.nominal(container.getNominalIdentity(), [solved[slot]]);
 							}
+					} else {
+						TypedNamedCallPlan.closeDynamicMethodParameters(declaration, signature, selection.order.getSlots(), actual, parameters);
 					}
 					named = new TypedNamedCallPlan({
 						declaration: declaration,
@@ -1985,7 +1997,11 @@ class TyperStage {
 						// A same-name read therefore selects the nearest outer local.
 						initializerType = inferLocalInitializer(init, hasWrittenType ? hinted : null, scope, ctx, pos, typeHint);
 					}
-					final initializerTerm = init == null ? null : scope.getInference().sourceTerm(init, scope);
+					final retainedTerm = init == null ? null : scope.getInference().sourceTerm(init, scope);
+					final initializerTerm = retainedTerm != null
+						|| init == null
+						|| hasWrittenType
+						|| initializerType == null ? retainedTerm : scope.getInference().literalTerm(init, initializerType, scope);
 					final staticsOwner = hasWrittenType || init == null ? null : classStaticsOwner(init, scope, ctx);
 					final sym = scope.declareLocal(name, hinted, Variable);
 					if (staticsOwner != null)
@@ -2087,11 +2103,16 @@ class TyperStage {
 				scope.getInference().bindReturnedInputs(openReturns, peers[0].term);
 		}
 		for (returned in finished) {
-			final type = scope.getInference().termType(returned.term);
+			var type = scope.getInference().termType(returned.term);
 			if (type.isUnknown())
 				sawUnresolvedValueReturn = true;
 			else {
 				final settledOpen = type.hasUnknownComponent() && scope.getInference().hasOnlyOpenFunctionResultUnknowns(returned.term);
+				if (type.hasUnknownComponent() && !settledOpen) {
+					final defaulted = scope.getInference().previewDynamicUses(returned.term);
+					if (!defaulted.hasUnknownComponent())
+						type = defaulted;
+				}
 				unifyInto(type, returned.position, settledOpen);
 			}
 		}
@@ -5170,7 +5191,10 @@ class TyperStage {
 					final hinted = writtenType.length == 0 ? null : typeFromHintInContext(writtenType, ctx, scope, pos);
 					final initializerType = initializer == null ? TyType.unknown() : inferLocalInitializer(initializer, hinted, scope, ctx,
 						HxExprVarDecl.getPosition(declaration), writtenType);
-					final initializerTerm = initializer == null ? null : scope.getInference().sourceTerm(initializer, scope);
+					final retainedTerm = initializer == null ? null : scope.getInference().sourceTerm(initializer, scope);
+					final initializerTerm = retainedTerm != null
+						|| initializer == null
+						|| hinted != null ? retainedTerm : scope.getInference().literalTerm(initializer, initializerType, scope);
 					if (initializerType.isNoNormalCompletion())
 						completesNormally = false;
 					final localType = hinted == null ? initializerType : hinted;
@@ -5560,10 +5584,18 @@ class TyperStage {
 										final inferred = scope.getInference().expressionType(a, sym.getType(), scope);
 										// A value that still has unknown parts shares its own term, so its
 										// variables (such as `new Array()`'s element) reach the destination.
-										final compatible = inferred.hasUnknownComponent() ? (rhs.hasUnknownComponent() ? scope.getInference()
-											.linkAssignedTerm(a, b,
-												scope) : scope.getInference()
-											.constrain([a], [rhs], scope, ctx.getIndex())) : overloadArgScore(inferred, rhs, [], ctx.getIndex()) >= 0;
+										// For an anonymous-record local (`var x = {a: [], b: 1}`), constrain
+										// in the true assignment direction (`rhs <: x`) so width subtyping
+										// accepts extra fields on `rhs` while binding `x`'s open fields.
+										final compatible = if (inferred.hasUnknownComponent()) {
+											TyAliasExpansion.revealNonNullable(inferred)
+												.isAnonymous() ? scope.getInference()
+												.assignStructuralLocal(a, b, rhs, scope,
+													ctx.getIndex()) : (rhs.hasUnknownComponent() ? scope.getInference()
+														.linkAssignedTerm(a, b, scope) : scope.getInference().constrain([a], [rhs], scope, ctx.getIndex()));
+										} else {
+											overloadArgScore(inferred, rhs, [], ctx.getIndex()) >= 0;
+										};
 										if (!compatible)
 											throw new TyperError(ctx.getFilePath(), pos, "assignment conflicts with inferred generic result");
 									}

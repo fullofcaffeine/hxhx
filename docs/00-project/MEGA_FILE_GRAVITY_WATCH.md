@@ -42,6 +42,11 @@ On December 4, 2026, the HxParser count was refreshed to 5,479 lines after
 cumulative parser and macro-quotation parity additions (`#316`, `#319`, `#345`,
 and `macro var $name` splices in `#353`); the stage B lowering extraction
 remains the plan to shrink `HxParser.hx`.
+On December 11, 2026, the HxParser count was refreshed to 5,756 lines after
+cumulative macro-quotation and parser-recorded quoted-`macro` dependency span
+hooks (`haxe_ocaml-9sj5p.8`); span masking, rebasing, and `macro class` splice
+scanning live in `HxMacroQuotationMask.hx`, while `HxParser.hx` only records
+host-index boundaries during parsing.
 On December 10, 2026, the Stage3Compiler count was refreshed to 1,301 lines
 after cumulative macro-orchestration wiring (init macros, expression macros,
 lazy-module expression macros, and Horizon #5 pre-publish `@:build`/`@:autoBuild`
@@ -58,7 +63,7 @@ watched file moves by more than 250 lines.
 | `packages/hxhx-core/src/backend/source/SourceTargetCommon.hx` | 19,846 | Multiple source/native target families share one backend surface. Target-specific runtime/API shims can quietly become common-backend behavior. |
 | `packages/hxhx-core/src/backend/cpp/CppTargetCore.hx` | 25,549 | Fixed prelude assembly lives in `CppProgramPrelude`, and known standard-library carrier signatures live in `CppKnownStdlibSignatures`; rendering, helper reachability, runtime support coordination, type-flow inference, and smoke support still make this a red hotspot. |
 | `packages/hxhx-core/src/EmitterStage.hx` | 10,667 | Core stage orchestration plus target/runtime shims can blur frontend/backend ownership. |
-| `packages/hxhx-core/src/HxParser.hx` | 5,479 | Parser behavior is central and easy to destabilize with local workarounds. |
+| `packages/hxhx-core/src/HxParser.hx` | 5,756 | Parser behavior is central and easy to destabilize with local workarounds. |
 | `packages/hxhx-core/src/ParserStage.hx` | 279 | The July 24 parser hard cut removed the duplicate native decoder and profiling copies. Keep this file as the narrow stage/cache adapter around `HxParser`; module-local recovery scanning remains isolated in `ParserStageScanHelpers`. |
 | `packages/hxhx/src/hxhx/Stage3Compiler.hx` | 1,301 | Keep orchestration-only; do not let it become a target/runtime implementation surface. |
 

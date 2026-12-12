@@ -14,8 +14,15 @@ class ParsedModuleIntegrity {
 		final out = new StringBuf();
 		add(out, parsed.getFilePath());
 		add(out, parsed.getSource());
+		addMacroQuoteSpans(out, parsed.getMacroQuoteSpans());
 		addModule(out, parsed.getDecl());
 		return out.toString();
+	}
+
+	static function addMacroQuoteSpans(out:StringBuf, spans:Array<Int>):Void {
+		add(out, Std.string(spans.length));
+		for (offset in spans)
+			add(out, Std.string(offset));
 	}
 
 	static function addModule(out:StringBuf, module:HxModuleDecl):Void {

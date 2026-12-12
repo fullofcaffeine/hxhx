@@ -21,6 +21,7 @@
 	- This is intentionally *not* the full Haxe grammar.
 	- We grow coverage rung-by-rung while keeping acceptance fixtures runnable.
 **/
+@:allow(HxMacroQuotationMask)
 class HxParser {
 	final source:String;
 	final lex:HxLexer;
@@ -40,6 +41,60 @@ class HxParser {
 	var peeked3:Null<HxToken> = null;
 	var capturedReturnStringLiteral:String = "";
 	var inMacroQuote:Bool = false;
+
+	/** Flat `[start, end, ...]` host-string index pairs covering quoted `macro` syntax (excluding unquoted splices). */
+	final macroQuoteSpans:Array<Int> = [];
+
+	/** Host-string start index of the active quoted `macro` span, or `-1` outside a quote or inside an unquoted splice. */
+	var activeQuoteSpanStart:Int = -1;
+
+	/** Return a defensive copy of the parser-recorded quoted `macro` host-string `[start, end)` spans. */
+	public function getMacroQuoteSpans():Array<Int>
+		return macroQuoteSpans.copy();
+
+	inline function pushMacroQuoteSpan(startHostIndex:Int, endHostIndex:Int):Void {
+		if (startHostIndex >= 0 && endHostIndex > startHostIndex) {
+			macroQuoteSpans.push(startHostIndex);
+			macroQuoteSpans.push(endHostIndex);
+		}
+	}
+
+	inline function pauseMacroQuoteSpan(unquotedStart:Int, unquotedEnd:Int):Void {
+		if (activeQuoteSpanStart >= 0) {
+			pushMacroQuoteSpan(activeQuoteSpanStart, unquotedStart);
+			activeQuoteSpanStart = unquotedEnd;
+		}
+	}
+
+	function unmaskQuotedPosMetadataArgs(bodyStart:Int, bodyEnd:Int):Void {
+		pauseMacroQuoteSpan(bodyStart, bodyEnd);
+		if (bodyEnd > bodyStart)
+			HxMacroQuotationMask.collectNestedExprQuoteSpans(sliceSource(bodyStart, bodyEnd), bodyStart, macroQuoteSpans, authoredSyntax, filePath);
+	}
+
+	function parseUnquotedSplice(payloadStartHost:Int, parse:() -> HxExpr, consumeClosingBrace:Bool):HxExpr {
+		final savedSpanStart = activeQuoteSpanStart;
+		if (savedSpanStart >= 0) {
+			pushMacroQuoteSpan(savedSpanStart, payloadStartHost);
+			activeQuoteSpanStart = -1;
+		}
+		final inner = try {
+			withMacroQuoteContext(false, parse);
+		} catch (error:HxParseError) {
+			activeQuoteSpanStart = savedSpanStart;
+			throw error;
+		} catch (error:String) {
+			activeQuoteSpanStart = savedSpanStart;
+			throw error;
+		}
+		final hasClose = consumeClosingBrace && cur.kind.match(TRBrace);
+		final resumeHost = hasClose ? currentIndex() : lastTokenEndIndex;
+		if (hasClose)
+			bump();
+		if (savedSpanStart >= 0)
+			activeQuoteSpanStart = resumeHost;
+		return inner;
+	}
 
 	static function keywordText(k:HxKeyword):String {
 		// IMPORTANT (bootstrap / backend independence)
@@ -387,8 +442,26 @@ class HxParser {
 		- `parseFunctionBodyText` prepends `"{\n"` before parsing. Rebasing subtracts that
 		  synthetic line/index before adding the original slice start.
 	**/
-	public static function parseFunctionBodyTextAt(bodySource:String, originalSource:String, bodyStartIndex:Int, authoredSyntax:Bool = false):Array<HxStmt> {
-		final stmts = parseFunctionBodyText(bodySource, authoredSyntax);
+	public static function parseFunctionBodyTextAt(bodySource:String, originalSource:String, bodyStartIndex:Int, authoredSyntax:Bool = false,
+			?outQuoteSpans:Array<Int>):Array<HxStmt> {
+		final rawBody = bodySource == null ? "" : bodySource;
+		final normalized = normalizeInlineJsConditionalMarkers(rawBody);
+		final src = "{\n" + normalized + "\n}";
+		final p = new HxParser(src, authoredSyntax);
+		final stmts = if (!p.cur.kind.match(TLBrace)) {
+			[];
+		} else {
+			p.bump(); // consume '{'
+			p.parseFunctionBodyStatementsBestEffort();
+		};
+		if (outQuoteSpans != null
+			&& originalSource != null
+			&& bodyStartIndex >= 0
+			&& bodyStartIndex <= originalSource.length
+			&& normalized.length == rawBody.length) {
+			final maxEnd = bodyStartIndex + rawBody.length > originalSource.length ? originalSource.length : bodyStartIndex + rawBody.length;
+			HxMacroQuotationMask.appendRebasedSpans(outQuoteSpans, p.getMacroQuoteSpans(), bodyStartIndex - 2, bodyStartIndex, maxEnd);
+		}
 		if (originalSource == null || bodyStartIndex < 0 || bodyStartIndex > originalSource.length)
 			return stmts;
 		final base = sourcePosAt(originalSource, bodyStartIndex);
@@ -404,7 +477,7 @@ class HxParser {
 		braces inside a switch scrutinee. Keep the following declaration outside the
 		body and rebase source positions exactly as for a braced body slice.
 	 */
-	public static function parseUnbracedFunctionBodyAt(originalSource:String, start:Int, authoredSyntax:Bool = false):{
+	public static function parseUnbracedFunctionBodyAt(originalSource:String, start:Int, authoredSyntax:Bool = false, ?outQuoteSpans:Array<Int>):{
 		body:Array<HxStmt>,
 		bodyText:String,
 		nextPos:Int,
@@ -416,6 +489,8 @@ class HxParser {
 		if (parser.cur.kind.match(TSemicolon))
 			parser.bump();
 		final nextPos = start + parser.currentIndex() - 2;
+		if (outQuoteSpans != null)
+			HxMacroQuotationMask.appendRebasedSpans(outQuoteSpans, parser.getMacroQuoteSpans(), start - 2, start, nextPos);
 		final body = [rebaseFunctionBodyStmt(statement, sourcePosAt(originalSource, start), start)];
 		return {
 			body: body,
@@ -1172,6 +1247,7 @@ class HxParser {
 		// quote and the next one separates the case body. Consume only the quoted
 		// type payload here so `parseSwitchExpr`/`parseStmt` can consume the case
 		// separator normally.
+		final macroStartHostIndex = currentIndex();
 		switch (cur.kind) {
 			case TIdent("macro"):
 				bump();
@@ -1182,6 +1258,8 @@ class HxParser {
 			bump();
 		final typeText = readTypeHintText(() -> cur.kind.match(TColon) || cur.kind.match(TComma) || cur.kind.match(TRBrace) || cur.kind.match(TEof)
 			|| cur.kind.match(TKeyword(KIf)) || isOtherChar("|"));
+		if (activeQuoteSpanStart < 0)
+			pushMacroQuoteSpan(macroStartHostIndex, lastTokenEndIndex);
 		return PEnumValue("macro:" + typeText);
 	}
 
@@ -1194,6 +1272,7 @@ class HxParser {
 		// while a trailing `if (guard)` remains the switch case guard. Quotes the expression
 		// parser or exporter cannot represent yet (such as `var $name:$ct`) fall back to the
 		// opaque token scan below.
+		final macroStartHostIndex = currentIndex();
 		switch (cur.kind) {
 			case TIdent("macro"):
 				bump();
@@ -1213,12 +1292,16 @@ class HxParser {
 		// The quote is matched on the call's own result: the native backend does not match
 		// constructors of a nullable value that a `try` expression produced.
 		try {
-			switch sub.parseMacroQuoteExpr(atPatternBoundary, sub.offsetAt(sub.currentIndex())) {
+			switch sub.parseMacroQuoteExpr(atPatternBoundary, sub.offsetAt(sub.currentIndex()), sub.currentIndex()) {
 				case EMacroExpr(inner, wrappers) if (atPatternBoundary() && sub.currentIndex() > 0):
 					final lowered = MacroPatternLowering.pattern(inner, wrappers);
 					final end = start + sub.currentIndex();
 					while (!cur.kind.match(TEof) && currentIndex() < end)
 						bump();
+					if (activeQuoteSpanStart < 0) {
+						pushMacroQuoteSpan(macroStartHostIndex, start);
+						HxMacroQuotationMask.appendRebasedSpans(macroQuoteSpans, sub.getMacroQuoteSpans(), start, start, lastTokenEndIndex);
+					}
 					return lowered;
 				case _:
 			}
@@ -1265,6 +1348,8 @@ class HxParser {
 			bump();
 			previousTokenWasAt = currentWasAt;
 		}
+		if (activeQuoteSpanStart < 0)
+			pushMacroQuoteSpan(macroStartHostIndex, lastTokenEndIndex);
 		return PUnsupportedPattern(PWildcard);
 	}
 
@@ -1674,8 +1759,8 @@ class HxParser {
 		}
 	}
 
-	function readBalancedParenBodyText():String {
-		// Called when current token is '(' and the caller needs the raw body text.
+	function readBalancedParenBodySpan():{text:String, start:Int, end:Int} {
+		// Called when current token is '(' and the caller needs the raw body text and host span.
 		if (!cur.kind.match(TLParen))
 			fail("Expected parenthesis group");
 		bump();
@@ -1701,7 +1786,7 @@ class HxParser {
 					bump();
 			}
 		}
-		return StringTools.trim(sliceSource(bodyStart, bodyEnd));
+		return {text: StringTools.trim(sliceSource(bodyStart, bodyEnd)), start: bodyStart, end: bodyEnd};
 	}
 
 	function skipBalancedAngles():Void {
@@ -2190,8 +2275,11 @@ class HxParser {
 		}
 		if (dollarName.length > 0 && !peekKind().match(TLBrace)) {
 			final identTok = cur;
-			final identStart = offsetAt(currentIndex());
+			final identStartHost = currentIndex();
+			final identStart = offsetAt(identStartHost);
 			bump();
+			if (inMacroQuote)
+				pauseMacroQuoteSpan(identStartHost, lastTokenEndIndex);
 			final identRange = tokenRangeFrom(identStart, identTok);
 			final spliceRange = makeRange(startOffset, lastTokenEndIndex);
 			return inMacroQuote ? ECall(EIdent("__hxhx_macro_expr_splice", spliceRange), [EIdent(dollarName, identRange)],
@@ -2208,14 +2296,12 @@ class HxParser {
 		}
 		final payload = if (cur.kind.match(TLBrace)) {
 			bump();
-			final inner = withMacroQuoteContext(false, () -> parseExpr(() -> cur.kind.match(TRBrace) || cur.kind.match(TEof)));
-			if (cur.kind.match(TRBrace))
-				bump();
-			inner;
+			parseUnquotedSplice(lastTokenEndIndex, () -> parseExpr(() -> cur.kind.match(TRBrace) || cur.kind.match(TEof)), true);
 		} else {
-			withMacroQuoteContext(false,
+			parseUnquotedSplice(currentIndex(),
 				() -> parseUnaryExpr(() -> cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TRBrace) || cur.kind.match(TSemicolon)
-					|| cur.kind.match(TEof)));
+					|| cur.kind.match(TEof)),
+				false);
 		}
 		final spliceRange = makeRange(startOffset, lastTokenEndIndex);
 		return switch (spliceKind) {
@@ -3065,9 +3151,10 @@ class HxParser {
 
 		return switch (cur.kind) {
 			case TIdent(name) if (name == "macro"):
-				final startOffset = offsetAt(currentIndex());
+				final startHostIndex = currentIndex();
+				final startOffset = offsetAt(startHostIndex);
 				bump();
-				parseMacroQuoteExpr(stop, startOffset);
+				parseMacroQuoteExpr(stop, startOffset, startHostIndex);
 			case TKeyword(k) if (k == KBreak):
 				final position = cur.getPos();
 				bump();
@@ -3116,7 +3203,10 @@ class HxParser {
 					final meta = readMetadataHead();
 					var argsText = "";
 					if (hasAttachedMetadataArgs(meta.name, meta.endIndex)) {
-						argsText = readBalancedParenBodyText();
+						final span = readBalancedParenBodySpan();
+						argsText = span.text;
+						if (inMacroQuote && compilerMetadata && meta.name == "pos")
+							unmaskQuotedPosMetadataArgs(span.start, span.end);
 					}
 					metadata.push({
 						name: meta.name,
@@ -3247,11 +3337,12 @@ class HxParser {
 		}
 	}
 
-	function parseMacroQuoteExpr(stop:() -> Bool, startOffset:Int):HxExpr {
-		return withMacroQuoteContext(true, () -> parseMacroQuoteContents(stop, startOffset));
+	function parseMacroQuoteExpr(stop:() -> Bool, startOffset:Int, startHostIndex:Int):HxExpr {
+		return withMacroQuoteContext(true, () -> parseMacroQuoteContents(stop, startOffset, startHostIndex));
 	}
 
-	function parseMacroQuoteContents(stop:() -> Bool, startOffset:Int):HxExpr {
+	function parseMacroQuoteContents(stop:() -> Bool, startOffset:Int, startHostIndex:Int):HxExpr {
+		final previousSpanStart = activeQuoteSpanStart;
 		final wrappers = new Array<String>();
 		if (cur.kind.match(TKeyword(KUntyped))) {
 			bump();
@@ -3261,21 +3352,39 @@ class HxParser {
 		if (cur.kind.match(TColon)) {
 			bump();
 			final typeText = readTypeHintText(stop);
+			if (previousSpanStart < 0)
+				pushMacroQuoteSpan(startHostIndex, lastTokenEndIndex);
 			return HxExpr.EMacroType(typeText, makeRange(startOffset, lastTokenEndIndex));
 		}
 
 		if (cur.kind.match(TKeyword(KClass)) || cur.kind.match(TIdent("interface")))
-			return parseMacroClassQuoteExpr(startOffset);
+			return parseMacroClassQuoteExpr(startOffset, startHostIndex);
 
-		final quoted = parseMacroQuotePayload(stop);
-		return HxExpr.EMacroExpr(quoted, wrappers, makeRange(startOffset, lastTokenEndIndex));
+		if (previousSpanStart < 0)
+			activeQuoteSpanStart = startHostIndex;
+		try {
+			final quoted = parseMacroQuotePayload(stop);
+			if (previousSpanStart < 0) {
+				if (activeQuoteSpanStart >= 0)
+					pushMacroQuoteSpan(activeQuoteSpanStart, lastTokenEndIndex);
+				activeQuoteSpanStart = -1;
+			}
+			return HxExpr.EMacroExpr(quoted, wrappers, makeRange(startOffset, lastTokenEndIndex));
+		} catch (error:HxParseError) {
+			activeQuoteSpanStart = previousSpanStart;
+			throw error;
+		} catch (error:String) {
+			activeQuoteSpanStart = previousSpanStart;
+			throw error;
+		}
 	}
 
-	function parseMacroClassQuoteExpr(startOffset:Int):HxExpr {
+	function parseMacroClassQuoteExpr(startOffset:Int, startHostIndex:Int):HxExpr {
 		// `macro class Name ... { ... }` and `macro interface Name ... { ... }` produce a
 		// `haxe.macro.Expr.TypeDefinition`, not an `Expr`. Retain the exact balanced declaration
 		// slice under the `class` marker so `MacroClassQuotation` can parse the header, heritage,
 		// fields, metadata, and splices during reification lowering and macro parse export.
+		final previousSpanStart = activeQuoteSpanStart;
 		final startIndex = currentIndex();
 		if (acceptKeyword(KClass)) {
 			// consumed `class`
@@ -3321,8 +3430,14 @@ class HxParser {
 			}
 		}
 
-		return EMacroExpr(EString(sliceSource(startIndex, closeEnd)), authoredSyntax ? ["class", "authored"] : ["class"],
-			makeRange(startOffset, lastTokenEndIndex));
+		final rawSlice = sliceSource(startIndex, closeEnd);
+		if (previousSpanStart >= 0)
+			pushMacroQuoteSpan(previousSpanStart, startHostIndex);
+		pushMacroQuoteSpan(startHostIndex, startIndex);
+		HxMacroQuotationMask.appendRebasedSpans(macroQuoteSpans, HxMacroQuotationMask.collectClassQuoteSpans(rawSlice, startIndex), 0, 0, source.length);
+		if (previousSpanStart >= 0)
+			activeQuoteSpanStart = lastTokenEndIndex;
+		return EMacroExpr(EString(rawSlice), authoredSyntax ? ["class", "authored"] : ["class"], makeRange(startOffset, lastTokenEndIndex));
 	}
 
 	function parseMacroQuotePayload(stop:() -> Bool):HxExpr {
@@ -4522,15 +4637,17 @@ class HxParser {
 				if (cur.kind.match(TOther("@".code))) {
 					bump();
 					// Optional `:` in `@:meta`.
-					if (cur.kind.match(TColon))
+					final compilerMetadata = cur.kind.match(TColon);
+					if (compilerMetadata)
 						bump();
 					final meta = readMetadataHead();
 					// Optional attached meta args: `@:meta(...)`.
 					if (hasAttachedMetadataArgs(meta.name, meta.endIndex)) {
-						bump();
-						try
-							skipBalancedParens()
-						catch (_:HxParseError) {}
+						try {
+							final span = readBalancedParenBodySpan();
+							if (inMacroQuote && compilerMetadata && meta.name == "pos")
+								unmaskQuotedPosMetadataArgs(span.start, span.end);
+						} catch (_:HxParseError) {}
 					}
 				}
 				// Parse the following statement now that metadata is consumed.

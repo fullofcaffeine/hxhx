@@ -106,6 +106,9 @@ function validateReturn(actual:TyType, expected:TyType):Void {
 	if (Stage3OcamlNullablePrimitive.innerPrimitive(actual) != null || Stage3OcamlNullablePrimitive.innerPrimitive(expected) != null)
 		return;
 	final scalar = actual.isDynamic() ? expected : actual;
+	// Anonymous records share the Obj.t carrier with Dynamic in Stage3 OCaml.
+	if ((actual.isDynamic() || expected.isDynamic()) && TyAliasExpansion.revealNonNullable(scalar).isAnonymous())
+		return;
 	if (!(actual.isDynamic() || expected.isDynamic())
 		|| !["primitive:Bool", "primitive:Int", "primitive:String"].contains(scalar.getSemanticKey()))
 		throw "unsupported OCaml block return representation conversion: " + actual.getDisplay() + " to " + expected.getDisplay();

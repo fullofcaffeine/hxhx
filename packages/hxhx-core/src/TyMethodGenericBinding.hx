@@ -567,7 +567,7 @@ class TyMethodGenericBinding {
 			}
 			if (selectedSignature)
 				return previous.getSemanticKey() == actual.getSemanticKey();
-			final unified = TyType.unify(previous, actual);
+			final unified = unifyBinding(previous, actual);
 			if (unified == null)
 				return assignsToBinding(index, previous, actual);
 			bindings.set(parameterKey, unified);
@@ -676,6 +676,37 @@ class TyMethodGenericBinding {
 		return ancestor != null && TyAssignmentCompatibility.classify(target, ancestor, Unchecked) == Compatible;
 	}
 
+	/**
+		Join two generic-binding candidates for the same method type parameter, allowing open
+		`Unknown` leaves inside matching nominal applications (e.g. `Array<Unknown>` + `Array<Int>`
+		when collecting recursive `Node<T>` evidence from `{ value: [], next: { value: [44], next: null } }`).
+		Concrete mismatched arguments still fail (`Array<Int>` vs `Array<String>` returns `null`).
+	**/
+	static function unifyBinding(left:TyType, right:TyType):Null<TyType> {
+		final unified = TyType.unify(left, right);
+		if (unified != null)
+			return unified;
+		if (left == null || right == null || (!left.hasUnknownComponent() && !right.hasUnknownComponent()))
+			return null;
+		final leftId = left.getNominalIdentity();
+		final rightId = right.getNominalIdentity();
+		if (leftId != null && rightId != null && left.getAliasDefinition() == null && right.getAliasDefinition() == null && leftId.equals(rightId)) {
+			final leftArgs = left.getTypeArguments();
+			final rightArgs = right.getTypeArguments();
+			if (leftArgs.length > 0 && leftArgs.length == rightArgs.length) {
+				final joined = new Array<TyType>();
+				for (i in 0...leftArgs.length) {
+					final arg = unifyBinding(leftArgs[i], rightArgs[i]);
+					if (arg == null)
+						return null;
+					joined.push(arg);
+				}
+				return TyType.nominal(leftId, joined);
+			}
+		}
+		return null;
+	}
+
 	/** `Any` casts to and from every type through its `@:to` and `@:from` functions. */
 	static function isAny(type:TyType):Bool {
 		final identity = type.getNominalIdentity();
@@ -708,12 +739,15 @@ class TyMethodGenericBinding {
 		if (inferred == null)
 			return false;
 		// Each slot was ranked independently. Recheck structural slots using the
-		// shared bindings so two arguments cannot infer different values for T.
+		// shared bindings so two arguments cannot infer different values for T,
+		// while keeping genuinely unbound parameters (such as Dynamic-only slots) open.
+		final remaining = methodTypeParameters.filter(parameter -> !inferred.exists(parameter.getCanonicalKey()));
 		for (slot in 0...suppliedArity) {
 			final parameter = TyCallableSignature.argumentParameter(sig, slot);
 			if (parameter != null
 				&& slot < argTypes.length
-				&& TyStructuralArgument.compatibility(index, substitute(parameter.type, methodTypeParameters, inferred, true), argTypes[slot]) == Incompatible)
+				&& TyStructuralArgument.compatibility(index, substitute(parameter.type, methodTypeParameters, inferred, true), argTypes[slot],
+					remaining) == Incompatible)
 				return false;
 		}
 		return true;

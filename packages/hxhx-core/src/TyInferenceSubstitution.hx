@@ -5,6 +5,9 @@ function apply(type:TyType, bindings:StringMap<TyInferenceTerm>):TyInferenceTerm
 	final parameter = type.getTypeParameterIdentity();
 	if (parameter != null && bindings.exists(parameter.getCanonicalKey()))
 		return bindings.get(parameter.getCanonicalKey());
+	final alias = type.getAliasDefinition();
+	if (alias != null && type.getTypeArguments().length > 0)
+		return Alias(alias, type.getTypeArguments().map(child -> apply(child, bindings)));
 	if (type.isNullable())
 		return Nullable(apply(type.unwrapNull(), bindings));
 	if (type.isFunction())

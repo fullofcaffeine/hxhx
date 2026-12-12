@@ -340,8 +340,9 @@ class ExprMacroExpander {
 			}
 			final rewritten = new HxModuleDecl(packagePath, directives, main, classes, HxModuleDecl.getHeaderOnly(declaration),
 				HxModuleDecl.getHasToplevelMain(declaration), HxModuleDecl.getTypedefs(declaration));
-			out.push(new ResolvedModule(modulePath, ResolvedModule.getFilePath(module), new ParsedModule(parsed.getSource(), rewritten, parsed.getFilePath()),
-				ResolvedModule.getSourceOrigin(module), ResolvedModule.getConditionalCompilation(module), ResolvedModule.getGeneratedDeclarations(module)));
+			out.push(new ResolvedModule(modulePath, ResolvedModule.getFilePath(module),
+				new ParsedModule(parsed.getSource(), rewritten, parsed.getFilePath(), parsed.getMacroQuoteSpans()), ResolvedModule.getSourceOrigin(module),
+				ResolvedModule.getConditionalCompilation(module), ResolvedModule.getGeneratedDeclarations(module)));
 		}
 		return {modules: out, lexicalGaps: lexicalGaps.copy()};
 	}

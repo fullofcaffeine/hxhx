@@ -610,6 +610,34 @@ class TyFunctionInference {
 	}
 
 	/**
+		Constrain a local reassignment in the true assignment direction (`value <: destination`) when
+		the destination is an anonymous structure with open parts (such as `var x = {a: [], b: 1};`
+		reassigned to `{a: [1], b: 2, extra: "hi"}`), so width subtyping accepts extra fields on the
+		RHS while still binding open fields on the destination and rejecting conflicting types.
+	**/
+	public function assignStructuralLocal(destination:HxExpr, value:HxExpr, valueType:TyType, environment:TyFunctionEnv, index:TyperIndex):Bool {
+		if (solver.isSealed())
+			return true;
+		final target = sourceTerm(destination, environment);
+		if (target == null)
+			return true;
+		if (valueType.isNullLiteral())
+			return true;
+		if (valueType.isDynamic()) {
+			solver.observeDynamicUse(target);
+			return true;
+		}
+		var assigned = sourceTerm(value, environment);
+		if (assigned == null && valueType.isAnonymous() && valueType.hasUnknownComponent())
+			assigned = buildLiteralTerm(value, valueType, environment);
+		if (assigned == null && !valueType.hasUnknownComponent())
+			assigned = TyInferenceSolver.fromType(valueType);
+		if (assigned == null)
+			return true;
+		return TyStructuralConstraint.constrainTerm(index, solver, assigned, target);
+	}
+
+	/**
 		An assignment to a field of a generic instance binds the instance's open type arguments
 		through the declared field type, as Haxe 4.3.7 unifies the value with the field:
 		`var box = new Box(); box.items = source.copy();` gives `Box<Int>` (haxe.ds.HashMap.copy).
@@ -1071,10 +1099,23 @@ class TyFunctionInference {
 	public function literalTerm(expression:HxExpr, type:TyType, environment:TyFunctionEnv):Null<TyInferenceTerm> {
 		return switch expression {
 			case EParenthesized(inner, _): literalTerm(inner, type, environment);
-			case EAnon(names, values) if (type.isAnonymous()):
+			case EAnon(_, _) if (type.isAnonymous()):
 				final recorded = occurrence(expression);
 				if (recorded != null || solver.isSealed())
 					return recorded;
+				final term = buildLiteralTerm(expression, type, environment);
+				if (term != null)
+					occurrences.push({expression: expression, term: term});
+				term;
+			case _: null;
+		};
+	}
+
+	/** Build a structural term from an object literal's existing field terms without registering an occurrence. */
+	function buildLiteralTerm(expression:HxExpr, type:TyType, environment:TyFunctionEnv):Null<TyInferenceTerm> {
+		return switch expression {
+			case EParenthesized(inner, _): buildLiteralTerm(inner, type, environment);
+			case EAnon(names, values) if (type.isAnonymous()):
 				final fields = type.getAnonymousFields();
 				final retained = [
 					for (field in fields) {
@@ -1082,18 +1123,16 @@ class TyFunctionInference {
 						final value = at < 0 ? null : values[at];
 						final term = value == null ? null : sourceTerm(value, environment);
 						term != null
-					|| value == null ? term : literalTerm(value, field.type.unwrapNull(), environment);
+					|| value == null ? term : buildLiteralTerm(value, field.type.unwrapNull(), environment);
 					}
 				];
 				if (retained.filter(term -> term != null).length == 0)
 					return null;
 				// Haxe 4.3.7 types a `null` field value as `Null<?>`, so it can still meet `Null<String>`.
-				final term = Structure([
+				Structure([
 					for (index in 0...fields.length)
 						retained[index] != null ? retained[index] : fields[index].type.isNullLiteral() ? Nullable(solver.freshNullLiteralValue()) : TyInferenceSolver.fromType(fields[index].type)
 				], type);
-				occurrences.push({expression: expression, term: term});
-				term;
 			case _: null;
 		};
 	}
@@ -1350,6 +1389,12 @@ class TyFunctionInference {
 							bindings.set(key, allocate(parameter));
 						return bindings.get(key);
 					}
+			// Keep parameterized typedef applications (such as `Iterable<A>` or recursive
+			// `Node<T>`) as `Alias` terms so every instantiated binder shares one solver variable
+			// without eager unfolding or leaking rigid type parameters on recursive back-edges.
+			final alias = value.getAliasDefinition();
+			if (alias != null && value.getTypeArguments().length > 0)
+				return Alias(alias, value.getTypeArguments().map(term));
 			if (value.isNullable())
 				return Nullable(term(value.unwrapNull()));
 			if (value.isFunction())
@@ -1399,6 +1444,8 @@ class TyFunctionInference {
 						&& scheme != null
 						&& parameter.getNominalIdentity() != null
 						&& parameter.getNominalIdentity().getCanonicalName() == "Class") term = candidate.classValueTerm(argument, scheme, input.environment);
+					if (term == null && actual.isAnonymous() && actual.hasUnknownComponent()) term = candidate.buildLiteralTerm(argument, actual,
+						input.environment);
 					// Ordinary written values need no inference occurrence, but their
 					// known types still constrain the selected method's parameters.
 					term == null
@@ -1758,10 +1805,11 @@ class TyFunctionInference {
 				if (candidate.preview(value).isDynamic())
 					continue;
 				final projected = TyInferenceNominalContext.view(semanticIndex, value, context);
+				final revealedContext = TyAliasExpansion.reveal(context);
 				// Callable assignment uses the existing parameter/result compatibility
 				// rules, including optional inputs, rather than exact solver equality.
-				final direct = context.isAnonymous()
-					|| context.isFunction() ? TyStructuralConstraint.constrain(semanticIndex, candidate, value,
+				final direct = revealedContext.isAnonymous()
+					|| revealedContext.isFunction() ? TyStructuralConstraint.constrain(semanticIndex, candidate, value,
 						context) : projected != null
 						&& TyStructuralConstraint.constrainNominalAssignment(semanticIndex, candidate, projected, context);
 				if (!direct
@@ -1948,6 +1996,16 @@ class TyFunctionInference {
 	/** Resolve a retained lexical term against this traversal's constraints, including in speculative forks. */
 	public function termType(term:TyInferenceTerm):TyType {
 		return solver.isSealed() ? publishTerm(term) : solver.preview(term);
+	}
+
+	/**
+		Inspect a retained return term after applying deferred defaults (Dynamic uses, constructor
+		bounds, required-field defaults) without sealing the solver yet, so unannotated methods
+		returning values like `Lambda.array(dynIter)` publish the same concrete type that `seal()`
+		will assign to their body.
+	**/
+	public function previewDynamicUses(term:TyInferenceTerm):TyType {
+		return solver.isSealed() ? publishTerm(term) : solver.previewDynamicUses(term);
 	}
 
 	public function localType(symbol:TySymbol):TyType {

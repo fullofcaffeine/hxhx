@@ -41,7 +41,7 @@ import hxhx.ExprMacroExpander;
 	- missing/unknown export failure assertions for all 26 admitted constructors (7 D9 + 19 Group B);
 	- rewriter preservation (`HxParser.offsetFunctionBodyColumns`, `SourceFunctionBodyRewriter`,
 	  `ExprMacroExpander`), `MacroSyntaxImport` round-trip range checks, `ParsedModuleIntegrity` vs
-	  `TypedBodyFingerprint` (D5) checks on Group B nodes, and parser schema `v14`.
+	  `TypedBodyFingerprint` (D5) checks on Group B nodes, and parser schema `v15`.
 **/
 class M14MacroSourcePositionsTest {
 	static final root = "test/fixtures/macro_source_positions";
@@ -905,7 +905,7 @@ class M14MacroSourcePositionsTest {
 	}
 
 	static function checkIntegrityFingerprintAndCacheRevision():Void {
-		equal(ParserStage.cacheConfigurationRevision(), "hxhx-parser-schema-v14|frontend=haxe", "parser schema cache revision v14");
+		equal(ParserStage.cacheConfigurationRevision(), "hxhx-parser-schema-v15|frontend=haxe", "parser schema cache revision v15");
 
 		final r1 = new HxSourceRange("I.hx", 10, 11);
 		final r2 = new HxSourceRange("I.hx", 20, 21);

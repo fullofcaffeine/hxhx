@@ -30,6 +30,23 @@ final class TyAbstractConversionViews {
 		return [for (type in info.getImplicitToTypes()) TyTypeSubstitution.apply(type, bindings)];
 	}
 
+	/**
+		The abstract's substituted underlying storage type, or null for non-abstracts and `@:coreType`
+		abstracts. Used when a declared `to` view is a structural contract (such as
+		`ReadOnlyArray<T>(Array<T>) to Iterable<T>`) so backends retain the real runtime carrier
+		(`Array<T>`) instead of mistaking the value for a structural `HxAnon` object.
+	**/
+	public static function underlyingStorage(index:Null<TyperIndex>, actual:TyType):Null<TyType> {
+		final info = abstractInfo(index, actual);
+		if (info == null || info.isCoreType())
+			return null;
+		final underlying = info.getUnderlyingType();
+		if (underlying == null || underlying.isUnknown() || underlying.isUnresolved())
+			return null;
+		final bindings = TyTypeSubstitution.bind(info.getTypeParameterIds(), actual.getTypeArguments(), info.getIdentity().getCanonicalName());
+		return TyTypeSubstitution.apply(underlying, bindings);
+	}
+
 	public static function outputs(index:Null<TyperIndex>, actual:TyType):Array<TyType> {
 		final info = abstractInfo(index, actual);
 		if (info == null)

@@ -536,7 +536,7 @@ class ResolverStage {
 			// do not widen the module graph (and accidentally pull in platform-only modules
 			// like `unit.TestJava` during `--interp` bring-up).
 			final traceDeps = traceResolverDepsEnabled();
-			final depSource = TyMacroTargetView.sourceWithoutOmittedMacroBodies(filteredSource, decl, filePath, macroDefines, canonicalModulePath);
+			final depSource = TyMacroTargetView.sourceForImplicitDependencies(parsed, macroDefines, canonicalModulePath);
 			if (resolveImplicitSamePackageTypesEnabled()) {
 				for (dep in implicitSamePackageDeps(depSource, canonicalModulePath, decl)) {
 					final exists = sources.resolveModuleFile(classPaths, dep) != null;
