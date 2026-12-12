@@ -34,7 +34,8 @@ package backend.ocaml;
 	a named error: the adapter has no storage plan for them yet.
 
 	Destinations are deny-by-default. Only call arguments, `Function` and
-	`Null<Function>` locals and `Array<Function>` literal elements are adapted.
+	`Null<Function>` locals, `Array<Function>` literal elements, and hint-free
+	unchecked `cast fn` expressions whose target is `Function` are adapted.
 	`requireAdapted` stops emission with a named error for every other place
 	typing let a function value enter a `Function` slot.
 **/
@@ -162,8 +163,9 @@ function result(type:TyType, call:String):String {
 
 	This is deny-by-default on purpose. Typing accepts a function value at every
 	`haxe.Constraints.Function` destination, but only call arguments, plain
-	`Function` locals and `Array<Function>` literal elements are adapted. Any
-	other destination would hold a raw typed closure, which crashes when
+	`Function` locals, `Array<Function>` literal elements, and hint-free
+	unchecked `cast fn` expressions to `Function` are adapted. Any other
+	destination would hold a raw typed closure, which crashes when
 	`Reflect.callMethod` hands it arguments of another category or count.
 **/
 function requireAdapted(flows:Array<TypedBackendFunctionConstraintFlow>, arguments:Array<TypedBackendCallArgument>, adapted:Array<HxExpr>, file:Null<String>,

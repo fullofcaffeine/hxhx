@@ -615,7 +615,7 @@ class Stage3OcamlEnums {
 								final source = TyAliasExpansion.reveal(fact.type);
 								final floatType = TyType.fromHintText("Float");
 								if (source.isNullLiteral()) {
-									Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Float");
+									"(ignore (" + rendered + "); " + Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Float") + ")";
 								} else if (source.isDynamic()) {
 									"HxDynamic.floatValue (" + rendered + ")";
 								} else if (Stage3OcamlNumericWidening.convertsToFloat(fact.type, floatType)) {

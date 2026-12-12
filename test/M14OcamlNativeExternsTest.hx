@@ -118,6 +118,22 @@ class M14OcamlNativeExternsTest {
 				diagnostic: "fixed native argument"
 			},
 			{
+				source: '@:native("HxThread") extern class Host { public static function thread_create(cb:(...x:Int)->Void):Int; } class Main { static function main():Void { Host.thread_create(function(...x:Int) {}); } }',
+				diagnostic: "fixed native argument"
+			},
+			{
+				source: 'typedef Rec = () -> Rec; @:native("Stdlib.Fun") extern class Host { @:native("id") public static function loop(cb:Rec):Int; } class Main { static function main():Void { var r:Rec = null; Host.loop(r); } }',
+				diagnostic: "fixed native argument"
+			},
+			{
+				source: 'typedef RecArr = Array<RecArr>; @:native("Stdlib.Fun") extern class Host { @:native("id") public static function loop(items:RecArr):Int; } class Main { static function main():Void { var a:RecArr = []; Host.loop(a); } }',
+				diagnostic: "fixed native argument"
+			},
+			{
+				source: 'class Box { public function new() {} } @:native("Stdlib.Fun") extern class Host { @:native("ignore") public static function run(cb:(Dynamic)->Void):Void; } class Main { static function main():Void { final cb:(Box)->Void = _ -> {}; Host.run(cb); } }',
+				diagnostic: "unsupported OCaml value"
+			},
+			{
 				source: '@:native("HxString") extern class Host { public static function count(?value:String):Int; } class Main { static function main():Void { Host.count("abc"); } }',
 				diagnostic: "fixed native argument"
 			},
@@ -162,6 +178,12 @@ class M14OcamlNativeExternsTest {
 			'extern class HostDyn {',
 			'\tpublic static function toStdString(value:Dynamic):String;',
 			'}',
+			'@:native("Stdlib.Fun")',
+			'extern class HostFun {',
+			'\t@:native("id") public static function idStr(value:String):String;',
+			'\t@:native("id") public static function nest(cb:(Int -> Int) -> Int):(Int -> Int) -> Int;',
+			'\t@:native("const") public static function keepFirst(first:Int, cb:() -> Void):Int;',
+			'}',
 			'@:native("HxThread")',
 			'extern class HostThread {',
 			'\tpublic static function lock_create():Int;',
@@ -172,6 +194,7 @@ class M14OcamlNativeExternsTest {
 			'\tpublic static function deque_add(handle:Int, value:Dynamic):Void;',
 			'\tpublic static function deque_pop(handle:Int, block:Bool):Dynamic;',
 			'\tpublic static function thread_create(job:() -> Void):Int;',
+			'\tpublic static function thread_read_message(block:Bool):Dynamic;',
 			'}',
 			'class Box {',
 			'\tfinal id:Int;',
@@ -185,6 +208,10 @@ class M14OcamlNativeExternsTest {
 			'\tpublic function take():Null<T> { return cast HostThread.deque_pop(handle, false); }',
 			'}',
 			'class Main {',
+			'\tstatic var log:Array<String> = [];',
+			'\tstatic function stepInt(tag:String, value:Int):Int { log.push(tag); return value; }',
+			'\tstatic function stepNullableBool(tag:String, value:Null<Bool>):Null<Bool> { log.push(tag); return value; }',
+			'\tstatic function stepFn(tag:String, value:() -> Int):() -> Int { log.push(tag); return value; }',
 			'\tstatic function main():Void {',
 			'\t\tSys.println(HostDyn.toStdString(true));',
 			'\t\tSys.println(HostDyn.toStdString(false));',
@@ -212,6 +239,21 @@ class M14OcamlNativeExternsTest {
 			'\t\tvar emptyTimeout:Null<Float> = null;',
 			'\t\ttry { HostThread.lock_wait_timeout(lock, emptyTimeout); Sys.println("missed"); } catch (e:String) { Sys.println(e); }',
 			'\t\ttry { HostThread.lock_wait_timeout(lock, null); Sys.println("missed2"); } catch (e:String) { Sys.println(e); }',
+			'\t\t// Non-ENull expressions typed as NullLiteral must keep their side effects.',
+			'\t\tSys.println(HostDyn.toStdString({ log.push("dyn-null"); null; }));',
+			'\t\tSys.println(HostFun.idStr({ log.push("str-null"); null; }) == null);',
+			'\t\ttry { HostThread.lock_wait_timeout(lock, { log.push("float-null"); null; }); Sys.println("missed3"); } catch (e:String) { Sys.println(e); }',
+			'\t\ttry { HostThread.lock_wait({ log.push("int-null"); null; }); Sys.println("missed4"); } catch (e:String) { Sys.println(e); }',
+			'\t\ttry { HostThread.thread_read_message({ log.push("bool-null"); null; }); Sys.println("missed5"); } catch (e:String) { Sys.println(e); }',
+			'\t\t// Left-to-right evaluation order with Null<Bool>->Dynamic and callback adaptation.',
+			'\t\tfinal dq = HostThread.deque_create();',
+			'\t\tHostThread.deque_add(stepInt("nb-arg0", dq), stepNullableBool("nb-arg1", true));',
+			'\t\tSys.println(HostDyn.toStdString(HostThread.deque_pop(dq, false)));',
+			'\t\tfinal kept = HostFun.keepFirst(stepInt("cb-arg0", 11), stepFn("cb-arg1", () -> 99));',
+			'\t\tSys.println(kept);',
+			'\t\tfinal nested = HostFun.nest(fn -> fn(6) + 1);',
+			'\t\tSys.println(nested(x -> x * 2));',
+			'\t\tSys.println(log.join(","));',
 			'\t\tfinal done = HostThread.lock_create();',
 			'\t\tfinal tid = HostThread.thread_create(() -> { HostThread.lock_release(done); });',
 			'\t\tSys.println(tid > 0);',
@@ -228,9 +270,11 @@ class M14OcamlNativeExternsTest {
 		final module = typed(source);
 		final plan = new Stage3OcamlExternBindings([module]);
 		final threadClass = module.getTypedClasses().filter(owner -> owner.getSemanticInfo().getShortName() == "HostThread")[0];
+		final funClass = module.getTypedClasses().filter(owner -> owner.getSemanticInfo().getShortName() == "HostFun")[0];
 		var checkedCreate = false;
 		var checkedAdd = false;
 		var checkedPop = false;
+		var checkedNest = false;
 		for (decl in threadClass.getSemanticInfo().getDeclarations()) {
 			final name = decl.getSignature().getName();
 			if (name == "thread_create") {
@@ -244,7 +288,14 @@ class M14OcamlNativeExternsTest {
 				checkedPop = true;
 			}
 		}
-		require(checkedCreate && checkedAdd && checkedPop, "extended ABI test missed expected HostThread declarations");
+		for (decl in funClass.getSemanticInfo().getDeclarations()) {
+			if (decl.getSignature().getName() == "nest") {
+				require(plan.reference(decl) == "(Stdlib.Fun.id : ((int -> int) -> int) -> ((int -> int) -> int))",
+					"unexpected nested callback ABI: " + plan.reference(decl));
+				checkedNest = true;
+			}
+		}
+		require(checkedCreate && checkedAdd && checkedPop && checkedNest, "extended ABI test missed expected HostThread/HostFun declarations");
 
 		final output = ".tmp/ocaml_native_extern_extended_abi";
 		final result = new backend.ocaml.OcamlTargetCore().emit(MacroStage.expandProgram([module], []),
@@ -268,6 +319,15 @@ class M14OcamlNativeExternsTest {
 			"false",
 			"Null Access",
 			"Null Access",
+			"null",
+			"true",
+			"Null Access",
+			"Null Access",
+			"Null Access",
+			"true",
+			"11",
+			"13",
+			"dyn-null,str-null,float-null,int-null,bool-null,nb-arg0,nb-arg1,cb-arg0,cb-arg1",
 			"true",
 			"true",
 			"true",

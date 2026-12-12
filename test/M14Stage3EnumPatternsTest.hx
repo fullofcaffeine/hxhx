@@ -261,7 +261,9 @@ class M14Stage3EnumPatternsTest {
 			"enum NextTime { At(time:Float); AnyTime(time:Null<Float>); }",
 			"class Main {",
 			"\tstatic function main():Void {",
+			"\t\tfinal log:Array<String> = [];",
 			"\t\ttry { NextTime.At(null); Sys.println(\"missed-null\"); } catch (e:String) { Sys.println(e); }",
+			"\t\ttry { NextTime.At({ log.push(\"at-null-block\"); null; }); Sys.println(\"missed-null-block\"); } catch (e:String) { Sys.println(e + \":\" + log.join(\",\")); }",
 			"\t\tvar empty:Null<Float> = null;",
 			"\t\ttry { NextTime.At(empty); Sys.println(\"missed-empty\"); } catch (e:String) { Sys.println(e); }",
 			"\t\tvar bad:Dynamic = \"oops\";",
@@ -271,7 +273,7 @@ class M14Stage3EnumPatternsTest {
 		].join("\n") + "\n";
 		final nullGuardTyped = negativeProgram(nullGuardSource, "float-null-guard");
 		final nullGuardExe = EmitterStage.emitToDir(new MacroExpandedProgram([nullGuardTyped], false), ".tmp/stage3-enum-float-null-guard-out");
-		M14Stage3RuntimeFixture.observe({command: nullGuardExe, arguments: [], expected: "Null Access\nNull Access\ntrue\n"});
+		M14Stage3RuntimeFixture.observe({command: nullGuardExe, arguments: [], expected: "Null Access\nNull Access:at-null-block\nNull Access\ntrue\n"});
 	}
 
 	static function main():Void {

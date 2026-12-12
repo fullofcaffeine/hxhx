@@ -101,6 +101,12 @@ class Stage3OcamlExternBindings {
 		return name;
 	}
 
+	static function copySeenWith(seen:Array<String>, entry:String):Array<String> {
+		final next = seen.copy();
+		next.push(entry);
+		return next;
+	}
+
 	/**
 		Maps a Haxe declaration type to the exact OCaml type annotation used on a
 		static `@:native` extern export, or `null` when the type has no fixed ABI here.
@@ -109,23 +115,28 @@ class Stage3OcamlExternBindings {
 		parenthesized OCaml arrow types (using `unit` for zero parameters so
 		`(unit -> unit) -> int` stays unambiguous), `Array<T>` maps to `(<elem> HxArray.t)`,
 		and `Void` is accepted only in return position (`result == true`).
-		Nullable wrappers (`Null<T>`), optional/rest parameters, type parameters, and
-		nominal classes return `null` so unsupported ABIs fail closed before output files
-		are written.
+		Nullable wrappers (`Null<T>`), optional/rest parameters, type parameters,
+		recursive typedef cycles (`seen`), and nominal classes return `null` so
+		unsupported ABIs fail closed before output files are written.
 	**/
-	static function nativeType(type:TyType, result:Bool):Null<String> {
+	static function nativeType(type:TyType, result:Bool, ?seen:Array<String>):Null<String> {
 		final type = TyAliasExpansion.reveal(type);
 		if (type.hasUnknownComponent())
 			return null;
 		if (type.isDynamic())
 			return "Obj.t";
+		final activeSeen = seen == null ? [] : seen;
 		if (type.isFunction()) {
+			final key = type.getSemanticKey();
+			if (activeSeen.indexOf(key) >= 0)
+				return null;
+			final nextSeen = copySeenWith(activeSeen, key);
 			final parameters = type.getFunctionParameters();
 			final parts:Array<String> = [];
 			for (parameter in parameters) {
 				if (parameter.isOptional || parameter.isRest)
 					return null;
-				final rendered = nativeType(parameter.type, false);
+				final rendered = nativeType(parameter.type, false, nextSeen);
 				if (rendered == null)
 					return null;
 				parts.push(rendered);
@@ -133,7 +144,7 @@ class Stage3OcamlExternBindings {
 			if (parts.length == 0)
 				parts.push("unit");
 			final returned = type.getFunctionReturn();
-			final renderedReturn = returned == null ? null : nativeType(returned, true);
+			final renderedReturn = returned == null ? null : nativeType(returned, true, nextSeen);
 			if (renderedReturn == null)
 				return null;
 			parts.push(renderedReturn);
@@ -141,8 +152,12 @@ class Stage3OcamlExternBindings {
 		}
 		final nominal = type.getNominalIdentity();
 		if (nominal != null && nominal.getCanonicalName() == "Array") {
+			final key = type.getSemanticKey();
+			if (activeSeen.indexOf(key) >= 0)
+				return null;
+			final nextSeen = copySeenWith(activeSeen, key);
 			final arguments = type.getTypeArguments();
-			final element = arguments.length == 1 ? nativeType(arguments[0], false) : null;
+			final element = arguments.length == 1 ? nativeType(arguments[0], false, nextSeen) : null;
 			return element == null ? null : "(" + element + " HxArray.t)";
 		}
 		return switch type.getSemanticKey() {
@@ -173,11 +188,12 @@ class Stage3OcamlExternBindings {
 			|| result == null)
 			throw "OCaml extern requires a supported static native ABI: " + method.canonicalIdentity;
 		final signature:Array<String> = [];
-		for (argument in method.arguments)
-			if (argument.isOptional || argument.isRest || nativeType(argument.semanticType, false) == null)
+		for (argument in method.arguments) {
+			final rendered = argument.isOptional || argument.isRest ? null : nativeType(argument.semanticType, false);
+			if (rendered == null)
 				throw "OCaml extern requires a supported fixed native argument: " + method.canonicalIdentity;
-			else
-				signature.push(nativeType(argument.semanticType, false));
+			signature.push(rendered);
+		}
 		if (signature.length == 0)
 			signature.push("unit");
 		signature.push(result);
@@ -268,18 +284,23 @@ class Stage3OcamlExternBindings {
 		throw "OCaml extern call requires an exact native argument carrier";
 	}
 
+	static inline function preserveNullEffects(expr:HxExpr, rendered:String, replacement:String):String {
+		return expr.match(ENull) ? replacement : "(ignore (" + rendered + "); " + replacement + ")";
+	}
+
 	/**
 		Converts one already-emitted argument expression into the exact OCaml carrier
 		required by the extern parameter `expected`.
 
 		Every branch mirrors `validateArgument`:
-		- `Dynamic` (`Obj.t`): maps `null` to `HxRuntime.hx_null`, boxes `Bool` with
-		  `HxRuntime.box_bool`, guards `Null<Bool>` so raw booleans are boxed while
-		  `null` and existing boxes pass through, and wraps other values in `Obj.repr`.
-		- `Float`/`Int`/`Bool`/`String`: raises catchable `Null Access` for literal `null`
-		  on unboxed primitives, unwraps nullable primitives (`Null<Float>` / `Null<Int>`),
-		  widens `Int` to `Float`, extracts checked `Dynamic` values, and maps `null` to
-		  the null `string` sentinel.
+		- `Dynamic` (`Obj.t`): maps `null` to `HxRuntime.hx_null` (preserving side effects
+		  on non-`ENull` null-typed blocks), boxes `Bool` with `HxRuntime.box_bool`, guards
+		  `Null<Bool>` so raw booleans are boxed while `null` and existing boxes pass
+		  through, and wraps other values in `Obj.repr`.
+		- `Float`/`Int`/`Bool`/`String`: evaluates any non-`ENull` null-typed expression
+		  before raising catchable `Null Access` on unboxed primitives or yielding the null
+		  `string` sentinel, unwraps nullable primitives (`Null<Float>` / `Null<Int>`),
+		  widens `Int` to `Float`, and extracts checked `Dynamic` values.
 		- Function types: adapts compatible fixed-arity closures via
 		  `Stage3OcamlCallableConversion.adaptTypes`.
 	**/
@@ -288,7 +309,7 @@ class Stage3OcamlExternBindings {
 		final e = TyAliasExpansion.reveal(expected);
 		if (e.isDynamic()) {
 			if (isNullOperand(a, expr))
-				return "HxRuntime.hx_null";
+				return preserveNullEffects(expr, rendered, "HxRuntime.hx_null");
 			if (a.getSemanticKey() == "primitive:Bool")
 				return "HxRuntime.box_bool (" + rendered + ")";
 			if (isNullableBool(actual, a)) {
@@ -303,7 +324,7 @@ class Stage3OcamlExternBindings {
 		switch e.getSemanticKey() {
 			case "primitive:Float":
 				if (isNullOperand(a, expr))
-					return Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Float");
+					return preserveNullEffects(expr, rendered, Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Float"));
 				if (Stage3OcamlNumericWidening.convertsToFloat(actual, expected))
 					return Stage3OcamlNumericWidening.toFloatDestination(actual, expected, rendered);
 				if (a.isDynamic())
@@ -311,7 +332,7 @@ class Stage3OcamlExternBindings {
 				throw "OCaml extern call requires an exact native argument carrier";
 			case "primitive:Int":
 				if (isNullOperand(a, expr))
-					return Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Int");
+					return preserveNullEffects(expr, rendered, Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Int"));
 				if (Stage3OcamlNullablePrimitive.innerPrimitive(actual) == "primitive:Int")
 					return Stage3OcamlNullablePrimitive.unwrap("primitive:Int", rendered);
 				if (a.isDynamic())
@@ -319,13 +340,13 @@ class Stage3OcamlExternBindings {
 				throw "OCaml extern call requires an exact native argument carrier";
 			case "primitive:Bool":
 				if (isNullOperand(a, expr))
-					return Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Bool");
+					return preserveNullEffects(expr, rendered, Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Bool"));
 				if (a.isDynamic())
 					return "HxDynamic.booleanValue (" + rendered + ")";
 				throw "OCaml extern call requires an exact native argument carrier";
 			case "primitive:String":
 				if (isNullOperand(a, expr))
-					return "(Obj.magic HxRuntime.hx_null : string)";
+					return preserveNullEffects(expr, rendered, "(Obj.magic HxRuntime.hx_null : string)");
 				if (isNullableString(actual, a))
 					return rendered;
 				if (a.isDynamic())
