@@ -79,6 +79,17 @@ typedef MacroRuntimeSession = {
 	@:optional final runBuildDeclaration:(declarationKey:String, arguments:Array<HxExpr>,
 		callSiteContext:BuildMacroCallContext) -> Null < Array < haxe.macro.Expr.Field >>;
 
+	/**
+		Invoke one `@:genericBuild` macro declaration registered by a loaded build-macro plugin
+		with authored call-site arguments and type-use context (including optional constructor
+		`callArguments` and active local `useScope` when triggered by `new GenericType(...)`).
+
+		Returns `null` when the macro returned `null` (requesting a fresh monomorph at the
+		type-use site), or the replacement `haxe.macro.Expr.ComplexType` otherwise.
+	**/
+	@:optional final runGenericBuildDeclaration:(declarationKey:String, arguments:Array<HxExpr>,
+		callSiteContext:BuildMacroCallContext) -> Null < haxe.macro.Expr.ComplexType >;
+
 	function close():Void;
 }
 

@@ -29,4 +29,7 @@ typedef MacroCallTyper = {
 	final ?callArguments:Array<HxExpr>;
 	final ?metadataOverlay:MacroTypeMetadataOverlay;
 	final ?callSite:TyMacroCallSiteScope;
+
+	/** Optional active function scope from the use site (so `Context.typeof` inside `ENew` `@:genericBuild` sees local variables). */
+	final ?useScope:TyFunctionEnv;
 }

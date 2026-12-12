@@ -869,8 +869,12 @@ class MacroDefinitionImport {
 				switch writtenParam {
 					case TPType(inner):
 						args.push(typeSyntaxOf(inner, what));
-					case TPExpr(_):
-						throw unsupported("expression type parameters in " + what);
+					case TPExpr(expr):
+						final literal = HxConstTypeParam.fromMacroExpr(expr);
+						if (literal == null)
+							throw unsupported("non-constant expression type parameters in " + what);
+						final constPos = HxPos.unknown();
+						args.push(new HxTypeSyntax(ConstExprType(literal), constPos, constPos));
 				}
 			}
 		}

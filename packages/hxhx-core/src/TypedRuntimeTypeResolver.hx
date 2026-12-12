@@ -1,3 +1,5 @@
+import TyGenericBuildRequest.TyGenericBuildHelper;
+
 /**
 	Selects runtime class values from the same declaration context as ordinary typing.
 
@@ -69,7 +71,18 @@ class TypedRuntimeTypeResolver {
 		if (alias != null)
 			return alias;
 		final name = visiblePath(expression, environment, context, ValueExpression);
-		return name == null ? null : context.resolveType(name);
+		return name == null ? null : resolveTypeQualifier(name, environment, context);
+	}
+
+	/** Resolve a dotted type qualifier path, expanding `@:genericBuild` targets to their static owner. */
+	public static function resolveTypeQualifier(path:String, environment:TyFunctionEnv, context:TyperContext):Null<TyNominalInfo> {
+		final resolved = context.resolveType(path);
+		final index = context.getIndex();
+		if (resolved != null && index != null && index.isGenericBuild(resolved.getIdentity()) && index.hasGenericBuildExpander()) {
+			final expanded = index.expandGenericBuild(resolved.getIdentity(), [], null, context, environment, null);
+			return TyGenericBuildHelper.qualifierOwnerFromExpanded(expanded, index, context);
+		}
+		return resolved;
 	}
 
 	/**
@@ -96,6 +109,11 @@ class TypedRuntimeTypeResolver {
 		final selected = context.resolveType(path);
 		// A rooted path (`HxRootedPath`) is resolved above; targets read the ordinary spelling.
 		final name = HxRootedPath.unrooted(path);
+		final index = context.getIndex();
+		if (selected != null && index != null && index.isGenericBuild(selected.getIdentity()) && index.hasGenericBuildExpander()) {
+			final expanded = index.expandGenericBuild(selected.getIdentity(), [], null, context, environment, null);
+			return TyGenericBuildHelper.runtimeTypeTargetFromExpanded(expanded, name, index, namespace);
+		}
 		// Core names are language-defined. A resolved package or secondary type
 		// with the same short spelling remains nominal; ordinary values won above.
 		final canonical = selected == null ? name : selected.getIdentity().getCanonicalName();

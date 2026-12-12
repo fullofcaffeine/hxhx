@@ -212,10 +212,26 @@ class MacroState {
 	public static function listDefinedModules():Array<ResolvedModule>
 		return definedModules.copy();
 
+	/** Number of macro-defined modules currently queued in `definedModules`. */
+	public static function pendingDefinedModuleCount():Int
+		return definedModules.length;
+
 	/** The modules defined since the last drain, in definition order. */
 	public static function drainDefinedModules():Array<ResolvedModule> {
 		final out = definedModules.copy();
 		definedModules.resize(0);
+		return out;
+	}
+
+	/**
+		Drain only the modules defined at or after `startIndex`, leaving earlier pending
+		defined modules intact for enclosing macros (for example when a nested `@:genericBuild`
+		runs inside an outer macro's `Context.typeof` call).
+	**/
+	public static function drainDefinedModulesSince(startIndex:Int):Array<ResolvedModule> {
+		final clamped = startIndex < 0 ? 0 : (startIndex > definedModules.length ? definedModules.length : startIndex);
+		final out = definedModules.slice(clamped);
+		definedModules.resize(clamped);
 		return out;
 	}
 

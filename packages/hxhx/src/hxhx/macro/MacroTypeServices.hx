@@ -2,6 +2,7 @@ package hxhx.macro;
 
 import TyAnonymousField.TyAnonymousFieldKind;
 import haxe.macro.Expr;
+import hxhx.Stage3BuildMacroPreparationError;
 import hxhx.macro.MacroBuildFieldsExport.MacroContextExportError;
 import hxhx.macro.MacroDefinitionImport.MacroDefinitionError;
 import hxhxmacrohost.MacroContextWire;
@@ -70,12 +71,13 @@ class MacroTypeServices {
 	final explicitExpectedType:Null<TyType>;
 	final metadataOverlay:MacroTypeMetadataOverlay;
 	final callSite:Null<TyMacroCallSiteScope>;
+	final useScope:Null<TyFunctionEnv>;
 	var cachedCallSiteScope:Null<TyFunctionEnv> = null;
 	var callSiteScopeBuilt:Bool = false;
 	var cachedCallSiteScopeError:Null<TyperError> = null;
 
 	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
-			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope) {
+			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope, ?useScope:TyFunctionEnv) {
 		this.baseContext = context;
 		this.activeContext = context;
 		this.importScopeStack = [];
@@ -86,6 +88,7 @@ class MacroTypeServices {
 		this.explicitExpectedType = expectedType;
 		this.metadataOverlay = metadataOverlay == null ? new MacroTypeMetadataOverlay() : metadataOverlay;
 		this.callSite = callSite;
+		this.useScope = useScope;
 	}
 
 	/**
@@ -336,7 +339,7 @@ class MacroTypeServices {
 				definition.getCanonicalName();
 			case TypeParameter(_):
 				throw new MacroTypeUnsupported("mutating metadata on a type parameter handle is not supported in hxhx yet");
-			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _):
+			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | ConstExpr(_):
 				throw "type handle " + handle + " does not name a BaseType with mutable metadata";
 		};
 	}
@@ -386,11 +389,19 @@ class MacroTypeServices {
 		final resolvedAnchor = anchor == null ? HxPos.unknown() : anchor;
 		final type = try {
 			syncPendingDefinedModules();
-			final baseScope = resolveCallSiteScope();
-			if (baseScope != null)
-				TyMacroCallSiteBuilder.typeExpressionInScope(syntax, baseScope, activeContext, loader, resolvedAnchor);
-			else
-				TyperStage.typeStandaloneExpression(syntax, activeContext, loader, resolvedAnchor);
+			if (useScope != null) {
+				TyperStage.typeStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, useScope);
+			} else {
+				final baseScope = resolveCallSiteScope();
+				if (baseScope != null)
+					TyMacroCallSiteBuilder.typeExpressionInScope(syntax, baseScope, activeContext, loader, resolvedAnchor);
+				else
+					TyperStage.typeStandaloneExpression(syntax, activeContext, loader, resolvedAnchor);
+			}
+		} catch (error:Stage3BuildMacroPreparationError) {
+			if (error.cancelled)
+				throw error;
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error.message, expression.pos);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, expression.pos);
@@ -405,8 +416,12 @@ class MacroTypeServices {
 		final resolvedAnchor = anchor == null ? HxPos.unknown() : anchor;
 		final built = try {
 			syncPendingDefinedModules();
-			final baseScope = resolveCallSiteScope();
+			final baseScope = useScope != null ? useScope : resolveCallSiteScope();
 			TyperStage.typeAndBuildStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, baseScope);
+		} catch (error:Stage3BuildMacroPreparationError) {
+			if (error.cancelled)
+				throw error;
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error.message, expression.pos);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, expression.pos);
@@ -473,6 +488,10 @@ class MacroTypeServices {
 			syncPendingDefinedModules();
 			preloadTypeSyntax(syntax, resolutionContext);
 			index.resolveParsedMacroType(syntax, resolutionContext, "macro-resolve:" + activeContext.getModulePath()).getType();
+		} catch (error:Stage3BuildMacroPreparationError) {
+			if (error.cancelled)
+				throw error;
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error.message, position);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, position);
@@ -488,6 +507,10 @@ class MacroTypeServices {
 			return MacroContextWire.respondError(MacroContextWire.ERROR, "Type not found : " + (name == null ? "" : name));
 		try {
 			syncPendingDefinedModules();
+		} catch (error:Stage3BuildMacroPreparationError) {
+			if (error.cancelled)
+				throw error;
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error.message);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
@@ -505,6 +528,10 @@ class MacroTypeServices {
 			return respond(builtin);
 		final declaration = try {
 			resolveDeclarationForPath(raw, resolutionContext);
+		} catch (error:Stage3BuildMacroPreparationError) {
+			if (error.cancelled)
+				throw error;
+			return MacroContextWire.respondError(MacroContextWire.ERROR, error.message);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
@@ -523,6 +550,10 @@ class MacroTypeServices {
 			case Alias(_):
 				try {
 					index.resolveAliasDeclaration(declaration);
+				} catch (error:Stage3BuildMacroPreparationError) {
+					if (error.cancelled)
+						throw error;
+					return MacroContextWire.respondError(MacroContextWire.ERROR, error.message);
 				} catch (error:TyperError) {
 					final message = TyperStage.extractRawDiagnostic(error.message);
 					return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
@@ -666,6 +697,7 @@ class MacroTypeServices {
 								preloadTypeSyntax(argument.type, resolutionContext);
 							preloadTypeSyntax(result, resolutionContext);
 					}
+			case ConstExprType(_):
 		}
 	}
 
@@ -960,6 +992,13 @@ class MacroTypeServices {
 			writer.count(0);
 			return;
 		}
+		if (type.isConstExpr()) {
+			final literal = type.getConstExprLiteral();
+			writer.string("TInst");
+			writeRef(writer, MacroTypeHandles.issue("const-expr:" + literal, ConstExpr(literal)), HxConstTypeParam.syntheticClassName(literal));
+			writer.count(0);
+			return;
+		}
 		if (type.isUnknown() || type.isNullLiteral() || type.isOpenValue()) {
 			writer.string("TMono");
 			writeRef(writer, MacroTypeHandles.issue(null, Mono(type)), "<mono>");
@@ -1159,6 +1198,18 @@ class MacroTypeServices {
 				writer.count(declarations.length);
 				for (declaration in declarations)
 					writeMethodField(writer, info, declaration, [], position);
+			case ConstExpr(rawLiteral):
+				writer.string("class");
+				writeBase(writer, [], HxConstTypeParam.syntheticClassName(rawLiteral), "", unknownPosition(), false, false, [], []);
+				writer.string("KExpr");
+				writer.expr(HxConstTypeParam.toMacroExpr(rawLiteral, unknownPosition()));
+				writer.bool(false);
+				writer.bool(false);
+				writer.bool(false);
+				writer.absent();
+				writer.count(0);
+				writeRef(writer, MacroTypeHandles.issue(null, Fields(null, false)), "class fields");
+				writeRef(writer, MacroTypeHandles.issue(null, Fields(null, true)), "class fields");
 		}
 	}
 
@@ -1166,7 +1217,7 @@ class MacroTypeServices {
 		final cls:Null<TyClassInfo> = Std.isOfType(info, TyClassInfo) ? cast info : null;
 		writer.string("class");
 		nominalBase(writer, info, cls == null ? [] : cls.getTypeParameterIds(), cls != null && cls.getIsExtern());
-		writer.string("KNormal");
+		writer.string(index.isGenericBuild(info.getIdentity()) ? "KGenericBuild" : "KNormal");
 		writer.bool(cls != null && cls.getIsInterface());
 		// hxhx's index does not record `final` or `abstract` classes yet.
 		writer.bool(false);
@@ -1690,6 +1741,7 @@ class MacroTypeServices {
 				TyType.nullable(parameters[0]);
 			case Alias(definition): TyType.aliasApplication(definition, parameters);
 			case Anonymous(type) | Mono(type) | TypeParameter(type): type;
+			case ConstExpr(rawLiteral): TyType.constExpr(rawLiteral);
 			case Fields(_, _) | Overloads(_, _): throw "type handle " + handle + " names class fields, not a type";
 		};
 	}

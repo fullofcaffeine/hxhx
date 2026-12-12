@@ -172,7 +172,12 @@ class MacroTypeComplexType {
 
 	function typeParams(types:Array<TyType>):Null<Array<TypeParam>> {
 		final out = new Array<TypeParam>();
+		final unknownPos:Position = {file: callFile, min: 0, max: 0};
 		for (type in types) {
+			if (type.isConstExpr()) {
+				out.push(TPExpr(HxConstTypeParam.toMacroExpr(type.getConstExprLiteral(), unknownPos)));
+				continue;
+			}
 			final converted = convert(type);
 			if (converted == null)
 				return null;

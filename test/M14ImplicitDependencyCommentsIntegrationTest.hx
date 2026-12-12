@@ -28,12 +28,34 @@ class M14ImplicitDependencyCommentsIntegrationTest {
 		final samePackage = [
 			"// new CommentConstructor(); CommentStatic.run();",
 			"/* extends CommentBase implements CommentFace */",
+			"@:build(SamePkgBuildMacro.build())",
+			"@:genericBuild(app.SamePkgGenericBuildMacro.build())",
 			"class Main extends /* gap */ Base implements Face {",
 			"static function main() { new/* gap */ Nearby(); Static/* gap */.run(); } }"
 		].join("\n");
 		final decl = new HxParser("package app; class Main {}").parseModule();
 		check("same-package discovery", ResolverStage.implicitSamePackageDeps(samePackage, "app.Main", decl),
 			"Base,Face,Nearby,Static,app.Base,app.Face,app.Nearby,app.Static");
+
+		// Token-level metadata masking keeps same-line declarations and whitespace-separated
+		// parenthesized expressions while excluding single-line, midline, and multiline metadata args.
+		final sameLineMeta = [
+			"@:keep class Child extends SamePkgBase {}",
+			"@:genericBuild(MacroMod.build()) class GenChild extends SamePkgGenBase {}",
+			"class Holder {",
+			"	@:optional var m:haxe.ds.ObjectMap<String, Int>;",
+			"	static function run() { @:privateAccess (SamePkgHelper.run()); }",
+			"}",
+			"@:build(",
+			"	MultiMacro.build()",
+			")",
+			"class Multi extends RealAfterMulti {}",
+			"class Prefix {} @:build(pkg.MidMacro.build()) class MidTarget extends RealAfterMid {}"
+		].join("\n");
+		check("same-line metadata same-package discovery", ResolverStage.implicitSamePackageDeps(sameLineMeta, "app.Main", decl),
+			"RealAfterMid,RealAfterMulti,SamePkgBase,SamePkgGenBase,SamePkgHelper,app.RealAfterMid,app.RealAfterMulti,app.SamePkgBase,app.SamePkgGenBase,app.SamePkgHelper");
+		check("same-line metadata qualified discovery", ResolverStage.implicitQualifiedTypeDeps(sameLineMeta), "haxe.ds.ObjectMap");
+		check("same-line metadata lazy discovery", ModuleLoader.implicitQualifiedTypeDeps(sameLineMeta), "haxe.ds.ObjectMap");
 
 		// Eval's regex substring offsets can disagree with matchedPos after Unicode.
 		// Enough multibyte text makes a manual offset loop repeat the same match.

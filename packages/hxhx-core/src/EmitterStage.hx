@@ -8447,6 +8447,7 @@ class EmitterStage {
 		final rawMacroDeclarations = stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE);
 		final rawInitDeclarations = stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.INIT_DECLARATIONS_DEFINE);
 		final rawBuildDeclarations = stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.BUILD_DECLARATIONS_DEFINE);
+		final rawGenericBuildDeclarations = stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.GENERIC_BUILD_DECLARATIONS_DEFINE);
 		final hookRunner = backend.ocaml.Stage3OcamlMacroPluginEntry.hookRunnerEnabled(stage3BootstrapDefineValue(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE));
 		for (removed in ["ocaml_plugin_macro_expr", "ocaml_plugin_macro_handler"])
 			if (stage3BootstrapDefineValue(removed) != null)
@@ -8464,6 +8465,8 @@ class EmitterStage {
 			&& StringTools.trim(rawInitDeclarations).length > 0
 			|| rawBuildDeclarations != null
 			&& StringTools.trim(rawBuildDeclarations).length > 0
+			|| rawGenericBuildDeclarations != null
+			&& StringTools.trim(rawGenericBuildDeclarations).length > 0
 			|| hookRunner;
 
 		if (hasProviderRegistration && hasAnyMacroRegistration)
@@ -8497,7 +8500,8 @@ class EmitterStage {
 		for (line in backend.ocaml.Stage3OcamlMacroPluginEntry.render(pluginId, backend.ocaml.Stage3OcamlMacroPluginEntry.declarations(rawMacroDeclarations),
 			typedModules, ocamlModuleNameFromTypePath, ocamlValueIdent, escapeOcamlStringLiteralForStage3,
 			backend.ocaml.Stage3OcamlMacroPluginEntry.initDeclarations(rawInitDeclarations), hookRunner,
-			backend.ocaml.Stage3OcamlMacroPluginEntry.buildDeclarations(rawBuildDeclarations)))
+			backend.ocaml.Stage3OcamlMacroPluginEntry.buildDeclarations(rawBuildDeclarations),
+			backend.ocaml.Stage3OcamlMacroPluginEntry.genericBuildDeclarations(rawGenericBuildDeclarations)))
 			lines.push(line);
 		lines.push("");
 		return lines.join("\n");
@@ -10470,7 +10474,11 @@ class EmitterStage {
 				final isPrimary = name == className;
 				final outputModule = moduleNameForDecl(decl, moduleTypeName, name);
 				// `requireEmittedMethodBody` relies on this exact skip rule.
-				if (runtimeModuleNames.exists(outputModule) || currentCallables.externs.ownsClass(projection))
+				// `@:genericBuild` declarations are compile-time macro templates (`KGenericBuild`)
+				// and never emit runtime modules; only their expanded concrete types do.
+				if (runtimeModuleNames.exists(outputModule)
+					|| currentCallables.externs.ownsClass(projection)
+					|| TyGenericBuildRequest.TyGenericBuildHelper.extractMetadataExpr(HxClassDecl.getMetadata(declaration)) != null)
 					continue;
 				EmitterStageDebug.traceStage3Module(isPrimary ? "main" : "helper", outputModule, tm.getParsed().getFilePath());
 				final path = emitClass(projection, outputModule, isPrimary && isRoot);

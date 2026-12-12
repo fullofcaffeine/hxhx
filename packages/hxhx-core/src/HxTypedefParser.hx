@@ -267,16 +267,62 @@ class HxTypedefParser {
 		return new HxTypeSyntax(AnonymousType(fields, extensions), pos, end);
 	}
 
-	/** Parse optional generic type arguments `<T1, T2>` after a type path or `$tp` type-path splice. */
+	/** Parse optional generic type arguments `<T1, T2>` (including constant-literal `Const` arguments). */
 	public function typeArguments():Array<HxTypeSyntax> {
 		final args = new Array<HxTypeSyntax>();
 		if (other("<")) {
 			do {
-				args.push(type());
+				args.push(typeArgument());
 			} while (take(TComma));
 			require(TOther(">".code), "'>'");
 		}
 		return args;
+	}
+
+	/**
+		Parse one generic type argument inside `<...>`.
+
+		Allows Haxe constant-expression type arguments (string, integer, float, negated number,
+		`true`, `false`, used with `<Const>` and `@:genericBuild` `<Rest>` parameters) while
+		keeping top-level type syntax strict.
+	**/
+	function typeArgument():HxTypeSyntax {
+		final pos = parser.cur.getPos();
+		switch parser.cur.kind {
+			case TString(value, _):
+				advance();
+				return new HxTypeSyntax(ConstExprType(HxConstTypeParam.formatString(value)), pos, end);
+			case TInt(value):
+				final raw = parser.cur.numericText != null ? parser.cur.numericText : Std.string(value);
+				advance();
+				return new HxTypeSyntax(ConstExprType(raw), pos, end);
+			case TFloat(value):
+				final raw = parser.cur.numericText != null ? parser.cur.numericText : Std.string(value);
+				advance();
+				return new HxTypeSyntax(ConstExprType(raw), pos, end);
+			case TKeyword(KTrue):
+				advance();
+				return new HxTypeSyntax(ConstExprType("true"), pos, end);
+			case TKeyword(KFalse):
+				advance();
+				return new HxTypeSyntax(ConstExprType("false"), pos, end);
+			case TOther(code) if (code == "-".code):
+				switch parser.peekKind() {
+					case TInt(value):
+						advance();
+						final raw = parser.cur.numericText != null ? "-" + parser.cur.numericText : Std.string(-value);
+						advance();
+						return new HxTypeSyntax(ConstExprType(raw), pos, end);
+					case TFloat(value):
+						advance();
+						final raw = parser.cur.numericText != null ? "-" + parser.cur.numericText : Std.string(-value);
+						advance();
+						return new HxTypeSyntax(ConstExprType(raw), pos, end);
+					case _:
+				}
+			case _:
+		}
+		return type();
 	}
 
 	/** Parse nested type syntax without flattening arrow or grouping information. */

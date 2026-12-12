@@ -66,6 +66,12 @@ class ProjectMacroArguments {
 		return bindParameters(key, declaration, Stage3OcamlMacroPluginEntry.buildParameters(key, declaration), authored, filePath, "build macro ");
 	}
 
+	/** The arguments for `@:genericBuild` declaration `key`, allowing `Null<...>` constant arguments. */
+	public static function bindGenericBuild(key:String, declaration:HxFunctionDecl, authored:Array<HxExpr>, filePath:String):Array<ProjectMacroArgument> {
+		return bindParameters(key, declaration, Stage3OcamlMacroPluginEntry.genericBuildParameters(key, declaration), authored, filePath,
+			"genericBuild macro ");
+	}
+
 	static function bindParameters(key:String, declaration:HxFunctionDecl, parameters:Array<MacroPluginParameter>, authored:Array<HxExpr>, filePath:String,
 			kindPrefix:String):Array<ProjectMacroArgument> {
 		final names = [

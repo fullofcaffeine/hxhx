@@ -19,8 +19,9 @@ import haxe.macro.Expr;
 	What the payload is
 	- A header line `hxhx-macro-syntax.v1`, then one envelope letter: `A` (call arguments), `R`
 	  (returned expression), `I` (init/hook result text), `H` (hook dispatch), `B` (returned
-	  build-macro field list or `_` for unchanged), or `E` (the macro failed; a message and an
-	  optional position follow).
+	  build-macro field list or `_` for unchanged), `G` (returned `@:genericBuild` `ComplexType`
+	  or `_` for a fresh monomorph), or `E` (the macro failed; a message and an optional position
+	  follow).
 	- The body is a prefix-encoded tree. Every enum value is its constructor name followed by its
 	  arguments; every structure lists its fields in a fixed order; absent optional values are
 	  written as `_`. Strings are length-prefixed (`S<length>:<text>`), so no escaping is needed.
@@ -146,6 +147,27 @@ class MacroSyntaxWire {
 		final fields = reader.optionalFields();
 		reader.finish();
 		return fields;
+	}
+
+	/**
+		Encode the return value of a `@:genericBuild` macro (`Null<ComplexType>`).
+
+		Uses envelope `"G"` over `optionalComplexType`, distinguishing `null` (requesting a fresh
+		monomorph at the type-use site) from a concrete `ComplexType` resolved in the caller's
+		typing context.
+	**/
+	public static function encodeGenericBuildResult(type:Null<ComplexType>):String {
+		final writer = new MacroSyntaxWireWriter(VERSION, "G");
+		writer.optionalComplexType(type);
+		return writer.toString();
+	}
+
+	/** Decode the return value of a `@:genericBuild` macro inside the compiler. */
+	public static function decodeGenericBuildResult(payload:String):Null<ComplexType> {
+		final reader = new MacroSyntaxWireReader(VERSION, payload, "G");
+		final result = reader.optionalComplexType();
+		reader.finish();
+		return result;
 	}
 }
 

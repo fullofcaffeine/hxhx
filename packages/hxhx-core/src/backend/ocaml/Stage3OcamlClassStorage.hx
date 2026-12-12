@@ -69,6 +69,10 @@ class Stage3OcamlClassStorage {
 		}
 		if (!facts.getNominalKind().match(ClassInstance))
 			return;
+		// `@:genericBuild` declarations are compile-time macro templates (`KGenericBuild`), never
+		// runtime classes with field storage or reflection identities; only their expanded targets emit.
+		if (TyGenericBuildRequest.TyGenericBuildHelper.extractMetadataExpr(HxClassDecl.getMetadata(projection.getDeclaration())) != null)
+			return;
 		final identity = facts.getClassIdentity();
 		if (ancestry.exists(identity))
 			throw "native class storage owner registered twice: " + identity;

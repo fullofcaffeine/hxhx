@@ -295,15 +295,47 @@ class Context {
 	static final onGenerateHooks:Array<OnGenerateHook> = [];
 	static final onAfterTypingHooks:Array<OnAfterTypingHook> = [];
 	static final onAfterGenerateHooks:Array<OnAfterGenerateHook> = [];
+	static var callDepth:Int = 0;
+
+	/**
+		Enter one macro-declaration call scope in this plugin worker.
+
+		Only the outermost call (`callDepth == 0`) resets `types`'s compiler-ref cache so
+		re-entrant macro calls on the same worker (for example a nested `@:genericBuild` triggered
+		by `Context.typeof` while an outer macro already holds `Ref` values) never wipe the outer
+		call's live `Ref` handles.
+	**/
+	public static function __enterCallScope():Void {
+		if (callDepth == 0)
+			types.resetRefs();
+		callDepth++;
+	}
+
+	/**
+		Exit one macro-declaration call scope in this plugin worker.
+
+		Clears `types`'s compiler-ref cache once the outermost call finishes (both normal return
+		and exception unwind) so subsequent unrelated calls never collide with recycled host IDs.
+	**/
+	public static function __exitCallScope():Void {
+		if (callDepth > 0)
+			callDepth--;
+		if (callDepth == 0)
+			types.resetRefs();
+	}
 
 	/**
 		Reset per-call compiler type-ref caches so a long-lived plugin worker never collides with
 		recycled host `MacroTypeHandles` IDs across calls or compilation rounds.
 
-		Called by generated plugin entrypoints before every macro invocation and by `__runHook`.
+		Retained for compatibility with pre-call-scope plugin entrypoints and direct `__runHook`
+		calls; when invoked inside an active `__enterCallScope()` / `__exitCallScope()` bracket
+		(`callDepth > 0`), it is a no-op so nested calls never invalidate enclosing `Ref` handles.
 	**/
-	public static function __resetCallState():Void
-		types.resetRefs();
+	public static function __resetCallState():Void {
+		if (callDepth == 0)
+			types.resetRefs();
+	}
 
 	/**
 		Invoke one compiler-registered hook by `(kind, id)`.

@@ -421,10 +421,9 @@ class Stage3ClassBuildRunner {
 
 	/**
 		Merge classpaths and defines added dynamically via `Compiler.addClassPath` / `Compiler.define`
-		into the request's base plugin inputs so newly added build-macro owners are discoverable.
+		into `base` so macro plugin builds discover newly added macro owners.
 	**/
-	function refreshedPluginInputs():Stage3ProjectMacroPluginInputs {
-		final base = config.pluginInputs;
+	public static function refreshPluginInputs(base:Stage3ProjectMacroPluginInputs):Stage3ProjectMacroPluginInputs {
 		final mergedClassPaths = new Array<String>();
 		final seenNormalized = new StringMap<Bool>();
 		function addPath(raw:Null<String>):Void {
@@ -490,20 +489,24 @@ class Stage3ClassBuildRunner {
 		};
 	}
 
+	function refreshedPluginInputs():Stage3ProjectMacroPluginInputs
+		return refreshPluginInputs(config.pluginInputs);
+
 	/**
 		Resolve the macro-context `HxFunctionDecl` for `declarationKey` (`<pack.>Owner.method`) so
-		`InProcMacroSession.runBuildDeclaration` can bind constant vs `Expr` parameters accurately.
+		build and genericBuild macro calls can bind constant vs `Expr` parameters accurately.
 
 		Reads from `macroClassPaths` with `macro` and `eval` defines active so `#if macro` build
 		methods (such as `utest.utils.TestBuilder.build`) are discovered even when target-context
 		parsing stripped `#if macro` branches.
 	**/
-	function resolveBuildMacroFunctionDecl(declarationKey:String, index:TyperIndex, inputs:Stage3ProjectMacroPluginInputs):Null<HxFunctionDecl> {
-		if (resolvedMacroFnDecls.exists(declarationKey))
-			return resolvedMacroFnDecls.get(declarationKey);
+	public static function resolveMacroFunctionDecl(cache:StringMap<Null<HxFunctionDecl>>, declarationKey:String, index:TyperIndex,
+			macroClassPaths:Array<String>):Null<HxFunctionDecl> {
+		if (cache.exists(declarationKey))
+			return cache.get(declarationKey);
 		final dot = declarationKey.lastIndexOf(".");
 		if (dot <= 0) {
-			resolvedMacroFnDecls.set(declarationKey, null);
+			cache.set(declarationKey, null);
 			return null;
 		}
 		final ownerPath = declarationKey.substr(0, dot);
@@ -511,20 +514,23 @@ class Stage3ClassBuildRunner {
 		final ownerSegments = ownerPath.split(".");
 		final ownerShortName = ownerSegments[ownerSegments.length - 1];
 
-		var found:Null<HxFunctionDecl> = resolveFunctionFromMacroClassPaths(ownerPath, ownerShortName, methodName, inputs.macroClassPaths);
+		var found:Null<HxFunctionDecl> = resolveFunctionFromMacroClassPaths(ownerPath, ownerShortName, methodName, macroClassPaths);
 		if (found == null && ownerSegments.length >= 2) {
 			// Secondary class inside a module (`pkg.Mod.SubMacro` -> `pkg/Mod.hx`).
 			final modulePath = ownerSegments.slice(0, ownerSegments.length - 1).join(".");
-			found = resolveFunctionFromMacroClassPaths(modulePath, ownerShortName, methodName, inputs.macroClassPaths);
+			found = resolveFunctionFromMacroClassPaths(modulePath, ownerShortName, methodName, macroClassPaths);
 		}
 		if (found == null && index != null) {
 			final registered = index.getRegisteredModule(ownerPath);
 			if (registered != null)
 				found = findStaticMethodInParsed(ResolvedModule.getParsed(registered), ownerShortName, methodName);
 		}
-		resolvedMacroFnDecls.set(declarationKey, found);
+		cache.set(declarationKey, found);
 		return found;
 	}
+
+	function resolveBuildMacroFunctionDecl(declarationKey:String, index:TyperIndex, inputs:Stage3ProjectMacroPluginInputs):Null<HxFunctionDecl>
+		return resolveMacroFunctionDecl(resolvedMacroFnDecls, declarationKey, index, inputs.macroClassPaths);
 
 	static function resolveFunctionFromMacroClassPaths(modulePath:String, classShortName:String, methodName:String,
 			macroClassPaths:Array<String>):Null<HxFunctionDecl> {

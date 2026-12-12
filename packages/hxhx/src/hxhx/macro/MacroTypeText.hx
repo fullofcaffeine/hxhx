@@ -63,6 +63,8 @@ class MacroTypeText {
 			final parameter = type.getTypeParameterIdentity();
 			return parameter == null ? type.getDisplay() : parameter.getName();
 		}
+		if (type.isConstExpr())
+			return type.getConstExprLiteral();
 		if (type.isUnknown() || type.isNullLiteral() || type.isOpenValue())
 			return monomorph(type);
 		throw new MacroTypeUnsupported("the type `" + type.getDisplay() + "` cannot be described to a macro in hxhx yet");

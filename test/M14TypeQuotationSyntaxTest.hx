@@ -73,8 +73,11 @@ class M14TypeQuotationSyntaxTest {
 			+ '/Main.hx", min : 0, max : 0 } }, { name : "qux", kind : FVar(TPath({ pack : [], name : "Int", params : [] }), null), pos : { file : "'
 			+ root
 			+ '/Main.hx", min : 0, max : 0 } }]) : haxe.macro.Expr.ComplexType)');
-		// The shared type grammar reads no expression type parameters.
-		expectFailure("expression type parameter", "Foo<1>", "macro syntax export: quoted type `Foo<1>` could not be read");
+		// Constant expression type parameters reify to `TPExpr(...)`, while malformed type arguments still fail.
+		expect("expression type parameter", printer.printExpr(MacroTypeQuotation.expression("Foo<1>", quotePos)),
+			'(TPath({ pack : [], name : "Foo", params : [TPExpr({ expr : EConst(CInt("1", null)), pos : { file : "' + root +
+			'/Main.hx", min : 0, max : 0 } })] }) : haxe.macro.Expr.ComplexType)');
+		expectFailure("malformed type parameter", "Foo<+>", "macro syntax export: quoted type `Foo<+>` could not be read");
 		Sys.println("TYPE_QUOTATION_UNSUPPORTED:PASS");
 
 		// The fixture is a valid upstream program with these results.

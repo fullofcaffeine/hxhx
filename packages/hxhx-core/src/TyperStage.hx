@@ -154,12 +154,48 @@ class TyperStage {
 		bare nominal path gives constructor operands. Written arguments, nominal
 		paths, and aliases without required parameters resolve as ordinary hints.
 	 */
-	static function constructorPathType(typePath:String, ctx:TyperContext, scope:TyFunctionEnv, ?position:HxPos):{
+	static function constructorPathType(typePath:String, ctx:TyperContext, scope:TyFunctionEnv, ?position:HxPos, ?callArguments:Array<HxExpr>,
+			?enewExpr:HxExpr):{
 		written:TyType,
 		contextual:TyType,
 		omittedAliasParameters:Array<TyTypeParameterId>
 	} {
+		if (enewExpr != null && scope != null) {
+			final cached = scope.getInference().genericBuildConstructor(enewExpr);
+			if (cached != null)
+				return {written: cached, contextual: cached, omittedAliasParameters: []};
+		}
 		final raw = StringTools.trim(typePath);
+		final parsedHint = TyType.fromHintText(raw);
+		if (ctx != null && ctx.getIndex() != null && parsedHint.isUnresolved()) {
+			final basePath = parsedHint.getUnresolvedPath();
+			final baseDecl = ctx.resolveTypeDeclaration(basePath, position);
+			if (baseDecl != null) {
+				switch baseDecl.getKind() {
+					case Nominal(identity) if (ctx.getIndex().isGenericBuild(identity) && ctx.getIndex().hasGenericBuildExpander()):
+						final hintParams = hintTypeParameters(ctx, scope);
+						final resolvedArgs = [
+							for (arg in parsedHint.getTypeArguments())
+								resolveTypeInContext(arg, ctx, hintParams, position)
+						];
+						final arity = baseDecl.getNominalArity();
+						if (arity != null && !arity.unbounded && resolvedArgs.length > arity.total)
+							throw new TyperError(ctx.getFilePath(), position == null ? HxPos.unknown() : position,
+								"Too many type parameters for " + baseDecl.getShortName());
+						if (arity != null && resolvedArgs.length > 0 && resolvedArgs.length < arity.required)
+							throw new TyperError(ctx.getFilePath(), position == null ? HxPos.unknown() : position,
+								"Not enough type parameters for " + baseDecl.getShortName());
+						final expanded = ctx.getIndex().expandGenericBuild(identity, resolvedArgs, callArguments, ctx, scope, position);
+						if (expanded == null || expanded.isUnknown())
+							throw new TyperError(ctx.getFilePath(), position == null ? HxPos.unknown() : position,
+								"@:genericBuild macro for " + baseDecl.getCanonicalName() + " returned null where a constructible type is required");
+						if (enewExpr != null && scope != null)
+							scope.getInference().recordGenericBuildConstructor(enewExpr, expanded);
+						return {written: expanded, contextual: expanded, omittedAliasParameters: []};
+					case _:
+				}
+			}
+		}
 		final declaration = ctx == null || raw.indexOf("<") >= 0 ? null : ctx.resolveTypeDeclaration(raw, position);
 		final required = declaration == null ? [] : switch declaration.getKind() {
 			case Nominal(_): [];
@@ -1283,14 +1319,16 @@ class TyperStage {
 		as `TyperError`. It runs before the request types its modules, so it binds the index's
 		on-demand inference of unannotated fields and method results, as `buildTypedClasses` does.
 	**/
-	public static function typeStandaloneExpression(expression:HxExpr, context:TyperContext, loader:Null<ModuleLoader>, position:HxPos):TyType {
+	public static function typeStandaloneExpression(expression:HxExpr, context:TyperContext, loader:Null<ModuleLoader>, position:HxPos,
+			?useScope:TyFunctionEnv):TyType {
 		configureLazyInference(context, loader);
 		final key = "<macro-typeof>";
-		final scope = new TyFunctionEnv(key, [], [], TyType.unknown(), TyType.unknown(), key, null, false, 0, true,
-			new TyControlScope(key, TypedBodyFingerprint.forExpression(expression), Initializer), null, []);
+		final scope = useScope != null ? useScope.copyForInference() : new TyFunctionEnv(key, [], [], TyType.unknown(), TyType.unknown(), key, null, false, 0,
+			true, new TyControlScope(key, TypedBodyFingerprint.forExpression(expression), Initializer), null, []);
 		scope.markSpeculative();
 		final result = inferExprType(expression, scope, context, position);
-		scope.sealInference();
+		if (!scope.getInference().isSealed())
+			scope.sealInference();
 		return result;
 	}
 
@@ -1514,9 +1552,9 @@ class TyperStage {
 							parameters) -> overloadCandidateScore(signature, TyBasicNullArgument.scoringTypes(signature, actual, context), actual.length,
 							parameters, context.getIndex()));
 			},
-			constructorArgumentContexts: function(path, sources, environment) {
-				return constructorArgumentContexts(path, constructorPathType(path, context, environment, null).contextual, sources, environment,
-					context).map(type -> type == null ? TyType.unknown() : type);
+			constructorArgumentContexts: function(expression, path, sources, environment) {
+				return constructorArgumentContexts(path, constructorPathType(path, context, environment, null, sources, expression).contextual, sources,
+					environment, context).map(type -> type == null ? TyType.unknown() : type);
 			}
 		};
 		final callResolver:TypedCallDeclarationResolver = function(callee, arguments, position, lexicalEnvironment, callExpression, resultContext) {
@@ -2028,7 +2066,9 @@ class TyperStage {
 				controls.exit(target);
 			case SVar(name, typeHint, init, pos):
 				final hinted = typeFromHintInContext(typeHint, ctx, scope, pos);
-				final hasWrittenType = StringTools.trim(typeHint == null ? "" : typeHint).length > 0;
+				// A `@:genericBuild` returning `null` resolves to `Unknown` (monomorph) so the
+				// local infers its concrete type from `init`, matching Haxe 4.3.7.
+				final hasWrittenType = StringTools.trim(typeHint == null ? "" : typeHint).length > 0 && !hinted.isUnknown();
 				var initializerType:Null<TyType> = null;
 				if (init != null) {
 					// The new declaration is not visible in its own initializer.
@@ -3655,7 +3695,7 @@ class TyperStage {
 						// A local holding a class's statics (`var s = Something`) calls its static methods.
 						final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope);
 						final staticOwner = alias != null ? alias : scope.resolveSymbol(typeOrValue) == null
-							&& isUpperStartName(typeOrValue) ? ctx.resolveType(typeOrValue) : null;
+							&& isUpperStartName(typeOrValue) ? TypedRuntimeTypeResolver.resolveTypeQualifier(typeOrValue, scope, ctx) : null;
 						if (staticOwner != null) return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos, null, null,
 							expectedEnumOfOwner(staticOwner, expectedResult));
 					case _:
@@ -3664,7 +3704,7 @@ class TyperStage {
 							final parts = dotted.split(".");
 							final last = parts.length == 0 ? "" : parts[parts.length - 1];
 							if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
-								final staticOwner = ctx.resolveType(dotted);
+								final staticOwner = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
 								if (staticOwner != null)
 									return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos, null, null,
 										expectedEnumOfOwner(staticOwner, expectedResult));
@@ -4276,7 +4316,7 @@ class TyperStage {
 				final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope);
 				final staticOwner = alias != null ? alias : dotted.length == 0
 					|| scope.resolveSymbol(dottedParts[0]) != null
-					|| !isUpperStartName(dottedLast) ? null : ctx.resolveType(dotted);
+					|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
 				if (staticOwner != null) {
 					final selected = staticOwner.fieldInfo(field);
 					selected != null
@@ -5183,7 +5223,7 @@ class TyperStage {
 					final parts = dotted.split(".");
 					final last = parts.length == 0 ? "" : parts[parts.length - 1];
 					if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
-						final c = ctx.resolveType(dotted);
+						final c = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
 						if (c != null) {
 							final field = c.fieldInfo(_field);
 							if (field != null && field.getIsStatic() && ctx.expectedEnumConstructorField(_field, expectedResult) == field)
@@ -5413,7 +5453,7 @@ class TyperStage {
 						final alias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
 						final staticOwner = alias != null ? alias : dotted.length == 0
 							|| scope.resolveSymbol(dottedParts[0]) != null
-							|| !isUpperStartName(dottedLast) ? null : ctx.resolveType(dotted);
+							|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
 						if (staticOwner != null) {
 							final staticField = staticOwner.fieldInfo(field);
 							if (staticField != null && staticField.getIsStatic()) {
@@ -5504,7 +5544,8 @@ class TyperStage {
 				for (declaration in declarations) {
 					final initializer = HxExprVarDecl.getInitializer(declaration);
 					final writtenType = StringTools.trim(HxExprVarDecl.getTypeHint(declaration));
-					final hinted = writtenType.length == 0 ? null : typeFromHintInContext(writtenType, ctx, scope, pos);
+					final rawHinted = writtenType.length == 0 ? null : typeFromHintInContext(writtenType, ctx, scope, pos);
+					final hinted = rawHinted != null && !rawHinted.isUnknown() ? rawHinted : null;
 					final initializerType = initializer == null ? TyType.unknown() : inferLocalInitializer(initializer, hinted, scope, ctx,
 						HxExprVarDecl.getPosition(declaration), writtenType);
 					final retainedTerm = initializer == null ? null : scope.getInference().sourceTerm(initializer, scope);
@@ -5570,9 +5611,10 @@ class TyperStage {
 							case SVar(name, typeHint, initializer, declarationPosition, _):
 								final initializerType = initializer == null ? TyType.unknown() : inferExprType(initializer, scope, ctx, declarationPosition);
 								final writtenType = StringTools.trim(typeHint == null ? "" : typeHint);
-								final localType = writtenType.length == 0 ? initializerType : typeFromHintInContext(writtenType, ctx, scope,
-									declarationPosition);
-								final staticsOwner = writtenType.length > 0
+								final rawLocalHint = writtenType.length == 0 ? null : typeFromHintInContext(writtenType, ctx, scope, declarationPosition);
+								final effectiveHint = rawLocalHint != null && !rawLocalHint.isUnknown() ? rawLocalHint : null;
+								final localType = effectiveHint == null ? initializerType : effectiveHint;
+								final staticsOwner = effectiveHint != null
 									|| initializer == null ? null : classStaticsOwner(initializer, scope, ctx);
 								final local = scope.declareLocal(name, localType, Variable);
 								if (staticsOwner != null)
@@ -5660,7 +5702,7 @@ class TyperStage {
 				// The parsed constructor path may be an applied type such as
 				// `Box<Int->Int>`. Resolve the structural hint so the exact
 				// nominal identity and its arguments reach local facts together.
-				final path = constructorPathType(_typePath, ctx, scope, pos);
+				final path = constructorPathType(_typePath, ctx, scope, pos, args, expr);
 				final written = path.written;
 				final owner = nominalInfoForType(ctx.getIndex(), written);
 				final arity = owner == null ? 0 : TyNominalApplication.parameterIds(owner).length;

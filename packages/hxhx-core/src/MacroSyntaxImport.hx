@@ -1290,8 +1290,11 @@ class MacroSyntaxImport {
 				switch parameter {
 					case TPType(type):
 						typeText(type);
-					case TPExpr(_):
-						throw failure("expression type parameters are not imported yet");
+					case TPExpr(expr):
+						final literal = HxConstTypeParam.fromMacroExpr(expr);
+						if (literal == null)
+							throw failure("non-constant expression type parameters are not imported yet");
+						literal;
 				}
 		].join(",") + ">";
 	}

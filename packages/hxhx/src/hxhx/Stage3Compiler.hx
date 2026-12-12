@@ -523,7 +523,8 @@ class Stage3Compiler {
 			.concat(backend.ocaml.Stage3OcamlMacroPluginEntry.ownerTypePathsFor(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE),
 				definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.INIT_DECLARATIONS_DEFINE),
 				backend.ocaml.Stage3OcamlMacroPluginEntry.hookRunnerEnabled(definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.HOOK_RUNNER_DEFINE)),
-				definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.BUILD_DECLARATIONS_DEFINE)));
+				definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.BUILD_DECLARATIONS_DEFINE),
+				definesMap.get(backend.ocaml.Stage3OcamlMacroPluginEntry.GENERIC_BUILD_DECLARATIONS_DEFINE)));
 		if (!requestContext.checkpoint("resolution"))
 			return CompilationRequestContext.CANCELLED_EXIT_CODE;
 		// Drain modules defined by `--macro` initialization (`Context.defineModule` / `defineType`)
@@ -607,6 +608,16 @@ class Stage3Compiler {
 			pluginInputs: projectMacroInputs,
 			ensureSession: buildMacroPreparer.ensureRuntimeSession
 		});
+		final genericBuildRunner = new Stage3GenericBuildRunner({
+			runtimeMode: macroRuntimeMode,
+			typeOnly: typeOnly,
+			isServerRequest: requestContext.isServerRequest,
+			isMacroCompilation: g.macroClassPaths.length > 0,
+			macroContext: macroContext,
+			requestContext: requestContext,
+			pluginInputs: projectMacroInputs,
+			ensureSession: buildMacroPreparer.ensureRuntimeSession
+		});
 		#end
 		function openModuleLoader(index:TyperIndex):ModuleLoader {
 			final loader = new ModuleLoader(classPaths, definesMap, index, function(typePath:String):Bool {
@@ -614,6 +625,9 @@ class Stage3Compiler {
 			},
 				!noEmit, requestContext.sourceProvider, buildMacroPreparer.prepare, macroContext,
 				#if hxhx_stage0_no_expr_macros null #else classBuildRunner.beforePublish #end);
+			#if !hxhx_stage0_no_expr_macros
+			genericBuildRunner.bindToIndex(index, loader);
+			#end
 			if (parsedMacros.length > 0 || libMacros.length > 0)
 				loader.noteInitializationMacros();
 			return loader;
@@ -651,14 +665,17 @@ class Stage3Compiler {
 		// or builds (Stage3ProjectMacroPlugins); requests that cannot load one say why.
 		var preparedAfterRecording:Array<String> = [];
 		var builtAfterRecording:Null<Stage3ClassBuildRunner.Stage3ClassBuildRunnerSnapshot> = null;
+		var genericBuiltAfterRecording:Null<Stage3GenericBuildRunner.Stage3GenericBuildRunnerSnapshot> = null;
 		final macroRerunCheckpoint:Stage3ProjectMacroPlugins.Stage3ProjectMacroRerunCheckpoint = {
 			capture: function():Void {
 				preparedAfterRecording = buildMacroPreparer.snapshotPreparedModules();
 				builtAfterRecording = classBuildRunner.snapshotPreparedModules();
+				genericBuiltAfterRecording = genericBuildRunner.snapshotState();
 			},
 			restore: function():Void {
 				buildMacroPreparer.restorePreparedModules(preparedAfterRecording);
 				classBuildRunner.restorePreparedModules(builtAfterRecording);
+				genericBuildRunner.restoreState(genericBuiltAfterRecording);
 			}
 		};
 		final macroPass = try {
@@ -737,8 +754,14 @@ class Stage3Compiler {
 			final unsupportedTraceCounters = Stage3DiagnosticsSupport.newUnsupportedTraceCounters();
 			final rootFilePath = ResolvedModule.getFilePath(ResolverStage.requestedRoot(resolved, roots));
 			var rootTyped:Null<TypedModule> = null;
-			// Worklist so the typer can lazily load modules on demand.
+			// Worklist so the typer can lazily load modules on demand without typing duplicates.
 			final toType = resolvedForTyping.copy();
+			final typeOnlyResolvedPaths = new haxe.ds.StringMap<Bool>();
+			for (existing in resolvedForTyping)
+				typeOnlyResolvedPaths.set(ResolvedModule.getModulePath(existing), true);
+			final typeOnlyQueuedPaths = new haxe.ds.StringMap<Bool>();
+			for (existing in toType)
+				typeOnlyQueuedPaths.set(ResolvedModule.getModulePath(existing), true);
 			var cursor = 0;
 			while (cursor < toType.length) {
 				if (!requestContext.checkpoint("typing"))
@@ -782,10 +805,17 @@ class Stage3Compiler {
 					closeMacroSession();
 					return error("type failed: " + ResolvedModule.getFilePath(m) + ": " + formatDynamicException(e));
 				}
-				// Incorporate any newly loaded modules into the worklist.
+				// Incorporate any newly loaded modules into the worklist, deduplicating by module path.
 				for (nm in moduleLoader.drainNewModules()) {
-					resolvedForTyping.push(nm);
-					toType.push(nm);
+					final nmPath = ResolvedModule.getModulePath(nm);
+					if (!typeOnlyResolvedPaths.exists(nmPath)) {
+						typeOnlyResolvedPaths.set(nmPath, true);
+						resolvedForTyping.push(nm);
+					}
+					if (!typeOnlyQueuedPaths.exists(nmPath)) {
+						typeOnlyQueuedPaths.set(nmPath, true);
+						toType.push(nm);
+					}
 				}
 			}
 			final sealedTypedModules = try {
@@ -898,6 +928,12 @@ class Stage3Compiler {
 		// Worklist so the typer can lazily load modules on demand. Newly loaded modules are typed and
 		// included in the emitted program so `dune build` does not fail on missing modules.
 		final toType = initialModulesToType.copy();
+		final resolvedPaths = new haxe.ds.StringMap<Bool>();
+		for (existing in resolvedForTyping)
+			resolvedPaths.set(ResolvedModule.getModulePath(existing), true);
+		final queuedPaths = new haxe.ds.StringMap<Bool>();
+		for (existing in toType)
+			queuedPaths.set(ResolvedModule.getModulePath(existing), true);
 		var cursor = 0;
 		while (cursor < toType.length) {
 			if (!requestContext.checkpoint("typing"))
@@ -956,8 +992,15 @@ class Stage3Compiler {
 					return error("expression macro expansion failed: " + formatDynamicException(e));
 				}
 				for (nm in expanded) {
-					resolvedForTyping.push(nm);
-					toType.push(nm);
+					final nmPath = ResolvedModule.getModulePath(nm);
+					if (!resolvedPaths.exists(nmPath)) {
+						resolvedPaths.set(nmPath, true);
+						resolvedForTyping.push(nm);
+					}
+					if (!queuedPaths.exists(nmPath)) {
+						queuedPaths.set(nmPath, true);
+						toType.push(nm);
+					}
 				}
 			}
 		}

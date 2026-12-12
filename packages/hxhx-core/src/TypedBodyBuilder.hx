@@ -1145,25 +1145,26 @@ class TypedBodyBuilder {
 					final declarationPosition = exactPosition(HxExprVarDecl.getPosition(declaration));
 					final initializer = HxExprVarDecl.getInitializer(declaration);
 					final writtenType = StringTools.trim(HxExprVarDecl.getTypeHint(declaration));
-					final expected = writtenType.length == 0 ? null : typeResolver != null
+					final rawExpected = writtenType.length == 0 ? null : typeResolver != null
 						&& environment != null ? typeResolver.declaredType(writtenType, environment) : TyType.fromHintText(writtenType);
+					final expected = rawExpected != null && !rawExpected.isUnknown() ? rawExpected : null;
 					// Replay the same initializer context used during inference. Empty
 					// collections need their written type in both phases.
 					final unchecked = expected != null && environment != null && environment.isUntypedContext();
 					var typedInitializer = initializer == null ? null : buildExpr(initializer, null, HxExprVarDecl.getPosition(declaration), environment,
 						typeResolver, callResolver, memberResolver, unchecked ? null : expected);
 					final declarationType = expected != null ? expected : (typedInitializer == null ? TyType.unknown() : typedInitializer.getType());
-					if (writtenType.length > 0
+					if (expected != null
 						&& environment != null
 						&& environment.isUntypedContext()
 						&& typedInitializer != null
 						&& typedInitializer.getType().getSemanticKey() != declarationType.getSemanticKey())
 						typedInitializer = TypedExpr.untypedValue(typedInitializer, declarationType, declarationPosition);
+					final effectiveHint = rawExpected != null && rawExpected.isUnknown() ? "" : HxExprVarDecl.getTypeHint(declaration);
 					final binding = environment == null ? null : environment.declareLocal(HxExprVarDecl.getName(declaration), declarationType, Variable)
 						.toBinding();
-					typedDeclarations.push(TypedExpr.variableDeclaration(HxExprVarDecl.getName(declaration), HxExprVarDecl.getTypeHint(declaration),
-						typedInitializer, HxExprVarDecl.getIsFinal(declaration), HxExprVarDecl.getIsStatic(declaration), declarationType, declarationPosition,
-						binding));
+					typedDeclarations.push(TypedExpr.variableDeclaration(HxExprVarDecl.getName(declaration), effectiveHint, typedInitializer,
+						HxExprVarDecl.getIsFinal(declaration), HxExprVarDecl.getIsStatic(declaration), declarationType, declarationPosition, binding));
 				}
 				TypedExpr.variableDeclarations(typedDeclarations, nodeType, position);
 			case EVariableDeclaration(_, _, _, _, _, _):
@@ -1278,7 +1279,7 @@ class TypedBodyBuilder {
 						extractorTypeLookup));
 			case ENew(typePath, arguments):
 				final contexts = typeResolver == null
-					|| environment == null ? null : typeResolver.constructorArgumentContexts(typePath, arguments, environment);
+					|| environment == null ? null : typeResolver.constructorArgumentContexts(expression, typePath, arguments, environment);
 				final typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, contexts);
 				// A spread contributes its checked container type, as it does for calls.
 				final constructor = typeResolver == null ? null : typeResolver.constructorApplication(nodeType,
@@ -1504,10 +1505,11 @@ class TypedBodyBuilder {
 					environment.exitLexicalScope();
 				TypedStmt.block(typedStatements, storedPosition);
 			case SVar(name, typeHint, initializer, _, metadata):
-				final expected = typeResolver == null
+				final rawExpected = typeResolver == null
 					|| environment == null
 					|| typeHint == null
 					|| StringTools.trim(typeHint).length == 0 ? null : typeResolver.declaredType(typeHint, environment);
+				final expected = rawExpected != null && !rawExpected.isUnknown() ? rawExpected : null;
 				final unchecked = expected != null && environment != null && environment.isUntypedContext();
 				var typedInitializer = initializer == null ? null : buildExpr(initializer, storedPosition, diagnosticPosition, environment, typeResolver,
 					callResolver, memberResolver, unchecked ? null : expected);
@@ -1519,9 +1521,16 @@ class TypedBodyBuilder {
 						typedInitializer = typeResolver.convertValue(typedInitializer, expected);
 				}
 				final writtenType = StringTools.trim(typeHint == null ? "" : typeHint);
-				final localType = writtenType.length > 0 ? TyType.fromHintText(writtenType) : (typedInitializer == null ? TyType.unknown() : typedInitializer.getType());
+				final localType = if (expected != null) {
+					expected;
+				} else if (rawExpected != null && rawExpected.isUnknown()) {
+					typedInitializer == null ? TyType.unknown() : typedInitializer.getType();
+				} else {
+					writtenType.length > 0 ? TyType.fromHintText(writtenType) : (typedInitializer == null ? TyType.unknown() : typedInitializer.getType());
+				};
+				final effectiveHint = rawExpected != null && rawExpected.isUnknown() ? "" : typeHint;
 				final binding = environment == null ? null : environment.declareLocal(name, localType, Variable).toBinding();
-				TypedStmt.variable(name, typeHint, typedInitializer, storedPosition, metadata == null ? [] : metadata, binding);
+				TypedStmt.variable(name, effectiveHint, typedInitializer, storedPosition, metadata == null ? [] : metadata, binding);
 			case SIf(condition, whenTrue, whenFalse, _):
 				final typedCondition = buildExpr(condition, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				if (environment != null)
