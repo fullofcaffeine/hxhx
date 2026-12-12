@@ -142,36 +142,36 @@ let forFunction = fun projection -> let found = ref false in let _g = ref 0 in l
         | HxExpr.EString (_, _, _) -> 6
         | HxExpr.EInt (_, _) -> 7
         | HxExpr.EFloat (_, _) -> 8
-        | HxExpr.EEnumValue _ -> 9
+        | HxExpr.EEnumValue (_, _) -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
         | HxExpr.EIdent (_, _) -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
+        | HxExpr.EField (_, _, _) -> 13
+        | HxExpr.ENullSafeField (_, _, _) -> 14
         | HxExpr.ECall (_, _, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
+        | HxExpr.EMacroExpr (_, _, _) -> 16
+        | HxExpr.EMacroType (_, _) -> 17
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
+        | HxExpr.ESwitch (_, _, _, _, _) -> 21
+        | HxExpr.ENew (_, _, _) -> 22
+        | HxExpr.EUnop (_, _, _, _) -> 23
+        | HxExpr.EBinop (_, _, _, _) -> 24
+        | HxExpr.ETernary (_, _, _, _) -> 25
         | HxExpr.ESourceIf (_, _, _, _) -> 26
         | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
+        | HxExpr.EAnon (_, _, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
         | HxExpr.EArrayDecl (_, _) -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
+        | HxExpr.EArrayAccess (_, _, _) -> 31
+        | HxExpr.ERange (_, _, _) -> 32
+        | HxExpr.ECast (_, _, _) -> 33
+        | HxExpr.ECheckType (_, _, _) -> 34
+        | HxExpr.EUntyped (_, _) -> 35
         | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
+        | HxExpr.EReturn (_, _) -> 37
+        | HxExpr.EVars (_, _) -> 38
         | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
@@ -180,7 +180,7 @@ let forFunction = fun projection -> let found = ref false in let _g = ref 0 in l
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 18 then (
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 18 then (
         ignore (match value with
           | HxExpr.ELambda (__enum_param_56, _, _) -> __enum_param_56
           | _ -> failwith "Unexpected enum parameter");
@@ -231,36 +231,36 @@ let forInitializer = fun projection -> let found = ref false in (
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -269,7 +269,7 @@ let forInitializer = fun projection -> let found = ref false in (
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47) = 18 then (
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 18 then (
       ignore (match value with
         | HxExpr.ELambda (__enum_param_64, _, _) -> __enum_param_64
         | _ -> failwith "Unexpected enum parameter");

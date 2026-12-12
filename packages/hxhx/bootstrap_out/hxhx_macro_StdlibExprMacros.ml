@@ -103,7 +103,8 @@ let expandCompilerGetDefine = fun request -> let arguments = Obj.magic (Hxhx_mac
     let bound = Obj.magic (Hxhx_macro_ProjectMacroArguments.bind ("haxe.macro.Compiler.getDefine" : string) (Obj.magic source) (Obj.magic arguments) (filePath : string)) in let tempString = ref (HxString.hx_null_string : string) in (
       ignore (let _g = Obj.magic (let __array_read_receiver_23 = bound in let __array_read_index_24 = 0 in Obj.obj (HxEnum.unbox_or_obj "hxhx.macro.ProjectMacroArgument" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24)))) in if (match _g with
         | Hxhx_macro_ProjectMacroArguments.Syntax _ -> 0
-        | Hxhx_macro_ProjectMacroArguments.Constant _ -> 1) = 1 then let _g1 = Obj.magic (match _g with
+        | Hxhx_macro_ProjectMacroArguments.SyntaxArray _ -> 1
+        | Hxhx_macro_ProjectMacroArguments.Constant _ -> 2) = 2 then let _g1 = Obj.magic (match _g with
         | Hxhx_macro_ProjectMacroArguments.Constant __enum_param_25 -> __enum_param_25
         | _ -> failwith "Unexpected enum parameter") in if (match _g1 with
         | Haxe_macro_Expr.EConst _ -> 0

@@ -10,7 +10,7 @@ let bindingKeyword = fun projectedName value catalog -> (try (
     ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_1 = Obj.magic value in (
       tempMaybeHxExpr := __assign_1;
       __assign_1
-    ) else match let __enum_idx_13 = value in if __enum_idx_13 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_13 with
+    ) else match let __enum_idx_17 = value in if __enum_idx_17 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_17 with
       | HxExpr.EParenthesized (_, _) -> 0
       | HxExpr.ESourceTry (_, _, _) -> 1
       | HxExpr.ESourceFor (_, _, _, _) -> 2
@@ -20,36 +20,36 @@ let bindingKeyword = fun projectedName value catalog -> (try (
       | HxExpr.EString (_, _, _) -> 6
       | HxExpr.EInt (_, _) -> 7
       | HxExpr.EFloat (_, _) -> 8
-      | HxExpr.EEnumValue _ -> 9
+      | HxExpr.EEnumValue (_, _) -> 9
       | HxExpr.EThis -> 10
       | HxExpr.ESuper -> 11
       | HxExpr.EIdent (_, _) -> 12
-      | HxExpr.EField (_, _) -> 13
-      | HxExpr.ENullSafeField (_, _) -> 14
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
       | HxExpr.ECall (_, _, _) -> 15
-      | HxExpr.EMacroExpr (_, _) -> 16
-      | HxExpr.EMacroType _ -> 17
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
       | HxExpr.ELambda (_, _, _) -> 18
       | HxExpr.ETryCatchRaw _ -> 19
       | HxExpr.ESwitchRaw _ -> 20
-      | HxExpr.ESwitch (_, _, _, _) -> 21
-      | HxExpr.ENew (_, _) -> 22
-      | HxExpr.EUnop (_, _, _) -> 23
-      | HxExpr.EBinop (_, _, _) -> 24
-      | HxExpr.ETernary (_, _, _) -> 25
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
       | HxExpr.ESourceIf (_, _, _, _) -> 26
       | HxExpr.EThrow (_, _) -> 27
-      | HxExpr.EAnon (_, _) -> 28
+      | HxExpr.EAnon (_, _, _) -> 28
       | HxExpr.EArrayComprehension (_, _, _, _) -> 29
       | HxExpr.EArrayDecl (_, _) -> 30
-      | HxExpr.EArrayAccess (_, _) -> 31
-      | HxExpr.ERange (_, _) -> 32
-      | HxExpr.ECast (_, _) -> 33
-      | HxExpr.ECheckType (_, _) -> 34
-      | HxExpr.EUntyped _ -> 35
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
       | HxExpr.EUnsupported _ -> 36
-      | HxExpr.EReturn _ -> 37
-      | HxExpr.EVars _ -> 38
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
       | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
@@ -58,27 +58,33 @@ let bindingKeyword = fun projectedName value catalog -> (try (
       | HxExpr.ESourceGroup (_, _) -> 44
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
-      | HxExpr.ERegexLiteral (_, _) -> 47 with
+      | HxExpr.ERegexLiteral (_, _, _) -> 47 with
       | 33 -> let _g = Obj.magic (let __enum_param_4 = value in if __enum_param_4 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_4 with
-        | HxExpr.ECast (__enum_param_3, _) -> __enum_param_3
+        | HxExpr.ECast (__enum_param_3, _, _) -> __enum_param_3
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (let __enum_param_6 = value in if __enum_param_6 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_6 with
-          | HxExpr.ECast (_, __enum_param_5) -> __enum_param_5
+          | HxExpr.ECast (_, __enum_param_5, _) -> __enum_param_5
           | _ -> failwith "Unexpected enum parameter");
-        let inner = Obj.magic _g in let __assign_7 = Obj.magic (Obj.repr inner) in (
-          tempMaybeHxExpr := __assign_7;
-          __assign_7
+        ignore (let __enum_param_8 = value in if __enum_param_8 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_8 with
+          | HxExpr.ECast (_, _, __enum_param_7) -> __enum_param_7
+          | _ -> failwith "Unexpected enum parameter");
+        let inner = Obj.magic _g in let __assign_9 = Obj.magic (Obj.repr inner) in (
+          tempMaybeHxExpr := __assign_9;
+          __assign_9
         )
       )
-      | 34 -> let _g = Obj.magic (let __enum_param_9 = value in if __enum_param_9 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_9 with
-        | HxExpr.ECheckType (__enum_param_8, _) -> __enum_param_8
+      | 34 -> let _g = Obj.magic (let __enum_param_11 = value in if __enum_param_11 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_11 with
+        | HxExpr.ECheckType (__enum_param_10, _, _) -> __enum_param_10
         | _ -> failwith "Unexpected enum parameter") in (
-        ignore (let __enum_param_11 = value in if __enum_param_11 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_11 with
-          | HxExpr.ECheckType (_, __enum_param_10) -> __enum_param_10
+        ignore (let __enum_param_13 = value in if __enum_param_13 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_13 with
+          | HxExpr.ECheckType (_, __enum_param_12, _) -> __enum_param_12
           | _ -> failwith "Unexpected enum parameter");
-        let inner = Obj.magic _g in let __assign_12 = Obj.magic (Obj.repr inner) in (
-          tempMaybeHxExpr := __assign_12;
-          __assign_12
+        ignore (let __enum_param_15 = value in if __enum_param_15 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_15 with
+          | HxExpr.ECheckType (_, _, __enum_param_14) -> __enum_param_14
+          | _ -> failwith "Unexpected enum parameter");
+        let inner = Obj.magic _g in let __assign_16 = Obj.magic (Obj.repr inner) in (
+          tempMaybeHxExpr := __assign_16;
+          __assign_16
         )
       )
       | _ -> let __assign_2 = Obj.magic value in (
@@ -86,10 +92,10 @@ let bindingKeyword = fun projectedName value catalog -> (try (
         __assign_2
       ));
     let lambda = Obj.magic (!tempMaybeHxExpr) in let tempBool = ref (false : bool) in (
-      ignore (if lambda == Obj.magic (HxRuntime.hx_null) then let __assign_14 = false in (
-        tempBool := __assign_14;
-        __assign_14
-      ) else if (let __enum_idx_15 = lambda in if __enum_idx_15 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_15 with
+      ignore (if lambda == Obj.magic (HxRuntime.hx_null) then let __assign_18 = false in (
+        tempBool := __assign_18;
+        __assign_18
+      ) else if (let __enum_idx_19 = lambda in if __enum_idx_19 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_19 with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
         | HxExpr.ESourceFor (_, _, _, _) -> 2
@@ -99,36 +105,36 @@ let bindingKeyword = fun projectedName value catalog -> (try (
         | HxExpr.EString (_, _, _) -> 6
         | HxExpr.EInt (_, _) -> 7
         | HxExpr.EFloat (_, _) -> 8
-        | HxExpr.EEnumValue _ -> 9
+        | HxExpr.EEnumValue (_, _) -> 9
         | HxExpr.EThis -> 10
         | HxExpr.ESuper -> 11
         | HxExpr.EIdent (_, _) -> 12
-        | HxExpr.EField (_, _) -> 13
-        | HxExpr.ENullSafeField (_, _) -> 14
+        | HxExpr.EField (_, _, _) -> 13
+        | HxExpr.ENullSafeField (_, _, _) -> 14
         | HxExpr.ECall (_, _, _) -> 15
-        | HxExpr.EMacroExpr (_, _) -> 16
-        | HxExpr.EMacroType _ -> 17
+        | HxExpr.EMacroExpr (_, _, _) -> 16
+        | HxExpr.EMacroType (_, _) -> 17
         | HxExpr.ELambda (_, _, _) -> 18
         | HxExpr.ETryCatchRaw _ -> 19
         | HxExpr.ESwitchRaw _ -> 20
-        | HxExpr.ESwitch (_, _, _, _) -> 21
-        | HxExpr.ENew (_, _) -> 22
-        | HxExpr.EUnop (_, _, _) -> 23
-        | HxExpr.EBinop (_, _, _) -> 24
-        | HxExpr.ETernary (_, _, _) -> 25
+        | HxExpr.ESwitch (_, _, _, _, _) -> 21
+        | HxExpr.ENew (_, _, _) -> 22
+        | HxExpr.EUnop (_, _, _, _) -> 23
+        | HxExpr.EBinop (_, _, _, _) -> 24
+        | HxExpr.ETernary (_, _, _, _) -> 25
         | HxExpr.ESourceIf (_, _, _, _) -> 26
         | HxExpr.EThrow (_, _) -> 27
-        | HxExpr.EAnon (_, _) -> 28
+        | HxExpr.EAnon (_, _, _) -> 28
         | HxExpr.EArrayComprehension (_, _, _, _) -> 29
         | HxExpr.EArrayDecl (_, _) -> 30
-        | HxExpr.EArrayAccess (_, _) -> 31
-        | HxExpr.ERange (_, _) -> 32
-        | HxExpr.ECast (_, _) -> 33
-        | HxExpr.ECheckType (_, _) -> 34
-        | HxExpr.EUntyped _ -> 35
+        | HxExpr.EArrayAccess (_, _, _) -> 31
+        | HxExpr.ERange (_, _, _) -> 32
+        | HxExpr.ECast (_, _, _) -> 33
+        | HxExpr.ECheckType (_, _, _) -> 34
+        | HxExpr.EUntyped (_, _) -> 35
         | HxExpr.EUnsupported _ -> 36
-        | HxExpr.EReturn _ -> 37
-        | HxExpr.EVars _ -> 38
+        | HxExpr.EReturn (_, _) -> 37
+        | HxExpr.EVars (_, _) -> 38
         | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
@@ -137,28 +143,28 @@ let bindingKeyword = fun projectedName value catalog -> (try (
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _) -> 47) = 18 then (
-        ignore (let __enum_param_17 = lambda in if __enum_param_17 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_17 with
-          | HxExpr.ELambda (__enum_param_16, _, _) -> __enum_param_16
-          | _ -> failwith "Unexpected enum parameter");
-        ignore (let __enum_param_19 = lambda in if __enum_param_19 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_19 with
-          | HxExpr.ELambda (_, __enum_param_18, _) -> __enum_param_18
-          | _ -> failwith "Unexpected enum parameter");
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 18 then (
         ignore (let __enum_param_21 = lambda in if __enum_param_21 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_21 with
-          | HxExpr.ELambda (_, _, __enum_param_20) -> __enum_param_20
+          | HxExpr.ELambda (__enum_param_20, _, _) -> __enum_param_20
           | _ -> failwith "Unexpected enum parameter");
-        let __assign_22 = true in (
-          tempBool := __assign_22;
-          __assign_22
+        ignore (let __enum_param_23 = lambda in if __enum_param_23 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_23 with
+          | HxExpr.ELambda (_, __enum_param_22, _) -> __enum_param_22
+          | _ -> failwith "Unexpected enum parameter");
+        ignore (let __enum_param_25 = lambda in if __enum_param_25 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_25 with
+          | HxExpr.ELambda (_, _, __enum_param_24) -> __enum_param_24
+          | _ -> failwith "Unexpected enum parameter");
+        let __assign_26 = true in (
+          tempBool := __assign_26;
+          __assign_26
         )
-      ) else let __assign_23 = false in (
-        tempBool := __assign_23;
-        __assign_23
+      ) else let __assign_27 = false in (
+        tempBool := __assign_27;
+        __assign_27
       ));
       ignore (if not (!tempBool) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "let ")) else ());
       ignore (if catalog == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml local function binding requires its typed local catalog") ["Dynamic"] else ());
       let entry = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic catalog) (projectedName : string)) in (
-        ignore (if entry == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_24 = TyLocalBinding.getKind (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic entry) ())) () in let __enum_eq_right_25 = TyLocalDeclarationKind.NamedFunction in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_24) != HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_25)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "let ")) else ());
+        ignore (if entry == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_28 = TyLocalBinding.getKind (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic entry) ())) () in let __enum_eq_right_29 = TyLocalDeclarationKind.NamedFunction in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_28) != HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_29)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "let ")) else ());
         let selfRead = ref false in (
           ignore (TypedBackendSourceWalk.expression lambda (fun expression -> ignore (if (match expression with
             | HxExpr.EParenthesized (_, _) -> 0
@@ -170,36 +176,36 @@ let bindingKeyword = fun projectedName value catalog -> (try (
             | HxExpr.EString (_, _, _) -> 6
             | HxExpr.EInt (_, _) -> 7
             | HxExpr.EFloat (_, _) -> 8
-            | HxExpr.EEnumValue _ -> 9
+            | HxExpr.EEnumValue (_, _) -> 9
             | HxExpr.EThis -> 10
             | HxExpr.ESuper -> 11
             | HxExpr.EIdent (_, _) -> 12
-            | HxExpr.EField (_, _) -> 13
-            | HxExpr.ENullSafeField (_, _) -> 14
+            | HxExpr.EField (_, _, _) -> 13
+            | HxExpr.ENullSafeField (_, _, _) -> 14
             | HxExpr.ECall (_, _, _) -> 15
-            | HxExpr.EMacroExpr (_, _) -> 16
-            | HxExpr.EMacroType _ -> 17
+            | HxExpr.EMacroExpr (_, _, _) -> 16
+            | HxExpr.EMacroType (_, _) -> 17
             | HxExpr.ELambda (_, _, _) -> 18
             | HxExpr.ETryCatchRaw _ -> 19
             | HxExpr.ESwitchRaw _ -> 20
-            | HxExpr.ESwitch (_, _, _, _) -> 21
-            | HxExpr.ENew (_, _) -> 22
-            | HxExpr.EUnop (_, _, _) -> 23
-            | HxExpr.EBinop (_, _, _) -> 24
-            | HxExpr.ETernary (_, _, _) -> 25
+            | HxExpr.ESwitch (_, _, _, _, _) -> 21
+            | HxExpr.ENew (_, _, _) -> 22
+            | HxExpr.EUnop (_, _, _, _) -> 23
+            | HxExpr.EBinop (_, _, _, _) -> 24
+            | HxExpr.ETernary (_, _, _, _) -> 25
             | HxExpr.ESourceIf (_, _, _, _) -> 26
             | HxExpr.EThrow (_, _) -> 27
-            | HxExpr.EAnon (_, _) -> 28
+            | HxExpr.EAnon (_, _, _) -> 28
             | HxExpr.EArrayComprehension (_, _, _, _) -> 29
             | HxExpr.EArrayDecl (_, _) -> 30
-            | HxExpr.EArrayAccess (_, _) -> 31
-            | HxExpr.ERange (_, _) -> 32
-            | HxExpr.ECast (_, _) -> 33
-            | HxExpr.ECheckType (_, _) -> 34
-            | HxExpr.EUntyped _ -> 35
+            | HxExpr.EArrayAccess (_, _, _) -> 31
+            | HxExpr.ERange (_, _, _) -> 32
+            | HxExpr.ECast (_, _, _) -> 33
+            | HxExpr.ECheckType (_, _, _) -> 34
+            | HxExpr.EUntyped (_, _) -> 35
             | HxExpr.EUnsupported _ -> 36
-            | HxExpr.EReturn _ -> 37
-            | HxExpr.EVars _ -> 38
+            | HxExpr.EReturn (_, _) -> 37
+            | HxExpr.EVars (_, _) -> 38
             | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
@@ -208,24 +214,24 @@ let bindingKeyword = fun projectedName value catalog -> (try (
             | HxExpr.ESourceGroup (_, _) -> 44
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _) -> 47) = 12 then ignore (let _g = (match expression with
-            | HxExpr.EIdent (__enum_param_26, _) -> __enum_param_26
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then ignore (let _g = (match expression with
+            | HxExpr.EIdent (__enum_param_30, _) -> __enum_param_30
             | _ -> failwith "Unexpected enum parameter" : string) in (
             ignore (match expression with
-              | HxExpr.EIdent (_, __enum_param_27) -> __enum_param_27
+              | HxExpr.EIdent (_, __enum_param_31) -> __enum_param_31
               | _ -> failwith "Unexpected enum parameter");
-            let name = (_g : string) in if let __string_eq_left_28 = name in let __string_eq_right_29 = projectedName in HxString.equals __string_eq_left_28 __string_eq_right_29 then ignore (let __assign_30 = true in (
-              selfRead := __assign_30;
-              __assign_30
+            let name = (_g : string) in if let __string_eq_left_32 = name in let __string_eq_right_33 = projectedName in HxString.equals __string_eq_left_32 __string_eq_right_33 then ignore (let __assign_34 = true in (
+              selfRead := __assign_34;
+              __assign_34
             )) else ignore ()
           )) else ignore ())));
           let tempResult = ref (HxString.hx_null_string : string) in (
-            ignore (if !selfRead then let __assign_31 = "let rec " in (
-              tempResult := __assign_31;
-              __assign_31
-            ) else let __assign_32 = "let " in (
-              tempResult := __assign_32;
-              __assign_32
+            ignore (if !selfRead then let __assign_35 = "let rec " in (
+              tempResult := __assign_35;
+              __assign_35
+            ) else let __assign_36 = "let " in (
+              tempResult := __assign_36;
+              __assign_36
             ));
             !tempResult
           )
@@ -234,4 +240,4 @@ let bindingKeyword = fun projectedName value catalog -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_33 -> (Obj.obj __ret_33 : string) : string)
+  | HxRuntime.Hx_return __ret_37 -> (Obj.obj __ret_37 : string) : string)

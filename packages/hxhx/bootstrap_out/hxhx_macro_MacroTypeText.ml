@@ -71,6 +71,7 @@ let rec show = fun self (hx_type : TyType.t) -> (try (
         ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
       ) else ());
+      ignore (if TyType.isConstExpr (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyType.getConstExprLiteral (Obj.magic hx_type) ()))) else ());
       ignore (if TyType.isUnknown (Obj.magic hx_type) () || TyType.isNullLiteral (Obj.magic hx_type) () || TyType.isOpenValue (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (monomorph (Obj.magic self) (Obj.magic hx_type)))) else ());
       HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_macro_MacroTypeUnsupported.create (let __string_part_33 = "the type `" in let __string_part_34 = HxString.toStdString (TyType.getDisplay (Obj.magic hx_type) ()) in let __string_part_35 = "` cannot be described to a macro in hxhx yet" in (__string_part_33 ^ __string_part_34) ^ __string_part_35 : string))) ["Dynamic"]
     )

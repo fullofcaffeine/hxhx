@@ -2041,3 +2041,23 @@ let decodeHookCall = fun payload -> let reader = macrosyntaxwirereader_create ("
     __anonymous_value_28
   )
 )
+
+let encodeBuildResult = fun fields -> let writer = Obj.magic (macrosyntaxwirewriter_create ("hxhx-macro-syntax.v1" : string) ("B" : string)) in (
+  ignore (macrosyntaxwirewriter_optionalFields (Obj.magic writer) (Obj.magic fields));
+  macrosyntaxwirewriter_toString (Obj.magic writer) ()
+)
+
+let decodeBuildResult = fun payload -> let reader = macrosyntaxwirereader_create ("hxhx-macro-syntax.v1" : string) (payload : string) ("B" : string) in let fields = Obj.magic (macrosyntaxwirereader_optionalFields (Obj.magic reader) ()) in (
+  ignore (let __call_receiver_31 = reader in macrosyntaxwirereader_finish __call_receiver_31 ());
+  fields
+)
+
+let encodeGenericBuildResult = fun hx_type -> let writer = Obj.magic (macrosyntaxwirewriter_create ("hxhx-macro-syntax.v1" : string) ("G" : string)) in (
+  ignore (macrosyntaxwirewriter_optionalComplexType (Obj.magic writer) hx_type);
+  macrosyntaxwirewriter_toString (Obj.magic writer) ()
+)
+
+let decodeGenericBuildResult = fun payload -> let reader = macrosyntaxwirereader_create ("hxhx-macro-syntax.v1" : string) (payload : string) ("G" : string) in let result = macrosyntaxwirereader_optionalComplexType (Obj.magic reader) () in (
+  ignore (let __call_receiver_32 = reader in macrosyntaxwirereader_finish __call_receiver_32 ());
+  result
+)

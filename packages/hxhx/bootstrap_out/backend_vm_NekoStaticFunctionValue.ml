@@ -20,9 +20,10 @@ let fromExpression = fun context expression -> (try (
         if !tempShortCircuit then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
       )
     ))
-    | HxExpr.EField (_p0, _p1) -> ignore ((
+    | HxExpr.EField (_p0, _p1, _p2) -> ignore ((
       ignore _p0;
       ignore _p1;
+      ignore _p2;
       ()
     ))
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));

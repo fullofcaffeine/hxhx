@@ -71,34 +71,34 @@ and arrowComponentType = fun hx_type isOptionalParameter runtimeEnumName renderT
     ignore (if TyType.isVoid (Obj.magic revealed) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "unit")) else ());
     ignore (if Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic revealed) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ());
     ignore (if TyType.isFunction (Obj.magic revealed) () then let arrow = (ocamlArrowType (Obj.magic revealed) runtimeEnumName renderType : string) in let tempResult = ref (HxString.hx_null_string : string) in (
-      ignore (if wrapArrow then let __assign_40 = (("(" ^ HxString.toStdString arrow) ^ ")" : string) in (
-        tempResult := __assign_40;
-        __assign_40
-      ) else let __assign_41 = (arrow : string) in (
-        tempResult := __assign_41;
-        __assign_41
+      ignore (if wrapArrow then let __assign_42 = (("(" ^ HxString.toStdString arrow) ^ ")" : string) in (
+        tempResult := __assign_42;
+        __assign_42
+      ) else let __assign_43 = (arrow : string) in (
+        tempResult := __assign_43;
+        __assign_43
       ));
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
     ) else ());
     ignore (if TyType.isDynamic (Obj.magic revealed) () || Backend_ocaml_OcamlDynamicOperatorLowering.carrierType (Obj.magic revealed) != Obj.magic (HxRuntime.hx_null) || TyType.isAnonymous (Obj.magic revealed) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ());
     let nonNull = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic hx_type)) in (
       ignore (if TyType.isFunction (Obj.magic nonNull) () then let arrow = (ocamlArrowType (Obj.magic nonNull) runtimeEnumName renderType : string) in let tempResult1 = ref (HxString.hx_null_string : string) in (
-        ignore (if wrapArrow then let __assign_42 = (("(" ^ HxString.toStdString arrow) ^ ")" : string) in (
-          tempResult1 := __assign_42;
-          __assign_42
-        ) else let __assign_43 = (arrow : string) in (
-          tempResult1 := __assign_43;
-          __assign_43
+        ignore (if wrapArrow then let __assign_44 = (("(" ^ HxString.toStdString arrow) ^ ")" : string) in (
+          tempResult1 := __assign_44;
+          __assign_44
+        ) else let __assign_45 = (arrow : string) in (
+          tempResult1 := __assign_45;
+          __assign_45
         ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
       ) else ());
       ignore (if TyType.isDynamic (Obj.magic nonNull) () || Backend_ocaml_OcamlDynamicOperatorLowering.carrierType (Obj.magic nonNull) != Obj.magic (HxRuntime.hx_null) || TyType.isAnonymous (Obj.magic nonNull) () || TyFunctionConstraint.isFunctionConstraint (Obj.magic nonNull) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ());
-      ignore (if runtimeEnumName != Obj.magic (HxRuntime.hx_null) && (let __nullable_function_44 = runtimeEnumName in let __nullable_argument_45 = Obj.magic nonNull in (let __nullable_callee_46 = __nullable_function_44 in if Obj.is_block __nullable_callee_46 && (Obj.tag __nullable_callee_46 = Obj.closure_tag || Obj.tag __nullable_callee_46 = Obj.infix_tag) then (Obj.obj __nullable_callee_46 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_45) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ());
+      ignore (if runtimeEnumName != Obj.magic (HxRuntime.hx_null) && (let __nullable_function_46 = runtimeEnumName in let __nullable_argument_47 = Obj.magic nonNull in (let __nullable_callee_48 = __nullable_function_46 in if Obj.is_block __nullable_callee_48 && (Obj.tag __nullable_callee_48 = Obj.closure_tag || Obj.tag __nullable_callee_48 = Obj.infix_tag) then (Obj.obj __nullable_callee_48 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_47) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ());
       let nominal = Obj.magic (TyType.getNominalIdentity (Obj.magic nonNull) ()) in (
         ignore (if nominal != Obj.magic (HxRuntime.hx_null) then ignore (let canonical = (TyNominalTypeId.getCanonicalName (Obj.magic nominal) () : string) in (
-          ignore (if (let __string_eq_left_47 = canonical in let __string_eq_right_48 = "Array" in HxString.equals __string_eq_left_47 __string_eq_right_48) && HxArray.length (TyType.getTypeArguments (Obj.magic nonNull) ()) = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "_ HxBootArray.t")) else ());
-          ignore (if ((let __string_eq_left_49 = canonical in let __string_eq_right_50 = "Class" in HxString.equals __string_eq_left_49 __string_eq_right_50) || (let __string_eq_left_51 = canonical in let __string_eq_right_52 = "Enum" in HxString.equals __string_eq_left_51 __string_eq_right_52)) && HxArray.length (TyType.getTypeArguments (Obj.magic nonNull) ()) = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ());
-          if (let __string_eq_left_53 = canonical in let __string_eq_right_54 = "haxe.macro.Expr.Position" in HxString.equals __string_eq_left_53 __string_eq_right_54) && HxArray.length (TyType.getTypeArguments (Obj.magic nonNull) ()) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ()
+          ignore (if (let __string_eq_left_49 = canonical in let __string_eq_right_50 = "Array" in HxString.equals __string_eq_left_49 __string_eq_right_50) && HxArray.length (TyType.getTypeArguments (Obj.magic nonNull) ()) = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "_ HxBootArray.t")) else ());
+          ignore (if ((let __string_eq_left_51 = canonical in let __string_eq_right_52 = "Class" in HxString.equals __string_eq_left_51 __string_eq_right_52) || (let __string_eq_left_53 = canonical in let __string_eq_right_54 = "Enum" in HxString.equals __string_eq_left_53 __string_eq_right_54)) && HxArray.length (TyType.getTypeArguments (Obj.magic nonNull) ()) = 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ());
+          if (let __string_eq_left_55 = canonical in let __string_eq_right_56 = "haxe.macro.Expr.Position" in HxString.equals __string_eq_left_55 __string_eq_right_56) && HxArray.length (TyType.getTypeArguments (Obj.magic nonNull) ()) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "Obj.t")) else ()
         )) else ());
         ignore (let _g = (TyType.getSemanticKey (Obj.magic nonNull) () : string) in match _g with
           | "primitive:Bool" -> ignore (if not (TyType.isNullable (Obj.magic revealed) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "bool")) else ())
@@ -107,12 +107,12 @@ and arrowComponentType = fun hx_type isOptionalParameter runtimeEnumName renderT
           | "primitive:String" -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr "string"))
           | _ -> ignore ());
         let tempResult2 = ref (HxString.hx_null_string : string) in (
-          ignore (if renderType == Obj.magic (HxRuntime.hx_null) then let __assign_55 = ("_" : string) in (
-            tempResult2 := __assign_55;
-            __assign_55
-          ) else let __assign_56 = (let __nullable_function_57 = renderType in let __nullable_argument_58 = Obj.magic revealed in (let __nullable_callee_59 = __nullable_function_57 in if Obj.is_block __nullable_callee_59 && (Obj.tag __nullable_callee_59 = Obj.closure_tag || Obj.tag __nullable_callee_59 = Obj.infix_tag) then (Obj.obj __nullable_callee_59 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_58 : string) in (
-            tempResult2 := __assign_56;
-            __assign_56
+          ignore (if renderType == Obj.magic (HxRuntime.hx_null) then let __assign_57 = ("_" : string) in (
+            tempResult2 := __assign_57;
+            __assign_57
+          ) else let __assign_58 = (let __nullable_function_59 = renderType in let __nullable_argument_60 = Obj.magic revealed in (let __nullable_callee_61 = __nullable_function_59 in if Obj.is_block __nullable_callee_61 && (Obj.tag __nullable_callee_61 = Obj.closure_tag || Obj.tag __nullable_callee_61 = Obj.infix_tag) then (Obj.obj __nullable_callee_61 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_60 : string) in (
+            tempResult2 := __assign_58;
+            __assign_58
           ));
           !tempResult2
         )
@@ -120,7 +120,7 @@ and arrowComponentType = fun hx_type isOptionalParameter runtimeEnumName renderT
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_60 -> (Obj.obj __ret_60 : string) : string)
+  | HxRuntime.Hx_return __ret_62 -> (Obj.obj __ret_62 : string) : string)
 
 let adaptArgument = fun expectedFn actualType rendered names runtimeEnumName renderType -> (try (
   ignore (if actualType == Obj.magic (HxRuntime.hx_null) || TyType.isDynamic (Obj.magic (TyAliasExpansion.reveal (Obj.magic actualType))) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("Obj.repr (" ^ HxString.toStdString rendered) ^ ")"))) else ());
@@ -149,11 +149,13 @@ let adaptArgument = fun expectedFn actualType rendered names runtimeEnumName ren
 ) with
   | HxRuntime.Hx_return __ret_11 -> (Obj.obj __ret_11 : string) : string)
 
-let bindingExpression = fun hx_type captureValue runtimeEnumName renderType -> (try (
-  ignore (if let __string_eq_left_32 = TyType.getSemanticKey (Obj.magic hx_type) () in let __string_eq_right_33 = "primitive:Bool" in HxString.equals __string_eq_left_32 __string_eq_right_33 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("HxRuntime.unbox_bool_or_obj (Obj.repr (" ^ HxString.toStdString captureValue) ^ "))"))) else ());
+let bindingExpression = fun hx_type captureValue runtimeEnumName renderType -> (try let direct = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in (
+  ignore (if let __string_eq_left_32 = TyType.getSemanticKey (Obj.magic direct) () in let __string_eq_right_33 = "primitive:Bool" in HxString.equals __string_eq_left_32 __string_eq_right_33 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("HxRuntime.unbox_bool_or_obj (Obj.repr (" ^ HxString.toStdString captureValue) ^ "))"))) else ());
+  ignore (if Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic direct) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("(Obj.magic (" ^ HxString.toStdString captureValue) ^ ") : Obj.t)"))) else ());
+  ignore (if let __string_eq_left_34 = TyType.getSemanticKey (Obj.magic direct) () in let __string_eq_right_35 = "primitive:Float" in HxString.equals __string_eq_left_34 __string_eq_right_35 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (("(Obj.magic (" ^ HxString.toStdString captureValue) ^ ") : float)"))) else ());
   let revealed = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic hx_type)) in (
-    ignore (if TyType.isFunction (Obj.magic revealed) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_34 = "(Obj.magic (" in let __string_part_35 = HxString.toStdString captureValue in let __string_part_36 = ") : " in let __string_part_37 = HxString.toStdString (ocamlArrowType (Obj.magic revealed) runtimeEnumName renderType) in let __string_part_38 = ")" in (((__string_part_34 ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38))) else ());
+    ignore (if TyType.isFunction (Obj.magic revealed) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_36 = "(Obj.magic (" in let __string_part_37 = HxString.toStdString captureValue in let __string_part_38 = ") : " in let __string_part_39 = HxString.toStdString (ocamlArrowType (Obj.magic revealed) runtimeEnumName renderType) in let __string_part_40 = ")" in (((__string_part_36 ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40))) else ());
     ("Obj.magic (" ^ HxString.toStdString captureValue) ^ ")"
   )
 ) with
-  | HxRuntime.Hx_return __ret_39 -> (Obj.obj __ret_39 : string) : string)
+  | HxRuntime.Hx_return __ret_41 -> (Obj.obj __ret_41 : string) : string)

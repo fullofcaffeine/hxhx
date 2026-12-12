@@ -23,213 +23,213 @@ let create = fun proc2 -> let self = ({ __hx_type = HxType.instance_marker "hxhx
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.macro.ProjectMacroPluginWorkerClient"; proc = Obj.magic HxRuntime.hx_null; closed = false } : t)
 
 let writeStdinLine = fun self (line : string) -> ignore (ignore ((
-  ignore (let __obj_57 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stdin in (Obj.magic __obj_57 : Haxe_io_Output.t).writeString (Obj.magic __obj_57) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null)));
-  let __obj_58 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stdin in (Obj.magic __obj_58 : Haxe_io_Output.t).flush (Obj.magic __obj_58) ()
+  ignore (let __obj_58 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stdin in (Obj.magic __obj_58 : Haxe_io_Output.t).writeString (Obj.magic __obj_58) (HxString.toStdString line ^ "\n" : string) (Obj.magic (HxRuntime.hx_null)));
+  let __obj_59 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stdin in (Obj.magic __obj_59 : Haxe_io_Output.t).flush (Obj.magic __obj_59) ()
 )))
 
 let close = fun self () -> ignore (ignore (try ignore ((
   ignore (if (Obj.magic self : t).closed then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  ignore (let __place_receiver_40 = self in let __place_rhs_41 = true in (
-    (__place_receiver_40 : t).closed <- __place_rhs_41;
-    __place_rhs_41
+  ignore (let __place_receiver_41 = self in let __place_rhs_42 = true in (
+    (__place_receiver_41 : t).closed <- __place_rhs_42;
+    __place_rhs_42
   ));
   ignore (try ignore (writeStdinLine (Obj.magic self) (Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeQuit () : string)) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_42 -> Stdlib.raise (HxRuntime.Hx_return __ret_42)
+    | HxRuntime.Hx_return __ret_43 -> Stdlib.raise (HxRuntime.Hx_return __ret_43)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_43, __exn_tags_44) -> let __exn_is_value_exn_45 = HxRuntime.tags_has __exn_tags_44 "haxe.ValueException" in let __exn_unwrapped_v_46 = if __exn_is_value_exn_45 then (Obj.obj __exn_v_43 : Haxe_ValueException.t).value else __exn_v_43 in let __exn_unwrapped_tags_47 = if __exn_is_value_exn_45 then HxType.tags_for_value __exn_unwrapped_v_46 else __exn_tags_44 in if HxRuntime.tags_has __exn_unwrapped_tags_47 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_46) : Haxe_io_Error.error) in (
+    | HxRuntime.Hx_exception (__exn_v_44, __exn_tags_45) -> let __exn_is_value_exn_46 = HxRuntime.tags_has __exn_tags_45 "haxe.ValueException" in let __exn_unwrapped_v_47 = if __exn_is_value_exn_46 then (Obj.obj __exn_v_44 : Haxe_ValueException.t).value else __exn_v_44 in let __exn_unwrapped_tags_48 = if __exn_is_value_exn_46 then HxType.tags_for_value __exn_unwrapped_v_47 else __exn_tags_45 in if HxRuntime.tags_has __exn_unwrapped_tags_48 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_47) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has __exn_unwrapped_tags_47 "String" then let _hx = (Obj.obj __exn_unwrapped_v_46 : string) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_48 "String" then let _hx = (Obj.obj __exn_unwrapped_v_47 : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_44 "haxe.Exception" then Obj.obj __exn_v_43 else Obj.magic (Haxe_ValueException.create __exn_v_43 (Obj.magic (HxRuntime.hx_null)) __exn_v_43) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_45 "haxe.Exception" then Obj.obj __exn_v_44 else Obj.magic (Haxe_ValueException.create __exn_v_44 (Obj.magic (HxRuntime.hx_null)) __exn_v_44) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else HxRuntime.hx_throw_typed __exn_v_43 __exn_tags_44
-    | __exn_48 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_48)) : Haxe_io_Error.error) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_44 __exn_tags_45
+    | __exn_49 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_49)) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_48) : string) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_49) : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_48) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_48) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_48)) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_49) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_49) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_49)) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_48));
+    ) else Stdlib.raise (__exn_49));
   try ignore (Sys_io_Process.close (Obj.magic ((Obj.magic self : t).proc)) ()) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_49 -> Stdlib.raise (HxRuntime.Hx_return __ret_49)
+    | HxRuntime.Hx_return __ret_50 -> Stdlib.raise (HxRuntime.Hx_return __ret_50)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_50, __exn_tags_51) -> let __exn_is_value_exn_52 = HxRuntime.tags_has __exn_tags_51 "haxe.ValueException" in let __exn_unwrapped_v_53 = if __exn_is_value_exn_52 then (Obj.obj __exn_v_50 : Haxe_ValueException.t).value else __exn_v_50 in let __exn_unwrapped_tags_54 = if __exn_is_value_exn_52 then HxType.tags_for_value __exn_unwrapped_v_53 else __exn_tags_51 in if HxRuntime.tags_has __exn_unwrapped_tags_54 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_53) : Haxe_io_Error.error) in (
+    | HxRuntime.Hx_exception (__exn_v_51, __exn_tags_52) -> let __exn_is_value_exn_53 = HxRuntime.tags_has __exn_tags_52 "haxe.ValueException" in let __exn_unwrapped_v_54 = if __exn_is_value_exn_53 then (Obj.obj __exn_v_51 : Haxe_ValueException.t).value else __exn_v_51 in let __exn_unwrapped_tags_55 = if __exn_is_value_exn_53 then HxType.tags_for_value __exn_unwrapped_v_54 else __exn_tags_52 in if HxRuntime.tags_has __exn_unwrapped_tags_55 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_54) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has __exn_unwrapped_tags_54 "String" then let _hx = (Obj.obj __exn_unwrapped_v_53 : string) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_55 "String" then let _hx = (Obj.obj __exn_unwrapped_v_54 : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_51 "haxe.Exception" then Obj.obj __exn_v_50 else Obj.magic (Haxe_ValueException.create __exn_v_50 (Obj.magic (HxRuntime.hx_null)) __exn_v_50) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_52 "haxe.Exception" then Obj.obj __exn_v_51 else Obj.magic (Haxe_ValueException.create __exn_v_51 (Obj.magic (HxRuntime.hx_null)) __exn_v_51) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else HxRuntime.hx_throw_typed __exn_v_50 __exn_tags_51
-    | __exn_55 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_55)) : Haxe_io_Error.error) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_51 __exn_tags_52
+    | __exn_56 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_56)) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_55) : string) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_56) : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_55) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_55) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_55)) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_56) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_56) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_56)) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_55)
+    ) else Stdlib.raise (__exn_56)
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
 let readStdoutLine = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (try let __assign_69 = Obj.magic (let __obj_70 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stdout in (Obj.magic __obj_70 : Haxe_io_Input.t).readLine (Obj.magic __obj_70) () : string) in (
-    tempResult := __assign_69;
-    __assign_69
+  ignore (try let __assign_70 = Obj.magic (let __obj_71 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stdout in (Obj.magic __obj_71 : Haxe_io_Input.t).readLine (Obj.magic __obj_71) () : string) in (
+    tempResult := __assign_70;
+    __assign_70
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_62 -> Stdlib.raise (HxRuntime.Hx_return __ret_62)
+    | HxRuntime.Hx_return __ret_63 -> Stdlib.raise (HxRuntime.Hx_return __ret_63)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_63, __exn_tags_64) -> let __exn_is_value_exn_65 = HxRuntime.tags_has __exn_tags_64 "haxe.ValueException" in let __exn_unwrapped_v_66 = if __exn_is_value_exn_65 then (Obj.obj __exn_v_63 : Haxe_ValueException.t).value else __exn_v_63 in let __exn_unwrapped_tags_67 = if __exn_is_value_exn_65 then HxType.tags_for_value __exn_unwrapped_v_66 else __exn_tags_64 in if HxRuntime.tags_has __exn_unwrapped_tags_67 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_66 : Haxe_io_Eof.t) in (
-      ignore _hx;
-      let __assign_59 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_59;
-        __assign_59
-      )
-    ) else if HxRuntime.tags_has __exn_unwrapped_tags_67 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_66) : Haxe_io_Error.error) in (
+    | HxRuntime.Hx_exception (__exn_v_64, __exn_tags_65) -> let __exn_is_value_exn_66 = HxRuntime.tags_has __exn_tags_65 "haxe.ValueException" in let __exn_unwrapped_v_67 = if __exn_is_value_exn_66 then (Obj.obj __exn_v_64 : Haxe_ValueException.t).value else __exn_v_64 in let __exn_unwrapped_tags_68 = if __exn_is_value_exn_66 then HxType.tags_for_value __exn_unwrapped_v_67 else __exn_tags_65 in if HxRuntime.tags_has __exn_unwrapped_tags_68 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_67 : Haxe_io_Eof.t) in (
       ignore _hx;
       let __assign_60 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
         tempResult := __assign_60;
         __assign_60
       )
-    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_64 "haxe.Exception" then Obj.obj __exn_v_63 else Obj.magic (Haxe_ValueException.create __exn_v_63 (Obj.magic (HxRuntime.hx_null)) __exn_v_63) : Haxe_Exception.t) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_68 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_67) : Haxe_io_Error.error) in (
       ignore _hx;
       let __assign_61 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
         tempResult := __assign_61;
         __assign_61
       )
-    ) else HxRuntime.hx_throw_typed __exn_v_63 __exn_tags_64
-    | __exn_68 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_68) : Haxe_io_Eof.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_65 "haxe.Exception" then Obj.obj __exn_v_64 else Obj.magic (Haxe_ValueException.create __exn_v_64 (Obj.magic (HxRuntime.hx_null)) __exn_v_64) : Haxe_Exception.t) in (
       ignore _hx;
-      let __assign_59 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_59;
-        __assign_59
+      let __assign_62 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_62;
+        __assign_62
       )
-    ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_68)) : Haxe_io_Error.error) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_64 __exn_tags_65
+    | __exn_69 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_69) : Haxe_io_Eof.t) in (
       ignore _hx;
       let __assign_60 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
         tempResult := __assign_60;
         __assign_60
       )
-    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_68) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_68) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_68)) : Haxe_Exception.t) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_69)) : Haxe_io_Error.error) in (
       ignore _hx;
       let __assign_61 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
         tempResult := __assign_61;
         __assign_61
       )
-    ) else Stdlib.raise (__exn_68));
+    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_69) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_69) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_69)) : Haxe_Exception.t) in (
+      ignore _hx;
+      let __assign_62 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_62;
+        __assign_62
+      )
+    ) else Stdlib.raise (__exn_69));
   !tempResult
 )
 
 let crashMessage = fun self (context : string) -> let stderrLines = Obj.magic (HxArray.create ()) in (
-  ignore (try ignore (let rec __while_loop_81 = fun () -> (
-    ignore (let __array_receiver_78 = Obj.magic stderrLines in let __array_arg_0_79 = (let __obj_80 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stderr in (Obj.magic __obj_80 : Haxe_io_Input.t).readLine (Obj.magic __obj_80) () : string) in HxArray.push __array_receiver_78 __array_arg_0_79);
-    __while_loop_81 ()
-  ) in __while_loop_81 ()) with
+  ignore (try ignore (let rec __while_loop_82 = fun () -> (
+    ignore (let __array_receiver_79 = Obj.magic stderrLines in let __array_arg_0_80 = (let __obj_81 = (Obj.magic ((Obj.magic self : t).proc) : Sys_io_Process.t).stderr in (Obj.magic __obj_81 : Haxe_io_Input.t).readLine (Obj.magic __obj_81) () : string) in HxArray.push __array_receiver_79 __array_arg_0_80);
+    __while_loop_82 ()
+  ) in __while_loop_82 ()) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_71 -> Stdlib.raise (HxRuntime.Hx_return __ret_71)
+    | HxRuntime.Hx_return __ret_72 -> Stdlib.raise (HxRuntime.Hx_return __ret_72)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_72, __exn_tags_73) -> let __exn_is_value_exn_74 = HxRuntime.tags_has __exn_tags_73 "haxe.ValueException" in let __exn_unwrapped_v_75 = if __exn_is_value_exn_74 then (Obj.obj __exn_v_72 : Haxe_ValueException.t).value else __exn_v_72 in let __exn_unwrapped_tags_76 = if __exn_is_value_exn_74 then HxType.tags_for_value __exn_unwrapped_v_75 else __exn_tags_73 in if HxRuntime.tags_has __exn_unwrapped_tags_76 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_75 : Haxe_io_Eof.t) in (
+    | HxRuntime.Hx_exception (__exn_v_73, __exn_tags_74) -> let __exn_is_value_exn_75 = HxRuntime.tags_has __exn_tags_74 "haxe.ValueException" in let __exn_unwrapped_v_76 = if __exn_is_value_exn_75 then (Obj.obj __exn_v_73 : Haxe_ValueException.t).value else __exn_v_73 in let __exn_unwrapped_tags_77 = if __exn_is_value_exn_75 then HxType.tags_for_value __exn_unwrapped_v_76 else __exn_tags_74 in if HxRuntime.tags_has __exn_unwrapped_tags_77 "haxe.io.Eof" then let _hx = (Obj.obj __exn_unwrapped_v_76 : Haxe_io_Eof.t) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has __exn_unwrapped_tags_76 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_75) : Haxe_io_Error.error) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_77 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_76) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has __exn_unwrapped_tags_76 "String" then let _hx = (Obj.obj __exn_unwrapped_v_75 : string) in (
+    ) else if HxRuntime.tags_has __exn_unwrapped_tags_77 "String" then let _hx = (Obj.obj __exn_unwrapped_v_76 : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_73 "haxe.Exception" then Obj.obj __exn_v_72 else Obj.magic (Haxe_ValueException.create __exn_v_72 (Obj.magic (HxRuntime.hx_null)) __exn_v_72) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_74 "haxe.Exception" then Obj.obj __exn_v_73 else Obj.magic (Haxe_ValueException.create __exn_v_73 (Obj.magic (HxRuntime.hx_null)) __exn_v_73) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else HxRuntime.hx_throw_typed __exn_v_72 __exn_tags_73
-    | __exn_77 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_77) : Haxe_io_Eof.t) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_73 __exn_tags_74
+    | __exn_78 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Eof" then let _hx = (Obj.obj (Obj.repr __exn_78) : Haxe_io_Eof.t) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_77)) : Haxe_io_Error.error) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_78)) : Haxe_io_Error.error) in (
       ignore _hx;
       ignore ()
-    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_77) : string) in (
+    ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_78) : string) in (
       ignore _hx;
       ignore ()
-    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_77) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_77) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_77)) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_78) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_78) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_78)) : Haxe_Exception.t) in (
       ignore _hx;
       ignore ()
-    ) else Stdlib.raise (__exn_77));
-  let stderr = let __call_arg_0_82 = HxArray.join stderrLines "\n" (HxString.toStdString) in StringTools.trim __call_arg_0_82 in (
-    ignore (let __place_receiver_83 = self in let __place_rhs_84 = true in (
-      (__place_receiver_83 : t).closed <- __place_rhs_84;
-      __place_rhs_84
+    ) else Stdlib.raise (__exn_78));
+  let stderr = let __call_arg_0_83 = HxArray.join stderrLines "\n" (HxString.toStdString) in StringTools.trim __call_arg_0_83 in (
+    ignore (let __place_receiver_84 = self in let __place_rhs_85 = true in (
+      (__place_receiver_84 : t).closed <- __place_rhs_85;
+      __place_rhs_85
     ));
     let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (try let __assign_95 = (string_of_int (Sys_io_Process.exitCode (Obj.magic ((Obj.magic self : t).proc)) ()) : string) in (
-        tempString := __assign_95;
-        __assign_95
+      ignore (try let __assign_96 = (string_of_int (Sys_io_Process.exitCode (Obj.magic ((Obj.magic self : t).proc)) ()) : string) in (
+        tempString := __assign_96;
+        __assign_96
       ) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_88 -> Stdlib.raise (HxRuntime.Hx_return __ret_88)
+        | HxRuntime.Hx_return __ret_89 -> Stdlib.raise (HxRuntime.Hx_return __ret_89)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_89, __exn_tags_90) -> let __exn_is_value_exn_91 = HxRuntime.tags_has __exn_tags_90 "haxe.ValueException" in let __exn_unwrapped_v_92 = if __exn_is_value_exn_91 then (Obj.obj __exn_v_89 : Haxe_ValueException.t).value else __exn_v_89 in let __exn_unwrapped_tags_93 = if __exn_is_value_exn_91 then HxType.tags_for_value __exn_unwrapped_v_92 else __exn_tags_90 in if HxRuntime.tags_has __exn_unwrapped_tags_93 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_92) : Haxe_io_Error.error) in (
-          ignore _hx;
-          let __assign_85 = ("unknown" : string) in (
-            tempString := __assign_85;
-            __assign_85
-          )
-        ) else if HxRuntime.tags_has __exn_unwrapped_tags_93 "String" then let _hx = (Obj.obj __exn_unwrapped_v_92 : string) in (
+        | HxRuntime.Hx_exception (__exn_v_90, __exn_tags_91) -> let __exn_is_value_exn_92 = HxRuntime.tags_has __exn_tags_91 "haxe.ValueException" in let __exn_unwrapped_v_93 = if __exn_is_value_exn_92 then (Obj.obj __exn_v_90 : Haxe_ValueException.t).value else __exn_v_90 in let __exn_unwrapped_tags_94 = if __exn_is_value_exn_92 then HxType.tags_for_value __exn_unwrapped_v_93 else __exn_tags_91 in if HxRuntime.tags_has __exn_unwrapped_tags_94 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_93) : Haxe_io_Error.error) in (
           ignore _hx;
           let __assign_86 = ("unknown" : string) in (
             tempString := __assign_86;
             __assign_86
           )
-        ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_90 "haxe.Exception" then Obj.obj __exn_v_89 else Obj.magic (Haxe_ValueException.create __exn_v_89 (Obj.magic (HxRuntime.hx_null)) __exn_v_89) : Haxe_Exception.t) in (
+        ) else if HxRuntime.tags_has __exn_unwrapped_tags_94 "String" then let _hx = (Obj.obj __exn_unwrapped_v_93 : string) in (
           ignore _hx;
           let __assign_87 = ("unknown" : string) in (
             tempString := __assign_87;
             __assign_87
           )
-        ) else HxRuntime.hx_throw_typed __exn_v_89 __exn_tags_90
-        | __exn_94 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_94)) : Haxe_io_Error.error) in (
+        ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_91 "haxe.Exception" then Obj.obj __exn_v_90 else Obj.magic (Haxe_ValueException.create __exn_v_90 (Obj.magic (HxRuntime.hx_null)) __exn_v_90) : Haxe_Exception.t) in (
           ignore _hx;
-          let __assign_85 = ("unknown" : string) in (
-            tempString := __assign_85;
-            __assign_85
+          let __assign_88 = ("unknown" : string) in (
+            tempString := __assign_88;
+            __assign_88
           )
-        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_94) : string) in (
+        ) else HxRuntime.hx_throw_typed __exn_v_90 __exn_tags_91
+        | __exn_95 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_95)) : Haxe_io_Error.error) in (
           ignore _hx;
           let __assign_86 = ("unknown" : string) in (
             tempString := __assign_86;
             __assign_86
           )
-        ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_94) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_94) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_94)) : Haxe_Exception.t) in (
+        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_95) : string) in (
           ignore _hx;
           let __assign_87 = ("unknown" : string) in (
             tempString := __assign_87;
             __assign_87
           )
-        ) else Stdlib.raise (__exn_94));
+        ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_95) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_95) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_95)) : Haxe_Exception.t) in (
+          ignore _hx;
+          let __assign_88 = ("unknown" : string) in (
+            tempString := __assign_88;
+            __assign_88
+          )
+        ) else Stdlib.raise (__exn_95));
       let exitCode = (!tempString : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if (let __string_receiver_96 = stderr in HxString.length __string_receiver_96) > 0 then let __assign_97 = ((" (exit=" ^ HxString.toStdString exitCode) ^ "): ") ^ HxString.toStdString stderr in (
-          tempString1 := __assign_97;
-          __assign_97
-        ) else let __assign_98 = (" (exit=" ^ HxString.toStdString exitCode) ^ ")" in (
+        ignore (if (let __string_receiver_97 = stderr in HxString.length __string_receiver_97) > 0 then let __assign_98 = ((" (exit=" ^ HxString.toStdString exitCode) ^ "): ") ^ HxString.toStdString stderr in (
           tempString1 := __assign_98;
           __assign_98
+        ) else let __assign_99 = (" (exit=" ^ HxString.toStdString exitCode) ^ ")" in (
+          tempString1 := __assign_99;
+          __assign_99
         ));
         let suffix = !tempString1 in ("project macro plugin worker " ^ HxString.toStdString context) ^ HxString.toStdString suffix
       )
@@ -238,25 +238,25 @@ let crashMessage = fun self (context : string) -> let stderrLines = Obj.magic (H
 )
 
 let splitStdoutLine = fun line -> (try let direct = Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeLine (line : string) in (
-  ignore (if direct != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_112 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_112 "prefix" (Obj.repr ""));
-    ignore (HxAnon.set __anon_112 "message" direct);
-    __anon_112
+  ignore (if direct != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_113 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_113 "prefix" (Obj.repr ""));
+    ignore (HxAnon.set __anon_113 "message" direct);
+    __anon_113
   )))) else ());
-  let markerIndex = let __string_receiver_113 = line in let __string_argument_0_114 = "HXHX_MACRO_PLUGIN_WORKER_V1 " in HxString.indexOf __string_receiver_113 __string_argument_0_114 0 in (
-    ignore (if markerIndex > 0 then ignore (let embedded = Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeLine (let __string_receiver_115 = line in let __string_argument_0_116 = markerIndex in HxString.substr __string_receiver_115 __string_argument_0_116 (-1) : string) in if embedded != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_117 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_117 "prefix" (Obj.repr (let __string_receiver_118 = line in let __string_argument_0_119 = 0 in let __string_argument_1_120 = markerIndex in HxString.substr __string_receiver_118 __string_argument_0_119 __string_argument_1_120)));
-      ignore (HxAnon.set __anon_117 "message" embedded);
-      __anon_117
+  let markerIndex = let __string_receiver_114 = line in let __string_argument_0_115 = "HXHX_MACRO_PLUGIN_WORKER_V1 " in HxString.indexOf __string_receiver_114 __string_argument_0_115 0 in (
+    ignore (if markerIndex > 0 then ignore (let embedded = Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeLine (let __string_receiver_116 = line in let __string_argument_0_117 = markerIndex in HxString.substr __string_receiver_116 __string_argument_0_117 (-1) : string) in if embedded != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_118 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_118 "prefix" (Obj.repr (let __string_receiver_119 = line in let __string_argument_0_120 = 0 in let __string_argument_1_121 = markerIndex in HxString.substr __string_receiver_119 __string_argument_0_120 __string_argument_1_121)));
+      ignore (HxAnon.set __anon_118 "message" embedded);
+      __anon_118
     )))) else ()) else ());
-    let __anon_121 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_121 "prefix" (Obj.repr line));
-      ignore (HxAnon.set __anon_121 "message" (Obj.magic (HxRuntime.hx_null)));
-      __anon_121
+    let __anon_122 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_122 "prefix" (Obj.repr line));
+      ignore (HxAnon.set __anon_122 "message" (Obj.magic (HxRuntime.hx_null)));
+      __anon_122
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_122 -> (Obj.obj __ret_122 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_123 -> (Obj.obj __ret_123 : Obj.t) : Obj.t)
 
 let awaitReady = fun self (artifactPath : string) (pluginId : string) -> (try let rec __while_loop_5 = fun () -> (
   ignore (try ignore (let line = (readStdoutLine (Obj.magic self) () : string) in (
@@ -305,7 +305,7 @@ let runDeclaration = fun self (declarationKey : string) (payload : string) (host
       ignore _hx;
       HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("failed while sending RUN for `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"]
     ) else Stdlib.raise (__exn_13));
-  let rec __while_loop_38 = fun () -> (
+  let rec __while_loop_39 = fun () -> (
     ignore (try ignore (let line = (readStdoutLine (Obj.magic self) () : string) in (
       ignore (if line == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("exited unexpectedly while running `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"] else ());
       let split = splitStdoutLine (line : string) in (
@@ -317,65 +317,89 @@ let runDeclaration = fun self (declarationKey : string) (payload : string) (host
         let message = Obj.obj (HxAnon.get split "message") in let _g = (Obj.obj (HxAnon.get message "tag") : string) in match _g with
           | "ERROR" -> HxType.hx_throw_typed_rtti (Obj.repr (Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeError (Obj.obj (HxAnon.get message "fields")))) ["Dynamic"]
           | "HOST_REQ" -> ignore (let contextRequest = (Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeHostRequest (Obj.obj (HxAnon.get message "fields")) : string) in let tempString = ref (HxString.hx_null_string : string) in (
-            ignore (try let __assign_26 = let __call_callee_27 = hostService in let __call_arg_0_29 = contextRequest in (let __callable_raw_28 = Obj.repr __call_callee_27 in if Obj.is_block __callable_raw_28 && (Obj.tag __callable_raw_28 = Obj.closure_tag || Obj.tag __callable_raw_28 = Obj.infix_tag) then __call_callee_27 else invalid_arg "Cannot call null") __call_arg_0_29 in (
-              tempString := __assign_26;
-              __assign_26
+            ignore (try let __assign_27 = (let __call_callee_28 = hostService in let __call_arg_0_30 = contextRequest in (let __callable_raw_29 = Obj.repr __call_callee_28 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __call_callee_28 else invalid_arg "Cannot call null") __call_arg_0_30 : string) in (
+              tempString := __assign_27;
+              __assign_27
             ) with
               | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
               | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-              | HxRuntime.Hx_return __ret_19 -> Stdlib.raise (HxRuntime.Hx_return __ret_19)
+              | HxRuntime.Hx_return __ret_20 -> Stdlib.raise (HxRuntime.Hx_return __ret_20)
               | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-              | HxRuntime.Hx_exception (__exn_v_20, __exn_tags_21) -> let __exn_is_value_exn_22 = HxRuntime.tags_has __exn_tags_21 "haxe.ValueException" in let __exn_unwrapped_v_23 = if __exn_is_value_exn_22 then (Obj.obj __exn_v_20 : Haxe_ValueException.t).value else __exn_v_20 in let __exn_unwrapped_tags_24 = if __exn_is_value_exn_22 then HxType.tags_for_value __exn_unwrapped_v_23 else __exn_tags_21 in if HxRuntime.tags_has __exn_unwrapped_tags_24 "String" then let _hx = (Obj.obj __exn_unwrapped_v_23 : string) in (
-                ignore _hx;
-                let __assign_17 = "" in (
-                  tempString := __assign_17;
-                  __assign_17
+              | HxRuntime.Hx_exception (__exn_v_21, __exn_tags_22) -> let __exn_is_value_exn_23 = HxRuntime.tags_has __exn_tags_22 "haxe.ValueException" in let __exn_unwrapped_v_24 = if __exn_is_value_exn_23 then (Obj.obj __exn_v_21 : Haxe_ValueException.t).value else __exn_v_21 in let __exn_unwrapped_tags_25 = if __exn_is_value_exn_23 then HxType.tags_for_value __exn_unwrapped_v_24 else __exn_tags_22 in if HxRuntime.tags_has __exn_tags_22 "hxhx.Stage3BuildMacroPreparationError" then let error = (Obj.obj __exn_v_21 : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                ignore error;
+                (
+                  ignore (if (Obj.magic error : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then (
+                    ignore (close (Obj.magic self) ());
+                    HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
+                  ) else ());
+                  let __assign_17 = (Hxhxmacrohost_MacroContextWire.respondError ("error" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) (Obj.magic (HxRuntime.hx_null)) : string) in (
+                    tempString := __assign_17;
+                    __assign_17
+                  )
                 )
-              ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_21 "haxe.Exception" then Obj.obj __exn_v_20 else Obj.magic (Haxe_ValueException.create __exn_v_20 (Obj.magic (HxRuntime.hx_null)) __exn_v_20) : Haxe_Exception.t) in (
+              ) else if HxRuntime.tags_has __exn_unwrapped_tags_25 "String" then let _hx = (Obj.obj __exn_unwrapped_v_24 : string) in (
                 ignore _hx;
-                let __assign_18 = "" in (
+                let __assign_18 = ("" : string) in (
                   tempString := __assign_18;
                   __assign_18
                 )
-              ) else HxRuntime.hx_throw_typed __exn_v_20 __exn_tags_21
-              | __exn_25 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_25) : string) in (
+              ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_22 "haxe.Exception" then Obj.obj __exn_v_21 else Obj.magic (Haxe_ValueException.create __exn_v_21 (Obj.magic (HxRuntime.hx_null)) __exn_v_21) : Haxe_Exception.t) in (
                 ignore _hx;
-                let __assign_17 = "" in (
-                  tempString := __assign_17;
-                  __assign_17
+                let __assign_19 = ("" : string) in (
+                  tempString := __assign_19;
+                  __assign_19
                 )
-              ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_25) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_25) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_25)) : Haxe_Exception.t) in (
+              ) else HxRuntime.hx_throw_typed __exn_v_21 __exn_tags_22
+              | __exn_26 -> if HxRuntime.tags_has ["OcamlExn"] "hxhx.Stage3BuildMacroPreparationError" then let error = (Obj.obj (Obj.repr __exn_26) : Hxhx_Stage3BuildMacroPreparationError.t) in (
+                ignore error;
+                (
+                  ignore (if (Obj.magic error : Hxhx_Stage3BuildMacroPreparationError.t).cancelled then (
+                    ignore (close (Obj.magic self) ());
+                    HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
+                  ) else ());
+                  let __assign_17 = (Hxhxmacrohost_MacroContextWire.respondError ("error" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) (Obj.magic (HxRuntime.hx_null)) : string) in (
+                    tempString := __assign_17;
+                    __assign_17
+                  )
+                )
+              ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_26) : string) in (
                 ignore _hx;
-                let __assign_18 = "" in (
+                let __assign_18 = ("" : string) in (
                   tempString := __assign_18;
                   __assign_18
                 )
-              ) else Stdlib.raise (__exn_25));
-            let answer = !tempString in try ignore (writeStdinLine (Obj.magic self) (let __call_arg_0_37 = answer in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeHostResponse __call_arg_0_37 : string)) with
+              ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_26) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_26) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_26)) : Haxe_Exception.t) in (
+                ignore _hx;
+                let __assign_19 = ("" : string) in (
+                  tempString := __assign_19;
+                  __assign_19
+                )
+              ) else Stdlib.raise (__exn_26));
+            let answer = (!tempString : string) in try ignore (writeStdinLine (Obj.magic self) (let __call_arg_0_38 = answer in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeHostResponse __call_arg_0_38 : string)) with
               | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
               | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-              | HxRuntime.Hx_return __ret_30 -> Stdlib.raise (HxRuntime.Hx_return __ret_30)
+              | HxRuntime.Hx_return __ret_31 -> Stdlib.raise (HxRuntime.Hx_return __ret_31)
               | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-              | HxRuntime.Hx_exception (__exn_v_31, __exn_tags_32) -> let __exn_is_value_exn_33 = HxRuntime.tags_has __exn_tags_32 "haxe.ValueException" in let __exn_unwrapped_v_34 = if __exn_is_value_exn_33 then (Obj.obj __exn_v_31 : Haxe_ValueException.t).value else __exn_v_31 in let __exn_unwrapped_tags_35 = if __exn_is_value_exn_33 then HxType.tags_for_value __exn_unwrapped_v_34 else __exn_tags_32 in if HxRuntime.tags_has __exn_unwrapped_tags_35 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_34) : Haxe_io_Error.error) in (
+              | HxRuntime.Hx_exception (__exn_v_32, __exn_tags_33) -> let __exn_is_value_exn_34 = HxRuntime.tags_has __exn_tags_33 "haxe.ValueException" in let __exn_unwrapped_v_35 = if __exn_is_value_exn_34 then (Obj.obj __exn_v_32 : Haxe_ValueException.t).value else __exn_v_32 in let __exn_unwrapped_tags_36 = if __exn_is_value_exn_34 then HxType.tags_for_value __exn_unwrapped_v_35 else __exn_tags_33 in if HxRuntime.tags_has __exn_unwrapped_tags_36 "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_35) : Haxe_io_Error.error) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("failed while sending HOST_RES during `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"]
-              ) else if HxRuntime.tags_has __exn_unwrapped_tags_35 "String" then let _hx = (Obj.obj __exn_unwrapped_v_34 : string) in (
+              ) else if HxRuntime.tags_has __exn_unwrapped_tags_36 "String" then let _hx = (Obj.obj __exn_unwrapped_v_35 : string) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("failed while sending HOST_RES during `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"]
-              ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_32 "haxe.Exception" then Obj.obj __exn_v_31 else Obj.magic (Haxe_ValueException.create __exn_v_31 (Obj.magic (HxRuntime.hx_null)) __exn_v_31) : Haxe_Exception.t) in (
+              ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_33 "haxe.Exception" then Obj.obj __exn_v_32 else Obj.magic (Haxe_ValueException.create __exn_v_32 (Obj.magic (HxRuntime.hx_null)) __exn_v_32) : Haxe_Exception.t) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("failed while sending HOST_RES during `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"]
-              ) else HxRuntime.hx_throw_typed __exn_v_31 __exn_tags_32
-              | __exn_36 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_36)) : Haxe_io_Error.error) in (
+              ) else HxRuntime.hx_throw_typed __exn_v_32 __exn_tags_33
+              | __exn_37 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let _hx = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_37)) : Haxe_io_Error.error) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("failed while sending HOST_RES during `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"]
-              ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_36) : string) in (
+              ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_37) : string) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("failed while sending HOST_RES during `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"]
-              ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_36) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_36) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_36)) : Haxe_Exception.t) in (
+              ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_37) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_37) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_37)) : Haxe_Exception.t) in (
                 ignore _hx;
                 HxType.hx_throw_typed_rtti (Obj.repr (crashMessage (Obj.magic self) (("failed while sending HOST_RES during `" ^ HxString.toStdString declarationKey) ^ "`" : string))) ["Dynamic"]
-              ) else Stdlib.raise (__exn_36)
+              ) else Stdlib.raise (__exn_37)
           ))
           | "RESULT" -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeResult (Obj.obj (HxAnon.get message "fields")))))
           | _ -> let other = (_g : string) in (
@@ -385,54 +409,54 @@ let runDeclaration = fun self (declarationKey : string) (payload : string) (host
       )
     )) with
       | HxRuntime.Hx_continue -> ());
-    __while_loop_38 ()
-  ) in __while_loop_38 ()
+    __while_loop_39 ()
+  ) in __while_loop_39 ()
 ) with
-  | HxRuntime.Hx_return __ret_39 -> (Obj.obj __ret_39 : string) : string)
+  | HxRuntime.Hx_return __ret_40 -> (Obj.obj __ret_40 : string) : string)
 
-let start = fun artifactPath pluginId -> (try let program = (HxSys.programPath () : string) in let proc2 = Obj.magic (Sys_io_Process.create (program : string) (Obj.magic (let __represented_array_99 = HxArray.create () in let __represented_array_element_0_100 = "--hxhx-macro-plugin-worker" in (
-  ignore (HxArray.push __represented_array_99 __represented_array_element_0_100);
-  let __represented_array_element_1_101 = artifactPath in (
-    ignore (HxArray.push __represented_array_99 __represented_array_element_1_101);
-    let __represented_array_element_2_102 = pluginId in (
-      ignore (HxArray.push __represented_array_99 __represented_array_element_2_102);
-      __represented_array_99
+let start = fun artifactPath pluginId -> (try let program = (HxSys.programPath () : string) in let proc2 = Obj.magic (Sys_io_Process.create (program : string) (Obj.magic (let __represented_array_100 = HxArray.create () in let __represented_array_element_0_101 = "--hxhx-macro-plugin-worker" in (
+  ignore (HxArray.push __represented_array_100 __represented_array_element_0_101);
+  let __represented_array_element_1_102 = artifactPath in (
+    ignore (HxArray.push __represented_array_100 __represented_array_element_1_102);
+    let __represented_array_element_2_103 = pluginId in (
+      ignore (HxArray.push __represented_array_100 __represented_array_element_2_103);
+      __represented_array_100
     )
   )
-))) (HxRuntime.hx_null)) in let client = Obj.magic (create (Obj.magic proc2)) in try let declarations = Obj.magic (awaitReady (Obj.magic client) (artifactPath : string) (pluginId : string)) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_110 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_110 "declarations" (Obj.repr declarations));
-  ignore (HxAnon.set __anon_110 "runDeclaration" (Obj.repr (fun a0 a1 a2 -> runDeclaration client a0 a1 a2)));
-  ignore (HxAnon.set __anon_110 "close" (Obj.repr (fun () -> close client ())));
-  __anon_110
+))) (HxRuntime.hx_null)) in let client = Obj.magic (create (Obj.magic proc2)) in try let declarations = Obj.magic (awaitReady (Obj.magic client) (artifactPath : string) (pluginId : string)) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anon_111 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_111 "declarations" (Obj.repr declarations));
+  ignore (HxAnon.set __anon_111 "runDeclaration" (Obj.repr (fun a0 a1 a2 -> runDeclaration client a0 a1 a2)));
+  ignore (HxAnon.set __anon_111 "close" (Obj.repr (fun () -> close client ())));
+  __anon_111
 )))) with
   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-  | HxRuntime.Hx_return __ret_103 -> Stdlib.raise (HxRuntime.Hx_return __ret_103)
+  | HxRuntime.Hx_return __ret_104 -> Stdlib.raise (HxRuntime.Hx_return __ret_104)
   | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-  | HxRuntime.Hx_exception (__exn_v_104, __exn_tags_105) -> let __exn_is_value_exn_106 = HxRuntime.tags_has __exn_tags_105 "haxe.ValueException" in let __exn_unwrapped_v_107 = if __exn_is_value_exn_106 then (Obj.obj __exn_v_104 : Haxe_ValueException.t).value else __exn_v_104 in let __exn_unwrapped_tags_108 = if __exn_is_value_exn_106 then HxType.tags_for_value __exn_unwrapped_v_107 else __exn_tags_105 in if HxRuntime.tags_has __exn_unwrapped_tags_108 "String" then let error = (Obj.obj __exn_unwrapped_v_107 : string) in (
+  | HxRuntime.Hx_exception (__exn_v_105, __exn_tags_106) -> let __exn_is_value_exn_107 = HxRuntime.tags_has __exn_tags_106 "haxe.ValueException" in let __exn_unwrapped_v_108 = if __exn_is_value_exn_107 then (Obj.obj __exn_v_105 : Haxe_ValueException.t).value else __exn_v_105 in let __exn_unwrapped_tags_109 = if __exn_is_value_exn_107 then HxType.tags_for_value __exn_unwrapped_v_108 else __exn_tags_106 in if HxRuntime.tags_has __exn_unwrapped_tags_109 "String" then let error = (Obj.obj __exn_unwrapped_v_108 : string) in (
     ignore error;
     (
       ignore (close (Obj.magic client) ());
       HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
     )
-  ) else if true then let error = (if HxRuntime.tags_has __exn_tags_105 "haxe.Exception" then Obj.obj __exn_v_104 else Obj.magic (Haxe_ValueException.create __exn_v_104 (Obj.magic (HxRuntime.hx_null)) __exn_v_104) : Haxe_Exception.t) in (
+  ) else if true then let error = (if HxRuntime.tags_has __exn_tags_106 "haxe.Exception" then Obj.obj __exn_v_105 else Obj.magic (Haxe_ValueException.create __exn_v_105 (Obj.magic (HxRuntime.hx_null)) __exn_v_105) : Haxe_Exception.t) in (
     ignore error;
     (
       ignore (close (Obj.magic client) ());
       HxType.hx_throw_typed_rtti (Obj.repr ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ())) ["Dynamic"]
     )
-  ) else HxRuntime.hx_throw_typed __exn_v_104 __exn_tags_105
-  | __exn_109 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_109) : string) in (
+  ) else HxRuntime.hx_throw_typed __exn_v_105 __exn_tags_106
+  | __exn_110 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_110) : string) in (
     ignore error;
     (
       ignore (close (Obj.magic client) ());
       HxType.hx_throw_typed_rtti (Obj.repr error) ["Dynamic"]
     )
-  ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_109) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_109) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_109)) : Haxe_Exception.t) in (
+  ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_110) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_110) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_110)) : Haxe_Exception.t) in (
     ignore error;
     (
       ignore (close (Obj.magic client) ());
       HxType.hx_throw_typed_rtti (Obj.repr ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ())) ["Dynamic"]
     )
-  ) else Stdlib.raise (__exn_109) with
-  | HxRuntime.Hx_return __ret_111 -> (Obj.obj __ret_111 : Obj.t) : Obj.t)
+  ) else Stdlib.raise (__exn_110) with
+  | HxRuntime.Hx_return __ret_112 -> (Obj.obj __ret_112 : Obj.t) : Obj.t)

@@ -28,7 +28,7 @@ let expectedMainClassFromFile = fun (filePath : string) -> (try (
 ) with
   | HxRuntime.Hx_return __ret_10 -> (Obj.obj __ret_10 : string) : string)
 
-let enrichPureParserDecl = fun source expectedMainClass parsed authoredSyntax filePath originalSource -> let authoredSyntax = if Obj.repr authoredSyntax == HxRuntime.hx_null then false else authoredSyntax in (try let enumDecls = Obj.magic (ParserStageScanHelpers.scanModuleLocalHelperEnums (source : string) (Obj.magic (HxRuntime.hx_null)) authoredSyntax) in let abstractDecls = Obj.magic (ParserStageScanHelpers.scanModuleLocalHelperAbstracts (source : string) (Obj.magic (HxRuntime.hx_null)) authoredSyntax (filePath : string) (originalSource : string)) in (
+let enrichPureParserDecl = fun source expectedMainClass parsed authoredSyntax filePath originalSource outQuoteSpans -> let authoredSyntax = if Obj.repr authoredSyntax == HxRuntime.hx_null then false else authoredSyntax in (try let enumDecls = Obj.magic (ParserStageScanHelpers.scanModuleLocalHelperEnums (source : string) (Obj.magic (HxRuntime.hx_null)) authoredSyntax (Obj.magic outQuoteSpans)) in let abstractDecls = Obj.magic (ParserStageScanHelpers.scanModuleLocalHelperAbstracts (source : string) (Obj.magic (HxRuntime.hx_null)) authoredSyntax (filePath : string) (originalSource : string) (Obj.magic outQuoteSpans)) in (
   ignore (if (enumDecls == Obj.magic (HxRuntime.hx_null) || HxArray.length enumDecls = 0) && (abstractDecls == Obj.magic (HxRuntime.hx_null) || HxArray.length abstractDecls = 0) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr parsed)) else ());
   let scannedOverlayByName = HxMap.create_string () in let _g = ref 0 in (
     ignore (while !_g < HxArray.length abstractDecls do ignore (let c = Obj.magic (let __array_read_receiver_27 = abstractDecls in let __array_read_index_28 = !_g in HxArray.get (Obj.magic __array_read_receiver_27) __array_read_index_28) in (
@@ -440,7 +440,7 @@ let parseFilteredSource = fun input authoredSyntax -> let authoredSyntax = if Ob
       tempString := __assign_25;
       __assign_25
     ));
-    let path = (!tempString : string) in let expectedMainClass = (let __call_arg_0_26 = Obj.obj (HxAnon.get input "filePath") in expectedMainClassFromFile __call_arg_0_26 : string) in let decl = Obj.magic (enrichPureParserDecl (source : string) (expectedMainClass : string) (Obj.magic (HxParser.parseModule (Obj.magic (HxParser.create (source : string) authoredSyntax (path : string) (Obj.obj (HxAnon.get input "originalSource") : string))) (expectedMainClass : string) (Obj.obj (HxAnon.get input "originalSource") : string))) authoredSyntax (path : string) (Obj.obj (HxAnon.get input "originalSource") : string)) in ParsedModule.create (source : string) (Obj.magic decl) (path : string)
+    let path = (!tempString : string) in let expectedMainClass = (let __call_arg_0_26 = Obj.obj (HxAnon.get input "filePath") in expectedMainClassFromFile __call_arg_0_26 : string) in let parser = Obj.magic (HxParser.create (source : string) authoredSyntax (path : string) (Obj.obj (HxAnon.get input "originalSource") : string)) in let parsedDecl = Obj.magic (HxParser.parseModule (Obj.magic parser) (expectedMainClass : string) (Obj.obj (HxAnon.get input "originalSource") : string)) in let quoteSpans = HxParser.getMacroQuoteSpans (Obj.magic parser) () in let decl = Obj.magic (enrichPureParserDecl (source : string) (expectedMainClass : string) (Obj.magic parsedDecl) authoredSyntax (path : string) (Obj.obj (HxAnon.get input "originalSource") : string) (Obj.magic quoteSpans)) in ParsedModule.create (source : string) (Obj.magic decl) (path : string) (Obj.magic quoteSpans)
   )
 )
 
@@ -476,4 +476,4 @@ let parseAuthored = fun source filePath -> let tempString = ref (HxString.hx_nul
   )) true
 )
 
-let cacheConfigurationRevision = fun () -> ("hxhx-parser-schema-v13|frontend=haxe" : string)
+let cacheConfigurationRevision = fun () -> ("hxhx-parser-schema-v15|frontend=haxe" : string)
