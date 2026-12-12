@@ -4,6 +4,9 @@ package hxhx;
 typedef ExprMacroSelectionScope = {
 	final visibility:ExprMacroScopeVisibility;
 	final isStaticContext:Bool;
+
+	/** Lazily freeze the enclosing lexical prefix for `Context.typeof` and receiver inference. */
+	final ?snapshotCallSite:() -> Null<TyMacroCallSiteScope>;
 }
 
 /**
@@ -80,14 +83,298 @@ private function valueRoot(name:String, context:TyperContext, scope:ExprMacroSel
 		|| context.moduleEnumConstructorMethod(name) != null;
 }
 
-/** Capture before recursion; parameter matching and runtime dispatch are later owners. */
-function capture(call:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope):Null<SelectedExprMacroCall> {
+/**
+	Capture before recursion; parameter matching and runtime dispatch are later owners.
+
+	Checks static macro selection first (with zero type inference). When static selection returns
+	`null` and the program index contains an instance macro with the call's method name, infers the
+	receiver type inside a speculative copy of the call-site scope, walks superclasses for a unique
+	instance `macro` method, and prepends the receiver expression as the macro's `ethis` argument.
+**/
+function capture(call:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope, ?loader:ModuleLoader):Null<SelectedExprMacroCall> {
 	return switch call {
 		case ECall(callee, arguments):
 			final selected = select(callee, context, scope);
-			selected == null ? null : new SelectedExprMacroCall(selected, call, arguments);
+			if (selected != null) new SelectedExprMacroCall(selected, call,
+				arguments); else selectInstanceCall(call, callee, arguments, context, scope, loader);
 		case _: null;
 	};
+}
+
+/**
+	Select a `@:resolve` / `@:op(a.b)` macro on a non-callee field read `receiver.name`.
+
+	Guards behind the O(1) `TyperIndex.hasResolveMacro()` flag so programs without macro field
+	readers incur zero receiver inference. When the receiver resolves to an abstract declaring a
+	`macro` field reader and `name` is not an existing member of that abstract, returns a
+	`SelectedExprMacroCall` with arguments `[receiver, EString(name)]`.
+**/
+function captureResolveField(fieldExpr:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope, ?loader:ModuleLoader):Null<SelectedExprMacroCall> {
+	final index = context.getIndex();
+	if (index == null || !index.hasResolveMacro())
+		return null;
+	final names = switch scope.visibility {
+		case Known(known): known;
+		case Unavailable(_): return null;
+	};
+	return switch fieldExpr {
+		case EField(receiver, name, range):
+			final staticPath = typePath(receiver);
+			if (staticPath != null) {
+				final segments = staticPath.split(".");
+				if (!valueRoot(segments[0], context, scope, names)
+					&& TyperStage.isUpperStartName(segments[segments.length - 1])
+					&& context.resolveType(staticPath) != null)
+					return null;
+			}
+			final receiverType = inferReceiverType(receiver, context, scope, loader);
+			final receiverOwner = resolveReceiverNominal(receiverType, index);
+			if (receiverOwner == null)
+				return null;
+			final abstractInfo = Std.downcast(receiverOwner, TyAbstractInfo);
+			if (abstractInfo == null)
+				return null;
+			final reader = abstractInfo.getFieldReader();
+			if (reader == null || reader.getMetadata().indexOf("macro") < 0)
+				return null;
+			if (abstractInfo.fieldInfo(name) != null
+				|| abstractInfo.propertyInfo(name) != null
+				|| abstractInfo.instanceMethodCandidates(name).length > 0
+				|| abstractInfo.staticMethodCandidates(name).length > 0
+				|| hasForwardedField(abstractInfo, receiverType, name, index))
+				return null;
+			if (!canAccessMember(reader, abstractInfo, context))
+				throw "expression macro selection requires a public declaration when called outside its class";
+			new SelectedExprMacroCall(reader, fieldExpr, [receiver, HxExpr.EString(name, false, range)]);
+		case _: null;
+	};
+}
+
+private function selectInstanceCall(call:HxExpr, callee:HxExpr, arguments:Array<HxExpr>, context:TyperContext, scope:ExprMacroSelectionScope,
+		loader:Null<ModuleLoader>):Null<SelectedExprMacroCall> {
+	final index = context.getIndex();
+	if (index == null)
+		return null;
+	final names = switch scope.visibility {
+		case Known(known): known;
+		case Unavailable(_): return null;
+	};
+	return switch unwrapParens(callee) {
+		case EField(receiver, name):
+			if (!index.hasInstanceMacroNamed(name))
+				return null;
+			final receiverType = inferReceiverType(receiver, context, scope, loader);
+			final receiverOwner = resolveReceiverNominal(receiverType, index);
+			if (receiverOwner == null)
+				return null;
+			final picked = lookupInstanceMacro(receiverOwner, name, context, index);
+			picked == null ? null : new SelectedExprMacroCall(picked, call, [receiver].concat(arguments));
+		case EIdent(name):
+			if (scope.isStaticContext || names.indexOf(name) >= 0 || !index.hasInstanceMacroNamed(name))
+				return null;
+			final current = context.currentClass();
+			if (current == null)
+				return null;
+			final picked = lookupInstanceMacro(current, name, context, index);
+			picked == null ? null : new SelectedExprMacroCall(picked, call, [HxExpr.EThis].concat(arguments));
+		case _: null;
+	};
+}
+
+private function unwrapParens(expression:HxExpr):HxExpr {
+	var current = expression;
+	while (current != null) {
+		switch current {
+			case EParenthesized(inner, _):
+				current = inner;
+			case _:
+				break;
+		}
+	}
+	return current;
+}
+
+private function inferReceiverType(receiver:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope, loader:Null<ModuleLoader>):Null<TyType> {
+	if (scope.snapshotCallSite == null)
+		return null;
+	final callSite = scope.snapshotCallSite();
+	if (callSite == null)
+		return null;
+	return try {
+		final baseScope = TyMacroCallSiteBuilder.buildCallSiteScope(callSite, context, loader);
+		TyMacroCallSiteBuilder.typeExpressionInScope(receiver, baseScope, context, loader, HxPos.unknown());
+	} catch (_:TyperError) {
+		null;
+	} catch (_:String) {
+		null;
+	};
+}
+
+private function resolveReceiverNominal(receiverType:Null<TyType>, index:TyperIndex):Null<TyNominalInfo> {
+	if (receiverType == null || receiverType.isUnknown() || receiverType.isDynamic() || receiverType.isUnresolved())
+		return null;
+	final revealed = TyAliasExpansion.revealNonNullable(receiverType);
+	if (revealed.getClassValueScheme() != null || revealed.isAbstractMeta())
+		return null;
+	final identity = revealed.getNominalIdentity();
+	return identity == null ? null : index.getByFullName(identity.getCanonicalName());
+}
+
+private function lookupInstanceMacro(start:TyNominalInfo, name:String, context:TyperContext, index:TyperIndex):Null<TyDeclarationInfo> {
+	final seen = new haxe.ds.StringMap<Bool>();
+	var cursor:Null<TyNominalInfo> = start;
+	while (cursor != null) {
+		final fullName = cursor.getFullName();
+		if (seen.exists(fullName))
+			return null;
+		seen.set(fullName, true);
+		final field = cursor.fieldInfo(name);
+		if ((field != null && !field.getIsStatic()) || cursor.propertyInfo(name) != null)
+			return null;
+		final candidates = cursor.instanceMethodCandidates(name);
+		if (candidates.length > 0) {
+			final declarations = [for (candidate in candidates) cursor.declarationForSignature(candidate)];
+			final macros = declarations.filter(value -> value != null && value.getMetadata().indexOf("macro") >= 0);
+			if (macros.length == 0)
+				return null;
+			if (declarations.length != 1)
+				throw "expression macro selection requires one exact declaration before argument typing";
+			final selected = macros[0];
+			if (!canAccessMember(selected, cursor, context))
+				throw "expression macro selection requires a public declaration when called outside its class";
+			return selected;
+		}
+		final cls = Std.downcast(cursor, TyClassInfo);
+		final superType = cls == null ? null : cls.getSuperType();
+		final superIdentity = superType == null ? null : TyAliasExpansion.revealNonNullable(superType).getNominalIdentity();
+		cursor = superIdentity == null ? null : index.getByFullName(superIdentity.getCanonicalName());
+	}
+	return null;
+}
+
+private function canAccessMember(member:TyDeclarationInfo, owner:TyNominalInfo, context:TyperContext):Bool {
+	if (member.getIsPublic())
+		return true;
+	final current = context.currentClass();
+	if (current == null)
+		return false;
+	final index = context.getIndex();
+	final seen = new haxe.ds.StringMap<Bool>();
+	var cursor:Null<TyNominalInfo> = current;
+	while (cursor != null) {
+		final fullName = cursor.getFullName();
+		if (fullName == owner.getFullName())
+			return true;
+		if (seen.exists(fullName))
+			break;
+		seen.set(fullName, true);
+		final cls = Std.downcast(cursor, TyClassInfo);
+		final superType = cls == null ? null : cls.getSuperType();
+		final superIdentity = superType == null ? null : TyAliasExpansion.revealNonNullable(superType).getNominalIdentity();
+		cursor = superIdentity == null || index == null ? null : index.getByFullName(superIdentity.getCanonicalName());
+	}
+	return false;
+}
+
+/**
+	True when `abstractInfo` forwards `name` from its underlying type via `@:forward` (either
+	unrestricted `@:forward` or an explicit `@:forward(field1, ...)` listing `name`).
+**/
+private function hasForwardedField(abstractInfo:TyAbstractInfo, receiverType:TyType, name:String, index:TyperIndex):Bool {
+	if (!abstractInfo.isForwarding() || abstractInfo.isCoreType())
+		return false;
+	if (!forwardMetadataPermits(abstractInfo, name, index))
+		return false;
+	final revealed = TyAliasExpansion.revealNonNullable(receiverType);
+	final typeParams = abstractInfo.getTypeParameterIds();
+	final typeArgs = revealed.getTypeArguments();
+	final underlying = if (typeParams.length > 0 && typeParams.length == typeArgs.length) {
+		TyTypeSubstitution.apply(abstractInfo.getUnderlyingType(), TyTypeSubstitution.bind(typeParams, typeArgs, abstractInfo.getFullName()));
+	} else {
+		abstractInfo.getUnderlyingType();
+	};
+	return typeExposesMember(underlying, name, index, [abstractInfo.getFullName()]);
+}
+
+private function forwardMetadataPermits(abstractInfo:TyAbstractInfo, name:String, index:TyperIndex):Bool {
+	final resolved = index.getRegisteredModule(abstractInfo.getModulePath());
+	if (resolved == null)
+		return true;
+	final parsed = ResolvedModule.getParsed(resolved);
+	if (parsed == null)
+		return true;
+	var sourceMeta:Null<Array<String>> = null;
+	for (cls in HxModuleDecl.getClasses(parsed.getDecl())) {
+		final info = index.getForSourceClass(cls);
+		if (info != null && info.getFullName() == abstractInfo.getFullName()) {
+			sourceMeta = HxClassDecl.getMetadata(cls);
+			break;
+		}
+	}
+	if (sourceMeta == null)
+		return true;
+	var sawRestricted = false;
+	for (entry in sourceMeta) {
+		var clean = entry == null ? "" : StringTools.trim(entry);
+		while (StringTools.startsWith(clean, "@") || StringTools.startsWith(clean, ":"))
+			clean = clean.substr(1);
+		if (clean == "forward" || clean == "forward()")
+			return true;
+		if (StringTools.startsWith(clean, "forward(") && StringTools.endsWith(clean, ")")) {
+			sawRestricted = true;
+			final inner = clean.substr("forward(".length, clean.length - "forward(".length - 1);
+			for (raw in inner.split(","))
+				if (StringTools.trim(raw) == name)
+					return true;
+		}
+	}
+	return !sawRestricted;
+}
+
+private function typeExposesMember(type:Null<TyType>, name:String, index:TyperIndex, visited:Array<String>):Bool {
+	if (type == null || type.isUnknown() || type.isDynamic() || type.isUnresolved())
+		return false;
+	final revealed = TyAliasExpansion.revealNonNullable(type);
+	if (revealed.isAnonymous())
+		return revealed.getAnonymousFieldNames().indexOf(name) >= 0;
+	final identity = revealed.getNominalIdentity();
+	if (identity == null)
+		return false;
+	final fullName = identity.getCanonicalName();
+	if (visited.indexOf(fullName) >= 0)
+		return false;
+	final nextVisited = visited.concat([fullName]);
+	var cursor:Null<TyNominalInfo> = index.getByFullName(fullName);
+	while (cursor != null) {
+		final cursorName = cursor.getFullName();
+		final field = cursor.fieldInfo(name);
+		final prop = cursor.propertyInfo(name);
+		if ((field != null && !field.getIsStatic())
+			|| (prop != null && !prop.getIsStatic())
+			|| cursor.instanceMethodCandidates(name).length > 0)
+			return true;
+		final abs = Std.downcast(cursor, TyAbstractInfo);
+		if (abs != null) {
+			if (abs.isForwarding() && !abs.isCoreType() && forwardMetadataPermits(abs, name, index)) {
+				final params = abs.getTypeParameterIds();
+				final args = revealed.getTypeArguments();
+				final under = params.length > 0
+					&& params.length == args.length ? TyTypeSubstitution.apply(abs.getUnderlyingType(),
+						TyTypeSubstitution.bind(params, args, cursorName)) : abs.getUnderlyingType();
+				return typeExposesMember(under, name, index, nextVisited);
+			}
+			return false;
+		}
+		final cls = Std.downcast(cursor, TyClassInfo);
+		final superType = cls == null ? null : cls.getSuperType();
+		final superIdentity = superType == null ? null : TyAliasExpansion.revealNonNullable(superType).getNominalIdentity();
+		final nextName = superIdentity == null ? null : superIdentity.getCanonicalName();
+		if (nextName == null || nextVisited.indexOf(nextName) >= 0)
+			break;
+		nextVisited.push(nextName);
+		cursor = index.getByFullName(nextName);
+	}
+	return false;
 }
 
 /**

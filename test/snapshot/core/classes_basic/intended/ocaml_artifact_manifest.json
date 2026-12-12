@@ -6,7 +6,7 @@
       "model": "checked-runtime-source-selection-v1",
       "status": "complete",
       "message": "Every packaged runtime source is manifest-checked, and the selected runtime closure is revisioned for source replay.",
-      "revision": "sha256:7f3e3065d65cdf16e5a114831ca79fd8937acb48778bb76870a797866bb1dfc4"
+      "revision": "sha256:55b525482883f17d4ae45e38298236bbe09ad3946bc6d9c554ced77e27c7d02c"
     },
     "nativeDependencies": {
       "model": "normalized-native-source-declarations-v2",
@@ -28,11 +28,11 @@
   "summary": {
     "entryCount": 68,
     "volatileEvidenceEntryCount": 0,
-    "sourceBundleRevision": "sha256:3f76c370c7dc0fa95bf84610d44e1295c0ff6ef05d7a6e3c96b7ae924449070e",
+    "sourceBundleRevision": "sha256:1c6fdc766a2378f04303447f5fd07864e46efff129c7b3c1ff2a186d234bdc17",
     "completeForSourceBundle": true,
     "sourceBundleEntryCount": 64,
     "blockers": [],
-    "artifactSetRevision": "sha256:b406d9b0defb38816153901827a238573671f7abec2d735c63e606798a81aa32"
+    "artifactSetRevision": "sha256:203d286c6b6b3e354a4dbb5bea16b9f5070ba20446b7e2d31a564a28f3496322"
   },
   "entries": [
     {
@@ -570,7 +570,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_requirement_report.json",
-      "sha256": "sha256:ba229bcd58e56f8886baf46fa5f8a5c5583ea64d31754ab90dd936aadb85d722",
+      "sha256": "sha256:d86048d5ccbef960b787d9d7ff4f216dc1ca96298f7b881d2621b7ba7347b87c",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -586,7 +586,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_selection_shadow_report.json",
-      "sha256": "sha256:6534b27bba0bd828d5b423d7d60faf7e041f813dd767c4fb088f6d3af214ae26",
+      "sha256": "sha256:dd06768e675c2160c23e2afde6811fc2dae1ff1baed109b5e30821ac4737759a",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -714,14 +714,14 @@
       "sourcePath": "std/runtime/HxDynamic.ml",
       "stability": "stable",
       "path": "runtime/HxDynamic.ml",
-      "sha256": "sha256:4ea723df06a3d0a3b5fb8bc6ac5c1d3ff9b055f9ccbbc966f1b85bd391fc55fb",
+      "sha256": "sha256:4b33619a7ae4da29e3ac6abb5799cd023ef8328fc5ac37ebb44e23d416fd3c5b",
       "kind": "runtime-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 11297,
+      "bytes": 11974,
       "sourceKind": "copied-runtime",
       "license": "MIT",
       "includeInSourceBundle": true

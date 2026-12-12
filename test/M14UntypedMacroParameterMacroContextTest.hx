@@ -184,30 +184,39 @@ class M14UntypedMacroParameterMacroContextTest {
 			"\tpublic static macro function optionalUntyped(?e) return e;",
 			"\tpublic static macro function defaultedUntyped(e = null) return e;",
 			"\tpublic static macro function restUntyped(...e) return macro 1;",
-			"\tpublic static macro function unsupportedType(items:Array<Int>) return macro 1;",
+			"\tpublic static macro function arrayIntParam(items:Array<Int>) return macro 1;",
+			"\tpublic static macro function unsupportedType(items:Map<String, Int>) return macro 1;",
 			"}"
 		].join("\n"));
 
 		final single = Stage3OcamlMacroPluginEntry.parameters("PluginShapeProbe.untypedSingle", functions.get("untypedSingle"));
-		require(single.length == 1 && single[0].match(SyntaxParameter), "untyped required macro param must map to SyntaxParameter");
+		require(single.length == 1
+			&& single[0].match(SyntaxParameter(false, false)), "untyped required macro param must map to SyntaxParameter(false, false)");
 		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("PluginShapeProbe.untypedSingle", functions.get("untypedSingle")) == null,
 			"untypedSingle must be supported");
 
 		final mixed = Stage3OcamlMacroPluginEntry.parameters("PluginShapeProbe.mixed", functions.get("mixed"));
-		require(mixed.length == 2 && mixed[0].match(SyntaxParameter) && mixed[1].match(ConstantParameter("String")),
+		require(mixed.length == 2 && mixed[0].match(SyntaxParameter(false, false)) && mixed[1].match(ConstantParameter("String", false)),
 			"mixed untyped + String macro params must map cleanly");
 
 		final explicit = Stage3OcamlMacroPluginEntry.parameters("PluginShapeProbe.explicitExpr", functions.get("explicitExpr"));
-		require(explicit.length == 1 && explicit[0].match(SyntaxParameter), "explicit Expr param must still map to SyntaxParameter");
+		require(explicit.length == 1 && explicit[0].match(SyntaxParameter(false, false)),
+			"explicit Expr param must still map to SyntaxParameter(false, false)");
 
-		final optReason = Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("PluginShapeProbe.optionalUntyped", functions.get("optionalUntyped"));
-		require(optReason != null && optReason.indexOf("optional") >= 0, "optional untyped macro param must stay rejected: " + optReason);
+		final opt = Stage3OcamlMacroPluginEntry.parameters("PluginShapeProbe.optionalUntyped", functions.get("optionalUntyped"));
+		require(opt.length == 1
+			&& opt[0].match(SyntaxParameter(true, false)), "optional untyped macro param maps to SyntaxParameter(true, false)");
 
-		final defReason = Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("PluginShapeProbe.defaultedUntyped", functions.get("defaultedUntyped"));
-		require(defReason != null && defReason.indexOf("optional") >= 0, "defaulted untyped macro param must stay rejected: " + defReason);
+		final def = Stage3OcamlMacroPluginEntry.parameters("PluginShapeProbe.defaultedUntyped", functions.get("defaultedUntyped"));
+		require(def.length == 1
+			&& def[0].match(SyntaxParameter(true, false)), "defaulted-null untyped macro param maps to SyntaxParameter(true, false)");
 
 		final restReason = Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("PluginShapeProbe.restUntyped", functions.get("restUntyped"));
 		require(restReason != null && restReason.indexOf("rest") >= 0, "rest untyped macro param must stay rejected: " + restReason);
+
+		final arrayInt = Stage3OcamlMacroPluginEntry.parameters("PluginShapeProbe.arrayIntParam", functions.get("arrayIntParam"));
+		require(arrayInt.length == 1
+			&& arrayInt[0].match(ConstantParameter("Array<Int>", false)), "Array<Int> constant macro param maps cleanly");
 
 		final badReason = Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("PluginShapeProbe.unsupportedType", functions.get("unsupportedType"));
 		require(badReason != null

@@ -55,8 +55,8 @@ class TyUndeclaredName {
 		decides in `TyUndeclaredValueNames.requireDeclared` after typing.
 	**/
 	public static function recordValueName(name:String, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Void {
-		if (!ctx.hasDeclarationLoader() || scope.isUntypedContext() || ctx.importsLocalName(name) || namesType(name, ctx) || sourceImportsName(ctx, name)
-			|| !declarationsVisible(name, ctx))
+		if (scope.isSpeculative() || !ctx.hasDeclarationLoader() || scope.isUntypedContext() || ctx.importsLocalName(name) || namesType(name, ctx)
+			|| sourceImportsName(ctx, name) || !declarationsVisible(name, ctx))
 			return;
 		ctx.getIndex().undeclaredValueNames(ctx.getFilePath()).record(name, pos);
 	}

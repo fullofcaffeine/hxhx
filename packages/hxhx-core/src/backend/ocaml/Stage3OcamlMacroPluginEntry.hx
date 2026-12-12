@@ -23,9 +23,11 @@ package backend.ocaml;
 	against the parsed program first (`unsupportedDeclarationShape`), so a plugin never registers a
 	callback with the wrong shape.
 
-	Every argument travels as an `Expr`. A parameter declared `String`, `Int`, `Float`, or `Bool`
-	receives the value of the constant the compiler checked at the call (`MacroPluginParameter`), so
-	its adapter argument is wrapped, for example
+	Every argument travels as an `Expr` (trailing `Array<Expr>` and `Rest<Expr>` arguments are packed
+	into one wire `EArrayDecl` expression). Constant parameters (`String`, `Int`, `Float`, `Bool`,
+	`Array<String|Int|Float|Bool>`, `{}`, `Dynamic`, `Any`, and `Null<...>` / optional forms) are
+	checked at the call site (`ProjectMacroArguments`) and decoded by the matching
+	`MacroDeclarationPlugin.*Argument` adapter, for example
 	`(Hxhxmacrohost_MacroDeclarationPlugin.stringArgument (HxBootArray.get (Obj.magic args) 0))`.
 
 	The old `-D ocaml_plugin_macro_expr` / `-D ocaml_plugin_macro_handler` pair registered a
@@ -35,16 +37,34 @@ package backend.ocaml;
 	How a project-macro plugin passes one macro parameter.
 
 	Upstream Haxe 4.3.7 (`src/typing/macroContext.ml`, `type_macro`, lines 723-797) passes a parameter
-	whose type unifies with `haxe.macro.Expr` as the argument's syntax, and evaluates the argument of
-	any other parameter as a constant value (`Texpr.is_constant_value`, `src/core/texpr.ml` lines
-	577-605). hxhx supports the second form for the four basic constant types.
+	whose type unifies with `haxe.macro.Expr` (or trailing `Array<Expr>` / `Rest<Expr>`) as syntax,
+	and evaluates the argument of any other parameter as a constant value (`Texpr.is_constant_value`,
+	`src/core/texpr.ml` lines 577-605). hxhx supports syntax, trailing variadic syntax, optional and
+	default parameters, and constant values (`String`, `Int`, `Float`, `Bool`,
+	`Array<String|Int|Float|Bool>`, `{}`, `Dynamic`, `Any`, and `Null<...>`).
 **/
 enum MacroPluginParameter {
-	/** A required `haxe.macro.Expr` parameter: the macro receives the argument's syntax. */
-	SyntaxParameter;
+	/**
+		An `haxe.macro.Expr` (or `ExprOf<T>`, `Null<Expr>`, or omitted) parameter: the macro
+		receives syntax. When `optional` is true and `hasNonNullDefault` is false (`?e:Expr` or
+		`e:Expr = null`), an omitted call argument travels as `EConst(CIdent("null"))`. When
+		`hasNonNullDefault` is true (`e:Expr = macro 42`), an omitted call argument travels as a
+		sentinel decoded to `null` so Stage3's default-parameter entry activates the authored default.
+	**/
+	SyntaxParameter(optional:Bool, hasNonNullDefault:Bool);
 
-	/** A required parameter of type `String`, `Int`, `Float`, or `Bool`: the macro receives the constant's value. */
-	ConstantParameter(type:String);
+	/** Trailing `Array<Expr>` / `Array<haxe.macro.Expr>` / `Array<ExprOf<...>>` variadic syntax parameter. */
+	SyntaxArrayRestParameter;
+
+	/** Trailing `...args:Expr` / `Rest<Expr>` / `haxe.Rest<Expr>` / `haxe.extern.Rest<Expr>` variadic syntax parameter. */
+	SyntaxRestParameter;
+
+	/**
+		A constant-value parameter (`String`, `Int`, `Float`, `Bool`, `Array<String|Int|Float|Bool>`,
+		`{}`, `Dynamic`, `Any`, or `Null<...>`). Optional and default-value constant parameters
+		always promote `type` to their nullable OCaml ABI carrier (`Null<...>`, or `Dynamic`/`Any`).
+	**/
+	ConstantParameter(type:String, optional:Bool);
 }
 
 /** Return kind of a `--macro` init macro declaration registered in a project-macro plugin. */
@@ -145,13 +165,42 @@ class Stage3OcamlMacroPluginEntry {
 	public static function ownerTypePaths(raw:Null<String>):Array<String>
 		return ownerTypePathsFor(raw, null, false, null);
 
+	/**
+		Map a canonical Haxe type path to its owning `.hx` module path.
+
+		Secondary types declared inside another module file carry the enclosing module name as a
+		segment (for example `unit.MyMacro.MyMacroHelper` lives in `unit/MyMacro.hx`). Taking the
+		prefix through the first uppercase segment yields the module file path (`unit.MyMacro`),
+		while leaving primary types (`ExprM`, `pkg.BuildM`) unchanged.
+	**/
+	public static function modulePathForOwner(owner:String):String {
+		final segments = owner.split(".");
+		for (index in 0...segments.length) {
+			if (isTypeSegment(segments[index]))
+				return segments.slice(0, index + 1).join(".");
+		}
+		return owner;
+	}
+
+	/** True for a Haxe type or module segment (`MyMacro`, `_MyMod`), false for lowercase package segments. */
+	static function isTypeSegment(segment:String):Bool {
+		var cursor = 0;
+		while (cursor < segment.length && segment.charCodeAt(cursor) == "_".code)
+			cursor++;
+		if (cursor >= segment.length)
+			return false;
+		final code = segment.charCodeAt(cursor);
+		return code >= "A".code && code <= "Z".code;
+	}
+
 	/** Type paths for expression macros, `--macro` init macros, `@:build` macros, and optional hook dispatch (`haxe.macro.Context`). */
 	public static function ownerTypePathsFor(rawExpr:Null<String>, rawInit:Null<String>, hookRunner:Bool, ?rawBuild:Null<String>):Array<String> {
 		final out = new Array<String>();
 		for (key in declarations(rawExpr).concat(initDeclarations(rawInit)).concat(buildDeclarations(rawBuild))) {
 			final owner = key.substr(0, key.lastIndexOf("."));
-			if (out.indexOf(owner) < 0)
-				out.push(owner);
+			final modulePath = modulePathForOwner(owner);
+			if (out.indexOf(modulePath) < 0)
+				out.push(modulePath);
 		}
 		if (hookRunner && out.indexOf(CONTEXT_TYPE) < 0)
 			out.push(CONTEXT_TYPE);
@@ -244,9 +293,12 @@ class Stage3OcamlMacroPluginEntry {
 			for (index in 0...arity) {
 				final argument = "(HxBootArray.get (Obj.magic args) " + index + ")";
 				switch parameters[index] {
-					case SyntaxParameter:
-						argument;
-					case ConstantParameter(type):
+					case SyntaxParameter(optional, hasNonNullDefault): optional && hasNonNullDefault ? "(" + entryModule + "." + valueIdent("optionalSyntaxDefaultArgument") + " " + argument + ")" : argument;
+					case SyntaxArrayRestParameter:
+						"(" + entryModule + "." + valueIdent("exprArrayArgument") + " " + argument + ")";
+					case SyntaxRestParameter:
+						"(" + entryModule + "." + valueIdent("exprRestArgument") + " " + argument + ")";
+					case ConstantParameter(type, _):
 						"(" + entryModule + "." + valueIdent(constantDecoder(type)) + " " + argument + ")";
 				}
 			}
@@ -270,13 +322,36 @@ class Stage3OcamlMacroPluginEntry {
 	static function checkedBuildParameters(key:String, owner:String, method:String, modules:Array<TypedModule>):Array<MacroPluginParameter>
 		return buildParameters(key, lookupFunction(key, owner, method, modules));
 
+	/**
+		Find `owner.method` in the compiled `modules`, matching both primary types (`pkg.Type`) and
+		secondary module types (`pkg.Module.Helper`).
+
+		Prefers `TypedClass.getSemanticInfo().getFullName()` when semantic indexing populated it;
+		otherwise derives the same canonical name from the module's package, source filename (falling
+		back to the main class name when absent or `"Unknown"`), and class name.
+	**/
 	static function lookupFunction(key:String, owner:String, method:String, modules:Array<TypedModule>):HxFunctionDecl {
 		for (typed in modules) {
 			final packagePath = typed.getEnv().getPackagePath();
+			final parsed = typed.getParsed();
+			final filePath = parsed == null ? "" : parsed.getFilePath();
+			final fromFile = filePath != null
+				&& filePath.length > 0 ? haxe.io.Path.withoutExtension(haxe.io.Path.withoutDirectory(filePath)) : "";
+			final mainClassEnv = typed.getEnv().getMainClass();
+			final fallbackName = mainClassEnv == null ? "" : mainClassEnv.getName();
+			final moduleName = fromFile.length > 0 && fromFile != "Unknown" ? fromFile : fallbackName;
 			for (typedClass in typed.getTypedClasses()) {
 				final source = typedClass.getSourceDeclaration();
-				final name = HxClassDecl.getName(source);
-				final fullName = packagePath.length == 0 ? name : packagePath + "." + name;
+				final semantic = typedClass.getSemanticInfo();
+				final fullName = if (semantic != null) {
+					semantic.getFullName();
+				} else {
+					final name = HxClassDecl.getName(source);
+					var prefix = packagePath;
+					if (moduleName.length > 0 && moduleName != "Unknown" && name.length > 0 && name != moduleName)
+						prefix = prefix.length == 0 ? moduleName : prefix + "." + moduleName;
+					prefix.length == 0 ? name : prefix + "." + name;
+				};
 				if (fullName != owner)
 					continue;
 				for (candidate in HxClassDecl.getFunctions(source)) {
@@ -316,11 +391,11 @@ class Stage3OcamlMacroPluginEntry {
 			if (HxFunctionArg.getIsRest(argument))
 				throw label + " is a rest parameter; rest parameters are not supported yet";
 			if (HxFunctionArg.getIsOptional(argument) || !HxFunctionArg.getDefaultValue(argument).match(NoDefault))
-				throw label + " is optional; optional and default-value parameters are not supported yet";
+				throw label + " is optional; optional init parameters are not supported yet";
 			final typeHint = HxFunctionArg.getTypeHint(argument);
 			final constant = constantType(typeHint);
 			if (constant != null)
-				out.push(ConstantParameter(constant));
+				out.push(ConstantParameter(constant, false));
 			else
 				throw label + " must be declared String, Int, Float, or Bool; other init parameter types are not supported yet";
 		}
@@ -340,12 +415,12 @@ class Stage3OcamlMacroPluginEntry {
 		Why the declaration `key` cannot be registered in a project-macro plugin, or `null` when it can.
 
 		A plugin adapter has the shape `Array<haxe.macro.Expr> -> haxe.macro.Expr`, so the declaration
-		must be a static `macro` method whose result is `Expr`, declared or left to inference as
-		upstream allows (an inferred result that is not `Expr` fails the plugin build). Each parameter
-		must be required and either omit its type annotation (upstream defaults required macro
-		parameters to `haxe.macro.Expr`, `haxe_ocaml-v9f07`) or be declared `Expr`, `String`, `Int`,
-		`Float`, or `Bool`. The compiler asks this before it builds a plugin, so an unsupported
-		declaration is reported at its call instead of failing a plugin build.
+		must be a static or instance `macro` method whose result is `Expr` / `ExprOf<T>` / `Null<...>`
+		or left to inference. Instance macros require at least one parameter (`ethis`). Each parameter
+		may be syntax (`Expr`, `ExprOf<T>`, `Null<...>`, omitted), trailing variadic syntax
+		(`Array<Expr>` / `...e:Expr` / `Rest<Expr>`), or a supported constant type (`String`, `Int`,
+		`Float`, `Bool`, `Array<String|Int|Float|Bool>`, `{}`, `Dynamic`, `Any`, and `Null<...>`),
+		including optional and default-value forms.
 	**/
 	public static function unsupportedDeclarationShape(key:String, candidate:HxFunctionDecl):Null<String> {
 		try {
@@ -357,31 +432,59 @@ class Stage3OcamlMacroPluginEntry {
 	}
 
 	/**
-		The parameters of declaration `key` in order, or throws why the plugin cannot register it.
-
-		Not yet supported, each with its own reason: optional and default-value parameters (upstream
-		passes `null` for an omitted argument), rest parameters, and every other parameter type
-		(upstream also evaluates arrays, objects, and functions).
+		The parameters of expression-macro declaration `key` in order, or throws why the plugin
+		cannot register it.
 	**/
 	public static function parameters(key:String, candidate:HxFunctionDecl):Array<MacroPluginParameter> {
-		if (!HxFunctionDecl.getIsStatic(candidate) || HxFunctionDecl.getMetadata(candidate).indexOf("macro") < 0)
-			throw "project macro declaration `" + key + "` is not a static macro method";
+		if (HxFunctionDecl.getMetadata(candidate).indexOf("macro") < 0)
+			throw "project macro declaration `" + key + "` is not a macro method";
+		final args = HxFunctionDecl.getArgs(candidate);
+		if (!HxFunctionDecl.getIsStatic(candidate) && args.length == 0)
+			throw "project instance macro declaration `" + key + "` requires at least one receiver expression parameter";
 		final out = new Array<MacroPluginParameter>();
-		for (argument in HxFunctionDecl.getArgs(candidate)) {
+		for (index in 0...args.length) {
+			final argument = args[index];
+			final isLast = index == args.length - 1;
 			final label = "project macro declaration `" + key + "` parameter `" + HxFunctionArg.getName(argument) + "`";
-			if (HxFunctionArg.getIsRest(argument))
-				throw label + " is a rest parameter; rest parameters are not supported yet";
-			if (HxFunctionArg.getIsOptional(argument) || !HxFunctionArg.getDefaultValue(argument).match(NoDefault))
-				throw label + " is optional; optional and default-value parameters are not supported yet";
 			final typeHint = HxFunctionArg.getTypeHint(argument);
-			final trimmed = typeHint == null ? "" : StringTools.trim(typeHint);
-			final constant = constantType(trimmed);
-			if (trimmed.length == 0 || isExprType(trimmed))
-				out.push(SyntaxParameter);
-			else if (constant != null)
-				out.push(ConstantParameter(constant));
+			final compact = stripWhitespace(typeHint);
+			final defaultValue = HxFunctionArg.getDefaultValue(argument);
+			final isOptional = HxFunctionArg.getIsOptional(argument) || !defaultValue.match(NoDefault);
+			final restInner = unwrapRestHint(compact);
+			if (HxFunctionArg.getIsRest(argument) || restInner != null) {
+				if (!isLast)
+					throw label + " is a rest parameter; rest parameters must be the last parameter";
+				final elem = restInner != null ? restInner : compact;
+				if (!isExprType(elem))
+					throw label + " is a rest parameter; only Rest<haxe.macro.Expr> rest parameters are supported yet";
+				out.push(SyntaxRestParameter);
+				continue;
+			}
+			if (isSyntaxArrayType(compact)) {
+				if (!isLast)
+					throw label + " is an Array<Expr> parameter; Array<Expr> is only supported as the last parameter";
+				out.push(SyntaxArrayRestParameter);
+				continue;
+			}
+			if (compact.length == 0) {
+				final inferred = constantTypeFromDefault(defaultValue);
+				if (inferred != null)
+					out.push(ConstantParameter(abiConstantType(inferred, true), true));
+				else if (isOmittedHintSyntaxDefault(defaultValue))
+					out.push(SyntaxParameter(isOptional, hasNonNullDefault(defaultValue)));
+				else
+					throw label + " has an unannotated non-scalar default value; add an explicit type hint";
+				continue;
+			}
+			if (isExprType(compact)) {
+				out.push(SyntaxParameter(isOptional, hasNonNullDefault(defaultValue)));
+				continue;
+			}
+			final constant = extendedConstantType(compact);
+			if (constant != null)
+				out.push(ConstantParameter(abiConstantType(constant, isOptional), isOptional));
 			else
-				throw label + " must be declared haxe.macro.Expr, String, Int, Float, or Bool; other parameter types are not supported yet";
+				throw label + " must be declared haxe.macro.Expr or a supported constant type; other parameter types are not supported yet";
 		}
 		final result = HxFunctionDecl.getReturnTypeHint(candidate);
 		if (result != null && StringTools.trim(result).length > 0 && !isExprType(result))
@@ -409,10 +512,11 @@ class Stage3OcamlMacroPluginEntry {
 		Unlike expression macros, the `macro` modifier is optional on build macros in Haxe 4.3.7
 		(for example `utest.utils.TestBuilder.build` carries `macro`, while
 		`unit.issues.misc.Issue12030Macro.build` is a plain `public static function build()` with an
-		inferred return type). Parameters may be `Expr` (or omitted, defaulting to `Expr`) or basic
-		constants (`String`, `Int`, `Float`, `Bool`, and their `Null<...>` forms). The return type
-		may be `Array<Field>`, `Null<Array<Field>>`, qualified `haxe.macro.Expr.Field` forms, or
-		omitted/inferred.
+		inferred return type). Parameters may be `Expr` / `ExprOf<T>` (or omitted, defaulting to
+		`Expr`) or supported constants (`String`, `Int`, `Float`, `Bool`, `Array<...>`, `{}`,
+		`Dynamic`, `Any`, and `Null<...>`), including optional and default-value forms. The return
+		type may be `Array<Field>`, `Null<Array<Field>>`, qualified `haxe.macro.Expr.Field` forms,
+		or omitted/inferred.
 	**/
 	public static function buildParameters(key:String, candidate:HxFunctionDecl):Array<MacroPluginParameter> {
 		if (!HxFunctionDecl.getIsStatic(candidate))
@@ -422,17 +526,29 @@ class Stage3OcamlMacroPluginEntry {
 			final label = "project build macro `" + key + "` parameter `" + HxFunctionArg.getName(argument) + "`";
 			if (HxFunctionArg.getIsRest(argument))
 				throw label + " is a rest parameter; rest parameters are not supported yet";
-			if (HxFunctionArg.getIsOptional(argument) || !HxFunctionArg.getDefaultValue(argument).match(NoDefault))
-				throw label + " is optional; optional and default-value parameters are not supported yet";
+			final defaultValue = HxFunctionArg.getDefaultValue(argument);
+			final isOptional = HxFunctionArg.getIsOptional(argument) || !defaultValue.match(NoDefault);
 			final typeHint = HxFunctionArg.getTypeHint(argument);
-			final trimmed = typeHint == null ? "" : StringTools.trim(typeHint);
-			final constant = buildConstantType(trimmed);
-			if (trimmed.length == 0 || isExprType(trimmed))
-				out.push(SyntaxParameter);
-			else if (constant != null)
-				out.push(ConstantParameter(constant));
+			final compact = stripWhitespace(typeHint);
+			if (compact.length == 0) {
+				final inferred = constantTypeFromDefault(defaultValue);
+				if (inferred != null)
+					out.push(ConstantParameter(abiConstantType(inferred, true), true));
+				else if (isOmittedHintSyntaxDefault(defaultValue))
+					out.push(SyntaxParameter(isOptional, hasNonNullDefault(defaultValue)));
+				else
+					throw label + " has an unannotated non-scalar default value; add an explicit type hint";
+				continue;
+			}
+			if (isExprType(compact)) {
+				out.push(SyntaxParameter(isOptional, hasNonNullDefault(defaultValue)));
+				continue;
+			}
+			final constant = extendedConstantType(compact);
+			if (constant != null)
+				out.push(ConstantParameter(abiConstantType(constant, isOptional), isOptional));
 			else
-				throw label + " must be declared haxe.macro.Expr, String, Int, Float, Bool, or Null<...>; other build parameter types are not supported yet";
+				throw label + " must be declared haxe.macro.Expr or a supported constant type; other build parameter types are not supported yet";
 		}
 		final result = HxFunctionDecl.getReturnTypeHint(candidate);
 		if (!isBuildReturnType(result))
@@ -453,7 +569,7 @@ class Stage3OcamlMacroPluginEntry {
 		};
 	}
 
-	/** Basic or nullable constant type for build-macro parameters (`String`/`Int`/`Float`/`Bool` or `Null<...>`). */
+	/** Basic or nullable constant type (`String`/`Int`/`Float`/`Bool` or `Null<...>`). */
 	public static function buildConstantType(typeHint:Null<String>):Null<String> {
 		final direct = constantType(typeHint);
 		if (direct != null)
@@ -464,6 +580,92 @@ class Stage3OcamlMacroPluginEntry {
 			return null;
 		final base = constantType(inner);
 		return base == null ? null : "Null<" + base + ">";
+	}
+
+	/** Extended constant parameter type (`String`/`Int`/`Float`/`Bool`, `Array<...>`, `{}`, `Dynamic`, `Any`, and `Null<...>`). */
+	public static function extendedConstantType(typeHint:Null<String>):Null<String> {
+		final compact = stripWhitespace(typeHint);
+		if (compact.length == 0)
+			return null;
+		final inner = unwrapNullHint(compact);
+		final base = switch inner {
+			case "String" | "Int" | "Float" | "Bool" | "Array<String>" | "Array<Int>" | "Array<Float>" | "Array<Bool>" | "{}" | "Dynamic" | "Any":
+				inner;
+			case "StdTypes.Int": "Int";
+			case "StdTypes.Float": "Float";
+			case "StdTypes.Bool": "Bool";
+			case "StdTypes.Dynamic": "Dynamic";
+			case _: null;
+		};
+		if (base == null)
+			return null;
+		if (inner != compact && base != "Dynamic" && base != "Any")
+			return "Null<" + base + ">";
+		return base;
+	}
+
+	/** Promote optional/default constant parameters to their nullable OCaml ABI carrier (`Null<...>`). */
+	static function abiConstantType(type:String, optional:Bool):String {
+		if (!optional || type == "Dynamic" || type == "Any")
+			return type;
+		if (StringTools.startsWith(type, "Null<") && StringTools.endsWith(type, ">"))
+			return type;
+		return "Null<" + type + ">";
+	}
+
+	static function unwrapParensDefault(expr:HxExpr):HxExpr {
+		var current = expr;
+		while (current != null) {
+			switch current {
+				case EParenthesized(inner, _):
+					current = inner;
+				case _:
+					break;
+			}
+		}
+		return current;
+	}
+
+	static function hasNonNullDefault(defaultValue:HxDefaultValue):Bool {
+		return switch defaultValue {
+			case NoDefault: false;
+			case Default(expr):
+				switch unwrapParensDefault(expr) {
+					case ENull: false;
+					case _: true;
+				};
+		};
+	}
+
+	/**
+		Whether an omitted parameter type hint defaults to syntax (`haxe.macro.Expr`). Matches
+		`TyperIndex.macroOmittedHintDefaultsToExpr`: only required, `?e`, `e = null`, and
+		`e = macro ...` default to syntax; unannotated non-scalar defaults like `xs = [1, 2]` fail
+		closed until annotated.
+	**/
+	static function isOmittedHintSyntaxDefault(defaultValue:HxDefaultValue):Bool {
+		return switch defaultValue {
+			case NoDefault: true;
+			case Default(expr):
+				switch unwrapParensDefault(expr) {
+					case ENull | EMacroExpr(_, _): true;
+					case _: false;
+				};
+		};
+	}
+
+	static function constantTypeFromDefault(defaultValue:HxDefaultValue):Null<String> {
+		return switch defaultValue {
+			case NoDefault: null;
+			case Default(expr):
+				switch unwrapParensDefault(expr) {
+					case EString(_): "String";
+					case EInt(_) | EUnop(Negate, Prefix, EInt(_)): "Int";
+					case EFloat(_) | EUnop(Negate, Prefix, EFloat(_)): "Float";
+					case EBool(_): "Bool";
+					case _: null;
+				};
+		};
 	}
 
 	/** Whether `modules` includes `haxe.macro.Context` declaring static `__resetCallState`. */
@@ -507,13 +709,51 @@ class Stage3OcamlMacroPluginEntry {
 			case "Null<Int>": "nullableIntArgument";
 			case "Null<Float>": "nullableFloatArgument";
 			case "Null<Bool>": "nullableBoolArgument";
+			case "Array<String>": "stringArrayArgument";
+			case "Array<Int>": "intArrayArgument";
+			case "Array<Float>": "floatArrayArgument";
+			case "Array<Bool>": "boolArrayArgument";
+			case "Null<Array<String>>": "nullableStringArrayArgument";
+			case "Null<Array<Int>>": "nullableIntArrayArgument";
+			case "Null<Array<Float>>": "nullableFloatArrayArgument";
+			case "Null<Array<Bool>>": "nullableBoolArrayArgument";
+			case "{}": "objectArgument";
+			case "Null<{}>": "nullableObjectArgument";
+			case "Dynamic": "dynamicArgument";
+			case "Any": "anyArgument";
 			case _: throw "no constant decoder for parameter type " + type;
 		};
 	}
 
+	static function isRawExprType(compact:String):Bool {
+		if (compact == "Expr" || compact == "haxe.macro.Expr" || compact == "haxe.macro.Expr.Expr")
+			return true;
+		final open = compact.indexOf("<");
+		if (open <= 0 || !hasBalancedAngleEnvelope(compact, open))
+			return false;
+		final head = compact.substr(0, open);
+		return head == "ExprOf" || head == "Expr.ExprOf" || head == "haxe.macro.ExprOf" || head == "haxe.macro.Expr.ExprOf";
+	}
+
 	static function isExprType(typeHint:Null<String>):Bool {
-		final text = typeHint == null ? "" : StringTools.trim(typeHint);
-		return text == "Expr" || text == "haxe.macro.Expr" || text == "haxe.macro.Expr.Expr";
+		final compact = stripWhitespace(typeHint);
+		if (compact.length == 0)
+			return false;
+		return isRawExprType(unwrapNullHint(compact));
+	}
+
+	static function isSyntaxArrayType(compact:String):Bool {
+		if (!StringTools.startsWith(compact, "Array<") || !hasBalancedAngleEnvelope(compact, 5))
+			return false;
+		return isExprType(compact.substr(6, compact.length - 7));
+	}
+
+	static function unwrapRestHint(compact:String):Null<String> {
+		for (prefix in ["Rest<", "haxe.Rest<", "haxe.extern.Rest<"]) {
+			if (StringTools.startsWith(compact, prefix) && hasBalancedAngleEnvelope(compact, prefix.length - 1))
+				return compact.substr(prefix.length, compact.length - prefix.length - 1);
+		}
+		return null;
 	}
 
 	static function isBuildReturnType(typeHint:Null<String>):Bool {
@@ -528,11 +768,35 @@ class Stage3OcamlMacroPluginEntry {
 	}
 
 	static function unwrapNullHint(compact:String):String {
-		if (StringTools.startsWith(compact, "Null<") && StringTools.endsWith(compact, ">"))
+		if (StringTools.startsWith(compact, "Null<") && hasBalancedAngleEnvelope(compact, 4))
 			return compact.substr(5, compact.length - 6);
-		if (StringTools.startsWith(compact, "StdTypes.Null<") && StringTools.endsWith(compact, ">"))
+		if (StringTools.startsWith(compact, "StdTypes.Null<") && hasBalancedAngleEnvelope(compact, 13))
 			return compact.substr(14, compact.length - 15);
 		return compact;
+	}
+
+	/**
+		True when `compact` has `<` at `openIndex`, ends with `>`, and its angle-bracket nesting
+		depth stays strictly positive before the final `>`. Rejects top-level function types such as
+		`ExprOf<Int>->ExprOf<String>` or `Null<Int>->Null<String>`.
+	**/
+	static function hasBalancedAngleEnvelope(compact:String, openIndex:Int):Bool {
+		if (openIndex < 0
+			|| openIndex >= compact.length - 1
+			|| compact.charCodeAt(openIndex) != "<".code
+			|| compact.charCodeAt(compact.length - 1) != ">".code)
+			return false;
+		var depth = 0;
+		for (index in openIndex...compact.length) {
+			final code = compact.charCodeAt(index);
+			if (code == "<".code)
+				depth++;
+			else if (code == ">".code)
+				depth--;
+			if (index < compact.length - 1 && depth <= 0)
+				return false;
+		}
+		return depth == 0;
 	}
 
 	static function isTypePath(value:String):Bool {

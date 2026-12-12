@@ -55,6 +55,7 @@ private typedef TypedClassHeaderTypes = {
 	- Even as a stub, we keep the API shaped like the real thing: consume a parsed
 	  module and return a typed module.
 **/
+@:allow(TyMacroCallSiteBuilder)
 class TyperStage {
 	static inline function isStrict():Bool {
 		final v = Sys.getEnv("HXHX_TYPER_STRICT");
@@ -117,15 +118,26 @@ class TyperStage {
 	}
 
 	/**
-		Resolve a written source type hint in `ctx` (using the enclosing class's type parameters),
-		returning `null` when the hint is blank or cannot yet be resolved before macro expansion.
+		Resolve a written source type hint in `ctx` (using the enclosing class's type parameters,
+		or explicit `typeParameters` when a call site also has method-level binders), returning
+		`null` when the hint is blank or cannot yet be resolved before macro expansion.
 	**/
-	public static function resolveTypeHintInContext(hint:Null<String>, ctx:TyperContext, ?position:HxPos):Null<TyType> {
+	public static function resolveTypeHintInContext(hint:Null<String>, ctx:TyperContext, ?position:HxPos,
+			?typeParameters:Array<TyTypeParameterId>):Null<TyType> {
 		final raw = hint == null ? "" : StringTools.trim(hint);
 		if (raw.length == 0 || ctx == null)
 			return null;
 		return try {
-			final resolved = typeFromHintInContext(raw, ctx, null, position);
+			final resolved = if (typeParameters == null) {
+				typeFromHintInContext(raw, ctx, null, position);
+			} else {
+				switch (raw) {
+					case "Int", "Float", "Bool", "String", "Void", "Dynamic", "Null":
+						TyType.fromHintText(raw);
+					case _:
+						resolveTypeInContext(TyType.fromHintText(raw), ctx, typeParameters, position);
+				}
+			};
 			resolved == null
 			|| resolved.isUnknown() || resolved.hasUnresolvedComponent() ? null : resolved;
 		} catch (_:TyperError) {
@@ -1601,22 +1613,30 @@ class TyperStage {
 		return result;
 	}
 
+	/** Bind on-demand inference of unannotated fields and method results onto `context`'s index. */
+	static function configureLazyInference(context:TyperContext, loader:Null<ModuleLoader>):Void {
+		final index = context == null ? null : context.getIndex();
+		if (index == null)
+			return;
+		index.getMethodBodyResults().configure(declaration -> inferDeclaredMethodResult(declaration, index, loader));
+		index.getFieldInitializerTypes().configure((field, source) -> inferDeclaredFieldType(field, source, index, loader));
+	}
+
 	/**
 		The type of one expression in `context`'s module and class, outside any method body.
 
-		`Context.typeof` in a project macro uses it: the expression is typed at the macro call's
-		module, with its imports and the class's statics, as `inferDeclaredFieldType` types a field
-		initializer. The call site's locals are not in scope. A typing failure is thrown as
-		`TyperError`. It runs before the request types its modules, so it binds the index's
+		`Context.typeof` in a project macro uses it when no enclosing call-site scope is available:
+		the expression is typed at the macro call's module, with its imports and the class's
+		statics, as `inferDeclaredFieldType` types a field initializer. A typing failure is thrown
+		as `TyperError`. It runs before the request types its modules, so it binds the index's
 		on-demand inference of unannotated fields and method results, as `buildTypedClasses` does.
 	**/
 	public static function typeStandaloneExpression(expression:HxExpr, context:TyperContext, loader:Null<ModuleLoader>, position:HxPos):TyType {
-		final index = context.getIndex();
-		index.getMethodBodyResults().configure(declaration -> inferDeclaredMethodResult(declaration, index, loader));
-		index.getFieldInitializerTypes().configure((field, source) -> inferDeclaredFieldType(field, source, index, loader));
+		configureLazyInference(context, loader);
 		final key = "<macro-typeof>";
 		final scope = new TyFunctionEnv(key, [], [], TyType.unknown(), TyType.unknown(), key, null, false, 0, true,
 			new TyControlScope(key, TypedBodyFingerprint.forExpression(expression), Initializer), null, []);
+		scope.markSpeculative();
 		final result = inferExprType(expression, scope, context, position);
 		scope.sealInference();
 		return result;
@@ -1670,40 +1690,48 @@ class TyperStage {
 			signature.getArgRest().copy(), signature.getReturnType(), signature.getPos()) : signature;
 	}
 
-	static function typeFunction(fn:HxFunctionDecl, ctx:TyperContext, functionIdentity:String, ?semanticDeclaration:TyDeclarationInfo,
-			?onResult:TyMethodBodyResults.TyMethodBodyResult->Void):TyFunctionEnv {
-		// Stage 3 local scope:
-		// - parameters (type hints, if any)
-		// - locals (not parsed yet; reserved for later)
+	/**
+		Create the entry `TyFunctionEnv` for `fn`, binding its parameters, type parameters, return
+		expectation, and default-value inference. Shared by full body typing (`typeFunction`) and
+		speculative macro call-site prefix replay (`TyMacroCallSiteBuilder`).
+	**/
+	static function setupFunctionEnv(fn:HxFunctionDecl, ctx:TyperContext, functionIdentity:String, semanticDeclaration:Null<TyDeclarationInfo>,
+			semanticBody:Array<HxStmt>, includeParameters:Bool, speculative:Bool):TyFunctionEnv {
 		final params = new Array<TySymbol>();
 		final functionArgs = HxFunctionDecl.getArgs(fn);
 		final semanticArguments = semanticDeclaration == null ? [] : ctx.getIndex()
 			.getMethodInputs()
 			.signature(semanticDeclaration, semanticDeclaration.getSignature())
 			.getArgs();
-		for (argumentIndex in 0...functionArgs.length) {
-			final arg = functionArgs[argumentIndex];
-			final name = HxFunctionArg.getName(arg);
-			var ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg), ctx);
-			// In macro context, an omitted required macro parameter defaults to `haxe.macro.Expr`
-			// (`TyperIndex`). If `haxe.macro.Expr` was not indexed before the macro module (for
-			// example when the module omitted `import haxe.macro.Expr`), load and resolve it lazily.
-			final rawHint = HxFunctionArg.getTypeHint(arg);
-			if (ty.isUnresolved()
-				&& ctx.hasLoader()
-				&& semanticDeclaration != null
-				&& TyMacroCallSignature.isMacro(semanticDeclaration)
-				&& (rawHint == null || StringTools.trim(rawHint).length == 0))
-				ty = resolveTypeInContext(ty, ctx, [], HxFunctionDecl.getPos(fn));
-			validateClassArguments(ty, ctx, HxFunctionDecl.getPos(fn));
-			params.push(new TySymbol(name, TyFunctionParameter.declarationBodyType(ty, arg),
-				TyLocalId.forSourceDeclaration(functionIdentity, argumentIndex, Parameter, name), Parameter));
+		if (includeParameters) {
+			for (argumentIndex in 0...functionArgs.length) {
+				final arg = functionArgs[argumentIndex];
+				final name = HxFunctionArg.getName(arg);
+				var ty = argumentIndex < semanticArguments.length ? semanticArguments[argumentIndex] : typeFromHintInContext(HxFunctionArg.getTypeHint(arg),
+					ctx);
+				// In macro context, an omitted or `ExprOf<T>` macro parameter maps to
+				// `haxe.macro.Expr` (`TyperIndex`). If `haxe.macro.Expr` was not indexed before the
+				// macro module (for example when the module omitted `import haxe.macro.Expr`), load
+				// and resolve it lazily.
+				if (ty.isUnresolved()
+					&& ctx.hasLoader()
+					&& semanticDeclaration != null
+					&& TyMacroCallSignature.isMacro(semanticDeclaration)
+					&& !semanticDeclaration.hasMacroTargetView())
+					ty = resolveTypeInContext(ty, ctx, [], HxFunctionDecl.getPos(fn));
+				validateClassArguments(ty, ctx, HxFunctionDecl.getPos(fn));
+				params.push(new TySymbol(name, TyFunctionParameter.declarationBodyType(ty, arg),
+					TyLocalId.forSourceDeclaration(functionIdentity, argumentIndex, Parameter, name), Parameter));
+			}
 		}
 
-		final semanticBody = TypedBodyBuilder.expandStructuralStatements(HxFunctionDecl.getBody(fn));
 		final locals = new Array<TySymbol>();
+		final isCompiledMacro = HxFunctionDecl.getMetadata(fn).indexOf("macro") >= 0
+			&& HxFunctionDecl.getHasBody(fn)
+			&& (semanticDeclaration == null || !semanticDeclaration.hasMacroTargetView());
+		final effectiveStatic = HxFunctionDecl.getIsStatic(fn) || isCompiledMacro;
 		final owner = ctx.currentClass();
-		final typeParameters = HxFunctionDecl.getIsStatic(fn)
+		final typeParameters = effectiveStatic
 			|| owner == null ? [] : Std.isOfType(owner,
 				TyClassInfo) ? (cast owner : TyClassInfo).getTypeParameterIds() : Std.isOfType(owner,
 				TyAbstractInfo) ? (cast owner : TyAbstractInfo).getTypeParameterIds() : [];
@@ -1711,40 +1739,57 @@ class TyperStage {
 			for (parameter in semanticDeclaration.getTypeParameterIds())
 				typeParameters.push(parameter);
 		final retHintText = HxFunctionDecl.getReturnTypeHint(fn);
-		final constructorBody = HxFunctionDecl.getName(fn) == "new" && !HxFunctionDecl.getIsStatic(fn);
+		final constructorBody = HxFunctionDecl.getName(fn) == "new" && !effectiveStatic;
 		final expectedReturn = constructorBody ? TyType.fromHintText("Void") : semanticDeclaration != null ? semanticDeclaration.getSignature()
 			.getReturnType() : typeFromHintInContext(retHintText, ctx);
 		validateClassArguments(expectedReturn, ctx, HxFunctionDecl.getPos(fn));
 		final scope = new TyFunctionEnv(HxFunctionDecl.getName(fn), params, locals, expectedReturn, TyType.unknown(), functionIdentity, null, false, 0,
-			HxFunctionDecl.getIsStatic(fn), new TyControlScope(functionIdentity, TypedBodyFingerprint.forStatements(semanticBody)), null, typeParameters);
+			effectiveStatic, new TyControlScope(functionIdentity, TypedBodyFingerprint.forStatements(semanticBody)), null, typeParameters);
+		if (speculative)
+			scope.markSpeculative();
 		scope.setDeclaration(semanticDeclaration);
-		scope.retainFunctionBody(fn, semanticBody);
-		for (argumentIndex in 0...functionArgs.length) {
-			final hint = HxFunctionArg.getTypeHint(functionArgs[argumentIndex]);
-			if ((hint == null || StringTools.trim(hint).length == 0) && params[argumentIndex].getType().unwrapNull().isUnknown())
-				scope.getInference().registerOmittedParameter(params[argumentIndex]);
-		}
+		if (!speculative)
+			scope.retainFunctionBody(fn, semanticBody);
+		if (includeParameters) {
+			for (argumentIndex in 0...functionArgs.length) {
+				final hint = HxFunctionArg.getTypeHint(functionArgs[argumentIndex]);
+				if ((hint == null || StringTools.trim(hint).length == 0) && params[argumentIndex].getType().unwrapNull().isUnknown())
+					scope.getInference().registerOmittedParameter(params[argumentIndex]);
+			}
 
-		// Defaults belong to declaration entry. Infer them before the body so an
-		// omitted annotation has the same concrete input type at every body use.
-		for (argumentIndex in 0...functionArgs.length) {
-			switch HxFunctionArg.getDefaultValue(functionArgs[argumentIndex]) {
-				case NoDefault:
-				case Default(ENull) if (scope.getInference().localType(params[argumentIndex]).unwrapNull().isUnknown()):
-					// A `null` default only makes an omitted input optional and nullable, as in
-					// Haxe 4.3.7: later uses still choose its type (`?p = null; p = 5` gives Null<Int>).
-				case Default(expression):
-					final parameter = params[argumentIndex];
-					final expected = scope.getInference().localType(parameter);
-					final actual = inferExprType(expression, scope, ctx, HxFunctionDecl.getPos(fn), expected);
-					if (expected.hasUnknownComponent()) {
-						if (!scope.getInference().constrain([EIdent(parameter.getName())], [actual], scope, ctx.getIndex()))
-							throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default conflicts with parameter inference");
-					} else if (isStrict() && overloadArgScore(expected, actual, [], ctx.getIndex()) < 0) {
-						throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default is not compatible with its parameter");
-					}
+			// Defaults belong to declaration entry. Infer them before the body so an
+			// omitted annotation has the same concrete input type at every body use.
+			for (argumentIndex in 0...functionArgs.length) {
+				switch HxFunctionArg.getDefaultValue(functionArgs[argumentIndex]) {
+					case NoDefault:
+					case Default(ENull) if (scope.getInference().localType(params[argumentIndex]).unwrapNull().isUnknown()):
+						// A `null` default only makes an omitted input optional and nullable, as in
+						// Haxe 4.3.7: later uses still choose its type (`?p = null; p = 5` gives Null<Int>).
+					case Default(expression):
+						final parameter = params[argumentIndex];
+						final expected = scope.getInference().localType(parameter);
+						final actual = inferExprType(expression, scope, ctx, HxFunctionDecl.getPos(fn), expected);
+						if (expected.hasUnknownComponent()) {
+							if (!scope.getInference().constrain([EIdent(parameter.getName())], [actual], scope, ctx.getIndex()))
+								throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default conflicts with parameter inference");
+						} else if (isStrict() && overloadArgScore(expected, actual, [], ctx.getIndex()) < 0) {
+							throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default is not compatible with its parameter");
+						}
+				}
 			}
 		}
+		return scope;
+	}
+
+	static function typeFunction(fn:HxFunctionDecl, ctx:TyperContext, functionIdentity:String, ?semanticDeclaration:TyDeclarationInfo,
+			?onResult:TyMethodBodyResults.TyMethodBodyResult->Void):TyFunctionEnv {
+		final semanticBody = TypedBodyBuilder.expandStructuralStatements(HxFunctionDecl.getBody(fn));
+		final retHintText = HxFunctionDecl.getReturnTypeHint(fn);
+		final isCompiledMacro = HxFunctionDecl.getMetadata(fn).indexOf("macro") >= 0
+			&& HxFunctionDecl.getHasBody(fn)
+			&& (semanticDeclaration == null || !semanticDeclaration.hasMacroTargetView());
+		final constructorBody = HxFunctionDecl.getName(fn) == "new" && !(HxFunctionDecl.getIsStatic(fn) || isCompiledMacro);
+		final scope = setupFunctionEnv(fn, ctx, functionIdentity, semanticDeclaration, semanticBody, true, false);
 
 		var completeReturnEvidence = true;
 		var settledOpenFunctionReturn = false;
@@ -1817,6 +1862,196 @@ class TyperStage {
 	}
 
 	/**
+		Type one statement inside `scope`, updating lexical bindings, inference constraints, and
+		active return evidence. Shared by `inferReturnType` and `TyMacroCallSiteBuilder`.
+	**/
+	static function typeStatementInScope(s:HxStmt, scope:TyFunctionEnv, ctx:TyperContext):Void {
+		final controls = scope.requireControlScope();
+		switch (s) {
+			case SGuardedSwitch(_, _, _, _, _):
+				throw "backend guarded switch cannot reach source statement analysis";
+			case STargetScope(_, _, _):
+				throw "native target scope is not valid in this source or target phase";
+			case SBlock(stmts, _pos):
+				scope.enterLexicalScope();
+				for (ss in stmts)
+					typeStatementInScope(ss, scope, ctx);
+				scope.exitLexicalScope();
+			case SSwitch(scrutinee, patterns, bodies, pos):
+				// Check the finite source domain before accepting any case body.
+				final scrutTy = inferSwitchInput(scrutinee, patterns, scope, ctx, pos);
+				TySwitchTyping.check(scrutTy, patterns, bodies == null ? -1 : bodies.length, ctx, pos, scope.isUntypedContext());
+				final subjectElements = TySwitchPatternBindings.literalElements(scrutinee, value -> inferExprType(value, scope, ctx, pos));
+				if (patterns != null && bodies != null) {
+					final count = patterns.length < bodies.length ? patterns.length : bodies.length;
+					for (i in 0...count) {
+						final pattern = patterns[i];
+						final body = bodies[i];
+						scope.enterLexicalScope();
+						try {
+							declarePatternBindings(scope, pattern, scrutTy, ctx, pos, subjectElements);
+							final guard = TypedSwitchGuards.condition(pattern);
+							if (guard != null)
+								inferSwitchGuard(guard, scope, ctx, pos);
+							typeStatementInScope(body, scope, ctx);
+						} catch (error:Dynamic) {
+							// Haxe permits any thrown value. This cleanup boundary neither
+							// inspects nor converts it; callers receive the same failure.
+							scope.exitLexicalScope();
+							throw error;
+						}
+						scope.exitLexicalScope();
+					}
+				}
+			case SIf(cond, thenBranch, elseBranch, pos, valueReturn):
+				// A lowered `return if` returns once, after its whole `if` (see `HxStmt.SIf`).
+				if (valueReturn == true)
+					scope.getInference().beginValueReturn();
+				// Best-effort: ensure the condition is at least type-checked for locals.
+				inferExprType(cond, scope, ctx, pos);
+				scope.enterLexicalScope();
+				typeStatementInScope(thenBranch, scope, ctx);
+				scope.exitLexicalScope();
+				if (elseBranch != null) {
+					scope.enterLexicalScope();
+					typeStatementInScope(elseBranch, scope, ctx);
+					scope.exitLexicalScope();
+				}
+				if (valueReturn == true)
+					scope.getInference().endValueReturn(activeBoundFor(scope, ctx));
+			case SWhile(cond, body, pos):
+				inferExprType(cond, scope, ctx, pos);
+				final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
+				scope.enterLexicalScope();
+				typeStatementInScope(body, scope, ctx);
+				scope.exitLexicalScope();
+				controls.exit(target);
+			case SDoWhile(body, cond, pos):
+				final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
+				scope.enterLexicalScope();
+				typeStatementInScope(body, scope, ctx);
+				scope.exitLexicalScope();
+				controls.exit(target);
+				inferExprType(cond, scope, ctx, pos);
+			case STry(tryBody, catches, _):
+				scope.enterLexicalScope();
+				typeStatementInScope(tryBody, scope, ctx);
+				scope.exitLexicalScope();
+				for (c in catches) {
+					scope.enterLexicalScope();
+					final writtenCatchType = StringTools.trim(c.typeHint == null ? "" : c.typeHint);
+					final catchType = typeFromHintInContext(writtenCatchType.length == 0 ? "haxe.Exception" : writtenCatchType, ctx, scope);
+					scope.declareLocal(c.name, catchType, CatchVariable);
+					typeStatementInScope(c.body, scope, ctx);
+					scope.exitLexicalScope();
+				}
+			case SBreak(_):
+			case SContinue(_):
+			case SForIn(name, iterable, body, pos):
+				final iterableType = inferExprType(iterable, scope, ctx, pos);
+				final inferProtocol = expression -> scope.withProtocolSource(iterable, iterableType, () -> inferExprType(expression, scope, ctx, pos));
+				final bindingTypes = TySourceFor.bindingTypes(Value(name), iterable, iterableType, inferProtocol,
+					() -> scope.getInference()
+						.iteratorProtocolSource(iterable, source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), Values)));
+				if (bindingTypes == null)
+					throw new TyperError(ctx.getFilePath(), pos,
+						TySourceFor.protocolDiagnostic(iterableType,
+							iterable.match(ERange(_, _)) ? null : scope.getInference().iteratorProtocolSource(iterable), inferProtocol,
+							"value loop requires a resolved iterator protocol"));
+				final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
+				scope.enterLexicalScope();
+				scope.declareLocal(name, bindingTypes[0], LoopVariable);
+				typeStatementInScope(body, scope, ctx);
+				scope.exitLexicalScope();
+				controls.exit(target);
+			case SForKeyValue(keyName, valueName, iterable, body, pos):
+				final iterableType = inferExprType(iterable, scope, ctx, pos);
+				final inferProtocol = expression -> scope.withProtocolSource(iterable, iterableType, () -> inferExprType(expression, scope, ctx, pos));
+				// Array statements use the same index and element contract as expression loops.
+				final bindingTypes = TySourceFor.bindingTypes(KeyValue(keyName, valueName), iterable, iterableType, inferProtocol,
+					() -> scope.getInference()
+						.iteratorProtocolSource(iterable, source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), KeyValues)));
+				if (bindingTypes == null)
+					throw new TyperError(ctx.getFilePath(), pos,
+						TySourceFor.protocolDiagnostic(iterableType,
+							iterable.match(ERange(_, _)) ? null : scope.getInference().iteratorProtocolSource(iterable), inferProtocol,
+							"key/value loop requires a resolved iterator protocol"));
+				final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
+				scope.enterLexicalScope();
+				scope.declareLocal(keyName, bindingTypes == null ? TyType.fromHintText("String") : bindingTypes[0], LoopVariable);
+				scope.declareLocal(valueName, bindingTypes == null ? TyType.fromHintText("Dynamic") : bindingTypes[1], LoopVariable);
+				typeStatementInScope(body, scope, ctx);
+				scope.exitLexicalScope();
+				controls.exit(target);
+			case SVar(name, typeHint, init, pos):
+				final hinted = typeFromHintInContext(typeHint, ctx, scope, pos);
+				final hasWrittenType = StringTools.trim(typeHint == null ? "" : typeHint).length > 0;
+				var initializerType:Null<TyType> = null;
+				if (init != null) {
+					// The new declaration is not visible in its own initializer.
+					// A same-name read therefore selects the nearest outer local.
+					initializerType = inferLocalInitializer(init, hasWrittenType ? hinted : null, scope, ctx, pos, typeHint);
+				}
+				final retainedTerm = init == null ? null : scope.getInference().sourceTerm(init, scope);
+				final initializerTerm = retainedTerm != null
+					|| init == null
+					|| hasWrittenType
+					|| initializerType == null ? retainedTerm : scope.getInference().literalTerm(init, initializerType, scope);
+				final staticsOwner = hasWrittenType || init == null ? null : classStaticsOwner(init, scope, ctx);
+				final sym = scope.declareLocal(name, hinted, Variable);
+				if (staticsOwner != null)
+					sym.markStaticsOwner(staticsOwner);
+				if (initializerType != null) {
+					final u = hasWrittenType && scope.isUntypedContext() ? hinted : assignedLocalType(sym.getType(), initializerType);
+					if (u == null) {
+						if (isStrict()) {
+							throw new TyperError(ctx.getFilePath(), pos,
+								"initializer type "
+								+ initializerType
+								+ " is not compatible with local "
+								+ name
+								+ ":"
+								+ sym.getType());
+						}
+						// A written local type remains the semantic contract in permissive
+						// bring-up mode. Conversion typing is incomplete, so replacing that
+						// identity with Dynamic would erase the exact abstract needed by
+						// later operator binding.
+						return;
+					}
+					// The written local type is the static contract. Unification checks
+					// whether the initializer can enter that slot; it must not replace
+					// `Int` with `Null<Int>` or otherwise widen the declared identity.
+					sym.setType(hasWrittenType ? hinted : u);
+				}
+				if (initializerTerm != null
+					&& !(hasWrittenType
+						&& (hinted.isDynamic()
+							|| scope.isUntypedContext()
+							&& initializerType != null
+							&& hinted.getSemanticKey() != initializerType.getSemanticKey())))
+					scope.getInference().recordLocal(sym, initializerTerm, hasWrittenType ? hinted : null);
+			case SReturnVoid(pos):
+				scope.getInference().noteReturn(activeBoundFor(scope, ctx));
+				controls.currentReturns().record(Known(TyType.fromHintText("Void")), pos);
+			case SReturn(e, pos):
+				final expected = scope.getReturnType();
+				final t = inferExprType(e, scope, ctx, pos, expected.isUnknown() ? null : expected);
+				// A declared return type is an authored destination: `return x + y` must fit `String`.
+				if (!expected.isUnknown())
+					TyAuthoredAssignmentCheck.check(expected, t, scope.isUntypedContext() || TyFieldAssignment.explicitlyUntyped(e), ctx.getFilePath(), pos,
+						null, () -> writtenReturnDisplay(expected, scope, ctx));
+				final term = scope.getInference().sourceTerm(e, scope);
+				scope.getInference().noteReturn(activeBoundFor(scope, ctx));
+				controls.currentReturns().record(term == null ? Known(t) : term, pos);
+			case SExpr(e, pos):
+				inferExprType(e, scope, ctx, pos);
+			case SThrow(expr, pos):
+				inferExprType(expr, scope, ctx, pos);
+		}
+	}
+
+	/**
 		Check the body once, then resolve each return through its retained lexical term.
 		Later uses can constrain an omitted input after an early return reads it. Joining
 		final previews keeps those returns complete without rebinding names after scope
@@ -1867,198 +2102,8 @@ class TyperStage {
 			out = u;
 		}
 
-		function typeStmt(s:HxStmt):Void {
-			switch (s) {
-				case SGuardedSwitch(_, _, _, _, _):
-					throw "backend guarded switch cannot reach source statement analysis";
-				case STargetScope(_, _, _):
-					throw "native target scope is not valid in this source or target phase";
-				case SBlock(stmts, _pos):
-					scope.enterLexicalScope();
-					for (ss in stmts)
-						typeStmt(ss);
-					scope.exitLexicalScope();
-				case SSwitch(scrutinee, patterns, bodies, pos):
-					// Check the finite source domain before accepting any case body.
-					final scrutTy = inferSwitchInput(scrutinee, patterns, scope, ctx, pos);
-					TySwitchTyping.check(scrutTy, patterns, bodies == null ? -1 : bodies.length, ctx, pos, scope.isUntypedContext());
-					final subjectElements = TySwitchPatternBindings.literalElements(scrutinee, value -> inferExprType(value, scope, ctx, pos));
-					if (patterns != null && bodies != null) {
-						final count = patterns.length < bodies.length ? patterns.length : bodies.length;
-						for (i in 0...count) {
-							final pattern = patterns[i];
-							final body = bodies[i];
-							scope.enterLexicalScope();
-							try {
-								declarePatternBindings(scope, pattern, scrutTy, ctx, pos, subjectElements);
-								final guard = TypedSwitchGuards.condition(pattern);
-								if (guard != null)
-									inferSwitchGuard(guard, scope, ctx, pos);
-								typeStmt(body);
-							} catch (error:Dynamic) {
-								// Haxe permits any thrown value. This cleanup boundary neither
-								// inspects nor converts it; callers receive the same failure.
-								scope.exitLexicalScope();
-								throw error;
-							}
-							scope.exitLexicalScope();
-						}
-					}
-				case SIf(cond, thenBranch, elseBranch, pos, valueReturn):
-					// A lowered `return if` returns once, after its whole `if` (see `HxStmt.SIf`).
-					if (valueReturn == true)
-						scope.getInference().beginValueReturn();
-					// Best-effort: ensure the condition is at least type-checked for locals.
-					inferExprType(cond, scope, ctx, pos);
-					scope.enterLexicalScope();
-					typeStmt(thenBranch);
-					scope.exitLexicalScope();
-					if (elseBranch != null) {
-						scope.enterLexicalScope();
-						typeStmt(elseBranch);
-						scope.exitLexicalScope();
-					}
-					if (valueReturn == true)
-						scope.getInference().endValueReturn(activeBoundFor(scope, ctx));
-				case SWhile(cond, body, pos):
-					inferExprType(cond, scope, ctx, pos);
-					final controls = scope.requireControlScope();
-					final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
-					scope.enterLexicalScope();
-					typeStmt(body);
-					scope.exitLexicalScope();
-					controls.exit(target);
-				case SDoWhile(body, cond, pos):
-					final controls = scope.requireControlScope();
-					final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
-					scope.enterLexicalScope();
-					typeStmt(body);
-					scope.exitLexicalScope();
-					controls.exit(target);
-					inferExprType(cond, scope, ctx, pos);
-				case STry(tryBody, catches, _):
-					scope.enterLexicalScope();
-					typeStmt(tryBody);
-					scope.exitLexicalScope();
-					for (c in catches) {
-						scope.enterLexicalScope();
-						final writtenCatchType = StringTools.trim(c.typeHint == null ? "" : c.typeHint);
-						final catchType = typeFromHintInContext(writtenCatchType.length == 0 ? "haxe.Exception" : writtenCatchType, ctx, scope);
-						scope.declareLocal(c.name, catchType, CatchVariable);
-						typeStmt(c.body);
-						scope.exitLexicalScope();
-					}
-				case SBreak(_):
-				case SContinue(_):
-				case SForIn(name, iterable, body, pos):
-					final iterableType = inferExprType(iterable, scope, ctx, pos);
-					final inferProtocol = expression -> scope.withProtocolSource(iterable, iterableType, () -> inferExprType(expression, scope, ctx, pos));
-					final bindingTypes = TySourceFor.bindingTypes(Value(name), iterable, iterableType, inferProtocol,
-						() -> scope.getInference()
-							.iteratorProtocolSource(iterable, source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), Values)));
-					if (bindingTypes == null)
-						throw new TyperError(ctx.getFilePath(), pos,
-							TySourceFor.protocolDiagnostic(iterableType,
-								iterable.match(ERange(_, _)) ? null : scope.getInference().iteratorProtocolSource(iterable), inferProtocol,
-								"value loop requires a resolved iterator protocol"));
-					final controls = scope.requireControlScope();
-					final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
-					scope.enterLexicalScope();
-					scope.declareLocal(name, bindingTypes[0], LoopVariable);
-					typeStmt(body);
-					scope.exitLexicalScope();
-					controls.exit(target);
-				case SForKeyValue(keyName, valueName, iterable, body, pos):
-					final iterableType = inferExprType(iterable, scope, ctx, pos);
-					final inferProtocol = expression -> scope.withProtocolSource(iterable, iterableType, () -> inferExprType(expression, scope, ctx, pos));
-					// Array statements use the same index and element contract as expression loops.
-					final bindingTypes = TySourceFor.bindingTypes(KeyValue(keyName, valueName), iterable, iterableType, inferProtocol,
-						() -> scope.getInference()
-							.iteratorProtocolSource(iterable,
-								source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), KeyValues)));
-					if (bindingTypes == null)
-						throw new TyperError(ctx.getFilePath(), pos,
-							TySourceFor.protocolDiagnostic(iterableType,
-								iterable.match(ERange(_, _)) ? null : scope.getInference().iteratorProtocolSource(iterable), inferProtocol,
-								"key/value loop requires a resolved iterator protocol"));
-					final controls = scope.requireControlScope();
-					final target = controls.enter(Loop, TypedBodyFingerprint.forStatements([s]));
-					scope.enterLexicalScope();
-					scope.declareLocal(keyName, bindingTypes == null ? TyType.fromHintText("String") : bindingTypes[0], LoopVariable);
-					scope.declareLocal(valueName, bindingTypes == null ? TyType.fromHintText("Dynamic") : bindingTypes[1], LoopVariable);
-					typeStmt(body);
-					scope.exitLexicalScope();
-					controls.exit(target);
-				case SVar(name, typeHint, init, pos):
-					final hinted = typeFromHintInContext(typeHint, ctx, scope, pos);
-					final hasWrittenType = StringTools.trim(typeHint == null ? "" : typeHint).length > 0;
-					var initializerType:Null<TyType> = null;
-					if (init != null) {
-						// The new declaration is not visible in its own initializer.
-						// A same-name read therefore selects the nearest outer local.
-						initializerType = inferLocalInitializer(init, hasWrittenType ? hinted : null, scope, ctx, pos, typeHint);
-					}
-					final retainedTerm = init == null ? null : scope.getInference().sourceTerm(init, scope);
-					final initializerTerm = retainedTerm != null
-						|| init == null
-						|| hasWrittenType
-						|| initializerType == null ? retainedTerm : scope.getInference().literalTerm(init, initializerType, scope);
-					final staticsOwner = hasWrittenType || init == null ? null : classStaticsOwner(init, scope, ctx);
-					final sym = scope.declareLocal(name, hinted, Variable);
-					if (staticsOwner != null)
-						sym.markStaticsOwner(staticsOwner);
-					if (initializerType != null) {
-						final u = hasWrittenType && scope.isUntypedContext() ? hinted : assignedLocalType(sym.getType(), initializerType);
-						if (u == null) {
-							if (isStrict()) {
-								throw new TyperError(ctx.getFilePath(), pos,
-									"initializer type "
-									+ initializerType
-									+ " is not compatible with local "
-									+ name
-									+ ":"
-									+ sym.getType());
-							}
-							// A written local type remains the semantic contract in permissive
-							// bring-up mode. Conversion typing is incomplete, so replacing that
-							// identity with Dynamic would erase the exact abstract needed by
-							// later operator binding.
-							return;
-						}
-						// The written local type is the static contract. Unification checks
-						// whether the initializer can enter that slot; it must not replace
-						// `Int` with `Null<Int>` or otherwise widen the declared identity.
-						sym.setType(hasWrittenType ? hinted : u);
-					}
-					if (initializerTerm != null
-						&& !(hasWrittenType
-							&& (hinted.isDynamic()
-								|| scope.isUntypedContext()
-								&& initializerType != null
-								&& hinted.getSemanticKey() != initializerType.getSemanticKey())))
-						scope.getInference().recordLocal(sym, initializerTerm, hasWrittenType ? hinted : null);
-				case SReturnVoid(pos):
-					scope.getInference().noteReturn(activeBoundFor(scope, ctx));
-					controls.currentReturns().record(Known(TyType.fromHintText("Void")), pos);
-				case SReturn(e, pos):
-					final expected = scope.getReturnType();
-					final t = inferExprType(e, scope, ctx, pos, expected.isUnknown() ? null : expected);
-					// A declared return type is an authored destination: `return x + y` must fit `String`.
-					if (!expected.isUnknown())
-						TyAuthoredAssignmentCheck.check(expected, t, scope.isUntypedContext() || TyFieldAssignment.explicitlyUntyped(e), ctx.getFilePath(),
-							pos, null, () -> writtenReturnDisplay(expected, scope, ctx));
-					final term = scope.getInference().sourceTerm(e, scope);
-					scope.getInference().noteReturn(activeBoundFor(scope, ctx));
-					controls.currentReturns().record(term == null ? Known(t) : term, pos);
-				case SExpr(e, pos):
-					inferExprType(e, scope, ctx, pos);
-				case SThrow(expr, pos):
-					inferExprType(expr, scope, ctx, pos);
-			}
-		}
-
 		for (s in statements)
-			typeStmt(s);
+			typeStatementInScope(s, scope, ctx);
 		final finished = controls.finishReturns(rootTarget);
 		// A result the method's own call bound before any return is Haxe 4.3.7's bound result
 		// monomorph: each return unifies with it, through `Null`, instead of joining.
@@ -2834,7 +2879,7 @@ class TyperStage {
 		});
 		inference.recordIndexedOutcome(trial, outcome, candidate);
 		final inputs = ctx.getIndex().getMethodInputs();
-		final inputTrials = [getter.inputTrial, setter.inputTrial].filter(input -> input != null);
+		final inputTrials = scope.isSpeculative() ? [] : [getter.inputTrial, setter.inputTrial].filter(input -> input != null);
 		scope.getInference().commitIndexedUpdate(trial, selection, inputs, inputs.prepareBatch(inputTrials));
 		return outcome;
 	}

@@ -406,7 +406,7 @@ class MacroContextHostServices {
 				}
 			},
 			types: typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
-				typer.metadataOverlay)
+				typer.metadataOverlay, typer.callSite)
 		};
 	}
 

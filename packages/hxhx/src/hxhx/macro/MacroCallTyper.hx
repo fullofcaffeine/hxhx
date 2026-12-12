@@ -28,4 +28,5 @@ typedef MacroCallTyper = {
 	final ?buildFields:Array<Field>;
 	final ?callArguments:Array<HxExpr>;
 	final ?metadataOverlay:MacroTypeMetadataOverlay;
+	final ?callSite:TyMacroCallSiteScope;
 }

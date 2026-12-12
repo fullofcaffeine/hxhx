@@ -60,7 +60,7 @@ class MacroSyntaxExport {
 		return convert(expression, inherited);
 
 	/** Export the argument at `index`; its root syntax must own a known source range or start position. */
-	public function argument(expression:HxExpr, index:Int):Expr {
+	public function argument(expression:HxExpr, index:Int, ?fallbackRange:HxSourceRange):Expr {
 		if (expression == null)
 			throw failure("argument " + index + ": missing expression");
 		final admitted = admittedRange(expression);
@@ -70,12 +70,14 @@ class MacroSyntaxExport {
 			return convert(expression, positions.exportRange(admitted.range));
 		}
 		final own = ownPosition(expression);
-		if (own == null)
-			throw failure("argument "
-				+ index
-				+ " has no recorded source position; only syntax that starts a group, function, loop, branch,"
-				+ " parenthesis, declaration, literal, identifier, array, or call owns one");
-		return convert(expression, positions.export(own));
+		if (own != null)
+			return convert(expression, positions.export(own));
+		if (fallbackRange != null && !fallbackRange.isUnknown() && inheritsParentPosition(expression))
+			return convert(expression, positions.exportRange(fallbackRange));
+		throw failure("argument "
+			+ index
+			+ " has no recorded source position; only syntax that starts a group, function, loop, branch,"
+			+ " parenthesis, declaration, literal, identifier, array, or call owns one");
 	}
 
 	/** Export one parsed `switch` case pattern using `position` for every generated node. */
