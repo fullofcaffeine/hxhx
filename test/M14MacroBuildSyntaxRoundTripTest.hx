@@ -379,13 +379,24 @@ class M14MacroBuildSyntaxRoundTripTest {
 			}
 		}
 
-		// Verify exact round-trip of local functions with typed and unannotated `...rest` + spread call.
+		// Verify exact round-trip of local functions with typed, nested `haxe.Rest<Int>`, and
+		// unannotated `...rest` + spread call.
 		for (localExprText in [
 			"function spreadRest(...r:Int) return rest(...r)",
+			"function nestedRest(...r:haxe.Rest<Int>) return r.length",
 			"function restInferred(...r) return r.length"
 		]) {
 			final parsedLocal = HxParser.parseCompleteExprText(localExprText, false, false, file);
 			final rtLocal = roundTripExpr(parsedLocal, file);
+			if (localExprText == "function nestedRest(...r:haxe.Rest<Int>) return r.length") {
+				switch rtLocal.exported.expr {
+					case EFunction(_, fn):
+						requireEqual(printer.printComplexType(fn.args[0].type), "haxe.Rest<haxe.Rest<Int>>",
+							"local `...r:haxe.Rest<Int>` must wrap once into haxe.Rest<haxe.Rest<Int>>");
+					case other:
+						throw "expected EFunction for nestedRest, got " + Std.string(other);
+				}
+			}
 			requireEqual(TypedBodyFingerprint.exactExpression(rtLocal.imported), TypedBodyFingerprint.exactExpression(parsedLocal),
 				"exact local rest round-trip for `" + localExprText + "`");
 		}
@@ -394,11 +405,29 @@ class M14MacroBuildSyntaxRoundTripTest {
 		// types cleanly in `TyperStage`.
 		typeModules([result.rebuiltModule]);
 
-		// Verify postfix `OpSpread` fails closed.
+		// Verify postfix `OpSpread` fails closed in expressions, metadata arguments, and switch extractors.
 		final p:Position = {file: file, min: 0, max: 0};
 		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(file));
-		requireFailure("postfix OpSpread", "macro syntax import:", "cannot be postfix",
-			() -> importer.result({expr: EUnop(OpSpread, true, {expr: EConst(CIdent("xs")), pos: p}), pos: p}));
+		final postfixSpread:Expr = {expr: EUnop(OpSpread, true, {expr: EConst(CIdent("xs")), pos: p}), pos: p};
+		requireFailure("postfix OpSpread", "macro syntax import:", "cannot be postfix", () -> importer.result(postfixSpread));
+		requireFailure("postfix OpSpread in metadata arg", "macro syntax import:", "cannot be postfix", () -> importer.result({
+			expr: EMeta({name: ":m", params: [postfixSpread], pos: p}, {expr: EConst(CIdent("v")), pos: p}),
+			pos: p
+		}));
+		requireFailure("postfix OpSpread in switch extractor", "macro syntax import:", "cannot be postfix", () -> importer.result({
+			expr: ESwitch({expr: EConst(CIdent("v")), pos: p}, [
+				{
+					values: [
+						{
+							expr: EBinop(OpArrow, postfixSpread, {expr: EConst(CIdent("p")), pos: p}),
+							pos: p
+						}
+					],
+					expr: {expr: EConst(CInt("1")), pos: p}
+				}
+			], null),
+			pos: p
+		}));
 	}
 
 	static function testBlocker3ExpressionMetadataWithArgs():Void {
@@ -438,6 +467,12 @@ class M14MacroBuildSyntaxRoundTripTest {
 			requireEqual(TypedBodyFingerprint.exactExpression(rt.imported), TypedBodyFingerprint.exactExpression(parsed),
 				"exact expression metadata round-trip for `" + exprText + "`");
 		}
+
+		// Verify null `EMeta` entry fails closed without an NPE on the `:markup` guard.
+		final p:Position = {file: file, min: 0, max: 0};
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(file));
+		requireFailure("null EMeta entry", "macro syntax import:", "has no name",
+			() -> importer.result({expr: EMeta(null, {expr: EConst(CIdent("v")), pos: p}), pos: p}));
 	}
 
 	static function testBlocker4GenericLocalFunctions():Void {
@@ -545,25 +580,77 @@ class M14MacroBuildSyntaxRoundTripTest {
 				throw "expected ESourceFunction, got " + Std.string(other);
 		}
 
-		requireFailure("nested type parameters on local function", "macro syntax import:", "nested type parameters", () -> importer.result({
-			expr: EFunction(FNamed("bad", false), {
+		requireFailure("nested type parameters on local function", "macro syntax import:", "nested type parameters on type parameter `T` on a local function",
+			() -> importer.result({
+				expr: EFunction(FNamed("bad", false), {
+					args: [],
+					ret: null,
+					expr: {expr: EBlock([]), pos: p},
+					params: [
+						{
+							name: "T",
+							constraints: [],
+							defaultType: null,
+							params: [
+								{
+									name: "Nested",
+									constraints: [],
+									defaultType: null,
+									params: [],
+									meta: []
+								}
+							],
+							meta: []
+						}
+					]
+				}),
+				pos: p
+			}));
+
+		// Verify structure-field method type-parameter diagnostics name the structure field, not "a local function".
+		requireFailure("nested type parameters on structure field", "macro syntax import:", "structure field `m`", () -> importer.result({
+			expr: EFunction(FNamed("badStruct", false), {
 				args: [],
 				ret: null,
 				expr: {expr: EBlock([]), pos: p},
 				params: [
 					{
-						name: "T",
-						constraints: [],
-						defaultType: null,
-						params: [
-							{
-								name: "Nested",
-								constraints: [],
-								defaultType: null,
-								params: [],
-								meta: []
-							}
+						name: "S",
+						constraints: [
+							TAnonymous([
+								{
+									name: "m",
+									doc: null,
+									access: [],
+									kind: FFun({
+										args: [],
+										ret: TPath({pack: [], name: "Void", params: []}),
+										expr: null,
+										params: [
+											{
+												name: "T",
+												constraints: [],
+												defaultType: null,
+												params: [
+													{
+														name: "Nested",
+														constraints: [],
+														defaultType: null,
+														params: [],
+														meta: []
+													}
+												],
+												meta: []
+											}
+										]
+									}),
+									pos: p,
+									meta: []
+								}
+							])
 						],
+						defaultType: null,
+						params: [],
 						meta: []
 					}
 				]
@@ -627,12 +714,20 @@ class M14MacroBuildSyntaxRoundTripTest {
 				throw "expected arrow ECall(trace, [x]), got " + Std.string(other);
 		}
 
-		// Verify unknown internal `__hxhx_*` markers still fail closed.
+		// Verify unknown internal `__hxhx_*` markers and malformed `__hxhx_trace_at_*` markers fail closed.
 		final syntheticRange = new HxSourceRange(file, 0, 1);
-		requireFailure("unknown parser marker", "macro syntax export:", "has no public macro form", () -> {
-			new MacroSyntaxExport(new MacroSyntaxPositions(file)).quotation(ECall(EIdent("__hxhx_unknown_marker", syntheticRange), [], syntheticRange),
-				{file: file, min: 0, max: 0});
-		});
+		for (badMarker in [
+			"__hxhx_unknown_marker",
+			"__hxhx_trace_at_",
+			"__hxhx_trace_at_foo",
+			"__hxhx_trace_at_0",
+			"__hxhx_trace_at_-1"
+		]) {
+			requireFailure("malformed marker " + badMarker, "macro syntax export:", "has no public macro form", () -> {
+				new MacroSyntaxExport(new MacroSyntaxPositions(file)).quotation(ECall(EIdent(badMarker, syntheticRange), [], syntheticRange),
+					{file: file, min: 0, max: 0});
+			});
+		}
 	}
 
 	static function testBlocker6StructureTypeQuotations():Void {
@@ -731,7 +826,22 @@ class M14MacroBuildSyntaxRoundTripTest {
 		final result = roundTripClass(source, file);
 		typeModules([result.rebuiltModule]);
 
-		// 8. Non-macro `Position` literal validation remains strict on wrong field types.
+		// 8. Splices inside quoted type metadata must fail closed and never leak internal placeholder names.
+		for (badSpliceMeta in [
+			"{ @$m var a:Int; }",
+			"{ @:$m var a:Int; }",
+			"{ @$m(1) var a:Int; }",
+			"{ @:meta($x) var a:Int; }",
+			"{ @:meta(1 + $x) var a:Int; }"
+		]) {
+			requireFailure("quoted type metadata splice " + badSpliceMeta, "macro syntax export:", "splice inside quoted type metadata", () -> {
+				final expr = MacroTypeQuotation.expression(badSpliceMeta, p);
+				final printed = printer.printExpr(expr);
+				require(printed.indexOf("__hxhx_type_quotation_splice_") < 0, "leaked splice placeholder: " + printed);
+			});
+		}
+
+		// 9. Non-macro `Position` literal validation remains strict on wrong field types.
 		final badPosSource = [
 			"class BadPositionLiteral {",
 			"	public function bad():haxe.macro.Expr.Position {",
@@ -745,6 +855,53 @@ class M14MacroBuildSyntaxRoundTripTest {
 		});
 	}
 
+	static function testInterpolatedStringBuildRoundTrip():Void {
+		final file = "InterpStringRoundTrip.hx";
+		final source = [
+			"class InterpStringRoundTrip {",
+			"	public function new() {}",
+			"	public function format(x:String, a:Int, obj:{field:String}):String {",
+			"		final s1 = 'prefix $x ${obj.field} ${a + 1}';",
+			"		final s2 = 'self=$this';",
+			"		return s1 + s2;",
+			"	}",
+			"}"
+		].join("\n");
+		final result = roundTripClass(source, file);
+		typeModules([result.rebuiltModule]);
+
+		// Verify every exported AST node inside a single-quoted interpolation carries the enclosing
+		// literal's exact source range (no 0-based sub-parse slice leaks for `${a + 1}`).
+		final exprPrefix = "final s = ";
+		final interpLiteral = "'prefix $x ${obj.field} ${(a + 1)} ${if (a > 0) \"p\" else \"n\"}'";
+		final snippet = exprPrefix + interpLiteral;
+		final parsed = HxParser.parseCompleteExprText(snippet, false, false, file);
+		final expectedMin = exprPrefix.length;
+		final expectedMax = snippet.length;
+		final exported = new MacroSyntaxExport(new MacroSyntaxPositions(file)).quotation(parsed, {file: file, min: 0, max: 0});
+		function checkEveryNodeRange(node:Expr, label:String):Void {
+			final pos:hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWirePosition = cast node.pos;
+			requireEqual(pos.file, file, label + " file");
+			require(pos.min == expectedMin && pos.max == expectedMax,
+				label
+				+ ": expected "
+				+ expectedMin
+				+ ".."
+				+ expectedMax
+				+ ", got "
+				+ pos.min
+				+ ".."
+				+ pos.max);
+			haxe.macro.ExprTools.iter(node, child -> checkEveryNodeRange(child, label + " child"));
+		}
+		switch exported.expr {
+			case EVars([v]) if (v.expr != null):
+				checkEveryNodeRange(v.expr, "interpolated string");
+			case other:
+				throw "expected EVars with interpolated string init, got " + Std.string(other);
+		}
+	}
+
 	static function main():Void {
 		testBlocker1NumericSuffixes();
 		testBlocker2RestAndSpread();
@@ -752,6 +909,7 @@ class M14MacroBuildSyntaxRoundTripTest {
 		testBlocker4GenericLocalFunctions();
 		testBlocker5ArrowTraceMarker();
 		testBlocker6StructureTypeQuotations();
+		testInterpolatedStringBuildRoundTrip();
 		Sys.println("M14_MACRO_BUILD_SYNTAX_ROUND_TRIP:PASS");
 	}
 }

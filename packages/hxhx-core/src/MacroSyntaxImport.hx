@@ -177,7 +177,7 @@ class MacroSyntaxImport {
 				ETernary(convert(condition, false), convert(whenTrue, false), convert(whenFalse, false), rangeOf(expression));
 			case ECheckType(inner, type):
 				ECheckType(convert(inner, false), typeText(type), rangeOf(expression));
-			case EMeta(entry, inner) if (entry.name == ":markup"):
+			case EMeta(entry, inner) if (entry != null && entry.name == ":markup"):
 				markup(entry, inner, rangeOf(expression));
 			case EMeta(entry, inner):
 				if (entry == null || entry.name == null || StringTools.trim(entry.name).length == 0)
@@ -510,6 +510,8 @@ class MacroSyntaxImport {
 						exprSourceText(left, leftMin, forMetadata) + " " + token + " " + exprSourceText(right, rightMin, forMetadata);
 				}
 			case EUnop(op, postFix, inner):
+				if (op == OpSpread && postFix)
+					throw failure("spread operator cannot be postfix");
 				final token = unopText(op);
 				if (postFix) {
 					nodePrec = EXTRACTOR_PREC_POSTFIX;

@@ -106,11 +106,15 @@ class MacroTypeQuotation {
 			final body = trimmed.substr(1);
 			final open = body.indexOf("(");
 			if (open < 0) {
+				if (body.indexOf(splicePrefix()) >= 0)
+					throw failure("splice inside quoted type metadata is not exported yet");
 				if (body.length > 0)
 					out.push({name: body, params: [], pos: position});
 				continue;
 			}
 			final name = StringTools.trim(body.substr(0, open));
+			if (name.indexOf(splicePrefix()) >= 0)
+				throw failure("splice inside quoted type metadata is not exported yet");
 			if (name.length == 0)
 				continue;
 			final close = body.lastIndexOf(")");
@@ -121,6 +125,8 @@ class MacroTypeQuotation {
 				final clean = StringTools.trim(part);
 				if (clean.length == 0)
 					continue;
+				if (clean.indexOf(splicePrefix()) >= 0)
+					throw failure("splice inside quoted type metadata is not exported yet");
 				final parsed = try {
 					HxParser.parseCompleteExprText(clean);
 				} catch (error:HxParseError) {
@@ -284,6 +290,8 @@ class MacroTypeQuotation {
 	}
 
 	function metadataEntryExpr(entry:MetadataEntry):Expr {
+		if (entry.name != null && entry.name.indexOf(splicePrefix()) >= 0)
+			throw failure("splice inside quoted type metadata is not exported yet");
 		final rawParams = entry.params == null ? [] : entry.params;
 		return object([
 			field("name", make(EConst(CString(entry.name, DoubleQuotes)))),

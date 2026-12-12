@@ -64,22 +64,20 @@ function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<
 				final parameter = parameters[index];
 				final type = parameter.typeHint == null ? null : parseType(parameter.typeHint);
 				final argumentType = if (parameter.isRest) {
-					if (type != null && isHaxeRestType(type)) {
-						type;
-					} else {
-						// Unannotated `...r` uses upstream's `ct_mono` placeholder (`$._hx_mono`)
-						// inside `haxe.Rest<...>` so round-trip restores `isRest = true, typeHint = null`.
-						final elementType:ComplexType = type != null ? type : TPath({
-							pack: ["$"],
-							name: "_hx_mono",
-							params: []
-						});
-						TPath({
-							pack: ["haxe"],
-							name: "Rest",
-							params: [TPType(elementType)]
-						});
-					}
+					// `HxParser.parseSourceFunctionParameters` stores the written element type
+					// (never pre-wrapped in `haxe.Rest<...>`), so always wrap once here.
+					// Unannotated `...r` uses upstream's `ct_mono` placeholder (`$._hx_mono`)
+					// inside `haxe.Rest<...>` so round-trip restores `isRest = true, typeHint = null`.
+					final elementType:ComplexType = type != null ? type : TPath({
+						pack: ["$"],
+						name: "_hx_mono",
+						params: []
+					});
+					TPath({
+						pack: ["haxe"],
+						name: "Rest",
+						params: [TPType(elementType)]
+					});
 				} else {
 					type;
 				};
@@ -111,25 +109,5 @@ function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<
 			});
 		case _:
 			null;
-	};
-}
-
-private function isHaxeRestType(type:ComplexType):Bool {
-	return switch type {
-		case TPath(path) if (path != null && path.sub == null && path.name == "Rest"):
-			final pack = path.pack;
-			final params = path.params;
-			pack != null
-			&& pack.length == 1
-			&& pack[0] == "haxe"
-			&& params != null
-			&& params.length == 1
-			&& params[0] != null
-			&& switch params[0] {
-				case TPType(_): true;
-				case TPExpr(_): false;
-			};
-		case _:
-			false;
 	};
 }

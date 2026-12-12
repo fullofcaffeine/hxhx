@@ -219,7 +219,7 @@ class MacroSyntaxExport {
 			case ECall(EIdent("__hxhx_for_expression"), [iterator, body]):
 				// `for (1) "foo"`: upstream keeps any head expression (grammar.mly, the `for` case of `expr`).
 				EFor(child(iterator, position), child(body, position));
-			case ECall(EIdent(marker, calleeRange), arguments) if (StringTools.startsWith(marker, "__hxhx_trace_at_")):
+			case ECall(EIdent(marker, calleeRange), arguments) if (isTraceLineMarker(marker)):
 				// Arrow-function body `x -> trace(x)` records its source line as `__hxhx_trace_at_<line>`
 				// (`HxParser.markTraceExpressionLine`). Macros must see the public `trace(...)` call.
 				final calleePosition = !ignoreOwnPositions
@@ -617,6 +617,19 @@ class MacroSyntaxExport {
 			case _: null;
 		};
 		return MacroSyntaxPositions.isKnown(position) ? position : null;
+	}
+
+	static inline final TRACE_LINE_MARKER_PREFIX = "__hxhx_trace_at_";
+
+	/** True only for `HxParser.markTraceExpressionLine` markers (`__hxhx_trace_at_<positiveLine>`). */
+	static function isTraceLineMarker(marker:String):Bool {
+		if (!StringTools.startsWith(marker, TRACE_LINE_MARKER_PREFIX))
+			return false;
+		final digits = marker.substr(TRACE_LINE_MARKER_PREFIX.length);
+		if (!HxIntegerLiteral.isDecimalDigits(digits))
+			return false;
+		final line = Std.parseInt(digits);
+		return line != null && line > 0;
 	}
 
 	static function failure(message:String):String

@@ -29,14 +29,15 @@ class MacroTypeSyntaxImport {
 		Convert macro `TypeParamDecl` entries on a local function into parser
 		`HxTypeSyntaxParameter` nodes.
 	**/
-	public static function typeParameters(params:Array<TypeParamDecl>, formatMeta:MetadataEntry->String):Array<HxTypeSyntaxParameter> {
+	public static function typeParameters(params:Array<TypeParamDecl>, formatMeta:MetadataEntry->String,
+			ownerLabel:String = "a local function"):Array<HxTypeSyntaxParameter> {
 		final out = new Array<HxTypeSyntaxParameter>();
 		final unknownPos = HxPos.unknown();
 		for (param in params) {
 			if (param == null || param.name == null || StringTools.trim(param.name).length == 0)
-				throw failure("a type parameter on a local function has no name");
+				throw failure("a type parameter on " + ownerLabel + " has no name");
 			final name = requireIdentifier(param.name);
-			final label = "type parameter `" + name + "` on a local function";
+			final label = "type parameter `" + name + "` on " + ownerLabel;
 			if (param.params != null && param.params.length != 0)
 				throw failure("nested type parameters on " + label + " are not imported yet");
 			final constraints = new Array<HxTypeSyntax>();
@@ -224,7 +225,7 @@ class MacroTypeSyntaxImport {
 			case FProp(get, set, type, null) if (type != null && !isFinal && get != null && set != null):
 				Variable(complexType(type, formatMeta, fieldLabel), false, get, set);
 			case FFun(fn) if (fn != null && fn.expr == null && fn.ret != null && !isFinal):
-				final binders = fn.params == null ? [] : typeParameters(fn.params, formatMeta);
+				final binders = fn.params == null ? [] : typeParameters(fn.params, formatMeta, fieldLabel);
 				final rawArgs = fn.args == null ? [] : fn.args;
 				final args = new Array<HxTypeSyntaxArgument>();
 				for (argument in rawArgs) {

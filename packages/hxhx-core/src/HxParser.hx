@@ -158,6 +158,7 @@ class HxParser {
 	final filePath:String;
 	var exprOffsets:HxSourceOffsetCursor;
 	var lastTokenEndIndex:Int = 0;
+	var rangeOverride:Null<HxSourceRange> = null;
 
 	public function new(source:String, authoredSyntax:Bool = false, ?filePath:String, ?originalSource:String) {
 		this.authoredSyntax = authoredSyntax;
@@ -172,8 +173,14 @@ class HxParser {
 	inline function offsetAt(hostIndex:Int):Int
 		return exprOffsets.advance(hostIndex);
 
+	inline function makeOffsetRange(startOffset:Int, endOffset:Int):HxSourceRange
+		return rangeOverride != null ? rangeOverride : new HxSourceRange(filePath, startOffset, endOffset);
+
 	inline function makeRange(startOffset:Int, endHostIndex:Int):HxSourceRange
-		return new HxSourceRange(filePath, startOffset, offsetAt(endHostIndex));
+		return makeOffsetRange(startOffset, offsetAt(endHostIndex));
+
+	inline function exprPos(position:HxPos):HxPos
+		return rangeOverride != null ? HxPos.unknown() : position;
 
 	inline function tokenRangeFrom(startOffset:Int, token:HxToken):HxSourceRange
 		return makeRange(startOffset, token.endIndex != null ? token.endIndex : token.pos.getIndex());
@@ -2007,7 +2014,7 @@ class HxParser {
 					final parenRange = makeRange(startOffset, lastTokenEndIndex);
 					inner = ECheckType(inner, checkTypeHint, parenRange);
 				}
-				EParenthesized(inner, position);
+				EParenthesized(inner, exprPos(position));
 			case TLBrace:
 				parseBraceExpr();
 			case TKeyword(k):
@@ -2145,7 +2152,7 @@ class HxParser {
 				// flags (`lexer.ml:624`). Advance the offset cursor to `tok.endIndex` to preserve
 				// monotonicity, then subtract the ASCII `flags.length` for the expression span.
 				final fullEnd = offsetAt(tok.endIndex != null ? tok.endIndex : tok.pos.getIndex());
-				final regexRange = new HxSourceRange(filePath, start, fullEnd - flags.length);
+				final regexRange = makeOffsetRange(start, fullEnd - flags.length);
 				authoredSyntax ? ERegexLiteral(authoredRegexPattern(pattern), flags,
 					regexRange) : ENew("EReg", [EString(pattern, null, regexRange), EString(flags, null, regexRange)], regexRange);
 			case TIdent(name):
@@ -2206,7 +2213,7 @@ class HxParser {
 		expect(TLParen, "'(' after do/while");
 		final condition = parseExpr(() -> cur.kind.match(TRParen) || cur.kind.match(TEof));
 		expect(TRParen, "')' after do/while condition");
-		return EWhile(condition, body, bodyIsBlock, position, DoWhile);
+		return EWhile(condition, body, bodyIsBlock, exprPos(position), DoWhile);
 	}
 
 	/**
@@ -2224,7 +2231,7 @@ class HxParser {
 		final condition = parseExpr(() -> cur.kind.match(TRParen) || cur.kind.match(TEof));
 		expect(TRParen, "')' after while condition");
 		final bodyIsBlock = cur.kind.match(TLBrace);
-		return EWhile(condition, parseWhileBody(stop), bodyIsBlock, position, Normal);
+		return EWhile(condition, parseWhileBody(stop), bodyIsBlock, exprPos(position), Normal);
 	}
 
 	/** Both loop kinds retain the same ordered brace body and single-expression body contract. */
@@ -2354,7 +2361,7 @@ class HxParser {
 			arguments: inputs.arguments,
 			signature: new HxLambdaSignature(inputs.parameters, returnType.length == 0 ? null : returnType)
 		});
-		return ESourceFunction(facts, body, inputs.defaults, position);
+		return ESourceFunction(facts, body, inputs.defaults, exprPos(position));
 	}
 
 	/** Named statements retain their function syntax until shared typing and lowering. */
@@ -2582,13 +2589,15 @@ class HxParser {
 				if (!isSimpleIdent(name))
 					isSimplePath = false;
 			if (isSimplePath) {
-				var expr:HxExpr = names[0] == "this" ? EThis : EIdent(names[0]);
+				var expr:HxExpr = names[0] == "this" ? EThis : EIdent(names[0], range);
 				for (i in 1...names.length)
-					expr = EField(expr, names[i]);
+					expr = EField(expr, names[i], range);
 				return expr;
 			}
 			return try {
-				switch (HxParser.parseExprText(trimmed)) {
+				final subParser = new HxParser(trimmed, false, filePath);
+				subParser.rangeOverride = range;
+				switch (subParser.parseExpr(() -> subParser.cur.kind.match(TEof))) {
 					case EUnsupported(_): null;
 					case expr: expr;
 				}
@@ -2609,12 +2618,12 @@ class HxParser {
 			// - Force a string-concat context via `"" + ident`. Our Stage3 emitter recognizes
 			//   `+` with a string operand and lowers it to OCaml `^`, stringifying primitives
 			//   on the other side as needed.
-			return EBinop("+", EString(""), expr);
+			return EBinop("+", EString("", null, range), expr, range);
 		}
 
 		function flushBuf():Void {
 			if (buf.length > 0) {
-				parts.push(EString(buf.toString()));
+				parts.push(EString(buf.toString(), null, range));
 				buf = new StringBuf();
 			}
 		}
@@ -2664,7 +2673,7 @@ class HxParser {
 				while (j < s.length && isIdentCont(s.charCodeAt(j)))
 					j++;
 				final name = s.substr(j0, j - j0);
-				parts.push(stringifyExpr(name == "this" ? EThis : EIdent(name)));
+				parts.push(stringifyExpr(name == "this" ? EThis : EIdent(name, range)));
 				i = j;
 				continue;
 			}
@@ -2676,12 +2685,12 @@ class HxParser {
 
 		flushBuf();
 		if (parts.length == 0)
-			return EString(s);
+			return EString(s, null, range);
 
 		// Fold into left-associative `+` concatenation.
 		var out = parts[0];
 		for (k in 1...parts.length)
-			out = EBinop("+", out, parts[k]);
+			out = EBinop("+", out, parts[k], range);
 		return out;
 	}
 
@@ -2843,7 +2852,7 @@ class HxParser {
 			if (acceptOtherChar("="))
 				initializer = parseExpr(() -> cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TSemicolon) || cur.kind.match(TRBrace)
 					|| cur.kind.match(TEof));
-			declarations.push(HxExprVarDecl.make(name, typeHint, initializer, position, isFinal, isStatic));
+			declarations.push(HxExprVarDecl.make(name, typeHint, initializer, exprPos(position), isFinal, isStatic));
 			if (!cur.kind.match(TComma))
 				break;
 			bump();
@@ -2893,7 +2902,7 @@ class HxParser {
 				fail("Expected ';' after source group expression");
 		}
 		expect(TRBrace, "'}' after source group");
-		return ESourceGroup(children, position);
+		return ESourceGroup(children, exprPos(position));
 	}
 
 	/**
@@ -3159,11 +3168,11 @@ class HxParser {
 			case TKeyword(k) if (k == KBreak):
 				final position = cur.getPos();
 				bump();
-				EBreak(position);
+				EBreak(exprPos(position));
 			case TKeyword(k) if (k == KContinue):
 				final position = cur.getPos();
 				bump();
-				EContinue(position);
+				EContinue(exprPos(position));
 			case TKeyword(k) if (k == KWhile):
 				parseWhileExpr(stop);
 			case TKeyword(KDo):
@@ -3228,7 +3237,7 @@ class HxParser {
 					// name without its colon (`HxExprMetadataName.plain`), as before.
 					final writtenName = (entry.compiler ? ":" : "") + entry.name;
 					inner = entry.privateAccess ? EPrivateAccess(inner,
-						entry.position) : ECall(EIdent(authoredSyntax ? HxAuthoredSyntax.META : "__hxhx_expr_meta"),
+						exprPos(entry.position)) : ECall(EIdent(authoredSyntax ? HxAuthoredSyntax.META : "__hxhx_expr_meta"),
 							[EString(writtenName), EString(entry.args), inner], makeRange(entry.startOffset, endIndex));
 					i--;
 				}
@@ -3571,7 +3580,7 @@ class HxParser {
 		return switch left {
 			case EPrivateAccess(inner, position) if (isAssignmentBinop(op)):
 				EPrivateAccess(binaryExpression(op, inner, right, exprRangeMin(inner, leftStart), endOffset), position);
-			case _: EBinop(op, left, right, new HxSourceRange(filePath, leftStart, endOffset));
+			case _: EBinop(op, left, right, makeOffsetRange(leftStart, endOffset));
 		};
 	}
 
@@ -3590,11 +3599,10 @@ class HxParser {
 			case EBinop(op, left, right, range) if (isAssignmentBinop(op) || op == "=>"):
 				final binopStart = range != null && !range.isUnknown() ? range.min : startOffset;
 				final ternaryStart = exprRangeMin(right, binopStart);
-				EBinop(op, left, ETernary(right, whenTrue, whenFalse, new HxSourceRange(filePath, ternaryStart, endOffset)),
-					new HxSourceRange(filePath, binopStart, endOffset));
+				EBinop(op, left, ETernary(right, whenTrue, whenFalse, makeOffsetRange(ternaryStart, endOffset)), makeOffsetRange(binopStart, endOffset));
 			case EPrivateAccess(inner, position) if (isAssignmentExpression(inner)):
 				EPrivateAccess(ternaryExpression(inner, whenTrue, whenFalse, exprRangeMin(inner, startOffset), endOffset), position);
-			case _: ETernary(condition, whenTrue, whenFalse, new HxSourceRange(filePath, startOffset, endOffset));
+			case _: ETernary(condition, whenTrue, whenFalse, makeOffsetRange(startOffset, endOffset));
 		};
 	}
 
@@ -3683,7 +3691,7 @@ class HxParser {
 			return EEnumValue(first, firstRange);
 		var pathExpr:HxExpr = EIdent(first, firstRange);
 		for (index in 1...segments.length)
-			pathExpr = EField(pathExpr, segments[index], new HxSourceRange(filePath, firstStart, segmentEnds[index]));
+			pathExpr = EField(pathExpr, segments[index], makeOffsetRange(firstStart, segmentEnds[index]));
 		return pathExpr;
 	}
 
@@ -3797,7 +3805,7 @@ class HxParser {
 				fail("Expected expression after else");
 			whenFalse = parseExpr(stop);
 		}
-		return ESourceIf(condition, whenTrue, whenFalse, position);
+		return ESourceIf(condition, whenTrue, whenFalse, exprPos(position));
 	}
 
 	/** Keep the thrown operand inside its surrounding branch or argument boundary. */
@@ -3817,7 +3825,7 @@ class HxParser {
 			|| cur.kind.match(TKeyword(KElse | KCase | KDefault))
 			|| cur.kind.match(TComma)
 			|| cur.kind.match(TRParen));
-		return EThrow(value, position);
+		return EThrow(value, exprPos(position));
 	}
 
 	/** Both function spellings retain the same written parameters and ordered defaults. */
@@ -3902,7 +3910,7 @@ class HxParser {
 			arguments: inputs.arguments,
 			signature: new HxLambdaSignature(inputs.parameters, null)
 		});
-		return ESourceFunction(facts, markTraceExpressionLine(body, bodyLine), inputs.defaults, position);
+		return ESourceFunction(facts, markTraceExpressionLine(body, bodyLine), inputs.defaults, exprPos(position));
 	}
 
 	/** Inspect balanced tokens without consuming parser state or splitting parameter text. */
@@ -3991,7 +3999,7 @@ class HxParser {
 					fail("Expected ';' after switch arm expression");
 			}
 			patterns.push(pat);
-			exprs.push(ESourceGroup(armExpressions, armPosition));
+			exprs.push(ESourceGroup(armExpressions, exprPos(armPosition)));
 		}
 		expect(TRBrace, "'}' after switch arms");
 		return ESwitch(scrutinee, patterns, exprs, defaultArm, makeRange(startOffset, lastTokenEndIndex));
@@ -4056,12 +4064,12 @@ class HxParser {
 			expect(TRParen, "')' after catch variable");
 			if (stop() || cur.kind.match(TEof) || cur.kind.match(TKeyword(KCatch)))
 				fail("Expected catch body");
-			catches.push(new HxSourceCatch(name, hint, catchPosition));
+			catches.push(new HxSourceCatch(name, hint, exprPos(catchPosition)));
 			bodies.push(parseAuthoredControl(() -> parseExpr(() -> cur.kind.match(TKeyword(KCatch)) || stop())));
 		}
 		if (catches.length == 0)
 			fail("Expected at least one catch after try");
-		return ESourceTry(catches, bodies, position);
+		return ESourceTry(catches, bodies, exprPos(position));
 	}
 
 	/**
@@ -4096,7 +4104,7 @@ class HxParser {
 		if (stop() || cur.kind.match(TEof))
 			fail("Expected for body");
 		final body = parseAuthoredControl(() -> parseExpr(stop));
-		return ESourceFor(binding, iterable, body, position);
+		return ESourceFor(binding, iterable, body, exprPos(position));
 	}
 
 	/** Whether a `name in` or `key => value in` loop binding starts here. Nothing is consumed. */
