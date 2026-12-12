@@ -98,9 +98,14 @@ function render(input:FunctionRenderInput):String {
 	Admit shared block-function control only where native statements preserve it.
 	Each return operation retains its checked operand type through statement
 	adaptation. Conversion happens before its value enters the return exception.
-	An enum result uses the `Obj.t` box that its generated constructors return;
-	`isEnumBox` must answer from the request's registered enum declarations.
-	A reference result uses the carrier `referenceCarrier` selects for it.
+	Outer typedef aliases on the return type are revealed before choosing the
+	native OCaml carrier: `String` and `Null<String>` (including typedef aliases
+	such as `typedef MaybeText = Null<String>`) both use OCaml `string` (with
+	`(Obj.magic HxRuntime.hx_null : string)` for `null`), nullable `Int`/`Float`
+	use the `Obj.t` carrier owned by `Stage3OcamlNullablePrimitive`, an enum
+	result uses the `Obj.t` box that its generated constructors return
+	(`isEnumBox` must answer from the request's registered enum declarations),
+	and a reference result uses the carrier `referenceCarrier` selects for it.
  */
 function plan(facts:TypedBackendLambdaOccurrence, body:HxExpr, ?isEnumBox:TyType->Bool, ?referenceCarrier:TyType->Null<String>,
 		?iterableType:HxExpr->Null<TyType>, ?onArrayAppend:HxExpr->Void):FunctionStatements {
@@ -112,7 +117,8 @@ function plan(facts:TypedBackendLambdaOccurrence, body:HxExpr, ?isEnumBox:TyType
 			throw "OCaml block function body is not its exact projected occurrence";
 	}
 	final result = facts.callableType.getFunctionReturn();
-	final carrier = switch result.getSemanticKey() {
+	final revealed = TyAliasExpansion.reveal(result);
+	final carrier = switch revealed.getSemanticKey() {
 		case "primitive:Int": "int";
 		// A Haxe Float is an unboxed OCaml float. Obj.repr/Obj.obj keep the boxed
 		// double unchanged, so the value leaves the return exception bit for bit.
@@ -121,6 +127,10 @@ function plan(facts:TypedBackendLambdaOccurrence, body:HxExpr, ?isEnumBox:TyType
 		case "primitive:String": "string";
 		case "primitive:Void": "unit";
 		case "dynamic": "Obj.t";
+		// `Null<String>` (and typedef aliases to it) uses the OCaml `string` carrier
+		// with `(Obj.magic HxRuntime.hx_null : string)` for `null`, matching the rest
+		// of the Stage3 OCaml backend (`Stage3OcamlValueConversion`, `EmitterStage`).
+		case _ if (Stage3OcamlValueConversion.isNullableString(result)): "string";
 		// Nullable Int and Float values already use the `Obj.t` sentinel/boxed carrier
 		// owned by `Stage3OcamlNullablePrimitive` (and validated in `Stage3OcamlCallableConversion`).
 		case _ if (Stage3OcamlNullablePrimitive.innerPrimitive(result) != null): "Obj.t";
@@ -142,7 +152,7 @@ function plan(facts:TypedBackendLambdaOccurrence, body:HxExpr, ?isEnumBox:TyType
 	return {
 		statements: statements,
 		carrier: carrier,
-		isVoid: result.isVoid(),
+		isVoid: revealed.isVoid(),
 		returns: mapped
 	};
 }
