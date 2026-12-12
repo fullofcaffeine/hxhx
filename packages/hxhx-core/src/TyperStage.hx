@@ -3828,6 +3828,7 @@ class TyperStage {
 			final compatible = inferred.isDynamic()
 				|| inferred.hasUnknownComponent()
 				|| expected.isVoid()
+				|| expected.hasTypeParameter()
 				|| (returned.length == 0 && bodyType.isNoNormalCompletion())
 				|| switch TyAssignmentCompatibility.classify(expected, inferred, Unchecked) {
 					case Compatible: true;
