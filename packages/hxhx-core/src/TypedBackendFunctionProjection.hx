@@ -626,6 +626,12 @@ class TypedBackendFunctionProjection {
 	public function getFunctionConstraintArguments():Array<TypedBackendCallArgument>
 		return callArguments.filter(argument -> TyFunctionConstraint.reaches(argument.expectedType, argument.type));
 
+	/** The unchecked casts of this executable that convert a function value directly to `Function`. */
+	public function getFunctionConstraintCasts():Array<TypedBackendCastOccurrence>
+		return casts.filter(castOccurrence -> castOccurrence.isUnchecked()
+			&& TyFunctionConstraint.isFunctionConstraint(castOccurrence.getTargetType())
+			&& TyFunctionConstraint.isFunctionValue(castOccurrence.getSourceType()));
+
 	/** Equality facts require the exact expression in the current function revision. */
 	public function findEquality(expression:HxExpr):Null<TypedBackendEqualityOccurrence> {
 		for (entry in equalities)

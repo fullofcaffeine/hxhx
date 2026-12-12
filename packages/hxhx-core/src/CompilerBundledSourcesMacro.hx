@@ -27,7 +27,21 @@ class CompilerBundledSourcesMacro {
 			"haxe/Exception.hx",
 			"haxe/ValueException.hx",
 			"haxe/CallStack.hx",
-			"haxe/NativeStackTrace.hx"
+			"haxe/NativeStackTrace.hx",
+			"sys/thread/Condition.hx",
+			"sys/thread/Deque.hx",
+			"sys/thread/ElasticThreadPool.hx",
+			"sys/thread/EventLoop.hx",
+			"sys/thread/FixedThreadPool.hx",
+			"sys/thread/IThreadPool.hx",
+			"sys/thread/Lock.hx",
+			"sys/thread/Mutex.hx",
+			"sys/thread/NativeHxThread.hx",
+			"sys/thread/NoEventLoopException.hx",
+			"sys/thread/Semaphore.hx",
+			"sys/thread/Thread.hx",
+			"sys/thread/ThreadPoolException.hx",
+			"sys/thread/Tls.hx"
 		])
 			add("ocaml/_std/" + name, haxe.io.Path.join([ocamlRoot, name]));
 		return {expr: EArrayDecl(files), pos: Context.currentPos()};

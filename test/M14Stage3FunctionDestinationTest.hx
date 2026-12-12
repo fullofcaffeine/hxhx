@@ -8,15 +8,20 @@ import sys.io.File;
 
 	Why
 	- A `Function` value is called through the Dynamic convention. Stage3 adapts
-	  a function at call arguments, `Function` locals and `Array<Function>`
-	  literal elements. A raw typed closure anywhere else crashes the native
-	  program (SIGSEGV or SIGBUS) when `Reflect.callMethod` calls it with
-	  arguments of another category or count (haxe_ocaml-h9dw9).
+	  a function at call arguments, `Function` locals, `Array<Function>` literal
+	  elements, and hint-free unchecked `cast fn` expressions targeting `Function`.
+	  A raw typed closure anywhere else crashes the native program (SIGSEGV or
+	  SIGBUS) when `Reflect.callMethod` calls it with arguments of another
+	  category or count (haxe_ocaml-h9dw9).
 
 	What
-	- Each program below is valid upstream Haxe 4.3.7. Stage3 must refuse it at
-	  emit time and name the destination. Adapted destinations are covered by
-	  `M14Stage3ReflectCallMethodTest`.
+	- Each negative program below is rejected at emit time with a named error
+	  (including checked `cast(fn, haxe.Constraints.Function)` and unsupported
+	  function signatures in unchecked `cast fn`).
+	- `verifyUncheckedCastRuntime` proves hint-free unchecked `cast fn` executes
+	  natively through `Reflect.callMethod` for 0-arg, 1-arg, multi-arg,
+	  Bool-returning, value-returning, and `Null<() -> Void>` (non-null and null)
+	  closures without double-wrapping, matching upstream Haxe 4.3.7 stdout.
 **/
 class M14Stage3FunctionDestinationTest {
 	static final FN = "function(s:String) Sys.println(s)";
@@ -61,6 +66,84 @@ class M14Stage3FunctionDestinationTest {
 		Sys.println("M14_STAGE3_FUNCTION_DESTINATION_REJECT_" + name.toUpperCase() + ":PASS");
 	}
 
+	/** Verify Stage3 rejects a form directly even when upstream also rejects it (e.g. checked cast to abstract). */
+	static function requireStage3Rejected(name:String, source:String, expected:String):Void {
+		final root = ".tmp/m14_stage3_function_destination_" + name;
+		deleteRecursive(root);
+		FileSystem.createDirectory(root);
+		final path = root + "/Main.hx";
+		File.saveContent(path, source);
+		final message = try {
+			final program = M14Stage3RuntimeFixture.prepareProgram({source: source, path: path, root: root});
+			EmitterStage.emitToDir(new MacroExpandedProgram(program, false), root + "/out", false);
+			null;
+		} catch (error:haxe.Exception) {
+			error.message;
+		}
+		deleteRecursive(root);
+		if (message == null || message.indexOf(expected) < 0)
+			throw name + ": Stage3 must stop with a named error containing <" + expected + ">, got: " + message;
+		Sys.println("M14_STAGE3_FUNCTION_DESTINATION_REJECT_" + name.toUpperCase() + ":PASS");
+	}
+
+	/** Verify hint-free unchecked `cast fn` works natively through `Reflect.callMethod` without double-wrapping. */
+	static function verifyUncheckedCastRuntime():Void {
+		final root = ".tmp/m14_stage3_function_unchecked_cast";
+		deleteRecursive(root);
+		FileSystem.createDirectory(root);
+		final source = [
+			"class Main {",
+			"\tstatic function main():Void {",
+			"\t\tvar zeroCount = 0;",
+			"\t\tfinal zero:() -> Void = () -> { zeroCount++; };",
+			"\t\tReflect.callMethod(null, cast zero, []);",
+			"\t\tSys.println(\"zero=\" + zeroCount);",
+			"",
+			"\t\tfinal one:(String) -> Void = (s:String) -> Sys.println(\"one=\" + s);",
+			"\t\tReflect.callMethod(null, cast one, [\"hello\"]);",
+			"\t\tReflect.callMethod(null, cast one, [42]);",
+			"",
+			"\t\tfinal add:(Int, Int) -> Int = (a:Int, b:Int) -> a + b;",
+			"\t\tfinal addFn:haxe.Constraints.Function = cast add;",
+			"\t\tSys.println(\"multi_direct=\" + Reflect.callMethod(null, cast add, [3, 4]));",
+			"\t\tSys.println(\"multi_local=\" + Reflect.callMethod(null, addFn, [10, 25]));",
+			"",
+			"\t\tfinal isBig:(Int) -> Bool = (n:Int) -> n > 3;",
+			"\t\tfinal b1:Dynamic = Reflect.callMethod(null, cast isBig, [5]);",
+			"\t\tfinal b2:Dynamic = Reflect.callMethod(null, cast isBig, [1]);",
+			"\t\tSys.println(\"bool=\" + Std.string(b1) + \":\" + Std.string(b2) + \":\" + (b1 == 1));",
+			"",
+			"\t\tvar maybeCount = 0;",
+			"\t\tfinal present:Null<() -> Void> = () -> { maybeCount += 7; };",
+			"\t\tReflect.callMethod(null, cast present, []);",
+			"\t\tSys.println(\"nullable_present=\" + maybeCount);",
+			"",
+			"\t\tfinal empty:Null<() -> Void> = null;",
+			"\t\tfinal emptyFn:haxe.Constraints.Function = cast empty;",
+			"\t\tSys.println(\"nullable_null=\" + (emptyFn == null));",
+			"\t}",
+			"}"
+		].join("\n") + "\n";
+		final path = root + "/Main.hx";
+		File.saveContent(path, source);
+
+		final upstream = new sys.io.Process("node_modules/.bin/haxe", ["-cp", root, "--run", "Main"]);
+		final expected = upstream.stdout.readAll().toString();
+		final upstreamErr = upstream.stderr.readAll().toString();
+		final upstreamCode = upstream.exitCode();
+		upstream.close();
+		if (upstreamCode != 0 || upstreamErr != "") {
+			deleteRecursive(root);
+			throw "unchecked_cast_runtime: upstream Haxe failed (" + upstreamCode + "): " + upstreamErr;
+		}
+
+		final program = M14Stage3RuntimeFixture.prepareProgram({source: source, path: path, root: root});
+		final executable = EmitterStage.emitToDir(new MacroExpandedProgram(program, false), root + "/out");
+		M14Stage3RuntimeFixture.observe({command: executable, arguments: [], expected: expected});
+		deleteRecursive(root);
+		Sys.println("M14_STAGE3_FUNCTION_UNCHECKED_CAST_RUNTIME:PASS");
+	}
+
 	static function main():Void {
 		final holder = 'class Holder {\n\tpublic var f:$T;\n\tpublic static var s:$T;\n\tpublic function new(?g:$T) {}\n}\n';
 		final box = 'enum Box {\n\tFilled(f:$T);\n}\n';
@@ -100,6 +183,18 @@ class M14Stage3FunctionDestinationTest {
 		requireRejected("enum_argument", box + 'class Main {\n\tstatic function main() {\n\t\tFilled($FN);\n\t}\n}\n', "",
 			"OCaml enum payload representation is not implemented");
 		requireRejected("constructor_argument", program('new Holder($FN);'), stored + "constructor argument");
+		// Only hint-free unchecked `cast fn` is admitted; checked `cast(fn, Function)` stays rejected.
+		requireStage3Rejected("checked_cast_function", program('final g = cast($FN, $T);\n\t\tReflect.callMethod(null, g, ["ok"]);'),
+			"stored as haxe.Constraints.Function in this expression result");
+		// Unsupported signatures inside unchecked `cast fn` still fail closed before building.
+		requireRejected("unchecked_cast_optional_param", program('final fn = function(?x:Int):Void {};\n\t\tReflect.callMethod(null, cast fn, []);'), "",
+			"optional or rest parameters cannot be stored as haxe.Constraints.Function yet");
+		requireRejected("unchecked_cast_rest_param", program('final fn = function(...xs:Int):Void {};\n\t\tReflect.callMethod(null, cast fn, []);'), "",
+			"optional or rest parameters cannot be stored as haxe.Constraints.Function yet");
+		requireRejected("unchecked_cast_too_many_params",
+			program('final fn = function(a:Int, b:Int, c:Int, d:Int, e:Int, f:Int):Void {};\n\t\tReflect.callMethod(null, cast fn, []);'), "",
+			"more than 5 parameters cannot be stored as haxe.Constraints.Function yet");
+		verifyUncheckedCastRuntime();
 		Sys.println("M14_STAGE3_FUNCTION_DESTINATION:PASS");
 	}
 }

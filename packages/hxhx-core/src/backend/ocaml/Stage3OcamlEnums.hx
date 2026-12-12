@@ -12,7 +12,7 @@ import TypedExactEnumConstructorSource.TypedExactEnumConstructorCall;
 	owners. Haxe constructor indexes retain declaration order, while OCaml numbers
 	singletons and payload constructors separately.
 
-	The native payload contract covers Int, Bool, String, Dynamic, anonymous records,
+	The native payload contract covers Int, Float, Bool, String, Dynamic, anonymous records,
 	typed arrays, runtime type values, function closures (when parameters use supported
 	null/carrier types), and boxed ordinary enums, including their optional and nullable forms.
 	Unsupported payload representations (such as rest-parameter function payloads or
@@ -325,6 +325,7 @@ class Stage3OcamlEnums {
 	function payloadType(payload:Stage3OcamlEnumPayload, declaration:String):String {
 		return switch (payload) {
 			case NativeInt: "int";
+			case NativeFloat: "float";
 			case NativeBool: "bool";
 			case NativeString: "string";
 			case DynamicValue: "Obj.t";
@@ -601,6 +602,61 @@ class Stage3OcamlEnums {
 								// record supplies only its source carrier for this conversion.
 								final carrier = fact.type.getSemanticKey() == "primitive:Bool" ? OcamlDynamicOperatorLowering.OcamlDynamicArgumentCarrier.ExactBool : fact.type.isDynamic() ? OcamlDynamicOperatorLowering.OcamlDynamicArgumentCarrier.DynamicValue : OcamlDynamicOperatorLowering.OcamlDynamicArgumentCarrier.ConcreteValue;
 								OcamlDynamicOperatorLowering.callArgument("Dynamic", carrier, rendered);
+							}
+						case NativeFloat:
+							// Check ENull first: every parsed `null` literal shares one enum value,
+							// so expression-identity lookup must not run on a bare `null` operand.
+							if (operands[index].match(ENull)) {
+								Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Float");
+							} else {
+								final fact = argumentFacts(operands[index]);
+								if (fact == null || fact.expression != operands[index] || fact.type.hasUnknownComponent())
+									throw "OCaml Float enum argument requires its exact typed operand";
+								final source = TyAliasExpansion.reveal(fact.type);
+								final floatType = TyType.fromHintText("Float");
+								if (source.isNullLiteral()) {
+									"(ignore (" + rendered + "); " + Stage3OcamlNullablePrimitive.nullLiteralArgument("primitive:Float") + ")";
+								} else if (source.isDynamic()) {
+									"HxDynamic.floatValue (" + rendered + ")";
+								} else if (Stage3OcamlNumericWidening.convertsToFloat(fact.type, floatType)) {
+									Stage3OcamlNumericWidening.toFloatDestination(fact.type, floatType, rendered);
+								} else if (source.getSemanticKey() == floatType.getSemanticKey()) {
+									rendered;
+								} else {
+									throw "OCaml Float enum argument requires a numeric or Dynamic operand: " + fact.type.getDisplay();
+								}
+							}
+						case NullableValue(NativeFloat):
+							// Omitted optional arguments and literal null store the canonical
+							// null sentinel (`Obj.t`). Numeric and Dynamic operands normalize
+							// into the nullable Float carrier (`hx_null` or a boxed OCaml
+							// `float`) so later unwraps never read a raw immediate integer.
+							if (index >= selected.arguments.length || operands[index].match(ENull)) {
+								"Obj.repr (" + rendered + ")";
+							} else {
+								final fact = argumentFacts(operands[index]);
+								if (fact == null || fact.expression != operands[index] || fact.type.hasUnknownComponent())
+									throw "OCaml Null<Float> enum argument requires its exact typed operand";
+								final source = TyAliasExpansion.reveal(fact.type);
+								if (source.isNullLiteral()) {
+									"Obj.repr (" + rendered + ")";
+								} else if (source.isDynamic()) {final bound = names.internalName("__hx_enum_dyn_float_" + callId + "_" + index);
+									"(let "
+									+ bound
+									+ " = ("
+									+ rendered
+									+ ") in if HxRuntime.is_null "
+									+ bound
+									+ " then "
+									+ bound
+									+ " else Obj.repr (HxDynamic.floatValue "
+									+ bound
+									+ "))";
+								} else if (source.isUnresolved() || source.isTypeParameter()) {
+									throw "OCaml Null<Float> enum argument requires a concrete numeric or Dynamic operand: " + fact.type.getDisplay();
+								} else {
+									Stage3OcamlNullablePrimitive.store(fact.type, "primitive:Float", rendered);
+								}
 							}
 						// Obj.repr preserves the null sentinel and already-boxed values.
 						// It also gives a concrete primitive the declared Obj.t storage type.

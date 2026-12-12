@@ -34,7 +34,8 @@ package backend.ocaml;
 	a named error: the adapter has no storage plan for them yet.
 
 	Destinations are deny-by-default. Only call arguments, `Function` and
-	`Null<Function>` locals and `Array<Function>` literal elements are adapted.
+	`Null<Function>` locals, `Array<Function>` literal elements, and hint-free
+	unchecked `cast fn` expressions whose target is `Function` are adapted.
 	`requireAdapted` stops emission with a named error for every other place
 	typing let a function value enter a `Function` slot.
 **/
@@ -162,12 +163,13 @@ function result(type:TyType, call:String):String {
 
 	This is deny-by-default on purpose. Typing accepts a function value at every
 	`haxe.Constraints.Function` destination, but only call arguments, plain
-	`Function` locals and `Array<Function>` literal elements are adapted. Any
-	other destination would hold a raw typed closure, which crashes when
+	`Function` locals, `Array<Function>` literal elements, and hint-free
+	unchecked `cast fn` expressions to `Function` are adapted. Any other
+	destination would hold a raw typed closure, which crashes when
 	`Reflect.callMethod` hands it arguments of another category or count.
 **/
 function requireAdapted(flows:Array<TypedBackendFunctionConstraintFlow>, arguments:Array<TypedBackendCallArgument>, adapted:Array<HxExpr>, file:Null<String>,
-		?writes:Array<TypedBackendLocalWrite>):Void {
+		?writes:Array<TypedBackendLocalWrite>, ?casts:Array<TypedBackendCastOccurrence>):Void {
 	function at(position:Null<HxPos>):String
 		return (file == null ? "" : file + ":") + (position == null ? "" : position.getLine() + ": ");
 	for (flow in flows)
@@ -189,6 +191,12 @@ function requireAdapted(flows:Array<TypedBackendFunctionConstraintFlow>, argumen
 				throw "stage3 emitter: "
 					+ at(null)
 					+ "a function value cannot be stored as haxe.Constraints.Function in this local value on the native OCaml route yet (haxe_ocaml-h9dw9)";
+	if (casts != null)
+		for (castOccurrence in casts)
+			if (!Lambda.exists(adapted, claimed -> claimed == castOccurrence.getExpression()))
+				throw "stage3 emitter: "
+					+ at(null)
+					+ "a function value cannot be stored as haxe.Constraints.Function in this unchecked cast on the native OCaml route yet (haxe_ocaml-h9dw9)";
 }
 
 /**

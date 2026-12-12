@@ -6021,6 +6021,20 @@ class EmitterStage {
 					if (adapted != null)
 						return adapted;
 				}
+				// An unchecked `cast fn` whose destination is `haxe.Constraints.Function`
+				// (such as `Reflect.callMethod(null, cast callback, [])`) must wrap the
+				// typed closure in `HxReflect.functionValue` before entering Dynamic call paths.
+				if (occurrence != null
+					&& occurrence.isUnchecked()
+					&& TyFunctionConstraint.isFunctionConstraint(occurrence.getTargetType())
+					&& TyFunctionConstraint.isFunctionValue(occurrence.getSourceType())) {
+					final adapted = backend.ocaml.Stage3OcamlFunctionBoundary.adapt(occurrence.getSourceType(), value, currentFunctionLocalOcamlNames);
+					if (adapted != null) {
+						if (currentClassStorage != null)
+							currentClassStorage.adaptedFunctionArguments.push(e);
+						return adapted;
+					}
+				}
 				// A hint-free `cast value` names no destination in its syntax; typing
 				// selected one from the surrounding context, as in `(cast value : String)`.
 				final stringCast = occurrence != null
@@ -10374,10 +10388,12 @@ class EmitterStage {
 					// Every function value passed as haxe.Constraints.Function was adapted.
 					for (typedFunction in classProjection.getFunctions())
 						backend.ocaml.Stage3OcamlFunctionBoundary.requireAdapted([], typedFunction.getFunctionConstraintArguments(),
-							currentClassStorage.adaptedFunctionArguments, moduleFilePath, typedFunction.getFunctionConstraintLocalWrites());
+							currentClassStorage.adaptedFunctionArguments, moduleFilePath, typedFunction.getFunctionConstraintLocalWrites(),
+							typedFunction.getFunctionConstraintCasts());
 					for (typedInitializer in classProjection.getFieldInitializers())
 						backend.ocaml.Stage3OcamlFunctionBoundary.requireAdapted([], typedInitializer.getFunctionConstraintArguments(),
-							currentClassStorage.adaptedFunctionArguments, moduleFilePath, typedInitializer.getFunctionConstraintLocalWrites());
+							currentClassStorage.adaptedFunctionArguments, moduleFilePath, typedInitializer.getFunctionConstraintLocalWrites(),
+							typedInitializer.getFunctionConstraintCasts());
 
 					// After every method is defined, and before `main` can allocate an instance.
 					final methodTable = currentClassStorage.methodTable(classProjection, outputModuleName, ocamlModuleValueIdent, escapeOcamlString);
@@ -10664,12 +10680,17 @@ class EmitterStage {
 				existing.set(baseModuleName(p), true);
 
 			final deny:Map<String, Bool> = new Map();
-			// OCaml stdlib modules (avoid shadowing runtime dependencies).
+			// OCaml stdlib, threads, and dynlink modules (avoid shadowing runtime dependencies).
 			for (m in [
 				"Array",
+				"Atomic",
 				"Buffer",
 				"Bytes",
 				"Char",
+				"Condition",
+				"Domain",
+				"Dynlink",
+				"Event",
 				"Filename",
 				"Format",
 				"Gc",
@@ -10680,6 +10701,7 @@ class EmitterStage {
 				"List",
 				"Map",
 				"Marshal",
+				"Mutex",
 				"Nativeint",
 				"Obj",
 				"Option",
@@ -10687,12 +10709,15 @@ class EmitterStage {
 				"Printf",
 				"Queue",
 				"Result",
+				"Semaphore",
 				"Set",
 				"Stack",
 				"Stdlib",
 				"Str",
 				"String",
 				"Sys",
+				"Thread",
+				"ThreadUnix",
 				"Unix",
 			])
 				deny.set(m, true);
