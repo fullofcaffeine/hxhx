@@ -30,8 +30,9 @@ class TyMacroCallSiteBuilder {
 		final owner = context.currentClass();
 		return switch callSite.getOwner() {
 			case Method(declaration, _, _):
-				final isStatic = HxFunctionDecl.getIsStatic(declaration);
-				final out = isStatic || owner == null ? [] : TyNominalApplication.parameterIds(owner);
+				final isMacro = HxFunctionDecl.getMetadata(declaration).indexOf("macro") >= 0;
+				final effectiveStatic = HxFunctionDecl.getIsStatic(declaration) || (isMacro && !context.omitsMacroBodies());
+				final out = effectiveStatic || owner == null ? [] : TyNominalApplication.parameterIds(owner);
 				final semantic = resolveMethodDeclaration(declaration, context);
 				if (semantic != null)
 					for (parameter in semantic.getTypeParameterIds())

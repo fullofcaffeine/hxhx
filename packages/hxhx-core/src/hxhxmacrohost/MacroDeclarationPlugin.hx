@@ -18,8 +18,10 @@ import haxe.macro.Expr;
 	```
 
 	For each declaration the emitter generates a typed adapter `Array<Expr> -> Expr` that calls
-	the real macro method (passing a constant parameter's value through `stringArgument`,
-	`intArgument`, `floatArgument`, or `boolArgument`), and registers it under the declaration key with
+	the real macro method (decoding constant, optional/default, and variadic syntax parameters
+	through `stringArgument`, `intArgument`, `nullable*Argument`, `exprArrayArgument`,
+	`exprRestArgument`, `objectArgument`, `dynamicArgument`, etc.), and registers it under the
+	declaration key with
 	`HxHxMacroModuleHost.register_macro_declaration`. When the compiler calls the registration, the
 	adapter runs through `invoke`: decode the arguments, check their count, run the macro, and
 	encode its result. Any exception thrown by the macro becomes a failure payload, which the

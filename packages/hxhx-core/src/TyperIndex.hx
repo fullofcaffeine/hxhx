@@ -947,9 +947,11 @@ class TyperIndex {
 		for (declaration in info.getDeclarations()) {
 			final seenUnary = new StringMap<Bool>();
 			final seenBinary = new StringMap<Bool>();
-			if (hasMetadata(declaration.getMetadata(), "resolve")
-				&& !declaration.getSignature().getIsStatic()
-				&& declaration.getSignature().getArgs().length == 1) {
+			final isInstanceReader = !declaration.getSignature().getIsStatic() && declaration.getSignature().getArgs().length == 1;
+			final isMacroContextReader = declaration.getMetadata().indexOf("macro") >= 0
+				&& !declaration.hasMacroTargetView()
+				&& declaration.getSignature().getArgs().length == 2;
+			if (hasMetadata(declaration.getMetadata(), "resolve") && (isInstanceReader || isMacroContextReader)) {
 				info.setFieldReader(declaration);
 				if (declaration.getMetadata().indexOf("macro") >= 0)
 					resolveMacroSeen = true;
@@ -961,10 +963,9 @@ class TyperIndex {
 				if (parsed.indexed == true)
 					info.addIndexedDeclaration(declaration);
 				// `@:op(a.b) function resolve(name:String):T` reads an unknown field by name.
-				// The two-argument form writes one and is not used for reads.
-				if (parsed.fieldAccess == true
-					&& !declaration.getSignature().getIsStatic()
-					&& declaration.getSignature().getArgs().length == 1) {
+				// The two-argument form writes one and is not used for reads, except in macro
+				// context where an instance macro carries explicit `(ethis:Expr, name:String)`.
+				if (parsed.fieldAccess == true && (isInstanceReader || isMacroContextReader)) {
 					info.setFieldReader(declaration);
 					if (declaration.getMetadata().indexOf("macro") >= 0)
 						resolveMacroSeen = true;
@@ -1283,6 +1284,9 @@ class TyperIndex {
 			}
 			final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && typesMacroBody, effectiveStatic);
 			final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false, false, isStatic) : writtenSignature;
+			// In macro context (`effectiveStatic`), instance macro methods are indexed as static
+			// functions receiving `ethis` explicitly; target compiles keep `signature` under
+			// `instances` with `TyMacroTargetView` stripping `ethis`.
 			if (effectiveStatic)
 				addMethod(statics, staticLists, signature)
 			else
@@ -1658,7 +1662,7 @@ class TyperIndex {
 		if (isMacroExprOfCompact(compact))
 			return "haxe.macro.Expr";
 		for (wrapper in ["Null<", "StdTypes.Null<", "Array<", "Rest<", "haxe.Rest<", "haxe.extern.Rest<"]) {
-			if (StringTools.startsWith(compact, wrapper) && StringTools.endsWith(compact, ">")) {
+			if (StringTools.startsWith(compact, wrapper) && hasBalancedAngleEnvelope(compact, wrapper.length - 1)) {
 				final inner = compact.substr(wrapper.length, compact.length - wrapper.length - 1);
 				final rewrittenInner = rewriteMacroContextExprOfHint(inner);
 				if (rewrittenInner != inner) {
@@ -1671,13 +1675,35 @@ class TyperIndex {
 	}
 
 	static function isMacroExprOfCompact(compact:String):Bool {
-		if (!StringTools.endsWith(compact, ">"))
-			return false;
 		final open = compact.indexOf("<");
-		if (open <= 0)
+		if (open <= 0 || !hasBalancedAngleEnvelope(compact, open))
 			return false;
 		final head = compact.substr(0, open);
 		return head == "ExprOf" || head == "Expr.ExprOf" || head == "haxe.macro.ExprOf" || head == "haxe.macro.Expr.ExprOf";
+	}
+
+	/**
+		True when `compact` has `<` at `openIndex`, ends with `>`, and its angle-bracket nesting
+		depth stays strictly positive before the final `>`. Rejects top-level function types like
+		`ExprOf<Int>->ExprOf<String>` whose first `<` closes mid-string.
+	**/
+	static function hasBalancedAngleEnvelope(compact:String, openIndex:Int):Bool {
+		if (openIndex < 0
+			|| openIndex >= compact.length - 1
+			|| compact.charCodeAt(openIndex) != "<".code
+			|| compact.charCodeAt(compact.length - 1) != ">".code)
+			return false;
+		var depth = 0;
+		for (index in openIndex...compact.length) {
+			final code = compact.charCodeAt(index);
+			if (code == "<".code)
+				depth++;
+			else if (code == ">".code)
+				depth--;
+			if (index < compact.length - 1 && depth <= 0)
+				return false;
+		}
+		return depth == 0;
 	}
 
 	/**

@@ -140,7 +140,8 @@ function captureResolveField(fieldExpr:HxExpr, context:TyperContext, scope:ExprM
 			if (abstractInfo.fieldInfo(name) != null
 				|| abstractInfo.propertyInfo(name) != null
 				|| abstractInfo.instanceMethodCandidates(name).length > 0
-				|| abstractInfo.staticMethodCandidates(name).length > 0)
+				|| abstractInfo.staticMethodCandidates(name).length > 0
+				|| hasForwardedField(abstractInfo, receiverType, name, index))
 				return null;
 			if (!canAccessMember(reader, abstractInfo, context))
 				throw "expression macro selection requires a public declaration when called outside its class";
@@ -271,6 +272,103 @@ private function canAccessMember(member:TyDeclarationInfo, owner:TyNominalInfo, 
 		final superType = cls == null ? null : cls.getSuperType();
 		final superIdentity = superType == null ? null : TyAliasExpansion.revealNonNullable(superType).getNominalIdentity();
 		cursor = superIdentity == null || index == null ? null : index.getByFullName(superIdentity.getCanonicalName());
+	}
+	return false;
+}
+
+/**
+	True when `abstractInfo` forwards `name` from its underlying type via `@:forward` (either
+	unrestricted `@:forward` or an explicit `@:forward(field1, ...)` listing `name`).
+**/
+private function hasForwardedField(abstractInfo:TyAbstractInfo, receiverType:TyType, name:String, index:TyperIndex):Bool {
+	if (!abstractInfo.isForwarding() || abstractInfo.isCoreType())
+		return false;
+	if (!forwardMetadataPermits(abstractInfo, name, index))
+		return false;
+	final revealed = TyAliasExpansion.revealNonNullable(receiverType);
+	final typeParams = abstractInfo.getTypeParameterIds();
+	final typeArgs = revealed.getTypeArguments();
+	final underlying = if (typeParams.length > 0 && typeParams.length == typeArgs.length) {
+		TyTypeSubstitution.apply(abstractInfo.getUnderlyingType(), TyTypeSubstitution.bind(typeParams, typeArgs, abstractInfo.getFullName()));
+	} else {
+		abstractInfo.getUnderlyingType();
+	};
+	return typeExposesMember(underlying, name, index, [abstractInfo.getFullName()]);
+}
+
+private function forwardMetadataPermits(abstractInfo:TyAbstractInfo, name:String, index:TyperIndex):Bool {
+	final resolved = index.getRegisteredModule(abstractInfo.getModulePath());
+	if (resolved == null)
+		return true;
+	final parsed = ResolvedModule.getParsed(resolved);
+	if (parsed == null)
+		return true;
+	var sourceMeta:Null<Array<String>> = null;
+	for (cls in HxModuleDecl.getClasses(parsed.getDecl())) {
+		final info = index.getForSourceClass(cls);
+		if (info != null && info.getFullName() == abstractInfo.getFullName()) {
+			sourceMeta = HxClassDecl.getMetadata(cls);
+			break;
+		}
+	}
+	if (sourceMeta == null)
+		return true;
+	var sawRestricted = false;
+	for (entry in sourceMeta) {
+		var clean = entry == null ? "" : StringTools.trim(entry);
+		while (StringTools.startsWith(clean, "@") || StringTools.startsWith(clean, ":"))
+			clean = clean.substr(1);
+		if (clean == "forward" || clean == "forward()")
+			return true;
+		if (StringTools.startsWith(clean, "forward(") && StringTools.endsWith(clean, ")")) {
+			sawRestricted = true;
+			final inner = clean.substr("forward(".length, clean.length - "forward(".length - 1);
+			for (raw in inner.split(","))
+				if (StringTools.trim(raw) == name)
+					return true;
+		}
+	}
+	return !sawRestricted;
+}
+
+private function typeExposesMember(type:Null<TyType>, name:String, index:TyperIndex, visited:Array<String>):Bool {
+	if (type == null || type.isUnknown() || type.isDynamic() || type.isUnresolved())
+		return false;
+	final revealed = TyAliasExpansion.revealNonNullable(type);
+	if (revealed.isAnonymous())
+		return revealed.getAnonymousFieldNames().indexOf(name) >= 0;
+	final identity = revealed.getNominalIdentity();
+	if (identity == null)
+		return false;
+	final fullName = identity.getCanonicalName();
+	if (visited.indexOf(fullName) >= 0)
+		return false;
+	final nextVisited = visited.concat([fullName]);
+	var cursor:Null<TyNominalInfo> = index.getByFullName(fullName);
+	while (cursor != null) {
+		final cursorName = cursor.getFullName();
+		if (cursor.fieldInfo(name) != null || cursor.propertyInfo(name) != null || cursor.instanceMethodCandidates(name).length > 0)
+			return true;
+		final abs = Std.downcast(cursor, TyAbstractInfo);
+		if (abs != null) {
+			if (abs.isForwarding() && !abs.isCoreType() && forwardMetadataPermits(abs, name, index)) {
+				final params = abs.getTypeParameterIds();
+				final args = revealed.getTypeArguments();
+				final under = params.length > 0
+					&& params.length == args.length ? TyTypeSubstitution.apply(abs.getUnderlyingType(),
+						TyTypeSubstitution.bind(params, args, cursorName)) : abs.getUnderlyingType();
+				return typeExposesMember(under, name, index, nextVisited);
+			}
+			return false;
+		}
+		final cls = Std.downcast(cursor, TyClassInfo);
+		final superType = cls == null ? null : cls.getSuperType();
+		final superIdentity = superType == null ? null : TyAliasExpansion.revealNonNullable(superType).getNominalIdentity();
+		final nextName = superIdentity == null ? null : superIdentity.getCanonicalName();
+		if (nextName == null || nextVisited.indexOf(nextName) >= 0)
+			break;
+		nextVisited.push(nextName);
+		cursor = index.getByFullName(nextName);
 	}
 	return false;
 }

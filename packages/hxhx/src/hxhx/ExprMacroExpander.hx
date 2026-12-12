@@ -39,6 +39,12 @@ typedef ExprMacroExpansion = {
 	final lexicalGaps:Array<ExprMacroLexicalGap>;
 }
 
+/** Internal pair keeping `@:resolve` field rewriting O(1)-guarded even when `Context.defineModule` adds types mid-pass. */
+private typedef ExprMacroFieldRewriter = {
+	final isActive:() -> Bool;
+	final rewrite:ExprMacroCallRewriter;
+}
+
 /**
 	Rewrite source macro calls before ordinary body typing.
 	One syntax walker owns lexical visibility and ordered children. A typed call
@@ -93,39 +99,38 @@ class ExprMacroExpander {
 		final unexecuted = new Array<ExprMacroUnexecutedCall>();
 		final trace = isTrueEnv("HXHX_TRACE_EXPR_MACROS");
 		final typerContexts = new haxe.ds.ObjectMap<HxClassDecl, TyperContext>();
-		final fieldRewriter:Null<ExprMacroCallRewriter> = selection == null
-			|| !selection.index.hasResolveMacro() ? null : (original, context, scope) -> {
-				final selected = selectResolveFieldDeclaration(original, context, scope, selection, typerContexts);
-				if (selected != null) {
-					final callSite = scope.snapshotCallSite == null ? null : scope.snapshotCallSite();
-					final typerContext = typerContextFor(context, selection, typerContexts);
-					final currentNominal = typerContext.currentClass();
-					final localType = currentNominal == null ? null : hxhx.macro.MacroTypeServices.nominalTypeOf(currentNominal);
-					final typeParameters = callSite == null ? null : TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, typerContext);
-					final expectedType = TyperStage.resolveTypeHintInContext(context.expectedTypeHint, typerContext, null, typeParameters);
-					switch dispatchSelected(selected, context, session, trace, {
-						context: typerContext,
-						loader: selection.loader,
-						localType: localType,
-						expectedType: expectedType,
-						callArguments: selected.getArguments(),
-						callSite: callSite
-					}) {
-						case Expanded(expression):
-							count++;
-							return Consume(expression);
-						case Unavailable(reason):
-							final owner = selection.index.getRegisteredModule(selected.getDeclaration().getModulePath());
-							unexecuted.push({
-								filePath: context.filePath,
-								declaration: describeDeclaration(selected.getDeclaration()),
-								reason: reason,
-								ownerFilePath: owner == null ? "" : ResolvedModule.getFilePath(owner)
-							});
-					}
+		final fieldRewriter:Null<ExprMacroCallRewriter> = selection == null ? null : (original, context, scope) -> {
+			final selected = selectResolveFieldDeclaration(original, context, scope, selection, typerContexts);
+			if (selected != null) {
+				final callSite = scope.snapshotCallSite == null ? null : scope.snapshotCallSite();
+				final typerContext = typerContextFor(context, selection, typerContexts);
+				final currentNominal = typerContext.currentClass();
+				final localType = currentNominal == null ? null : hxhx.macro.MacroTypeServices.nominalTypeOf(currentNominal);
+				final typeParameters = callSite == null ? null : TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, typerContext);
+				final expectedType = TyperStage.resolveTypeHintInContext(context.expectedTypeHint, typerContext, null, typeParameters);
+				switch dispatchSelected(selected, context, session, trace, {
+					context: typerContext,
+					loader: selection.loader,
+					localType: localType,
+					expectedType: expectedType,
+					callArguments: selected.getArguments(),
+					callSite: callSite
+				}) {
+					case Expanded(expression):
+						count++;
+						return Consume(expression);
+					case Unavailable(reason):
+						final owner = selection.index.getRegisteredModule(selected.getDeclaration().getModulePath());
+						unexecuted.push({
+							filePath: context.filePath,
+							declaration: describeDeclaration(selected.getDeclaration()),
+							reason: reason,
+							ownerFilePath: owner == null ? "" : ResolvedModule.getFilePath(owner)
+						});
 				}
-				return Recurse(fieldExpr -> fieldExpr);
-			};
+			}
+			return Recurse(fieldExpr -> fieldExpr);
+		};
 		final rewritten = rewriteResolvedModules(modules, (original, context, scope) -> {
 			final imports = buildImportMap(context.directives, context.packagePath);
 			final registered = switch original {
@@ -186,7 +191,8 @@ class ExprMacroExpander {
 					case _: throw "source call continuation received a non-call";
 				};
 			});
-		}, fieldRewriter);
+		}, fieldRewriter,
+			selection == null ? null : () -> selection.index.hasResolveMacro());
 		return {
 			modules: rewritten.modules,
 			expandedCount: count,
@@ -295,8 +301,15 @@ class ExprMacroExpander {
 		complete selection, even when an opaque subtree contains no visited calls.
 		The text adapter uses only its prior syntax contract.
 	**/
-	public static function rewriteResolvedModules(modules:Array<ResolvedModule>, rewriter:ExprMacroCallRewriter,
-			?fieldRewriter:ExprMacroCallRewriter):{modules:Array<ResolvedModule>, lexicalGaps:Array<ExprMacroLexicalGap>} {
+	public static function rewriteResolvedModules(modules:Array<ResolvedModule>, rewriter:ExprMacroCallRewriter, ?fieldRewriter:ExprMacroCallRewriter,
+			?fieldActive:() -> Bool):{
+		modules:Array<ResolvedModule>,
+		lexicalGaps:Array<ExprMacroLexicalGap>
+	} {
+		final guardedFieldRewriter:Null<ExprMacroFieldRewriter> = fieldRewriter == null ? null : {
+			isActive: fieldActive == null ? () -> true : fieldActive,
+			rewrite: fieldRewriter
+		};
 		final lexicalGaps = new Array<ExprMacroLexicalGap>();
 		final out = new Array<ResolvedModule>();
 		for (module in modules) {
@@ -322,7 +335,7 @@ class ExprMacroExpander {
 					final init = HxFieldDecl.getInit(field);
 					final fieldContext = withExpectedHint(context, HxFieldDecl.getTypeHint(field));
 					final fieldScope = new ExprMacroLexicalScope(HxFieldDecl.getIsStatic(field), [], lexicalGaps, null, FieldInitializer(field, source));
-					final value = init == null ? null : rewriteExpr(init, rewriter, fieldContext, fieldScope, 0, null, fieldRewriter);
+					final value = init == null ? null : rewriteExpr(init, rewriter, fieldContext, fieldScope, 0, null, guardedFieldRewriter);
 					if (value == init)
 						fields.push(field)
 					else {
@@ -350,7 +363,7 @@ class ExprMacroExpander {
 						final rewrittenDefault = switch defaultValue {
 							case NoDefault: defaultValue;
 							case Default(value):
-								final rewritten = rewriteExpr(value, rewriter, argContext, defaultScope.childExprBlock(), 0, null, fieldRewriter);
+								final rewritten = rewriteExpr(value, rewriter, argContext, defaultScope.childExprBlock(), 0, null, guardedFieldRewriter);
 								rewritten == value ? defaultValue : HxDefaultValue.Default(rewritten);
 						};
 						if (rewrittenDefault == defaultValue)
@@ -368,7 +381,7 @@ class ExprMacroExpander {
 					final returnHint = HxFunctionDecl.getName(functionDecl) == "new" ? null : normalizedHint(HxFunctionDecl.getReturnTypeHint(functionDecl));
 					final body = new Array<HxStmt>();
 					for (statement in HxFunctionDecl.getBody(functionDecl)) {
-						final value = rewriteStmt(statement, rewriter, context, bodyScope, returnHint, fieldRewriter);
+						final value = rewriteStmt(statement, rewriter, context, bodyScope, returnHint, guardedFieldRewriter);
 						if (value != statement)
 							functionChanged = true;
 						body.push(value);
@@ -443,7 +456,7 @@ class ExprMacroExpander {
 		return withExpectedHint(context, null);
 
 	static function rewriteStmt(s:HxStmt, rewriter:ExprMacroCallRewriter, context:ExprMacroSourceContext, scope:ExprMacroLexicalScope, ?returnHint:String,
-			?fieldRewriter:ExprMacroCallRewriter):HxStmt {
+			?fieldRewriter:ExprMacroFieldRewriter):HxStmt {
 		final stmtContext = withoutExpectedHint(context);
 		return switch (s) {
 			// Typed match decisions belong to emission, after source macro expansion.
@@ -546,7 +559,7 @@ class ExprMacroExpander {
 		and positions. This traversal does not make syntax arguments ordinary values.
 	 */
 	static function rewriteExpr(e:HxExpr, rewriter:ExprMacroCallRewriter, context:ExprMacroSourceContext, scope:ExprMacroLexicalScope, depth:Int,
-			?returnHint:String, ?fieldRewriter:ExprMacroCallRewriter, isCallee:Bool = false, isAssignTarget:Bool = false):HxExpr {
+			?returnHint:String, ?fieldRewriter:ExprMacroFieldRewriter, isCallee:Bool = false, isAssignTarget:Bool = false):HxExpr {
 		if (depth > 4)
 			throw "expression macro replacement exceeded expansion depth";
 		final plainContext = withoutExpectedHint(context);
@@ -679,8 +692,8 @@ class ExprMacroExpander {
 				changed ? EWhile(rewrittenCondition, rewrittenBody, bodyIsBlock, position, loopKind) : e;
 			case EBreak(_) | EContinue(_): e;
 			case EField(obj, field, range):
-				if (fieldRewriter != null && !isCallee && !isAssignTarget) {
-					switch fieldRewriter(e, context, scope.snapshot()) {
+				if (fieldRewriter != null && !isCallee && !isAssignTarget && fieldRewriter.isActive()) {
+					switch fieldRewriter.rewrite(e, context, scope.snapshot()) {
 						case Consume(replacement):
 							replacement == e ? e : rewriteExpr(replacement, rewriter, context, scope, depth + 1, returnHint, fieldRewriter);
 						case Recurse(afterChildren):
@@ -725,10 +738,10 @@ class ExprMacroExpander {
 				}
 				changed ? ENew(typePath, out, range) : e;
 			case EUnop(op, fixity, expr, range):
-				final re = rewriteExpr(expr, rewriter, plainContext, scope, depth, returnHint, fieldRewriter);
+				final re = rewriteExpr(expr, rewriter, plainContext, scope, depth, returnHint, fieldRewriter, false, op == Increment || op == Decrement);
 				re != expr ? EUnop(op, fixity, re, range) : e;
 			case EBinop(op, left, right, range):
-				final rl = rewriteExpr(left, rewriter, plainContext, scope, depth, returnHint, fieldRewriter, false, op == "=");
+				final rl = rewriteExpr(left, rewriter, plainContext, scope, depth, returnHint, fieldRewriter, false, isAssignmentOp(op));
 				final rightScope = op == "&&" || op == "||" ? scope.childExprPrefix([rl]) : scope;
 				final rr = rewriteExpr(right, rewriter, plainContext, rightScope, depth, returnHint, fieldRewriter);
 				(rl != left || rr != right) ? EBinop(op, rl, rr, range) : e;
@@ -791,7 +804,7 @@ class ExprMacroExpander {
 				final re = rewriteExpr(expr, rewriter, withExpectedHint(plainContext, hint), scope, depth, returnHint, fieldRewriter);
 				re != expr ? ECheckType(re, hint, range) : e;
 			case EUntyped(expr, range):
-				final re = rewriteExpr(expr, rewriter, plainContext, scope, depth, returnHint, fieldRewriter);
+				final re = rewriteExpr(expr, rewriter, plainContext, scope, depth, returnHint, fieldRewriter, isCallee, isAssignTarget);
 				re != expr ? EUntyped(re, range) : e;
 			case EMacroExpr(expr, wrappers):
 				// Quoted syntax is data, not an ordinary call in the enclosing scope.
@@ -807,6 +820,16 @@ class ExprMacroExpander {
 			case ENull | EThis | ESuper | EBool(_) | EString(_) | EInt(_) | EFloat(_) | EEnumValue(_) | EIdent(_):
 				e;
 		}
+	}
+
+	/** True for plain and compound assignment operators whose LHS must not be treated as a `@:resolve` read. */
+	static function isAssignmentOp(op:String):Bool {
+		return switch op {
+			case "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "&&=" | "||=" | "??=":
+				true;
+			case _:
+				false;
+		};
 	}
 
 	static function exprKind(e:HxExpr):String {

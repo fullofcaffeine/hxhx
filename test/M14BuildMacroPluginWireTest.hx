@@ -233,6 +233,8 @@ class M14BuildMacroPluginWireTest {
 			"	public function instanceOnly():Array<Field> { return []; }",
 			"	public static function wrongReturn():String { return \"\"; }",
 			"	public static function wrongParam(m:Map<String, Int>):Array<Field> { return []; }",
+			"	public static function badUnannotatedArrayDefault(xs = [1, 2]):Array<Field> { return []; }",
+			"	public static function badFunctionExprOfParam(fn:ExprOf<Int> -> ExprOf<String>):Array<Field> { return []; }",
 			"}"
 		].join("\n"), "pkg/BuildM.hx");
 		final buildMacroModule = buildMacroParsed.getDecl();
@@ -257,6 +259,11 @@ class M14BuildMacroPluginWireTest {
 			"rejects String return type on build macro");
 		require(Stage3OcamlMacroPluginEntry.unsupportedBuildDeclarationShape("pkg.BuildM.wrongParam", fnByName("wrongParam")) != null,
 			"rejects unsupported Map parameter on build macro");
+		require(Stage3OcamlMacroPluginEntry.unsupportedBuildDeclarationShape("pkg.BuildM.badUnannotatedArrayDefault",
+			fnByName("badUnannotatedArrayDefault")) != null,
+			"rejects unannotated non-scalar array default on build macro");
+		require(Stage3OcamlMacroPluginEntry.unsupportedBuildDeclarationShape("pkg.BuildM.badFunctionExprOfParam", fnByName("badFunctionExprOfParam")) != null,
+			"rejects function type ExprOf<Int> -> ExprOf<String> on build macro");
 		require(Stage3OcamlMacroPluginEntry.unsupportedBuildDeclarationShape("pkg.BuildM.optionalParam", fnByName("optionalParam")) == null,
 			"accepts optional parameter on build macro");
 		final optBuildParams = Stage3OcamlMacroPluginEntry.buildParameters("pkg.BuildM.optionalParam", fnByName("optionalParam"));

@@ -212,7 +212,23 @@ and enumToStdString (value : Obj.t) : string =
     done;
     name ^ "(" ^ Stdlib.String.concat "," !parts ^ ")"
 
+(* An anonymous structure with a callable `toString` field invokes it, matching
+   Haxe's `Std.string` contract (for example `haxe.macro.Type.Ref<T>` values).
+   Non-callable `toString` fields such as `null` or `42` fall back to `{k: v}`. *)
 and anonymousToStdString (value : Obj.t) : string =
+  if HxAnon.has value "toString" then
+    let fn = HxAnon.get value "toString" in
+    if (not (HxRuntime.is_null fn))
+       && (not (Obj.is_int fn))
+       && (Obj.tag fn = Obj.closure_tag || Obj.tag fn = Obj.infix_tag)
+    then
+      toStdString ((Obj.magic fn : unit -> Obj.t) ())
+    else
+      anonymousFieldsToStdString value
+  else
+    anonymousFieldsToStdString value
+
+and anonymousFieldsToStdString (value : Obj.t) : string =
   let fields = HxAnon.fields value in
   let parts = ref [] in
   for index = 0 to HxArray.length fields - 1 do

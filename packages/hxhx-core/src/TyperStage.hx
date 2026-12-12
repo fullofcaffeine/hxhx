@@ -2879,7 +2879,7 @@ class TyperStage {
 		});
 		inference.recordIndexedOutcome(trial, outcome, candidate);
 		final inputs = ctx.getIndex().getMethodInputs();
-		final inputTrials = [getter.inputTrial, setter.inputTrial].filter(input -> input != null);
+		final inputTrials = scope.isSpeculative() ? [] : [getter.inputTrial, setter.inputTrial].filter(input -> input != null);
 		scope.getInference().commitIndexedUpdate(trial, selection, inputs, inputs.prepareBatch(inputTrials));
 		return outcome;
 	}

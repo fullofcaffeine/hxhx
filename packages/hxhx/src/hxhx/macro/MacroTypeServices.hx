@@ -69,6 +69,7 @@ class MacroTypeServices {
 	final callSite:Null<TyMacroCallSiteScope>;
 	var cachedCallSiteScope:Null<TyFunctionEnv> = null;
 	var callSiteScopeBuilt:Bool = false;
+	var cachedCallSiteScopeError:Null<TyperError> = null;
 
 	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
 			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope) {
@@ -82,13 +83,25 @@ class MacroTypeServices {
 		this.callSite = callSite;
 	}
 
-	/** Lazily build and cache the speculative call-site `TyFunctionEnv` once per macro call. */
+	/**
+		Lazily build and cache the speculative call-site `TyFunctionEnv` once per macro call.
+
+		Fails closed: if prefix replay throws `TyperError`, the error is cached and rethrown on any
+		subsequent `typeof`/`typeExpr` call rather than silently falling back to standalone typing.
+	**/
 	function resolveCallSiteScope():Null<TyFunctionEnv> {
 		if (callSite == null)
 			return null;
+		if (cachedCallSiteScopeError != null)
+			throw cachedCallSiteScopeError;
 		if (!callSiteScopeBuilt) {
-			callSiteScopeBuilt = true;
-			cachedCallSiteScope = TyMacroCallSiteBuilder.buildCallSiteScope(callSite, context, loader);
+			try {
+				cachedCallSiteScope = TyMacroCallSiteBuilder.buildCallSiteScope(callSite, context, loader);
+				callSiteScopeBuilt = true;
+			} catch (error:TyperError) {
+				cachedCallSiteScopeError = error;
+				throw error;
+			}
 		}
 		return cachedCallSiteScope;
 	}

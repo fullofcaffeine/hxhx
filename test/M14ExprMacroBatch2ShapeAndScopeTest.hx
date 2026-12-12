@@ -114,6 +114,10 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 
 		final mixedOwners = Stage3OcamlMacroPluginEntry.ownerTypePathsFor("ExprM.run,pkg.Mod.SubA.f,pkg.Mod.SubB.g", "InitM.init", false, "pkg.BuildM.build");
 		requireEqual(mixedOwners.join(","), "ExprM,pkg.Mod,InitM,pkg.BuildM", "ownerTypePathsFor preserves top-level and module paths");
+		requireEqual(Stage3OcamlMacroPluginEntry.modulePathForOwner("pkg._MyMod.Helper"), "pkg._MyMod",
+			"modulePathForOwner handles underscore-prefixed module names");
+		requireEqual(Stage3OcamlMacroPluginEntry.modulePathForOwner("pkg._sub.MyMod.Helper"), "pkg._sub.MyMod",
+			"modulePathForOwner keeps underscore-prefixed lowercase package segments");
 
 		// Module `unit/MyMacro.hx` with NO primary `class MyMacro` — only secondary helper classes.
 		final source = [
@@ -179,6 +183,13 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"\tpublic macro function badZeroInst():Expr return macro 1;",
 			"\tpublic static macro function badNonTrailingArray(rest:Array<Expr>, a:Expr):Expr return a;",
 			"\tpublic static macro function badIntRest(...nums:Int):Expr return macro 1;",
+			"\tpublic static macro function badArrayDefault(xs = [1, 2]):Expr return macro 1;",
+			"\tpublic static macro function badObjDefault(o = {}):Expr return macro 1;",
+			"\tpublic static macro function badExprDefault(n = 1 + 2):Expr return macro 1;",
+			"\tpublic static macro function badFnExprOf(fn:ExprOf<Int> -> ExprOf<String>):Expr return macro 1;",
+			"\tpublic static macro function badFnNull(fn:Null<Int> -> Null<String>):Expr return macro 1;",
+			"\tpublic static macro function badFnArray(fn:Array<Expr> -> Array<Expr>):Expr return macro 1;",
+			"\tpublic static function badOptionalInit(?s:String):Void {}",
 			"}"
 		].join("\n");
 		final decl = ParserStage.parse(source, "Shapes.hx").getDecl();
@@ -243,6 +254,37 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"non-trailing Array<Expr> is rejected");
 		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("Shapes.badIntRest", fns.get("badIntRest")) != null,
 			"non-Expr ...nums:Int rest is rejected");
+		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("Shapes.badArrayDefault", fns.get("badArrayDefault")) != null,
+			"unannotated array default xs = [1, 2] fails closed");
+		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("Shapes.badObjDefault", fns.get("badObjDefault")) != null,
+			"unannotated object default o = {} fails closed");
+		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("Shapes.badExprDefault", fns.get("badExprDefault")) != null,
+			"unannotated expression default n = 1 + 2 fails closed");
+		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("Shapes.badFnExprOf", fns.get("badFnExprOf")) != null,
+			"function type ExprOf<Int> -> ExprOf<String> is rejected (balanced angle check)");
+		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("Shapes.badFnNull", fns.get("badFnNull")) != null,
+			"function type Null<Int> -> Null<String> is rejected (balanced angle check)");
+		require(Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape("Shapes.badFnArray", fns.get("badFnArray")) != null,
+			"function type Array<Expr> -> Array<Expr> is rejected (balanced angle check)");
+		require(Stage3OcamlMacroPluginEntry.unsupportedInitDeclarationShape("Shapes.badOptionalInit", fns.get("badOptionalInit")) != null,
+			"optional init macro parameter stays rejected until InitMacroCallParser supports optional padding");
+
+		// Verify TyperIndex macro-context ExprOf<T> rewrite rewrites ExprOf<Int> to haxe.macro.Expr
+		// while keeping ExprOf<Int> -> ExprOf<String> as a function type (balanced angle check).
+		final macroRoot = Sys.getCwd();
+		final macroCtx = MacroCompilationContext.forMacroClassPaths([macroRoot], [macroRoot]);
+		final shapesPath = Path.join([macroRoot, "Shapes.hx"]);
+		final shapesResolved = new ResolvedModule("Shapes", shapesPath, ParserStage.parse(source, shapesPath));
+		final macroIndex = new TyperIndex();
+		macroIndex.registerResolvedModules([shapesResolved]);
+		macroIndex.publishResolvedModule(shapesResolved, macroCtx);
+		final shapesInfo = macroIndex.getByFullName("Shapes");
+		final exprOfSig = shapesInfo == null ? null : shapesInfo.staticMethod("exprOfShape");
+		require(exprOfSig != null && exprOfSig.getArgs().length == 3 && exprOfSig.getArgs()[0].getDisplay() == "haxe.macro.Expr",
+			"TyperIndex rewrites ExprOf<Int> to haxe.macro.Expr in macro context");
+		final fnExprOfSig = shapesInfo == null ? null : shapesInfo.staticMethod("badFnExprOf");
+		require(fnExprOfSig != null && fnExprOfSig.getArgs().length == 1 && fnExprOfSig.getArgs()[0].isFunction(),
+			"TyperIndex keeps ExprOf<Int> -> ExprOf<String> as a function type instead of collapsing to haxe.macro.Expr");
 
 		// Argument binding + MacroDeclarationPlugin wire decoding
 		final pos:Position = {file: "Call.hx", min: 0, max: 0};
@@ -399,6 +441,19 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"\tpublic inline function new(v:Int) this = v;",
 			"\t@:op(a.b) public macro function readField(ethis:Expr, name:String):Expr return macro 5;",
 			"}",
+			"class UnderlyingBox {",
+			"\tpublic var keptField:Int = 1;",
+			"\tpublic var otherField:Int = 2;",
+			"\tpublic function new() {}",
+			"}",
+			"@:forward abstract ForwardAllProps(UnderlyingBox) {",
+			"\tpublic inline function new(v:UnderlyingBox) this = v;",
+			"\t@:resolve public macro function resolve(ethis:Expr, name:String):Expr return macro 6;",
+			"}",
+			"@:forward(keptField) abstract ForwardOnlyProps(UnderlyingBox) {",
+			"\tpublic inline function new(v:UnderlyingBox) this = v;",
+			"\t@:resolve public macro function resolve(ethis:Expr, name:String):Expr return macro 7;",
+			"}",
 			"class Caller {",
 			"\tpublic static function exercise():Void {",
 			"\t\tfinal b = new Base();",
@@ -412,8 +467,21 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"\t\tfinal d = new DynProps(9);",
 			"\t\tfinal v1 = d.magicField;",
 			"\t\tfinal v2 = d.realMethod();",
+			"\t\t// Compound assignments, inc/dec, and untyped assign targets must NOT expand via @:resolve.",
+			"\t\td.writePlain = 1;",
+			"\t\td.writeCompound += 1;",
+			"\t\td.writeInc++;",
+			"\t\t++d.writePreInc;",
+			"\t\tuntyped d.writeUntyped = 1;",
+			"\t\tuntyped d.writeUntypedCompound += 2;",
 			"\t\tfinal o = new OpProps(11);",
 			"\t\tfinal v3 = o.otherField;",
+			"\t\tfinal fa = new ForwardAllProps(new UnderlyingBox());",
+			"\t\tfinal v4 = fa.keptField;",
+			"\t\tfinal v5 = fa.missingFromUnderlying;",
+			"\t\tfinal fo = new ForwardOnlyProps(new UnderlyingBox());",
+			"\t\tfinal v6 = fo.keptField;",
+			"\t\tfinal v7 = fo.otherField;",
 			"\t}",
 			"}"
 		].join("\n");
@@ -441,7 +509,10 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 				final args = req.getArguments();
 				selectedKeys.push(key);
 				selectedArgCounts.push(args.length);
-				if (key == "InstanceResolve.DynProps.resolve" || key == "InstanceResolve.OpProps.readField") {
+				if (key == "InstanceResolve.DynProps.resolve"
+					|| key == "InstanceResolve.OpProps.readField"
+					|| key == "InstanceResolve.ForwardAllProps.resolve"
+					|| key == "InstanceResolve.ForwardOnlyProps.resolve") {
 					switch args[1] {
 						case EString(name, _, _): resolveNames.push(key + ":" + name);
 						case _: throw "expected EString name argument for resolve macro";
@@ -458,8 +529,9 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 		final expanded = Stage3ExprMacroPass.expand([resolved], setup, fakeSession, [], index -> new ModuleLoader([stdRoot], defines, index));
 		require(expanded.unexecuted.length == 0, "expected all selected instance/resolve macros to expand");
 
-		// Expected selections across Base.callOwn (2), Sub.callInherited (2), Caller.exercise (5: b.instTag, s.instTag, w.wrapAdd, d.magicField, o.otherField)
-		// ShadowSub.instTag and d.realMethod() must NOT be selected!
+		// Expected selections across Base.callOwn (2), Sub.callInherited (2), Caller.exercise (7:
+		// b.instTag, s.instTag, w.wrapAdd, d.magicField, o.otherField, fa.missingFromUnderlying, fo.otherField).
+		// ShadowSub.instTag, d.realMethod(), assignment/inc-dec/untyped targets, and forwarded underlying fields must NOT select!
 		requireEqual(selectedKeys.join(","), [
 			"InstanceResolve.Base.instTag",
 			"InstanceResolve.Base.instTag",
@@ -469,12 +541,32 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"InstanceResolve.Base.instTag",
 			"InstanceResolve.Wrap.wrapAdd",
 			"InstanceResolve.DynProps.resolve",
-			"InstanceResolve.OpProps.readField"
+			"InstanceResolve.OpProps.readField",
+			"InstanceResolve.ForwardAllProps.resolve",
+			"InstanceResolve.ForwardOnlyProps.resolve"
 		].join(","),
-			"selected instance and @:resolve macros match exact ownership and shadowing rules");
-		requireEqual(selectedArgCounts.join(","), "2,2,1,2,2,2,2,2,2", "receiver ethis prepended for every instance and @:resolve macro");
-		requireEqual(resolveNames.join(","), "InstanceResolve.DynProps.resolve:magicField,InstanceResolve.OpProps.readField:otherField",
-			"@:resolve and @:op(a.b) forward exact field name");
+			"selected instance and @:resolve macros match exact ownership, assign-target, and @:forward rules");
+		requireEqual(selectedArgCounts.join(","), "2,2,1,2,2,2,2,2,2,2,2", "receiver ethis prepended for every instance and @:resolve macro");
+		requireEqual(resolveNames.join(","), [
+			"InstanceResolve.DynProps.resolve:magicField",
+			"InstanceResolve.OpProps.readField:otherField",
+			"InstanceResolve.ForwardAllProps.resolve:missingFromUnderlying",
+			"InstanceResolve.ForwardOnlyProps.resolve:otherField"
+		].join(","), "@:resolve and @:op(a.b) forward exact field name and respect @:forward");
+
+		// Hardening #5: catalogOperators in macro context recognizes 2-arg (ethis, name) @:resolve / @:op(a.b) macros.
+		final macroRoot = Sys.getCwd();
+		final macroCtx = MacroCompilationContext.forMacroClassPaths([macroRoot], [macroRoot]);
+		final macroResolvePath = Path.join([macroRoot, "InstanceResolve.hx"]);
+		final macroResolved = new ResolvedModule("InstanceResolve", macroResolvePath, ParserStage.parse(source, macroResolvePath));
+		final macroOnlyIndex = new TyperIndex();
+		macroOnlyIndex.registerResolvedModules([macroResolved]);
+		macroOnlyIndex.publishResolvedModule(macroResolved, macroCtx);
+		require(macroOnlyIndex.hasResolveMacro(), "macro-context TyperIndex catalogs @:resolve macro readers");
+		final macroDynAbs = macroOnlyIndex.getAbstractByFullName("InstanceResolve.DynProps");
+		final macroOpAbs = macroOnlyIndex.getAbstractByFullName("InstanceResolve.OpProps");
+		require(macroDynAbs != null && macroDynAbs.getFieldReader() != null, "macro-context DynProps retains fieldReader");
+		require(macroOpAbs != null && macroOpAbs.getFieldReader() != null, "macro-context OpProps retains fieldReader");
 
 		// Private instance macro rejected from unrelated class
 		final privSource = [
@@ -680,6 +772,106 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 		// Typing the expanded module must succeed cleanly with zero leaked speculative errors!
 		final typed = TyperStage.typeResolvedModule(expanded.modules[0], expanded.index, expanded.loader);
 		require(typed != null, "expanded module types cleanly after speculative typeError probes");
+
+		// BLOCKING #1 regression: indexed update (`box[i] += 1`) inside a speculative prefix or
+		// `Context.typeof` probe must NOT mutate request-wide `TyMethodInputState` / `inferenceRevision`.
+		final indexedSource = [
+			"import haxe.macro.Expr;",
+			"abstract CounterBox(Array<Int>) {",
+			"\tpublic inline function new(a:Array<Int>) this = a;",
+			"\t@:op([]) public function get(idx) return this[idx];",
+			"\t@:op([]) public function set(idx, val) return this[idx] = val;",
+			"}",
+			"class IdxProbe {",
+			"\tpublic static macro function check(e:Expr):Expr return macro 0;",
+			"}",
+			"class IdxCaller {",
+			"\tpublic static function run():Void {",
+			"\t\tfinal box = new CounterBox([1, 2]);",
+			"\t\tbox[0] += 1;",
+			"\t\tIdxProbe.check(box[0]);",
+			"\t}",
+			"}"
+		].join("\n");
+		final idxResolved = new ResolvedModule("IdxSpec", "IdxSpec.hx", ParserStage.parse(indexedSource, "IdxSpec.hx"));
+		final idxSetup = Stage3ExprMacroPass.prepare([idxResolved], index -> new ModuleLoader([stdRoot], defines, index));
+		final revBefore = idxSetup.index.getInferenceRevision();
+		var idxChecked = false;
+		final idxSession:MacroRuntimeSession = {
+			run: _ -> "ok",
+			runHook: (_, _) -> {},
+			runTypeNotFoundHook: (_, _) -> false,
+			expandExpr: _ -> "0",
+			expandSelected: (req:ExprMacroDispatchRequest) -> {
+				final services = MacroContextHostServices.forCall(req.getFilePath(), null, req.getTyper(), [stdRoot], null, req.getArguments());
+				final wire = new MacroTypeWire(wireReq -> MacroContextHostServices.handle(services, wireReq));
+				final beforeProbeRev = idxSetup.index.getInferenceRevision();
+				wire.typeof(macro box[0] += 1);
+				wire.typeof(macro box[0]);
+				require(idxSetup.index.getInferenceRevision() == beforeProbeRev,
+					"speculative indexed update in prefix/typeof must not advance TyperIndex.inferenceRevision");
+				idxChecked = true;
+				return Expanded(EInt(0));
+			},
+			loadProjectMacroPlugin: (_, _) -> [],
+			loadInitMacroPlugin: (_, _) -> [],
+			runInitDeclaration: (_, _) -> "",
+			close: () -> {}
+		};
+		Stage3ExprMacroPass.expand([idxResolved], idxSetup, idxSession, [], index -> new ModuleLoader([stdRoot], defines, index));
+		require(idxChecked, "speculative indexed update probe executed");
+		require(idxSetup.index.getInferenceRevision() == revBefore, "speculative prefix replay left TyperIndex.inferenceRevision unchanged");
+
+		// BLOCKING #3 regression: when call-site prefix replay fails (`MissingPrefixType.value`),
+		// consecutive `Context.typeof` calls in the same macro invocation must fail consistently
+		// instead of falling back to standalone typing on the second call.
+		final brokenPrefixSource = [
+			"import haxe.macro.Expr;",
+			"class BrokenProbe {",
+			"\tpublic static macro function check():Expr return macro 0;",
+			"}",
+			"class BrokenCaller {",
+			"\tpublic static function run():Void {",
+			"\t\tfinal bad = MissingPrefixType.value;",
+			"\t\tBrokenProbe.check();",
+			"\t}",
+			"}"
+		].join("\n");
+		final brokenResolved = new ResolvedModule("BrokenPrefix", "BrokenPrefix.hx", ParserStage.parse(brokenPrefixSource, "BrokenPrefix.hx"));
+		final brokenSetup = Stage3ExprMacroPass.prepare([brokenResolved], index -> new ModuleLoader([stdRoot], defines, index));
+		var brokenChecked = false;
+		final brokenSession:MacroRuntimeSession = {
+			run: _ -> "ok",
+			runHook: (_, _) -> {},
+			runTypeNotFoundHook: (_, _) -> false,
+			expandExpr: _ -> "0",
+			expandSelected: (req:ExprMacroDispatchRequest) -> {
+				final services = MacroContextHostServices.forCall(req.getFilePath(), null, req.getTyper(), [stdRoot], null, req.getArguments());
+				final wire = new MacroTypeWire(wireReq -> MacroContextHostServices.handle(services, wireReq));
+				var err1:Null<String> = null;
+				var err2:Null<String> = null;
+				try {
+					wire.typeof(macro 1);
+				} catch (e:haxe.macro.Expr.Error) {
+					err1 = e.message;
+				}
+				try {
+					wire.typeof(macro 1);
+				} catch (e:haxe.macro.Expr.Error) {
+					err2 = e.message;
+				}
+				require(err1 != null && err1.indexOf("MissingPrefixType") >= 0, "first typeof after broken prefix must fail closed: " + err1);
+				requireEqual(err2 == null ? "<none>" : err2, err1, "second typeof after broken prefix must rethrow cached failure, never fall back");
+				brokenChecked = true;
+				return Expanded(EInt(0));
+			},
+			loadProjectMacroPlugin: (_, _) -> [],
+			loadInitMacroPlugin: (_, _) -> [],
+			runInitDeclaration: (_, _) -> "",
+			close: () -> {}
+		};
+		Stage3ExprMacroPass.expand([brokenResolved], brokenSetup, brokenSession, [], index -> new ModuleLoader([stdRoot], defines, index));
+		require(brokenChecked, "fail-closed call-site prefix caching probe executed");
 	}
 
 	static function checkNativeRuntimeAndMacroCompilation():Void {
