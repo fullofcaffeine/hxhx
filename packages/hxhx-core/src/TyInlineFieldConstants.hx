@@ -72,11 +72,13 @@ class TyInlineFieldConstants {
 		return Math.isFinite(HxFloatPatternText.value(negated)) ? TyFieldConstant.inlineConstant(FloatValue(negated)) : ordinary();
 	}
 
-	static function numericValue(kind:TyFieldConstantKind):Null<Float> {
+	// Return `Math.NaN` for non-numeric constants instead of `Null<Float>` so `TyInlineFieldConstants`
+	// keeps a closed OCaml function signature (`float`) inside the `TyperIndex` recursive module group.
+	static function numericValue(kind:TyFieldConstantKind):Float {
 		return switch (kind) {
 			case IntValue(value): value;
 			case FloatValue(text): HxFloatPatternText.value(text);
-			case _: null;
+			case _: Math.NaN;
 		};
 	}
 
@@ -191,26 +193,27 @@ class TyInlineFieldConstants {
 						TyFieldConstant.inlineConstant(StringValue((a ? "true" : "false") + b));
 					case [IntValue(a), IntValue(b)]:
 						TyFieldConstant.inlineConstant(IntValue(a + b));
-					case _: final a = numericValue(left); final b = numericValue(right); a != null && b != null ? floatConstant(a + b) : ordinary();
+					case _: final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? floatConstant(a +
+							b) : ordinary();
 				}
 			case "-":
 				switch ([left, right]) {
 					case [IntValue(a), IntValue(b)]:
 						TyFieldConstant.inlineConstant(IntValue(a - b));
-					case _: final a = numericValue(left); final b = numericValue(right); a != null && b != null ? floatConstant(a - b) : ordinary();
+					case _: final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? floatConstant(a - b) : ordinary();
 				}
 			case "*":
 				switch ([left, right]) {
 					case [IntValue(a), IntValue(b)]:
 						TyFieldConstant.inlineConstant(IntValue(a * b));
-					case _: final a = numericValue(left); final b = numericValue(right); a != null && b != null ? floatConstant(a * b) : ordinary();
+					case _: final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? floatConstant(a * b) : ordinary();
 				}
-			case "/": final a = numericValue(left); final b = numericValue(right); a != null && b != null && b != 0.0 ? floatConstant(a / b) : ordinary();
+			case "/": final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) && b != 0.0 ? floatConstant(a / b) : ordinary();
 			case "%":
 				switch ([left, right]) {
 					case [IntValue(a), IntValue(b)]:
 						b == 0 ? ordinary() : TyFieldConstant.inlineConstant(IntValue(a % b));
-					case _: final a = numericValue(left); final b = numericValue(right); a != null && b != null && b != 0.0 ? floatConstant(a % b) : ordinary();
+					case _: final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) && b != 0.0 ? floatConstant(a % b) : ordinary();
 				}
 			case "&":
 				switch ([left, right]) {
@@ -256,10 +259,10 @@ class TyInlineFieldConstants {
 				evaluateEquality(left, right, false);
 			case "!=":
 				evaluateEquality(left, right, true);
-			case "<": final a = numericValue(left); final b = numericValue(right); a != null && b != null ? TyFieldConstant.inlineConstant(BoolValue(a < b)) : ordinary();
-			case "<=": final a = numericValue(left); final b = numericValue(right); a != null && b != null ? TyFieldConstant.inlineConstant(BoolValue(a <= b)) : ordinary();
-			case ">": final a = numericValue(left); final b = numericValue(right); a != null && b != null ? TyFieldConstant.inlineConstant(BoolValue(a > b)) : ordinary();
-			case ">=": final a = numericValue(left); final b = numericValue(right); a != null && b != null ? TyFieldConstant.inlineConstant(BoolValue(a >= b)) : ordinary();
+			case "<": final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? TyFieldConstant.inlineConstant(BoolValue(a < b)) : ordinary();
+			case "<=": final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? TyFieldConstant.inlineConstant(BoolValue(a <= b)) : ordinary();
+			case ">": final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? TyFieldConstant.inlineConstant(BoolValue(a > b)) : ordinary();
+			case ">=": final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? TyFieldConstant.inlineConstant(BoolValue(a >= b)) : ordinary();
 			case _:
 				ordinary();
 		};
@@ -272,7 +275,7 @@ class TyInlineFieldConstants {
 				[IntValue(_) | FloatValue(_) | StringValue(_) | BoolValue(_), NullValue]: false;
 			case [BoolValue(a), BoolValue(b)]: a == b;
 			case [StringValue(a), StringValue(b)]: a == b;
-			case _: final a = numericValue(left); final b = numericValue(right); a != null && b != null ? a == b : null;
+			case _: final a = numericValue(left); final b = numericValue(right); Math.isFinite(a) && Math.isFinite(b) ? a == b : null;
 		};
 		return equal == null ? ordinary() : TyFieldConstant.inlineConstant(BoolValue(negate ? !equal : equal));
 	}

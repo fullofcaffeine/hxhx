@@ -53,9 +53,9 @@ private function visit(pattern:HxSwitchPattern, expected:Null<TyType>, ctx:Typer
 			for (index in 0...children.length)
 				visit(children[index], fields != null ? fields.get(names[index]) : classField(expected, names[index], ctx.getIndex()), ctx, pos);
 		case PEnumExtract(name, children, suffix):
-			TyNamedPatternResolver.resolveSingle(expected, pattern, ctx, pos);
 			final arguments = expected == null ? null : TyEnumPatternArguments.resolve(expected, name, children.length, ctx, pos,
 				TyEnumPatternArguments.hasWildcardSuffix(children, suffix));
+			TyNamedPatternResolver.resolveSingle(expected, pattern, ctx, pos);
 			for (index in 0...children.length)
 				visit(children[index], arguments == null || index >= arguments.length ? null : arguments[index], ctx, pos);
 		case PEnumValue(_):
