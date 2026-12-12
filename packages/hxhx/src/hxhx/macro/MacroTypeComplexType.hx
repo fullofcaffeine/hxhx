@@ -51,6 +51,27 @@ class MacroTypeComplexType {
 	function convert(type:TyType):Null<ComplexType> {
 		if (type.isUnknown() || type.isNullLiteral() || type.isOpenValue())
 			return null;
+		if (type.isNoNormalCompletion())
+			return TPath({
+				pack: [],
+				name: "Dynamic",
+				sub: null,
+				params: []
+			});
+		final classScheme = type.getClassValueScheme();
+		if (classScheme != null)
+			return convert(classScheme.preview());
+		if (type.isAbstractMeta()) {
+			final params = typeParams(type.getTypeArguments());
+			if (params == null)
+				return null;
+			return TPath({
+				pack: [],
+				name: "Abstract",
+				sub: null,
+				params: params
+			});
+		}
 		if (type.isNullable()) {
 			final inner = convert(type.unwrapNull());
 			if (inner == null)

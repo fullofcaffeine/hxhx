@@ -1,6 +1,6 @@
 {
   "model": "requirements-only-runtime-selection-shadow",
-  "runtimeSourceRevision": "sha256:d0ed9d214242696fbf02f65c9c2bcfb82ecaf3f32a3636ef2b7bc1a5963ac4e8",
+  "runtimeSourceRevision": "sha256:8314f4c923b6ea561a76b7e79b2e3ea4f736cf09a828b780d2eae0fb23977a11",
   "requirementRevision": "sha256:1e4cbac8b1ec8433c68b7e584fde73dfce581049a5715e9cc1e8f77ca32d4bc4",
   "schemaVersion": 1,
   "selectionMode": "full",
@@ -89,8 +89,8 @@
       {
         "module": "HxMap",
         "path": "HxMap.ml",
-        "sha256": "sha256:6aac9ef71fbb39694550b3c75e84aa69ebf3fc1665a77fb5dd6ec2590fa52b4c",
-        "bytes": 5002
+        "sha256": "sha256:3f990d8eb2f9263f31e1ae3b64cb6bd9ee6338205385d6d395b76860d06c350b",
+        "bytes": 8270
       },
       {
         "module": "HxRuntime",
@@ -741,7 +741,7 @@
       "HxSys",
       "HxType"
     ],
-    "revision": "sha256:42f07600461eeb33cdeeb377a91a0e822eea9934c23a221f64c6b57be18abbdb"
+    "revision": "sha256:8acd4269489178515596a644d95faa03fabfffaa926ac533b9716c7789043bb0"
   },
   "profile": "portable",
   "message": "Explicit requirements do not yet select the same checked runtime source bytes. This mismatch blocks a hard cut, while the current compiler selection remains authoritative.",
@@ -841,8 +841,8 @@
       {
         "module": "HxMap",
         "path": "HxMap.ml",
-        "sha256": "sha256:6aac9ef71fbb39694550b3c75e84aa69ebf3fc1665a77fb5dd6ec2590fa52b4c",
-        "bytes": 5002
+        "sha256": "sha256:3f990d8eb2f9263f31e1ae3b64cb6bd9ee6338205385d6d395b76860d06c350b",
+        "bytes": 8270
       },
       {
         "module": "HxMethodDispatch",
@@ -1147,9 +1147,9 @@
       "Std",
       "haxe_CallStack"
     ],
-    "revision": "sha256:f0badff5dc32aa676d5417128a5a3d6c4459685f9a253a807245b269436572e8"
+    "revision": "sha256:7d5761b702c85124e3b3caf583e1cdfc6fcc6102fbbc30f6aa57f8f5097584b8"
   },
-  "reportRevision": "sha256:46a307aa838f8e937146b798d9705ba109f23e481a2c10ecea659f4d8091ef62",
+  "reportRevision": "sha256:c0eed2bed57875d05912f7c5ab538360a6bd05af6c44dfd5a2b38454ea2135a3",
   "differences": {
     "currentOnlyRoots": [
       "Date",

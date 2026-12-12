@@ -18,8 +18,9 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  the expression as parser syntax, and types it at the call's module and class
 	  (`TyperStage.typeStandaloneExpression`). A typing failure is an `error` at the expression's
 	  position, which the plugin throws as `haxe.macro.Expr.Error`.
-	- `typeExpr` answers as `typeof` does. The plugin gives the macro that type with a placeholder
-	  typed body, so each typed answer is counted (`MacroState.noteTypedExprBodyPlaceholder`).
+	- `typeExpr` syncs any pending defined modules, types and builds the full structural `TypedExpr`
+	  tree via `TyperStage.typeAndBuildStandaloneExpression`, and serializes it through
+	  `MacroTypedExprExport` (matching `typeof` on root type and error reporting).
 	- `resolveType` converts a syntax-level `ComplexType` via `MacroSyntaxImport.typeText` and
 	  `HxTypedefParser.parseTypeHint`, lazily loads referenced modules, and resolves in the call
 	  site's `TyperContext` while preserving typedef applications (`TType`). Errors return `error`
@@ -59,7 +60,9 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- An optional function argument has type `Null<T>`, as upstream gives `?x:T`.
 **/
 class MacroTypeServices {
-	final context:TyperContext;
+	final baseContext:TyperContext;
+	var activeContext:TyperContext;
+	final importScopeStack:Array<TyperContext>;
 	final loader:Null<ModuleLoader>;
 	final index:TyperIndex;
 	final callFile:String;
@@ -73,7 +76,9 @@ class MacroTypeServices {
 
 	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
 			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope) {
-		this.context = context;
+		this.baseContext = context;
+		this.activeContext = context;
+		this.importScopeStack = [];
 		this.loader = loader;
 		this.index = context.getIndex();
 		this.callFile = callFile;
@@ -96,7 +101,7 @@ class MacroTypeServices {
 			throw cachedCallSiteScopeError;
 		if (!callSiteScopeBuilt) {
 			try {
-				cachedCallSiteScope = TyMacroCallSiteBuilder.buildCallSiteScope(callSite, context, loader);
+				cachedCallSiteScope = TyMacroCallSiteBuilder.buildCallSiteScope(callSite, baseContext, loader);
 				callSiteScopeBuilt = true;
 			} catch (error:TyperError) {
 				cachedCallSiteScopeError = error;
@@ -104,6 +109,137 @@ class MacroTypeServices {
 			}
 		}
 		return cachedCallSiteScope;
+	}
+
+	/** Return the active `TyperContext` (including any active `Context.withImports` overlays). */
+	public function getActiveContext():TyperContext
+		return activeContext;
+
+	/**
+		Push temporary `imports` and `usings` onto the active typing context (`Context.withImports`).
+
+		Appends the parsed `HxModuleDirective` entries onto `activeContext.getDirectives()` so
+		nested `Context.withImports` calls inherit outer scopes, resolves them via
+		`TyperStage.resolveModuleDirectives`, and saves the previous context on `importScopeStack`.
+	**/
+	public function pushImports(imports:Array<String>, usings:Array<String>):String {
+		final added = new Array<HxModuleDirective>();
+		try {
+			if (imports != null) {
+				for (raw in imports)
+					added.push(parseImportDirective(raw));
+			}
+			if (usings != null) {
+				for (raw in usings)
+					added.push(parseUsingDirective(raw));
+			}
+		} catch (error:String) {
+			return MacroContextWire.respondError(MacroContextWire.INVALID, error);
+		}
+		final nextDirectives = activeContext.getDirectives().concat(added);
+		final resolved = try {
+			syncPendingDefinedModules();
+			TyperStage.resolveModuleDirectives(nextDirectives, activeContext.getPackagePath(), activeContext.getModulePath(), index, loader);
+		} catch (error:TyperError) {
+			final message = TyperStage.extractRawDiagnostic(error.message);
+			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
+		}
+		final nextContext = new TyperContext(index, activeContext.getFilePath(), activeContext.getModulePath(), activeContext.getPackagePath(),
+			nextDirectives, activeContext.getClassFullName(), loader, resolved);
+		importScopeStack.push(activeContext);
+		activeContext = nextContext;
+		return MacroContextWire.respondUnit();
+	}
+
+	/** Restore the previous typing context saved by `pushImports` (`Context.withImports`). */
+	public function popImports():String {
+		if (importScopeStack.length == 0)
+			return MacroContextWire.respondError(MacroContextWire.INVALID, "context.popImports called without a matching context.pushImports");
+		activeContext = importScopeStack.pop();
+		return MacroContextWire.respondUnit();
+	}
+
+	static function parseImportDirective(raw:String):HxModuleDirective {
+		final tokens = splitWhitespaceTokens(raw == null ? "" : StringTools.trim(raw));
+		if (tokens.length == 0)
+			throw "Context.withImports: import string cannot be empty";
+		if (tokens.length == 3 && (tokens[1] == "as" || tokens[1] == "in")) {
+			if (!isValidDottedPath(tokens[0]))
+				throw "Context.withImports: invalid import path `" + tokens[0] + "`";
+			if (!isValidIdentifier(tokens[2]))
+				throw "Context.withImports: invalid import alias `" + tokens[2] + "`";
+			return HxModuleDirective.aliasImport(tokens[0], tokens[2]);
+		}
+		if (tokens.length == 1) {
+			final path = tokens[0];
+			if (StringTools.endsWith(path, ".*")) {
+				final prefix = path.substr(0, path.length - 2);
+				if (!isValidDottedPath(prefix))
+					throw "Context.withImports: invalid wildcard import `" + raw + "`";
+				return HxModuleDirective.wildcardImport(prefix);
+			}
+			if (!isValidDottedPath(path))
+				throw "Context.withImports: invalid import path `" + raw + "`";
+			return HxModuleDirective.normalImport(path);
+		}
+		throw "Context.withImports: invalid import directive `" + raw + "`";
+	}
+
+	static function parseUsingDirective(raw:String):HxModuleDirective {
+		final trimmed = raw == null ? "" : StringTools.trim(raw);
+		if (trimmed.length == 0)
+			throw "Context.withImports: using string cannot be empty";
+		if (!isValidDottedPath(trimmed))
+			throw "Context.withImports: invalid using directive `" + raw + "`";
+		return HxModuleDirective.usingDirective(trimmed);
+	}
+
+	static function isValidDottedPath(path:String):Bool {
+		if (path == null || path.length == 0)
+			return false;
+		final segments = path.split(".");
+		if (segments.length == 0)
+			return false;
+		for (segment in segments)
+			if (!isValidIdentifier(segment))
+				return false;
+		return true;
+	}
+
+	static function isValidIdentifier(name:String):Bool {
+		if (name == null || name.length == 0)
+			return false;
+		final first = name.charCodeAt(0);
+		final validStart = (first >= "a".code && first <= "z".code) || (first >= "A".code && first <= "Z".code) || first == "_".code;
+		if (!validStart)
+			return false;
+		for (index in 1...name.length) {
+			final c = name.charCodeAt(index);
+			final valid = (c >= "a".code && c <= "z".code) || (c >= "A".code && c <= "Z".code) || (c >= "0".code && c <= "9".code) || c == "_".code;
+			if (!valid)
+				return false;
+		}
+		return true;
+	}
+
+	static function splitWhitespaceTokens(text:String):Array<String> {
+		final out = new Array<String>();
+		var start = -1;
+		for (index in 0...text.length) {
+			final code = text.charCodeAt(index);
+			final isSpace = code == " ".code || code == "\t".code || code == "\n".code || code == "\r".code;
+			if (isSpace) {
+				if (start >= 0) {
+					out.push(text.substr(start, index - start));
+					start = -1;
+				}
+			} else if (start < 0) {
+				start = index;
+			}
+		}
+		if (start >= 0)
+			out.push(text.substr(start));
+		return out;
 	}
 
 	/** Return the request-local metadata overlay owned or shared by this service instance. */
@@ -190,6 +326,8 @@ class MacroTypeServices {
 		return switch MacroTypeHandles.get(handle) {
 			case Nominal(info):
 				info.getFullName();
+			case AbstractImpl(info):
+				info.getFullName();
 			case Primitive(name, info):
 				info != null ? info.getFullName() : (name == "String" ? "String" : "StdTypes." + name);
 			case NullAbstract(info):
@@ -215,7 +353,7 @@ class MacroTypeServices {
 		return TyType.nominal(info.getIdentity(), [for (id in paramIds) TyType.typeParameter(id)]);
 	}
 
-	/** Answer `Context.getLocalType()`: explicit call-site local type, or `context.currentClass()`. */
+	/** Answer `Context.getLocalType()`: explicit call-site local type, or `activeContext.currentClass()`. */
 	public function localType():String
 		return respondOptional(resolveLocalType());
 
@@ -226,7 +364,7 @@ class MacroTypeServices {
 	function resolveLocalType():Null<TyType> {
 		if (explicitLocalType != null)
 			return explicitLocalType;
-		final current = context.currentClass();
+		final current = activeContext.currentClass();
 		if (current == null)
 			return null;
 		return nominalTypeOf(current);
@@ -250,9 +388,9 @@ class MacroTypeServices {
 			syncPendingDefinedModules();
 			final baseScope = resolveCallSiteScope();
 			if (baseScope != null)
-				TyMacroCallSiteBuilder.typeExpressionInScope(syntax, baseScope, context, loader, resolvedAnchor);
+				TyMacroCallSiteBuilder.typeExpressionInScope(syntax, baseScope, activeContext, loader, resolvedAnchor);
 			else
-				TyperStage.typeStandaloneExpression(syntax, context, loader, resolvedAnchor);
+				TyperStage.typeStandaloneExpression(syntax, activeContext, loader, resolvedAnchor);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, expression.pos);
@@ -261,10 +399,46 @@ class MacroTypeServices {
 	}
 
 	public function typeExpr(expression:Expr):String {
-		final answer = typeof(expression);
-		if (!MacroContextWire.failureOf(answer).failed)
-			MacroState.noteTypedExprBodyPlaceholder();
-		return answer;
+		final positions = new MacroSyntaxPositions(callFile);
+		final syntax = new MacroSyntaxImport(positions).result(expression);
+		final anchor = positions.resolve(expression.pos);
+		final resolvedAnchor = anchor == null ? HxPos.unknown() : anchor;
+		final built = try {
+			syncPendingDefinedModules();
+			final baseScope = resolveCallSiteScope();
+			TyperStage.typeAndBuildStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, baseScope);
+		} catch (error:TyperError) {
+			final message = TyperStage.extractRawDiagnostic(error.message);
+			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, expression.pos);
+		}
+		final writer = MacroContextWire.response();
+		try {
+			MacroTypedExprExport.write(typedExprExportHost(), writer, built.typed, built.type, expression.pos);
+		} catch (error:MacroTypeUnsupported) {
+			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+		}
+		return writer.toString();
+	}
+
+	/** Build the acyclic callback host passed into `MacroTypedExprExport` (avoids a module cycle). */
+	function typedExprExportHost():MacroTypedExprExport.MacroTypedExprExportHost {
+		return {
+			index: index,
+			activeContext: activeContext,
+			callFile: callFile,
+			writeType: writeType,
+			writeTypes: writeTypes,
+			writeVariableField: writeVariableField,
+			writeMethodField: writeMethodField,
+			anonymousField: anonymousField,
+			writeEnumConstructorField: writeEnumConstructorField,
+			declarationPosition: declarationPosition,
+			nominalTypeOf: nominalTypeOf,
+			nominalLabel: nominalLabel,
+			aliasLabel: aliasLabel,
+			positionOf: positionOf,
+			writeRef: writeRef
+		};
 	}
 
 	public function resolveType(reader:MacroSyntaxWireReader):String {
@@ -288,9 +462,9 @@ class MacroTypeServices {
 		}
 		final anchor = new MacroSyntaxPositions(callFile).resolve(position);
 		final resolutionContext:TyTypeDeclaration.TyTypeResolutionContext = {
-			packagePath: context.getPackagePath(),
-			modulePath: context.getModulePath(),
-			directives: context.getDirectives(),
+			packagePath: activeContext.getPackagePath(),
+			modulePath: activeContext.getModulePath(),
+			directives: activeContext.getDirectives(),
 			filePath: position.file.length > 0 ? position.file : callFile,
 			position: anchor == null ? HxPos.unknown() : anchor,
 			parameters: currentClassTypeParameters()
@@ -298,7 +472,7 @@ class MacroTypeServices {
 		final resolved = try {
 			syncPendingDefinedModules();
 			preloadTypeSyntax(syntax, resolutionContext);
-			index.resolveParsedMacroType(syntax, resolutionContext, "macro-resolve:" + context.getModulePath()).getType();
+			index.resolveParsedMacroType(syntax, resolutionContext, "macro-resolve:" + activeContext.getModulePath()).getType();
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, position);
@@ -319,9 +493,9 @@ class MacroTypeServices {
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
 		}
 		final resolutionContext:TyTypeDeclaration.TyTypeResolutionContext = {
-			packagePath: context.getPackagePath(),
-			modulePath: context.getModulePath(),
-			directives: context.getDirectives(),
+			packagePath: activeContext.getPackagePath(),
+			modulePath: activeContext.getModulePath(),
+			directives: activeContext.getDirectives(),
 			filePath: callFile,
 			position: HxPos.unknown(),
 			parameters: []
@@ -447,8 +621,8 @@ class MacroTypeServices {
 		if (cachedCallSiteScope != null)
 			return cachedCallSiteScope.getTypeParameters();
 		if (callSite != null)
-			return TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, context);
-		final owner = context.currentClass();
+			return TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, baseContext);
+		final owner = activeContext.currentClass();
 		return owner == null ? [] : TyNominalApplication.parameterIds(owner);
 	}
 
@@ -703,13 +877,24 @@ class MacroTypeServices {
 			writeTypes(writer, type.getTypeArguments());
 			return;
 		}
-		if (type.isDynamic()) {
+		if (type.isDynamic() || type.isNoNormalCompletion()) {
 			writer.string("TDynamic");
-			final arguments = type.getTypeArguments();
+			final arguments = type.isDynamic() ? type.getTypeArguments() : [];
 			if (arguments.length == 1)
 				writeType(writer, arguments[0]);
 			else
 				writer.absent();
+			return;
+		}
+		final classScheme = type.getClassValueScheme();
+		if (classScheme != null) {
+			writeType(writer, classScheme.preview());
+			return;
+		}
+		if (type.isAbstractMeta()) {
+			writer.string("TAbstract");
+			writeRef(writer, MacroTypeHandles.issue("primitive:Abstract", Primitive("Abstract", index.getByFullName("Abstract"))), "Abstract");
+			writeTypes(writer, type.getTypeArguments());
 			return;
 		}
 		if (type.isPrimitive()) {
@@ -730,7 +915,16 @@ class MacroTypeServices {
 			return;
 		}
 		if (identity != null) {
-			final info = index.getByFullName(identity.getCanonicalName());
+			final canonical = identity.getCanonicalName();
+			var info = index.getByFullName(canonical);
+			if (info == null
+				&& (canonical == "Class" || canonical == "Enum" || canonical == "StdTypes.Class" || canonical == "StdTypes.Enum")) {
+				final shortName = StringTools.endsWith(canonical, "Enum") ? "Enum" : "Class";
+				writer.string("TAbstract");
+				writeRef(writer, MacroTypeHandles.issue("primitive:" + shortName, Primitive(shortName, null)), shortName);
+				writeTypes(writer, type.getTypeArguments());
+				return;
+			}
 			if (info == null)
 				throw new MacroTypeUnsupported("the type `" + type.getDisplay() + "` has no declaration in this compilation");
 			writer.string(Std.isOfType(info, TyAbstractInfo) ? "TAbstract" : info.getIsEnum() ? "TEnum" : "TInst");
@@ -816,7 +1010,7 @@ class MacroTypeServices {
 		  `pack = ["shadow"]`, `module = declaringModule`.
 	**/
 	function typeParameterOwner(parameter:Null<TyTypeParameterId>):{pack:Array<String>, module:String} {
-		final fallbackModule = context.getModulePath();
+		final fallbackModule = activeContext.getModulePath();
 		if (parameter == null)
 			return {pack: [], module: fallbackModule};
 		final scope = parameter.getScopeIdentity();
@@ -907,6 +1101,8 @@ class MacroTypeServices {
 					enumRecord(writer, info)
 				else
 					classRecord(writer, info);
+			case AbstractImpl(info):
+				abstractImplClassRecord(writer, info);
 			case Primitive(name, info):
 				if (info != null)
 					record(writer, Nominal(info))
@@ -988,6 +1184,25 @@ class MacroTypeServices {
 		writeRef(writer, MacroTypeHandles.issue("statics:" + info.getFullName(), Fields(info, true)), "class fields");
 	}
 
+	/** Serialize an abstract's static implementation class (`_Impl_`) as a `class` record for `FStatic`. */
+	function abstractImplClassRecord(writer:MacroSyntaxWireWriter, info:TyAbstractInfo):Void {
+		final source = sourceClass(info);
+		final position = declarationPosition(info);
+		final rawMeta = source == null ? [] : HxClassDecl.getMetadata(source);
+		writer.string("class");
+		writeBase(writer, packOf(info.getModulePath()), info.getShortName() + "_Impl_", info.getModulePath(), position,
+			info.getVisibility() == HxVisibility.Private, false, info.getTypeParameterIds(), effectiveMetadata(info.getFullName(), rawMeta, position));
+		writer.string("KAbstractImpl");
+		writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), nominalLabel(info));
+		writer.bool(false);
+		writer.bool(true);
+		writer.bool(false);
+		writer.absent();
+		writer.count(0);
+		writeRef(writer, MacroTypeHandles.issue(null, Fields(null, false)), "class fields");
+		writeRef(writer, MacroTypeHandles.issue("statics:" + info.getFullName(), Fields(info, true)), "class fields");
+	}
+
 	function classApplication(writer:MacroSyntaxWireWriter, type:TyType):Void {
 		final identity = type.getNominalIdentity();
 		final info = identity == null ? null : index.getByFullName(identity.getCanonicalName());
@@ -1007,20 +1222,32 @@ class MacroTypeServices {
 		final position = declarationPosition(info);
 		writer.count(constructors.length);
 		for (ordinal in 0...constructors.length) {
-			final constructor = constructors[ordinal];
-			writer.string(constructor.name);
-			final signature = constructor.arity == 0 ? null : info.staticMethod(constructor.name);
-			if (signature == null) {
-				writeType(writer, enumValueType);
-			} else {
-				writeType(writer, functionOf(signature, enumValueType));
-			}
-			writer.position(position);
-			writer.int(ordinal);
-			writer.optionalMetadata([]);
-			writer.absent();
-			writer.count(0);
+			writeSingleEnumField(writer, info, ordinal, constructors[ordinal], enumValueType, position);
 		}
+	}
+
+	function writeEnumConstructorField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, ordinal:Int):Void {
+		final cls:Null<TyClassInfo> = Std.isOfType(info, TyClassInfo) ? cast info : null;
+		final declaration = info.getEnumDeclaration();
+		final constructors = declaration == null ? [] : declaration.getConstructors();
+		final enumValueType = TyType.nominal(info.getIdentity(), cls == null ? [] : [for (id in cls.getTypeParameterIds()) TyType.typeParameter(id)]);
+		writeSingleEnumField(writer, info, ordinal, constructors[ordinal], enumValueType, declarationPosition(info));
+	}
+
+	function writeSingleEnumField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, ordinal:Int, constructor:HxEnumDeclaration.HxEnumConstructorDeclaration,
+			enumValueType:TyType, position:Position):Void {
+		writer.string(constructor.name);
+		final signature = constructor.arity == 0 ? null : info.staticMethod(constructor.name);
+		if (signature == null) {
+			writeType(writer, enumValueType);
+		} else {
+			writeType(writer, functionOf(signature, enumValueType));
+		}
+		writer.position(position);
+		writer.int(ordinal);
+		writer.optionalMetadata([]);
+		writer.absent();
+		writer.count(0);
 	}
 
 	function abstractRecord(writer:MacroSyntaxWireWriter, info:TyAbstractInfo):Void {
@@ -1172,29 +1399,32 @@ class MacroTypeServices {
 				overloadGroups[slot].push(declaration);
 		}
 		writer.count(variables.length + primaries.length);
-		for (field in variables) {
-			writer.string(field.getName());
-			writeType(writer, field.getType());
-			writer.bool(field.getIsPublic());
-			writer.bool(false);
-			writer.bool(field.getIsFinal());
-			writer.bool(false);
-			writer.count(0);
-			writer.optionalMetadata([]);
-			writer.string("FVar");
-			if (field.getIsInline()) {
-				writer.string("AccInline");
-				writer.string("AccNever");
-			} else {
-				access(writer, field.getPropertyGet(), false);
-				access(writer, field.getPropertySet(), field.getIsFinal());
-			}
-			writer.position(position);
-			writer.absent();
-			writer.absent();
-		}
+		for (field in variables)
+			writeVariableField(writer, field, position);
 		for (slot in 0...primaries.length)
 			writeMethodField(writer, info, primaries[slot], overloadGroups[slot], position);
+	}
+
+	function writeVariableField(writer:MacroSyntaxWireWriter, field:TyFieldInfo, position:Position):Void {
+		writer.string(field.getName());
+		writeType(writer, field.getType());
+		writer.bool(field.getIsPublic());
+		writer.bool(false);
+		writer.bool(field.getIsFinal());
+		writer.bool(false);
+		writer.count(0);
+		writer.optionalMetadata([]);
+		writer.string("FVar");
+		if (field.getIsInline()) {
+			writer.string("AccInline");
+			writer.string("AccNever");
+		} else {
+			access(writer, field.getPropertyGet(), false);
+			access(writer, field.getPropertySet(), field.getIsFinal());
+		}
+		writer.position(position);
+		writer.absent();
+		writer.absent();
 	}
 
 	function writeMethodField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, declaration:TyDeclarationInfo, overloads:Array<TyDeclarationInfo>,
@@ -1380,9 +1610,9 @@ class MacroTypeServices {
 					var dynInfo = index.getByFullName("StdTypes.Dynamic");
 					if (dynInfo == null && loader != null) {
 						loader.ensureDeclarationAvailable("Dynamic", {
-							packagePath: context.getPackagePath(),
-							modulePath: context.getModulePath(),
-							directives: context.getDirectives(),
+							packagePath: activeContext.getPackagePath(),
+							modulePath: activeContext.getModulePath(),
+							directives: activeContext.getDirectives(),
 							filePath: callFile,
 							position: HxPos.unknown(),
 							parameters: []
@@ -1452,6 +1682,7 @@ class MacroTypeServices {
 	static function entryType(handle:Int, parameters:Array<TyType>):TyType {
 		return switch MacroTypeHandles.get(handle) {
 			case Nominal(info): TyType.nominal(info.getIdentity(), parameters);
+			case AbstractImpl(info): TyType.nominal(info.getIdentity(), parameters);
 			case Primitive(name, _): TyType.fromHintText(name);
 			case NullAbstract(_):
 				if (parameters.length != 1)

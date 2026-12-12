@@ -96,6 +96,21 @@ class TyFunctionInference {
 	}
 
 	/**
+		Create a sealed replay view that preserves unsolved semantic monomorphs (such as
+		`Array<Unknown<0>>` or `()->Unknown<0>`) instead of erasing them to backend `Dynamic`
+		carriers. Used by macro-visible `Context.typeExpr` body building.
+	**/
+	public function forSemanticReplay():TyFunctionInference {
+		if (!solver.isSealed())
+			throw "semantic inference replay requires a sealed owner";
+		final view = fork();
+		view.speculativeReplay = false;
+		view.backendRuntimeTypes = false;
+		view.callbackArguments = view.publishCapturedCallbacks();
+		return view;
+	}
+
+	/**
 		Parsed extractor expressions (`_.get()` in a pattern) keyed by exact `PExtractor`
 		occurrence so typing and typed-body replay share the same syntax object identity.
 	 */

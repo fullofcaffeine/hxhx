@@ -55,9 +55,10 @@ typedef Stage3OcamlMapStorage = {
 	  storage as other object fields, so a Bool value keeps its boxed form.
 
 	Limits
-	- `Map<K, V>` with any other key type (an enum, a class, an anonymous
-	  structure, or a type parameter) is an emit-time error, not a placeholder.
-	  Upstream selects `EnumValueMap` or `ObjectMap` for those keys.
+	- `Map<K, V>` with `String`, `Int`, or anonymous-structure keys uses `StringKeys`,
+	  `IntKeys`, or `ObjectKeys` (`HxMap` string/int/object tables). Any other key type (an enum,
+	  a class, or a type parameter) is an emit-time error, not a placeholder; upstream selects
+	  `EnumValueMap` or `ObjectMap` for those keys.
 	- Iteration and `toString` follow the runtime table's order. Upstream Haxe
 	  does not define a Map iteration order either.
 	- `Std.string(map)` and string concatenation do not use these adapters.
@@ -105,11 +106,17 @@ function storage(owner:String, receiverType:Null<TyType>, method:String):Stage3O
 	final keys = switch arguments[0].getSemanticKey() {
 		case "primitive:String": StringKeys;
 		case "primitive:Int": IntKeys;
-		case _: throw "stage3 emitter: Map<"
-				+ arguments[0].getCanonicalDisplay() + ", " + arguments[1].getCanonicalDisplay()
-					+ ">."
-					+ method
-					+ " has no native map storage yet; only String and Int keys are supported (haxe_ocaml-njq5n)";
+		case _:
+			final revealedKey = TyAliasExpansion.revealNonNullable(arguments[0]);
+			if (revealedKey.isAnonymous()) {
+				ObjectKeys;
+			} else {
+				throw "stage3 emitter: Map<"
+					+ arguments[0].getCanonicalDisplay() + ", " + arguments[1].getCanonicalDisplay()
+						+ ">."
+						+ method
+						+ " has no native map storage yet; only String, Int, and anonymous ObjectMap keys are supported (haxe_ocaml-njq5n)";
+			}
 	};
 	return {keys: keys, keyType: arguments[0], valueType: arguments[1]};
 }

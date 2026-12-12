@@ -20,6 +20,7 @@ class TyAbstractInfo extends TyNominalInfo {
 	final multiTypePolicy:Null<TyMultiTypePolicy>;
 	final coreType:Bool;
 	final forwarding:Bool;
+	final forwardedFields:Null<Array<String>>;
 	var fieldReader:Null<TyDeclarationInfo>;
 
 	public function new(identity:TyNominalTypeId, shortName:String, modulePath:String, fields:haxe.ds.StringMap<TyFieldInfo>,
@@ -31,6 +32,7 @@ class TyAbstractInfo extends TyNominalInfo {
 			multiType:Null<TyMultiTypePolicy>,
 			?coreType:Bool,
 			?forwarding:Bool,
+			?forwardedFields:Null<Array<String>>,
 			?allowTargets:Array<String>
 		}) {
 		super(identity, shortName, modulePath, fields, properties, staticMethods, instanceMethods, staticMethodLists, instanceMethodLists, declarations,
@@ -46,6 +48,7 @@ class TyAbstractInfo extends TyNominalInfo {
 		this.multiTypePolicy = policies.multiType;
 		this.coreType = policies.coreType == true;
 		this.forwarding = policies.forwarding == true;
+		this.forwardedFields = policies.forwardedFields == null ? null : policies.forwardedFields.copy();
 		}
 
 	/** Null for ordinary abstracts; otherwise retain the exact declaration-bound specialization policy. */
@@ -62,6 +65,33 @@ class TyAbstractInfo extends TyNominalInfo {
 	/** Whether the abstract is declared `@:forward` (with or without a field list). */
 	public function isForwarding():Bool
 		return forwarding;
+
+	/**
+		Whether the abstract forwards the instance field `name` to its underlying type.
+		Returns `false` without `@:forward`, `true` for bare `@:forward` / `@:forward()`, and
+		otherwise checks the union of identifiers listed in `@:forward(...)` metadata entries.
+	**/
+	public function forwardsField(name:String):Bool {
+		if (!forwarding || name == null || name.length == 0)
+			return false;
+		if (forwardedFields == null)
+			return true;
+		return forwardedFields.indexOf(name) >= 0;
+	}
+
+	/**
+		Whether this abstract explicitly declares an instance field, instance property, or instance
+		method named `name`. Static members do not shadow forwarded underlying instance members.
+	**/
+	public function hasDeclaredInstanceMember(name:String):Bool {
+		final field = fieldInfo(name);
+		if (field != null && !field.getIsStatic())
+			return true;
+		final prop = propertyInfo(name);
+		if (prop != null && !prop.getIsStatic())
+			return true;
+		return instanceMethodCandidates(name).length > 0;
+	}
 
 	/**
 		The `@:op(a.b)` method that reads an unknown field by name (`resolve(name:String):T`), or

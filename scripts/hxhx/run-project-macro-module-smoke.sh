@@ -527,7 +527,10 @@ TYPE_STRING_DIR="$ROOT/test/fixtures/project-macro-type-string"
 diff -u "$TYPE_STRING_DIR/expected.stdout" "$ARTIFACT_DIR/type_string.oracle.stdout"
 compile_app type_string "$TYPE_STRING_DIR/src" Main --hxhx-macro-cache "$CACHE_DIR"
 require_line type_string '^expr_macros_expanded=25$'
-require_line type_string '^macro_typed_expr_body_placeholder=25$'
+if grep -q '^macro_typed_expr_body_placeholder=' "$ARTIFACT_DIR/type_string.compile.stdout"; then
+  echo "Project macro type string step: Context.typeExpr unexpectedly emitted a placeholder body" >&2
+  exit 1
+fi
 if grep -q '^macro_context_unsupported=' "$ARTIFACT_DIR/type_string.compile.stdout"; then
   echo "Project macro type string step: a Context answer was unsupported" >&2
   exit 1
@@ -548,9 +551,8 @@ expect_failure type_tools_unsupported "$TYPE_STRING_DIR/src" UnsupportedToolMain
 grep -Fq "haxe.macro.TypeTools" "$ARTIFACT_DIR/type_tools_unsupported.compile.stdout" "$ARTIFACT_DIR/type_tools_unsupported.compile.stderr"
 echo "PROJECT_MACRO_MODULE_TYPE_STRING:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
 
-# A macro that reads the typed body of Context.typeExpr sees the placeholder, not a typed
-# expression (upstream.stdout shows what haxe 4.3.7 prints instead), and the compile counts it.
-# storeTypedExpr is an unsupported Context service, which the compile counts too.
+# A macro that reads the typed body of Context.typeExpr and calls Context.storeTypedExpr
+# matches upstream Haxe 4.3.7 with zero placeholders and zero unsupported answers.
 TYPED_BODY_DIR="$ROOT/test/fixtures/project-macro-typed-expr-body"
 (
   cd "$TYPED_BODY_DIR"
@@ -558,8 +560,14 @@ TYPED_BODY_DIR="$ROOT/test/fixtures/project-macro-typed-expr-body"
 ) >"$ARTIFACT_DIR/typed_body.oracle.stdout" 2>"$ARTIFACT_DIR/typed_body.oracle.stderr"
 diff -u "$TYPED_BODY_DIR/upstream.stdout" "$ARTIFACT_DIR/typed_body.oracle.stdout"
 compile_app typed_body "$TYPED_BODY_DIR/src" Main --hxhx-macro-cache "$CACHE_DIR"
-require_line typed_body '^macro_typed_expr_body_placeholder=3$'
-require_line typed_body '^macro_context_unsupported=1$'
+if grep -q '^macro_typed_expr_body_placeholder=' "$ARTIFACT_DIR/typed_body.compile.stdout"; then
+  echo "Project macro typed expr body step: Context.typeExpr unexpectedly emitted a placeholder body" >&2
+  exit 1
+fi
+if grep -q '^macro_context_unsupported=' "$ARTIFACT_DIR/typed_body.compile.stdout"; then
+  echo "Project macro typed expr body step: a Context answer was unsupported" >&2
+  exit 1
+fi
 "$WORK_DIR/app-typed_body/out.exe" >"$ARTIFACT_DIR/typed_body.stdout" 2>"$ARTIFACT_DIR/typed_body.stderr"
 diff -u "$TYPED_BODY_DIR/expected.stdout" "$ARTIFACT_DIR/typed_body.stdout"
 echo "PROJECT_MACRO_MODULE_TYPED_EXPR_BODY:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"

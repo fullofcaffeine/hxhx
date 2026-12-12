@@ -16,10 +16,10 @@ import sys.io.File;
 	the native smoke compares too), and that file must equal what haxe 4.3.7 printed
 	(`expected.stdout`) except on the known gaps listed in `KNOWN_GAPS`.
 
-	It also checks the typed body: `expr` is the placeholder `TIdent`, `pos` is the expression's,
-	each typed answer is counted (`macro_typed_expr_body_placeholder`), and a typing failure is a
-	catchable `haxe.macro.Expr.Error` that is not counted. `getTypedExpr` and `storeTypedExpr` are
-	`unsupported` answers, which are counted (`haxe_ocaml-2k0b2`).
+	It also checks the typed body: every expression returns a real `TypedExpr` node (not the
+	retired placeholder `TIdent`), `pos` is the expression's, zero placeholders are counted
+	(`macro_typed_expr_body_placeholder == 0`), and a typing failure is a catchable
+	`haxe.macro.Expr.Error`.
 **/
 class M14MacroTypeStringTest {
 	static inline final FIXTURE = "test/fixtures/project-macro-type-string";
@@ -68,12 +68,11 @@ class M14MacroTypeStringTest {
 				"hxhx.stdout may differ from haxe 4.3.7 only on the known gaps; line " + (index + 1));
 		final before = MacroState.getTypedExprBodyPlaceholders();
 		for (index in 0...expressions.length) {
-			final typed = wire.typeExpr(expressions[index]);
+			final typed = hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, expressions[index]);
 			switch typed.expr {
-				case TIdent(name):
-					require(name == MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER, "the typed body must be the placeholder: " + name);
+				case TIdent(name) if (name == MacroTypeWire.TYPED_EXPR_BODY_PLACEHOLDER):
+					throw "line " + (index + 1) + " returned placeholder TypedExpr body";
 				case _:
-					throw "the typed body must be the placeholder TIdent";
 			}
 			require(typed.pos == expressions[index].pos, "typeExpr must keep the expression's position");
 			final actual = wire.toString(typed.t);
@@ -87,26 +86,49 @@ class M14MacroTypeStringTest {
 				+ "\n  upstream: "
 				+ upstream[index]);
 		}
-		require(MacroState.getTypedExprBodyPlaceholders() - before == expressions.length, "each typeExpr answer must be counted");
+		require(MacroState.getTypedExprBodyPlaceholders() - before == 0, "real typeExpr answers must not count placeholders");
+
+		// Spot-check real TypedExpr shapes across representative expressions.
+		switch hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro "text").expr {
+			case TConst(TString("text")):
+			case other:
+				throw "expected TConst(TString(\"text\")), got " + other;
+		}
+		switch hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro 1 < 2).expr {
+			case TBinop(OpLt, {expr: TConst(TInt(1))}, {expr: TConst(TInt(2))}):
+			case other:
+				throw "expected TBinop(OpLt, 1, 2), got " + other;
+		}
+		switch hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro Main.scale).expr {
+			case TField(_, FStatic(c, cf)):
+				require(c.get().name == "Main" && cf.get().name == "scale", "expected FStatic(Main, scale)");
+			case other:
+				throw "expected FStatic(Main, scale), got " + other;
+		}
+		switch hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro Color.Red).expr {
+			case TField(_, FEnum(e, ef)):
+				require(e.get().name == "Color" && ef.name == "Red", "expected FEnum(Color, Red)");
+			case other:
+				throw "expected FEnum(Color, Red), got " + other;
+		}
+		switch hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro new haxe.Exception("x")).expr {
+			case TNew(c, _, [{expr: TConst(TString("x"))}]):
+				require(c.get().name == "Exception", "expected TNew(Exception)");
+			case other:
+				throw "expected TNew(Exception), got " + other;
+		}
 
 		// A typing failure is `haxe.macro.Expr.Error`, as with `typeof`, and gives no placeholder.
 		final failure = try {
-			wire.typeExpr(macro MissingType.value);
+			hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro MissingType.value);
 			null;
 		} catch (error:haxe.macro.Expr.Error) {
 			error;
 		}
 		require(failure != null
 			&& failure.message == "Type not found : MissingType", "typeExpr of a missing type must throw haxe.macro.Expr.Error");
-		require(MacroState.getTypedExprBodyPlaceholders() - before == expressions.length, "a failed typeExpr must not be counted");
+		require(MacroState.getTypedExprBodyPlaceholders() - before == 0, "a failed typeExpr must not be counted");
 		require(MacroState.getContextUnsupported() == 0, "no Context answer so far is unsupported");
-
-		// `getTypedExpr` and `storeTypedExpr` need typed bodies: `unsupported`, and counted.
-		for (name in [MacroContextWire.GET_TYPED_EXPR, MacroContextWire.STORE_TYPED_EXPR]) {
-			final failure = MacroContextWire.failureOf(MacroContextHostServices.handle(services, MacroContextWire.request(name).toString()));
-			require(failure.failed && failure.kind == MacroContextWire.UNSUPPORTED, name + " must be unsupported");
-		}
-		require(MacroState.getContextUnsupported() == 2, "each unsupported typed-body service must be counted");
 		Sys.println("M14_MACRO_TYPE_STRING:PASS");
 	}
 

@@ -1,0 +1,1510 @@
+package hxhx.macro;
+
+import TyAnonymousField.TyAnonymousFieldKind;
+import haxe.macro.Expr;
+import hxhx.macro.MacroBuildFieldsExport.MacroContextExportError;
+import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
+
+/**
+	Encode a compiler `TypedExpr` tree onto `MacroSyntaxWireWriter` as a public
+	`haxe.macro.Type.TypedExpr` payload for `Context.typeExpr` (`context.typeExpr`).
+
+	Why this is a dedicated module
+	- `MacroTypeServices` already owns type-handle serialization, metadata overlays, and
+	  `Context.resolveType`/`getType`/`follow`/`unify`. Keeping `TypedExpr` AST export here avoids
+	  mega-file gravity while reusing `MacroTypeServices`'s `MacroTypeHandles`, `writeType`,
+	  `writeVariableField`, `writeMethodField`, `anonymousField`, and `writeSingleEnumField`.
+	- On the plugin side, `hxhxmacrohost.MacroTypeWire.readTypedExpr` decodes the exact same wire
+	  layout into real `haxe.macro.Type.TypedExpr` records with canonical `TVar` identity and
+	  compiler-backed `Ref<ClassType>` / `Ref<EnumType>` / `Ref<DefType>` / `Ref<AbstractType>`.
+
+	Key Haxe 4.3.7 parity invariants
+	- Instance method reads on classes (`a.f`, `"foo".charAt`) encode `FClosure({c, params}, cf)`.
+	- Instance method reads on anonymous structures or typedefs to anonymous structures (`t.f`)
+	  encode `FClosure(null, cf)`.
+	- Instance data fields on classes (`a.v`, `"foo".length`) encode `FInstance(c, params, cf)`.
+	- Static fields and static methods encode `FStatic(c, cf)`; enum constructors encode
+	  `FEnum(e, ef)`.
+	- Anonymous structure data fields encode `FAnon(cf)`.
+	- `@:forward` abstract receivers (`@:forward abstract TestAb(TestTd)`) unwrap into an unsafe
+	  `TCast(receiver, null)` whose type preserves the declared underlying `TType(TestTd, [])`
+	  without following typedefs away.
+	- Local variables backed by the same `TyLocalBinding` share one stable integer `TVar.id` across
+	  declarations (`TVar`, `TFunction`, `TFor`, `TTry`) and reads (`TLocal`).
+**/
+/**
+	Acyclic callback surface provided by `MacroTypeServices` so `MacroTypedExprExport` stays
+	strictly leaf-ward and introduces no OCaml `module rec` cycle.
+**/
+typedef MacroTypedExprExportHost = {
+	final index:TyperIndex;
+	final activeContext:TyperContext;
+	final callFile:String;
+	final writeType:(MacroSyntaxWireWriter, TyType) -> Void;
+	final writeTypes:(MacroSyntaxWireWriter, Array<TyType>) -> Void;
+	final writeVariableField:(MacroSyntaxWireWriter, TyFieldInfo, Position) -> Void;
+	final writeMethodField:(MacroSyntaxWireWriter, TyNominalInfo, TyDeclarationInfo, Array<TyDeclarationInfo>, Position) -> Void;
+	final anonymousField:(MacroSyntaxWireWriter, TyAnonymousField) -> Void;
+	final writeEnumConstructorField:(MacroSyntaxWireWriter, TyNominalInfo, Int) -> Void;
+	final declarationPosition:(TyNominalInfo) -> Position;
+	final nominalTypeOf:(TyNominalInfo) -> TyType;
+	final nominalLabel:(TyNominalInfo) -> String;
+	final aliasLabel:(TyAliasDefinition) -> String;
+	final positionOf:(String, HxPos) -> Position;
+	final writeRef:(MacroSyntaxWireWriter, Int, String) -> Void;
+}
+
+class MacroTypedExprExport {
+	final host:MacroTypedExprExportHost;
+	final writer:MacroSyntaxWireWriter;
+	final varIdsByKey:haxe.ds.StringMap<Int>;
+	var nextVarId:Int = 1;
+	var nextCompId:Int = 0;
+
+	function new(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter) {
+		this.host = host;
+		this.writer = writer;
+		this.varIdsByKey = new haxe.ds.StringMap<Int>();
+	}
+
+	/** Serialize `root` onto `writer`, using `rootPos` and `rootType` as authoritative root facts. */
+	public static function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, root:TypedExpr, rootType:TyType, rootPos:Position):Void {
+		final exporter = new MacroTypedExprExport(host, writer);
+		final effectiveRootType = rootType != null && !rootType.isUnknown() ? rootType : root.getType();
+		exporter.writeNode(root, rootPos, true, effectiveRootType);
+	}
+
+	function writeNode(node:TypedExpr, fallbackPos:Position, isRoot:Bool, ?overrideType:TyType):Void {
+		final pos = isRoot ? fallbackPos : nodePosition(node, fallbackPos);
+		final nodeType = overrideType != null ? overrideType : node.getType();
+		final exprs = node.getExpressions();
+		final texts = node.getTexts();
+		switch node.getTag() {
+			case NullValue:
+				writer.string("TConst");
+				writer.string("TNull");
+				writeTrailer(pos, nodeType);
+			case BoolValue:
+				writer.string("TConst");
+				writer.string("TBool");
+				writer.bool(node.getBoolValue());
+				writeTrailer(pos, nodeType);
+			case IntValue:
+				writer.string("TConst");
+				writer.string("TInt");
+				writer.int(node.getIntValue());
+				writeTrailer(pos, nodeType);
+			case FloatValue:
+				writer.string("TConst");
+				writer.string("TFloat");
+				writer.string(formatFloat(node.getFloatValue()));
+				writeTrailer(pos, nodeType);
+			case StringValue:
+				writer.string("TConst");
+				writer.string("TString");
+				writer.string(texts.length > 0 ? texts[0] : "");
+				writeTrailer(pos, nodeType);
+			case ThisValue:
+				writer.string("TConst");
+				writer.string("TThis");
+				writeTrailer(pos, nodeType);
+			case SuperValue:
+				writer.string("TConst");
+				writer.string("TSuper");
+				writeTrailer(pos, nodeType);
+			case LocalRead:
+				final name = texts.length > 0 ? texts[0] : "";
+				final bindings = node.getLocalBindings();
+				final binding = bindings.length > 0 ? bindings[0] : null;
+				final varType = binding != null ? binding.getType() : nodeType;
+				writer.string("TLocal");
+				writeTVar(name, varType, binding, false);
+				writeTrailer(pos, nodeType);
+			case NameRead:
+				writeNameRead(node, pos, nodeType);
+			case EnumValue:
+				writeEnumValue(node, pos, nodeType);
+			case RuntimeTypeValue:
+				writeRuntimeTypeValue(node, pos, nodeType);
+			case RuntimeTypeTest:
+				writeRuntimeTypeTest(node, pos, nodeType);
+			case FieldRead | NullSafeFieldRead:
+				writeFieldRead(node, pos, nodeType);
+			case Call:
+				writeCall(node, pos, nodeType);
+			case TraceCall:
+				writer.string("TCall");
+				writeSyntheticIdent("trace", TyType.unknown(), pos);
+				writeNodeList(exprs, pos);
+				writeTrailer(pos, nodeType);
+			case NewValue:
+				writeNewValue(node, pos, nodeType);
+			case Binary:
+				final op = parseBinop(texts.length > 0 ? texts[0] : "+");
+				writer.string("TBinop");
+				writer.binop(op);
+				writeNode(exprs[0], pos, false);
+				writeNode(exprs[1], pos, false);
+				writeTrailer(pos, nodeType);
+			case Assign:
+				writer.string("TBinop");
+				writer.binop(OpAssign);
+				writeNode(exprs[0], pos, false);
+				writeNode(exprs[1], pos, false);
+				writeTrailer(pos, nodeType);
+			case CompoundAssign:
+				final op = parseCompoundBinop(texts.length > 0 ? texts[0] : "+=");
+				writer.string("TBinop");
+				writer.binop(op);
+				writeNode(exprs[0], pos, false);
+				writeNode(exprs[1], pos, false);
+				writeTrailer(pos, nodeType);
+			case Range | FixedRange:
+				writer.string("TBinop");
+				writer.binop(OpInterval);
+				writeNode(exprs[0], pos, false);
+				writeNode(exprs[1], pos, false);
+				writeTrailer(pos, nodeType);
+			case Unary:
+				writer.string("TUnop");
+				writer.unop(convertUnop(node.getUnaryOperator()));
+				writer.bool(node.getUnaryFixity() == HxUnaryFixity.Postfix);
+				writeNode(exprs[0], pos, false);
+				writeTrailer(pos, nodeType);
+			case ArrayAccess:
+				writer.string("TArray");
+				writeNode(exprs[0], pos, false);
+				writeNode(exprs[1], pos, false);
+				writeTrailer(pos, nodeType);
+			case ArrayDecl:
+				if (exprs.length == 1 && (exprs[0].getTag() == SourceFor || exprs[0].getTag() == ControlFor)) {
+					writeSourceForComprehension(exprs[0], pos, nodeType);
+				} else {
+					writer.string("TArrayDecl");
+					writeNodeList(exprs, pos);
+					writeTrailer(pos, nodeType);
+				}
+			case Anonymous:
+				writer.string("TObjectDecl");
+				final total = texts.length < exprs.length ? texts.length : exprs.length;
+				writer.count(total);
+				for (slot in 0...total) {
+					writer.string(texts[slot]);
+					writeNode(exprs[slot], pos, false);
+				}
+				writeTrailer(pos, nodeType);
+			case Parenthesized | CheckType:
+				writer.string("TParenthesis");
+				writeNode(exprs[0], pos, false);
+				writeTrailer(pos, nodeType);
+			case PrivateAccess:
+				writer.string("TMeta");
+				writer.metadataEntry({name: ":privateAccess", params: [], pos: pos});
+				writeNode(exprs[0], pos, false);
+				writeTrailer(pos, nodeType);
+			case Untyped:
+				if (exprs.length > 0)
+					writeNode(exprs[0], pos, isRoot, nodeType);
+				else {
+					writer.string("TBlock");
+					writer.count(0);
+					writeTrailer(pos, nodeType);
+				}
+			case Block | SourceGroup | ControlRegion:
+				writeBlock(exprs, pos, nodeType);
+			case VariableDeclaration | Temporary:
+				writeVariableDeclaration(node, pos, nodeType);
+			case VariableDeclarations:
+				if (exprs.length == 1) {
+					writeNode(exprs[0], pos, isRoot, nodeType);
+				} else {
+					writeBlock(exprs, pos, nodeType);
+				}
+			case SourceFunction:
+				writeSourceFunction(node, pos, nodeType);
+			case Lambda:
+				writeLambda(node, pos, nodeType);
+			case SourceFor | ControlFor:
+				writeForLoop(node, pos, nodeType);
+			case SourceIf | Ternary | ControlBranch:
+				writer.string("TIf");
+				writeNode(exprs[0], pos, false);
+				writeNode(exprs[1], pos, false);
+				if (exprs.length >= 3)
+					writeNode(exprs[2], pos, false);
+				else
+					writer.absent();
+				writeTrailer(pos, nodeType);
+			case WhileExpr | ControlWhile:
+				writer.string("TWhile");
+				writeNode(exprs[0], pos, false);
+				if (exprs.length == 2) {
+					writeNode(exprs[1], pos, false);
+				} else {
+					writeBlock(exprs.slice(1), pos, TyType.fromHintText("Void"));
+				}
+				writer.bool(node.getWhileKind() == HxWhileKind.Normal);
+				writeTrailer(pos, nodeType);
+			case SwitchExpr | ControlSwitch:
+				writeSwitch(node, pos, nodeType);
+			case SourceTry | ControlTry:
+				writeTry(node, pos, nodeType);
+			case ReturnExpr:
+				writer.string("TReturn");
+				if (exprs.length > 0)
+					writeNode(exprs[0], pos, false);
+				else
+					writer.absent();
+				writeTrailer(pos, nodeType);
+			case BreakExpr:
+				writer.string("TBreak");
+				writeTrailer(pos, nodeType);
+			case ContinueExpr:
+				writer.string("TContinue");
+				writeTrailer(pos, nodeType);
+			case ThrowExpr:
+				writer.string("TThrow");
+				writeNode(exprs[0], pos, false);
+				writeTrailer(pos, nodeType);
+			case Cast:
+				writeCast(node, pos, nodeType);
+			case Metadata:
+				writeMetadata(node, pos, nodeType);
+			case TargetScope | FeatureDefinition:
+				if (exprs.length > 0)
+					writeNode(exprs[0], pos, isRoot, nodeType);
+				else {
+					writer.string("TBlock");
+					writer.count(0);
+					writeTrailer(pos, nodeType);
+				}
+			case FeatureSelection:
+				if (exprs.length > 0)
+					writeNode(exprs[0], pos, isRoot, nodeType);
+				else {
+					writer.string("TConst");
+					writer.string("TNull");
+					writeTrailer(pos, nodeType);
+				}
+			case ArrayComprehension:
+				writeArrayComprehension(node, pos, nodeType);
+			case ArrayAppend:
+				writer.string("TCall");
+				writer.string("TField");
+				writeNode(exprs[0], pos, false);
+				writer.string("FDynamic");
+				writer.string("push");
+				writeTrailer(pos, TyType.unknown());
+				writeNodeList([exprs[1]], pos);
+				writeTrailer(pos, nodeType);
+			case MapInsert:
+				writer.string("TCall");
+				writer.string("TField");
+				writeNode(exprs[0], pos, false);
+				writer.string("FDynamic");
+				writer.string("set");
+				writeTrailer(pos, TyType.unknown());
+				writeNodeList([exprs[1], exprs[2]], pos);
+				writeTrailer(pos, nodeType);
+			case MacroExpr | MacroType | Opaque | IteratorProtocol | ControlPatternAttempts:
+				throw new MacroTypeUnsupported("TypedExpr node `" + Std.string(node.getTag()) + "` cannot be exported to a macro yet");
+		}
+	}
+
+	function writeBlock(children:Array<TypedExpr>, pos:Position, nodeType:TyType):Void {
+		final flattened = new Array<TypedExpr>();
+		for (child in children) {
+			if (child.getTag() == VariableDeclarations) {
+				for (decl in child.getExpressions())
+					flattened.push(decl);
+			} else {
+				flattened.push(child);
+			}
+		}
+		writer.string("TBlock");
+		writeNodeList(flattened, pos);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeNodeList(items:Array<TypedExpr>, pos:Position):Void {
+		writer.count(items.length);
+		for (item in items)
+			writeNode(item, pos, false);
+	}
+
+	function writeNameRead(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final texts = node.getTexts();
+		final name = texts.length > 0 ? texts[0] : "";
+		final decl = node.getDeclaration();
+		if (decl != null && decl.getIsStatic()) {
+			final owner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+			if (owner != null) {
+				if (owner.getIsEnum() || decl.getIsEnumConstructor()) {
+					final ctorIndex = findEnumConstructorIndex(owner, decl.getSignature().getName());
+					if (ctorIndex >= 0) {
+						writer.string("TField");
+						writeNominalTypeExpr(owner, pos);
+						writeEnumFieldAccess(owner, ctorIndex);
+						writeTrailer(pos, nodeType);
+						return;
+					}
+				}
+				writer.string("TField");
+				writeNominalTypeExpr(owner, pos);
+				writer.string("FStatic");
+				writeClassRef(owner);
+				host.writeMethodField(writer, owner, decl, [], host.declarationPosition(owner));
+				writeTrailer(pos, nodeType);
+				return;
+			}
+		}
+		final field = node.getFieldInfo();
+		if (field != null) {
+			final owner = host.index.getByFullName(field.getOwner().getCanonicalName());
+			if (owner != null) {
+				if (field.getIsStatic()) {
+					if (owner.getIsEnum()) {
+						final ctorIndex = findEnumConstructorIndex(owner, field.getName());
+						if (ctorIndex >= 0) {
+							writer.string("TField");
+							writeNominalTypeExpr(owner, pos);
+							writeEnumFieldAccess(owner, ctorIndex);
+							writeTrailer(pos, nodeType);
+							return;
+						}
+					}
+					writer.string("TField");
+					writeNominalTypeExpr(owner, pos);
+					writer.string("FStatic");
+					writeClassRef(owner);
+					host.writeVariableField(writer, field, host.declarationPosition(owner));
+					writeTrailer(pos, nodeType);
+					return;
+				}
+				if (!Std.isOfType(owner, TyAbstractInfo) && !owner.getIsEnum()) {
+					final currentType = host.nominalTypeOf(owner);
+					writer.string("TField");
+					writer.string("TConst");
+					writer.string("TThis");
+					writeTrailer(pos, currentType);
+					writer.string("FInstance");
+					writeClassRef(owner);
+					host.writeTypes(writer, currentType.getTypeArguments());
+					host.writeVariableField(writer, field, host.declarationPosition(owner));
+					writeTrailer(pos, nodeType);
+					return;
+				}
+			}
+		}
+		writer.string("TIdent");
+		writer.string(name);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeEnumValue(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final texts = node.getTexts();
+		final name = texts.length > 0 ? texts[0] : "";
+		final revealed = TyAliasExpansion.revealNonNullable(nodeType);
+		final identity = revealed.getNominalIdentity();
+		final owner = identity == null ? null : host.index.getByFullName(identity.getCanonicalName());
+		if (owner != null && owner.getIsEnum()) {
+			final ctorIndex = findEnumConstructorIndex(owner, name);
+			if (ctorIndex >= 0) {
+				writer.string("TField");
+				writeNominalTypeExpr(owner, pos);
+				writeEnumFieldAccess(owner, ctorIndex);
+				writeTrailer(pos, nodeType);
+				return;
+			}
+		}
+		writer.string("TIdent");
+		writer.string(name);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeRuntimeTypeValue(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final target = node.getRuntimeTypeTarget();
+		if (target == null) {
+			writer.string("TIdent");
+			writer.string(nodeType.getDisplay());
+			writeTrailer(pos, nodeType);
+			return;
+		}
+		writer.string("TTypeExpr");
+		writeRuntimeTargetModuleType(target);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeRuntimeTypeTest(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final exprs = node.getExpressions();
+		final target = node.getRuntimeTypeTarget();
+		writer.string("TCall");
+		final stdInfo = host.index.getByFullName("Std");
+		if (stdInfo != null) {
+			final isOfTypeDecl = stdInfo.declarationForSignature(stdInfo.staticMethod("isOfType"));
+			if (isOfTypeDecl != null) {
+				writer.string("TField");
+				writeNominalTypeExpr(stdInfo, pos);
+				writer.string("FStatic");
+				writeClassRef(stdInfo);
+				host.writeMethodField(writer, stdInfo, isOfTypeDecl, [], host.declarationPosition(stdInfo));
+				writeTrailer(pos, TyType.unknown());
+			} else {
+				writeSyntheticIdent("Std.isOfType", TyType.unknown(), pos);
+			}
+		} else {
+			writeSyntheticIdent("Std.isOfType", TyType.unknown(), pos);
+		}
+		writer.count(2);
+		writeNode(exprs[0], pos, false);
+		if (target != null) {
+			writer.string("TTypeExpr");
+			writeRuntimeTargetModuleType(target);
+			writeTrailer(pos, target.getValueType());
+		} else {
+			writeSyntheticIdent("Dynamic", TyType.unknown(), pos);
+		}
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeFieldRead(node:TypedExpr, pos:Position, nodeType:TyType, isCallTarget:Bool = false, ?callDecl:TyDeclarationInfo):Void {
+		final exprs = node.getExpressions();
+		final texts = node.getTexts();
+		final receiver = exprs[0];
+		final fieldName = texts.length > 0 ? texts[0] : "";
+
+		// Static method or enum constructor access (e.g. `Math.max`, `Main.scale`, `Mode.Slow(10)`).
+		final decl = node.getDeclaration() != null ? node.getDeclaration() : callDecl;
+		if (decl != null && decl.getIsStatic()) {
+			final owner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+			if (owner != null) {
+				if (owner.getIsEnum() || decl.getIsEnumConstructor()) {
+					final ctorIndex = findEnumConstructorIndex(owner, decl.getSignature().getName());
+					if (ctorIndex >= 0) {
+						writer.string("TField");
+						if (receiver.getTag() == RuntimeTypeValue)
+							writeNode(receiver, pos, false);
+						else
+							writeNominalTypeExpr(owner, pos);
+						writeEnumFieldAccess(owner, ctorIndex);
+						writeTrailer(pos, nodeType);
+						return;
+					}
+				}
+				writer.string("TField");
+				if (receiver.getTag() == RuntimeTypeValue)
+					writeNode(receiver, pos, false);
+				else
+					writeNominalTypeExpr(owner, pos);
+				writer.string("FStatic");
+				writeClassRef(owner);
+				host.writeMethodField(writer, owner, decl, [], host.declarationPosition(owner));
+				writeTrailer(pos, nodeType);
+				return;
+			}
+		}
+
+		// Static field or enum constructor access (e.g. `Color.Red`, `Foo.BAR`).
+		final field = node.getFieldInfo();
+		if (field != null && field.getIsStatic()) {
+			final owner = host.index.getByFullName(field.getOwner().getCanonicalName());
+			if (owner != null) {
+				if (owner.getIsEnum()) {
+					final ctorIndex = findEnumConstructorIndex(owner, field.getName());
+					if (ctorIndex >= 0) {
+						writer.string("TField");
+						if (receiver.getTag() == RuntimeTypeValue)
+							writeNode(receiver, pos, false);
+						else
+							writeNominalTypeExpr(owner, pos);
+						writeEnumFieldAccess(owner, ctorIndex);
+						writeTrailer(pos, nodeType);
+						return;
+					}
+				}
+				writer.string("TField");
+				if (receiver.getTag() == RuntimeTypeValue)
+					writeNode(receiver, pos, false);
+				else
+					writeNominalTypeExpr(owner, pos);
+				writer.string("FStatic");
+				writeClassRef(owner);
+				host.writeVariableField(writer, field, host.declarationPosition(owner));
+				writeTrailer(pos, nodeType);
+				return;
+			}
+		}
+
+		// Enum constructor value read (`Mode.Slow` not called directly): `memberResolver` omits
+		// parameterized enum constructors from `decl`/`field`, leaving `RuntimeTypeValue` on receiver.
+		if (receiver.getTag() == RuntimeTypeValue) {
+			final target = receiver.getRuntimeTypeTarget();
+			final declId = target == null ? null : target.getDeclarationIdentity();
+			final owner = declId == null ? null : host.index.getByFullName(declId.getCanonicalName());
+			if (owner != null && owner.getIsEnum()) {
+				final ctorIndex = findEnumConstructorIndex(owner, fieldName);
+				if (ctorIndex >= 0) {
+					writer.string("TField");
+					writeNode(receiver, pos, false);
+					writeEnumFieldAccess(owner, ctorIndex);
+					writeTrailer(pos, nodeType);
+					return;
+				}
+			}
+		}
+
+		// Instance access: unwrap any `@:forward` abstract layers while preserving the underlying
+		// `TType(...)` alias on the cast receiver (`Issue8919`: `@:forward abstract TestAb(TestTd)`).
+		final unwrapped = unwrapForwardingAbstracts(receiver.getType(), fieldName, decl != null || field != null);
+		final effectiveReceiverType = unwrapped.effectiveType;
+		final revealed = TyAliasExpansion.revealNonNullable(effectiveReceiverType);
+
+		// 1. Instance method access (`a.f` -> `FClosure`, `a.f(x)` -> `FInstance`).
+		if (decl != null && !decl.getIsStatic()) {
+			final declOwner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+			final receiverClass = resolveClassForInstanceReceiver(revealed, declOwner);
+			writer.string("TField");
+			writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
+			if (isCallTarget && receiverClass != null) {
+				writer.string("FInstance");
+				writeClassRefOrPrimitive(receiverClass.info, receiverClass.primitiveName);
+				host.writeTypes(writer, receiverClass.params);
+			} else {
+				writer.string("FClosure");
+				if (receiverClass != null) {
+					writeClassRefOrPrimitive(receiverClass.info, receiverClass.primitiveName);
+					host.writeTypes(writer, receiverClass.params);
+				} else {
+					writer.absent();
+				}
+			}
+			if (declOwner != null)
+				host.writeMethodField(writer, declOwner, decl, [], host.declarationPosition(declOwner));
+			else
+				writeSyntheticClassField(fieldName, nodeType, true, pos);
+			writeTrailer(pos, nodeType);
+			return;
+		}
+
+		// 2. Instance variable/property read (`a.v`, `"foo".length`).
+		if (field != null && !field.getIsStatic()) {
+			final fieldOwner = host.index.getByFullName(field.getOwner().getCanonicalName());
+			final receiverClass = resolveClassForInstanceReceiver(revealed, fieldOwner);
+			if (receiverClass != null) {
+				writer.string("TField");
+				writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
+				writer.string("FInstance");
+				writeClassRefOrPrimitive(receiverClass.info, receiverClass.primitiveName);
+				host.writeTypes(writer, receiverClass.params);
+				if (fieldOwner != null)
+					host.writeVariableField(writer, field, host.declarationPosition(fieldOwner));
+				else
+					writeSyntheticClassField(fieldName, nodeType, false, pos);
+				writeTrailer(pos, nodeType);
+				return;
+			}
+		}
+
+		// 3. Anonymous structure or typedef-to-anon receiver (`t.f` -> `FClosure(null, cf)`, `t.f()` / `a.s` -> `FAnon(cf)`).
+		if (revealed.isAnonymous()) {
+			final anonField = findAnonymousField(revealed, fieldName);
+			writer.string("TField");
+			writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
+			if (anonField != null) {
+				switch anonField.kind {
+					case Method(_) if (!isCallTarget):
+						writer.string("FClosure");
+						writer.absent();
+						host.anonymousField(writer, anonField);
+					case Method(_) | Variable(_, _, _):
+						writer.string("FAnon");
+						host.anonymousField(writer, anonField);
+				}
+			} else {
+				writer.string("FDynamic");
+				writer.string(fieldName);
+			}
+			writeTrailer(pos, nodeType);
+			return;
+		}
+
+		// 4. Fallback lookup on nominal/primitive class receiver (e.g. forwarded field on a class).
+		final receiverClass = resolveClassForInstanceReceiver(revealed, null);
+		if (receiverClass != null && receiverClass.info != null) {
+			final resolvedField = host.activeContext.instanceField(fieldName, receiverClass.info);
+			if (resolvedField != null) {
+				writer.string("TField");
+				writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
+				writer.string("FInstance");
+				writeClassRefOrPrimitive(receiverClass.info, receiverClass.primitiveName);
+				host.writeTypes(writer, receiverClass.params);
+				host.writeVariableField(writer, resolvedField, host.declarationPosition(receiverClass.info));
+				writeTrailer(pos, nodeType);
+				return;
+			}
+			final methodOwner = host.activeContext.instanceMethodOwner(fieldName, receiverClass.info);
+			if (methodOwner != null) {
+				final candidates = methodOwner.instanceMethodCandidates(fieldName);
+				if (candidates.length > 0) {
+					final resolvedMethod = methodOwner.declarationForSignature(candidates[0]);
+					if (resolvedMethod != null) {
+						writer.string("TField");
+						writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
+						if (isCallTarget) {
+							writer.string("FInstance");
+						} else {
+							writer.string("FClosure");
+						}
+						writeClassRefOrPrimitive(receiverClass.info, receiverClass.primitiveName);
+						host.writeTypes(writer, receiverClass.params);
+						host.writeMethodField(writer, methodOwner, resolvedMethod, [], host.declarationPosition(methodOwner));
+						writeTrailer(pos, nodeType);
+						return;
+					}
+				}
+			}
+		}
+
+		// 5. Dynamic / unresolved field access.
+		writer.string("TField");
+		writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
+		writer.string("FDynamic");
+		writer.string(fieldName);
+		writeTrailer(pos, nodeType);
+	}
+
+	/**
+		Unwrap `@:forward` abstract layers when `fieldName` is forwarded rather than declared
+		directly on the abstract.
+
+		Crucially preserves typedef applications (`TType(TestTd, [])`) on the unwrapped receiver
+		type instead of calling `TyAliasExpansion.reveal` (`Issue8919`).
+	**/
+	function unwrapForwardingAbstracts(receiverType:TyType, fieldName:String, hasDirectMember:Bool):{castTypes:Array<TyType>, effectiveType:TyType} {
+		final castTypes = new Array<TyType>();
+		var current = receiverType;
+		final visited = new Array<String>();
+		while (current != null && !hasDirectMember) {
+			final nonNull = current.isNullable() ? current.unwrapNull() : current;
+			final identity = nonNull.getNominalIdentity();
+			if (identity == null)
+				break;
+			final canonical = identity.getCanonicalName();
+			if (visited.indexOf(canonical) >= 0)
+				break;
+			final info = host.index.getAbstractByFullName(canonical);
+			if (info == null || !info.forwardsField(fieldName) || info.isCoreType())
+				break;
+			if (info.hasDeclaredInstanceMember(fieldName))
+				break;
+			visited.push(canonical);
+			final underlying = resolveDeclaredAbstractUnderlying(info, nonNull);
+			castTypes.push(underlying);
+			current = underlying;
+			// Stop if the underlying type is a typedef alias so we preserve `TType(...)`.
+			if (underlying.getAliasDefinition() != null)
+				break;
+		}
+		return {castTypes: castTypes, effectiveType: current};
+	}
+
+	/**
+		Resolve `info`'s declared underlying type while keeping typedef applications (`TType`)
+		unexpanded (`Issue8919`: `@:forward abstract TestAb(TestTd)` preserves `TType(TestTd, [])`
+		on the unwrapped cast receiver). Falls back to `info.getUnderlyingType()` when source
+		metadata is unavailable.
+	**/
+	function resolveDeclaredAbstractUnderlying(info:TyAbstractInfo, receiverType:TyType):TyType {
+		final module = host.index.getRegisteredModule(info.getModulePath());
+		if (module != null) {
+			final parsed = ResolvedModule.getParsed(module);
+			final decl = parsed.getDecl();
+			final packagePath = HxModuleDecl.getPackagePath(decl);
+			final directives = HxModuleDecl.getDirectives(decl);
+			for (cls in HxModuleDecl.getClasses(decl)) {
+				if (HxClassDecl.getName(cls) != info.getShortName())
+					continue;
+				final underlyingHint = abstractUnderlyingHint(HxClassDecl.getMetadata(cls));
+				if (underlyingHint != null && StringTools.trim(underlyingHint).length > 0) {
+					try {
+						final syntax = HxTypedefParser.parseTypeHint(underlyingHint);
+						final resolutionContext:TyTypeDeclaration.TyTypeResolutionContext = {
+							packagePath: packagePath,
+							modulePath: info.getModulePath(),
+							directives: directives,
+							filePath: parsed.getFilePath(),
+							position: HxPos.unknown(),
+							parameters: info.getTypeParameterIds()
+						};
+						final resolved = host.index.resolveParsedMacroType(syntax, resolutionContext, "macro-forward:" + info.getFullName()).getType();
+						return TyNominalApplication.applyType(host.index, info, receiverType, resolved);
+					} catch (_:HxParseError) {} catch (_:TyperError) {} catch (_:String) {}
+				}
+				break;
+			}
+		}
+		return TyNominalApplication.applyType(host.index, info, receiverType, info.getUnderlyingType());
+	}
+
+	static function abstractUnderlyingHint(metadata:Array<String>):Null<String> {
+		if (metadata == null)
+			return null;
+		final prefix = "__hxhx_abstract_underlying=";
+		for (entry in metadata)
+			if (entry != null && StringTools.startsWith(entry, prefix))
+				return entry.substr(prefix.length);
+		return null;
+	}
+
+	function writeReceiverWithForwardCasts(receiver:TypedExpr, castTypes:Array<TyType>, pos:Position):Void {
+		if (castTypes.length == 0) {
+			writeNode(receiver, pos, false);
+			return;
+		}
+		writeForwardCastLayer(receiver, castTypes, castTypes.length - 1, pos);
+	}
+
+	function writeForwardCastLayer(receiver:TypedExpr, castTypes:Array<TyType>, index:Int, pos:Position):Void {
+		writer.string("TCast");
+		if (index == 0)
+			writeNode(receiver, pos, false);
+		else
+			writeForwardCastLayer(receiver, castTypes, index - 1, pos);
+		writer.absent();
+		writeTrailer(pos, castTypes[index]);
+	}
+
+	function resolveClassForInstanceReceiver(revealed:TyType, fallbackOwner:Null<TyNominalInfo>):Null<{
+		info:Null<TyNominalInfo>,
+		primitiveName:Null<String>,
+		params:Array<TyType>
+	}> {
+		if (revealed.isPrimitive() && revealed.getDisplay() == "String")
+			return {info: host.index.getByFullName("String"), primitiveName: "String", params: []};
+		final identity = revealed.getNominalIdentity();
+		if (identity != null) {
+			final info = host.index.getByFullName(identity.getCanonicalName());
+			if (info != null && !Std.isOfType(info, TyAbstractInfo) && !info.getIsEnum())
+				return {info: info, primitiveName: null, params: revealed.getTypeArguments()};
+		}
+		if (fallbackOwner != null && !Std.isOfType(fallbackOwner, TyAbstractInfo) && !fallbackOwner.getIsEnum())
+			return {info: fallbackOwner, primitiveName: null, params: revealed.getTypeArguments()};
+		return null;
+	}
+
+	function writeCall(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final exprs = node.getExpressions();
+		final callee = exprs[0];
+		final args = exprs.slice(1);
+		final extensionProvider = node.getExtensionProvider();
+		final decl = node.getDeclaration();
+		// Static extension call (`using StringTools; "foo".endsWith("o")`): lower callee to
+		// `FStatic(provider, method)` and prepend the receiver expression as the first argument.
+		if (extensionProvider != null && decl != null && callee.getTag() == FieldRead && callee.getExpressions().length == 1) {
+			final providerInfo = host.index.getByFullName(extensionProvider.getCanonicalName());
+			if (providerInfo != null) {
+				final receiver = callee.getExpressions()[0];
+				writer.string("TCall");
+				writer.string("TField");
+				writeNominalTypeExpr(providerInfo, pos);
+				writer.string("FStatic");
+				writeClassRef(providerInfo);
+				host.writeMethodField(writer, providerInfo, decl, [], host.declarationPosition(providerInfo));
+				writeTrailer(pos, callee.getType());
+				writeNodeList([receiver].concat(args), pos);
+				writeTrailer(pos, nodeType);
+				return;
+			}
+		}
+		writer.string("TCall");
+		if (callee.getTag() == FieldRead || callee.getTag() == NullSafeFieldRead)
+			writeFieldRead(callee, nodePosition(callee, pos), callee.getType(), true, decl);
+		else
+			writeNode(callee, pos, false);
+		writeNodeList(args, pos);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeNewValue(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final exprs = node.getExpressions();
+		final revealed = TyAliasExpansion.revealNonNullable(nodeType);
+		final identity = revealed.getNominalIdentity();
+		var info = identity == null ? null : host.index.getByFullName(identity.getCanonicalName());
+		var params = revealed.getTypeArguments();
+		// If `new` constructed a `@:multiType` abstract such as `Map<String, Int>`, select its
+		// concrete storage class (`haxe.ds.StringMap<Int>`) for `TNew`'s `Ref<ClassType>`.
+		if (info != null && Std.isOfType(info, TyAbstractInfo)) {
+			final absInfo:TyAbstractInfo = cast info;
+			if (absInfo.getMultiTypePolicy() != null) {
+				switch TyMultiTypeSelection.select(host.index, revealed) {
+					case Selected(plan):
+						final storage = TyAliasExpansion.revealNonNullable(plan.getStorageType());
+						final storageId = storage.getNominalIdentity();
+						if (storageId != null) {
+							info = host.index.getByFullName(storageId.getCanonicalName());
+							params = storage.getTypeArguments();
+						}
+					case Ordinary | Rejected(_):
+				}
+			}
+		}
+		if (info != null && !info.getIsEnum() && !Std.isOfType(info, TyAbstractInfo)) {
+			writer.string("TNew");
+			writeClassRef(info);
+			host.writeTypes(writer, params);
+			writeNodeList(exprs, pos);
+			writeTrailer(pos, nodeType);
+			return;
+		}
+		if (info != null) {
+			// Abstract constructor (`new MyAbstract(...)`) represented as `TNew` only when class-backed;
+			// otherwise emit a call to the abstract's `_new` static helper.
+			writer.string("TCall");
+			writer.string("TField");
+			writeNominalTypeExpr(info, pos);
+			writer.string("FDynamic");
+			writer.string("_new");
+			writeTrailer(pos, TyType.unknown());
+			writeNodeList(exprs, pos);
+			writeTrailer(pos, nodeType);
+			return;
+		}
+		final texts = node.getTexts();
+		final typeName = texts.length > 0 ? texts[0] : revealed.getDisplay();
+		throw new MacroTypeUnsupported("`new " + typeName + "` has no resolved class declaration for Context.typeExpr");
+	}
+
+	function writeVariableDeclaration(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final texts = node.getTexts();
+		final exprs = node.getExpressions();
+		final name = texts.length > 0 ? texts[0] : "";
+		final bindings = node.getLocalBindings();
+		final binding = bindings.length > 0 ? bindings[0] : null;
+		final varType = binding != null ? binding.getType() : (exprs.length > 0 ? exprs[0].getType() : nodeType);
+		writer.string("TVar");
+		writeTVar(name, varType, binding, node.getVariableIsStatic());
+		if (exprs.length > 0)
+			writeNode(exprs[0], pos, false);
+		else
+			writer.absent();
+		writeTrailer(pos, TyType.fromHintText("Void"));
+	}
+
+	function writeSourceFunction(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final facts = node.getSourceFunction();
+		final exprs = node.getExpressions();
+		final body = exprs[0];
+		final defaults = exprs.slice(1);
+		final argNames = facts == null ? node.getTexts() : facts.getArguments();
+		final declaredName = facts == null ? null : facts.getDeclaredName();
+		final defaultIndexes = facts == null ? [] : facts.getDefaultParameterIndexes();
+		final sigParams = facts == null ? [] : facts.getSignature().getParameters();
+		final isArrow = facts != null && facts.getKind() == HxSourceFunction.HxSourceFunctionKind.Arrow;
+		final bindings = node.getLocalBindings();
+		final hasNamedBinding = declaredName != null && bindings.length > argNames.length;
+		final paramBindings = hasNamedBinding ? bindings.slice(1) : bindings;
+		final fnType = TyAliasExpansion.revealNonNullable(nodeType);
+		final paramTypes = fnType.isFunction() ? fnType.getFunctionArguments() : [];
+		final retType = fnType.isFunction() && fnType.getFunctionReturn() != null ? fnType.getFunctionReturn() : TyType.unknown();
+
+		function writeTFunctionBody():Void {
+			writer.string("TFunction");
+			writer.count(argNames.length);
+			for (index in 0...argNames.length) {
+				final binding = index < paramBindings.length ? paramBindings[index] : null;
+				final paramType = binding != null ? binding.getType() : (index < paramTypes.length ? paramTypes[index] : TyType.unknown());
+				writeTVar(argNames[index], paramType, binding, false);
+				final defaultSlot = defaultIndexes.indexOf(index);
+				if (defaultSlot >= 0 && defaultSlot < defaults.length) {
+					writeNode(defaults[defaultSlot], pos, false);
+				} else if (index < sigParams.length && sigParams[index].isOptional) {
+					writer.string("TConst");
+					writer.string("TNull");
+					writeTrailer(pos, paramType);
+				} else {
+					writer.absent();
+				}
+			}
+			host.writeType(writer, retType);
+			if (isArrow)
+				writeArrowBodyNode(body, retType, pos);
+			else
+				writeNode(body, pos, false);
+			writeTrailer(pos, nodeType);
+		}
+
+		if (declaredName != null && facts != null && facts.getPlacement() == HxSourceFunction.HxSourceFunctionPlacement.Declaration) {
+			final fnBinding = hasNamedBinding ? bindings[0] : null;
+			writer.string("TVar");
+			writeTVar(declaredName, nodeType, fnBinding, false);
+			writeTFunctionBody();
+			writeTrailer(pos, TyType.fromHintText("Void"));
+		} else {
+			writeTFunctionBody();
+		}
+	}
+
+	function writeLambda(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final argNames = node.getTexts();
+		final bindings = node.getLocalBindings();
+		final body = node.getExpressions()[0];
+		final fnType = TyAliasExpansion.revealNonNullable(nodeType);
+		final paramTypes = fnType.isFunction() ? fnType.getFunctionArguments() : [];
+		final retType = fnType.isFunction() && fnType.getFunctionReturn() != null ? fnType.getFunctionReturn() : TyType.unknown();
+		writer.string("TFunction");
+		writer.count(argNames.length);
+		for (index in 0...argNames.length) {
+			final binding = index < bindings.length ? bindings[index] : null;
+			final paramType = binding != null ? binding.getType() : (index < paramTypes.length ? paramTypes[index] : TyType.unknown());
+			writeTVar(argNames[index], paramType, binding, false);
+			writer.absent();
+		}
+		host.writeType(writer, retType);
+		writeArrowBodyNode(body, retType, pos);
+		writeTrailer(pos, nodeType);
+	}
+
+	/** Ensure an arrow-lambda expression body carries `TReturn` when the function returns a value. */
+	function writeArrowBodyNode(body:TypedExpr, retType:TyType, pos:Position):Void {
+		if (!isAlreadyStatementOrReturnBody(body) && !retType.isVoid() && !retType.isNoNormalCompletion()) {
+			writer.string("TReturn");
+			writeNode(body, pos, false);
+			writeTrailer(nodePosition(body, pos), TyType.fromHintText("Dynamic"));
+		} else {
+			writeNode(body, pos, false);
+		}
+	}
+
+	/** Unwrap metadata/untyped wrappers when checking whether a body already ends in a block or return. */
+	static function isAlreadyStatementOrReturnBody(node:TypedExpr):Bool {
+		var current = node;
+		while (current != null) {
+			switch current.getTag() {
+				case Metadata | Untyped:
+					final exprs = current.getExpressions();
+					if (exprs.length == 0)
+						return false;
+					current = exprs[0];
+				case Block | SourceGroup | ControlRegion | ReturnExpr | ThrowExpr:
+					return true;
+				case _:
+					return false;
+			}
+		}
+		return false;
+	}
+
+	function writeForLoop(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final texts = node.getTexts();
+		final exprs = node.getExpressions();
+		final bindings = node.getLocalBindings();
+		final name = texts.length > 0 ? texts[0] : "_";
+		final binding = bindings.length > 0 ? bindings[0] : null;
+		final varType = binding != null ? binding.getType() : TyType.unknown();
+		writer.string("TFor");
+		writeTVar(name, varType, binding, false);
+		writeNode(exprs[0], pos, false);
+		writeNode(exprs[1], pos, false);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeSwitch(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final scrutinee = node.getExpressions()[0];
+		final patterns = node.getPatterns();
+		final branches = node.getSwitchBranches();
+		final cases = new Array<{patterns:Array<HxSwitchPattern>, body:TypedExpr}>();
+		var defaultBranch:Null<TypedExpr> = null;
+		final total = patterns.length < branches.length ? patterns.length : branches.length;
+		for (index in 0...total) {
+			final pat = patterns[index];
+			final body = branches[index];
+			if (isDefaultSwitchPattern(pat) && defaultBranch == null) {
+				defaultBranch = body;
+			} else {
+				cases.push({patterns: flattenOrPatterns(pat), body: body});
+			}
+		}
+		writer.string("TSwitch");
+		writeNode(scrutinee, pos, false);
+		writer.count(cases.length);
+		for (entry in cases) {
+			writer.count(entry.patterns.length);
+			for (pat in entry.patterns)
+				writeSwitchPatternExpr(pat, scrutinee.getType(), pos);
+			writeNode(entry.body, pos, false);
+		}
+		if (defaultBranch != null)
+			writeNode(defaultBranch, pos, false);
+		else
+			writer.absent();
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeTry(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final catches = node.getSourceCatches();
+		final bodies = node.getExpressions();
+		final bindings = node.getLocalBindings();
+		writer.string("TTry");
+		writeNode(bodies[0], pos, false);
+		writer.count(catches.length);
+		for (index in 0...catches.length) {
+			final entry = catches[index];
+			final binding = index < bindings.length ? bindings[index] : null;
+			final catchType = binding != null ? binding.getType() : TyType.fromHintText("Dynamic");
+			writeTVar(entry.getName(), catchType, binding, false);
+			writeNode(bodies[index + 1], pos, false);
+		}
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeCast(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final exprs = node.getExpressions();
+		final texts = node.getTexts();
+		final hint = texts.length > 0 ? StringTools.trim(texts[0]) : "";
+		writer.string("TCast");
+		writeNode(exprs[0], pos, false);
+		if (hint.length == 0 || node.isRepresentationPreservingCast()) {
+			writer.absent();
+		} else {
+			writeOptionalModuleTypeForTyType(nodeType);
+		}
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeMetadata(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final texts = node.getTexts();
+		final exprs = node.getExpressions();
+		final rawName = texts.length > 0 ? texts[0] : "";
+		final rawArgs = texts.length > 1 ? StringTools.trim(texts[1]) : "";
+		final entryName = StringTools.startsWith(rawName, "@") ? rawName.substr(1) : rawName;
+		final entryText = "@" + entryName + (rawArgs.length > 0 ? "(" + rawArgs + ")" : "");
+		final parsed = try {
+			MacroBuildFieldsExport.parseMetadataEntries([entryText], pos);
+		} catch (_:MacroContextExportError) {
+			[{name: entryName, params: [], pos: pos}];
+		} catch (_:String) {
+			[{name: entryName, params: [], pos: pos}];
+		};
+		final metaEntry:MetadataEntry = parsed.length > 0 ? parsed[0] : {name: entryName, params: [], pos: pos};
+		writer.string("TMeta");
+		writer.metadataEntry(metaEntry);
+		writeNode(exprs[0], pos, false);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeSourceForComprehension(loopNode:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final loopTexts = loopNode.getTexts();
+		final loopExprs = loopNode.getExpressions();
+		final loopBindings = loopNode.getLocalBindings();
+		final name = loopTexts.length > 0 ? loopTexts[0] : "_";
+		final binding = loopBindings.length > 0 ? loopBindings[0] : null;
+		final varType = binding != null ? binding.getType() : TyType.unknown();
+		final iterable = loopExprs[0];
+		final body = loopExprs[1];
+		final accName = "__hxhx_comp_" + (nextCompId++);
+		writer.string("TBlock");
+		writer.count(3);
+		writer.string("TVar");
+		writeTVar(accName, nodeType, null, false);
+		writer.string("TArrayDecl");
+		writer.count(0);
+		writeTrailer(pos, nodeType);
+		writeTrailer(pos, TyType.fromHintText("Void"));
+		writer.string("TFor");
+		writeTVar(name, varType, binding, false);
+		writeNode(iterable, pos, false);
+		if ((body.getTag() == SourceIf || body.getTag() == ControlBranch) && body.getExpressions().length == 2) {
+			writer.string("TIf");
+			writeNode(body.getExpressions()[0], pos, false);
+			writeCompPush(accName, nodeType, body.getExpressions()[1], pos);
+			writer.absent();
+			writeTrailer(pos, TyType.fromHintText("Void"));
+		} else {
+			writeCompPush(accName, nodeType, body, pos);
+		}
+		writeTrailer(pos, TyType.fromHintText("Void"));
+		writer.string("TLocal");
+		writeTVar(accName, nodeType, null, false);
+		writeTrailer(pos, nodeType);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeArrayComprehension(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final texts = node.getTexts();
+		final exprs = node.getExpressions();
+		final bindings = node.getLocalBindings();
+		final hasGuard = node.getBoolValue();
+		final iterable = exprs[0];
+		final guard = hasGuard && exprs.length >= 3 ? exprs[1] : null;
+		final valueExpr = hasGuard && exprs.length >= 3 ? exprs[2] : exprs[1];
+		final name = texts.length > 0 ? texts[0] : "_";
+		final binding = bindings.length > 0 ? bindings[0] : null;
+		final varType = binding != null ? binding.getType() : TyType.unknown();
+		final accName = "__hxhx_comp_" + (nextCompId++);
+		writer.string("TBlock");
+		writer.count(3);
+		// var __hxhx_comp = [];
+		writer.string("TVar");
+		writeTVar(accName, nodeType, null, false);
+		writer.string("TArrayDecl");
+		writer.count(0);
+		writeTrailer(pos, nodeType);
+		writeTrailer(pos, TyType.fromHintText("Void"));
+		// for (name in iterable) [if (guard)] __hxhx_comp.push(value);
+		writer.string("TFor");
+		writeTVar(name, varType, binding, false);
+		writeNode(iterable, pos, false);
+		if (guard != null) {
+			writer.string("TIf");
+			writeNode(guard, pos, false);
+			writeCompPush(accName, nodeType, valueExpr, pos);
+			writer.absent();
+			writeTrailer(pos, TyType.fromHintText("Void"));
+		} else {
+			writeCompPush(accName, nodeType, valueExpr, pos);
+		}
+		writeTrailer(pos, TyType.fromHintText("Void"));
+		// __hxhx_comp
+		writer.string("TLocal");
+		writeTVar(accName, nodeType, null, false);
+		writeTrailer(pos, nodeType);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeCompPush(accName:String, accType:TyType, valueExpr:TypedExpr, pos:Position):Void {
+		writer.string("TCall");
+		writer.string("TField");
+		writer.string("TLocal");
+		writeTVar(accName, accType, null, false);
+		writeTrailer(pos, accType);
+		writer.string("FDynamic");
+		writer.string("push");
+		writeTrailer(pos, TyType.unknown());
+		writeNodeList([valueExpr], pos);
+		writeTrailer(pos, TyType.fromHintText("Int"));
+	}
+
+	function writeSwitchPatternExpr(pat:HxSwitchPattern, scrutineeType:TyType, pos:Position):Void {
+		switch pat {
+			case PNull:
+				writer.string("TConst");
+				writer.string("TNull");
+				writeTrailer(pos, scrutineeType);
+			case PBool(value):
+				writer.string("TConst");
+				writer.string("TBool");
+				writer.bool(value);
+				writeTrailer(pos, TyType.fromHintText("Bool"));
+			case PInt(value, _):
+				writer.string("TConst");
+				writer.string("TInt");
+				writer.int(value);
+				writeTrailer(pos, TyType.fromHintText("Int"));
+			case PFloat(text):
+				writer.string("TConst");
+				writer.string("TFloat");
+				writer.string(text);
+				writeTrailer(pos, TyType.fromHintText("Float"));
+			case PString(value):
+				writer.string("TConst");
+				writer.string("TString");
+				writer.string(value);
+				writeTrailer(pos, TyType.fromHintText("String"));
+			case PEnumValue(name, _):
+				final revealed = TyAliasExpansion.revealNonNullable(scrutineeType);
+				final identity = revealed.getNominalIdentity();
+				final owner = identity == null ? null : host.index.getByFullName(identity.getCanonicalName());
+				if (owner != null && owner.getIsEnum()) {
+					final ctorIndex = findEnumConstructorIndex(owner, name);
+					if (ctorIndex >= 0) {
+						writer.string("TField");
+						writeNominalTypeExpr(owner, pos);
+						writeEnumFieldAccess(owner, ctorIndex);
+						writeTrailer(pos, scrutineeType);
+						return;
+					}
+				}
+				writeSyntheticIdent(name, scrutineeType, pos);
+			case PBind(name):
+				writeSyntheticIdent(name, scrutineeType, pos);
+			case _:
+				writeSyntheticIdent("_", scrutineeType, pos);
+		}
+	}
+
+	static function isDefaultSwitchPattern(pat:HxSwitchPattern):Bool {
+		return switch pat {
+			case PWildcard: true;
+			case _: false;
+		};
+	}
+
+	static function flattenOrPatterns(pat:HxSwitchPattern):Array<HxSwitchPattern> {
+		return switch pat {
+			case POr(items, _):
+				final out = new Array<HxSwitchPattern>();
+				for (item in items)
+					for (flat in flattenOrPatterns(item))
+						out.push(flat);
+				out;
+			case _: [pat];
+		};
+	}
+
+	function writeNominalTypeExpr(info:TyNominalInfo, pos:Position):Void {
+		writer.string("TTypeExpr");
+		if (Std.isOfType(info, TyAbstractInfo)) {
+			writer.string("TAbstract");
+			writeAbstractRef(info);
+		} else if (info.getIsEnum()) {
+			writer.string("TEnumDecl");
+			writeEnumRef(info);
+		} else {
+			writer.string("TClassDecl");
+			writeClassRef(info);
+		}
+		writeTrailer(pos, host.nominalTypeOf(info));
+	}
+
+	function writeRuntimeTargetModuleType(target:TypedRuntimeTypeTarget):Void {
+		final declId = target.getDeclarationIdentity();
+		if (declId != null) {
+			final info = host.index.getByFullName(declId.getCanonicalName());
+			if (info != null) {
+				if (Std.isOfType(info, TyAbstractInfo)) {
+					writer.string("TAbstract");
+					writeAbstractRef(info);
+					return;
+				}
+				if (info.getIsEnum()) {
+					writer.string("TEnumDecl");
+					writeEnumRef(info);
+					return;
+				}
+				writer.string("TClassDecl");
+				writeClassRef(info);
+				return;
+			}
+		}
+		final name = target.getSourceSpelling();
+		if (name == "String") {
+			writer.string("TClassDecl");
+			host.writeRef(writer, MacroTypeHandles.issue("primitive:String", Primitive("String", host.index.getByFullName("String"))), "String");
+		} else {
+			writer.string("TAbstract");
+			host.writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, host.index.getByFullName(name))), name);
+		}
+	}
+
+	function writeOptionalModuleTypeForTyType(type:TyType):Void {
+		if (type.isNullable()) {
+			writeOptionalModuleTypeForTyType(type.unwrapNull());
+			return;
+		}
+		final alias = type.getAliasDefinition();
+		if (alias != null) {
+			writer.string("TTypeDecl");
+			host.writeRef(writer, MacroTypeHandles.issue("typedef:" + alias.getCanonicalName(), Alias(alias)), host.aliasLabel(alias));
+			return;
+		}
+		if (type.isPrimitive()) {
+			final name = type.getDisplay();
+			writer.string(name == "String" ? "TClassDecl" : "TAbstract");
+			host.writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, host.index.getByFullName(name))), name);
+			return;
+		}
+		final identity = type.getNominalIdentity();
+		if (identity != null) {
+			final info = host.index.getByFullName(identity.getCanonicalName());
+			if (info != null) {
+				if (Std.isOfType(info, TyAbstractInfo)) {
+					writer.string("TAbstract");
+					writeAbstractRef(info);
+					return;
+				}
+				if (info.getIsEnum()) {
+					writer.string("TEnumDecl");
+					writeEnumRef(info);
+					return;
+				}
+				writer.string("TClassDecl");
+				writeClassRef(info);
+				return;
+			}
+		}
+		writer.absent();
+	}
+
+	function writeEnumFieldAccess(owner:TyNominalInfo, ctorIndex:Int):Void {
+		writer.string("FEnum");
+		writeEnumRef(owner);
+		host.writeEnumConstructorField(writer, owner, ctorIndex);
+	}
+
+	static function findEnumConstructorIndex(owner:TyNominalInfo, name:String):Int {
+		final declaration = owner.getEnumDeclaration();
+		if (declaration == null)
+			return -1;
+		final constructors = declaration.getConstructors();
+		for (index in 0...constructors.length)
+			if (constructors[index].name == name)
+				return index;
+		return -1;
+	}
+
+	static function findAnonymousField(anonType:TyType, name:String):Null<TyAnonymousField> {
+		for (field in anonType.getAnonymousFields())
+			if (field.name == name)
+				return field;
+		return null;
+	}
+
+	function writeClassRef(info:TyNominalInfo):Void {
+		if (Std.isOfType(info, TyAbstractInfo)) {
+			final absInfo:TyAbstractInfo = cast info;
+			host.writeRef(writer, MacroTypeHandles.issue("abstract-impl:" + info.getFullName(), AbstractImpl(absInfo)), host.nominalLabel(info) + "_Impl_");
+			return;
+		}
+		host.writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), host.nominalLabel(info));
+	}
+
+	function writeClassRefOrPrimitive(info:Null<TyNominalInfo>, primitiveName:Null<String>):Void {
+		if (info != null)
+			writeClassRef(info);
+		else {
+			final name = primitiveName == null ? "String" : primitiveName;
+			host.writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, null)), name);
+		}
+	}
+
+	function writeEnumRef(info:TyNominalInfo):Void
+		host.writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), host.nominalLabel(info));
+
+	function writeAbstractRef(info:TyNominalInfo):Void
+		host.writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), host.nominalLabel(info));
+
+	function writeSyntheticClassField(name:String, fieldType:TyType, isMethod:Bool, pos:Position):Void {
+		writer.string(name);
+		host.writeType(writer, fieldType);
+		writer.bool(true);
+		writer.bool(false);
+		writer.bool(false);
+		writer.bool(false);
+		writer.count(0);
+		writer.optionalMetadata([]);
+		if (isMethod) {
+			writer.string("FMethod");
+			writer.string("MethNormal");
+		} else {
+			writer.string("FVar");
+			writer.string("AccNormal");
+			writer.string("AccNormal");
+		}
+		writer.position(pos);
+		writer.absent();
+		writer.absent();
+	}
+
+	function writeSyntheticIdent(name:String, type:TyType, pos:Position):Void {
+		writer.string("TIdent");
+		writer.string(name);
+		writeTrailer(pos, type);
+	}
+
+	function writeTVar(name:String, type:TyType, binding:Null<TyLocalBinding>, isStatic:Bool):Void {
+		final key = binding != null ? "binding:" + binding.getIdentity().getCanonicalKey() : "name:" + name;
+		final id = if (varIdsByKey.exists(key)) {
+			varIdsByKey.get(key);
+		} else {
+			final allocated = nextVarId++;
+			varIdsByKey.set(key, allocated);
+			allocated;
+		};
+		writer.int(id);
+		writer.string(name == null ? "" : name);
+		host.writeType(writer, type);
+		writer.bool(false);
+		writer.bool(isStatic);
+	}
+
+	function writeTrailer(pos:Position, type:TyType):Void {
+		writer.position(pos);
+		host.writeType(writer, type);
+	}
+
+	function nodePosition(node:TypedExpr, fallback:Position):Position {
+		final raw = node.getPosition();
+		if (raw == null || !MacroSyntaxPositions.isKnown(raw))
+			return fallback;
+		return host.positionOf(host.callFile, raw);
+	}
+
+	static function formatFloat(value:Float):String {
+		final raw = Std.string(value);
+		if (raw.indexOf(".") >= 0 || raw.indexOf("e") >= 0 || raw.indexOf("E") >= 0)
+			return raw;
+		return raw + ".0";
+	}
+
+	static function parseBinop(op:String):Binop {
+		return switch op {
+			case "+": OpAdd;
+			case "*": OpMult;
+			case "/": OpDiv;
+			case "-": OpSub;
+			case "=": OpAssign;
+			case "==": OpEq;
+			case "!=": OpNotEq;
+			case ">": OpGt;
+			case ">=": OpGte;
+			case "<": OpLt;
+			case "<=": OpLte;
+			case "&": OpAnd;
+			case "|": OpOr;
+			case "^": OpXor;
+			case "&&": OpBoolAnd;
+			case "||": OpBoolOr;
+			case "<<": OpShl;
+			case ">>": OpShr;
+			case ">>>": OpUShr;
+			case "%": OpMod;
+			case "...": OpInterval;
+			case "=>": OpArrow;
+			case "in": OpIn;
+			case "??": OpNullCoal;
+			case _: throw new MacroTypeUnsupported("unsupported binary operator `" + op + "` in Context.typeExpr");
+		};
+	}
+
+	static function parseCompoundBinop(op:String):Binop {
+		return switch op {
+			case "+=": OpAssignOp(OpAdd);
+			case "-=": OpAssignOp(OpSub);
+			case "*=": OpAssignOp(OpMult);
+			case "/=": OpAssignOp(OpDiv);
+			case "%=": OpAssignOp(OpMod);
+			case "&=": OpAssignOp(OpAnd);
+			case "|=": OpAssignOp(OpOr);
+			case "^=": OpAssignOp(OpXor);
+			case "<<=": OpAssignOp(OpShl);
+			case ">>=": OpAssignOp(OpShr);
+			case ">>>=": OpAssignOp(OpUShr);
+			case "&&=": OpAssignOp(OpBoolAnd);
+			case "||=": OpAssignOp(OpBoolOr);
+			case "??=": OpAssignOp(OpNullCoal);
+			case _: throw new MacroTypeUnsupported("unsupported compound assignment operator `" + op + "` in Context.typeExpr");
+		};
+	}
+
+	static function convertUnop(op:Null<HxUnaryOperator>):Unop {
+		if (op == null)
+			return OpNot;
+		return switch op {
+			case Increment: OpIncrement;
+			case Decrement: OpDecrement;
+			case LogicalNot: OpNot;
+			case Negate: OpNeg;
+			case BitwiseNot: OpNegBits;
+		};
+	}
+}

@@ -52,13 +52,13 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  `type.metaAdd` / `type.metaRemove` and update the local `MetaAccess` snapshot immediately;
 	  field-level `MetaAccess.add` / `remove`, `BaseType.exclude`, and typed expressions
 	  (`ClassField.expr`) still fail as `unsupported`.
-	- `typeExpr` gives only the type and position of a typed expression. Its `expr` is
-	  `TIdent(TYPED_EXPR_BODY_PLACEHOLDER)`, a marker that no real typed expression has, and the
-	  compiler counts each such answer (`macro_typed_expr_body_placeholder`). The typed body itself
-	  is `haxe_ocaml-3r8a9`.
+	- `typeExpr` decodes full compiler-built `haxe.macro.Type.TypedExpr` trees (all `TypedExprDef`,
+	  `FieldAccess`, `ModuleType`, and canonical `TVar` identity via `MacroTypeWireTVarCache`).
+	  `TYPED_EXPR_BODY_PLACEHOLDER` is retained only as a legacy sentinel constant.
 **/
+@:allow(hxhxmacrohost.MacroTypedExprWire)
 class MacroTypeWire {
-	/** The identifier in the `expr` of every `typeExpr` answer: hxhx does not send typed bodies yet. */
+	/** Legacy placeholder identifier constant retained for compatibility checks. */
 	public static inline final TYPED_EXPR_BODY_PLACEHOLDER:String = "<hxhx:typed-expr-body-unsupported>";
 
 	/** Bounded nesting depth when forcing chained plugin-local `TLazy` thunks before wire serialization. */
@@ -100,19 +100,6 @@ class MacroTypeWire {
 		final writer = MacroContextWire.request(MacroContextWire.TYPEOF);
 		writer.expr(e);
 		return answer(writer.toString());
-	}
-
-	/**
-		`e` typed at the macro call (`Context.typeExpr`): its type and position. The typed body is
-		the placeholder `TIdent(TYPED_EXPR_BODY_PLACEHOLDER)`, not a value that could pass for a
-		real one, such as `TConst(TNull)`.
-	**/
-	public function typeExpr(e:Expr):TypedExpr {
-		final writer = MacroContextWire.request(MacroContextWire.TYPE_EXPR);
-		writer.expr(e);
-		final t = answer(writer.toString());
-		final typed:TypedExpr = {expr: TIdent(TYPED_EXPR_BODY_PLACEHOLDER), pos: e.pos, t: t};
-		return typed;
 	}
 
 	/** Upstream's text for `t` (`TypeTools.toString`, which is `s_type` in the compiler). */
@@ -377,6 +364,25 @@ class MacroTypeWire {
 		return ref;
 	}
 
+	/** A ref wrapping one inline `ClassField` sent inside a `TypedExpr` `FieldAccess` node. */
+	static function localClassField(value:ClassField):Ref<ClassField> {
+		final label = value.name;
+		final ref:Ref<ClassField> = {get: () -> value, toString: () -> label};
+		return ref;
+	}
+
+	function localMetaAccess():MetaAccess {
+		final state = new MacroTypeMetaAccess(call, -1, []);
+		final access:MetaAccess = {
+			get: () -> state.get(),
+			extract: name -> state.extract(name),
+			add: (name, params, pos) -> state.add(name, params, pos),
+			remove: name -> state.remove(name),
+			has: name -> state.has(name)
+		};
+		return access;
+	}
+
 	// Records.
 
 	function classType(reader:MacroSyntaxWireReader, handle:Int):ClassType {
@@ -441,6 +447,7 @@ class MacroTypeWire {
 			case "KGeneric": KGeneric;
 			case "KMacroType": KMacroType;
 			case "KGenericBuild": KGenericBuild;
+			case "KAbstractImpl": KAbstractImpl(abstractRef(reader));
 			case _: throw "macro context: invalid: unknown class kind `" + name + "`";
 		};
 	}

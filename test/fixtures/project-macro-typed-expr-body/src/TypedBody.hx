@@ -6,11 +6,8 @@ import haxe.macro.TypeTools;
 #end
 
 /**
-	A macro that reads the typed body of `Context.typeExpr`. Upstream gives the typed expression,
-	so `describe` prints `typed body`. hxhx gives the type with a placeholder body
-	(`TIdent("<hxhx:typed-expr-body-unsupported>")`), so the program prints that marker, and the
-	compile counts each placeholder (`macro_typed_expr_body_placeholder`). `store` calls
-	`storeTypedExpr`, which hxhx answers as unsupported and counts (`macro_context_unsupported`).
+	A macro that reads the typed body of `Context.typeExpr` and calls `Context.storeTypedExpr`.
+	Both upstream Haxe 4.3.7 and hxhx return real typed expressions and support `storeTypedExpr`.
 **/
 class TypedBody {
 	public static macro function describe(e:Expr):Expr {

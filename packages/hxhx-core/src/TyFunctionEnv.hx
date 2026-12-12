@@ -459,22 +459,24 @@ class TyFunctionEnv {
 		Create the lexical replay used to build immutable typed nodes.
 
 		Parameters begin visible; ordinary locals become visible only when their
-		source declaration is encountered during the second traversal.
+		source declaration is encountered during the second traversal. Pass
+		`semanticTypes = true` when building macro-visible `Context.typeExpr` trees so
+		unconstrained monomorphs stay `Unknown` instead of erasing to backend `Dynamic`.
 	**/
-	public function createBodyReplay():TyFunctionEnv {
-		final backendInference = inference.isSealed() ? inference.forBackendReplay() : inference;
-		function backendSymbol(symbol:TySymbol):TySymbol {
-			final type = inference.isSealed() ? backendInference.localType(symbol) : symbol.getType();
+	public function createBodyReplay(semanticTypes:Bool = false):TyFunctionEnv {
+		final replayInference = if (!inference.isSealed()) inference else semanticTypes ? inference.forSemanticReplay() : inference.forBackendReplay();
+		function replaySymbol(symbol:TySymbol):TySymbol {
+			final type = inference.isSealed() ? replayInference.localType(symbol) : symbol.getType();
 			final copied = new TySymbol(symbol.getName(), type, symbol.getIdentity(), symbol.getKind());
 			final staticsOwner = symbol.getStaticsOwner();
 			if (staticsOwner != null)
 				copied.markStaticsOwner(staticsOwner);
 			return copied;
 		}
-		final replayParams = [for (parameter in params) backendSymbol(parameter)];
-		final replayLocals = [for (local in locals) backendSymbol(local)];
-		return new TyFunctionEnv(name, replayParams, replayLocals, getBackendReturnType(), returnExprType, ownerIdentity, [[]], true, 0, staticContext,
-			controlScope == null ? null : controlScope.createReplay(), backendInference, typeParameters,
+		final replayParams = [for (parameter in params) replaySymbol(parameter)];
+		final replayLocals = [for (local in locals) replaySymbol(local)];
+		return new TyFunctionEnv(name, replayParams, replayLocals, semanticTypes ? returnType : getBackendReturnType(), returnExprType, ownerIdentity, [[]],
+			true, 0, staticContext, controlScope == null ? null : controlScope.createReplay(), replayInference, typeParameters,
 			settledOpenFunctionReturn).withEnclosingSymbolsFrom(this);
 	}
 
@@ -503,6 +505,47 @@ class TyFunctionEnv {
 	**/
 	public function copyForInference():TyFunctionEnv
 		return copyWithInference(inference.fork());
+
+	/**
+		Derive an isolated speculative environment for standalone expression typing and
+		`TypedBodyBuilder` replay (for example `Context.typeExpr` inside a call-site prefix scope).
+
+		Every currently visible enclosing symbol, parameter, and prefix local is cloned into
+		`enclosingSymbols` in outer-to-inner order so lexical shadowing and `this`/type-parameter
+		visibility match the call site, while `locals`, `controlScope`, and `TyFunctionInference`
+		start empty so `assertReplayComplete()` checks only the standalone expression itself.
+	**/
+	public function copyForStandaloneReplay(expression:HxExpr):TyFunctionEnv {
+		final copies = new StringMap<TySymbol>();
+		function copySymbol(symbol:TySymbol):TySymbol {
+			final key = symbol.getIdentity().getCanonicalKey();
+			final existing = copies.get(key);
+			if (existing != null)
+				return existing;
+			final symbolType = inference != null ? inference.localType(symbol) : symbol.getType();
+			final copied = new TySymbol(symbol.getName(), symbolType, symbol.getIdentity(), symbol.getKind());
+			final staticsOwner = symbol.getStaticsOwner();
+			if (staticsOwner != null)
+				copied.markStaticsOwner(staticsOwner);
+			copies.set(key, copied);
+			return copied;
+		}
+		final standalone = new TyFunctionEnv(name, [], [], returnType, returnExprType, ownerIdentity, [[]], false, 0, staticContext,
+			new TyControlScope(ownerIdentity, TypedBodyFingerprint.forExpression(expression), Initializer), new TyFunctionInference(ownerIdentity),
+			typeParameters, settledOpenFunctionReturn);
+		standalone.untypedContext = untypedContext;
+		standalone.speculative = true;
+		standalone.protocolSource = protocolSource;
+		standalone.retainedBody = retainedBody;
+		for (symbol in enclosingSymbols)
+			standalone.enclosingSymbols.push(copySymbol(symbol));
+		for (parameter in params)
+			standalone.enclosingSymbols.push(copySymbol(parameter));
+		for (scope in scopes)
+			for (symbol in scope)
+				standalone.enclosingSymbols.push(copySymbol(symbol));
+		return standalone;
+	}
 
 	/**
 		Select indexed helpers over operands already traversed in this environment.

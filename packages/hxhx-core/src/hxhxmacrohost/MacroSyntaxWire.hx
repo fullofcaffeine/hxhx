@@ -476,7 +476,7 @@ class MacroSyntaxWireWriter {
 		}
 	}
 
-	function binop(value:Binop):Void {
+	public function binop(value:Binop):Void {
 		switch value {
 			case OpAssignOp(inner):
 				tag("OpAssignOp");
@@ -532,7 +532,7 @@ class MacroSyntaxWireWriter {
 		}
 	}
 
-	function unop(value:Unop):Void {
+	public function unop(value:Unop):Void {
 		switch value {
 			case OpIncrement:
 				tag("OpIncrement");
@@ -665,7 +665,7 @@ class MacroSyntaxWireWriter {
 		optionalComplexType(value.defaultType);
 	}
 
-	function metadataEntry(value:MetadataEntry):Void {
+	public function metadataEntry(value:MetadataEntry):Void {
 		string(value.name);
 		optionalExprs(value.params);
 		position(value.pos);
@@ -1288,7 +1288,7 @@ class MacroSyntaxWireReader {
 		};
 	}
 
-	function binop():Binop {
+	public function binop():Binop {
 		final name = string();
 		return switch name {
 			case "OpAssignOp": OpAssignOp(binop());
@@ -1320,7 +1320,7 @@ class MacroSyntaxWireReader {
 		};
 	}
 
-	function unop():Unop {
+	public function unop():Unop {
 		final name = string();
 		return switch name {
 			case "OpIncrement": OpIncrement;
@@ -1470,7 +1470,7 @@ class MacroSyntaxWireReader {
 		return out;
 	}
 
-	function metadataEntry():MetadataEntry {
+	public function metadataEntry():MetadataEntry {
 		final name = string();
 		final params = optionalExprs();
 		final pos = position();
