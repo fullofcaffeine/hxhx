@@ -60,6 +60,8 @@ class TyperIndex {
 	final fieldInitializerTypes = new TyFieldInitializerTypes();
 	final parameterBounds = new StringMap<Array<TyType>>();
 	final typeUsing = new StringMap<TyTypeUsing>();
+	final instanceMacroNames = new StringMap<Bool>();
+	var resolveMacroSeen = false;
 
 	/** Bounds belong to exact declared binders and cannot be changed through a caller's returned array. */
 	public function getParameterBounds(parameter:TyTypeParameterId):Array<TyType> {
@@ -369,6 +371,48 @@ class TyperIndex {
 		return false;
 	}
 
+	/** O(1) check whether any registered or published type declares a non-static `macro` method named `name`. */
+	public function hasInstanceMacroNamed(name:String):Bool
+		return name != null && instanceMacroNames.exists(name);
+
+	/** O(1) check whether any registered or published abstract declares a `@:resolve` or `@:op(a.b)` `macro` method. */
+	public function hasResolveMacro():Bool
+		return resolveMacroSeen;
+
+	function noteClassMacroFlags(classDeclaration:HxClassDecl):Void {
+		if (classDeclaration == null)
+			return;
+		final isAbstract = HxClassDecl.getMetadata(classDeclaration).indexOf("__hxhx_abstract") >= 0;
+		for (fn in HxClassDecl.getFunctions(classDeclaration)) {
+			final metadata = HxFunctionDecl.getMetadata(fn);
+			if (metadata.indexOf("macro") < 0)
+				continue;
+			if (!HxFunctionDecl.getIsStatic(fn)) {
+				instanceMacroNames.set(HxFunctionDecl.getName(fn), true);
+				if (isAbstract && hasResolveOrFieldAccessMetadata(metadata))
+					resolveMacroSeen = true;
+			}
+		}
+	}
+
+	static function hasResolveOrFieldAccessMetadata(metadata:Array<String>):Bool {
+		if (metadata == null)
+			return false;
+		for (entry in metadata) {
+			var clean = entry == null ? "" : StringTools.trim(entry);
+			while (StringTools.startsWith(clean, "@") || StringTools.startsWith(clean, ":"))
+				clean = clean.substr(1);
+			if (clean == "resolve")
+				return true;
+			if (StringTools.startsWith(clean, "op(") && StringTools.endsWith(clean, ")")) {
+				final payload = StringTools.trim(clean.substring(3, clean.length - 1));
+				if (payload.indexOf(".") > 0 && payload.indexOf("=") < 0 && payload.indexOf("(") < 0 && payload.indexOf("[") < 0)
+					return true;
+			}
+		}
+		return false;
+	}
+
 	public function addNominal(info:TyNominalInfo):Void {
 		if (info == null)
 			return;
@@ -632,6 +676,7 @@ class TyperIndex {
 			if (!alreadyRegistered)
 				moduleIdentities.push(identity);
 			identitiesByModulePath.set(modulePath, moduleIdentities);
+			noteClassMacroFlags(classDeclaration);
 		}
 		for (alias in HxModuleDecl.getTypedefs(declaration)) {
 			final aliasPos = alias.getPos();
@@ -902,6 +947,13 @@ class TyperIndex {
 		for (declaration in info.getDeclarations()) {
 			final seenUnary = new StringMap<Bool>();
 			final seenBinary = new StringMap<Bool>();
+			if (hasMetadata(declaration.getMetadata(), "resolve")
+				&& !declaration.getSignature().getIsStatic()
+				&& declaration.getSignature().getArgs().length == 1) {
+				info.setFieldReader(declaration);
+				if (declaration.getMetadata().indexOf("macro") >= 0)
+					resolveMacroSeen = true;
+			}
 			for (metadata in declaration.getMetadata()) {
 				final parsed = parseOperatorMetadata(metadata, filePath, declaration.getPosition());
 				if (parsed == null)
@@ -912,8 +964,11 @@ class TyperIndex {
 				// The two-argument form writes one and is not used for reads.
 				if (parsed.fieldAccess == true
 					&& !declaration.getSignature().getIsStatic()
-					&& declaration.getSignature().getArgs().length == 1)
+					&& declaration.getSignature().getArgs().length == 1) {
 					info.setFieldReader(declaration);
+					if (declaration.getMetadata().indexOf("macro") >= 0)
+						resolveMacroSeen = true;
+				}
 				if (parsed.unaryOperator != null && parsed.unaryFixity != null) {
 					final key = HxUnaryOperatorTools.sourceToken(parsed.unaryOperator)
 						+ "|"
@@ -1170,7 +1225,10 @@ class TyperIndex {
 			final targetView = macroContext != null
 				&& !typesMacroBody
 				&& TyMacroTargetView.applies(functionDeclaration, shortName, ResolvedModule.getFilePath(module));
-			function signatureOf(fn:HxFunctionDecl, rejectsPosInfos:Bool, defaultOmittedToExpr:Bool):TyFunSig {
+			final effectiveStatic = isStatic || (isMacroMethod && typesMacroBody);
+			if (isMacroMethod && !isStatic)
+				instanceMacroNames.set(functionName, true);
+			function signatureOf(fn:HxFunctionDecl, rejectsPosInfos:Bool, rewriteMacroContextHints:Bool, signatureIsStatic:Bool):TyFunSig {
 				final args = new Array<TyType>();
 				final argNames = new Array<String>();
 				final argOptional = new Array<Bool>();
@@ -1187,34 +1245,45 @@ class TyperIndex {
 					if (rejectsPosInfos && (isStatic || argumentIndex > 0) && TyMacroTargetView.rejectsTypeHint(hint))
 						throw new TyperError(signatureFilePath, position, TyMacroTargetView.POS_INFOS_ERROR);
 					// Omission is allowed by a default as well as by ?. The declared value type stays unchanged.
-					final hasDefault = switch (HxFunctionArg.getDefaultValue(argument)) {
+					final defaultValue = HxFunctionArg.getDefaultValue(argument);
+					final hasDefault = switch (defaultValue) {
 						case Default(_): true;
 						case NoDefault: false;
 					};
 					final isOptional = HxFunctionArg.getIsOptional(argument) || hasDefault;
 					final isRest = HxFunctionArg.getIsRest(argument);
 					final trimmedHint = hint == null ? "" : StringTools.trim(hint);
-					// Upstream Haxe 4.3.7 types an omitted required macro parameter annotation as
-					// `haxe.macro.Expr` in macro context (`typeloadFields.ml`, lines 1319-1320;
-					// haxe_ocaml-v9f07).
-					final effectiveHint = defaultOmittedToExpr && trimmedHint.length == 0 && !isOptional && !isRest ? "haxe.macro.Expr" : hint;
+					// Upstream Haxe 4.3.7 types omitted macro parameter annotations (except those with
+					// non-Expr constant defaults such as `label = "hi"`) and `ExprOf<T>` hints as
+					// `haxe.macro.Expr` in macro context (`typeloadFields.ml`, lines 1319-1320).
+					final effectiveHint = if (!rewriteMacroContextHints) {
+						hint;
+					} else if (trimmedHint.length == 0) {
+						!isRest
+						&& macroOmittedHintDefaultsToExpr(defaultValue) ? "haxe.macro.Expr" : hint;
+					} else {
+						rewriteMacroContextExprOfHint(trimmedHint);
+					};
 					args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
 					if (position.getIndex() >= 0)
 						argumentAnchor = new HxPos(position.getIndex() + 1, position.getLine(), position.getColumn() + 1);
 					argOptional.push(isOptional);
 					argRest.push(isRest);
 				}
-				final returnHint = HxFunctionDecl.getReturnTypeHint(fn);
-				if (rejectsPosInfos && TyMacroTargetView.rejectsTypeHint(returnHint))
-					throw new TyperError(signatureFilePath, hintPosition(returnHint, returnHintAnchor(fn)), TyMacroTargetView.POS_INFOS_ERROR);
+				final rawReturnHint = HxFunctionDecl.getReturnTypeHint(fn);
+				if (rejectsPosInfos && TyMacroTargetView.rejectsTypeHint(rawReturnHint))
+					throw new TyperError(signatureFilePath, hintPosition(rawReturnHint, returnHintAnchor(fn)), TyMacroTargetView.POS_INFOS_ERROR);
+				final effectiveReturnHint = rewriteMacroContextHints
+					&& rawReturnHint != null
+					&& StringTools.trim(rawReturnHint).length > 0 ? rewriteMacroContextExprOfHint(StringTools.trim(rawReturnHint)) : rawReturnHint;
 				final returnType = functionName == "new" ? TyType.nominal(identity,
-					[for (parameter in parameterIds) TyType.typeParameter(parameter)]) : semanticType(returnHint, packagePath, moduleName, directives,
-						functionParams, returnHintAnchor(fn));
-				return new TyFunSig(functionName, isStatic, argNames, args, argOptional, argRest, returnType, HxFunctionDecl.getPos(fn));
+					[for (parameter in parameterIds) TyType.typeParameter(parameter)]) : semanticType(effectiveReturnHint, packagePath, moduleName,
+						directives, functionParams, returnHintAnchor(fn));
+				return new TyFunSig(functionName, signatureIsStatic, argNames, args, argOptional, argRest, returnType, HxFunctionDecl.getPos(fn));
 			}
-			final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && typesMacroBody);
-			final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false, false) : writtenSignature;
-			if (isStatic)
+			final writtenSignature = signatureOf(functionDeclaration, targetView, isMacroMethod && typesMacroBody, effectiveStatic);
+			final signature = targetView ? signatureOf(TyMacroTargetView.declaration(functionDeclaration), false, false, isStatic) : writtenSignature;
+			if (effectiveStatic)
 				addMethod(statics, staticLists, signature)
 			else
 				addMethod(instances, instanceLists, signature);
@@ -1544,8 +1613,71 @@ class TyperIndex {
 					usesBuildMacro: usesBuildMacro(HxClassDecl.getMetadata(classDeclaration))
 				}));
 			}
+			noteClassMacroFlags(classDeclaration);
 		}
 		identitiesByModulePath.set(modulePath, moduleIdentities);
+	}
+
+	/**
+		Whether an unannotated macro parameter in macro context defaults to `haxe.macro.Expr`:
+		true for required (`e`), optional (`?e`), `null`-defaulted (`e = null`), and macro-defaulted
+		(`e = macro ...`) parameters; false for literal constant defaults (`label = "hi"`), which
+		infer their constant type from the default expression.
+	**/
+	static function macroOmittedHintDefaultsToExpr(defaultValue:HxDefaultValue):Bool {
+		return switch defaultValue {
+			case NoDefault: true;
+			case Default(expr):
+				switch unwrapParensExpr(expr) {
+					case ENull | EMacroExpr(_, _): true;
+					case _: false;
+				};
+		};
+	}
+
+	static function unwrapParensExpr(expr:HxExpr):HxExpr {
+		var current = expr;
+		while (current != null) {
+			switch current {
+				case EParenthesized(inner, _):
+					current = inner;
+				case _:
+					break;
+			}
+		}
+		return current;
+	}
+
+	/**
+		In macro context, `ExprOf<T>` is transparent to `haxe.macro.Expr`. Rewriting `ExprOf<...>`
+		(including inside `Null<...>`, `Array<...>`, and `haxe.Rest<...>`) avoids pulling target-only
+		`T` types into the macro compilation graph while preserving exact `haxe.macro.Expr` typing.
+	**/
+	static function rewriteMacroContextExprOfHint(hint:String):String {
+		final compact = StringTools.replace(StringTools.replace(StringTools.replace(StringTools.replace(hint, " ", ""), "\t", ""), "\r", ""), "\n", "");
+		if (isMacroExprOfCompact(compact))
+			return "haxe.macro.Expr";
+		for (wrapper in ["Null<", "StdTypes.Null<", "Array<", "Rest<", "haxe.Rest<", "haxe.extern.Rest<"]) {
+			if (StringTools.startsWith(compact, wrapper) && StringTools.endsWith(compact, ">")) {
+				final inner = compact.substr(wrapper.length, compact.length - wrapper.length - 1);
+				final rewrittenInner = rewriteMacroContextExprOfHint(inner);
+				if (rewrittenInner != inner) {
+					final canonicalWrapper = wrapper == "Rest<" || wrapper == "haxe.extern.Rest<" ? "haxe.Rest<" : wrapper;
+					return canonicalWrapper + rewrittenInner + ">";
+				}
+			}
+		}
+		return hint;
+	}
+
+	static function isMacroExprOfCompact(compact:String):Bool {
+		if (!StringTools.endsWith(compact, ">"))
+			return false;
+		final open = compact.indexOf("<");
+		if (open <= 0)
+			return false;
+		final head = compact.substr(0, open);
+		return head == "ExprOf" || head == "Expr.ExprOf" || head == "haxe.macro.ExprOf" || head == "haxe.macro.Expr.ExprOf";
 	}
 
 	/**

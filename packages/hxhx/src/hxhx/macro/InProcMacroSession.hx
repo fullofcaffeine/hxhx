@@ -258,11 +258,18 @@ class InProcMacroSession {
 			final bound = ProjectMacroArguments.bind(key, source, request.getArguments(), request.getFilePath());
 			// The macro receives a constant's value, never its syntax, so the position is only a valid placeholder.
 			final constantPosition:haxe.macro.Expr.Position = {file: request.getFilePath(), min: 0, max: 0};
+			final callRange = request.getCallRange();
 			final arguments:Array<haxe.macro.Expr> = [
 				for (index in 0...bound.length)
 					switch bound[index] {
 						case Syntax(expression):
-							exporter.argument(expression, index);
+							exporter.argument(expression, index, callRange);
+						case SyntaxArray(expressions):
+							final packed:Array<haxe.macro.Expr> = [
+								for (offset in 0...expressions.length)
+									exporter.argument(expressions[offset], index + offset, callRange)
+							];
+							{expr: EArrayDecl(packed), pos: constantPosition};
 						case Constant(value):
 							{expr: value, pos: constantPosition};
 					}
@@ -273,8 +280,13 @@ class InProcMacroSession {
 			final onHookRegistered:(String, Int) -> Void = function(kind:String, id:Int):Void {
 				hookWorkers.set(kind + ":" + id, activeClient);
 			};
-			final services = MacroContextHostServices.forCall(request.getFilePath(), positions.getAnchor(), request.getTyper(), baseClassPaths,
-				onHookRegistered, request.getArguments());
+			var anchor = positions.getAnchor();
+			if (anchor == null && callRange != null && !callRange.isUnknown()) {
+				positions.exportRange(callRange);
+				anchor = positions.getAnchor();
+			}
+			final services = MacroContextHostServices.forCall(request.getFilePath(), anchor, request.getTyper(), baseClassPaths, onHookRegistered,
+				request.getArguments());
 			final response = activeClient.runDeclaration(key, payload, contextRequest -> MacroContextHostServices.handle(services, contextRequest));
 			if (MacroSyntaxWire.isFailure(response)) {
 				final failure = MacroSyntaxWire.decodeFailureDetails(response);
@@ -422,6 +434,12 @@ class InProcMacroSession {
 						switch entry {
 							case Syntax(expression):
 								exporter.quotation(expression, fallbackPos);
+							case SyntaxArray(expressions):
+								final packed:Array<haxe.macro.Expr> = [
+									for (expression in expressions)
+										exporter.quotation(expression, fallbackPos)
+								];
+								{expr: EArrayDecl(packed), pos: fallbackPos};
 							case Constant(value):
 								{expr: value, pos: fallbackPos};
 						}

@@ -685,7 +685,8 @@ class EmitterStage {
 	static function callSigFromFunction(fn:HxFunctionDecl):EmitterCallSig {
 		final fnArgs = HxFunctionDecl.getArgs(fn);
 		final argCount = fnArgs == null ? 0 : fnArgs.length;
-		final needsReceiver = !HxFunctionDecl.getIsStatic(fn);
+		final isCompiledMacro = HxFunctionDecl.getMetadata(fn).indexOf("macro") >= 0 && HxFunctionDecl.getHasBody(fn);
+		final needsReceiver = !HxFunctionDecl.getIsStatic(fn) && !isCompiledMacro;
 		var hasRest = false;
 		var fixedCount = argCount;
 		if (argCount > 0 && isRestLikeArg(fnArgs[argCount - 1])) {
@@ -9475,7 +9476,8 @@ class EmitterStage {
 					for (tf in typedFns) {
 						final parsedFn = tf.getDeclaration();
 						final name = HxFunctionDecl.getName(parsedFn);
-						final isStaticFn = HxFunctionDecl.getIsStatic(parsedFn);
+						final isStaticFn = HxFunctionDecl.getIsStatic(parsedFn)
+							|| HxFunctionDecl.getMetadata(parsedFn).indexOf("macro") >= 0;
 						final extraThis = isStaticFn ? 0 : 1;
 						arityByName.set(name, tf.getParameters().length + extraThis);
 					}
@@ -9880,7 +9882,8 @@ class EmitterStage {
 								sawMain = true;
 
 							final args = tf.getParameters();
-							final isStaticFn = HxFunctionDecl.getIsStatic(parsedFn);
+							final isStaticFn = HxFunctionDecl.getIsStatic(parsedFn)
+								|| HxFunctionDecl.getMetadata(parsedFn).indexOf("macro") >= 0;
 							currentFunctionLocalOcamlNames = new backend.ocaml.Stage3OcamlLocalNames(tf.getLocalCatalog(), !isStaticFn, ocamlValueIdent);
 							final previousTypedFunction = currentTypedFunction;
 							currentTypedFunction = tf;

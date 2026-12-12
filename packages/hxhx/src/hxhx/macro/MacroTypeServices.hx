@@ -66,9 +66,12 @@ class MacroTypeServices {
 	final explicitLocalType:Null<TyType>;
 	final explicitExpectedType:Null<TyType>;
 	final metadataOverlay:MacroTypeMetadataOverlay;
+	final callSite:Null<TyMacroCallSiteScope>;
+	var cachedCallSiteScope:Null<TyFunctionEnv> = null;
+	var callSiteScopeBuilt:Bool = false;
 
 	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
-			?metadataOverlay:MacroTypeMetadataOverlay) {
+			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope) {
 		this.context = context;
 		this.loader = loader;
 		this.index = context.getIndex();
@@ -76,6 +79,18 @@ class MacroTypeServices {
 		this.explicitLocalType = localType;
 		this.explicitExpectedType = expectedType;
 		this.metadataOverlay = metadataOverlay == null ? new MacroTypeMetadataOverlay() : metadataOverlay;
+		this.callSite = callSite;
+	}
+
+	/** Lazily build and cache the speculative call-site `TyFunctionEnv` once per macro call. */
+	function resolveCallSiteScope():Null<TyFunctionEnv> {
+		if (callSite == null)
+			return null;
+		if (!callSiteScopeBuilt) {
+			callSiteScopeBuilt = true;
+			cachedCallSiteScope = TyMacroCallSiteBuilder.buildCallSiteScope(callSite, context, loader);
+		}
+		return cachedCallSiteScope;
 	}
 
 	/** Return the request-local metadata overlay owned or shared by this service instance. */
@@ -217,9 +232,14 @@ class MacroTypeServices {
 		final positions = new MacroSyntaxPositions(callFile);
 		final syntax = new MacroSyntaxImport(positions).result(expression);
 		final anchor = positions.resolve(expression.pos);
+		final resolvedAnchor = anchor == null ? HxPos.unknown() : anchor;
 		final type = try {
 			syncPendingDefinedModules();
-			TyperStage.typeStandaloneExpression(syntax, context, loader, anchor == null ? HxPos.unknown() : anchor);
+			final baseScope = resolveCallSiteScope();
+			if (baseScope != null)
+				TyMacroCallSiteBuilder.typeExpressionInScope(syntax, baseScope, context, loader, resolvedAnchor);
+			else
+				TyperStage.typeStandaloneExpression(syntax, context, loader, resolvedAnchor);
 		} catch (error:TyperError) {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, expression.pos);
@@ -411,6 +431,10 @@ class MacroTypeServices {
 	}
 
 	function currentClassTypeParameters():Array<TyTypeParameterId> {
+		if (cachedCallSiteScope != null)
+			return cachedCallSiteScope.getTypeParameters();
+		if (callSite != null)
+			return TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, context);
 		final owner = context.currentClass();
 		return owner == null ? [] : TyNominalApplication.parameterIds(owner);
 	}

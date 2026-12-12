@@ -31,6 +31,13 @@ class MacroDeclarationPlugin {
 	/** Reserved declaration key registered by `-D ocaml_plugin_hook_runner=1` to run registered compiler hooks. */
 	public static inline final HOOK_DISPATCH_KEY:String = "hxhxmacrohost.MacroDeclarationPlugin.dispatchHook";
 
+	/**
+		Wire sentinel sent for an omitted optional syntax parameter with a non-null default
+		(`e:Expr = macro 42`). Decoded to `null` by `optionalSyntaxDefaultArgument` so Stage3's
+		default-parameter entry evaluates the macro's authored default expression.
+	**/
+	public static inline final OMITTED_DEFAULT_SENTINEL:String = "__hxhx_macro_omitted_default";
+
 	/** The plugin's load-time entry; registration happens in the generated entry module. */
 	public static function main():Void {}
 
@@ -251,6 +258,213 @@ class MacroDeclarationPlugin {
 				throw unexpectedConstant("Null<Bool>");
 			case _:
 				throw unexpectedConstant("Null<Bool>");
+		}
+	}
+
+	/**
+		Decode an optional syntax parameter whose declaration has a non-null default expression.
+		Returns `null` when the wire carried `OMITTED_DEFAULT_SENTINEL` so Stage3's default-entry
+		prelude evaluates the macro's default; otherwise preserves the passed expression verbatim.
+	**/
+	public static function optionalSyntaxDefaultArgument(argument:Expr):Null<Expr> {
+		if (argument == null)
+			return null;
+		switch argument.expr {
+			case EConst(constant):
+				switch constant {
+					case CIdent(name):
+						if (name == OMITTED_DEFAULT_SENTINEL) return null;
+					case _:
+				}
+			case _:
+		}
+		return argument;
+	}
+
+	/** Unpack a trailing `Array<Expr>` syntax argument packed into one wire `EArrayDecl`. */
+	public static function exprArrayArgument(argument:Expr):Array<Expr> {
+		if (argument == null)
+			throw unexpectedConstant("Array<Expr>");
+		switch argument.expr {
+			case EArrayDecl(values):
+				return values == null ? [] : values.copy();
+			case _:
+				throw unexpectedConstant("Array<Expr>");
+		}
+	}
+
+	/** Unpack a trailing `haxe.Rest<Expr>` syntax argument packed into one wire `EArrayDecl`. */
+	public static function exprRestArgument(argument:Expr):haxe.Rest<Expr>
+		return haxe.Rest.of(exprArrayArgument(argument));
+
+	/** Decode a checked `Array<String>` constant argument. */
+	public static function stringArrayArgument(argument:Expr):Array<String> {
+		final values = arrayElements(argument, "Array<String>");
+		final out = new Array<String>();
+		for (entry in values)
+			out.push(stringArgument(entry));
+		return out;
+	}
+
+	/** Decode a checked `Null<Array<String>>` constant argument. */
+	public static function nullableStringArrayArgument(argument:Expr):Null<Array<String>> {
+		if (isNullLiteralExpr(argument))
+			return null;
+		return stringArrayArgument(argument);
+	}
+
+	/** Decode a checked `Array<Int>` constant argument. */
+	public static function intArrayArgument(argument:Expr):Array<Int> {
+		final values = arrayElements(argument, "Array<Int>");
+		final out = new Array<Int>();
+		for (entry in values)
+			out.push(intArgument(entry));
+		return out;
+	}
+
+	/** Decode a checked `Null<Array<Int>>` constant argument. */
+	public static function nullableIntArrayArgument(argument:Expr):Null<Array<Int>> {
+		if (isNullLiteralExpr(argument))
+			return null;
+		return intArrayArgument(argument);
+	}
+
+	/** Decode a checked `Array<Float>` constant argument (accepting `Int` elements). */
+	public static function floatArrayArgument(argument:Expr):Array<Float> {
+		final values = arrayElements(argument, "Array<Float>");
+		final out = new Array<Float>();
+		for (entry in values)
+			out.push(floatArgument(entry));
+		return out;
+	}
+
+	/** Decode a checked `Null<Array<Float>>` constant argument. */
+	public static function nullableFloatArrayArgument(argument:Expr):Null<Array<Float>> {
+		if (isNullLiteralExpr(argument))
+			return null;
+		return floatArrayArgument(argument);
+	}
+
+	/** Decode a checked `Array<Bool>` constant argument. */
+	public static function boolArrayArgument(argument:Expr):Array<Bool> {
+		final values = arrayElements(argument, "Array<Bool>");
+		final out = new Array<Bool>();
+		for (entry in values)
+			out.push(boolArgument(entry));
+		return out;
+	}
+
+	/** Decode a checked `Null<Array<Bool>>` constant argument. */
+	public static function nullableBoolArrayArgument(argument:Expr):Null<Array<Bool>> {
+		if (isNullLiteralExpr(argument))
+			return null;
+		return boolArrayArgument(argument);
+	}
+
+	/** Decode a checked `{}` anonymous-object constant argument. */
+	public static function objectArgument(argument:Expr):{} {
+		if (argument == null)
+			throw unexpectedConstant("{}");
+		switch argument.expr {
+			case EObjectDecl(fields):
+				final out:{} = {};
+				if (fields != null) {
+					for (entry in fields)
+						Reflect.setField(out, entry.field, dynamicArgument(entry.expr));
+				}
+				return out;
+			case _:
+				throw unexpectedConstant("{}");
+		}
+	}
+
+	/** Decode a checked `Null<{}>` anonymous-object constant argument. */
+	public static function nullableObjectArgument(argument:Expr):Null<{}> {
+		if (isNullLiteralExpr(argument))
+			return null;
+		return objectArgument(argument);
+	}
+
+	/**
+		Decode a checked `Dynamic` constant argument recursively across `null`, scalars, arrays,
+		and anonymous object literals.
+	**/
+	public static function dynamicArgument(argument:Expr):Dynamic {
+		if (argument == null)
+			throw unexpectedConstant("Dynamic");
+		switch argument.expr {
+			case EConst(constant):
+				return decodeDynamicConstant(constant);
+			case EUnop(op, postFix, inner):
+				if (postFix || op != OpNeg || inner == null)
+					throw unexpectedConstant("Dynamic");
+				return decodeDynamicConstant(constantOf(argument, "Dynamic"));
+			case EArrayDecl(values):
+				final out:Array<Dynamic> = [];
+				if (values != null) {
+					for (entry in values)
+						out.push(dynamicArgument(entry));
+				}
+				return out;
+			case EObjectDecl(_):
+				return objectArgument(argument);
+			case _:
+				throw unexpectedConstant("Dynamic");
+		}
+	}
+
+	/** Decode a checked `Any` constant argument. */
+	public static function anyArgument(argument:Expr):Any
+		return dynamicArgument(argument);
+
+	static function decodeDynamicConstant(constant:Constant):Dynamic {
+		switch constant {
+			case CString(value, _):
+				return value;
+			case CInt(value, _):
+				final parsed = Std.parseInt(value);
+				if (parsed == null)
+					throw unexpectedConstant("Dynamic");
+				return parsed;
+			case CFloat(value, _):
+				return Std.parseFloat(value);
+			case CIdent(value):
+				if (value == "null")
+					return null;
+				if (value == "true")
+					return true;
+				if (value == "false")
+					return false;
+				throw unexpectedConstant("Dynamic");
+			case _:
+				throw unexpectedConstant("Dynamic");
+		}
+	}
+
+	static function isNullLiteralExpr(argument:Expr):Bool {
+		if (argument == null)
+			return false;
+		switch argument.expr {
+			case EConst(constant):
+				switch constant {
+					case CIdent(value):
+						return value == "null";
+					case _:
+						return false;
+				}
+			case _:
+				return false;
+		}
+	}
+
+	static function arrayElements(argument:Expr, type:String):Array<Expr> {
+		if (argument == null)
+			throw unexpectedConstant(type);
+		switch argument.expr {
+			case EArrayDecl(values):
+				return values == null ? [] : values;
+			case _:
+				throw unexpectedConstant(type);
 		}
 	}
 

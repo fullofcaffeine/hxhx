@@ -32,9 +32,11 @@ class ExprMacroDispatchRequest {
 	final filePath:String;
 	final modulePath:String;
 	final typer:Null<MacroCallTyper>;
+	final callRange:Null<HxSourceRange>;
 
 	/** `typer` types code at the call site's module and class (`Context.typeof`); null when the pass has none. */
-	public function new(declaration:TyDeclarationInfo, arguments:Array<HxExpr>, filePath:String, modulePath:String, ?typer:MacroCallTyper) {
+	public function new(declaration:TyDeclarationInfo, arguments:Array<HxExpr>, filePath:String, modulePath:String, ?typer:MacroCallTyper,
+			?callRange:HxSourceRange) {
 		if (declaration == null)
 			throw "macro dispatch request requires a selected declaration";
 		this.declaration = declaration;
@@ -42,10 +44,15 @@ class ExprMacroDispatchRequest {
 		this.filePath = filePath == null ? "<unknown>" : filePath;
 		this.modulePath = modulePath == null ? "" : modulePath;
 		this.typer = typer;
+		this.callRange = callRange;
 	}
 
 	public function getTyper():Null<MacroCallTyper>
 		return typer;
+
+	/** Exact source range of the call or `@:resolve` field expression, when recorded by the parser. */
+	public function getCallRange():Null<HxSourceRange>
+		return callRange;
 
 	public function getDeclaration():TyDeclarationInfo
 		return declaration;

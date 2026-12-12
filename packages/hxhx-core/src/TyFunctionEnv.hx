@@ -61,6 +61,14 @@ class TyFunctionEnv {
 	public function isSpeculative():Bool
 		return speculative;
 
+	/**
+		Mark this environment speculative so prefix replay for macro `Context.typeof` or receiver
+		selection never publishes partial method-input or field-initializer refinements into the
+		request index before ordinary module typing runs.
+	**/
+	public function markSpeculative():Void
+		speculative = true;
+
 	var protocolSource:Null<{
 		final source:HxExpr;
 		final fingerprint:String;

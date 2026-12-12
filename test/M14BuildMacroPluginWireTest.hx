@@ -257,8 +257,11 @@ class M14BuildMacroPluginWireTest {
 			"rejects String return type on build macro");
 		require(Stage3OcamlMacroPluginEntry.unsupportedBuildDeclarationShape("pkg.BuildM.wrongParam", fnByName("wrongParam")) != null,
 			"rejects unsupported Map parameter on build macro");
-		require(Stage3OcamlMacroPluginEntry.unsupportedBuildDeclarationShape("pkg.BuildM.optionalParam", fnByName("optionalParam")) != null,
-			"rejects optional parameter on build macro");
+		require(Stage3OcamlMacroPluginEntry.unsupportedBuildDeclarationShape("pkg.BuildM.optionalParam", fnByName("optionalParam")) == null,
+			"accepts optional parameter on build macro");
+		final optBuildParams = Stage3OcamlMacroPluginEntry.buildParameters("pkg.BuildM.optionalParam", fnByName("optionalParam"));
+		require(optBuildParams.length == 1 && optBuildParams[0].match(ConstantParameter("Null<Int>", true)),
+			"optional Int build parameter promotes to Null<Int> OCaml ABI carrier");
 
 		final buildTyped = new TypedModule(buildMacroParsed, new TyModuleEnv("pkg", [], new TyClassEnv("BuildM", [])));
 		final rendered = Stage3OcamlMacroPluginEntry.render("test.build.plugin", [], [buildTyped], typePath -> StringTools.replace(typePath, ".", "_"),
