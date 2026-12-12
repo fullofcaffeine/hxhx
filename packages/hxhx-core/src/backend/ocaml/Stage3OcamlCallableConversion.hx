@@ -32,7 +32,7 @@ function adaptTypes(actualType:TyType, expectedType:TyType, value:String, names:
 		return null;
 	if (actual.hasUnknownComponent()
 		|| expected.hasUnknownComponent()
-		|| TyAssignmentCompatibility.classify(expected, actual, Unchecked) != Compatible)
+		|| TyAssignmentCompatibility.classify(revealSignature(expected), revealSignature(actual), Unchecked) != Compatible)
 		throw "OCaml callable conversion requires complete compatible signatures";
 	final source = actual.getFunctionParameters();
 	final target = expected.getFunctionParameters();
@@ -52,8 +52,9 @@ function adaptTypes(actualType:TyType, expectedType:TyType, value:String, names:
 			convert(target[index].type, source[index].type, parameters[index], names)
 	];
 	final called = closure + (arguments.length == 0 ? " ()" : " " + arguments.map(argument -> "(" + argument + ")").join(" "));
-	final returned = expected.getFunctionReturn()
-		.isVoid() ? "ignore (" + called + ")" : convert(actual.getFunctionReturn(), expected.getFunctionReturn(), called, names);
+	final returned = TyAliasExpansion.reveal(expected.getFunctionReturn()).isVoid() ? "ignore ("
+		+ called
+		+ ")" : convert(actual.getFunctionReturn(), expected.getFunctionReturn(), called, names);
 	return "(let "
 		+ closure
 		+ " = ("
@@ -81,7 +82,7 @@ function lambdaResult(facts:TypedBackendLambdaOccurrence, value:String, names:St
 function returnValue(actual:TyType, expected:TyType, value:String, names:Stage3OcamlLocalNames):String {
 	if (actual.getSemanticKey() == expected.getSemanticKey() || TyAliasEquivalence.equivalentTypes(actual, expected))
 		return value;
-	if (expected.isVoid())
+	if (TyAliasExpansion.reveal(expected).isVoid())
 		return "ignore (" + value + ")";
 	validateReturn(actual, expected);
 	// Haxe widens an Int result to a declared Float result (`return 1;`).
@@ -90,26 +91,70 @@ function returnValue(actual:TyType, expected:TyType, value:String, names:Stage3O
 	return convert(actual, expected, value, names);
 }
 
-/** Reject unsupported carriers before the native statement adapter admits a function. */
+/**
+	Reject unsupported carriers before the native statement adapter admits a function.
+
+	Why
+	- A block-bodied closure or expression lambda must only emit return conversions
+	  whose runtime representation change is explicitly implemented by
+	  `Stage3OcamlValueConversion`, `Stage3OcamlNullablePrimitive`, or
+	  `Stage3OcamlNumericWidening`.
+
+	What
+	- Admits exact or alias-equivalent types, `Void`, `Int -> Float` widening,
+	  nullable `Int`/`Float` carriers, `String`/`Null<String>` (including typedef
+	  aliases and `null` literals targeting either), `Dynamic` <-> anonymous
+	  records (which share Stage3 OCaml's `Obj.t` carrier), and `Dynamic` <->
+	  `Bool`/`Int`/`String`/`Null<String>` boundaries. Rejects everything else
+	  fail-closed before OCaml emission.
+**/
 function validateReturn(actual:TyType, expected:TyType):Void {
 	if (actual.hasUnknownComponent() || expected.hasUnknownComponent())
 		throw "OCaml lambda return conversion requires complete types";
 	if (actual.getSemanticKey() == expected.getSemanticKey()
-		|| expected.isVoid()
+		|| TyAliasExpansion.reveal(expected).isVoid()
 		|| Stage3OcamlNumericWidening.needsPromotion(actual, expected)
 		|| TyAliasEquivalence.equivalentTypes(actual, expected))
 		return;
-	if (TyAssignmentCompatibility.classify(expected, actual, Unchecked) != Compatible)
+	final revealedActual = revealShallow(actual);
+	final revealedExpected = revealShallow(expected);
+	if (TyAssignmentCompatibility.classify(revealedExpected, revealedActual, Unchecked) != Compatible)
 		throw "OCaml lambda body does not satisfy its return contract";
 	// Nullable Int and Float carriers convert through Stage3OcamlNullablePrimitive,
 	// which rejects every pair it does not own.
 	if (Stage3OcamlNullablePrimitive.innerPrimitive(actual) != null || Stage3OcamlNullablePrimitive.innerPrimitive(expected) != null)
 		return;
-	final scalar = actual.isDynamic() ? expected : actual;
-	// Anonymous records share the Obj.t carrier with Dynamic in Stage3 OCaml.
-	if ((actual.isDynamic() || expected.isDynamic()) && TyAliasExpansion.revealNonNullable(scalar).isAnonymous())
+	// String, Null<String>, and null literals targeting either share OCaml's `string`
+	// carrier (with `(Obj.magic HxRuntime.hx_null : string)` for `null`).
+	if (Stage3OcamlValueConversion.isStringCarrier(revealedExpected)
+		&& (Stage3OcamlValueConversion.isStringCarrier(revealedActual) || revealedActual.isNullLiteral()))
 		return;
-	if (!(actual.isDynamic() || expected.isDynamic())
-		|| !["primitive:Bool", "primitive:Int", "primitive:String"].contains(scalar.getSemanticKey()))
+	final scalar = revealedActual.isDynamic() ? revealedExpected : revealedActual;
+	// Anonymous records share the Obj.t carrier with Dynamic in Stage3 OCaml.
+	if ((revealedActual.isDynamic() || revealedExpected.isDynamic()) && TyAliasExpansion.revealNonNullable(scalar).isAnonymous())
+		return;
+	if (!(revealedActual.isDynamic() || revealedExpected.isDynamic())
+		|| (!["primitive:Bool", "primitive:Int", "primitive:String"].contains(scalar.getSemanticKey())
+			&& !Stage3OcamlValueConversion.isNullableString(scalar)))
 		throw "unsupported OCaml block return representation conversion: " + actual.getDisplay() + " to " + expected.getDisplay();
+}
+
+/**
+	Reveal one typedef layer on a type (and inside `Null<...>` wrappers) without unfolding
+	recursive child structures, so `TyAssignmentCompatibility.classify` recognizes aliases
+	such as `typedef MaybeText = Null<String>` and `Null<Text>`.
+**/
+private function revealShallow(type:TyType):TyType {
+	final revealed = TyAliasExpansion.reveal(type);
+	if (!revealed.isNullable())
+		return revealed;
+	return TyType.nullable(TyAliasExpansion.revealNonNullable(revealed));
+}
+
+/** Apply `revealShallow` to each parameter and the return type of a function signature. */
+private function revealSignature(fn:TyType):TyType {
+	return fn.withFunctionTypes([
+		for (parameter in fn.getFunctionParameters())
+			revealShallow(parameter.type)
+	], revealShallow(fn.getFunctionReturn()));
 }
