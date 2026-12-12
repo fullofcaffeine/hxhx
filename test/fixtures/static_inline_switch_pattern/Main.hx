@@ -1,6 +1,10 @@
 import pkg.Consts;
+import pkg.Consts.FieldAllowBox;
 import pkg.Consts.IMPORTED_ONE;
 import pkg.Consts.IMPORTED_ALIAS as ALIASED_CONST;
+import pkg.Consts.PkgAllowCaller;
+import pkg.Consts.SecretBox;
+import pkg.Consts.SubConsts;
 import pkg.Consts.WildConsts.*;
 import utest.TestData.AccessoryName;
 
@@ -73,6 +77,22 @@ class Main {
 			case Consts.NULL_STR: "nullMatch";
 			case AccessoryName.SETUP_NAME: "setupMatch";
 			case _: "other";
+		};
+	}
+
+	static function classifyNullableInt(n:Null<Int>):String {
+		return switch (n) {
+			case Consts.NULL_ANY: "nullInt";
+			case Consts.FORTY_TWO: "int42";
+			case _: "other";
+		};
+	}
+
+	static function classifyAllowed(s:String):String {
+		return switch (s) {
+			case SecretBox.TOKEN: "allowClass";
+			case FieldAllowBox.FIELD_TOKEN: "allowField";
+			case _: "deny";
 		};
 	}
 
@@ -173,5 +193,15 @@ class Main {
 		final exprFloat:Float = Consts.HALF;
 		final foldedFloat:Float = Consts.FOLDED_FLOAT;
 		Sys.println((exprFloat == 1.5) + "," + (foldedFloat == 1.5));
+		// Subclass private access, `@:allow` (class, field, package), and untyped `null` constant.
+		Sys.println([
+			SubConsts.classify("bpub"),
+			SubConsts.classify("bpriv"),
+			classifyAllowed("allowClass"),
+			classifyAllowed("allowField"),
+			PkgAllowCaller.classify("allowPkg"),
+			classifyNullableInt(null),
+			classifyNullableInt(42)
+		].join(","));
 	}
 }

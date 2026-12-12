@@ -14,6 +14,7 @@ class Consts {
 	public static inline var BASE_STR = "baseStr";
 	public static inline var ALIAS_STR = BASE_STR;
 	public static inline var NULL_STR:Null<String> = null;
+	public static inline var NULL_ANY = null;
 	public static inline var IMPORTED_ONE = "imp1";
 	public static inline var IMPORTED_ALIAS = "impAlias";
 	public static inline var MODE_A = "a";
@@ -31,4 +32,44 @@ class Consts {
 class WildConsts {
 	public static inline var WILD_A = "wa";
 	public static inline final WILD_B = "wb";
+}
+
+class BaseConsts {
+	public static inline var PUB_TAG = "bpub";
+	private static inline var PRIV_TAG = "bpriv";
+}
+
+/** Subclass accessing inherited class's public and private `static inline` constants by qualification. */
+class SubConsts extends BaseConsts {
+	public static function classify(s:String):String {
+		return switch (s) {
+			case BaseConsts.PUB_TAG: "subPub";
+			case BaseConsts.PRIV_TAG: "subPriv";
+			case _: "subOther";
+		};
+	}
+}
+
+@:allow(Main)
+class SecretBox {
+	private static inline var TOKEN = "allowClass";
+}
+
+class FieldAllowBox {
+	@:allow(Main)
+	private static inline var FIELD_TOKEN = "allowField";
+}
+
+@:allow(pkg)
+class PkgAllowBox {
+	private static inline var PKG_TOKEN = "allowPkg";
+}
+
+class PkgAllowCaller {
+	public static function classify(s:String):String {
+		return switch (s) {
+			case PkgAllowBox.PKG_TOKEN: "pkgAllowed";
+			case _: "pkgOther";
+		};
+	}
 }

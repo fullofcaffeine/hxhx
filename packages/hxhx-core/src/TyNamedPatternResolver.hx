@@ -126,6 +126,41 @@ private function selectEnumConstructor(owner:TyNominalInfo, member:String, name:
 }
 
 /**
+	Whether `current` may access private field `field` declared on `owner`.
+	Matches Haxe 4.3.7 visibility: the owner itself, subclasses of `owner`
+	(`context.classIsOrExtends`), and callers matched by `@:allow(...)` on either
+	`owner` or `field` (exact canonical type path, module path, or package prefix).
+**/
+private function hasPrivateFieldAccess(current:Null<TyNominalInfo>, owner:TyNominalInfo, field:TyFieldInfo, context:TyperContext):Bool {
+	if (field.getIsPublic())
+		return true;
+	if (current == null)
+		return false;
+	if (current.getIdentity().equals(owner.getIdentity()) || context.classIsOrExtends(current, owner))
+		return true;
+	return matchesAllowTargets(current, context, owner.getAllowTargets())
+		|| matchesAllowTargets(current, context, field.getAllowTargets());
+}
+
+private function matchesAllowTargets(current:TyNominalInfo, context:TyperContext, targets:Array<String>):Bool {
+	if (targets == null || targets.length == 0)
+		return false;
+	final fullName = current.getFullName();
+	final modulePath = current.getModulePath();
+	final packagePath = context.getPackagePath();
+	for (target in targets) {
+		if (target == fullName || target == modulePath || (packagePath.length > 0 && target == packagePath))
+			return true;
+		final prefix = target + ".";
+		if (StringTools.startsWith(fullName, prefix)
+			|| StringTools.startsWith(modulePath, prefix)
+			|| (packagePath.length > 0 && StringTools.startsWith(packagePath, prefix)))
+			return true;
+	}
+	return false;
+}
+
+/**
 	Validate that a resolved class/abstract field is an accessible, compile-time switch constant.
 	Fails closed on payload extraction, private cross-class access, mutable `static var` / getter
 	properties, non-inline `static final` / read-only fields, and non-constant `static inline` fields.
@@ -134,9 +169,7 @@ private function selectConstantField(field:TyFieldInfo, owner:TyNominalInfo, nam
 		position:HxPos):TypedNamedPattern {
 	if (payload)
 		throw new TyperError(context.getFilePath(), position, "Unrecognized pattern: " + name);
-	final current = context.currentClass();
-	final sameClass = current != null && current.getIdentity().equals(owner.getIdentity());
-	if (!field.getIsPublic() && !sameClass)
+	if (!hasPrivateFieldAccess(context.currentClass(), owner, field, context))
 		throw new TyperError(context.getFilePath(), position, "Cannot access private field " + field.getName());
 	if (!field.getIsStatic())
 		throw new TyperError(context.getFilePath(), position, "Only inline or read-only (default, never) fields can be used as a pattern");
@@ -183,9 +216,14 @@ private function selectNamed(type:Null<TyType>, name:String, arity:Int, payload:
 		if (qualifier.getIsEnum()) {
 			if (inputType.isDynamic())
 				return selectEnumConstructor(qualifier, member, name, arity, payload, bareWildcardSuffix, context, position);
-			if (isEnumAbstractOwner(inputOwner))
-				throw new TyperError(context.getFilePath(), position, "Invalid enum pattern " + name + ": constructor belongs to another enum");
-			return null;
+			if (inputType.isUnknown()
+				|| inputType.isTypeParameter()
+				|| inputType.isOpenMethodParameter()
+				|| inputType.isNullLiteral()
+				|| (inputIdentity != null
+					&& (inputIdentity.getCanonicalName() == "Any" || inputIdentity.getCanonicalName() == "EnumValue")))
+				return null;
+			throw new TyperError(context.getFilePath(), position, "Invalid enum pattern " + name + ": constructor belongs to another enum");
 		}
 		final field = qualifier.fieldInfo(member);
 		if (field != null) {
@@ -195,7 +233,9 @@ private function selectNamed(type:Null<TyType>, name:String, arity:Int, payload:
 		}
 		if (isEnumAbstractOwner(inputOwner) && !qualifier.getIdentity().equals(inputIdentity))
 			throw new TyperError(context.getFilePath(), position, "Invalid enum pattern " + name + ": constructor belongs to another enum");
-		return null;
+		if (qualifier.staticMethod(member) != null || qualifier.instanceMethod(member) != null)
+			throw new TyperError(context.getFilePath(), position, "Unrecognized pattern: " + name);
+		throw new TyperError(context.getFilePath(), position, qualifier.getShortName() + " has no field " + member);
 	}
 	if (inputOwner != null && inputOwner.getIsEnum())
 		return selectEnumConstructor(inputOwner, member, name, arity, payload, bareWildcardSuffix, context, position);
@@ -219,6 +259,8 @@ private function selectNamed(type:Null<TyType>, name:String, arity:Int, payload:
 			}
 		}
 	}
+	// Only the current class's own static fields resolve unqualified: in Haxe 4.3.7 subclasses
+	// do NOT inherit static fields into unqualified scope (they must qualify `Base.TAG`).
 	final current = context.currentClass();
 	final currentField = current == null ? null : current.fieldInfo(member);
 	if (currentField != null && currentField.getIsStatic()) {

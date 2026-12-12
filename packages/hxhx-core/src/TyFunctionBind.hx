@@ -49,6 +49,11 @@ enum TyFunctionBindCallee {
 	- Returns `null` when `calleeType` is not a function, has a rest parameter, has an unknown
 	  return type (e.g. a function binding itself before its return type settles, `Issue3280`), or
 	  has a bound argument needing an abstract `@:from`/`@:to` conversion method (`Issue5783`).
+	- Bounded limitation: synthetic bound-argument locals (`final __hxhx_bind_<ord>_arg_<slot> = ...`)
+	  do not yet carry an authored type annotation, so a bound argument that relies on immediate
+	  expected-type propagation at its initializer (such as an unannotated lambda whose parameter
+	  type comes only from the outer parameter, or a bare unimported enum constructor relying on
+	  contextual enum lookup) is not contextually typed until the inner closure call.
 	- String payload checks happen in case bodies rather than inside enum patterns so the OCaml
 	  self-compile retains payload bindings (`haxe_ocaml-yuymr`).
 **/

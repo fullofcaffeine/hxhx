@@ -2,7 +2,8 @@
 	Comprehensive `f.bind(...)` runtime fixture covering direct static/instance methods, explicit
 	instance receivers (including optional parameters), unannotated forward-declared instance
 	methods (`utest/Async.hx:78` shape), non-trailing optionals, placeholders, chained/nested/sibling
-	binds, loop capture, local named functions, function literals, and `dynamic` method binding.
+	binds, loop capture, local named functions, function literals, generic/inherited methods,
+	reassigned function-typed variables/fields, and user-defined `.bind(...)` methods.
 **/
 class Counter {
 	public var base:Int;
@@ -42,6 +43,49 @@ class FnFieldHolder {
 
 	public function new(op:(Int, Int) -> Int)
 		this.op = op;
+}
+
+class Box<T> {
+	public var value:T;
+
+	public function new(value:T)
+		this.value = value;
+
+	public function format(prefix:String, suffix:String):String
+		return prefix + Std.string(value) + suffix;
+
+	public function pair(other:T):Array<T>
+		return [value, other];
+}
+
+class BaseUnannotated {
+	public var log:Array<String>;
+
+	public function new()
+		this.log = [];
+
+	// Intentionally unannotated return type to verify inherited instance method refinement.
+	function record(tag:String) {
+		log.push(tag);
+	}
+}
+
+class SubUnannotated extends BaseUnannotated {
+	public function new()
+		super();
+
+	public function run():Void {
+		final cb = record.bind("inh");
+		cb();
+	}
+}
+
+class UserBinder {
+	public function new() {}
+
+	// User-defined `bind` method on an ordinary class must NOT be confused with `Function.bind`.
+	public function bind(a:Int, b:Int, c:Int):Int
+		return a + b + c;
 }
 
 class Main {
@@ -141,5 +185,17 @@ class Main {
 		final boundVar = fnVar.bind(2);
 		fnVar = (a:Int, b:Int) -> a * b;
 		Sys.println(boundField(5) + " " + holder.op(2, 5) + " " + boundVar(5) + " " + fnVar(2, 5));
+
+		// Generic class instance method, inherited unannotated instance method, ValueCallee
+		// non-trailing optional, and user-defined `.bind(...)` method.
+		final box = new Box<String>("hi");
+		final fmt = box.format.bind("[");
+		final paired = box.pair.bind("!");
+		final subUnannotated = new SubUnannotated();
+		subUnannotated.run();
+		final optFn:(Int, ?String, Int) -> String = optMid;
+		final vMid = optFn.bind(1);
+		final userBinder = new UserBinder();
+		Sys.println(fmt("]") + " " + paired().join("") + " " + subUnannotated.log.join(",") + " " + vMid(3) + " " + userBinder.bind(1, 2, 3));
 	}
 }

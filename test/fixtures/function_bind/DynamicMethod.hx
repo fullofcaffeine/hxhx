@@ -12,11 +12,25 @@ class DynHolder {
 		return a + b;
 }
 
+/** Overrides `DynHolder.op` without repeating `dynamic`; still a `ValueCallee`. */
+class SubDyn extends DynHolder {
+	public function new()
+		super();
+
+	override public function op(a:Int, b:Int):Int
+		return a + b + 10;
+}
+
 class DynamicMethod {
 	static function main() {
 		final holder = new DynHolder();
 		final boundDyn = holder.op.bind(2);
 		holder.op = (a:Int, b:Int) -> a * b;
 		Sys.println(boundDyn(5) + " " + holder.op(2, 5));
+
+		final sub = new SubDyn();
+		final boundSub = sub.op.bind(2);
+		sub.op = (a:Int, b:Int) -> a * b;
+		Sys.println(boundSub(5) + " " + sub.op(2, 5));
 	}
 }

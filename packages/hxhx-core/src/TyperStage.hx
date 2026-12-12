@@ -4677,6 +4677,8 @@ class TyperStage {
 					return existing;
 				if (inference.isSealed())
 					return null;
+				if (isSuperMethodCallee(callee))
+					throw new TyperError(ctx.getFilePath(), pos, "Cannot create closure on super method");
 				final calleeType = inferExprType(callee, scope.copyForInference(), ctx, pos);
 				final revealed = calleeType == null ? null : TyAliasExpansion.revealNonNullable(calleeType);
 				if (revealed == null || !revealed.isFunction())
@@ -4714,12 +4716,12 @@ class TyperStage {
 		if (staticMethod != null && !staticMethod.getIsDynamic())
 			return TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped);
 		final instanceMethod = resolveInstanceMethodValue(unwrapped, scope, ctx, pos);
-		if (instanceMethod != null && !instanceMethod.getIsDynamic()) {
+		if (instanceMethod != null && !isDynamicMethodInHierarchy(instanceMethod, ctx)) {
 			return switch unwrapped {
 				case EIdent(_) | EEnumValue(_):
 					TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped);
 				case EField(receiver, field):
-					isThisReceiver(receiver) ? TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped) : TyFunctionBind.TyFunctionBindCallee.InstanceReceiver(receiver,
+					isDirectReceiver(receiver) ? TyFunctionBind.TyFunctionBindCallee.DirectCallee(unwrapped) : TyFunctionBind.TyFunctionBindCallee.InstanceReceiver(receiver,
 						field);
 				case _:
 					TyFunctionBind.TyFunctionBindCallee.ValueCallee(callee);
@@ -4735,13 +4737,76 @@ class TyperStage {
 		return TyFunctionBind.TyFunctionBindCallee.ValueCallee(callee);
 	}
 
-	static function isThisReceiver(expression:HxExpr):Bool {
+	/**
+		Whether `declaration` or an overridden ancestor method in its class hierarchy is `dynamic`.
+		In Haxe, overriding a `dynamic` method without repeating `dynamic` keeps the slot
+		reassignable per instance, so `.bind(...)` must still bind the callee value at bind time.
+	**/
+	static function isDynamicMethodInHierarchy(declaration:TyDeclarationInfo, ctx:TyperContext):Bool {
+		if (declaration == null)
+			return false;
+		if (declaration.getIsDynamic())
+			return true;
+		if (declaration.getIsStatic() || ctx == null || ctx.getIndex() == null)
+			return false;
+		final index = ctx.getIndex();
+		final methodName = declaration.getSignature().getName();
+		final seen = new haxe.ds.StringMap<Bool>();
+		var current = index.getByFullName(declaration.getOwner().getCanonicalName());
+		while (current != null && Std.isOfType(current, TyClassInfo)) {
+			final cls:TyClassInfo = cast current;
+			final fullName = cls.getFullName();
+			if (seen.exists(fullName))
+				break;
+			seen.set(fullName, true);
+			final superType = cls.getSuperType();
+			final superIdentity = superType == null ? null : TyAliasExpansion.revealNonNullable(superType).getNominalIdentity();
+			if (superIdentity == null)
+				break;
+			final parent = index.getByFullName(superIdentity.getCanonicalName());
+			if (parent == null)
+				break;
+			for (candidate in parent.instanceMethodCandidates(methodName)) {
+				final parentDecl = parent.declarationForSignature(candidate);
+				if (parentDecl != null && parentDecl.getIsDynamic())
+					return true;
+			}
+			current = parent;
+		}
+		return false;
+	}
+
+	/** Whether `callee` is `super.method`, which Haxe 4.3.7 rejects as a closure/bind target. */
+	static function isSuperMethodCallee(callee:HxExpr):Bool {
+		var current = callee;
+		while (true)
+			switch current {
+				case EParenthesized(inner, _):
+					current = inner;
+				case EField(receiver, _):
+					var base = receiver;
+					while (true)
+						switch base {
+							case EParenthesized(inner, _):
+								base = inner;
+							case ESuper:
+								return true;
+							case _:
+								return false;
+						}
+				case _:
+					return false;
+			}
+	}
+
+	/** Receivers (`this` and `super`) that cannot be bound into a synthetic temporary local. */
+	static function isDirectReceiver(expression:HxExpr):Bool {
 		var current = expression;
 		while (true)
 			switch current {
 				case EParenthesized(inner, _):
 					current = inner;
-				case EThis:
+				case EThis | ESuper:
 					return true;
 				case _:
 					return false;

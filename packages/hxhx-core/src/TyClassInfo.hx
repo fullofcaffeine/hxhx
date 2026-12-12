@@ -23,7 +23,7 @@ class TyClassInfo extends TyNominalInfo {
 			?typeParameters:Array<TyTypeParameterId>, ?interfaces:TyClassInterfaces, isExtern:Bool = false, ?enumDeclaration:HxEnumDeclaration,
 			?metadata:Array<String>) {
 		super(identity, shortName, modulePath, fields, properties, staticMethods, instanceMethods, staticMethodLists, instanceMethodLists, declarations,
-			visibility, isEnum, enumDeclaration);
+			visibility, isEnum, enumDeclaration, TyNominalInfo.parseAllowTargets(metadata));
 		this.superType = superType;
 		this.typeParameters = typeParameters == null ? [] : typeParameters.copy();
 		this.isInterface = interfaces != null && interfaces.isInterface;

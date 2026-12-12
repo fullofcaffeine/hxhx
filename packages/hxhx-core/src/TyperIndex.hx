@@ -1110,7 +1110,7 @@ class TyperIndex {
 					isInline, HxFieldDecl.getInit(field) != null || StringTools.trim(HxFieldDecl.getInitText(field))
 					.length > 0,
 					hasMetadata(fieldMetadata, "noImportGlobal"), HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field), fieldConstant,
-					hasMetadata(fieldMetadata, "isVar")));
+					hasMetadata(fieldMetadata, "isVar"), TyNominalInfo.parseAllowTargets(fieldMetadata)));
 			fieldInitializerTypes.register(fields.get(fieldName), field);
 			if (isEnumValue)
 				enumMembers.push({field: fields.get(fieldName), position: HxFieldDecl.getPos(field)});
@@ -1253,7 +1253,8 @@ class TyperIndex {
 					enumDomain: enumConstants == null ? null : new TyEnumAbstractDomain(identity, enumMembers),
 					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
 					coreType: hasMetadata(classMetadata, "coreType"),
-					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward")
+					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward"),
+					allowTargets: TyNominalInfo.parseAllowTargets(classMetadata)
 				});
 			catalogOperators(abstractInfo, ResolvedModule.getFilePath(module));
 			final info:TyNominalInfo = abstractInfo;
@@ -1404,7 +1405,8 @@ class TyperIndex {
 					enumDomain: null,
 					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
 					coreType: hasMetadata(classMetadata, "coreType"),
-					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward")
+					forwarding: hasMetadataWithOrWithoutArguments(classMetadata, "forward"),
+					allowTargets: TyNominalInfo.parseAllowTargets(classMetadata)
 				});
 			addNominal(info);
 			bySourceClass.set(classDecl, info);

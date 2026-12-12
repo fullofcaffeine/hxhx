@@ -82,6 +82,9 @@ private function analyze(scrutinee:TyType, patterns:Array<HxSwitchPattern>, ctx:
 			final currentField = current == null ? null : current.fieldInfo(name);
 			if (currentField != null && currentField.getIsStatic())
 				return currentField;
+			final moduleAbstractField = ctx.moduleEnumAbstractValueField(name);
+			if (moduleAbstractField != null)
+				return moduleAbstractField;
 		}
 		return ctx.importedStaticField(name);
 	}

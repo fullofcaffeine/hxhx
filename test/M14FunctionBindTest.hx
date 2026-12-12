@@ -23,14 +23,15 @@ import sys.io.File;
 	  chained/nested/sibling binds, local named functions, function literals, loop capture, and
 	  reassigned function-typed variables/fields. Compared against upstream Haxe 4.3.7 `--interp`
 	  on both `js-native` and Stage3 OCaml native builds.
-	- `DynamicMethod`: `dynamic` method reassignment after `.bind(...)`, verified on upstream
-	  `--interp`, `hxhx` typer, and `js-native` (Stage3 OCaml `Stage3OcamlMethodValue` rejects
-	  dynamic method values separately from `.bind`).
+	- `DynamicMethod`: `dynamic` method and overridden-without-`dynamic` method reassignment after
+	  `.bind(...)`, verified on upstream `--interp`, `hxhx` typer, and `js-native` (Stage3 OCaml
+	  `Stage3OcamlMethodValue` rejects dynamic method values separately from `.bind`).
 	- `Conversion`: abstract `@:from` bound argument (`issues/Issue5783`) stays on the older path
 	  and types cleanly.
-	- `SelfRecursive`: self-binding before return type settles (`issues/Issue3280`) types safely.
-	- `WrongArgument`, `WrongLambdaArgument`, `WrongResult`, `TooManyArguments`: rejected with
-	  upstream's diagnostics during typing.
+	- `SelfRecursive`, `InstanceSelfRecursive`, `MutualRecursive`: static/instance self-binding
+	  and mutually recursive unannotated binds before return types settle type safely.
+	- `WrongArgument`, `WrongLambdaArgument`, `WrongResult`, `TooManyArguments`, `SuperMethodBind`:
+	  rejected with upstream's diagnostics during typing.
 **/
 class M14FunctionBindTest {
 	static inline final ROOT = "test/fixtures/function_bind";
@@ -39,22 +40,28 @@ class M14FunctionBindTest {
 		final expected = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "Main", "--interp"]);
 		require(expected == File.getContent(ROOT + "/expected.stdout"), "the fixture's expected.stdout no longer matches upstream Haxe:\n" + expected);
 		final expectedDynamic = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "DynamicMethod", "--interp"]);
-		require(expectedDynamic == "7 10\n", "upstream DynamicMethod output changed:\n" + expectedDynamic);
+		require(expectedDynamic == "7 10\n17 10\n", "upstream DynamicMethod output changed:\n" + expectedDynamic);
 		requireUpstreamError("WrongArgument", "WrongArgument.hx:6: characters 22-25 : String should be Int");
 		requireUpstreamError("WrongLambdaArgument", "WrongLambdaArgument.hx:3: characters 44-47 : String should be Int");
 		requireUpstreamError("WrongResult", "WrongResult.hx:6: characters 3-38 : Int should be String");
 		requireUpstreamError("TooManyArguments", "TooManyArguments.hx:6: characters 13-21 : Too many callback arguments");
+		requireUpstreamError("SuperMethodBind", "Cannot create closure on super method");
 		requireUpstreamTypes("Conversion");
 		requireUpstreamTypes("SelfRecursive");
+		requireUpstreamTypes("InstanceSelfRecursive");
+		requireUpstreamTypes("MutualRecursive");
 
 		typeModule("Main");
 		typeModule("DynamicMethod");
 		typeModule("Conversion");
 		typeModule("SelfRecursive");
+		typeModule("InstanceSelfRecursive");
+		typeModule("MutualRecursive");
 		requireRejected("WrongArgument", "WrongArgument.hx:6:", "String should be Int");
 		requireRejected("WrongLambdaArgument", "WrongLambdaArgument.hx:3:", "String should be Int");
 		requireRejected("WrongResult", "WrongResult.hx:6:", "Int should be String");
 		requireRejected("TooManyArguments", "TooManyArguments.hx:6:", "Too many callback arguments");
+		requireRejected("SuperMethodBind", "SuperMethodBind.hx:", "Cannot create closure on super method");
 
 		final out = ".tmp/m14-function-bind";
 		compile([

@@ -8,3 +8,4 @@ lifecycle|plainSetup|objHit|arr:tail|cap:setup|dynHit
 capMut:other|cap:other
 red,rgb:5,1,2
 true,true
+subPub,subPriv,allowClass,allowField,pkgAllowed,nullInt,int42

@@ -22,9 +22,11 @@ class TyFieldInfo {
 	final noImportGlobal:Bool;
 	final canonicalKey:String;
 	final constant:TyFieldConstant;
+	final allowTargets:Array<String>;
 
 	public function new(owner:TyNominalTypeId, modulePath:String, name:String, type:TyType, isStatic:Bool, isPublic:Bool, isFinal:Bool, isInline:Bool,
-			hasInitializer:Bool, noImportGlobal:Bool = false, propertyGet:String = "", propertySet:String = "", ?constant:TyFieldConstant, isVar:Bool = false) {
+			hasInitializer:Bool, noImportGlobal:Bool = false, propertyGet:String = "", propertySet:String = "", ?constant:TyFieldConstant, isVar:Bool = false,
+			?allowTargets:Array<String>) {
 		this.owner = owner;
 		this.modulePath = modulePath == null ? "" : StringTools.trim(modulePath);
 		this.name = name == null ? "" : StringTools.trim(name);
@@ -41,6 +43,7 @@ class TyFieldInfo {
 		this.hasStorage = isVar || directMode(this.propertyGet) || directMode(this.propertySet);
 		this.noImportGlobal = noImportGlobal;
 		this.constant = constant == null ? new TyFieldConstant(Ordinary) : constant;
+		this.allowTargets = allowTargets == null ? [] : allowTargets.copy();
 		final ownerName = owner == null ? "" : owner.getCanonicalName();
 		canonicalKey = ownerName + "#" + (isStatic ? "static" : "instance") + "#" + this.name;
 		if (ownerName.length == 0 || this.modulePath.length == 0 || this.name.length == 0)
@@ -108,6 +111,10 @@ class TyFieldInfo {
 	/** Resolved constant evidence remains attached to this field's dependency identity. */
 	public function getConstant():TyFieldConstant
 		return constant;
+
+	/** Target paths granted private-field access by `@:allow(...)` on this field. **/
+	public function getAllowTargets():Array<String>
+		return allowTargets.copy();
 
 	/** Whether another module may compile the initializer value into a reader. **/
 	public function canEmbedCrossModuleValue():Bool

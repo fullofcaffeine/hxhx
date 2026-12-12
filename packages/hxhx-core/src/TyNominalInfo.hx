@@ -19,11 +19,13 @@ class TyNominalInfo {
 	final visibility:HxVisibility;
 	final isEnum:Bool;
 	final enumDeclaration:Null<HxEnumDeclaration>;
+	final allowTargets:Array<String>;
 
 	public function new(identity:TyNominalTypeId, shortName:String, modulePath:String, fields:haxe.ds.StringMap<TyFieldInfo>,
 			properties:haxe.ds.StringMap<TyPropertyInfo>, staticMethods:haxe.ds.StringMap<TyFunSig>, instanceMethods:haxe.ds.StringMap<TyFunSig>,
 			staticMethodLists:haxe.ds.StringMap<Array<TyFunSig>>, instanceMethodLists:haxe.ds.StringMap<Array<TyFunSig>>,
-			declarations:Array<TyDeclarationInfo>, visibility:HxVisibility = HxVisibility.Public, isEnum:Bool = false, ?enumDeclaration:HxEnumDeclaration) {
+			declarations:Array<TyDeclarationInfo>, visibility:HxVisibility = HxVisibility.Public, isEnum:Bool = false, ?enumDeclaration:HxEnumDeclaration,
+			?allowTargets:Array<String>) {
 		this.identity = identity;
 		this.shortName = shortName;
 		this.modulePath = modulePath;
@@ -39,9 +41,38 @@ class TyNominalInfo {
 		this.visibility = visibility;
 		this.isEnum = isEnum;
 		this.enumDeclaration = enumDeclaration;
+		this.allowTargets = allowTargets == null ? [] : allowTargets.copy();
 		if (isEnum != (enumDeclaration != null))
 			throw "semantic enum identity requires its exact constructor inventory";
 	}
+
+	/**
+		Extract target paths from `@:allow(path, ...)` metadata entries on a type or field.
+		For example, `@:allow(pkg.Friend)` yields `["pkg.Friend"]`.
+	**/
+	public static function parseAllowTargets(metadata:Null<Array<String>>):Array<String> {
+		final targets = new Array<String>();
+		if (metadata == null)
+			return targets;
+		for (entry in metadata) {
+			var clean = entry == null ? "" : StringTools.trim(entry);
+			while (StringTools.startsWith(clean, "@") || StringTools.startsWith(clean, ":"))
+				clean = clean.substr(1);
+			final open = clean.indexOf("(");
+			if (open < 0 || StringTools.trim(clean.substring(0, open)) != "allow" || !StringTools.endsWith(clean, ")"))
+				continue;
+			for (raw in clean.substring(open + 1, clean.length - 1).split(",")) {
+				final trimmed = StringTools.trim(raw);
+				if (trimmed.length > 0)
+					targets.push(trimmed);
+			}
+		}
+		return targets;
+	}
+
+	/** Target paths granted private-member access by `@:allow(...)` on this type. **/
+	public function getAllowTargets():Array<String>
+		return allowTargets.copy();
 
 	public function getIdentity():TyNominalTypeId
 		return identity;

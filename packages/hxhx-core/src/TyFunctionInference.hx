@@ -164,8 +164,9 @@ class TyFunctionInference {
 		for (key => value in locals)
 			savedLocals.set(key, value);
 		final replay = speculativeReplay;
+		final savedBindOrdinal = bindOrdinal;
 		return function() {
-			if (replay != speculativeReplay)
+			if (replay != speculativeReplay || savedBindOrdinal != bindOrdinal)
 				return false;
 			for (unchanged in arrays)
 				if (!unchanged())

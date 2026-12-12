@@ -30,10 +30,11 @@ class TyAbstractInfo extends TyNominalInfo {
 			enumDomain:Null<TyEnumAbstractDomain>,
 			multiType:Null<TyMultiTypePolicy>,
 			?coreType:Bool,
-			?forwarding:Bool
+			?forwarding:Bool,
+			?allowTargets:Array<String>
 		}) {
 		super(identity, shortName, modulePath, fields, properties, staticMethods, instanceMethods, staticMethodLists, instanceMethodLists, declarations,
-			visibility);
+			visibility, false, null, policies.allowTargets);
 		this.underlyingType = underlyingType;
 		this.typeParameters = typeParameters == null ? [] : typeParameters.copy();
 		this.implicitFromTypes = implicitFromTypes == null ? [] : implicitFromTypes.copy();
