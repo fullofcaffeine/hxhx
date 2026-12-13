@@ -1,3 +1,26 @@
+# [0.52.0](https://github.com/fullofcaffeine/hxhx/compare/v0.51.0...v0.52.0) (2026-12-13)
+
+
+### Bug Fixes
+
+* **macro:** complete build-field syntax round-trip and interpolation spans (haxe_ocaml-9sj5p.8) ([#402](https://github.com/fullofcaffeine/hxhx/issues/402)) ([a43bbd7](https://github.com/fullofcaffeine/hxhx/commit/a43bbd7e8565afb8f3ced9b6c94f0bf984503bc5)), closes [1-#6](https://github.com/1-/issues/6)
+* **stage3-ocaml:** support Null<String> block-function returns and value/callable conversions (haxe_ocaml-9sj5p.8) ([#401](https://github.com/fullofcaffeine/hxhx/issues/401)) ([a0da28f](https://github.com/fullofcaffeine/hxhx/commit/a0da28f31e72a125cd86a95ca4350bb3122e43ad))
+
+
+### Features
+
+* **hxhx:** bundle OCaml sys.thread stdlib and support Float enum payloads & NativeHxThread extern ABI (haxe_ocaml-9sj5p.8) ([#399](https://github.com/fullofcaffeine/hxhx/issues/399)) ([d809a25](https://github.com/fullofcaffeine/hxhx/commit/d809a2523017faeca9e4ba91c61dfed32a48f9df))
+* **hxhx:** Gate 1 Lite Runtime Batch 2 (expr-macro shapes, call-site typeof scope, anon toString) ([#404](https://github.com/fullofcaffeine/hxhx/issues/404)) ([8e16986](https://github.com/fullofcaffeine/hxhx/commit/8e16986212c45c5c0a8d67bb4a88a4f36018cbf7)), closes [#8](https://github.com/fullofcaffeine/hxhx/issues/8) [#9](https://github.com/fullofcaffeine/hxhx/issues/9) [#7](https://github.com/fullofcaffeine/hxhx/issues/7) [#1](https://github.com/fullofcaffeine/hxhx/issues/1) [#8](https://github.com/fullofcaffeine/hxhx/issues/8) [#7](https://github.com/fullofcaffeine/hxhx/issues/7) [#1](https://github.com/fullofcaffeine/hxhx/issues/1) [#8](https://github.com/fullofcaffeine/hxhx/issues/8) [#9](https://github.com/fullofcaffeine/hxhx/issues/9) [#7](https://github.com/fullofcaffeine/hxhx/issues/7) [#1](https://github.com/fullofcaffeine/hxhx/issues/1) [#1](https://github.com/fullofcaffeine/hxhx/issues/1) [#2](https://github.com/fullofcaffeine/hxhx/issues/2)
+* **hxhx:** implement @:genericBuild, ConstExpr type arguments, and TDField support (Batch 3B) ([#405](https://github.com/fullofcaffeine/hxhx/issues/405)) ([3d72a29](https://github.com/fullofcaffeine/hxhx/commit/3d72a29af79dcceffc7d7edc0b62a4aa73823591))
+* **hxhx:** lower f.bind(...) and resolve class static inline switch patterns (haxe_ocaml-9sj5p.8) ([#400](https://github.com/fullofcaffeine/hxhx/issues/400)) ([be97a5f](https://github.com/fullofcaffeine/hxhx/commit/be97a5fa0dbb46d5574d37a1587c7470c11a63bb))
+* **hxhx:** support open/Dynamic structural records in generic calls and mask quoted macro dependencies (haxe_ocaml-9sj5p.8) ([#398](https://github.com/fullofcaffeine/hxhx/issues/398)) ([f9b4e47](https://github.com/fullofcaffeine/hxhx/commit/f9b4e475654829b19da012d641b8c2bdcc9010cc))
+* **macro:** add Context.withImports, Map makeExpr, real typeExpr/TypedExprTools & HxThread pin (haxe_ocaml-9sj5p.8) ([#403](https://github.com/fullofcaffeine/hxhx/issues/403)) ([982303c](https://github.com/fullofcaffeine/hxhx/commit/982303c233ae8b4549f96395896e968c5267a61d))
+
+
+### Performance Improvements
+
+* **hxhx:** eliminate exponential literal/receiver re-inference in TyperStage and fix Gate 1 Lite runner scripts (haxe_ocaml-9sj5p.8) ([#397](https://github.com/fullofcaffeine/hxhx/issues/397)) ([3b5cae5](https://github.com/fullofcaffeine/hxhx/commit/3b5cae5e870f363ce1315207313ce9b5a43dbdbe))
+
 # [0.51.0](https://github.com/fullofcaffeine/hxhx/compare/v0.50.0...v0.51.0) (2026-12-11)
 
 
