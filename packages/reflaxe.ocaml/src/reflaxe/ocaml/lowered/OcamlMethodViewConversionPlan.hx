@@ -3,7 +3,7 @@ package reflaxe.ocaml.lowered;
 #if (macro || reflaxe_runtime)
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
-import haxe.macro.TypeTools;
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.lowered.OcamlMethodDispatchSignature.hasClosedDispatchSourceType;
 
@@ -179,14 +179,16 @@ class OcamlMethodViewConversionPlan {
 
 	/** Rejects impossible class sources before inspecting a potentially large anonymous type. */
 	public static function select(value:TypedExpr, target:Type):Null<OcamlMethodViewConversion> {
+		final source = sourceClass(value);
+		if (source == null)
+			return null;
 		switch (TypeTools.follow(target)) {
 			case TAnonymous(_):
 			case _:
 				return null;
 		}
-		final source = sourceClass(value);
-		final fields = source == null ? null : methodFields(target);
-		return source == null || fields == null ? null : {
+		final fields = methodFields(target);
+		return fields == null ? null : {
 			source: source,
 			sourceType: TypeTools.toString(value.t),
 			targetType: TypeTools.toString(target),

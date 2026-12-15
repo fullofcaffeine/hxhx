@@ -1,6 +1,6 @@
 package reflaxe.ocaml.lowered;
 
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 #if (macro || reflaxe_runtime || eval)
 import haxe.macro.Expr;
 import haxe.macro.Expr.MetadataEntry;
@@ -29,16 +29,36 @@ class OcamlLoweredOrigin {
 	public static inline final PLACE_META = ":reflaxeOcamlPlaceOrigin";
 	public static inline final PLACE_PROTECTION_META = ":reflaxeOcamlPlaceProtection";
 
+	static var cachedCwdRaw:Null<String> = null;
+	static var cachedCwdNormalized:String = "";
+	static final normalizedSourcePathCache:Map<String, String> = [];
+	static final windowsDriveRegex = ~/^[A-Za-z]:\//;
+
 	/** Removes machine-local prefixes while keeping useful diagnostic context. **/
 	public static function normalizeSourcePath(path:String):String {
 		if (path == null)
 			return "";
+		final rawCwd = Sys.getCwd();
+		if (cachedCwdRaw != rawCwd) {
+			cachedCwdRaw = rawCwd;
+			var normalizedCwd = StringTools.replace(rawCwd, "\\", "/");
+			while (normalizedCwd.length > 1 && StringTools.endsWith(normalizedCwd, "/"))
+				normalizedCwd = normalizedCwd.substr(0, normalizedCwd.length - 1);
+			cachedCwdNormalized = normalizedCwd;
+			normalizedSourcePathCache.clear();
+		}
+		final cached = normalizedSourcePathCache.get(path);
+		if (cached != null)
+			return cached;
+		final computed = computeNormalizedSourcePath(path, cachedCwdNormalized);
+		normalizedSourcePathCache.set(path, computed);
+		return computed;
+	}
+
+	static function computeNormalizedSourcePath(path:String, cwd:String):String {
 		var normalized = StringTools.replace(path, "\\", "/");
 		while (normalized.indexOf("//") >= 0)
 			normalized = StringTools.replace(normalized, "//", "/");
-		var cwd = StringTools.replace(Sys.getCwd(), "\\", "/");
-		while (cwd.length > 1 && StringTools.endsWith(cwd, "/"))
-			cwd = cwd.substr(0, cwd.length - 1);
 		if (normalized == cwd) {
 			return ".";
 		}
@@ -53,7 +73,7 @@ class OcamlLoweredOrigin {
 			if (markerIndex >= 0)
 				return normalized.substr(markerIndex + 1);
 		}
-		final absolute = StringTools.startsWith(normalized, "/") || ~/^[A-Za-z]:\//.match(normalized);
+		final absolute = StringTools.startsWith(normalized, "/") || windowsDriveRegex.match(normalized);
 		if (absolute) {
 			final stdMarker = "/std/";
 			final stdIndex = normalized.lastIndexOf(stdMarker);

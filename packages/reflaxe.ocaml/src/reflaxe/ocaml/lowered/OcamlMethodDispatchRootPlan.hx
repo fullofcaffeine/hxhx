@@ -3,7 +3,7 @@ package reflaxe.ocaml.lowered;
 #if (macro || reflaxe_runtime)
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
-import haxe.macro.TypeTools;
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.lowered.OcamlStandardIMapCallModel.OcamlStandardIMapCallContract;
 

@@ -14,7 +14,7 @@ import sys.io.FileOutput;
 import haxe.macro.Type;
 import haxe.macro.Type.TConstant;
 import haxe.macro.Type.TypedExpr;
-import haxe.macro.TypeTools;
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import reflaxe.DirectToStringCompiler;
 import reflaxe.data.ClassFuncData;
 import reflaxe.data.ClassVarData;
@@ -1999,8 +1999,13 @@ class OcamlCompiler extends DirectToStringCompiler {
 	/** Builds a non-function root after selecting its exact typed plans. */
 	function buildStandaloneExpression(builder:OcamlBuilder, ownerId:String, expression:TypedExpr):OcamlExpr {
 		final localIdentities = LexicalLocalIdentityPlan.build("standalone:" + ownerId, expression);
-		return builder.buildStandaloneExpr(expression, localIdentities, OcamlLocalStoragePlanner.planExpression(expression, localIdentities),
-			sealStandaloneExpression(ownerId, expression));
+		final plan = sealStandaloneExpression(ownerId, expression);
+		final built = builder.buildStandaloneExpr(expression, localIdentities, OcamlLocalStoragePlanner.planExpression(expression, localIdentities), plan);
+		#if macro
+		if (!Context.defined("ocaml_lowering_report"))
+			functionPlanRegistry.releaseConsumedStandalonePlan(plan.binding.functionId);
+		#end
+		return built;
 	}
 
 	/**
@@ -2019,8 +2024,14 @@ class OcamlCompiler extends DirectToStringCompiler {
 			Context.error("reflaxe.ocaml: required field initializer did not enter the shared target expression route", expression.pos);
 		#end
 		final localIdentities = LexicalLocalIdentityPlan.build("standalone:" + ownerId, expression);
-		return builder.buildStandaloneExprForAssignment(fieldType, expression, localIdentities,
-			OcamlLocalStoragePlanner.planExpression(expression, localIdentities), sealStandaloneExpression(ownerId, expression));
+		final plan = sealStandaloneExpression(ownerId, expression);
+		final built = builder.buildStandaloneExprForAssignment(fieldType, expression, localIdentities,
+			OcamlLocalStoragePlanner.planExpression(expression, localIdentities), plan);
+		#if macro
+		if (!Context.defined("ocaml_lowering_report"))
+			functionPlanRegistry.releaseConsumedStandalonePlan(plan.binding.functionId);
+		#end
+		return built;
 	}
 
 	public function compileClassImpl(classType:ClassType, varFields:Array<ClassVarData>, funcFields:Array<ClassFuncData>):Null<String> {
@@ -2223,8 +2234,13 @@ class OcamlCompiler extends DirectToStringCompiler {
 		var ctorFunc:Null<ClassFuncData> = null;
 		final instanceMethods:Array<ClassFuncData> = [];
 		for (f in funcFields) {
-			if (f.expr == null)
+			if (f.expr == null) {
+				#if macro
+				if (!Context.defined("ocaml_lowering_report"))
+					functionPlanRegistry.releaseConsumedFunctionPlan(f.id);
+				#end
 				continue;
+			}
 			if (f.isStatic)
 				continue;
 			if (f.field.name == "new") {
