@@ -24,14 +24,17 @@ const {
   releaseLease,
 } = require('./local-heavy-run-lease.js')
 const {
+  DEFAULT_MAX_SWAP_RATE_MIB_S,
   DEFAULT_MIN_AVAILABLE_FRACTION,
   DEFAULT_MIN_AVAILABLE_GIB,
   assessMemoryCapacity,
   collectAvailableMemory,
+  collectSwapActivity,
 } = require('./local-memory-capacity.js')
 
 const DEFAULT_MAX_LOAD_PER_CPU = 1.5
 const MIN_COMPETING_CPU_PERCENT = 0.1
+const MIN_COMPETING_BROWSER_RSS_BYTES = 128 * 1024 * 1024
 const BLOCKED_EXIT_CODE = 75
 const CANCELLED_EXIT_CODE = 130
 const VALID_POLICIES = new Set(['auto', 'require', 'warn', 'off'])
@@ -45,6 +48,7 @@ Options:
   --max-load-per-cpu <number>       Sustained normalized load limit (default: 1.5)
   --min-available-memory-gib <n>    Absolute available-memory reserve (default: 4)
   --min-available-memory-fraction <n>  Proportional reserve (default: 0.1)
+  --max-swap-rate-mib-s <number>    Active swap/pageout thrash limit in MiB/s (default: 32)
   --wait-seconds <number>           Wait this long for local capacity (default: 0)
   --poll-seconds <number>           Capacity resample interval (default: 10)
   --lease-owner-pid <pid>           Share the local heavy-run lease while waiting
@@ -59,6 +63,7 @@ Environment equivalents:
   HXHX_HEAVY_RUN_MAX_LOAD_PER_CPU
   HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_GIB
   HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_FRACTION
+  HXHX_HEAVY_RUN_MAX_SWAP_RATE_MIB_S
   HXHX_HEAVY_RUN_WAIT_SECONDS
   HXHX_HEAVY_RUN_POLL_SECONDS
   HXHX_HEAVY_RUN_LEASE_FILE
@@ -83,6 +88,8 @@ function parseArgs(argv, env = process.env) {
       env.HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_GIB || String(DEFAULT_MIN_AVAILABLE_GIB),
     minAvailableMemoryFraction:
       env.HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_FRACTION || String(DEFAULT_MIN_AVAILABLE_FRACTION),
+    maxSwapRateMiBPerSec:
+      env.HXHX_HEAVY_RUN_MAX_SWAP_RATE_MIB_S || String(DEFAULT_MAX_SWAP_RATE_MIB_S),
     waitSeconds: env.HXHX_HEAVY_RUN_WAIT_SECONDS || '0',
     pollSeconds: env.HXHX_HEAVY_RUN_POLL_SECONDS || '10',
     leaseOwnerPid: '',
@@ -120,6 +127,11 @@ function parseArgs(argv, env = process.env) {
     }
     if (arg === '--min-available-memory-fraction') {
       options.minAvailableMemoryFraction = readValue(argv, i, arg)
+      i += 1
+      continue
+    }
+    if (arg === '--max-swap-rate-mib-s') {
+      options.maxSwapRateMiBPerSec = readValue(argv, i, arg)
       i += 1
       continue
     }
@@ -181,6 +193,10 @@ function parseArgs(argv, env = process.env) {
       `minimum available-memory fraction must be within (0, 1], received ${options.minAvailableMemoryFraction}`
     )
   }
+  options.maxSwapRateMiBPerSec = Number(options.maxSwapRateMiBPerSec)
+  if (!Number.isFinite(options.maxSwapRateMiBPerSec) || options.maxSwapRateMiBPerSec <= 0) {
+    fail(`max swap rate MiB/s must be a positive number, received ${options.maxSwapRateMiBPerSec}`)
+  }
   options.waitSeconds = Number(options.waitSeconds)
   if (!Number.isFinite(options.waitSeconds) || options.waitSeconds < 0) {
     fail(`wait seconds must be a non-negative number, received ${options.waitSeconds}`)
@@ -231,40 +247,74 @@ function classifyCompilerCommand(command) {
   return ''
 }
 
-function parseProcessTable(text, currentPid = process.pid, parentPid = process.ppid) {
-  const rows = []
+function classifyBrowserProcess(command) {
+  const text = String(command || '')
+  if (/\bplaywright\b|ms-playwright/i.test(text)) return 'playwright'
+  if (/(?:^|\/)(?:chromium|chrome|google chrome(?: helper[^/]*)?|chromium helper[^/]*|chrome-headless-shell)(?:\.exe)?(?:\s|$)/i.test(text)) {
+    return 'chromium'
+  }
+  if (/webkitwebprocess|webkitnetworkprocess/i.test(text)) return 'webkit'
+  if (/(?:^|\/)firefox(?:-bin)?(?:\s|$)/i.test(text)) return 'firefox'
+  return ''
+}
+
+function parseProcessRows(text, currentPid = process.pid, parentPid = process.ppid) {
+  const compilers = []
+  const browsers = []
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim()
     if (!line) continue
-    const match = line.match(/^(\d+)\s+(\d+)\s+([0-9.]+)\s+(\S+)\s+([\s\S]+)$/)
+    const match = line.match(/^(\d+)\s+(\d+)\s+([0-9.]+)\s+(?:(\d+)\s+)?(\S*:\S+)\s+([\s\S]+)$/)
     if (!match) continue
     const pid = Number(match[1])
     if (pid === currentPid || pid === parentPid) continue
     const cpuPercent = Number(match[3])
-    if (cpuPercent < MIN_COMPETING_CPU_PERCENT) continue
-    const kind = classifyCompilerCommand(match[5])
-    if (!kind) continue
-    rows.push({
-      pid,
-      parentPid: Number(match[2]),
-      cpuPercent,
-      elapsed: match[4],
-      kind,
-    })
+    const rssKiB = match[4] ? Number(match[4]) : 0
+    const rssBytes = Number.isFinite(rssKiB) ? rssKiB * 1024 : 0
+    const elapsed = match[5]
+    const command = match[6]
+    const compilerKind = classifyCompilerCommand(command)
+    if (compilerKind && cpuPercent >= MIN_COMPETING_CPU_PERCENT) {
+      compilers.push({
+        pid,
+        parentPid: Number(match[2]),
+        cpuPercent,
+        elapsed,
+        kind: compilerKind,
+      })
+      continue
+    }
+    const browserKind = classifyBrowserProcess(command)
+    if (browserKind && (cpuPercent >= MIN_COMPETING_CPU_PERCENT || rssBytes >= MIN_COMPETING_BROWSER_RSS_BYTES)) {
+      browsers.push({
+        pid,
+        parentPid: Number(match[2]),
+        cpuPercent,
+        rssMiB: Math.round((rssBytes / (1024 * 1024)) * 10) / 10,
+        elapsed,
+        kind: browserKind,
+      })
+    }
   }
-  rows.sort((left, right) => right.cpuPercent - left.cpuPercent || left.pid - right.pid)
-  return rows
+  compilers.sort((left, right) => right.cpuPercent - left.cpuPercent || left.pid - right.pid)
+  browsers.sort((left, right) => right.rssMiB - left.rssMiB || right.cpuPercent - left.cpuPercent || left.pid - right.pid)
+  return { compilers, browsers }
+}
+
+function parseProcessTable(text, currentPid = process.pid, parentPid = process.ppid) {
+  return parseProcessRows(text, currentPid, parentPid).compilers
 }
 
 function collectCompilerProcesses() {
   try {
-    const output = execFileSync('ps', ['-axo', 'pid=,ppid=,%cpu=,etime=,command='], {
+    const output = execFileSync('ps', ['-axo', 'pid=,ppid=,%cpu=,rss=,etime=,command='], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     })
-    return { processes: parseProcessTable(output), error: '' }
+    const parsed = parseProcessRows(output)
+    return { processes: parsed.compilers, browserProcesses: parsed.browsers, error: '' }
   } catch (error) {
-    return { processes: [], error: `ps collection failed: ${error.message}` }
+    return { processes: [], browserProcesses: [], error: `ps collection failed: ${error.message}` }
   }
 }
 
@@ -297,10 +347,25 @@ function normalizeFixtureState(fixture) {
     availableMemoryBytes,
     availableMemoryProvenance: String(fixture.availableMemoryProvenance || 'fixture'),
     availableMemoryReliable,
+    swap: fixture.swap || null,
+    swapReliable: fixture.swapReliable,
+    swapRateMiBPerSec: fixture.swapRateMiBPerSec,
+    pageoutRateMiBPerSec: fixture.pageoutRateMiBPerSec,
+    swapTotalBytes: fixture.swapTotalBytes,
+    swapUsedBytes: fixture.swapUsedBytes,
+    swapFreeBytes: fixture.swapFreeBytes,
     ci: Boolean(fixture.ci),
     competitors: (fixture.processes || [])
       .map(normalizeFixtureProcess)
       .filter(row => row && row.cpuPercent >= MIN_COMPETING_CPU_PERCENT),
+    browserProcesses: (fixture.browserProcesses || []).map(row => ({
+      pid: Number(row.pid || 0),
+      parentPid: Number(row.parentPid || 0),
+      cpuPercent: Number(row.cpuPercent || 0),
+      rssMiB: Number(row.rssMiB || 0),
+      elapsed: String(row.elapsed || 'unknown'),
+      kind: String(row.kind || classifyBrowserProcess(row.command || '')),
+    })).filter(row => row.kind),
     collectionErrors: fixture.collectionErrors || [],
   }
 }
@@ -309,6 +374,7 @@ function readLiveHostState() {
   const processCollection = collectCompilerProcesses()
   const totalMemoryBytes = os.totalmem()
   const memory = collectAvailableMemory(process.platform, totalMemoryBytes)
+  const swap = collectSwapActivity(process.platform, totalMemoryBytes)
   return {
     source: 'host',
     timestamp: new Date().toISOString(),
@@ -319,9 +385,11 @@ function readLiveHostState() {
     availableMemoryBytes: memory.availableMemoryBytes,
     availableMemoryProvenance: memory.provenance,
     availableMemoryReliable: memory.reliable,
+    swap,
     ci: isCiEnvironment(),
     competitors: processCollection.processes,
-    collectionErrors: [processCollection.error, memory.error].filter(Boolean),
+    browserProcesses: processCollection.browserProcesses || [],
+    collectionErrors: [processCollection.error, memory.error, swap.error].filter(Boolean),
   }
 }
 
@@ -359,6 +427,7 @@ function evaluateCapacity(state, options) {
     observations.push('load_spike')
   }
   if (memory.status === 'pressured') observations.push('available_memory')
+  if (memory.swap && memory.swap.status === 'thrashing') observations.push('swap_thrashing')
 
   const requestedPolicy = options.policy
   const resolvedPolicy = resolvePolicy(requestedPolicy, state.ci)
@@ -390,6 +459,7 @@ function evaluateCapacity(state, options) {
       minAvailableMemoryBytes: memory.thresholdBytes,
       minAvailableMemoryGiB: memory.thresholdGiB,
       minAvailableMemoryFraction: memory.minimumFraction,
+      maxSwapRateMiBPerSec: memory.swap ? memory.swap.maxSwapRateMiBPerSec : DEFAULT_MAX_SWAP_RATE_MIB_S,
     },
     host: {
       ci: state.ci,
@@ -407,6 +477,10 @@ function evaluateCapacity(state, options) {
     memory,
     competingCompilerProcessCount: state.competitors.length,
     competingCompilerProcesses: state.competitors.slice(0, 12),
+    competingBrowserProcessCount: (state.browserProcesses || []).length,
+    competingBrowserRssMiB:
+      Math.round((state.browserProcesses || []).reduce((sum, row) => sum + (row.rssMiB || 0), 0) * 10) / 10,
+    competingBrowserProcesses: (state.browserProcesses || []).slice(0, 12),
     collectionErrors: state.collectionErrors,
   }
 }
@@ -431,7 +505,14 @@ function printReport(report, jsonOut) {
       `cpus=${report.host.cpuCount} load1=${report.host.load1} load5=${report.host.load5} ` +
       `load1_per_cpu=${report.host.load1PerCpu} sustained_per_cpu=${report.host.sustainedLoadPerCpu} ` +
       `available_gib=${report.memory.availableMemoryGiB} memory=${report.memory.status} ` +
-      `competitors=${report.competingCompilerProcessCount} queue=${report.queue.outcome} ` +
+      (report.memory.swap && report.memory.swap.reliable
+        ? `swap_mib_s=${report.memory.swap.swapRateMiBPerSec} swap=${report.memory.swap.status} `
+        : '') +
+      `competitors=${report.competingCompilerProcessCount} ` +
+      (report.competingBrowserProcessCount > 0
+        ? `browsers=${report.competingBrowserProcessCount} browser_rss_mib=${report.competingBrowserRssMiB} `
+        : '') +
+      `queue=${report.queue.outcome} ` +
       `wait_ms=${report.queue.waitedMs}`
   )
 
@@ -450,6 +531,11 @@ function printReport(report, jsonOut) {
     for (const row of report.competingCompilerProcesses.slice(0, 8)) {
       console.error(
         `  competing_compiler kind=${row.kind} pid=${row.pid} cpu=${row.cpuPercent}% elapsed=${row.elapsed}`
+      )
+    }
+    for (const row of (report.competingBrowserProcesses || []).slice(0, 8)) {
+      console.error(
+        `  competing_browser kind=${row.kind} pid=${row.pid} cpu=${row.cpuPercent}% rss=${row.rssMiB}MiB elapsed=${row.elapsed}`
       )
     }
     if (report.status === 'blocked') {
@@ -588,10 +674,12 @@ if (require.main === module) void main()
 module.exports = {
   BLOCKED_EXIT_CODE,
   CANCELLED_EXIT_CODE,
+  classifyBrowserProcess,
   classifyCompilerCommand,
   evaluateCapacity,
   isCiEnvironment,
   parseArgs,
+  parseProcessRows,
   parseProcessTable,
   resolvePolicy,
 }

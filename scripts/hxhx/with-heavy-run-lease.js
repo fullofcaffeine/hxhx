@@ -6,6 +6,13 @@
  * correctness result. Status messages go to stderr so stdout remains the child output.
  * CI bypasses the user-scoped lease, while nested local
  * wrappers reuse the outer owner identity without releasing its lease.
+ *
+ * Optional external scheduler delegation: when `--external-wrapper` or
+ * `HXHX_HEAVY_RUN_EXTERNAL_WRAPPER` is set, this wrapper delegates once to that
+ * outer command before acquiring the local lease (guarded by
+ * `HXHX_HEAVY_RUN_EXTERNAL_WRAPPER_ACTIVE=1` to prevent recursion). That lets an
+ * external workstation scheduler order heavy jobs across unrelated repositories
+ * without embedding that scheduler's wire format inside `hxhx`.
  */
 
 'use strict'
@@ -22,6 +29,7 @@ const {
 } = require('./local-heavy-run-lease.js')
 
 const TEMPORARY_FAILURE_EXIT_CODE = 75
+const EXTERNAL_WRAPPER_ACTIVE_ENV = 'HXHX_HEAVY_RUN_EXTERNAL_WRAPPER_ACTIVE'
 const SIGNAL_EXIT_CODES = new Map([
   ['SIGINT', 130],
   ['SIGTERM', 143],
@@ -45,9 +53,40 @@ function parseNumber(value, label, allowZero) {
   return parsed
 }
 
+/**
+ * Parses an optional external scheduler command prefix into an argv array without
+ * invoking a shell. Accepts either a JSON array of non-empty strings (for arguments
+ * containing spaces) or whitespace-separated tokens (for example: `my-scheduler run --`).
+ */
+function parseExternalWrapper(raw) {
+  const trimmed = String(raw || '').trim()
+  if (!trimmed) return []
+  if (trimmed.startsWith('[')) {
+    let parsed
+    try {
+      parsed = JSON.parse(trimmed)
+    } catch {
+      fail('external wrapper JSON array is invalid')
+    }
+    if (!Array.isArray(parsed) || parsed.length === 0 || parsed.some(item => typeof item !== 'string' || item.trim() === '')) {
+      fail('external wrapper JSON array must contain non-empty strings')
+    }
+    return parsed
+  }
+  return trimmed.split(/\s+/).filter(Boolean)
+}
+
 function parseArgs(argv, env = process.env) {
+  const explicitEnvLease = Boolean(
+    String(env.HAXE_FAMILY_HEAVY_RUN_LEASE_FILE || env.HXHX_HEAVY_RUN_LEASE_FILE || '').trim()
+  )
+  const envExternalWrapper =
+    env.HXHX_HEAVY_RUN_EXTERNAL_WRAPPER || env.HAXE_FAMILY_HEAVY_RUN_EXTERNAL_WRAPPER || ''
   const options = {
     command: [],
+    explicitExternalWrapper: false,
+    explicitLeaseFile: explicitEnvLease,
+    externalWrapper: parseExternalWrapper(envExternalWrapper),
     help: false,
     label: 'heavy-local-run',
     leaseFile: defaultLeasePath(env),
@@ -77,6 +116,11 @@ function parseArgs(argv, env = process.env) {
       index++
     } else if (arg === '--lease-file') {
       options.leaseFile = path.resolve(readValue(argv, index, arg))
+      options.explicitLeaseFile = true
+      index++
+    } else if (arg === '--external-wrapper') {
+      options.externalWrapper = parseExternalWrapper(readValue(argv, index, arg))
+      options.explicitExternalWrapper = true
       index++
     } else {
       fail(`unknown option: ${arg}`)
@@ -88,16 +132,28 @@ function parseArgs(argv, env = process.env) {
   return options
 }
 
+function shouldDelegateExternalWrapper(options, env = process.env) {
+  if (!options.externalWrapper || options.externalWrapper.length === 0) return false
+  if (String(env[EXTERNAL_WRAPPER_ACTIVE_ENV] || '').trim() === '1') return false
+  if (inheritedOwnerPid(env) > 0) return false
+  if (options.explicitLeaseFile && !options.explicitExternalWrapper) return false
+  return true
+}
+
 function usage() {
   console.log(`Usage: node scripts/hxhx/with-heavy-run-lease.js [options] -- command [args...]
 
 Options:
-  --wait-seconds <number>  Maximum local wait before exit 75
-  --poll-seconds <number>  Lease resample interval (default: 2)
-  --label <text>           Human-readable workload name
-  --repository <text>      Repository identity stored in the lease
-  --lease-file <path>      Override the shared user-scoped lease path
-  -h, --help               Show this help
+  --wait-seconds <number>      Maximum local wait before exit 75
+  --poll-seconds <number>      Lease resample interval (default: 2)
+  --label <text>               Human-readable workload name
+  --repository <text>          Repository identity stored in the lease
+  --lease-file <path>          Override the shared user-scoped lease path
+  --external-wrapper <cmd>     Optional outer scheduler prefix (tokens or JSON array)
+  -h, --help                   Show this help
+
+Environment:
+  HXHX_HEAVY_RUN_EXTERNAL_WRAPPER  Optional outer scheduler command prefix
 
 CI runs the command immediately. Nested Haxe-family wrappers reuse the outer
 lease owner rather than deadlocking or releasing another wrapper's lease.`)
@@ -232,6 +288,21 @@ async function main(argv = process.argv.slice(2), env = process.env) {
       return result.code === null ? SIGNAL_EXIT_CODES.get(result.signal) || 1 : result.code
     }
 
+    if (shouldDelegateExternalWrapper(options, env)) {
+      const delegated = [...options.externalWrapper, process.execPath, __filename, ...argv]
+      console.error(
+        `HAXE_FAMILY_HEAVY_RUN:EXTERNAL_WRAPPER label=${JSON.stringify(options.label)} ` +
+          `wrapper=${JSON.stringify(options.externalWrapper[0])}`
+      )
+      const result = await runCommand(
+        delegated,
+        { ...env, [EXTERNAL_WRAPPER_ACTIVE_ENV]: '1' },
+        cancellation
+      )
+      if (cancellation.signal) return SIGNAL_EXIT_CODES.get(cancellation.signal) || 1
+      return result.code === null ? SIGNAL_EXIT_CODES.get(result.signal) || 1 : result.code
+    }
+
     const inheritedPid = inheritedOwnerPid(env)
     const ownerPid = inheritedPid || process.pid
     const lease = await waitForLease(options, ownerPid, cancellation)
@@ -293,10 +364,13 @@ if (require.main === module) {
 }
 
 module.exports = {
+  EXTERNAL_WRAPPER_ACTIVE_ENV,
   TEMPORARY_FAILURE_EXIT_CODE,
   inheritedOwnerPid,
   isCiEnvironment,
   main,
   parseArgs,
+  parseExternalWrapper,
+  shouldDelegateExternalWrapper,
   waitingStateSignature
 }

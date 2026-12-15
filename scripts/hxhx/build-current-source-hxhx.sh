@@ -96,7 +96,16 @@ build_start_epoch="$(date +%s)"
 echo "== Building current-source hxhx (profile=$BUILD_PROFILE, HXHX_FORCE_STAGE0=1)" >&2
 echo "== Source head: $source_head dirty=$source_dirty" >&2
 
-hxhx_bin="$(HXHX_FORCE_STAGE0=1 bash "$BUILD_DRIVER" | tail -n 1)"
+if [ -z "${HXHX_CURRENT_SOURCE_BUILD_DRIVER:-}" ] && [ "${HXHX_HEAVY_RUN_LEASE_SKIP:-0}" != "1" ] && [ -f "$SCRIPT_ROOT/scripts/hxhx/with-heavy-run-lease.js" ]; then
+  hxhx_bin="$(
+    node "$SCRIPT_ROOT/scripts/hxhx/with-heavy-run-lease.js" \
+      --wait-seconds "${HAXE_FAMILY_HEAVY_RUN_WAIT_SECONDS:-1800}" \
+      --label build-current-source-hxhx \
+      -- env HXHX_FORCE_STAGE0=1 bash "$BUILD_DRIVER" | tail -n 1
+  )"
+else
+  hxhx_bin="$(HXHX_FORCE_STAGE0=1 bash "$BUILD_DRIVER" | tail -n 1)"
+fi
 if [ -z "$hxhx_bin" ] || { [ ! -x "$hxhx_bin" ] && [[ "$hxhx_bin" != *.bc ]]; }; then
   echo "build-current-source-hxhx: build did not produce an executable/bytecode hxhx path: $hxhx_bin" >&2
   exit 1

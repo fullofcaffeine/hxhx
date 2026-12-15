@@ -76,7 +76,16 @@ if [ -n "${HXHX_BIN:-}" ]; then
     exit 1
   fi
 else
-  HXHX_BIN="$("$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
+  if [ "${HXHX_HEAVY_RUN_LEASE_SKIP:-0}" != "1" ] && command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/hxhx/with-heavy-run-lease.js" ]; then
+    HXHX_BIN="$(
+      node "$ROOT/scripts/hxhx/with-heavy-run-lease.js" \
+        --wait-seconds "${HAXE_FAMILY_HEAVY_RUN_WAIT_SECONDS:-1800}" \
+        --label upstream-unit-macro-stage3-build-hxhx \
+        -- "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1
+    )"
+  else
+    HXHX_BIN="$("$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
+  fi
 fi
 
 # Gate 1 depends on `-lib utest`. Upstream CI pins utest; match the pin so fixture content stays stable.
@@ -162,9 +171,18 @@ set +e
 (
   cd "$UPSTREAM_DIR/tests/unit"
   rm -rf out_hxhx_unit_macro_stage3_no_emit
-  HXHX_MACRO_HOST_AUTO_BUILD="$MACRO_HOST_AUTO_BUILD" \
-    HAXE_BIN="$HAXE_BIN" HAXELIB_BIN="$HAXELIB_BIN" \
-    "$HXHX_BIN" --hxhx-stage3 --hxhx-no-emit compile-macro.hxml --hxhx-out out_hxhx_unit_macro_stage3_no_emit 2>&1
+  if [ "${HXHX_HEAVY_RUN_LEASE_SKIP:-0}" != "1" ] && command -v node >/dev/null 2>&1 && [ -f "$ROOT/scripts/hxhx/with-heavy-run-lease.js" ]; then
+    HXHX_MACRO_HOST_AUTO_BUILD="$MACRO_HOST_AUTO_BUILD" \
+      HAXE_BIN="$HAXE_BIN" HAXELIB_BIN="$HAXELIB_BIN" \
+      node "$ROOT/scripts/hxhx/with-heavy-run-lease.js" \
+      --wait-seconds "${HAXE_FAMILY_HEAVY_RUN_WAIT_SECONDS:-1800}" \
+      --label upstream-unit-macro-stage3-no-emit \
+      -- "$HXHX_BIN" --hxhx-stage3 --hxhx-no-emit compile-macro.hxml --hxhx-out out_hxhx_unit_macro_stage3_no_emit 2>&1
+  else
+    HXHX_MACRO_HOST_AUTO_BUILD="$MACRO_HOST_AUTO_BUILD" \
+      HAXE_BIN="$HAXE_BIN" HAXELIB_BIN="$HAXELIB_BIN" \
+      "$HXHX_BIN" --hxhx-stage3 --hxhx-no-emit compile-macro.hxml --hxhx-out out_hxhx_unit_macro_stage3_no_emit 2>&1
+  fi
 ) | tee "$tmp_out"
 code="${PIPESTATUS[0]}"
 set -e
