@@ -10,6 +10,8 @@ const {
   memoryThresholdBytes,
   parseLinuxAvailableMemory,
   parseMacOsAvailableMemory,
+  parseMacOsSwapUsage,
+  parseMacOsVmStat,
 } = require('../hxhx/local-memory-capacity.js')
 
 assert.strictEqual(
@@ -60,5 +62,41 @@ const unavailable = assessMemoryCapacity(
   { minAvailableMemoryGiB: 4, minAvailableMemoryFraction: 0.1 }
 )
 assert.strictEqual(unavailable.status, 'unavailable')
+
+const vmStat = parseMacOsVmStat(
+  'Mach Virtual Memory Statistics: (page size of 16384 bytes)\n' +
+    'Pages occupied by compressor: 754031.\n' +
+    'Pageouts: 42809566.\n' +
+    'Swapins: 12249107196.\n' +
+    'Swapouts: 12484516270.\n'
+)
+assert.strictEqual(vmStat.pageSizeBytes, 16384)
+assert.strictEqual(vmStat.swapins, 12249107196)
+assert.strictEqual(vmStat.swapouts, 12484516270)
+assert.strictEqual(vmStat.pageouts, 42809566)
+
+const swapUsage = parseMacOsSwapUsage('total = 33792.00M  used = 32261.81M  free = 1530.19M  (encrypted)\n')
+assert.strictEqual(swapUsage.totalBytes, 33792 * 1024 * 1024)
+assert.ok(swapUsage.freeBytes < 2 * GIB)
+
+const thrashingWithSafePressure = assessMemoryCapacity(
+  {
+    totalMemoryBytes: 32 * GIB,
+    availableMemoryBytes: 11.2 * GIB,
+    availableMemoryProvenance: 'macos_memory_pressure',
+    availableMemoryReliable: true,
+    swap: {
+      reliable: true,
+      swapRateMiBPerSec: 220,
+      pageoutRateMiBPerSec: 40,
+      swapTotalBytes: 32 * GIB,
+      swapUsedBytes: 31 * GIB,
+      swapFreeBytes: 1 * GIB,
+    },
+  },
+  { minAvailableMemoryGiB: 4, minAvailableMemoryFraction: 0.1 }
+)
+assert.strictEqual(thrashingWithSafePressure.status, 'safe')
+assert.strictEqual(thrashingWithSafePressure.swap.status, 'thrashing')
 
 console.log('LOCAL_MEMORY_CAPACITY_FIXTURE:PASS')

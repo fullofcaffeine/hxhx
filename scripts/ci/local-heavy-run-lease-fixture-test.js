@@ -381,6 +381,105 @@ try {
   assert.match(nestedWrapper.stderr, /HAXE_FAMILY_HEAVY_RUN:LEASE_RELEASED/)
   assert.strictEqual(readLeaseSnapshot(nestedLease).status, 'missing')
 
+  // Verify external scheduler wrapper parsing, outer delegation, recursion guard, and --lease-file isolation.
+  const { parseExternalWrapper } = require('../hxhx/with-heavy-run-lease.js')
+  assert.deepStrictEqual(parseExternalWrapper(''), [])
+  assert.deepStrictEqual(parseExternalWrapper('scheduler run --'), ['scheduler', 'run', '--'])
+  assert.deepStrictEqual(parseExternalWrapper('["scheduler","--label","a b","--"]'), ['scheduler', '--label', 'a b', '--'])
+  assert.throws(() => parseExternalWrapper('[invalid'), /JSON array is invalid/)
+  assert.throws(() => parseExternalWrapper('["ok", ""]'), /non-empty strings/)
+
+  const fakeSchedulerPath = path.join(temp, 'fake-scheduler.js')
+  const schedulerLogPath = path.join(temp, 'fake-scheduler.log')
+  fs.writeFileSync(
+    fakeSchedulerPath,
+    [
+      "const fs = require('fs')",
+      "const { spawnSync } = require('child_process')",
+      `fs.appendFileSync(${JSON.stringify(schedulerLogPath)}, 'INVOKED\\n')`,
+      'const cmd = process.argv.slice(2)',
+      "const res = spawnSync(cmd[0], cmd.slice(1), { stdio: 'inherit', env: { ...process.env, FAKE_SCHEDULER_SEEN: 'yes' } })",
+      'process.exit(res.status === null ? 1 : res.status)',
+      '',
+    ].join('\n'),
+    'utf8'
+  )
+
+  // Explicit --lease-file stays isolated from ambient HXHX_HEAVY_RUN_EXTERNAL_WRAPPER.
+  const isolatedLease = path.join(temp, 'isolated-wrapper.lease.json')
+  const isolatedRun = spawnSync(
+    process.execPath,
+    [
+      wrapperScript,
+      '--wait-seconds',
+      '0',
+      '--lease-file',
+      isolatedLease,
+      '--',
+      process.execPath,
+      '-e',
+      'console.log(process.env.FAKE_SCHEDULER_SEEN || "NO_SCHEDULER")',
+    ],
+    {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        CI: '',
+        HAXE_FAMILY_HEAVY_RUN_LEASE_OWNER_PID: '',
+        HXHX_HEAVY_RUN_LEASE_OWNER_PID: '',
+        HXHX_HEAVY_RUN_EXTERNAL_WRAPPER: JSON.stringify([process.execPath, fakeSchedulerPath]),
+        HXHX_HEAVY_RUN_EXTERNAL_WRAPPER_ACTIVE: '',
+      },
+    }
+  )
+  assert.strictEqual(isolatedRun.status, 0, isolatedRun.stderr)
+  assert.strictEqual(isolatedRun.stdout, 'NO_SCHEDULER\n')
+  assert.strictEqual(fs.existsSync(schedulerLogPath), false)
+
+  // Explicit --external-wrapper wraps once, forwards exit codes, and does not double-wrap nested calls.
+  const delegatedLease = path.join(temp, 'delegated-wrapper.lease.json')
+  const delegatedRun = spawnSync(
+    process.execPath,
+    [
+      wrapperScript,
+      '--wait-seconds',
+      '0',
+      '--lease-file',
+      delegatedLease,
+      '--external-wrapper',
+      JSON.stringify([process.execPath, fakeSchedulerPath]),
+      '--',
+      process.execPath,
+      wrapperScript,
+      '--wait-seconds',
+      '0',
+      '--lease-file',
+      delegatedLease,
+      '--external-wrapper',
+      JSON.stringify([process.execPath, fakeSchedulerPath]),
+      '--',
+      process.execPath,
+      '-e',
+      'console.log(process.env.FAKE_SCHEDULER_SEEN + ":" + process.env.HXHX_HEAVY_RUN_EXTERNAL_WRAPPER_ACTIVE)',
+    ],
+    {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        CI: '',
+        HAXE_FAMILY_HEAVY_RUN_LEASE_OWNER_PID: '',
+        HXHX_HEAVY_RUN_LEASE_OWNER_PID: '',
+        HXHX_HEAVY_RUN_EXTERNAL_WRAPPER: '',
+        HXHX_HEAVY_RUN_EXTERNAL_WRAPPER_ACTIVE: '',
+      },
+    }
+  )
+  assert.strictEqual(delegatedRun.status, 0, delegatedRun.stderr)
+  assert.strictEqual(delegatedRun.stdout, 'yes:1\n')
+  assert.match(delegatedRun.stderr, /HAXE_FAMILY_HEAVY_RUN:EXTERNAL_WRAPPER/)
+  assert.strictEqual(fs.readFileSync(schedulerLogPath, 'utf8').trim().split('\n').length, 1, 'external wrapper must run exactly once')
+  assert.strictEqual(readLeaseSnapshot(delegatedLease).status, 'missing')
+
   console.log('LOCAL_HEAVY_RUN_LEASE_FIXTURE:PASS')
 } finally {
   fs.rmSync(temp, { recursive: true, force: true })

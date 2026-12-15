@@ -10,7 +10,9 @@ const path = require('path')
 const { spawnSync } = require('child_process')
 const {
   BLOCKED_EXIT_CODE,
+  classifyBrowserProcess,
   evaluateCapacity,
+  parseProcessRows,
   parseProcessTable,
   resolvePolicy,
 } = require('../hxhx/check-local-capacity.js')
@@ -233,6 +235,42 @@ try {
     encoding: 'utf8',
   })
   assert.strictEqual(invalid.status, 2)
+
+  // Verify swap_thrashing blocks even when available_memory is safe.
+  const swapBlocked = evaluateCapacity(
+    state({
+      availableMemoryBytes: 11 * 1024 * 1024 * 1024,
+      swap: {
+        reliable: true,
+        swapRateMiBPerSec: 220,
+        pageoutRateMiBPerSec: 45,
+        swapTotalBytes: 32 * 1024 * 1024 * 1024,
+        swapUsedBytes: 31 * 1024 * 1024 * 1024,
+        swapFreeBytes: 1 * 1024 * 1024 * 1024,
+      },
+    }),
+    options()
+  )
+  assert.strictEqual(swapBlocked.status, 'blocked')
+  assert.strictEqual(swapBlocked.exitCode, BLOCKED_EXIT_CODE)
+  assert.deepStrictEqual(swapBlocked.observations, ['swap_thrashing'])
+
+  // Verify 6-column ps parsing detects 0%-CPU high-RSS Playwright/Chromium renderers and redacts args.
+  assert.strictEqual(classifyBrowserProcess('/cache/ms-playwright/chromium/chrome --token secret'), 'playwright')
+  const parsed6 = parseProcessRows(
+    [
+      '201 1 0.0 524288 00:45 /cache/ms-playwright/chromium/Google Chrome for Testing --password=secret-val',
+      '202 1 85.0 655360 02:10 /tool/haxe --token secret-haxe',
+    ].join('\n'),
+    999,
+    998
+  )
+  assert.strictEqual(parsed6.compilers.length, 1)
+  assert.strictEqual(parsed6.browsers.length, 1)
+  assert.strictEqual(parsed6.browsers[0].kind, 'playwright')
+  assert.strictEqual(parsed6.browsers[0].rssMiB, 512)
+  assert.ok(!JSON.stringify(parsed6).includes('secret-val'))
+  assert.ok(!JSON.stringify(parsed6).includes('secret-haxe'))
 } finally {
   fs.rmSync(temp, { recursive: true, force: true })
 }
