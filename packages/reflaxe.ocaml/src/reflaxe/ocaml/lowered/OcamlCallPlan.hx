@@ -7,7 +7,7 @@ import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.fingerprint as gen
 import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.matches as genericCallMatches;
 import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.requireCall as genericCallRequireCall;
 import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.select as genericCallSelect;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import haxe.macro.Type.ClassField;

@@ -69,6 +69,8 @@ class OcamlGenericTransportProgram {
 				if (selected != null)
 					declarations.set(OcamlCallPlanner.calleeId(owner, field), selected);
 			}
+		if (!declarations.keys().hasNext())
+			return;
 		final rejected:Map<String, Bool> = [];
 		function visit(expression:TypedExpr, insideFunction:Bool):Void {
 			switch (expression.expr) {
