@@ -2,3 +2,5 @@ original=17
 copied=17
 independent=17:29
 object=ordinary:31
+closure_unchanged_before=true
+closure_unchanged_after=false
