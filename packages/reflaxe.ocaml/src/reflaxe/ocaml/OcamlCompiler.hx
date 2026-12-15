@@ -2586,6 +2586,10 @@ class OcamlCompiler extends DirectToStringCompiler {
 						ctorBody = body;
 					case _:
 				}
+				#if macro
+				if (!Context.defined("ocaml_lowering_report"))
+					functionPlanRegistry.releaseConsumedFunctionPlan(ctorFunc.id);
+				#end
 				if (constructionBoundary != null) {
 					final result = constructionBoundary.result;
 					if (createParams.length != constructionBoundary.arguments.length
@@ -2815,6 +2819,10 @@ class OcamlCompiler extends DirectToStringCompiler {
 							throw 'reflaxe.ocaml: shared instance method "${f.id}" lost its role or preprocessor envelope';
 						ctx.lowerSharedTargetFunction(sharedMethod);
 					};
+					#if macro
+					if (!Context.defined("ocaml_lowering_report"))
+						functionPlanRegistry.releaseConsumedFunctionPlan(f.id);
+					#end
 					// Instance calls pass the selected record before the source arguments.
 					// Keep the builder's unit parameter for a zero-argument Haxe method.
 					if (preserveInstanceSignature && builtMethod.signature != null)
@@ -2943,6 +2951,10 @@ class OcamlCompiler extends DirectToStringCompiler {
 					throw 'reflaxe.ocaml: shared target function "${f.id}" lost its preprocessor envelope';
 				ctx.lowerSharedTargetFunction(sharedFunction);
 			};
+			#if macro
+			if (!Context.defined("ocaml_lowering_report"))
+				functionPlanRegistry.releaseConsumedFunctionPlan(f.id);
+			#end
 			#if macro
 			if (profileVerbose && profClassMatch && profileDetail) {
 				if (profileFieldFilter == null || profileFieldFilter.length == 0 || profileFieldFilter == f.field.name) {

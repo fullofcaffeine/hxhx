@@ -14,9 +14,10 @@ import reflaxe.ocaml.lowered.OcamlCallableProgramAdmission.needsBoundary;
 private typedef Candidate = {
 	final id:String;
 	final fieldName:String;
-	final body:TFunc;
+	var body:Null<TFunc>;
 	final signature:Null<OcamlGenericValueShape>;
 	final dependencies:Array<String>;
+	final dependencySet:Map<String, Bool>;
 	var rejected:Bool;
 	var usesViews:Bool;
 };
@@ -74,6 +75,7 @@ function select(classes:Array<ClassType>, ?progress:String->Void):Array<OcamlCal
 			body: body,
 			signature: callableShape(field.type),
 			dependencies: [],
+			dependencySet: [],
 			rejected: !eligible,
 			usesViews: false
 		});
@@ -98,6 +100,7 @@ function select(classes:Array<ClassType>, ?progress:String->Void):Array<OcamlCal
 				body: {args: [], t: owner.init.t, expr: owner.init},
 				signature: null,
 				dependencies: [],
+				dependencySet: [],
 				rejected: true,
 				usesViews: false
 			});
@@ -111,10 +114,14 @@ function select(classes:Array<ClassType>, ?progress:String->Void):Array<OcamlCal
 			candidate.rejected = true;
 			return;
 		}
-		if (!candidate.dependencies.contains(id))
+		if (!candidate.dependencySet.exists(id)) {
+			candidate.dependencySet.set(id, true);
 			candidate.dependencies.push(id);
-		if (!other.dependencies.contains(candidate.id))
+		}
+		if (!other.dependencySet.exists(candidate.id)) {
+			other.dependencySet.set(candidate.id, true);
 			other.dependencies.push(candidate.id);
+		}
 	}
 	if (progress != null)
 		progress("scan_begin");
@@ -269,7 +276,12 @@ function select(classes:Array<ClassType>, ?progress:String->Void):Array<OcamlCal
 			};
 			visit(body.expr);
 		}
-		scan(candidate.body);
+		final candidateBody = candidate.body;
+		if (candidateBody != null) {
+			scan(candidateBody);
+			// Drop the materialized eval AST once scanned so GC can reclaim it before admission.
+			candidate.body = null;
+		}
 		if (candidate.usesViews && candidate.signature == null)
 			candidate.rejected = true;
 		if (progress != null)
@@ -302,8 +314,15 @@ private function unwrap(expression:TypedExpr):TypedExpr {
 	};
 }
 
+private function fastFollow(type:Type):Type {
+	return switch (type) {
+		case TMono(_) | TLazy(_) | TType(_, _): TypeTools.follow(type);
+		case _: type;
+	};
+}
+
 private function isFunction(type:Type):Bool {
-	return switch (TypeTools.follow(type)) {
+	return switch (fastFollow(type)) {
 		case TFun(_, _): true;
 		case _: false;
 	};
@@ -311,7 +330,7 @@ private function isFunction(type:Type):Bool {
 
 /** Runtime class references can expose methods even when their names come from strings. */
 private function isClassValue(type:Type):Bool {
-	return switch (TypeTools.follow(type)) {
+	return switch (fastFollow(type)) {
 		case TAbstract(reference, [_]): final declaration = reference.get(); declaration.pack.length == 0 && declaration.name == "Class" && declaration.meta.has(":coreType");
 		case _: false;
 	};

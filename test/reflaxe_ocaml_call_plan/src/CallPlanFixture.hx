@@ -2960,6 +2960,25 @@ class CallPlanFixture {
 		missingBoundaryRegistry.registerCallableDeclaration(declaration());
 		seal(missingBoundaryRegistry, caller, new OcamlCallPlan([selectedCall]), null);
 		expectThrows("missing-callable", () -> missingBoundaryRegistry.validateCallGraph());
+
+		// Consumed function plans may be released after syntax construction while preserving
+		// duplicate-seal guards and whole-program missing-callable validation.
+		missingBoundaryRegistry.releaseConsumedFunctionPlan(caller.functionId);
+		expectThrows("duplicate-function-seal", () -> seal(missingBoundaryRegistry, caller, new OcamlCallPlan([]), null));
+		expectThrows("missing-callable", () -> missingBoundaryRegistry.validateCallGraph());
+
+		for (sample in [
+			"",
+			"abc",
+			"call-argument-slot:Main|Main::run|0",
+			"reflaxe.ocaml:" + [for (i in 0...32) "0123456789abcdef"].join("")
+		]) {
+			final fastDigest = reflaxe.ocaml.util.OcamlSha256.encode(sample);
+			final stdDigest = haxe.crypto.Sha256.encode(sample);
+			if (fastDigest != stdDigest)
+				throw 'OcamlSha256 mismatch for length=${sample.length}: $fastDigest != $stdDigest';
+		}
+
 		expectPreWriteValidation(caller, selectedCall);
 
 		StandaloneCallPlanChecks.run();

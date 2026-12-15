@@ -1,8 +1,8 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime)
-import haxe.crypto.Sha256;
 import haxe.ds.ObjectMap;
+import reflaxe.ocaml.util.OcamlSha256;
 import haxe.ds.StringMap;
 import haxe.macro.Type.ClassField;
 import haxe.macro.Type.ClassType;
@@ -362,7 +362,7 @@ class OcamlFunctionPlanRegistry {
 	public static function nestedFunctionId(parentFunctionId:String, occurrenceId:String):String {
 		if (parentFunctionId.length == 0 || !LexicalLocalIdentityPlan.isReusableFunctionOccurrenceId(occurrenceId))
 			throw "reflaxe.ocaml [ocaml-nested-function:missing-identity]: a nested function ID requires one parent and one stable occurrence";
-		return parentFunctionId + "|nested-function|" + haxe.crypto.Sha256.encode(parentFunctionId + "|" + occurrenceId).substr(0, 24);
+		return parentFunctionId + "|nested-function|" + OcamlSha256.encode(parentFunctionId + "|" + occurrenceId).substr(0, 24);
 	}
 
 	var currentProgramRevision:Null<String> = null;
@@ -374,6 +374,8 @@ class OcamlFunctionPlanRegistry {
 	final plansByOrigin:StringMap<OcamlSealedPlacePlan> = new StringMap();
 	final originsByFunction:StringMap<Array<String>> = new StringMap();
 	final sealedFunctions:StringMap<OcamlSealedFunctionRecord> = new StringMap();
+	final releasedFunctionIds:StringMap<Bool> = new StringMap();
+	final releasedRequiredCallDecisions:Array<OcamlCallDecision> = [];
 	final nestedFunctionsByExpression:ObjectMap<TypedExpr, OcamlNestedFunctionRecord> = new ObjectMap();
 	final nestedFunctionsByOccurrence:StringMap<OcamlSealedNestedFunctionPlan> = new StringMap();
 	final nestedFunctionBindingsByOccurrence:StringMap<OcamlFunctionPlanBinding> = new StringMap();
@@ -383,6 +385,7 @@ class OcamlFunctionPlanRegistry {
 	// prove which ordinary function ultimately owns it. Keep the exact root owner
 	// chosen during sealing so a deeper literal cannot cross into another root.
 	final nestedFunctionRootOwnerById:StringMap<String> = new StringMap();
+	final nestedRecordsByRootOwner:StringMap<Array<{expression:TypedExpr, occurrenceId:String, functionId:String}>> = new StringMap();
 	final declaredCallableByCallee:StringMap<OcamlCallableDeclarationPlan> = new StringMap();
 	final callableByCallee:StringMap<OcamlCallableBoundaryPlan> = new StringMap();
 	final originByProtection:StringMap<String> = new StringMap();
@@ -411,12 +414,15 @@ class OcamlFunctionPlanRegistry {
 		plansByOrigin.clear();
 		originsByFunction.clear();
 		sealedFunctions.clear();
+		releasedFunctionIds.clear();
+		releasedRequiredCallDecisions.resize(0);
 		nestedFunctionsByExpression.clear();
 		nestedFunctionsByOccurrence.clear();
 		nestedFunctionBindingsByOccurrence.clear();
 		nestedFunctionsByFunctionId.clear();
 		rootIdentityRecordsByFunctionId.clear();
 		nestedFunctionRootOwnerById.clear();
+		nestedRecordsByRootOwner.clear();
 		declaredCallableByCallee.clear();
 		callableByCallee.clear();
 		originByProtection.clear();
@@ -755,6 +761,12 @@ class OcamlFunctionPlanRegistry {
 		nestedFunctionBindingsByOccurrence.set(record.occurrenceId, copyBinding(record.binding));
 		nestedFunctionsByFunctionId.set(record.binding.functionId, record);
 		nestedFunctionRootOwnerById.set(record.binding.functionId, rootOwnerId);
+		var owned = nestedRecordsByRootOwner.get(rootOwnerId);
+		if (owned == null) {
+			owned = [];
+			nestedRecordsByRootOwner.set(rootOwnerId, owned);
+		}
+		owned.push({expression: expression, occurrenceId: record.occurrenceId, functionId: record.binding.functionId});
 	}
 
 	/**
@@ -1288,13 +1300,13 @@ class OcamlFunctionPlanRegistry {
 
 	/** Adds one already-validated plan to the current function revision. */
 	public function register(binding:OcamlFunctionPlanBinding, operation:OcamlLoweredPlaceOperation):OcamlSealedPlacePlan {
-		if (sealedFunctions.exists(binding.functionId))
+		if (sealedFunctions.exists(binding.functionId) || releasedFunctionIds.exists(binding.functionId))
 			throw 'reflaxe.ocaml [ocaml-lowering:sealed-function-mutation]: function "${binding.functionId}" received a plan after it was sealed';
 		final originId = originId(operation);
 		if (plansByOrigin.exists(originId))
 			throw 'reflaxe.ocaml [ocaml-lowering:duplicate-origin]: place origin "$originId" was planned more than once';
 		final nodeKind = nodeKind(operation);
-		final fingerprint = Sha256.encode([
+		final fingerprint = OcamlSha256.encode([
 			binding.functionId,
 			binding.programRevision,
 			binding.bodyRevision,
@@ -1329,7 +1341,7 @@ class OcamlFunctionPlanRegistry {
 			?intUnary:OcamlIntUnaryPlan, ?stringFromCharCode:OcamlStringFromCharCodePlan, ?stringEquality:OcamlStringEqualityPlan,
 			?stringMethods:OcamlStringMethodPlan, ?stringFields:OcamlStringFieldPlan, ?enumIdentity:OcamlEnumIdentityPlan,
 			?mapIdentity:OcamlMapIdentityPlan):Void {
-		if (sealedFunctions.exists(binding.functionId))
+		if (sealedFunctions.exists(binding.functionId) || releasedFunctionIds.exists(binding.functionId))
 			throw 'reflaxe.ocaml [ocaml-lowering:duplicate-function-seal]: function "${binding.functionId}" was sealed more than once';
 		final canonicalRoot = rootIdentityRecordsByFunctionId.get(binding.functionId);
 		if (canonicalRoot == null) {
@@ -1939,6 +1951,53 @@ class OcamlFunctionPlanRegistry {
 	}
 
 	/**
+		Releases one ordinary function's request-local typed-expression plans after
+		syntax construction finishes consuming them.
+
+		Why this exists:
+		- Each sealed function plan retains `ObjectMap<TypedExpr, ...>` lookups and
+		  nested-function expression tables that pin the Haxe macro evaluator's AST
+		  nodes in memory. On compiler-scale inputs such as `hxhx` (1,000+ classes),
+		  keeping every consumed function's plan alive until end-of-build grows the
+		  OCaml eval heap past 20 GiB and causes major-GC swap thrashing.
+		- Callers must invoke this only after syntax construction for `functionId`
+		  has completed and only when `-D ocaml_lowering_report` is not requested.
+		- Whole-program call-graph validation remains complete: every call decision
+		  requiring a declared callable boundary is copied into a compact AST-free
+		  array before the sealed record is dropped, and `releasedFunctionIds` keeps
+		  the duplicate-seal and post-seal mutation guards active.
+	**/
+	public function releaseConsumedFunctionPlan(functionId:String):Void {
+		final sealed = sealedFunctions.get(functionId);
+		if (sealed == null)
+			return;
+		for (call in sealed.plan.calls.decisions()) {
+			if (requiresDeclaredCallable(call))
+				releasedRequiredCallDecisions.push(call);
+		}
+		releasedFunctionIds.set(functionId, true);
+		sealedFunctions.remove(functionId);
+		rootIdentityRecordsByFunctionId.remove(functionId);
+		final origins = originsByFunction.get(functionId);
+		if (origins != null) {
+			for (originId in origins)
+				plansByOrigin.remove(originId);
+			originsByFunction.remove(functionId);
+		}
+		final nestedOwned = nestedRecordsByRootOwner.get(functionId);
+		if (nestedOwned != null) {
+			for (entry in nestedOwned) {
+				nestedFunctionsByExpression.remove(entry.expression);
+				nestedFunctionsByOccurrence.remove(entry.occurrenceId);
+				nestedFunctionBindingsByOccurrence.remove(entry.occurrenceId);
+				nestedFunctionsByFunctionId.remove(entry.functionId);
+				nestedFunctionRootOwnerById.remove(entry.functionId);
+			}
+			nestedRecordsByRootOwner.remove(functionId);
+		}
+	}
+
+	/**
 		Validates every caller against the complete independently sealed program.
 
 		Reflaxe finalizes and emits modules lazily, so a caller can reach syntax
@@ -1949,6 +2008,8 @@ class OcamlFunctionPlanRegistry {
 	public function validateCallGraph():Void {
 		genericTransports.validate();
 		methodDispatch.validate();
+		for (call in releasedRequiredCallDecisions)
+			requireCallableBoundary(call);
 		for (call in callDecisions()) {
 			if (requiresDeclaredCallable(call))
 				requireCallableBoundary(call);
