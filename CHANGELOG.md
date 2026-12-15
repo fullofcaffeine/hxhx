@@ -1,3 +1,15 @@
+# [0.53.0](https://github.com/fullofcaffeine/hxhx/compare/v0.52.0...v0.53.0) (2026-12-15)
+
+
+### Features
+
+* **hxhx:** prevent overlapping heavy local builds and macOS swap storms ([#407](https://github.com/fullofcaffeine/hxhx/issues/407)) ([757c604](https://github.com/fullofcaffeine/hxhx/commit/757c604950db7226c2fe9a3e2659c245ddd820c5))
+
+
+### Performance Improvements
+
+* **reflaxe.ocaml:** release consumed function plans and use MacroSha256 in hot planners ([#408](https://github.com/fullofcaffeine/hxhx/issues/408)) ([fb8252d](https://github.com/fullofcaffeine/hxhx/commit/fb8252de66b6de48c8b6f8bcd32df8ce30777e91))
+
 # [0.52.0](https://github.com/fullofcaffeine/hxhx/compare/v0.51.0...v0.52.0) (2026-12-13)
 
 
