@@ -5101,8 +5101,9 @@ class OcamlBuilder {
 					final resolved = resolveNativeStaticPath(moduleIdToOcamlModuleName(cls.module), "new", nativeClassPath, nativeFieldPath);
 					OcamlNativeRuntimeBoundary.recordUsedExternCallable(ctx, cls, constructor, resolved.modulePath + "." + resolved.fieldName);
 					final builtArgs = args.map(buildExpr);
-					OcamlExpr.EApp(OcamlExpr.EField(resolved.moduleExpr, resolved.fieldName),
-						builtArgs.length == 0 ? [OcamlExpr.EConst(OcamlConst.CUnit)] : builtArgs);
+					builtArgs.length == 0 ? OcamlExpr.EApp(OcamlExpr.EField(resolved.moduleExpr, resolved.fieldName),
+						[OcamlExpr.EConst(OcamlConst.CUnit)]) : OcamlCallEvaluationOrder.apply(OcamlExpr.EField(resolved.moduleExpr, resolved.fieldName),
+							args, builtArgs, freshTmp, "ctor_arg");
 				} else if (isStdBytesClass(cls)) {
 					bytesProducerInvariant("the internal Bytes constructor reached legacy syntax without its sealed occurrence plan", e.pos);
 				} else {
@@ -5162,7 +5163,8 @@ class OcamlBuilder {
 							builtArgs.push(buildExpr(a));
 					}
 
-					OcamlExpr.EApp(fn, builtArgs.length == 0 ? [OcamlExpr.EConst(OcamlConst.CUnit)] : builtArgs);
+					builtArgs.length == 0 ? OcamlExpr.EApp(fn,
+						[OcamlExpr.EConst(OcamlConst.CUnit)]) : OcamlCallEvaluationOrder.apply(fn, args, builtArgs, freshTmp, "ctor_arg");
 				}
 			case TCall(fn, args):
 				{
@@ -5217,7 +5219,9 @@ class OcamlBuilder {
 								final allowSuperCtor = curFull != null && ctx.dispatchTypes.exists(curFull);
 								if (!allowSuperCtor) {
 									final builtArgs = args.map(buildExpr);
-									OcamlExpr.EApp(buildExpr(fn), builtArgs.length == 0 ? [OcamlExpr.EConst(OcamlConst.CUnit)] : builtArgs);
+									builtArgs.length == 0 ? OcamlExpr.EApp(buildExpr(fn),
+										[OcamlExpr.EConst(OcamlConst.CUnit)]) : OcamlCallEvaluationOrder.apply(buildExpr(fn), args, builtArgs, freshTmp,
+											"super_arg");
 								} else {
 									#if macro
 									if (ctx.currentSuperModuleId == null || ctx.currentSuperTypeName == null) {
@@ -5263,7 +5267,7 @@ class OcamlBuilder {
 											if (args.length == 0)
 												callArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
 										}
-										OcamlExpr.EApp(callFn, callArgs);
+										OcamlCallEvaluationOrder.apply(callFn, args, callArgs, freshTmp, "super_arg");
 									#if macro
 									}
 									#end
@@ -6153,7 +6157,7 @@ class OcamlBuilder {
 														// Haxe `foo()` always supplies "unit" at the callsite in OCaml.
 														if (expectsNoArgs)
 															builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
-														OcamlExpr.EApp(callFn, builtArgs);
+														OcamlCallEvaluationOrder.apply(callFn, args, builtArgs, freshTmp, "super_call_arg");
 													} else if (isDispatchRecv) {
 														final recvExpr = buildExpr(objExpr);
 														final tmpName = switch (recvExpr) {
@@ -6174,7 +6178,7 @@ class OcamlBuilder {
 														// Haxe `foo()` always supplies "unit" at the callsite in OCaml.
 														if (expectsNoArgs)
 															callArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
-														final call = OcamlExpr.EApp(methodField, callArgs);
+														final call = OcamlCallEvaluationOrder.apply(methodField, args, callArgs, freshTmp, "call_arg");
 														tmpName == null ? call : OcamlExpr.ELet(tmpName, recvExpr, call, false);
 													} else {
 														final modName = moduleIdToOcamlModuleName(cls.module);
@@ -6187,7 +6191,7 @@ class OcamlBuilder {
 														// Haxe `foo()` always supplies "unit" at the callsite in OCaml.
 														if (expectsNoArgs)
 															builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
-														OcamlExpr.EApp(callFn, builtArgs);
+														OcamlCallEvaluationOrder.apply(callFn, [objExpr].concat(args), builtArgs, freshTmp, "call_arg");
 													}
 													// An instance method or property getter declared to return a class type parameter `T`
 													// (e.g. `get_value():T`) returns the generic `Obj.t` carrier. Convert at concrete call sites.
