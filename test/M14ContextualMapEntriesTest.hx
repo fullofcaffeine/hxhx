@@ -87,7 +87,104 @@ class M14ContextualMapEntriesTest {
 			if (!rejected)
 				throw "incompatible Map entry accepted in " + name;
 		}
+		verifyStructuralUnifyMin(fixture.index);
 		Sys.println("CONTEXTUAL_MAP_ENTRIES:PASS");
+	}
+
+	static function verifyStructuralUnifyMin(index:TyperIndex):Void {
+		final intType = TyType.fromHintText("Int");
+		final floatType = TyType.fromHintText("Float");
+		final stringType = TyType.fromHintText("String");
+		final emptyStruct = TyType.declaredAnonymous([]);
+		final deepStruct = TyType.declaredAnonymous([TyAnonymousField.inferred("deep", intType)]);
+		final otherStruct = TyType.declaredAnonymous([TyAnonymousField.inferred("other", stringType)]);
+		final idDeep = TyType.declaredAnonymous([TyAnonymousField.inferred("id", deepStruct)]);
+		final idEmpty = TyType.declaredAnonymous([TyAnonymousField.inferred("id", emptyStruct)]);
+		final idOther = TyType.declaredAnonymous([TyAnonymousField.inferred("id", otherStruct)]);
+
+		// Exact Issue4196 structural subset join in both operand orders.
+		final joinedForward = TyType.unifyMin(idDeep, idEmpty);
+		if (joinedForward == null || joinedForward.getSemanticKey() != idEmpty.getSemanticKey())
+			throw "expected unifyMin({id:{deep:Int}}, {id:{}}) == {id:{}}, got " + Std.string(joinedForward);
+		final joinedReverse = TyType.unifyMin(idEmpty, idDeep);
+		if (joinedReverse == null || joinedReverse.getSemanticKey() != idEmpty.getSemanticKey())
+			throw "expected unifyMin({id:{}}, {id:{deep:Int}}) == {id:{}}, got " + Std.string(joinedReverse);
+		// Strict TyType.unify preserves no-width semantics for directional checks.
+		if (TyType.unify(idDeep, idEmpty) != null)
+			throw "strict TyType.unify must not widen anonymous structure fields";
+
+		// Mixed-direction nested structural join matches upstream Haxe 4.3.7.
+		final mixedLeft = TyType.declaredAnonymous([
+			TyAnonymousField.inferred("x", TyType.declaredAnonymous([TyAnonymousField.inferred("p", intType)])),
+			TyAnonymousField.inferred("y", emptyStruct)
+		]);
+		final mixedRight = TyType.declaredAnonymous([
+			TyAnonymousField.inferred("x", emptyStruct),
+			TyAnonymousField.inferred("y", TyType.declaredAnonymous([TyAnonymousField.inferred("q", intType)]))
+		]);
+		final expectedMixed = TyType.declaredAnonymous([
+			TyAnonymousField.inferred("x", emptyStruct),
+			TyAnonymousField.inferred("y", emptyStruct)
+		]);
+		final mixedJoined = TyType.unifyMin(mixedLeft, mixedRight);
+		if (mixedJoined == null || mixedJoined.getSemanticKey() != expectedMixed.getSemanticKey())
+			throw "expected mixed nested unifyMin == {x:{}, y:{}}, got " + Std.string(mixedJoined);
+
+		// Disjoint structures and mismatched field types must still fail to join.
+		final aOnly = TyType.declaredAnonymous([TyAnonymousField.inferred("a", intType)]);
+		final aFloat = TyType.declaredAnonymous([TyAnonymousField.inferred("a", floatType)]);
+		final ab = TyType.declaredAnonymous([TyAnonymousField.inferred("a", intType), TyAnonymousField.inferred("b", intType)]);
+		final bOnly = TyType.declaredAnonymous([TyAnonymousField.inferred("b", stringType)]);
+		final abJoined = TyType.unifyMin(ab, aOnly);
+		if (abJoined == null || abJoined.getSemanticKey() != aOnly.getSemanticKey())
+			throw "expected unifyMin({a:Int,b:Int}, {a:Int}) == {a:Int}, got " + Std.string(abJoined);
+		if (TyType.unifyMin(aOnly, bOnly) != null)
+			throw "disjoint structures {a:Int} and {b:String} must not join";
+		if (TyType.unifyMin(idDeep, idOther) != null)
+			throw "nested disjoint structures {id:{deep:Int}} and {id:{other:String}} must not join";
+		if (TyType.unifyMin(ab, aFloat) != null)
+			throw "structures with incompatible field types {a:Int,b:Int} and {a:Float} must not join";
+
+		// End-to-end typing of Issue4196 map literal, array literal, and conditional branch join.
+		final source = [
+			"class StructUnifyProbe {",
+			"\tpublic static function mapCheck(cond:Bool):Void {",
+			"\t\tvar f = ['a' => {\"id\": {\"deep\": 5}}, 'b' => {\"id\": {}}];",
+			"\t\tvar expected:haxe.ds.Map<String, {id:{}}>;",
+			"\t\tvar arr = [{a: 1, b: 2}, {a: 3}];",
+			"\t\tvar expectedArr:Array<{a:Int}>;",
+			"\t\tvar branch = if (cond) {id: {deep: 5}} else {id: {}};",
+			"\t\tvar expectedBranch:{id:{}};",
+			"\t}",
+			"}"
+		].join("\n");
+		final resolved = new ResolvedModule("StructUnifyProbe", "StructUnifyProbe.hx", ParserStage.parse(source, "StructUnifyProbe.hx"));
+		index.addResolvedModule(resolved);
+		final typed = TyperStage.typeResolvedModule(resolved, index, null, true);
+		final fn = typed.getTypedClasses()[0].getFunctions()[0];
+		final localsByName = new haxe.ds.StringMap<TyType>();
+		for (local in fn.getEnvironment().getLocals())
+			localsByName.set(local.getName(), local.getType());
+		if (localsByName.get("f").getSemanticKey() != localsByName.get("expected").getSemanticKey())
+			throw "map literal type mismatch: " + localsByName.get("f") + " != " + localsByName.get("expected");
+		if (localsByName.get("arr").getSemanticKey() != localsByName.get("expectedArr").getSemanticKey())
+			throw "array literal type mismatch: " + localsByName.get("arr") + " != " + localsByName.get("expectedArr");
+		if (localsByName.get("branch").getSemanticKey() != localsByName.get("expectedBranch").getSemanticKey())
+			throw "conditional branch type mismatch: " + localsByName.get("branch") + " != " + localsByName.get("expectedBranch");
+
+		final badSource = "class BadStructMapProbe { public static function bad():Void { var f = ['a' => {a: 1}, 'b' => {b: \"x\"}]; } }";
+		final badResolved = new ResolvedModule("BadStructMapProbe", "BadStructMapProbe.hx", ParserStage.parse(badSource, "BadStructMapProbe.hx"));
+		index.addResolvedModule(badResolved);
+		var rejected = false;
+		try {
+			TyperStage.typeResolvedModule(badResolved, index, null, true);
+		} catch (error:TyperError) {
+			if (error.message.indexOf("compatible key and value types") < 0)
+				throw error;
+			rejected = true;
+		}
+		if (!rejected)
+			throw "disjoint anonymous struct map literal must be rejected";
 	}
 
 	static function main():Void

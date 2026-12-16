@@ -65,8 +65,8 @@ function infer(input:{
 						throw new TyperError(input.filePath, input.position, "Map literal entry is not compatible with its declared key and value types");
 					continue;
 				}
-				keyType = keyType == null ? keyResult : TyType.unify(keyType, keyResult);
-				valueType = valueType == null ? valueResult : TyType.unify(valueType, valueResult);
+				keyType = keyType == null ? keyResult : TyType.unifyMin(keyType, keyResult);
+				valueType = valueType == null ? valueResult : TyType.unifyMin(valueType, valueResult);
 				if (keyType == null || valueType == null)
 					throw new TyperError(input.filePath, input.position, "Map literal entries require compatible key and value types");
 			case _:

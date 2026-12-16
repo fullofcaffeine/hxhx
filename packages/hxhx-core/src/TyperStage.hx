@@ -5689,7 +5689,7 @@ class TyperStage {
 						} else if (open && out.isDynamic() && TyType.isConcreteJoinPeer(branchTy))
 							out = branchTy;
 						else {
-							final u = TyType.unify(out, branchTy);
+							final u = TyType.unifyMin(out, branchTy);
 							if (u != null)
 								out = u;
 							else {
@@ -6335,7 +6335,7 @@ class TyperStage {
 						elem = vt;
 						continue;
 					}
-					final u = TyType.unify(elem, vt);
+					final u = TyType.unifyMin(elem, vt);
 					if (u == null) {
 						elem = TyType.fromHintText("Dynamic");
 						break;

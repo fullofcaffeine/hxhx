@@ -9,7 +9,7 @@
 	conversions; this function introduces no target operation or numeric rule.
  */
 function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex):Null<TyType> {
-	var selected = TyType.unify(left, right);
+	var selected = TyType.unifyMin(left, right);
 	if ((selected == null || selected.isDynamic())
 		&& expected != null
 		&& index != null
