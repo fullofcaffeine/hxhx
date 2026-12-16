@@ -64,6 +64,24 @@ class SingleWriteSourceFixture {
 			}
 			final copy = value;
 		}, 0);
+		check("single-write local inside a nested closure is preserved", macro {
+			final fn = () -> {
+				var value:KeyValueIterator<String, Int>;
+				value = TypedPairProducer.make();
+				final copy = value;
+				copy;
+			};
+			fn();
+		}, 1);
+		check("nested-closure local captured by a doubly-nested closure is excluded", macro {
+			final fn = () -> {
+				var value:String = "value";
+				final read = () -> value;
+				final copy = value;
+				read() + copy;
+			};
+			fn();
+		}, 0);
 		final innerMap = Context.resolveType(macro :Map<Int, String>, Context.currentPos());
 		final unknownCall = Context.typeExpr(macro UnknownMapProducer.get());
 		if (producesObjectCarrier(unknownCall, innerMap))

@@ -28,6 +28,19 @@ class Table {
 			result.entries.set(key, value);
 		return result;
 	}
+
+	/** Mirrors `TyFunctionInference.unchangedFacts`: iterates map pairs inside a returned closure. */
+	public function unchangedCheck():() -> Bool {
+		final saved = new StringMap<Entry>();
+		for (key => value in entries)
+			saved.set(key, value);
+		return function():Bool {
+			for (key => value in entries)
+				if (!saved.exists(key) || saved.get(key) != value)
+					return false;
+			return true;
+		};
+	}
 }
 
 /** The copy must retain entries and own subsequent map updates independently. */
@@ -49,5 +62,9 @@ class Main {
 		final alias = ordinary;
 		final pair = alias.next();
 		Sys.println("object=" + pair.key + ":" + pair.value);
+		final unchanged = original.unchangedCheck();
+		Sys.println("closure_unchanged_before=" + unchanged());
+		original.put("selected", Value(99));
+		Sys.println("closure_unchanged_after=" + unchanged());
 	}
 }

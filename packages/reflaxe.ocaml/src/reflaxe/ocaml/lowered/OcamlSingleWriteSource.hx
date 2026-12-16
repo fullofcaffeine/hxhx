@@ -11,23 +11,44 @@ import haxe.macro.TypedExprTools;
 
 	A declaration and its write must precede the read in the same statement block.
 	The whole function, including nested functions, must contain exactly one write.
-	Captured locals are excluded. The returned exact read-to-producer links prove
-	only provenance; the caller must still validate the producer's carrier contract.
-	No variable names, source positions, or generated-name conventions are trusted.
+	Locals captured across a function boundary are excluded, while single-write locals
+	declared and read within the same nested closure remain eligible. The returned exact
+	read-to-producer links prove only provenance; the caller must still validate the
+	producer's carrier contract. No variable names, source positions, or generated-name
+	conventions are trusted.
 **/
 function localInitializerSources(body:TypedExpr):ObjectMap<TypedExpr, TypedExpr> {
 	final writes:Map<Int, Int> = [];
 	final captured:Map<Int, Bool> = [];
+	final declaredIn:Map<Int, Int> = [];
+	var nextFunction = 1;
 	function write(local:TVar):Void {
 		writes.set(local.id, (writes.get(local.id) ?? 0) + 1);
 	}
-	function scan(current:TypedExpr, nested:Bool):Void {
+	function scan(current:TypedExpr, ownerFunction:Int):Void {
 		switch (current.expr) {
 			case TFunction(func):
-				scan(func.expr, true);
+				final nestedOwner = nextFunction++;
+				for (arg in func.args)
+					declaredIn.set(arg.v.id, nestedOwner);
+				scan(func.expr, nestedOwner);
 				return;
-			case TVar(local, initializer) if (initializer != null):
-				write(local);
+			case TVar(local, initializer):
+				declaredIn.set(local.id, ownerFunction);
+				if (initializer != null)
+					write(local);
+			case TFor(local, iterable, loopBody):
+				scan(iterable, ownerFunction);
+				declaredIn.set(local.id, ownerFunction);
+				scan(loopBody, ownerFunction);
+				return;
+			case TTry(tryExpr, catches):
+				scan(tryExpr, ownerFunction);
+				for (entry in catches) {
+					declaredIn.set(entry.v.id, ownerFunction);
+					scan(entry.expr, ownerFunction);
+				}
+				return;
 			case TBinop(OpAssign | OpAssignOp(_), left, _):
 				switch (transparent(left).expr) {
 					case TLocal(local): write(local);
@@ -38,18 +59,18 @@ function localInitializerSources(body:TypedExpr):ObjectMap<TypedExpr, TypedExpr>
 					case TLocal(local): write(local);
 					case _:
 				}
-			case TLocal(local) if (nested):
-				captured.set(local.id, true);
+			case TLocal(local):
+				final declaredOwner = declaredIn.get(local.id);
+				if ((declaredOwner != null && declaredOwner != ownerFunction) || (declaredOwner == null && ownerFunction != 0))
+					captured.set(local.id, true);
 			case _:
 		}
-		TypedExprTools.iter(current, child -> scan(child, nested));
+		TypedExprTools.iter(current, child -> scan(child, ownerFunction));
 	}
-	scan(body, false);
+	scan(body, 0);
 	final result:ObjectMap<TypedExpr, TypedExpr> = new ObjectMap();
 	function visit(current:TypedExpr):Void {
 		switch (current.expr) {
-			case TFunction(_):
-				return;
 			case TBlock(statements):
 				final declared:Map<Int, Bool> = [];
 				final sources:Map<Int, TypedExpr> = [];
