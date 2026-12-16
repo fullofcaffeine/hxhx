@@ -1,0 +1,6 @@
+ctor_inner=0..11
+ctor_outer=0..11
+instance=ok:9
+local_mut=1,2
+static=10,20
+super_ctor=3..14
