@@ -386,6 +386,35 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 		require(anyArr.length == 2 && anyArr[0] == 1 && anyArr[1] == "two", "anyArgument decodes mixed array");
 		require(MacroDeclarationPlugin.nullableObjectArgument(toExpr(boundExt[7])) == null, "omitted Null<{}> decodes to null");
 
+		// Upstream Haxe 4.3.7 accepts non-constant expressions for `Any` macro parameters
+		// (for example `mm(obj)` in `unit/issues/Issue10960.hx`) and passes `null`, while
+		// still passing constant literals as values and rejecting non-constants for strict
+		// constant parameter types such as `Array<String>`.
+		final boundNonConstAny = ProjectMacroArguments.bind("Shapes.extConsts", fns.get("extConsts"), [
+			EArrayDecl([]),
+			EArrayDecl([]),
+			EArrayDecl([]),
+			EArrayDecl([]),
+			EAnon([], []),
+			ENull,
+			EIdent("obj")
+		], "Call.hx");
+		require(boundNonConstAny[6].match(Constant(EConst(CIdent("null")))), "non-constant ident passed to Any parameter binds to null (upstream Issue10960)");
+		require(MacroDeclarationPlugin.anyArgument(toExpr(boundNonConstAny[6])) == null, "non-constant ident passed to Any parameter decodes to null");
+
+		final boundNonConstAnyArray = ProjectMacroArguments.bind("Shapes.extConsts", fns.get("extConsts"), [
+			EArrayDecl([]),
+			EArrayDecl([]),
+			EArrayDecl([]),
+			EArrayDecl([]),
+			EAnon([], []),
+			ENull,
+			EArrayDecl([EIdent("x")])
+		], "Call.hx");
+		require(boundNonConstAnyArray[6].match(Constant(EConst(CIdent("null")))), "array containing non-constant passed to Any parameter binds to null");
+		require(MacroDeclarationPlugin.anyArgument(toExpr(boundNonConstAnyArray[6])) == null,
+			"array containing non-constant passed to Any parameter decodes to null");
+
 		// Mismatch rejection
 		var mismatched = "";
 		try {
@@ -403,6 +432,23 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 		}
 		require(mismatched.indexOf("Array<Int> should be Array<String>") >= 0,
 			"array constant element mismatch reports upstream type error, got: " + mismatched);
+
+		var nonConstStrictErr = "";
+		try {
+			ProjectMacroArguments.bind("Shapes.extConsts", fns.get("extConsts"), [
+				EIdent("obj"),
+				EArrayDecl([]),
+				EArrayDecl([]),
+				EArrayDecl([]),
+				EAnon([], []),
+				ENull,
+				ENull
+			], "Call.hx");
+		} catch (err:String) {
+			nonConstStrictErr = err;
+		}
+		require(nonConstStrictErr.indexOf("haxe.macro.Expr should be Array<String>") >= 0,
+			"non-constant passed to Array<String> parameter still reports haxe.macro.Expr mismatch, got: " + nonConstStrictErr);
 	}
 
 	static function checkInstanceAndResolveSelection():Void {
