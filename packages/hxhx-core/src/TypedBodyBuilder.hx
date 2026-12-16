@@ -1390,9 +1390,15 @@ class TypedBodyBuilder {
 						for (entry in values)
 							switch entry {
 								case EBinop("=>", key, value):
-									final typedKey = buildExpr(key, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, map.key);
+									// When a map literal has no declared destination type, its value type was
+									// widened from its entries (`TyType.unifyMin`); do not push that narrower
+									// supertype back down onto an anonymous literal entry that carries extra fields.
+									final keyExpected = expected == null && TypedAnonymousLiteral.isLiteral(key) ? null : map.key;
+									final valueExpected = expected == null && TypedAnonymousLiteral.isLiteral(value) ? null : map.value;
+									final typedKey = buildExpr(key, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+										keyExpected);
 									final typedValue = buildExpr(value, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
-										map.value);
+										valueExpected);
 									// The arrow groups two operands; it has no standalone value type.
 									// Executable abstract conversions stay at the original operand position.
 									TypedExpr.binary("=>", typeResolver == null ? typedKey : typeResolver.convertValue(typedKey, map.key),
@@ -1406,9 +1412,12 @@ class TypedBodyBuilder {
 				// A comprehension's loop still has Void type. Its yield owns element
 				// conversions; treating the loop as an element demands a false return.
 				final comprehension = values.length == 1 && values[0].match(ESourceFor(_, _, _, _));
-				TypedExpr.arrayDecl(buildExpressions(values, diagnosticPosition, environment, typeResolver, callResolver,
-					memberResolver, element == null || comprehension ? null : [for (_ in values) element]),
-					nodeType, position);
+				final elementExpectations = element == null || comprehension ? null : [
+					for (item in values)
+						expected == null && TypedAnonymousLiteral.isLiteral(item) ? TyType.unknown() : element];
+				TypedExpr.arrayDecl(buildExpressions(values, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+					elementExpectations), nodeType,
+					position);
 			case EArrayAccess(array, index):
 				final indexed = buildIndexedAccess(expression, nodeType, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				if (indexed != null)

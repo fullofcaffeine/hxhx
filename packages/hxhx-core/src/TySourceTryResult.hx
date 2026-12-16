@@ -12,7 +12,7 @@ function select(current:TyType, handler:TyType):TyType {
 		if (handler.isDynamic() && !current.isUnknown())
 			return current;
 	}
-	final joined = TyType.unify(current, handler);
+	final joined = TyType.unifyMin(current, handler);
 	return joined == null ? TyType.fromHintText("Dynamic") : joined;
 }
 

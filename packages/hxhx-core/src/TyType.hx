@@ -891,6 +891,23 @@ class TyType {
 		existing bounded behavior.
 	**/
 	public static function unify(a:TyType, b:TyType):Null<TyType> {
+		return unifyWithMode(a, b, false);
+	}
+
+	/**
+		Join peer branch or literal element types (upstream Haxe `unify_min` semantics).
+
+		Matches `unify` except on anonymous structures, where one structure whose fields are
+		a subset of the other's joins to that narrower supertype recursively (for example,
+		`{id: {deep: Int}}` and `{id: {}}` join to `{id: {}}`, as in `unit.issues.Issue4196`).
+		Disjoint structures (`{a: Int}` vs `{b: String}`) and mismatched field types still
+		return `null`.
+	**/
+	public static function unifyMin(a:TyType, b:TyType):Null<TyType> {
+		return unifyWithMode(a, b, true);
+	}
+
+	static function unifyWithMode(a:TyType, b:TyType, allowStructuralWidth:Bool):Null<TyType> {
 		if (a == null || b == null)
 			return null;
 		if (a.isNoNormalCompletion())
@@ -915,7 +932,8 @@ class TyType {
 				final left = aArguments[index];
 				final right = bArguments[index];
 				final argument = left.isUnknown()
-					|| left.isDynamic() ? right : right.isUnknown() || right.isDynamic() ? left : unify(left, right);
+					|| left.isDynamic() ? right : right.isUnknown()
+						|| right.isDynamic() ? left : unifyWithMode(left, right, allowStructuralWidth);
 				if (argument == null)
 					return null;
 				arguments.push(argument);
@@ -925,7 +943,8 @@ class TyType {
 			if (aReturn == null || bReturn == null)
 				return null;
 			final result = aReturn.isUnknown()
-				|| aReturn.isDynamic() ? bReturn : bReturn.isUnknown() || bReturn.isDynamic() ? aReturn : unify(aReturn, bReturn);
+				|| aReturn.isDynamic() ? bReturn : bReturn.isUnknown()
+					|| bReturn.isDynamic() ? aReturn : unifyWithMode(aReturn, bReturn, allowStructuralWidth);
 			return result == null ? null : functionSignature([
 				for (index in 0...arguments.length)
 					{
@@ -938,22 +957,22 @@ class TyType {
 			], result);
 		}
 		if (a.isAnonymous() && b.isAnonymous())
-			return unifyStructures(a, b);
+			return unifyStructures(a, b, allowStructuralWidth);
 		if (a.display == "Null")
 			return b;
 		if (b.display == "Null")
 			return a;
 		if (a.isNullWrapped() && b.isNullWrapped()) {
-			final unified = unify(a.unwrapNull(), b.unwrapNull());
+			final unified = unifyWithMode(a.unwrapNull(), b.unwrapNull(), allowStructuralWidth);
 			return unified == null ? null : nullable(unified);
 		}
 		if (a.isNullWrapped()) {
-			final unified = unify(a.unwrapNull(), b);
+			final unified = unifyWithMode(a.unwrapNull(), b, allowStructuralWidth);
 			return unified == null ? null : (unified.getSemanticKey() == a.unwrapNull().getSemanticKey()
 				|| unified.isDynamic() ? a : nullable(unified));
 		}
 		if (b.isNullWrapped()) {
-			final unified = unify(a, b.unwrapNull());
+			final unified = unifyWithMode(a, b.unwrapNull(), allowStructuralWidth);
 			return unified == null ? null : (unified.getSemanticKey() == b.unwrapNull().getSemanticKey()
 				|| unified.isDynamic() ? b : nullable(unified));
 		}
@@ -966,22 +985,52 @@ class TyType {
 		return null;
 	}
 
+	static function hasAllAnonymousFieldNames(subset:Array<TyAnonymousField>, superset:Array<TyAnonymousField>):Bool {
+		for (field in subset) {
+			var found = false;
+			for (candidate in superset)
+				if (candidate.name == field.name) {
+					found = true;
+					break;
+				}
+			if (!found)
+				return false;
+		}
+		return true;
+	}
+
 	/**
 		Structures with the same fields join field by field when one side still has unknown
 		field types, as a callback's provisional input `{name:?, opt:?}` does against
 		`{name:String, opt:Bool}` from a later argument (haxe.rtti.CType passes such a callback
 		to `leq<T>`). Field names, optionality and kinds must match; known field types must be
-		equal or join the same way. No width, variance or numeric widening is granted.
+		equal or join the same way. When `allowWidth` is true (used by `unifyMin` for map/array
+		literals and alternative branches), one structure whose field set is a subset of the
+		other's joins to that narrower supertype recursively. No variance or numeric widening is
+		granted.
 	**/
-	static function unifyStructures(a:TyType, b:TyType):Null<TyType> {
+	static function unifyStructures(a:TyType, b:TyType, allowWidth:Bool):Null<TyType> {
 		final left = a.getAnonymousFields();
 		final right = b.getAnonymousFields();
-		if (left.length != right.length)
-			return null;
+		var narrower = left;
+		var wider = right;
+		if (!allowWidth) {
+			if (left.length != right.length)
+				return null;
+		} else {
+			final leftInRight = hasAllAnonymousFieldNames(left, right);
+			final rightInLeft = hasAllAnonymousFieldNames(right, left);
+			if (!leftInRight && !rightInLeft)
+				return null;
+			if (!leftInRight) {
+				narrower = right;
+				wider = left;
+			}
+		}
 		final merged = new Array<TyAnonymousField>();
-		for (field in left) {
+		for (field in narrower) {
 			var other:Null<TyAnonymousField> = null;
-			for (candidate in right)
+			for (candidate in wider)
 				if (candidate.name == field.name) {
 					other = candidate;
 					break;
@@ -990,7 +1039,7 @@ class TyType {
 				return null;
 			final type = if (field.type.isUnknown()) other.type; else if (other.type.isUnknown()
 				|| field.type.getSemanticKey() == other.type.getSemanticKey()) field.type; else if (field.type.isAnonymous() && other.type.isAnonymous())
-				unifyStructures(field.type, other.type); else null;
+				unifyStructures(field.type, other.type, allowWidth); else null;
 			if (type == null)
 				return null;
 			merged.push(TyAnonymousField.withType(field, type));
