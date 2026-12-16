@@ -2979,6 +2979,37 @@ class CallPlanFixture {
 				throw 'OcamlSha256 mismatch for length=${sample.length}: $fastDigest != $stdDigest';
 		}
 
+		// OcamlTypeTools.follow must match haxe.macro.TypeTools.follow on terminal,
+		// nullable, zero-parameter typedef, and parameterized typedef types.
+		for (complex in [
+			macro :Int,
+			macro :Null<Int>,
+			macro :Null<String>,
+			macro :Null<Bool>,
+			macro :Null<Array<Int>>,
+			macro :Null<haxe.PosInfos>,
+			macro :String,
+			macro :Array<Int>,
+			macro :() -> Void,
+			macro :{
+				a:Int
+			},
+			macro :haxe.PosInfos,
+			macro :haxe.ds.Map<String, Int>
+		]) {
+			final resolved = Context.resolveType(complex, Context.currentPos());
+			final fast = haxe.macro.TypeTools.toString(reflaxe.ocaml.util.OcamlTypeTools.follow(resolved));
+			final std = haxe.macro.TypeTools.toString(haxe.macro.TypeTools.follow(resolved));
+			if (fast != std)
+				throw 'OcamlTypeTools.follow mismatch: $fast != $std';
+		}
+
+		// OcamlLoweredOrigin.normalizeSourcePath cache must return identical normalized output.
+		final firstNormalized = reflaxe.ocaml.lowered.OcamlLoweredOrigin.normalizeSourcePath("/tmp/example/src/Foo.hx");
+		final secondNormalized = reflaxe.ocaml.lowered.OcamlLoweredOrigin.normalizeSourcePath("/tmp/example/src/Foo.hx");
+		if (firstNormalized != secondNormalized || firstNormalized != "external-source/Foo.hx")
+			throw 'OcamlLoweredOrigin.normalizeSourcePath cache mismatch: $firstNormalized vs $secondNormalized';
+
 		expectPreWriteValidation(caller, selectedCall);
 
 		StandaloneCallPlanChecks.run();

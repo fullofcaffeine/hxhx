@@ -4,7 +4,7 @@ import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.StringMap;
 #if (macro || reflaxe_runtime)
 import haxe.macro.Type;
-import haxe.macro.TypeTools;
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 #end
 import reflaxe.ocaml.lowered.OcamlBytesRepresentationModel.OcamlBytesRepresentationContract;
 import reflaxe.ocaml.lowered.OcamlFloatRepresentationModel.OcamlFloatRepresentationContract;

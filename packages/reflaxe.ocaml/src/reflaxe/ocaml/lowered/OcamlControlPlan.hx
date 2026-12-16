@@ -1927,7 +1927,7 @@ class OcamlControlPlan {
 
 	/** Returns the control-only identity for a non-generic generated class. */
 	public static function runtimeClassCarrierIdentityForType(type:Type):Null<OcamlRuntimeClassCarrierIdentity> {
-		return switch (haxe.macro.TypeTools.follow(type)) {
+		return switch (reflaxe.ocaml.util.OcamlTypeTools.follow(type)) {
 			case TInst(classRef, parameters):
 				final classType = classRef.get();
 				if (classType.isExtern || classType.isInterface || parameters.length != 0 || haxeExceptionWrapperTypeId(type) != null) {
@@ -2321,7 +2321,7 @@ class OcamlControlPlan {
 						;
 				}
 			case "Dynamic":
-				switch (haxe.macro.TypeTools.follow(expression.t)) {
+				switch (reflaxe.ocaml.util.OcamlTypeTools.follow(expression.t)) {
 					case TDynamic(_): isAdmittedDynamicReturnPayload(payload) || isAdmittedDynamicThrowPayload(payload);
 					case _:
 						false;
@@ -2392,7 +2392,7 @@ class OcamlControlPlan {
 
 	/** Returns the exact generated Haxe exception runtime class, if any. */
 	public static function haxeExceptionWrapperTypeId(type:Type):Null<String> {
-		return switch (haxe.macro.TypeTools.follow(type)) {
+		return switch (reflaxe.ocaml.util.OcamlTypeTools.follow(type)) {
 			case TInst(classRef, _):
 				final classType = classRef.get();
 				final pack = classType.pack ?? [];
@@ -2419,7 +2419,7 @@ class OcamlControlPlan {
 		  object directly and must NOT unwrap `new haxe.ValueException(new SubExn(...))`.
 	**/
 	public static function isHaxeExceptionSubclass(type:Type):Bool {
-		return switch (haxe.macro.TypeTools.follow(type)) {
+		return switch (reflaxe.ocaml.util.OcamlTypeTools.follow(type)) {
 			case TInst(classRef, _):
 				final current = classRef.get();
 				final selfPack = current.pack ?? [];
@@ -2463,7 +2463,7 @@ class OcamlControlPlan {
 			case "Bool": OcamlRepresentationRegistry.isExactBool(type);
 			case "String": OcamlRepresentationRegistry.isExactString(type);
 			case "Dynamic":
-				switch (haxe.macro.TypeTools.follow(type)) {
+				switch (reflaxe.ocaml.util.OcamlTypeTools.follow(type)) {
 					case TDynamic(_): true;
 					case _: false;
 				}
@@ -3322,7 +3322,7 @@ class OcamlControlPlanner {
 	}
 
 	static function isVoid(type:Type):Bool {
-		return switch (haxe.macro.TypeTools.follow(type)) {
+		return switch (reflaxe.ocaml.util.OcamlTypeTools.follow(type)) {
 			case TAbstract(abstractRef, _):
 				final abstractType = abstractRef.get();
 				(abstractType.pack ?? []).length == 0 && abstractType.name == "Void";
@@ -3448,7 +3448,7 @@ class OcamlControlPlanner {
 				nominalRepresentation: null
 			};
 		}
-		return switch (haxe.macro.TypeTools.follow(type)) {
+		return switch (reflaxe.ocaml.util.OcamlTypeTools.follow(type)) {
 			case TDynamic(_):
 				{
 					semanticTypeId: "Dynamic",
@@ -3778,7 +3778,7 @@ class OcamlControlPlanner {
 				runtimeClassIdentity: null
 			};
 		}
-		switch (haxe.macro.TypeTools.follow(expression.t)) {
+		switch (reflaxe.ocaml.util.OcamlTypeTools.follow(expression.t)) {
 			case TDynamic(_):
 				return {
 					semanticTypeId: "Dynamic",

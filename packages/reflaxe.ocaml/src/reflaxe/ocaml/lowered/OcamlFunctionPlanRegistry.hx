@@ -375,7 +375,7 @@ class OcamlFunctionPlanRegistry {
 	final originsByFunction:StringMap<Array<String>> = new StringMap();
 	final sealedFunctions:StringMap<OcamlSealedFunctionRecord> = new StringMap();
 	final releasedFunctionIds:StringMap<Bool> = new StringMap();
-	final releasedRequiredCallDecisions:Array<OcamlCallDecision> = [];
+	final releasedRequiredCallsByKey:StringMap<OcamlCallDecision> = new StringMap();
 	final nestedFunctionsByExpression:ObjectMap<TypedExpr, OcamlNestedFunctionRecord> = new ObjectMap();
 	final nestedFunctionsByOccurrence:StringMap<OcamlSealedNestedFunctionPlan> = new StringMap();
 	final nestedFunctionBindingsByOccurrence:StringMap<OcamlFunctionPlanBinding> = new StringMap();
@@ -415,7 +415,7 @@ class OcamlFunctionPlanRegistry {
 		originsByFunction.clear();
 		sealedFunctions.clear();
 		releasedFunctionIds.clear();
-		releasedRequiredCallDecisions.resize(0);
+		releasedRequiredCallsByKey.clear();
 		nestedFunctionsByExpression.clear();
 		nestedFunctionsByOccurrence.clear();
 		nestedFunctionBindingsByOccurrence.clear();
@@ -1967,14 +1967,51 @@ class OcamlFunctionPlanRegistry {
 		  array before the sealed record is dropped, and `releasedFunctionIds` keeps
 		  the duplicate-seal and post-seal mutation guards active.
 	**/
+	static function callValueBoundaryKey(value:Null<OcamlCallValuePlan>, isResult:Bool):String {
+		if (value == null)
+			return "null";
+		final viewKey = value.callableView == null ? "none" : haxe.Json.stringify(value.callableView);
+		final sem = isResult ? value.inputSemanticTypeId : value.outputSemanticTypeId;
+		final car = isResult ? value.inputCarrierTypeId : value.outputCarrierTypeId;
+		final rep = isResult ? value.inputRepresentationId : value.outputRepresentationId;
+		return value.index + "|" + (value.parameterOptional ? "1" : "0") + "|" + sem + "|" + car + "|" + rep + "|" + viewKey;
+	}
+
+	/** Lossless key covering every field compared by `requireCallableBoundary`. */
+	static function releasedCallBoundaryKey(call:OcamlCallDecision):String {
+		final buf = new StringBuf();
+		buf.add(call.calleeId);
+		buf.add("|");
+		buf.add(Std.string(call.kind));
+		buf.add("|");
+		buf.add(Std.string(call.resultKind));
+		buf.add("|");
+		buf.add(callValueBoundaryKey(call.result, true));
+		buf.add("|");
+		buf.add(callValueBoundaryKey(call.receiver, false));
+		buf.add("|");
+		buf.add(call.arguments.length);
+		for (arg in call.arguments) {
+			buf.add("|");
+			buf.add(callValueBoundaryKey(arg, false));
+		}
+		return buf.toString();
+	}
+
+	function retainRequiredCallForValidation(call:OcamlCallDecision):Void {
+		if (!requiresDeclaredCallable(call))
+			return;
+		final key = releasedCallBoundaryKey(call);
+		if (!releasedRequiredCallsByKey.exists(key))
+			releasedRequiredCallsByKey.set(key, call);
+	}
+
 	public function releaseConsumedFunctionPlan(functionId:String):Void {
 		final sealed = sealedFunctions.get(functionId);
 		if (sealed == null)
 			return;
-		for (call in sealed.plan.calls.decisions()) {
-			if (requiresDeclaredCallable(call))
-				releasedRequiredCallDecisions.push(call);
-		}
+		for (call in sealed.plan.calls.decisions())
+			retainRequiredCallForValidation(call);
 		releasedFunctionIds.set(functionId, true);
 		sealedFunctions.remove(functionId);
 		rootIdentityRecordsByFunctionId.remove(functionId);
@@ -1998,6 +2035,23 @@ class OcamlFunctionPlanRegistry {
 	}
 
 	/**
+		Releases a standalone expression's call and control `ObjectMap<TypedExpr, ...>`
+		tables once syntax construction finishes consuming them.
+
+		Callers invoke this only when `-D ocaml_lowering_report` is disabled; any
+		required callable boundary check is preserved in `releasedRequiredCallsByKey`.
+	**/
+	public function releaseConsumedStandalonePlan(functionId:String):Void {
+		final calls = standaloneCallsByRoot.get(functionId);
+		if (calls != null) {
+			for (call in calls.decisions())
+				retainRequiredCallForValidation(call);
+			standaloneCallsByRoot.remove(functionId);
+		}
+		standaloneControlsByFunctionId.remove(functionId);
+	}
+
+	/**
 		Validates every caller against the complete independently sealed program.
 
 		Reflaxe finalizes and emits modules lazily, so a caller can reach syntax
@@ -2008,7 +2062,7 @@ class OcamlFunctionPlanRegistry {
 	public function validateCallGraph():Void {
 		genericTransports.validate();
 		methodDispatch.validate();
-		for (call in releasedRequiredCallDecisions)
+		for (call in releasedRequiredCallsByKey)
 			requireCallableBoundary(call);
 		for (call in callDecisions()) {
 			if (requiresDeclaredCallable(call))

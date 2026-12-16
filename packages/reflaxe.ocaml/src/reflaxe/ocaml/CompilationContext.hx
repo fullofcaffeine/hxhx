@@ -516,6 +516,10 @@ class CompilationContext {
 
 	/** Records one lowered place node and rejects contradictory duplicate identities. */
 	public function recordLoweredPlaceReport(entry:OcamlLoweredPlaceReportEntry):Void {
+		#if macro
+		if (!haxe.macro.Context.defined("ocaml_lowering_report"))
+			return;
+		#end
 		final existing = loweredPlaceReportById.get(entry.id);
 		if (existing != null) {
 			if (haxe.Json.stringify(existing) != haxe.Json.stringify(entry))
