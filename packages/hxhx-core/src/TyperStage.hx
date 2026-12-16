@@ -1376,7 +1376,7 @@ class TyperStage {
 			functionBind: (expression, position, environment) -> functionBindRewrite(expression, environment, context, position),
 			// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
 			abstractFieldReader: (object, field, position,
-				environment) -> abstractFieldReader(inferExprType(object, environment.copyForInference(), context, position), field, context),
+				environment) -> abstractFieldReader(object, inferExprType(object, environment.copyForInference(), context, position), field, context),
 			lambdaType: function(names, body, argumentTypes, signature, position, lexicalEnvironment) {
 				return inferLambdaType(names, body, argumentTypes, lexicalEnvironment.copyForInference(), context, position, signature);
 			},
@@ -4783,17 +4783,26 @@ class TyperStage {
 	}
 
 	/**
-		The `@:op(a.b)` method that reads `field` on a value of an abstract type, when `field` is no
-		member: Haxe 4.3.7 reads `table.width` as `table.resolve("width")`. Null otherwise.
+		The `@:resolve` / `@:op(a.b)` call that reads `field` on a value of an abstract type, when
+		`field` is no member: Haxe 4.3.7 reads `table.width` as `table.resolve("width")` for an
+		instance reader, or `Table.resolve(table, "width")` for a static reader. Null otherwise.
 	**/
-	static function abstractFieldReader(receiverType:TyType, field:String, ctx:TyperContext):Null<String> {
+	static function abstractFieldReader(receiver:HxExpr, receiverType:TyType, field:String, ctx:TyperContext):Null<HxExpr> {
 		final owner = receiverType == null ? null : TyReceiverMemberLookup.owner(receiverType, ctx);
 		if (!Std.isOfType(owner, TyAbstractInfo))
 			return null;
-		final reader = (cast owner : TyAbstractInfo).getFieldReader();
+		final abstractInfo:TyAbstractInfo = cast owner;
+		final reader = abstractInfo.getFieldReader();
 		if (reader == null || reader.getSignature().getName() == field)
 			return null;
-		return declaredMemberReadType(owner, field, false, ctx, receiverType) == null ? reader.getSignature().getName() : null;
+		if (declaredMemberReadType(owner, field, false, ctx, receiverType) != null)
+			return null;
+		final methodName = reader.getSignature().getName();
+		if (reader.getSignature().getIsStatic()) {
+			final ownerPath = HxRootedPath.expression(abstractInfo.getFullName(), false);
+			return ECall(EField(ownerPath, methodName), [receiver, EString(field)]);
+		}
+		return ECall(EField(receiver, methodName), [EString(field)]);
 	}
 
 	/**
@@ -5257,9 +5266,9 @@ class TyperStage {
 						if (_field == "code" && objTy.getSemanticKey() == "primitive:String")
 							throw new TyperError(ctx.getFilePath(), pos, "String has no field code");
 						final c = TyReceiverMemberLookup.owner(objTy, ctx);
-						final reader = abstractFieldReader(objTy, _field, ctx);
-						if (reader != null)
-							return inferExprType(ECall(EField(obj, reader), [EString(_field)]), scope, ctx, pos, expectedResult);
+						final readerCall = abstractFieldReader(obj, objTy, _field, ctx);
+						if (readerCall != null)
+							return inferExprType(readerCall, scope, ctx, pos, expectedResult);
 						if (c != null) {
 							var memberType = declaredMemberReadType(c, _field, false, ctx, objTy);
 							if (memberType != null && memberType.isUnknown() && expectedResult != null) {

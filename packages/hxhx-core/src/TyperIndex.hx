@@ -1119,10 +1119,11 @@ class TyperIndex {
 			final seenUnary = new StringMap<Bool>();
 			final seenBinary = new StringMap<Bool>();
 			final isInstanceReader = !declaration.getSignature().getIsStatic() && declaration.getSignature().getArgs().length == 1;
+			final isStaticReader = declaration.getSignature().getIsStatic() && declaration.getSignature().getArgs().length == 2;
 			final isMacroContextReader = declaration.getMetadata().indexOf("macro") >= 0
 				&& !declaration.hasMacroTargetView()
 				&& declaration.getSignature().getArgs().length == 2;
-			if (hasMetadata(declaration.getMetadata(), "resolve") && (isInstanceReader || isMacroContextReader)) {
+			if (hasMetadata(declaration.getMetadata(), "resolve") && (isInstanceReader || isStaticReader || isMacroContextReader)) {
 				info.setFieldReader(declaration);
 				if (declaration.getMetadata().indexOf("macro") >= 0)
 					resolveMacroSeen = true;
@@ -1133,10 +1134,11 @@ class TyperIndex {
 					continue;
 				if (parsed.indexed == true)
 					info.addIndexedDeclaration(declaration);
-				// `@:op(a.b) function resolve(name:String):T` reads an unknown field by name.
-				// The two-argument form writes one and is not used for reads, except in macro
-				// context where an instance macro carries explicit `(ethis:Expr, name:String)`.
-				if (parsed.fieldAccess == true && (isInstanceReader || isMacroContextReader)) {
+				// `@:op(a.b) function resolve(name:String):T` and `@:op(a.b) static function resolve(lhs:Self, name:String):T`
+				// read an unknown field by name. An instance two-argument form (or static three-argument form)
+				// writes one and is not used for reads, except in macro context where an instance macro carries
+				// explicit `(ethis:Expr, name:String)`.
+				if (parsed.fieldAccess == true && (isInstanceReader || isStaticReader || isMacroContextReader)) {
 					info.setFieldReader(declaration);
 					if (declaration.getMetadata().indexOf("macro") >= 0)
 						resolveMacroSeen = true;
