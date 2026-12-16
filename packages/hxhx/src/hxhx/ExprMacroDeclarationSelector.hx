@@ -143,8 +143,9 @@ function captureResolveField(fieldExpr:HxExpr, context:TyperContext, scope:ExprM
 				|| abstractInfo.staticMethodCandidates(name).length > 0
 				|| hasForwardedField(abstractInfo, receiverType, name, index))
 				return null;
-			if (!canAccessMember(reader, abstractInfo, context))
-				throw "expression macro selection requires a public declaration when called outside its class";
+			// `@:resolve` and `@:op(a.b)` on an abstract are field-resolution hooks rather
+			// than direct member calls, so Haxe 4.3.7 allows them without `public` even
+			// when accessed from outside the abstract (for example `unit.issues.Issue3753`).
 			new SelectedExprMacroCall(reader, fieldExpr, [receiver, HxExpr.EString(name, false, range)]);
 		case _: null;
 	};

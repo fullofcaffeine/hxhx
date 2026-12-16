@@ -13,6 +13,18 @@ abstract Table(Map<String, Int>) {
 		return this.exists(name) ? this.get(name) : 0;
 }
 
+abstract StaticTable(Map<String, Int>) from Map<String, Int> {
+	public inline function new()
+		this = ["width" => 5, "height" => 6];
+
+	@:resolve
+	static function resolve2(lhs:StaticTable, name:String):Int
+		return lhs.get().exists(name) ? lhs.get().get(name) : 0;
+
+	function get():Map<String, Int>
+		return this;
+}
+
 class Ops {
 	/** `scale` is an Int only when `table.width` reads as the resolver's Int. **/
 	public static function area(table:Table, scale)
@@ -20,6 +32,9 @@ class Ops {
 
 	public static function missing(table:Table, fallback)
 		return table.depth == 0 ? fallback : "deep";
+
+	public static function staticArea(table:StaticTable, delta)
+		return table.width * table.height + delta;
 }
 
 class Main {
@@ -27,5 +42,7 @@ class Main {
 		final table = new Table();
 		Sys.println(Ops.area(table, 1));
 		Sys.println(Ops.missing(table, "flat"));
+		final staticTable = new StaticTable();
+		Sys.println(Ops.staticArea(staticTable, 2));
 	}
 }

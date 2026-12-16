@@ -454,6 +454,12 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"\tpublic inline function new(v:UnderlyingBox) this = v;",
 			"\t@:resolve public macro function resolve(ethis:Expr, name:String):Expr return macro 7;",
 			"}",
+			"private abstract PrivateResolveProps(Int) from Int {",
+			"\t@:resolve macro function resolve(ethis:Expr, name:String):Expr return macro 8;",
+			"}",
+			"private abstract PrivateOpProps(Int) from Int {",
+			"\t@:op(a.b) macro static function resolve(ethis:Expr, name:String):Expr return macro 9;",
+			"}",
 			"class Caller {",
 			"\tpublic static function exercise():Void {",
 			"\t\tfinal b = new Base();",
@@ -482,6 +488,10 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"\t\tfinal fo = new ForwardOnlyProps(new UnderlyingBox());",
 			"\t\tfinal v6 = fo.keptField;",
 			"\t\tfinal v7 = fo.otherField;",
+			"\t\tfinal pr:PrivateResolveProps = 1;",
+			"\t\tfinal v8 = pr.foo;",
+			"\t\tfinal po:PrivateOpProps = 2;",
+			"\t\tfinal v9 = po.bar;",
 			"\t}",
 			"}"
 		].join("\n");
@@ -512,7 +522,9 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 				if (key == "InstanceResolve.DynProps.resolve"
 					|| key == "InstanceResolve.OpProps.readField"
 					|| key == "InstanceResolve.ForwardAllProps.resolve"
-					|| key == "InstanceResolve.ForwardOnlyProps.resolve") {
+					|| key == "InstanceResolve.ForwardOnlyProps.resolve"
+					|| key == "InstanceResolve.PrivateResolveProps.resolve"
+					|| key == "InstanceResolve.PrivateOpProps.resolve") {
 					switch args[1] {
 						case EString(name, _, _): resolveNames.push(key + ":" + name);
 						case _: throw "expected EString name argument for resolve macro";
@@ -543,15 +555,19 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"InstanceResolve.DynProps.resolve",
 			"InstanceResolve.OpProps.readField",
 			"InstanceResolve.ForwardAllProps.resolve",
-			"InstanceResolve.ForwardOnlyProps.resolve"
+			"InstanceResolve.ForwardOnlyProps.resolve",
+			"InstanceResolve.PrivateResolveProps.resolve",
+			"InstanceResolve.PrivateOpProps.resolve"
 		].join(","),
 			"selected instance and @:resolve macros match exact ownership, assign-target, and @:forward rules");
-		requireEqual(selectedArgCounts.join(","), "2,2,1,2,2,2,2,2,2,2,2", "receiver ethis prepended for every instance and @:resolve macro");
+		requireEqual(selectedArgCounts.join(","), "2,2,1,2,2,2,2,2,2,2,2,2,2", "receiver ethis prepended for every instance and @:resolve macro");
 		requireEqual(resolveNames.join(","), [
 			"InstanceResolve.DynProps.resolve:magicField",
 			"InstanceResolve.OpProps.readField:otherField",
 			"InstanceResolve.ForwardAllProps.resolve:missingFromUnderlying",
-			"InstanceResolve.ForwardOnlyProps.resolve:otherField"
+			"InstanceResolve.ForwardOnlyProps.resolve:otherField",
+			"InstanceResolve.PrivateResolveProps.resolve:foo",
+			"InstanceResolve.PrivateOpProps.resolve:bar"
 		].join(","), "@:resolve and @:op(a.b) forward exact field name and respect @:forward");
 
 		// Hardening #5: catalogOperators in macro context recognizes 2-arg (ethis, name) @:resolve / @:op(a.b) macros.
@@ -993,6 +1009,12 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"\t\tfinal p = new Printer();",
 			"\t\treturn {expr: EConst(CString(p.printExpr(ethis) + \".\" + name, DoubleQuotes)), pos: ethis.pos};",
 			"\t}",
+			"}",
+			"private abstract PrivateResolveOpBox(Int) from Int {",
+			"\t@:op(a.b) macro static function resolve(ethis:Expr, name:String):Expr {",
+			"\t\tfinal p = new Printer();",
+			"\t\treturn {expr: EConst(CString(p.printExpr(ethis) + \"!\" + name, DoubleQuotes)), pos: ethis.pos};",
+			"\t}",
 			"}"
 		].join("\n"));
 
@@ -1004,7 +1026,8 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"unit.MyMacro.MyMacroHelper.instJoin",
 			"unit.MyMacro.MyRestMacro.testRest1",
 			"unit.MyMacro.MyRestMacro.testRestDots",
-			"unit.MyMacro.ResolveBox.resolve"
+			"unit.MyMacro.ResolveBox.resolve",
+			"unit.MyMacro.PrivateResolveOpBox.resolve"
 		].join(",");
 		final pluginEmit = ProjectMacroPluginProcess.run(haxeBin(), [
 			"-cp",
@@ -1145,6 +1168,8 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"native plugin instance macro compiled as static OCaml function with exact arity");
 		requireEqual(invokeNativePlugin("unit.MyMacro.ResolveBox.resolve", [one, {expr: EConst(CString("magic", DoubleQuotes)), pos: pos}]), "\"1.magic\"",
 			"native plugin @:resolve abstract macro compiled as static OCaml function");
+		requireEqual(invokeNativePlugin("unit.MyMacro.PrivateResolveOpBox.resolve", [one, {expr: EConst(CString("foo", DoubleQuotes)), pos: pos}]),
+			"\"1!foo\"", "native plugin non-public @:op(a.b) private abstract macro compiled as static OCaml function");
 
 		deleteRecursive(root);
 	}

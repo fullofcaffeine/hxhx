@@ -9,8 +9,8 @@ typedef TypedExprTypeResolver = {
 	/** The locals and closure that `f.bind(...)` stands for on a function value (`TyFunctionBind`); null otherwise. */
 	final functionBind:(expression:HxExpr, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;
 
-	/** The `@:op(a.b)` method name that reads `object.field`, when `field` is no member of its abstract. */
-	final abstractFieldReader:(object:HxExpr, field:String, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<String>;
+	/** The `@:resolve` / `@:op(a.b)` call that `object.field` stands for when `field` is no member of its abstract. */
+	final abstractFieldReader:(object:HxExpr, field:String, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;
 
 	/** Select a callable contract with contextual arguments before replaying its body. */
 	final lambdaType:(names:Array<String>, body:HxExpr, argumentTypes:Array<TyType>, signature:Null<HxLambdaSignature>, diagnosticPosition:HxPos,
