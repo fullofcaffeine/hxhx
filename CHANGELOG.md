@@ -1,3 +1,16 @@
+## [0.53.1](https://github.com/fullofcaffeine/hxhx/compare/v0.53.0...v0.53.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **reflaxe.ocaml:** preserve left-to-right argument order in constructors and calls ([#411](https://github.com/fullofcaffeine/hxhx/issues/411)) ([ca47eb2](https://github.com/fullofcaffeine/hxhx/commit/ca47eb215100b7832407ec2c69a7388c22d0de55))
+* **reflaxe.ocaml:** preserve single-write map pair locals inside closures ([#409](https://github.com/fullofcaffeine/hxhx/issues/409)) ([fb742fa](https://github.com/fullofcaffeine/hxhx/commit/fb742faeadd6077a78eac9555960e8dcce3b1486))
+
+
+### Performance Improvements
+
+* **reflaxe.ocaml:** fast TypeTools.follow, path cache, and compact plan retention ([#410](https://github.com/fullofcaffeine/hxhx/issues/410)) ([920f282](https://github.com/fullofcaffeine/hxhx/commit/920f282b87f647032a80f6d5c0f16790e56b8742))
+
 # [0.53.0](https://github.com/fullofcaffeine/hxhx/compare/v0.52.0...v0.53.0) (2026-12-15)
 
 
