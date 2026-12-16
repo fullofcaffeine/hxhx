@@ -42,8 +42,14 @@ enum ProjectMacroArgument {
 	  parameter (including inside `Array<Float>`), an empty `[]` fills any `Array<T>`, and `Dynamic`
 	  / `Any` accept any recursive constant value. Otherwise upstream reports
 	  `<Constant type> should be <Parameter type>`.
-	- An argument that is not a constant is typed as `haxe.macro.Expr` for the error
-	  (`macroContext.ml` line 766), so upstream reports `haxe.macro.Expr should be <Parameter type>`.
+	- An argument that is not a constant is typed as `haxe.macro.Expr` for unification
+	  (`macroContext.ml` line 766). For concrete constant parameter types (`Int`, `String`, `Array<T>`,
+	  `{}`), `haxe.macro.Expr` does not unify with the parameter type so upstream reports
+	  `haxe.macro.Expr should be <Parameter type>`. For `Any` (and `Null<Any>`), `haxe.macro.Expr`
+	  unifies via `Any.__promote`, so upstream accepts the call and passes `null` at runtime (for
+	  example `mm(obj)` where `obj:Dynamic` and `static macro function mm(any:Any)` in upstream
+	  `Issue10960`). Constant literals passed to `Any` (such as `42` or `[1, "two"]`) still arrive
+	  as their constant values.
 	- Type errors add `... For function argument '<name>'` (`src/typing/callUnification.ml` line 14).
 	- Trailing `Array<Expr>` and `...args:Expr` / `Rest<Expr>` collect all remaining call arguments
 	  without unpacking an array literal (`testRest(1, [2, 3])` receives `[[2, 3]]`, and
@@ -150,8 +156,15 @@ class ProjectMacroArguments {
 		final unwrapped = unwrapParens(expression);
 		if (baseType == "Dynamic" || baseType == "Any") {
 			final dynamicDef = dynamicConstantDef(unwrapped, constantPos);
-			if (dynamicDef == null)
+			if (dynamicDef == null) {
+				// Upstream Haxe 4.3.7 types non-constant arguments as `haxe.macro.Expr` and checks
+				// unification against the parameter type. Because `haxe.macro.Expr` unifies with
+				// `Any` via `Any.__promote`, non-constant expressions (such as a local variable
+				// `obj`, an array containing a variable, or a call) are accepted and passed as `null`.
+				if (baseType == "Any")
+					return EConst(CIdent("null"));
 				throw mismatch("haxe.macro.Expr");
+			}
 			return dynamicDef;
 		}
 		if (baseType == "{}") {
