@@ -3944,7 +3944,9 @@ class TyperStage {
 		if (facts.getKind() == Arrow && !bodyType.isNoNormalCompletion()) {
 			TyLambdaResultContract.check(bodyType, expected, ctx.getFilePath(), pos, isStrict());
 			returned.push(bodyType);
-			final bodyTerm = scope.getInference().sourceTerm(body, scope);
+			final retained = scope.getInference().sourceTerm(body, scope);
+			final bodyTerm = retained != null
+				|| !bodyType.isAnonymous() ? retained : scope.getInference().literalTerm(body, bodyType, scope);
 			returnTerms.push(bodyTerm == null ? TyInferenceSolver.fromType(bodyType) : bodyTerm);
 		}
 		var inferred = TyType.fromHintText("Void");
@@ -4725,7 +4727,19 @@ class TyperStage {
 			};
 			if (ctx.hasLoader())
 				requireRootedOwners(lowered, ctx, pos);
-			lowered;
+			// Upstream Haxe 4.3.7 reifies `macro class` / `macro interface` as an anonymous
+			// record checked against `haxe.macro.Expr.TypeDefinition`. Applying that check-type
+			// here (once `haxe.macro.Expr` is available) gives empty `pack`/`meta`/`params`
+			// arrays and `null` optional fields their `TypeDefinition`/`Field` storage types
+			// during both inference and typed-body replay.
+			final isClassQuotation = switch quote {
+				case EMacroExpr(_, wrappers): wrappers != null && wrappers.indexOf("class") >= 0;
+				case _: false;
+			};
+			final typeDefinition = isClassQuotation
+				&& ctx.hasLoader() ? typeFromHintInContext("haxe.macro.Expr.TypeDefinition", ctx, scope, pos) : null;
+			typeDefinition != null
+			&& !typeDefinition.isUnknown() ? ECheckType(lowered, "haxe.macro.Expr.TypeDefinition") : lowered;
 		});
 	}
 
@@ -5539,7 +5553,14 @@ class TyperStage {
 				if (returns != null) {
 					TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
 					if (!valueType.isNoNormalCompletion()) {
-						final term = value == null ? null : scope.getInference().sourceTerm(value, scope);
+						final retained = value == null ? null : scope.getInference().sourceTerm(value, scope);
+						// Nested local functions share the enclosing method's solver, so returning an
+						// open object literal keeps its field variables for outer calls like `Array.map`.
+						// Root-method returns seal independently and keep their existing open-record shape.
+						final term = retained != null
+							|| value == null
+							|| returns.target == scope.getRootControlTarget()
+							|| !valueType.isAnonymous() ? retained : scope.getInference().literalTerm(value, valueType, scope);
 						if (returns.target == scope.getRootControlTarget())
 							scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 						returns.record(term == null ? Known(valueType) : term, pos);

@@ -1211,9 +1211,10 @@ class TyFunctionInference {
 	}
 
 	/** Build a structural term from an object literal's existing field terms without registering an occurrence. */
-	function buildLiteralTerm(expression:HxExpr, type:TyType, environment:TyFunctionEnv):Null<TyInferenceTerm> {
+	function buildLiteralTerm(expression:HxExpr, type:TyType, environment:TyFunctionEnv, ?targetSolver:TyInferenceSolver):Null<TyInferenceTerm> {
+		final activeSolver = targetSolver == null ? solver : targetSolver;
 		return switch expression {
-			case EParenthesized(inner, _): buildLiteralTerm(inner, type, environment);
+			case EParenthesized(inner, _): buildLiteralTerm(inner, type, environment, activeSolver);
 			case EAnon(names, values) if (type.isAnonymous()):
 				final fields = type.getAnonymousFields();
 				final retained = [
@@ -1222,7 +1223,7 @@ class TyFunctionInference {
 						final value = at < 0 ? null : values[at];
 						final term = value == null ? null : sourceTerm(value, environment);
 						term != null
-					|| value == null ? term : buildLiteralTerm(value, field.type.unwrapNull(), environment);
+					|| value == null ? term : buildLiteralTerm(value, field.type.unwrapNull(), environment, activeSolver);
 					}
 				];
 				if (retained.filter(term -> term != null).length == 0)
@@ -1230,7 +1231,7 @@ class TyFunctionInference {
 				// Haxe 4.3.7 types a `null` field value as `Null<?>`, so it can still meet `Null<String>`.
 				Structure([
 					for (index in 0...fields.length)
-						retained[index] != null ? retained[index] : fields[index].type.isNullLiteral() ? Nullable(solver.freshNullLiteralValue()) : TyInferenceSolver.fromType(fields[index].type)
+						retained[index] != null ? retained[index] : fields[index].type.isNullLiteral() ? Nullable(activeSolver.freshNullLiteralValue()) : TyInferenceSolver.fromType(fields[index].type)
 				], type);
 			case _: null;
 		};
@@ -2006,7 +2007,16 @@ class TyFunctionInference {
 			if (!candidate.preview(expectedTerm).hasUnknownComponent())
 				continue;
 			if (actual[argumentIndex].hasUnknownComponent()) {
-				final original = argumentIndex < sourceTerms.length ? sourceTerms[argumentIndex] : null;
+				var original = argumentIndex < sourceTerms.length ? sourceTerms[argumentIndex] : null;
+				if (original == null && actual[argumentIndex].isAnonymous() && supplied != null) {
+					final slots = supplied.order.getSlots();
+					if (argumentIndex < slots.length)
+						switch slots[argumentIndex] {
+							case Supplied(source):
+								original = buildLiteralTerm(supplied.expressions[source], actual[argumentIndex], environment, candidate);
+							case _:
+						}
+				}
 				if (original == null)
 					continue;
 				final projected = TyInferenceNominalContext.view(index, original, candidate.preview(expectedTerm));
