@@ -1,3 +1,12 @@
+## [0.53.2](https://github.com/fullofcaffeine/hxhx/compare/v0.53.1...v0.53.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **hxhx:** accept non-constant arguments as null for Any macro parameters ([#414](https://github.com/fullofcaffeine/hxhx/issues/414)) ([d3fdfe5](https://github.com/fullofcaffeine/hxhx/commit/d3fdfe56ed8f64100ec2685114b2b3f8107e7d5a))
+* **hxhx:** join subset anonymous structures in map, array, and branch literals ([#413](https://github.com/fullofcaffeine/hxhx/issues/413)) ([96428e9](https://github.com/fullofcaffeine/hxhx/commit/96428e90b6755ef7a013baa744e41a3cf0080273))
+* **hxhx:** support static and non-public @:resolve and @:op(a.b) abstract readers ([#412](https://github.com/fullofcaffeine/hxhx/issues/412)) ([6b75c3f](https://github.com/fullofcaffeine/hxhx/commit/6b75c3f0fcfd003a38c7cc0b7192c5330bd9ca5d))
+
 ## [0.53.1](https://github.com/fullofcaffeine/hxhx/compare/v0.53.0...v0.53.1) (2026-12-16)
 
 
