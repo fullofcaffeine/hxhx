@@ -63,6 +63,7 @@ haxe test/m14_int_literal_suffix_test.hxml
 haxe test/m14_interpolation_syntax_test.hxml
 haxe test/m14_is_operator_syntax_test.hxml
 haxe test/m14_macro_block_syntax_test.hxml
+haxe test/m14_macro_class_open_literal_inference_test.hxml
 haxe test/m14_macro_context_type_test.hxml
 haxe test/m14_macro_context_wire_test.hxml
 haxe test/m14_macro_quotation_export_test.hxml
