@@ -271,6 +271,64 @@ class TyperContext {
 		return index.resolveTypeUse(type, context);
 	}
 
+	/**
+		Resolve a parsed `HxTypeSyntax` node (for example a local generic parameter constraint
+		such as `Array<Int>`) in this module's lexical and import context without flattening it
+		back to a string hint.
+	**/
+	public function resolveParsedTypeUse(syntax:HxTypeSyntax, ?parameters:Array<TyTypeParameterId>, ?scopeIdentity:String):TyResolvedTypeUse {
+		final context:TyTypeDeclaration.TyTypeResolutionContext = {
+			packagePath: packagePath,
+			modulePath: modulePath,
+			directives: directives,
+			filePath: filePath,
+			position: syntax == null ? HxPos.unknown() : syntax.getPos(),
+			parameters: parameters == null ? [] : parameters
+		};
+		if (index == null || syntax == null)
+			return new TyResolvedTypeUse(TyType.unknown(), [], context.position);
+		if (loader != null)
+			ensureParsedTypeSyntaxLoaded(syntax, context);
+		return index.resolveParsedTypeUse(syntax, context, scopeIdentity == null ? "" : scopeIdentity);
+	}
+
+	function ensureParsedTypeSyntaxLoaded(syntax:HxTypeSyntax, context:TyTypeDeclaration.TyTypeResolutionContext):Void {
+		if (syntax == null || loader == null)
+			return;
+		switch syntax.getKind() {
+			case TypePath(segments, arguments):
+				if (segments.length > 0)
+					loader.ensureDeclarationAvailable(segments.join("."), context);
+				for (arg in arguments)
+					ensureParsedTypeSyntaxLoaded(arg, context);
+			case FunctionType(arguments, result):
+				for (arg in arguments)
+					ensureParsedTypeSyntaxLoaded(arg.type, context);
+				ensureParsedTypeSyntaxLoaded(result, context);
+			case ArrowType(argument, result):
+				ensureParsedTypeSyntaxLoaded(argument, context);
+				ensureParsedTypeSyntaxLoaded(result, context);
+			case GroupedType(inner):
+				ensureParsedTypeSyntaxLoaded(inner, context);
+			case IntersectionType(members):
+				for (member in members)
+					ensureParsedTypeSyntaxLoaded(member, context);
+			case AnonymousType(fields, extensions):
+				for (extension in extensions)
+					ensureParsedTypeSyntaxLoaded(extension, context);
+				for (field in fields)
+					switch field.kind {
+						case Variable(type, _, _, _):
+							ensureParsedTypeSyntaxLoaded(type, context);
+						case Method(_, arguments, result):
+							for (arg in arguments)
+								ensureParsedTypeSyntaxLoaded(arg.type, context);
+							ensureParsedTypeSyntaxLoaded(result, context);
+					}
+			case ConstExprType(_):
+		}
+	}
+
 	public function currentClass():Null<TyNominalInfo> {
 		return classFullName.length == 0 ? null : resolveType(classFullName);
 	}

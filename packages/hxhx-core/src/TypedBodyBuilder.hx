@@ -975,31 +975,40 @@ class TypedBodyBuilder {
 				facts.assertDefaultCount(defaults.length);
 				final bindings = new Array<TyLocalBinding>();
 				final declaredName = facts.getDeclaredName();
-				if (environment != null && declaredName != null)
-					bindings.push(environment.declareLocal(declaredName, nodeType, NamedFunction).toBinding());
+				final declared = environment != null
+					&& declaredName != null ? environment.declareLocal(declaredName, nodeType, NamedFunction) : null;
+				if (declared != null)
+					bindings.push(declared.toBinding());
+				final localScheme = declared == null
+					|| environment == null ? null : environment.getInference().localGenericScheme(declared);
 				final controls = environment == null ? null : environment.requireControlScope();
 				final target = controls == null ? null : controls.enter(Function, TypedBodyFingerprint.forExpression(expression));
 				final names = facts.getArguments();
-				if (environment != null) {
-					environment.enterLexicalScope();
-					if (!nodeType.isFunction())
-						throw "source function replay requires its selected callable type";
-					final arguments = nodeType.getFunctionArguments();
-					for (index in 0...names.length)
-						bindings.push(environment.declareLocal(names[index], arguments[index], LambdaParameter).toBinding());
-				}
-				final typedDefaults = buildExpressions(defaults, sourcePosition, environment, typeResolver, callResolver, memberResolver);
-				if (controls != null)
-					controls.beginReturns(target, nodeType.getFunctionReturn());
-				final builtBody = buildExpr(body, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
-				final typedBody = typeResolver != null
-					&& TyEmptySourceGroup.isEmpty(body) ? TyEmptySourceGroup.functionBody(builtBody) : builtBody;
-				if (controls != null) {
-					controls.finishReturns(target);
-					environment.exitLexicalScope();
-					controls.exit(target);
-				}
-				final functionNode = TypedExpr.sourceFunctionExpr(facts, typedBody, typedDefaults, nodeType, exactPosition(sourcePosition), bindings);
+				final buildBodyAndDefaults = () -> {
+					if (environment != null) {
+						environment.enterLexicalScope();
+						if (!nodeType.isFunction())
+							throw "source function replay requires its selected callable type";
+						final arguments = nodeType.getFunctionArguments();
+						for (index in 0...names.length)
+							bindings.push(environment.declareLocal(names[index], arguments[index], LambdaParameter).toBinding());
+					}
+					final typedDefaults = buildExpressions(defaults, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+					if (controls != null)
+						controls.beginReturns(target, nodeType.getFunctionReturn());
+					final builtBody = buildExpr(body, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+					final typedBody = typeResolver != null
+						&& TyEmptySourceGroup.isEmpty(body) ? TyEmptySourceGroup.functionBody(builtBody) : builtBody;
+					if (controls != null) {
+						controls.finishReturns(target);
+						environment.exitLexicalScope();
+						controls.exit(target);
+					}
+					return {defaults: typedDefaults, body: typedBody};
+				};
+				final built = environment != null
+					&& localScheme != null ? environment.withTypeParameters(localScheme.getTypeParameters(), buildBodyAndDefaults) : buildBodyAndDefaults();
+				final functionNode = TypedExpr.sourceFunctionExpr(facts, built.body, built.defaults, nodeType, exactPosition(sourcePosition), bindings);
 				target == null ? functionNode : functionNode.withControlTarget(target);
 			case EBool(value):
 				TypedExpr.boolLiteral(value, nodeType, position);
@@ -1099,7 +1108,9 @@ class TypedBodyBuilder {
 						return TypedExpr.targetScope(selected,
 							buildExpr(arguments[0], null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver), position);
 					}
-					final callable = selected != null
+					final localGenericCall = selected == null
+						&& environment != null ? environment.getInference().localGenericCallType(expression) : null;
+					final callable = localGenericCall != null ? localGenericCall : selected != null
 						&& selected.getTypeParameterIds()
 							.length > 0 ? TyType.functionType(resolution.getExpectedArguments(),
 							nodeType) : selected != null && selected.getIsEnumConstructor() ? TyCallableSignature.fromDeclaration(selected).getFunctionType() : typeResolver == null
@@ -1116,9 +1127,17 @@ class TypedBodyBuilder {
 						typeResolver, callResolver, memberResolver) : null;
 					if (typedArguments == null)
 						typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
-							callback == null ? resolution.getExpectedArguments() : callback.getExpectedArguments());
+							localGenericCall != null ? localGenericCall.getFunctionArguments() : callback == null ? resolution.getExpectedArguments() : callback.getExpectedArguments());
 					typedArguments = applyCallArgumentConversions(typedArguments, resolution.getArgumentConversions());
 					typedArguments = convertCallValues(typedArguments, resolution, typeResolver);
+					if (localGenericCall != null && typeResolver != null) {
+						final localExpected = localGenericCall.getFunctionArguments();
+						typedArguments = [
+							for (index in 0...typedArguments.length)
+								index < localExpected.length && !localExpected[index].isUnknown() ? typeResolver.convertValue(typedArguments[index],
+								localExpected[index]) : typedArguments[index]
+						];
+					}
 					if (callee.match(EIdent("__hxhx_try")))
 						typedArguments = alignStructuralTryCatchResults(typedArguments, nodeType);
 					// A method read can retain its declaration even when no call candidate

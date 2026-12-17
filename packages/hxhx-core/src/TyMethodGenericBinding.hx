@@ -31,9 +31,14 @@ class TyMethodGenericBinding {
 	public static function inferableTypeParameters(declaration:Null<TyDeclarationInfo>):Array<TyTypeParameterId> {
 		if (declaration == null)
 			return [];
-		final constraints = declaration.getResolvedTypeParameterConstraints();
-		return declaration.getTypeParameterIds().filter(parameter -> {
-			final bounds = constraints.get(parameter.getCanonicalKey());
+		return inferableTypeParametersFor(declaration.getTypeParameterIds(), declaration.getResolvedTypeParameterConstraints());
+	}
+
+	static function inferableTypeParametersFor(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>):Array<TyTypeParameterId> {
+		if (parameters == null)
+			return [];
+		return parameters.filter(parameter -> {
+			final bounds = constraints == null ? null : constraints.get(parameter.getCanonicalKey());
 			if (bounds != null)
 				for (bound in bounds)
 					if (bound.hasUnknownComponent() || bound.isUnresolved())
@@ -66,8 +71,17 @@ class TyMethodGenericBinding {
 	**/
 	public static function constraintFailure(declaration:TyDeclarationInfo, signature:TyFunSig, actual:Array<TyType>, applyBound:TyType->TyType,
 			accepts:(TyType, TyType) -> Bool, index:TyperIndex, ?unconstrainedSlots:Array<Bool>):Null<String> {
-		final constraints = declaration.getResolvedTypeParameterConstraints();
-		final parameters = declaration.getTypeParameterIds();
+		return constraintFailureForParameters(declaration.getTypeParameterIds(), declaration.getResolvedTypeParameterConstraints(), signature, actual,
+			applyBound, accepts, index, unconstrainedSlots);
+	}
+
+	/**
+		Shared constraint-check core used by both class/static generic declarations and
+		named generic local functions (`TyLocalGenericScheme`).
+	**/
+	public static function constraintFailureForParameters(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>,
+			signature:TyFunSig, actual:Array<TyType>, applyBound:TyType->TyType, accepts:(TyType, TyType) -> Bool, index:TyperIndex,
+			?unconstrainedSlots:Array<Bool>):Null<String> {
 		final open = [
 			for (slot in 0...actual.length)
 				actual[slot].isOpenMethodParameter() || (unconstrainedSlots != null && slot < unconstrainedSlots.length && unconstrainedSlots[slot])
@@ -78,19 +92,19 @@ class TyMethodGenericBinding {
 			for (slot in 0...actual.length)
 				open[slot] ? TyType.unknown() : openPartsUnknown(actual[slot])
 		], open);
-		final found = bindings(signature, arguments.types, arguments.types.length, inferableTypeParameters(declaration), index);
+		final found = bindings(signature, arguments.types, arguments.types.length, inferableTypeParametersFor(parameters, constraints), index);
 		// Conflicting evidence binds nothing; each bound then depends on its own arguments.
 		final inferred:haxe.ds.StringMap<TyType> = found == null ? new haxe.ds.StringMap<TyType>() : found;
 		if (found != null) {
-			closeFromDependentBounds(declaration, signature, arguments, applyBound, inferred, index);
-			closeUnreached(declaration, signature, arguments, applyBound, inferred);
+			closeFromDependentBoundsForParameters(parameters, constraints, signature, arguments, applyBound, inferred, index);
+			closeUnreachedForParameters(parameters, constraints, signature, arguments, applyBound, inferred);
 		}
 		final nullOpen = parameters.filter(parameter -> !inferred.exists(parameter.getCanonicalKey())
 			&& evidence(signature, arguments, parameter).match(NullOnly));
 		final wildcards = new haxe.ds.StringMap<TyType>();
 		for (parameter in parameters) {
 			final key = parameter.getCanonicalKey();
-			if (!constraints.exists(key))
+			if (constraints == null || !constraints.exists(key))
 				continue;
 			final supplied = inferred.get(key);
 			for (constraint in constraints.get(key)) {
@@ -205,8 +219,14 @@ class TyMethodGenericBinding {
 	**/
 	static function closeUnreached(declaration:TyDeclarationInfo, signature:TyFunSig, arguments:TyBoundArguments, applyBound:TyType->TyType,
 			inferred:haxe.ds.StringMap<TyType>):Void {
-		final constraints = declaration.getResolvedTypeParameterConstraints();
-		final parameters = declaration.getTypeParameterIds();
+		closeUnreachedForParameters(declaration.getTypeParameterIds(), declaration.getResolvedTypeParameterConstraints(), signature, arguments, applyBound,
+			inferred);
+	}
+
+	static function closeUnreachedForParameters(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>, signature:TyFunSig,
+			arguments:TyBoundArguments, applyBound:TyType->TyType, inferred:haxe.ds.StringMap<TyType>):Void {
+		if (constraints == null)
+			return;
 		var changed = true;
 		while (changed) {
 			changed = false;
@@ -430,8 +450,14 @@ class TyMethodGenericBinding {
 	**/
 	static function closeFromDependentBounds(declaration:TyDeclarationInfo, signature:TyFunSig, arguments:TyBoundArguments, applyBound:TyType->TyType,
 			inferred:haxe.ds.StringMap<TyType>, index:TyperIndex):Void {
-		final constraints = declaration.getResolvedTypeParameterConstraints();
-		final parameters = declaration.getTypeParameterIds();
+		closeFromDependentBoundsForParameters(declaration.getTypeParameterIds(), declaration.getResolvedTypeParameterConstraints(), signature, arguments,
+			applyBound, inferred, index);
+	}
+
+	static function closeFromDependentBoundsForParameters(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>,
+			signature:TyFunSig, arguments:TyBoundArguments, applyBound:TyType->TyType, inferred:haxe.ds.StringMap<TyType>, index:TyperIndex):Void {
+		if (constraints == null)
+			return;
 		var changed = true;
 		while (changed) {
 			changed = false;
@@ -906,25 +932,30 @@ class TyMethodGenericBinding {
 	**/
 	static function closeFromBounds(declaration:TyDeclarationInfo, signature:TyFunSig, argTypes:Array<TyType>, inferred:haxe.ds.StringMap<TyType>,
 			index:TyperIndex):Void {
+		closeFromBoundsForParameters(declaration.getTypeParameterIds(), declaration.getResolvedTypeParameterConstraints(), signature, argTypes, inferred,
+			index);
+	}
+
+	static function closeFromBoundsForParameters(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>, signature:TyFunSig,
+			argTypes:Array<TyType>, inferred:haxe.ds.StringMap<TyType>, index:TyperIndex):Void {
 		final open = [for (type in argTypes) type.isOpenMethodParameter()];
 		final arguments = new TyBoundArguments([
 			for (slot in 0...argTypes.length)
 				open[slot] ? TyType.unknown() : openPartsUnknown(argTypes[slot])
 		], open);
-		closeFromDependentBounds(declaration, signature, arguments, bound -> bound, inferred, index);
-		closeUnreached(declaration, signature, arguments, bound -> bound, inferred);
-		fillOpenBindings(declaration, inferred);
+		closeFromDependentBoundsForParameters(parameters, constraints, signature, arguments, bound -> bound, inferred, index);
+		closeUnreachedForParameters(parameters, constraints, signature, arguments, bound -> bound, inferred);
+		fillOpenBindingsForParameters(parameters, constraints, inferred);
 	}
 
-	/**
-		Read a binding's open parts from its known bound, as upstream's monomorph unifies with the
-		bound: `Std.downcast([1, 2, 3], Array)` binds S to `Array<Unknown>` under the bound T =
-		`Array<Int>`, so the call returns `Array<Int>` (haxe_ocaml-rhbp9). Only parts whose
-		constructors line up are filled; a binding the bound does not shape keeps its open parts.
-	**/
 	static function fillOpenBindings(declaration:TyDeclarationInfo, inferred:haxe.ds.StringMap<TyType>):Void {
-		final constraints = declaration.getResolvedTypeParameterConstraints();
-		final parameters = declaration.getTypeParameterIds();
+		fillOpenBindingsForParameters(declaration.getTypeParameterIds(), declaration.getResolvedTypeParameterConstraints(), inferred);
+	}
+
+	static function fillOpenBindingsForParameters(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>,
+			inferred:haxe.ds.StringMap<TyType>):Void {
+		if (constraints == null)
+			return;
 		for (parameter in parameters) {
 			final key = parameter.getCanonicalKey();
 			final supplied = inferred.get(key);
@@ -944,6 +975,81 @@ class TyMethodGenericBinding {
 				}
 			}
 		}
+	}
+
+	/**
+		Bind one direct call to a named generic local function independently of other calls.
+
+		Walks call arguments left-to-right against the local function's generic parameters using the
+		same unification, abstract conversion (`from T` / `to T`), and constraint-proof engine as
+		class/static generic methods. Returns either the call-site instantiated callable type and
+		expected argument types, or an upstream-style diagnostic (`<actual> should be <expected>` or
+		`Constraint check failure for <name>.<param>`).
+	**/
+	public static function bindLocalGenericCall(input:{
+		parameters:Array<TyTypeParameterId>,
+		constraints:haxe.ds.StringMap<Array<TyType>>,
+		signature:TyFunSig,
+		callableType:TyType,
+		actual:Array<TyType>,
+		index:TyperIndex,
+		acceptsConstraint:(TyType, TyType) -> Bool,
+		acceptsArgument:(TyType, TyType) -> Bool
+	}):{
+		final instantiatedCallable:Null<TyType>;
+		final expectedArguments:Array<TyType>;
+		final error:Null<String>;
+	} {
+		final parameters = input.parameters;
+		final constraints = input.constraints;
+		final signature = input.signature;
+		final actual = input.actual;
+		final inferable = inferableTypeParametersFor(parameters, constraints);
+		final inferred = new haxe.ds.StringMap<TyType>();
+		for (slot in 0...actual.length) {
+			final parameter = TyCallableSignature.argumentParameter(signature, slot);
+			if (parameter == null)
+				continue;
+			if (parameter.isOptional && actual[slot].isNullLiteral())
+				continue;
+			if (!collect(parameter.type, actual[slot], inferable, inferred, input.index)) {
+				final expected = substitute(parameter.type, parameters, inferred, true);
+				return {
+					instantiatedCallable: null,
+					expectedArguments: [],
+					error: actual[slot].getDisplay() + " should be " + expected.getDisplay()
+				};
+			}
+		}
+		final boundError = constraintFailureForParameters(parameters, constraints, signature, actual, bound -> bound, input.acceptsConstraint, input.index);
+		if (boundError != null)
+			return {instantiatedCallable: null, expectedArguments: [], error: boundError};
+		closeWithDynamicEvidence(signature, actual, parameters, inferred);
+		closeFromBoundsForParameters(parameters, constraints, signature, actual, inferred, input.index);
+		final expectedArguments = [
+			for (argType in input.callableType.getFunctionArguments())
+				substitute(argType, parameters, inferred)
+		];
+		for (slot in 0...actual.length) {
+			if (slot >= expectedArguments.length)
+				break;
+			final expected = expectedArguments[slot];
+			if (expected.isUnknown() || expected.isDynamic() || actual[slot].isUnknown() || actual[slot].isDynamic())
+				continue;
+			if (!input.acceptsArgument(expected, actual[slot]))
+				return {
+					instantiatedCallable: null,
+					expectedArguments: [],
+					error: actual[slot].getDisplay() + " should be " + expected.getDisplay()
+				};
+		}
+		final resultType = substitute(input.callableType.getFunctionReturn(), parameters, inferred);
+		final instantiatedCallable = input.callableType.withFunctionTypes(expectedArguments, resultType);
+		return {
+			instantiatedCallable: instantiatedCallable,
+			expectedArguments: expectedArguments,
+			error: null
+		};
 	}
 
 	/**

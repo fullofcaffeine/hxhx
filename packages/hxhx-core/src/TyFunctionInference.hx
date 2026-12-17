@@ -16,6 +16,7 @@ private typedef InferredOccurrence = {
 	final ?methodSignature:TyFunSig;
 	final ?sourceFingerprint:String;
 	final ?callDeclarationKey:String;
+	final ?isLocalGenericCapture:Bool;
 }
 
 /** Context belongs to one class-value use, while the local itself remains a reusable declaration scheme. */
@@ -73,6 +74,9 @@ class TyFunctionInference {
 	var directCalls:Array<InferredDirectCall> = [];
 	var receiverCalls:Array<TyReceiverCallContext> = [];
 	var capturedCalls:Array<InferredCapturedCall> = [];
+	var localGenericSchemes:StringMap<TyLocalGenericScheme> = new StringMap();
+	var sourceGenericSchemes:Array<{final source:HxExpr; final scheme:TyLocalGenericScheme;}> = [];
+	var localGenericCalls:Array<{final expression:HxExpr; final callable:TyType;}> = [];
 	var locals:StringMap<TyInferenceTerm> = new StringMap();
 	var speculativeReplay:Bool = false;
 	var backendRuntimeTypes:Bool = false;
@@ -174,6 +178,7 @@ class TyFunctionInference {
 			unchangedArray(() -> directCalls),
 			unchangedArray(() -> receiverCalls),
 			unchangedArray(() -> capturedCalls),
+			unchangedArray(() -> localGenericCalls),
 			unchangedArray(() -> callbackArguments),
 			unchangedArray(() -> sourceFunctions),
 			unchangedArray(() -> iteratorProtocols),
@@ -895,6 +900,10 @@ class TyFunctionInference {
 		candidate.directCalls = directCalls.copy();
 		candidate.receiverCalls = receiverCalls.copy();
 		candidate.capturedCalls = capturedCalls.copy();
+		candidate.localGenericCalls = localGenericCalls.copy();
+		candidate.sourceGenericSchemes = sourceGenericSchemes.copy();
+		for (key => value in localGenericSchemes)
+			candidate.localGenericSchemes.set(key, value);
 		candidate.callbackArguments = callbackArguments.copy();
 		candidate.sourceFunctions = sourceFunctions.copy();
 		candidate.iteratorProtocols = iteratorProtocols.copy();
@@ -1177,7 +1186,12 @@ class TyFunctionInference {
 			case EParenthesized(inner, _) | EPrivateAccess(inner, _): sourceTerm(inner, environment);
 			case EIdent(name):
 				final symbol = environment.resolveSymbol(name);
-				symbol == null ? occurrence(expression) : locals.get(symbol.getIdentity().getCanonicalKey());
+				if (symbol == null) {
+					occurrence(expression);
+				} else {
+					final found = locals.get(symbol.getIdentity().getCanonicalKey());
+					found != null ? found : localGenericScheme(symbol) != null ? occurrence(expression) : null;
+				}
 			case EField(receiver, name):
 				final parent = sourceTerm(receiver, environment);
 				final projected = parent == null ? null : solver.field(parent, name);
@@ -1457,8 +1471,68 @@ class TyFunctionInference {
 		return null;
 	}
 
+	/** Record a named generic local function's polymorphic scheme for per-call instantiation and replay. */
+	public function setLocalGenericScheme(scheme:TyLocalGenericScheme, ?source:HxExpr):Void {
+		if (solver.isSealed() || scheme == null)
+			return;
+		localGenericSchemes.set(scheme.getSymbolKey(), scheme);
+		if (source != null) {
+			for (index in 0...sourceGenericSchemes.length)
+				if (sourceGenericSchemes[index].source == source) {
+					sourceGenericSchemes[index] = {source: source, scheme: scheme};
+					return;
+				}
+			sourceGenericSchemes.push({source: source, scheme: scheme});
+		}
+	}
+
+	/**
+		Bind a speculative/replay copy's re-declared `NamedFunction` symbol to the exact
+		`TyLocalGenericScheme` recorded for `source`. Keeps shadowing exact even when
+		`copyForInference()` assigns a fresh local ordinal to the re-declared symbol.
+	**/
+	public function bindReplayLocalGenericScheme(symbol:Null<TySymbol>, source:Null<HxExpr>):Void {
+		if (symbol == null || source == null)
+			return;
+		for (entry in sourceGenericSchemes)
+			if (entry.source == source) {
+				localGenericSchemes.set(symbol.getIdentity().getCanonicalKey(), entry.scheme);
+				return;
+			}
+	}
+
+	/** Look up the polymorphic scheme of a lexical local symbol, or null for non-generic locals. */
+	public function localGenericScheme(symbol:Null<TySymbol>):Null<TyLocalGenericScheme> {
+		if (symbol == null)
+			return null;
+		return localGenericSchemes.get(symbol.getIdentity().getCanonicalKey());
+	}
+
+	/** Retain the call-site instantiated callable type for a direct local generic function call. */
+	public function recordLocalGenericCall(expression:HxExpr, callable:TyType):Void {
+		if (solver.isSealed() || expression == null || callable == null)
+			return;
+		for (index in 0...localGenericCalls.length)
+			if (localGenericCalls[index].expression == expression) {
+				localGenericCalls[index] = {expression: expression, callable: callable};
+				return;
+			}
+		localGenericCalls.push({expression: expression, callable: callable});
+	}
+
+	/** Look up the call-site instantiated callable type for a direct local generic function call. */
+	public function localGenericCallType(expression:HxExpr):Null<TyType> {
+		if (expression == null)
+			return null;
+		for (entry in localGenericCalls)
+			if (entry.expression == expression)
+				return entry.callable;
+		return null;
+	}
+
 	/** Each generic method capture owns fresh variables; aliases keep the same function term. */
-	public function captureMethod(expression:HxExpr, type:TyType, parameters:Array<TyTypeParameterId>, signature:TyFunSig):TyType {
+	public function captureMethod(expression:HxExpr, type:TyType, parameters:Array<TyTypeParameterId>, signature:TyFunSig,
+			isLocalGenericCapture:Bool = false):TyType {
 		if (parameters.length == 0)
 			return type;
 		var captured = occurrence(expression);
@@ -1466,7 +1540,12 @@ class TyFunctionInference {
 			if (solver.isSealed())
 				throw "method capture is absent from sealed inference in " + owner + " for " + signature.getName();
 			captured = instantiateMethod(type, parameters);
-			occurrences.push({expression: expression, term: captured, methodSignature: signature});
+			occurrences.push({
+				expression: expression,
+				term: captured,
+				methodSignature: signature,
+				isLocalGenericCapture: isLocalGenericCapture
+			});
 		}
 		return solver.isSealed() ? solver.requireSolved(captured) : solver.preview(captured);
 	}
@@ -1602,9 +1681,11 @@ class TyFunctionInference {
 		// Aliases retain this exact term, including the selected declaration's
 		// omission rules, even after inference has solved its parameter types.
 		var signature:Null<TyFunSig> = null;
+		var localGenericCapture = false;
 		for (entry in occurrences)
 			if (entry.term == captured && entry.methodSignature != null) {
 				signature = entry.methodSignature;
+				localGenericCapture = entry.isLocalGenericCapture == true;
 				break;
 			}
 		final optional = signature == null ? [] : signature.getArgOptional();
@@ -1632,11 +1713,13 @@ class TyFunctionInference {
 						final supplied = argument == null ? actual[index] : candidate.preview(argument);
 						if (!expected.hasUnknownComponent() && !supplied.hasUnknownComponent()) {
 							if (!accepts(expected, supplied))
-								throw "captured callback argument conflicts with its inferred type";
+								throw localGenericCapture ? (supplied.getDisplay() + " should be " +
+									expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 							continue;
 						}
 						if (!candidate.constrain(parameters[index], argument == null ? TyInferenceSolver.fromType(actual[index]) : argument))
-							throw "captured callback argument conflicts with its inferred type";
+							throw localGenericCapture ? (supplied.getDisplay() + " should be " +
+								expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 					}
 					// Invoking an explicitly untyped or cast callable requires runtime
 					// carriers for its remaining holes. Defer these defaults until seal

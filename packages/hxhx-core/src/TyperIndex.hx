@@ -78,6 +78,20 @@ class TyperIndex {
 		return found == null ? [] : found.copy();
 	}
 
+	/**
+		Register resolved constraint bounds for a nested local generic function's type parameter.
+
+		Each nested function binder carries a globally unique `nested-function:<owner>:<ordinal>:<name>`
+		identity, so storing its resolved bounds here lets every existing member-lookup and
+		constraint-proof consumer (`TyReceiverMemberLookup`, `TyCallerConstraintProof`, etc.)
+		inspect local generic bounds without changing class or method declarations.
+	**/
+	public function registerLocalParameterBounds(parameter:TyTypeParameterId, bounds:Array<TyType>):Void {
+		if (parameter == null)
+			return;
+		parameterBounds.set(parameter.getCanonicalKey(), bounds == null ? [] : bounds.copy());
+	}
+
 	/** Initializer facts belong to this typing request, not to mutable declaration headers. */
 	public function getFieldInitializerTypes():TyFieldInitializerTypes
 		return fieldInitializerTypes;
