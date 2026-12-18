@@ -342,6 +342,7 @@ jobs:
           chmod +x "$HXHX_BIN"
           test -x "$HXHX_BIN"
           echo "HXHX_BIN=$HXHX_BIN" >> "$GITHUB_ENV"
+          echo "HXHX_REPO_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Run js-native emit+run smoke
         env:
           HXHX_BIN: ${{ env.HXHX_BIN }}
@@ -399,6 +400,7 @@ jobs:
           chmod +x "$HXHX_BIN"
           test -x "$HXHX_BIN"
           echo "HXHX_BIN=$HXHX_BIN" >> "$GITHUB_ENV"
+          echo "HXHX_REPO_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Build hxhx macro host once for strict plugin matrix
         env:
           REBUILD_STAGE0: ${{ needs.route.outputs.rebuild_macro_host_stage0 }}
@@ -458,6 +460,7 @@ jobs:
           chmod +x "$HXHX_BIN"
           test -x "$HXHX_BIN"
           echo "HXHX_BIN=$HXHX_BIN" >> "$GITHUB_ENV"
+          echo "HXHX_REPO_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Run auditable native plugin happy path
         env:
           HXHX_BIN: ${{ env.HXHX_BIN }}
@@ -800,6 +803,7 @@ jobs:
           chmod +x "$HXHX_BIN"
           test -x "$HXHX_BIN"
           echo "HXHX_BIN=$HXHX_BIN" >> "$GITHUB_ENV"
+          echo "HXHX_REPO_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
       - name: Run hxhx target end-to-end shard
         env:
           HXHX_BIN: ${{ env.HXHX_BIN }}

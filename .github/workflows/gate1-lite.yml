@@ -80,9 +80,9 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ~/.cache/hxhx/macro-plugins
-          key: ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}
+          key: ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'packages/reflaxe.ocaml/std/runtime/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}
           restore-keys: |
-            ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}-
+            ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'packages/reflaxe.ocaml/std/runtime/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}-
 
       - name: Fetch upstream Haxe checkout (vendor/haxe)
         run: bash scripts/vendor/fetch-haxe-upstream.sh
@@ -104,7 +104,9 @@ jobs:
         run: |
           set -euo pipefail
           dune cache trim --size=750MB || true
-          if [ -d "$HOME/.cache/dune" ] && find "$HOME/.cache/dune" -mindepth 1 -print -quit | grep -q .; then
+          if [ -d "$HOME/.cache/dune" ] \
+            && find "$HOME/.cache/dune" -mindepth 1 -print -quit | grep -q . \
+            && find packages/hxhx -maxdepth 4 -path '*/_build/default/out.exe' -type f -executable -print -quit | grep -q .; then
             echo "has_dune=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_dune=false" >> "$GITHUB_OUTPUT"
@@ -129,7 +131,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: ~/.cache/hxhx/macro-plugins
-          key: ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'packages/reflaxe.ocaml/std/runtime/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload Gate1 Lite logs
         if: always()

@@ -238,8 +238,12 @@ function checkIndependentJobStarts(workflow) {
       throw new Error(`${job} lost its exact routing condition`)
     }
     if (sharedNativeConsumers.has(job)) {
-      if (!block.includes('name: hxhx-bootstrap-native-${{ github.sha }}') || block.includes('build-hxhx.sh')) {
-        throw new Error(`${job} must download the shared native hxhx artifact instead of rebuilding`)
+      if (
+        !block.includes('name: hxhx-bootstrap-native-${{ github.sha }}') ||
+        !block.includes('echo "HXHX_REPO_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"') ||
+        block.includes('build-hxhx.sh')
+      ) {
+        throw new Error(`${job} must download the shared native hxhx artifact and export HXHX_REPO_ROOT instead of rebuilding`)
       }
     }
   }
