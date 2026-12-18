@@ -1,12 +1,16 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime)
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
+#if macro
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
+#else
 import haxe.macro.TypeTools;
+#end
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallPlanner;
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;

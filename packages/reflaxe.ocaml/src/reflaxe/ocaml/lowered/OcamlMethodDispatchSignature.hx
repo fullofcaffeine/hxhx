@@ -1,9 +1,13 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime)
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.macro.Type;
+#if macro
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
+#else
 import haxe.macro.TypeTools;
+#end
 import reflaxe.ocaml.ast.OcamlDeclarationSignature.OcamlDeclarationSignature;
 import reflaxe.ocaml.ast.OcamlTypeExpr;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
