@@ -50,6 +50,12 @@ enum HxTypeSyntaxKind {
 
 	GroupedType(inner:HxTypeSyntax);
 
+	/** Optional type syntax (`?T`), used for unparenthesized optional arrow parameters (`?Int -> Void`). */
+	OptionalType(inner:HxTypeSyntax);
+
+	/** Named type syntax (`a:T`), used inside parenthesized optional types such as `((?a:X)) -> Y`. */
+	NamedType(name:String, inner:HxTypeSyntax);
+
 	/** Preserve an authored intersection as one type, including nested grouping. */
 	IntersectionType(members:Array<HxTypeSyntax>);
 
@@ -167,6 +173,8 @@ class HxTypeSyntax {
 			case FunctionType(arguments, result): FunctionType(copyArguments(arguments), result);
 			case ArrowType(argument, result): ArrowType(argument, result);
 			case GroupedType(inner): GroupedType(inner);
+			case OptionalType(inner): OptionalType(inner);
+			case NamedType(name, inner): NamedType(name, inner);
 			case IntersectionType(members): IntersectionType(members.copy());
 			case AnonymousType(fields, extensions): AnonymousType([
 					for (field in fields)

@@ -112,6 +112,10 @@ private function visitSyntax(type:HxTypeSyntax, bound:Array<String>, paths:Signa
 				visitSyntax(argument, bound, paths);
 		case GroupedType(inner):
 			visitSyntax(inner, bound, paths);
+		case OptionalType(inner):
+			visitSyntax(inner, bound, paths);
+		case NamedType(_, inner):
+			visitSyntax(inner, bound, paths);
 		case IntersectionType(members):
 			for (member in members)
 				visitSyntax(member, bound, paths);

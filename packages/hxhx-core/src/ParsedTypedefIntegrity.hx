@@ -64,6 +64,13 @@ private function appendType(out:StringBuf, type:HxTypeSyntax):Void {
 		case GroupedType(inner):
 			text(out, "group");
 			appendType(out, inner);
+		case OptionalType(inner):
+			text(out, "optional");
+			appendType(out, inner);
+		case NamedType(name, inner):
+			text(out, "named");
+			text(out, name);
+			appendType(out, inner);
 		case IntersectionType(members):
 			text(out, "intersection");
 			text(out, Std.string(members.length));

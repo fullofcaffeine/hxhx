@@ -377,6 +377,28 @@ class M14GenericBuildWireAndEdgeTest {
 		final complex = MacroTypeComplexType.build(resolvedA, index, "GenericBox.hx");
 		require(complex != null, "MacroTypeComplexType produces ComplexType");
 		requireEqual(MacroSyntaxImport.typeText(complex), "GenericBox<\"String_Int_Float\">", "MacroTypeComplexType emits TPExpr round-trip");
+
+		// Regex (with escaped slash) and nested constant-array `Const` type parameters.
+		final parsedRegexArr = HxTypedefParser.parseTypeHint("Box<~/a\\/b/ig, [1, 'hi', ~/a,b/i, []]>");
+		switch parsedRegexArr.getKind() {
+			case TypePath(_, args):
+				requireEqual(args.length, 2, "2 regex/array const args");
+				require(args[0].getKind().match(ConstExprType("~/a\\/b/ig")), "regex const type arg");
+				require(args[1].getKind().match(ConstExprType("[1,\"hi\",~/a,b/i,[]]")), "nested array const type arg");
+			case _:
+				throw "expected TypePath for regex/array const args";
+		}
+		final hintRegexArr = TyType.fromHintText("Box<~/a,b/ig, [1, 'hi', ~/x\\/y/m]>");
+		requireEqual(hintRegexArr.getTypeArguments().length, 2, "fromHintText preserves comma inside regex const arg");
+		requireEqual(hintRegexArr.getTypeArguments()[0].getSemanticKey(), TyType.constExpr("~/a,b/ig").getSemanticKey(), "regex const hint key");
+		final pos = haxe.macro.Context.makePosition({file: "GenericBox.hx", min: 0, max: 0});
+		final decodedRegex = HxConstTypeParam.toMacroExpr("~/a\\/b/ig", pos);
+		require(decodedRegex.expr.match(EConst(CRegexp("a/b", "ig"))), "toMacroExpr decodes escaped slash like Haxe 4.3.7");
+		requireEqual(HxConstTypeParam.fromMacroExpr(decodedRegex), "~/a\\/b/ig", "fromMacroExpr re-escapes slash for round-trip");
+		final decodedArr = HxConstTypeParam.toMacroExpr("[1,~/a\\/b/i,[]]", pos);
+		requireEqual(HxConstTypeParam.fromMacroExpr(decodedArr), "[1,~/a\\/b/i,[]]", "array const expr round-trips through macro AST");
+		require(HxConstTypeParam.normalizeHintLiteral("~/a/1") == null, "invalid regex flags fail closed");
+		require(HxConstTypeParam.fromMacroExpr({expr: EConst(CRegexp("a\\", "i")), pos: pos}) == null, "dangling escape in regex fails closed");
 	}
 
 	static function testCachingAndFailClosedDiagnostics():Void {

@@ -323,6 +323,10 @@ class TyTypeUseResolution {
 		};
 		return switch (syntax.getKind()) {
 			case GroupedType(inner): resolveSyntax(inner, positioned, scope);
+			case OptionalType(_):
+				throw new TyperError(positioned.filePath, positioned.position, "Optional type not allowed here");
+			case NamedType(_, _):
+				throw new TyperError(positioned.filePath, positioned.position, "Unexpected named type");
 			case IntersectionType(members):
 				// Structural intersections share extension rules: preserve every field
 				// contract and reject conflicting or non-structural bases.
@@ -366,17 +370,53 @@ class TyTypeUseResolution {
 
 	/** Flatten only ungrouped legacy arrows; parentheses preserve a returned function. */
 	function resolveArrow(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scope:String):TyType {
-		final arguments = new Array<TyType>();
+		final parameters = new Array<TyFunctionParameter>();
+		var hasStructured = false;
 		var current = syntax;
 		while (true) {
 			switch (current.getKind()) {
 				case ArrowType(argument, result):
-					arguments.push(resolveSyntax(argument, context, scope + "/arg:" + arguments.length));
+					switch (argument.getKind()) {
+						case OptionalType(inner):
+							hasStructured = true;
+							parameters.push({
+								name: null,
+								type: resolveSyntax(inner, context, scope + "/arg:" + parameters.length),
+								isOptional: true,
+								isRest: false,
+								metadata: []
+							});
+						case _:
+							parameters.push({
+								name: null,
+								type: resolveSyntax(argument, context, scope + "/arg:" + parameters.length),
+								isOptional: false,
+								isRest: false,
+								metadata: []
+							});
+					}
 					current = result;
+				case FunctionType(tailArgs, tailResult):
+					hasStructured = true;
+					for (argument in tailArgs) {
+						parameters.push({
+							name: argument.name,
+							type: resolveSyntax(argument.type, context, scope + "/arg:" + parameters.length),
+							isOptional: argument.isOptional,
+							isRest: argument.isRest,
+							metadata: argument.metadata
+						});
+					}
+					return TyType.functionSignature(parameters, resolveSyntax(tailResult, context, scope + "/result"));
 				case _:
-					if (arguments.length == 1 && TyAliasExpansion.revealForResolution(arguments[0], buildDefinition).isVoid())
-						arguments.resize(0);
-					return TyType.functionType(arguments, resolveSyntax(current, context, scope + "/result"));
+					if (!hasStructured
+						&& parameters.length == 1
+						&& TyAliasExpansion.revealForResolution(parameters[0].type, buildDefinition).isVoid())
+						parameters.resize(0);
+					final returnType = resolveSyntax(current, context, scope + "/result");
+					if (!hasStructured)
+						return TyType.functionType([for (parameter in parameters) parameter.type], returnType);
+					return TyType.functionSignature(parameters, returnType);
 			}
 		}
 	}

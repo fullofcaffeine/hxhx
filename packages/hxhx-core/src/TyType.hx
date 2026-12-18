@@ -612,11 +612,13 @@ class TyType {
 		var bracketDepth = 0;
 		var braceDepth = 0;
 		var start = 0;
-		// A `@:const` / `<Const>` type argument can be a double- or single-quoted string;
+		// A `@:const` / `<Const>` type argument can be a quoted string or regex literal;
 		// its contents are not type punctuation.
 		var quoteChar = "";
 		var escaped = false;
-		for (i in 0...text.length) {
+		var inRegex = false;
+		var i = 0;
+		while (i < text.length) {
 			final ch = text.charAt(i);
 			if (quoteChar.length > 0) {
 				if (escaped)
@@ -625,10 +627,27 @@ class TyType {
 					escaped = true;
 				else if (ch == quoteChar)
 					quoteChar = "";
+				i++;
+				continue;
+			}
+			if (inRegex) {
+				if (escaped)
+					escaped = false;
+				else if (ch == "\\")
+					escaped = true;
+				else if (ch == "/")
+					inRegex = false;
+				i++;
 				continue;
 			}
 			if (ch == '"' || ch == "'") {
 				quoteChar = ch;
+				i++;
+				continue;
+			}
+			if (ch == "~" && i + 1 < text.length && text.charAt(i + 1) == "/") {
+				inRegex = true;
+				i += 2;
 				continue;
 			}
 			switch (ch) {
@@ -658,6 +677,7 @@ class TyType {
 				out.push(StringTools.trim(text.substring(start, i)));
 				start = i + 1;
 			}
+			i++;
 		}
 		out.push(StringTools.trim(text.substr(start)));
 		return out;

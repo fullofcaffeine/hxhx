@@ -16,6 +16,8 @@ function convert(type:HxTypeSyntax, position:Position, parseMetadata:Null<Array<
 					}
 			]);
 		case GroupedType(inner): TParent(convert(inner, position, parseMetadata));
+		case OptionalType(inner): TOptional(convert(inner, position, parseMetadata));
+		case NamedType(name, inner): TNamed(name, convert(inner, position, parseMetadata));
 		case IntersectionType(members): TIntersection([for (member in members) convert(member, position, parseMetadata)]);
 		case FunctionType(arguments, result):
 			final converted = [for (argument in arguments) argumentType(argument, position, parseMetadata)];

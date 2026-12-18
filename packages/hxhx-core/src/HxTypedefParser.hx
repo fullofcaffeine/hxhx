@@ -101,9 +101,9 @@ class HxTypedefParser {
 		export needs their structure, so this reads the text with the same type grammar that
 		parses typedef declarations instead of a second, string-splitting parser.
 	**/
-	public static function parseTypeHint(source:String):HxTypeSyntax {
+	public static function parseTypeHint(source:String, ?typeSplice:String->String):HxTypeSyntax {
 		final parser = new HxParser(source);
-		final value = new HxTypedefParser(parser).type();
+		final value = new HxTypedefParser(parser, typeSplice).type();
 		if (!parser.cur.kind.match(TEof))
 			parser.fail("Unexpected token after type annotation");
 		return value;
@@ -154,19 +154,39 @@ class HxTypedefParser {
 		do {
 			final pos = parser.cur.getPos();
 			final annotations = metadata();
-			final optional = other("?");
-			final rest = !optional && parser.cur.kind.match(TDot) && parser.peekKind().match(TDot) && parser.peekKind2().match(TDot);
-			if (rest) {
-				advance();
-				advance();
-				advance();
-			}
+			var optional = false;
+			var rest = false;
 			var argumentName:Null<String> = null;
-			if (parser.cur.kind.match(TIdent(_)) && parser.peekKind().match(TColon)) {
+			if (parser.isOtherChar("?") && parser.peekKind().match(TIdent(_)) && parser.peekKind2().match(TColon)) {
+				// Named optional parameter `?name:Type`: `?` applies to the full annotated type.
+				other("?");
+				optional = true;
+				argumentName = name();
+				require(TColon, "':'");
+			} else if (parser.cur.kind.match(TDot) && parser.peekKind().match(TDot) && parser.peekKind2().match(TDot)) {
+				rest = true;
+				advance();
+				advance();
+				advance();
+				if (parser.cur.kind.match(TIdent(_)) && parser.peekKind().match(TColon)) {
+					argumentName = name();
+					require(TColon, "':'");
+				}
+			} else if (parser.cur.kind.match(TIdent(_)) && parser.peekKind().match(TColon)) {
 				argumentName = name();
 				require(TColon, "':'");
 			}
-			final value = type();
+			var value = type();
+			// An unnamed `?Type` (not followed by `->` or `&`) is an optional parameter, whereas
+			// `(?Int -> Void)` or `(?A & B)` keeps `?` bound tightly to its primary type.
+			if (!optional && !rest && argumentName == null) {
+				switch value.getKind() {
+					case OptionalType(inner):
+						optional = true;
+						value = inner;
+					case _:
+				}
+			}
 			values.push({
 				name: argumentName,
 				type: value,
@@ -283,52 +303,79 @@ class HxTypedefParser {
 		Parse one generic type argument inside `<...>`.
 
 		Allows Haxe constant-expression type arguments (string, integer, float, negated number,
-		`true`, `false`, used with `<Const>` and `@:genericBuild` `<Rest>` parameters) while
-		keeping top-level type syntax strict.
+		`true`, `false`, regex literals `~/.../flags`, and constant-literal arrays `[...]`, used
+		with `@:const` / `<Const>` and `@:genericBuild` `<Rest>` parameters) while keeping
+		top-level type syntax strict.
 	**/
 	function typeArgument():HxTypeSyntax {
 		final pos = parser.cur.getPos();
-		switch parser.cur.kind {
+		final constLiteral = tryReadConstExprLiteral();
+		if (constLiteral != null)
+			return new HxTypeSyntax(ConstExprType(constLiteral), pos, end);
+		return type();
+	}
+
+	function tryReadConstExprLiteral():Null<String> {
+		return switch parser.cur.kind {
 			case TString(value, _):
 				advance();
-				return new HxTypeSyntax(ConstExprType(HxConstTypeParam.formatString(value)), pos, end);
+				HxConstTypeParam.formatString(value);
 			case TInt(value):
 				final raw = parser.cur.numericText != null ? parser.cur.numericText : Std.string(value);
 				advance();
-				return new HxTypeSyntax(ConstExprType(raw), pos, end);
+				raw;
 			case TFloat(value):
 				final raw = parser.cur.numericText != null ? parser.cur.numericText : Std.string(value);
 				advance();
-				return new HxTypeSyntax(ConstExprType(raw), pos, end);
+				raw;
+			case TRegex(pattern, flags):
+				advance();
+				final raw = "~/" + pattern + "/" + flags;
+				final normalized = HxConstTypeParam.normalizeHintLiteral(raw);
+				normalized != null ? normalized : raw;
 			case TKeyword(KTrue):
 				advance();
-				return new HxTypeSyntax(ConstExprType("true"), pos, end);
+				"true";
 			case TKeyword(KFalse):
 				advance();
-				return new HxTypeSyntax(ConstExprType("false"), pos, end);
+				"false";
 			case TOther(code) if (code == "-".code):
 				switch parser.peekKind() {
 					case TInt(value):
 						advance();
 						final raw = parser.cur.numericText != null ? "-" + parser.cur.numericText : Std.string(-value);
 						advance();
-						return new HxTypeSyntax(ConstExprType(raw), pos, end);
+						raw;
 					case TFloat(value):
 						advance();
 						final raw = parser.cur.numericText != null ? "-" + parser.cur.numericText : Std.string(-value);
 						advance();
-						return new HxTypeSyntax(ConstExprType(raw), pos, end);
+						raw;
 					case _:
+						null;
 				}
+			case TOther(code) if (code == "[".code):
+				advance();
+				final elements = new Array<String>();
+				if (!other("]")) {
+					do {
+						final element = tryReadConstExprLiteral();
+						if (element == null)
+							parser.fail("Expected constant literal inside expression type parameter array");
+						elements.push(element);
+					} while (take(TComma) && !parser.cur.kind.match(TOther("]".code)));
+					require(TOther("]".code), "']'");
+				}
+				"[" + elements.join(",") + "]";
 			case _:
-		}
-		return type();
+				null;
+		};
 	}
 
-	/** Parse nested type syntax without flattening arrow or grouping information. */
-	public function type():HxTypeSyntax {
+	/** Parse one primary (non-arrow, non-intersection, non-optional) type syntax atom. */
+	function primaryType():HxTypeSyntax {
 		final pos = parser.cur.getPos();
-		final value = if (take(TLBrace)) {
+		return if (take(TLBrace)) {
 			anonymous(pos);
 		} else if (take(TLParen)) {
 			final args = arguments();
@@ -341,6 +388,11 @@ class HxTypedefParser {
 				if (result.getKind().match(ArrowType(_, _)))
 					parser.fail("A returned function type must be parenthesized");
 				new HxTypeSyntax(FunctionType(args, result), pos, end);
+			} else if (args.length == 1 && args[0].isOptional && !args[0].isRest && args[0].metadata.length == 0) {
+				// Upstream Haxe 4.3.7 allows parenthesized optional types `(?T)` and `(?a:T)`
+				// (such as `((?a:X)) -> Y`).
+				final named = args[0].name == null ? args[0].type : new HxTypeSyntax(NamedType(args[0].name, args[0].type), args[0].pos, args[0].endPos);
+				new HxTypeSyntax(GroupedType(new HxTypeSyntax(OptionalType(named), args[0].pos, args[0].endPos)), pos, end);
 			} else {
 				parser.fail("Expected '->' after function type arguments");
 			}
@@ -352,6 +404,16 @@ class HxTypedefParser {
 			while (take(TDot))
 				segments.push(name());
 			new HxTypeSyntax(TypePath(segments, typeArguments()), pos, end);
+		};
+	}
+
+	/** Parse nested type syntax without flattening arrow or grouping information. */
+	public function type():HxTypeSyntax {
+		final pos = parser.cur.getPos();
+		final value = if (other("?")) {
+			new HxTypeSyntax(OptionalType(primaryType()), pos, end);
+		} else {
+			primaryType();
 		};
 		if (arrow()) {
 			final result = type();

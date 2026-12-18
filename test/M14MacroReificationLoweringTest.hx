@@ -322,6 +322,10 @@ class M14MacroReificationLoweringTest {
 		typeQuotes("vname:String", "return macro final $vname = 1;");
 		typeQuotes("a:String, b:String", "return macro var $a = 1, $b:Int = 2;");
 		typeQuotes("vname:String, ethis:Expr", "return macro { var $vname = $ethis; return $i{vname}; };");
+		typeQuotes("ct:haxe.macro.Expr.ComplexType", "return macro (null : $ct);");
+		typeQuotes("ct:haxe.macro.Expr.ComplexType", "return macro { var x:$ct = null; x; };");
+		typeQuotes("ct:haxe.macro.Expr.ComplexType",
+			"final td:haxe.macro.Expr.TypeDefinition = macro class Box { function f() return (null : $ct); }; return macro null;");
 	}
 
 	static function main():Void {

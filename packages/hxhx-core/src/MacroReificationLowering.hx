@@ -199,7 +199,8 @@ class MacroReificationLowering {
 					expression = EUntyped(expression, new HxSourceRange(root.file == null ? "?" : root.file, root.min, root.max));
 			}
 		}
-		final exported = new MacroSyntaxExport(positions, splice, true, ignoreOwnPositions).quotation(expression, root);
+		final exported = new MacroSyntaxExport(positions, splice, true, ignoreOwnPositions,
+			name -> TYPE_HOLE_PREFIX + holeName(ComplexTypeHole(EIdent(name))).substr(HOLE_PREFIX.length)).quotation(expression, root);
 		return syntax().expression(exported);
 	}
 
