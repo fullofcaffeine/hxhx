@@ -1047,8 +1047,8 @@ class TyperStage {
 					validateClassArguments(fieldInfo.getType(), context, HxFieldDecl.getPos(field));
 				if (initializer == null || fieldInfo == null)
 					continue;
-				final fieldType = fieldInfo.getType();
-				final initializerType = TypedFieldInitialization.expectedType(fieldInfo);
+				final fieldType = index == null ? fieldInfo.getType() : index.getFieldInitializerTypes().initializerExpectedType(fieldInfo);
+				final initializerType = TypedFieldInitialization.expectedType(fieldInfo, fieldType);
 				final fieldControls = new TyControlScope(fieldInfo.getCanonicalKey(), TypedBodyFingerprint.forExpression(initializer), Initializer);
 				final fieldEnvironment = new TyFunctionEnv("<field-initializer:" + fieldInfo.getName() + ">", [], [], fieldType, fieldType,
 					fieldInfo.getCanonicalKey(), null, false, 0, fieldInfo.getIsStatic(), fieldControls);
@@ -3188,7 +3188,18 @@ class TyperStage {
 					return {type: TyType.unknown(), declaration: null};
 				throw new TyperError(ctx.getFilePath(), pos, "selected member conflicts with generic constructor constraints");
 			}
-			var applied = callable(signature, receiver == null ? expectedEnum : inference.expressionType(receiver.expression, receiver.type, scope));
+			var effectiveReceiverType = receiver == null ? null : inference.expressionType(receiver.expression, receiver.type, scope);
+			if (receiver != null
+				&& !probe
+				&& !scope.isSpeculative()
+				&& !scope.isUntypedContext()
+				&& !inference.isSealed()
+				&& effectiveReceiverType.hasUnknownComponent()) {
+				final refinedReceiver = observeOpenNominalMemberCall(receiver.expression, c, signature, ranked, scope, ctx, pos);
+				if (refinedReceiver != null)
+					effectiveReceiverType = refinedReceiver;
+			}
+			var applied = callable(signature, receiver == null ? expectedEnum : effectiveReceiverType);
 			final declaration = c.declarationForSignature(signature);
 			final trial = inputTrial(declaration, applied, ranked);
 			if (trial != null) {
@@ -4439,22 +4450,88 @@ class TyperStage {
 			return null;
 		if (isReadContext && (isCoreAny(valueType.unwrapNull(), ctx.getIndex()) || TyFunctionConstraint.isFunctionConstraint(valueType)))
 			return null;
-		var ownParameters:Array<TyTypeParameterId> = [];
-		if (!field.getIsStatic()) {
-			final owner = ctx.getIndex().getByFullName(field.getOwner().getCanonicalName());
-			final ownerParameters = owner == null ? [] : TyNominalApplication.parameterIds(owner);
-			if (ownerParameters.length > 0) {
-				final sameOwnerReceiver = ctx.currentClass() == owner && switch target {
-					case EIdent(_) | EEnumValue(_): true;
-					case EField(EThis, _): true;
-					case _: false;
-				};
-				if (!sameOwnerReceiver)
-					return null;
-				ownParameters = ownerParameters;
-			}
-		}
-		return ctx.getIndex().getFieldInitializerTypes().observeNullInitialized(field, valueType, ownParameters);
+		final ownParameters = openFieldOwnParameters(target, field, ctx);
+		return ownParameters == null ? null : ctx.getIndex().getFieldInitializerTypes().observeNullInitialized(field, valueType, ownParameters);
+	}
+
+	/**
+		Shared generic-owner check for unannotated field refinement: instance fields on generic
+		classes only accept evidence from `this` / bare-name accesses inside their declaring class.
+	**/
+	static function openFieldOwnParameters(target:HxExpr, field:TyFieldInfo, ctx:TyperContext):Null<Array<TyTypeParameterId>> {
+		if (field.getIsStatic())
+			return [];
+		final owner = ctx.getIndex().getByFullName(field.getOwner().getCanonicalName());
+		final ownerParameters = owner == null ? [] : TyNominalApplication.parameterIds(owner);
+		if (ownerParameters.length == 0)
+			return [];
+		final sameOwnerReceiver = ctx.currentClass() == owner && switch target {
+			case EIdent(_) | EEnumValue(_): true;
+			case EField(EThis, _): true;
+			case _: false;
+		};
+		return sameOwnerReceiver ? ownerParameters : null;
+	}
+
+	/** Refine an unannotated generic-container field (`static var m = new Map();`) from a selected member call or `@:arrayAccess`. */
+	static function observeOpenNominalMemberCall(receiverExpr:HxExpr, provider:TyNominalInfo, signature:TyFunSig, ranked:Array<TyType>, scope:TyFunctionEnv,
+			ctx:TyperContext, pos:HxPos):Null<TyType> {
+		if (ctx.getIndex() == null || provider == null)
+			return null;
+		final field = resolveFieldDeclaration(receiverExpr, scope, ctx, pos);
+		if (field == null || !ctx.getIndex().getFieldInitializerTypes().isOpenNominal(field))
+			return null;
+		final ownParameters = openFieldOwnParameters(receiverExpr, field, ctx);
+		if (ownParameters == null)
+			return null;
+		final ownerParams = TyNominalApplication.parameterIds(provider);
+		if (ownerParams.length == 0)
+			return null;
+		final bindings = new haxe.ds.StringMap<TyType>();
+		final paramTypes = signature.getArgs();
+		for (index in 0...ranked.length)
+			if (index < paramTypes.length)
+				TyFieldInitializerTypes.matchOwnerTypeParameters(paramTypes[index], ranked[index], bindings);
+		final evidence = [for (param in ownerParams) bindings.get(param.getCanonicalKey())];
+		return ctx.getIndex().getFieldInitializerTypes().observeOpenNominal(field, provider.getIdentity(), evidence, ownParameters);
+	}
+
+	/** Refine an unannotated generic-container field from a typed read context (`var m:Map<Int, String> = cache;`). */
+	static function observeOpenNominalExpected(target:HxExpr, field:Null<TyFieldInfo>, expectedType:Null<TyType>, scope:TyFunctionEnv,
+			ctx:TyperContext):Null<TyType> {
+		if (field == null
+			|| expectedType == null
+			|| ctx.getIndex() == null
+			|| scope.isSpeculative()
+			|| scope.isUntypedContext()
+			|| !ctx.getIndex().getFieldInitializerTypes().isOpenNominal(field))
+			return null;
+		final ownParameters = openFieldOwnParameters(target, field, ctx);
+		if (ownParameters == null)
+			return null;
+		final unwrapped = TyAliasExpansion.revealNonNullable(expectedType);
+		final identity = unwrapped.getNominalIdentity();
+		if (identity == null || unwrapped.getTypeArguments().length == 0)
+			return null;
+		final evidence:Array<Null<TyType>> = [for (arg in unwrapped.getTypeArguments()) arg];
+		return ctx.getIndex().getFieldInitializerTypes().observeOpenNominal(field, identity, evidence, ownParameters);
+	}
+
+	/** Refine an unannotated `Array<Unknown>` field from a plain indexed write (`items[0] = value`). */
+	static function observeOpenNominalArrayWrite(receiverExpr:HxExpr, valueType:TyType, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Null<TyType> {
+		if (ctx.getIndex() == null || scope.isSpeculative() || scope.isUntypedContext())
+			return null;
+		final field = resolveFieldDeclaration(receiverExpr, scope, ctx, pos);
+		if (field == null || !ctx.getIndex().getFieldInitializerTypes().isOpenNominal(field))
+			return null;
+		final ownParameters = openFieldOwnParameters(receiverExpr, field, ctx);
+		if (ownParameters == null)
+			return null;
+		final current = ctx.getIndex().getFieldInitializerTypes().result(field);
+		final identity = current.getNominalIdentity();
+		if (identity == null || identity.getCanonicalName() != "Array" || current.getTypeArguments().length != 1)
+			return null;
+		return ctx.getIndex().getFieldInitializerTypes().observeOpenNominal(field, identity, [valueType], ownParameters);
 	}
 
 	/** Name an undeclared extern member for write diagnostics without inventing field storage. */
@@ -5233,6 +5310,10 @@ class TyperStage {
 						final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
 						if (refined != null)
 							fieldType = refined;
+					} else if (fieldType != null && fieldType.hasUnknownComponent() && expectedResult != null) {
+						final refined = observeOpenNominalExpected(expr, field, expectedResult, scope, ctx);
+						if (refined != null)
+							fieldType = refined;
 					}
 					final instanceMethod = fieldType == null ? currentInstanceMethodReferenceType(name, scope, ctx) : null;
 					final currentMethod = instanceMethod != null ? instanceMethod : fieldType == null ? currentStaticMethodReferenceType(name, ctx) : null;
@@ -5312,6 +5393,12 @@ class TyperStage {
 							&& field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
 						if (refined != null)
 							memberType = refined;
+					} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
+						final field = staticsAlias.fieldInfo(_field);
+						final refined = field != null
+							&& field.getIsStatic() ? observeOpenNominalExpected(expr, field, expectedResult, scope, ctx) : null;
+						if (refined != null)
+							memberType = refined;
 					}
 					if (memberType != null)
 						return memberType;
@@ -5329,6 +5416,11 @@ class TyperStage {
 							var memberType = declaredMemberReadType(c, _field, true, ctx);
 							if (memberType != null && memberType.isUnknown() && expectedResult != null && field != null && field.getIsStatic()) {
 								final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
+								if (refined != null)
+									memberType = refined;
+							} else
+								if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null && field != null && field.getIsStatic()) {
+								final refined = observeOpenNominalExpected(expr, field, expectedResult, scope, ctx);
 								if (refined != null)
 									memberType = refined;
 							}
@@ -5365,6 +5457,13 @@ class TyperStage {
 								final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
 								final refined = field != null
 									&& !field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
+								if (refined != null)
+									memberType = refined;
+							} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
+								final inheritedField = ctx.instanceField(_field, c);
+								final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
+								final refined = field != null
+									&& !field.getIsStatic() ? observeOpenNominalExpected(expr, field, expectedResult, scope, ctx) : null;
 								if (refined != null)
 									memberType = refined;
 							}
@@ -6012,6 +6111,12 @@ class TyperStage {
 								+ rhs.getDisplay()
 								+ " is not compatible with indexed element "
 								+ destination.getDisplay());
+						switch a {
+							case EArrayAccess(arrayReceiver, _)
+								if (destination.hasUnknownComponent() && !scope.isUntypedContext() && !TyFieldAssignment.explicitlyUntyped(b)):
+								observeOpenNominalArrayWrite(arrayReceiver, rhs, scope, ctx, pos);
+							case _:
+						}
 						if (a.match(EField(_, _)) && destination.hasUnknownComponent() && !scope.isUntypedContext())
 							scope.getInference().constrainAssignedField(a, b, rhs, scope, ctx.getIndex());
 						final assignedField = resolveFieldDeclaration(a, scope, ctx, pos);
