@@ -217,21 +217,30 @@ async function checkParallelShardExecution() {
 /** Independent runners consume routing outputs; final aggregation still owns guard enforcement. */
 function checkIndependentJobStarts(workflow) {
   const lines = workflow.split('\n')
-  for (const job of ['standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'portable-shards', 'hxhx-e2e']) {
+  const sharedNativeConsumers = new Set(['js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'hxhx-e2e'])
+  for (const job of ['standalone-guards', 'stage0-free-smoke', 'build-hxhx-native', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'portable-shards', 'hxhx-e2e', 'reflaxe-self-compile']) {
     const start = lines.indexOf(`  ${job}:`)
     if (start < 0) throw new Error(`missing independent job ${job}`)
     let end = start + 1
     while (end < lines.length && !/^  [a-z][a-z0-9-]*:$/.test(lines[end])) end++
     const block = lines.slice(start, end).join('\n')
     const tier = job === 'standalone-guards' ? 'q1' : job === 'hxhx-e2e' ? 'q3' : 'q2'
-    if (!block.includes('    needs: [route]\n') || block.includes('needs.guards')) {
+    const expectedNeeds = sharedNativeConsumers.has(job) ? '    needs: [route, build-hxhx-native]\n' : '    needs: [route]\n'
+    if (!block.includes(expectedNeeds) || block.includes('needs.guards')) {
       throw new Error(`${job} must start after routing without waiting for guards`)
     }
     const expectedCondition = job === 'portable-shards'
       ? "    if: ${{ needs.route.outputs.run_q2 == 'true' && needs.route.outputs.run_reflaxe_portable_surface == 'true' }}\n"
-      : "    if: ${{ needs.route.outputs.run_" + tier + " == 'true' }}\n"
+      : job === 'reflaxe-self-compile'
+        ? "    if: ${{ needs.route.outputs.run_q2 == 'true' && needs.route.outputs.run_reflaxe_self_compile == 'true' }}\n"
+        : "    if: ${{ needs.route.outputs.run_" + tier + " == 'true' }}\n"
     if (!block.includes(expectedCondition)) {
       throw new Error(`${job} lost its exact routing condition`)
+    }
+    if (sharedNativeConsumers.has(job)) {
+      if (!block.includes('name: hxhx-bootstrap-native-${{ github.sha }}') || block.includes('build-hxhx.sh')) {
+        throw new Error(`${job} must download the shared native hxhx artifact instead of rebuilding`)
+      }
     }
   }
 }
@@ -275,6 +284,7 @@ async function main() {
     'guards',
     'standalone-guards',
     'stage0-free-smoke',
+    'build-hxhx-native',
     'js-native-smoke',
     'plugin-matrix',
     'native-plugin-happy-path',
@@ -349,6 +359,7 @@ async function main() {
     guards: 'Q1',
     'standalone-guards': 'Q1',
     'stage0-free-smoke': 'Q2',
+    'build-hxhx-native': 'Q2',
     'js-native-smoke': 'Q2',
     'plugin-matrix': 'Q2',
     'native-plugin-happy-path': 'Q2',
@@ -530,17 +541,22 @@ async function main() {
   )
   assert(
     JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q2')) ===
-      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'portable-shards', 'reflaxe-self-compile']),
+      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'build-hxhx-native', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'portable-shards', 'reflaxe-self-compile']),
     'Q2 job boundary changed'
   )
   assert(
     JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q2', { surfaces: { 'reflaxe-portable': false } })) ===
-      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'reflaxe-self-compile']),
+      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'build-hxhx-native', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'reflaxe-self-compile']),
     'Q2 hxhx-only surface routing did not scope portable-shards cleanly'
   )
   assert(
-    JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q3', { surfaces: { 'reflaxe-portable': false } })) === JSON.stringify(expectedAggregateJobs),
-    'Q3 must always require portable-shards even when reflaxe-portable surface is false'
+    JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q2', { surfaces: { 'reflaxe-self-compile': false } })) ===
+      JSON.stringify(['guards', 'standalone-guards', 'stage0-free-smoke', 'build-hxhx-native', 'js-native-smoke', 'plugin-matrix', 'native-plugin-happy-path', 'test-shards', 'portable-shards']),
+    'Q2 non-compiler surface routing did not scope reflaxe-self-compile cleanly'
+  )
+  assert(
+    JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q3', { surfaces: { 'reflaxe-portable': false, 'reflaxe-self-compile': false } })) === JSON.stringify(expectedAggregateJobs),
+    'Q3 must always require surface-scoped jobs even when surface flags are false'
   )
   assert(
     JSON.stringify(jobsRequiredAtTier(plan.manifest, 'Q3')) === JSON.stringify(expectedAggregateJobs),
@@ -603,7 +619,7 @@ async function main() {
     CORE_TEST_RUN_REFLAXE_PORTABLE: 'true'
   })
   assert(aggregateQ2.status === 0, `aggregate CLI rejected the policy-authorized Q2 hxhx skip\n${aggregateQ2.stderr}`)
-  assert(aggregateQ2.stdout.includes('required=9 skipped=2'), 'aggregate Q2 receipt omits its required/skip counts')
+  assert(aggregateQ2.stdout.includes('required=10 skipped=2'), 'aggregate Q2 receipt omits its required/skip counts')
 
   const q2HxhxOnlyNeeds = structuredClone(q2Needs)
   q2HxhxOnlyNeeds['portable-shards'].result = 'skipped'
@@ -614,7 +630,34 @@ async function main() {
     CORE_TEST_RUN_REFLAXE_PORTABLE: 'false'
   })
   assert(aggregateQ2HxhxOnly.status === 0, `aggregate CLI rejected policy-authorized Q2 hxhx-only portable skip\n${aggregateQ2HxhxOnly.stderr}`)
-  assert(aggregateQ2HxhxOnly.stdout.includes('required=8 skipped=3'), 'aggregate Q2 hxhx-only receipt omits its required/skip counts')
+  assert(aggregateQ2HxhxOnly.stdout.includes('required=9 skipped=3'), 'aggregate Q2 hxhx-only receipt omits its required/skip counts')
+
+  const q2NoSelfCompileNeeds = structuredClone(q2Needs)
+  q2NoSelfCompileNeeds['reflaxe-self-compile'].result = 'skipped'
+  const aggregateQ2NoSelfCompile = runScript('scripts/ci/core-test-aggregate.js', [], {
+    ...process.env,
+    CORE_TEST_NEEDS_JSON: JSON.stringify({ ...alwaysNeeds, ...q2NoSelfCompileNeeds }),
+    CORE_TEST_QA_TIER: 'Q2',
+    CORE_TEST_RUN_REFLAXE_SELF_COMPILE: 'false'
+  })
+  assert(aggregateQ2NoSelfCompile.status === 0, `aggregate CLI rejected policy-authorized Q2 self-compile skip\n${aggregateQ2NoSelfCompile.stderr}`)
+  assert(aggregateQ2NoSelfCompile.stdout.includes('required=9 skipped=3'), 'aggregate Q2 no-self-compile receipt omits its required/skip counts')
+
+  const aggregateQ2MissingSelfCompile = runScript('scripts/ci/core-test-aggregate.js', [], {
+    ...process.env,
+    CORE_TEST_NEEDS_JSON: JSON.stringify({ ...alwaysNeeds, ...q2NoSelfCompileNeeds }),
+    CORE_TEST_QA_TIER: 'Q2',
+    CORE_TEST_RUN_REFLAXE_SELF_COMPILE: 'true'
+  })
+  assert(aggregateQ2MissingSelfCompile.status !== 0, 'aggregate CLI accepted skipped reflaxe-self-compile when self-compile surface was required')
+
+  const aggregateQ3MissingSelfCompile = runScript('scripts/ci/core-test-aggregate.js', [], {
+    ...process.env,
+    CORE_TEST_NEEDS_JSON: JSON.stringify({ ...alwaysNeeds, ...q2NoSelfCompileNeeds }),
+    CORE_TEST_QA_TIER: 'Q3',
+    CORE_TEST_RUN_REFLAXE_SELF_COMPILE: 'false'
+  })
+  assert(aggregateQ3MissingSelfCompile.status !== 0, 'aggregate CLI accepted skipped reflaxe-self-compile at Q3')
 
   const aggregateQ2MissingPortable = runScript('scripts/ci/core-test-aggregate.js', [], {
     ...process.env,
@@ -667,8 +710,8 @@ async function main() {
   })
   assert(aggregateQ1.status === 0, `aggregate CLI rejected policy-authorized Q1 skips\n${aggregateQ1.stderr}`)
 
-  // Both independent plugin workloads remain mandatory after they stop sharing a job budget.
-  for (const job of ['plugin-matrix', 'native-plugin-happy-path']) {
+  // Shared native bootstrap build and both independent plugin workloads remain mandatory.
+  for (const job of ['build-hxhx-native', 'plugin-matrix', 'native-plugin-happy-path']) {
     for (const tier of ['Q2', 'Q3']) {
       for (const result of ['failure', 'cancelled', 'skipped', 'missing']) {
         const needs = structuredClone({ ...alwaysNeeds, ...successNeeds })
@@ -862,6 +905,7 @@ async function main() {
   requireIncludes(workflow, 'CORE_TEST_NEEDS_JSON: ${{ toJSON(needs) }}', 'Tests aggregate inputs')
   requireIncludes(workflow, 'CORE_TEST_QA_TIER: ${{ needs.route.outputs.tier }}', 'Tests aggregate tier input')
   requireIncludes(workflow, 'CORE_TEST_RUN_REFLAXE_PORTABLE: ${{ needs.route.outputs.run_reflaxe_portable_surface }}', 'Tests aggregate portable surface input')
+  requireIncludes(workflow, 'CORE_TEST_RUN_REFLAXE_SELF_COMPILE: ${{ needs.route.outputs.run_reflaxe_self_compile }}', 'Tests aggregate self-compile surface input')
   requireIncludes(workflow, 'node scripts/ci/core-test-aggregate.js', 'Tests aggregate command')
 
   const ciList = childProcess.spawnSync('npm', ['run', 'test:ci:shard', '--', '--shard', 'hxhx-targets', '--list'], {

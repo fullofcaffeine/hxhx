@@ -78,11 +78,13 @@ jobs:
           fetch-depth: 0
 
       - name: Setup HXHX toolchain
+        id: toolchain
         uses: ./.github/actions/setup-hxhx-toolchain
         with:
           node_version: ${{ env.NODE_VERSION }}
           haxe_version: ${{ env.HAXE_VERSION }}
           apt_cache_set: base
+          dune_cache_profile: native
       - name: Build hxhx once (shared smoke/oracle binary)
         env:
           HXHX_BOOTSTRAP_PREFER_NATIVE: "1"
@@ -94,6 +96,18 @@ jobs:
             exit 1
           fi
           echo "HXHX_BIN=$HXHX_BIN" >> "$GITHUB_ENV"
+
+      - name: Trim native Dune build cache before saving on main
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: dune cache trim --size=750MB || true
+
+      - name: Save native Dune build cache on main
+        if: ${{ github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/dune
+          key: ${{ steps.toolchain.outputs.dune_key }}-gate3-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Run builtin target smoke
         env:

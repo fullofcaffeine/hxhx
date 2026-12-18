@@ -68,16 +68,27 @@ jobs:
           fetch-depth: 0
 
       - name: Setup HXHX toolchain
+        id: toolchain
         uses: ./.github/actions/setup-hxhx-toolchain
         with:
           node_version: ${{ env.NODE_VERSION }}
           haxe_version: ${{ env.HAXE_VERSION }}
           apt_cache_set: base
+          dune_cache_profile: native
+
+      - name: Restore Gate 1 Lite macro plugin cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/hxhx/macro-plugins
+          key: ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}
+          restore-keys: |
+            ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}-
 
       - name: Fetch upstream Haxe checkout (vendor/haxe)
         run: bash scripts/vendor/fetch-haxe-upstream.sh
 
       - name: Run Gate1 lite macro smoke
+        id: gate1-run
         env:
           HXHX_BOOTSTRAP_PREFER_NATIVE: "1"
         run: |
@@ -86,6 +97,39 @@ jobs:
           npm run test:upstream:unit-macro-stage3-no-emit 2>&1 | tee .artifacts/gate1-lite.log
       - name: Emit gate1-lite marker
         run: echo "GATE1_LITE:PASS"
+
+      - name: Prepare main-branch Dune and macro plugin caches
+        id: cache-prep
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gate1-run.outcome != 'skipped' }}
+        run: |
+          set -euo pipefail
+          dune cache trim --size=750MB || true
+          if [ -d "$HOME/.cache/dune" ] && find "$HOME/.cache/dune" -mindepth 1 -print -quit | grep -q .; then
+            echo "has_dune=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_dune=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -d "$HOME/.cache/hxhx/macro-plugins" ] && find "$HOME/.cache/hxhx/macro-plugins" -name 'receipt.json' -print -quit | grep -q .; then
+            echo "has_plugins=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_plugins=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save native Dune build cache on main
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.cache-prep.outputs.has_dune == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/dune
+          key: ${{ steps.toolchain.outputs.dune_key }}-gate1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save Gate 1 Lite macro plugin cache on main
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.cache-prep.outputs.has_plugins == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/hxhx/macro-plugins
+          key: ${{ runner.os }}-gate1-macro-plugins-v1-${{ hashFiles('packages/hxhx/bootstrap_out/**', 'packages/hxhx-core/macro_plugin_std/**', 'scripts/vendor/fetch-haxe-upstream.sh') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload Gate1 Lite logs
         if: always()

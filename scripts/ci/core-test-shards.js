@@ -14,7 +14,7 @@ const path = require('path')
 
 const SCHEMA = 'hxhx.core-test-shards.v4'
 const QA_TIERS = ['Q0', 'Q1', 'Q2', 'Q3', 'Q4']
-const JOB_SURFACES = ['reflaxe-portable']
+const JOB_SURFACES = ['reflaxe-portable', 'reflaxe-self-compile']
 const manifestRelativePath = 'scripts/ci/core-test-shards.json'
 
 function invariant(condition, message) {

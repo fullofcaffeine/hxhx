@@ -291,11 +291,34 @@ const MACRO_HOST_STAGE0_PREFIXES = [
   'haxe_libraries/'
 ]
 
+const NON_SELF_COMPILE_PREFIXES = [
+  'docs/',
+  '.beads/',
+  '.github/ISSUE_TEMPLATE/',
+  'test/',
+  'examples/',
+  'packages/reflaxe.ocaml/examples/',
+  'bench/',
+  'workloads/',
+  'scripts/bench/',
+  'scripts/reflaxe-ocaml/',
+  'scripts/stdlib/',
+  'scripts/hxhx/probe-',
+  'scripts/hxhx/run-upstream-'
+]
+
 function isHxhxOrDocsOnlyPath(changedPath) {
   const normalized = normalizeChangedPath(changedPath)
   if (!normalized) return false
   if (HXHX_OR_DOCS_EXACT.has(normalized) || normalized.endsWith('.md')) return true
   return HXHX_OR_DOCS_PREFIXES.some(prefix => normalized.startsWith(prefix))
+}
+
+function isNonSelfCompilePath(changedPath) {
+  const normalized = normalizeChangedPath(changedPath)
+  if (!normalized) return false
+  if (HXHX_OR_DOCS_EXACT.has(normalized) || normalized.endsWith('.md')) return true
+  return NON_SELF_COMPILE_PREFIXES.some(prefix => normalized.startsWith(prefix))
 }
 
 /**
@@ -313,6 +336,21 @@ function needsReflaxePortableSurface(result) {
   if (!Array.isArray(result.changedPaths) || result.changedPaths.length === 0) return true
   if (Array.isArray(result.unknownPaths) && result.unknownPaths.length > 0) return true
   return !result.changedPaths.every(isHxhxOrDocsOnlyPath)
+}
+
+/**
+ * Determines whether the 60-minute `reflaxe-self-compile` stage0 emit/build job
+ * must run. Any compiler, reflaxe.ocaml backend/stdlib, build-script, library,
+ * workflow, Q3/Q4, scheduled/manual/release, empty, or unknown change fails
+ * closed to `true`; only Q2 PRs limited to proven non-input surfaces (tests,
+ * docs, examples, oracles, or upstream test probes/runners) may skip it.
+ */
+function needsReflaxeSelfCompile(result) {
+  if (!result || ['schedule', 'workflow_dispatch', 'release'].includes(result.event)) return true
+  if (tierIndex(result.tier) >= tierIndex('Q3')) return true
+  if (!Array.isArray(result.changedPaths) || result.changedPaths.length === 0) return true
+  if (Array.isArray(result.unknownPaths) && result.unknownPaths.length > 0) return true
+  return !result.changedPaths.every(isNonSelfCompilePath)
 }
 
 /**
@@ -340,6 +378,7 @@ function writeGithubOutput(filePath, result) {
     run_authentic_compiler: result.runs.authenticCompilerPromotion,
     run_q4: result.runs.hxhxReleaseEvidence,
     run_reflaxe_portable_surface: needsReflaxePortableSurface(result),
+    run_reflaxe_self_compile: needsReflaxeSelfCompile(result),
     rebuild_macro_host_stage0: needsMacroHostStage0Rebuild(result),
     policy_sha256: result.policySha256,
     reason: result.reasons.join('; ')
@@ -383,6 +422,7 @@ module.exports = {
   maxTier,
   needsMacroHostStage0Rebuild,
   needsReflaxePortableSurface,
+  needsReflaxeSelfCompile,
   normalizeChangedPath,
   parseArgs,
   ruleMatches,
