@@ -53,7 +53,7 @@ class MacroClassQuotation {
 		this.parser.inMacroQuote = true;
 		this.positions = positions;
 		this.root = root;
-		this.exporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, true, true);
+		this.exporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, true, true, complexTypeHole);
 		this.typePathHole = typePathHole;
 		this.complexTypeHole = complexTypeHole;
 		this.exporting = exporting;

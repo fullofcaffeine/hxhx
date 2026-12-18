@@ -321,6 +321,46 @@ class M14TypedefResolutionTest {
 		require(!TyType.unify(handler, required).getFunctionParameters()[1].isOptional,
 			"the common function type permits omission that a required branch cannot accept");
 		require(index.resolveTypeUse(handler, ctx).getType().getSemanticKey() == handler.getSemanticKey(), "normalization erased optional arguments");
+		final optSource = module("OptArrows",
+			"typedef Single = ?Int -> Void; typedef Multi = ?Int -> ?String -> Bool; typedef Grouped = (?Int -> Void); " +
+			"typedef Mixed = Int -> (?String) -> Bool; typedef MixedNamed = Int -> (?a:String) -> Bool;");
+		final optIndex = TyperIndex.build([optSource]);
+		final optCtx = context(optSource);
+		final singleOpt = optIndex.resolveTypeUse(TyType.fromHintText("Single"), optCtx).getType();
+		require(singleOpt.getFunctionParameters().length == 1
+			&& singleOpt.getFunctionParameters()[0].isOptional
+			&& singleOpt.getFunctionParameters()[0].type.getSemanticKey() == "primitive:Int",
+			"unparenthesized ?Int -> Void lost optional parameter");
+		require(optIndex.resolveTypeUse(TyType.fromHintText("Grouped"), optCtx).getType().getSemanticKey() == singleOpt.getSemanticKey(),
+			"grouped (?Int -> Void) changed optional arrow semantics");
+		final multiOpt = optIndex.resolveTypeUse(TyType.fromHintText("Multi"), optCtx).getType();
+		require(multiOpt.getFunctionParameters().length == 2
+			&& multiOpt.getFunctionParameters()[0].isOptional
+			&& multiOpt.getFunctionParameters()[1].isOptional,
+			"chained ?Int -> ?String -> Bool lost optional flags");
+		final mixedOpt = optIndex.resolveTypeUse(TyType.fromHintText("Mixed"), optCtx).getType();
+		require(mixedOpt.getFunctionParameters().length == 2
+			&& !mixedOpt.getFunctionParameters()[0].isOptional
+			&& mixedOpt.getFunctionParameters()[1].isOptional,
+			"Int -> (?String) -> Bool did not flatten optional argument");
+		final mixedNamed = optIndex.resolveTypeUse(TyType.fromHintText("MixedNamed"), optCtx).getType();
+		require(mixedNamed.getFunctionParameters().length == 2
+			&& mixedNamed.getFunctionParameters()[1].name == "a"
+			&& mixedNamed.getFunctionParameters()[1].isOptional,
+			"Int -> (?a:String) -> Bool lost optional argument name");
+		for (bad in [
+			"typedef Bad = ?Int;",
+			"typedef Bad = ((?Int)) -> Void;",
+			"typedef Bad = Int -> ?Int;"
+		]) {
+			var err = "";
+			try {
+				TyperIndex.build([module("BadOpt", bad)]);
+			} catch (error:TyperError) {
+				err = error.message;
+			}
+			require(err == "Optional type not allowed here", "invalid optional type `" + bad + "` got: " + err);
+		}
 	}
 
 	/** Applied arguments stay in caller scope; alias binders belong to their declaration. */

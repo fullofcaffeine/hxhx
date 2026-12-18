@@ -133,6 +133,24 @@ class M14TypedefParserTest {
 		require(integrity("typedef Alias<T:A&B> = T;") != integrity("typedef Alias<T:A&C> = T;"), "constraint intersection is absent from integrity");
 		require(integrity("typedef Alias={var x:Int;};") != integrity("typedef Alias={public var x:Int;};"),
 			"written field visibility is absent from integrity");
+		require(integrity("typedef Alias=?Int->Void;") != integrity("typedef Alias=Int->Void;"), "optional arrow type is absent from integrity");
+		final pos = haxe.macro.Context.makePosition({file: "Alias.hx", min: 0, max: 0});
+		final optArrow = HxMacroTypeSyntax.convert(HxTypedefParser.parseTypeHint("?Int -> Void"), pos, null);
+		require(optArrow.match(TFunction([TOptional(TPath({name: "Int"}))], TPath({name: "Void"}))), "unparenthesized optional arrow");
+		final groupedOptArrow = HxMacroTypeSyntax.convert(HxTypedefParser.parseTypeHint("(?Int -> Void)"), pos, null);
+		require(groupedOptArrow.match(TParent(TFunction([TOptional(TPath({name: "Int"}))], TPath({name: "Void"})))),
+			"grouped optional arrow keeps `?` bound tighter than `->`");
+		final groupedNamedOpt = HxMacroTypeSyntax.convert(HxTypedefParser.parseTypeHint("((?a:Int)) -> Void"), pos, null);
+		require(groupedNamedOpt.match(TFunction([TParent(TParent(TOptional(TNamed("a", TPath({name: "Int"})))))], TPath({name: "Void"}))),
+			"parenthesized optional named type");
+		final multiOptArrow = HxMacroTypeSyntax.convert(HxTypedefParser.parseTypeHint("(Int, ?String -> Bool) -> Void"), pos, null);
+		require(multiOptArrow.match(TFunction([
+			TPath({name: "Int"}),
+			TFunction([TOptional(TPath({name: "String"}))], TPath({name: "Bool"}))
+		],
+			TPath({name: "Void"}))), "optional arrow inside argument list stays a required function parameter");
+		final optDeps = ParserStage.parse("typedef Alias = ?First -> ((?a:Second)) -> Void;", "Alias.hx").getDecl();
+		require(TySignatureDependencies.declared(optDeps).join(",") == "First,Second", "optional and named type dependencies were lost");
 		Sys.println("TYPEDEF_PARSER:PASS");
 	}
 }

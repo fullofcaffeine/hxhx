@@ -30,6 +30,7 @@ class MacroSyntaxExport {
 	final splice:Null<MacroSyntaxSpliceHook>;
 	final inMacroQuote:Bool;
 	final ignoreOwnPositions:Bool;
+	final typeSplice:Null<String->String>;
 
 	/**
 		`splice` is consulted before every node. A macro quotation (`macro ...`) passes one that
@@ -41,14 +42,18 @@ class MacroSyntaxExport {
 		source text) whether macro reification splices are active. `ignoreOwnPositions` forces
 		every exported node to inherit the caller's position instead of exporting node-local
 		`HxPos` offsets, which is required when re-parsing a 0-based source slice.
+		`typeSplice`, when supplied by `MacroReificationLowering`, rewrites `$name` complex-type
+		splices inside type annotations (for example `(null : $ct)`) into type-hole placeholders.
 	**/
-	public function new(positions:MacroSyntaxPositions, ?splice:MacroSyntaxSpliceHook, inMacroQuote:Bool = false, ignoreOwnPositions:Bool = false) {
+	public function new(positions:MacroSyntaxPositions, ?splice:MacroSyntaxSpliceHook, inMacroQuote:Bool = false, ignoreOwnPositions:Bool = false,
+			?typeSplice:String->String) {
 		if (positions == null)
 			throw "macro syntax export requires call positions";
 		this.positions = positions;
 		this.splice = splice;
 		this.inMacroQuote = inMacroQuote;
 		this.ignoreOwnPositions = ignoreOwnPositions;
+		this.typeSplice = typeSplice;
 	}
 
 	/**
@@ -209,7 +214,7 @@ class MacroSyntaxExport {
 			case ECall(EIdent(marker), [EString(name), EString(argumentText), inner]) if (marker == HxAuthoredSyntax.META || marker == "__hxhx_expr_meta"):
 				// Metadata arguments are re-parsed from a trimmed slice whose offsets are 0-based;
 				// export them with `ignoreOwnPositions = true` so they inherit `position` cleanly.
-				final metaExporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, inMacroQuote, true);
+				final metaExporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, inMacroQuote, true, typeSplice);
 				EMeta({
 					name: name,
 					params: [
@@ -445,7 +450,7 @@ class MacroSyntaxExport {
 				// Offsets inside the reparsed extractor slice are 0-based relative to the slice,
 				// not offsets in the source file; export with `ignoreOwnPositions = true` and a fresh
 				// position table so every exported node receives `position` and `positions` is untouched.
-				final extractorExporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, inMacroQuote, true);
+				final extractorExporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, inMacroQuote, true, typeSplice);
 				EBinop(OpArrow, extractorExporter.quotation(extractor, position), patternExpr(resultPattern, position));
 			case PUnsupportedPattern(_): throw failure("the parser did not understand this pattern");
 		};
@@ -472,19 +477,19 @@ class MacroSyntaxExport {
 	}
 
 	/** Written annotations are stored as compact text; read them with the shared type grammar. */
-	static function typeOrNull(typeHint:Null<String>, position:Position):Null<ComplexType> {
+	function typeOrNull(typeHint:Null<String>, position:Position):Null<ComplexType> {
 		final text = typeHint == null ? "" : StringTools.trim(typeHint);
 		if (text.length == 0)
 			return null;
 		final parsed = try {
-			HxTypedefParser.parseTypeHint(text);
+			HxTypedefParser.parseTypeHint(text, typeSplice);
 		} catch (error:HxParseError) {
 			throw failure("written type `" + text + "` could not be read: " + error.message);
 		}
 		return HxMacroTypeSyntax.convert(parsed, position, writtenMetadata);
 	}
 
-	static function typePathOf(typeHint:String, position:Position):TypePath {
+	function typePathOf(typeHint:String, position:Position):TypePath {
 		final type = typeOrNull(typeHint, position);
 		if (type == null)
 			throw failure("constructor call without a type");
@@ -500,7 +505,7 @@ class MacroSyntaxExport {
 		and a type with arguments as `__hxhx_is_type_arguments("T<Int>")`; both read with the shared
 		type grammar.
 	**/
-	static function isType(operand:HxExpr, position:Position):ComplexType {
+	function isType(operand:HxExpr, position:Position):ComplexType {
 		final text = switch operand {
 			case ECall(EIdent("__hxhx_is_type_arguments"), [EString(typeText)]): typeText;
 			case _: dottedPath(operand);

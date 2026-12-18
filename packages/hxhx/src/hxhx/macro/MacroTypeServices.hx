@@ -661,7 +661,7 @@ class MacroTypeServices {
 		if (loader == null || syntax == null)
 			return;
 		switch syntax.getKind() {
-			case GroupedType(inner):
+			case GroupedType(inner) | OptionalType(inner) | NamedType(_, inner):
 				preloadTypeSyntax(inner, resolutionContext);
 			case IntersectionType(members):
 				for (member in members)

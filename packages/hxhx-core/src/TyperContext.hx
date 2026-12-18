@@ -308,7 +308,7 @@ class TyperContext {
 			case ArrowType(argument, result):
 				ensureParsedTypeSyntaxLoaded(argument, context);
 				ensureParsedTypeSyntaxLoaded(result, context);
-			case GroupedType(inner):
+			case GroupedType(inner) | OptionalType(inner) | NamedType(_, inner):
 				ensureParsedTypeSyntaxLoaded(inner, context);
 			case IntersectionType(members):
 				for (member in members)
