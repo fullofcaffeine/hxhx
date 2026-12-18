@@ -351,7 +351,7 @@ npm run hxhx:profile:stage0-regen-ab -- \
 ```
 
 `--ocaml-only` maps to `HXHX_STAGE0_OCAML_ONLY=1` and adds
-`-D hxhx_stage0_ocaml_only` during stage0 emit so linked `js-native` backend classes are excluded from that compile graph.
+`-D hxhx_stage0_ocaml_only` during stage0 emit so non-OCaml builtin Stage3 backends (`js-native`, `cpp-native`, `neko-native`, `hl-native`, `python-native`, `java-native`, `cs-native`, `php-native`, `lua-native`) and C++-only native-call policy hooks are excluded from that compile graph.
 
 Additional output-metadata mitigation candidate:
 

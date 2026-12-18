@@ -66,7 +66,7 @@ Options:
   --stage0-internal-tools    Disable stage0 no-internal-tools override.
   --stage0-no-display        Add `-D hxhx_stage0_no_display` (trim Stage3 display synthesis paths in profiling runs).
   --stage0-display           Disable stage0 no-display override.
-  --stage0-ocaml-only        Add `-D hxhx_stage0_ocaml_only` (exclude linked js-native backend from stage0 compile graph).
+  --stage0-ocaml-only        Add `-D hxhx_stage0_ocaml_only` (exclude non-OCaml builtin Stage3 backends from stage0 compile graph).
   --stage0-with-js           Disable stage0 ocaml-only define (default behavior).
   --stage0-no-line-directives
                              Add `-D ocaml_no_line_directives` (reduce generated output metadata in stage0 emit).

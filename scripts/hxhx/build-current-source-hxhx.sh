@@ -15,10 +15,24 @@ case "$BUILD_PROFILE" in
       echo "build-current-source-hxhx: the full profile requires HXHX_STAGE0_DISABLE_PREPASSES=0" >&2
       exit 2
     fi
+    if [ "${HXHX_STAGE0_OCAML_ONLY:-0}" != "0" ]; then
+      echo "build-current-source-hxhx: the full profile requires HXHX_STAGE0_OCAML_ONLY=0" >&2
+      exit 2
+    fi
     ;;
   no-prepass-dev)
     if [ "${HXHX_STAGE0_DISABLE_PREPASSES:-0}" != "1" ]; then
       echo "build-current-source-hxhx: the no-prepass-dev profile requires HXHX_STAGE0_DISABLE_PREPASSES=1" >&2
+      exit 2
+    fi
+    if [ "${HXHX_STAGE0_OCAML_ONLY:-0}" != "0" ]; then
+      echo "build-current-source-hxhx: the no-prepass-dev profile requires HXHX_STAGE0_OCAML_ONLY=0" >&2
+      exit 2
+    fi
+    ;;
+  no-prepass-ocaml-only-dev)
+    if [ "${HXHX_STAGE0_DISABLE_PREPASSES:-0}" != "1" ] || [ "${HXHX_STAGE0_OCAML_ONLY:-0}" != "1" ]; then
+      echo "build-current-source-hxhx: the no-prepass-ocaml-only-dev profile requires HXHX_STAGE0_DISABLE_PREPASSES=1 and HXHX_STAGE0_OCAML_ONLY=1" >&2
       exit 2
     fi
     ;;

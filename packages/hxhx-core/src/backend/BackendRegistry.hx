@@ -1,15 +1,15 @@
 package backend;
 
 #if !hxhx_stage0_ocaml_only
-import backend.js.JsBackend;
-#end
 import backend.cpp.CppNativeBackend;
+import backend.js.JsBackend;
+import backend.source.SourceNativeBackend;
+import backend.vm.VmNativeBackend;
+#end
 import backend.ocaml.OcamlStage3Backend;
 #if reflaxe_ocaml
 import backend.ocaml.OcamlNativeBackend;
 #end
-import backend.source.SourceNativeBackend;
-import backend.vm.VmNativeBackend;
 
 /**
 	Canonical registry for builtin Stage3 backend implementations.
@@ -45,6 +45,7 @@ class BackendRegistry {
 			descriptor: OcamlStage3Backend.descriptor(),
 			create: function() return new OcamlStage3Backend()
 		});
+		#if !hxhx_stage0_ocaml_only
 		registrations.push(VmNativeBackend.nekoRegistration());
 		registrations.push(VmNativeBackend.hlRegistration());
 		registrations.push(CppNativeBackend.registration());
@@ -53,7 +54,6 @@ class BackendRegistry {
 		registrations.push(SourceNativeBackend.csRegistration());
 		registrations.push(SourceNativeBackend.phpRegistration());
 		registrations.push(SourceNativeBackend.luaRegistration());
-		#if !hxhx_stage0_ocaml_only
 		registrations.push({
 			descriptor: JsBackend.descriptor(),
 			create: function() return new JsBackend()

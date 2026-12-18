@@ -153,6 +153,17 @@ Force a fresh fast-profile rebuild with:
 npm run hxhx:build-current-source:fast
 ```
 
+For OCaml-only frontend/backend iteration that does not need linked JS, C++,
+source, or VM Stage3 backends, opt in with:
+
+```bash
+HXHX_STAGE0_OCAML_ONLY=1 npm run hxhx:current-source-bin:fast
+```
+
+That uses a separate profile (`no-prepass-ocaml-only-dev`) and output directory
+(`packages/hxhx/out_tmp_current_source_fast_ocaml_only`), so its cache never
+collides with either the full-target fast build or the strict full build.
+
 Full-profile reuse path:
 
 ```bash

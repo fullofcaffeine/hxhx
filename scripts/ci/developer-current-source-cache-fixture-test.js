@@ -47,6 +47,10 @@ try {
   // Exercise the production inventory as well as the smaller synthetic build.
   // Both Haxe providers and native headers are embedded in the compiler binary.
   const production = require(fingerprintTool)
+  assert.ok(
+    production.BUILD_ENVIRONMENT_NAMES.includes('HXHX_STAGE0_OCAML_ONLY'),
+    'production fingerprint must track HXHX_STAGE0_OCAML_ONLY'
+  )
   const productionRoot = path.join(temp, 'production-inputs')
   const targetInputs = production.REPO_INPUT_GROUPS.find(group => group.id === 'target-runtime-and-templates')
   for (const relative of ['packages/hxhx-core/std/cpp/_std/haxe/Exception.hx', 'packages/hxhx-core/runtime/cpp/ManagedThrow.hpp']) {
@@ -87,7 +91,7 @@ try {
   write(fakeBin, '#!/usr/bin/env bash\nexit 0\n', 0o755)
   write(
     fakeBuildDriver,
-    '#!/usr/bin/env bash\nprintf \'%s|%s|%s\\n\' "${HXHX_CURRENT_SOURCE_BUILD_PROFILE:-missing}" "${HXHX_STAGE0_DISABLE_PREPASSES:-missing}" "${HXHX_STAGE0_OUTPUT_DIR:-}" >>"$HXHX_FIXTURE_BUILD_TRACE"\nprintf \'%s\\n\' "$HXHX_FIXTURE_BIN"\n',
+    '#!/usr/bin/env bash\nprintf \'%s|%s|%s|%s\\n\' "${HXHX_CURRENT_SOURCE_BUILD_PROFILE:-missing}" "${HXHX_STAGE0_DISABLE_PREPASSES:-missing}" "${HXHX_STAGE0_OCAML_ONLY:-missing}" "${HXHX_STAGE0_OUTPUT_DIR:-}" >>"$HXHX_FIXTURE_BUILD_TRACE"\nprintf \'%s\\n\' "$HXHX_FIXTURE_BIN"\n',
     0o755
   )
   write(
@@ -109,7 +113,7 @@ try {
           { id: 'dune', path: 'tools/dune', version: '3.21.0' },
           { id: 'ocamlc', path: 'tools/ocamlc', version: '5.4.0' },
         ],
-        buildEnvironmentNames: ['HXHX_STAGE0_DISABLE_PREPASSES', 'HXHX_STAGE0_NO_OPT'],
+        buildEnvironmentNames: ['HXHX_STAGE0_DISABLE_PREPASSES', 'HXHX_STAGE0_NO_OPT', 'HXHX_STAGE0_OCAML_ONLY'],
       },
       null,
       2
@@ -126,6 +130,7 @@ try {
   const fixtureEnv = { ...process.env }
   delete fixtureEnv.HXHX_BIN
   delete fixtureEnv.HXHX_STAGE0_NO_OPT
+  delete fixtureEnv.HXHX_STAGE0_OCAML_ONLY
   fixtureEnv.HXHX_CURRENT_SOURCE_ROOT = repo
   fixtureEnv.HXHX_CURRENT_SOURCE_META = meta
   fixtureEnv.HXHX_CURRENT_SOURCE_INPUT_REPORT = report
@@ -166,7 +171,7 @@ try {
   assert.ok(builtMeta.includes('HXHX_BIN_BUILD_PROFILE=full'))
   assert.ok(builtMeta.includes(`HXHX_BIN_INPUT_SHA256=${initialFingerprint}`))
   assert.ok(builtMeta.includes(`HXHX_BIN_ARTIFACT_SHA256=${sha256(originalArtifact)}`))
-  assert.strictEqual(fs.readFileSync(buildTrace, 'utf8'), 'full|missing|\n')
+  assert.strictEqual(fs.readFileSync(buildTrace, 'utf8'), 'full|missing|missing|\n')
 
   const strictInitial = validate(strictValidator)
   assert.strictEqual(strictInitial.status, 0, strictInitial.stderr)
@@ -189,7 +194,7 @@ try {
   assert.ok(fastMetaText.includes(`HXHX_BIN_INPUT_SHA256=${fastFingerprint}`))
   assert.strictEqual(
     fs.readFileSync(buildTrace, 'utf8'),
-    `full|missing|\nno-prepass-dev|1|${fastOut}\n`
+    `full|missing|missing|\nno-prepass-dev|1|missing|${fastOut}\n`
   )
 
   const fastInitial = validate(fastValidator, fastEnv)
@@ -218,6 +223,70 @@ try {
   assert.strictEqual(fastSelected.status, 0, fastSelected.stderr)
   assert.strictEqual(fastSelected.stdout.trim(), fakeBin)
   assert.match(fastSelected.stderr, /profile=no-prepass-dev/)
+
+  const fullWithOcamlOnly = run('bash', [currentSourceBuilder], {
+    cwd: repo,
+    env: { ...fixtureEnv, HXHX_STAGE0_OCAML_ONLY: '1' },
+  })
+  assert.notStrictEqual(fullWithOcamlOnly.status, 0)
+  assert.match(fullWithOcamlOnly.stderr, /full profile requires HXHX_STAGE0_OCAML_ONLY=0/)
+
+  const fastInvalidOcamlOnly = run('bash', [fastBuilder], {
+    cwd: repo,
+    env: { ...fixtureEnv, HXHX_STAGE0_OCAML_ONLY: '2' },
+  })
+  assert.notStrictEqual(fastInvalidOcamlOnly.status, 0)
+  assert.match(fastInvalidOcamlOnly.stderr, /invalid HXHX_STAGE0_OCAML_ONLY=2/)
+
+  const fastOcamlOnlyDefaultOut = path.join(repo, 'packages/hxhx/out_tmp_current_source_fast_ocaml_only')
+  const fastOcamlOnlyDefaultMeta = path.join(fastOcamlOnlyDefaultOut, 'hxhx-current-source-fast-ocaml-only.env')
+  const fastOcamlOnlyDefaultReport = path.join(fastOcamlOnlyDefaultOut, 'hxhx-current-source-fast-ocaml-only.inputs.json')
+  const fastOcamlOnlyEnv = { ...fixtureEnv, HXHX_STAGE0_OCAML_ONLY: '1' }
+  const fastMetaBeforeOcamlOnly = fs.readFileSync(fastMeta, 'utf8')
+  const fastOcamlOnlyBuilt = run('bash', [fastBuilder], { cwd: repo, env: fastOcamlOnlyEnv })
+  assert.strictEqual(fastOcamlOnlyBuilt.status, 0, fastOcamlOnlyBuilt.stderr)
+  assert.strictEqual(fastOcamlOnlyBuilt.stdout.trim(), fakeBin)
+  assert.strictEqual(fs.readFileSync(meta, 'utf8'), fullMetaBeforeFastBuild)
+  assert.strictEqual(fs.readFileSync(fastMeta, 'utf8'), fastMetaBeforeOcamlOnly)
+  const fastOcamlOnlyMetaText = fs.readFileSync(fastOcamlOnlyDefaultMeta, 'utf8')
+  assert.ok(fastOcamlOnlyMetaText.includes('HXHX_BIN_BUILD_PROFILE=no-prepass-ocaml-only-dev'))
+  const fastOcamlOnlyFingerprint = fingerprint(
+    { ...fastOcamlOnlyEnv, HXHX_STAGE0_DISABLE_PREPASSES: '1' },
+    fastOcamlOnlyDefaultReport
+  )
+  assert.notStrictEqual(fastOcamlOnlyFingerprint, initialFingerprint)
+  assert.notStrictEqual(fastOcamlOnlyFingerprint, fastFingerprint)
+  assert.ok(fastOcamlOnlyMetaText.includes(`HXHX_BIN_INPUT_SHA256=${fastOcamlOnlyFingerprint}`))
+  assert.strictEqual(
+    fs.readFileSync(buildTrace, 'utf8'),
+    `full|missing|missing|\nno-prepass-dev|1|missing|${fastOut}\nno-prepass-ocaml-only-dev|1|1|${fastOcamlOnlyDefaultOut}\n`
+  )
+
+  const fastOcamlOnlySelected = run('bash', [fastSelector], { cwd: repo, env: fastOcamlOnlyEnv })
+  assert.strictEqual(fastOcamlOnlySelected.status, 0, fastOcamlOnlySelected.stderr)
+  assert.strictEqual(fastOcamlOnlySelected.stdout.trim(), fakeBin)
+  assert.match(fastOcamlOnlySelected.stderr, /profile=no-prepass-ocaml-only-dev/)
+
+  const strictAgainstFastOcamlOnly = validate(strictValidator, {
+    ...fastOcamlOnlyEnv,
+    HXHX_CURRENT_SOURCE_META: fastOcamlOnlyDefaultMeta,
+  })
+  assert.notStrictEqual(strictAgainstFastOcamlOnly.status, 0)
+  assert.match(strictAgainstFastOcamlOnly.stderr, /strict current-source proof requires HXHX_BIN_BUILD_PROFILE=full/)
+
+  const fastDefaultAgainstOcamlOnly = validate(fastValidator, {
+    ...fastEnv,
+    HXHX_FAST_CURRENT_SOURCE_META: fastOcamlOnlyDefaultMeta,
+  })
+  assert.notStrictEqual(fastDefaultAgainstOcamlOnly.status, 0)
+  assert.match(fastDefaultAgainstOcamlOnly.stderr, /expected HXHX_BIN_BUILD_PROFILE=no-prepass-dev/)
+
+  const fastOcamlOnlyAgainstDefault = validate(fastValidator, {
+    ...fastOcamlOnlyEnv,
+    HXHX_FAST_CURRENT_SOURCE_META: fastMeta,
+  })
+  assert.notStrictEqual(fastOcamlOnlyAgainstDefault.status, 0)
+  assert.match(fastOcamlOnlyAgainstDefault.stderr, /expected HXHX_BIN_BUILD_PROFILE=no-prepass-ocaml-only-dev/)
 
   write(path.join(repo, 'docs/guide.md'), 'docs-only change\n')
   git(repo, ['add', 'docs/guide.md'])
@@ -281,6 +350,7 @@ try {
   assert.ok(!strictSource.includes('validate-developer-current-source-hxhx-bin'))
   assert.ok(strictSource.includes('HXHX_BIN_BUILD_PROFILE=full'))
   assert.ok(!strictSource.includes('no-prepass-dev'))
+  assert.ok(!strictSource.includes('no-prepass-ocaml-only-dev'))
 
   console.log('DEVELOPER_CURRENT_SOURCE_CACHE_FIXTURE:PASS')
 } finally {
