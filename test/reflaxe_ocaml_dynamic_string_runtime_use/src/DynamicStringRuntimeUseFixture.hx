@@ -97,6 +97,7 @@ class DynamicStringRuntimeUseFixture {
 			final nullAny:Null<Any> = null;
 			final nullWrappedNullBool:Null<DynamicStringBox.DynamicStringWrappedNullBool> = null;
 			final nullWrappedNullString:Null<DynamicStringBox.DynamicStringWrappedNullString> = null;
+			final wrappedDyn:DynamicStringBox.DynamicStringWrappedDyn = "dyn";
 			Std.string(nullBox);
 			Std.string(nullNamed);
 			Std.string(nullAnon);
@@ -118,19 +119,20 @@ class DynamicStringRuntimeUseFixture {
 			Std.string(nullAny);
 			Std.string(nullWrappedNullBool);
 			Std.string(nullWrappedNullString);
+			Std.string(wrappedDyn);
 		});
 
 		final dynamicPlan = new OcamlDynamicStringPlanner(binding).plan(typed);
 		final staticPlan = new OcamlStaticStringPlanner(binding).plan(typed);
 		final dynamicDecisions = dynamicPlan.decisions();
 		final staticDecisions = staticPlan.decisions();
-		// Disjointness: static owns Null<WrappedNullBool> (1), dynamic owns the remaining 20.
+		// Disjointness: static owns Null<WrappedNullBool> (1), dynamic owns the remaining 21.
 		if (staticDecisions.length != 1)
 			throw 'Expected 1 static string decision for Null<WrappedNullBool>, received ${staticDecisions.length}.';
 		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.DirectCarrier, 10);
-		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.BoxWithObjRepr, 10);
-		if (dynamicDecisions.length != 20)
-			throw 'Expected 20 dynamic string decisions for nullable/abstract coverage, received ${dynamicDecisions.length}.';
+		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.BoxWithObjRepr, 11);
+		if (dynamicDecisions.length != 21)
+			throw 'Expected 21 dynamic string decisions for nullable/abstract coverage, received ${dynamicDecisions.length}.';
 		for (decision in dynamicDecisions)
 			proveRuntimeUse(decision);
 	}

@@ -36,3 +36,4 @@ abstract DynamicStringWrappedNullFn(Null<Int->Int>) from Null<Int->Int> {}
 abstract DynamicStringWrappedEnum(DynamicStringColor) from DynamicStringColor {}
 abstract DynamicStringWrappedNullBool(Null<Bool>) from Null<Bool> {}
 abstract DynamicStringWrappedNullString(Null<String>) from Null<String> {}
+abstract DynamicStringWrappedDyn(Dynamic) from Dynamic {}

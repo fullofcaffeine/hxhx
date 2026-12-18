@@ -179,13 +179,11 @@ class OcamlDynamicStringModel {
 					case KTypeParameter(_): OcamlDynamicStringStrategy.DirectCarrier;
 					case _: OcamlDynamicStringStrategy.BoxWithObjRepr;
 				}
-			case TDynamic(_):
-				OcamlDynamicStringStrategy.DirectCarrier;
 			case TAnonymous(_):
 				OcamlDynamicCarrierModel.anonymousUsesHxAnon(valueType) ? OcamlDynamicStringStrategy.DirectCarrier : OcamlDynamicStringStrategy.BoxWithObjRepr;
-			case TFun(_, _) | TMono(_):
-				OcamlDynamicStringStrategy.BoxWithObjRepr;
 			case _:
+				// Includes `TDynamic`-backed value abstracts (e.g. `haxe.io.BytesData` -> `bytes`, `ocaml.*`)
+				// as well as functions/monos; `Obj.repr` boxes native carriers and is identity on `Obj.t`.
 				OcamlDynamicStringStrategy.BoxWithObjRepr;
 		};
 	}

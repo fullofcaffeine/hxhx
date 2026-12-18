@@ -128,14 +128,8 @@ class Main {
 		final nullFnSome:Null<Int->Int> = fn;
 		final nullFnNone:Null<Int->Int> = null;
 		final nullFnSomeText = Std.string(nullFnSome);
-		Sys.println("nullFn="
-			+ (nullFnSomeText != "<unsupported>" && nullFnSomeText == fnText)
-			+ ","
-			+ (("v=" + nullFnSome) == ("v=" + fnText))
-			+ ","
-			+ Std.string(nullFnNone)
-			+ ","
-			+ nullFnNone);
+		final nullFnOk = nullFnSomeText != "<unsupported>" && nullFnSomeText == fnText;
+		Sys.println("nullFn=" + nullFnOk + "," + (("v=" + nullFnSome) == ("v=" + fnText)) + "," + Std.string(nullFnNone) + "," + nullFnNone);
 		final wBox:WrappedBox = new Box(3);
 		final wBoxNull:WrappedBox = null;
 		final wPlain:WrappedPlain = new Plain(4);
@@ -158,19 +152,15 @@ class Main {
 		Sys.println("wrappedNull=" + Std.string(wNullBoxSome) + "," + wNullBoxSome + "," + Std.string(wNullBoxNone) + "," + wNullBoxNone + ","
 			+ Std.string(wNullPlainSome) + "," + Std.string(wNullPlainNone) + "," + Std.string(wNullAnonSome) + "," + Std.string(wNullAnonNone) + ","
 			+ (Std.string(wNullFnSome) == fnText) + "," + Std.string(wNullFnNone) + "," + wNullFnNone);
-		final wNullIntSome = new WrappedNullInt(11);
-		final wNullIntNone = new WrappedNullInt(null);
 		final wNullBoolSome = new WrappedNullBool(true);
-		final wNullBoolNone = new WrappedNullBool(null);
 		final wNullStrSome = new WrappedNullString("hi");
-		final wNullStrNone = new WrappedNullString(null);
 		final nWNullBoolSome:Null<WrappedNullBool> = wNullBoolSome;
 		final nWNullBoolNone:Null<WrappedNullBool> = null;
 		final nWNullStrSome:Null<WrappedNullString> = wNullStrSome;
 		final nWNullStrNone:Null<WrappedNullString> = null;
-		Sys.println("wrappedNullPrim=" + Std.string(wNullIntSome) + "," + Std.string(wNullIntNone) + "," + Std.string(wNullBoolSome) + ","
-			+ Std.string(wNullBoolNone) + "," + Std.string(wNullStrSome) + "," + Std.string(wNullStrNone) + "," + Std.string(nWNullBoolSome) + ","
-			+ Std.string(nWNullBoolNone) + "," + Std.string(nWNullStrSome) + "," + Std.string(nWNullStrNone));
+		Sys.println("wrappedNullPrim=" + Std.string(new WrappedNullInt(11)) + "," + Std.string(new WrappedNullInt(null)) + "," + Std.string(wNullBoolSome)
+			+ "," + Std.string(new WrappedNullBool(null)) + "," + Std.string(wNullStrSome) + "," + Std.string(new WrappedNullString(null)) + ","
+			+ Std.string(nWNullBoolSome) + "," + Std.string(nWNullBoolNone) + "," + Std.string(nWNullStrSome) + "," + Std.string(nWNullStrNone));
 		final wEnum:WrappedEnum = Blue(2);
 		final wNullEnumSome:WrappedNullEnum = Red;
 		final wNullEnumNone:WrappedNullEnum = null;
@@ -197,7 +187,8 @@ class Main {
 		final wAny:WrappedAny = ("any" : Any);
 		final nAnySome:Null<Any> = "nany";
 		final nAnyNone:Null<Any> = null;
+		final bytesData:haxe.io.BytesData = haxe.io.Bytes.alloc(2).getData();
 		Sys.println("meta=" + Std.string(cls) + "," + Std.string(nClsSome) + "," + Std.string(nClsNone) + "," + Std.string(enm) + "," + Std.string(nEnmNone)
-			+ "," + Std.string(wAny) + "," + Std.string(nAnySome) + "," + Std.string(nAnyNone));
+			+ "," + Std.string(wAny) + "," + Std.string(nAnySome) + "," + Std.string(nAnyNone) + "," + (Std.string(bytesData).length > 0));
 	}
 }
