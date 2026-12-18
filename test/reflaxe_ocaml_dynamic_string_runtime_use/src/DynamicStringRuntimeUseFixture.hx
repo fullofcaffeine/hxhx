@@ -9,6 +9,7 @@ import reflaxe.ocaml.lowered.OcamlDynamicStringPlan.OcamlDynamicStringDecision;
 import reflaxe.ocaml.lowered.OcamlDynamicStringPlan.OcamlDynamicStringPlanner;
 import reflaxe.ocaml.lowered.OcamlDynamicStringPlan.OcamlDynamicStringStrategy;
 import reflaxe.ocaml.lowered.OcamlFunctionPlanBinding;
+import reflaxe.ocaml.lowered.OcamlStaticStringPlan.OcamlStaticStringPlanner;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementLedger;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseAuthority;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeUseDomain;
@@ -67,8 +68,73 @@ class DynamicStringRuntimeUseFixture {
 			decisions[0].strategy == OcamlDynamicStringStrategy.DirectCarrier ? OcamlDynamicStringStrategy.BoxWithObjRepr : OcamlDynamicStringStrategy.DirectCarrier);
 		expectFailure("wrong strategy", "stale-plan", () -> OcamlDynamicStringPlan.requireDecision(wrongStrategy));
 
+		verifyNullableAndAbstractSelections();
+
 		Sys.println("REFLAXE_OCAML_DYNAMIC_STRING_RUNTIME_USE:PASS");
 		return macro null;
+	}
+
+	static function verifyNullableAndAbstractSelections():Void {
+		final typed = Context.typeExpr(macro {
+			final nullBox:Null<DynamicStringBox> = new DynamicStringBox(1);
+			final nullNamed:Null<DynamicStringBox.DynamicStringNamed> = new DynamicStringBox.DynamicStringNamed(2);
+			final nullAnon:Null<{a:Int}> = {a: 3};
+			final optAnon:DynamicStringBox.DynamicStringOptAnon = {a: 4};
+			final nullFn:Null<Int->Int> = x -> x + 1;
+			final wrappedBox:DynamicStringBox.DynamicStringWrappedBox = new DynamicStringBox(5);
+			final wrappedNamed:DynamicStringBox.DynamicStringWrappedNamed = new DynamicStringBox.DynamicStringNamed(6);
+			final wrappedAnon:DynamicStringBox.DynamicStringWrappedAnon = {a: 7};
+			final wrappedFn:DynamicStringBox.DynamicStringWrappedFn = x -> x + 1;
+			final wrappedNullBox:DynamicStringBox.DynamicStringWrappedNullBox = new DynamicStringBox(8);
+			final wrappedNullAnon:DynamicStringBox.DynamicStringWrappedNullAnon = {a: 9};
+			final wrappedNullFn:DynamicStringBox.DynamicStringWrappedNullFn = null;
+			final wrappedEnum:DynamicStringBox.DynamicStringWrappedEnum = DynamicStringBox.DynamicStringColor.Red;
+			final nullWrappedEnum:Null<DynamicStringBox.DynamicStringWrappedEnum> = DynamicStringBox.DynamicStringColor.Red;
+			final cls:Class<DynamicStringBox> = DynamicStringBox;
+			final nullCls:Null<Class<DynamicStringBox>> = null;
+			final enm:Enum<DynamicStringBox.DynamicStringColor> = DynamicStringBox.DynamicStringColor;
+			final nullEnm:Null<Enum<DynamicStringBox.DynamicStringColor>> = null;
+			final nullAny:Null<Any> = null;
+			final nullWrappedNullBool:Null<DynamicStringBox.DynamicStringWrappedNullBool> = null;
+			final nullWrappedNullString:Null<DynamicStringBox.DynamicStringWrappedNullString> = null;
+			final wrappedDyn:DynamicStringBox.DynamicStringWrappedDyn = "dyn";
+			Std.string(nullBox);
+			Std.string(nullNamed);
+			Std.string(nullAnon);
+			Std.string(optAnon);
+			Std.string(nullFn);
+			Std.string(wrappedBox);
+			Std.string(wrappedNamed);
+			Std.string(wrappedAnon);
+			Std.string(wrappedFn);
+			Std.string(wrappedNullBox);
+			Std.string(wrappedNullAnon);
+			Std.string(wrappedNullFn);
+			Std.string(wrappedEnum);
+			Std.string(nullWrappedEnum);
+			Std.string(cls);
+			Std.string(nullCls);
+			Std.string(enm);
+			Std.string(nullEnm);
+			Std.string(nullAny);
+			Std.string(nullWrappedNullBool);
+			Std.string(nullWrappedNullString);
+			Std.string(wrappedDyn);
+		});
+
+		final dynamicPlan = new OcamlDynamicStringPlanner(binding).plan(typed);
+		final staticPlan = new OcamlStaticStringPlanner(binding).plan(typed);
+		final dynamicDecisions = dynamicPlan.decisions();
+		final staticDecisions = staticPlan.decisions();
+		// Disjointness: static owns Null<WrappedNullBool> (1), dynamic owns the remaining 21.
+		if (staticDecisions.length != 1)
+			throw 'Expected 1 static string decision for Null<WrappedNullBool>, received ${staticDecisions.length}.';
+		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.DirectCarrier, 10);
+		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.BoxWithObjRepr, 11);
+		if (dynamicDecisions.length != 21)
+			throw 'Expected 21 dynamic string decisions for nullable/abstract coverage, received ${dynamicDecisions.length}.';
+		for (decision in dynamicDecisions)
+			proveRuntimeUse(decision);
 	}
 
 	static function proveRuntimeUse(decision:OcamlDynamicStringDecision):Void {

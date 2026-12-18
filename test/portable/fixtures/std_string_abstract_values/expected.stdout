@@ -10,3 +10,12 @@ named=named:x
 toggle=true,false interpolated=true
 nullable flag=false
 tagged=5,five
+nullClass=Box(1),Box(1),null,null,Plain,Plain,null,null
+nullAnon={a: 7},{a: 7},null,null,{a: 8},{a: 8},null,null
+nullFn=true,true,null,null
+wrapped=Box(3),Box(3),null,Plain,null,{a: 9},{a: 9},null,true,true
+wrappedNull=Box(5),Box(5),null,null,Plain,null,{a: 10},null,true,null,null
+wrappedNullPrim=11,null,true,null,hi,null,true,null,hi,null
+wrappedEnum=Blue(2),Red,null,Blue(2),Red,null
+nestedNull=Box(3),null,Box(5),null,Box(12),null,Blue(9),null
+meta=Class<Box>,Class<Box>,null,Enum<Color>,null,any,nany,null,true

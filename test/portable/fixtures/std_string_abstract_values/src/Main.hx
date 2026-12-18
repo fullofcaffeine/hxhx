@@ -37,6 +37,57 @@ abstract Named(String) {
 		return "named:" + this;
 }
 
+enum Color {
+	Red;
+	Blue(n:Int);
+}
+
+class Box {
+	public final v:Int;
+
+	public function new(v:Int)
+		this.v = v;
+
+	public function toString():String
+		return "Box(" + v + ")";
+}
+
+class Plain {
+	public final v:Int;
+
+	public function new(v:Int)
+		this.v = v;
+}
+
+typedef OptAnon = Null<{a:Int}>;
+abstract WrappedBox(Box) from Box {}
+abstract WrappedPlain(Plain) from Plain {}
+abstract WrappedAnon({a:Int}) from {a:Int} {}
+abstract WrappedFn(Int->Int) from Int->Int {}
+abstract WrappedNullBox(Null<Box>) from Null<Box> {}
+abstract WrappedNullPlain(Null<Plain>) from Null<Plain> {}
+abstract WrappedNullAnon(Null<{a:Int}>) from Null<{a:Int}> {}
+abstract WrappedNullFn(Null<Int->Int>) from Null<Int->Int> {}
+
+abstract WrappedNullInt(Null<Int>) {
+	public inline function new(value:Null<Int>)
+		this = value;
+}
+
+abstract WrappedNullBool(Null<Bool>) {
+	public inline function new(value:Null<Bool>)
+		this = value;
+}
+
+abstract WrappedNullString(Null<String>) {
+	public inline function new(value:Null<String>)
+		this = value;
+}
+
+abstract WrappedEnum(Color) from Color {}
+abstract WrappedNullEnum(Null<Color>) from Null<Color> {}
+abstract WrappedAny(Any) from Any {}
+
 class Main {
 	static function main() {
 		Sys.println("mime=" + Std.string(Json));
@@ -59,5 +110,85 @@ class Main {
 		final tagged:Tagged<Int> = 5;
 		final taggedText:Tagged<String> = "five";
 		Sys.println("tagged=" + Std.string(tagged) + "," + Std.string(taggedText));
+
+		final nullBoxSome:Null<Box> = new Box(1);
+		final nullBoxNone:Null<Box> = null;
+		final nullPlainSome:Null<Plain> = new Plain(2);
+		final nullPlainNone:Null<Plain> = null;
+		Sys.println("nullClass=" + Std.string(nullBoxSome) + "," + nullBoxSome + "," + Std.string(nullBoxNone) + "," + nullBoxNone + ","
+			+ Std.string(nullPlainSome) + "," + nullPlainSome + "," + Std.string(nullPlainNone) + "," + nullPlainNone);
+		final nullAnonSome:Null<{a:Int}> = {a: 7};
+		final nullAnonNone:Null<{a:Int}> = null;
+		final optAnonSome:OptAnon = {a: 8};
+		final optAnonNone:OptAnon = null;
+		Sys.println("nullAnon=" + Std.string(nullAnonSome) + "," + nullAnonSome + "," + Std.string(nullAnonNone) + "," + nullAnonNone + ","
+			+ Std.string(optAnonSome) + "," + optAnonSome + "," + Std.string(optAnonNone) + "," + optAnonNone);
+		final fn:Int->Int = x -> x + 1;
+		final fnText = Std.string(fn);
+		final nullFnSome:Null<Int->Int> = fn;
+		final nullFnNone:Null<Int->Int> = null;
+		final nullFnSomeText = Std.string(nullFnSome);
+		final nullFnOk = nullFnSomeText != "<unsupported>" && nullFnSomeText == fnText;
+		Sys.println("nullFn=" + nullFnOk + "," + (("v=" + nullFnSome) == ("v=" + fnText)) + "," + Std.string(nullFnNone) + "," + nullFnNone);
+		final wBox:WrappedBox = new Box(3);
+		final wBoxNull:WrappedBox = null;
+		final wPlain:WrappedPlain = new Plain(4);
+		final wPlainNull:WrappedPlain = null;
+		final wAnon:WrappedAnon = {a: 9};
+		final wAnonNull:WrappedAnon = null;
+		final wFn:WrappedFn = fn;
+		final wFnText = Std.string(wFn);
+		Sys.println("wrapped=" + Std.string(wBox) + "," + wBox + "," + Std.string(wBoxNull) + "," + Std.string(wPlain) + "," + Std.string(wPlainNull) + ","
+			+ Std.string(wAnon) + "," + wAnon + "," + Std.string(wAnonNull) + "," + (wFnText != "<unsupported>" && wFnText == fnText) + ","
+			+ (("v=" + wFn) == ("v=" + fnText)));
+		final wNullBoxSome:WrappedNullBox = new Box(5);
+		final wNullBoxNone:WrappedNullBox = null;
+		final wNullPlainSome:WrappedNullPlain = new Plain(6);
+		final wNullPlainNone:WrappedNullPlain = null;
+		final wNullAnonSome:WrappedNullAnon = {a: 10};
+		final wNullAnonNone:WrappedNullAnon = null;
+		final wNullFnSome:WrappedNullFn = fn;
+		final wNullFnNone:WrappedNullFn = null;
+		Sys.println("wrappedNull=" + Std.string(wNullBoxSome) + "," + wNullBoxSome + "," + Std.string(wNullBoxNone) + "," + wNullBoxNone + ","
+			+ Std.string(wNullPlainSome) + "," + Std.string(wNullPlainNone) + "," + Std.string(wNullAnonSome) + "," + Std.string(wNullAnonNone) + ","
+			+ (Std.string(wNullFnSome) == fnText) + "," + Std.string(wNullFnNone) + "," + wNullFnNone);
+		final wNullBoolSome = new WrappedNullBool(true);
+		final wNullStrSome = new WrappedNullString("hi");
+		final nWNullBoolSome:Null<WrappedNullBool> = wNullBoolSome;
+		final nWNullBoolNone:Null<WrappedNullBool> = null;
+		final nWNullStrSome:Null<WrappedNullString> = wNullStrSome;
+		final nWNullStrNone:Null<WrappedNullString> = null;
+		Sys.println("wrappedNullPrim=" + Std.string(new WrappedNullInt(11)) + "," + Std.string(new WrappedNullInt(null)) + "," + Std.string(wNullBoolSome)
+			+ "," + Std.string(new WrappedNullBool(null)) + "," + Std.string(wNullStrSome) + "," + Std.string(new WrappedNullString(null)) + ","
+			+ Std.string(nWNullBoolSome) + "," + Std.string(nWNullBoolNone) + "," + Std.string(nWNullStrSome) + "," + Std.string(nWNullStrNone));
+		final wEnum:WrappedEnum = Blue(2);
+		final wNullEnumSome:WrappedNullEnum = Red;
+		final wNullEnumNone:WrappedNullEnum = null;
+		final nWEnumBlue:Null<WrappedEnum> = wEnum;
+		final nWEnumRed:Null<WrappedEnum> = (Red : WrappedEnum);
+		final nWEnumNone:Null<WrappedEnum> = null;
+		Sys.println("wrappedEnum=" + Std.string(wEnum) + "," + Std.string(wNullEnumSome) + "," + Std.string(wNullEnumNone) + "," + Std.string(nWEnumBlue)
+			+ "," + Std.string(nWEnumRed) + "," + Std.string(nWEnumNone));
+		final nWBoxSome:Null<WrappedBox> = wBox;
+		final nWBoxNone:Null<WrappedBox> = null;
+		final nWNullBoxSome:Null<WrappedNullBox> = wNullBoxSome;
+		final nWNullBoxNone:Null<WrappedNullBox> = null;
+		final nnBoxSome:Null<Null<Box>> = new Box(12);
+		final nnBoxNone:Null<Null<Box>> = null;
+		final nnColorSome:Null<Null<Color>> = Blue(9);
+		final nnColorNone:Null<Null<Color>> = null;
+		Sys.println("nestedNull=" + Std.string(nWBoxSome) + "," + Std.string(nWBoxNone) + "," + Std.string(nWNullBoxSome) + "," + Std.string(nWNullBoxNone)
+			+ "," + Std.string(nnBoxSome) + "," + Std.string(nnBoxNone) + "," + Std.string(nnColorSome) + "," + Std.string(nnColorNone));
+		final cls:Class<Box> = Box;
+		final nClsSome:Null<Class<Box>> = Box;
+		final nClsNone:Null<Class<Box>> = null;
+		final enm:Enum<Color> = Color;
+		final nEnmNone:Null<Enum<Color>> = null;
+		final wAny:WrappedAny = ("any" : Any);
+		final nAnySome:Null<Any> = "nany";
+		final nAnyNone:Null<Any> = null;
+		final bytesData:haxe.io.BytesData = haxe.io.Bytes.alloc(2).getData();
+		Sys.println("meta=" + Std.string(cls) + "," + Std.string(nClsSome) + "," + Std.string(nClsNone) + "," + Std.string(enm) + "," + Std.string(nEnmNone)
+			+ "," + Std.string(wAny) + "," + Std.string(nAnySome) + "," + Std.string(nAnyNone) + "," + (Std.string(bytesData).length > 0));
 	}
 }

@@ -481,17 +481,20 @@ class OcamlStaticStringPlanner {
 		};
 	}
 
-	static function nullableSemanticTypeId(type:Type):Null<String> {
-		// Null<A> of an abstract over Int, Float, or Bool uses the same Obj.t carrier as
-		// Null<Int>, Null<Float>, or Null<Bool>, so it takes their printer. Null<String> is
-		// a plain string with a null sentinel, which Null<A> over String is not.
-		final valueType = followValueAbstracts(type);
-		final underlying = switch (valueType) {
-			case TInst(_, _): followNoAbstracts(type);
-			case _: valueType;
-		}
-		return switch (underlying) {
-			case TAbstract(abstractRef, [inner]): final abstractType = abstractRef.get(); abstractType.pack.length == 0 && abstractType.name == "Null" ? nullableSemanticTypeId(inner) : null;
+	static function nullableSemanticTypeId(type:Type, throughValueAbstract:Bool = false):Null<String> {
+		// Null<A> of an abstract over Int, Float, or Bool (or Null<Int/Float/Bool>) uses the
+		// same Obj.t carrier as Null<Int>, Null<Float>, or Null<Bool>, so it takes their printer.
+		// Null<String> is a plain string with a null sentinel, which Null<A> over String or
+		// Null<String> is not (those use Obj.t and belong to Dynamic string conversion).
+		final followedNoAbs = followNoAbstracts(type);
+		final valueType = followValueAbstracts(followedNoAbs);
+		final enteredValueAbstract = throughValueAbstract || switch (followedNoAbs) {
+			case TAbstract(abstractRef, _): !abstractRef.get().meta.has(":coreType");
+			case _: false;
+		};
+		return switch (valueType) {
+			case TAbstract(abstractRef, [inner]): final abstractType = abstractRef.get(); abstractType.pack.length == 0 && abstractType.name == "Null" ? nullableSemanticTypeId(inner,
+					enteredValueAbstract) : null;
 			case TAbstract(abstractRef, _):
 				final abstractType = abstractRef.get();
 				if (abstractType.pack.length != 0) {
@@ -502,7 +505,7 @@ class OcamlStaticStringPlanner {
 						case _: null;
 					}
 				}
-			case TInst(classRef, _): final classType = classRef.get(); classType.pack.length == 0 && classType.name == "String" ? "Null<String>" : null;
+			case TInst(classRef, _): final classType = classRef.get(); !enteredValueAbstract && classType.pack.length == 0 && classType.name == "String" ? "Null<String>" : null;
 			case _:
 				null;
 		};
