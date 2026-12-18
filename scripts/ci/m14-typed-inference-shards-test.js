@@ -4,8 +4,8 @@
  *
  * Verifies:
  * 1. Real repository discovery finds all legacy entries, sorts them
- *    deterministically, and partitions them across shards 1/6..6/6 with no
- *    drops, duplicates, or imbalance > 1.
+ *    deterministically, and duration-balances them across shards 1/6..6/6 with
+ *    no drops or duplicates.
  * 2. Repository wiring in `package.json`, `scripts/ci/core-test-shards.json`,
  *    and `.github/workflows/ci.yml` keeps `--shard 1/6..6/6`, the two parallel
  *    CI jobs (`compiler-focused-m14-inference-1` and `-2`), and
@@ -25,14 +25,18 @@ const path = require('path')
 const {
   DEFAULT_SHARD_COUNT,
   DROP_IN_DIR_RELATIVE,
+  DURATION_TABLE_RELATIVE,
   LEGACY_SCRIPT_RELATIVE,
   discoverTests,
+  loadDurations,
   main,
   parseArgs,
   parseShardSpec,
   runTests,
-  selectShard
+  selectShard,
+  testWeight
 } = require('../test-m14-typed-inference-and-capture')
+const shardFixtureTest = require('./m14-typed-inference-shard-fixture-test')
 
 const repoRoot = path.resolve(__dirname, '../..')
 
@@ -54,12 +58,13 @@ function checkRealRepositoryPartition() {
   const all = discoverTests(repoRoot)
   assert.ok(all.length >= 80, `expected at least 80 m14 tests, got ${all.length}`)
 
+  const durations = loadDurations(path.join(repoRoot, DURATION_TABLE_RELATIVE))
   const seen = new Set()
-  const sizes = []
+  const loads = []
   for (let index = 1; index <= DEFAULT_SHARD_COUNT; index++) {
-    const slice = selectShard(all, `${index}/${DEFAULT_SHARD_COUNT}`)
+    const slice = selectShard(all, `${index}/${DEFAULT_SHARD_COUNT}`, durations)
     assert.ok(slice.length > 0, `shard ${index}/${DEFAULT_SHARD_COUNT} must be non-empty`)
-    sizes.push(slice.length)
+    loads.push(slice.reduce((sum, item) => sum + testWeight(item, durations), 0))
     for (const item of slice) {
       assert.ok(!seen.has(item), `duplicate test across shards: ${item}`)
       seen.add(item)
@@ -76,7 +81,7 @@ function checkRealRepositoryPartition() {
   }
 
   assert.strictEqual(seen.size, all.length, 'union of shards must cover every discovered test')
-  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `shard sizes unbalanced: ${sizes.join(', ')}`)
+  assert.ok(Math.max(...loads) - Math.min(...loads) <= 20, `shard duration weights unbalanced: ${loads.join(', ')}`)
 }
 
 function checkRepositoryWiring() {
@@ -257,5 +262,6 @@ checkRepositoryWiring()
 checkDropInAndValidation()
 checkShardSpecValidation()
 checkFailClosedExecution()
+shardFixtureTest.runAll()
 
 console.log('M14_TYPED_INFERENCE_SHARDS_CONTRACT:PASS')
