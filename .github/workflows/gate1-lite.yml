@@ -106,7 +106,8 @@ jobs:
           dune cache trim --size=750MB || true
           if [ -d "$HOME/.cache/dune" ] \
             && find "$HOME/.cache/dune" -mindepth 1 -print -quit | grep -q . \
-            && find packages/hxhx -maxdepth 4 -path '*/_build/default/out.exe' -type f -executable -print -quit | grep -q .; then
+            && [ -d .tmp ] \
+            && find .tmp -maxdepth 4 -path '.tmp/hxhx-bootstrap-build.*/_build/default/out.exe' -type f -executable -print -quit | grep -q .; then
             echo "has_dune=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_dune=false" >> "$GITHUB_OUTPUT"
