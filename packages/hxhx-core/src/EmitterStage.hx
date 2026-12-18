@@ -3741,7 +3741,14 @@ class EmitterStage {
 				final receiver = exprToOcaml(obj, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass);
 				final pos = exprToOcaml(args[0], arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass);
 				final len = exprToOcaml(args[1], arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass);
-				return stage3OcamlCall3("HxString.substr", receiver, pos, len);
+				return "(let __hx_substr_s = ("
+					+ receiver
+					+ ") in let __hx_substr_p = ("
+					+ pos
+					+ ") in let __hx_substr_l = ("
+					+ len
+					+
+					") in if (Obj.repr __hx_substr_l) == HxRuntime.hx_null || __hx_substr_l >= 0 then HxString.substr __hx_substr_s __hx_substr_p __hx_substr_l else let __hx_substr_slen = HxString.length __hx_substr_s in let __hx_substr_p0 = if __hx_substr_p < 0 then let __hx_substr_raw = __hx_substr_slen + __hx_substr_p in if __hx_substr_raw < 0 then 0 else __hx_substr_raw else __hx_substr_p in let __hx_substr_l0 = __hx_substr_slen - __hx_substr_p0 + __hx_substr_l in if __hx_substr_l0 <= 0 then \"\" else HxString.substr __hx_substr_s __hx_substr_p0 __hx_substr_l0)";
 			case EField(obj, "indexOf") if (args.length == 2 && stage3IsStringExpr(obj, tyByIdent)):
 				final receiver = exprToOcaml(obj, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass);
 				final needle = exprToOcaml(args[0], arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass);

@@ -34,3 +34,4 @@ index-arg indexOf=4,7
 index-arg lastIndexOf=7,4
 index-arg split=2 substr=ell,World
 index-arg substring=ell,World toString=Hello;World
+substr-neg Issue4702|sue4702|02.h|||Issue4702.hx|Issue4702

@@ -65,5 +65,10 @@ class Main {
 		show("arg", local);
 		show("field-arg", box.text);
 		show("index-arg", "Hello;World;x".split(";").slice(0, 2).join(";"));
+		final nullLen:Null<Int> = null;
+		final negLen:Null<Int> = -3;
+		final file = "Issue4702.hx";
+		Sys.println("substr-neg " + file.substr(0, -3) + "|" + file.substr(2, -3) + "|" + file.substr(-5, -1) + "|" + file.substr(-5, -6) + "|"
+			+ file.substr(0, -15) + "|" + file.substr(0, nullLen) + "|" + file.substr(0, negLen));
 	}
 }
