@@ -258,11 +258,23 @@ class OcamlDynamicStringModel {
 		};
 	}
 
-	static function hasSourceToString(classType:ClassType):Bool {
+	public static function hasSourceToString(classType:ClassType):Bool {
+		if (classType.isInterface)
+			return false;
 		try {
-			for (field in classType.fields.get())
-				if (field.name == "toString")
-					return true;
+			for (field in classType.fields.get()) {
+				if (field.name != "toString")
+					continue;
+				return switch (field.kind) {
+					case FMethod(_):
+						switch (TypeTools.follow(field.type)) {
+							case TFun(arguments, result): arguments.length == 0 && OcamlRepresentationRegistry.isExactString(result);
+							case _: false;
+						};
+					case _:
+						false;
+				};
+			}
 		} catch (_:Dynamic) {}
 		return false;
 	}
