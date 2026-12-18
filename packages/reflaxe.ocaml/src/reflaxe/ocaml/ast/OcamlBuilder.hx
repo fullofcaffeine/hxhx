@@ -2957,9 +2957,15 @@ class OcamlBuilder {
 				return containerElementInvariant("typed array element is absent from the sealed request-local syntax lookup", item.pos);
 			case Excluded:
 				final elementType = OcamlGenericContainerCarrier.arrayElementType(container.t);
-				if (elementType != null && OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(elementType))) {
-					return OcamlGenericContainerCarrier.boxContainerElement(elementType, coerceForAssignment(elementType, item),
-						genericContainerCarrierServices());
+				if (elementType != null) {
+					final elementCarrier = OcamlValueConversion.carrierOf(elementType);
+					if (OcamlValueConversion.requiresTypeParameterBox(elementCarrier)) {
+						return OcamlGenericContainerCarrier.boxContainerElement(elementType, coerceForAssignment(elementType, item),
+							genericContainerCarrierServices());
+					}
+					if (elementCarrier.match(NullablePrimitive(_))) {
+						return coerceForAssignment(elementType, item);
+					}
 				}
 				return buildExpr(item);
 			case Required(id, null):
@@ -4131,21 +4137,10 @@ class OcamlBuilder {
 	}
 
 	static function nullablePrimitiveKind(t:Type):Null<String> {
-		return switch (followNoAbstracts(t)) {
-			case TAbstract(aRef, [inner]):
-				final a = aRef.get();
-				if (a.pack != null && a.pack.length == 0 && a.name == "Null") {
-					if (isIntType(inner))
-						return "int";
-					if (isFloatType(inner))
-						return "float";
-					if (isBoolType(inner))
-						return "bool";
-				}
-				null;
-			case _:
-				null;
-		}
+		return switch (OcamlValueConversion.carrierOf(t)) {
+			case NullablePrimitive(kind): (kind : String);
+			case _: null;
+		};
 	}
 
 	static function unwrapNullType(t:Type):Type {
@@ -8610,10 +8605,9 @@ class OcamlBuilder {
 		// constructor matches cannot consume. A Null<Bool> that enters Dynamic or
 		// Any gets the Boolean tag that Dynamic readers need. Casts use the same table.
 		switch [OcamlValueConversion.carrierOf(lhsType), OcamlValueConversion.carrierOf(rhs.t)] {
-			case [target = NullablePrimitive(BoolCarrier), source = NativePrimitive(BoolCarrier)] |
-				[target = NullablePrimitive(_), source = NullablePrimitive(_)] | [target = NullableEnum(_), source = NativeEnum(_)] |
-				[target = NullableEnum(_), source = NullableEnum(_)] | [target = DynamicObj, source = NullablePrimitive(BoolCarrier)] |
-				[target = NullablePrimitive(BoolCarrier), source = DynamicObj]:
+			case [target = NullablePrimitive(_), source = NativePrimitive(_)] | [target = NullablePrimitive(_), source = NullablePrimitive(_)] |
+				[target = NullableEnum(_), source = NativeEnum(_)] | [target = NullableEnum(_), source = NullableEnum(_)] |
+				[target = DynamicObj, source = NullablePrimitive(BoolCarrier)] | [target = NullablePrimitive(BoolCarrier), source = DynamicObj]:
 				final conversion = OcamlValueConversion.between(source, target);
 				if (conversion != null)
 					return buildValueConversion(conversion, rhs);
