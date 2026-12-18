@@ -101,5 +101,23 @@ function render(input:{
 	// This is a representation boundary, not an unchecked source-type conversion.
 	if (arguments.length == 1)
 		arguments.push("(Obj.magic HxRuntime.hx_null)");
+	if (call.method == "substr" && call.arguments.length == 2) {
+		// Upstream Haxe 4.3.7 treats a negative `len` in `s.substr(pos, len)` as removing `|len|`
+		// characters from the end of the string (while an omitted or `null` `len` takes the rest
+		// of the string). `HxString.substr` treats all negative lengths as "to end of string" to
+		// preserve `reflaxe.ocaml`'s `-1` omitted-argument ABI, so Stage3 translates explicit
+		// negative lengths into the exact Haxe 4.3.7 positive length before calling `HxString.substr`.
+		final slenName = input.names.internalName("__hx_substr_slen");
+		final posName = input.names.internalName("__hx_substr_pos");
+		final rawName = input.names.internalName("__hx_substr_raw");
+		final lenName = input.names.internalName("__hx_substr_len");
+		final posArg = arguments[0];
+		final lenArg = arguments[1];
+		return "(" + bindings.join("") + "if (Obj.repr " + lenArg + ") == HxRuntime.hx_null || " + lenArg + " >= 0 then HxString.substr " + receiver + " "
+			+ posArg + " " + lenArg + " else let " + slenName + " = HxString.length " + receiver + " in let " + posName + " = if " + posArg
+			+ " < 0 then let " + rawName + " = " + slenName + " + " + posArg + " in if " + rawName + " < 0 then 0 else " + rawName + " else " + posArg
+			+ " in let " + lenName + " = " + slenName + " - " + posName + " + " + lenArg + " in if " + lenName + " <= 0 then \"\" else HxString.substr "
+			+ receiver + " " + posName + " " + lenName + ")";
+	}
 	return "(" + bindings.join("") + "HxString." + call.method + " " + receiver + " " + arguments.join(" ") + ")";
 }
