@@ -63,7 +63,7 @@ done
 UPSTREAM_DIR="$(abs_path "$UPSTREAM_DIR")"
 CACHE_DIR="$(abs_path "$CACHE_DIR")"
 LABEL="${MAIN_TYPE:-${TARGETS[0]:-macro-only}}"
-[ -n "$OUT_DIR" ] || OUT_DIR="$ROOT/.tmp/gate1-lite-probe-out/$(printf '%s' "$LABEL" | tr -c 'A-Za-z0-9._-' '_')"
+[ -n "$OUT_DIR" ] || OUT_DIR="$ROOT/.tmp/gate1-lite-probe-out/$(printf '%s' "$LABEL" | LC_ALL=C tr -c 'A-Za-z0-9._-' '_')"
 OUT_DIR="$(abs_path "$OUT_DIR")"
 case "$HAXE_BIN" in */*) HAXE_BIN="$(abs_path "$HAXE_BIN")" ;; esac
 case "$HXHX_BIN_ARG" in */*) HXHX_BIN_ARG="$(abs_path "$HXHX_BIN_ARG")" ;; esac

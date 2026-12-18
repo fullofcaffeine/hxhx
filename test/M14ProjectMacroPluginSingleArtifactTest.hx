@@ -5,39 +5,21 @@ import hxhxmacrohost.NativeMacroModuleReceipt;
 import sys.FileSystem;
 import sys.io.File;
 
-/**
-	Verifies `ProjectMacroPluginCache.ensure` passes only the requested artifact
-	target (`.cmxs` for `native`, `.cma` for `bytecode`) to `dune build`, writes a
-	single-artifact receipt, reuses warm hits, and rebuilds cleanly on kind switch.
-**/
+/** Verifies `ProjectMacroPluginCache.ensure` builds only the requested artifact (`.cmxs` or `.cma`), writes single-artifact receipts, and retains prior `build-*` dirs across kind switches. **/
 class M14ProjectMacroPluginSingleArtifactTest {
-	static function require(condition:Bool, message:String):Void {
+	static function require(condition:Bool, message:String):Void
 		if (!condition)
 			throw message;
-	}
 
 	static function expectFailure(label:String, fn:Void->Void, expected:String):Void {
 		var message = "";
-		try {
-			fn();
-		} catch (error:String) {
-			message = error;
-		} catch (error:haxe.Exception) {
+		try
+			fn()
+		catch (error:String)
+			message = error
+		catch (error:haxe.Exception)
 			message = error.message;
-		}
 		require(message.indexOf(expected) >= 0, '$label: expected `$expected`, got `$message`');
-	}
-
-	static function deleteTree(path:String):Void {
-		if (!FileSystem.exists(path))
-			return;
-		if (FileSystem.isDirectory(path)) {
-			for (entry in FileSystem.readDirectory(path))
-				deleteTree(Path.join([path, entry]));
-			FileSystem.deleteDirectory(path);
-		} else {
-			FileSystem.deleteFile(path);
-		}
 	}
 
 	static function writeExec(path:String, body:String):Void {
@@ -51,18 +33,13 @@ class M14ProjectMacroPluginSingleArtifactTest {
 		FileSystem.createDirectory(".tmp");
 		final root = Path.normalize(FileSystem.fullPath(".tmp") + "/m14-plugin-single-artifact-" + Std.string(Std.int(haxe.Timer.stamp() * 1000000)));
 		try {
-			final srcDir = Path.join([root, "src"]);
-			final runtimeDir = Path.join([root, "runtime"]);
-			final cacheRoot = Path.join([root, "cache"]);
-			final sourceFile = Path.join([srcDir, "SampleMacro.hx"]);
-			final duneLog = Path.join([root, "dune-targets.log"]);
-			final stubCompiler = Path.join([root, "stub-compiler.sh"]);
-			final stubDune = Path.join([root, "stub-dune.sh"]);
-			final stubOcamlopt = Path.join([root, "stub-ocamlopt.sh"]);
+			final srcDir = root + "/src", runtimeDir = root + "/runtime", cacheRoot = root + "/cache";
+			final sourceFile = srcDir + "/SampleMacro.hx", duneLog = root + "/dune-targets.log";
+			final stubCompiler = root + "/stub-compiler.sh", stubDune = root + "/stub-dune.sh", stubOcamlopt = root + "/stub-ocamlopt.sh";
 			FileSystem.createDirectory(srcDir);
 			FileSystem.createDirectory(runtimeDir);
 			File.saveContent(sourceFile, "class SampleMacro {}\n");
-			File.saveContent(Path.join([runtimeDir, "HxRuntime.ml"]), "let v = 1\n");
+			File.saveContent(runtimeDir + "/HxRuntime.ml", "let v = 1\n");
 
 			writeExec(stubOcamlopt, "#!/bin/sh\nset -eu\ncase \"$1\" in -version) echo 5.4.0;; -config) echo \"version: 5.4.0\";; *) exit 1;; esac\n");
 			writeExec(stubCompiler,
@@ -142,25 +119,32 @@ class M14ProjectMacroPluginSingleArtifactTest {
 			}
 			require(StringTools.endsWith(switched.activation.artifactPath, ".cma"), "switched activation must be .cma");
 
+			// Switching back from a bytecode-only receipt to native must retain the prior bytecode build-* dir.
+			final switchedBack = ProjectMacroPluginCache.ensure(makeRequest(NativeMacroModuleReceipt.NATIVE_ARTIFACT, "id-native"));
+			require(switchedBack.outcome.match(Built(_)) && StringTools.endsWith(switchedBack.activation.artifactPath, ".cmxs"),
+				"bytecode->native switch must rebuild .cmxs");
+			require(FileSystem.exists(switched.activation.artifactPath), "prior bytecode build-* dir must be kept for concurrent readers");
+			require(!FileSystem.exists(nativeBuilt.activation.artifactPath), "builds older than the previous receipt must be pruned");
+
 			final duneLines = File.getContent(duneLog)
 				.split("\n")
 				.map(StringTools.trim)
 				.filter(line -> line.length > 0);
-			require(duneLines.length == 3, "expected 3 dune invocations, got: " + duneLines.join(" | "));
-			require(StringTools.endsWith(duneLines[0], ".cmxs")
-				&& duneLines[0].indexOf(".cma") == -1, "1st dune target mismatch: " + duneLines[0]);
-			require(StringTools.endsWith(duneLines[1], ".cma")
-				&& duneLines[1].indexOf(".cmxs") == -1, "2nd dune target mismatch: " + duneLines[1]);
-			require(StringTools.endsWith(duneLines[2], ".cma")
-				&& duneLines[2].indexOf(".cmxs") == -1, "3rd dune target mismatch: " + duneLines[2]);
+			final expectedExts = [".cmxs", ".cma", ".cma", ".cmxs"];
+			require(duneLines.length == expectedExts.length, "unexpected dune invocations: " + duneLines.join(" | "));
+			for (i in 0...expectedExts.length) {
+				final other = expectedExts[i] == ".cmxs" ? ".cma" : ".cmxs";
+				require(StringTools.endsWith(duneLines[i], expectedExts[i])
+					&& duneLines[i].indexOf(other) == -1, "dune target mismatch: " + duneLines[i]);
+			}
 
 			Sys.println("PROJECT_MACRO_PLUGIN_SINGLE_ARTIFACT:PASS");
-			deleteTree(root);
+			@:privateAccess ProjectMacroPluginCache.deleteTree(root);
 		} catch (error:String) {
-			deleteTree(root);
+			@:privateAccess ProjectMacroPluginCache.deleteTree(root);
 			throw error;
 		} catch (error:haxe.Exception) {
-			deleteTree(root);
+			@:privateAccess ProjectMacroPluginCache.deleteTree(root);
 			throw error;
 		}
 	}

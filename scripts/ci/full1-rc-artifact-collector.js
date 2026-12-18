@@ -234,11 +234,18 @@ function validateSummary(spec, summary, context) {
       const proof = summary.proofs.find(item => item.id === id)
       const expectedArtifact = `${prefix}-${context.runId}-${context.runAttempt}`
       const digestFields = id === 'project-macro-module'
-        ? ['summary_sha256', 'receipt_sha256', 'markers_sha256', 'native_artifact_sha256', 'bytecode_artifact_sha256']
+        ? ['summary_sha256', 'receipt_sha256', 'markers_sha256']
         : ['timing_summary_sha256', 'markers_sha256']
       if (!proof || proof.verified !== true || proof.artifact_name !== expectedArtifact
         || digestFields.some(field => !/^[0-9a-f]{64}$/i.test(String(proof[field] || '')))) {
         throw new Error(`macro proof ${id} is missing, unverified, or has invalid provenance`)
+      }
+      if (id === 'project-macro-module') {
+        const isDigest = value => typeof value === 'string' && /^[0-9a-f]{64}$/i.test(value)
+        const artifactDigests = [proof.native_artifact_sha256 ?? null, proof.bytecode_artifact_sha256 ?? null]
+        if (!artifactDigests.some(isDigest) || artifactDigests.some(value => value !== null && !isDigest(value))) {
+          throw new Error(`macro proof ${id} has invalid provenance`)
+        }
       }
       if (id === 'external-host'
         && (!/^[0-9a-f]{64}$/i.test(String(proof.host?.receipt_sha256 || ''))

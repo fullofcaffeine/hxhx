@@ -267,8 +267,8 @@ function validateProjectProof(context) {
   requireValue(receipt.abiVersion === 2 && receipt.macroApiVersion === 1,
     'project macro ABI/API version mismatch')
 
-  const nativeArtifact = receipt.artifacts?.native || null
-  const bytecodeArtifact = receipt.artifacts?.bytecode || null
+  const nativeArtifact = receipt.artifacts?.native ?? null
+  const bytecodeArtifact = receipt.artifacts?.bytecode ?? null
   requireValue(nativeArtifact != null || bytecodeArtifact != null,
     'project receipt must record at least one built artifact (native or bytecode)')
   const nativeDigest = nativeArtifact == null

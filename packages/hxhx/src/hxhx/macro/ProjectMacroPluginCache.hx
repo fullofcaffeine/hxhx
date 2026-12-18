@@ -675,9 +675,10 @@ class ProjectMacroPluginCache {
 				case JsonObject(fields):
 					switch (fields.get("artifacts")) {
 						case JsonObject(artifacts):
-							switch (artifacts.get("native")) {
-								case JsonObject(native):
-									switch (native.get("path")) {
+							final artifact = artifacts.exists("native") ? artifacts.get("native") : artifacts.get("bytecode");
+							switch (artifact) {
+								case JsonObject(entry):
+									switch (entry.get("path")) {
 										case JsonString(path):
 											final slash = path.indexOf("/");
 											return slash > 0 ? path.substr(0, slash) : null;
