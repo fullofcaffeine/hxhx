@@ -23,6 +23,7 @@ class M14TypedefResolutionTest {
 
 	static function main():Void {
 		genericAliases();
+		constrainedAliases();
 		functionAliases();
 		restFunctionAliases();
 		resolvedRestParameters();
@@ -365,6 +366,7 @@ class M14TypedefResolutionTest {
 			"typedef Bad<T=Missing>=T;",
 			"typedef Bad<A,B=A>=A;",
 			"typedef Bad<T>=Missing;",
+			"typedef Bad<T:Missing>=T;",
 			"class Box<T> {} typedef Bad<T>=Bad<Box<T>>;"
 		]) {
 			var rejected = false;
@@ -375,5 +377,41 @@ class M14TypedefResolutionTest {
 			}
 			require(rejected, "invalid unused generic alias was published: " + text);
 		}
+	}
+
+	/** Constrained typedef parameters publish their bounds and reject unsatisfied uses. */
+	static function constrainedAliases():Void {
+		final okSource = [
+			"class Box<T> { public function new() {} }",
+			"class Base { public var id:Int = 0; }",
+			"class Child extends Base {}",
+			"enum Field<T:Base> { Counter; Id; }",
+			"typedef Conf<T:Base> = { field:Field<T>, boxed:Box<Field<T>> };",
+			"class Main {",
+			"	static function accept<T:Base>(c:Conf<T>):Conf<Child> {",
+			"		final local:Conf<Child> = { field: Id, boxed: new Box() };",
+			"		return local;",
+			"	}",
+			"}"
+		].join("\n");
+		final okMod = module("Main", okSource);
+		TyperStage.typeResolvedModule(okMod, TyperIndex.build([okMod]));
+
+		final badSource = [
+			"class Base {}",
+			"typedef Conf<T:Base> = { value:T };",
+			"class Main {",
+			"	static function reject(c:Conf<Int>):Void {}",
+			"}"
+		].join("\n");
+		final badMod = module("Main", badSource);
+		var rejected = false;
+		try {
+			TyperStage.typeResolvedModule(badMod, TyperIndex.build([badMod]));
+		} catch (error:TyperError) {
+			if (error.message.indexOf("Constraint check failure for Main.Conf.T") >= 0)
+				rejected = true;
+		}
+		require(rejected, "unsatisfied constrained typedef application must fail with Constraint check failure");
 	}
 }

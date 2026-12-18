@@ -50,6 +50,50 @@ function validate(type:TyType, index:TyperIndex, filePath:String, position:HxPos
 	}
 }
 
+/**
+	Check applied type arguments of any constrained typedef expanded while resolving `resolvedUse`.
+	Uses the same substitution and `accepts` relation as nominal class bounds so `typedef Box<T:Base>`
+	rejects arguments that do not satisfy `Base`.
+**/
+function validateAliasApplications(resolvedUse:TyResolvedTypeUse, index:TyperIndex, filePath:String, position:HxPos, accepts:(TyType, TyType) -> Bool):Void {
+	if (resolvedUse == null || index == null)
+		return;
+	validateAliasApplicationList(resolvedUse.getConstrainedAliasApplications(), index, filePath, position, accepts);
+}
+
+function validateAliasApplicationList(applications:Array<TyResolvedTypeUse.TyConstrainedAliasApplication>, index:TyperIndex, filePath:String, position:HxPos,
+		accepts:(TyType, TyType) -> Bool):Void {
+	if (applications == null || index == null)
+		return;
+	for (application in applications) {
+		final declaration = application.declaration;
+		final parameters = declaration.getParameterIds();
+		final arguments = application.arguments;
+		if (parameters.length != arguments.length)
+			continue;
+		final substitutions = TyTypeSubstitution.bind(parameters, arguments, declaration.getCanonicalName());
+		final effectivePos = application.position != null && application.position.getIndex() >= 0 ? application.position : position;
+		for (ordinal in 0...parameters.length) {
+			final supplied = arguments[ordinal];
+			if (supplied.hasUnknownComponent())
+				continue;
+			for (declared in index.getParameterBounds(parameters[ordinal])) {
+				final expected = TyTypeSubstitution.apply(declared, substitutions);
+				if (!expected.hasUnknownComponent() && !accepts(expected, supplied))
+					throw new TyperError(filePath, effectivePos,
+						'Constraint check failure for '
+						+ declaration.getCanonicalName()
+						+ '.'
+						+ parameters[ordinal].getName()
+							+ ': '
+							+ supplied.getDisplay()
+							+ ' should satisfy '
+							+ expected.getDisplay());
+			}
+		}
+	}
+}
+
 /** Unused aliases and bounds are still source contracts; validate them after signatures are available. */
 function validateDeclarations(parsed:ParsedModule, modulePath:String, index:TyperIndex, accepts:(TyType, TyType) -> Bool):Void {
 	if (index == null)
@@ -67,8 +111,13 @@ function validateDeclarations(parsed:ParsedModule, modulePath:String, index:Type
 		final declaration = index.resolveTypeDeclaration(alias.getName(), context);
 		if (declaration == null)
 			throw 'registered typedef declaration is missing';
+		for (parameter in declaration.getParameterIds())
+			for (bound in index.getParameterBounds(parameter))
+				validate(bound, index, parsed.getFilePath(), alias.getPos(), accepts);
 		final applied = TyType.unresolved(declaration.getCanonicalName(), declaration.getParameterIds().map(TyType.typeParameter));
-		validate(index.resolveTypeUse(applied, context).getType(), index, parsed.getFilePath(), alias.getPos(), accepts);
+		final resolvedUse = index.resolveTypeUse(applied, context);
+		validate(resolvedUse.getType(), index, parsed.getFilePath(), alias.getPos(), accepts);
+		validateAliasApplications(resolvedUse, index, parsed.getFilePath(), alias.getPos(), accepts);
 	}
 	for (classSource in HxModuleDecl.getClasses(source)) {
 		final owner = index.getForSourceClass(classSource);
@@ -82,4 +131,5 @@ function validateDeclarations(parsed:ParsedModule, modulePath:String, index:Type
 			for (bound in index.getParameterBounds(parameter))
 				validate(bound, index, parsed.getFilePath(), HxPos.unknown(), accepts);
 	}
+	validateAliasApplicationList(index.getConstrainedAliasUses(modulePath), index, parsed.getFilePath(), HxPos.unknown(), accepts);
 }

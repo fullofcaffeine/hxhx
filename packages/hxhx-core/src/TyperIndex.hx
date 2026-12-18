@@ -60,6 +60,7 @@ class TyperIndex {
 	final methodBodyResults:TyMethodBodyResults;
 	final fieldInitializerTypes = new TyFieldInitializerTypes();
 	final parameterBounds = new StringMap<Array<TyType>>();
+	final constrainedAliasUsesByModule = new StringMap<Array<TyResolvedTypeUse.TyConstrainedAliasApplication>>();
 	final typeUsing = new StringMap<TyTypeUsing>();
 	final instanceMacroNames = new StringMap<Bool>();
 	var resolveMacroSeen = false;
@@ -983,16 +984,34 @@ class TyperIndex {
 		return false;
 	}
 
+	public function getConstrainedAliasUses(modulePath:String):Array<TyResolvedTypeUse.TyConstrainedAliasApplication> {
+		if (modulePath == null || !constrainedAliasUsesByModule.exists(modulePath))
+			return [];
+		return constrainedAliasUsesByModule.get(modulePath).copy();
+	}
+
 	function semanticType(hint:String, packagePath:String, moduleName:Null<String>, directives:Array<HxModuleDirective>, typeParams:Array<TyTypeParameterId>,
 			?anchor:HxPos):TyType {
-		return resolveTypeUse(TyType.fromHintText(hint), {
+		final modulePath = canonicalModulePath(packagePath, moduleName);
+		final resolved = resolveTypeUse(TyType.fromHintText(hint), {
 			packagePath: packagePath,
-			modulePath: canonicalModulePath(packagePath, moduleName),
+			modulePath: modulePath,
 			directives: directives,
 			filePath: signatureFilePath,
 			position: hintPosition(hint, anchor),
 			parameters: typeParams
-		}).getType();
+		});
+		final aliasApps = resolved.getConstrainedAliasApplications();
+		if (aliasApps.length > 0) {
+			var list = constrainedAliasUsesByModule.get(modulePath);
+			if (list == null) {
+				list = [];
+				constrainedAliasUsesByModule.set(modulePath, list);
+			}
+			for (entry in aliasApps)
+				list.push(entry);
+		}
+		return resolved.getType();
 	}
 
 	function signatureTokenList():Array<HxToken> {
@@ -1128,15 +1147,46 @@ class TyperIndex {
 		No overload is selected here, and static/instance form does not imply
 		mutation or writeback.
 	**/
+	/** Whether `type` is `haxe.PosInfos` (normalized anonymous structure or unresolved path). */
+	static function isPosInfosType(type:Null<TyType>):Bool {
+		if (type == null)
+			return false;
+		final unwrapped = type.unwrapNull();
+		if (unwrapped.isUnresolved()) {
+			final path = unwrapped.getUnresolvedPath();
+			return path == "PosInfos" || path == "haxe.PosInfos";
+		}
+		if (!unwrapped.isAnonymous())
+			return false;
+		final names = unwrapped.getAnonymousFieldNames();
+		return names.indexOf("fileName") >= 0 && names.indexOf("lineNumber") >= 0 && names.indexOf("className") >= 0 && names.indexOf("methodName") >= 0;
+	}
+
+	/** Number of explicit operand parameters excluding a trailing optional `haxe.PosInfos`. */
+	static function operatorExplicitArgCount(signature:TyFunSig):Int {
+		final args = signature.getArgs();
+		final optional = signature.getArgOptional();
+		final rest = signature.getArgRest();
+		final last = args.length - 1;
+		if (last >= 0
+			&& last < optional.length
+			&& optional[last]
+			&& !(last < rest.length && rest[last])
+			&& isPosInfosType(args[last]))
+			return last;
+		return args.length;
+	}
+
 	function catalogOperators(info:TyAbstractInfo, filePath:String):Void {
 		for (declaration in info.getDeclarations()) {
 			final seenUnary = new StringMap<Bool>();
 			final seenBinary = new StringMap<Bool>();
-			final isInstanceReader = !declaration.getSignature().getIsStatic() && declaration.getSignature().getArgs().length == 1;
-			final isStaticReader = declaration.getSignature().getIsStatic() && declaration.getSignature().getArgs().length == 2;
+			final explicitArgCount = operatorExplicitArgCount(declaration.getSignature());
+			final isInstanceReader = !declaration.getSignature().getIsStatic() && explicitArgCount == 1;
+			final isStaticReader = declaration.getSignature().getIsStatic() && explicitArgCount == 2;
 			final isMacroContextReader = declaration.getMetadata().indexOf("macro") >= 0
 				&& !declaration.hasMacroTargetView()
-				&& declaration.getSignature().getArgs().length == 2;
+				&& explicitArgCount == 2;
 			if (hasMetadata(declaration.getMetadata(), "resolve") && (isInstanceReader || isStaticReader || isMacroContextReader)) {
 				info.setFieldReader(declaration);
 				if (declaration.getMetadata().indexOf("macro") >= 0)
@@ -1205,7 +1255,8 @@ class TyperIndex {
 					final args = signature.getArgs();
 					final optional = signature.getArgOptional();
 					final rest = signature.getArgRest();
-					for (index in 0...args.length)
+					final effectiveCount = operatorExplicitArgCount(signature);
+					for (index in 0...effectiveCount)
 						if ((index < optional.length && optional[index]) || (index < rest.length && rest[index]))
 							throw new TyperError(filePath, declaration.getPosition(),
 								"Binary @:op declaration cannot use optional or rest arguments: " + declaration.getIdentity().getCanonicalKey());
@@ -1213,13 +1264,13 @@ class TyperIndex {
 					var leftType:TyType;
 					var rightType:TyType;
 					if (signature.getIsStatic()) {
-						if (args.length != 2)
+						if (effectiveCount != 2)
 							throw new TyperError(filePath, declaration.getPosition(),
 								"Binary static @:op declaration requires exactly two explicit arguments: " + declaration.getIdentity().getCanonicalKey());
 						leftType = args[0];
 						rightType = args[1];
 					} else {
-						if (args.length != 1)
+						if (effectiveCount != 1)
 							throw new TyperError(filePath, declaration.getPosition(),
 								"Binary instance @:op declaration requires exactly one explicit argument: " + declaration.getIdentity().getCanonicalKey());
 						final appliedArgs = [for (parameter in info.getTypeParameterIds()) TyType.typeParameter(parameter)];
@@ -1597,10 +1648,28 @@ class TyperIndex {
 			return;
 		if (!registeredModules.exists(modulePath))
 			throw "signature publication requires registered module headers: " + modulePath;
+		constrainedAliasUsesByModule.remove(modulePath);
 		for (alias in HxModuleDecl.getTypedefs(module.parsed.getDecl())) {
 			final declaration = typeDeclarations.get(classFullNameInModule(HxModuleDecl.getPackagePath(module.parsed.getDecl()),
 				expectedModuleNameFromFile(module.filePath), alias.getName()));
 			typeUseResolver.validateDeclaration(declaration);
+			final aliasContext = declaration.getContext();
+			final aliasParameterIds = declaration.getParameterIds();
+			final aliasSourceParams = alias.getParameters();
+			for (ordinal in 0...aliasSourceParams.length) {
+				final key = aliasParameterIds[ordinal].getCanonicalKey();
+				parameterBounds.set(key, [
+					for (bound in HxTypeSyntax.constraintMembers(aliasSourceParams[ordinal].constraints))
+						typeUseResolver.resolveParsed(bound, {
+							packagePath: aliasContext.packagePath,
+							modulePath: aliasContext.modulePath,
+							directives: aliasContext.directives,
+							filePath: aliasContext.filePath,
+							position: bound.getPos(),
+							parameters: aliasParameterIds
+						}, key).getType()
+				]);
+			}
 		}
 		indexModule(module, macroContext);
 		publishedModules.set(modulePath, true);

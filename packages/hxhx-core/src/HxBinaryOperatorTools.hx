@@ -35,7 +35,7 @@ class HxBinaryOperatorTools {
 	public static function isAbstractOverloadable(op:String):Bool {
 		return switch (op) {
 			case "+" | "-" | "*" | "/" | "%" | "<<" | ">>" | ">>>" | "&" | "|" | "^" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "+=" | "-=" | "*=" | "/=" |
-				"%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=":
+				"%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=" | "&&" | "||" | "in" | "..." | "=>" | "??":
 				true;
 			case _:
 				false;

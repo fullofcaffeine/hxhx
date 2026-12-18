@@ -39,6 +39,33 @@ class M14AbstractMetadataTest {
 		require(HxClassDecl.getMetadata(HxModuleDecl.getMainClass(direct)).indexOf(metadata[0]) >= 0, "main parser discarded abstract policy");
 		final only = ParserStage.parse(metadata[0] + "\nabstract Choice<T>(Array<T>) { public function new(); }", "Choice.hx").getDecl();
 		require(HxClassDecl.getMetadata(HxModuleDecl.getMainClass(only)).indexOf(metadata[0]) >= 0, "primary abstract metadata disappeared");
+
+		// Abstract `@:op(a in b)` preserves word spacing and trailing optional `PosInfos` on binary
+		// `@:op(A + B)` is accepted, while non-`PosInfos` optional operands remain rejected.
+		final opSource = [
+			"typedef PosInfos = { fileName:String, lineNumber:Int, className:String, methodName:String };",
+			"abstract OpHost(Int) from Int {",
+			"	@:op(A + B) public function addPos(i:Int, ?p:PosInfos):Int return this + i;",
+			"	@:op(a in b) public static function contains(a:OpHost, b:OpHost):Bool return a == b;",
+			"}"
+		].join("\n");
+		final opMod = new ResolvedModule("OpHost", "OpHost.hx", ParserStage.parse(opSource, "OpHost.hx"));
+		final opIndex = TyperIndex.build([opMod]);
+		final opInfo = opIndex.getAbstractByFullName("OpHost");
+		require(opInfo != null && opInfo.getBinaryOperators("+").length == 1 && opInfo.getBinaryOperators("in").length == 1,
+			"expected both @:op(A + B) with PosInfos and @:op(a in b) to catalog");
+
+		final badOpSource = "abstract BadOp(Int) { @:op(A + B) public function addBad(i:Int, ?extra:Int):Int return this + i; }";
+		final badOpMod = new ResolvedModule("BadOp", "BadOp.hx", ParserStage.parse(badOpSource, "BadOp.hx"));
+		var rejectedNonPosInfos = false;
+		try {
+			TyperIndex.build([badOpMod]);
+		} catch (error:TyperError) {
+			if (error.message.indexOf("Binary @:op declaration cannot use optional or rest arguments") >= 0)
+				rejectedNonPosInfos = true;
+		}
+		require(rejectedNonPosInfos, "binary @:op with non-PosInfos optional parameter must still fail");
+
 		Sys.println("ABSTRACT_METADATA:PASS");
 	}
 }

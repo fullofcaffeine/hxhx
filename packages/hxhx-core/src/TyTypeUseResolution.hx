@@ -25,6 +25,7 @@ class TyTypeUseResolution {
 	final pending = new Array<TyAliasDefinition>();
 	final constructing = new Array<TyAliasDefinition>();
 	final comparisons = new Array<DeferredAliasFieldComparison>();
+	final constrainedAliases = new Array<TyResolvedTypeUse.TyConstrainedAliasApplication>();
 
 	public function new(catalog:TyTypeDeclarationCatalog, preserveAliases:Bool = false, requireNominalArgs:Bool = false,
 			?genericBuildExpander:(TyNominalTypeId, Array<TyType>, TyTypeResolutionContext) -> Null<TyType>) {
@@ -36,12 +37,14 @@ class TyTypeUseResolution {
 
 	public function resolve(type:TyType, context:TyTypeResolutionContext):TyResolvedTypeUse {
 		final normalized = normalize(type, context);
-		return new TyResolvedTypeUse(finish(normalized), declarations, context.position);
+		final finished = finish(normalized);
+		return new TyResolvedTypeUse(finished, declarations, context.position, materializedConstrainedAliases());
 	}
 
 	/** Resolve an already parsed bound without reconstructing type-hint text. */
 	public function resolveParsed(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse {
-		return new TyResolvedTypeUse(finish(resolveSyntax(syntax, context, scopeIdentity)), declarations, syntax.getPos());
+		final finished = finish(resolveSyntax(syntax, context, scopeIdentity));
+		return new TyResolvedTypeUse(finished, declarations, syntax.getPos(), materializedConstrainedAliases());
 	}
 
 	/**
@@ -70,8 +73,21 @@ class TyTypeUseResolution {
 			case Nominal(_):
 			case Alias(source):
 				final context = declaration.getContext();
-				resolve(TyType.unresolved(declaration.getCanonicalName(), [for (parameter in declaration.getParameterIds()) TyType.typeParameter(parameter)]),
-					context);
+				final parameterIds = declaration.getParameterIds();
+				final sourceParameters = source.getParameters();
+				final boundContext:TyTypeResolutionContext = {
+					packagePath: context.packagePath,
+					modulePath: context.modulePath,
+					directives: context.directives,
+					filePath: context.filePath,
+					position: context.position,
+					parameters: parameterIds
+				};
+				for (ordinal in 0...sourceParameters.length) {
+					for (bound in HxTypeSyntax.constraintMembers(sourceParameters[ordinal].constraints))
+						resolveSyntax(bound, boundContext, declaration.getCanonicalName() + "/constraint:" + ordinal);
+				}
+				resolve(TyType.unresolved(declaration.getCanonicalName(), [for (parameter in parameterIds) TyType.typeParameter(parameter)]), context);
 		}
 	}
 
@@ -137,6 +153,19 @@ class TyTypeUseResolution {
 				throw new TyperError(comparison.filePath, current.position, "Cannot redefine field " + current.name + " with different type");
 		}
 		return preserveAliases ? type : materialize(type, []);
+	}
+
+	function materializedConstrainedAliases():Array<TyResolvedTypeUse.TyConstrainedAliasApplication> {
+		if (constrainedAliases.length == 0)
+			return [];
+		return [
+			for (entry in constrainedAliases)
+				{
+					declaration: entry.declaration,
+					arguments: [for (arg in entry.arguments) materialize(arg, [])],
+					position: entry.position
+				}
+		];
 	}
 
 	/** Expand ordinary aliases transparently, retaining exact references only at recursive edges. */
@@ -270,9 +299,14 @@ class TyTypeUseResolution {
 						throw new TyperError(context.filePath, context.position, "Not enough type parameters for " + declaration.getShortName());
 					applied.push(TyType.aliasApplication(definitionFor(declaration, index), []));
 				}
+				var hasConstraints = false;
 				for (parameter in parameters)
-					if (parameter.constraints.length != 0)
-						throw new TyperError(defining.filePath, parameter.pos, "Constrained typedef resolution is not implemented: " + key);
+					if (parameter.constraints.length != 0) {
+						hasConstraints = true;
+						break;
+					}
+				if (hasConstraints)
+					constrainedAliases.push({declaration: declaration, arguments: applied.copy(), position: context.position});
 				TyType.aliasApplication(definitionFor(declaration), applied);
 		};
 	}
