@@ -7,6 +7,7 @@ import haxe.ds.ObjectMap;
 #if macro
 import haxe.macro.Context;
 import haxe.macro.Expr;
+import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
 import reflaxe.ocaml.macros.StrictModeEnforcer;
 import sys.io.File;
 import sys.io.FileOutput;
@@ -5029,7 +5030,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 							OcamlTypeExpr.TIdent("Obj.t");
 						}
 					default:
-						final followed = TypeTools.follow(a.type);
+						final followed = OcamlDynamicCarrierModel.followNoAbstracts(a.type);
 						switch (followed) {
 							case TAbstract(innerRef, _):
 								final inner = innerRef.get();
