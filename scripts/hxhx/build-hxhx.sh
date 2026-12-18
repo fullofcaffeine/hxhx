@@ -45,6 +45,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT/scripts/hxhx/stage0-process-watchdog.sh"
 HXHX_DIR="$ROOT/packages/hxhx"
 BOOTSTRAP_DIR="${HXHX_BOOTSTRAP_SNAPSHOT_DIR:-$HXHX_DIR/bootstrap_out}"
+while [[ "$BOOTSTRAP_DIR" != "/" && "$BOOTSTRAP_DIR" == */ ]]; do BOOTSTRAP_DIR="${BOOTSTRAP_DIR%/}"; done
 DEFAULT_STAGE0_OUT_DIR="$HXHX_DIR/out"
 STAGE0_OUT_DIR_RAW="${HXHX_STAGE0_OUTPUT_DIR:-$DEFAULT_STAGE0_OUT_DIR}"
 case "$STAGE0_OUT_DIR_RAW" in
@@ -106,6 +107,8 @@ sync_incremental_tree() {
   local src_dir="$1"
   local dst_dir="$2"
   local rel="" src_file="" dst_file=""
+  while [[ "$src_dir" != "/" && "$src_dir" == */ ]]; do src_dir="${src_dir%/}"; done
+  while [[ "$dst_dir" != "/" && "$dst_dir" == */ ]]; do dst_dir="${dst_dir%/}"; done
   mkdir -p "$dst_dir"
   while IFS= read -r -d '' src_file; do
     rel="${src_file#"$src_dir"/}"
@@ -117,8 +120,8 @@ sync_incremental_tree() {
       continue
     fi
     mkdir -p "$(dirname "$dst_file")"
-    cp -p "$src_file" "$dst_file"
-    touch "$dst_file"
+    rm -f "$dst_file"
+    cp "$src_file" "$dst_file"
   done < <(find "$src_dir" -path "$src_dir/_build" -prune -o -type f -print0)
 
   while IFS= read -r -d '' dst_file; do
@@ -245,6 +248,7 @@ if [ "$HXHX_BOOTSTRAP_BUILD_PRUNE_ONLY" = "1" ]; then
 fi
 
 BOOTSTRAP_BUILD_DIR="$(resolve_bootstrap_build_dir)"
+while [[ "$BOOTSTRAP_BUILD_DIR" != "/" && "$BOOTSTRAP_BUILD_DIR" == */ ]]; do BOOTSTRAP_BUILD_DIR="${BOOTSTRAP_BUILD_DIR%/}"; done
 
 preserve_bootstrap_failure_artifacts() {
   local build_dir="${1:-}"

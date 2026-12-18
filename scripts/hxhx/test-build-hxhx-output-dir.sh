@@ -161,6 +161,19 @@ bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
 [ "$(mtime_of "$INC_OUT/inc_stage0.ml")" = "$before_mtime" ] || { echo "Stage0 incremental rebuild clobbered unchanged mtime" >&2; exit 1; }
 [ ! -e "$INC_OUT/Extra.ml" ] || { echo "Stage0 incremental rebuild left deleted Extra.ml behind" >&2; exit 1; }
 
+set +e
+HXHX_FORCE_STAGE0=1 HAXE_BIN="$FAKE_HAXE" FAKE_HAXE_TRACE="$TRACE_FILE" FAKE_HAXE_EXIT=42 \
+HXHX_STAGE0_OUTPUT_DIR="$INC_OUT" HXHX_STAGE0_HEARTBEAT=0 HXHX_STAGE0_FAILFAST_SECS=0 HXHX_BOOTSTRAP_HEARTBEAT=0 \
+bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
+inc_fail_code="$?"
+set -e
+[ "$inc_fail_code" -eq 42 ] && [ -f "$INC_OUT/_build/s5-sentinel" ] && [ -f "$INC_OUT/.hxhx-build-toolchain" ] || {
+  echo "Stage0 emit failure did not restore _build/ and .hxhx-build-toolchain" >&2; exit 1
+}
+! find "$(dirname "$INC_OUT")" -maxdepth 1 -name 'out_tmp_stage0_prev.*' | grep -q . || {
+  echo "Stage0 emit failure leaked out_tmp_stage0_prev.* directory" >&2; exit 1
+}
+
 HXHX_FORCE_CLEAN_BUILD=1 HXHX_FORCE_STAGE0=1 HAXE_BIN="$FAKE_HAXE" FAKE_HAXE_TRACE="$TRACE_FILE" \
 HXHX_STAGE0_OUTPUT_DIR="$INC_OUT" HXHX_STAGE0_HEARTBEAT=0 HXHX_STAGE0_FAILFAST_SECS=0 HXHX_BOOTSTRAP_HEARTBEAT=0 \
 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
@@ -176,6 +189,7 @@ mkdir -p "$FAKE_BOOT" "$STUB_BIN"
 printf '(lang dune 3.0)\n' >"$FAKE_BOOT/dune-project"
 printf '(executable (name out))\n' >"$FAKE_BOOT/dune"
 printf 'let keep = 1\n' >"$FAKE_BOOT/Keep.ml"
+printf 'let ro = 1\n' >"$FAKE_BOOT/Ro.ml"
 printf 'let stale = 1\n' >"$FAKE_BOOT/Stale.ml"
 printf 'Part.ml.part001\n' >"$FAKE_BOOT/Part.ml.parts"
 printf 'let shard = 1\n' >"$FAKE_BOOT/Part.ml.part001"
@@ -199,13 +213,16 @@ touch -t 202401010101 "$BOOT_WORK/Keep.ml" "$BOOT_WORK/Part.ml"
 keep_mtime="$(mtime_of "$BOOT_WORK/Keep.ml")"
 part_mtime="$(mtime_of "$BOOT_WORK/Part.ml")"
 printf 'keep\n' >"$BOOT_WORK/_build/boot-sentinel"
+chmod 444 "$BOOT_WORK/Ro.ml"
+printf 'let ro = 2\n' >"$FAKE_BOOT/Ro.ml"
 rm -f "$FAKE_BOOT/Stale.ml"
 
-second_bin="$(PATH="$STUB_BIN:$PATH" HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_PREFER_NATIVE=0 HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
+second_bin="$(PATH="$STUB_BIN:$PATH" HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT/" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK/" HXHX_BOOTSTRAP_PREFER_NATIVE=0 HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
 [ "$second_bin" = "$BOOT_WORK/_build/default/out.bc" ] || { echo "Mode switch returned stale binary: $second_bin" >&2; exit 1; }
 [ -f "$BOOT_WORK/_build/boot-sentinel" ] || { echo "Bootstrap incremental rebuild wiped _build/" >&2; exit 1; }
 [ "$(mtime_of "$BOOT_WORK/Keep.ml")" = "$keep_mtime" ] || { echo "Bootstrap incremental rebuild clobbered unchanged Keep.ml mtime" >&2; exit 1; }
 [ "$(mtime_of "$BOOT_WORK/Part.ml")" = "$part_mtime" ] || { echo "Bootstrap incremental rebuild clobbered unchanged hydrated Part.ml mtime" >&2; exit 1; }
+grep -Fq 'let ro = 2' "$BOOT_WORK/Ro.ml" || { echo "Bootstrap incremental rebuild failed to replace read-only Ro.ml" >&2; exit 1; }
 [ ! -e "$BOOT_WORK/Stale.ml" ] || { echo "Bootstrap incremental rebuild left deleted Stale.ml behind" >&2; exit 1; }
 [ ! -e "$BOOT_WORK/_build/default/out.exe" ] || { echo "Bytecode rebuild left stale out.exe behind" >&2; exit 1; }
 
