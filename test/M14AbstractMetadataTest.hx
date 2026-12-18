@@ -66,6 +66,32 @@ class M14AbstractMetadataTest {
 		}
 		require(rejectedNonPosInfos, "binary @:op with non-PosInfos optional parameter must still fail");
 
+		// Declarable-only abstract operators (`??`, `&&`, `...`) must not force ordinary abstract
+		// expressions through `TyAbstractBinaryBinding` when no `@:op` overload is declared.
+		final fallbackSource = [
+			"abstract Flag(Bool) from Bool to Bool {}",
+			"abstract MyInt(Int) from Int to Int {}",
+			"class Main {",
+			"	static function run(opt:Null<MyInt>, fallback:MyInt, a:Flag, b:Flag):Int {",
+			"		final chosen:MyInt = opt ?? fallback;",
+			"		final both:Bool = a && b;",
+			"		var sum = 0;",
+			"		for (i in 0...chosen) sum += i;",
+			"		return both ? sum : 0;",
+			"	}",
+			"}"
+		].join("\n");
+		final intIterSource = "class IntIterator { public function new(min:Int, max:Int) {} public function hasNext():Bool return false; public function next():Int return 0; }";
+		final intIterMod = new ResolvedModule("IntIterator", "IntIterator.hx", ParserStage.parse(intIterSource, "IntIterator.hx"));
+		final fallbackMod = new ResolvedModule("Main", "Main.hx", ParserStage.parse(fallbackSource, "Main.hx"));
+		final fallbackIndex = TyperIndex.build([intIterMod, fallbackMod]);
+		final fallbackTyped = TyperStage.typeResolvedModule(fallbackMod, fallbackIndex);
+		final loweredModules = TypedAbstractBinaryLowering.lowerModules([fallbackTyped], fallbackIndex);
+		final fallbackMain = loweredModules[0].getTypedClasses().filter(c -> c.getFunctions().length == 1)[0];
+		require(fallbackMain != null, "expected typed Main.run function");
+		final fallbackLowered = TypedControlLowering.functionBody(fallbackMain.getFunctions()[0]);
+		TypedBodyInvariant.assertFunction(fallbackLowered);
+
 		Sys.println("ABSTRACT_METADATA:PASS");
 	}
 }

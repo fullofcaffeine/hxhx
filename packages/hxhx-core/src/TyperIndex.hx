@@ -990,17 +990,7 @@ class TyperIndex {
 		return constrainedAliasUsesByModule.get(modulePath).copy();
 	}
 
-	function semanticType(hint:String, packagePath:String, moduleName:Null<String>, directives:Array<HxModuleDirective>, typeParams:Array<TyTypeParameterId>,
-			?anchor:HxPos):TyType {
-		final modulePath = canonicalModulePath(packagePath, moduleName);
-		final resolved = resolveTypeUse(TyType.fromHintText(hint), {
-			packagePath: packagePath,
-			modulePath: modulePath,
-			directives: directives,
-			filePath: signatureFilePath,
-			position: hintPosition(hint, anchor),
-			parameters: typeParams
-		});
+	function recordConstrainedAliasUses(modulePath:String, resolved:TyResolvedTypeUse):TyType {
 		final aliasApps = resolved.getConstrainedAliasApplications();
 		if (aliasApps.length > 0) {
 			var list = constrainedAliasUsesByModule.get(modulePath);
@@ -1012,6 +1002,20 @@ class TyperIndex {
 				list.push(entry);
 		}
 		return resolved.getType();
+	}
+
+	function semanticType(hint:String, packagePath:String, moduleName:Null<String>, directives:Array<HxModuleDirective>, typeParams:Array<TyTypeParameterId>,
+			?anchor:HxPos):TyType {
+		final modulePath = canonicalModulePath(packagePath, moduleName);
+		final resolved = resolveTypeUse(TyType.fromHintText(hint), {
+			packagePath: packagePath,
+			modulePath: modulePath,
+			directives: directives,
+			filePath: signatureFilePath,
+			position: hintPosition(hint, anchor),
+			parameters: typeParams
+		});
+		return recordConstrainedAliasUses(modulePath, resolved);
 	}
 
 	function signatureTokenList():Array<HxToken> {
@@ -1074,7 +1078,7 @@ class TyperIndex {
 		return switch (expression) {
 			case EUnop(op, fixity, _):
 				{unaryOperator: op, unaryFixity: fixity, binaryOperator: null};
-			case EBinop(op, EIdent(_), EIdent(_)) if (HxBinaryOperatorTools.isAbstractOverloadable(op)):
+			case EBinop(op, EIdent(_), EIdent(_)) if (HxBinaryOperatorTools.isDeclarableAbstractOperator(op)):
 				{unaryOperator: null, unaryFixity: null, binaryOperator: op};
 			case EBinop(_, _, _):
 				throw malformedOperator(filePath, position, metadata);
@@ -1387,14 +1391,14 @@ class TyperIndex {
 			final key = parameterIds[ordinal].getCanonicalKey();
 			parameterBounds.set(key, [
 				for (bound in HxTypeSyntax.constraintMembers(parameter.constraints))
-					typeUseResolver.resolveParsed(bound, {
+					recordConstrainedAliasUses(semanticModulePath, typeUseResolver.resolveParsed(bound, {
 						packagePath: packagePath,
 						modulePath: semanticModulePath,
 						directives: directives,
 						filePath: ResolvedModule.getFilePath(module),
 						position: bound.getPos(),
 						parameters: parameterIds
-					}, key).getType()
+					}, key))
 			]);
 		}
 
@@ -1660,14 +1664,14 @@ class TyperIndex {
 				final key = aliasParameterIds[ordinal].getCanonicalKey();
 				parameterBounds.set(key, [
 					for (bound in HxTypeSyntax.constraintMembers(aliasSourceParams[ordinal].constraints))
-						typeUseResolver.resolveParsed(bound, {
+						recordConstrainedAliasUses(modulePath, typeUseResolver.resolveParsed(bound, {
 							packagePath: aliasContext.packagePath,
 							modulePath: aliasContext.modulePath,
 							directives: aliasContext.directives,
 							filePath: aliasContext.filePath,
 							position: bound.getPos(),
 							parameters: aliasParameterIds
-						}, key).getType()
+						}, key))
 				]);
 			}
 		}
@@ -1753,14 +1757,14 @@ class TyperIndex {
 			final key = parameterIds[ordinal].getCanonicalKey();
 			parameterBounds.set(key, [
 				for (bound in HxTypeSyntax.constraintMembers(parameter.constraints))
-					typeUseResolver.resolveParsed(bound, {
+					recordConstrainedAliasUses(semanticModulePath, typeUseResolver.resolveParsed(bound, {
 						packagePath: packagePath,
 						modulePath: semanticModulePath,
 						directives: directives,
 						filePath: filePath,
 						position: bound.getPos(),
 						parameters: parameterIds
-					}, key).getType()
+					}, key))
 			]);
 		}
 

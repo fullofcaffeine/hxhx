@@ -1262,12 +1262,17 @@ class ParserStageScanHelpers {
 			parts.push("(");
 			j = next.nextPos;
 			var parenDepth = 1;
+			var prevIsIdent = false;
 			while (parenDepth > 0) {
 				final tok = scanNextToken(source, j);
 				if (tok.text.length == 0)
 					return {text: parts.join(""), nextPos: j};
 				j = tok.nextPos;
+				// Preserve separation between adjacent word tokens (for example `@:op(a in b)`).
+				if (prevIsIdent && tok.isIdent)
+					parts.push(" ");
 				parts.push(tok.text);
+				prevIsIdent = tok.isIdent;
 				if (tok.text == "(") {
 					parenDepth += 1;
 				} else if (tok.text == ")") {

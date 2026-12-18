@@ -413,5 +413,20 @@ class M14TypedefResolutionTest {
 				rejected = true;
 		}
 		require(rejected, "unsatisfied constrained typedef application must fail with Constraint check failure");
+
+		final badBoundSource = [
+			"class Base {}",
+			"typedef Conf<T:Base> = { value:T };",
+			"class Bad<U:Conf<Int>> {}"
+		].join("\n");
+		final badBoundMod = module("BadBound", badBoundSource);
+		var rejectedBound = false;
+		try {
+			TyperStage.typeResolvedModule(badBoundMod, TyperIndex.build([badBoundMod]));
+		} catch (error:TyperError) {
+			if (error.message.indexOf("Constraint check failure for BadBound.Conf.T") >= 0)
+				rejectedBound = true;
+		}
+		require(rejectedBound, "unsatisfied constrained typedef inside a class type-parameter bound must fail");
 	}
 }

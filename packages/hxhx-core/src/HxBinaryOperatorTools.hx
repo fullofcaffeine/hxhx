@@ -31,11 +31,21 @@ class HxBinaryOperatorTools {
 		};
 	}
 
-	/** Operators that Haxe abstracts may declare through binary `@:op`. **/
+	/** Operators that Haxe abstracts may lower through binary `@:op` selection. **/
 	public static function isAbstractOverloadable(op:String):Bool {
 		return switch (op) {
 			case "+" | "-" | "*" | "/" | "%" | "<<" | ">>" | ">>>" | "&" | "|" | "^" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "+=" | "-=" | "*=" | "/=" |
-				"%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=" | "&&" | "||" | "in" | "..." | "=>" | "??":
+				"%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=":
+				true;
+			case _:
+				false;
+		};
+	}
+
+	/** Operators that Haxe abstracts may declare in binary `@:op` metadata. **/
+	public static function isDeclarableAbstractOperator(op:String):Bool {
+		return isAbstractOverloadable(op) || switch (op) {
+			case "&&" | "||" | "in" | "..." | "=>" | "??":
 				true;
 			case _:
 				false;
