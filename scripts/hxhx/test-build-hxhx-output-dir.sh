@@ -55,6 +55,9 @@ cat >"$output_dir/dune" <<DUNE
  (modes (byte exe)))
 DUNE
 printf 'let () = ()\n' >"$output_dir/$exe_name.ml"
+if [ -n "${FAKE_HAXE_EXTRA_ML:-}" ]; then
+  printf '%s\n' "$FAKE_HAXE_EXTRA_ML" >"$output_dir/Extra.ml"
+fi
 EOF
 chmod +x "$FAKE_HAXE"
 
@@ -135,5 +138,84 @@ set -e
   exit 1
 }
 grep -Fq 'Unsafe HXHX_STAGE0_OUTPUT_DIR contains tracked files' "$TEST_TMP/unsafe.output"
+
+# Stage0 incremental rebuild preserves _build/ and unchanged file mtime, prunes
+# deleted modules, and honors HXHX_FORCE_CLEAN_BUILD=1 and toolchain changes.
+mtime_of() {
+  node -e 'process.stdout.write(String(Math.floor(require("fs").statSync(process.argv[1]).mtimeMs)))' "$1"
+}
+INC_OUT="$TEST_TMP/inc-stage0"
+mkdir -p "$INC_OUT"
+INC_OUT="$(cd "$INC_OUT" && pwd -P)"
+HXHX_FORCE_STAGE0=1 HAXE_BIN="$FAKE_HAXE" FAKE_HAXE_TRACE="$TRACE_FILE" FAKE_HAXE_EXTRA_ML='let x = 1' \
+HXHX_STAGE0_OUTPUT_DIR="$INC_OUT" HXHX_STAGE0_HEARTBEAT=0 HXHX_STAGE0_FAILFAST_SECS=0 HXHX_BOOTSTRAP_HEARTBEAT=0 \
+bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
+[ -f "$INC_OUT/Extra.ml" ]
+touch -t 202401010101 "$INC_OUT/inc_stage0.ml"
+before_mtime="$(mtime_of "$INC_OUT/inc_stage0.ml")"
+printf 'keep\n' >"$INC_OUT/_build/s5-sentinel"
+HXHX_FORCE_STAGE0=1 HAXE_BIN="$FAKE_HAXE" FAKE_HAXE_TRACE="$TRACE_FILE" \
+HXHX_STAGE0_OUTPUT_DIR="$INC_OUT" HXHX_STAGE0_HEARTBEAT=0 HXHX_STAGE0_FAILFAST_SECS=0 HXHX_BOOTSTRAP_HEARTBEAT=0 \
+bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
+[ -f "$INC_OUT/_build/s5-sentinel" ] || { echo "Stage0 incremental rebuild wiped _build/" >&2; exit 1; }
+[ "$(mtime_of "$INC_OUT/inc_stage0.ml")" = "$before_mtime" ] || { echo "Stage0 incremental rebuild clobbered unchanged mtime" >&2; exit 1; }
+[ ! -e "$INC_OUT/Extra.ml" ] || { echo "Stage0 incremental rebuild left deleted Extra.ml behind" >&2; exit 1; }
+
+HXHX_FORCE_CLEAN_BUILD=1 HXHX_FORCE_STAGE0=1 HAXE_BIN="$FAKE_HAXE" FAKE_HAXE_TRACE="$TRACE_FILE" \
+HXHX_STAGE0_OUTPUT_DIR="$INC_OUT" HXHX_STAGE0_HEARTBEAT=0 HXHX_STAGE0_FAILFAST_SECS=0 HXHX_BOOTSTRAP_HEARTBEAT=0 \
+bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
+[ ! -e "$INC_OUT/_build/s5-sentinel" ] || { echo "HXHX_FORCE_CLEAN_BUILD=1 failed to wipe Stage0 _build/" >&2; exit 1; }
+
+# Bootstrap incremental rebuild with explicit HXHX_BOOTSTRAP_BUILD_DIR preserves
+# _build/ and unchanged/hydrated mtimes, prunes deleted files, drops stale binaries
+# on mode switches, and wipes _build/ on toolchain mismatch or HXHX_FORCE_CLEAN_BUILD=1.
+FAKE_BOOT="$TEST_TMP/fake-bootstrap"
+BOOT_WORK="$TEST_TMP/boot-work"
+STUB_BIN="$TEST_TMP/stub-boot-bin"
+mkdir -p "$FAKE_BOOT" "$STUB_BIN"
+printf '(lang dune 3.0)\n' >"$FAKE_BOOT/dune-project"
+printf '(executable (name out))\n' >"$FAKE_BOOT/dune"
+printf 'let keep = 1\n' >"$FAKE_BOOT/Keep.ml"
+printf 'let stale = 1\n' >"$FAKE_BOOT/Stale.ml"
+printf 'Part.ml.part001\n' >"$FAKE_BOOT/Part.ml.parts"
+printf 'let shard = 1\n' >"$FAKE_BOOT/Part.ml.part001"
+cat >"$STUB_BIN/ocamlc" <<'EOF'
+#!/usr/bin/env bash
+echo "${STUB_OCAML_VERSION:-5.4.0}"
+EOF
+cat >"$STUB_BIN/dune" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${1:-}" = "--version" ]; then echo "3.21.0"; exit 0; fi
+target="${2:?missing target}"
+mkdir -p _build/default
+printf 'stub\n' >"_build/default/${target#./}"
+EOF
+chmod +x "$STUB_BIN/ocamlc" "$STUB_BIN/dune"
+
+first_bin="$(PATH="$STUB_BIN:$PATH" HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_PREFER_NATIVE=1 HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
+[ "$first_bin" = "$BOOT_WORK/_build/default/out.exe" ]
+touch -t 202401010101 "$BOOT_WORK/Keep.ml" "$BOOT_WORK/Part.ml"
+keep_mtime="$(mtime_of "$BOOT_WORK/Keep.ml")"
+part_mtime="$(mtime_of "$BOOT_WORK/Part.ml")"
+printf 'keep\n' >"$BOOT_WORK/_build/boot-sentinel"
+rm -f "$FAKE_BOOT/Stale.ml"
+
+second_bin="$(PATH="$STUB_BIN:$PATH" HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_PREFER_NATIVE=0 HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
+[ "$second_bin" = "$BOOT_WORK/_build/default/out.bc" ] || { echo "Mode switch returned stale binary: $second_bin" >&2; exit 1; }
+[ -f "$BOOT_WORK/_build/boot-sentinel" ] || { echo "Bootstrap incremental rebuild wiped _build/" >&2; exit 1; }
+[ "$(mtime_of "$BOOT_WORK/Keep.ml")" = "$keep_mtime" ] || { echo "Bootstrap incremental rebuild clobbered unchanged Keep.ml mtime" >&2; exit 1; }
+[ "$(mtime_of "$BOOT_WORK/Part.ml")" = "$part_mtime" ] || { echo "Bootstrap incremental rebuild clobbered unchanged hydrated Part.ml mtime" >&2; exit 1; }
+[ ! -e "$BOOT_WORK/Stale.ml" ] || { echo "Bootstrap incremental rebuild left deleted Stale.ml behind" >&2; exit 1; }
+[ ! -e "$BOOT_WORK/_build/default/out.exe" ] || { echo "Bytecode rebuild left stale out.exe behind" >&2; exit 1; }
+
+PATH="$STUB_BIN:$PATH" STUB_OCAML_VERSION=5.5.0 HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null
+[ ! -e "$BOOT_WORK/_build/boot-sentinel" ] || { echo "Toolchain version change failed to wipe _build/" >&2; exit 1; }
+
+set +e
+HXHX_FORCE_CLEAN_BUILD=2 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
+invalid_clean_code="$?"
+set -e
+[ "$invalid_clean_code" -eq 2 ] || { echo "Invalid HXHX_FORCE_CLEAN_BUILD must exit 2 (got $invalid_clean_code)" >&2; exit 1; }
 
 echo "BUILD_HXHX_OUTPUT_DIR_SMOKE:PASS"

@@ -31,4 +31,5 @@ fi
 	--exclude='ocaml_artifact_manifest.json' \
 	--exclude='ocaml_semantic_lifecycle_trace.json' \
 	--exclude='hxhx-current-source.env' \
+	--exclude='.hxhx-build-toolchain' \
 	-cf - .) | (cd "$snapshot_dir" && tar -xf -)

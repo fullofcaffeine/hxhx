@@ -86,7 +86,7 @@ if [ "${#EXTRA_ARGS[@]}" -gt 0 ]; then CMD+=("${EXTRA_ARGS[@]}"); fi
 
 : "${HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES:=1}"
 export HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES XDG_CACHE_HOME="$CACHE_DIR"
-if [ -z "${HAXE_STD_PATH:-}" ] && [ -d "$UPSTREAM_DIR/std" ]; then export HAXE_STD_PATH="$UPSTREAM_DIR/std"; fi
+if [ -z "${HAXE_STD_PATH:-}" ] && [ -f "$UPSTREAM_DIR/std/StdTypes.hx" ]; then export HAXE_STD_PATH="$UPSTREAM_DIR/std"; fi
 
 if [ "$DRY_RUN" = "1" ]; then
   printf 'probe_mode=%s\nprobe_unit_dir=%s\nprobe_cache_dir=%s\nprobe_out_dir=%s\n' "$MODE" "$UNIT_DIR" "$CACHE_DIR" "$OUT_DIR"
