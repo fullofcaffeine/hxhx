@@ -1,10 +1,14 @@
 /**
 	Enum constants select their initializer conversion from their owning declaration.
 	Infer their source first: a literal has the backing type, while an alias already
-	has the enum-abstract type. Ordinary fields retain their written expected type.
+	has the enum-abstract type. Ordinary fields retain their written expected type, or
+	their usage-refined open-nominal type when unannotated (e.g. `static var m = new Map();`).
  */
-function expectedType(field:TyFieldInfo):Null<TyType>
-	return field.getConstant().isEnumValue() ? null : field.getType();
+function expectedType(field:TyFieldInfo, ?inferred:TyType):Null<TyType> {
+	if (field.getConstant().isEnumValue())
+		return null;
+	return inferred != null && !inferred.isUnknown() ? inferred : field.getType();
+}
 
 /**
 	Retain a declared abstract conversion before projecting a field initializer.
