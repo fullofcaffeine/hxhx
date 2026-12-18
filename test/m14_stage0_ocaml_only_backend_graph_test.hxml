@@ -1,0 +1,9 @@
+-cp test
+-cp packages/hxhx/src
+-cp packages/hxhx-core/src
+-cp packages/reflaxe.ocaml/src
+-D reflaxe
+-D hxhx_stage0_ocaml_only
+
+-main M14Stage0OcamlOnlyBackendGraphTest
+--interp

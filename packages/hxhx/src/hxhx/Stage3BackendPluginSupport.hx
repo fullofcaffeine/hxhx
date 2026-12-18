@@ -252,7 +252,11 @@ class Stage3BackendPluginSupport {
 		the authored bodies.
 	**/
 	static function retainNativeCall(selected:TargetDescriptor):Null<TyDeclarationInfo->Bool> {
+		#if !hxhx_stage0_ocaml_only
 		final cpp = backend.cpp.CppNativeCallPolicy.forBackend(selected);
-		return cpp != null ? cpp : backend.ocaml.Stage3OcamlNativeCallPolicy.forBackend(selected);
+		if (cpp != null)
+			return cpp;
+		#end
+		return backend.ocaml.Stage3OcamlNativeCallPolicy.forBackend(selected);
 	}
 }
