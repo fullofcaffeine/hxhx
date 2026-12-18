@@ -5,7 +5,11 @@ import reflaxe.ocaml.lowered.OcamlCallableReturnControl;
 import haxe.macro.Expr.Position;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
+#if macro
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
+#else
 import haxe.macro.TypeTools;
+#end
 import haxe.macro.TypedExprTools;
 import reflaxe.data.ClassFuncData;
 import reflaxe.lifecycle.LexicalLocalIdentityPlan;
@@ -76,6 +80,11 @@ private typedef OcamlPlaceRuntimeFacts = {
 	final requirementIds:Array<String>;
 }
 
+typedef OcamlBodyFeatureMask = {
+	final local:Int;
+	final subtree:Int;
+}
+
 /**
 	Builds every admitted lowered plan from the final preprocessed function body.
 
@@ -85,6 +94,147 @@ private typedef OcamlPlaceRuntimeFacts = {
 	syntax construction begins.
 **/
 class OcamlFunctionPlanSealer {
+	static inline final F_ARRAY_DECL = 1 << 0;
+	static inline final F_ARRAY_ACCESS = 1 << 1;
+	static inline final F_EQ_OP = 1 << 2;
+	static inline final F_SWITCH = 1 << 3;
+	static inline final F_ADD_OP = 1 << 4;
+	static inline final F_OBJECT_DECL = 1 << 5;
+	static inline final F_NESTED_FUNCTION = 1 << 6;
+	static inline final F_INT_UNOP = 1 << 7;
+	static inline final F_CALL_OR_NEW = 1 << 8;
+	static inline final F_ENUM_FIELD = 1 << 9;
+	static inline final F_STRUCTURAL_FIELD = 1 << 10;
+	static inline final F_REFLECT_STATIC = 1 << 11;
+	static inline final F_REFLECT_COMPARE = 1 << 12;
+	static inline final F_STD_STRING = 1 << 13;
+	static inline final F_STD_IS_OF_TYPE = 1 << 14;
+	static inline final F_TYPE_OF = 1 << 15;
+	static inline final F_STRING_FROM_CHAR_CODE = 1 << 16;
+	static inline final F_STRING_INSTANCE_METHOD = 1 << 17;
+	static inline final F_STRING_LENGTH_FIELD = 1 << 18;
+	static inline final F_BYTES_CLASS = 1 << 19;
+	static inline final F_ARRAY_ITERATOR = 1 << 20;
+	static inline final F_CONTROL = 1 << 21;
+
+	/** Single-pass feature pre-scan splitting enclosing-body and whole-subtree triggers. */
+	static function scanBodyFeatures(root:TypedExpr):OcamlBodyFeatureMask {
+		var local = 0;
+		var subtree = 0;
+		var inNested = false;
+		function visit(expression:TypedExpr):Void {
+			var bits = 0;
+			switch (expression.expr) {
+				case TConst(_) | TLocal(_) | TTypeExpr(_) | TIdent(_):
+					return;
+				case TFunction(tfunc):
+					subtree |= F_NESTED_FUNCTION;
+					if (!inNested)
+						local |= F_NESTED_FUNCTION;
+					final previous = inNested;
+					inNested = true;
+					visit(tfunc.expr);
+					inNested = previous;
+					return;
+				case TArrayDecl(_):
+					bits = F_ARRAY_DECL;
+				case TArray(_, _):
+					bits = F_ARRAY_ACCESS;
+				case TObjectDecl(_):
+					bits = F_OBJECT_DECL | F_ARRAY_ITERATOR;
+				case TSwitch(_, _, _):
+					bits = F_SWITCH | F_CONTROL;
+				case TIf(_, _, _) | TWhile(_, _, _) | TFor(_, _, _) | TTry(_, _) | TReturn(_) | TThrow(_) | TBreak | TContinue:
+					bits = F_CONTROL;
+				case TUnop(OpNeg | OpNegBits, _, _):
+					bits = F_INT_UNOP;
+				case TBinop(op, _, right):
+					switch (op) {
+						case OpEq | OpNotEq: bits = F_EQ_OP;
+						case OpAdd | OpAssignOp(OpAdd): bits = F_ADD_OP;
+						case OpAssign: if (mayBeArrayType(right.t)) bits = F_ARRAY_ITERATOR;
+						case _:
+					}
+				case TVar(_, initializer) if (initializer != null && mayBeArrayType(initializer.t)):
+					bits = F_ARRAY_ITERATOR;
+				case TCall(_, arguments):
+					bits = F_CALL_OR_NEW;
+					for (argument in arguments)
+						if (mayBeArrayType(argument.t)) {
+							bits |= F_ARRAY_ITERATOR;
+							break;
+						}
+				case TNew(classRef, _, _):
+					bits = OcamlBytesProducerPlan.isBytesClass(classRef.get()) ? (F_CALL_OR_NEW | F_BYTES_CLASS) : F_CALL_OR_NEW;
+				case TField(_, access):
+					switch (access) {
+						case FAnon(_): bits = F_STRUCTURAL_FIELD;
+						case FEnum(_, _): bits = F_ENUM_FIELD;
+						case FClosure(classData, fieldRef):
+							if (classData == null)
+								bits |= F_STRUCTURAL_FIELD;
+							if (fieldRef.get().name == "iterator") bits |= F_ARRAY_ITERATOR;
+						case FInstance(classRef, _, fieldRef):
+							final classType = classRef.get();
+							if (OcamlBytesProducerPlan.isBytesClass(classType)) bits = F_BYTES_CLASS; else if (classType.pack != null
+								&& classType.pack.length == 0) {
+								final field = fieldRef.get();
+								if (classType.name == "String")
+									bits = field.name == "length" ? F_STRING_LENGTH_FIELD : (field.kind.match(FMethod(_)) ? F_STRING_INSTANCE_METHOD : 0);
+								else if (classType.name == "Array" && field.name == "iterator")
+									bits = F_ARRAY_ITERATOR;
+							}
+						case FStatic(classRef, fieldRef):
+							final classType = classRef.get();
+							if (OcamlBytesProducerPlan.isBytesClass(classType)) bits = F_BYTES_CLASS; else if (classType.pack != null
+								&& classType.pack.length == 0) {
+								final fieldName = fieldRef.get().name;
+								bits = switch (classType.name) {
+									case "Reflect": fieldName == "compare" ? (F_REFLECT_STATIC | F_REFLECT_COMPARE) : F_REFLECT_STATIC;
+									case "Std": fieldName == "string" ? F_STD_STRING : (fieldName == "isOfType" ? F_STD_IS_OF_TYPE : 0);
+									case "Type": fieldName == "typeof" ? F_TYPE_OF : 0;
+									case "String": fieldName == "fromCharCode" ? F_STRING_FROM_CHAR_CODE : 0;
+									case _: 0;
+								};
+							}
+						case FDynamic(_):
+					}
+				case _:
+			}
+			if (bits != 0) {
+				subtree |= bits;
+				if (!inNested)
+					local |= bits;
+			}
+			TypedExprTools.iter(expression, visit);
+		}
+		visit(root);
+		return {local: local, subtree: subtree};
+	}
+
+	static inline function has(mask:Int, flag:Int):Bool
+		return (mask & flag) != 0;
+
+	static function mayBeArrayType(type:Type):Bool {
+		var current = type;
+		var depth = 0;
+		while (depth < 64) {
+			switch (current) {
+				case TInst(classRef, [_]):
+					final classType = classRef.get();
+					return classType.pack != null && classType.pack.length == 0 && classType.name == "Array";
+				case TAbstract(abstractRef, [inner]) if (abstractRef.toString() == "Null"):
+					current = inner;
+					depth++;
+				case TType(_, _) | TLazy(_) | TMono(_):
+					return true;
+				case _:
+					return false;
+			}
+		}
+		return true;
+	}
+
 	final context:CompilationContext;
 	final registry:OcamlFunctionPlanRegistry;
 	final representations:OcamlRepresentationRegistry;
@@ -216,33 +366,41 @@ class OcamlFunctionPlanSealer {
 			{parameters: externalLocals, boundary: declaredBoundary, declaration: registry.callableDeclaration});
 		localRepresentations.requirePlanBinding(binding);
 		telemetryCheckpoint("locals");
-		final containerElements = OcamlContainerElementPlanner.planExpression(data.expr, binding);
+		final features = scanBodyFeatures(data.expr);
+		final lm = features.local;
+		final sm = features.subtree;
+		final e = registry.emptyPlans;
+		final hasArrayDeclSubtree = has(sm, F_ARRAY_DECL);
+		final containerElements = hasArrayDeclSubtree ? OcamlContainerElementPlanner.planExpression(data.expr, binding) : e.containerElements;
 		containerElements.requirePlanBinding(binding);
-		OcamlContainerElementPlanner.requireCompleteness(data.expr, binding, containerElements);
-		final arrayLiteralProducers = new OcamlArrayLiteralProducerPlanner(binding, representations).plan(data.expr);
+		if (hasArrayDeclSubtree)
+			OcamlContainerElementPlanner.requireCompleteness(data.expr, binding, containerElements);
+		final arrayLiteralProducers = has(lm,
+			F_ARRAY_DECL) ? new OcamlArrayLiteralProducerPlanner(binding, representations).plan(data.expr) : e.arrayLiteralProducers;
 		arrayLiteralProducers.requirePlanBinding(binding);
 		arrayLiteralProducers.requireRepresentations(representations);
 		for (decision in arrayLiteralProducers.decisions())
 			context.recordArrayLiteralRuntimeRequirements(decision);
-		final arrayReads = new OcamlArrayReadPlanner(binding).plan(data.expr);
+		final arrayReads = has(lm, F_ARRAY_ACCESS) ? new OcamlArrayReadPlanner(binding).plan(data.expr) : e.arrayReads;
 		arrayReads.requirePlanBinding(binding);
 		for (decision in arrayReads.decisions())
 			context.recordArrayReadRuntimeRequirements(decision);
 		for (decision in arrayReads.dynamicDecisions())
 			context.recordDynamicBracketReadRuntimeRequirements(decision);
-		final arrayIterators = new OcamlArrayIteratorPlanner(binding).plan(data.expr);
+		final arrayIterators = has(lm, F_ARRAY_ITERATOR) ? new OcamlArrayIteratorPlanner(binding).plan(data.expr) : e.arrayIterators;
 		arrayIterators.requirePlanBinding(binding);
 		for (decision in arrayIterators.decisions())
 			context.recordArrayIteratorRuntimeRequirements(decision);
-		final dynamicEquality = new OcamlDynamicEqualityPlanner(binding).plan(data.expr);
+		final dynamicEquality = has(lm, F_EQ_OP | F_SWITCH) ? new OcamlDynamicEqualityPlanner(binding).plan(data.expr) : e.dynamicEquality;
 		dynamicEquality.requirePlanBinding(binding);
 		for (decision in dynamicEquality.decisions())
 			context.recordDynamicEqualityRuntimeRequirement(decision);
-		final dynamicString = new OcamlDynamicStringPlanner(binding).plan(data.expr);
+		final hasStr = has(lm, F_ADD_OP | F_STD_STRING | F_REFLECT_STATIC);
+		final dynamicString = hasStr ? new OcamlDynamicStringPlanner(binding).plan(data.expr) : e.dynamicString;
 		dynamicString.requirePlanBinding(binding);
 		for (decision in dynamicString.decisions())
 			context.recordDynamicStringRuntimeRequirement(decision);
-		final staticString = new OcamlStaticStringPlanner(binding).plan(data.expr);
+		final staticString = hasStr ? new OcamlStaticStringPlanner(binding).plan(data.expr) : e.staticString;
 		staticString.requirePlanBinding(binding);
 		for (decision in staticString.decisions())
 			context.recordStaticStringRuntimeRequirement(decision);
@@ -255,10 +413,14 @@ class OcamlFunctionPlanSealer {
 		// Seal nested callable results before calls in the enclosing body. A local
 		// function can select a representation, such as Null<Enum>, that its later
 		// call occurrence must consume from this same program revision.
-		sealNestedFunctions(data.expr, binding, localIdentities, localRepresentations, localStorage);
+		final hasNested = has(lm, F_NESTED_FUNCTION);
+		if (hasNested)
+			sealNestedFunctions(data.expr, binding, localIdentities, localRepresentations, localStorage);
 		telemetryCheckpoint("nested");
-		final nestedFunctionResults = representedNestedFunctionResults(data.expr);
+		final nestedFunctionResults = hasNested ? representedNestedFunctionResults(data.expr) : null;
 		final finalCallPlanner = new OcamlCallPlanner(representations, binding, localRepresentations, localIdentities, (callee, semanticTypeId) -> {
+			if (nestedFunctionResults == null)
+				return false;
 			final local = switch (unwrapTransparent(callee).expr) {
 				case TLocal(value): value;
 				case _: null;
@@ -272,55 +434,64 @@ class OcamlFunctionPlanSealer {
 			final result = nestedFunctionResults.get(local.id);
 			return result != null && result.outputSemanticTypeId == semanticTypeId;
 		}, registry.callableDeclaration);
-		final calls = finalCallPlanner.plan(data.expr, callPlanner);
+		final calls = has(sm, F_CALL_OR_NEW) ? finalCallPlanner.plan(data.expr, callPlanner) : new OcamlCallPlan([], localIdentities);
 		if (hasCallbackResult)
 			callableBoundary = finalCallPlanner.boundaryFor(data);
-		final callbackExpressions = new OcamlCallableExpressionPlanner(representations, binding, localRepresentations, localIdentities,
-			(owner, field) -> registry.callableDeclaration(OcamlCallPlanner.calleeId(owner, field)), calls.decisionFor);
-		localRepresentations = localRepresentations.withCallableComparisons(callbackExpressions.comparisons(data.expr));
-		localRepresentations.requirePlanBinding(binding);
-		final reflectCompare = new OcamlReflectComparePlanner(binding).plan(data.expr);
+		final hasEq = has(lm, F_EQ_OP);
+		if (hasEq) {
+			final callbackExpressions = new OcamlCallableExpressionPlanner(representations, binding, localRepresentations, localIdentities,
+				(owner, field) -> registry.callableDeclaration(OcamlCallPlanner.calleeId(owner, field)), calls.decisionFor);
+			final comparisons = callbackExpressions.comparisons(data.expr);
+			if (comparisons.length > 0) {
+				localRepresentations = localRepresentations.withCallableComparisons(comparisons);
+				localRepresentations.requirePlanBinding(binding);
+			}
+		}
+		final reflectCompare = has(sm, F_REFLECT_COMPARE) ? new OcamlReflectComparePlanner(binding).plan(data.expr) : e.reflectCompare;
 		for (decision in reflectCompare.decisions())
 			context.recordReflectCompareRuntimeRequirements(decision);
-		final reflectRuntimeUses = new OcamlReflectRuntimeUsePlanner(binding).plan(data.expr);
+		final reflectRuntimeUses = has(lm, F_REFLECT_STATIC) ? new OcamlReflectRuntimeUsePlanner(binding).plan(data.expr) : e.reflectRuntimeUses;
 		for (decision in reflectRuntimeUses.decisions())
 			context.recordReflectRuntimeUseRequirement(decision);
-		final stdIsOfType = new OcamlStdIsOfTypePlanner(binding).plan(data.expr);
+		final stdIsOfType = has(lm, F_STD_IS_OF_TYPE) ? new OcamlStdIsOfTypePlanner(binding).plan(data.expr) : e.stdIsOfType;
 		for (decision in stdIsOfType.decisions())
 			context.recordStdIsOfTypeRuntimeRequirement(decision);
-		final typeOf = new OcamlTypeOfPlanner(binding).plan(data.expr);
+		final typeOf = has(lm, F_TYPE_OF) ? new OcamlTypeOfPlanner(binding).plan(data.expr) : e.typeOf;
 		for (decision in typeOf.decisions())
 			context.recordTypeOfRuntimeRequirement(decision);
-		final intUnary = new OcamlIntUnaryPlanner(binding).plan(data.expr);
+		final intUnary = has(lm, F_INT_UNOP) ? new OcamlIntUnaryPlanner(binding).plan(data.expr) : e.intUnary;
 		for (decision in intUnary.decisions())
 			context.recordIntUnaryRuntimeRequirement(decision);
-		final stringFromCharCode = new OcamlStringFromCharCodePlanner(binding).plan(data.expr);
+		final stringFromCharCode = has(lm, F_STRING_FROM_CHAR_CODE) ? new OcamlStringFromCharCodePlanner(binding).plan(data.expr) : e.stringFromCharCode;
 		for (decision in stringFromCharCode.decisions())
 			context.recordStringFromCharCodeRuntimeRequirement(decision);
-		final stringEquality = new OcamlStringEqualityPlanner(binding).plan(data.expr);
-		final enumIdentity = new OcamlEnumIdentityPlanner(binding).plan(data.expr);
-		final mapIdentity = new OcamlMapIdentityPlanner(binding).plan(data.expr);
+		final stringEquality = hasEq ? new OcamlStringEqualityPlanner(binding).plan(data.expr) : e.stringEquality;
+		final enumIdentity = has(lm, F_EQ_OP | F_ENUM_FIELD) ? new OcamlEnumIdentityPlanner(binding).plan(data.expr) : e.enumIdentity;
+		final mapIdentity = hasEq ? new OcamlMapIdentityPlanner(binding).plan(data.expr) : e.mapIdentity;
 		enumIdentity.recordRequirements(context.runtimeRequirements);
 		for (decision in stringEquality.decisions())
 			context.recordStringEqualityRuntimeRequirement(decision);
-		final stringMethods = new OcamlStringMethodPlanner(binding).plan(data.expr);
+		final stringMethods = has(lm, F_STRING_INSTANCE_METHOD) ? new OcamlStringMethodPlanner(binding).plan(data.expr) : e.stringMethods;
 		for (decision in stringMethods.decisions())
 			context.recordStringMethodRuntimeRequirement(decision);
-		final stringFields = new OcamlStringFieldPlanner(binding).plan(data.expr);
+		final stringFields = has(lm, F_STRING_LENGTH_FIELD) ? new OcamlStringFieldPlanner(binding).plan(data.expr) : e.stringFields;
 		for (decision in stringFields.decisions())
 			context.recordStringFieldRuntimeRequirement(decision);
 		telemetryCheckpoint("calls_and_scalars");
-		final anonymousStructures = new OcamlAnonymousStructurePlanner(binding, representations).plan(data.expr);
+		final anonymousStructures = has(sm,
+			F_OBJECT_DECL) ? new OcamlAnonymousStructurePlanner(binding, representations).plan(data.expr) : e.anonymousStructures;
 		var functionResultBoundary = OcamlFunctionResultBoundary.select(data, callableBoundary, representations, binding, anonymousStructures, context);
-		final structuralFields = new OcamlStructuralFieldPlanner(binding, calls, imapInterfaces, anonymousStructures, representations,
-			localIdentities).plan(data.expr);
-		final bytesAccesses = new OcamlBytesAccessPlanner(binding, representations).plan(data.expr);
-		final bytesMutations = new OcamlBytesMutationPlanner(binding, representations).plan(data.expr);
-		final bytesProducers = new OcamlBytesProducerPlanner(binding, representations).plan(data.expr);
-		final bytesReads = new OcamlBytesReadPlanner(binding, representations).plan(data.expr);
+		final structuralFields = has(sm,
+			F_STRUCTURAL_FIELD) ? new OcamlStructuralFieldPlanner(binding, calls, imapInterfaces, anonymousStructures, representations,
+				localIdentities).plan(data.expr) : e.structuralFields;
+		final hasBytes = has(sm, F_BYTES_CLASS);
+		final bytesAccesses = hasBytes ? new OcamlBytesAccessPlanner(binding, representations).plan(data.expr) : e.bytesAccesses;
+		final bytesMutations = hasBytes ? new OcamlBytesMutationPlanner(binding, representations).plan(data.expr) : e.bytesMutations;
+		final bytesProducers = hasBytes ? new OcamlBytesProducerPlanner(binding, representations).plan(data.expr) : e.bytesProducers;
+		final bytesReads = hasBytes ? new OcamlBytesReadPlanner(binding, representations).plan(data.expr) : e.bytesReads;
 		final controls = new OcamlControlPlanner(representations, localRepresentations, binding, localIdentities, arrayLiteralProducers,
 			localStorage).plan(data.expr, functionResultBoundary, OcamlTypedFunctionResultBoundary.fromDeclaration(data, binding),
-				callableBoundary == null ? null : callableBoundary.callbackReturns);
+				callableBoundary == null ? null : callableBoundary.callbackReturns, !has(lm, F_CONTROL));
 		for (control in controls.decisions()) {
 			final payload = control.payload;
 			if (hasCallbackResult && control.kind == Return && (payload == null || payload.conversion != BoxAndRecoverCallableView))
@@ -503,60 +674,66 @@ class OcamlFunctionPlanSealer {
 					// behavior still uses the older path. Seal them independently so a simple
 					// iterator closure cannot inherit its parent's decisions or reach syntax
 					// without an exact HxArray.get owner.
-					final arrayReads = new OcamlArrayReadPlanner(nestedBinding).plan(tfunc.expr);
+					final m = scanBodyFeatures(tfunc.expr).local;
+					final e = registry.emptyPlans;
+					final arrayReads = has(m, F_ARRAY_ACCESS) ? new OcamlArrayReadPlanner(nestedBinding).plan(tfunc.expr) : e.arrayReads;
 					arrayReads.requirePlanBinding(nestedBinding);
 					for (decision in arrayReads.decisions())
 						context.recordArrayReadRuntimeRequirements(decision);
 					for (decision in arrayReads.dynamicDecisions())
 						context.recordDynamicBracketReadRuntimeRequirements(decision);
-					final arrayIterators = new OcamlArrayIteratorPlanner(nestedBinding).plan(tfunc.expr);
+					final arrayIterators = has(m, F_ARRAY_ITERATOR) ? new OcamlArrayIteratorPlanner(nestedBinding).plan(tfunc.expr) : e.arrayIterators;
 					arrayIterators.requirePlanBinding(nestedBinding);
 					for (decision in arrayIterators.decisions())
 						context.recordArrayIteratorRuntimeRequirements(decision);
-					final dynamicEquality = new OcamlDynamicEqualityPlanner(nestedBinding).plan(tfunc.expr);
+					final dynamicEquality = has(m, F_EQ_OP | F_SWITCH) ? new OcamlDynamicEqualityPlanner(nestedBinding).plan(tfunc.expr) : e.dynamicEquality;
 					dynamicEquality.requirePlanBinding(nestedBinding);
 					for (decision in dynamicEquality.decisions())
 						context.recordDynamicEqualityRuntimeRequirement(decision);
-					final dynamicString = new OcamlDynamicStringPlanner(nestedBinding).plan(tfunc.expr);
+					final hasStr = has(m, F_ADD_OP | F_STD_STRING | F_REFLECT_STATIC);
+					final dynamicString = hasStr ? new OcamlDynamicStringPlanner(nestedBinding).plan(tfunc.expr) : e.dynamicString;
 					dynamicString.requirePlanBinding(nestedBinding);
 					for (decision in dynamicString.decisions())
 						context.recordDynamicStringRuntimeRequirement(decision);
-					final staticString = new OcamlStaticStringPlanner(nestedBinding).plan(tfunc.expr);
+					final staticString = hasStr ? new OcamlStaticStringPlanner(nestedBinding).plan(tfunc.expr) : e.staticString;
 					staticString.requirePlanBinding(nestedBinding);
 					for (decision in staticString.decisions())
 						context.recordStaticStringRuntimeRequirement(decision);
-					final reflectRuntimeUses = new OcamlReflectRuntimeUsePlanner(nestedBinding).plan(tfunc.expr);
+					final reflectRuntimeUses = has(m,
+						F_REFLECT_STATIC) ? new OcamlReflectRuntimeUsePlanner(nestedBinding).plan(tfunc.expr) : e.reflectRuntimeUses;
 					reflectRuntimeUses.requirePlanBinding(nestedBinding);
 					for (decision in reflectRuntimeUses.decisions())
 						context.recordReflectRuntimeUseRequirement(decision);
-					final stdIsOfType = new OcamlStdIsOfTypePlanner(nestedBinding).plan(tfunc.expr);
+					final stdIsOfType = has(m, F_STD_IS_OF_TYPE) ? new OcamlStdIsOfTypePlanner(nestedBinding).plan(tfunc.expr) : e.stdIsOfType;
 					stdIsOfType.requirePlanBinding(nestedBinding);
 					for (decision in stdIsOfType.decisions())
 						context.recordStdIsOfTypeRuntimeRequirement(decision);
-					final typeOf = new OcamlTypeOfPlanner(nestedBinding).plan(tfunc.expr);
+					final typeOf = has(m, F_TYPE_OF) ? new OcamlTypeOfPlanner(nestedBinding).plan(tfunc.expr) : e.typeOf;
 					typeOf.requirePlanBinding(nestedBinding);
 					for (decision in typeOf.decisions())
 						context.recordTypeOfRuntimeRequirement(decision);
-					final intUnary = new OcamlIntUnaryPlanner(nestedBinding).plan(tfunc.expr);
+					final intUnary = has(m, F_INT_UNOP) ? new OcamlIntUnaryPlanner(nestedBinding).plan(tfunc.expr) : e.intUnary;
 					intUnary.requirePlanBinding(nestedBinding);
 					for (decision in intUnary.decisions())
 						context.recordIntUnaryRuntimeRequirement(decision);
-					final stringFromCharCode = new OcamlStringFromCharCodePlanner(nestedBinding).plan(tfunc.expr);
+					final stringFromCharCode = has(m,
+						F_STRING_FROM_CHAR_CODE) ? new OcamlStringFromCharCodePlanner(nestedBinding).plan(tfunc.expr) : e.stringFromCharCode;
 					stringFromCharCode.requirePlanBinding(nestedBinding);
 					for (decision in stringFromCharCode.decisions())
 						context.recordStringFromCharCodeRuntimeRequirement(decision);
-					final stringEquality = new OcamlStringEqualityPlanner(nestedBinding).plan(tfunc.expr);
-					final enumIdentity = new OcamlEnumIdentityPlanner(nestedBinding).plan(tfunc.expr);
-					final mapIdentity = new OcamlMapIdentityPlanner(nestedBinding).plan(tfunc.expr);
+					final hasEq = has(m, F_EQ_OP);
+					final stringEquality = hasEq ? new OcamlStringEqualityPlanner(nestedBinding).plan(tfunc.expr) : e.stringEquality;
+					final enumIdentity = has(m, F_EQ_OP | F_ENUM_FIELD) ? new OcamlEnumIdentityPlanner(nestedBinding).plan(tfunc.expr) : e.enumIdentity;
+					final mapIdentity = hasEq ? new OcamlMapIdentityPlanner(nestedBinding).plan(tfunc.expr) : e.mapIdentity;
 					enumIdentity.recordRequirements(context.runtimeRequirements);
 					stringEquality.requirePlanBinding(nestedBinding);
 					for (decision in stringEquality.decisions())
 						context.recordStringEqualityRuntimeRequirement(decision);
-					final stringMethods = new OcamlStringMethodPlanner(nestedBinding).plan(tfunc.expr);
+					final stringMethods = has(m, F_STRING_INSTANCE_METHOD) ? new OcamlStringMethodPlanner(nestedBinding).plan(tfunc.expr) : e.stringMethods;
 					stringMethods.requirePlanBinding(nestedBinding);
 					for (decision in stringMethods.decisions())
 						context.recordStringMethodRuntimeRequirement(decision);
-					final stringFields = new OcamlStringFieldPlanner(nestedBinding).plan(tfunc.expr);
+					final stringFields = has(m, F_STRING_LENGTH_FIELD) ? new OcamlStringFieldPlanner(nestedBinding).plan(tfunc.expr) : e.stringFields;
 					stringFields.requirePlanBinding(nestedBinding);
 					for (decision in stringFields.decisions())
 						context.recordStringFieldRuntimeRequirement(decision);
@@ -576,15 +753,14 @@ class OcamlFunctionPlanSealer {
 					// Loop and exception control does not depend on whether the closure's
 					// result carrier is represented. Only return planning consumes this
 					// literal-producer plan and the optional result boundary.
-					final arrayLiteralProducers = if (functionResultBoundary == null) {
-						new OcamlArrayLiteralProducerPlan([]);
-					} else {
-						new OcamlArrayLiteralProducerPlanner(nestedBinding, representations).plan(tfunc.expr);
-					}
+					final arrayLiteralProducers = functionResultBoundary != null
+						&& has(m,
+							F_ARRAY_DECL) ? new OcamlArrayLiteralProducerPlanner(nestedBinding, representations).plan(tfunc.expr) : e.arrayLiteralProducers;
 					arrayLiteralProducers.requirePlanBinding(nestedBinding);
 					arrayLiteralProducers.requireRepresentations(representations);
 					final controls = new OcamlControlPlanner(representations, localRepresentations, nestedBinding, localIdentities, arrayLiteralProducers,
-						localStorage).plan(tfunc.expr, functionResultBoundary, OcamlTypedFunctionResultBoundary.fromNestedFunction(tfunc, nestedBinding));
+						localStorage).plan(tfunc.expr, functionResultBoundary, OcamlTypedFunctionResultBoundary.fromNestedFunction(tfunc, nestedBinding),
+							null, !has(m, F_CONTROL));
 					requireCompleteCatchCoverage(controls, expression.pos);
 					validateControlRepresentationReferences(controls, lexicalParentBinding.programRevision, expression.pos);
 					recordControlRuntimeRequirements(controls);

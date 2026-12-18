@@ -4,3 +4,7 @@ objectmap.keys=1
 array.count=3
 array.direct=7,8:builds=1
 array.stored=7,8:builds=1
+array.opt.call=3
+array.opt.local=2
+array.opt.assign=4
+array.opt.alias=1

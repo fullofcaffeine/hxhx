@@ -2705,7 +2705,7 @@ class OcamlControlPlanner {
 	}
 
 	public function plan(body:Null<TypedExpr>, boundary:Null<OcamlFunctionResultBoundaryPlan>, ?typedBoundary:OcamlTypedFunctionResultBoundaryPlan,
-			?callbackReturns:Array<OcamlCallableReturnContract.OcamlCallableReturnDecision>):OcamlControlPlan {
+			?callbackReturns:Array<OcamlCallableReturnContract.OcamlCallableReturnDecision>, skipBodyWalk:Bool = false):OcamlControlPlan {
 		if (body == null)
 			return OcamlControlPlan.notAdmitted(binding);
 		if (typedBoundary != null)
@@ -3211,6 +3211,7 @@ class OcamlControlPlanner {
 				case TBlock(expressions):
 					for (index => child in expressions)
 						visit(child, false, path + "/block:" + index);
+				case TConst(_) | TLocal(_) | TTypeExpr(_) | TIdent(_):
 				case _:
 					var childIndex = 0;
 					TypedExprTools.iter(expression, child -> {
@@ -3234,7 +3235,8 @@ class OcamlControlPlanner {
 					visit(expression, true, path);
 			}
 		}
-		visitRoot(body, "root");
+		if (!skipBodyWalk)
+			visitRoot(body, "root");
 
 		if (typedValueFallbackRequired) {
 			if (typedBoundary == null || typedBoundary.resultKind != OcamlCallResultKind.Value)
