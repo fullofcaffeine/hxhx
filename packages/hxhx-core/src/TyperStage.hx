@@ -2538,6 +2538,10 @@ class TyperStage {
 				return -1;
 			if (expectedReturn.isVoid())
 				return score + (actualReturn.isVoid() ? 4 : 1);
+			// A Void callback supplies no value for a Dynamic result. Reject it before
+			// the first applicable signature claims the metadata overload group.
+			if (expectedReturn.isDynamic() && actualReturn.isVoid())
+				return -1;
 			final returnScore = overloadArgScore(expectedReturn, actualReturn, methodTypeParameters, semanticIndex);
 			return returnScore < 0 ? -1 : score + returnScore;
 		}
@@ -6173,7 +6177,8 @@ class TyperStage {
 												.isAnonymous() ? scope.getInference()
 												.assignStructuralLocal(a, b, rhs, scope,
 													ctx.getIndex()) : (rhs.hasUnknownComponent() ? scope.getInference()
-														.linkAssignedTerm(a, b, scope) : scope.getInference().constrain([a], [rhs], scope, ctx.getIndex()));
+														.linkAssignedTerm(a, b, rhs,
+															scope) : scope.getInference().constrain([a], [rhs], scope, ctx.getIndex()));
 										} else {
 											overloadArgScore(inferred, rhs, [], ctx.getIndex()) >= 0;
 										};
@@ -6581,7 +6586,11 @@ class TyperStage {
 			case ECheckType(operand, typeHint):
 				final hinted = typeFromHintInContext(typeHint, ctx, scope, pos);
 				final inner = inferExprType(operand, scope, ctx, pos, hinted);
+				// A type annotation can name Void on a null literal or a call with no
+				// result. Neither expression supplies a value for an assignment.
+				final voidAnnotation = hinted.isVoid() && (inner.isNullLiteral() || inner.isVoid());
 				if (!scope.isUntypedContext()
+					&& !voidAnnotation
 					&& !TyFieldAssignment.explicitlyUntyped(operand)
 					&& !hinted.hasUnknownComponent()
 					&& !inner.hasUnknownComponent()

@@ -1,6 +1,16 @@
 import backend.BackendContext;
 import backend.js.JsBackend;
 
+private typedef SelectionCase = {
+	final name:String;
+	final metadata:String;
+	final parameters:String;
+	final result:String;
+	final ?setup:String;
+	final call:String;
+	final expected:String;
+}
+
 /** Calls selected from metadata must reach the real JavaScript host with unchanged values. */
 class M14OverloadMetadataRuntimeTest {
 	static function run(command:String, arguments:Array<String>):{code:Int, stdout:String, stderr:String} {
@@ -115,7 +125,7 @@ class M14OverloadMetadataRuntimeTest {
 
 	/** Primary and metadata order decide a group even when a later signature is more specific. */
 	static function selectionOrder():Void {
-		for (entry in [
+		final cases:Array<SelectionCase> = [
 			{
 				name: "primary_int",
 				metadata: '@:overload(function(name:String,?options:String):String{})',
@@ -179,22 +189,33 @@ class M14OverloadMetadataRuntimeTest {
 				result: "Bool",
 				call: '7',
 				expected: "String"
+			},
+			{
+				name: "value_callback",
+				metadata: '@:overload(function(cb:Int->Void):String{})',
+				parameters: 'cb:Int->Dynamic',
+				result: "Int",
+				setup: 'final cb = function(x:Int):Int return x;',
+				call: 'cb',
+				expected: "Int"
+			},
+			{
+				name: "void_callback",
+				metadata: '@:overload(function(cb:Int->Void):String{})',
+				parameters: 'cb:Int->Dynamic',
+				result: "Int",
+				setup: 'final cb = function(x:Int):Void { (null : Void); };',
+				call: 'cb',
+				expected: "String"
 			}
-		]) {
+		];
+		for (entry in cases) {
 			final root = ".tmp/metadata_order_" + entry.name;
 			sys.FileSystem.createDirectory(root);
 			final path = root + "/Main.hx";
-			final source = 'extern class Api{'
-				+ entry.metadata
-				+ 'public static function choose('
-				+ entry.parameters
-				+ '):'
-				+ entry.result
-				+ ';}class Main{static function main():Void{var selected=Api.choose('
-				+ entry.call
-				+ ');var expected:'
-				+ entry.expected
-				+ '=selected;}}';
+			final source = 'extern class Api{' + entry.metadata + 'public static function choose(' + entry.parameters + '):' + entry.result
+				+ ';}class Main{static function main():Void{' + (entry.setup ?? "") + 'var selected=Api.choose(' + entry.call + ');var expected:'
+				+ entry.expected + '=selected;}}';
 			sys.io.File.saveContent(path, source);
 			final reference = run("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "-js", root + "/upstream.js"]);
 			check(reference.code == 0, "upstream overload order differs: " + entry.name + reference.stderr);

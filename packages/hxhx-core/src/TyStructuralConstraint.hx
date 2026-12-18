@@ -565,10 +565,12 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 		}
 	// Unifying an open function-return monomorph (or a published `?` return from another method,
 	// such as `()->?`) with a `Dynamic` output succeeds without binding that monomorph to `Dynamic`,
-	// matching Haxe 4.3.7. A concrete output such as `Int` still falls through and binds it.
+	// matching Haxe 4.3.7. A nullable result can also contain an open variable shared
+	// with a captured local. A later concrete use must still be able to bind it.
 	if (expected.isDynamic() && direction == Output && switch solver.follow(actual) {
 			case Variable(identity): identity.kind == OpenFunctionResult;
 			case Known(type): type.isUnknown();
+			case Nullable(_): TyAssignmentCompatibility.classify(expected, preview, Unchecked) == Compatible;
 			case _: false;
 		})
 		return true;
