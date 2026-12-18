@@ -27,7 +27,7 @@ function definition(source:HxExpr, convert:HxExpr->Expr, parseType:String->Null<
 			};
 			haxe.macro.Expr.ExprDef.EWhile(convertedCondition, convertedBody, kind == Normal);
 		case ESourceTry(catches, bodies, _):
-			if (catches.length == 0 || bodies.length != catches.length + 1)
+			if (bodies.length != catches.length + 1)
 				throw "source try syntax requires ordered handler bodies";
 			ETry(convert(bodies[0]), [
 				for (index in 0...catches.length) {

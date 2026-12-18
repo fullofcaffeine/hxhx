@@ -69,7 +69,13 @@ class M14SourceTrySyntaxTest {
 			if (CompilerTypedTreeRevision.expression("quote", changed) == revision)
 				throw "catch name, annotation, or position failed to invalidate typed identity";
 		}
-		for (malformed in ["try 1", "try 1 catch () 2", "try 1 catch (error:) 2", "try 1 catch (error:Int)"]) {
+		final catchless = HxParser.parseCompleteExprText("try 1");
+		switch convert(catchless).expr {
+			case ETry({expr: EConst(CInt("1"))}, []):
+			case _:
+				throw "catchless try failed to preserve empty catch list";
+		}
+		for (malformed in ["try", "try 1 catch () 2", "try 1 catch (error:) 2", "try 1 catch (error:Int)"]) {
 			var rejected = false;
 			try
 				HxParser.parseCompleteExprText(malformed)

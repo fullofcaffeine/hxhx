@@ -5203,7 +5203,7 @@ class TyperStage {
 			case ESourceFunction(facts, body, defaults, sourcePosition):
 				inferSourceFunctionType(expr, facts, body, defaults, scope, ctx, sourcePosition, expectedResult);
 			case ESourceTry(catches, bodies, sourcePosition):
-				if (catches.length == 0 || bodies.length != catches.length + 1)
+				if (bodies.length != catches.length + 1)
 					throw "source try requires one body and ordered handlers";
 				scope.enterLexicalScope();
 				var result = inferExprType(bodies[0], scope, ctx, sourcePosition, expectedResult);
@@ -6011,9 +6011,11 @@ class TyperStage {
 				} else if (viewedUnary != null) {
 					viewedUnary.result;
 				} else {
-					if (_op == LogicalNot)
+					if (_op == LogicalNot) {
+						if (_fixity == Postfix)
+							throw new TyperError(ctx.getFilePath(), pos, "Invalid operator !");
 						TyType.fromHintText("Bool");
-					else if (_op == Negate)
+					} else if (_op == Negate)
 						inner.isNumeric() ? inner : TyType.unknown();
 					else {
 						// Haxe 4.3.7 accepts updates of `Null<Int>` and `Null<Float>` values,

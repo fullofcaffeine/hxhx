@@ -1205,7 +1205,10 @@ class HxParser {
 					}
 				}
 				final qualified = patternName != name;
-				if (HxSwitchPatternName.isConstructor(name, qualified) && cur.kind.match(TLParen)) {
+				// Any identifier/path immediately followed by `(` in a non-extractor switch
+				// pattern is an enum constructor extraction (Haxe allows lowercase enum
+				// constructor names such as `enum DataType<T> { leaf(v:T); node(v:T, cs:Array<DataType<T>>); }`).
+				if (cur.kind.match(TLParen)) {
 					bump();
 					final args = new Array<HxSwitchPattern>();
 					var bareWildcardSuffix = false;
@@ -2049,9 +2052,11 @@ class HxParser {
 					// and its value structurally; the outer call still owns its closing `)`.
 					final startOffset = offsetAt(currentIndex());
 					bump();
-					final value = if (cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TSemicolon) || cur.kind.match(TRBrace)
-						|| cur.kind.match(TEof)) null; else parseExpr(() -> cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TSemicolon)
-						|| cur.kind.match(TRBrace) || cur.kind.match(TEof));
+					final value = if (cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TOther("]".code)) || cur.kind.match(TSemicolon)
+						|| cur.kind.match(TRBrace) || cur.kind.match(TColon) || cur.kind.match(TKeyword(KElse)) || cur.kind.match(TEof)) null; else
+						parseExpr(() -> cur.kind.match(TComma)
+						|| cur.kind.match(TRParen) || cur.kind.match(TOther("]".code)) || cur.kind.match(TSemicolon) || cur.kind.match(TRBrace)
+						|| cur.kind.match(TColon) || cur.kind.match(TKeyword(KElse)) || cur.kind.match(TEof));
 					EReturn(value, makeRange(startOffset, lastTokenEndIndex));
 				} else if (k == KInline) {
 					final start = offsetAt(currentIndex());
@@ -3147,6 +3152,9 @@ class HxParser {
 					bump();
 					bump();
 					e = EUnop(op, HxUnaryFixity.Postfix, e, makeRange(seedStartOffset, lastTokenEndIndex));
+				case TOther(c) if (c == "!".code && !nextIsAdjacentOther("=".code)):
+					bump();
+					e = EUnop(HxUnaryOperator.LogicalNot, HxUnaryFixity.Postfix, e, makeRange(seedStartOffset, lastTokenEndIndex));
 				case _:
 					break;
 			}
@@ -3245,15 +3253,21 @@ class HxParser {
 			case TKeyword(k) if (k == KCast):
 				final seedStart = offsetAt(currentIndex());
 				bump();
-				// `cast expr` or `cast(expr, Type)`
+				// `cast expr`, `cast (expr : Type)`, or `cast(expr, Type)`
 				var castExpr:HxExpr = null;
 				if (cur.kind.match(TLParen)) {
+					final parenStart = offsetAt(currentIndex());
+					final parenPos = cur.getPos();
 					bump();
-					final inner = parseExpr(() -> cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TEof));
+					var inner = parseExpr(() -> cur.kind.match(TComma) || cur.kind.match(TColon) || cur.kind.match(TRParen) || cur.kind.match(TEof));
 					var hint = "";
+					var checkTypeHint:Null<String> = null;
 					if (cur.kind.match(TComma)) {
 						bump();
 						hint = readTypeHintText(() -> cur.kind.match(TRParen) || cur.kind.match(TEof));
+					} else if (cur.kind.match(TColon)) {
+						bump();
+						checkTypeHint = readTypeHintText(() -> cur.kind.match(TRParen) || cur.kind.match(TEof));
 					}
 					// Best-effort: resync to closing `)`.
 					if (!cur.kind.match(TRParen)) {
@@ -3262,6 +3276,10 @@ class HxParser {
 					}
 					if (cur.kind.match(TRParen))
 						bump();
+					if (checkTypeHint != null) {
+						final parenRange = makeRange(parenStart, lastTokenEndIndex);
+						inner = HxExpr.EParenthesized(HxExpr.ECheckType(inner, checkTypeHint, parenRange), exprPos(parenPos));
+					}
 					castExpr = ECast(inner, hint, makeRange(seedStart, lastTokenEndIndex));
 				} else {
 					final inner = parseUnaryExpr(stop);
@@ -4067,8 +4085,6 @@ class HxParser {
 			catches.push(new HxSourceCatch(name, hint, exprPos(catchPosition)));
 			bodies.push(parseAuthoredControl(() -> parseExpr(() -> cur.kind.match(TKeyword(KCatch)) || stop())));
 		}
-		if (catches.length == 0)
-			fail("Expected at least one catch after try");
 		return ESourceTry(catches, bodies, exprPos(position));
 	}
 

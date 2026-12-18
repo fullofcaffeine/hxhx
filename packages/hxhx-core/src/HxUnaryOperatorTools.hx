@@ -26,7 +26,7 @@ class HxUnaryOperatorTools {
 	public static function supportsPostfix(op:HxUnaryOperator):Bool {
 		// Keep this as equality rather than an alternative-pattern switch: the
 		// current Reflaxe bootstrap lowering erases enum alternatives to wildcards.
-		return op == HxUnaryOperator.Increment || op == HxUnaryOperator.Decrement;
+		return op == HxUnaryOperator.Increment || op == HxUnaryOperator.Decrement || op == HxUnaryOperator.LogicalNot;
 	}
 
 	/**
