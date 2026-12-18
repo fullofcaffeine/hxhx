@@ -735,6 +735,17 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 			"\t\tProbeMacro.check(\"captured_result\", read());",
 			"\t\tProbeMacro.check(\"written_type\", text);",
 			"\t\tProbeMacro.check(\"independent\", independent);",
+			"\t\tvar deferred;",
+			"\t\tif (x > 0) deferred = null; else deferred = \"later\";",
+			"\t\tProbeMacro.check(\"deferred_null_then_value\", deferred);",
+			"\t\tvar repeatNull = null;",
+			"\t\trepeatNull = null;",
+			"\t\trepeatNull = 7;",
+			"\t\tProbeMacro.check(\"repeat_null\", repeatNull);",
+			"\t\tvar openArr = [];",
+			"\t\topenArr = null;",
+			"\t\topenArr = [1];",
+			"\t\tProbeMacro.check(\"open_arr_null\", openArr);",
 			"\t\tvar expandedVal = ProbeMacro.makeInt();",
 			"\t\tProbeMacro.check(\"after_macro\", expandedVal);",
 			"\t\tProbeMacro.checkErrorIsolation(\"isolation\", x);",
@@ -843,6 +854,9 @@ class M14ExprMacroBatch2ShapeAndScopeTest {
 		requireEqual(observed.get("captured_result"), "Null<String>", "the closure keeps the captured value's nullable type");
 		requireEqual(observed.get("written_type"), "String", "the destination keeps its written type");
 		requireEqual(observed.get("independent"), "Null<Int>", "two null initializers must have independent types");
+		requireEqual(observed.get("deferred_null_then_value"), "Null<String>", "uninitialized local assigned null then concrete value stays Null<T>");
+		requireEqual(observed.get("repeat_null"), "Null<Int>", "repeated null assignment before concrete value stays Null<T>");
+		requireEqual(observed.get("open_arr_null"), "Array<Int>", "open array assigned null before concrete array stays Array<T>");
 		requireEqual(observed.get("after_macro"), "Int", "preceding macro expansion visible to later macro typeof");
 		requireEqual(observed.get("isolation"), "Int", "failing typeof does not corrupt subsequent typeof");
 

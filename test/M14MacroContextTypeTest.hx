@@ -28,6 +28,7 @@ class M14MacroContextTypeTest {
 		// One services value per macro call: `forCall` starts the call.
 		final services = MacroContextHostServices.forCall(file, null, typer);
 		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
+		checkVoidAnnotations(wire);
 
 		final lines = [
 			"isFloat 1.5 " + isFloat(wire, macro 1.5),
@@ -241,6 +242,27 @@ class M14MacroContextTypeTest {
 		final directives = HxModuleDecl.getDirectives(declaration);
 		final resolvedDirectives = TyperStage.resolveModuleDirectives(directives, "", "Main", index, loader);
 		return {context: new TyperContext(index, file, "Main", "", directives, "Main", loader, resolvedDirectives), loader: loader};
+	}
+
+	/** A macro can compare a no-result call with (null : Void) without treating Void as a value. */
+	static function checkVoidAnnotations(wire:MacroTypeWire):Void {
+		for (expression in [macro(null : Void), macro(Main.main() : Void)])
+			require(wire.toString(wire.typeof(expression)) == "Void", "expected the annotated expression to have type Void");
+		for (example in [
+			{expression: macro(1 : Void), target: "Void"},
+			{expression: macro(Main.main() : Dynamic), target: "Dynamic"}
+		]) {
+			final message = try {
+				wire.typeof(example.expression);
+				null;
+			} catch (error:haxe.macro.Expr.Error) {
+				error.message;
+			}
+			require(message != null && StringTools.endsWith(message, example.target), "expected rejection of annotation to "
+				+ example.target
+				+ ": "
+				+ message);
+		}
 	}
 
 	/** The fixture's `isFloat`: upstream's test builder shape. */

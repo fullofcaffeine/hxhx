@@ -1964,6 +1964,15 @@ class TyFunctionInference {
 					candidate.observeDynamicUse(term, true);
 				continue;
 			}
+			if (expectedType.isNullLiteral()) {
+				// A bare `null` literal supplies nullability without naming an inner type.
+				// Wrap an unbound variable in `Null<fresh>` (preserving its origin), and leave
+				// existing `Nullable(?)` or nullable reference terms open instead of binding
+				// their inner variable to `Null` (`Null<Null>`).
+				if (term != null && candidate.follow(term).match(Variable(_)))
+					candidate.constrain(term, Nullable(candidate.freshWithOrigin(term)));
+				continue;
+			}
 			if (term == null) {
 				final parameter = contextParameter(expression, environment);
 				if (parameter != null) {
