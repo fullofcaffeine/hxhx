@@ -1932,12 +1932,9 @@ class TyFunctionInference {
 			switch candidate.follow(nonNullableReceiver(candidate.follow(term))) {
 				case Nominal(actualIdentity, actualArgs)
 					if (expectedIdentity != null && actualIdentity.equals(expectedIdentity) && actualArgs.length == expectedArgs.length):
-					for (argIndex in 0...actualArgs.length) {
-						if (expectedArgs[argIndex].isUnknown())
-							continue;
-						if (!candidate.constrain(actualArgs[argIndex], fromTypePreservingOpen(candidate, expectedArgs[argIndex])))
+					for (argIndex in 0...actualArgs.length)
+						if (!constrainPartialType(semanticIndex, candidate, actualArgs[argIndex], expectedArgs[argIndex]))
 							return false;
-					}
 				case _:
 			}
 		}
@@ -2071,6 +2068,72 @@ class TyFunctionInference {
 		}
 		solver.commit(candidate);
 		return true;
+	}
+
+	/**
+		Constrain one argument of a partially known nominal expectation (e.g. `Map<Int, Unknown>`
+		or `Array<Null<Unknown>>`) against the corresponding solver term. Open leaves (`Unknown`
+		and `Null<Unknown>`) impose no constraint, `Dynamic` records a deferred fallback, and
+		already-matched containers recurse component-wise instead of forcing exact unification
+		against fresh nullable variables (e.g. `Array<Dynamic>` passed to `Array<Null<Unknown>>`).
+	**/
+	static function constrainPartialType(semanticIndex:TyperIndex, candidate:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType):Bool {
+		if (expected.unwrapNull().isUnknown())
+			return true;
+		if (expected.unwrapNull().isDynamic()) {
+			candidate.observeDynamicUse(actual);
+			return true;
+		}
+		final actualFollowed = candidate.follow(actual);
+		switch actualFollowed {
+			case Variable(_):
+				return candidate.constrain(actualFollowed,
+					expected.hasUnknownComponent() ? fromTypePreservingOpen(candidate, expected) : TyInferenceSolver.fromType(expected));
+			case Nullable(actualInner):
+				return constrainPartialType(semanticIndex, candidate, actualInner, expected.unwrapNull());
+			case Nominal(actualIdentity, actualArgs):
+				final unwrapped = expected.unwrapNull();
+				final expectedIdentity = unwrapped.getNominalIdentity();
+				final expectedArgs = unwrapped.getTypeArguments();
+				if (expectedIdentity != null && actualIdentity.equals(expectedIdentity) && actualArgs.length == expectedArgs.length) {
+					for (argIndex in 0...actualArgs.length)
+						if (!constrainPartialType(semanticIndex, candidate, actualArgs[argIndex], expectedArgs[argIndex]))
+							return false;
+					return true;
+				}
+			case Structure(actualFields, actualSignature):
+				final unwrapped = expected.unwrapNull();
+				if (unwrapped.isAnonymous()) {
+					final actualMeta = actualSignature.getAnonymousFields();
+					final expectedMeta = unwrapped.getAnonymousFields();
+					if (actualMeta.length == expectedMeta.length) {
+						var sameShape = true;
+						for (fieldIndex in 0...actualMeta.length)
+							if (TyAnonymousField.semanticKey(TyAnonymousField.withType(actualMeta[fieldIndex],
+								TyType.unknown())) != TyAnonymousField.semanticKey(TyAnonymousField.withType(expectedMeta[fieldIndex], TyType.unknown()))) {
+								sameShape = false;
+								break;
+							}
+						if (sameShape) {
+							for (fieldIndex in 0...actualFields.length)
+								if (!constrainPartialType(semanticIndex, candidate, actualFields[fieldIndex], expectedMeta[fieldIndex].type))
+									return false;
+							return true;
+						}
+					}
+				}
+			case _:
+		}
+		final target = expected.hasUnknownComponent() ? fromTypePreservingOpen(candidate, expected) : TyInferenceSolver.fromType(expected);
+		if (candidate.constrain(actualFollowed, target))
+			return true;
+		final unwrapped = expected.unwrapNull();
+		if (!expected.hasUnknownComponent() && TyAliasExpansion.reveal(unwrapped).isAnonymous())
+			return TyStructuralConstraint.constrain(semanticIndex, candidate, actualFollowed, unwrapped);
+		final actualPreview = candidate.preview(actualFollowed);
+		return !actualPreview.hasUnknownComponent()
+			&& !expected.hasUnknownComponent()
+			&& TyInferenceSolver.typeEqual(actualPreview, expected);
 	}
 
 	/**
