@@ -53,6 +53,10 @@ function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parame
 			if (view.getSemanticKey() != source.getSemanticKey() && compatibility(index, expected, view, parameters) == Compatible)
 				return Compatible;
 	}
+	// An open anonymous record (e.g. `Map<Int, {pack:Array<String>, params:Array<Unknown>, sub:Null}>`)
+	// satisfies an identical parameter shape reflexively.
+	if (target.isAnonymous() && source.isAnonymous() && target.getSemanticKey() == source.getSemanticKey())
+		return Compatible;
 	if (!target.isAnonymous()
 		|| target.hasUnknownComponent()
 		|| (source.hasUnknownComponent() && !openSource)

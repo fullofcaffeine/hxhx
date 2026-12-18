@@ -1803,9 +1803,14 @@ class TyFunctionInference {
 		final parameters = new StringMap<TyInferenceTerm>();
 		var collections:Null<haxe.ds.IntMap<TyInferenceTerm>> = null;
 		final inputs = new Array<{expression:HxExpr, type:TyType}>();
+		final partialNominals = new Array<{expression:HxExpr, type:TyType}>();
 		function append(expression:HxExpr, type:TyType):Void {
-			if (type.hasUnknownComponent())
+			if (type.hasUnknownComponent()) {
+				final unwrapped = type.unwrapNull();
+				if (!type.isUnknown() && unwrapped.getNominalIdentity() != null && unwrapped.getTypeArguments().length > 0)
+					partialNominals.push({expression: expression, type: unwrapped});
 				return;
+			}
 			inputs.push({expression: expression, type: type});
 			switch expression {
 				case EParenthesized(inner, _) | EPrivateAccess(inner, _):
@@ -1918,6 +1923,24 @@ class TyFunctionInference {
 					return false;
 			}
 		}
+		for (partial in partialNominals) {
+			final term = sourceTerm(partial.expression, environment);
+			if (term == null)
+				continue;
+			final expectedIdentity = partial.type.getNominalIdentity();
+			final expectedArgs = partial.type.getTypeArguments();
+			switch candidate.follow(nonNullableReceiver(candidate.follow(term))) {
+				case Nominal(actualIdentity, actualArgs)
+					if (expectedIdentity != null && actualIdentity.equals(expectedIdentity) && actualArgs.length == expectedArgs.length):
+					for (argIndex in 0...actualArgs.length) {
+						if (expectedArgs[argIndex].isUnknown())
+							continue;
+						if (!candidate.constrain(actualArgs[argIndex], fromTypePreservingOpen(candidate, expectedArgs[argIndex])))
+							return false;
+					}
+				case _:
+			}
+		}
 		solver.commit(candidate);
 		if (collections != null) {
 			for (index => term in collections)
@@ -2017,6 +2040,8 @@ class TyFunctionInference {
 							case _:
 						}
 				}
+				if (original == null && !actual[argumentIndex].isUnknown())
+					original = fromTypePreservingOpen(candidate, actual[argumentIndex]);
 				if (original == null)
 					continue;
 				final projected = TyInferenceNominalContext.view(index, original, candidate.preview(expectedTerm));
@@ -2046,6 +2071,25 @@ class TyFunctionInference {
 		}
 		solver.commit(candidate);
 		return true;
+	}
+
+	/**
+		Convert a `TyType` that may contain open `Unknown` parts (such as an unannotated helper's
+		return type `{name:String, params:Array<Unknown>}`) into a solver term where every
+		`Unknown` leaf becomes a fresh solver variable instead of `Known(Unknown)`.
+	**/
+	static function fromTypePreservingOpen(targetSolver:TyInferenceSolver, type:TyType):TyInferenceTerm {
+		if (type.isUnknown())
+			return targetSolver.fresh();
+		if (type.isNullable())
+			return Nullable(fromTypePreservingOpen(targetSolver, type.unwrapNull()));
+		if (type.isFunction())
+			return Function(type.getFunctionArguments().map(arg -> fromTypePreservingOpen(targetSolver, arg)),
+				fromTypePreservingOpen(targetSolver, type.getFunctionReturn()), type);
+		if (type.isAnonymous())
+			return Structure(type.getAnonymousFieldTypes().map(field -> fromTypePreservingOpen(targetSolver, field)), type);
+		final identity = type.getNominalIdentity();
+		return identity == null ? Known(type) : Nominal(identity, type.getTypeArguments().map(arg -> fromTypePreservingOpen(targetSolver, arg)));
 	}
 
 	/**
