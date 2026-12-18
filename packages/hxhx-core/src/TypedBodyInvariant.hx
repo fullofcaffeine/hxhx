@@ -238,7 +238,7 @@ class TypedBodyInvariant {
 		final localBindings = expression.getLocalBindings();
 		final sourceCatches = expression.getSourceCatches();
 		if (tag == SourceTry || tag == ControlTry) {
-			if (sourceCatches.length == 0
+			if ((tag == ControlTry && sourceCatches.length == 0)
 				|| expression.getExpressions().length != sourceCatches.length + 1
 				|| expression.getControlTarget() != null)
 				throw "typed source try must retain ordered lexical handlers in " + owner;

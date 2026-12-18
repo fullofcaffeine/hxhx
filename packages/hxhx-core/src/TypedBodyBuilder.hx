@@ -193,7 +193,7 @@ class TypedBodyBuilder {
 			case EFloat(_): TyType.fromHintText("Float");
 			case EEnumValue(_): TyType.fromHintText("String");
 			case EIdent(name): environment == null ? TyType.unknown() : environment.resolveLocal(name);
-			case EUnop(LogicalNot, _, _): TyType.fromHintText("Bool");
+			case EUnop(LogicalNot, Prefix, _): TyType.fromHintText("Bool");
 			case EBinop("==" | "!=" | "<" | "<=" | ">" | ">=" | "&&" | "||", _, _): TyType.fromHintText("Bool");
 			case EArrayDecl(_): TyType.fromHintText("Array<Dynamic>");
 			case EMacroExpr(_, wrappers): wrappers != null && wrappers.indexOf("class") >= 0 ? TyType.fromHintText("haxe.macro.Expr.TypeDefinition") : TyType.fromHintText("haxe.macro.Expr");
@@ -948,7 +948,7 @@ class TypedBodyBuilder {
 			case ELoweredControl(_, _, _, _):
 				throw "executable control cannot re-enter typed source construction";
 			case ESourceTry(catches, bodies, sourcePosition):
-				if (catches.length == 0 || bodies.length != catches.length + 1)
+				if (bodies.length != catches.length + 1)
 					throw "source try replay requires its ordered handler bodies";
 				if (environment != null)
 					environment.enterLexicalScope();

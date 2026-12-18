@@ -575,6 +575,8 @@ class TypedControlLowering {
 	function tryValue(expression:TypedExpr, target:Null<TyControlTarget>, needsValue:Bool):ControlValue {
 		didLower = true;
 		final children = expression.getExpressions();
+		if (expression.getSourceCatches().length == 0)
+			return needsValue ? value(children[0], target) : discard(children[0], target);
 		final branches = [
 			for (child in children)
 				needsValue ? value(child, target) : discard(child, target)

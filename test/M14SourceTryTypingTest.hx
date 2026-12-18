@@ -25,6 +25,7 @@ class M14SourceTryTypingTest {
 
 	public static function run():Void {
 		resultConversions();
+		catchlessTryAndPostfixBang();
 		for (target in ["neko", "cpp"])
 			resolvedCatchUses(target);
 		capturedCatch();
@@ -211,6 +212,48 @@ class M14SourceTryTypingTest {
 		final allocations = catalog.getPlan().getBindings().filter(entry -> entry.binding.getCanonicalIdentity() == captures[0].getCanonicalIdentity());
 		if (allocations.length != 1 || allocations[0].creation != CatchEntry)
 			throw "captured handler value lost its catch-entry allocation event";
+	}
+
+	/** Catchless `try { ... }`, `return` terminators, postfix `!`, `cast (e:T)`, and lowercase enum patterns. */
+	static function catchlessTryAndPostfixBang():Void {
+		final source = [
+			"abstract Bang(Int) from Int {",
+			"	@:op(A!) public function bang():Int return this + 1;",
+			"}",
+			"enum Tree {",
+			"	leaf(v:Int);",
+			"}",
+			"class Main {",
+			"	static function read(b:Bang, arr:Array<Int>, t:Tree):Int {",
+			"		final x:Int = try { b!; };",
+			"		final y:Int = cast (x : Int);",
+			"		final z:Int = switch (t) { case leaf(v): v; };",
+			"		if (x < 0) arr[return 0];",
+			"		return y + z;",
+			"	}",
+			"}"
+		].join("\n");
+		final resolved = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final typed = TyperStage.typeResolvedModule(resolved, TyperIndex.build([resolved]));
+		final fn = typed.getTypedClasses()[1].getFunctions()[0];
+		final lowered = TypedControlLowering.functionBody(fn);
+		TypedBodyInvariant.assertFunction(lowered);
+		final after = expressions(lowered);
+		if (tagged(after, ControlTry).length != 0 || tagged(after, SourceTry).length != 0)
+			throw "catchless try must lower directly to its body without emitting a 0-catch ControlTry";
+
+		// Unbound postfix `!` on `Bool` must fail with `Invalid operator !` (matching Haxe 4.3.7).
+		final invalid = "class Bad { static function f(b:Bool):Bool return b!; }";
+		final badMod = new ResolvedModule("Bad", "Bad.hx", ParserStage.parse(invalid, "Bad.hx"));
+		var rejected = false;
+		try {
+			TyperStage.typeResolvedModule(badMod, TyperIndex.build([badMod]));
+		} catch (error:TyperError) {
+			if (error.message.indexOf("Invalid operator !") >= 0)
+				rejected = true;
+		}
+		if (!rejected)
+			throw "postfix `!` on Bool must fail with Invalid operator !";
 	}
 
 	static function main():Void
