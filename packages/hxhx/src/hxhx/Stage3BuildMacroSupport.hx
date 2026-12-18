@@ -141,7 +141,11 @@ class Stage3BuildMacroSupport {
 		var generatedCount = 0;
 
 		function rebuild(cls:HxClassDecl, replacement:BuiltClassReplacement):HxClassDecl {
-			final nextFunctions = replacement.functions != null ? replacement.functions : HxClassDecl.getFunctions(cls);
+			final preservedModuleFunctions = [
+				for (fn in HxClassDecl.getFunctions(cls))
+					if (HxFunctionDecl.getIsModuleLevel(fn)) fn
+			];
+			final nextFunctions = replacement.functions != null ? preservedModuleFunctions.concat(replacement.functions) : HxClassDecl.getFunctions(cls);
 			final nextFields = replacement.fields != null ? replacement.fields : HxClassDecl.getFields(cls);
 			final nextMetadata = replacement.metadata != null ? replacement.metadata : HxClassDecl.getMetadata(cls);
 			final nextHasStaticMain = replacement.functions != null ? hasStaticMainMethod(nextFunctions) : HxClassDecl.getHasStaticMain(cls);

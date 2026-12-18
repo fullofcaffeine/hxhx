@@ -77,6 +77,8 @@ class M14MacroBuildSyntaxRoundTripTest {
 		for (existing in HxModuleDecl.getClasses(decl)) {
 			if (HxClassDecl.getName(existing) == HxClassDecl.getName(cls)) {
 				rebuiltClasses.push(rebuiltClass);
+			} else if (HxClassDecl.getEnumDeclaration(existing) != null) {
+				rebuiltClasses.push(existing);
 			} else {
 				final otherExported = MacroBuildFieldsExport.exportClass(existing, file);
 				final otherWired = MacroSyntaxWire.decodeBuildResult(MacroSyntaxWire.encodeBuildResult(otherExported));
@@ -902,6 +904,116 @@ class M14MacroBuildSyntaxRoundTripTest {
 		}
 	}
 
+	/**
+		Regression coverage for Gate 1 Lite build-fields tail seams:
+		- optional arrow parameter types (`?Int->Null<Int>`, `String->?String->String`, `((?a:Int))->String`),
+		- `cast (() -> 1 : () -> Int)` parenthesized check-type inside `cast`,
+		- lowercase enum constructor call patterns (`case node(v, cs):`),
+		- `@:overload` with generic params & multi-param generic return types (`Map<A, B>`), plus
+		  ordinary `<` / `>` metadata comparison args (`@:meta(a < b, c > d)`),
+		- `ConstExprType` regex (`~/foo/i`, `~//`) and constant array (`["test", 1]`) type arguments,
+		- `$ct` complex-type splices inside `macro (null : $ct)`,
+		- module-level functions excluded from `Context.getBuildFields()` and preserved by `applyBuiltClasses`.
+	**/
+	static function testGate1LiteBuildTailSeams():Void {
+		final file = "Gate1TailRoundTrip.hx";
+		final source = [
+			"private enum Tree<T> {",
+			"	leaf(v:T);",
+			"	node(v:T, cs:Array<Tree<T>>);",
+			"}",
+			"private typedef ConstBox<@:const T> = String;",
+			"private abstract RegexBox<T, @:const R>(T) {",
+			"	@:from private static function fromVal<T>(v:T):RegexBox<T, ~//> return cast v;",
+			"}",
+			"class Gate1TailRoundTrip {",
+			"	var optArrow:?Int->Null<Int>;",
+			"	var midOptArrow:String->?String->String;",
+			"	public function new() {}",
+			"	@:overload(function(cb:String->Void):Void {})",
+			"	@:overload(function<A, B:Array<A>>(a:A, b:B):Map<A, B> {})",
+			"	public static function load(cb:Int->Void):Void {",
+			"		cb(1);",
+			"	}",
+			"	public function exercise(t:Tree<Int>):Int {",
+			"		final f:() -> Int = cast (() -> 1 : () -> Int);",
+			"		final box:ConstBox<[\"test\", 1]> = \"ok\";",
+			"		final re:RegexBox<Int->Int, ~/foo/i> = a -> a + 1;",
+			"		final quoted:haxe.macro.Expr.ComplexType = macro :((?a:Int)) -> String;",
+			"		return switch t {",
+			"			case leaf(v): v + f() + box.length;",
+			"			case node(v, cs): v + cs.length;",
+			"		};",
+			"	}",
+			"	public function test():Int return 1;",
+			"}",
+			"function test():Int return 2;"
+		].join("\n");
+		final result = roundTripClass(source, file);
+		var testFieldCount = 0;
+		for (field in result.exported) {
+			if (field.name == "test")
+				testFieldCount++;
+			if (field.name == "load") {
+				var overloadCount = 0;
+				for (entry in field.meta) {
+					if (entry.name == ":overload") {
+						overloadCount++;
+						require(entry.params.length == 1, "@:overload generic return type must stay a single metadata param");
+					}
+				}
+				require(overloadCount == 2, "expected 2 @:overload entries on load");
+			}
+		}
+		require(testFieldCount == 1, "exportClass must exclude module-level functions from class build fields");
+		// Ordinary `<` / `>` comparisons in metadata still split cleanly on top-level commas.
+		final cmpDecl = ParserStage.parse("class CmpMeta { @:meta(a < b, c > d) static function f():Void {} }", "CmpMeta.hx").getDecl();
+		final cmpExported = MacroBuildFieldsExport.exportClass(HxModuleDecl.getMainClass(cmpDecl), "CmpMeta.hx");
+		require(cmpExported.length == 1 && cmpExported[0].meta.length == 1 && cmpExported[0].meta[0].params.length == 2,
+			"@:meta(a < b, c > d) must split into two comparison params");
+
+		// Verify `Stage3BuildMacroSupport.applyBuiltClasses` preserves module-level `function test()`.
+		final parsedMod = ParserStage.parse(source, file);
+		final origModule = new ResolvedModule("Gate1TailRoundTrip", file, parsedMod);
+		final origCls = HxModuleDecl.getMainClass(parsedMod.getDecl());
+		final importedFields = MacroDefinitionImport.importBuildFields(result.exported, "Gate1TailRoundTrip", file);
+		final replacements = new haxe.ds.ObjectMap<HxClassDecl, hxhx.Stage3BuildMacroSupport.BuiltClassReplacement>();
+		replacements.set(origCls, {functions: importedFields.functions, fields: importedFields.fields, metadata: null});
+		final applied = hxhx.Stage3BuildMacroSupport.applyBuiltClasses(origModule, replacements, "tail-preserve");
+		final appliedMain = HxModuleDecl.getMainClass(ResolvedModule.getParsed(applied).getDecl());
+		var moduleLevelTestCount = 0;
+		for (fn in HxClassDecl.getFunctions(appliedMain))
+			if (HxFunctionDecl.getName(fn) == "test" && HxFunctionDecl.getIsModuleLevel(fn))
+				moduleLevelTestCount++;
+		require(moduleLevelTestCount == 1, "applyBuiltClasses must preserve module-level functions");
+
+		// Verify `$ct` inside `macro (null : $ct)` exports and lowers cleanly.
+		final macroSpliceSource = [
+			"import haxe.macro.Expr;",
+			"class MacroTypeSpliceHost {",
+			"	static function wrap(ct:ComplexType):Expr {",
+			"		return macro (null : $ct);",
+			"	}",
+			"}"
+		].join("\n");
+		final spliceResult = roundTripClass(macroSpliceSource, "MacroTypeSpliceHost.hx");
+		require(spliceResult.exported.length == 1, "MacroTypeSpliceHost should export wrap");
+
+		// Verify `MacroSyntaxImport.position` accepts macro-defined expressions with no recorded parser anchor.
+		final definedImporter = new MacroSyntaxImport(new MacroSyntaxPositions("<defined>/Generated.hx"));
+		final definedPos:Position = {file: "<defined>/Generated.hx", min: 42, max: 42};
+		final importedDefined = definedImporter.result({
+			expr: EBlock([{expr: EConst(CInt("7", null)), pos: definedPos}]),
+			pos: definedPos
+		});
+		switch importedDefined {
+			case ESourceGroup(_, pos):
+				require(pos != null && pos.getIndex() == 42, "macro-defined expression position must preserve offset 42");
+			case other:
+				throw "expected ESourceGroup from macro-defined block, got " + Std.string(other);
+		}
+	}
+
 	static function main():Void {
 		testBlocker1NumericSuffixes();
 		testBlocker2RestAndSpread();
@@ -910,6 +1022,7 @@ class M14MacroBuildSyntaxRoundTripTest {
 		testBlocker5ArrowTraceMarker();
 		testBlocker6StructureTypeQuotations();
 		testInterpolatedStringBuildRoundTrip();
+		testGate1LiteBuildTailSeams();
 		Sys.println("M14_MACRO_BUILD_SYNTAX_ROUND_TRIP:PASS");
 	}
 }
