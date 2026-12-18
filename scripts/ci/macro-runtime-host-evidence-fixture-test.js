@@ -14,6 +14,7 @@ const root = path.resolve(__dirname, '..', '..')
 const workflow = path.join(root, '.github', 'workflows', 'macro-runtime-parity-weekly.yml')
 const buildScript = path.join(root, 'scripts', 'hxhx', 'build-hxhx-macro-host.sh')
 const unitRunner = path.join(root, 'scripts', 'hxhx', 'run-upstream-unit-macro-stage3-no-emit.sh')
+const probeRunner = path.join(root, 'scripts', 'hxhx', 'probe-gate1-lite-target.sh')
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'hxhx-macro-runtime-host-evidence-'))
 
 function run(command, args, options = {}) {
@@ -129,6 +130,35 @@ try {
   const unitSource = fs.readFileSync(unitRunner, 'utf8')
   if (!unitSource.includes('HXHX_MACRO_HOST_AUTO_BUILD="$MACRO_HOST_AUTO_BUILD"')) {
     throw new Error('unit macro runner must respect the caller-selected auto-build policy')
+  }
+  if (!unitSource.includes(': "${HXHX_BOOTSTRAP_PREFER_NATIVE:=1}"')) {
+    throw new Error('unit macro runner must default HXHX_BOOTSTRAP_PREFER_NATIVE to 1 while allowing explicit override')
+  }
+
+  const probeHelp = run('bash', [probeRunner, '--help'], { cwd: root })
+  if (!probeHelp.includes('probe-gate1-lite-target.sh') || !probeHelp.includes('--interp')) {
+    throw new Error('probe-gate1-lite-target.sh --help missing expected usage')
+  }
+  const probeNoArgs = spawnSync('bash', [probeRunner], { cwd: root, encoding: 'utf8' })
+  if (probeNoArgs.status !== 2) throw new Error(`probe-gate1-lite-target.sh without args exited ${probeNoArgs.status}, expected 2`)
+
+  const probeUpstream = path.join(fixture, 'upstream')
+  const probeCache = path.join(fixture, 'probe-cache')
+  const probeDryInterp = run('bash', [probeRunner, '--interp', '--dry-run', '--upstream-dir', probeUpstream, '--cache-dir', probeCache, '--macro', 'Probe.init()', 'unit.SampleProbe'], { cwd: root })
+  for (const snippet of ['probe_mode=interp', `probe_cache_dir=${probeCache}`, '-D hxhx_stage0_ocaml_only', '--run hxhx.Main', '--hxhx-stage3 --hxhx-no-emit', '--macro Probe.init\\(\\)', 'unit.SampleProbe']) {
+    if (!probeDryInterp.includes(snippet)) throw new Error(`probe --interp --dry-run missing: ${snippet}\n${probeDryInterp}`)
+  }
+
+  const fakeUpstreamStd = path.join(probeUpstream, 'std')
+  const fakeProbeHxhx = path.join(fixture, 'fake-hxhx.sh')
+  const probeTrace = path.join(fixture, 'probe-run.trace')
+  write(path.join(probeUpstream, 'tests', 'unit', 'haxe_libraries', 'utest.hxml'), '-cp fake_utest\n')
+  write(path.join(fakeUpstreamStd, 'Std.hx'), 'class Std {}\n')
+  write(fakeProbeHxhx, `#!/usr/bin/env bash\nset -eu\nprintf 'cache=%s\\nstd=%s\\nimplicit=%s\\nargs=%s\\n' "$XDG_CACHE_HOME" "$HAXE_STD_PATH" "$HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES" "$*" > "${probeTrace}"\n`, 0o755)
+  run('bash', [probeRunner, '--hxhx-bin', fakeProbeHxhx, '--upstream-dir', probeUpstream, '--cache-dir', probeCache, 'unit.SampleProbe'], { cwd: root, env: { ...process.env, HAXE_STD_PATH: '' } })
+  const traceText = fs.readFileSync(probeTrace, 'utf8')
+  for (const snippet of [`cache=${probeCache}`, `std=${fakeUpstreamStd}`, 'implicit=1', '--hxhx-stage3 --hxhx-no-emit -cp src -lib utest --debug unit.SampleProbe --hxhx-out ']) {
+    if (!traceText.includes(snippet)) throw new Error(`probe fake-bin trace missing: ${snippet}\n${traceText}`)
   }
 
   console.log('MACRO_RUNTIME_HOST_EVIDENCE_FIXTURES:PASS')

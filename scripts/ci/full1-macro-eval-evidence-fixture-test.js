@@ -129,6 +129,18 @@ assert.deepStrictEqual(valid.errors, [])
 assert.deepStrictEqual(valid.emitted_markers, [AGGREGATE_MARKER])
 validateCombinedSummary(valid, context)
 
+const nativeOnlyValid = run(fixture => {
+  fixture.macro.proofs.find(proof => proof.id === 'project-macro-module').bytecode_artifact_sha256 = null
+})
+assert.deepStrictEqual(nativeOnlyValid.errors, [])
+assertRejected(run(fixture => {
+  const p = fixture.macro.proofs.find(proof => proof.id === 'project-macro-module')
+  p.native_artifact_sha256 = null; p.bytecode_artifact_sha256 = null
+}), 'invalid digest')
+assertRejected(run(fixture => {
+  fixture.macro.proofs.find(proof => proof.id === 'project-macro-module').bytecode_artifact_sha256 = ''
+}), 'invalid digest')
+
 assertRejected(run(null, { removeMacro: true }), 'macro summary')
 assertRejected(run(null, { removeEval: true }), 'eval summary')
 assertRejected(run(null, { malformedMacro: true }), 'JSON')

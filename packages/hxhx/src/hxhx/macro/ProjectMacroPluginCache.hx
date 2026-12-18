@@ -137,7 +137,7 @@ typedef ProjectMacroPluginResult = {
 	3. Run hxhx as a child process with `--hxhx-macro-classpath` for each project classpath,
 	   `-main hxhxmacrohost.MacroDeclarationPlugin`, and the plugin defines. The child prints the
 	   library it generated and the source files it read (`macro_context_source[i]=`).
-	4. Run `dune build` for the library's `.cma` and `.cmxs`.
+	4. Run `dune build` for only the requested library artifact (`.cmxs` for `native`, `.cma` for `bytecode`).
 	5. Write the receipt atomically (temporary file, then rename), delete older builds of the
 	   same key, release the lock, and validate the receipt like any cached one.
 
@@ -316,8 +316,21 @@ class ProjectMacroPluginCache {
 		return Sha256.encode(CompilerCacheIdentity.encode(parts));
 	}
 
+	static function artifactExtension(artifactKind:String):String {
+		final kind = StringTools.trim(artifactKind == null ? "" : artifactKind);
+		return switch (kind) {
+			case NativeMacroModuleReceipt.NATIVE_ARTIFACT:
+				".cmxs";
+			case NativeMacroModuleReceipt.BYTECODE_ARTIFACT:
+				".cma";
+			case _:
+				throw "project macro plugin: unsupported artifactKind `" + kind + "` (expected `native` or `bytecode`)";
+		};
+	}
+
 	/** Reuse or build the request's plugin; throws a user-facing String when no plugin can be provided. */
 	public static function ensure(request:ProjectMacroPluginRequest):ProjectMacroPluginResult {
+		artifactExtension(request.artifactKind);
 		final registered = registeredDeclarations(request);
 		if (registered.length == 0)
 			throw "project macro plugin: no declarations to build";
@@ -472,14 +485,15 @@ class ProjectMacroPluginCache {
 		if (sources.length == 0)
 			throw "the project macro plugin compile did not report its macro sources:\n" + ProjectMacroPluginProcess.tail(compile.output, 40);
 
+		final requestedKind = StringTools.trim(request.artifactKind == null ? "" : request.artifactKind);
+		final extension = artifactExtension(requestedKind);
 		final dune = ProjectMacroPluginProcess.run(request.dune, [
 			"build",
 			"--root",
 			outDirectory,
 			"--display",
 			"quiet",
-			"./" + library + ".cma",
-			"./" + library + ".cmxs"
+			"./" + library + extension
 		], request.buildTimeoutSeconds);
 		if (dune.timedOut)
 			throw "dune did not finish building the project macro plugin within "
@@ -491,9 +505,10 @@ class ProjectMacroPluginCache {
 				+ "):\n"
 				+ ProjectMacroPluginProcess.tail(dune.output, 40);
 		final builtRelative = buildName + "/plugin/_build/default/" + library;
-		for (extension in [".cma", ".cmxs"])
-			if (!FileSystem.exists(Path.join([keyDirectory, builtRelative + extension])))
-				throw "dune finished without building " + builtRelative + extension;
+		final builtArtifactRelative = builtRelative + extension;
+		final builtArtifactPath = Path.join([keyDirectory, builtArtifactRelative]);
+		if (!FileSystem.exists(builtArtifactPath))
+			throw "dune finished without building " + builtArtifactRelative;
 
 		final recordedSources = new Array<NativeMacroModuleFile>();
 		for (source in sources) {
@@ -503,6 +518,10 @@ class ProjectMacroPluginCache {
 				throw "macro source " + source + " changed while its plugin was being built; compile again";
 			recordedSources.push({path: source, sha256: NativeMacroModuleReceipt.fileSha256(source)});
 		}
+		final builtArtifact:NativeMacroModuleFile = {
+			path: builtArtifactRelative,
+			sha256: NativeMacroModuleReceipt.fileSha256(builtArtifactPath)
+		};
 		final receipt = NativeMacroModuleReceipt.encode({
 			cacheKey: key,
 			compilerIdentity: request.compilerIdentity,
@@ -511,11 +530,8 @@ class ProjectMacroPluginCache {
 			toolchain: toolchain,
 			runtimeDigest: runtimeSourceDigest,
 			sources: recordedSources,
-			native: {
-				path: builtRelative + ".cmxs",
-				sha256: NativeMacroModuleReceipt.fileSha256(Path.join([keyDirectory, builtRelative + ".cmxs"]))
-			},
-			bytecode: {path: builtRelative + ".cma", sha256: NativeMacroModuleReceipt.fileSha256(Path.join([keyDirectory, builtRelative + ".cma"]))}
+			native: requestedKind == NativeMacroModuleReceipt.NATIVE_ARTIFACT ? builtArtifact : null,
+			bytecode: requestedKind == NativeMacroModuleReceipt.BYTECODE_ARTIFACT ? builtArtifact : null
 		});
 		// A concurrent compile may have validated the previous receipt and be about to load its
 		// plugin, so the build that receipt names stays; every other build (older generations and
@@ -659,9 +675,10 @@ class ProjectMacroPluginCache {
 				case JsonObject(fields):
 					switch (fields.get("artifacts")) {
 						case JsonObject(artifacts):
-							switch (artifacts.get("native")) {
-								case JsonObject(native):
-									switch (native.get("path")) {
+							final artifact = artifacts.exists("native") ? artifacts.get("native") : artifacts.get("bytecode");
+							switch (artifact) {
+								case JsonObject(entry):
+									switch (entry.get("path")) {
 										case JsonString(path):
 											final slash = path.indexOf("/");
 											return slash > 0 ? path.substr(0, slash) : null;

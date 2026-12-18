@@ -192,10 +192,16 @@ echo "PROJECT_MACRO_MODULE_CACHE_HIT:PASS" | tee -a "$ARTIFACT_DIR/markers.txt"
 MODULE_ARTIFACT_DIR="$ARTIFACT_DIR/module"
 mkdir -p "$MODULE_ARTIFACT_DIR"
 cp "$RECEIPT" "$MODULE_ARTIFACT_DIR/project-macro-receipt.json"
-for artifact_path in $(node -e 'const r = require(process.argv[1]); console.log(r.artifacts.native.path, r.artifacts.bytecode.path)' "$RECEIPT"); do
+artifact_paths="$(node -e 'const r = require(process.argv[1]); const paths = [r.artifacts?.native?.path, r.artifacts?.bytecode?.path].filter(Boolean); if (paths.length === 0) process.exit(1); console.log(paths.join("\n"))' "$RECEIPT")"
+[ -n "$artifact_paths" ] || {
+  echo "The cold compile receipt did not list any plugin artifact paths: $RECEIPT" >&2
+  exit 1
+}
+while IFS= read -r artifact_path; do
+  [ -n "$artifact_path" ] || continue
   mkdir -p "$MODULE_ARTIFACT_DIR/$(dirname "$artifact_path")"
   cp "$(dirname "$RECEIPT")/$artifact_path" "$MODULE_ARTIFACT_DIR/$artifact_path"
-done
+done <<<"$artifact_paths"
 
 # Without any -cp, the macro class beside Main.hx is found on the implicit working-directory
 # classpath and still runs.

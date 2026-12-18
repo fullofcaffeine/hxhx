@@ -36,8 +36,8 @@ typedef NativeMacroModuleReceiptData = {
 	/** Every source file the plugin compilation read, with its content digest. */
 	final sources:Array<NativeMacroModuleFile>;
 
-	final native:NativeMacroModuleFile;
-	final bytecode:NativeMacroModuleFile;
+	final ?native:Null<NativeMacroModuleFile>;
+	final ?bytecode:Null<NativeMacroModuleFile>;
 }
 
 /** What the loading compiler requires of a receipt before it trusts the plugin it names. */
@@ -70,8 +70,9 @@ typedef NativeMacroModuleExpectation = {
 	- `runtimeDigest`: the digest of the OCaml runtime and shim sources the plugin was built with.
 	- `sources`: every Haxe source file the plugin compilation read (absolute path and SHA-256).
 	  Editing any of them invalidates the plugin.
-	- `artifacts.native` and `artifacts.bytecode`: the `.cmxs` and `.cma` files, as paths inside
-	  the receipt directory, with SHA-256 digests.
+	- `artifacts.native` and/or `artifacts.bytecode`: the built `.cmxs` and/or `.cma` files, as
+	  paths inside the receipt directory, with SHA-256 digests. At least one artifact is recorded;
+	  single-artifact builds record only the requested kind.
 
 	How
 	- `encode` writes JSON text without reflection. `validate` reads the receipt through
@@ -108,7 +109,14 @@ class NativeMacroModuleReceipt {
 		out.add('  "sources": [\n');
 		out.add([for (source in data.sources) "    " + file(source)].join(",\n"));
 		out.add("\n  ],\n");
-		out.add('  "artifacts": {\n    "native": ' + file(data.native) + ',\n    "bytecode": ' + file(data.bytecode) + "\n  }\n");
+		final artifactEntries = new Array<String>();
+		if (data.native != null)
+			artifactEntries.push('    "native": ' + file(data.native));
+		if (data.bytecode != null)
+			artifactEntries.push('    "bytecode": ' + file(data.bytecode));
+		if (artifactEntries.length == 0)
+			throw failureMessage("at least one artifact (`native` or `bytecode`) is required");
+		out.add('  "artifacts": {\n' + artifactEntries.join(",\n") + "\n  }\n");
 		out.add("}\n");
 		return out.toString();
 	}

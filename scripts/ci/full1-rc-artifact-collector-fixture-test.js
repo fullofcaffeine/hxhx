@@ -306,6 +306,16 @@ function testSummaryValidation() {
     () => validateSummary(specById('performance'), failedPerformance, context),
     /did not pass/
   )
+
+  const singleArtifactMacro = clone(fixtures.macro)
+  singleArtifactMacro.proofs[2].bytecode_artifact_sha256 = null
+  assert.strictEqual(validateSummary(specById('macro'), singleArtifactMacro, context).schema, 'macro-runtime-parity-summary.v4')
+  const emptyArtifactMacro = clone(singleArtifactMacro)
+  emptyArtifactMacro.proofs[2].native_artifact_sha256 = null
+  assert.throws(() => validateSummary(specById('macro'), emptyArtifactMacro, context), /invalid provenance/)
+  const malformedArtifactMacro = clone(singleArtifactMacro)
+  malformedArtifactMacro.proofs[2].bytecode_artifact_sha256 = ''
+  assert.throws(() => validateSummary(specById('macro'), malformedArtifactMacro, context), /invalid provenance/)
 }
 
 function testZipExtraction() {

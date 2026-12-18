@@ -74,14 +74,17 @@ function validateMacroSummary(summary, context) {
       'summary_sha256',
       'receipt_sha256',
       'markers_sha256',
-      'native_artifact_sha256',
-      'bytecode_artifact_sha256',
     ]],
   ]) {
     const proof = summary.proofs.find(item => item.id === id)
     requireValue(proof, `macro summary is missing proof ${id}`)
     requireValue(digestFields.every(field => isSha256(proof[field])),
       `macro proof ${id} contains an invalid digest`)
+    if (id === 'project-macro-module') {
+      const artifactDigests = [proof.native_artifact_sha256 ?? null, proof.bytecode_artifact_sha256 ?? null]
+      requireValue(artifactDigests.some(isSha256) && artifactDigests.every(value => value === null || isSha256(value)),
+        'macro proof project-macro-module contains an invalid digest')
+    }
     if (id === 'external-host') {
       requireValue(isSha256(proof.host?.receipt_sha256)
         && isSha256(proof.host?.executable_sha256),

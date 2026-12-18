@@ -140,6 +140,39 @@ class M14NativeMacroModuleReceiptIntegrationTest {
 		FileSystem.deleteFile(receiptPath);
 		expectFailure("missing receipt", () -> load(), "file not found");
 
+		// Single-artifact receipts encode only the built artifact kind and fail closed when the other kind is requested.
+		File.saveContent(nativePath, "native-fixture");
+		function singleReceipt(?nativeFile:hxhxmacrohost.NativeMacroModuleReceipt.NativeMacroModuleFile,
+				?bytecodeFile:hxhxmacrohost.NativeMacroModuleReceipt.NativeMacroModuleFile):String {
+			return NativeMacroModuleReceipt.encode({
+				cacheKey: digestA,
+				compilerIdentity: "compiler-ok",
+				pluginId: "hxhx.project-macro.fixture",
+				declarations: ["Identity.preserve"],
+				toolchain: {ocaml: "5.4.0", dune: "3.21.0", ocamlConfigSha256: digestA},
+				runtimeDigest: "runtime-ok",
+				sources: [{path: sourcePath, sha256: NativeMacroModuleReceipt.fileSha256(sourcePath)}],
+				native: nativeFile,
+				bytecode: bytecodeFile
+			});
+		}
+		final nativeOnly = singleReceipt({path: "build/native.cmxs", sha256: NativeMacroModuleReceipt.fileSha256(nativePath)}, null);
+		if (nativeOnly.indexOf('"bytecode"') != -1)
+			throw "native-only receipt should not emit bytecode artifact entry";
+		File.saveContent(receiptPath, nativeOnly);
+		assertEq("native-only artifact kind", load(NativeMacroModuleReceipt.NATIVE_ARTIFACT).artifactKind, NativeMacroModuleReceipt.NATIVE_ARTIFACT);
+		expectFailure("native-only rejects bytecode", () -> load(NativeMacroModuleReceipt.BYTECODE_ARTIFACT), "bytecode is required");
+
+		final bytecodeOnly = singleReceipt(null, {path: "build/bytecode.cma", sha256: NativeMacroModuleReceipt.fileSha256(bytecodePath)});
+		if (bytecodeOnly.indexOf('"native"') != -1)
+			throw "bytecode-only receipt should not emit native artifact entry";
+		File.saveContent(receiptPath, bytecodeOnly);
+		assertEq("bytecode-only artifact kind", load(NativeMacroModuleReceipt.BYTECODE_ARTIFACT).artifactKind, NativeMacroModuleReceipt.BYTECODE_ARTIFACT);
+		expectFailure("bytecode-only rejects native", () -> load(NativeMacroModuleReceipt.NATIVE_ARTIFACT), "native is required");
+		expectFailure("empty artifacts rejected", () -> singleReceipt(null, null), "at least one artifact");
+
+		FileSystem.deleteFile(receiptPath);
+		FileSystem.deleteFile(nativePath);
 		FileSystem.deleteFile(bytecodePath);
 		FileSystem.deleteFile(sourcePath);
 		FileSystem.deleteDirectory(root + "/build");
