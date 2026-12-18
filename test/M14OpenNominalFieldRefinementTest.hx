@@ -3,14 +3,7 @@ import hxhx.Stage3Compiler;
 import sys.FileSystem;
 import sys.io.File;
 
-/**
-	Verifies usage-driven refinement of unannotated generic-container fields (`static var cache = new Map();`,
-	`static var items = [];`):
-	- Member calls (`cache.exists(arity)`), `@:arrayAccess` writes/reads (`cache[arity] = ...`),
-	  plain array writes (`items[0] = ...`), and typed read contexts refine open type arguments
-	  and re-type the field initializer so `@:multiType` selects `IntMap` / `StringMap`.
-	- Native OCaml emission and execution match upstream Haxe 4.3.7 output.
-**/
+/** Verifies usage-driven refinement of unannotated generic-container fields (`new Map()`, `[]`) against upstream Haxe 4.3.7. **/
 class M14OpenNominalFieldRefinementTest {
 	static function main():Void {
 		final root = haxe.io.Path.normalize(".tmp/m14_open_nominal_field_" + Std.string(Date.now().getTime()));
@@ -52,6 +45,17 @@ class M14OpenNominalFieldRefinementTest {
 		require(emitted.indexOf("Haxe_ds_Map.toIntMap") >= 0, "tupleMap initializer must select toIntMap");
 		require(emitted.indexOf("HxMap.set_int") >= 0
 			&& emitted.indexOf("HxMap.get_int") >= 0, "tupleMap accesses must emit typed IntMap ops");
+		final arrId = new TyNominalTypeId("Array");
+		final openArr = TyType.nominal(arrId, [TyType.unknown()]);
+		final strArr = TyType.nominal(arrId, [TyType.fromHintText("String")]);
+		function merge(a:TyType, b:TyType):Null<TyType>
+			return @:privateAccess TyFieldInitializerTypes.mergeOpenSlot(a, b, null, 0);
+		require(merge(openArr, TyType.nominal(arrId, [TyType.nullable(TyType.unknown())])) == null, "Null<Unknown> must not poison Array<Unknown>");
+		require(merge(openArr, TyType.nominal(arrId, [TyType.unresolved("Missing", [])])) == null, "unresolved type must not poison Array<Unknown>");
+		final refinedAfter = merge(openArr, strArr);
+		require(refinedAfter != null && refinedAfter.getSemanticKey() == strArr.getSemanticKey(), "String must refine Array<Unknown>");
+		final mergedNullable = merge(TyType.nullable(openArr), strArr);
+		require(mergedNullable != null && mergedNullable.isNullable() && !mergedNullable.hasUnknownComponent(), "nullable open slot must merge");
 		deleteRecursive(root);
 		Sys.println("M14_OPEN_NOMINAL_FIELD_REFINEMENT:PASS");
 	}

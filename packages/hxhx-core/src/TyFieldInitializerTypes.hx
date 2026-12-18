@@ -249,8 +249,8 @@ class TyFieldInitializerTypes {
 	}
 
 	static function usableEvidence(candidate:TyType, ownParameters:Null<Array<TyTypeParameterId>>):Bool {
-		if (candidate == null || candidate.isUnknown() || candidate.isNullLiteral() || candidate.isVoid() || candidate.isNoNormalCompletion()
-			|| candidate.hasOpenMethodParameter() || candidate.unwrapNull().isDynamic())
+		if (candidate == null || candidate.unwrapNull().isUnknown() || candidate.hasUnresolvedComponent() || candidate.isNullLiteral()
+			|| candidate.isVoid() || candidate.isNoNormalCompletion() || candidate.hasOpenMethodParameter() || candidate.unwrapNull().isDynamic())
 			return false;
 		if (candidate.hasTypeParameter() && !ownParametersOnly(candidate, ownParameters))
 			return false;
@@ -270,7 +270,7 @@ class TyFieldInitializerTypes {
 			return candidate.isNullable() ? candidate : TyType.nullable(candidate);
 		if (!current.hasUnknownComponent() && !current.isNullLiteral())
 			return null;
-		if (current.isNullable() && candidate.isNullable()) {
+		if (current.isNullable()) {
 			final inner = mergeOpenSlot(current.unwrapNull(), candidate.unwrapNull(), ownParameters, depth + 1);
 			return inner == null ? null : (inner.isNullable() ? inner : TyType.nullable(inner));
 		}
