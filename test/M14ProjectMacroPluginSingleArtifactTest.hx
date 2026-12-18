@@ -54,7 +54,8 @@ class M14ProjectMacroPluginSingleArtifactTest {
 			writeExec(stubDune,
 				"#!/bin/sh\nset -eu\nif [ \"${1:-}\" = \"--version\" ]; then echo 3.21.0; exit 0; fi\n"
 				+ "root_dir=\"\"; targets=\"\"; shift\nwhile [ \"$#\" -gt 0 ]; do case \"$1\" in\n"
-				+ "  --root) root_dir=\"$2\"; shift 2;; --display) shift 2;; *) targets=\"$targets $1\"; shift;; esac; done\n"
+				+
+				"  --root) root_dir=\"$2\"; shift 2;; --display) shift 2;; --cache=*|--cache-storage-mode=*) shift;; *) targets=\"$targets $1\"; shift;; esac; done\n"
 				+ "printf \"%s\\n\" \"${targets# }\" >> \""
 				+ duneLog
 				+ "\"\nmkdir -p \"${root_dir}/_build/default\"\n"
@@ -85,6 +86,20 @@ class M14ProjectMacroPluginSingleArtifactTest {
 					progress: _ -> {}
 				};
 			}
+
+			// Dune shared cache defaults on when DUNE_CACHE is unset, and honors explicit overrides.
+			final defaultDuneArgs = ProjectMacroPluginCache.duneBuildArgs("/tmp/plugin", "demo_lib", ".cmxs", "", "");
+			require(defaultDuneArgs.contains("--cache=enabled") && defaultDuneArgs.contains("--cache-storage-mode=copy"),
+				"unset DUNE_CACHE must enable shared cache with copy storage: " + defaultDuneArgs.join(" "));
+			final disabledDuneArgs = ProjectMacroPluginCache.duneBuildArgs("/tmp/plugin", "demo_lib", ".cmxs", "disabled", "");
+			require(!disabledDuneArgs.contains("--cache=enabled") && !disabledDuneArgs.contains("--cache-storage-mode=copy"),
+				"explicit DUNE_CACHE=disabled must not force --cache=enabled: " + disabledDuneArgs.join(" "));
+			final explicitEnabledArgs = ProjectMacroPluginCache.duneBuildArgs("/tmp/plugin", "demo_lib", ".cmxs", "enabled", "");
+			require(!explicitEnabledArgs.contains("--cache=enabled") && explicitEnabledArgs.contains("--cache-storage-mode=copy"),
+				"explicit DUNE_CACHE=enabled must defer cache flag while defaulting copy storage: " + explicitEnabledArgs.join(" "));
+			final explicitModeArgs = ProjectMacroPluginCache.duneBuildArgs("/tmp/plugin", "demo_lib", ".cmxs", "", "hardlink");
+			require(explicitModeArgs.contains("--cache=enabled") && !explicitModeArgs.contains("--cache-storage-mode=copy"),
+				"explicit DUNE_CACHE_STORAGE_MODE must be honored: " + explicitModeArgs.join(" "));
 
 			expectFailure("invalid artifactKind", () -> ProjectMacroPluginCache.ensure(makeRequest("both", "id-invalid")), "unsupported artifactKind");
 			require(!FileSystem.exists(duneLog), "invalid artifactKind should not invoke dune");

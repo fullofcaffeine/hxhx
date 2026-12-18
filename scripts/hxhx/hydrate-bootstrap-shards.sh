@@ -70,8 +70,13 @@ hydrate_manifest() {
     return 1
   fi
 
-  mv "$tmp" "$target"
-  echo "[hydrate-bootstrap] hydrated: $target (${out_count} parts)" >&2
+  if [ -f "$target" ] && cmp -s "$tmp" "$target"; then
+    rm -f "$tmp"
+    echo "[hydrate-bootstrap] unchanged: $target (${out_count} parts)" >&2
+  else
+    mv "$tmp" "$target"
+    echo "[hydrate-bootstrap] hydrated: $target (${out_count} parts)" >&2
+  fi
 }
 
 manifests=()

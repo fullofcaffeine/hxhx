@@ -154,7 +154,15 @@ try {
   const probeTrace = path.join(fixture, 'probe-run.trace')
   write(path.join(probeUpstream, 'tests', 'unit', 'haxe_libraries', 'utest.hxml'), '-cp fake_utest\n')
   write(path.join(fakeUpstreamStd, 'Std.hx'), 'class Std {}\n')
-  write(fakeProbeHxhx, `#!/usr/bin/env bash\nset -eu\nprintf 'cache=%s\\nstd=%s\\nimplicit=%s\\nargs=%s\\n' "$XDG_CACHE_HOME" "$HAXE_STD_PATH" "$HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES" "$*" > "${probeTrace}"\n`, 0o755)
+  write(fakeProbeHxhx, `#!/usr/bin/env bash\nset -eu\nprintf 'cache=%s\\nstd=%s\\nimplicit=%s\\nargs=%s\\n' "$XDG_CACHE_HOME" "\${HAXE_STD_PATH:-}" "$HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES" "$*" > "${probeTrace}"\n`, 0o755)
+  // An incomplete std/ dir without StdTypes.hx must not override HAXE_STD_PATH.
+  run('bash', [probeRunner, '--hxhx-bin', fakeProbeHxhx, '--upstream-dir', probeUpstream, '--cache-dir', probeCache, 'unit.SampleProbe'], { cwd: root, env: { ...process.env, HAXE_STD_PATH: '' } })
+  const incompleteTrace = fs.readFileSync(probeTrace, 'utf8')
+  if (!incompleteTrace.includes('std=\n')) {
+    throw new Error(`probe must ignore incomplete std/ dir missing StdTypes.hx:\n${incompleteTrace}`)
+  }
+  // Once StdTypes.hx is present, probe exports HAXE_STD_PATH=$UPSTREAM_DIR/std.
+  write(path.join(fakeUpstreamStd, 'StdTypes.hx'), 'extern class Int {}\n')
   run('bash', [probeRunner, '--hxhx-bin', fakeProbeHxhx, '--upstream-dir', probeUpstream, '--cache-dir', probeCache, 'unit.SampleProbe'], { cwd: root, env: { ...process.env, HAXE_STD_PATH: '' } })
   const traceText = fs.readFileSync(probeTrace, 'utf8')
   for (const snippet of [`cache=${probeCache}`, `std=${fakeUpstreamStd}`, 'implicit=1', '--hxhx-stage3 --hxhx-no-emit -cp src -lib utest --debug unit.SampleProbe --hxhx-out ']) {

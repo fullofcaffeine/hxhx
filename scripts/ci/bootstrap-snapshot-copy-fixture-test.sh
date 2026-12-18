@@ -27,6 +27,7 @@ printf '%s\n' '{"timing":true}' >"$generated/ocaml_build_timing_report.json"
 printf '%s\n' '{"artifacts":[]}' >"$generated/ocaml_artifact_manifest.json"
 printf '%s\n' '{"events":[]}' >"$generated/ocaml_semantic_lifecycle_trace.json"
 printf '%s\n' 'HXHX_BIN=/temporary/current-source/out.bc' >"$generated/hxhx-current-source.env"
+printf '%s\n' '5.4.0|3.21.0' >"$generated/.hxhx-build-toolchain"
 
 bash "$COPY_SCRIPT" "$generated" "$snapshot"
 
@@ -47,7 +48,8 @@ for excluded in \
 	ocaml_build_timing_report.json \
 	ocaml_artifact_manifest.json \
 	ocaml_semantic_lifecycle_trace.json \
-	hxhx-current-source.env; do
+	hxhx-current-source.env \
+	.hxhx-build-toolchain; do
 	if [ -e "$snapshot/$excluded" ]; then
 		echo "[bootstrap-snapshot-copy-fixture-test] copied temporary build file: $excluded" >&2
 		exit 1

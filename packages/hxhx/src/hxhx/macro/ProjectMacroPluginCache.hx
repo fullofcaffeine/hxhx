@@ -397,6 +397,30 @@ class ProjectMacroPluginCache {
 		};
 	}
 
+	/**
+		Builds `dune build` arguments for one project macro plugin artifact.
+
+		Enables Dune's shared build cache (`--cache=enabled`) with `--cache-storage-mode=copy`
+		by default so separate plugin workspaces reuse compiled `hx_runtime` artifacts instead
+		of recompiling them on every unique plugin, while honoring any explicit `DUNE_CACHE`
+		(for example `DUNE_CACHE=disabled`) or `DUNE_CACHE_STORAGE_MODE` environment override.
+	**/
+	public static function duneBuildArgs(outDirectory:String, library:String, extension:String, ?duneCacheEnv:Null<String>,
+			?duneCacheStorageModeEnv:Null<String>):Array<String> {
+		final args = ["build", "--root", outDirectory, "--display", "quiet"];
+		final rawCache = duneCacheEnv != null ? duneCacheEnv : Sys.getEnv("DUNE_CACHE");
+		final trimmedCache = rawCache == null ? "" : StringTools.trim(rawCache);
+		if (trimmedCache.length == 0)
+			args.push("--cache=enabled");
+		if (trimmedCache.toLowerCase() != "disabled") {
+			final rawStorageMode = duneCacheStorageModeEnv != null ? duneCacheStorageModeEnv : Sys.getEnv("DUNE_CACHE_STORAGE_MODE");
+			if (rawStorageMode == null || StringTools.trim(rawStorageMode).length == 0)
+				args.push("--cache-storage-mode=copy");
+		}
+		args.push("./" + library + extension);
+		return args;
+	}
+
 	static function build(request:ProjectMacroPluginRequest, key:String, runtimeSourceDigest:String, keyDirectory:String, receiptPath:String):Void {
 		final toolchain = checkToolchain(request);
 		// A source edited while the plugin compiles would be hashed after its old text was compiled;
@@ -487,14 +511,7 @@ class ProjectMacroPluginCache {
 
 		final requestedKind = StringTools.trim(request.artifactKind == null ? "" : request.artifactKind);
 		final extension = artifactExtension(requestedKind);
-		final dune = ProjectMacroPluginProcess.run(request.dune, [
-			"build",
-			"--root",
-			outDirectory,
-			"--display",
-			"quiet",
-			"./" + library + extension
-		], request.buildTimeoutSeconds);
+		final dune = ProjectMacroPluginProcess.run(request.dune, duneBuildArgs(outDirectory, library, extension), request.buildTimeoutSeconds);
 		if (dune.timedOut)
 			throw "dune did not finish building the project macro plugin within "
 				+ request.buildTimeoutSeconds

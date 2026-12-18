@@ -39,11 +39,13 @@ HXHX_DUNE_JOBS="${HXHX_DUNE_JOBS:-auto}"
 HXHX_BOOTSTRAP_BUILD_PRUNE="${HXHX_BOOTSTRAP_BUILD_PRUNE:-1}"
 HXHX_BOOTSTRAP_BUILD_RETAIN="${HXHX_BOOTSTRAP_BUILD_RETAIN:-2}"
 HXHX_BOOTSTRAP_BUILD_PRUNE_ONLY="${HXHX_BOOTSTRAP_BUILD_PRUNE_ONLY:-0}"
+HXHX_FORCE_CLEAN_BUILD="${HXHX_FORCE_CLEAN_BUILD:-0}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT/scripts/hxhx/stage0-process-watchdog.sh"
 HXHX_DIR="$ROOT/packages/hxhx"
-BOOTSTRAP_DIR="$HXHX_DIR/bootstrap_out"
+BOOTSTRAP_DIR="${HXHX_BOOTSTRAP_SNAPSHOT_DIR:-$HXHX_DIR/bootstrap_out}"
+while [[ "$BOOTSTRAP_DIR" != "/" && "$BOOTSTRAP_DIR" == */ ]]; do BOOTSTRAP_DIR="${BOOTSTRAP_DIR%/}"; done
 DEFAULT_STAGE0_OUT_DIR="$HXHX_DIR/out"
 STAGE0_OUT_DIR_RAW="${HXHX_STAGE0_OUTPUT_DIR:-$DEFAULT_STAGE0_OUT_DIR}"
 case "$STAGE0_OUT_DIR_RAW" in
@@ -94,6 +96,50 @@ BOOTSTRAP_BUILD_DIR="${HXHX_BOOTSTRAP_BUILD_DIR:-}"
 BOOTSTRAP_BUILD_DIR_AUTOCREATED=0
 HAXE_SERVER_HELPER="$ROOT/scripts/hxhx/haxe-server.sh"
 BOOTSTRAP_BUILD_PID_FILE=".hxhx-bootstrap-build.pid"
+BUILD_TOOLCHAIN_STAMP_FILE=".hxhx-build-toolchain"
+build_toolchain_stamp() {
+  local ocaml_v dune_v
+  ocaml_v="$(ocamlc -version </dev/null 2>/dev/null | head -n 1 || true)"
+  dune_v="$(dune --version </dev/null 2>/dev/null | head -n 1 || true)"
+  printf '%s|%s\n' "${ocaml_v:-unknown}" "${dune_v:-unknown}"
+}
+sync_incremental_tree() {
+  local src_dir="$1"
+  local dst_dir="$2"
+  local rel="" src_file="" dst_file=""
+  while [[ "$src_dir" != "/" && "$src_dir" == */ ]]; do src_dir="${src_dir%/}"; done
+  while [[ "$dst_dir" != "/" && "$dst_dir" == */ ]]; do dst_dir="${dst_dir%/}"; done
+  mkdir -p "$dst_dir"
+  while IFS= read -r -d '' src_file; do
+    rel="${src_file#"$src_dir"/}"
+    case "$rel" in
+      _build|_build/*|*.install|"$BUILD_TOOLCHAIN_STAMP_FILE"|"$BOOTSTRAP_BUILD_PID_FILE") continue ;;
+    esac
+    dst_file="$dst_dir/$rel"
+    if [ -f "$dst_file" ] && cmp -s "$src_file" "$dst_file"; then
+      continue
+    fi
+    mkdir -p "$(dirname "$dst_file")"
+    rm -f "$dst_file"
+    cp "$src_file" "$dst_file"
+  done < <(find "$src_dir" -path "$src_dir/_build" -prune -o -type f -print0)
+
+  while IFS= read -r -d '' dst_file; do
+    rel="${dst_file#"$dst_dir"/}"
+    case "$rel" in
+      _build|_build/*|"$BUILD_TOOLCHAIN_STAMP_FILE"|"$BOOTSTRAP_BUILD_PID_FILE") continue ;;
+    esac
+    if [ -f "$src_dir/$rel" ]; then
+      continue
+    fi
+    if [[ "$rel" == *.ml ]] && [ -f "$src_dir/${rel}.parts" ]; then
+      continue
+    fi
+    rm -f "$dst_file"
+  done < <(find "$dst_dir" -path "$dst_dir/_build" -prune -o -type f -print0)
+
+  find "$dst_dir" -mindepth 1 -not -path "$dst_dir/_build" -not -path "$dst_dir/_build/*" -type d -empty -delete 2>/dev/null || true
+}
 is_true() {
   local v="${1:-}"
   [[ "$v" == "1" || "$v" == "true" || "$v" == "yes" || "$v" == "on" ]]
@@ -202,6 +248,7 @@ if [ "$HXHX_BOOTSTRAP_BUILD_PRUNE_ONLY" = "1" ]; then
 fi
 
 BOOTSTRAP_BUILD_DIR="$(resolve_bootstrap_build_dir)"
+while [[ "$BOOTSTRAP_BUILD_DIR" != "/" && "$BOOTSTRAP_BUILD_DIR" == */ ]]; do BOOTSTRAP_BUILD_DIR="${BOOTSTRAP_BUILD_DIR%/}"; done
 
 preserve_bootstrap_failure_artifacts() {
   local build_dir="${1:-}"
@@ -479,6 +526,14 @@ case "$HXHX_STAGE0_CONNECT_IDLE_SECS" in
     ;;
 esac
 
+case "$HXHX_FORCE_CLEAN_BUILD" in
+  0|1) ;;
+  *)
+    echo "Invalid HXHX_FORCE_CLEAN_BUILD: $HXHX_FORCE_CLEAN_BUILD (expected 0 or 1)." >&2
+    exit 2
+    ;;
+esac
+
 if ! command -v dune >/dev/null 2>&1 || ! command -v ocamlc >/dev/null 2>&1; then
   echo "Skipping hxhx build: dune/ocamlc not found on PATH." >&2
   exit 0
@@ -584,10 +639,23 @@ run_bootstrap_dune_build() {
 }
 
 if ! is_true "$HXHX_FORCE_STAGE0" && [ -d "$BOOTSTRAP_DIR" ] && [ -f "$BOOTSTRAP_DIR/dune" ]; then
-  rm -rf "$BOOTSTRAP_BUILD_DIR"
-  mkdir -p "$BOOTSTRAP_BUILD_DIR"
-  (cd "$BOOTSTRAP_DIR" && tar --exclude="_build" --exclude="*.install" -cf - .) | (cd "$BOOTSTRAP_BUILD_DIR" && tar -xf -)
-  echo "== Bootstrap build dir: $BOOTSTRAP_BUILD_DIR" >&2
+  bootstrap_toolchain_stamp=""
+  if [ -n "${HXHX_BOOTSTRAP_BUILD_DIR:-}" ] \
+    && [ "$HXHX_FORCE_CLEAN_BUILD" != "1" ] \
+    && [ -d "$BOOTSTRAP_BUILD_DIR/_build" ] \
+    && [ -f "$BOOTSTRAP_BUILD_DIR/$BUILD_TOOLCHAIN_STAMP_FILE" ]; then
+    bootstrap_toolchain_stamp="$(cd "$BOOTSTRAP_BUILD_DIR" && build_toolchain_stamp)"
+  fi
+  if [ -n "$bootstrap_toolchain_stamp" ] \
+    && [ "$(cat "$BOOTSTRAP_BUILD_DIR/$BUILD_TOOLCHAIN_STAMP_FILE" 2>/dev/null || true)" = "$bootstrap_toolchain_stamp" ]; then
+    sync_incremental_tree "$BOOTSTRAP_DIR" "$BOOTSTRAP_BUILD_DIR"
+    echo "== Bootstrap build dir (incremental): $BOOTSTRAP_BUILD_DIR" >&2
+  else
+    rm -rf "$BOOTSTRAP_BUILD_DIR"
+    mkdir -p "$BOOTSTRAP_BUILD_DIR"
+    (cd "$BOOTSTRAP_DIR" && tar --exclude="_build" --exclude="*.install" -cf - .) | (cd "$BOOTSTRAP_BUILD_DIR" && tar -xf -)
+    echo "== Bootstrap build dir: $BOOTSTRAP_BUILD_DIR" >&2
+  fi
 
   if find "$BOOTSTRAP_BUILD_DIR" -maxdepth 1 -type f -name "*.ml.parts" | grep -q .; then
     bash "$ROOT/scripts/hxhx/hydrate-bootstrap-shards.sh" "$BOOTSTRAP_BUILD_DIR" >&2
@@ -600,7 +668,7 @@ if ! is_true "$HXHX_FORCE_STAGE0" && [ -d "$BOOTSTRAP_DIR" ] && [ -f "$BOOTSTRAP
     fi
     if [ "${HXHX_BOOTSTRAP_PREFER_NATIVE:-0}" = "1" ]; then
       if run_bootstrap_dune_build ./out.exe; then
-        :
+        rm -f "$BOOTSTRAP_BUILD_DIR/_build/default/out.bc"
       else
         code="$?"
         if [ "$code" -eq 124 ]; then
@@ -608,7 +676,7 @@ if ! is_true "$HXHX_FORCE_STAGE0" && [ -d "$BOOTSTRAP_DIR" ] && [ -f "$BOOTSTRAP
           exit "$code"
         fi
         if run_bootstrap_dune_build ./out.bc; then
-          :
+          rm -f "$BOOTSTRAP_BUILD_DIR/_build/default/out.exe"
         else
           code="$?"
           preserve_bootstrap_failure_artifacts "$BOOTSTRAP_BUILD_DIR" "./out.bc" "$code"
@@ -617,7 +685,7 @@ if ! is_true "$HXHX_FORCE_STAGE0" && [ -d "$BOOTSTRAP_DIR" ] && [ -f "$BOOTSTRAP
       fi
     else
       if run_bootstrap_dune_build ./out.bc; then
-        :
+        rm -f "$BOOTSTRAP_BUILD_DIR/_build/default/out.exe"
       else
         code="$?"
         if [ "$code" -eq 124 ]; then
@@ -625,7 +693,7 @@ if ! is_true "$HXHX_FORCE_STAGE0" && [ -d "$BOOTSTRAP_DIR" ] && [ -f "$BOOTSTRAP
           exit "$code"
         fi
         if run_bootstrap_dune_build ./out.exe; then
-          :
+          rm -f "$BOOTSTRAP_BUILD_DIR/_build/default/out.bc"
         else
           code="$?"
           preserve_bootstrap_failure_artifacts "$BOOTSTRAP_BUILD_DIR" "./out.exe" "$code"
@@ -634,6 +702,13 @@ if ! is_true "$HXHX_FORCE_STAGE0" && [ -d "$BOOTSTRAP_DIR" ] && [ -f "$BOOTSTRAP
       fi
     fi
   )
+
+  if [ -n "${HXHX_BOOTSTRAP_BUILD_DIR:-}" ]; then
+    if [ -z "$bootstrap_toolchain_stamp" ]; then
+      bootstrap_toolchain_stamp="$(cd "$BOOTSTRAP_BUILD_DIR" && build_toolchain_stamp)"
+    fi
+    printf '%s\n' "$bootstrap_toolchain_stamp" >"$BOOTSTRAP_BUILD_DIR/$BUILD_TOOLCHAIN_STAMP_FILE"
+  fi
 
   BIN_EXE="$BOOTSTRAP_BUILD_DIR/_build/default/out.exe"
   BIN_BC="$BOOTSTRAP_BUILD_DIR/_build/default/out.bc"
@@ -782,8 +857,37 @@ resolve_stage0_connect
     build_mode="native"
   fi
 
-  rm -rf "$STAGE0_OUT_DIR"
-  mkdir -p "$STAGE0_OUT_DIR"
+  stage0_toolchain_stamp=""
+  stage0_prev_dir=""
+  cleanup_stage0_prev_dir() {
+    if [ -n "${stage0_prev_dir:-}" ] && [ -d "$stage0_prev_dir" ]; then
+      if [ -d "$stage0_prev_dir/_build" ] && [ ! -d "$STAGE0_OUT_DIR/_build" ]; then
+        mkdir -p "$STAGE0_OUT_DIR"
+        mv "$stage0_prev_dir/_build" "$STAGE0_OUT_DIR/_build" 2>/dev/null || true
+        if [ -f "$stage0_prev_dir/$BUILD_TOOLCHAIN_STAMP_FILE" ]; then
+          mv "$stage0_prev_dir/$BUILD_TOOLCHAIN_STAMP_FILE" "$STAGE0_OUT_DIR/$BUILD_TOOLCHAIN_STAMP_FILE" 2>/dev/null || true
+        fi
+      fi
+      rm -rf "$stage0_prev_dir" 2>/dev/null || true
+    fi
+  }
+  trap cleanup_stage0_prev_dir EXIT
+
+  if [ "$HXHX_FORCE_CLEAN_BUILD" != "1" ] \
+    && [ -d "$STAGE0_OUT_DIR/_build" ] \
+    && [ -f "$STAGE0_OUT_DIR/$BUILD_TOOLCHAIN_STAMP_FILE" ]; then
+    stage0_toolchain_stamp="$(cd "$STAGE0_OUT_DIR" && build_toolchain_stamp)"
+  fi
+  if [ -n "$stage0_toolchain_stamp" ] \
+    && [ "$(cat "$STAGE0_OUT_DIR/$BUILD_TOOLCHAIN_STAMP_FILE" 2>/dev/null || true)" = "$stage0_toolchain_stamp" ]; then
+    stage0_prev_dir="$(mktemp -d "$(dirname "$STAGE0_OUT_DIR")/out_tmp_stage0_prev.XXXXXX")"
+    rmdir "$stage0_prev_dir"
+    mv "$STAGE0_OUT_DIR" "$stage0_prev_dir"
+    mkdir -p "$STAGE0_OUT_DIR"
+  else
+    rm -rf "$STAGE0_OUT_DIR"
+    mkdir -p "$STAGE0_OUT_DIR"
+  fi
 
   haxe_args=()
   stage0_connect_stall_code=86
@@ -1201,7 +1305,12 @@ resolve_stage0_connect
       if [ "$HXHX_BOOTSTRAP_HEARTBEAT" != "0" ] || [ "$HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS" != "0" ]; then
         echo "== Stage0 dune watch: heartbeat=${HXHX_BOOTSTRAP_HEARTBEAT}s timeout=${HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS}s target=${target}" >&2
       fi
-      run_bootstrap_dune_build "$target"
+      run_bootstrap_dune_build "$target" || exit "$?"
+      if [ "$build_mode" = "native" ]; then
+        rm -f "$STAGE0_OUT_DIR/_build/default/${executable_name}.bc"
+      else
+        rm -f "$STAGE0_OUT_DIR/_build/default/${executable_name}.exe"
+      fi
     )
   }
 
@@ -1227,6 +1336,20 @@ resolve_stage0_connect
   # must stop here; changing the Dune target cannot repair it or its timeout.
   if run_stage0_build_with_connect_retry; then
     sanitize_stage0_emit_dir "$STAGE0_OUT_DIR"
+    if [ -n "$stage0_prev_dir" ] && [ -d "$stage0_prev_dir" ]; then
+      while IFS= read -r -d '' new_file; do
+        rel="${new_file#"$STAGE0_OUT_DIR"/}"
+        prev_file="$stage0_prev_dir/$rel"
+        if [ -f "$prev_file" ] && cmp -s "$prev_file" "$new_file"; then
+          touch -r "$prev_file" "$new_file"
+        fi
+      done < <(find "$STAGE0_OUT_DIR" -path "$STAGE0_OUT_DIR/_build" -prune -o -type f -print0)
+      if [ -d "$stage0_prev_dir/_build" ]; then
+        mv "$stage0_prev_dir/_build" "$STAGE0_OUT_DIR/_build"
+      fi
+      rm -rf "$stage0_prev_dir"
+      stage0_prev_dir=""
+    fi
   else
     exit "$?"
   fi
@@ -1240,6 +1363,10 @@ resolve_stage0_connect
       exit 1
     fi
   fi
+  if [ -z "$stage0_toolchain_stamp" ]; then
+    stage0_toolchain_stamp="$(cd "$STAGE0_OUT_DIR" && build_toolchain_stamp)"
+  fi
+  printf '%s\n' "$stage0_toolchain_stamp" >"$STAGE0_OUT_DIR/$BUILD_TOOLCHAIN_STAMP_FILE"
 )
 
 STAGE0_EXECUTABLE_NAME="$(stage0_executable_name)"
