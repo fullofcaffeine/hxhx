@@ -700,11 +700,13 @@ class TyFunctionInference {
 		variable unconnected to the input. A nullable destination keeps its wrapper. Returns false
 		on a conflict; without a value term there is nothing to link.
 	 */
-	public function linkAssignedTerm(destination:HxExpr, value:HxExpr, environment:TyFunctionEnv):Bool {
+	public function linkAssignedTerm(destination:HxExpr, value:HxExpr, valueType:TyType, environment:TyFunctionEnv):Bool {
 		if (solver.isSealed())
 			return true;
 		final target = sourceTerm(destination, environment);
-		final assigned = sourceTerm(value, environment);
+		// As with a local initializer, an object literal can carry unsolved field
+		// types even when the expression has no previously recorded term.
+		final assigned = sourceTerm(value, environment) ?? literalTerm(value, valueType, environment);
 		if (target == null || assigned == null)
 			return true;
 		return solver.constrainNullableInput(target, assigned);
@@ -1201,6 +1203,10 @@ class TyFunctionInference {
 	}
 
 	/**
+		A bare null initializer gives its local a fresh nullable type. Returning that local from a
+		closure shares the same variable, so a typed use of the call can refine both results.
+		ENull is a singleton, so recording it as an expression would link unrelated declarations.
+
 		An object literal's own term, built from its field values' terms: an omitted input keeps its
 		variable, and an empty array keeps its element variable. Haxe 4.3.7 gives the literal's
 		structure those same monomorphs, so a later use of the value binds them: after
@@ -1212,6 +1218,7 @@ class TyFunctionInference {
 	public function literalTerm(expression:HxExpr, type:TyType, environment:TyFunctionEnv):Null<TyInferenceTerm> {
 		return switch expression {
 			case EParenthesized(inner, _): literalTerm(inner, type, environment);
+			case ENull if (type.isNullLiteral() && !solver.isSealed()): Nullable(solver.freshNullLiteralValue());
 			case EAnon(_, _) if (type.isAnonymous()):
 				final recorded = occurrence(expression);
 				if (recorded != null || solver.isSealed())
@@ -2250,7 +2257,11 @@ class TyFunctionInference {
 		calls and sealed replay. The source occurrence still owns its implementation.
 	 */
 	public function recordLocal(symbol:TySymbol, term:TyInferenceTerm, ?written:TyType):Void {
-		if (written != null && written.isFunction() && !written.hasUnknownComponent())
+		// Reading a nullable result into a written local constrains its content, but
+		// the destination keeps its own type (for example String after a Null<String> call).
+		if (written != null
+			&& !written.hasUnknownComponent()
+			&& (written.isFunction() || (term.match(Nullable(_)) && !written.isNullable())))
 			term = TyInferenceSolver.fromType(written);
 		if (solver.isSealed()) {
 			// A speculative resolver may allocate temporary declarations in its own
