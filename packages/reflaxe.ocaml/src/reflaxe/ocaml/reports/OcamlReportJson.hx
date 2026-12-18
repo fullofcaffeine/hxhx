@@ -1,8 +1,8 @@
 package reflaxe.ocaml.reports;
 
 import haxe.Json;
-import haxe.crypto.Sha256;
 import haxe.io.Bytes;
+import reflaxe.ocaml.util.OcamlSha256;
 
 /** A validated report value; host objects cannot reach the byte writer. */
 private enum ReportValue {
@@ -56,16 +56,12 @@ function hashUtf8(value:String):String {
 /**
 	Hashes exact bytes without changing the report or artifact digest contract.
 
-	Neko's interpreted SHA-256 is costly for large reports. Its standard SSL
-	primitive computes the same digest in native code. A missing primitive fails
-	validation; it never skips hashing or accepts an unchecked artifact.
+	Delegates to `OcamlSha256.bytes` so Neko uses its native SSL primitive and
+	Haxe's macro/eval interpreter uses streaming 32-bit block hashing instead of
+	expanding full files into interpreted integer arrays.
 **/
 function hashBytes(value:Bytes):String {
-	#if neko
-	return sys.ssl.Digest.make(value, sys.ssl.DigestAlgorithm.SHA256).toHex();
-	#else
-	return Sha256.make(value).toHex();
-	#end
+	return OcamlSha256.bytes(value);
 }
 
 /** Validates host tags before the boundary casts; recursion is explicitly bounded. */

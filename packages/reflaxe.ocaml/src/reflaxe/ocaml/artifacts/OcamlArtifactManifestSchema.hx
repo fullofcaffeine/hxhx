@@ -2,7 +2,7 @@ package reflaxe.ocaml.artifacts;
 
 #if (macro || reflaxe_runtime || eval)
 import haxe.Json;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.io.Path;
 import reflaxe.ocaml.reports.OcamlReportJson.hashBytes;
 import reflaxe.ocaml.artifacts.OcamlArtifactManifestModel.OcamlArtifactAuthority;

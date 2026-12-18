@@ -2979,6 +2979,24 @@ class CallPlanFixture {
 				throw 'OcamlSha256 mismatch for length=${sample.length}: $fastDigest != $stdDigest';
 		}
 
+		final rawBinary = haxe.io.Bytes.alloc(8);
+		for (idx => byteVal in [0x00, 0xFF, 0x80, 0xFE, 0xC0, 0xAF, 0x00, 0x7F])
+			rawBinary.set(idx, byteVal);
+		final byteSamples:Array<haxe.io.Bytes> = [rawBinary];
+		for (length in [0, 1, 55, 56, 63, 64, 65, 119, 120, 127, 128, 129, 256, 1025]) {
+			final b = haxe.io.Bytes.alloc(length);
+			for (index in 0...length)
+				b.set(index, (index * 37 + 13) & 0xFF);
+			byteSamples.push(b);
+		}
+		for (bytes in byteSamples) {
+			final expected = haxe.crypto.Sha256.make(bytes).toHex();
+			final fastBytes = reflaxe.ocaml.util.OcamlSha256.bytes(bytes);
+			final reportBytes = reflaxe.ocaml.reports.OcamlReportJson.hashBytes(bytes);
+			if (fastBytes != expected || reportBytes != expected)
+				throw 'OcamlSha256.bytes mismatch for length=${bytes.length}: fast=$fastBytes report=$reportBytes expected=$expected';
+		}
+
 		// OcamlTypeTools.follow must match haxe.macro.TypeTools.follow on terminal,
 		// nullable, zero-parameter typedef, and parameterized typedef types.
 		for (complex in [
