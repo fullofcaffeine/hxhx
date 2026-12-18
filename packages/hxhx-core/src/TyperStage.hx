@@ -269,8 +269,13 @@ class TyperStage {
 		// The shared resolver searches innermost binders first, including method
 		// parameters that shadow an enclosing class parameter with the same name.
 		final unresolved = TyType.unresolved(type.getUnresolvedPath(), arguments, type.getDisplay());
-		final resolved = ctx == null ? unresolved : ctx.resolveTypeUse(unresolved, typeParameters, position).getType();
-		validateClassArguments(resolved, ctx, position == null ? HxPos.unknown() : position);
+		final resolvedUse = ctx == null ? null : ctx.resolveTypeUse(unresolved, typeParameters, position);
+		final resolved = resolvedUse == null ? unresolved : resolvedUse.getType();
+		final effectivePosition = position == null ? HxPos.unknown() : position;
+		validateClassArguments(resolved, ctx, effectivePosition);
+		if (resolvedUse != null && ctx != null)
+			TyClassArgumentBounds.validateAliasApplications(resolvedUse, ctx.getIndex(), ctx.getFilePath(), effectivePosition,
+				(expected, supplied) -> constraintAccepts(expected, supplied, ctx.getIndex()));
 		return resolved;
 	}
 
