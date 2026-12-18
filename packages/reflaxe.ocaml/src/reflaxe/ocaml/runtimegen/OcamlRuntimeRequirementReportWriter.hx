@@ -2,7 +2,7 @@ package reflaxe.ocaml.runtimegen;
 
 #if (macro || reflaxe_runtime)
 import haxe.Json;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.output.OutputManager;
 import reflaxe.ocaml.artifacts.OcamlArtifactManifestBuilder;
 import reflaxe.ocaml.artifacts.OcamlArtifactManifestModel.OcamlArtifactKind;
@@ -71,6 +71,7 @@ class OcamlRuntimeRequirementReportWriter {
 		final requirementRoots:Map<String, Bool> = [];
 		final requirementClosure:Map<String, Bool> = [];
 		final chains = new Array<OcamlRuntimeRequirementChain>();
+		final closureCache:Map<String, Array<String>> = [];
 		for (requirement in sortedRequirements) {
 			if (seenRequirements.exists(requirement.id))
 				throw 'OCaml runtime requirement report repeats identity "${requirement.id}".';
@@ -79,11 +80,16 @@ class OcamlRuntimeRequirementReportWriter {
 				throw 'OCaml runtime requirement "${requirement.id}" is not eligible for the "$profile" profile.';
 			for (root in requirement.rootModules)
 				requirementRoots.set(root, true);
-			final closure = RuntimeSourceManifest.resolveClosure(sourceManifest, requirement.rootModules, profile, allowTooling);
-			final resolvedModules = [for (entry in closure) entry.module];
+			final closureKey = requirement.rootModules.length + ":" + requirement.rootModules.join("\u001f");
+			var resolvedModules = closureCache.get(closureKey);
+			if (resolvedModules == null) {
+				final closure = RuntimeSourceManifest.resolveClosure(sourceManifest, requirement.rootModules, profile, allowTooling);
+				resolvedModules = [for (entry in closure) entry.module];
+				closureCache.set(closureKey, resolvedModules);
+			}
 			for (moduleName in resolvedModules)
 				requirementClosure.set(moduleName, true);
-			chains.push({requirementId: requirement.id, resolvedModules: resolvedModules});
+			chains.push({requirementId: requirement.id, resolvedModules: resolvedModules.copy()});
 		}
 		final recordedSemanticCapabilities = uniqueValuesSorted([for (requirement in sortedRequirements) requirement.semanticCapability]);
 		final recordedRequirementSourceKinds = uniqueValuesSorted([for (requirement in sortedRequirements) Std.string(requirement.sourceKind)]);

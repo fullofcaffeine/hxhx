@@ -6,7 +6,7 @@ package reflaxe.ocaml.lowered;
 #if (macro || reflaxe_runtime)
 #if macro
 import haxe.macro.Type;
-import haxe.macro.TypeTools;
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
 import reflaxe.ocaml.lowered.OcamlStaticStringPlan.OcamlStaticStringPlanner;
 #end
