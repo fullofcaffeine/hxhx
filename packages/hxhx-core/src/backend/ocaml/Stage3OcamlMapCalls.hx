@@ -91,16 +91,20 @@ function storage(owner:String, receiverType:Null<TyType>, method:String):Stage3O
 	final applied = TyAliasExpansion.revealNonNullable(receiverType);
 	final identity = applied.getNominalIdentity();
 	final arguments = applied.getTypeArguments();
-	if (identity == null || identity.getCanonicalName() != owner || applied.hasUnknownComponent())
+	if (identity == null || identity.getCanonicalName() != owner)
 		throw "selected OCaml map call " + owner + "." + method + " requires its exact applied receiver";
 	final direct = ownerKeys(owner);
 	if (direct == StringKeys || direct == IntKeys) {
 		if (arguments.length != 1)
 			throw "selected OCaml map call " + owner + "." + method + " requires one value type";
+		if ((method == "keyValueIterator" || method == "toString") && arguments[0].isUnknown())
+			throw "selected OCaml map call " + owner + "." + method + " requires its exact applied receiver";
 		return {keys: direct, keyType: TyType.fromHintText(direct == StringKeys ? "String" : "Int"), valueType: arguments[0]};
 	}
 	if (arguments.length != 2)
 		throw "selected OCaml map call " + owner + "." + method + " requires key and value types";
+	if (arguments[0].hasUnknownComponent() || ((method == "keyValueIterator" || method == "toString") && arguments[1].isUnknown()))
+		throw "selected OCaml map call " + owner + "." + method + " requires its exact applied receiver";
 	if (direct == ObjectKeys)
 		return {keys: ObjectKeys, keyType: arguments[0], valueType: arguments[1]};
 	final keys = switch arguments[0].getSemanticKey() {

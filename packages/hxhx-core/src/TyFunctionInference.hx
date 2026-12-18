@@ -1886,9 +1886,14 @@ class TyFunctionInference {
 		final parameters = new StringMap<TyInferenceTerm>();
 		var collections:Null<haxe.ds.IntMap<TyInferenceTerm>> = null;
 		final inputs = new Array<{expression:HxExpr, type:TyType}>();
+		final partialNominals = new Array<{expression:HxExpr, type:TyType}>();
 		function append(expression:HxExpr, type:TyType):Void {
-			if (type.hasUnknownComponent())
+			if (type.hasUnknownComponent()) {
+				final unwrapped = type.unwrapNull();
+				if (!type.isUnknown() && unwrapped.getNominalIdentity() != null && unwrapped.getTypeArguments().length > 0)
+					partialNominals.push({expression: expression, type: unwrapped});
 				return;
+			}
 			inputs.push({expression: expression, type: type});
 			switch expression {
 				case EParenthesized(inner, _) | EPrivateAccess(inner, _):
@@ -2001,6 +2006,21 @@ class TyFunctionInference {
 					return false;
 			}
 		}
+		for (partial in partialNominals) {
+			final term = sourceTerm(partial.expression, environment);
+			if (term == null)
+				continue;
+			final expectedIdentity = partial.type.getNominalIdentity();
+			final expectedArgs = partial.type.getTypeArguments();
+			switch candidate.follow(nonNullableReceiver(candidate.follow(term))) {
+				case Nominal(actualIdentity, actualArgs)
+					if (expectedIdentity != null && actualIdentity.equals(expectedIdentity) && actualArgs.length == expectedArgs.length):
+					for (argIndex in 0...actualArgs.length)
+						if (!constrainPartialType(semanticIndex, candidate, actualArgs[argIndex], expectedArgs[argIndex]))
+							return false;
+				case _:
+			}
+		}
 		solver.commit(candidate);
 		if (collections != null) {
 			for (index => term in collections)
@@ -2100,6 +2120,8 @@ class TyFunctionInference {
 							case _:
 						}
 				}
+				if (original == null && !actual[argumentIndex].isUnknown())
+					original = fromTypePreservingOpen(candidate, actual[argumentIndex]);
 				if (original == null)
 					continue;
 				final projected = TyInferenceNominalContext.view(index, original, candidate.preview(expectedTerm));
@@ -2129,6 +2151,95 @@ class TyFunctionInference {
 		}
 		solver.commit(candidate);
 		return true;
+	}
+
+	/**
+		Constrain one argument of a partially known nominal expectation (e.g. `Map<Int, Unknown>`
+		or `Array<Null<Unknown>>`) against the corresponding solver term. Open leaves (`Unknown`
+		and `Null<Unknown>`) impose no constraint, `Dynamic` records a deferred fallback, and
+		already-matched containers recurse component-wise instead of forcing exact unification
+		against fresh nullable variables (e.g. `Array<Dynamic>` passed to `Array<Null<Unknown>>`).
+	**/
+	static function constrainPartialType(semanticIndex:TyperIndex, candidate:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType):Bool {
+		if (expected.unwrapNull().isUnknown())
+			return true;
+		if (expected.unwrapNull().isDynamic()) {
+			candidate.observeDynamicUse(actual);
+			return true;
+		}
+		final actualFollowed = candidate.follow(actual);
+		switch actualFollowed {
+			case Variable(_):
+				return candidate.constrain(actualFollowed,
+					expected.hasUnknownComponent() ? fromTypePreservingOpen(candidate, expected) : TyInferenceSolver.fromType(expected));
+			case Nullable(actualInner):
+				return constrainPartialType(semanticIndex, candidate, actualInner, expected.unwrapNull());
+			case Nominal(actualIdentity, actualArgs):
+				final unwrapped = expected.unwrapNull();
+				final expectedIdentity = unwrapped.getNominalIdentity();
+				final expectedArgs = unwrapped.getTypeArguments();
+				if (expectedIdentity != null && actualIdentity.equals(expectedIdentity) && actualArgs.length == expectedArgs.length) {
+					for (argIndex in 0...actualArgs.length)
+						if (!constrainPartialType(semanticIndex, candidate, actualArgs[argIndex], expectedArgs[argIndex]))
+							return false;
+					return true;
+				}
+			case Structure(actualFields, actualSignature):
+				final unwrapped = expected.unwrapNull();
+				if (unwrapped.isAnonymous()) {
+					final actualMeta = actualSignature.getAnonymousFields();
+					final expectedMeta = unwrapped.getAnonymousFields();
+					if (actualMeta.length == expectedMeta.length) {
+						var sameShape = true;
+						for (fieldIndex in 0...actualMeta.length)
+							if (TyAnonymousField.semanticKey(TyAnonymousField.withType(actualMeta[fieldIndex],
+								TyType.unknown())) != TyAnonymousField.semanticKey(TyAnonymousField.withType(expectedMeta[fieldIndex], TyType.unknown()))) {
+								sameShape = false;
+								break;
+							}
+						if (sameShape) {
+							for (fieldIndex in 0...actualFields.length)
+								if (!constrainPartialType(semanticIndex, candidate, actualFields[fieldIndex], expectedMeta[fieldIndex].type))
+									return false;
+							return true;
+						}
+					}
+				}
+			case _:
+		}
+		final target = expected.hasUnknownComponent() ? fromTypePreservingOpen(candidate, expected) : TyInferenceSolver.fromType(expected);
+		if (candidate.constrain(actualFollowed, target))
+			return true;
+		final unwrapped = expected.unwrapNull();
+		if (!expected.hasUnknownComponent() && TyAliasExpansion.reveal(unwrapped).isAnonymous())
+			return TyStructuralConstraint.constrain(semanticIndex, candidate, actualFollowed, unwrapped);
+		final actualPreview = candidate.preview(actualFollowed);
+		return !actualPreview.hasUnknownComponent()
+			&& !expected.hasUnknownComponent()
+			&& TyInferenceSolver.typeEqual(actualPreview, expected);
+	}
+
+	/**
+		Convert a `TyType` that may contain open `Unknown` or `Null` parts (such as an unannotated
+		helper's return type `{name:String, params:Array<Unknown>, sub:Null}` or `Bag<Unknown>`) into
+		a solver term where each open leaf becomes a fresh variable with deferred fallback instead of
+		`Known(Unknown)` or a bare required variable that could crash `seal()` on non-dynamic targets.
+	**/
+	static function fromTypePreservingOpen(targetSolver:TyInferenceSolver, type:TyType):TyInferenceTerm {
+		if (type.isUnknown())
+			return targetSolver.freshClassValueArgument();
+		if (type.isNullable())
+			return Nullable(fromTypePreservingOpen(targetSolver, type.unwrapNull()));
+		if (type.isFunction())
+			return Function(type.getFunctionArguments().map(arg -> fromTypePreservingOpen(targetSolver, arg)),
+				fromTypePreservingOpen(targetSolver, type.getFunctionReturn()), type);
+		if (type.isAnonymous())
+			return Structure(type.getAnonymousFieldTypes().map(field -> fromTypePreservingOpen(targetSolver, field)), type);
+		final alias = type.getAliasDefinition();
+		if (alias != null && type.getTypeArguments().length > 0)
+			return Alias(alias, type.getTypeArguments().map(arg -> fromTypePreservingOpen(targetSolver, arg)));
+		final identity = type.getNominalIdentity();
+		return identity == null ? Known(type) : Nominal(identity, type.getTypeArguments().map(arg -> fromTypePreservingOpen(targetSolver, arg)));
 	}
 
 	/**

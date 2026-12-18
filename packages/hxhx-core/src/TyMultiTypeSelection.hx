@@ -84,7 +84,8 @@ class TyMultiTypeSelection {
 		}
 		final bindings = TyTypeSubstitution.bind(parameters, arguments, identity.getCanonicalName());
 		final underlying = TyTypeSubstitution.apply(owner.getUnderlyingType(), bindings);
-		if (!TyAbstractMethodConversion.complete(underlying))
+		if (underlying.isUnknown() || underlying.isNullLiteral() || underlying.isVoid() || underlying.isNoNormalCompletion()
+			|| underlying.hasUnresolvedComponent())
 			return Rejected("multi-type backing arguments are unresolved");
 		for (declaration in owner.getDeclarations()) {
 			if (!declaration.getIsStatic() || !TyAbstractMethodConversion.hasConversion(declaration.getMetadata(), "to"))
@@ -105,12 +106,13 @@ class TyMultiTypeSelection {
 			var valid = true;
 			for (parameter in declaration.getTypeParameterIds()) {
 				final key = parameter.getCanonicalKey();
-				final supplied = solver.preview(variables.get(key));
-				if (!TyAbstractMethodConversion.complete(supplied)) {
-					valid = false;
-					break;
-				}
-				if (bounds.exists(key))
+				final variable = variables.get(key);
+				final supplied = solver.preview(variable);
+				if (bounds.exists(key)) {
+					if (!TyAbstractMethodConversion.complete(supplied)) {
+						valid = false;
+						break;
+					}
 					for (bound in bounds.get(key)) {
 						final expected = solver.preview(term(TyTypeSubstitution.apply(bound, bindings)));
 						if (!TyAbstractMethodConversion.acceptsBound(index, expected, supplied)
@@ -120,13 +122,17 @@ class TyMultiTypeSelection {
 							break;
 						}
 					}
+				} else if (solver.follow(variable).match(Variable(_))) {
+					valid = false;
+					break;
+				}
 				if (!valid)
 					break;
 			}
 			if (!valid)
 				continue;
 			final callable = solver.preview(term(signature));
-			if (!TyAbstractMethodConversion.complete(callable))
+			if (callable.isUnknown() || callable.hasUnresolvedComponent() || callable.hasOpenMethodParameter() || callable.hasTypeParameter())
 				continue;
 			return Selected(new TyMultiTypeSelection(owner, type, declaration, callable));
 		}
