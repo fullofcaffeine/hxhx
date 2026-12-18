@@ -12,6 +12,7 @@ class M14LocalGenericFunctionIntegrationTest {
 
 	static function main():Void {
 		final upstreamOnly = #if local_generic_upstream_only true #else false #end;
+		final arrayModule = new ResolvedModule("Array", "Array.hx", ParserStage.parse("extern class Array<T> { var length(default,null):Int; }", "Array.hx"));
 		for (entry in [
 			{
 				name: "identity",
@@ -42,6 +43,11 @@ class M14LocalGenericFunctionIntegrationTest {
 				name: "recursive",
 				body: 'function identity<T>(value:T, count:Int):T { return count == 0 ? value : identity(value, count - 1); } Sys.println(identity(3, 2)); Sys.println(identity("ok", 1));',
 				output: "3\nok\n"
+			},
+			{
+				name: "valid_alias",
+				body: 'function identity<T>(value:T):T return value; var alias = identity; Sys.println(alias(3));',
+				output: "3\n"
 			}
 		]) {
 			final directory = ".tmp/local-generic-integration/" + entry.name;
@@ -55,7 +61,7 @@ class M14LocalGenericFunctionIntegrationTest {
 			if (upstreamOnly)
 				continue;
 			final module = new ResolvedModule("Main", path, ParserStage.parse(source, path));
-			final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]), null, true);
+			final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module, arrayModule]), null, true);
 			final executable = EmitterStage.emitToDir(MacroStage.expandProgram([typed], []), directory + "/ocaml");
 			final native = observe(executable, []);
 			if (native.code != 0 || native.output != entry.output || native.errors.length != 0)
@@ -115,7 +121,7 @@ class M14LocalGenericFunctionIntegrationTest {
 			final module = new ResolvedModule("Main", path, ParserStage.parse(source, path));
 			var rejected = false;
 			try {
-				TyperStage.typeResolvedModule(module, TyperIndex.build([module]), null, true);
+				TyperStage.typeResolvedModule(module, TyperIndex.build([module, arrayModule]), null, true);
 			} catch (error:TyperError) {
 				for (part in entry.local)
 					if (error.toString().indexOf(part) < 0)
@@ -124,6 +130,40 @@ class M14LocalGenericFunctionIntegrationTest {
 			}
 			if (!rejected)
 				throw entry.name + " accepted an invalid generic call";
+		}
+		// Upstream Issue6751 pattern: local generic function with inferred return type and
+		// implicit `from T` abstract conversion (`make<T>(o:A<T>)` called with `o:O` infers `A<O>`).
+		{
+			final directory = ".tmp/local-generic-integration/issue6751";
+			sys.FileSystem.createDirectory(directory);
+			final path = directory + "/Main.hx";
+			final source = [
+				"private abstract O(String) {",
+				"\tpublic function new(s:String) this = s;",
+				"\t@:to function toInt():Int return 42;",
+				"}",
+				"private abstract A<T>(T) from T {}",
+				"class Main {",
+				"\tstatic function main():Void {",
+				"\t\tfunction make<T>(o:A<T>) return o;",
+				"\t\tvar o = new O(\"hello\");",
+				"\t\tvar a = make(o);",
+				"\t\tSys.println(Std.string(a));",
+				"\t}",
+				"}"
+			].join("\n");
+			sys.io.File.saveContent(path, source);
+			final upstream = observe("haxe", ["-cp", directory, "--run", "Main"]);
+			if (upstream.code != 0 || upstream.output != "hello\n" || upstream.errors.length != 0)
+				throw "issue6751 upstream contract differs: " + upstream.output + upstream.errors;
+			if (!upstreamOnly) {
+				final module = new ResolvedModule("Main", path, ParserStage.parse(source, path));
+				final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module, arrayModule]), null, true);
+				final mainFn = typed.getEnv().getMainClass().getFunctions()[0];
+				final aType = mainFn.resolveLocal("a");
+				if (aType == null || aType.getDisplay() != "Main.A<O>")
+					throw "issue6751 expected inferred local `a` to have type Main.A<O>, got: " + (aType == null ? "null" : aType.getDisplay());
+			}
 		}
 		Sys.println(upstreamOnly ? "LOCAL_GENERIC_UPSTREAM:PASS" : "LOCAL_GENERIC_NATIVE:PASS");
 	}

@@ -383,6 +383,8 @@ class EmitterStage {
 	static function ocamlTypeFromTy(t:TyType):String {
 		if (currentCallables != null && currentTypedInitializer == null && currentCallables.generics.isErased(currentTypedFunction, t))
 			return "Obj.t";
+		if (backend.ocaml.Stage3OcamlLocalGenericCalls.isLocalGenericParameter(t))
+			return "Obj.t";
 		if (currentCallableFunction != null && currentTypedInitializer == null && TyAliasExpansion.reveal(t).isFunction()) {
 			final selected = currentCallableFunction.type(t);
 			if (selected != null)
@@ -553,6 +555,20 @@ class EmitterStage {
 				return converted;
 		}
 		final destination = exactFunctionLocalType(name);
+		switch (operand) {
+			case EIdent(sourceName):
+				final adaptedLocalGeneric = backend.ocaml.Stage3OcamlLocalGenericCalls.renderValueRead({
+					name: sourceName,
+					valueOcaml: rendered,
+					catalog: currentLocalCatalog(),
+					expectedType: destination,
+					renderType: ocamlTypeFromTy,
+					names: currentFunctionLocalOcamlNames
+				});
+				if (adaptedLocalGeneric != null)
+					return adaptedLocalGeneric;
+			case _:
+		}
 		final unwrapped = backend.ocaml.Stage3OcamlLocalStorage.concreteFromCarrier(stage3ExactExprType(operand), destination, rendered);
 		if (unwrapped != null)
 			return unwrapped;
@@ -4244,9 +4260,18 @@ class EmitterStage {
 			case EFloat(v): ocamlFloatLiteral(v);
 			case EString(v): escapeOcamlString(v);
 			case EIdent(name):
-				exprToOcamlIdentStage3(name, hasCurrentInstanceMethod(name), hasCurrentInstanceField(name), stage3HasThisBinding(tyByIdentRaw),
-					stage3HasTyIdent(name, tyByIdentRaw), stage3HasStmtValueIdent(name) || stage3HasLocalValueIdent(name), isMutableLocalRefIdent(name),
-					stage3HasArity(name, arityByIdentRaw), staticImportModuleForStage3(name, staticImportByIdentRaw));
+				final baseIdent = exprToOcamlIdentStage3(name, hasCurrentInstanceMethod(name), hasCurrentInstanceField(name),
+					stage3HasThisBinding(tyByIdentRaw), stage3HasTyIdent(name, tyByIdentRaw), stage3HasStmtValueIdent(name) || stage3HasLocalValueIdent(name),
+					isMutableLocalRefIdent(name), stage3HasArity(name, arityByIdentRaw), staticImportModuleForStage3(name, staticImportByIdentRaw));
+				final localGenericValue = backend.ocaml.Stage3OcamlLocalGenericCalls.renderValueRead({
+					name: name,
+					valueOcaml: baseIdent,
+					catalog: currentLocalCatalog(),
+					expectedType: stage3ExactExprType(e),
+					renderType: ocamlTypeFromTy,
+					names: currentFunctionLocalOcamlNames
+				});
+				localGenericValue != null ? localGenericValue : baseIdent;
 			case EThis if (currentAbstractConstructor != null):
 				currentAbstractConstructor.read();
 			case EThis:
@@ -4836,6 +4861,36 @@ class EmitterStage {
 					case EIdent(name): staticCall == null && stage3HasLocalValueIdent(name);
 					case _: false;
 				};
+				if (isLocalCall) {
+					switch (callee) {
+						case EIdent(localName):
+							final localGenericRendered = backend.ocaml.Stage3OcamlLocalGenericCalls.renderCall({
+								calleeName: localName,
+								calleeOcaml: requireOcamlFunctionLocalValueIdent(localName),
+								args: args,
+								catalog: currentLocalCatalog(),
+								emitArg: arg -> exprToOcaml(arg, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass,
+									callSigByCallee),
+								argType: arg -> {
+									final found = stage3ExactExprType(arg);
+									if (found != null)
+										return found;
+									return switch (arg) {
+										case EIdent(argName): tyByIdentRaw == null ? null : tyByIdentRaw.get(argName);
+										case EInt(_): TyType.fromHintText("Int");
+										case EFloat(_): TyType.fromHintText("Float");
+										case EString(_): TyType.fromHintText("String");
+										case EBool(_): TyType.fromHintText("Bool");
+										case _: null;
+									};
+								},
+								resultType: stage3ExactExprType(e),
+								renderType: ocamlTypeFromTy
+							});
+							if (localGenericRendered != null) return localGenericRendered;
+						case _:
+					}
+				}
 				final instanceCallName = staticCall != null ? null : switch (callee) {
 					case EIdent(name) if (!isLocalCall && hasCurrentInstanceMethod(name)):
 						name;

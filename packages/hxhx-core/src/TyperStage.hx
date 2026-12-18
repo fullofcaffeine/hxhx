@@ -3850,20 +3850,63 @@ class TyperStage {
 	static function inferSourceFunctionType(source:HxExpr, facts:HxSourceFunction, body:HxExpr, defaults:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext,
 			pos:HxPos, ?context:TyType):TyType {
 		facts.assertDefaultCount(defaults.length);
-		// Syntax and macro parsing retain these declarations. Executable typing must
-		// not reinterpret their binders as unresolved class names. Remove this guard
-		// when haxe_ocaml-ijd7i provides per-call instantiation and native execution.
-		if (facts.getGenerics().getParameters().length > 0)
-			throw new TyperError(ctx.getFilePath(), pos, "Generic local functions require independently instantiated local binders");
+		final genericParams = facts.getGenerics().getParameters();
+		if (genericParams.length > 0) {
+			if (facts.getDeclaredName() == null)
+				throw new TyperError(ctx.getFilePath(), pos, "Type parameters not supported in unnamed local functions");
+			if (facts.getPlacement() == Value)
+				throw new TyperError(ctx.getFilePath(), pos, "Type parameters are not supported for rvalue functions");
+			for (parameter in genericParams)
+				if (parameter.defaultType != null)
+					throw new TyperError(ctx.getFilePath(), parameter.pos, "Default type parameters are only supported on types");
+		}
 		final retained = scope.getInference().sourceFunctionType(source);
 		if (retained != null) {
 			// A speculative block traversal still needs the named declaration in
 			// its current lexical scope. Reusing the solved signature without that
 			// binding makes a later call in the same block appear unresolved.
 			final name = facts.getDeclaredName();
-			if (name != null)
-				scope.declareLocal(name, retained, NamedFunction);
+			if (name != null) {
+				final replayed = scope.declareLocal(name, retained, NamedFunction);
+				scope.getInference().bindReplayLocalGenericScheme(replayed, source);
+			}
 			return retained;
+		}
+		final localTypeParams = new Array<TyTypeParameterId>();
+		if (genericParams.length > 0) {
+			final nestedId = new TyNestedFunctionId({
+				ownerIdentity: scope.getOwnerIdentity(),
+				sourceOrdinal: scope.nextLocalOrdinal(),
+				form: facts.getKind() == Arrow ? Arrow : Ordinary,
+				origin: Authored,
+				kind: LocalDeclaration
+			});
+			for (index in 0...genericParams.length)
+				localTypeParams.push(TyTypeParameterId.nestedFunction(nestedId, index, genericParams[index].name));
+		}
+		return scope.withTypeParameters(localTypeParams,
+			() -> inferSourceFunctionTypeBody(source, facts, body, defaults, scope, ctx, pos, context, genericParams, localTypeParams));
+	}
+
+	static function inferSourceFunctionTypeBody(source:HxExpr, facts:HxSourceFunction, body:HxExpr, defaults:Array<HxExpr>, scope:TyFunctionEnv,
+			ctx:TyperContext, pos:HxPos, context:Null<TyType>, genericParams:Array<HxTypeSyntax.HxTypeSyntaxParameter>,
+			localTypeParams:Array<TyTypeParameterId>):TyType {
+		final resolvedConstraints = new haxe.ds.StringMap<Array<TyType>>();
+		if (genericParams.length > 0) {
+			final visibleParams = hintTypeParameters(ctx, scope);
+			for (index in 0...genericParams.length) {
+				final paramId = localTypeParams[index];
+				final key = paramId.getCanonicalKey();
+				final bounds = [
+					for (bound in HxTypeSyntax.constraintMembers(genericParams[index].constraints))
+						ctx.resolveParsedTypeUse(bound, visibleParams, key).getType()
+				];
+				if (bounds.length > 0) {
+					resolvedConstraints.set(key, bounds);
+					if (ctx.getIndex() != null)
+						ctx.getIndex().registerLocalParameterBounds(paramId, bounds);
+				}
+			}
 		}
 		final signature = facts.getSignature();
 		final parameters = signature.getParameters();
@@ -3887,8 +3930,13 @@ class TyperStage {
 		final expected = written == null ? (contextReturn == null
 			|| contextReturn.isUnknown() ? null : contextReturn) : typeFromHintInContext(written, ctx, scope);
 		final declaredName = facts.getDeclaredName();
-		final declared = declaredName == null ? null : scope.declareLocal(declaredName,
-			TyCallableSignature.sourceFunctionType(names, signature, argumentTypes, expected == null ? TyType.unknown() : expected), NamedFunction);
+		final initialCallable = TyCallableSignature.sourceFunctionType(names, signature, argumentTypes, expected == null ? TyType.unknown() : expected);
+		final declared = declaredName == null ? null : scope.declareLocal(declaredName, initialCallable, NamedFunction);
+		final initialGenericScheme = declared != null
+			&& localTypeParams.length > 0 ? new TyLocalGenericScheme(declared.getIdentity().getCanonicalKey(), declaredName, localTypeParams,
+				resolvedConstraints, initialCallable, pos) : null;
+		if (initialGenericScheme != null)
+			scope.getInference().setLocalGenericScheme(initialGenericScheme, source);
 		final controls = scope.requireControlScope();
 		final target = controls.enter(Function, TypedBodyFingerprint.forExpression(source));
 		scope.enterLexicalScope();
@@ -3927,7 +3975,9 @@ class TyperStage {
 			if (parameter.getType().unwrapNull().isUnknown())
 				scope.getInference().registerOmittedParameter(parameter);
 		// Recursive calls in the body share the result that the body selects.
-		final namedResult = declared != null && expected == null;
+		// Generic local functions instantiate per call through their scheme instead of
+		// freezing a single monomorphic callable term on the declaration symbol.
+		final namedResult = declared != null && expected == null && initialGenericScheme == null;
 		if (namedResult)
 			scope.getInference().declareNamedFunction(declared, parameterSymbols);
 		controls.beginReturns(target, expected);
@@ -4007,6 +4057,8 @@ class TyperStage {
 		final callableType = TyCallableSignature.sourceFunctionType(names, signature, argumentTypes, selected);
 		if (declared != null)
 			declared.setType(callableType);
+		if (initialGenericScheme != null)
+			scope.getInference().setLocalGenericScheme(initialGenericScheme.withCallableType(callableType), source);
 		// Retain unresolved non-Dynamic return terms from every path. Dynamic returns never
 		// constrain the return monomorph in Haxe 4.3.7, so keeping only non-Dynamic terms preserves
 		// unification between omitted inputs and the closure's result (e.g. `if (c) return dyn; return x;`).
@@ -4021,6 +4073,23 @@ class TyperStage {
 			throw new TyperError(ctx.getFilePath(), pos, "recursive call result conflicts with the function result");
 		scope.getInference().recordSourceFunction(source, callableType, parameterSymbols, resultTerm);
 		return callableType;
+	}
+
+	/**
+		Type one direct call to a named generic local function independently of other calls.
+	**/
+	static function inferLocalGenericCall(callExpr:HxExpr, scheme:TyLocalGenericScheme, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext,
+			pos:HxPos):TyType {
+		final retained = scope.getInference().localGenericCallType(callExpr);
+		if (scope.getInference().isSealed() && retained != null)
+			return retained.getFunctionReturn();
+		final argumentTypes = [for (argument in args) inferExprType(argument, scope, ctx, pos)];
+		final bound = scheme.instantiateCall(argumentTypes, ctx.getIndex(), (expected, actual) -> constraintAccepts(expected, actual, ctx.getIndex()),
+			(expected, actual) -> overloadArgScore(expected, actual, [], ctx.getIndex()) >= 0);
+		if (bound.error != null)
+			throw new TyperError(ctx.getFilePath(), pos, bound.error);
+		scope.getInference().recordLocalGenericCall(callExpr, bound.instantiatedCallable);
+		return bound.instantiatedCallable.getFunctionReturn();
 	}
 
 	/** Type a lambda with the parameter contract supplied by its call or written signature. */
@@ -5150,7 +5219,13 @@ class TyperStage {
 			case EIdent(name) | EEnumValue(name):
 				final sym = scope.resolveSymbol(name);
 				if (sym != null) {
-					scope.getInference().localType(sym);
+					final localScheme = scope.getInference().localGenericScheme(sym);
+					if (localScheme != null) {
+						scope.getInference()
+							.captureMethod(expr, localScheme.getCallableType(), localScheme.getTypeParameters(), localScheme.getSignature(), true);
+					} else {
+						scope.getInference().localType(sym);
+					}
 				} else {
 					final field = resolveFieldDeclaration(expr, scope, ctx, pos, expectedResult);
 					var fieldType = field == null ? null : selectedFieldType(field, currentThisType(ctx), expectedResult, ctx);
@@ -5460,7 +5535,13 @@ class TyperStage {
 										pos, importedMethod.getCandidates(), null, null, false, false, expectedEnumApplication(importedMethod, expectedResult)),
 										capture);
 								} else {
-									inferFunctionValueCall(callee, args, scope, ctx, pos);
+									final localSymbol = scope.resolveSymbol(name);
+									final localScheme = localSymbol == null ? null : scope.getInference().localGenericScheme(localSymbol);
+									if (localScheme != null) {
+										inferLocalGenericCall(expr, localScheme, args, scope, ctx, pos);
+									} else {
+										inferFunctionValueCall(callee, args, scope, ctx, pos);
+									}
 								}
 							}
 						}

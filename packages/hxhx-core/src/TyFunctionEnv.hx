@@ -309,6 +309,36 @@ class TyFunctionEnv {
 		return typeParameters.copy();
 
 	/**
+		Next deterministic local declaration ordinal in this function's source traversal.
+		Used to assign stable `TyNestedFunctionId` identities before the local function's
+		own `NamedFunction` symbol is declared.
+	**/
+	public function nextLocalOrdinal():Int
+		return params.length + locals.length;
+
+	/**
+		Temporarily expose inner local-function type parameters while typing or replaying
+		that local function's signature, constraints, defaults, and body. Appending places
+		inner binders last so `resolveTypeUse` resolves shadowed names innermost-first.
+	**/
+	public function withTypeParameters<T>(additional:Array<TyTypeParameterId>, action:() -> T):T {
+		if (additional == null || additional.length == 0)
+			return action();
+		for (parameter in additional)
+			typeParameters.push(parameter);
+		try {
+			final result = action();
+			for (_ in additional)
+				typeParameters.pop();
+			return result;
+		} catch (error:Dynamic) {
+			for (_ in additional)
+				typeParameters.pop();
+			throw error;
+		}
+	}
+
+	/**
 		Start a separate function at the current lexical declaration point.
 
 		Copy visibility, not inference slots: later outer declarations stay hidden,
