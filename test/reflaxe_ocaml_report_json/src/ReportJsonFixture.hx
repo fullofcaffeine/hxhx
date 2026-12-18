@@ -55,6 +55,18 @@ class ReportJsonFixture {
 			binary.set(idx, byteVal);
 		if (hashBytes(binary) != haxe.crypto.Sha256.make(binary).toHex())
 			throw "OcamlSha256.bytes mismatch on non-UTF-8 binary payload.";
+		for (sample in [
+			"",
+			"a",
+			"abc",
+			"0123456789012345678901234567890123456789012345678901234",
+			"01234567890123456789012345678901234567890123456789012345",
+			"0123456789012345678901234567890123456789012345678901234567890123",
+			"héllo"
+		]) {
+			if (reflaxe.ocaml.util.OcamlSha256.encode(sample) != haxe.crypto.Sha256.encode(sample))
+				throw 'OcamlSha256.encode mismatch for sample="$sample"';
+		}
 		Sys.println(Json.stringify(hashes));
 		Sys.println("OCAML_REPORT_JSON:PASS");
 	}
