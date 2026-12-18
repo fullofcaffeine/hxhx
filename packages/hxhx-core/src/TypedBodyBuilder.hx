@@ -800,6 +800,81 @@ class TypedBodyBuilder {
 		return [tryBody, typedCatches, continuation];
 	}
 
+	/** Build one `ESourceFor` loop while letting array comprehensions convert their yield expression to the selected element type. */
+	static function buildSourceFor(expression:HxExpr, binding:HxForBinding, iterable:HxExpr, body:HxExpr, sourcePosition:HxPos, nodeType:TyType,
+			environment:Null<TyFunctionEnv>, typeResolver:Null<TypedExprTypeResolver>, callResolver:Null<TypedCallDeclarationResolver>,
+			memberResolver:Null<TypedMemberDeclarationResolver>, ?yieldElement:TyType):TypedExpr {
+		final typedIterable = buildIterable(iterable, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+		// Quoted syntax has no executing environment and must not select runtime iterator declarations.
+		final directBindings = TySourceFor.bindingTypes(binding, iterable, typedIterable.getType());
+		final types = environment == null ? [] : TySourceFor.bindingTypes(binding, iterable, typedIterable.getType(),
+			typeResolver == null ? null : source -> typeResolver.expressionType(source, sourcePosition, environment, null),
+			() -> environment.getInference().iteratorProtocolSource(iterable));
+		if (types == null)
+			throw "source for replay requires a resolved iterable protocol";
+		final controls = environment == null ? null : environment.requireControlScope();
+		final target = controls == null ? null : controls.enter(Loop, TypedBodyFingerprint.forExpression(expression));
+		final bindings = new Array<TyLocalBinding>();
+		if (environment != null) {
+			environment.enterLexicalScope();
+			final names = HxForBinding.names(binding);
+			for (index in 0...names.length)
+				bindings.push(environment.declareLocal(names[index], types[index], LoopVariable).toBinding());
+		}
+		final typedBody = yieldElement == null ? buildExpr(body, null, sourcePosition, environment, typeResolver, callResolver,
+			memberResolver) : buildComprehensionYield(body, yieldElement, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+		if (environment != null)
+			environment.exitLexicalScope();
+		if (controls != null)
+			controls.exit(target);
+		final protocol = environment == null
+			|| directBindings != null ? null : environment.withProtocolSource(iterable, typedIterable.getType(),
+				() -> TypedIteratorProtocol.protocol(iterable, environment.getInference().iteratorProtocolSource(iterable),
+					source -> buildExpr(source, null, sourcePosition, environment, typeResolver, callResolver, memberResolver)),
+				typedIterable);
+		return TypedExpr.sourceFor(binding, typedIterable, typedBody, nodeType, exactPosition(sourcePosition), bindings, target, protocol);
+	}
+
+	/**
+		Build the body of an array comprehension, propagating the selected element type down through
+		nested `for` / `if` clauses and converting each completing yield to match `ArrayAppend`'s
+		exact element contract (including abstract conversions and compatible nullable/supertype views).
+	**/
+	static function buildComprehensionYield(expression:HxExpr, element:TyType, diagnosticPosition:HxPos, environment:Null<TyFunctionEnv>,
+			typeResolver:Null<TypedExprTypeResolver>, callResolver:Null<TypedCallDeclarationResolver>,
+			memberResolver:Null<TypedMemberDeclarationResolver>):TypedExpr {
+		return switch expression {
+			case ESourceFor(binding, iterable, body, sourcePosition):
+				final loopType = expressionType(expression, sourcePosition, environment, typeResolver);
+				buildSourceFor(expression, binding, iterable, body, sourcePosition, loopType, environment, typeResolver, callResolver, memberResolver, element);
+			case ESourceIf(condition, whenTrue, whenFalse, sourcePosition):
+				final branchType = expressionType(expression, sourcePosition, environment, typeResolver);
+				final typedCondition = buildExpr(condition, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+				if (environment != null)
+					environment.enterLexicalScope();
+				final typedTrue = buildComprehensionYield(whenTrue, element, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+				if (environment != null)
+					environment.exitLexicalScope();
+				var typedFalse:Null<TypedExpr> = null;
+				if (whenFalse != null) {
+					if (environment != null)
+						environment.enterLexicalScope();
+					typedFalse = buildComprehensionYield(whenFalse, element, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+					if (environment != null)
+						environment.exitLexicalScope();
+				}
+				TypedExpr.sourceIf(typedCondition, typedTrue, typedFalse, branchType, exactPosition(sourcePosition));
+			case _: final typedYield = buildExpr(expression, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+					element); final converted = typeResolver == null
+					|| typedYield.getType()
+						.isNoNormalCompletion() ? typedYield : typeResolver.convertValue(typedYield,
+						element); !converted.getType()
+					.isNoNormalCompletion() && typeResolver != null && converted.getType()
+					.getSemanticKey() != element.getSemanticKey() ? TypedExpr.checkType(converted, element.getDisplay(), element,
+					converted.getPosition()) : converted;
+		};
+	}
+
 	/** Keep a selected conversion inside its branch so unselected effects never execute. */
 	static function conditionalBranch(value:TypedExpr, result:TyType, resolver:Null<TypedExprTypeResolver>):TypedExpr {
 		return resolver == null
@@ -907,34 +982,7 @@ class TypedBodyBuilder {
 				final alignedBodies = typeResolver == null ? typedBodies : [for (body in typedBodies) TySourceTryResult.convertBranch(body, nodeType)];
 				TypedExpr.sourceTry(catches, alignedBodies, nodeType, exactPosition(sourcePosition), bindings).withCatchUses(uses);
 			case ESourceFor(binding, iterable, body, sourcePosition):
-				final typedIterable = buildIterable(iterable, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
-				// Quoted syntax has no executing environment and must not select runtime iterator declarations.
-				final directBindings = TySourceFor.bindingTypes(binding, iterable, typedIterable.getType());
-				final types = environment == null ? [] : TySourceFor.bindingTypes(binding, iterable, typedIterable.getType(),
-					typeResolver == null ? null : source -> typeResolver.expressionType(source, sourcePosition, environment, null),
-					() -> environment.getInference().iteratorProtocolSource(iterable));
-				if (types == null)
-					throw "source for replay requires a resolved iterable protocol";
-				final controls = environment == null ? null : environment.requireControlScope();
-				final target = controls == null ? null : controls.enter(Loop, TypedBodyFingerprint.forExpression(expression));
-				final bindings = new Array<TyLocalBinding>();
-				if (environment != null) {
-					environment.enterLexicalScope();
-					final names = HxForBinding.names(binding);
-					for (index in 0...names.length)
-						bindings.push(environment.declareLocal(names[index], types[index], LoopVariable).toBinding());
-				}
-				final typedBody = buildExpr(body, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
-				if (environment != null)
-					environment.exitLexicalScope();
-				if (controls != null)
-					controls.exit(target);
-				final protocol = environment == null
-					|| directBindings != null ? null : environment.withProtocolSource(iterable, typedIterable.getType(),
-						() -> TypedIteratorProtocol.protocol(iterable, environment.getInference().iteratorProtocolSource(iterable),
-							source -> buildExpr(source, null, sourcePosition, environment, typeResolver, callResolver, memberResolver)),
-						typedIterable);
-				TypedExpr.sourceFor(binding, typedIterable, typedBody, nodeType, exactPosition(sourcePosition), bindings, target, protocol);
+				buildSourceFor(expression, binding, iterable, body, sourcePosition, nodeType, environment, typeResolver, callResolver, memberResolver);
 			case ESourceIf(condition, whenTrue, whenFalse, sourcePosition):
 				final typedCondition = buildExpr(condition, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
 				if (environment != null)
@@ -1412,6 +1460,11 @@ class TypedBodyBuilder {
 				// A comprehension's loop still has Void type. Its yield owns element
 				// conversions; treating the loop as an element demands a false return.
 				final comprehension = values.length == 1 && values[0].match(ESourceFor(_, _, _, _));
+				if (comprehension && element != null && !element.isUnknown()) {
+					return TypedExpr.arrayDecl([
+						buildComprehensionYield(values[0], element, diagnosticPosition, environment, typeResolver, callResolver, memberResolver)
+					], nodeType, position);
+				}
 				final elementExpectations = element == null || comprehension ? null : [
 					for (item in values)
 						expected == null && TypedAnonymousLiteral.isLiteral(item) ? TyType.unknown() : element];

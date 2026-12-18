@@ -559,22 +559,29 @@ class Stage3OcamlEnums {
 								"Obj.repr (" + rendered + ")";
 							} else {
 								final fact = argumentFacts(operands[index]);
+								final source = fact == null ? null : TyAliasExpansion.revealNonNullable(fact.type);
 								if (fact == null
 									|| fact.expression != operands[index]
 									|| fact.expectedType == null
 									|| TyAliasExpansion.revealNonNullable(fact.expectedType).getSemanticKey() != key
-									|| !TyAliasExpansion.revealNonNullable(fact.type).isAnonymous())
+									|| (!source.isAnonymous() && !source.isDynamic() && !source.isNullLiteral()))
 									throw "OCaml record enum argument requires its exact typed record operand and destination";
-								// An open literal (`{args: [], ret: null}`) keeps its parts as stored; see openRecordFailure.
-								if (fact.type.hasUnknownComponent()) {
-									final failure = openRecordFailure(TyAliasExpansion.revealNonNullable(fact.type),
-										TyAliasExpansion.revealNonNullable(fact.expectedType), "", classIdentity);
-									if (failure != null)
-										throw failure;
+								if (source.isNullLiteral() || source.isDynamic()) {
+									// Dynamic and null operands already carry Obj.t (an HxAnon record
+									// or hx_null), matching the AnonymousRecord payload carrier without
+									// rebuilding (e.g. `var ct = tupleMap[arity]; TPath(ct)`).
+									"Obj.repr (" + rendered + ")";
+								} else {
+									// An open literal (`{args: [], ret: null}`) keeps its parts as stored; see openRecordFailure.
+									if (fact.type.hasUnknownComponent()) {
+										final failure = openRecordFailure(source, TyAliasExpansion.revealNonNullable(fact.expectedType), "", classIdentity);
+										if (failure != null)
+											throw failure;
+									}
+									// The typed object owner already stores fields, including Bool,
+									// inside this carrier. Preserve the object instead of rebuilding it.
+									rendered;
 								}
-								// The typed object owner already stores fields, including Bool,
-								// inside this carrier. Preserve the object instead of rebuilding it.
-								rendered;
 							}
 						case FunctionValue(expectedFn), NullableValue(FunctionValue(expectedFn)):
 							if (index >= selected.arguments.length || operands[index].match(ENull)) {
