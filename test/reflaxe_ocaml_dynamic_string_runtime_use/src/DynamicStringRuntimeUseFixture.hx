@@ -98,6 +98,10 @@ class DynamicStringRuntimeUseFixture {
 			final nullWrappedNullBool:Null<DynamicStringBox.DynamicStringWrappedNullBool> = null;
 			final nullWrappedNullString:Null<DynamicStringBox.DynamicStringWrappedNullString> = null;
 			final wrappedDyn:DynamicStringBox.DynamicStringWrappedDyn = "dyn";
+			final subNamed = new DynamicStringBox.DynamicStringSubNamed(10);
+			final ifaceToStr:DynamicStringBox.DynamicStringToStringIface = null;
+			final argToStr = new DynamicStringBox.DynamicStringArgToString();
+			final directNamed = new DynamicStringBox.DynamicStringNamed(11);
 			Std.string(nullBox);
 			Std.string(nullNamed);
 			Std.string(nullAnon);
@@ -120,19 +124,24 @@ class DynamicStringRuntimeUseFixture {
 			Std.string(nullWrappedNullBool);
 			Std.string(nullWrappedNullString);
 			Std.string(wrappedDyn);
+			Std.string(subNamed);
+			Std.string(ifaceToStr);
+			Std.string(argToStr);
+			Std.string(directNamed);
 		});
 
 		final dynamicPlan = new OcamlDynamicStringPlanner(binding).plan(typed);
 		final staticPlan = new OcamlStaticStringPlanner(binding).plan(typed);
 		final dynamicDecisions = dynamicPlan.decisions();
 		final staticDecisions = staticPlan.decisions();
-		// Disjointness: static owns Null<WrappedNullBool> (1), dynamic owns the remaining 21.
+		// Disjointness: static owns Null<WrappedNullBool> (1), directNamed stays static/virtual,
+		// and dynamic owns the remaining 24 (including inherited-toString, interface-with-toString, and arity!=0 toString).
 		if (staticDecisions.length != 1)
 			throw 'Expected 1 static string decision for Null<WrappedNullBool>, received ${staticDecisions.length}.';
 		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.DirectCarrier, 10);
-		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.BoxWithObjRepr, 11);
-		if (dynamicDecisions.length != 21)
-			throw 'Expected 21 dynamic string decisions for nullable/abstract coverage, received ${dynamicDecisions.length}.';
+		assertStrategyCount(dynamicDecisions, OcamlDynamicStringStrategy.BoxWithObjRepr, 14);
+		if (dynamicDecisions.length != 24)
+			throw 'Expected 24 dynamic string decisions for nullable/abstract/inherited coverage, received ${dynamicDecisions.length}.';
 		for (decision in dynamicDecisions)
 			proveRuntimeUse(decision);
 	}

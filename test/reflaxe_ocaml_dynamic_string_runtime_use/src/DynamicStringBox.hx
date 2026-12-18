@@ -20,6 +20,23 @@ class DynamicStringNamed {
 		return "named:" + value;
 }
 
+class DynamicStringSubNamed extends DynamicStringNamed {
+	public function new(value:Int) {
+		super(value);
+	}
+}
+
+interface DynamicStringToStringIface {
+	public function toString():String;
+}
+
+class DynamicStringArgToString {
+	public function new() {}
+
+	public function toString(prefix:String):String
+		return prefix + ":arg";
+}
+
 enum DynamicStringColor {
 	Red;
 	Blue(n:Int);

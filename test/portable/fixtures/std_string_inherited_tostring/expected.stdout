@@ -1,0 +1,13 @@
+direct=show(Base#1),show(Sub#2),show(Base#20),show(GrandSub#3),override(show(Base#4)),override(show(Base#40))
+interp=show(Base#1),show(Sub#2),show(Base#20),show(GrandSub#3),override(show(Base#4)),override(show(Base#40))
+asBase=show(Base#1)|show(Base#1),show(Sub#2)|show(Sub#2),show(Base#20)|show(Base#20),show(GrandSub#3)|show(GrandSub#3),override(show(Base#4))|override(show(Base#4)),override(show(Base#40))|override(show(Base#40)),null|null
+asNullBase=show(Base#1)|show(Base#1),show(Sub#2)|show(Sub#2),show(GrandSub#3)|show(GrandSub#3),override(show(Base#4))|override(show(Base#4)),override(show(Base#40))|override(show(Base#40)),null|null
+asNullSub=show(Sub#2),null
+asDynamic=show(Base#1)|show(Base#1),show(Sub#2)|show(Sub#2),show(Base#20)|show(Base#20),show(GrandSub#3)|show(GrandSub#3),override(show(Base#4))|override(show(Base#4)),override(show(Base#40))|override(show(Base#40))
+arrayDyn=[show(Base#1),show(Sub#2),show(Base#20),show(GrandSub#3),override(show(Base#4)),override(show(Base#40)),added#7,PlainSub,null]
+asIface=show(Base#1)|show(Base#1),show(Sub#2)|show(Sub#2),show(GrandSub#3)|show(GrandSub#3),override(show(Base#4))|override(show(Base#4)),override(show(Base#40))|override(show(Base#40)),null|null
+asToStrIface=show(Base#1)|show(Base#1),show(Sub#2)|show(Sub#2),show(GrandSub#3)|show(GrandSub#3),override(show(Base#4))|override(show(Base#4)),override(show(Base#40))|override(show(Base#40)),null|null
+wrapped=show(Sub#2),show(Sub#2),null
+plain=PlainBase|PlainBase,PlainSub|PlainSub,added#7|added#7,added#7,PlainSub|PlainSub,added#7|added#7
+standalone=box#8,null
+valueException=boom,boom,boom

@@ -6945,27 +6945,31 @@ class OcamlBuilder {
 					buildStaticStringConversion(inner, buildExpr(inner), sourceKind);
 				} else if (isStdArrayClass(c)) {
 					buildStdArrayStringForType(targetType, buildExpr(inner), inner.pos);
-				} else {
-					var hasToString = false;
-					try {
-						for (f in c.fields.get()) {
-							if (f.name == "toString") {
-								hasToString = true;
-								break;
-							}
-						}
-					} catch (_:Dynamic) {}
-
-					if (hasToString) {
-						final modName = moduleIdToOcamlModuleName(c.module);
-						final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
+				} else if (OcamlDynamicStringModel.hasSourceToString(c)) {
+					final valueExpr = buildExpr(inner);
+					final tmpName = freshTmp("to_str");
+					final tmpVar = OcamlExpr.EIdent(tmpName);
+					final isNull = OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [tmpVar]),
+						hxNullSentinel());
+					final modName = moduleIdToOcamlModuleName(c.module);
+					final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
+					final callExpr = if (ctx.dispatchTypes.exists(fullNameOfClassType(c))) {
+						final ownerScopedType = ctx.scopedInstanceTypeName(c.module, c.name);
+						final ownerType = (selfMod != null && selfMod == modName) ? ownerScopedType : (modName + "." + ownerScopedType);
+						final typedRecv = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [tmpVar]), OcamlTypeExpr.TIdent(ownerType));
+						OcamlExpr.EApp(OcamlExpr.EField(typedRecv, ctx.ocamlRecordLabel("toString")), [
+							OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [tmpVar]),
+							OcamlExpr.EConst(OcamlConst.CUnit)
+						]);
+					} else {
 						final targetName = ctx.scopedValueName(c.module, c.name, "toString");
 						final callFn = (selfMod != null && selfMod == modName) ? OcamlExpr.EIdent(targetName) : OcamlExpr.EField(OcamlExpr.EIdent(modName),
 							targetName);
-						OcamlExpr.EApp(callFn, [buildExpr(inner), OcamlExpr.EConst(OcamlConst.CUnit)]);
-					} else {
-						dynamicStringInvariant("a nominal value without toString reached syntax without its selected Dynamic strategy", inner.pos);
-					}
+						OcamlExpr.EApp(callFn, [tmpVar, OcamlExpr.EConst(OcamlConst.CUnit)]);
+					};
+					OcamlExpr.ELet(tmpName, valueExpr, OcamlExpr.EIf(isNull, OcamlExpr.EConst(OcamlConst.CString("null")), callExpr), false);
+				} else {
+					dynamicStringInvariant("a nominal value without toString reached syntax without its selected Dynamic strategy", inner.pos);
 				}
 			case _:
 				dynamicStringInvariant("a value without a static string conversion reached syntax without its selected Dynamic strategy", inner.pos);
