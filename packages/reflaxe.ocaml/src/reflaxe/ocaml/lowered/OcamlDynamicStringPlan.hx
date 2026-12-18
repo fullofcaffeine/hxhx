@@ -78,37 +78,23 @@ class OcamlDynamicStringModel {
 			case _:
 		}
 
+		// Static string conversions (`String`, `Null<String>`, `Float`, `Null<Int>`, `Null<Float>`,
+		// `Null<Bool>`, and value abstracts backed by them) are owned by `OcamlStaticStringPlan`.
+		if (OcamlStaticStringPlanner.semanticTypeId(unwrapped.t) != null)
+			return null;
+
 		return switch (followNoAbstracts(unwrapped.t)) {
-			// Null<Enum> keeps the native variant behind Obj.t. It prints through the boxed
-			// Dynamic path, like a plain enum; the static path has no enum printer.
-			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isEnumType(inner)):
-				OcamlDynamicStringStrategy.BoxWithObjRepr;
-			// Null<A> for an abstract that is not a core type, such as Null<Mime> with
-			// `enum abstract Mime(String)`, is stored as Obj.t. It prints through the Dynamic
-			// path, which also prints null (haxe_ocaml-trjbi). Array-backed value abstracts
-			// stay on the typed Array printer so Bool/enum/nested elements keep their types.
-			case TAbstract(abstractRef, [inner])
-				if (isNullAbstract(abstractRef.get()) && isValueAbstract(inner) && !isOverBasicType(inner) && !isOverArrayType(inner)):
+			case TAbstract(abstractRef, params) if (isNullAbstract(abstractRef.get()) && params.length == 1):
+				selectForNull(params[0]);
+			// Core `Obj.t` runtime values (`EnumValue`, `Class<T>`, `Enum<T>`) print through
+			// `HxDynamic.toStdString`.
+			case TAbstract(abstractRef, _) if (isCoreDynamicStringAbstract(abstractRef.get())):
 				OcamlDynamicStringStrategy.DirectCarrier;
 			// An abstract over its own type parameter stores the generic Obj.t carrier.
 			case TAbstract(abstractRef, _) if (isTypeParameterAbstract(abstractRef.get())):
 				OcamlDynamicStringStrategy.DirectCarrier;
-			// Null<Unknown<n>> (for example `Map<String, Dynamic>.get(...)`) carries a value whose
-			// static type remained an unresolved monomorph; box with `Obj.repr` (identity on Obj.t)
-			// so `HxDynamic.toStdString` prints it instead of falling through to `<unsupported>`.
-			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isUnresolvedMonoType(inner)):
-				OcamlDynamicStringStrategy.BoxWithObjRepr;
-			// `EnumValue` (`@:coreType abstract EnumValue`) carries a boxed `HxEnum` / `Obj.t`
-			// value at runtime; print it through `HxDynamic.toStdString` rather than `<unsupported>`.
-			case TAbstract(abstractRef, _) if (isCoreEnumValue(abstractRef.get())):
-				OcamlDynamicStringStrategy.DirectCarrier;
-			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isCoreEnumValueType(inner)):
-				OcamlDynamicStringStrategy.DirectCarrier;
-			// `Null<T>` for a type parameter `T` (for example `Map<String, T>.get(...)` or
-			// `Array<T>.pop()`) carries the same boxed `Obj.t` / `hx_null` value as `T`;
-			// print it through `HxDynamic.toStdString` rather than `<unsupported>`.
-			case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get()) && isTypeParameterType(inner)):
-				OcamlDynamicStringStrategy.DirectCarrier;
+			case abstractType = TAbstract(abstractRef, _) if (!abstractRef.get().meta.has(":coreType")):
+				selectForValueAbstract(abstractType);
 			case TAbstract(_, _):
 				null;
 			case TInst(classRef, _):
@@ -133,16 +119,102 @@ class OcamlDynamicStringModel {
 		};
 	}
 
-	/** Whether a value abstract stores Int, Float, or Bool; their Null<A> prints like Null<Int>. */
-	static function isOverBasicType(type:Type):Bool {
-		return switch (OcamlStaticStringPlanner.followValueAbstracts(type)) {
+	/** Selects Dynamic string strategy for `Null<inner>` after static String/primitive checks. */
+	static function selectForNull(inner:Type):Null<OcamlDynamicStringStrategy> {
+		// Array-backed nullables stay on the typed Array printer so Bool/enum/nested elements
+		// keep their types while `null` prints `"null"`.
+		if (isOverArrayType(inner))
+			return null;
+		// Enum-backed nullables (`Null<E>`, `Null<WrappedEnum>`, `Null<Null<E>>`) keep native
+		// variants behind `Obj.t` and must enter `HxDynamic.toStdString` via `HxEnum.box_if_needed`.
+		if (isEnumBackedType(inner))
+			return OcamlDynamicStringStrategy.BoxWithObjRepr;
+
+		return switch (followNoAbstracts(inner)) {
+			case TInst(classRef, _):
+				switch (classRef.get().kind) {
+					case KTypeParameter(_): OcamlDynamicStringStrategy.DirectCarrier;
+					case _: OcamlDynamicStringStrategy.BoxWithObjRepr;
+				}
+			case TDynamic(_):
+				OcamlDynamicStringStrategy.DirectCarrier;
+			case TAnonymous(_):
+				OcamlDynamicCarrierModel.anonymousUsesHxAnon(inner) ? OcamlDynamicStringStrategy.DirectCarrier : OcamlDynamicStringStrategy.BoxWithObjRepr;
+			case TFun(_, _) | TMono(_):
+				OcamlDynamicStringStrategy.BoxWithObjRepr;
+			case TAbstract(innerRef, _):
+				final innerAbstract = innerRef.get();
+				if (isCoreDynamicStringAbstract(innerAbstract)) {
+					OcamlDynamicStringStrategy.DirectCarrier;
+				} else if (isNullAbstract(innerAbstract)) {
+					// Nested `Null<Null<T>>` (e.g. `Null<Null<Class>>`) may carry a typed record or
+					// `Obj.t`; `Obj.repr` boxes typed records and is identity on `Obj.t`.
+					OcamlDynamicStringStrategy.BoxWithObjRepr;
+				} else if (!innerAbstract.meta.has(":coreType")) {
+					// `Null<A>` for a non-core value abstract (e.g. `Null<Mime>`, `Null<WrappedBox>`,
+					// `Null<WrappedNullString>`) is stored as `Obj.t` by `ocamlTypeExprFromHaxeType`.
+					OcamlDynamicStringStrategy.DirectCarrier;
+				} else {
+					null;
+				}
+			case _:
+				OcamlDynamicStringStrategy.BoxWithObjRepr;
+		};
+	}
+
+	/** Selects Dynamic string strategy for non-core value abstracts not owned by static printers. */
+	static function selectForValueAbstract(abstractType:Type):Null<OcamlDynamicStringStrategy> {
+		final valueType = OcamlStaticStringPlanner.followValueAbstracts(abstractType);
+		if (isIntOrBoolType(valueType) || isOverArrayType(valueType))
+			return null;
+		if (isEnumBackedType(valueType))
+			return OcamlDynamicStringStrategy.BoxWithObjRepr;
+
+		return switch (valueType) {
+			case TAbstract(nullRef, [inner]) if (isNullAbstract(nullRef.get())):
+				selectForNull(inner);
+			case TAbstract(coreRef, _): final coreAbstract = coreRef.get(); isCoreDynamicStringAbstract(coreAbstract) || isTypeParameterAbstract(coreAbstract) ? OcamlDynamicStringStrategy.DirectCarrier : null;
+			case TInst(classRef, _):
+				switch (classRef.get().kind) {
+					case KTypeParameter(_): OcamlDynamicStringStrategy.DirectCarrier;
+					case _: OcamlDynamicStringStrategy.BoxWithObjRepr;
+				}
+			case TDynamic(_):
+				OcamlDynamicStringStrategy.DirectCarrier;
+			case TAnonymous(_):
+				OcamlDynamicCarrierModel.anonymousUsesHxAnon(valueType) ? OcamlDynamicStringStrategy.DirectCarrier : OcamlDynamicStringStrategy.BoxWithObjRepr;
+			case TFun(_, _) | TMono(_):
+				OcamlDynamicStringStrategy.BoxWithObjRepr;
+			case _:
+				OcamlDynamicStringStrategy.BoxWithObjRepr;
+		};
+	}
+
+	static function isIntOrBoolType(type:Type):Bool {
+		return switch (followNoAbstracts(type)) {
 			case TAbstract(abstractRef, []): final abstractType = abstractRef.get(); abstractType.pack.length == 0 && (abstractType.name == "Int"
-					|| abstractType.name == "Float" || abstractType.name == "Bool");
+					|| abstractType.name == "Bool");
 			case _: false;
 		};
 	}
 
-	/** Whether a value abstract stores a standard Array; its Null<A> prints through the typed Array printer. */
+	/** Whether a type (through any combination of `Null<...>` and value abstracts) is backed by an Enum. */
+	static function isEnumBackedType(type:Type):Bool {
+		var current = OcamlStaticStringPlanner.followValueAbstracts(type);
+		for (_ in 0...32) {
+			switch (current) {
+				case TAbstract(abstractRef, [inner]) if (isNullAbstract(abstractRef.get())):
+					current = OcamlStaticStringPlanner.followValueAbstracts(inner);
+				case TEnum(_, _):
+					return true;
+				case _:
+					return false;
+			}
+		}
+		return false;
+	}
+
+	/** Whether a type (through `Null<...>` and value abstracts) is backed by standard `Array<T>`. */
 	static function isOverArrayType(type:Type):Bool {
 		var current = OcamlStaticStringPlanner.followValueAbstracts(type);
 		for (_ in 0...32) {
@@ -168,36 +240,9 @@ class OcamlDynamicStringModel {
 		};
 	}
 
-	static function isTypeParameterType(type:Type):Bool {
-		return switch (followNoAbstracts(OcamlDynamicCarrierModel.unwrapNullType(type))) {
-			case TInst(classRef, _): classRef.get().kind.match(KTypeParameter(_));
-			case _: false;
-		};
-	}
-
-	static function isUnresolvedMonoType(type:Type):Bool {
-		return switch (followNoAbstracts(type)) {
-			case TMono(_): true;
-			case _: false;
-		};
-	}
-
-	static function isCoreEnumValue(abstractType:AbstractType):Bool {
-		return abstractType.pack.length == 0 && abstractType.name == "EnumValue";
-	}
-
-	static function isCoreEnumValueType(type:Type):Bool {
-		return switch (followNoAbstracts(type)) {
-			case TAbstract(abstractRef, _): isCoreEnumValue(abstractRef.get());
-			case _: false;
-		};
-	}
-
-	static function isValueAbstract(type:Type):Bool {
-		return switch (followNoAbstracts(type)) {
-			case TAbstract(abstractRef, _): !abstractRef.get().meta.has(":coreType");
-			case _: false;
-		};
+	static function isCoreDynamicStringAbstract(abstractType:AbstractType):Bool {
+		return abstractType.pack.length == 0
+			&& (abstractType.name == "EnumValue" || abstractType.name == "Class" || abstractType.name == "Enum" || abstractType.name == "Any");
 	}
 
 	public static function inputCarrierTypeId(strategy:OcamlDynamicStringStrategy, semanticTypeId:String):String {
@@ -226,13 +271,6 @@ class OcamlDynamicStringModel {
 
 	static function isNullAbstract(abstractType:AbstractType):Bool {
 		return abstractType.pack.length == 0 && abstractType.name == "Null";
-	}
-
-	static function isEnumType(type:Type):Bool {
-		return switch (followNoAbstracts(type)) {
-			case TEnum(_, _): true;
-			case _: false;
-		};
 	}
 
 	static function isStdStringClass(classType:ClassType):Bool {

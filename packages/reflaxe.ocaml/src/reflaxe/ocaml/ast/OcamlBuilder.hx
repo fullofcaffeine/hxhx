@@ -6855,8 +6855,9 @@ class OcamlBuilder {
 
 	// An abstract that is not a core type stores its underlying value, such as
 	// `enum abstract Code(Int)` or `abstract MyArray(Array<Int>)`. String and Float
-	// values reach the static string plan before this point; Int, Bool, Enum, and
-	// Array-backed value abstracts print here (haxe_ocaml-trjbi, haxe_ocaml-uo4xg).
+	// values reach the static string plan, and Dynamic/object/enum/function/nullable
+	// value abstracts reach the Dynamic string plan before this point; Int, Bool,
+	// and Array-backed value abstracts print here (haxe_ocaml-trjbi, haxe_ocaml-uo4xg).
 	function buildValueAbstractString(inner:TypedExpr, abstractType:Type):OcamlExpr {
 		final valueType = OcamlStaticStringPlanner.followValueAbstracts(abstractType);
 		if (isIntType(valueType))
@@ -6865,10 +6866,7 @@ class OcamlBuilder {
 			return OcamlExpr.EApp(OcamlExpr.EIdent("string_of_bool"), [buildExpr(inner)]);
 		if (isStdArrayType(valueType))
 			return buildStdArrayStringForType(abstractType, buildExpr(inner), inner.pos);
-		final enumType = unwrapNullAndValueAbstracts(valueType);
-		if (fullNameOfTypeEnum(enumType) != null)
-			return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [coerceToObjCarrier(enumType, buildExpr(inner))]);
-		return OcamlExpr.EConst(OcamlConst.CString("<unsupported>"));
+		return dynamicStringInvariant('abstract value ${TypeTools.toString(abstractType)} reached syntax without its selected Dynamic strategy', inner.pos);
 	}
 
 	/** Inspects unwrapped syntax but evaluates the original expression so semantic metadata remains authoritative. */
@@ -6879,10 +6877,13 @@ class OcamlBuilder {
 			final built = buildExpr(inner);
 			final carrier = switch (dynamicStrategy) {
 				case DirectCarrier: built;
-				// Enums need their name in the box: a constant constructor is an OCaml immediate
-				// and would otherwise print as an Int (haxe_ocaml-oxjcd).
+				// Enums (including nullable and value-abstract-wrapped enums) need their name in
+				// the box: a constant constructor is an OCaml immediate and would otherwise print
+				// as an Int (haxe_ocaml-oxjcd).
 				case BoxWithObjRepr if (fullNameOfTypeEnum(inner.t) != null || isNullableEnumType(inner.t) != null):
 					coerceToObjCarrier(inner.t, built);
+				case BoxWithObjRepr if (fullNameOfTypeEnum(unwrapNullAndValueAbstracts(inner.t)) != null):
+					coerceToObjCarrier(unwrapNullAndValueAbstracts(inner.t), built);
 				case BoxWithObjRepr: OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [built]);
 			};
 			return OcamlExpr.EApp(dynamicStringFunction(inner, dynamicStrategy), [carrier]);
@@ -6914,28 +6915,29 @@ class OcamlBuilder {
 		return switch (targetType) {
 			case TAbstract(aRef, params):
 				final a = aRef.get();
-				switch (a.name) {
-					case "Float":
-						staticStringInvariant("Float string conversion bypassed its sealed source decision", inner.pos);
-					case "Bool":
-						OcamlExpr.EApp(OcamlExpr.EIdent("string_of_bool"), [buildExpr(inner)]);
-					case "Null":
-						if (params != null && params.length == 1) {
-							final innerType = params[0];
-							if (isStringType(innerType)) {
-								buildStaticStringConversion(inner, buildExpr(inner), sourceKind);
-							} else if (isIntType(innerType) || isFloatType(innerType) || isBoolType(innerType)) {
-								staticStringInvariant("nullable primitive string conversion bypassed its sealed source decision", inner.pos);
-							} else if (isStdArrayType(innerType)) {
-								buildStdArrayStringForType(targetType, buildExpr(inner), inner.pos);
-							} else {
-								OcamlExpr.EConst(OcamlConst.CString("<unsupported>"));
-							}
+				final isCoreRoot = (a.pack ?? []).length == 0;
+				if (isCoreRoot && a.name == "Float") {
+					staticStringInvariant("Float string conversion bypassed its sealed source decision", inner.pos);
+				} else if (isCoreRoot && a.name == "Bool") {
+					OcamlExpr.EApp(OcamlExpr.EIdent("string_of_bool"), [buildExpr(inner)]);
+				} else if (isCoreRoot && a.name == "Null") {
+					if (params != null && params.length == 1) {
+						final innerType = params[0];
+						if (isStringType(innerType)) {
+							buildStaticStringConversion(inner, buildExpr(inner), sourceKind);
+						} else if (isIntType(innerType) || isFloatType(innerType) || isBoolType(innerType)) {
+							staticStringInvariant("nullable primitive string conversion bypassed its sealed source decision", inner.pos);
+						} else if (isStdArrayType(innerType)) {
+							buildStdArrayStringForType(targetType, buildExpr(inner), inner.pos);
 						} else {
-							OcamlExpr.EConst(OcamlConst.CString("<unsupported>"));
+							dynamicStringInvariant('nullable value ${TypeTools.toString(targetType)} reached syntax without its selected Dynamic strategy',
+								inner.pos);
 						}
-					default:
-						buildValueAbstractString(inner, targetType);
+					} else {
+						staticStringInvariant("malformed Null<T> string conversion reached syntax without a type argument", inner.pos);
+					}
+				} else {
+					buildValueAbstractString(inner, targetType);
 				}
 			case TInst(cRef, _):
 				final c = cRef.get();
