@@ -191,6 +191,19 @@ assert.strictEqual(valid.proofs.length, 3)
 assert.deepStrictEqual(valid.errors, [])
 assert.deepStrictEqual(valid.emitted_markers, AGGREGATE_MARKERS)
 
+const nativeOnly = run(fixture => {
+  delete fixture.project.receipt.artifacts.bytecode
+})
+assert.deepStrictEqual(nativeOnly.errors, [])
+assert.deepStrictEqual(nativeOnly.emitted_markers, AGGREGATE_MARKERS)
+const nativeOnlyProject = nativeOnly.proofs.find(proof => proof.id === PROJECT_PROOF.id)
+assert.strictEqual(nativeOnlyProject.bytecode_artifact_sha256, null)
+assert.strictEqual(nativeOnlyProject.native_artifact_sha256, digest(nativeBody))
+
+assertRejected(run(fixture => {
+  fixture.project.receipt.artifacts = {}
+}), 'at least one built artifact')
+
 assertRejected(run(null, { removeId: 'inproc' }), 'missing artifact directory')
 assertRejected(run(null, { removeId: PROJECT_PROOF.id }), 'missing artifact directory')
 assertRejected(run(null, { duplicateId: 'external-host' }), 'exactly one')

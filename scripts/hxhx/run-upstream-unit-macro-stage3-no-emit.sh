@@ -24,6 +24,12 @@ UPSTREAM_DIR="${HAXE_UPSTREAM_DIR:-$DEFAULT_UPSTREAM}"
 : "${HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES:=1}"
 export HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES
 
+# Prefer native `hxhx` by default (matching .github/workflows/gate1-lite.yml) so
+# local Gate 1 Lite runs avoid the OCaml bytecode penalty. Callers can still
+# force bytecode explicitly with HXHX_BOOTSTRAP_PREFER_NATIVE=0.
+: "${HXHX_BOOTSTRAP_PREFER_NATIVE:=1}"
+export HXHX_BOOTSTRAP_PREFER_NATIVE
+
 if [ ! -d "$UPSTREAM_DIR/tests/unit" ]; then
   echo "Skipping upstream Gate 1 (stage3 no-emit): missing upstream Haxe repo at '$UPSTREAM_DIR'." >&2
   echo "Set HAXE_UPSTREAM_DIR to your local Haxe checkout." >&2
