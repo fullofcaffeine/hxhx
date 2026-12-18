@@ -5135,10 +5135,6 @@ class OcamlBuilder {
 
 					final builtArgs:Array<OcamlExpr> = [];
 					if (expectedCtorArgs != null) {
-						inline function hxNullForType(t:Type, index:Int):OcamlExpr {
-							return missingOptionalArgValue(t, "constructor-optional:" + index, e.pos);
-						}
-
 						for (i in 0...args.length) {
 							if (i >= expectedCtorArgs.length)
 								break;
@@ -5149,7 +5145,7 @@ class OcamlBuilder {
 							for (i in args.length...expectedCtorArgs.length) {
 								final ea = expectedCtorArgs[i];
 								if (ea.opt) {
-									builtArgs.push(hxNullForType(ea.t, i));
+									builtArgs.push(missingOptionalArgValue(ea.t, "constructor-optional:" + i, e.pos));
 								} else {
 									#if macro
 									guardrailError("reflaxe.ocaml: new " + cls.name + " is missing required constructor argument '" + ea.name + "'.", e.pos);
@@ -5238,10 +5234,6 @@ class OcamlBuilder {
 										final callFn = (selfMod != null && selfMod == supModName) ? OcamlExpr.EIdent(ctorName) : OcamlExpr.EField(OcamlExpr.EIdent(supModName),
 											ctorName);
 
-										inline function hxNullForType(t:Type, index:Int):OcamlExpr {
-											return missingOptionalArgValue(t, "super-constructor-optional:" + index, e.pos);
-										}
-
 										final builtArgs = args.map(buildExpr);
 										final callArgs:Array<OcamlExpr> = [OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"),
 											[OcamlExpr.EIdent("self")])].concat(builtArgs);
@@ -5256,7 +5248,7 @@ class OcamlBuilder {
 															e.pos);
 														#end
 													}
-													callArgs.push(hxNullForType(ea.t, i));
+													callArgs.push(missingOptionalArgValue(ea.t, "super-constructor-optional:" + i, e.pos));
 												}
 											}
 											// Calling convention: if a ctor has zero Haxe args, represent it as `(... -> unit)` and pass `()`.
@@ -5488,31 +5480,6 @@ class OcamlBuilder {
 															}
 														};
 
-														inline function dynArgToExpected(t:Type, obj:OcamlExpr):OcamlExpr {
-															final ot = typeExprFromHaxeType(t);
-															return switch (ot) {
-																case OcamlTypeExpr.TIdent("Obj.t"):
-																	obj;
-																case OcamlTypeExpr.TIdent("bool"):
-																	OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "unbox_bool_or_obj"), [obj]);
-																case OcamlTypeExpr.TIdent("int") | OcamlTypeExpr.TIdent("float") | OcamlTypeExpr.TIdent("string") | OcamlTypeExpr.TIdent("bytes") | OcamlTypeExpr.TIdent("char"):
-																	OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [obj]);
-																case _:
-																	OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [obj]);
-															}
-														}
-
-														inline function missingOptionalArg(t:Type):OcamlExpr {
-															final ot = typeExprFromHaxeType(t);
-															return switch (ot) {
-																case OcamlTypeExpr.TIdent("Obj.t"):
-																	OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
-																case _:
-																	OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"),
-																		[OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null")]);
-															}
-														}
-
 														inline function ctorExprForEnum(en:EnumType, name:String):OcamlExpr {
 															final modName = moduleIdToOcamlModuleName(en.module);
 															final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
@@ -5611,31 +5578,6 @@ class OcamlBuilder {
 																	buildExpr(args[2]);
 															}
 														};
-
-														inline function dynArgToExpected(t:Type, obj:OcamlExpr):OcamlExpr {
-															final ot = typeExprFromHaxeType(t);
-															return switch (ot) {
-																case OcamlTypeExpr.TIdent("Obj.t"):
-																	obj;
-																case OcamlTypeExpr.TIdent("bool"):
-																	OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "unbox_bool_or_obj"), [obj]);
-																case OcamlTypeExpr.TIdent("int") | OcamlTypeExpr.TIdent("float") | OcamlTypeExpr.TIdent("string") | OcamlTypeExpr.TIdent("bytes") | OcamlTypeExpr.TIdent("char"):
-																	OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [obj]);
-																case _:
-																	OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [obj]);
-															}
-														}
-
-														inline function missingOptionalArg(t:Type):OcamlExpr {
-															final ot = typeExprFromHaxeType(t);
-															return switch (ot) {
-																case OcamlTypeExpr.TIdent("Obj.t"):
-																	OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
-																case _:
-																	OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"),
-																		[OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null")]);
-															}
-														}
 
 														inline function ctorExprForEnum(en:EnumType, name:String):OcamlExpr {
 															final modName = moduleIdToOcamlModuleName(en.module);
@@ -5790,10 +5732,6 @@ class OcamlBuilder {
 													return buildExpr(e);
 												return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(e)]);
 											}
-
-											inline function toObjValue(e:TypedExpr):OcamlExpr {
-												return toObjValueExpr(e);
-											}
 											switch (cf.name) {
 												case "field" if (args.length == 2):
 													buildOrderedReflectRuntimeCall(e, OcamlReflectRuntimeUseKind.Field, args,
@@ -5848,7 +5786,7 @@ class OcamlBuilder {
 													buildOrderedReflectRuntimeCall(e, OcamlReflectRuntimeUseKind.SetField, args,
 														(argument,
 																index) -> index == 0 ? toObjArg(argument) : (index == 1 ? buildStdString(argument,
-																OcamlStaticStringSourceKind.ReflectFieldName) : toObjValue(argument)),
+																OcamlStaticStringSourceKind.ReflectFieldName) : toObjValueExpr(argument)),
 														(runtimeFunction, values) -> OcamlExpr.EApp(runtimeFunction, values));
 												case "hasField" if (args.length == 2):
 													buildOrderedReflectRuntimeCall(e, OcamlReflectRuntimeUseKind.HasField, args,
@@ -5874,15 +5812,15 @@ class OcamlBuilder {
 																[OcamlExpr.EApp(runtimeFunction, values)]));
 												case "isObject" if (args.length == 1):
 													buildOrderedReflectRuntimeCall(e, OcamlReflectRuntimeUseKind.IsObject, args,
-														(argument, _) -> toObjValue(argument),
+														(argument, _) -> toObjValueExpr(argument),
 														(runtimeFunction, values) -> OcamlExpr.EApp(runtimeFunction, values));
 												case "isEnumValue" if (args.length == 1):
 													buildOrderedReflectRuntimeCall(e, OcamlReflectRuntimeUseKind.IsEnumValue, args,
-														(argument, _) -> toObjValue(argument),
+														(argument, _) -> toObjValueExpr(argument),
 														(runtimeFunction, values) -> OcamlExpr.EApp(runtimeFunction, values));
 												case "compareMethods" if (args.length == 2):
 													buildOrderedReflectRuntimeCall(e, OcamlReflectRuntimeUseKind.CompareMethods, args,
-														(argument, _) -> toObjValue(argument),
+														(argument, _) -> toObjValueExpr(argument),
 														(runtimeFunction, values) -> OcamlExpr.EApp(runtimeFunction, values));
 												case _:
 													#if macro
@@ -5931,9 +5869,6 @@ class OcamlBuilder {
 														case _: null;
 													}
 											}
-											inline function hxNullForType(t:Type, index:Int):OcamlExpr {
-												return missingOptionalArgValue(t, "static-call-optional:" + index, e.pos);
-											}
 											final builtArgs:Array<OcamlExpr> = [];
 											final isNativeHxMap = OcamlGenericContainerCarrier.isNativeHxMapClass(cls);
 											final isNativeHxMapSet = isNativeHxMap
@@ -5979,7 +5914,7 @@ class OcamlBuilder {
 															if (isTypedArrayFromArrayPosDefault) {
 																builtArgs.push(OcamlExpr.EConst(OcamlConst.CInt(0)));
 															} else {
-																builtArgs.push(hxNullForType(ea.t, i));
+																builtArgs.push(missingOptionalArgValue(ea.t, "static-call-optional:" + i, e.pos));
 															}
 														}
 													}
@@ -6090,9 +6025,6 @@ class OcamlBuilder {
 														case TFun(fargs, _): fargs;
 														case _: null;
 													}
-													inline function hxNullForType(t:Type, index:Int):OcamlExpr {
-														return missingOptionalArgValue(t, "instance-call-optional:" + index, e.pos);
-													}
 													final coercedArgs:Array<OcamlExpr> = [];
 													if (expectedArgs != null) {
 														final externCall = cls.isExtern;
@@ -6117,7 +6049,7 @@ class OcamlBuilder {
 																	#end
 																	coercedArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
 																} else {
-																	coercedArgs.push(hxNullForType(ea.t, i));
+																	coercedArgs.push(missingOptionalArgValue(ea.t, "instance-call-optional:" + i, e.pos));
 																}
 															}
 														}
@@ -6212,9 +6144,6 @@ class OcamlBuilder {
 													case TFun(fargs, _): fargs;
 													case _: null;
 												}
-												inline function hxNullForType(t:Type, index:Int):OcamlExpr {
-													return missingOptionalArgValue(t, "function-call-optional:" + index, e.pos);
-												}
 												final builtArgs:Array<OcamlExpr> = [];
 												if (expectedArgs != null) {
 													for (i in 0...args.length) {
@@ -6230,7 +6159,7 @@ class OcamlBuilder {
 																#end
 																builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
 															} else {
-																builtArgs.push(hxNullForType(ea.t, i));
+																builtArgs.push(missingOptionalArgValue(ea.t, "function-call-optional:" + i, e.pos));
 															}
 														}
 													}
@@ -6379,9 +6308,6 @@ class OcamlBuilder {
 												case TFun(fargs, _): fargs;
 												case _: null;
 											}
-											inline function hxNullForType(t:Type, index:Int):OcamlExpr {
-												return missingOptionalArgValue(t, "dynamic-call-optional:" + index, e.pos);
-											}
 											final builtArgs:Array<OcamlExpr> = [];
 											if (expectedArgs != null) {
 												for (i in 0...args.length) {
@@ -6397,7 +6323,7 @@ class OcamlBuilder {
 															#end
 															builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
 														} else {
-															builtArgs.push(hxNullForType(ea.t, i));
+															builtArgs.push(missingOptionalArgValue(ea.t, "dynamic-call-optional:" + i, e.pos));
 														}
 													}
 												}
@@ -8167,34 +8093,9 @@ class OcamlBuilder {
 				if (isNullExpr(e1) || isNullExpr(e2)) {
 					OcamlExpr.EBinop(OcamlBinop.PhysEq, buildExpr(e1), buildExpr(e2));
 				} else {
-					inline function toDynamicObj(e:TypedExpr):OcamlExpr {
-						// A Dynamic Boolean is tagged; tag a Null<Bool> operand the same way.
-						if (nullablePrimitiveKind(e.t) == "bool")
-							return buildValueConversion(TagNullableBool, e);
-						if (isDynamicLike(e.t) || nullablePrimitiveKind(e.t) != null)
-							return buildExpr(e);
-						final enumName = fullNameOfTypeEnum(e.t);
-						final nullableEnumName = isNullableEnumType(e.t);
-
-						// Map `Null<String>` sentinel to the canonical `hx_null` when crossing into `Obj.t`
-						// comparisons by relying on `HxRuntime.dynamic_equals` to treat the sentinel as null.
-						if (isBoolType(e.t)) {
-							return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(e)]);
-						}
-
-						var obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(e)]);
-						if (enumName != null) {
-							obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxEnum"), "box_if_needed"),
-								[OcamlExpr.EConst(OcamlConst.CString(enumName)), obj]);
-						} else if (nullableEnumName != null) {
-							obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxEnum"), "box_if_needed"),
-								[OcamlExpr.EConst(OcamlConst.CString(nullableEnumName)), obj]);
-						}
-						return obj;
-					}
-
 					if (OcamlDynamicCarrierModel.usesRuntimeEquality(e1.t, e2.t)) {
-						return OcamlExpr.EApp(dynamicEqualityFunction(source, OcamlDynamicEqualityKind.Equal), [toDynamicObj(e1), toDynamicObj(e2)]);
+						return OcamlExpr.EApp(dynamicEqualityFunction(source, OcamlDynamicEqualityKind.Equal),
+							[toDynamicEqualityOperand(e1), toDynamicEqualityOperand(e2)]);
 					}
 
 					inline function shouldUsePhysicalEq(t:Type):Bool {
@@ -8259,33 +8160,10 @@ class OcamlBuilder {
 				if (isNullExpr(e1) || isNullExpr(e2)) {
 					OcamlExpr.EBinop(OcamlBinop.PhysNeq, buildExpr(e1), buildExpr(e2));
 				} else {
-					inline function toDynamicObj(e:TypedExpr):OcamlExpr {
-						// A Dynamic Boolean is tagged; tag a Null<Bool> operand the same way.
-						if (nullablePrimitiveKind(e.t) == "bool")
-							return buildValueConversion(TagNullableBool, e);
-						if (isDynamicLike(e.t) || nullablePrimitiveKind(e.t) != null)
-							return buildExpr(e);
-						final enumName = fullNameOfTypeEnum(e.t);
-						final nullableEnumName = isNullableEnumType(e.t);
-
-						if (isBoolType(e.t)) {
-							return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "box_bool"), [buildExpr(e)]);
-						}
-
-						var obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(e)]);
-						if (enumName != null) {
-							obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxEnum"), "box_if_needed"),
-								[OcamlExpr.EConst(OcamlConst.CString(enumName)), obj]);
-						} else if (nullableEnumName != null) {
-							obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxEnum"), "box_if_needed"),
-								[OcamlExpr.EConst(OcamlConst.CString(nullableEnumName)), obj]);
-						}
-						return obj;
-					}
-
 					if (OcamlDynamicCarrierModel.usesRuntimeEquality(e1.t, e2.t)) {
 						return OcamlExpr.EUnop(OcamlUnop.Not,
-							OcamlExpr.EApp(dynamicEqualityFunction(source, OcamlDynamicEqualityKind.NotEqual), [toDynamicObj(e1), toDynamicObj(e2)]));
+							OcamlExpr.EApp(dynamicEqualityFunction(source, OcamlDynamicEqualityKind.NotEqual),
+								[toDynamicEqualityOperand(e1), toDynamicEqualityOperand(e2)]));
 					}
 
 					inline function shouldUsePhysicalEq(t:Type):Bool {
@@ -8352,6 +8230,49 @@ class OcamlBuilder {
 				OcamlExpr.EBinop(OcamlBinop.Or, lhs, rhs);
 			case _:
 				OcamlExpr.EConst(OcamlConst.CUnit);
+		}
+	}
+
+	function toDynamicEqualityOperand(e:TypedExpr):OcamlExpr {
+		// A Dynamic Boolean is tagged; tag a Null<Bool> operand the same way.
+		if (nullablePrimitiveKind(e.t) == "bool")
+			return buildValueConversion(TagNullableBool, e);
+		if (isDynamicLike(e.t) || nullablePrimitiveKind(e.t) != null)
+			return buildExpr(e);
+		// Map `Null<String>` sentinel to the canonical `hx_null` when crossing into `Obj.t`
+		// comparisons by relying on `HxRuntime.dynamic_equals` to treat the sentinel as null.
+		if (isBoolType(e.t))
+			return buildValueConversion(BoxBoolIntoDynamic, e);
+
+		var obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [buildExpr(e)]);
+		final enumName = fullNameOfTypeEnum(e.t);
+		final boxedEnumName = enumName != null ? enumName : isNullableEnumType(e.t);
+		if (boxedEnumName != null) {
+			obj = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxEnum"), "box_if_needed"), [OcamlExpr.EConst(OcamlConst.CString(boxedEnumName)), obj]);
+		}
+		return obj;
+	}
+
+	function dynArgToExpected(t:Type, obj:OcamlExpr):OcamlExpr {
+		return switch (typeExprFromHaxeType(t)) {
+			case OcamlTypeExpr.TIdent("Obj.t"):
+				obj;
+			case OcamlTypeExpr.TIdent("bool"):
+				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "unbox_bool_or_obj"), [obj]);
+			case OcamlTypeExpr.TIdent("int") | OcamlTypeExpr.TIdent("float") | OcamlTypeExpr.TIdent("string") | OcamlTypeExpr.TIdent("bytes") | OcamlTypeExpr.TIdent("char"):
+				OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [obj]);
+			case _:
+				OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [obj]);
+		}
+	}
+
+	function missingOptionalArg(t:Type):OcamlExpr {
+		final hxNull = hxNullSentinel();
+		return switch (typeExprFromHaxeType(t)) {
+			case OcamlTypeExpr.TIdent("Obj.t"):
+				hxNull;
+			case _:
+				OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [hxNull]);
 		}
 	}
 
