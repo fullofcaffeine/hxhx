@@ -346,6 +346,36 @@ private typedef OcamlRootIdentityRecord = {
 	revision. A mismatch is an internal compiler error, never a request to
 	reconstruct source semantics during emission.
 **/
+/** Request-local immutable empty plans reused when pre-scanned triggers are absent. */
+class OcamlEmptyFunctionPlans {
+	public final containerElements = new OcamlContainerElementPlan([], [], new ObjectMap());
+	public final arrayLiteralProducers = new OcamlArrayLiteralProducerPlan([], new ObjectMap());
+	public final arrayReads = new OcamlArrayReadPlan([], new ObjectMap(), [], new ObjectMap());
+	public final arrayIterators = new OcamlArrayIteratorPlan([], new ObjectMap());
+	public final dynamicEquality = new OcamlDynamicEqualityPlan([], new ObjectMap());
+	public final dynamicString = new OcamlDynamicStringPlan([], new ObjectMap());
+	public final staticString = new OcamlStaticStringPlan([], new ObjectMap());
+	public final reflectCompare = new OcamlReflectComparePlan([]);
+	public final reflectRuntimeUses = new OcamlReflectRuntimeUsePlan([], new ObjectMap());
+	public final stdIsOfType = new OcamlStdIsOfTypePlan([], new ObjectMap());
+	public final typeOf = new OcamlTypeOfPlan([], new ObjectMap());
+	public final intUnary = new OcamlIntUnaryPlan([], new ObjectMap());
+	public final stringFromCharCode = new OcamlStringFromCharCodePlan([], new ObjectMap());
+	public final stringEquality = new OcamlStringEqualityPlan([], new ObjectMap());
+	public final enumIdentity = new OcamlEnumIdentityPlan([], new ObjectMap(), new ObjectMap());
+	public final mapIdentity = new OcamlMapIdentityPlan([]);
+	public final stringMethods = new OcamlStringMethodPlan([], new ObjectMap());
+	public final stringFields = new OcamlStringFieldPlan([], new ObjectMap());
+	public final anonymousStructures = new OcamlAnonymousStructurePlan([], []);
+	public final structuralFields = new OcamlStructuralFieldPlan([], []);
+	public final bytesAccesses = new OcamlBytesAccessPlan([], []);
+	public final bytesMutations = new OcamlBytesMutationPlan([]);
+	public final bytesProducers = new OcamlBytesProducerPlan([]);
+	public final bytesReads = new OcamlBytesReadPlan([]);
+
+	public function new() {}
+}
+
 class OcamlFunctionPlanRegistry {
 	public static inline final PIPELINE_REVISION = "ocaml-function-plans-v120";
 	public static inline final NESTED_FUNCTION_PIPELINE_REVISION = "ocaml-nested-function-plans-v37";
@@ -369,6 +399,7 @@ class OcamlFunctionPlanRegistry {
 
 	public var genericTransports(default, null) = new OcamlGenericTransportProgram();
 	public var methodDispatch(default, null) = new OcamlMethodDispatchProgram();
+	public var emptyPlans(default, null) = new OcamlEmptyFunctionPlans();
 
 	final nativeEnumResults = new OcamlNativeEnumResultAdmission();
 	final plansByOrigin:StringMap<OcamlSealedPlacePlan> = new StringMap();
@@ -410,6 +441,7 @@ class OcamlFunctionPlanRegistry {
 		currentProgramRevision = programRevision;
 		genericTransports = new OcamlGenericTransportProgram();
 		methodDispatch = new OcamlMethodDispatchProgram();
+		emptyPlans = new OcamlEmptyFunctionPlans();
 		nativeEnumResults.beginProgram(programRevision);
 		plansByOrigin.clear();
 		originsByFunction.clear();
