@@ -30,11 +30,20 @@ import HxLambdaSignature.HxLambdaParameter;
 **/
 class MacroSyntaxImport {
 	final positions:MacroSyntaxPositions;
+	final singleQuotedOut:Null<haxe.ds.StringMap<String>>;
 
-	public function new(positions:MacroSyntaxPositions) {
+	/**
+		Create an importer bound to one macro call's `positions`.
+
+		When `singleQuotedOut` is supplied, every imported `CString(text, SingleQuotes)` with a
+		non-empty source span records `"file:min:max" -> text` so subsequent expression-macro
+		expansion on the rebuilt/defined module can still recover the raw single-quoted literal.
+	**/
+	public function new(positions:MacroSyntaxPositions, ?singleQuotedOut:haxe.ds.StringMap<String>) {
 		if (positions == null)
 			throw "macro syntax import requires call positions";
 		this.positions = positions;
+		this.singleQuotedOut = singleQuotedOut;
 	}
 
 	/** Import the expression a macro returned. */
@@ -450,8 +459,6 @@ class MacroSyntaxImport {
 					nodePrec = EXTRACTOR_PREC_UNARY;
 				suffix == null ? value : value + suffix;
 			case EConst(CString(value, kind)):
-				if (forMetadata && kind == SingleQuotes && value != null && value.indexOf("$") >= 0)
-					throw failure("single-quoted strings with interpolation are not imported yet");
 				quoteStringText(value, kind == SingleQuotes ? "'" : "\"");
 			case EConst(CRegexp(pattern, options)):
 				"~/" + escapeRegexPattern(pattern) + "/" + (options == null ? "" : options);
@@ -883,12 +890,8 @@ class MacroSyntaxImport {
 		if (entry.params != null && entry.params.length != 0)
 			throw failure("`@:markup` with arguments is not imported yet; the parser gives a markup literal none");
 		return switch inner == null ? null : inner.expr {
-			case EConst(CString(text, kind)):
-				ECall(EIdent("__hxhx_expr_meta"), [
-					EString(":markup"),
-					EString(""),
-					constantOf(CString(text, kind), false, rangeOf(inner))
-				], range);
+			case EConst(CString(text, _)):
+				ECall(EIdent("__hxhx_expr_meta"), [EString(":markup"), EString(""), EString(text, null, rangeOf(inner))], range);
 			case _:
 				throw failure("`@:markup` on an expression that is not a string is not imported yet");
 		};
@@ -988,7 +991,7 @@ class MacroSyntaxImport {
 	}
 
 	/** Match the parser: `true`, `false`, `null`, `this`, `super` are literals; `Upper` names alone are enum values. */
-	static function constantOf(constant:Constant, fieldOwner:Bool, ?range:HxSourceRange):HxExpr {
+	function constantOf(constant:Constant, fieldOwner:Bool, ?range:HxSourceRange):HxExpr {
 		return switch constant {
 			case CInt(text, suffix):
 				suffix != null ? suffixedIntegerConstant(text, suffix, range) : integerConstant(text, range);
@@ -1001,8 +1004,11 @@ class MacroSyntaxImport {
 					throw failure("float literal `" + text + "` is not a valid Float");
 				EFloat(value, range);
 			case CString(text, kind):
-				if (kind == SingleQuotes && text.indexOf("$") >= 0)
-					throw failure("single-quoted strings with interpolation are not imported yet");
+				if (kind == SingleQuotes && singleQuotedOut != null && range != null && !range.isUnknown() && range.max > range.min)
+					singleQuotedOut.set(range.file + ":" + range.min + ":" + range.max, text);
+				if (kind == SingleQuotes && text != null && text.indexOf("$") >= 0)
+					return HxParser.parseInterpolatedString(text, range != null
+						&& range.file.length > 0 ? range.file : positions.getFile(), range);
 				EString(text, null, range);
 			case CRegexp(pattern, options):
 				ENew("EReg", [EString(pattern, null, range), EString(options, null, range)], range);

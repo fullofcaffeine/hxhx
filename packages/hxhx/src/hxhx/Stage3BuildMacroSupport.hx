@@ -103,7 +103,8 @@ class Stage3BuildMacroSupport {
 			newClasses.push(HxClassDecl.getName(candidate) == HxClassDecl.getName(oldClass) ? newClass : candidate);
 		final newDeclaration = new HxModuleDecl(HxModuleDecl.getPackagePath(oldDeclaration), HxModuleDecl.getDirectives(oldDeclaration), newClass, newClasses,
 			HxModuleDecl.getHeaderOnly(oldDeclaration), HxModuleDecl.getHasToplevelMain(oldDeclaration), HxModuleDecl.getTypedefs(oldDeclaration));
-		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath(), parsed.getMacroQuoteSpans());
+		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath(), parsed.getMacroQuoteSpans(),
+			parsed.getSingleQuotedStrings());
 		return new ResolvedModule(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module), newParsed, ResolvedModule.getSourceOrigin(module),
 			ResolvedModule.getConditionalCompilation(module), CompilerGeneratedDeclarationObservation.fromGeneratedMemberSnippets(members));
 	}
@@ -124,8 +125,8 @@ class Stage3BuildMacroSupport {
 		  attaches a deterministic SHA-256 `CompilerGeneratedDeclarationObservation` derived from
 		  `digestPayload`.
 	**/
-	public static function applyBuiltClasses(module:ResolvedModule, builtByClass:ObjectMap<HxClassDecl, BuiltClassReplacement>,
-			digestPayload:String):ResolvedModule {
+	public static function applyBuiltClasses(module:ResolvedModule, builtByClass:ObjectMap<HxClassDecl, BuiltClassReplacement>, digestPayload:String,
+			?extraSingleQuotedStrings:haxe.ds.StringMap<String>):ResolvedModule {
 		if (module == null)
 			throw "build-macro class replacement requires a resolved module";
 		if (builtByClass == null)
@@ -193,12 +194,32 @@ class Stage3BuildMacroSupport {
 
 		final newDeclaration = new HxModuleDecl(HxModuleDecl.getPackagePath(oldDeclaration), HxModuleDecl.getDirectives(oldDeclaration), newMain, newClasses,
 			HxModuleDecl.getHeaderOnly(oldDeclaration), HxModuleDecl.getHasToplevelMain(oldDeclaration), HxModuleDecl.getTypedefs(oldDeclaration));
-		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath(), parsed.getMacroQuoteSpans());
+		final mergedSingleQuoted = mergeSingleQuotedStrings(parsed.getSingleQuotedStrings(), extraSingleQuotedStrings);
+		final newParsed = new ParsedModule(parsed.getSource(), newDeclaration, parsed.getFilePath(), parsed.getMacroQuoteSpans(), mergedSingleQuoted);
 		final payload = digestPayload == null
 			|| digestPayload.length == 0 ? ResolvedModule.getModulePath(module) + ":built:" + generatedCount : digestPayload;
 		final observation = new CompilerGeneratedDeclarationObservation(generatedCount, haxe.crypto.Sha256.encode(payload));
 		return new ResolvedModule(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module), newParsed, ResolvedModule.getSourceOrigin(module),
 			ResolvedModule.getConditionalCompilation(module), observation);
+	}
+
+	static function mergeSingleQuotedStrings(base:Null<haxe.ds.StringMap<String>>, extra:Null<haxe.ds.StringMap<String>>):Null<haxe.ds.StringMap<String>> {
+		if (extra == null)
+			return base;
+		var hasExtra = false;
+		for (_ in extra.keys()) {
+			hasExtra = true;
+			break;
+		}
+		if (!hasExtra)
+			return base;
+		final merged = new haxe.ds.StringMap<String>();
+		if (base != null)
+			for (key in base.keys())
+				merged.set(key, base.get(key));
+		for (key in extra.keys())
+			merged.set(key, extra.get(key));
+		return merged;
 	}
 
 	static function hasStaticMainMethod(functions:Array<HxFunctionDecl>):Bool {

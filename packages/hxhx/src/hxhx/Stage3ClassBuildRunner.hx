@@ -183,6 +183,7 @@ class Stage3ClassBuildRunner {
 		}
 
 		final finalReplacements = new ObjectMap<HxClassDecl, BuiltClassReplacement>();
+		final extraSingleQuotedStrings = new haxe.ds.StringMap<String>();
 		final digestParts = new Array<String>();
 		var anyReplacement = false;
 		var earlierClassChanged = false;
@@ -316,7 +317,8 @@ class Stage3ClassBuildRunner {
 					final defaultVis = HxClassDecl.getIsExtern(origCls)
 						|| HxClassDecl.getIsInterface(origCls) ? HxVisibility.Public : HxVisibility.Private;
 					final imported = try {
-						MacroDefinitionImport.importBuildFields(currentBuildFields, HxClassDecl.getName(origCls), filePath, isEnumAbstract, defaultVis);
+						MacroDefinitionImport.importBuildFields(currentBuildFields, HxClassDecl.getName(origCls), filePath, isEnumAbstract, defaultVis,
+							extraSingleQuotedStrings);
 					} catch (error:MacroDefinitionError) {
 						throw new Stage3BuildMacroPreparationError("build fields import failed: " + plan.fullName + ": " + error.message);
 					} catch (error:String) {
@@ -353,7 +355,7 @@ class Stage3ClassBuildRunner {
 				if (classIndex + 1 < orderedOriginalClasses.length) {
 					final stepMap = new ObjectMap<HxClassDecl, BuiltClassReplacement>();
 					stepMap.set(currentCls, replacement);
-					currentModule = Stage3BuildMacroSupport.applyBuiltClasses(currentModule, stepMap, plan.fullName + ":step");
+					currentModule = Stage3BuildMacroSupport.applyBuiltClasses(currentModule, stepMap, plan.fullName + ":step", extraSingleQuotedStrings);
 					final updatedCls = findClassByName(currentModule, HxClassDecl.getName(origCls));
 					if (updatedCls != null) {
 						currentCls = updatedCls;
@@ -374,7 +376,7 @@ class Stage3ClassBuildRunner {
 			return module;
 		}
 
-		final builtModule = Stage3BuildMacroSupport.applyBuiltClasses(module, finalReplacements, digestParts.join("\n"));
+		final builtModule = Stage3BuildMacroSupport.applyBuiltClasses(module, finalReplacements, digestParts.join("\n"), extraSingleQuotedStrings);
 		builtByPath.set(modulePath, {original: module, built: builtModule});
 		return builtModule;
 	}

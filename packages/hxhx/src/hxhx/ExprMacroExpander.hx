@@ -108,12 +108,13 @@ class ExprMacroExpander {
 				final localType = currentNominal == null ? null : hxhx.macro.MacroTypeServices.nominalTypeOf(currentNominal);
 				final typeParameters = callSite == null ? null : TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, typerContext);
 				final expectedType = TyperStage.resolveTypeHintInContext(context.expectedTypeHint, typerContext, null, typeParameters);
-				switch dispatchSelected(selected, context, session, trace, {
+				final macroArguments = hxhx.macro.MacroSingleQuotedStringRestore.restoreAll(selected.getArguments(), context.singleQuotedStrings);
+				switch dispatchSelected(selected, macroArguments, context, session, trace, {
 					context: typerContext,
 					loader: selection.loader,
 					localType: localType,
 					expectedType: expectedType,
-					callArguments: selected.getArguments(),
+					callArguments: macroArguments,
 					callSite: callSite
 				}) {
 					case Expanded(expression):
@@ -148,12 +149,13 @@ class ExprMacroExpander {
 				final localType = currentNominal == null ? null : hxhx.macro.MacroTypeServices.nominalTypeOf(currentNominal);
 				final typeParameters = callSite == null ? null : TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, typerContext);
 				final expectedType = TyperStage.resolveTypeHintInContext(context.expectedTypeHint, typerContext, null, typeParameters);
-				switch dispatchSelected(selected, context, session, trace, {
+				final macroArguments = hxhx.macro.MacroSingleQuotedStringRestore.restoreAll(selected.getArguments(), context.singleQuotedStrings);
+				switch dispatchSelected(selected, macroArguments, context, session, trace, {
 					context: typerContext,
 					loader: selection.loader,
 					localType: localType,
 					expectedType: expectedType,
-					callArguments: selected.getArguments(),
+					callArguments: macroArguments,
 					callSite: callSite
 				}) {
 					case Expanded(expression):
@@ -265,10 +267,10 @@ class ExprMacroExpander {
 	}
 
 	/** Send the selected call as one typed request; syntax or an explicit reason comes back, never null syntax. */
-	static function dispatchSelected(selected:SelectedExprMacroCall, context:ExprMacroSourceContext, session:MacroRuntimeSession, trace:Bool,
-			typer:hxhx.macro.MacroCallTyper):ExprMacroDispatchResult {
+	static function dispatchSelected(selected:SelectedExprMacroCall, arguments:Array<HxExpr>, context:ExprMacroSourceContext, session:MacroRuntimeSession,
+			trace:Bool, typer:hxhx.macro.MacroCallTyper):ExprMacroDispatchResult {
 		// The call site's typer answers the macro's `Context.typeof`.
-		final request = new ExprMacroDispatchRequest(selected.getDeclaration(), selected.getArguments(), context.filePath, context.modulePath, typer,
+		final request = new ExprMacroDispatchRequest(selected.getDeclaration(), arguments, context.filePath, context.modulePath, typer,
 			callRangeOf(selected.getCall()));
 		if (trace)
 			Sys.println("expr_macro_dispatch declaration=" + request.describe() + " args=" + request.getArguments().length);
@@ -327,7 +329,8 @@ class ExprMacroExpander {
 					modulePath: modulePath,
 					packagePath: packagePath,
 					directives: directives.copy(),
-					sourceClass: source
+					sourceClass: source,
+					singleQuotedStrings: parsed.getSingleQuotedStrings()
 				};
 				var classChanged = false;
 				final fields = new Array<HxFieldDecl>();
@@ -418,8 +421,8 @@ class ExprMacroExpander {
 			final rewritten = new HxModuleDecl(packagePath, directives, main, classes, HxModuleDecl.getHeaderOnly(declaration),
 				HxModuleDecl.getHasToplevelMain(declaration), HxModuleDecl.getTypedefs(declaration));
 			out.push(new ResolvedModule(modulePath, ResolvedModule.getFilePath(module),
-				new ParsedModule(parsed.getSource(), rewritten, parsed.getFilePath(), parsed.getMacroQuoteSpans()), ResolvedModule.getSourceOrigin(module),
-				ResolvedModule.getConditionalCompilation(module), ResolvedModule.getGeneratedDeclarations(module)));
+				new ParsedModule(parsed.getSource(), rewritten, parsed.getFilePath(), parsed.getMacroQuoteSpans(), parsed.getSingleQuotedStrings()),
+				ResolvedModule.getSourceOrigin(module), ResolvedModule.getConditionalCompilation(module), ResolvedModule.getGeneratedDeclarations(module)));
 		}
 		return {modules: out, lexicalGaps: lexicalGaps.copy()};
 	}
@@ -448,7 +451,8 @@ class ExprMacroExpander {
 			packagePath: context.packagePath,
 			directives: context.directives,
 			sourceClass: context.sourceClass,
-			expectedTypeHint: normalized
+			expectedTypeHint: normalized,
+			singleQuotedStrings: context.singleQuotedStrings
 		};
 	}
 

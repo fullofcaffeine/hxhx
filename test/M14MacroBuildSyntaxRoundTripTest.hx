@@ -1014,6 +1014,81 @@ class M14MacroBuildSyntaxRoundTripTest {
 		}
 	}
 
+	/**
+		Regression coverage for single-quoted string restoration & interpolation across parser,
+		`MacroSingleQuotedStringRestore`, `MacroSyntaxImport`, and `Stage3BuildMacroSupport`.
+	**/
+	static function testSingleQuotedStringRestoreAndInterpolation():Void {
+		final file = "SingleQuoteRestore.hx";
+		final source = [
+			"class SingleQuoteRestore {",
+			"	static function run(w:String):Void {",
+			"		call('hello $w', 'a$$b', 'it\\'s $w', 'plain', '', 'line1\n$w\nline3', '${{a: 1}}', 'a'.code, \"hello $w\", 'a' + 'b');",
+			"	}",
+			"}"
+		].join("\n");
+		final parsed = ParserStage.parse(source, file);
+		final singleQuoted = parsed.getSingleQuotedStrings();
+		require(singleQuoted != null, "parser must record single-quoted strings");
+		final fn = HxClassDecl.getFunctions(HxModuleDecl.getMainClass(parsed.getDecl()))[0];
+		final callArgs = switch HxFunctionDecl.getBody(fn)[0] {
+			case SExpr(ECall(_, args, _), _): args;
+			case other: throw "expected call statement, got " + Std.string(other);
+		};
+		// Ordinary runtime AST for `'${{a: 1}}'` must keep nested object braces intact.
+		require(Std.string(callArgs[6]).indexOf("EAnon") >= 0, "nested `{a: 1}` inside `${...}` must parse as EAnon: " + Std.string(callArgs[6]));
+		final restored = hxhx.macro.MacroSingleQuotedStringRestore.restoreAll(callArgs, singleQuoted);
+		final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(file));
+		final exported = [for (i in 0...restored.length) exporter.argument(restored[i], i)];
+		final expectedSingles = ["hello $w", "a$$b", "it's $w", "plain", "", "line1\n$w\nline3", "${{a: 1}}"];
+		for (i in 0...expectedSingles.length) {
+			switch exported[i].expr {
+				case EConst(CString(text, SingleQuotes)):
+					require(text == expectedSingles[i], "single-quoted arg " + i + " expected `" + expectedSingles[i] + "`, got `" + text + "`");
+				case other:
+					throw "expected SingleQuotes CString at arg " + i + ", got " + Std.string(other);
+			}
+		}
+		require(exported[7].expr.match(EField({expr: EConst(CString("a", SingleQuotes))}, "code", Normal)), "'a'.code must keep SingleQuotes");
+		require(exported[8].expr.match(EConst(CString("hello $w", DoubleQuotes))), "double-quoted string must remain DoubleQuotes");
+		require(exported[9].expr.match(EBinop(OpAdd, {expr: EConst(CString("a", SingleQuotes))}, {expr: EConst(CString("b", SingleQuotes))})),
+			"'a' + 'b' must restore both operands without collapsing `+`");
+
+		// Foreign-file single-quoted strings recorded by MacroSyntaxImport must never collide with
+		// target-file `+` expressions at identical offsets, yet must still restore for their own file.
+		final extraSingleQuoted = new haxe.ds.StringMap<String>();
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(file), extraSingleQuoted);
+		final foreignPos:Position = {file: "MacroHelper.hx", min: 10, max: 25};
+		final importedForeign = importer.result({expr: EConst(CString("from_macro $x", SingleQuotes)), pos: foreignPos});
+		require(Std.string(importedForeign).indexOf("EBinop(+") >= 0, "MacroSyntaxImport must expand SingleQuotes interpolation");
+		final targetAdd = HxExpr.EBinop("+", HxExpr.EIdent("a"), HxExpr.EIdent("b"), new HxSourceRange(file, 10, 25));
+		final restoredPair = hxhx.macro.MacroSingleQuotedStringRestore.restoreAll([targetAdd, importedForeign], extraSingleQuoted);
+		require(restoredPair[0] == targetAdd, "foreign-file single-quoted entry must not corrupt target-file `a + b`");
+		require(restoredPair[1].match(EString("from_macro $x", true, _)), "foreign-file single-quoted literal must restore cleanly");
+
+		// `@:markup` on single-quoted XML containing `$` must stay a raw unexpanded string.
+		final markupPayload = "<a x=\"$y\"/>";
+		final markupImported = importer.result({
+			expr: EMeta({name: ":markup", params: [], pos: foreignPos}, {expr: EConst(CString(markupPayload, SingleQuotes)), pos: foreignPos}),
+			pos: foreignPos
+		});
+		require(markupImported.match(HxExpr.ECall(HxExpr.EIdent("__hxhx_expr_meta"), [
+			HxExpr.EString(":markup"),
+			HxExpr.EString(""),
+			HxExpr.EString("<a x=\"$y\"/>", null, _)
+		], _)), "@:markup must keep single-quoted payload unexpanded");
+
+		// `Stage3BuildMacroSupport.applyBuiltClasses` must merge `extraSingleQuotedStrings`.
+		final origMod = new ResolvedModule("SingleQuoteRestore", file, parsed);
+		final origCls = HxModuleDecl.getMainClass(parsed.getDecl());
+		final reps = new haxe.ds.ObjectMap<HxClassDecl, hxhx.Stage3BuildMacroSupport.BuiltClassReplacement>();
+		reps.set(origCls, {functions: null, fields: null, metadata: HxClassDecl.getMetadata(origCls)});
+		final mergedMod = hxhx.Stage3BuildMacroSupport.applyBuiltClasses(origMod, reps, "sq-merge", extraSingleQuoted);
+		final mergedMap = ResolvedModule.getParsed(mergedMod).getSingleQuotedStrings();
+		require(mergedMap != null && mergedMap.get("MacroHelper.hx:10:25") == "from_macro $x",
+			"applyBuiltClasses must merge extraSingleQuotedStrings onto rebuilt ParsedModule");
+	}
+
 	static function main():Void {
 		testBlocker1NumericSuffixes();
 		testBlocker2RestAndSpread();
@@ -1023,6 +1098,7 @@ class M14MacroBuildSyntaxRoundTripTest {
 		testBlocker6StructureTypeQuotations();
 		testInterpolatedStringBuildRoundTrip();
 		testGate1LiteBuildTailSeams();
+		testSingleQuotedStringRestoreAndInterpolation();
 		Sys.println("M14_MACRO_BUILD_SYNTAX_ROUND_TRIP:PASS");
 	}
 }

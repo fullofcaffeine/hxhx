@@ -160,6 +160,12 @@ class HxParser {
 	var lastTokenEndIndex:Int = 0;
 	var rangeOverride:Null<HxSourceRange> = null;
 
+	/**
+		Raw decoded text of single-quoted string tokens (`'...'`) keyed by `"file:min:max"` Unicode
+		code-point range. Lazily allocated only when a single-quoted string is parsed.
+	**/
+	var singleQuotedStrings:Null<haxe.ds.StringMap<String>> = null;
+
 	public function new(source:String, authoredSyntax:Bool = false, ?filePath:String, ?originalSource:String) {
 		this.authoredSyntax = authoredSyntax;
 		this.source = source == null ? "" : source;
@@ -168,6 +174,20 @@ class HxParser {
 		this.exprOffsets = new HxSourceOffsetCursor(offsetSource);
 		lex = new HxLexer(source);
 		cur = lex.next();
+	}
+
+	/** Return the single-quoted string range map recorded during parsing, or `null` when empty. */
+	public function getSingleQuotedStrings():Null<haxe.ds.StringMap<String>> {
+		return singleQuotedStrings;
+	}
+
+	/**
+		Expand a single-quoted interpolated string payload (`'hello $w'`) into the parser's
+		concatenation expression tree, assigning `range` to every generated node.
+	**/
+	public static function parseInterpolatedString(text:String, ?filePath:String, ?range:HxSourceRange):HxExpr {
+		final parser = new HxParser("", false, filePath);
+		return parser.parseInterpolatedStringExpr(text, range);
 	}
 
 	inline function offsetAt(hostIndex:Int):Int
@@ -2124,7 +2144,11 @@ class HxParser {
 					EUnsupported(detail);
 				}
 			case TString(s, interpolate): final tok = cur; final start = offsetAt(currentIndex()); bump(); final range = tokenRangeFrom(start,
-					tok); // The literal-only code operation checks decoded source text before interpolation.
+					tok); if (interpolate && rangeOverride == null && range != null && !range.isUnknown() && range.max > range.min) {
+					if (singleQuotedStrings == null)
+						singleQuotedStrings = new haxe.ds.StringMap<String>();
+					singleQuotedStrings.set(range.file + ":" + range.min + ":" + range.max, s);
+				} // The literal-only code operation checks decoded source text before interpolation.
 				// Keep its field-access syntax intact for macro quotation and later typing.
 				final literalCode = cur.kind.match(TDot) && peekKind().match(TIdent("code")); interpolate && !literalCode ? (authoredSyntax
 					&& s.indexOf("$") >= 0 ? EString(s, true, range) : parseInterpolatedStringExpr(s, range)) : EString(s, null, range);
@@ -2651,13 +2675,23 @@ class HxParser {
 
 			flushBuf();
 
-			// `${ident}` form.
+			// `${expr}` form (matches nested `{...}` pairs like `'${{a: 1}}'`, matching Haxe 4.3.7).
 			if (i + 1 < s.length && s.charCodeAt(i + 1) == "{".code) {
 				final start = i + 2;
 				var j = start;
-				while (j < s.length && s.charCodeAt(j) != "}".code)
+				var braceDepth = 1;
+				while (j < s.length && braceDepth > 0) {
+					final ch = s.charCodeAt(j);
+					if (ch == "{".code)
+						braceDepth++;
+					else if (ch == "}".code) {
+						braceDepth--;
+						if (braceDepth == 0)
+							break;
+					}
 					j++;
-				if (j < s.length && s.charCodeAt(j) == "}".code) {
+				}
+				if (j < s.length && braceDepth == 0) {
 					final payload = parseInterpolationPayload(s.substr(start, j - start));
 					if (payload != null) {
 						parts.push(stringifyExpr(payload));
