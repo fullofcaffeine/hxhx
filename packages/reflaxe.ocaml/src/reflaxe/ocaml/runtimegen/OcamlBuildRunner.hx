@@ -26,6 +26,13 @@ typedef BuildRunConfig = {
 	final mode:String; // "native" | "byte"
 	final duneLayout:Null<String>;
 	final run:Bool;
+
+	/**
+		If true, missing native toolchain binaries (`dune`/`ocamlc`) on `PATH`
+		fail compilation (set by `-D ocaml_build=...`, `-D ocaml_run`, or strict
+		`-D ocaml_mli`). Once `dune build` or `dune exec` actually runs, any
+		non-zero exit or build-step failure always fails closed with `Err(...)`.
+	**/
 	final strict:Bool;
 
 	/**
@@ -206,7 +213,7 @@ class OcamlBuildRunner {
 		final hasNativeToolchain = hasCommand("dune") && hasCommand("ocamlc");
 		addPhase("native_toolchain_probe", elapsedMilliseconds(toolchainStarted), hasNativeToolchain ? 0 : 127);
 		if (!hasNativeToolchain) {
-			return finish(cfg.strict ? Err("dune/ocamlc not found on PATH (required by ocaml_build/ocaml_mli).") : Ok(null), "failed", 127);
+			return finish(cfg.strict ? Err("dune/ocamlc not found on PATH (required by ocaml_build/ocaml_run/ocaml_mli).") : Ok(null), "failed", 127);
 		}
 		if (cfg.mli != null) {
 			final interfaceProbeStarted = haxe.Timer.stamp();
@@ -240,9 +247,7 @@ class OcamlBuildRunner {
 				final out = truncateOutput(buildRes.output);
 				Sys.setCwd(prev);
 				changedDirectory = false;
-				return finish(cfg.strict ? Err("dune build failed (exit " + buildRes.code + ")\n\n" + out) : Ok("dune build failed (exit " + buildRes.code
-					+ ") (skipping)\n\n" + out),
-					"failed", buildRes.code);
+				return finish(Err("dune build failed (exit " + buildRes.code + ")\n\n" + out), "failed", buildRes.code);
 			} else {
 				if (cfg.mli != null) {
 					switch (cfg.mli) {
@@ -343,9 +348,7 @@ class OcamlBuildRunner {
 						final out = truncateOutput(runRes.output);
 						Sys.setCwd(prev);
 						changedDirectory = false;
-						return finish(cfg.strict ? Err("dune exec failed (exit " + runRes.code + ")\n\n" + out) : Ok("dune exec failed (exit " + runRes.code
-							+ ") (skipping)\n\n" + out),
-							"failed", runRes.code);
+						return finish(Err("dune exec failed (exit " + runRes.code + ")\n\n" + out), "failed", runRes.code);
 					} else {
 						notes.push("Built OCaml output via dune: " + target);
 					}
@@ -358,7 +361,7 @@ class OcamlBuildRunner {
 				Sys.setCwd(prev);
 				changedDirectory = false;
 			}
-			return finish(cfg.strict ? Err("OCaml build step failed: " + Std.string(e)) : Ok(null), "failed", 1);
+			return finish(Err("OCaml build step failed: " + Std.string(e)), "failed", 1);
 		}
 		Sys.setCwd(prev);
 		changedDirectory = false;

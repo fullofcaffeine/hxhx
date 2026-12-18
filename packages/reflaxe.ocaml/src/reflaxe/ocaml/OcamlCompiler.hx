@@ -3253,7 +3253,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			mode: buildMode == null ? "native" : buildMode,
 			duneLayout: haxe.macro.Context.definedValue("ocaml_dune_layout"),
 			run: shouldRun,
-			strict: buildMode != null,
+			strict: buildMode != null || shouldRun,
 			timingReport: haxe.macro.Context.defined("ocaml_build_timing_report"),
 			artifacts: artifacts
 		};
@@ -4570,7 +4570,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		}
 
 		final shouldBuild = wantsMli || (!noBuild && !emitOnly);
-		final strictBuild = buildMode != null;
+		final strictBuild = buildMode != null || shouldRun;
 		final strictAny = strictBuild || (wantsMli && mliStrict);
 
 		if (!shouldBuild && !shouldRun) {
@@ -4621,7 +4621,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				if (msg != null)
 					haxe.macro.Context.warning(msg, haxe.macro.Context.currentPos());
 			case Err(msg):
-				// Strict mode (ocaml_build=...) should stop compilation if build fails.
+				// A failed OCaml build or run stops compilation with an error by default.
 				haxe.macro.Context.error(msg, haxe.macro.Context.currentPos());
 		}
 		sealArtifactManifest(artifacts);
