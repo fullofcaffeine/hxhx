@@ -215,12 +215,24 @@ class OcamlFunctionPlanSealer {
 	static inline function has(mask:Int, flag:Int):Bool
 		return (mask & flag) != 0;
 
-	static inline function mayBeArrayType(type:Type):Bool {
-		return switch (type) {
-			case TInst(classRef, [_]): final classType = classRef.get(); classType.pack != null && classType.pack.length == 0 && classType.name == "Array";
-			case TType(_, _) | TLazy(_) | TMono(_): true;
-			case _: false;
-		};
+	static function mayBeArrayType(type:Type):Bool {
+		var current = type;
+		var depth = 0;
+		while (depth < 64) {
+			switch (current) {
+				case TInst(classRef, [_]):
+					final classType = classRef.get();
+					return classType.pack != null && classType.pack.length == 0 && classType.name == "Array";
+				case TAbstract(abstractRef, [inner]) if (abstractRef.toString() == "Null"):
+					current = inner;
+					depth++;
+				case TType(_, _) | TLazy(_) | TMono(_):
+					return true;
+				case _:
+					return false;
+			}
+		}
+		return true;
 	}
 
 	final context:CompilationContext;
