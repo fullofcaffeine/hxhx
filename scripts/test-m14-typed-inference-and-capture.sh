@@ -87,6 +87,7 @@ haxe test/m14_project_macro_runtime_type_test.hxml
 haxe test/m14_regex_literal_syntax_test.hxml
 haxe test/m14_return_if_syntax_test.hxml
 haxe test/m14_stage3_deferred_enum_payload_test.hxml
+haxe test/m14_stage3_enum_dynamic_record_and_comprehension_yield_test.hxml
 haxe test/m14_stage3_enum_open_record_test.hxml
 haxe test/m14_stage3_local_function_array_for_test.hxml
 haxe test/m14_statement_control_projection_test.hxml
