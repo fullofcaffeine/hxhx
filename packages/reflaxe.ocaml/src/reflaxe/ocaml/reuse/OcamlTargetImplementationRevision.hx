@@ -1,7 +1,7 @@
 package reflaxe.ocaml.reuse;
 
 #if macro
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256;
 import haxe.io.BytesOutput;
 import haxe.io.Path;
 import haxe.macro.Context;
@@ -41,7 +41,7 @@ class OcamlTargetImplementationRevision {
 			encoded.writeInt32(bytes.length);
 			encoded.write(bytes);
 		}
-		return "sha256:" + Sha256.make(encoded.getBytes()).toHex();
+		return "sha256:" + OcamlSha256.bytes(encoded.getBytes());
 	}
 
 	static function collectSourcePaths(root:String, relativeDirectory:String, result:Array<String>):Void {

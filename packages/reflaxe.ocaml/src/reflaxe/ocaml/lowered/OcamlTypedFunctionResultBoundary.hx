@@ -7,6 +7,7 @@ import haxe.macro.TypeTools;
 import reflaxe.data.ClassFuncData;
 import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallPlanner;
 import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallResultKind;
+import reflaxe.ocaml.util.OcamlSha256;
 
 /** Identifies where one Haxe-typed function result was observed. */
 enum abstract OcamlTypedFunctionResultBoundarySource(String) from String to String {
@@ -67,7 +68,7 @@ class OcamlTypedFunctionResultBoundary {
 
 	/** Rejects a stale or self-contradictory typed result boundary. */
 	public static function require(boundary:OcamlTypedFunctionResultBoundaryPlan, binding:OcamlFunctionPlanBinding):Void {
-		if (boundary.id != "typed-function-result-boundary:" + haxe.crypto.Sha256.encode(boundary.functionId).substr(0, 24)
+		if (boundary.id != "typed-function-result-boundary:" + OcamlSha256.encode(boundary.functionId).substr(0, 24)
 			|| boundary.functionId != binding.functionId
 			|| boundary.programRevision != binding.programRevision
 			|| boundary.bodyRevision != binding.bodyRevision
@@ -89,7 +90,7 @@ class OcamlTypedFunctionResultBoundary {
 		final isVoid = OcamlCallPlanner.isExactVoid(resultType);
 		final semanticTypeId = isVoid ? "Void" : TypeTools.toString(resultType);
 		final boundary:OcamlTypedFunctionResultBoundaryPlan = {
-			id: "typed-function-result-boundary:" + haxe.crypto.Sha256.encode(binding.functionId).substr(0, 24),
+			id: "typed-function-result-boundary:" + OcamlSha256.encode(binding.functionId).substr(0, 24),
 			source: source,
 			semanticTypeId: semanticTypeId,
 			resultKind: isVoid ? OcamlCallResultKind.EffectOnlyVoid : OcamlCallResultKind.Value,

@@ -45,8 +45,16 @@ class ReportJsonFixture {
 			final bytes = haxe.io.Bytes.alloc(length);
 			for (index in 0...length)
 				bytes.set(index, index % 256);
-			hashes.push(hashBytes(bytes));
+			final actual = hashBytes(bytes);
+			if (actual != reflaxe.ocaml.util.OcamlSha256.bytes(bytes) || actual != haxe.crypto.Sha256.make(bytes).toHex())
+				throw 'OcamlSha256.bytes mismatch for length=$length';
+			hashes.push(actual);
 		}
+		final binary = haxe.io.Bytes.alloc(8);
+		for (idx => byteVal in [0x00, 0xFF, 0x80, 0xFE, 0xC0, 0xAF, 0x00, 0x7F])
+			binary.set(idx, byteVal);
+		if (hashBytes(binary) != haxe.crypto.Sha256.make(binary).toHex())
+			throw "OcamlSha256.bytes mismatch on non-UTF-8 binary payload.";
 		Sys.println(Json.stringify(hashes));
 		Sys.println("OCAML_REPORT_JSON:PASS");
 	}

@@ -2,7 +2,7 @@ package reflaxe.ocaml.reuse;
 
 #if (macro || reflaxe_runtime || eval)
 import haxe.Json;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256;
 import haxe.io.Bytes;
 import haxe.io.BytesBuffer;
 import haxe.io.BytesInput;
@@ -137,7 +137,7 @@ class OcamlSourceBundleCandidate {
 		for (entry in snapshot.entries) {
 			final path = OcamlArtifactManifestSchema.normalizeRelativePath(entry.path);
 			final bytes = File.getBytes(Path.join([outputDirectory, path]));
-			final digest = "sha256:" + Sha256.make(bytes).toHex();
+			final digest = "sha256:" + OcamlSha256.bytes(bytes);
 			if (bytes.length != entry.bytes || digest != entry.sha256)
 				throw 'OCaml source-bundle file "$path" changed after authority observation.';
 			content.add(bytes);
@@ -199,7 +199,7 @@ class OcamlSourceBundleCandidate {
 			if (entry.bytes < 0 || dataOffset + entry.offset + entry.bytes > payload.length)
 				throw 'OCaml source-bundle candidate byte range for "${entry.path}" is outside the payload.';
 			final bytes = payload.sub(dataOffset + entry.offset, entry.bytes);
-			final digest = "sha256:" + Sha256.make(bytes).toHex();
+			final digest = "sha256:" + OcamlSha256.bytes(bytes);
 			if (digest != entry.sha256)
 				throw 'OCaml source-bundle candidate digest mismatch for "${entry.path}".';
 			entries.push(entry);
