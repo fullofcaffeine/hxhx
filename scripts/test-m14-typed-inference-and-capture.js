@@ -286,13 +286,16 @@ function parseArgs(argv) {
 
 function runTests(repoRoot, selected, shard, spawnSyncImpl = childProcess.spawnSync, durations = null, baseEnv = process.env) {
   const label = shard ? `${shard.index}/${shard.count}` : 'all'
+  const hasExplicitDuneJobs = Boolean(baseEnv && baseEnv.DUNE_JOBS)
+  const ciCapped = Boolean(baseEnv && baseEnv.CI === 'true' && !hasExplicitDuneJobs)
+  const duneJobsMode = ciCapped ? 'ci-1' : (hasExplicitDuneJobs ? 'custom' : 'default')
   const childEnv = buildChildEnv(baseEnv)
   const suiteStartedAt = Date.now()
   const recordedSuffix = durations
     ? ` recorded_seconds=${selected.reduce((sum, name) => sum + testWeight(name, durations), 0)}`
     : ''
   console.log(
-    `[m14-typed-inference] START shard=${label} tests=${selected.length}${recordedSuffix} dune_jobs=${childEnv.DUNE_JOBS || 'auto'}`
+    `[m14-typed-inference] START shard=${label} tests=${selected.length}${recordedSuffix} dune_jobs_mode=${duneJobsMode}`
   )
   for (let index = 0; index < selected.length; index++) {
     const hxmlPath = selected[index]
