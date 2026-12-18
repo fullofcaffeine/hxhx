@@ -84,7 +84,8 @@ class TyMultiTypeSelection {
 		}
 		final bindings = TyTypeSubstitution.bind(parameters, arguments, identity.getCanonicalName());
 		final underlying = TyTypeSubstitution.apply(owner.getUnderlyingType(), bindings);
-		if (underlying.isUnknown() || underlying.isNullLiteral() || underlying.isVoid() || underlying.isNoNormalCompletion())
+		if (underlying.isUnknown() || underlying.isNullLiteral() || underlying.isVoid() || underlying.isNoNormalCompletion()
+			|| underlying.hasUnresolvedComponent())
 			return Rejected("multi-type backing arguments are unresolved");
 		for (declaration in owner.getDeclarations()) {
 			if (!declaration.getIsStatic() || !TyAbstractMethodConversion.hasConversion(declaration.getMetadata(), "to"))
@@ -121,7 +122,7 @@ class TyMultiTypeSelection {
 							break;
 						}
 					}
-				} else if (solver.follow(variable) == variable) {
+				} else if (solver.follow(variable).match(Variable(_))) {
 					valid = false;
 					break;
 				}
@@ -131,7 +132,7 @@ class TyMultiTypeSelection {
 			if (!valid)
 				continue;
 			final callable = solver.preview(term(signature));
-			if (callable.isUnknown() || callable.hasOpenMethodParameter() || callable.hasTypeParameter())
+			if (callable.isUnknown() || callable.hasUnresolvedComponent() || callable.hasOpenMethodParameter() || callable.hasTypeParameter())
 				continue;
 			return Selected(new TyMultiTypeSelection(owner, type, declaration, callable));
 		}

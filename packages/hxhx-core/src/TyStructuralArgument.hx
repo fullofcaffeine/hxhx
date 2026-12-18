@@ -55,7 +55,10 @@ function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parame
 	}
 	// An open anonymous record (e.g. `Map<Int, {pack:Array<String>, params:Array<Unknown>, sub:Null}>`)
 	// satisfies an identical parameter shape reflexively.
-	if (target.isAnonymous() && source.isAnonymous() && target.getSemanticKey() == source.getSemanticKey())
+	if (target.isAnonymous()
+		&& source.isAnonymous()
+		&& !target.hasUnresolvedComponent()
+		&& target.getSemanticKey() == source.getSemanticKey())
 		return Compatible;
 	if (!target.isAnonymous()
 		|| target.hasUnknownComponent()

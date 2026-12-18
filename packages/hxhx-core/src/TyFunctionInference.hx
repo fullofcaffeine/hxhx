@@ -2137,13 +2137,14 @@ class TyFunctionInference {
 	}
 
 	/**
-		Convert a `TyType` that may contain open `Unknown` parts (such as an unannotated helper's
-		return type `{name:String, params:Array<Unknown>}`) into a solver term where every
-		`Unknown` leaf becomes a fresh solver variable instead of `Known(Unknown)`.
+		Convert a `TyType` that may contain open `Unknown` or `Null` parts (such as an unannotated
+		helper's return type `{name:String, params:Array<Unknown>, sub:Null}` or `Bag<Unknown>`) into
+		a solver term where each open leaf becomes a fresh variable with deferred fallback instead of
+		`Known(Unknown)` or a bare required variable that could crash `seal()` on non-dynamic targets.
 	**/
 	static function fromTypePreservingOpen(targetSolver:TyInferenceSolver, type:TyType):TyInferenceTerm {
 		if (type.isUnknown())
-			return targetSolver.fresh();
+			return targetSolver.freshClassValueArgument();
 		if (type.isNullable())
 			return Nullable(fromTypePreservingOpen(targetSolver, type.unwrapNull()));
 		if (type.isFunction())
@@ -2151,6 +2152,9 @@ class TyFunctionInference {
 				fromTypePreservingOpen(targetSolver, type.getFunctionReturn()), type);
 		if (type.isAnonymous())
 			return Structure(type.getAnonymousFieldTypes().map(field -> fromTypePreservingOpen(targetSolver, field)), type);
+		final alias = type.getAliasDefinition();
+		if (alias != null && type.getTypeArguments().length > 0)
+			return Alias(alias, type.getTypeArguments().map(arg -> fromTypePreservingOpen(targetSolver, arg)));
 		final identity = type.getNominalIdentity();
 		return identity == null ? Known(type) : Nominal(identity, type.getTypeArguments().map(arg -> fromTypePreservingOpen(targetSolver, arg)));
 	}
