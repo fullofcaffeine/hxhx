@@ -1,20 +1,6 @@
 import haxe.macro.Expr.Position;
 
 /**
-	A generated module can pass a macro's syntax to another macro. Keep the supplied
-	range on nodes that store only an HxPos, without adding fields to every lexer token.
-	The import has no source text from which to compute a line or column.
-**/
-private class ImportedMacroPosition extends HxPos {
-	public final range:HxSourceRange;
-
-	public function new(range:HxSourceRange) {
-		super(range.min, 1, 1);
-		this.range = range;
-	}
-}
-
-/**
 	Source positions shared by the export and import of one expression-macro call.
 
 	A macro receives `haxe.macro.Expr` values whose `pos` says where each piece of syntax was
@@ -62,7 +48,7 @@ class MacroSyntaxPositions {
 	public static function importedStart(position:Null<Position>):HxPos {
 		if (position == null || position.file == null || position.file.length == 0 || position.min < 0)
 			return HxPos.unknown();
-		return new ImportedMacroPosition(new HxSourceRange(position.file, position.min, position.max));
+		return HxPos.fromSourceRange(new HxSourceRange(position.file, position.min, position.max));
 	}
 
 	/** True when the parser recorded where this node starts; `HxPos.unknown()` has line 0. */
@@ -73,11 +59,9 @@ class MacroSyntaxPositions {
 	public function export(position:HxPos):Position {
 		if (!isKnown(position))
 			throw "macro syntax export: a source position was requested for syntax whose start is unknown";
-		final imported = Std.downcast(position, ImportedMacroPosition);
-		if (imported != null) {
-			final range = imported.range;
-			return record({file: range.file, min: range.min, max: range.max}, position);
-		}
+		final importedRange = position.getSourceRange();
+		if (importedRange != null)
+			return record({file: importedRange.file, min: importedRange.min, max: importedRange.max}, position);
 		final index = position.getIndex();
 		return record({file: file, min: index, max: index}, position);
 	}
