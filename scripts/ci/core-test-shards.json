@@ -167,6 +167,7 @@
     "guards",
     "standalone-guards",
     "stage0-free-smoke",
+    "build-hxhx-native",
     "js-native-smoke",
     "plugin-matrix",
     "native-plugin-happy-path",
@@ -180,6 +181,7 @@
     "guards": "Q1",
     "standalone-guards": "Q1",
     "stage0-free-smoke": "Q2",
+    "build-hxhx-native": "Q2",
     "js-native-smoke": "Q2",
     "plugin-matrix": "Q2",
     "native-plugin-happy-path": "Q2",
@@ -190,7 +192,8 @@
     "reflaxe-self-compile": "Q2"
   },
   "aggregateJobSurfaces": {
-    "portable-shards": "reflaxe-portable"
+    "portable-shards": "reflaxe-portable",
+    "reflaxe-self-compile": "reflaxe-self-compile"
   },
   "assignments": {
     "test:reflaxe-ocaml:shared-construction": "compiler-packaging",

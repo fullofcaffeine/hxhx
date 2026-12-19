@@ -14,7 +14,8 @@ const {
   classify,
   loadPolicy,
   needsMacroHostStage0Rebuild,
-  needsReflaxePortableSurface
+  needsReflaxePortableSurface,
+  needsReflaxeSelfCompile
 } = require('./qa-risk-classifier')
 
 const loaded = loadPolicy()
@@ -272,6 +273,7 @@ try {
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^run_q2=true$/m)
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^run_q3=false$/m)
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^run_reflaxe_portable_surface=false$/m)
+  assert.match(fs.readFileSync(githubOutput, 'utf8'), /^run_reflaxe_self_compile=true$/m)
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^rebuild_macro_host_stage0=false$/m)
   assert.match(fs.readFileSync(githubOutput, 'utf8'), /^policy_sha256=[a-f0-9]{64}$/m)
 } finally {
@@ -325,5 +327,23 @@ assert.strictEqual(
   true,
   'scheduled run must always rebuild macro host from stage0'
 )
+
+// Self-compile surface-routing invariants: pure test/doc/probe/oracle PRs at Q2
+// skip the 60m stage0 emit, while compiler/reflaxe/build/Q3/scheduled/unknown fail closed.
+for (const [label, options, expected] of [
+  ['test-only Q2 PR', { event: 'pull_request', changedPaths: ['test/M14DemoTest.hx', 'docs/README.md'] }, false],
+  ['probe/upstream-runner Q2 PR', { event: 'pull_request', changedPaths: ['scripts/hxhx/probe-gate1-lite-target.sh', 'scripts/hxhx/run-upstream-unit-macro-stage3-no-emit.sh'] }, false],
+  ['oracle/stdlib-tooling Q2 PR', { event: 'pull_request', changedPaths: ['test/oracle/parse-baseline.json', 'scripts/stdlib/generate-portable-baseline-ocaml.js'] }, false],
+  ['hxhx-core source Q2 PR', { event: 'pull_request', changedPaths: ['packages/hxhx-core/src/TyperStage.hx'] }, true],
+  ['hxhx source Q2 PR', { event: 'pull_request', changedPaths: ['packages/hxhx/src/hxhx/Main.hx'] }, true],
+  ['reflaxe.ocaml src Q2 PR', { event: 'pull_request', changedPaths: ['packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlExpr.hx'] }, true],
+  ['reflaxe.ocaml std Q2 PR', { event: 'pull_request', changedPaths: ['packages/reflaxe.ocaml/std/haxe/io/Bytes.hx'] }, true],
+  ['build script PR', { event: 'pull_request', changedPaths: ['scripts/hxhx/regenerate-hxhx-bootstrap.sh'] }, true],
+  ['Q3 PR', { event: 'pull_request', changedPaths: ['packages/hxhx/src/hxhx/NativeBackendPluginHostAbi.hx'] }, true],
+  ['scheduled run', { event: 'schedule', changedPaths: ['test/M14DemoTest.hx'] }, true],
+  ['unknown path', { event: 'pull_request', changedPaths: ['new-compiler-layer/Thing.hx'] }, true]
+]) {
+  assert.strictEqual(needsReflaxeSelfCompile(classify(options, loaded)), expected, `needsReflaxeSelfCompile(${label})`)
+}
 
 console.log('QA_RISK_CLASSIFIER_FIXTURES:PASS')
