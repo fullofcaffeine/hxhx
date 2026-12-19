@@ -10278,6 +10278,23 @@ class OcamlBuilder {
 		if (isFloatType(returnType) && isIntType(value.t)) {
 			return OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [buildExpr(value)]);
 		}
+		// Class / interface upcasts on direct and tail returns (for example,
+		// returning a private subclass record from a function declared to return
+		// its superclass or an interface) require an explicit OCaml upcast
+		// anchored to the declared return type so tail returns unify with
+		// `try ... with Hx_return` and callers never infer the private subclass
+		// type or a weak type variable.
+		final lhsCls = classTypeFromType(returnType);
+		final rhsCls = classTypeFromType(value.t);
+		if (lhsCls != null
+			&& rhsCls != null
+			&& !lhsCls.kind.match(KTypeParameter(_))
+			&& !rhsCls.kind.match(KTypeParameter(_))
+			&& (lhsCls.module != rhsCls.module || fullNameOfClassType(lhsCls) != fullNameOfClassType(rhsCls))
+			&& (isSubclassOf(rhsCls, lhsCls)
+				|| (lhsCls.isInterface && !isExactIMapType(returnType) && implementsInterface(rhsCls, lhsCls)))) {
+			return OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EIdent("Obj.magic"), [buildExpr(value)]), typeExprFromHaxeType(returnType));
+		}
 		return buildExpr(value);
 	}
 

@@ -1,0 +1,15 @@
+direct=1:10:20|line 10, col 20|sub=true|extra=dir
+explicitT=2:1:2|line 1, col 2|sub=true|extra=branch
+explicitF=3:2:5|ov@2:5|sub=false|extra=-
+ternaryT=4:3:6|line 3, col 6|sub=true|extra=tern
+ternaryF=5:4:7|line 4, col 7|sub=false|extra=-
+local=6:5:8|line 5, col 8|sub=true|extra=loc
+optSome=7:6:9|line 6, col 9|sub=true|extra=opt
+optNone=null
+empty=ok|sub=true|code=42
+arg=9:3:4|line 3, col 4|sub=true|extra=arg
+mixed=10:1:2|line 1, col 2|sub=true|extra=arr;11:3:4|line 3, col 4|sub=false|extra=-
+ifaceT=early-iface
+ifaceF=tail-iface
+closureT=8:7:10|line 7, col 10|sub=true|extra=clo
+closureF=9:8:11|cloOv@8:11|sub=false|extra=-
