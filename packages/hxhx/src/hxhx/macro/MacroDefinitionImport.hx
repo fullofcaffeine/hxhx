@@ -1078,6 +1078,12 @@ class MacroDefinitionImport {
 			case EUnop(OpNeg, false, value): "-" + text(value);
 			case EUnop(OpNot, false, value): "!" + text(value);
 			case EParenthesis(value): "(" + text(value) + ")";
+			case EFunction(_, _):
+				try {
+					MacroSyntaxImport.metadataArgumentText(param);
+				} catch (error:String) {
+					throw new MacroDefinitionError(MacroContextWire.UNSUPPORTED, error);
+				}
 			case _: throw unsupported(what + " is not a constant, path, call, array, or object literal");
 		};
 	}

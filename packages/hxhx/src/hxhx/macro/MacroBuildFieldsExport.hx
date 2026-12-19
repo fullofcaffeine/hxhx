@@ -114,6 +114,10 @@ class MacroBuildFieldsExport {
 			});
 		}
 		for (fn in HxClassDecl.getFunctions(source)) {
+			// Module-level functions live on `<Module>_Fields_` in Haxe 4.3.7 and never belong to
+			// the primary class's `Context.getBuildFields()` view.
+			if (HxFunctionDecl.getIsModuleLevel(fn))
+				continue;
 			final startPos = HxFunctionDecl.getPos(fn);
 			final hasPos = MacroSyntaxPositions.isKnown(startPos);
 			entries.push({
@@ -566,6 +570,7 @@ class MacroBuildFieldsExport {
 		if (text == null || StringTools.trim(text).length == 0)
 			return out;
 		var depth = 0;
+		var angleDepth = 0;
 		var quote = 0;
 		var escaped = false;
 		var start = 0;
@@ -588,13 +593,79 @@ class MacroBuildFieldsExport {
 			} else if (code == ")".code || code == "]".code || code == "}".code) {
 				if (depth > 0)
 					depth--;
-			} else if (code == ",".code && depth == 0) {
+			} else if (code == "<".code && depth == 0) {
+				// Track generic parameter/argument lists in metadata (such as
+				// `@:overload(function<A, B:Array<A>>(...):Map<A, B> {})` or `new Map<K, V>()`)
+				// without confusing ordinary `<` comparison operators.
+				if (angleDepth > 0 || precedesGenericAngleList(text, index))
+					angleDepth++;
+			} else if (code == ">".code
+				&& depth == 0
+				&& angleDepth > 0
+				&& (index == 0 || StringTools.fastCodeAt(text, index - 1) != "-".code)) {
+				angleDepth--;
+			} else if (code == ",".code && depth == 0 && angleDepth == 0) {
 				out.push(text.substring(start, index));
 				start = index + 1;
 			}
 		}
 		out.push(text.substr(start));
 		return out;
+	}
+
+	static function isIdentChar(code:Int):Bool {
+		return (code >= "a".code && code <= "z".code)
+			|| (code >= "A".code && code <= "Z".code)
+			|| (code >= "0".code && code <= "9".code)
+			|| code == "_".code;
+	}
+
+	static function skipSpacesBack(text:String, index:Int):Int {
+		var i = index;
+		while (i >= 0) {
+			final ch = StringTools.fastCodeAt(text, i);
+			if (ch == " ".code || ch == "\t".code || ch == "\n".code || ch == "\r".code)
+				i--;
+			else
+				break;
+		}
+		return i;
+	}
+
+	static function hasKeywordEndingAt(text:String, end:Int, keyword:String):Bool {
+		final start = end - keyword.length + 1;
+		if (start < 0 || text.substring(start, end + 1) != keyword)
+			return false;
+		return start == 0 || !isIdentChar(StringTools.fastCodeAt(text, start - 1));
+	}
+
+	static function precedesGenericAngleList(text:String, ltIndex:Int):Bool {
+		final end = skipSpacesBack(text, ltIndex - 1);
+		if (end < 0)
+			return false;
+		if (hasKeywordEndingAt(text, end, "function"))
+			return true;
+		if (!isIdentChar(StringTools.fastCodeAt(text, end)))
+			return false;
+		var segStart = end;
+		while (segStart > 0 && isIdentChar(StringTools.fastCodeAt(text, segStart - 1)))
+			segStart--;
+		final lastSegFirst = StringTools.fastCodeAt(text, segStart);
+		var pathStart = segStart;
+		while (pathStart >= 2
+			&& StringTools.fastCodeAt(text, pathStart - 1) == ".".code
+			&& isIdentChar(StringTools.fastCodeAt(text, pathStart - 2))) {
+			pathStart -= 2;
+			while (pathStart > 0 && isIdentChar(StringTools.fastCodeAt(text, pathStart - 1)))
+				pathStart--;
+		}
+		final before = skipSpacesBack(text, pathStart - 1);
+		if (before < 0)
+			return false;
+		if (pathStart == segStart && hasKeywordEndingAt(text, before, "function"))
+			return true;
+		final isUpperType = lastSegFirst >= "A".code && lastSegFirst <= "Z".code;
+		return isUpperType && (StringTools.fastCodeAt(text, before) == ":".code || hasKeywordEndingAt(text, before, "new"));
 	}
 
 	static function typeOrNull(typeHint:Null<String>, exporter:MacroSyntaxExport, pos:Position):Null<ComplexType> {

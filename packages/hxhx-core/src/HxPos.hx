@@ -19,11 +19,30 @@ class HxPos {
 	public final line:Int;
 	public final column:Int;
 
+	private var sourceRange:Null<HxSourceRange>;
+
 	public function new(index:Int, line:Int, column:Int) {
 		this.index = index;
 		this.line = line;
 		this.column = column;
+		this.sourceRange = null;
 	}
+
+	/**
+		Position carrying an explicit source range for macro-imported syntax whose
+		node stores only an `HxPos`, without changing the 3-argument constructor used
+		by the lexer and parser.
+	**/
+	public static function fromSourceRange(range:HxSourceRange):HxPos {
+		if (range == null)
+			return unknown();
+		final pos = new HxPos(range.min, 1, 1);
+		pos.sourceRange = range;
+		return pos;
+	}
+
+	public function getSourceRange():Null<HxSourceRange>
+		return sourceRange;
 
 	public function toString():String {
 		return 'line ${line}, col ${column}';

@@ -21,9 +21,9 @@ import HxLambdaSignature.HxLambdaParameter;
 	message that starts with `macro syntax import:`. The caller turns it into a compile error at
 	the macro call.
 
-	Positions: a returned position that this call exported restores the original `HxPos`. Any
-	other position falls back to the call's first argument start, or to `HxPos.unknown()` when the
-	call had no positioned argument (see `MacroSyntaxPositions`).
+	A returned position that this call exported restores the original `HxPos`. Other positions
+	fall back to the call's first argument start. When importing a definition without an argument
+	anchor, keep its supplied source span for the next macro call.
 
 	Type annotations are printed back to the compact text form the parser stores
 	(`Map<String,Int>`, `(Int,String)->Void`).
@@ -45,12 +45,16 @@ class MacroSyntaxImport {
 	public function statementExpr(expression:Expr):HxExpr
 		return convert(expression, true);
 
-	function position(expression:Expr):HxPos {
-		final restored = positions.resolve(expression.pos);
-		if (restored != null)
-			return restored;
+	function position(expression:Null<Expr>):HxPos {
+		if (expression != null) {
+			final restored = positions.resolve(expression.pos);
+			if (restored != null)
+				return restored;
+		}
 		final anchor = positions.getAnchor();
-		return anchor == null ? HxPos.unknown() : anchor;
+		if (anchor != null)
+			return anchor;
+		return MacroSyntaxPositions.importedStart(expression == null ? null : expression.pos);
 	}
 
 	static function rangeOf(expression:Null<Expr>):Null<HxSourceRange> {
@@ -150,8 +154,8 @@ class MacroSyntaxImport {
 			case ESwitch(subject, cases, otherwise):
 				switchSyntax(subject, cases, otherwise, rangeOf(expression));
 			case ETry(body, catches):
-				if (catches == null || catches.length == 0)
-					throw failure("a try expression has no catch");
+				if (catches == null)
+					throw failure("a try expression has no catch list");
 				final handlers = new Array<HxSourceCatch>();
 				final bodies = [convert(body, false)];
 				for (entry in catches) {
@@ -291,8 +295,6 @@ class MacroSyntaxImport {
 				if (arguments == null)
 					throw failure("a call pattern has no argument list");
 				final name = patternPath(callee);
-				if (name.indexOf(".") < 0 && !isConstructorName(name))
-					throw failure("a call pattern needs a constructor name; `" + name + "` is not one");
 				final last = arguments.length == 0 ? null : arguments[arguments.length - 1];
 				final bareWildcardSuffix = last != null && last.expr != null && last.expr.match(EConst(CIdent("_")));
 				PEnumExtract(name, [for (argument in arguments) patternOf(argument)], bareWildcardSuffix);
@@ -408,11 +410,10 @@ class MacroSyntaxImport {
 		return exprSourceText(expression, minPrec, false);
 
 	/**
-		Render one expression metadata argument (for example `"a"`, `false`, or `Off` in
-		`@foo("a") b`, `@:pure(false) function f(_) {}`, `@:nullSafety(Off) x`) back to Haxe
-		source text for the parser's `__hxhx_expr_meta(name, argumentText, inner)` marker.
+		Render one expression metadata argument (for example `"a"`, `false`, `Off`, or an `@:overload`
+		function signature) back to Haxe source text for parser metadata storage.
 	**/
-	static function metadataArgumentText(expression:Null<Expr>, minPrec:Int = 0):String
+	public static function metadataArgumentText(expression:Null<Expr>, minPrec:Int = 0):String
 		return exprSourceText(expression, minPrec, true);
 
 	/** Format a `MetadataEntry` as parser metadata text (`@name` or `@name(arg1, arg2)`). */
@@ -559,12 +560,119 @@ class MacroSyntaxImport {
 			case EMeta(entry, inner) if (forMetadata):
 				nodePrec = EXTRACTOR_PREC_UNARY;
 				formatMetadataEntry(entry) + " " + exprSourceText(inner, EXTRACTOR_PREC_UNARY, forMetadata);
+			case EBlock(entries):
+				final rawEntries = entries == null ? [] : entries;
+				if (rawEntries.length == 0) {
+					"{}";
+				} else {
+					"{ " + [for (entry in rawEntries) blockStatementText(entry, forMetadata)].join(" ") + " }";
+				}
+			case EWhile(cond, body, normalWhile):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				if (normalWhile) "while (" + exprSourceText(cond, 0,
+					forMetadata) + ") " + exprSourceText(body, 0,
+						forMetadata) else "do " + exprSourceText(body, 0, forMetadata) + " while (" + exprSourceText(cond, 0, forMetadata) + ")";
+			case EIf(cond, thenExpr, elseExpr):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				"if ("
+				+ exprSourceText(cond, 0, forMetadata)
+				+ ") "
+				+ exprSourceText(thenExpr, 0, forMetadata)
+				+ (elseExpr == null ? "" : " else " + exprSourceText(elseExpr, 0, forMetadata));
+			case EFor(it, body):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				"for (" + exprSourceText(it, 0, forMetadata) + ") " + exprSourceText(body, 0, forMetadata);
+			case ETry(body, catches):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				final catchParts = new Array<String>();
+				if (catches != null)
+					for (entry in catches) {
+						if (entry == null || entry.name == null)
+							throw failure("a " + kindLabel + " catch clause is incomplete");
+						catchParts.push("catch (" + entry.name + (entry.type == null ? "" : ":" + typeText(entry.type)) + ") "
+							+ exprSourceText(entry.expr, 0, forMetadata));
+					}
+				"try " + exprSourceText(body, 0, forMetadata) + (catchParts.length == 0 ? "" : " " + catchParts.join(" "));
+			case EVars(vars):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				if (vars == null || vars.length == 0)
+					throw failure("a " + kindLabel + " variable declaration has no bindings");
+				final prefix = (vars[0] != null && vars[0].isStatic == true ? "static " : "")
+					+ (vars[0] != null && vars[0].isFinal == true ? "final " : "var ");
+				prefix + [
+					for (v in vars) {
+						if (v == null || v.name == null) throw failure("a " + kindLabel + " variable declaration is incomplete");
+						v.name + (v.type == null ? "" : ":" + typeText(v.type)) + (v.expr == null ? "" : " = " + exprSourceText(v.expr, 0, forMetadata));
+					}
+				].join(", ");
+			case EReturn(value):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				value == null ? "return" : "return " + exprSourceText(value, 0, forMetadata);
+			case EBreak:
+				"break";
+			case EContinue:
+				"continue";
+			case EThrow(value):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				"throw " + exprSourceText(value, 0, forMetadata);
+			case EFunction(kind, fn):
+				nodePrec = EXTRACTOR_PREC_ASSIGN;
+				if (fn == null)
+					throw failure("a " + kindLabel + " function is missing its definition");
+				final rawArgs = fn.args == null ? [] : fn.args;
+				final renderedArgs = [
+					for (arg in rawArgs) {if (arg == null) throw failure("a " + kindLabel + " function argument is missing");
+						final metaPrefix = arg.meta != null
+							&& arg.meta.length > 0 ? [for (m in arg.meta) formatMetadataEntry(m)].join(" ") + " " : "";
+						metaPrefix
+						+ (arg.opt == true ? "?" : "")
+						+ arg.name
+						+ (arg.type == null ? "" : ":" + typeText(arg.type))
+						+ (arg.value == null ? "" : " = " + exprSourceText(arg.value, 0, forMetadata));
+					}
+				].join(", ");
+				final isSimpleArrow = kind == FArrow
+					&& (fn.params == null || fn.params.length == 0)
+					&& fn.ret == null
+					&& fn.expr != null
+					&& fn.expr.expr != null
+					&& !fn.expr.expr.match(EBlock(_));
+				if (isSimpleArrow) {
+					"(" + renderedArgs + ") -> " + exprSourceText(fn.expr, 0, forMetadata);
+				} else {
+					final head = switch kind {
+						case null | FAnonymous | FArrow: "function";
+						case FNamed(name, inlined): (inlined == true ? "inline " : "") + "function " + name;
+					};
+					final params = typeParameterText(fn.params, "function");
+					final ret = fn.ret == null ? "" : ":" + typeText(fn.ret);
+					final body = fn.expr == null ? "" : " " + exprSourceText(fn.expr, 0, forMetadata);
+					head + params + "(" + renderedArgs + ")" + ret + body;
+				}
 			case _:
 				throw failure((forMetadata ? "metadata argument expression `" : "extractor pattern expression `")
 					+ Std.string(shape)
 					+ "` has no parser form yet");
 		};
 		return nodePrec < minPrec ? "(" + rendered + ")" : rendered;
+	}
+
+	static function endsWithBlock(entry:Null<Expr>):Bool {
+		if (entry == null || entry.expr == null)
+			return false;
+		return switch entry.expr {
+			case EBlock(_) | ESwitch(_, _, _): true;
+			case EWhile(_, body, true) | EFor(_, body): endsWithBlock(body);
+			case EIf(_, thenExpr, elseExpr): endsWithBlock(elseExpr != null ? elseExpr : thenExpr);
+			case ETry(body, catches): catches != null && catches.length > 0 ? endsWithBlock(catches[catches.length - 1].expr) : endsWithBlock(body);
+			case EFunction(_, fn): fn != null && endsWithBlock(fn.expr);
+			case _: false;
+		};
+	}
+
+	static function blockStatementText(entry:Null<Expr>, forMetadata:Bool):String {
+		final text = exprSourceText(entry, 0, forMetadata);
+		return endsWithBlock(entry) ? text : text + ";";
 	}
 
 	static function escapeRegexPattern(pattern:Null<String>):String {
