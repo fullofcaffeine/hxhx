@@ -13,6 +13,7 @@ module MacroLocalImports = Hxhx_macro_MacroLocalImports
 module MacroProtocol = Hxhx_macro_MacroProtocol
 module MacroResolvedModuleScanner = Hxhx_macro_MacroResolvedModuleScanner
 module MacroRuntimeMode = Hxhx_macro_MacroRuntimeMode
+module MacroSingleQuotedStringRestore = Hxhx_macro_MacroSingleQuotedStringRestore
 module MacroState = Hxhx_macro_MacroState
 module MacroStateSnapshot = Hxhx_macro_MacroStateSnapshot
 module MacroTypeComplexType = Hxhx_macro_MacroTypeComplexType

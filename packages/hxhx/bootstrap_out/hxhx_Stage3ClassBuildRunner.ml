@@ -592,7 +592,7 @@ let beforePublish = fun self (hx_module : ResolvedModule.t) (index : TyperIndex.
                 ));
                 ensureDeclarationsLoaded (Obj.magic self) (Obj.magic initialNeededDecls) (Obj.magic (!session)) (modulePath : string)
               )) else ());
-              let finalReplacements = Obj.magic (HxMap.create_object ()) in let digestParts = Obj.magic (HxArray.create ()) in let anyReplacement = ref false in let earlierClassChanged = ref false in let _g = ref 0 in let _g1 = HxArray.length orderedOriginalClasses in (
+              let finalReplacements = Obj.magic (HxMap.create_object ()) in let extraSingleQuotedStrings = Obj.magic (HxMap.create_string ()) in let digestParts = Obj.magic (HxArray.create ()) in let anyReplacement = ref false in let earlierClassChanged = ref false in let _g = ref 0 in let _g1 = HxArray.length orderedOriginalClasses in (
                 ignore (while !_g < _g1 do try ignore (let classIndex = let __old_57 = !_g in let __new_58 = HxInt.add __old_57 1 in (
                   ignore (_g := __new_58);
                   __old_57
@@ -637,7 +637,7 @@ let beforePublish = fun self (hx_module : ResolvedModule.t) (index : TyperIndex.
                               ignore (HxAnon.set __anon_74 "metadata" (Obj.repr preBuildMeta));
                               __anon_74
                             )));
-                            ignore (let __assign_75 = Obj.magic (Hxhx_Stage3BuildMacroSupport.applyBuiltClasses (Obj.magic (!currentModule)) (Obj.magic metaOnlyMap) (let __string_part_76 = HxString.toStdString (Obj.obj (HxAnon.get plan "fullName")) in let __string_part_77 = ":prebuild-meta" in __string_part_76 ^ __string_part_77 : string)) in (
+                            ignore (let __assign_75 = Obj.magic (Hxhx_Stage3BuildMacroSupport.applyBuiltClasses (Obj.magic (!currentModule)) (Obj.magic metaOnlyMap) (let __string_part_76 = HxString.toStdString (Obj.obj (HxAnon.get plan "fullName")) in let __string_part_77 = ":prebuild-meta" in __string_part_76 ^ __string_part_77 : string) (Obj.magic (HxRuntime.hx_null))) in (
                               currentModule := __assign_75;
                               __assign_75
                             ));
@@ -808,7 +808,7 @@ let beforePublish = fun self (hx_module : ResolvedModule.t) (index : TyperIndex.
                                           __assign_172
                                         ));
                                         let defaultVis = Obj.magic (!tempHxVisibility) in let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                                          ignore (try let __assign_188 = Obj.magic (Hxhx_macro_MacroDefinitionImport.importBuildFields (Obj.magic (!currentBuildFields)) (HxClassDecl.getName (Obj.magic origCls) : string) (filePath : string) isEnumAbstract (Obj.repr defaultVis)) in (
+                                          ignore (try let __assign_188 = Obj.magic (Hxhx_macro_MacroDefinitionImport.importBuildFields (Obj.magic (!currentBuildFields)) (HxClassDecl.getName (Obj.magic origCls) : string) (filePath : string) isEnumAbstract (Obj.repr defaultVis) (Obj.magic extraSingleQuotedStrings)) in (
                                             tempStruct := __assign_188;
                                             __assign_188
                                           ) with
@@ -924,7 +924,7 @@ let beforePublish = fun self (hx_module : ResolvedModule.t) (index : TyperIndex.
                                       ));
                                       if HxInt.add classIndex 1 < HxArray.length orderedOriginalClasses then ignore (let stepMap = Obj.magic (HxMap.create_object ()) in (
                                         ignore (HxMap.set_object (Obj.magic stepMap) (!currentCls) replacement);
-                                        ignore (let __assign_198 = Obj.magic (Hxhx_Stage3BuildMacroSupport.applyBuiltClasses (Obj.magic (!currentModule)) (Obj.magic stepMap) (let __string_part_199 = HxString.toStdString (Obj.obj (HxAnon.get plan "fullName")) in let __string_part_200 = ":step" in __string_part_199 ^ __string_part_200 : string)) in (
+                                        ignore (let __assign_198 = Obj.magic (Hxhx_Stage3BuildMacroSupport.applyBuiltClasses (Obj.magic (!currentModule)) (Obj.magic stepMap) (let __string_part_199 = HxString.toStdString (Obj.obj (HxAnon.get plan "fullName")) in let __string_part_200 = ":step" in __string_part_199 ^ __string_part_200 : string) (Obj.magic extraSingleQuotedStrings)) in (
                                           currentModule := __assign_198;
                                           __assign_198
                                         ));
@@ -961,7 +961,7 @@ let beforePublish = fun self (hx_module : ResolvedModule.t) (index : TyperIndex.
                   )));
                   Stdlib.raise (HxRuntime.Hx_return (Obj.repr hx_module))
                 ) else ());
-                let builtModule = Obj.magic (Hxhx_Stage3BuildMacroSupport.applyBuiltClasses (Obj.magic hx_module) (Obj.magic finalReplacements) (HxArray.join digestParts "\n" (HxString.toStdString) : string)) in let _this = Obj.magic ((Obj.magic self : t).builtByPath) in (
+                let builtModule = Obj.magic (Hxhx_Stage3BuildMacroSupport.applyBuiltClasses (Obj.magic hx_module) (Obj.magic finalReplacements) (HxArray.join digestParts "\n" (HxString.toStdString) : string) (Obj.magic extraSingleQuotedStrings)) in let _this = Obj.magic ((Obj.magic self : t).builtByPath) in (
                   ignore (HxMap.set_string (Obj.magic _this) (modulePath : string) (let __anon_203 = HxAnon.create () in (
                     ignore (HxAnon.set __anon_203 "original" (Obj.repr hx_module));
                     ignore (HxAnon.set __anon_203 "built" (Obj.repr builtModule));

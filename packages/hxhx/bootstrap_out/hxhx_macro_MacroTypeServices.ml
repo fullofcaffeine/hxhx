@@ -1360,7 +1360,7 @@ let localType = fun self () -> respondOptional (Obj.magic self) (Obj.magic (reso
 
 let expectedType = fun self () -> respondOptional (Obj.magic self) (Obj.magic ((Obj.magic self : t).explicitExpectedType))
 
-let typeof = fun self (expression : Obj.t) -> (try let positions = Obj.magic (MacroSyntaxPositions.create ((Obj.magic self : t).callFile : string)) in let syntax = Obj.magic (let __call_arg_0_140 = Obj.magic (MacroSyntaxImport.create (Obj.magic positions)) in let __call_arg_1_141 = expression in MacroSyntaxImport.result __call_arg_0_140 __call_arg_1_141) in let anchor = Obj.magic (MacroSyntaxPositions.resolve (Obj.magic positions) (Obj.obj (HxAnon.get expression "pos"))) in let tempMaybeHxPos = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
+let typeof = fun self (expression : Obj.t) -> (try let positions = Obj.magic (MacroSyntaxPositions.create ((Obj.magic self : t).callFile : string)) in let syntax = Obj.magic (let __call_arg_0_140 = Obj.magic (MacroSyntaxImport.create (Obj.magic positions) (Obj.magic (HxRuntime.hx_null))) in let __call_arg_1_141 = expression in MacroSyntaxImport.result __call_arg_0_140 __call_arg_1_141) in let anchor = Obj.magic (MacroSyntaxPositions.resolve (Obj.magic positions) (Obj.obj (HxAnon.get expression "pos"))) in let tempMaybeHxPos = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
   ignore (if anchor == Obj.magic (HxRuntime.hx_null) then let __assign_142 = Obj.magic (Obj.magic (HxPos.unknown ())) in (
     tempMaybeHxPos := __assign_142;
     __assign_142
@@ -2434,7 +2434,7 @@ let typedExprExportHost = fun self () -> let __anon_183 = HxAnon.create () in (
   __anon_183
 )
 
-let typeExpr = fun self (expression : Obj.t) -> (try let positions = Obj.magic (MacroSyntaxPositions.create ((Obj.magic self : t).callFile : string)) in let syntax = Obj.magic (let __call_arg_0_158 = Obj.magic (MacroSyntaxImport.create (Obj.magic positions)) in let __call_arg_1_159 = expression in MacroSyntaxImport.result __call_arg_0_158 __call_arg_1_159) in let anchor = Obj.magic (MacroSyntaxPositions.resolve (Obj.magic positions) (Obj.obj (HxAnon.get expression "pos"))) in let tempMaybeHxPos = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
+let typeExpr = fun self (expression : Obj.t) -> (try let positions = Obj.magic (MacroSyntaxPositions.create ((Obj.magic self : t).callFile : string)) in let syntax = Obj.magic (let __call_arg_0_158 = Obj.magic (MacroSyntaxImport.create (Obj.magic positions) (Obj.magic (HxRuntime.hx_null))) in let __call_arg_1_159 = expression in MacroSyntaxImport.result __call_arg_0_158 __call_arg_1_159) in let anchor = Obj.magic (MacroSyntaxPositions.resolve (Obj.magic positions) (Obj.obj (HxAnon.get expression "pos"))) in let tempMaybeHxPos = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
   ignore (if anchor == Obj.magic (HxRuntime.hx_null) then let __assign_160 = Obj.magic (Obj.magic (HxPos.unknown ())) in (
     tempMaybeHxPos := __assign_160;
     __assign_160

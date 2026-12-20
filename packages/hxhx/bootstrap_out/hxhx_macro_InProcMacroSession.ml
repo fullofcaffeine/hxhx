@@ -423,7 +423,7 @@ let expandSelected = fun self (request : Hxhx_macro_ExprMacroDispatch.t) -> (try
             ignore (if Obj.obj (HxAnon.get failure "position") != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (reportedAt (Obj.obj (HxAnon.get failure "message") : string) (Obj.obj (HxAnon.get failure "position")) (Hxhx_macro_ExprMacroDispatch.getFilePath (Obj.magic request) () : string))) ["Dynamic"] else ());
             HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_252 = "the macro failed: " in let __string_part_253 = HxString.toStdString (Obj.obj (HxAnon.get failure "message")) in __string_part_252 ^ __string_part_253)) ["Dynamic"]
           ) else ());
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_256 = Obj.magic (let __call_arg_0_254 = Obj.magic (MacroSyntaxImport.create (Obj.magic positions)) in let __call_arg_1_255 = Hxhxmacrohost_MacroSyntaxWire.decodeResult (response : string) in MacroSyntaxImport.result __call_arg_0_254 __call_arg_1_255) in Hxhx_macro_ExprMacroDispatch.Expanded (Stdlib.Sys.opaque_identity __enum_arg_256))))
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_256 = Obj.magic (let __call_arg_0_254 = Obj.magic (MacroSyntaxImport.create (Obj.magic positions) (Obj.magic (HxRuntime.hx_null))) in let __call_arg_1_255 = Hxhxmacrohost_MacroSyntaxWire.decodeResult (response : string) in MacroSyntaxImport.result __call_arg_0_254 __call_arg_1_255) in Hxhx_macro_ExprMacroDispatch.Expanded (Stdlib.Sys.opaque_identity __enum_arg_256))))
         )
       )
     )

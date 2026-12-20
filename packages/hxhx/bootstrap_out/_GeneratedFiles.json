@@ -921,6 +921,7 @@
 		"hxhx_macro_MacroProtocol.ml",
 		"hxhx_macro_MacroResolvedModuleScanner.ml",
 		"hxhx_macro_MacroRuntimeMode.ml",
+		"hxhx_macro_MacroSingleQuotedStringRestore.ml",
 		"hxhx_macro_MacroState.ml",
 		"hxhx_macro_MacroStateSnapshot.ml",
 		"hxhx_macro_MacroTypeComplexType.ml",
