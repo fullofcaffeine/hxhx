@@ -43,7 +43,7 @@ Also change the "Last update" date.
 | Parse oracle: files where each body matches | `hxhx` | 135 of 138 |
 | Typed oracle: method signatures that `hxhx` types the same as upstream | `hxhx` | 1671 of 1671 (100.0%) |
 | Representation matrix: cells with the same output as upstream | `reflaxe.ocaml` | 239 of 239 (100.0%) |
-| Upstream unit suite (milestone F2) | `hxhx` | There is no pass count yet. On refreshed bootstrap snapshots (`#383`), live native Gate 1 Lite (`haxe_ocaml-9sj5p.8`) builds and executes `Macro.init` and Round 1 (`UnitBuilder.generateSpec`, `TestIssues.addIssueClasses`); Round 2 (`unit.HelperMacros.*`, 51 modules) stops at `haxe.macro.Type.TLazy` function-payload enum representation and `haxe.macro.Compiler.getDefine`. |
+| Upstream unit suite (milestone F2) | `hxhx` | No JavaScript pass count yet. [Gate 1 Lite](.github/workflows/gate1-lite.yml) checks macro expansion without emitting JavaScript. |
 
 The two oracles compare `hxhx` with upstream Haxe 4.3.7 on the `haxe` package of the standard library. On `main`, the typed oracle matches all 1671 method signatures (`mismatch=0`, `missing=0`, `hxhx_error=0`, `module_errors=0`). Thirty matches stop at the 12-level signature depth cut (`...`) on both compilers. On the parse oracle, 3 field-body mismatches remain across 138 files. All 3 differ only in source-position character ranges inside macro quotations (`haxe.macro.PositionTools.here`, `haxe.macro.MacroStringTools.toFieldExpr`, and `haxe.macro.Compiler.getDefine`). [`scripts/oracle/README.md`](scripts/oracle/README.md) gives the method.
 
@@ -68,7 +68,7 @@ The owner set these priorities on 2026-11-16. Work goes in this order.
 | --- | --- | --- | --- |
 | 1 | `reflaxe.ocaml` 1.0 | A declared scope works on upstream Haxe 4.3.7 with no known silent wrong output. | In progress. Representation matrix is at 239 of 239 (100.0%), and P0 value-conversion / generic container soundness (`haxe_ocaml-9cqxj`, including `9cqxj.9` and `9cqxj.2` Step 8 bootstrap snapshots) is closed on `main`; final 1.0 release-readiness sign-off remains open. |
 | 2 | F1: frontend parity | The parse oracle and the typed oracle show that `hxhx` agrees with upstream. | In progress, measured. Typed oracle is at 1671 of 1671 (100.0%). Parse oracle is at 1847 of 1850 (99.8%). |
-| 3 | F2: unit suite on JavaScript | `hxhx` passes the upstream unit suite on the JavaScript target. | Not reached. Live native Gate 1 Lite on the refreshed bootstrap snapshot runs `Macro.init` and Round 1 (`UnitBuilder.generateSpec`), and stops in Round 2 (`unit.HelperMacros.*`) at `haxe.macro.Type.TLazy` function-payload enum representation, `haxe.macro.Compiler.getDefine`, and remaining `$v{}` object/enum/float coverage (`haxe_ocaml-9sj5p.8`, `9sj5p.5.3`). |
+| 3 | F2: unit suite on JavaScript | `hxhx` passes the upstream unit suite on the JavaScript target. | Not reached. The suite still needs to compile to JavaScript and pass at runtime. |
 | 4 | F3: self-hosting | `hxhx` builds two native generations of `hxhx` and does not use upstream Haxe. | Not reached (`haxe_ocaml-38gsp.1` and `.2` remain open). |
 | 5 | Full1 | `hxhx` passes the upstream suites for [each target in the Full1 scope](docs/02-user-guide/compat/FULL1_TARGET_SCOPE.md). | Not started. C++, HashLink, and other non-JS targets wait for F2. |
 
@@ -77,7 +77,7 @@ M22 native target plugin packaging, the broader plugin SDK, compiler customizati
 ### Known limits
 
 - **`reflaxe.ocaml` can still generate OCaml that does not build outside tested paths.** When `dune` and `ocamlc` are on `PATH`, a failed `dune build` or `dune exec` now stops `haxe` with a non-zero exit code by default (pass `-D ocaml_no_build` or `-D ocaml_emit_only` to emit OCaml sources without running `dune`).
-- **Gate 1 Lite and milestone F2 do not pass yet.** On the refreshed committed bootstrap snapshot (`#383`), live native Gate 1 Lite (`Upstream unit macro stage3 no-emit`) builds and executes `Macro.init` and Round 1 (`unit.TestIssues.addIssueClasses`, `unit.UnitBuilder.generateSpec`), and progresses past Round 2's earlier typedef-iterator error (`#380`). Round 2 (`unit.HelperMacros.*`, 51 resolved modules) now stops at two concrete blockers: `haxe.macro.Type.TLazy` function-payload enum representation (an architectural boundary waiting on owner approval) and `haxe.macro.Compiler.getDefine` in `utest/Runner.hx`, while `$v{}` structure/enum/float coverage (`haxe_ocaml-9sj5p.5.3`) remains open.
+- **Macro coverage remains partial.** The native smoke test uses the committed compiler snapshot. It exercises initialization, build macros and expression macros from the upstream unit suite. See the [expression macro guide](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md) for supported calls and limits.
 - **The `hxhx` typer can still reject valid programs outside the oracle corpus.** Strict typing is not yet the default on every compile path.
 - **`hxhx` does not yet route `--ocaml` through the standalone `reflaxe.ocaml` target core.** Both that cutover (`haxe_ocaml-38gsp.1`) and two-generation native self-hosting without upstream Haxe (`haxe_ocaml-38gsp.2`) remain open. Today, the `hxhx` binary still builds from a committed OCaml snapshot generated by upstream Haxe and `reflaxe.ocaml`.
 - **Full1 targets beyond JavaScript and M22 plugin packaging are not ready.** C++, HashLink, and the other Full1 targets wait for F2, and their weekly upstream gates still fail on `main`. M22 native target plugin packaging waits for F2 and F3.
@@ -206,7 +206,7 @@ These use cases are experimental or deferred.
 | Run `reflaxe.ocaml` through `hxhx` | Not usable yet. Ordinary programs fail. | [reflaxe.ocaml with hxhx](docs/01-getting-started/REFLAXE_OCAML_WITH_HXHX.md) |
 | Embed `hxhx` in a tool as a subprocess | Experimental | [Embedding](docs/02-user-guide/EMBEDDING.md) |
 | Package a Reflaxe target as a native `hxhx` plugin | Experimental. M22 plugin packaging waits for F2 and F3. | [Promote a Reflaxe target](docs/01-getting-started/PROMOTE_REFLAXE_TO_NATIVE.md) |
-| Run Haxe macros with `hxhx` | Partial. Real `--macro` init plugins, Round 1 (`UnitBuilder.generateSpec`, `TestIssues.addIssueClasses`), and isolated worker rounds run on the committed bootstrap snapshot; Gate 1 Lite Round 2 stops at `haxe.macro.Type.TLazy` function-payload enum representation and `haxe.macro.Compiler.getDefine` (`haxe_ocaml-9sj5p.8`). | [Expression macros](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md) |
+| Run Haxe macros with `hxhx` | Partial. Expression macros can receive single-quoted strings before interpolation. Build macros preserve source positions when syntax comes from several files. | [Expression macros](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md) |
 | Compile to other targets with `hxhx` | Experimental. New features wait for F2. | [Builtin backends](docs/02-user-guide/HXHX_BUILTIN_BACKENDS.md) |
 | One native target core for upstream Haxe and `hxhx` | Planned (`haxe_ocaml-38gsp.1` and `.2`). This work waits for F2. | [Goals](docs/00-project/NORTH_STAR_GOALS.md) |
 

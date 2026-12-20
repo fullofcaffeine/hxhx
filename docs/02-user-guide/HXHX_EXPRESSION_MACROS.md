@@ -108,12 +108,13 @@ other parameter type, the argument must be a constant, and the macro receives it
   `haxe.macro.Expr should be String` and `... For function argument 'basePath'`. A constant of the wrong type gives
   `Int should be String`. A missing argument gives `Not enough arguments, expected pack:String`, and an extra one
   gives `Too many arguments`.
-- hxhx prints the call file but not upstream's line and character range, because argument syntax has no exact
-  positions yet (`haxe_ocaml-9sj5p.2`).
+- Argument type errors identify the call file. They can still omit the exact line and character range.
 
-Not supported yet, each with its own error: `null`, array, and object constants; optional and default-value
-parameters; rest parameters; and other parameter types. A single-quoted string that contains `$` is reported as a
-non-constant, because the parser has already turned it into a concatenation. Upstream passes its raw text.
+For a single-quoted argument such as `'swatch=$paint'`, an expression macro with a `String` parameter
+receives the literal text `swatch=$paint`. An `Expr` parameter receives a string constant marked
+`SingleQuotes`. In ordinary runtime code the same expression produces `swatch=cyan` when `paint` is
+`"cyan"`. The compiler uses the source file and character range to recover each literal, so a macro
+that combines syntax from different files can use the same offsets in both.
 
 The argument still travels to the plugin as an `Expr` (`EConst`). The generated adapter turns it into the value with
 `hxhxmacrohost.MacroDeclarationPlugin.stringArgument` (or `intArgument`, `floatArgument`, `boolArgument`), so the
