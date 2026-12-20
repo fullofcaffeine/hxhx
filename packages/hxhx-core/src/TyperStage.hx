@@ -1152,6 +1152,17 @@ class TyperStage {
 				pendingReturnInference = stillPending;
 			}
 
+			// A caller with a written return type can still depend on a later helper's
+			// inferred result. Retry its open field writes once, before replay freezes
+			// the selected setter. A successful refinement restarts the module as usual.
+			for (functionIndex in 0...sourceFunctions.length) {
+				if (index != null && inputRevision != index.getInferenceRevision())
+					break;
+				if (functionEnvironments[functionIndex].getInference().pendingFieldInput)
+					functionEnvironments[functionIndex] = typeFunction(sourceFunctions[functionIndex], context, functionIdentities[functionIndex],
+						semanticDeclarations[functionIndex]);
+			}
+
 			// A later call or field assignment may have solved an earlier input or field.
 			// Restart before immutable replay validates operands retained under the earlier context.
 			if (index != null && inputRevision != index.getInferenceRevision())
@@ -4498,9 +4509,13 @@ class TyperStage {
 			return null;
 		final bindings = new haxe.ds.StringMap<TyType>();
 		final paramTypes = signature.getArgs();
-		for (index in 0...ranked.length)
-			if (index < paramTypes.length)
-				TyFieldInitializerTypes.matchOwnerTypeParameters(paramTypes[index], ranked[index], bindings);
+		for (index in 0...ranked.length) {
+			if (index >= paramTypes.length)
+				break;
+			if (ranked[index].isUnknown() && paramTypes[index].hasTypeParameter())
+				scope.getInference().notePendingFieldInput();
+			TyFieldInitializerTypes.matchOwnerTypeParameters(paramTypes[index], ranked[index], bindings);
+		}
 		final evidence = [for (param in ownerParams) bindings.get(param.getCanonicalKey())];
 		return ctx.getIndex().getFieldInitializerTypes().observeOpenNominal(field, provider.getIdentity(), evidence, ownParameters);
 	}

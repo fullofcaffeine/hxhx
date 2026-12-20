@@ -875,6 +875,12 @@ class TyFunctionInference {
 	public function noteLocalBindingChange():Void
 		localBindingRevision++;
 
+	/** An open container field may need evidence from a method declared later in this class. */
+	public var pendingFieldInput(default, null):Bool = false;
+
+	public function notePendingFieldInput():Void
+		pendingFieldInput = true;
+
 	/** Register only source arguments whose annotation was omitted, before aliases can capture them. */
 	public function registerOmittedParameter(symbol:TySymbol):Void {
 		if ((symbol.getKind() != Parameter && symbol.getKind() != LambdaParameter) || !symbol.getType().unwrapNull().isUnknown())
